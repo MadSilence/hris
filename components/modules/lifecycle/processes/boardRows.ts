@@ -16,19 +16,27 @@ export type BoardRow = {
 
 const ROLE_ORDER: BoardRole[] = ["TARGET", "ONBOARDING_MANAGER", "MENTOR", "OTHER"];
 
-const roleOf = (task: Task): BoardRole =>
-  task.assigneeKind === "TARGET" || task.assigneeKind === "ONBOARDING_MANAGER" || task.assigneeKind === "MENTOR"
-    ? task.assigneeKind
-    : "OTHER";
+/**
+ * With no mentor the mentor's tasks went to the onboarding manager, so they sit in that row; the task keeps its MENTOR
+ * kind, and a mentor added later takes them over.
+ */
+const roleOf = (task: Task, hasMentor: boolean): BoardRole =>
+  task.assigneeKind === "MENTOR"
+    ? hasMentor
+      ? "MENTOR"
+      : "ONBOARDING_MANAGER"
+    : task.assigneeKind === "TARGET" || task.assigneeKind === "ONBOARDING_MANAGER"
+      ? task.assigneeKind
+      : "OTHER";
 
 /**
  * The board's rows: one per role the template speaks of (the person, the manager, the mentor), then one per named
  * person, each task in the phase its date falls in. Every task is placed — nothing folds.
  */
-export const boardRows = (process: Pick<Process, "type" | "anchorDate" | "tasks">): BoardRow[] => {
+export const boardRows = (process: Pick<Process, "type" | "anchorDate" | "tasks" | "mentor">): BoardRow[] => {
   const rows = new Map<string, BoardRow>();
   for (const task of process.tasks) {
-    const role = roleOf(task);
+    const role = roleOf(task, Boolean(process.mentor));
     const key = role === "OTHER" ? `person:${task.assignee?.id ?? "nobody"}` : role;
     const row = rows.get(key) ?? { key, role, person: task.assignee, left: Boolean(task.assignee?.left), leftOn: task.assignee?.leftOn ?? null, cells: {} };
     if (!row.person && task.assignee) row.person = task.assignee;
@@ -44,10 +52,12 @@ export const boardRows = (process: Pick<Process, "type" | "anchorDate" | "tasks"
   );
 };
 
-const live = (task: Task) => task.status === "OPEN" || task.status === "WAITING";
-
-/** Open and late: its date has passed. */
-export const isOverdue = (task: Task, today: string): boolean => live(task) && Boolean(task.dueDate) && (task.dueDate ?? "") < today;
+/**
+ * Open and its date has passed — the server's rule for the process card and Home. A waiting task is not late: it gets
+ * today's date when it opens.
+ */
+export const isOverdue = (task: Task, today: string): boolean =>
+  task.status === "OPEN" && Boolean(task.dueDate) && (task.dueDate ?? "") < today;
 
 /** "{done} of {total} done": a canceled task is not counted either way. */
 export const progressOf = (tasks: Task[], today: string) => {

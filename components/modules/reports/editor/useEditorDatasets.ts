@@ -8,7 +8,7 @@ import { reportQueryKeys } from "../hooks";
 import type { EditorDataset } from "./editorCatalogue";
 
 /** The datasets the editor's lists are made of; Reviews joins when its screens do. */
-export const EDITOR_DATASETS: readonly ReportDataset[] = ["PEOPLE", "TIME_OFF", "ATTENDANCE", "LIFECYCLE", "SALARY"];
+export const EDITOR_DATASETS: readonly ReportDataset[] = ["PEOPLE", "TIME_OFF", "ATTENDANCE", "LIFECYCLE", "SALARY", "PUBLIC_HOLIDAYS"];
 
 /**
  * Every dataset's fields and measures, as this reader may use them. One the reader may not open — or a module the

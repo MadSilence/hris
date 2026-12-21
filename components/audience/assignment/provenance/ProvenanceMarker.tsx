@@ -7,15 +7,16 @@ import { Icon } from "@/components/desact/icon";
 import { showError, showSuccess } from "@/lib/errors/errorToast";
 import { useReturnToRule } from "@/components/modules/automations/hooks";
 import type { AssignableType, AssignmentProvenance } from "@/models/automations";
-import { bindingSourceLabel } from "@/models/publicHolidays/binding";
 
-/** The profile's built-in fields that an assignment fills, and the type each is assigned as. */
+/**
+ * The profile's built-in fields that an assignment fills, and the type each is assigned as. The holiday calendar is
+ * not one: it comes from where the person works, and the field itself says so.
+ */
 export const PROVENANCE_FIELD_TYPES: Record<string, AssignableType> = {
   "sys:office": "OFFICE",
   "sys:department": "DEPARTMENT",
   "sys:team": "TEAM",
   "sys:legal_entity": "LEGAL_ENTITY",
-  "sys:calendar": "PUBLIC_HOLIDAY_CALENDAR",
   "sys:role": "ROLE",
   "sys:job": "JOB",
 };
@@ -42,53 +43,19 @@ export const ProvenanceMarker: React.FC<{
   const entries = provenance.filter((p) => p.assignableType === type);
   const fromRule = entries.filter((p) => p.origin === "RULE" && p.rule);
   const overriding = SINGLE_VALUED.has(type) ? entries.find((p) => p.origin === "HAND" && p.overriddenRule) : undefined;
-  // A holiday calendar of the person's own holds off the one they would inherit from where they work.
-  const overridingBinding = type === "PUBLIC_HOLIDAY_CALENDAR"
-    ? entries.find((p) => p.origin === "HAND" && p.overriddenSource)
-    : undefined;
 
-  if (fromRule.length === 0 && !((overriding || overridingBinding) && canEdit)) return null;
+  if (fromRule.length === 0 && !(overriding && canEdit)) return null;
 
   return (
     <div className="mt-1 space-y-0.5" data-test={`provenance-${fieldId}`}>
       {fromRule.map((p) => (
         <p key={p.assignableId} className="m-0 flex items-center gap-1.5 text-hint text-tertiary">
           <Icon icon={RepeatIcon} size="sm" className="flex-none" />
-          {p.source
-            ? t("audience.provenance.fromSource", { source: bindingSourceLabel(p.source) })
-            : SINGLE_VALUED.has(type) || (fromRule.length === 1 && entries.length === 1)
-              ? t("audience.provenance.fromRule", { rule: p.rule?.name ?? "" })
-              : t("audience.provenance.nameFromRule", { name: p.assignableName ?? "", rule: p.rule?.name ?? "" })}
+          {SINGLE_VALUED.has(type) || (fromRule.length === 1 && entries.length === 1)
+            ? t("audience.provenance.fromRule", { rule: p.rule?.name ?? "" })
+            : t("audience.provenance.nameFromRule", { name: p.assignableName ?? "", rule: p.rule?.name ?? "" })}
         </p>
       ))}
-      {overridingBinding?.overriddenSource && canEdit && (
-        <p className="m-0 flex flex-wrap items-center gap-1.5 text-hint text-tertiary">
-          {overridingBinding.overriddenSource.calendarName
-            ? t("audience.provenance.setByHandInstead", {
-                calendar: overridingBinding.overriddenSource.calendarName,
-                source: bindingSourceLabel(overridingBinding.overriddenSource),
-              })
-            : t("audience.provenance.setByHandInsteadDefault", {
-                source: bindingSourceLabel(overridingBinding.overriddenSource),
-              })}
-          <ReturnToRuleButton
-            userId={userId}
-            assignableType={type}
-            ruleName={overridingBinding.overriddenRule?.name ?? ""}
-            successMessage={
-              overridingBinding.overriddenSource.calendarName
-                ? t("audience.provenance.returnedToCalendar", {
-                    calendar: overridingBinding.overriddenSource.calendarName,
-                    source: bindingSourceLabel(overridingBinding.overriddenSource),
-                  })
-                : t("audience.provenance.returnedToCalendarDefault", {
-                    source: bindingSourceLabel(overridingBinding.overriddenSource),
-                  })
-            }
-            onReturned={onReturned}
-          />
-        </p>
-      )}
       {overriding && canEdit && (
         <p className="m-0 flex flex-wrap items-center gap-1.5 text-hint text-tertiary">
           {t("audience.provenance.setByHandRule", { rule: overriding.overriddenRule?.name ?? "" })}
@@ -109,17 +76,16 @@ const ReturnToRuleButton: React.FC<{
   userId: string;
   assignableType: AssignableType;
   ruleName: string;
-  successMessage?: string;
   onReturned?: () => void;
-}> = ({ userId, assignableType, ruleName, successMessage, onReturned }) => {
+}> = ({ userId, assignableType, ruleName, onReturned }) => {
   const t = useTranslations("access");
   const returnToRule = useReturnToRule();
   const onReturn = async () => {
     try {
-      // Single-valued, or a holiday calendar: the rule (the winning binding) chooses the value, so no id.
+      // Single-valued: the rule chooses the value, so no id.
       await returnToRule.mutateAsync({ userId, assignableType, assignableId: null });
       onReturned?.();
-      showSuccess(successMessage ?? t("audience.provenance.returnedToRule", { rule: ruleName }));
+      showSuccess(t("audience.provenance.returnedToRule", { rule: ruleName }));
     } catch (error) {
       showError(error);
     }

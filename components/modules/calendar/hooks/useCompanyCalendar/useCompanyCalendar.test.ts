@@ -55,7 +55,7 @@ describe("useCompanyCalendarPeople", () => {
     const options = capture(useInfiniteQuery as jest.Mock);
     renderHook(() => useCompanyCalendarPeople({ q: "an", filters: [] }));
 
-    expect(options().queryKey).toEqual([COMPANY_CALENDAR_PEOPLE_QUERY_KEY, "an", "[]", "flat"]);
+    expect(options().queryKey).toEqual([COMPANY_CALENDAR_PEOPLE_QUERY_KEY, "an", "[]", "flat", ""]);
     expect(options().enabled).toBe(true);
     expect(options().placeholderData).toBe("keepPreviousData");
   });
@@ -66,7 +66,7 @@ describe("useCompanyCalendarPeople", () => {
       useCompanyCalendarPeople({ q: "", filters: [], group: { by: "DEPARTMENT", id: null }, enabled: false }),
     );
 
-    expect(options().queryKey).toEqual([COMPANY_CALENDAR_PEOPLE_QUERY_KEY, "", "[]", "DEPARTMENT:none"]);
+    expect(options().queryKey).toEqual([COMPANY_CALENDAR_PEOPLE_QUERY_KEY, "", "[]", "DEPARTMENT:none", ""]);
     expect(options().enabled).toBe(false);
     expect(options().placeholderData).toBeUndefined();
 
@@ -76,6 +76,7 @@ describe("useCompanyCalendarPeople", () => {
       q: "",
       filters: [],
       group: { by: "DEPARTMENT", id: null },
+      offOn: null,
       limit: 25,
     });
   });
@@ -98,13 +99,21 @@ describe("useCompanyCalendarGroups", () => {
       "an",
       JSON.stringify(STATUS_FILTER),
       "TEAM",
+      "",
     ]);
 
     await options().queryFn();
     expect(companyCalendarService.groups).toHaveBeenCalledWith({
       q: "an",
       filters: STATUS_FILTER,
+      offOn: null,
       groupBy: "TEAM",
     });
+  });
+
+  it("keys the headers by the day when only the people off that day are shown", () => {
+    const options = capture(useQuery as jest.Mock);
+    renderHook(() => useCompanyCalendarGroups({ q: "", filters: [], groupBy: "TEAM", offOn: "2026-12-21" }));
+    expect(options().queryKey).toEqual([COMPANY_CALENDAR_GROUPS_QUERY_KEY, "", "[]", "TEAM", "2026-12-21"]);
   });
 });

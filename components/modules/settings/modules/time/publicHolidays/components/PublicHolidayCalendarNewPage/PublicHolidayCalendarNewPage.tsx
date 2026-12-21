@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Calendar03Icon } from "@hugeicons/core-free-icons";
@@ -17,9 +17,13 @@ import {
   type DraftHoliday,
   type DraftHolidayErrors,
 } from "../PublicHolidayDaysEditor";
-import { findDraftOverlaps } from "../PublicHolidayDaysEditor/holidayOverlap";
+import { toReplaceYearItems, validateDraftCalendar } from "../PublicHolidayDaysEditor/draftCalendar";
+import { templateDisplayName } from "../PublicHolidayTemplatePicker";
+import { useDateFormatter } from "@/lib/date";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
+import { InlineAlert } from "@/components/desact/alert";
+import { fallbackErrorMessage, messageForError } from "@/lib/errors/errorMessages";
 import { totalDraftDays } from "../PublicHolidayDaysEditor/holidaySpan";
 import { useCreatePublicHolidayCalendar } from "../../hooks/useCreatePublicHolidayCalendar";
 import { usePublicHolidayTemplate } from "../../hooks/usePublicHolidayTemplate";
@@ -30,8 +34,6 @@ import {
   PublicHolidayCalendarStatus,
 } from "@/api/modules/publicHolidays/calendars/dto";
 import { PublicHolidayTemplateProvider } from "@/api/modules/publicHolidays/templates/dto";
-
-const CURRENT_YEAR = new Date().getFullYear();
 
 /** Which provider owns the days, so a later re-fill knows who to ask. */
 const sourceTypeOf = (provider?: PublicHolidayTemplateProvider) => {
@@ -44,13 +46,10 @@ const sourceTypeOf = (provider?: PublicHolidayTemplateProvider) => {
   return PublicHolidayCalendarSourceType.Manual;
 };
 
-/** "Poland holidays" → "Poland": a calendar is a place, so its name should read like one. */
-const calendarNameFromTemplate = (templateName: string) =>
-  templateName.replace(/\s+holidays$/i, "").trim() || templateName;
-
 export function PublicHolidayCalendarNewPage() {
   const t = useTranslations("timeOff");
   const tCommon = useTranslations("common");
+  const formatDisplayDate = useDateFormatter();
   const router = useRouter();
   const searchParams = useSearchParams();
   const templateId = searchParams.get("templateId") ?? "";
@@ -60,12 +59,12 @@ export function PublicHolidayCalendarNewPage() {
   const [draftName, setDraftName] = useState(
     templateId ? "" : t("publicHolidays.newCalendar.defaultName"),
   );
-  const [draftYear, setDraftYear] = useState(CURRENT_YEAR);
+  const [draftYear, setDraftYear] = useState(() => new Date().getFullYear());
   const [draftCountry, setDraftCountry] = useState("");
   const [draftRegion, setDraftRegion] = useState("");
   const [draftHolidays, setDraftHolidays] = useState<DraftHoliday[]>([]);
   /** The year whose template days are currently in the editor; null until the first seed. */
-  const [seededYear, setSeededYear] = useState<number | null>(templateId ? null : CURRENT_YEAR);
+  const [seededYear, setSeededYear] = useState<number | null>(templateId ? null : draftYear);
   const [nameTouched, setNameTouched] = useState(false);
 
   const { data: template } = usePublicHolidayTemplate({ templateId });
@@ -109,7 +108,7 @@ export function PublicHolidayCalendarNewPage() {
     if (!templatePreview || templatePreview.year === seededYear) return;
 
     if (!nameTouched) {
-      const base = calendarNameFromTemplate(templatePreview.templateName);
+      const base = templateDisplayName({ name: templatePreview.templateName });
       setDraftName(templateRegion ? `${base} — ${templateRegion}` : base);
     }
 
@@ -127,100 +126,76 @@ export function PublicHolidayCalendarNewPage() {
     setSeededYear(templatePreview.year);
   }, [templatePreview, seededYear, nameTouched, templateRegion]);
 
-  const validate = useCallback((): boolean => {
-    let valid = true;
+  const validate = (): boolean => {
+    const checked = validateDraftCalendar(draftName, draftHolidays, t, formatDisplayDate);
+    setNameError(checked.nameError);
+    setGeneralError(checked.generalError);
+    setHolidayErrors(checked.holidayErrors);
+    return checked.valid;
+  };
 
-    if (!draftName.trim()) {
-      setNameError(t("publicHolidays.days.nameRequired"));
-      valid = false;
-    } else {
-      setNameError("");
+  /**
+   * The calendar once the server has it. A year refused after that must not create a second calendar on the next
+   * Save, so from then on Save only writes the year.
+   */
+  const [created, setCreated] = useState<string | null>(null);
+  const [yearError, setYearError] = useState("");
+
+  const openCreated = (calendarId: string) => router.push(`/settings/time/public-holidays/${calendarId}`);
+
+  const saveYear = async (calendarId: string) => {
+    try {
+      // One request for the whole year, not one per day.
+      await replaceYearMutation.mutateAsync({
+        calendarId,
+        year: draftYear,
+        holidays: toReplaceYearItems(draftHolidays),
+      });
+      openCreated(calendarId);
+    } catch (error) {
+      setYearError(messageForError(error));
     }
-
-    if (draftHolidays.length === 0) {
-      setGeneralError(t("publicHolidays.newCalendar.atLeastOne"));
-      valid = false;
-    } else {
-      setGeneralError("");
-    }
-
-    const rowErrors: DraftHolidayErrors = {};
-    const overlaps = findDraftOverlaps(draftHolidays, t);
-
-    for (const h of draftHolidays) {
-      const rowErr: { name?: string; holidayDate?: string; endDate?: string } = {};
-
-      if (!h.name.trim()) {
-        rowErr.name = t("publicHolidays.days.nameRequired");
-        valid = false;
-      }
-      if (!h.holidayDate) {
-        rowErr.holidayDate = t("publicHolidays.days.dateRequired");
-        valid = false;
-      } else if (overlaps[h.localId]) {
-        rowErr.holidayDate = overlaps[h.localId];
-        valid = false;
-      }
-      if (h.endDate && h.holidayDate && h.endDate < h.holidayDate) {
-        rowErr.endDate = t("publicHolidays.days.endBeforeStart");
-        valid = false;
-      }
-
-      if (rowErr.name || rowErr.holidayDate || rowErr.endDate) {
-        rowErrors[h.localId] = rowErr;
-      }
-    }
-
-    setHolidayErrors(rowErrors);
-    return valid;
-  }, [draftName, draftHolidays, t]);
+  };
 
   const handleSubmit = async () => {
     if (!validate()) return;
 
     setIsSubmitting(true);
+    setYearError("");
 
     try {
-      const calendarResult = await createCalendarMutation.mutateAsync({
-        name: draftName.trim(),
-        status: PublicHolidayCalendarStatus.Active,
-        // A template-built calendar keeps the link to its source, so it can be re-filled later.
-        sourceType: sourceTypeOf(template?.provider),
-        sourceExternalId: template?.id ?? null,
-        sourceCountryCode: draftCountry.trim() || null,
-        sourceRegionCode: draftRegion.trim() || null,
-        sourceLocale: template?.languageCode ?? null,
-      });
+      if (created) {
+        await saveYear(created);
+        return;
+      }
 
-      const calendarId = calendarResult.data?.id;
-      if (!calendarId) throw new Error("Failed to retrieve calendar ID.");
+      let calendarId: string;
+      try {
+        const calendar = await createCalendarMutation.mutateAsync({
+          name: draftName.trim(),
+          status: PublicHolidayCalendarStatus.Active,
+          // A template-built calendar keeps the link to its source, so it can be re-filled later.
+          sourceType: sourceTypeOf(template?.provider),
+          sourceExternalId: template?.id ?? null,
+          sourceCountryCode: draftCountry.trim() || null,
+          sourceRegionCode: draftRegion.trim() || null,
+        });
+        if (!calendar?.id) throw new Error(fallbackErrorMessage());
+        calendarId = calendar.id;
+      } catch (error) {
+        setGeneralError(messageForError(error));
+        return;
+      }
 
-      // One request for the whole year, not one per day.
-      await replaceYearMutation.mutateAsync({
-        calendarId,
-        year: draftYear,
-        holidays: draftHolidays.map((holiday) => ({
-          id: null,
-          name: holiday.name.trim(),
-          holidayDate: holiday.holidayDate,
-          endDate: holiday.endDate || holiday.holidayDate,
-          dayPart: holiday.dayPart,
-          sourceEventId: holiday.sourceEventId ?? null,
-        })),
-      });
-
-      router.push(`/settings/time/public-holidays/${calendarId}`);
-    } catch {
-      setGeneralError(
-        t("publicHolidays.newCalendar.createFailed"),
-      );
+      setCreated(calendarId);
+      await saveYear(calendarId);
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const isLoading =
-    isSubmitting || createCalendarMutation.isPending || replaceYearMutation.isPending;
+  // Both writes run only inside a submit, so the submit's own flag covers them.
+  const isLoading = isSubmitting;
   /* `seededYear` is only set by a preview that came back; a failed preview is an answer too, so stop waiting. */
   const isFirstTemplateLoad = Boolean(templateId) && seededYear === null && !previewFailed;
 
@@ -344,6 +319,25 @@ export function PublicHolidayCalendarNewPage() {
         )}
 
         <FormError message={generalError || null} className="mt-3" />
+        {created && yearError && (
+          <InlineAlert
+            tone="declined"
+            className="mt-3"
+            title={t("publicHolidays.newCalendar.yearNotSaved", { year: String(draftYear) })}
+            action={
+              <div className="flex gap-2">
+                <Button type="button" variant="secondary" size="sm" onClick={() => openCreated(created)}>
+                  {t("publicHolidays.newCalendar.openCalendar")}
+                </Button>
+                <Button type="button" size="sm" onClick={handleSubmit} disabled={isLoading}>
+                  {tCommon("actions.retry")}
+                </Button>
+              </div>
+            }
+          >
+            {yearError}
+          </InlineAlert>
+        )}
       </div>
     </div>
   );

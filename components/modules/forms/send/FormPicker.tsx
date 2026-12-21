@@ -3,8 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Search01Icon } from "@hugeicons/core-free-icons";
-import { Button } from "@/components/desact/button";
-import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
+import { DialogCancel, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { Skeleton } from "@/components/desact/skeleton";
@@ -76,9 +75,9 @@ export const FormPicker: React.FC<{ onPick: (form: PickedForm) => void; onCancel
         </div>
       )}
       <DialogFooter>
-        <Button type="button" variant="secondary" onClick={onCancel}>
+        <DialogCancel type="button" variant="secondary" onClick={onCancel}>
           {tCommon("actions.cancel")}
-        </Button>
+        </DialogCancel>
       </DialogFooter>
     </>
   );

@@ -41,6 +41,7 @@ const PROPOSE = [
   "propose_task",
   "draft_automation",
   "draft_form",
+  "draft_lifecycle_template",
 ];
 
 /** Questions a person asks. */

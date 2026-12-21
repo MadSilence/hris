@@ -17,7 +17,6 @@ export class PublicHolidayTemplatesRoutes {
     const data = await hrisPublicHolidayTemplatesService.preview(id, {
       year: body.year,
       regionCode: body.regionCode ?? null,
-      extraTypes: body.extraTypes,
     });
 
     return Response.json(data);

@@ -1,21 +1,26 @@
 import type { CompanyCalendarAbsence } from "@/models/calendar";
+import { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
 import { addDays, toISO } from "@/components/modules/calendar/lib/dateRange";
 import { daysBetween } from "@/components/modules/calendar/lib/boardGeometry";
-import { backAfter, halfOf, type LeaveSpan } from "@/components/modules/timeOff/lib/dayParts";
+import { backAfter, hoursOf, type LeaveSpan } from "@/components/modules/timeOff/lib/dayParts";
 
 /**
  * What a leave pill and the leave card say about one absence. The server decides what the reader may know; nothing
  * here widens that.
  */
 
+/** A part of the day, or nothing for a whole one. */
+const partOf = (part: LeaveSpan["startPart"]) => (part === TimeOffDayPart.FullDay ? undefined : part ?? undefined);
+
 /**
- * The request's own dates and halves: the board's bar is cut to the loaded days, the card speaks of the whole request.
+ * The request's own dates and parts: the board's bar is cut to the loaded days, the card speaks of the whole request.
  */
 export const requestSpan = (a: CompanyCalendarAbsence): LeaveSpan & { start: string; end: string } => ({
   start: a.requestStartDate ?? a.startDate,
   end: a.requestEndDate ?? a.endDate,
-  startPart: halfOf(a.startPart),
-  endPart: halfOf(a.endPart),
+  startPart: partOf(a.startPart),
+  endPart: partOf(a.endPart),
+  ...hoursOf(a),
 });
 
 /** The first working day after the leave — "back Mon 23 Nov". Holidays are not skipped: the board says "back", not "at work". */
@@ -80,6 +85,7 @@ export const alsoAway = (
     };
     cut.startPart = cut.start === span.start ? span.startPart : undefined;
     cut.endPart = cut.end === span.end ? span.endPart : undefined;
+    Object.assign(cut, hoursOf(span));
     const seen = overlaps.get(other.userId);
     if (!seen) {
       overlaps.set(other.userId, cut);

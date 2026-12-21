@@ -2,26 +2,24 @@
 
 import { FC, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowDown01Icon, CancelCircleIcon, Message01Icon } from "@hugeicons/core-free-icons";
+import { CancelCircleIcon, Message01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/desact/dialog";
-import { ChoiceMenu } from "@/components/desact/choice-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-import { cn } from "@/lib/cn";
 import { dateToISO } from "@/lib/date";
 import type { TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
 import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
-import { CancelLeaveRequestDialog, useLeaveStatus } from "@/components/modules/timeOff";
-import { lengthOf, requestUnitOf } from "@/components/modules/timeOff/lib/leaveWords";
+import { TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto";
+import { ANY, CancelLeaveRequestDialog, RequestFilterMenu, useLeaveStatus } from "@/components/modules/timeOff";
+import { lengthOf, requestUnitOf, takenWords } from "@/components/modules/timeOff/lib/leaveWords";
 import { ScrollFade } from "@/components/ui/ScrollFade";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 
 const LIVE = new Set<string>([TimeOffRequestStatus.Pending, TimeOffRequestStatus.Approved, TimeOffRequestStatus.CancellationPending]);
-const ALL = "ALL";
 
 /**
  * **All requests**: Policy and Status filters, then Coming up and each year with the days taken in it, Declined
@@ -40,14 +38,15 @@ export const AllRequestsDialog: FC<{
   onClose: () => void;
 }> = ({ userId, requests, policyMap, firstName, open, onOpenRequest, onClose }) => {
   const t = useTranslations("leave");
-  const tCalendar = useTranslations("calendar");  const spanText = useLeaveSpanText();
+  const tCalendar = useTranslations("calendar");
+  const spanText = useLeaveSpanText();
   const statusOf = useLeaveStatus();
   const todayISO = dateToISO(new Date());
 
   const { userId: me } = useCurrentUser();
   const own = me === userId;
-  const [policyFilter, setPolicyFilter] = useState(ALL);
-  const [statusFilter, setStatusFilter] = useState(ALL);
+  const [policyFilter, setPolicyFilter] = useState(ANY);
+  const [statusFilter, setStatusFilter] = useState(ANY);
   const [confirming, setConfirming] = useState<TimeOffRequest | null>(null);
 
   const policies = useMemo(() => {
@@ -57,7 +56,7 @@ export const AllRequestsDialog: FC<{
   }, [requests, policyMap, tCalendar]);
 
   const filtered = requests.filter((r) =>
-    (policyFilter === ALL || r.policyId === policyFilter) && (statusFilter === ALL || r.status === statusFilter));
+    (policyFilter === ANY || r.policyId === policyFilter) && (statusFilter === ANY || r.status === statusFilter));
   const comingUp = filtered.filter((r) => LIVE.has(r.status) && r.endDate >= todayISO)
     .sort((a, b) => a.startDate.localeCompare(b.startDate));
   const comingIds = new Set(comingUp.map((r) => r.id));
@@ -121,9 +120,10 @@ export const AllRequestsDialog: FC<{
   };
 
   const yearTaken = (rows: TimeOffRequest[]) =>
-    lengthOf(t, rows.filter((r) => r.status === TimeOffRequestStatus.Approved).reduce((s, r) => s + r.requestedAmount, 0), "days");
+    takenWords(t, rows.filter((r) => r.status === TimeOffRequestStatus.Approved)
+      .map((r) => ({ amount: r.requestedAmount, inHours: policyMap.get(r.policyId)?.unit === TimeOffPolicyUnit.Hours })));
 
-  const filteredOut = policyFilter !== ALL || statusFilter !== ALL;
+  const filteredOut = policyFilter !== ANY || statusFilter !== ANY;
 
   return (
     <>
@@ -132,18 +132,18 @@ export const AllRequestsDialog: FC<{
           <DialogTitle className="font-heading">{t("all.title")}</DialogTitle>
 
           <div className="flex flex-wrap items-center gap-2">
-            <FilterMenu
+            <RequestFilterMenu
               label={t("all.policy")}
               value={policyFilter}
               onChange={setPolicyFilter}
-              options={[{ value: ALL, label: t("all.anyPolicy") }, ...policies.map((p) => ({ value: p.id, label: p.name }))]}
+              options={[{ value: ANY, label: t("all.anyPolicy") }, ...policies.map((p) => ({ value: p.id, label: p.name }))]}
             />
-            <FilterMenu
+            <RequestFilterMenu
               label={t("all.status")}
               value={statusFilter}
               onChange={setStatusFilter}
               options={[
-                { value: ALL, label: t("all.anyStatus") },
+                { value: ANY, label: t("all.anyStatus") },
                 ...Object.values(TimeOffRequestStatus).map((s) => ({ value: s, label: statusOf(s).label })),
               ]}
             />
@@ -180,30 +180,5 @@ export const AllRequestsDialog: FC<{
         onClose={() => setConfirming(null)}
       />
     </>
-  );
-};
-
-/** A filter on the list as a pill with a menu of its values; "Any …" clears it. */
-const FilterMenu: FC<{
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  options: { value: string; label: string }[];
-}> = ({ label, value, onChange, options }) => {
-  const picked = value !== ALL ? options.find((o) => o.value === value)?.label : null;
-  return (
-    <ChoiceMenu
-      label={label}
-      options={options}
-      value={value}
-      onChange={onChange}
-      className="max-h-80 w-auto min-w-48"
-      trigger={
-        <Button type="button" variant="secondary" size="sm" className={cn("rounded-pill", picked && "border-accent text-accent-text")}>
-          {picked ?? label}
-          <Icon icon={ArrowDown01Icon} size="sm" />
-        </Button>
-      }
-    />
   );
 };

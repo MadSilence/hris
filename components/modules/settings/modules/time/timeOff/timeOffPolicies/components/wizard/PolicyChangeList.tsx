@@ -19,11 +19,17 @@ import { GrantChoiceField } from "../GrantChoiceField";
 /** What the administrator chose for the requests and people a save touches; nothing chosen leaves them as they are. */
 export type PolicyChangeChoices = {
   quotaChange: TimeOffGrantChoice;
+  renewalChange: TimeOffGrantChoice;
   recountRequestIds: string[];
   approveRequestIds: string[];
 };
 
-export const NO_CHOICES: PolicyChangeChoices = { quotaChange: "NEXT_PERIOD", recountRequestIds: [], approveRequestIds: [] };
+export const NO_CHOICES: PolicyChangeChoices = {
+  quotaChange: "NEXT_PERIOD",
+  renewalChange: "PRORATED",
+  recountRequestIds: [],
+  approveRequestIds: [],
+};
 
 /**
  * What the edited policy would do to leave already filed, before it is saved. A request keeps the settings it was
@@ -47,7 +53,7 @@ export const PolicyChangeList: FC<{
   const recounted = data.requests.filter((r) => r.amountThen !== null);
   const finished = data.requests.filter((r) => r.wouldFinish);
   const blocked = data.requests.filter((r) => r.blockedDays.length > 0);
-  if (data.requests.length === 0 && data.peopleOnPolicy === 0 && data.notShown === 0) {
+  if (data.requests.length === 0 && data.peopleOnPolicy === 0 && data.shortPeriods === 0 && data.notShown === 0 && !data.conversion) {
     return <p className="mt-4 text-hint text-tertiary">{t("policyWizard.changes.none")}</p>;
   }
 
@@ -55,11 +61,27 @@ export const PolicyChangeList: FC<{
     <section className="mt-6 space-y-5" aria-label={t("policyWizard.changes.title")}>
       <p className="text-body font-medium text-primary">{t("policyWizard.changes.title")}</p>
 
+      {data.conversion ? (
+        <InlineAlert tone="pending">
+          {t("policyWizard.changes.conversion", {
+            unit: edited.policy.unit, people: data.conversion.people, requests: data.conversion.requests,
+          })}
+        </InlineAlert>
+      ) : null}
+
       {data.peopleOnPolicy > 0 ? (
         <GrantChoiceField
           label={t("policyWizard.changes.quota", { count: data.peopleOnPolicy })}
           value={choices.quotaChange}
           onChange={(quotaChange) => onChange({ ...choices, quotaChange })}
+        />
+      ) : null}
+
+      {data.shortPeriods > 0 ? (
+        <GrantChoiceField
+          label={t("policyWizard.changes.renewal", { count: data.shortPeriods })}
+          value={choices.renewalChange}
+          onChange={(renewalChange) => onChange({ ...choices, renewalChange })}
         />
       ) : null}
 
@@ -72,7 +94,7 @@ export const PolicyChangeList: FC<{
         onPick={(recountRequestIds) => onChange({ ...choices, recountRequestIds })}
         detail={(r) => (
           <>
-            {t("policyWizard.changes.amount", { before: format(r.amountNow), after: format(r.amountThen ?? 0) })}
+            {t("policyWizard.changes.amount", { unit: edited.policy.unit, before: format(r.amountNow), after: format(r.amountThen ?? 0) })}
             {r.underWay ? ` · ${t("policyWizard.changes.underWay")}` : ""}
           </>
         )}
@@ -85,7 +107,7 @@ export const PolicyChangeList: FC<{
         items={finished}
         picked={choices.approveRequestIds}
         onPick={(approveRequestIds) => onChange({ ...choices, approveRequestIds })}
-        detail={(r) => t("policyWizard.changes.days", { count: r.amountNow, amount: format(r.amountNow) })}
+        detail={(r) => t("policyWizard.changes.days", { unit: edited.policy.unit, count: r.amountNow, amount: format(r.amountNow) })}
       />
 
       {blocked.length > 0 ? (

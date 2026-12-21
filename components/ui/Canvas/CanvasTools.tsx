@@ -30,40 +30,57 @@ export function CanvasToolRailDivider() {
   return <span aria-hidden className="mx-1 h-px bg-divider" />;
 }
 
-/** A rail button: 40 square, its tooltip to the right with a title and a line. */
+/** The name of a canvas control, to its right: one line, the button's own label and nothing else. */
+export function CanvasLabelTip({
+  label,
+  side = "right",
+  children,
+}: {
+  label: string;
+  side?: "right" | "top" | "left" | "bottom";
+  children: React.ReactElement;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent
+        side={side}
+        sideOffset={8}
+        className="flex h-8 max-w-none items-center justify-center rounded-control px-2.5 py-0 text-label whitespace-nowrap text-primary"
+      >
+        {label}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
+/** A rail button: 40 square, named by a tooltip to its right. */
 export function CanvasToolButton({
   label,
-  hint,
   pressed,
   onClick,
   children,
 }: {
   label: string;
-  hint: string;
   pressed?: boolean;
   onClick: () => void;
   children: React.ReactNode;
 }) {
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <button
-          type="button"
-          aria-label={label}
-          aria-pressed={pressed}
-          onClick={onClick}
-          className={cn(
-            "flex size-10 items-center justify-center rounded-control transition-colors",
-            pressed ? "bg-mist text-primary" : "text-secondary hover:bg-subtle hover:text-primary",
-          )}
-        >
-          {children}
-        </button>
-      </TooltipTrigger>
-      <TooltipContent side="right" title={label}>
-        {hint}
-      </TooltipContent>
-    </Tooltip>
+    <CanvasLabelTip label={label}>
+      <button
+        type="button"
+        aria-label={label}
+        aria-pressed={pressed}
+        onClick={onClick}
+        className={cn(
+          "flex size-10 items-center justify-center rounded-control transition-colors",
+          pressed ? "bg-mist text-primary" : "text-secondary hover:bg-subtle hover:text-primary",
+        )}
+      >
+        {children}
+      </button>
+    </CanvasLabelTip>
   );
 }
 
@@ -90,15 +107,19 @@ export function CanvasZoom({
   const step = "flex size-8 items-center justify-center rounded-control text-secondary hover:bg-subtle hover:text-primary disabled:text-disabled disabled:hover:bg-transparent";
   return (
     <div className={cn("flex gap-1 rounded-canvas-tool border border-divider bg-card p-1 shadow-popover", className)}>
-      <button type="button" aria-label={zoomOutLabel} onClick={onZoomOut} disabled={!canZoomOut} className={step}>
-        <Icon icon={MinusSignIcon} size="sm" />
-      </button>
+      <CanvasLabelTip label={zoomOutLabel} side="top">
+        <button type="button" aria-label={zoomOutLabel} onClick={onZoomOut} disabled={!canZoomOut} className={step}>
+          <Icon icon={MinusSignIcon} size="sm" />
+        </button>
+      </CanvasLabelTip>
       <span aria-live="polite" className="flex w-12 items-center justify-center text-hint text-secondary tabular-nums">
         {value}
       </span>
-      <button type="button" aria-label={zoomInLabel} onClick={onZoomIn} disabled={!canZoomIn} className={step}>
-        <Icon icon={PlusSignIcon} size="sm" />
-      </button>
+      <CanvasLabelTip label={zoomInLabel} side="top">
+        <button type="button" aria-label={zoomInLabel} onClick={onZoomIn} disabled={!canZoomIn} className={step}>
+          <Icon icon={PlusSignIcon} size="sm" />
+        </button>
+      </CanvasLabelTip>
     </div>
   );
 }

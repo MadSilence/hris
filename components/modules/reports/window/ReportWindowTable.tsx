@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import type { ReportResult, ReportRow } from "@/api/modules/reports/dto";
 import { Avatar, AvatarFallback } from "@/components/desact/avatar";
 import { TruncatedText } from "@/components/ui/DataTable";
+import { useFittedTable, type ColumnFit } from "@/components/ui/FittedColumns";
 import { cn } from "@/lib/cn";
 import { useDateFormatter } from "@/lib/date";
 import { useMeasureLabel } from "../charts/useMeasureLabel";
@@ -28,7 +29,7 @@ import {
 export type DrillTarget = { key: NonNullable<ReportRow["key"]>; group: string; count: number | null };
 
 type Cell =
-  | { kind: "text"; text: string; strong?: boolean; detail?: string }
+  | { kind: "text"; text: string; strong?: boolean; detail?: string; date?: boolean }
   | { kind: "value"; value: ChartValue; drill?: DrillTarget; percent?: boolean; days?: boolean; main?: boolean }
   | { kind: "person"; name: string };
 
@@ -58,14 +59,14 @@ const useWindowTable = (result: ReportResult, chart: BuiltChart, drillable: bool
   const period = usePeriodLabel();
   const groupDetail = useGroupDetail();
 
-  const text = (value: string, strong = false): Cell => ({ kind: "text", text: value, strong });
+  const text = (value: string, strong = false, date = false): Cell => ({ kind: "text", text: value, strong, date });
   const plain = (n: number | null): ChartValue => ({ value: n, suppressed: false });
 
   if (chart.kind === "TABLE") {
     const table = tableOf(result);
     const named = table.rows.some((r) => r.name !== null);
-    const write = (value: string, type?: string) =>
-      type === "DATE" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? formatDate(value, { style: "medium" }) : value;
+    const isDate = (value: string, type?: string) => type === "DATE" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+    const write = (value: string, type?: string) => (isDate(value, type) ? formatDate(value, { style: "medium" }) : value);
     const changes = result.shape === "CHANGES";
     const CHANGE_WORDS = ["changeWhat", "changeWas", "changeNow", "changeFrom"] as const;
     return {
@@ -77,7 +78,7 @@ const useWindowTable = (result: ReportResult, chart: BuiltChart, drillable: bool
         key: row.key,
         cells: [
           ...(named ? [{ kind: "person" as const, name: row.name ?? "" }] : []),
-          ...table.columns.map((c) => text(write(row.cells[c.key] ?? "", c.type))),
+          ...table.columns.map((c) => text(write(row.cells[c.key] ?? "", c.type), false, isDate(row.cells[c.key] ?? "", c.type))),
         ],
       })),
     };
@@ -101,7 +102,7 @@ const useWindowTable = (result: ReportResult, chart: BuiltChart, drillable: bool
         {
           key: "compare",
           cells: [
-            text(formatDate(result.compareTo, { style: "medium" })),
+            text(formatDate(result.compareTo, { style: "medium" }), false, true),
             { kind: "value", value: then },
             text(change === null ? "—" : format.delta(change)),
           ],
@@ -323,19 +324,50 @@ const CellView: React.FC<{
   );
 };
 
-/** The name column takes the room, the numbers stand close together, the last column takes what is left. */
-const Columns: React.FC<{ count: number }> = ({ count }) => {
-  const numbers = count - 1;
-  return (
-    <colgroup>
-      <col className="w-[34%]" />
-      {Array.from({ length: Math.max(0, numbers - 1) }, (_, i) => (
-        <col key={i} className="w-[148px]" />
-      ))}
-      {numbers > 0 ? <col /> : null}
-    </colgroup>
-  );
+/*
+ * Every column fits its content: a person as People's Name, a group's name wide, the figures short. No column goes
+ * under its whole title nor a date under its own width; past that the table scrolls sideways, and the pinned total
+ * with it, on the same widths.
+ */
+const PERSON_FIT: ColumnFit = { cap: 320, least: 240, guess: 260 };
+const GROUP_FIT: ColumnFit = { cap: 360, least: 160, guess: 240 };
+const DATE_FIT: ColumnFit = { cap: 160, least: 100, guess: 120, whole: true };
+const TEXT_FIT: ColumnFit = { cap: 280, least: 100, guess: 160 };
+const FIGURE_FIT: ColumnFit = { cap: 200, least: 80, guess: 120 };
+
+/** Each column's fit, read from what its cells hold. */
+const fitsOf = (table: Table): ColumnFit[] =>
+  table.headers.map((_, i) => {
+    const cells = table.rows.map((r) => r.cells[i]).filter((c): c is Cell => Boolean(c));
+    if (cells.some((c) => c.kind === "person")) return PERSON_FIT;
+    if (cells.some((c) => c.kind === "text" && c.date)) return DATE_FIT;
+    if (i === 0) return GROUP_FIT;
+    return cells.every((c) => c.kind === "value") ? FIGURE_FIT : TEXT_FIT;
+  });
+
+const NO_FITS: ColumnFit[] = [];
+
+/**
+ * What the table shares with its total, pinned outside its scroller: the measured column widths, and the total's box,
+ * which follows the table's sideways scroll.
+ */
+type SharedColumns = {
+  widths: number[] | null;
+  setWidths: (widths: number[] | null) => void;
+  follower: React.MutableRefObject<HTMLElement | null>;
 };
+
+const SharedColumnsContext = React.createContext<SharedColumns | null>(null);
+
+/** Around a {@link ReportWindowTable} and its {@link ReportWindowTotal}, so the two keep one set of columns. */
+export const ReportTableColumns: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [widths, setWidths] = React.useState<number[] | null>(null);
+  const follower = React.useRef<HTMLElement | null>(null);
+  const value = React.useMemo(() => ({ widths, setWidths, follower }), [widths]);
+  return <SharedColumnsContext.Provider value={value}>{children}</SharedColumnsContext.Provider>;
+};
+
+const sum = (ns: number[]) => ns.reduce((a, n) => a + n, 0);
 
 /** How a table's figures are written: the first measure's unit and currency, a share beside it as a whole percent. */
 const useWriters = (result: ReportResult) => {
@@ -363,41 +395,95 @@ export const ReportWindowTable: React.FC<{
 }> = ({ result, chart, onDrill, accent = false, className }) => {
   const table = useWindowTable(result, chart, Boolean(onDrill));
   const { write, writePercent } = useWriters(result);
+  const shared = React.useContext(SharedColumnsContext);
+  const fits = table ? fitsOf(table) : NO_FITS;
+  const fit = useFittedTable(fits, result, table?.rows.length ?? 0);
+  const widths = fits.map((_, i) => fit.head(i)?.width);
+  const widthsKey = widths.every((w): w is number => typeof w === "number") && widths.length > 0 ? widths.join(",") : "";
+  const setShared = shared?.setWidths;
+  React.useEffect(() => {
+    setShared?.(widthsKey ? widthsKey.split(",").map(Number) : null);
+  }, [setShared, widthsKey]);
   if (!table || table.rows.length === 0) return null;
 
   return (
-    <table data-slot="report-window-table" className={cn("w-full table-fixed border-collapse text-left", className)}>
-      <Columns count={table.headers.length} />
-      <thead>
-        <tr className="h-9 border-b border-divider">
-          {table.headers.map((h, i) => (
-            <th key={`${h}-${i}`} scope="col" className="pr-4 text-hint font-medium text-tertiary">
-              {h}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {table.rows.map((row) => (
-          <tr key={row.key} className="h-11 border-b border-divider">
-            {row.cells.map((cell, i) => (
-              <td key={i} className="pr-4">
-                <CellView
-                  cell={cell}
-                  write={write}
-                  writePercent={writePercent}
-                  onDrill={onDrill}
-                  first={i === 0}
-                  accent={accent}
-                />
-              </td>
+    <div
+      ref={fit.frameRef}
+      onScroll={(e) => {
+        const follower = shared?.follower.current;
+        if (follower) follower.scrollLeft = e.currentTarget.scrollLeft;
+      }}
+      className={cn("scroll-thumb overflow-x-auto", className)}
+    >
+      <table
+        data-slot="report-window-table"
+        className="w-full table-fixed border-collapse text-left"
+        style={{ minWidth: sum(fit.least) }}
+      >
+        <thead>
+          <tr className="h-9 border-b border-divider">
+            {table.headers.map((h, i) => (
+              <th key={`${h}-${i}`} scope="col" style={fit.head(i)} className="pr-4 text-hint font-medium whitespace-nowrap text-tertiary">
+                {h}
+              </th>
             ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {table.rows.map((row) => (
+            <tr key={row.key} className="h-11 border-b border-divider">
+              {row.cells.map((cell, i) => (
+                <td key={i} className="pr-4">
+                  <CellView
+                    cell={cell}
+                    write={write}
+                    writePercent={writePercent}
+                    onDrill={onDrill}
+                    first={i === 0}
+                    accent={accent}
+                  />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+        {table.total ? (
+          // The pinned total's cells, laid out but not shown, so a column is as wide as its total too.
+          <tfoot aria-hidden>
+            <tr className="collapse">
+              <TotalCells total={table.total} write={write} writePercent={writePercent} />
+            </tr>
+          </tfoot>
+        ) : null}
+      </table>
+    </div>
   );
 };
+
+const TotalCells: React.FC<{
+  total: NonNullable<Table["total"]>;
+  write: (n: number) => string;
+  writePercent: (n: number) => string;
+}> = ({ total, write, writePercent }) => (
+  <>
+    <td className="pr-4 pl-4">
+      <TruncatedText text={total.label} className="block text-body font-semibold whitespace-nowrap text-primary" />
+    </td>
+    {total.cells.map((cell, i) => (
+      <td key={i} className="pr-4">
+        {cell.kind === "value" ? (
+          <ChartFigure
+            value={cell.value}
+            format={cell.percent ? writePercent : write}
+            className={cn("text-body tabular-nums", i === 0 ? "font-semibold text-primary" : "text-secondary")}
+          />
+        ) : cell.kind === "text" ? (
+          <span className="text-body text-secondary tabular-nums">{cell.text}</span>
+        ) : null}
+      </td>
+    ))}
+  </>
+);
 
 /** The total of a table with several groups: one row on the grey surface, its columns lined up with the table's. */
 export const ReportWindowTotal: React.FC<{ result: ReportResult; chart: BuiltChart; className?: string }> = ({
@@ -407,30 +493,29 @@ export const ReportWindowTotal: React.FC<{ result: ReportResult; chart: BuiltCha
 }) => {
   const table = useWindowTable(result, chart, false);
   const { write, writePercent } = useWriters(result);
+  const shared = React.useContext(SharedColumnsContext);
+  const widths = shared?.widths && table && shared.widths.length === table.headers.length ? shared.widths : null;
   const total = table?.rows.length ? table.total : undefined;
   if (!table || !total) return null;
   return (
-    <div data-slot="report-total" className={cn("overflow-hidden rounded-tint bg-subtle", className)}>
-      <table className="w-full table-fixed border-collapse text-left">
-        <Columns count={table.headers.length} />
+    <div
+      data-slot="report-total"
+      ref={(el) => {
+        if (shared) shared.follower.current = el;
+      }}
+      className={cn("overflow-hidden rounded-tint bg-subtle", className)}
+    >
+      <table className="w-full table-fixed border-collapse text-left" style={widths ? { width: sum(widths) } : undefined}>
+        {widths ? (
+          <colgroup>
+            {widths.map((w, i) => (
+              <col key={i} style={{ width: w }} />
+            ))}
+          </colgroup>
+        ) : null}
         <tbody>
           <tr className="h-11">
-            <td className="pr-4 pl-4">
-              <TruncatedText text={total.label} className="block text-body font-semibold text-primary" />
-            </td>
-            {total.cells.map((cell, i) => (
-              <td key={i} className="pr-4">
-                {cell.kind === "value" ? (
-                  <ChartFigure
-                    value={cell.value}
-                    format={cell.percent ? writePercent : write}
-                    className={cn("text-body tabular-nums", i === 0 ? "font-semibold text-primary" : "text-secondary")}
-                  />
-                ) : cell.kind === "text" ? (
-                  <span className="text-body text-secondary tabular-nums">{cell.text}</span>
-                ) : null}
-              </td>
-            ))}
+            <TotalCells total={total} write={write} writePercent={writePercent} />
           </tr>
         </tbody>
       </table>

@@ -4,7 +4,7 @@ import { FC, FormEvent, useEffect, useState, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/feedback/FormError";
 import { FieldError } from "@/components/desact/field-error";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, } from "@/components/desact/dialog";
+import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Button } from "@/components/desact/button";
 import { ConfirmCancelModal, useConfirmDiscard, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import { Input } from "@/components/desact/input";
@@ -88,9 +88,9 @@ export const RenameDocumentModal: FC<RenameDocumentModalProps> = ({
             </div>
 
             <DialogFooter className="mt-8">
-              <Button type="button" variant="secondary" disabled={isLoading} onClick={discard.requestClose}>
+              <DialogCancel disabled={isLoading} onClick={discard.requestClose}>
                 {tCommon("actions.cancel")}
-              </Button>
+              </DialogCancel>
               <Button
                 type="submit"
                 disabled={isLoading}

@@ -216,6 +216,7 @@ export const ReportShareDialog: React.FC<Props> = ({ reportId: givenId, ready, o
         {note}
         <ShareGranteeField searchKey="REPORT" search={searchGrantees} taken={taken} onPick={add} />
         <ShareGranteeList grantees={rows} loading={shares.isLoading} onRoleChange={changeRole} onRemove={remove} />
+        <OwnAccessNote />
         <SharePreviewNote preview={preview.data} />
       </>
     ) : undefined
@@ -223,6 +224,7 @@ export const ReportShareDialog: React.FC<Props> = ({ reportId: givenId, ready, o
     <>
       {note}
       <ReadyPeople busy={copyReady.isPending} onPick={add} />
+      <OwnAccessNote />
     </>
   ) : undefined;
 
@@ -239,6 +241,12 @@ export const ReportShareDialog: React.FC<Props> = ({ reportId: givenId, ready, o
       confirm={confirming && reportId ? link ?? undefined : undefined}
     />
   );
+};
+
+/** Always there: two readers of one report may see different numbers, and neither is wrong. */
+const OwnAccessNote: React.FC = () => {
+  const t = useTranslations("reports.share");
+  return <p data-test="share-own-access" className="mt-2 text-label font-normal text-tertiary">{t("ownAccess")}</p>;
 };
 
 /** The people half before the copy exists: the field, and the reader alone as its owner-to-be. */

@@ -182,7 +182,7 @@ None blocks this.
 
 ## Documents — drag a file into a folder; a new folder while uploading
 
-Added 2026-12-08 — approved by Ulia (frames D1–D4). Built on the existing documents-tab screens (upload M3, move T06, list V2). Full description: `handoffs/2026-12-08-answers-and-documents/FIXES-documents.md`.
+Added 2026-12-08 — approved by Ulia (frames D1–D4). Built on the existing documents-tab screens (upload M3, move T06, list V2).
 
 ### States
 | State | Frame |

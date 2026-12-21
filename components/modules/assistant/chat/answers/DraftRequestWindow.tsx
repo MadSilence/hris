@@ -34,6 +34,8 @@ export const DraftRequestWindow: React.FC<{
         assignmentId: draft.assignmentId,
         startPart: draft.startPart,
         endPart: draft.endPart,
+        fromHour: draft.fromHour,
+        toHour: draft.toHour,
         reason: draft.reason,
       }}
       onSentAction={onSent}

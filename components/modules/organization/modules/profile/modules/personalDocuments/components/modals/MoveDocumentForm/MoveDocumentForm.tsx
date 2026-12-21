@@ -4,7 +4,7 @@ import { FC, FormEvent, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { FolderAddIcon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
-import { DialogFooter } from "@/components/desact/dialog";
+import { DialogCancel, DialogFooter } from "@/components/desact/dialog";
 import { Icon } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
 import { FolderGlyph } from "../../PersonalDocumentsFolderCard/PersonalDocumentsFolderCard";
@@ -118,9 +118,9 @@ export const MoveDocumentForm: FC<MoveDocumentFormProps> = ({
           </Button>
         ) : <span />}
         <div className="flex gap-2">
-          <Button type="button" variant="secondary" onClick={onCancelAction}>
+          <DialogCancel type="button" variant="secondary" onClick={onCancelAction}>
             {tCommon("actions.cancel")}
-          </Button>
+          </DialogCancel>
           <Button type="submit" loading={isLoading}>
             {t("documents.moveDocument.moveHere")}
           </Button>

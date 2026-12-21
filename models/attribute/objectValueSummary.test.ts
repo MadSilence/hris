@@ -1,5 +1,5 @@
 import { AttributeType } from "@/models/attribute/AttributeType";
-import { isMaskedValue, objectValueSummary } from "@/models/attribute/objectValueSummary";
+import { objectValueSummary } from "@/models/attribute/objectValueSummary";
 import type { useTranslations } from "next-intl";
 import { translatorFor } from "@/test/nextIntl";
 
@@ -34,13 +34,5 @@ describe("objectValueSummary", () => {
 
   it("is empty for no value", () => {
     expect(objectValueSummary(t, AttributeType.ADDRESS, null)).toBe("");
-  });
-});
-
-describe("isMaskedValue", () => {
-  it("recognises the bare mask and the mask with a tail", () => {
-    expect(isMaskedValue("••••")).toBe(true);
-    expect(isMaskedValue("•••• 1234")).toBe(true);
-    expect(isMaskedValue("secret")).toBe(false);
   });
 });

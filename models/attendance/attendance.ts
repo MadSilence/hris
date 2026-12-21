@@ -142,6 +142,8 @@ export type AttendanceReportRow = {
   remindedToday?: boolean;
   /** Their live teams, for grouping; someone in two is under each. */
   teams?: { id: string; name: string }[];
+  /** Their live department, for grouping; null when they have none or the reader may not read the field. */
+  department?: { id: string; name: string } | null;
 };
 
 export type AttendanceReportPage = {
@@ -188,7 +190,7 @@ export type AttendanceViewPayload = {
   tab?: "hours" | "missing";
   q?: string;
   filters?: FilterDTO[];
-  group?: "none" | "team";
+  group?: "none" | "team" | "department";
 };
 
 export type AttendanceView = {

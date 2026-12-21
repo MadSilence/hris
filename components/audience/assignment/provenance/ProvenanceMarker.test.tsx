@@ -12,11 +12,11 @@ jest.mock("@/components/modules/automations/actions/automationActions");
 jest.mock("@/lib/errors/errorToast", () => ({ showError: jest.fn(), showSuccess: jest.fn() }));
 
 const fromRule: AssignmentProvenance = {
-  assignableType: "PUBLIC_HOLIDAY_CALENDAR",
-  assignableId: "cal-de",
-  assignableName: "Germany 2026",
+  assignableType: "TEAM",
+  assignableId: "team-1",
+  assignableName: "Platform",
   origin: "RULE",
-  rule: { id: "r1", name: "Berlin office calendar" },
+  rule: { id: "r1", name: "Engineers join Platform" },
   since: "2026-06-01T08:00:00Z",
   overriddenRule: null,
 };
@@ -34,15 +34,15 @@ const handOverride: AssignmentProvenance = {
 const renderMarker = (props: Partial<React.ComponentProps<typeof ProvenanceMarker>>) =>
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { mutations: { retry: false } } })}>
-      <ProvenanceMarker userId="u1" fieldId="sys:calendar" provenance={[fromRule, handOverride]} canEdit {...props} />
+      <ProvenanceMarker userId="u1" fieldId="sys:team" provenance={[fromRule, handOverride]} canEdit {...props} />
     </QueryClientProvider>,
   );
 
 describe("ProvenanceMarker", () => {
   it("names the rule a value came from", () => {
-    renderMarker({ fieldId: "sys:calendar", canEdit: false });
+    renderMarker({ fieldId: "sys:team", canEdit: false });
 
-    expect(screen.getByTestId("provenance-sys:calendar")).toHaveTextContent("From rule: Berlin office calendar");
+    expect(screen.getByTestId("provenance-sys:team")).toHaveTextContent("From rule: Engineers join Platform");
   });
 
   it("draws nothing for a plain hand value", () => {
@@ -70,48 +70,20 @@ describe("ProvenanceMarker", () => {
 
     await waitFor(() => expect(onReturned).toHaveBeenCalled());
     expect(returnToRuleAction).toHaveBeenCalledWith({ userId: "u1", assignableType: "OFFICE", assignableId: null });
-    expect(showSuccess).toHaveBeenCalledWith("Returned to the rule “Sales sit in Berlin”.");
+    expect(showSuccess).toHaveBeenCalledWith("Returned to the rule “Sales sit in Berlin”");
   });
 
-  it("names the place a holiday calendar is inherited from", () => {
+  it("draws nothing on the holiday calendar — where it comes from is the field's own to say", () => {
     renderMarker({
       fieldId: "sys:calendar",
-      canEdit: false,
-      provenance: [{
-        ...fromRule,
-        rule: { id: "r3", name: "Holiday calendar · Office Berlin → Germany 2026" },
-        source: { kind: "OFFICE", refId: "berlin", name: "Berlin", calendarId: "cal-de", calendarName: "Germany 2026" },
-      }],
+      provenance: [
+        { ...fromRule, assignableType: "PUBLIC_HOLIDAY_CALENDAR", assignableId: "cal-de", assignableName: "Germany 2026" },
+        { ...handOverride, assignableType: "PUBLIC_HOLIDAY_CALENDAR", assignableId: "cal-ie", assignableName: "Ireland 2026" },
+      ],
     });
 
-    expect(screen.getByTestId("provenance-sys:calendar")).toHaveTextContent("From office: Berlin");
-  });
-
-  it("offers Return to rule for an own calendar that holds off the inherited one, to an editor only", async () => {
-    (returnToRuleAction as jest.Mock).mockResolvedValue({ status: ActionStatus.SUCCESS, data: [] });
-    const own: AssignmentProvenance = {
-      assignableType: "PUBLIC_HOLIDAY_CALENDAR",
-      assignableId: "cal-ie",
-      assignableName: "Ireland 2026",
-      origin: "HAND",
-      rule: null,
-      since: null,
-      overriddenRule: { id: "r3", name: "Holiday calendar · Office Berlin → Germany 2026" },
-      overriddenSource: { kind: "OFFICE", refId: "berlin", name: "Berlin", calendarId: "cal-de", calendarName: "Germany 2026" },
-    };
-    const { unmount } = renderMarker({ fieldId: "sys:calendar", canEdit: false, provenance: [own] });
     expect(screen.queryByTestId("provenance-sys:calendar")).not.toBeInTheDocument();
-    unmount();
-
-    renderMarker({ fieldId: "sys:calendar", canEdit: true, provenance: [own] });
-    expect(screen.getByTestId("provenance-sys:calendar"))
-      .toHaveTextContent("Set by hand, in place of Germany 2026 from office: Berlin.");
-    fireEvent.click(screen.getByRole("button", { name: "Return to rule" }));
-
-    await waitFor(() => expect(returnToRuleAction).toHaveBeenCalledWith({
-      userId: "u1", assignableType: "PUBLIC_HOLIDAY_CALENDAR", assignableId: null,
-    }));
-    await waitFor(() => expect(showSuccess).toHaveBeenCalledWith("Returned to Germany 2026 from office: Berlin."));
+    expect(screen.queryByRole("button", { name: "Return to rule" })).not.toBeInTheDocument();
   });
 
   it("shows a refusal on the card", async () => {

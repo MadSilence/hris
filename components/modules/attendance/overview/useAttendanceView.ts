@@ -5,7 +5,10 @@ import { useUrlState } from "@/components/utils/useUrlState/useUrlState";
 import type { FilterDTO } from "@/models/user/fields";
 
 export type AttendanceTab = "hours" | "missing";
-export type AttendanceGroup = "none" | "team";
+export type AttendanceGroup = "none" | "team" | "department";
+
+const readGroup = (raw: string | null): AttendanceGroup =>
+  raw === "team" || raw === "department" ? raw : "none";
 
 /**
  * What the Attendance page is looking at — tab, a day of the pay period, search, filters, grouping, the saved view —
@@ -40,7 +43,7 @@ export const viewFromParams = (params: URLSearchParams): AttendanceView => {
     date: date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null,
     query: params.get("q") ?? "",
     filters: readFilters(params.get("filters")),
-    group: params.get("group") === "team" ? "team" : "none",
+    group: readGroup(params.get("group")),
     view: params.get("view"),
     search: params.toString(),
   };

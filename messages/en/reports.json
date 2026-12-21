@@ -315,6 +315,18 @@
           "what": "How much of the working time people were away.",
           "how": "Days away, divided by the days people were meant to work in this period."
         },
+        "paid_days": {
+          "what": "Work days people were away and paid.",
+          "how": "Approved time off in this period under a policy marked as paid, in work days."
+        },
+        "unpaid_days": {
+          "what": "Work days people were away without pay.",
+          "how": "Approved time off in this period under a policy marked as unpaid, in work days."
+        },
+        "unpaid_hours": {
+          "what": "The same as unpaid days, for time off counted in hours.",
+          "how": "Approved time off in this period under an unpaid policy kept in hours."
+        },
         "sick_days": {
           "what": "Work days people were off sick.",
           "how": "Approved sick leave in this period, in work days."
@@ -457,6 +469,7 @@
   },
   "share": {
     "readyCopy": "You share your own copy. The ready report stays as it is.",
+    "ownAccess": "Each reader’s numbers count only the people they can see.",
     "seesLess": "{name} will see the numbers, not who is behind them."
   }
 }

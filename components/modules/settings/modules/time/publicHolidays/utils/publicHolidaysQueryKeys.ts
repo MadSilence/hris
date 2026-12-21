@@ -63,6 +63,12 @@ export const getPublicHolidayOverridesQueryKey = (calendarId: string, year?: num
   ...(year ? [year] : []),
 ];
 
+/** What deleting a calendar takes with it. Outside the module's key: a write must not refetch it for a calendar just deleted. */
+export const getPublicHolidayCalendarDeleteImpactQueryKey = (calendarId: string | null) => [
+  "PUBLIC_HOLIDAY_CALENDAR_DELETE_IMPACT",
+  calendarId,
+];
+
 /**
  * The Holiday Calendar field of an office, a legal entity or the company default. Under the module's key,
  * so a change to a calendar refreshes the field's name with it.

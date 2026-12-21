@@ -46,6 +46,8 @@ const KNOWN = [
   "leaveDays",
   "processName",
   "processType",
+  "holidayName",
+  "holidayDate",
   "document",
 ] as const;
 type Known = (typeof KNOWN)[number];

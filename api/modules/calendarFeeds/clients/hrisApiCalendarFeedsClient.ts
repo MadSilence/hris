@@ -15,10 +15,6 @@ export class HrisApiCalendarFeedsClient {
   public async rotate(kind: CalendarFeedKind, calendarId?: string | null): Promise<CalendarFeedDTO> {
     return hrisApiClient.post<CalendarFeedDTO>(`${this.BASE_PATH}/rotate?${query(kind, calendarId)}`);
   }
-
-  public async revoke(kind: CalendarFeedKind, calendarId?: string | null): Promise<void> {
-    return hrisApiClient.post<void>(`${this.BASE_PATH}/revoke?${query(kind, calendarId)}`);
-  }
 }
 
 const query = (kind: CalendarFeedKind, calendarId?: string | null) => {

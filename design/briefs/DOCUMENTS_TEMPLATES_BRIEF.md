@@ -1,7 +1,7 @@
 # Brief: Documents — templates written in noddo
 
 **From the owner's side, 2026-11-18. Input for drawing, not a spec.** This is the Templates round the documents
-handoff of 2026-11-17 left out (`handoffs/2026-11-17-documents/README.md`, "Scope"). Each screen is drawn into
+handoff of 2026-11-17 left out (its "Scope"). Each screen is drawn into
 `screens/<name>/spec.md` by `../HANDOFF.md` and built only when its spec says `status: ready`.
 
 How to read it:
@@ -175,7 +175,7 @@ their own document and signing.
 
 ## 8 · The AI in templates
 
-Per the AI rules (`handoffs/2026-11-17-documents/PRODUCT-RULES.md` § "noddo AI"): one AI, one history; a feature may
+Per the AI rules (`ASSISTANT.md` § 2): one AI, one history; a feature may
 keep its own window and its own actions. It arrives with the assistant (week 6 of the finalization), but the editor is
 drawn with room for it now.
 

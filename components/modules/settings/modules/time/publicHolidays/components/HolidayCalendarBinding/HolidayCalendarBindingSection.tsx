@@ -26,7 +26,7 @@ type Props = {
 
 /** Who may change the field: assigning calendars, and editing the place itself (Java checks both). */
 const writeChecks = (kind: HolidayCalendarBindingKind): AccessCheck[] => {
-  const checks: AccessCheck[] = [{ resource: "ORG.PUBLIC_HOLIDAY_CALENDAR", action: "MANAGE" }];
+  const checks: AccessCheck[] = [{ resource: "ORG.PUBLIC_HOLIDAY_CALENDAR", action: "EDIT" }];
   if (kind === "OFFICE") checks.push({ resource: "ORG.OFFICE", action: "EDIT" });
   if (kind === "LEGAL_ENTITY") checks.push({ resource: "ORG.LEGAL_ENTITY", action: "EDIT" });
   return checks;

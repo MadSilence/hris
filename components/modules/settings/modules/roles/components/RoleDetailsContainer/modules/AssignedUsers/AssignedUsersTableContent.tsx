@@ -24,6 +24,8 @@ export interface AssignedUsersTableContentProps {
   onLoadMore?: () => void;
   onRemoveUser: (userId: string) => Promise<unknown> | void;
   disableRemove?: boolean;
+  /** Why removing is off; the default role's reason when not given. */
+  disableRemoveReason?: string;
   /** Removing yourself from it ends your own session, and the dialog says so. */
   isSystemOwnerRole?: boolean;
   emptyText?: string;
@@ -42,6 +44,7 @@ export default function AssignedUsersTableContent({
   onLoadMore,
   onRemoveUser,
   disableRemove = false,
+  disableRemoveReason,
   isSystemOwnerRole = false,
   emptyText,
 }: AssignedUsersTableContentProps) {
@@ -114,7 +117,7 @@ export default function AssignedUsersTableContent({
                           className="text-danger-text"
                           aria-label={t("roles.assigned.removeUser")}
                           disabled
-                          title={t("roles.assigned.defaultCannotRemove")}
+                          title={disableRemoveReason ?? t("roles.assigned.defaultCannotRemove")}
                           onClick={(e) => e.stopPropagation()}
                         >
                           <Icon icon={Cancel01Icon} size="sm" />

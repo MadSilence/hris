@@ -104,6 +104,8 @@ export const defaultIconFor = (trigger: TriggerSpec | null | undefined): Automat
       return trigger.event === "PROCESS_COMPLETED" ? "task" : "sun";
     case "SCHEDULE":
       return "bell";
+    case "PUBLIC_HOLIDAY":
+      return "sun";
   }
 };
 
@@ -116,7 +118,7 @@ const drawingOf = (code: string | null | undefined): IconSvgElement | null => {
 
 /** The icon before a "Starts when" line: a date, a schedule, or an event. */
 export const triggerLineIcon = (trigger: TriggerSpec | null | undefined): IconSvgElement => {
-  if (trigger?.type === "DATE_OFFSET") return Calendar03Icon;
+  if (trigger?.type === "DATE_OFFSET" || trigger?.type === "PUBLIC_HOLIDAY") return Calendar03Icon;
   if (trigger?.type === "SCHEDULE") return Clock01Icon;
   return FlashIcon;
 };

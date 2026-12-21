@@ -6,7 +6,13 @@ import { setNestedObjectValues, useFormik } from "formik";
 import * as yup from "yup";
 import { useTranslations } from "next-intl";
 import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+  Dialog,
+  DialogCancel,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/desact/dialog";
 import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
@@ -43,13 +49,15 @@ export const passwordChangeNavigation = {
 type Props = {
   open: boolean;
   onCloseAction: () => void;
+  /** Given only while another way in remains; offers *Remove password* in the footer. */
+  onRemovePasswordAction?: () => void;
 };
 
 /**
  * The signed-in person changes their own password. Success signs them out: the backend ends every session, this one
  * included, so the cookies are cleared and a full navigation lands them on the sign-in screen with a line saying why.
  */
-export function ChangePasswordModal({ open, onCloseAction }: Props) {
+export function ChangePasswordModal({ open, onCloseAction, onRemovePasswordAction }: Props) {
   const t = useTranslations("auth");
   const tCommon = useTranslations("common");
   const changePasswordSchema = React.useMemo(() => buildChangePasswordSchema(t), [t]);
@@ -161,10 +169,16 @@ export function ChangePasswordModal({ open, onCloseAction }: Props) {
               <FormError message={error} />
             </div>
 
-            <DialogFooter>
-              <Button type="button" variant="secondary" onClick={requestClose} disabled={busy}>
+            <DialogFooter className="sm:items-center">
+              {onRemovePasswordAction && (
+                <Button type="button" variant="link" onClick={onRemovePasswordAction} disabled={busy}
+                        className="text-label sm:mr-auto">
+                  {t("changePassword.removePassword")}
+                </Button>
+              )}
+              <DialogCancel onClick={requestClose} disabled={busy}>
                 {tCommon("actions.cancel")}
-              </Button>
+              </DialogCancel>
               <Button type="submit" disabled={busy}>
                 {busy ? t("changePassword.submitting") : t("changePassword.submit")}
               </Button>

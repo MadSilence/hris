@@ -5,6 +5,7 @@ import { FormError } from "@/components/feedback/FormError";
 
 import {
   Dialog,
+  DialogCancel,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -104,9 +105,9 @@ export function MovePersonModal({
         </div>
 
         <DialogFooter>
-          <Button type="button" variant="secondary" onClick={onClose} disabled={isPending}>
+          <DialogCancel onClick={onClose} disabled={isPending}>
             {tCommon("actions.cancel")}
-          </Button>
+          </DialogCancel>
           <Button type="button" onClick={onConfirm} disabled={isPending} loading={isPending} loadingLabel={tCommon("actions.saving")}>
             {isRemoval ? tCommon("actions.remove") : tCommon("actions.confirm")}
           </Button>

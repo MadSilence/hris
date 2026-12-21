@@ -13,6 +13,12 @@ export class PublicHolidayCalendarsRoutes {
     return Response.json(data);
   }
 
+  /** What deleting the calendar takes with it — read before the dialog offers Delete. */
+  public async getDeleteImpact(_req: Request, id: string) {
+    const data = await hrisPublicHolidayCalendarsService.getDeleteImpact(id);
+    return Response.json(data);
+  }
+
   public async exportCalendars(req: Request) {
     const backendResponse = await hrisPublicHolidayCalendarsService.exportCalendars(formatOf(req));
     return streamBinary(backendResponse);

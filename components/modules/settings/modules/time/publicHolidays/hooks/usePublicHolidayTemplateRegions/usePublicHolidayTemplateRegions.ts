@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import {
-  assertPublicHolidayId,
   getPublicHolidayTemplateRegionsQueryKey
 } from "@/components/modules/settings/modules/time/publicHolidays/utils";
 import {
@@ -24,10 +23,7 @@ export const usePublicHolidayTemplateRegions = ({
 }: UsePublicHolidayTemplateRegionsArgs) => {
   return useQuery({
     queryKey: getPublicHolidayTemplateRegionsQueryKey(templateId, year),
-    queryFn: () => {
-      assertPublicHolidayId(templateId, "templateId");
-      return publicHolidayTemplatesService.regions(templateId, year);
-    },
+    queryFn: () => publicHolidayTemplatesService.regions(templateId, year),
     enabled: Boolean(enabled && templateId && templateId !== "undefined"),
   });
 };

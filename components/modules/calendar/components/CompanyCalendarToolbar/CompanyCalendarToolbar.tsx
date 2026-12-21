@@ -12,6 +12,7 @@ import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import type { CompanyCalendarGrouping } from "@/models/calendar";
 import { GroupControl, filterChipsShown } from "@/components/ui/Grouping";
 import type { BoardScale } from "@/components/modules/calendar/lib/boardGeometry";
+import { MY_TEAM_FILTER, splitMyTeam } from "@/components/modules/calendar/lib/myTeam";
 
 /**
  * The person of `?person=` as a condition: "Person **Rūta Jonaitė**", the name read the way a "Manager" filter
@@ -20,7 +21,28 @@ import type { BoardScale } from "@/components/modules/calendar/lib/boardGeometry
 export const usePersonField = (): AudienceField => {
   const t = useTranslations("calendar");
   return useMemo<AudienceField>(
-    () => ({ key: "person", label: t("toolbar.person"), operators: ["eq"], valueSource: "people", group: "System" }),
+    () => ({
+      key: "person",
+      label: t("toolbar.person"),
+      operators: ["eq"],
+      valueSource: "people",
+      group: "System",
+    }),
+    [t],
+  );
+};
+
+/** "My team" as a condition: a chip of its own, outside the filter builder, which has no field for it. */
+export const useMyTeamField = (): AudienceField => {
+  const t = useTranslations("calendar");
+  return useMemo<AudienceField>(
+    () => ({
+      key: MY_TEAM_FILTER.field,
+      label: t("views.myTeam"),
+      operators: ["eq"],
+      valueSource: "freeText",
+      group: "System",
+    }),
     [t],
   );
 };
@@ -29,8 +51,13 @@ export const usePersonField = (): AudienceField => {
  * How many filter chips the toolbar shows before "+N more": one, so the toolbar keeps to one line, and a picked Group
  * pill or the person's chip takes it.
  */
-export const calendarChipsShown = ({ grouped, person }: { grouped: boolean; person: boolean }): number =>
-  filterChipsShown(1, { grouped, person });
+export const calendarChipsShown = ({
+  grouped,
+  person,
+}: {
+  grouped: boolean;
+  person: boolean;
+}): number => filterChipsShown(1, { grouped, person });
 
 type Props = {
   query: string;
@@ -53,6 +80,8 @@ type Props = {
   scale: BoardScale;
   onScaleChange: (next: BoardScale) => void;
   onToday: () => void;
+  /** Opens the list of everybody's requests; absent for a reader who sees only their own. */
+  onRequests?: () => void;
 };
 
 /**
@@ -73,24 +102,46 @@ export const CompanyCalendarToolbar: FC<Props> = ({
   scale,
   onScaleChange,
   onToday,
+  onRequests,
 }) => {
   const t = useTranslations("calendar");
   const tAccess = useTranslations("access");
   const tCommon = useTranslations("common");
   const personField = usePersonField();
+  const myTeamField = useMyTeamField();
+  const { myTeam, rest } = splitMyTeam(filters);
 
   return (
     <div className="flex flex-none flex-wrap items-center gap-2">
-      <SearchBox searchIn="people" size="md" fullWidth className="w-[260px]" value={query} onChange={onQueryChange} />
+      <SearchBox
+        searchIn="people"
+        size="md"
+        fullWidth
+        className="w-[260px]"
+        value={query}
+        onChange={onQueryChange}
+      />
 
       {/* The people table's filter builder and DSL. Field access is enforced under the seam: filtering on a field you
           cannot read is a way of reading it. */}
       <FilterPopover
         fields={fields ?? []}
-        value={filters}
-        onChange={onFiltersChange}
-        chipsShown={calendarChipsShown({ grouped: grouping !== null, person: person !== null })}
+        value={rest}
+        onChange={(next) => onFiltersChange(myTeam ? [MY_TEAM_FILTER, ...next] : next)}
+        chipsShown={calendarChipsShown({
+          grouped: grouping !== null,
+          person: person !== null || myTeam,
+        })}
       />
+
+      {myTeam ? (
+        <AppliedFilterChip
+          filter={MY_TEAM_FILTER}
+          field={myTeamField}
+          dto={null}
+          onRemove={() => onFiltersChange(rest)}
+        />
+      ) : null}
 
       {person ? (
         <>
@@ -112,6 +163,12 @@ export const CompanyCalendarToolbar: FC<Props> = ({
 
       {groupingOptions.length > 0 || grouping !== null ? (
         <GroupControl grouping={grouping} options={groupingOptions} onChange={onGroupingChange} />
+      ) : null}
+
+      {onRequests ? (
+        <Button type="button" variant="secondary" size="sm" onClick={onRequests}>
+          {t("toolbar.requests")}
+        </Button>
       ) : null}
 
       <Button type="button" variant="secondary" size="sm" onClick={onToday}>

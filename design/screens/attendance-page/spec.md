@@ -107,7 +107,7 @@ Everything measured per element with its token in `measurements/attendance-page/
 
 ## Decided with the owners
 
-The package's tasks and product-wide rules are in `design/handoffs/2026-12-10-attendance/` (`TASKS-attendance.md`, `PRODUCT-WIDE.md`). These answers win over the frames; the questions back are `QUESTIONS.md` Q-77.
+These answers win over the frames; the questions back are `QUESTIONS.md` Q-77.
 
 - **The period is the company's pay period**, from a first day the company sets (1st by default); the stepper steps period by period. Until a company sets another day it reads "1 Dec – 31 Dec". The custom range of the old page goes.
 - **Only tracked people can have missing days** — those with a personal work schedule. *Missing hours*, its count, Remind and Remind all follow that rule.

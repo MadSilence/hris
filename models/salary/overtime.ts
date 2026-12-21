@@ -22,9 +22,20 @@ export type PersonOvertime = {
   currency: string | null;
   company: OvertimeTerms;
   own: OvertimeTerms | null;
+  /** What applies today. */
   effective: OvertimeTerms;
   followsCompany: boolean;
+  /** The first day a change may start — no closed pay period covers it; null while none is closed. */
+  earliestFrom: string | null;
+  /** The next change not in force yet; null without one. */
+  planned: OvertimePlan | null;
 };
+
+/** Terms that start on a later day: the person's own, or the company's rule while they follow it. */
+export type OvertimePlan = { from: string; terms: OvertimeTerms; ofCompany: boolean };
+
+/** A write: the terms, and the day they start from. Whatever was planned for that day or later is replaced. */
+export type OvertimeChange = { terms: OvertimeTerms; from: string };
 
 /** The terms as the Payroll card's Edit holds them: numbers as typed. */
 export type OvertimeDraft = {

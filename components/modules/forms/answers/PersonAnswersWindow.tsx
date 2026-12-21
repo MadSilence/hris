@@ -1,8 +1,9 @@
 "use client";
 
+import { PersonName } from "@/components/ui/PersonName";
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { ArrowLeft01Icon, ArrowRight01Icon, CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
+import { ArrowLeft01Icon, ArrowRight01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/desact/dialog";
 import { Icon } from "@/components/desact/icon";
@@ -11,14 +12,18 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { PersonAvatar } from "@/components/modules/automations/shared";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useShortDates } from "@/lib/date";
-import type { PersonAnswers } from "@/models/forms";
+import type { FormLook, PersonAnswers } from "@/models/forms";
+import { FormIconTile } from "../shared";
 import { AnswerValue } from "./AnswerValue";
 
 export type Pager = { index: number; count: number; onPrevious: () => void; onNext: () => void };
+/** The form the answers are to, when the window is opened from a person rather than from the form. */
+export type AnsweredForm = { name: string; look: FormLook };
 
 /**
  * One person's answers in a centred window: the Answers page's (with a pager through everyone who answered) and the
- * profile's (without). Never for an anonymous sending — the server refuses it.
+ * profile's (without). Opened from a profile the person is already known, so the header names the form instead.
+ * Never for an anonymous sending — the server refuses it.
  */
 export const PersonAnswersWindow: React.FC<{
   open: boolean;
@@ -31,7 +36,8 @@ export const PersonAnswersWindow: React.FC<{
   /** The window's title while the person is not known yet, and its name for a screen reader. */
   title: string;
   pager?: Pager;
-}> = ({ open, onOpenChange, data, isLoading, error, onRetry, sendingId, title, pager }) => {
+  form?: AnsweredForm;
+}> = ({ open, onOpenChange, data, isLoading, error, onRetry, sendingId, title, pager, form }) => {
   const t = useTranslations("formsAnswers");
   const tPeople = useTranslations("formsAnswers.answers.people");
   const dates = useShortDates();
@@ -42,17 +48,38 @@ export const PersonAnswersWindow: React.FC<{
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[calc(100vh-2rem)] flex-col gap-0 overflow-hidden rounded-simple-dialog p-0 sm:max-w-[640px]">
-        <div className="flex items-center gap-4 bg-accent-subtle px-8 pt-7 pb-6 pr-14">
-          {isLoading ? (
-            <Skeleton className="size-12 rounded-pill" />
-          ) : (
-            <PersonAvatar name={name} avatarUrl={person?.avatarUrl} size={48} ring className="ring-[3px]" />
-          )}
-          <div className="flex min-w-0 flex-col">
-            <DialogTitle className="truncate text-dialog-title">{name}</DialogTitle>
-            <DialogDescription className={subtitle ? "truncate text-label text-secondary" : "sr-only"}>{subtitle || title}</DialogDescription>
+        {form ? (
+          <div className="flex items-center gap-4 bg-accent-subtle px-8 pt-7 pb-6 pr-14">
+            <FormIconTile colour={form.look.colour} icon={form.look.icon} className="size-10" />
+            <div className="flex min-w-0 flex-col">
+              <DialogTitle className="truncate text-dialog-title" title={form.name}>
+                {form.name}
+              </DialogTitle>
+              {data ? (
+                <DialogDescription className="truncate text-label font-normal text-tertiary">{name}</DialogDescription>
+              ) : (
+                <>
+                  <Skeleton className="mt-1 h-4 w-32" />
+                  <DialogDescription className="sr-only">{form.name}</DialogDescription>
+                </>
+              )}
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="flex items-center gap-4 bg-accent-subtle px-8 pt-7 pb-6 pr-14">
+            {isLoading ? (
+              <Skeleton className="size-12 rounded-pill" />
+            ) : (
+              <PersonAvatar name={name} avatarUrl={person?.avatarUrl} size={48} ring className="ring-[3px]" />
+            )}
+            <div className="flex min-w-0 flex-col">
+              <DialogTitle className="truncate text-dialog-title">
+                <PersonName id={person?.id} name={name} />
+              </DialogTitle>
+              <DialogDescription className={subtitle ? "truncate text-label text-secondary" : "sr-only"}>{subtitle || title}</DialogDescription>
+            </div>
+          </div>
+        )}
 
         <div className="flex flex-1 flex-col gap-8 overflow-y-auto px-8 pt-8 pb-9">
           {error ? (
@@ -79,7 +106,7 @@ export const PersonAnswersWindow: React.FC<{
             {data?.answeredAt && (
               <StatusBadge
                 status="approved"
-                icon={CheckmarkCircle02Icon}
+                icon={Tick02Icon}
                 label={t("answers.person.answeredOn", { date: dates.date(data.answeredAt, { weekday: true }) })}
               />
             )}

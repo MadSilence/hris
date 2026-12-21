@@ -8,7 +8,7 @@ import { Baby01Icon, BeachIcon, Stethoscope02Icon, Tag01Icon, UnavailableIcon } 
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
 
 import { Button } from "@/components/desact/button";
-import { DialogFooter } from "@/components/desact/dialog";
+import { DialogCancel, DialogFooter } from "@/components/desact/dialog";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
 import { Badge } from "@/components/desact/badge";
@@ -208,9 +208,9 @@ export const LeaveTypeForm: FC<Props> = ({
       </div>
 
       <DialogFooter className="border-t border-divider bg-card px-6 py-4">
-        <Button type="button" variant="secondary" disabled={isLoading} onClick={onCancelAction}>
+        <DialogCancel type="button" variant="secondary" disabled={isLoading} onClick={onCancelAction}>
           {tCommon("actions.cancel")}
-        </Button>
+        </DialogCancel>
         <Button type="submit" disabled={isLoading}>
           {submitLabel}
         </Button>

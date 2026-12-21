@@ -23,7 +23,7 @@ jest.mock("@/components/modules/lifecycle/actions/lifecycleActions", () => ({
 const showSuccess = jest.fn();
 jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: (m: string) => showSuccess(m), showActionError: jest.fn() }));
 
-const used = aTemplateSummary({ id: "used", name: "Standard onboarding", ongoingCount: 2, deletable: false });
+const used = aTemplateSummary({ id: "used", name: "Onboarding essentials", ongoingCount: 2, deletable: false });
 const unused = aTemplateSummary({ id: "fresh", name: "Engineer onboarding", ongoingCount: 0, finishedCount: 0, deletable: true });
 const query = (data: TemplateSummary[]) => ({ data, isLoading: false, error: null, refetch: jest.fn() });
 
@@ -63,7 +63,7 @@ describe("the template menu", () => {
   it("shows the used template's menu without Delete, and the unused one's with it", () => {
     render(<TemplatesTab templates={query([used, unused])} />);
 
-    const usedMenu = openMenuOf("Standard onboarding");
+    const usedMenu = openMenuOf("Onboarding essentials");
     expect(within(usedMenu).getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Edit", "Duplicate", "Archive"]);
 
     const unusedMenu = openMenuOf("Engineer onboarding");
@@ -73,9 +73,9 @@ describe("the template menu", () => {
   it("asks before archiving, naming the processes that carry on", async () => {
     archive.mockResolvedValue({ status: ActionStatus.SUCCESS });
     render(<TemplatesTab templates={query([used])} />);
-    fireEvent.click(within(openMenuOf("Standard onboarding")).getByRole("menuitem", { name: "Archive" }));
+    fireEvent.click(within(openMenuOf("Onboarding essentials")).getByRole("menuitem", { name: "Archive" }));
 
-    expect(screen.getByText("Archive Standard onboarding?")).toBeInTheDocument();
+    expect(screen.getByText("Archive Onboarding essentials?")).toBeInTheDocument();
     expect(screen.getByText(/The 2 processes that use it carry on as they are\./)).toBeInTheDocument();
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Archive" }));
@@ -87,7 +87,7 @@ describe("the template menu", () => {
     duplicate.mockResolvedValue({ status: ActionStatus.SUCCESS, data: { id: "copy" } });
     render(<TemplatesTab templates={query([used])} />);
     await act(async () => {
-      fireEvent.click(within(openMenuOf("Standard onboarding")).getByRole("menuitem", { name: "Duplicate" }));
+      fireEvent.click(within(openMenuOf("Onboarding essentials")).getByRole("menuitem", { name: "Duplicate" }));
     });
 
     expect(showSuccess).toHaveBeenCalledWith("Template duplicated");
@@ -98,7 +98,7 @@ describe("the template menu", () => {
     render(<TemplatesTab templates={query([used, aTemplateSummary({ id: "old", name: "Onboarding 2025", archivedAt: "2026-11-02T10:00:00Z", ongoingCount: 0, finishedCount: 9 })])} />);
     fireEvent.click(screen.getByRole("button", { name: /Archived/ }));
 
-    expect(screen.queryByText("Standard onboarding")).not.toBeInTheDocument();
+    expect(screen.queryByText("Onboarding essentials")).not.toBeInTheDocument();
     expect(screen.getByText("Used in 9 finished")).toBeInTheDocument();
     expect(within(openMenuOf("Onboarding 2025")).getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Unarchive", "Duplicate"]);
   });

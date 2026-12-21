@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 
 import type { AutomationDefinition, AutomationProblem, StepSpec } from "@/models/automations";
 import { automationCatalogFixture, definitionFixture } from "@/test/fixtures/automationCatalog";
-import { StepFields } from "./StepFields";
+import { StepFields, placeholdersOf } from "./StepFields";
 
 jest.mock("@/components/modules/automations/settings/conditions/chrome", () => jest.requireActual("@/test/automationPickersMock"));
 jest.mock("@/components/ui/SearchableSelect", () => jest.requireActual("@/test/searchableSelectMock"));
@@ -262,5 +262,12 @@ describe("StepFields", () => {
       { problems: [{ stepId: "s1", field: "assignee", code: "AU00004", message: "choose who approves" }] },
     );
     expect(screen.getByRole("alert")).toHaveTextContent("Choose who approves, like “Their manager”.");
+  });
+
+  it("offers a holiday's name and date only after a holiday trigger", () => {
+    const catalog = automationCatalogFixture();
+    const holiday = placeholdersOf(definitionFixture({ trigger: { type: "PUBLIC_HOLIDAY", days: 5, direction: "BEFORE" } }), catalog);
+    expect(holiday).toEqual(expect.arrayContaining(["holidayName", "holidayDate"]));
+    expect(placeholdersOf(definitionFixture(), catalog)).not.toContain("holidayName");
   });
 });

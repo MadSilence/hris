@@ -113,7 +113,7 @@ Every string in the frames, including example data, is in `words.md`.
 - **`WidgetGrid`**: a 4-column dense grid with three cell sizes. In edit mode it adds handles, size tags and remove (`home-edit`).
 
 ## Open questions
-- Q-3 (how the layout with sizes is saved), Q-4 (where the Colour / Light choice is saved): in `handoffs/2026-11-11-home/QUESTIONS-to-add.md`. Both are about storage only; the design does not change. Neither blocks.
+- Q-3 (how the layout with sizes is saved), Q-4 (where the Colour / Light choice is saved): asked in the home round. Both are about storage only; the design does not change. Neither blocks.
 
 ---
 

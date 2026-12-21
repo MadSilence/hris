@@ -1,32 +1,14 @@
 "use client";
 
 import React, { useSyncExternalStore } from "react";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import {
-  Calendar03Icon,
-  Clock01Icon,
-  File01Icon,
-  Logout01Icon,
-  Settings02Icon,
-  UserIcon,
-} from "@hugeicons/core-free-icons";
-import { Icon } from "@/components/desact/icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/desact/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/desact/dropdown-menu";
+import { AccountMenuItems } from "@/components/layout/Sidebar/AccountMenuItems";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { useUserSettings } from "@/components/modules/firstRun/hooks";
 import { useSignOut } from "@/components/modules/auth/hooks/useSignOut";
-import { useWaitingOnMe } from "@/components/modules/notifications/hooks/useWaitingOnMe";
-import { toSignOf } from "@/components/modules/home/widgets/toSign";
-import { StatusBadge } from "@/components/ui/StatusBadge";
 import { cn } from "@/lib/cn";
 import { useShortDates } from "@/lib/date";
 import type { HomeHeaderStyle } from "@/models/home";
@@ -34,12 +16,6 @@ import { greetingFor, hourInZone, isoDateInZone } from "@/components/modules/hom
 import { displayName, givenName } from "@/models/user/personName";
 
 const noSubscribe = () => () => {};
-
-/** How many documents wait for the reader's signature — the same list To sign shows (`/me/actions`). */
-const useToSignCount = (enabled: boolean) => {
-  const waiting = useWaitingOnMe(enabled);
-  return enabled ? toSignOf(waiting.data).length : 0;
-};
 
 const initialsOf = (name: string) =>
   name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join("") || "?";
@@ -73,23 +49,16 @@ export const HomeBand: React.FC<{ style: HomeHeaderStyle; height?: number }> = (
   </div>
 );
 
-/**
- * My profile: no name header — the reader's own pages, then their settings, then Log out. "My documents" carries
- * "{n} to sign" when something waits for the reader's signature.
- */
+/** My profile: the same account menu as the sidebar's profile block, opened from the pill. */
 export const ProfileMenu: React.FC<{ style: HomeHeaderStyle }> = ({ style }) => {
   const t = useTranslations("home");
-  const router = useRouter();
   const signOut = useSignOut();
   const { user, userId } = useCurrentUser();
   const canSeeTimeOff = useCanAccess("PEOPLE.TIME_OFF", "VIEW");
-  const canSeeDocuments = useCanAccess("PEOPLE.DOCUMENTS", "VIEW");
   // Only a person whose own hours are counted has an Attendance tab to open.
   const attendanceTracked = useUserSettings().data?.attendanceTracked !== false;
   const canSeeAttendance = useCanAccess("PEOPLE.ATTENDANCE", "VIEW") && attendanceTracked;
   const name = displayName(user ?? {});
-  const toSign = useToSignCount(canSeeDocuments);
-  const profile = (tab: string) => (userId ? `/organization/people/${userId}/${tab}` : "/organization/people");
 
   return (
     <DropdownMenu>
@@ -111,43 +80,13 @@ export const ProfileMenu: React.FC<{ style: HomeHeaderStyle }> = ({ style }) => 
           {t("header.myProfile")}
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-[260px]">
-
-        <DropdownMenuItem onSelect={() => router.push(profile("personal"))}>
-          <Icon icon={UserIcon} size="sm" />
-          {t("profileMenu.myProfile")}
-        </DropdownMenuItem>
-        {canSeeTimeOff && (
-          <DropdownMenuItem onSelect={() => router.push(profile("time-off"))}>
-            <Icon icon={Calendar03Icon} size="sm" />
-            {t("profileMenu.myTimeOff")}
-          </DropdownMenuItem>
-        )}
-        {canSeeDocuments && (
-          <DropdownMenuItem onSelect={() => router.push(profile("documents"))}>
-            <Icon icon={File01Icon} size="sm" />
-            {t("profileMenu.myDocuments")}
-            {toSign > 0 && (
-              <StatusBadge status="pending" size="sm" className="ml-auto" label={t("profileMenu.toSign", { count: toSign })} />
-            )}
-          </DropdownMenuItem>
-        )}
-        {canSeeAttendance && (
-          <DropdownMenuItem onSelect={() => router.push(profile("attendance"))}>
-            <Icon icon={Clock01Icon} size="sm" />
-            {t("profileMenu.myAttendance")}
-          </DropdownMenuItem>
-        )}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => router.push("/preferences")}>
-          <Icon icon={Settings02Icon} size="sm" />
-          {t("profileMenu.personalSettings")}
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => void signOut()}>
-          <Icon icon={Logout01Icon} size="sm" />
-          {t("profileMenu.logOut")}
-        </DropdownMenuItem>
+      <DropdownMenuContent align="end" className="w-54">
+        <AccountMenuItems
+          profileId={userId}
+          showTimeOff={canSeeTimeOff}
+          showAttendance={canSeeAttendance}
+          onSignOut={() => void signOut()}
+        />
       </DropdownMenuContent>
     </DropdownMenu>
   );

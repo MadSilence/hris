@@ -54,7 +54,7 @@ function ChoicesEditor({ question, update }: { question: FormQuestion; update: U
               if (i === options.length - 1 && options.length < LIMITS.options) add();
               else setFocusIndex(i + 1);
             }}
-            className="min-w-0 flex-1 border-b border-transparent bg-transparent py-1.5 text-body text-primary outline-none placeholder:text-tertiary hover:border-divider focus:border-accent"
+            className="min-w-0 flex-1 border-b border-transparent bg-transparent py-1.5 text-body text-primary outline-none placeholder:text-disabled hover:border-divider focus:border-accent"
           />
           <button
             type="button"
@@ -145,7 +145,7 @@ function ScaleEditor({ question, update }: { question: FormQuestion; update: Upd
         placeholder={t("answer.endLabel")}
         aria-label={t(which === "low" ? "answer.lowLabel" : "answer.highLabel")}
         onChange={(e) => set({ [which]: e.currentTarget.value })}
-        className="min-w-0 flex-1 bg-transparent text-body text-primary outline-none placeholder:text-tertiary"
+        className="min-w-0 flex-1 bg-transparent text-body text-primary outline-none placeholder:text-disabled"
       />
     </label>
   );

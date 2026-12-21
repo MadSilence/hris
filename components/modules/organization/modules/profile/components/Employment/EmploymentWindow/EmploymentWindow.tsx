@@ -4,7 +4,7 @@ import * as React from "react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/desact/dialog";
+import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogTitle } from "@/components/desact/dialog";
 import { Button } from "@/components/desact/button";
 import { Label } from "@/components/desact/label";
 import { FieldError } from "@/components/desact/field-error";
@@ -390,9 +390,9 @@ export const EmploymentWindow: React.FC<{
                 </Button>
               )}
               <span className="flex-1"/>
-              <Button type="button" variant="secondary" onClick={discard.requestClose} disabled={busy}>
+              <DialogCancel onClick={discard.requestClose} disabled={busy}>
                 {tCommon("actions.cancel")}
-              </Button>
+              </DialogCancel>
               <Button type="submit" loading={busy}>{submitLabel}</Button>
             </div>
           </form>

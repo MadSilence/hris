@@ -18,6 +18,7 @@ describe("companyCalendarService", () => {
       filters: null,
       groupBy: null,
       groupId: null,
+      offOn: null,
     });
   });
 
@@ -30,6 +31,7 @@ describe("companyCalendarService", () => {
       filters: null,
       groupBy: "OFFICE",
       groupId: null,
+      offOn: null,
     });
   });
 
@@ -39,6 +41,20 @@ describe("companyCalendarService", () => {
       q: "an",
       filters: STATUS_FILTER,
       groupBy: "DEPARTMENT",
+      offOn: null,
     });
+  });
+
+  it("narrows the rows, the headers and the count to the people off on a day", async () => {
+    await companyCalendarService.people({ offOn: "2026-12-21" });
+    expect(internalApiClient.post).toHaveBeenLastCalledWith(
+      "/calendar/company/people",
+      expect.objectContaining({ offOn: "2026-12-21" }),
+    );
+    await companyCalendarService.groups({ groupBy: "TEAM", offOn: "2026-12-21" });
+    expect(internalApiClient.post).toHaveBeenLastCalledWith(
+      "/calendar/company/groups",
+      expect.objectContaining({ offOn: "2026-12-21" }),
+    );
   });
 });

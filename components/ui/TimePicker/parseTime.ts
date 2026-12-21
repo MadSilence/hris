@@ -16,7 +16,7 @@ export const clockOf = (value: string): { hour: number; minute: number } | null 
 export const shownTime = (value: string, twelve: boolean): string => {
   const clock = clockOf(value);
   if (!clock) return value;
-  return twelve ? `${clock.hour % 12 || 12}:${pad(clock.minute)}` : `${pad(clock.hour)}:${pad(clock.minute)}`;
+  return twelve ? `${clock.hour % 12 || 12}:${pad(clock.minute)}` : `${clock.hour}:${pad(clock.minute)}`;
 };
 
 /**

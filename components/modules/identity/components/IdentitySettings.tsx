@@ -13,6 +13,7 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/desact/select";
 import {
   Dialog,
+  DialogCancel,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -43,6 +44,7 @@ import { messageForError } from "@/lib/errors/errorMessages";
 import { Illustration } from "@/components/illustrations";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { DatePicker } from "@/components/ui/DatePicker";
+import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 
 const MODE_LABEL_KEY = {
   OFF: "identity.mode.off",
@@ -369,7 +371,7 @@ const ConnectionPanel: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
           <CopyField label={t("identity.sso.entityId")} value={c.samlEntityId} />
           <CopyField label={t("identity.sso.acsUrl")} value={c.samlAcsUrl} />
           {certificateExpires && (
-            <p className="text-hint text-tertiary">{t("identity.sso.certificateExpires", { date: formatDate(certificateExpires) })}</p>
+            <p className="text-hint text-tertiary">{t("identity.sso.certificateExpires", { date: formatDate(certificateExpires, { style: "medium" }) })}</p>
           )}
         </div>
       )}
@@ -617,18 +619,28 @@ const GroupsPanel: React.FC = () => {
     setError(null);
   };
 
-  const save = async () => {
-    if (!editing) return;
+  const save = async (): Promise<boolean> => {
+    if (!editing) return false;
     setBusy(true);
     const res = await withStepUpAction(() => mapIdpGroupAction(editing.id, [...picked]));
     setBusy(false);
     if (res.status === ActionStatus.SUCCESS) {
       setEditing(null);
       void invalidate();
-    } else {
-      setError(res.errorMessage ?? null);
+      return true;
     }
+    setError(res.errorMessage ?? null);
+    return false;
   };
+
+  const opened = editing ? editing.roles.map((r) => r.id).sort().join(",") : "";
+  const discard = useConfirmDiscard({
+    dirty: editing !== null && [...picked].sort().join(",") !== opened,
+    busy,
+    onClose: () => setEditing(null),
+    onSave: save,
+    changedName: editing?.displayName,
+  });
 
   return (
     <section className="space-y-4">
@@ -665,7 +677,7 @@ const GroupsPanel: React.FC = () => {
         </ul>
       )}
 
-      <Dialog open={editing !== null} onOpenChange={(o) => !o && !busy && setEditing(null)}>
+      <Dialog open={editing !== null} onOpenChange={(o) => !o && discard.requestClose()}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>{t("identity.groups.dialogTitle", { name: editing?.displayName ?? "" })}</DialogTitle>
@@ -695,11 +707,12 @@ const GroupsPanel: React.FC = () => {
           <p className="text-hint text-tertiary">{t("identity.groups.neverGiven")}</p>
           <FormError message={error} />
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="secondary" onClick={() => setEditing(null)} disabled={busy}>{tCommon("actions.cancel")}</Button>
-            <Button type="button" onClick={save} disabled={busy} loading={busy} loadingLabel={tCommon("actions.saving")}>{tCommon("actions.save")}</Button>
+            <DialogCancel onClick={discard.requestClose} disabled={busy}>{tCommon("actions.cancel")}</DialogCancel>
+            <Button type="button" onClick={() => void save()} disabled={busy} loading={busy} loadingLabel={tCommon("actions.saving")}>{tCommon("actions.save")}</Button>
           </div>
         </DialogContent>
       </Dialog>
+      <ConfirmCancelModal {...discard.confirmProps} />
     </section>
   );
 };

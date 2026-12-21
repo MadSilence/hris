@@ -1,7 +1,7 @@
 "use client";
 
+import { PersonName } from "@/components/ui/PersonName";
 import { SampleBadge, useIsDemo } from "@/components/modules/demo";
-import { InlineAlert } from "@/components/desact/alert";
 import * as React from "react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -18,7 +18,7 @@ import { WaitingOnYou } from "@/components/modules/organization/modules/profile/
 import Link from "next/link";
 import { Button } from "@/components/desact/button";
 import { RowAction, RowActionDestructive, RowActionSeparator, RowActionsMenu } from "@/components/ui/RowActionsMenu";
-import { Calendar03Icon, Cancel01Icon, HierarchyIcon, Delete02Icon, Key01Icon, Login03Icon, Logout03Icon, Mail01Icon, PencilEdit02Icon, Rocket01Icon, UnavailableIcon, UserAccountIcon, UserAdd01Icon, UserCheck01Icon, UserMultipleIcon, UserRemove01Icon, UserSwitchIcon } from "@hugeicons/core-free-icons";
+import { Calendar03Icon, Cancel01Icon, HierarchyIcon, Delete02Icon, Key01Icon, Login03Icon, Logout03Icon, Mail01Icon, PencilEdit02Icon, Rocket01Icon, SentIcon, UnavailableIcon, UserAccountIcon, UserAdd01Icon, UserCheck01Icon, UserMultipleIcon, UserRemove01Icon, UserSwitchIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { PermissionGate } from "@/components/auth/PermissionGate";
 import { useAccess, useCanAccess } from "@/components/auth/useAccess";
@@ -84,7 +84,6 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   const t = useTranslations("organization");
   const tCommon = useTranslations("common");
   const shortDates = useShortDates();
-  const tDemo = useTranslations("demo.sample");
   const isDemo = useIsDemo();
   const { data: userFetched } = useUser(userId);
   const user = userFetched ?? userProp;
@@ -291,10 +290,12 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   // Somebody who left comes back through Re-hire, whatever the eligible-for-re-hire mark says: a new employment, the
   // ended one kept. Set to active is only for somebody made inactive without a last day — there is no employment
   // to close.
-  const mayRehire = canManageProfiles && !isOwnProfile && (menuStatus === "inactive" || isEmploymentEnded);
+  // An erased leaver is nobody to bring back: the name, the contacts and the files are gone.
+  const isErased = Boolean(user.erasedAt);
+  const mayRehire = canManageProfiles && !isOwnProfile && !isErased && (menuStatus === "inactive" || isEmploymentEnded);
   const maySetActive = mayRehire && menuStatus === "inactive" && !user.terminationDate;
   // Delete is offered for a draft and for an inactive person.
-  const mayDelete = canManageProfiles && !isOwnProfile && (menuStatus === "draft" || menuStatus === "inactive");
+  const mayDelete = canManageProfiles && !isOwnProfile && !isErased && (menuStatus === "draft" || menuStatus === "inactive");
   // A scheduled invitation is withdrawn; one already sent is revoked — its link stops working and the person is a
   // draft again.
   const mayCancelInvitation = canManageProfiles && !isOwnProfile && !isArchived &&
@@ -331,7 +332,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
         <div className="flex items-center gap-6">
           {/* Own photo is always editable; someone else's needs profile EDIT. The pencil shows on hover and
               focus only; on a touch screen, which has no hover, it stays as a small badge in the corner. */}
-          <PermissionGate
+          {isErased ? <ProfileAvatar url={avatarUrl} fullName={fullName} /> : <PermissionGate
             resource={isOwnProfile ? undefined : "PEOPLE.PROFILE"}
             action="EDIT"
             fallback={<ProfileAvatar url={avatarUrl} fullName={fullName} />}
@@ -356,7 +357,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
                 <Icon icon={PencilEdit02Icon} size="sm" className="pointer-coarse:size-[11px]" />
               </span>
             </button>
-          </PermissionGate>
+          </PermissionGate>}
 
           <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-12 gap-y-3 @max-[1240px]/page:gap-x-8 @max-[1000px]/page:flex-nowrap @max-[1000px]/page:gap-x-8">
             {/* On a narrow page the name takes what is left and is the one to cut; the folded facts keep their width. */}
@@ -390,12 +391,11 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
                     </Avatar>
                   }
                 >
-                  <Link
-                    href={`/organization/people/${user.manager.id}`}
-                    className="inline-block max-w-full truncate align-top text-primary no-underline hover:underline"
-                  >
-                    {user.manager.name}
-                  </Link>
+                  <PersonName
+                    id={user.manager.id}
+                    name={user.manager.name}
+                    className="inline-block max-w-full truncate align-top text-primary"
+                  />
                 </HeaderFact>
               )}
               {teams.length === 1 && (
@@ -449,7 +449,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
               {mayInvite && (
                 <PermissionGate resource="PEOPLE.PROFILE" action="MANAGE">
                   <Button type="button" className="gap-1.5" onClick={() => setIsInviteOpen(true)}>
-                    <Icon icon={Mail01Icon} size="sm" />
+                    <Icon icon={SentIcon} size="sm" />
                     {isInvited ? t("profile.header.resendInvitation") : t("profile.header.invite")}
                   </Button>
                 </PermissionGate>
@@ -570,11 +570,6 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
           />
         </div>
 
-        {/* A sample person is deleted when the company goes live: said before anybody spends time on them. */}
-        {user.isSample && (
-          <InlineAlert className="mt-5">{tDemo("warning")}</InlineAlert>
-        )}
-
         {/* What the reader has to do about this person. Never on your own profile: nothing waits on you there. */}
         {!isOwnProfile && (
           // Closer to the tabs than to the header above: the strip reads as part of the profile.
@@ -626,13 +621,14 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
         type={startType ?? "ONBOARDING"}
         userId={user.id}
         onCloseAction={() => setStartType(null)}
-        onEndEmploymentAction={() => setIsTerminateOpen(true)}
       />
 
       <InviteUserModal
         open={isInviteOpen}
         userId={user.id}
         fullName={fullName}
+        firstName={firstName}
+        pronouns={user.pronouns}
         email={user.email ?? null}
         isResend={isInvited}
         onCloseAction={() => setIsInviteOpen(false)}
@@ -763,6 +759,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
             const res = await deleteUserAction({ userId: user.id });
             if (res.status === ActionStatus.SUCCESS) {
               setIsDeleteOpen(false);
+              showSuccess(t("profile.delete.deleted", { name: fullName }));
               router.push("/organization/people");
             } else {
               setLifecycleError(res.errorMessage ?? t("profile.header.deleteFailed"));

@@ -10,12 +10,14 @@ export const POST = apiRequestWrapper(async (req: Request) => {
     q?: string | null;
     filters?: FilterDTO[] | null;
     groupBy: CompanyCalendarGrouping;
+    offOn?: string | null;
   };
 
   const groups = await hrisCompanyCalendarService.groups({
     q: body.q ?? undefined,
     filters: body.filters ?? null,
     groupBy: body.groupBy,
+    offOn: body.offOn ?? null,
   });
 
   return NextResponse.json(groups);

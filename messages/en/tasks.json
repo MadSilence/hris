@@ -62,7 +62,8 @@
     "REVIEW": "Review",
     "AUTOMATION": "Flow",
     "RETENTION": "Data and privacy",
-    "SET_INACTIVE": "End of employment"
+    "SET_INACTIVE": "End of employment",
+    "OVERTIME_CREDIT": "Overtime"
   },
   "completed": {
     "title": "Completed",
@@ -164,7 +165,6 @@
   "facts": {
     "due": "Due",
     "who": "Who does it",
-    "about": "About",
     "whoSigns": "Who signs",
     "goesTo": "Goes to"
   }

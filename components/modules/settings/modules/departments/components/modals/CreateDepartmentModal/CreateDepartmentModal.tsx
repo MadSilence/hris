@@ -5,7 +5,12 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
+  Dialog,
+  DialogCancel,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/desact/dialog";
 import { Button } from "@/components/desact/button";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
@@ -154,9 +159,9 @@ export function CreateDepartmentModal({ open, onClose, parentOptions, defaultPar
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="secondary" onClick={requestClose} disabled={busy}>
+            <DialogCancel onClick={requestClose} disabled={busy}>
               {tCommon("actions.cancel")}
-            </Button>
+            </DialogCancel>
             <Button type="button" onClick={() => formik.handleSubmit()} disabled={busy}>
               {busy ? tShared("adding") : tCommon("actions.add")}
             </Button>

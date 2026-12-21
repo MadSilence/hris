@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
+import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
@@ -175,9 +175,9 @@ export const FolderLookDialog: React.FC<Props> = (props) => {
 
           <FormError message={error} />
           <DialogFooter>
-            <Button type="button" variant="secondary" onClick={onCloseAction}>
+            <DialogCancel onClick={onCloseAction}>
               {tCommon("actions.cancel")}
-            </Button>
+            </DialogCancel>
             <Button type="submit" loading={busy}>
               {creating ? t("documents.createFolder.submit") : tCommon("actions.save")}
             </Button>

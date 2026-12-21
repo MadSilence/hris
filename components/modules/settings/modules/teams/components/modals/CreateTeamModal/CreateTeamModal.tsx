@@ -7,7 +7,12 @@ import { messageForError } from "@/lib/errors/errorMessages";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
+  Dialog,
+  DialogCancel,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/desact/dialog";
 import { Button } from "@/components/desact/button";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
@@ -122,7 +127,7 @@ export function CreateTeamModal({ open, onClose, parentOptions, defaultParentId 
             <FormError message={createTeam.error ? messageForError(createTeam.error) : null} />
           </div>
           <DialogFooter>
-            <Button type="button" variant="secondary" onClick={requestClose} disabled={createTeam.isPending}>{tCommon("actions.cancel")}</Button>
+            <DialogCancel onClick={requestClose} disabled={createTeam.isPending}>{tCommon("actions.cancel")}</DialogCancel>
             <Button type="button" onClick={() => formik.handleSubmit()} disabled={createTeam.isPending}>
               {createTeam.isPending ? tShared("adding") : tCommon("actions.add")}
             </Button>

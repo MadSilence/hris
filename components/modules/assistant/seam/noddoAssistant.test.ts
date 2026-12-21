@@ -69,6 +69,7 @@ describe("a drafted agent in the live answer", () => {
       agentIntro: "Here’s an agent for that. Check it, then turn it on.",
       flowIntro: "Here’s a draft. Check it in the editor — it turns on only from there.",
       formIntro: "form",
+      templateIntro: "template",
     };
     const events = [];
     for await (const event of askLive(
@@ -105,6 +106,7 @@ describe("a drafted agent in the live answer", () => {
       agentIntro: "agent",
       flowIntro: "Here’s a draft. Check it in the editor — it turns on only from there.",
       formIntro: "form",
+      templateIntro: "template",
     };
     const events = [];
     for await (const event of askLive(
@@ -140,6 +142,7 @@ describe("a drafted agent in the live answer", () => {
       agentIntro: "agent",
       flowIntro: "flow",
       formIntro: "Here’s a draft form. Check it in the editor — it’s saved only from there.",
+      templateIntro: "template",
     };
     const events = [];
     for await (const event of askLive(
@@ -151,6 +154,42 @@ describe("a drafted agent in the live answer", () => {
       blocks: [
         { kind: "text", text: words.formIntro },
         { kind: "formDraft", id: expect.any(String), state: "draft", form },
+      ],
+    });
+  });
+
+  it("draws a drafted template as its card under the product's own sentence", async () => {
+    const { internalApiClient } = jest.requireMock("@/components/clients/apiClient") as { internalApiClient: { fetch: jest.Mock } };
+    const template = {
+      type: "ONBOARDING",
+      name: "Onboarding · Engineering",
+      description: null,
+      tasks: [{ title: "Order a laptop", day: -5, who: "OTHER", team: "IT", kind: "TODO", description: null }],
+    };
+    internalApiClient.fetch.mockResolvedValue({
+      body: stream([{ type: "text", text: "I made it." }, { type: "templateDraft", template }, { type: "done" }]),
+    });
+    const words = {
+      working: () => "",
+      done: () => "",
+      stopped: () => "",
+      unreadable: () => "",
+      aboutFiles: () => "",
+      agentIntro: "agent",
+      flowIntro: "flow",
+      formIntro: "form",
+      templateIntro: "Here’s a draft template.",
+    };
+    const events = [];
+    for await (const event of askLive(
+      { text: "make an onboarding template", files: [], context: null, history: [], signal: new AbortController().signal, conversationId: null },
+      words,
+    )) events.push(event);
+    expect(events.find((e) => e.type === "answer")).toEqual({
+      type: "answer",
+      blocks: [
+        { kind: "text", text: words.templateIntro },
+        { kind: "templateDraft", id: expect.any(String), state: "draft", template },
       ],
     });
   });

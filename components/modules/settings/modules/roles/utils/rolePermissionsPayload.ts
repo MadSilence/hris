@@ -137,6 +137,7 @@ export const SCOPE_CHOICES = [
   "SELF",
   "DIRECT_REPORTS",
   "SELF_AND_REPORTS",
+  "ALL_REPORTS",
   // Derived from the actor's own record — one role serves every manager. Listed after the personal
   // ones and before COMPANY, roughly in order of how far they reach.
   "MY_TEAM",
@@ -158,6 +159,7 @@ export const SCOPE_CHOICE_LABEL_KEYS = {
   SELF: "roles.permissions.scope.self",
   DIRECT_REPORTS: "roles.permissions.scope.directReports",
   SELF_AND_REPORTS: "roles.permissions.scope.selfAndReports",
+  ALL_REPORTS: "roles.permissions.scope.allReports",
   MY_TEAM: "roles.permissions.scope.myTeam",
   MY_TEAM_SUBTREE: "roles.permissions.scope.myTeamSubtree",
   MY_DEPARTMENT: "roles.permissions.scope.myDepartment",
@@ -179,6 +181,7 @@ export const ACCESS_ACTION_LABEL_KEYS = {
 
 /** The one-to-one choices; SELF/DIRECT_REPORTS are the only pair the matrix combines. */
 const DIRECT_CHOICES: ScopeChoice[] = [
+  "ALL_REPORTS",
   "MY_TEAM",
   "MY_TEAM_SUBTREE",
   "MY_DEPARTMENT",

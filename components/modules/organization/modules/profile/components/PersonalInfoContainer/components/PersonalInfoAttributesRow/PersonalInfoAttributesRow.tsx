@@ -43,8 +43,6 @@ export type PersonalInfoAttributesRowProps = {
   attribute: Attribute;
   rawValue: unknown;
 
-  /** Sensitive field the caller may not view: the server already replaced the value with a mask. */
-  masked?: boolean;
   isEdit?: boolean;
   /**
    * Did this field have a value before the edit started? `required` means "you may not clear it",
@@ -61,7 +59,6 @@ export type PersonalInfoAttributesRowProps = {
 export const PersonalInfoAttributesRow: React.FC<PersonalInfoAttributesRowProps> = ({
   attribute,
   rawValue,
-  masked = false,
   isEdit = false,
   wasFilled = false,
   onChange,
@@ -93,16 +90,7 @@ export const PersonalInfoAttributesRow: React.FC<PersonalInfoAttributesRowProps>
         )}
       </div>
       <div className="text-body text-primary">
-        {masked ? (
-          // The server sent a placeholder, not a value — render it as-is. Going through the
-          // type-specific renderers would turn "••••" into "Not set" for options and dates.
-          <span
-            className="text-tertiary"
-            title={t("profile.fields.maskedValue")}
-          >
-            {rawValue == null ? "" : String(rawValue)}
-          </span>
-        ) : !isEdit ? (
+        {!isEdit ? (
           <ViewValue attribute={attribute} rawValue={rawValue}/>
         ) : (
           <>

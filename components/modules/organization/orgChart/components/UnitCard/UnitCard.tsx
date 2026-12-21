@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonName } from "@/components/ui/PersonName";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import {
@@ -30,7 +31,7 @@ export type UnitFace = {
   kind: UnitKind;
   name: string;
   count: number;
-  lead: { name: string; avatarUrl: string | null } | null;
+  lead: { id: string; name: string; avatarUrl: string | null } | null;
   leadHidden: boolean;
   /** The company's own logo, for its card. */
   logoUrl?: string | null;
@@ -96,7 +97,7 @@ export function UnitCard({
               {unit.lead ? (
                 <>
                   <PersonFace name={unit.lead.name} avatarUrl={unit.lead.avatarUrl} className="size-5" />
-                  <span className="truncate">{unit.lead.name}</span>
+                  <PersonName id={unit.lead.id} name={unit.lead.name} className="truncate" />
                 </>
               ) : (
                 <span className="text-tertiary">{t("orgChart.unit.noLead")}</span>

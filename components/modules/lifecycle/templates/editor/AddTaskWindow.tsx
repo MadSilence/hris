@@ -7,7 +7,7 @@ import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
 import { Icon } from "@/components/desact/icon";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
+import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { cn } from "@/lib/cn";
 import { EDITABLE_TASK_KINDS, type EditableTaskKind } from "@/models/lifecycle";
 import { TASK_KIND_ICON } from "./TaskKindIcon";
@@ -86,7 +86,7 @@ export function AddTaskWindow({ open, where, onAddAction, onCancelAction }: {
           </fieldset>
 
           <DialogFooter>
-            <Button type="button" variant="secondary" onClick={onCancelAction}>{tCommon("actions.cancel")}</Button>
+            <DialogCancel onClick={onCancelAction}>{tCommon("actions.cancel")}</DialogCancel>
             <Button type="submit">{t("shared.addTask")}</Button>
           </DialogFooter>
         </form>

@@ -26,6 +26,9 @@ Sent by the backend (Java `AccentColors` paints the accent). Company emails come
 - **Sender:** "noddo <no-reply@noddo.so>" for every email, company ones included (Ulia, 18 Nov; replaces Q-21's per-company sender). Signed with noddo.so's DKIM and SPF so Gmail drops "via". The subject says what happened and names the company ("785207 is your Local Sandbox login code"); the company is in the email itself. noddo's avatar = the mark: Wine circle, Rose ring 8 % below centre — SPEC § 3.
 
 ## The emails
+
+Every email of the product is one of these kinds — Moment, Notice, Document — picked by what it is for; a fourth
+kind is a question first. A new email copies its values from this spec.
 | # | When | Subject | Kind | Heading | Text, extras | Button | Small print |
 |---|---|---|---|---|---|---|---|
 | M1 | Trial, B1 → B2 | {code} is your noddo code | moment, noddo | Here’s your / code | Enter it on the page where you started your free trial. + code | — | The code works for 10 minutes. If you didn’t ask for it, ignore this email. |

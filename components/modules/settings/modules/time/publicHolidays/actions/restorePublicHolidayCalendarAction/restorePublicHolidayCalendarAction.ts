@@ -2,30 +2,21 @@
 
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { hrisPublicHolidayCalendarsService } from "@/api/modules/publicHolidays/calendars/services";
-import type { UpdateResponse } from "@/api/models/misc";
-import { toActionError } from "@/lib/errors/withActionError";
-
-export const restorePublicHolidayCalendarAction = async (
-  submission: RestorePublicHolidayCalendarActionInput
-): Promise<RestorePublicHolidayCalendarActionOutput> => {
-  try {
-    const data = await hrisPublicHolidayCalendarsService.restore(submission.id);
-
-    return {
-      status: ActionStatus.SUCCESS,
-      data,
-    };
-  } catch (error) {
-    return toActionError(error, "restorePublicHolidayCalendarAction");
-  }
-};
+import type { PublicHolidayCalendarVersion } from "@/api/modules/publicHolidays/calendars/dto";
+import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 
 export type RestorePublicHolidayCalendarActionInput = {
   id: string;
+  /** The calendar's version this screen holds; a missing one is refused. */
+  version: number | undefined;
 };
 
-export type RestorePublicHolidayCalendarActionOutput = {
-  status: ActionStatus;
-  data?: UpdateResponse;
-  errorMessage?: string;
-};
+export async function restorePublicHolidayCalendarAction(
+  input: RestorePublicHolidayCalendarActionInput
+): Promise<ActionResult<PublicHolidayCalendarVersion>> {
+  try {
+    return { status: ActionStatus.SUCCESS, data: await hrisPublicHolidayCalendarsService.restore(input.id, input.version) };
+  } catch (error) {
+    return toActionError(error, "restorePublicHolidayCalendarAction");
+  }
+}

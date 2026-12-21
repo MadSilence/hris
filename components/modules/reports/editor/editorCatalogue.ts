@@ -11,7 +11,7 @@ import type {
  * the reader may not open has no group, a measure or a field the catalogue leaves out is not shown.
  */
 
-export const MEASURE_GROUPS = ["PEOPLE", "HIRING", "LEAVING", "TIME_OFF", "ATTENDANCE", "LIFECYCLE", "PAY", "YOUR_FIELDS"] as const;
+export const MEASURE_GROUPS = ["PEOPLE", "HIRING", "LEAVING", "TIME_OFF", "ATTENDANCE", "LIFECYCLE", "PAY", "HOLIDAYS", "YOUR_FIELDS"] as const;
 export type MeasureGroup = (typeof MEASURE_GROUPS)[number];
 
 /** The measures each group lists, by the engine's id, and the dataset they are counted in. */
@@ -19,7 +19,7 @@ export const MEASURE_CATALOGUE: Record<Exclude<MeasureGroup, "YOUR_FIELDS">, { d
   PEOPLE: { dataset: "PEOPLE", ids: ["headcount", "avg_tenure", "median_tenure", "span_of_control", "transfers", "promotions"] },
   HIRING: { dataset: "PEOPLE", ids: ["hires", "rehires", "retention_rate", "early_leavers"] },
   LEAVING: { dataset: "PEOPLE", ids: ["leavers", "turnover_rate"] },
-  TIME_OFF: { dataset: "TIME_OFF", ids: ["absence_days", "absence_hours", "absence_rate", "sick_days", "sick_spells", "open_balance"] },
+  TIME_OFF: { dataset: "TIME_OFF", ids: ["absence_days", "absence_hours", "absence_rate", "paid_days", "unpaid_days", "unpaid_hours", "sick_days", "sick_spells", "open_balance"] },
   ATTENDANCE: { dataset: "ATTENDANCE", ids: ["hours", "avg_hours_per_person", "overtime_hours", "cost"] },
   LIFECYCLE: {
     dataset: "LIFECYCLE",
@@ -29,6 +29,7 @@ export const MEASURE_CATALOGUE: Record<Exclude<MeasureGroup, "YOUR_FIELDS">, { d
     dataset: "SALARY",
     ids: ["monthly_salary", "avg_monthly_salary", "median_monthly_salary", "salary_changes", "people_raised", "pay_gap"],
   },
+  HOLIDAYS: { dataset: "PUBLIC_HOLIDAYS", ids: ["holiday_days", "holiday_days_off", "holiday_half_days"] },
 };
 
 /** Every measure the editor has words for; a measure outside this list is never offered. */
@@ -46,7 +47,7 @@ export const isAggregate = (id: string): id is FieldAggregate => (FIELD_AGGREGAT
 /** The measures that count people who left: only they may be split by the reason for leaving. */
 const LEAVING_MEASURES = new Set(["leavers", "turnover_rate", "early_leavers"]);
 
-export const SPLIT_GROUPS = ["WHERE", "JOB", "PERSON", "LEAVING", "TIME", "YOUR_FIELDS"] as const;
+export const SPLIT_GROUPS = ["WHERE", "JOB", "PERSON", "LEAVING", "HOLIDAYS", "TIME", "YOUR_FIELDS"] as const;
 export type SplitGroup = (typeof SPLIT_GROUPS)[number];
 
 /** A system field as a split: its id, how a date or a number is grouped, and its words' key. */
@@ -69,6 +70,16 @@ export const SYSTEM_FIELD_KEYS = {
   "sys:person": "eachPerson",
   "sys:termination_reason": "reasonForLeaving",
   "lifecycle:doer": "whoDoesIt",
+  "holiday:calendar": "holidayCalendar",
+  "holiday:country": "country",
+  "holiday:region": "region",
+  "holiday:year": "year",
+  "holiday:date": "holidayDate",
+  "holiday:nominal_date": "officialDate",
+  "holiday:name": "holiday",
+  "holiday:half_day": "halfDay",
+  "holiday:type": "holidayType",
+  "holiday:origin": "holidayOrigin",
 } as const;
 export type SystemFieldKey = (typeof SYSTEM_FIELD_KEYS)[keyof typeof SYSTEM_FIELD_KEYS];
 
@@ -93,6 +104,16 @@ export const SPLIT_CATALOGUE: Record<Exclude<SplitGroup, "TIME" | "YOUR_FIELDS">
   JOB: [entry("sys:job"), entry("sys:level"), entry("sys:employment_type"), entry("sys:status")],
   PERSON: [entry("sys:hire_date", "TENURE_BANDS"), entry("sys:date_of_birth", "AGE_BANDS"), entry("sys:gender"), entry("sys:person")],
   LEAVING: [entry("sys:termination_reason")],
+  HOLIDAYS: [
+    entry("holiday:calendar"),
+    entry("holiday:year"),
+    entry("holiday:country"),
+    entry("holiday:region"),
+    entry("holiday:type"),
+    entry("holiday:origin"),
+    entry("holiday:half_day"),
+    entry("holiday:name"),
+  ],
 };
 
 export const TIME_STEPS = ["MONTH", "QUARTER", "YEAR"] as const;

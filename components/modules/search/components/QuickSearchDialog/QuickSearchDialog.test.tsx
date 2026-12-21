@@ -193,7 +193,19 @@ describe("QuickSearchDialog", () => {
     openWithKeyboard();
     typeTerm("zzz");
 
-    expect(await screen.findByText("No results")).toBeInTheDocument();
+    expect(await screen.findByText("Nothing found for “zzz”")).toBeInTheDocument();
+  });
+
+  it("offers first what the term names and the reader may do", async () => {
+    searchMock.mockResolvedValue({ groups: [{ kind: "PEOPLE", total: 0, truncated: false, items: [] }] });
+    renderShell();
+    openWithKeyboard();
+    typeTerm("add");
+
+    const group = await screen.findByRole("group", { name: "Do" });
+    // Anybody adds a task; adding a person takes the right to edit profiles, which this reader has not.
+    expect(within(group).getByText("Add task")).toBeInTheDocument();
+    expect(within(group).queryByText("Add person")).not.toBeInTheDocument();
   });
 });
 
@@ -218,7 +230,7 @@ describe("QuickSearchDialog — skills", () => {
     expect(screen.getByText("6 people")).toBeInTheDocument();
 
     fireEvent.click(screen.getByText("Figma"));
-    const filters = [{ field: "attr:skills-field", op: "has_any", values: ["opt:s-figma"] }];
+    const filters = [{ field: "attr:skills-field", op: "has_any", values: ["opt:s-figma"] }, { field: "sys:status", op: "neq", value: "ARCHIVED" }];
     expect(push).toHaveBeenCalledWith(`/organization/people?f=${encodeURIComponent(JSON.stringify(filters))}`, undefined);
   });
 });

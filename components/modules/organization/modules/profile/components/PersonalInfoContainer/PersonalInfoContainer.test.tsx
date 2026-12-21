@@ -12,8 +12,9 @@ import { useAttributeGroups } from "@/components/modules/settings/modules/attrib
 import { useUserFields } from "@/components/modules/organization/hooks/useUserFields/useUserFields";
 import { partialMock } from "@/test/types";
 import { showSuccess } from "@/lib/errors/errorToast";
+import { dateToISO } from "@/lib/date";
 import type { PersonOvertime } from "@/models/salary";
-import { updatePersonOvertimeAction } from "@/components/modules/salary/actions/salaryActions";
+import { cancelPlannedOvertimeAction, updatePersonOvertimeAction } from "@/components/modules/salary/actions/salaryActions";
 
 jest.mock("@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups");
 jest.mock("@/components/modules/organization/hooks/useUserFields/useUserFields");
@@ -53,7 +54,10 @@ jest.mock("@/components/modules/salary/hooks", () => ({
   usePersonOvertime: (_userId: string, enabled: boolean) => ({ data: enabled ? mockOvertime : undefined }),
   useInvalidateSalary: () => mockInvalidateSalary,
 }));
-jest.mock("@/components/modules/salary/actions/salaryActions", () => ({ updatePersonOvertimeAction: jest.fn() }));
+jest.mock("@/components/modules/salary/actions/salaryActions", () => ({
+  updatePersonOvertimeAction: jest.fn(),
+  cancelPlannedOvertimeAction: jest.fn(),
+}));
 jest.mock("@/components/modules/settings/modules/time/timeOff/leaveTypes/hooks/useLeaveTypes", () => ({
   useLeaveTypes: () => ({ data: [{ id: "lt-1", name: "Annual leave", status: "ACTIVE" }], isLoading: false }),
 }));
@@ -264,6 +268,23 @@ describe("PersonalInfoContainer — the sections", () => {
     ]);
   });
 
+  it("draws no Level row for a person with no job, and one beside a job", () => {
+    (useUserFields as jest.Mock).mockReturnValue({
+      data: [
+        field({ id: "sys:job", label: "Job", group: "Organization" }),
+        field({ id: "sys:level", label: "Level", group: "Organization" }),
+      ],
+      isLoading: false,
+    });
+    mockGroups([]);
+    const access = { "sys:job": "VIEW" as const, "sys:level": "VIEW" as const };
+    const { rerender } = render(<PersonalInfoContainer user={user({ fieldAccess: access })}/>);
+    expect(screen.queryByText("Level")).not.toBeInTheDocument();
+
+    rerender(<PersonalInfoContainer user={user({ jobId: "j1", jobName: "Analyst", fieldAccess: access })}/>);
+    expect(screen.getByText("Level")).toBeInTheDocument();
+  });
+
   it("opens bank details hidden and shows them on the eye", () => {
     mockGroups([group([attribute({ id: "a2", name: "IBAN", systemKey: "IBAN" })], { id: "g2", name: "Bank details", systemKey: "BANK_DETAILS" })]);
     render(<PersonalInfoContainer user={user({ fieldAccess: { "attr:a2": "VIEW" }, custom: { "attr:a2": "LT12 1000" } })}/>);
@@ -273,6 +294,21 @@ describe("PersonalInfoContainer — the sections", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Show bank details" }));
     expect(screen.getByText("LT12 1000")).toBeInTheDocument();
+  });
+
+  it("shows one's own bank details in full, with no eye", () => {
+    mockGroups([group([attribute({ id: "a2", name: "IBAN", systemKey: "IBAN" })], { id: "g2", name: "Bank details", systemKey: "BANK_DETAILS" })]);
+    render(<PersonalInfoContainer user={user({ id: "reader", fieldAccess: { "attr:a2": "VIEW" }, custom: { "attr:a2": "LT12 1000" } })}/>);
+
+    expect(screen.getByText("LT12 1000")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Show bank details" })).not.toBeInTheDocument();
+  });
+
+  it("draws no section for fields the server withheld", () => {
+    mockGroups([group([attribute({ id: "a2", name: "IBAN", systemKey: "IBAN" })], { id: "g2", name: "Bank details", systemKey: "BANK_DETAILS" })]);
+    render(<PersonalInfoContainer user={user({ fieldAccess: {}, custom: {} })}/>);
+
+    expect(screen.queryByText("Bank details")).not.toBeInTheDocument();
   });
 });
 
@@ -498,6 +534,7 @@ describe("PersonalInfoContainer — Payroll and the values noddo works out", () 
   };
   const followingCompany: PersonOvertime = {
     paySchedule: "MONTHLY", currency: "EUR", company: companyRule, own: null, effective: companyRule, followsCompany: true,
+    earliestFrom: null, planned: null,
   };
   const payReader = (rights: ("VIEW" | "EDIT")[]) =>
     user({ fieldAccess: {}, capabilities: { "PEOPLE.SALARY": rights }, lastSalaryReview: "2026-06-01" });
@@ -540,9 +577,39 @@ describe("PersonalInfoContainer — Payroll and the values noddo works out", () 
     await waitFor(() => expect(updatePersonOvertimeAction).toHaveBeenCalledWith({
       userId: "u1",
       terms: { eligible: true, paidAs: "MONEY", payKind: "RATE", payValue: 2, timeOffRatio: null, leaveTypeId: null },
+      from: dateToISO(new Date()),
     }));
     expect(updateUserAction).not.toHaveBeenCalled();
     await waitFor(() => expect(showSuccess).toHaveBeenCalledWith("Changes saved"));
+  });
+
+  it("asks which day changed terms start from, only once they change", () => {
+    mockOvertime = { ...followingCompany, planned: { from: "2999-01-01", terms: { ...companyRule, payValue: 3 }, ofCompany: false } };
+    render(<PersonalInfoContainer user={payReader(["VIEW", "EDIT"])}/>);
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    expect(screen.queryByLabelText("Applies from")).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Overtime pay"), { target: { value: "2" } });
+    expect(screen.getByLabelText("Applies from")).toBeInTheDocument();
+    expect(screen.getByText(/This replaces the change planned for/)).toBeInTheDocument();
+  });
+
+  it("shows planned terms and takes them back", async () => {
+    mockOvertime = { ...followingCompany, planned: { from: "2999-01-01", terms: { ...companyRule, payValue: 3 }, ofCompany: false } };
+    (cancelPlannedOvertimeAction as jest.Mock).mockResolvedValue({ status: ActionStatus.SUCCESS });
+    render(<PersonalInfoContainer user={payReader(["VIEW", "EDIT"])}/>);
+
+    expect(screen.getByText(/3× the hourly rate/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel change" }));
+    await waitFor(() => expect(showSuccess).toHaveBeenCalledWith("Planned change cancelled"));
+    expect(cancelPlannedOvertimeAction).toHaveBeenCalledWith({ userId: "u1" });
+  });
+
+  it("only shows the company's planned change: it is not the person's to cancel", () => {
+    mockOvertime = { ...followingCompany, planned: { from: "2999-01-01", terms: { ...companyRule, payValue: 3 }, ofCompany: true } };
+    render(<PersonalInfoContainer user={payReader(["VIEW", "EDIT"])}/>);
+    expect(screen.getByText(/3× the hourly rate/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Cancel change" })).not.toBeInTheDocument();
   });
 
   it("shows a refused rate under its field and stays in Edit", async () => {

@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import * as React from "react";
 import {
   Dialog,
+  DialogCancel,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -93,9 +94,9 @@ export const ScopeFilterModal: React.FC<ScopeFilterModalProps> = ({
           ))}
 
           <DialogFooter>
-            <Button type="button" variant="secondary" onClick={discard.requestClose}>
+            <DialogCancel onClick={discard.requestClose}>
               {tCommon("actions.cancel")}
-            </Button>
+            </DialogCancel>
             <Button type="button" onClick={save}>
               {t("roles.permissions.customScope.save")}
             </Button>

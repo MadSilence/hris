@@ -36,7 +36,7 @@ No words, numbers or dates in the picture. It is one static image, the same for 
 The form card's icon tile shows the form's own icon in the form's colour.
 
 ## States
-Narrow (< 480) and light company colours: as the login emails (`claude/email-rules` → `sign-in-emails`).
+Narrow (< 480) and light company colours: as the login emails (`sign-in-emails`).
 
 ---
 

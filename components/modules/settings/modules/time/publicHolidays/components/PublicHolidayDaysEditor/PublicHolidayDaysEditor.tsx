@@ -32,10 +32,7 @@ export type DraftHoliday = {
   holidayDate: string;
   /** Inclusive end of the span. Empty → single-day (treated as == holidayDate). */
   endDate: string;
-  /**
-   * A half day is always "work the morning, leave at lunch", so no direction is stored. How it is
-   * deducted from a leave balance is still open.
-   */
+  /** A half day is always the afternoon off, so no direction is stored; leave over it costs half. */
   dayPart?: PublicHolidayDayPart;
   /** Set for a day that came from a provider; carried so a save does not orphan it from its source. */
   sourceEventId?: string | null;

@@ -10,7 +10,5 @@ export type PublicHolidayTemplateDTO = {
   regionCode: string | null;
   regionName: string | null;
   languageCode: string;
-  supportedYearFrom: number | null;
-  supportedYearTo: number | null;
   regional: boolean;
 };

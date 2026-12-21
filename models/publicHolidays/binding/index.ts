@@ -63,5 +63,3 @@ export type HolidayCalendarBindingPreview = {
   keepOwnPeople: PersonRef[];
   outrankedPeople: PersonRef[];
 };
-
-export * from "./labels";

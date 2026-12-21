@@ -305,7 +305,8 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
             onChange={(e) => setDraft({ ...draft, name: e.target.value })}
             className="-ml-2 h-11 w-auto max-w-xl border-transparent bg-transparent px-2 text-page-title-lg text-primary shadow-none [field-sizing:content] hover:border-divider focus-visible:border-field"
           />
-          <span className={cn("text-label font-medium", type === "OFFBOARDING" ? "text-status-pending-text" : "text-status-approved-text")}>
+          <span className={cn("inline-flex items-center gap-1.5 text-label font-medium", type === "OFFBOARDING" ? "text-status-pending-text" : "text-status-approved-text")}>
+            <span aria-hidden className={cn("size-1.5 rounded-pill", type === "OFFBOARDING" ? "bg-process-offboarding" : "bg-process-onboarding")} />
             {t(`processType.${type}`)}
           </span>
           {archived && <StatusBadge status="archived" />}

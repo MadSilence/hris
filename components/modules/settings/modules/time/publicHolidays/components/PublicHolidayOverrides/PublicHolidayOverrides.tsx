@@ -8,12 +8,10 @@ import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { RowAction, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import type { PublicHolidayOverride } from "@/models/publicHolidays/holiday";
-import { formatDisplayDate, useDisplayLanguage } from "@/lib/date";
-
-const day = (iso: string | null, language?: string) => formatDisplayDate(iso, { style: "medium", language });
+import { formatDisplayRange, useDisplayLanguage } from "@/lib/date";
 
 const span = (start: string | null, end: string | null, language?: string) =>
-  !end || end === start ? day(start, language) : `${day(start, language)} – ${day(end, language)}`;
+  formatDisplayRange(start, end, { style: "medium", language });
 
 /** What the provider says about an overridden day, in a sentence — the marker's tooltip. */
 export const describeProviderVersion = (

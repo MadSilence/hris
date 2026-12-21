@@ -2,7 +2,7 @@ import { hrisApiReportsService } from "@/api/modules/reports/services";
 import type { ReportDataset } from "@/api/modules/reports/dto";
 import type { Operation } from "../operation";
 
-export const REPORT_DATASETS = ["PEOPLE", "TIME_OFF", "ATTENDANCE", "LIFECYCLE", "SALARY", "REVIEWS"] as const satisfies readonly ReportDataset[];
+export const REPORT_DATASETS = ["PEOPLE", "TIME_OFF", "ATTENDANCE", "LIFECYCLE", "SALARY", "REVIEWS", "PUBLIC_HOLIDAYS"] as const satisfies readonly ReportDataset[];
 
 /**
  * A dataset's fields and measures as this reader may use them. Whole, not cut: a report composed from part of the

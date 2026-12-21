@@ -4,6 +4,7 @@ import { internalApiClient, sessionNavigation } from "@/components/clients/apiCl
 import { UnauthorizedError } from "@/components/clients/exceptions";
 import { clearPermissionsStorage } from "@/components/auth/permissionsStorage";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
+import { beginReturnToAccount } from "@/components/modules/auth/impersonation/returnToAccount";
 
 type StopResponse = {
   ok: boolean;
@@ -34,7 +35,8 @@ export function useStopImpersonation() {
         subjectId: result.subjectId,
       });
 
-      router.push("/organization/people");
+      // The page stays: drawn again for the account's own access, it either opens or steps back to one that does.
+      beginReturnToAccount(window.location.pathname + window.location.search);
       router.refresh();
     },
 

@@ -342,7 +342,53 @@
     "aboutFiles": "What is in {names}?",
     "agentIntro": "Here’s an agent for that. Check it, then turn it on.",
     "flowIntro": "Here’s a draft. Check it in the editor — it turns on only from there.",
-    "formIntro": "Here’s a draft form. Check it in the editor — it’s saved only from there."
+    "formIntro": "Here’s a draft form. Check it in the editor — it’s saved only from there.",
+    "templateIntro": "Here’s a draft template. Check it in the editor — it’s saved only from there."
+  },
+  "templateCard": {
+    "drafted": "Drafted by AI — review it in the editor",
+    "draft": "Draft",
+    "dismiss": "Dismiss",
+    "openInEditor": "Open in editor",
+    "opening": "Opening…",
+    "open": "Open",
+    "saved": "Saved",
+    "dismissed": "{name} · dismissed",
+    "map": "The template’s stages",
+    "type": {
+      "ONBOARDING": "Onboarding",
+      "OFFBOARDING": "Offboarding"
+    },
+    "start": {
+      "ONBOARDING": "Start date",
+      "OFFBOARDING": "Last working day"
+    },
+    "stage": {
+      "ONBOARDING": {
+        "before": "Before day 1",
+        "anchor": "Day 1",
+        "week": "First week",
+        "after": "After day 1"
+      },
+      "OFFBOARDING": {
+        "before": "Before the last day",
+        "anchor": "Last day",
+        "week": "After the last day",
+        "after": "After the last day"
+      },
+      "day": "Day {day}"
+    },
+    "tasks": "{count, plural, one {# task} other {# tasks}}",
+    "moreStages": "{count, plural, one {# more stage} other {# more stages}}",
+    "who": {
+      "manager": "the manager",
+      "buddy": "a mentor",
+      "person": {
+        "ONBOARDING": "the new person",
+        "OFFBOARDING": "the leaver"
+      }
+    },
+    "summary": "{count, plural, one {# task} other {# tasks}}{days, plural, =0 {} one { · # day} other { · # days}}{hasPeople, select, yes { · {people}} other {}}"
   },
   "flowCard": {
     "drafted": "Drafted by AI — review it in the editor",
@@ -559,8 +605,8 @@
     },
     "value": {
       "date": "{date}",
-      "amount": "{unit, select, working {{count, plural, one {# working day} other {# working days}}} other {{count, plural, one {# day} other {# days}}}}",
-      "datesAmount": "{dates} ({unit, select, working {{count, plural, one {# working day} other {# working days}}} other {{count, plural, one {# day} other {# days}}}})",
+      "amount": "{unit, select, working {{count, plural, one {# working day} other {# working days}}} hours {{count, plural, one {# hour} other {# hours}}} other {{count, plural, one {# day} other {# days}}}}",
+      "datesAmount": "{dates} ({unit, select, working {{count, plural, one {# working day} other {# working days}}} hours {{count, plural, one {# hour} other {# hours}}} other {{count, plural, one {# day} other {# days}}}})",
       "status": "{status, select, PENDING {Pending} APPROVED {Approved} CANCELLATION_PENDING {Cancellation pending} REJECTED {Rejected} CANCELLED {Cancelled} other {{status}}}",
       "yesNo": "{value, select, yes {Yes} other {No}}",
       "noun": "{noun, select, team {The team} department {The department} office {The office} legal_entity {The legal entity} job {The job} holiday_calendar {The holiday calendar} other {The time-off policy}}",
@@ -573,7 +619,7 @@
       "alreadyOff": "You already have time off on some of these dates; it may not be sent.",
       "alsoOff": "Also off: {name} ({dates}).",
       "approveBelowZero": "Approving takes the balance below zero.",
-      "skipped": "{name} is skipped: {reason, select, DUPLICATE {already has it} USER_ARCHIVED {has left} USER_NOT_FOUND {was not found} HAND_OVERRIDE {keeps a value set by hand} RULE_CONFLICT {gets this field from a live rule} LEAVE_TYPE_TAKEN {already has a policy of this leave type} POLICY_DRAFT {cannot take a draft policy} NO_HIRE_DATE {has no hire date for an anniversary policy} OUT_OF_SCOPE {is outside what you may manage} other {cannot take it}}.",
+      "skipped": "{name} is skipped: {reason, select, DUPLICATE {already has it} USER_ARCHIVED {has left} USER_NOT_FOUND {was not found} HAND_OVERRIDE {keeps a value set by hand} RULE_CONFLICT {gets this field from a live rule} POLICY_DRAFT {cannot take a draft policy} NO_HIRE_DATE {has no hire date for an anniversary policy} OUT_OF_SCOPE {is outside what you may manage} other {cannot take it}}.",
       "automationProblems": "{count, plural, one {# thing needs} other {# things need}} fixing in the builder before it can be turned on.",
       "alreadyLogged": "Already logged: {span}{hasNote, select, yes { ({note})} other {}}.",
       "narrowed": "Some fields limit this report to the people you may see them on."

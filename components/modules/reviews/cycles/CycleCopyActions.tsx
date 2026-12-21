@@ -4,7 +4,13 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+  Dialog,
+  DialogCancel,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/desact/dialog";
 import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
@@ -159,7 +165,7 @@ export function RepeatCycleDialog({ cycle, open, onCloseAction }: {
           </div>
           <FormError message={error} />
           <DialogFooter className="mt-4">
-            <Button type="button" variant="secondary" onClick={onCloseAction} disabled={busy}>{tCommon("actions.cancel")}</Button>
+            <DialogCancel onClick={onCloseAction} disabled={busy}>{tCommon("actions.cancel")}</DialogCancel>
             <Button type="submit" disabled={busy}>{busy ? t("copies.repeat.repeating") : t("copies.repeat.repeat")}</Button>
           </DialogFooter>
         </form>

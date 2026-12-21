@@ -10,7 +10,13 @@ import {
   SentIcon,
 } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
-import { RowAction, RowActionDestructive, RowActionSeparator, RowActionsMenu } from "@/components/ui/RowActionsMenu";
+import {
+  RowAction,
+  RowActionDestructive,
+  RowActionHint,
+  RowActionSeparator,
+  RowActionsMenu,
+} from "@/components/ui/RowActionsMenu";
 import type { FormSummary } from "@/models/forms";
 import { FormIconTile, useFormTitle } from "../shared";
 
@@ -25,13 +31,21 @@ export type FormCardActions = {
 
 /**
  * A form on the Forms page: opens the editor; the ⋯ appears on hover and stays for keyboard focus. A form somebody
- * answered offers no Delete — only the archive keeps its answers readable.
+ * answered offers no Delete — only the archive keeps its answers readable — and Delete takes a right of its own. A
+ * flow's or a template's own copy shows Archive and Delete disabled while it is in use, and says why.
  */
-export function FormCard({ form, canEdit, ...on }: { form: FormSummary; canEdit: boolean } & FormCardActions) {
+export function FormCard({
+  form,
+  canEdit,
+  canDelete,
+  ...on
+}: { form: FormSummary; canEdit: boolean; canDelete: boolean } & FormCardActions) {
   const t = useTranslations("forms");
   const tCommon = useTranslations("common");
   const name = useFormTitle()(form.name);
   const archived = form.archivedAt !== null;
+  const inUse = Boolean(form.usedBy) && !archived;
+  const hintId = `form-in-use-${form.id}`;
   const tile = (icon: typeof SentIcon) => <Icon icon={icon} size="sm" className="text-tertiary" />;
   return (
     <li
@@ -43,19 +57,21 @@ export function FormCard({ form, canEdit, ...on }: { form: FormSummary; canEdit:
       onKeyDown={(e) => {
         if (e.key === "Enter") on.onOpen();
       }}
-      className="group relative flex cursor-pointer items-start gap-3 rounded-card border border-divider bg-card p-4 shadow-card transition-colors hover:bg-subtle/40"
+      className="group relative flex h-[84px] w-[331px] cursor-pointer items-center gap-3 rounded-card border border-divider bg-card px-4 shadow-form-card transition-colors hover:bg-subtle/40"
     >
       <FormIconTile colour={form.look.colour} icon={form.look.icon} />
-      <div className="@container min-w-0 flex-1">
+      <div className="min-w-0 flex-1">
         <div className="truncate text-card-title text-primary" title={name}>
           {name}
         </div>
-        {/* One line with a dot; a card too narrow for it gives each part its own line and drops the dot. */}
-        <div className="mt-2.5 flex flex-col text-label font-normal text-tertiary @[13.5rem]:flex-row">
-          <span className="whitespace-nowrap">{t("page.card.questions", { count: form.questionCount })}</span>
-          <span className="whitespace-nowrap @[13.5rem]:before:px-1 @[13.5rem]:before:content-['·']">
-            {t("page.card.sent", { count: form.timesSent })}
-          </span>
+        <div className="mt-1 truncate text-label font-normal text-tertiary">
+          {t("page.card.meta", {
+            questions: t("page.card.questions", { count: form.questionCount }),
+            // A flow's own copy says whose it is; how often it went out says little there.
+            sent: form.usedBy
+              ? t("page.card.usedBy", { flow: form.usedBy })
+              : t("page.card.sent", { count: form.timesSent }),
+          })}
         </div>
       </div>
       {canEdit && (
@@ -83,17 +99,32 @@ export function FormCard({ form, canEdit, ...on }: { form: FormSummary; canEdit:
               {tCommon("actions.duplicate")}
             </RowAction>
             {!archived && (
-              <RowAction icon={tile(Archive02Icon)} onClick={on.onArchive}>
+              <RowAction
+                icon={tile(Archive02Icon)}
+                onClick={on.onArchive}
+                disabled={inUse}
+                describedBy={inUse ? hintId : undefined}
+              >
                 {t("page.archive.action")}
               </RowAction>
             )}
-            {!form.hasAnswers && (
+            {canDelete && !form.hasAnswers && (
               <>
                 <RowActionSeparator />
-                <RowActionDestructive icon={<Icon icon={Delete02Icon} size="sm" />} onClick={on.onDelete}>
+                <RowActionDestructive
+                  icon={<Icon icon={Delete02Icon} size="sm" />}
+                  onClick={on.onDelete}
+                  disabled={inUse}
+                  describedBy={inUse ? hintId : undefined}
+                >
                   {tCommon("actions.delete")}
                 </RowActionDestructive>
               </>
+            )}
+            {inUse && (
+              <RowActionHint id={hintId}>
+                {t("page.card.inUse", { flow: form.usedBy ?? "" })}
+              </RowActionHint>
             )}
           </RowActionsMenu>
         </div>

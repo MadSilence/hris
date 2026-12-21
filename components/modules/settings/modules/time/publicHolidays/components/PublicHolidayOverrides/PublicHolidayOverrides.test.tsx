@@ -68,7 +68,7 @@ describe("RemovedProviderDays", () => {
     expect(onRevert).toHaveBeenCalledWith(removed);
   });
 
-  it("offers no button to someone who cannot manage the calendar", () => {
+  it("offers no button when the year cannot be changed", () => {
     render(<RemovedProviderDays overrides={[removed]} canRevert={false} onRevert={jest.fn()} />);
 
     expect(screen.getByText("Summer Bank Holiday")).toBeInTheDocument();

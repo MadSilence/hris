@@ -22,6 +22,15 @@ const tCommon = translatorFor("common") as unknown as Parameters<typeof buildEdi
 
 const rights = (...held: ResourceCode[]) => (r: ResourceCode) => held.includes(r);
 
+describe("buildEditableFields — employment dates", () => {
+  it("offers the dates nothing hangs on, and not the last working day, which starts a person's leaving", () => {
+    const keys = buildEditableFields([], rights("PEOPLE.PROFILE"), rights(), t, tCommon).map((f) => f.key);
+
+    expect(keys).toEqual(expect.arrayContaining(["sys:hire_date", "sys:probation_end", "sys:contract_end"]));
+    expect(keys).not.toContain("sys:termination_date");
+  });
+});
+
 describe("buildEditableFields — sys:policy", () => {
   it("offers Add and Remove of a policy to a reader with the field's EDIT and the policies right", () => {
     const out = buildEditableFields([policyField("EDIT")], rights("PEOPLE.TIME_OFF_POLICIES"), rights(), t, tCommon);

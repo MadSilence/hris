@@ -6,34 +6,19 @@ import type {
   UpdatePublicHolidayCalendarRequest,
   UpdatePublicHolidayCalendarResponse,
 } from "@/api/modules/publicHolidays/calendars/dto";
-import { toActionError } from "@/lib/errors/withActionError";
-
-export const updatePublicHolidayCalendarAction = async (
-  submission: UpdatePublicHolidayCalendarActionInput
-): Promise<UpdatePublicHolidayCalendarActionOutput> => {
-  try {
-    const data = await hrisPublicHolidayCalendarsService.update(
-      submission.id,
-      submission.body
-    );
-
-    return {
-      status: ActionStatus.SUCCESS,
-      data,
-    };
-  } catch (error) {
-    return toActionError(error, "updatePublicHolidayCalendarAction");
-  }
-};
+import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 
 export type UpdatePublicHolidayCalendarActionInput = {
   id: string;
   body: UpdatePublicHolidayCalendarRequest;
 };
 
-export type UpdatePublicHolidayCalendarActionOutput = {
-  status: ActionStatus;
-  data?: UpdatePublicHolidayCalendarResponse;
-  errorMessage?: string;
-  code?: string;
-};
+export async function updatePublicHolidayCalendarAction(
+  input: UpdatePublicHolidayCalendarActionInput
+): Promise<ActionResult<UpdatePublicHolidayCalendarResponse>> {
+  try {
+    return { status: ActionStatus.SUCCESS, data: await hrisPublicHolidayCalendarsService.update(input.id, input.body) };
+  } catch (error) {
+    return toActionError(error, "updatePublicHolidayCalendarAction");
+  }
+}

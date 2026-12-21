@@ -14,7 +14,31 @@ import { useDayLabel } from "@/components/modules/calendar/hooks/useDayLabel";
 import { useRovingDay } from "@/components/modules/calendar/hooks/useRovingDay";
 import { inRange, monthsLayout, monthsOf, monthWeeks, type DayRange } from "@/components/modules/timeOff/lib/leaveDays";
 import { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
-import { halfOf } from "@/components/modules/timeOff/lib/dayParts";
+import { drawnHalf } from "@/components/modules/timeOff/lib/dayParts";
+import { toTagColor } from "@/lib/theme/tags";
+import { LEAVE_CLASSES } from "@/lib/theme/leave";
+
+/** Time off already on the month: where it is, and — to mark it in its own colour — what it is. */
+export type BookedSpan = Pick<DayRange, "start" | "end"> & {
+  startPart?: string | null;
+  endPart?: string | null;
+  color?: string | null;
+  pending?: boolean;
+  /** The hover's two lines: whose leave and which, then its dates and status. */
+  tip?: { title: string; detail: string };
+};
+
+/**
+ * Whether `iso` is wholly off in `span`: a day whose other half or other hours are still free can still be asked for.
+ */
+export const bookedWhole = (iso: string, span: BookedSpan): boolean => {
+  if (!inRange(iso, span)) return false;
+  if (span.startPart === TimeOffDayPart.Hours || span.endPart === TimeOffDayPart.Hours) return false;
+  if (iso === span.start && (span.startPart === TimeOffDayPart.SecondHalf || (span.start === span.end && span.startPart === TimeOffDayPart.FirstHalf))) {
+    return false;
+  }
+  return !(iso === span.end && span.endPart === TimeOffDayPart.FirstHalf);
+};
 
 /**
  * The half an end circle of `range` stands for, if any: a one-day range its own half; a range's first day its
@@ -22,8 +46,8 @@ import { halfOf } from "@/components/modules/timeOff/lib/dayParts";
  */
 export const endHalf = (iso: string, range: DayRange | null): "left" | "right" | null => {
   if (!range) return null;
-  const startHalf = halfOf(range.startPart);
-  const lastHalf = halfOf(range.endPart);
+  const startHalf = drawnHalf(range.startPart, range);
+  const lastHalf = drawnHalf(range.endPart, range);
   if (iso === range.start && iso === range.end) {
     const part = startHalf ?? lastHalf;
     return part === TimeOffDayPart.FirstHalf ? "left" : part === TimeOffDayPart.SecondHalf ? "right" : null;
@@ -53,6 +77,17 @@ type MonthProps = {
   /** A day's name, when given, shows on hover. */
   holidays?: ReadonlySet<string> | ReadonlyMap<string, string>;
   isNonWorking: (d: Date) => boolean;
+  /** Time off already there, tinted under the range being picked. */
+  booked?: readonly BookedSpan[];
+  /**
+   * The request window's booked days: each in its leave's colour, named on hover, and not picked — a range may still
+   * run across them.
+   */
+  lockBooked?: boolean;
+  /** Public holidays as a pale accent circle rather than a day off. */
+  markHolidays?: boolean;
+  /** Without the card's border and padding — the month stands in a half of a window. */
+  frameless?: boolean;
   /** Arrows either side of the month's name — the request window. */
   onStep?: (by: -1 | 1) => void;
   onDayClick?: (iso: string) => void;
@@ -77,12 +112,22 @@ const useWeekdayLetters = () => {
   });
 };
 
-/** A holiday's name on hover, in the product's light tooltip. */
-const named = (name: string | undefined, day: React.ReactElement) =>
-  name ? (
+/** A booked day's two lines, or a holiday's name, on hover, in the product's light tooltip. */
+const withTip = (tip: BookedSpan["tip"], name: string | undefined, day: React.ReactElement) =>
+  tip || name ? (
     <Tooltip>
       <TooltipTrigger asChild>{day}</TooltipTrigger>
-      <TooltipContent>{name}</TooltipContent>
+      <TooltipContent>
+        {tip ? (
+          <>
+            <span className="block font-medium">{tip.title}</span>
+            <span className="block text-tertiary">{tip.detail}</span>
+            {name ? <span className="block text-tertiary">{name}</span> : null}
+          </>
+        ) : (
+          name
+        )}
+      </TooltipContent>
     </Tooltip>
   ) : (
     day
@@ -97,6 +142,10 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
   otherMonthDays = "dim",
   holidays,
   isNonWorking,
+  booked,
+  lockBooked = false,
+  markHolidays = false,
+  frameless = false,
   onStep,
   onDayClick,
   onDayHover,
@@ -132,7 +181,7 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
   const capsuleEnd = size === "md" ? "right-[calc(50%-21px)]" : "right-[calc(50%-18px)]";
 
   return (
-    <div className={cn("rounded-card border border-divider px-4 pt-3 pb-3.5", className)}>
+    <div className={cn(!frameless && "rounded-card border border-divider px-4 pt-3 pb-3.5", className)}>
       {onStep ? (
         <div className="mb-2 flex items-center justify-between">
           <Button type="button" variant="ghost" size="icon-sm" aria-label={t("month.previous")} onClick={() => onStep(-1)}>
@@ -179,14 +228,33 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
               const bandStart = c.iso === range?.start;
               const bandEnd = c.iso === range?.end;
               const today = !blank && c.iso === todayISO;
-              const Day = onDayClick && !blank ? "button" : "span";
               const half = isEnd ? endHalf(c.iso, range) : null;
+              const taken = blank ? undefined : booked?.find((b) => inRange(c.iso, b));
+              const locked = lockBooked && taken !== undefined && bookedWhole(c.iso, taken);
+              const Day = onDayClick && !blank && !locked ? "button" : "span";
+              const leave = locked && taken ? LEAVE_CLASSES[toTagColor(taken.color)] : null;
+              const marked = markHolidays && holiday && !isNonWorking(date);
               return (
                 <div
                   key={c.iso}
                   {...(pickable ? { role: "gridcell", "aria-selected": band } : {})}
-                  className={cn("relative flex items-center justify-center", cell, off && !band && "bg-subtle")}
+                  className={cn(
+                    "relative flex items-center justify-center",
+                    cell,
+                    off && !band && !marked && "bg-subtle",
+                  )}
                 >
+                  {taken && !lockBooked ? (
+                    <span
+                      aria-hidden
+                      data-booked={c.iso}
+                      className={cn(
+                        "absolute inset-x-0 top-1/2 h-7.5 -translate-y-1/2 bg-tag-ocean-bg",
+                        c.iso === taken.start && "left-1 rounded-l-pill",
+                        c.iso === taken.end && "right-1 rounded-r-pill",
+                      )}
+                    />
+                  ) : null}
                   {band && !(bandStart && bandEnd) ? (
                     <span
                       aria-hidden
@@ -201,7 +269,7 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
                       )}
                     />
                   ) : null}
-                  {blank ? null : named(holidayName, (
+                  {blank ? null : withTip(locked ? taken?.tip : undefined, holidayName, (
                     <Day
                       {...(Day === "button"
                         ? {
@@ -209,14 +277,23 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
                             onClick: () => onDayClick?.(c.iso),
                             onMouseEnter: onDayHover ? () => onDayHover(c.iso) : undefined,
                             tabIndex: c.iso === tabStop ? 0 : -1,
-                            "aria-label": labelOfDay(c.iso, holidayName ? [holidayName] : []),
+                            "aria-label": labelOfDay(c.iso, [
+                              ...(holidayName ? [holidayName] : []),
+                              ...(taken ? [t("month.booked")] : []),
+                            ]),
                             "aria-current": today ? ("date" as const) : undefined,
                             onKeyDown: (e: React.KeyboardEvent) => onDayKeyDown(e, c.iso),
                             // The band reaches for the focused day as it does for the one under the pointer.
                             onFocus: () => { setFocusedDay(c.iso); onDayHover?.(c.iso); },
                           }
-                        : {})}
+                        : locked
+                          ? {
+                              onMouseEnter: onDayHover ? () => onDayHover(c.iso) : undefined,
+                              "aria-label": labelOfDay(c.iso, [...(holidayName ? [holidayName] : []), t("month.booked")]),
+                            }
+                          : {})}
                       data-day={c.iso}
+                      data-booked-day={locked ? (taken?.pending ? "pending" : "approved") : undefined}
                       data-today={today || undefined}
                       className={cn(
                         "relative inline-flex items-center justify-center rounded-pill tabular-nums",
@@ -229,8 +306,12 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
                           ? "bg-accent font-semibold text-on-accent"
                           : previewEnd
                             ? "bg-accent-subtle text-primary ring-[1.5px] ring-accent ring-inset"
+                          : leave
+                            ? cn("font-medium", taken?.pending ? leave.pending : leave.approved)
                           : today
                             ? "bg-accent-muted font-semibold text-accent-text"
+                          : marked
+                            ? "bg-accent-subtle font-normal text-accent-text"
                           : off && !band
                               ? "font-normal text-tertiary"
                               : c.inMonth

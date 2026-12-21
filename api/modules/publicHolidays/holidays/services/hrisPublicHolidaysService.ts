@@ -27,8 +27,8 @@ export class HrisPublicHolidaysService {
     return hrisApiPublicHolidaysClient.listOverrides(calendarId, year);
   }
 
-  public async revertOverride(overrideId: string): Promise<PublicHolidayOverrideRevertResultDTO> {
-    return hrisApiPublicHolidaysClient.revertOverride(overrideId);
+  public async revertOverride(overrideId: string, version: number | undefined): Promise<PublicHolidayOverrideRevertResultDTO> {
+    return hrisApiPublicHolidaysClient.revertOverride(overrideId, version);
   }
 }
 

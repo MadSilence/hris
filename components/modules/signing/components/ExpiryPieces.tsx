@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { CancelCircleIcon, HourglassIcon } from "@hugeicons/core-free-icons";
 
 import { Button } from "@/components/desact/button";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/desact/dialog";
+import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Icon } from "@/components/desact/icon";
 import { Label } from "@/components/desact/label";
 import { FormError } from "@/components/feedback/FormError";
@@ -101,9 +101,9 @@ export function EditExpiryDialog({
             </Button>
           ) : <span />}
           <div className="flex gap-2">
-            <Button type="button" variant="secondary" onClick={onCloseAction}>
+            <DialogCancel onClick={onCloseAction}>
               {t("expiry.cancel")}
-            </Button>
+            </DialogCancel>
             <Button
               type="button"
               loading={busy}

@@ -14,6 +14,9 @@ export interface TimeOffOverlapDTO {
   /** The half of the leave's first and last day, so "Also off" can say "morning". */
   startPart: TimeOffDayPart;
   endPart: TimeOffDayPart;
+  /** The hours of leave taken by the hour. */
+  fromHour?: number | null;
+  toHour?: number | null;
   status: TimeOffRequestStatus;
   /** The subject's manager — "your manager" in "Also off". */
   manager?: boolean;

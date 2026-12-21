@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonName } from "@/components/ui/PersonName";
 import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Delete02Icon, MoreHorizontalIcon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
@@ -178,7 +179,9 @@ function ChangeRow({
         {item.createdBy ? (
           <>
             <PersonAvatar name={item.createdBy.fullName} size="ref" />
-            <TruncatedText text={item.createdBy.fullName} className="text-body text-secondary" />
+            <PersonName id={item.createdBy.id} className="min-w-0 text-body text-secondary">
+              <TruncatedText text={item.createdBy.fullName} />
+            </PersonName>
           </>
         ) : null}
         {menu}

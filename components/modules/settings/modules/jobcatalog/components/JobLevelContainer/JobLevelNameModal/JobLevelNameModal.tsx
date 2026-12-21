@@ -9,6 +9,7 @@ import * as yup from "yup";
 
 import {
   Dialog,
+  DialogCancel,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -165,9 +166,9 @@ export const JobLevelNameModal: FC<Props> = ({
             </div>
 
             <DialogFooter className="mt-6 border-t border-divider pt-4">
-              <Button type="button" variant="secondary" disabled={isLoading} onClick={requestClose}>
+              <DialogCancel disabled={isLoading} onClick={requestClose}>
                 {tCommon("actions.cancel")}
-              </Button>
+              </DialogCancel>
 
               <Button type="submit" disabled={isLoading}>
                 {submitLabel}

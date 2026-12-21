@@ -73,7 +73,10 @@
       "seeAll": "{count, plural, one {See # answer} other {See all # answers}}",
       "seeAllFiles": "{count, plural, one {See # file} other {See all # files}}",
       "none": "No answers to this question yet",
-      "scaleLabel": "{point}: {count, plural, one {# answer} other {# answers}}"
+      "scaleLabel": "{point}: {count, plural, one {# answer} other {# answers}}",
+      "stars": "Stars",
+      "starsLabel": "{average} of {max} stars",
+      "donutCentre": "{share}%"
     },
     "people": {
       "search": "Search",

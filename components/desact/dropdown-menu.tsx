@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 import { WINDOW_EDGE } from "./popover";
 import { Icon } from "./icon";
 
-/* Menus, product-wide. A dangerous item (`variant="destructive"`) is red and last, after a divider. */
+/* Menus, product-wide. A dangerous item (`variant="destructive"`) is red and last, after a divider; disabled, it greys like any other. */
 const menuSurface =
   "z-50 flex min-w-[8rem] flex-col gap-0.5 overflow-x-hidden overflow-y-auto rounded-popover border border-divider bg-overlay p-1 text-primary shadow-popover";
 
@@ -78,7 +78,7 @@ function DropdownMenuItem({
       data-variant={variant}
       className={cn(
         menuItem,
-        "data-[inset]:pl-8 data-[variant=destructive]:text-danger-text data-[variant=destructive]:*:[svg]:!text-danger-text",
+        "data-[inset]:pl-8 data-[variant=destructive]:not-data-[disabled]:text-danger-text data-[variant=destructive]:not-data-[disabled]:*:[svg]:!text-danger-text",
         className,
       )}
       {...props}

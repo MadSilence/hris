@@ -19,7 +19,7 @@ import { useRovingDay } from "@/components/modules/calendar/hooks/useRovingDay";
 import { backOn, inRange, monthWeeks, type DayRange, type MonthCell } from "@/components/modules/timeOff/lib/leaveDays";
 import { lengthOf, requestUnitOf } from "@/components/modules/timeOff/lib/leaveWords";
 import { TimeOffRequestCard } from "./TimeOffRequestCard";
-import { backAfter, halfColumns, isHalfDayLeave } from "@/components/modules/timeOff/lib/dayParts";
+import { backAfter, halfColumns, isPartDayLeave } from "@/components/modules/timeOff/lib/dayParts";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 
 /** Leave the calendar draws: approved as a fill, waiting as a dashed edge. */
@@ -229,7 +229,7 @@ export const TimeOffMonth: FC<Props> = ({ requests, policyMap, holidays, isNonWo
     <TimeOffRequestCard
       request={r}
       policy={policyMap.get(r.policyId)}
-      backDate={isHalfDayLeave(spanOf(r)) ? null : backDate(r)}
+      backDate={isPartDayLeave(spanOf(r)) ? null : backDate(r)}
       awaitingYou={awaitingIds.has(r.id)}
       onOpenFull={() => { setOpenKey(null); onOpenRequest(r.id); }}
       onDecline={() => { setOpenKey(null); onOpenRequest(r.id, { decline: true }); }}

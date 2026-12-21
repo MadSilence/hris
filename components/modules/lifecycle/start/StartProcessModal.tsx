@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Alert02Icon, ArrowDown01Icon, ArrowUp01Icon, Login03Icon, Logout03Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
-import { Dialog, DialogContent, DialogTitle } from "@/components/desact/dialog";
+import { Dialog, DialogCancel, DialogContent, DialogTitle } from "@/components/desact/dialog";
 import { Button } from "@/components/desact/button";
 import { InlineAlert } from "@/components/desact/alert";
 import { ChoiceMenu } from "@/components/desact/choice-menu";
@@ -15,6 +15,7 @@ import { FieldError } from "@/components/desact/field-error";
 import { FormError } from "@/components/feedback/FormError";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { DatePicker } from "@/components/ui/DatePicker";
+import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { cn } from "@/lib/cn";
 import { dateToISO } from "@/lib/date";
@@ -29,7 +30,7 @@ import { assigneeKindText } from "@/components/modules/lifecycle/i18n";
 import { phaseOfOffset, phasesOf, type Phase } from "@/components/modules/lifecycle/shared/phaseGrid";
 import type { ItemOverride, MentorTasks, PlannedTask, ProcessType, StartPreview, StartProcessRequest } from "@/models/lifecycle";
 import { emptySegment, type Segment, type UserRefDTO } from "@/models/segment/Segment";
-import { endEmploymentHref } from "./endEmploymentLink";
+import { EndEmploymentWindow } from "@/components/modules/organization/modules/profile/components/Employment/EndEmploymentWindow";
 import { displayName, givenName } from "@/models/user/personName";
 import { pronounSelect } from "@/models/user/pronouns";
 
@@ -40,14 +41,12 @@ type Props = {
   /** The person, fixed — the profile's ⋯. Absent on the Lifecycle page, where the window searches for them. */
   userId?: string | null;
   onCloseAction: () => void;
-  /** Where "End employment" goes when an offboarding needs one first; the person's profile when absent. */
-  onEndEmploymentAction?: () => void;
 };
 
 type Edit = { assignee?: PickedUser | null; removed?: boolean };
 
 /** Refusals that end the window: nothing to start for this person and this process. */
-const REFUSAL_CODES = new Set(["LC00011", "LC00050"]);
+const REFUSAL_CODES = new Set(["LC00011"]);
 const NEEDS_TERMINATION = "LC00050";
 
 // Drafts too: an onboarding is usually started before the person's first day.
@@ -80,7 +79,7 @@ const FIELD =
  * Start an onboarding or an offboarding in one window: the person, the process, the template, its people, and what
  * tasks it makes by phase. Nothing is written until Start; then the process opens.
  */
-export function StartProcessModal({ open, type: initialType = "ONBOARDING", userId, onCloseAction, onEndEmploymentAction }: Props) {
+export function StartProcessModal({ open, type: initialType = "ONBOARDING", userId, onCloseAction }: Props) {
   const t = useTranslations("lifecycle");
   const tCommon = useTranslations("common");
   const dates = useTaskDates();
@@ -94,7 +93,9 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
   const [mentor, setMentor] = React.useState<PickedUser | null>(null);
   const [mentorJob, setMentorJob] = React.useState<string | null>(null);
   const [hireDate, setHireDate] = React.useState("");
-  const [lastDay, setLastDay] = React.useState("");
+  // An offboarding of somebody with no last day: End employment opens over the window, and saving it starts.
+  const [needsEnd, setNeedsEnd] = React.useState(false);
+  const [ending, setEnding] = React.useState(false);
   const [email, setEmail] = React.useState("");
   const [mentorTasks, setMentorTasks] = React.useState<MentorTasks>("GIVE_TO_MANAGER");
   const [mentorAsked, setMentorAsked] = React.useState(false);
@@ -118,8 +119,8 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
     setType(initialType);
     setMentor(null);
     setHireDate("");
-    setLastDay("");
     setEmail("");
+    setEnding(false);
     setMentorTasks("GIVE_TO_MANAGER");
     setMentorAsked(false);
     setTried(false);
@@ -134,14 +135,14 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
     setOpenPhase(null);
     setPreview(null);
     setRefusal(null);
+    setNeedsEnd(false);
   }, [personId, type]);
   const lineManager = person?.manager ?? null;
   React.useEffect(() => {
     setManager(lineManager ? picked(lineManager) : null);
-    setLastDay(person?.terminationDate ?? "");
     // The person's id and their manager's, not the object a refetch replaces.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [person?.id, lineManager?.id, person?.terminationDate]);
+  }, [person?.id, lineManager?.id]);
   React.useEffect(() => {
     if (!templateId && usable.length > 0) setTemplateId(usable[0].id);
   }, [templateId, usable]);
@@ -158,7 +159,7 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
       managerUserId: manager?.id ?? null,
       hireDate: hireDate || null,
       email: email.trim() || null,
-      lastDay: type === "OFFBOARDING" && lastDay && lastDay !== person?.terminationDate ? lastDay : null,
+      lastDay: null,
       mentorUserId: type === "ONBOARDING" ? mentor?.id ?? null : null,
       mentorTasks: type === "ONBOARDING" && !mentor ? mentorTasks : null,
       items: Object.entries(edits)
@@ -170,7 +171,7 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
           assigneeUserId: edit.assignee?.id ?? null,
         })),
     }),
-    [type, templateId, manager, hireDate, email, lastDay, person?.terminationDate, mentor, mentorTasks, edits],
+    [type, templateId, manager, hireDate, email, mentor, mentorTasks, edits],
   );
 
   // The plan is asked again whenever what decides it changes; an answer to an older question is dropped.
@@ -185,6 +186,10 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
       if (res.status === ActionStatus.SUCCESS && res.data) {
         setPreview(res.data);
         setRefusal(null);
+        setNeedsEnd(false);
+      } else if (res.code === NEEDS_TERMINATION) {
+        setPreview(null);
+        setNeedsEnd(true);
       } else if (res.code && REFUSAL_CODES.has(res.code)) {
         setPreview(null);
         setRefusal({ code: res.code, message: res.errorMessage ?? "" });
@@ -194,7 +199,7 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
     });
     // Only what changes the plan, not every keystroke of the email.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, personId, type, templateId, manager?.id, mentor?.id, hireDate, lastDay, mentorTasks, removed]);
+  }, [open, personId, type, templateId, manager?.id, mentor?.id, hireDate, mentorTasks, removed]);
 
   const unresolved = (task: PlannedTask) => {
     const edit = edits[task.templateItemId];
@@ -225,6 +230,10 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
       setFieldErrors({ templateId: t("start.chooseTemplate") });
       return;
     }
+    if (needsEnd) {
+      setEnding(true);
+      return;
+    }
     if (needs.length > 0) {
       setTried(true);
       return;
@@ -234,11 +243,18 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
       setMentorAsked(true);
       return;
     }
+    await go(personId);
+  };
+
+  const go = async (who: string) => {
     setBusy(true);
     try {
-      const res = await startProcessAction({ userId: personId, body: request(true) });
+      const res = await startProcessAction({ userId: who, body: request(true) });
       if (res.status !== ActionStatus.SUCCESS || !res.data) {
-        if (res.code && REFUSAL_CODES.has(res.code)) setRefusal({ code: res.code, message: res.errorMessage ?? "" });
+        if (res.code === NEEDS_TERMINATION) {
+          setNeedsEnd(true);
+          setEnding(true);
+        } else if (res.code && REFUSAL_CODES.has(res.code)) setRefusal({ code: res.code, message: res.errorMessage ?? "" });
         else if (res.fieldErrors && Object.keys(res.fieldErrors).length > 0) setFieldErrors(res.fieldErrors);
         else setError(res.errorMessage ?? null);
         return;
@@ -250,6 +266,19 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
       setBusy(false);
     }
   };
+
+  // Starting is an act, not a save: leaving with something chosen only offers to discard it.
+  const dirty =
+    (!userId && personId !== null) ||
+    type !== initialType ||
+    (templateId !== "" && templateId !== usable[0]?.id) ||
+    (manager?.id ?? null) !== (lineManager?.id ?? null) ||
+    mentor !== null ||
+    hireDate !== "" ||
+    email.trim() !== "" ||
+    mentorTasks !== "GIVE_TO_MANAGER" ||
+    Object.keys(edits).length > 0;
+  const discard = useConfirmDiscard({ dirty, busy, onClose: onCloseAction });
 
   // The preview stops asking once a value is typed, so a field already filled in stays on screen.
   const hireDateMissing = Boolean(preview?.hireDateRequired || fieldErrors.hireDate || hireDate);
@@ -263,7 +292,8 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
     : null;
 
   return (
-    <Dialog open={open} onOpenChange={(next) => { if (!next && !busy) onCloseAction(); }}>
+    <>
+    <Dialog open={open} onOpenChange={(next) => { if (!next) discard.requestClose(); }}>
       <DialogContent frame="simple" className="p-10 sm:max-w-[760px]" aria-describedby={undefined}>
         <DialogTitle className="pr-8">{t("startWindow.title")}</DialogTitle>
         <div className="mt-7 flex flex-col gap-7">
@@ -343,22 +373,6 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
               tone="pending"
               icon={Alert02Icon}
               title={refusal.message}
-              action={
-                refusal.code === NEEDS_TERMINATION ? (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => {
-                      onCloseAction();
-                      if (onEndEmploymentAction) onEndEmploymentAction();
-                      else if (personId) router.push(endEmploymentHref(personId));
-                    }}
-                  >
-                    {t("startWindow.endEmployment")}
-                  </Button>
-                ) : undefined
-              }
             />
           ) : (
             <>
@@ -477,7 +491,7 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
                 </>
               )}
 
-              {(hireDateMissing || type === "OFFBOARDING") && (
+              {hireDateMissing && (
                 <div className={cn("grid gap-4", hireDateMissing && emailMissing && "grid-cols-2")}>
                   {hireDateMissing && type === "ONBOARDING" && (
                     <DateField
@@ -490,17 +504,6 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
                       placeholder={t("startWindow.chooseDate")}
                     />
                   )}
-                  {type === "OFFBOARDING" && (
-                    <DateField
-                      id="start-last-day"
-                      label={t("startWindow.lastDay")}
-                      hint={t("start.hireDateHint")}
-                      value={lastDay}
-                      onChange={setLastDay}
-                      error={fieldErrors.lastDay}
-                      placeholder={t("startWindow.chooseDate")}
-                    />
-                  )}
                   {emailMissing && type === "ONBOARDING" && (
                     <EmailField t={t} tCommon={tCommon} value={email} onChange={setEmail} error={fieldErrors.email} pronoun={pronoun} />
                   )}
@@ -510,7 +513,7 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
                 <EmailField t={t} tCommon={tCommon} value={email} onChange={setEmail} error={fieldErrors.email} pronoun={pronoun} />
               )}
 
-              {(loading && !preview) || (personId && templateId && !preview) ? (
+              {needsEnd ? null : (loading && !preview) || (personId && templateId && !preview) ? (
                 <div className="flex flex-col gap-2" aria-busy>
                   <span className="text-label font-medium text-primary">{t("startWindow.tasks")}</span>
                   <div className="grid grid-cols-3 gap-2.5">
@@ -606,15 +609,30 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
         </div>
 
         <div className="mt-8 flex justify-end gap-2">
-          <Button type="button" variant="secondary" onClick={onCloseAction} disabled={busy}>{tCommon("actions.cancel")}</Button>
+          <DialogCancel onClick={discard.requestClose} disabled={busy}>{tCommon("actions.cancel")}</DialogCancel>
           {!refusal && (
             <Button type="button" loading={busy} onClick={() => void start()}>
               {t("startWindow.start", { type })}
             </Button>
           )}
         </div>
+        {/* Inside the window's content, so it opens over it as a nested window. */}
+        {person && (
+          <EndEmploymentWindow
+            open={ending}
+            user={person}
+            firstName={firstName}
+            onCloseAction={() => setEnding(false)}
+            onSavedAction={() => {
+              setNeedsEnd(false);
+              void go(person.id);
+            }}
+          />
+        )}
       </DialogContent>
     </Dialog>
+    <ConfirmCancelModal {...discard.confirmProps} />
+    </>
   );
 }
 

@@ -1,11 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { PersonName } from "@/components/ui/PersonName";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { PencilEdit02Icon, SquareLock02Icon, ViewOffSlashIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+  Dialog,
+  DialogCancel,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/desact/dialog";
 import { Button } from "@/components/desact/button";
 import { Textarea } from "@/components/desact/textarea";
@@ -20,6 +27,7 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
 import { FieldError } from "@/components/desact/field-error";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
+import { ConfirmCancelModal, submitFormIn, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { ConfirmDialog } from "@/components/modules/lifecycle/shared/ConfirmDialog";
 import { ActionStatus } from "@/components/models/ActionStatus";
@@ -80,7 +88,7 @@ export function CalibrationContainer({ sessionId }: { sessionId: string }) {
   return (
     <div className="flex w-full max-w-6xl flex-col gap-6 pb-16">
       <div className="flex flex-wrap items-center gap-3">
-        <SettingsPageHeader title={s.name} backHref={`/reviews/cycles/${s.cycleId}`} className="min-w-0 flex-1" />
+        <SettingsPageHeader title={s.name} backHref={`/reviews/cycles/${s.cycleId}`} backLabel={s.cycleName} className="min-w-0 flex-1" />
         <CalibrationStatusBadge status={s.status} />
         {s.canEdit && (
           <RowActionsMenu label={t("calibration.sessionActions")}>
@@ -182,9 +190,9 @@ function CalibrationTable({ session: s, onAdjust, onPotential }: {
             const editable = s.canEdit && r.editable;
             return (
               <tr key={r.participantId} className="border-b border-divider align-top last:border-0" data-test="calibration-row">
-                <td className="px-4 py-2 text-primary">{r.subject.name}</td>
+                <td className="px-4 py-2 text-primary"><PersonName id={r.subject.userId} name={r.subject.name} /></td>
                 <td className="px-4 py-2">{r.department ?? "—"}</td>
-                <td className="px-4 py-2">{r.manager?.name ?? "—"}</td>
+                <td className="px-4 py-2">{r.manager ? <PersonName id={r.manager.userId} name={r.manager.name} /> : "—"}</td>
                 <td className="px-4 py-2"><PacketStatusBadge status={r.status} /></td>
                 <td className="px-4 py-2">{r.managerReviewIn ? label(r.managerRating) : t("calibration.notInYet")}</td>
                 <td className="px-4 py-2">
@@ -261,6 +269,9 @@ function AdjustRatingDialog({ session, row, onCloseAction, onDoneAction }: {
       setTried(false);
     }
   }, [row]);
+  const dirty = row !== null && (rating !== (row.finalRating != null ? String(row.finalRating) : "") || reason.trim() !== "");
+  const leaveFormRef = useRef<HTMLDivElement>(null);
+  const discard = useConfirmDiscard({ dirty, busy, onClose: onCloseAction, onSave: () => submitFormIn(leaveFormRef) });
   if (!row) return null;
   const changed = rating !== "" && Number(rating) !== row.finalRating;
 
@@ -283,8 +294,9 @@ function AdjustRatingDialog({ session, row, onCloseAction, onDoneAction }: {
   };
 
   return (
-    <Dialog open onOpenChange={(v) => { if (!v && !busy) onCloseAction(); }}>
-      <DialogContent className="sm:max-w-md">
+    <>
+    <Dialog open onOpenChange={(v) => { if (!v) discard.requestClose(); }}>
+      <DialogContent ref={leaveFormRef} className="sm:max-w-md">
         <form onSubmit={(e) => { e.preventDefault(); void save(); }}>
           <DialogHeader>
             <DialogTitle>{t("calibration.changeRating")}</DialogTitle>
@@ -323,7 +335,7 @@ function AdjustRatingDialog({ session, row, onCloseAction, onDoneAction }: {
           </div>
           <FormError message={error} />
           <DialogFooter className="mt-4">
-            <Button type="button" variant="secondary" onClick={onCloseAction} disabled={busy}>{tCommon("actions.cancel")}</Button>
+            <DialogCancel onClick={discard.requestClose} disabled={busy}>{tCommon("actions.cancel")}</DialogCancel>
             <Button type="submit" disabled={busy} loading={busy} loadingLabel={tCommon("actions.saving")}>
               {tCommon("actions.save")}
             </Button>
@@ -331,5 +343,7 @@ function AdjustRatingDialog({ session, row, onCloseAction, onDoneAction }: {
         </form>
       </DialogContent>
     </Dialog>
+    <ConfirmCancelModal {...discard.confirmProps} />
+    </>
   );
 }

@@ -13,7 +13,6 @@ const REASON_KEY = {
   INVALID_TARGET: "invalidTarget",
   HAND_OVERRIDE: "handOverride",
   RULE_CONFLICT: "ruleConflict",
-  LEAVE_TYPE_TAKEN: "leaveTypeTaken",
   POLICY_DRAFT: "policyDraft",
   NO_HIRE_DATE: "noHireDate",
   OUT_OF_SCOPE: "outOfScope",

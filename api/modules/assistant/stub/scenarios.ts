@@ -168,6 +168,33 @@ export const SCENARIOS: readonly Scenario[] = [
     },
   },
   {
+    name: "template",
+    matches: has("onboarding template", "offboarding template", "onboarding plan", "шаблон онбординга", "план онбординга"),
+    play: (t) => {
+      const drafted = t.results.find((r) => r.name === "draft_lifecycle_template");
+      if (!drafted) {
+        return call("draft_lifecycle_template", {
+          type: "ONBOARDING",
+          name: "Onboarding · Engineering",
+          tasks: [
+            { title: "Order a laptop", day: -10, who: "OTHER", team: "IT" },
+            { title: "Create the accounts", day: -5, who: "OTHER", team: "IT" },
+            { title: "Send the contract", day: -5, who: "OTHER", team: "HR" },
+            { title: "Pick a buddy", day: -3, who: "MANAGER" },
+            { title: "Say hello and show around", day: 0, who: "BUDDY" },
+            { title: "Set up the laptop", day: 0, who: "NEW_PERSON" },
+            { title: "Go through the first week", day: 0, who: "MANAGER" },
+            { title: "Walk through the codebase", day: 2, who: "BUDDY" },
+            { title: "Ship a first small change", day: 4, who: "NEW_PERSON" },
+            { title: "Check-in with the manager", day: 30, who: "MANAGER" },
+          ],
+        });
+      }
+      if (drafted.isError) return say(`That couldn’t be drafted: ${errorText(drafted.content)}`);
+      return say("Here’s a draft template.");
+    },
+  },
+  {
     name: "form",
     matches: has("survey", "questionnaire", "make a form", "create a form", "draft a form", "анкет", "опросник", "сделай форму", "создай форму"),
     play: (t) => {

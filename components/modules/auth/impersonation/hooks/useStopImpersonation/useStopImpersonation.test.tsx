@@ -89,8 +89,10 @@ describe("useStopImpersonation", () => {
       subjectId: "admin-id",
     });
 
-    expect(push).toHaveBeenCalledWith("/organization/people");
+    // The page in view stays; a refusal there steps back through the tab's earlier screens.
+    expect(push).not.toHaveBeenCalled();
     expect(refresh).toHaveBeenCalled();
+    expect(window.sessionStorage.getItem("hris_return_to_account")).not.toBeNull();
   });
 
   it("signs out and opens the login page when the actor may no longer have a session", async () => {

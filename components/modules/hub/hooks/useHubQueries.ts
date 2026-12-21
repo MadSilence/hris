@@ -1,6 +1,6 @@
 "use client";
 
-import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient, type InfiniteData, type QueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import type {
@@ -20,6 +20,7 @@ import type {
   PageTree,
   Post,
   PostEdit,
+  PostCard,
   PostPage,
   PostStatusFilter,
   SavedItem,
@@ -86,9 +87,29 @@ export const useHubPosts = (scope: FeedScope, q: string) => {
   });
 };
 
+/** Opening a post reads it on the server; the feeds already loaded lose its dot without being fetched again. */
+export const markPostRead = (queryClient: QueryClient, id: string) => {
+  const read = (card: PostCard): PostCard => (card.id === id && card.unread ? { ...card, unread: false } : card);
+  queryClient.setQueriesData<HubHome>({ queryKey: ["HUB", "HOME"] }, (home) =>
+    home ? { ...home, pinned: home.pinned ? read(home.pinned) : home.pinned, posts: home.posts.map(read) } : home,
+  );
+  queryClient.setQueriesData<InfiniteData<PostPage>>({ queryKey: ["HUB", "POSTS"] }, (data) =>
+    data ? { ...data, pages: data.pages.map((page) => ({ ...page, items: page.items.map(read) })) } : data,
+  );
+};
+
 export const useHubPost = (id: string) => {
   const { internalApiClient } = useAppDataContext();
-  return useQuery<Post>({ queryKey: hubQueryKeys.post(id), queryFn: () => internalApiClient.get<Post>(`/hub/posts/${id}`), retry: false });
+  const queryClient = useQueryClient();
+  return useQuery<Post>({
+    queryKey: hubQueryKeys.post(id),
+    queryFn: async () => {
+      const post = await internalApiClient.get<Post>(`/hub/posts/${id}`);
+      markPostRead(queryClient, id);
+      return post;
+    },
+    retry: false,
+  });
 };
 
 export const useHandbook = () => {

@@ -1,8 +1,5 @@
 "use server";
 
-// Every export is an explicit `async function`: Next refuses anything else in a "use server" file at
-// request time, while tsc, eslint and jest all pass it.
-
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { hrisPublicHolidaysService } from "@/api/modules/publicHolidays/holidays/services";
 import type { PublicHolidayOverrideRevertResultDTO } from "@/api/modules/publicHolidays/holidays/dto";
@@ -10,6 +7,8 @@ import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 
 export type RevertPublicHolidayOverrideActionInput = {
   overrideId: string;
+  /** The version of the calendar the day belongs to. */
+  version: number | undefined;
 };
 
 /**
@@ -21,7 +20,7 @@ export async function revertPublicHolidayOverrideAction(
   input: RevertPublicHolidayOverrideActionInput
 ): Promise<ActionResult<PublicHolidayOverrideRevertResultDTO>> {
   try {
-    return { status: ActionStatus.SUCCESS, data: await hrisPublicHolidaysService.revertOverride(input.overrideId) };
+    return { status: ActionStatus.SUCCESS, data: await hrisPublicHolidaysService.revertOverride(input.overrideId, input.version) };
   } catch (error) {
     return toActionError(error, "revertPublicHolidayOverrideAction");
   }

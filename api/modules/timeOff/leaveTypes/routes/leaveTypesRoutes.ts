@@ -8,6 +8,10 @@ export class LeaveTypesRoutes {
     return Response.json(data);
   }
 
+  public async archiveImpact(_req: Request, id: string) {
+    return Response.json(await hrisLeaveTypesService.archiveImpact(id));
+  }
+
   public async getById(_req: Request, id: string) {
     const data = await hrisLeaveTypesService.getById(id);
     return Response.json(data);

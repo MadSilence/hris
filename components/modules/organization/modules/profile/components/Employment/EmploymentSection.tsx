@@ -16,7 +16,8 @@ import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { showActionError, showSuccess } from "@/lib/errors/errorToast";
+import { showSuccess } from "@/lib/errors/errorToast";
+import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { SectionCard } from "@/components/modules/organization/modules/profile/components/PersonalInfoContainer/components/SectionCard";
 import { setInactiveAction } from "@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions";
@@ -83,6 +84,9 @@ export const EmploymentSection = React.forwardRef<
   const [windowMode, setWindowMode] = useState<EmploymentWindowMode | null>(null);
   const [isEnding, setIsEnding] = useState(false);
   const [isSettingInactive, setIsSettingInactive] = useState(false);
+  /** Inactive is an archive: asked first, as from the header's menu. */
+  const [isAskingInactive, setIsAskingInactive] = useState(false);
+  const [inactiveError, setInactiveError] = useState<string | null>(null);
 
   const isArchived = (user.status ?? "").toUpperCase() === "ARCHIVED";
   const mayManage = currentUserId !== user.id && (user.capabilities?.["PEOPLE.PROFILE"] ?? []).includes("MANAGE");
@@ -100,12 +104,14 @@ export const EmploymentSection = React.forwardRef<
   const setInactive = async () => {
     if (isSettingInactive) return;
     setIsSettingInactive(true);
+    setInactiveError(null);
     try {
       const result = await setInactiveAction({ userId: user.id });
       if (result.status !== ActionStatus.SUCCESS) {
-        showActionError(result);
+        setInactiveError(result.errorMessage ?? null);
         return;
       }
+      setIsAskingInactive(false);
       showSuccess(t("profile.employment.toast.inactive", { name: firstName }));
       await invalidateEmployment(user.id);
     } finally {
@@ -192,7 +198,7 @@ export const EmploymentSection = React.forwardRef<
             {mayManage && (
               <div className="mt-4.5 flex gap-2">
                 {!isArchived && (
-                  <Button type="button" variant="secondary" onClick={() => void setInactive()} loading={isSettingInactive}>
+                  <Button type="button" variant="secondary" onClick={() => setIsAskingInactive(true)}>
                     {t("profile.employment.setInactive")}
                   </Button>
                 )}
@@ -267,6 +273,19 @@ export const EmploymentSection = React.forwardRef<
         />
       )}
       <EarlierWindow employment={openEarlier} onCloseAction={() => setOpenEarlier(null)}/>
+      <ConfirmActionModal
+        isOpen={isAskingInactive}
+        title={t("profile.setInactive.title", { name: firstName })}
+        description={t("profile.setInactive.description", { name: firstName })}
+        confirmLabel={t("profile.header.setInactive")}
+        isLoading={isSettingInactive}
+        errorMessage={inactiveError}
+        onCancelAction={() => {
+          setIsAskingInactive(false);
+          setInactiveError(null);
+        }}
+        onConfirmAction={setInactive}
+      />
     </>
   );
 });

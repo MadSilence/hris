@@ -9,10 +9,9 @@ export interface UpdatePublicHolidayCalendarRequest {
   sourceExternalId: string | null;
   sourceCountryCode: string | null;
   sourceRegionCode: string | null;
-  sourceLocale: string | null;
   weekendSubstitution?: PublicHolidayCalendarWeekendSubstitution;
   autoFillEnabled?: boolean;
-  /** The calendar's version the editor was opened with; a stale one is refused with E00409. */
+  /** The calendar's version the editor was opened with; missing is refused, a stale one with E00409. */
   version?: number;
 }
 
@@ -24,3 +23,6 @@ export interface UpdatePublicHolidayCalendarResponse {
   id: string;
   version: number;
 }
+
+/** What a write to a calendar answers when it answers anything: the version it left, for the next write to carry. */
+export type PublicHolidayCalendarVersion = UpdatePublicHolidayCalendarResponse;

@@ -14,9 +14,12 @@ describe("the setup step on the progress screen", () => {
     expect(words("anything", "FINISHING")).toBe("Almost there");
   });
 
-  it("falls back to the English sentence when the code is unknown or absent", () => {
-    expect(words("Setting your time zone and working week", undefined)).toBe("Setting your time zone and working week");
-    expect(setupStepKey("Setting your time zone and working week", "SOMETHING_NEW")).toBe("localization");
+  it("never reads the server's English as a code", () => {
+    expect(setupStepKey("Setting your time zone and working week", undefined)).toBeNull();
+    expect(setupStepKey("Building your public holiday calendar", "SOMETHING_NEW")).toBeNull();
+  });
+
+  it("shows a step it has no words for as the server said it, and an unnamed one as the start", () => {
     expect(words("Calling the provider", "SOMETHING_NEW")).toBe("Calling the provider");
     expect(words(null, null)).toBe("Getting started");
   });

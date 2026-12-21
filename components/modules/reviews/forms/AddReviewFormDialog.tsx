@@ -6,7 +6,13 @@ import { useTranslations } from "next-intl";
 import { FileAddIcon, FileTextIcon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+  Dialog,
+  DialogCancel,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/desact/dialog";
 import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
@@ -213,7 +219,7 @@ export function AddReviewFormDialog({ open, onCloseAction, onAddedAction, existi
                 {t("addForm.browseLibrary")}
               </Link>
               <div className="flex gap-2">
-                <Button type="button" variant="secondary" onClick={requestClose} disabled={busy}>{tCommon("actions.cancel")}</Button>
+                <DialogCancel onClick={requestClose} disabled={busy}>{tCommon("actions.cancel")}</DialogCancel>
                 <Button type="submit" disabled={busy || (template !== null && !preview.data)}>
                   {busy ? t("addForm.adding") : addedBefore ? t("addForm.openIt") : tCommon("actions.add")}
                 </Button>

@@ -57,6 +57,32 @@ describe("MyProcessBlock", () => {
     expect(screen.getByText(/^Week \d+$/)).toBeInTheDocument();
   });
 
+  it("names one person once when they are both the onboarding manager and the mentor", () => {
+    given({ data: { ...mine, mentor: { id: "m", name: "Peter Clark", avatarUrl: null } } });
+    render(<MyProcessBlock />);
+
+    expect(screen.getByText("Peter Clark, your onboarding manager and mentor")).toBeInTheDocument();
+    expect(screen.queryByText("Peter Clark, your mentor")).not.toBeInTheDocument();
+  });
+
+  it("puts an overdue task first and says it is overdue", () => {
+    given({
+      data: {
+        ...mine,
+        next: [
+          { id: "t1", kind: "TODO", title: "Meet the team", dueKind: "OFFSET", dueDate: "2999-01-09" },
+          { id: "t2", kind: "TODO", title: "Upload an identity document", dueKind: "OFFSET", dueDate: "2020-12-07" },
+        ],
+      },
+    });
+    render(<MyProcessBlock />);
+
+    const rows = screen.getAllByRole("button");
+    expect(rows[0]).toHaveTextContent("Upload an identity document");
+    expect(rows[0]).toHaveTextContent(/^Upload an identity documentOverdue · /);
+    expect(rows[1]).toHaveTextContent(/by /);
+  });
+
   it("says the person is all set once their own tasks are done", () => {
     given({ data: { ...mine, done: 12, next: [] } });
     render(<MyProcessBlock />);

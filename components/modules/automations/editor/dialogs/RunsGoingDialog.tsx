@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
 import { InlineAlert } from "@/components/desact/alert";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
+import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/desact/radio-group";
 import type { InFlightChoice } from "@/models/automations";
 
@@ -54,9 +54,9 @@ export const RunsGoingDialog: React.FC<{
           </RadioGroup>
           {error && <InlineAlert tone="declined">{error}</InlineAlert>}
           <DialogFooter>
-            <Button type="button" variant="ghost" onClick={onCancel}>
+            <DialogCancel variant="ghost" onClick={onCancel}>
               {t("runsGoingDialog.cancel")}
-            </Button>
+            </DialogCancel>
             <Button type="submit" aria-busy={saving} disabled={saving}>
               {t("runsGoingDialog.save")}
             </Button>

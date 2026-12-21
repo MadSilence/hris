@@ -14,6 +14,7 @@ import {
 const SCOPE_LABEL_KEYS = {
   SELF: "roles.permissions.scope.self",
   DIRECT_REPORTS: "roles.permissions.scope.directReports",
+  ALL_REPORTS: "roles.permissions.scope.allReports",
   COMPANY: "roles.permissions.scope.company",
   CUSTOM: "roles.permissions.scope.customShort",
 } as const;

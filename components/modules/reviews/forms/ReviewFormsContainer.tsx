@@ -15,7 +15,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { showActionError } from "@/lib/errors/errorToast";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { useDateFormatter } from "@/lib/date";
+import { useShortDates } from "@/lib/date";
 import { ConfirmDialog } from "@/components/modules/lifecycle/shared/ConfirmDialog";
 import {
   archiveReviewFormAction,
@@ -36,7 +36,7 @@ export const reviewFormHref = (id: string) => `/reviews/forms/${id}`;
  */
 export function ReviewFormsContainer() {
   const t = useTranslations("reviews");
-  const formatDisplayDate = useDateFormatter();
+  const shortDates = useShortDates();
   const tCommon = useTranslations("common");
   const router = useRouter();
   const [query, setQuery] = useState("");
@@ -130,7 +130,7 @@ export function ReviewFormsContainer() {
                   {f.archivedAt && <StatusBadge status="archived" />}
                 </div>
                 <div className="mt-0.5 truncate text-hint text-tertiary">
-                  {t("forms.row.facts", { count: f.questionCount, date: formatDisplayDate(f.updatedAt) })}
+                  {t("forms.row.facts", { count: f.questionCount, date: shortDates.date(f.updatedAt) })}
                   {f.description && <> · <MentionText text={f.description} /></>}
                 </div>
               </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { PersonName } from "@/components/ui/PersonName";
+import { TruncatedText } from "@/components/ui/DataTable";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -163,7 +165,7 @@ function PickedPersonCard({
       {isYou ? <YouTag className="absolute top-4.5 right-12" /> : null}
       <span className={cn("flex min-w-0 items-center gap-2.5", isYou ? "pr-24" : "pr-10")}>
         <PersonFace name={name} avatarUrl={user.avatarUrl} className="size-10" />
-        <span className="truncate text-card-title text-primary">{name}</span>
+        <PersonName id={user.id} name={name} className="truncate text-card-title text-primary" />
       </span>
       {user.jobName ? <span className="truncate text-label font-normal text-secondary">{user.jobName}</span> : null}
 
@@ -183,16 +185,14 @@ function PickedPersonCard({
               </DetailRow>
             ) : null}
             <DetailRow icon={UserIcon} label={t("orgChart.card.manager")}>
+              {/* "Change" follows the name; the name gives way only when the row has no room for both. */}
               {picked.manager ? (
                 <>
-                  <PersonFace name={personName(picked.manager)} avatarUrl={picked.manager.avatarUrl} className="size-5" />
-                  <span className="min-w-0 truncate">{personName(picked.manager)}</span>
-                  <span className="flex-1" />
+                  <PersonFace name={personName(picked.manager)} avatarUrl={picked.manager.avatarUrl} className="size-5 flex-none" />
+                  <TruncatedText text={personName(picked.manager)} />
                 </>
-              ) : user.managerHidden ? (
-                <span className="flex-1" />
-              ) : (
-                <span className="flex-1 truncate text-tertiary">{t("orgChart.card.noManager")}</span>
+              ) : user.managerHidden ? null : (
+                <span className="min-w-0 truncate text-tertiary">{t("orgChart.card.noManager")}</span>
               )}
               {user.canChangeManager ? (
                 <Button

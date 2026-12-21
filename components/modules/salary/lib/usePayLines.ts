@@ -105,7 +105,8 @@ export const usePayLines = () => {
             key,
             ...base,
             what: variant === "card" ? t("line.overtimeHours", { hours: shortHours(minutes) }) : t("line.overtime"),
-            detail: t("line.hoursHTimesRate", { hours: shortHours(minutes), rate }),
+            // No rate when the terms or the salary changed inside the period, as for logged hours.
+            detail: line.rate === null ? formatHours(minutes) : t("line.hoursHTimesRate", { hours: shortHours(minutes), rate }),
           };
         case "DAY_OFF_WORK":
           return { key, ...base, what: t("line.weekendWork"), detail: t("line.dayAndHours", { date: line.from ? day(line.from, true) : "", hours: shortHours(minutes) }) };

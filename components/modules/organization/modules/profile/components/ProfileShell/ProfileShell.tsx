@@ -4,7 +4,8 @@ import { UserDataHeader } from "@/components/modules/organization/modules/profil
 import { ProfileTabsNav } from "@/components/modules/organization/modules/profile/components/ProfileTabsNav/ProfileTabsNav";
 import { ProfileEditGuardProvider } from "@/components/modules/organization/modules/profile/context/ProfileEditGuard";
 import { ProfileNoteLinkGate } from "@/components/modules/notes";
-import { BackToAttendance } from "@/components/modules/attendance/profile/BackToAttendance";
+import { ErasedNotice } from "./ErasedNotice";
+import { ProfileBackLink } from "./ProfileBackLink";
 
 type Props = {
   userId: string;
@@ -18,9 +19,12 @@ export function ProfileShell({ userId, user, children }: Props) {
     <ProfileNoteLinkGate userId={userId} capabilities={user.capabilities}>
     {/* The guard wraps tabs *and* content so a tab click can ask about an unsaved draft below it. */}
     <ProfileEditGuardProvider>
-      <div className="flex h-(--page-fill-height) min-h-0 w-full min-w-0 flex-col">
+      {/* The profile scrolls with the page, as one: no tab scrolls in a box of its own, and a part that has to stay in
+          view sticks by itself. A tab that is one working view fitting the window marks itself `data-fills-window`,
+          and on a page wide enough for it the shell takes the window's height. */}
+      <div className="flex min-h-(--page-fill-height) w-full min-w-0 flex-col @min-[700px]/page:has-[[data-fills-window]]:h-(--page-fill-height)">
         <div className="flex flex-none flex-col">
-          <BackToAttendance/>
+          <ProfileBackLink userId={userId}/>
           <header>
             <UserDataHeader userId={userId} user={user}/>
           </header>
@@ -31,7 +35,9 @@ export function ProfileShell({ userId, user, children }: Props) {
           </nav>
         </div>
 
-        <main className="min-h-0 flex-1 overflow-hidden">{children}</main>
+        {user.erasedAt ? <ErasedNotice erasedAt={user.erasedAt}/> : null}
+
+        <main className="flex min-h-0 flex-1 flex-col">{children}</main>
       </div>
     </ProfileEditGuardProvider>
     </ProfileNoteLinkGate>

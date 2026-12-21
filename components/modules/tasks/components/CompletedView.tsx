@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonName } from "@/components/ui/PersonName";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
@@ -34,7 +35,9 @@ const PersonCell: React.FC<{ person: Ref | null | undefined }> = ({ person }) =>
   person ? (
     <span className="flex min-w-0 items-center gap-1.5 text-body text-primary">
       <Face person={person} size={20} />
-      <TruncatedText text={person.name ?? ""} />
+      <PersonName id={person.id} className="min-w-0">
+        <TruncatedText text={person.name ?? ""} />
+      </PersonName>
     </span>
   ) : (
     <span />

@@ -153,4 +153,17 @@ describe("backTrail", () => {
     leaveScreen(trail, "Home", "/organization/people/u1");
     expect(trail.previousScreen()).toMatchObject({ url: "/hub/news/p1" });
   });
+
+  it("treats a profile's tabs as one screen, and another person's profile as a new one", () => {
+    const ada = "/organization/people/11111111-1111-4111-8111-111111111111";
+    const bob = "/organization/people/22222222-2222-4222-8222-222222222222";
+    const trail = load();
+    trail.recordNavigation("/organization/people");
+    leaveScreen(trail, "People", ada);
+    leaveScreen(trail, "Ada Lovelace", `${ada}/time-off`);
+    expect(trail.previousScreen()).toMatchObject({ url: "/organization/people" });
+    leaveScreen(trail, "Ada Lovelace", `${bob}/attendance`);
+    expect(trail.previousScreen()).toMatchObject({ url: `${ada}/time-off`, label: "Ada Lovelace" });
+    expect(trail.profileOf(`${bob}/attendance?x=1`)).toBe(bob.split("/").at(-1));
+  });
 });

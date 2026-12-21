@@ -478,6 +478,8 @@ const scopeLabel = (t: Translator, s: string) => {
       return t("templates.scope.company");
     case "DIRECT_REPORTS":
       return t("templates.scope.directReports");
+    case "ALL_REPORTS":
+      return t("templates.scope.allReports");
     case "SELF":
       return t("templates.scope.self");
     default:

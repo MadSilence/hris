@@ -23,7 +23,8 @@ const HALVES: Half[] = ["am", "pm"];
 
 /**
  * The app's time field: a time is typed, never picked from a list. On the 12-hour clock (a US company on an English
- * page) it reads "9:00" with an AM | PM switch inside; elsewhere "09:00" and no switch. The value stays `HH:mm`.
+ * page) it reads "9:00" with an AM | PM switch inside; elsewhere "9:00" too, on the 24-hour clock, and no switch. The
+ * value stays `HH:mm`.
  */
 export const TimePicker: FC<Props> = ({
   value,

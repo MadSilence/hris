@@ -110,6 +110,6 @@ Answered by the owner, 2026-11-06 (`(claude)/DECISIONS.md` § "Automations and l
 
 ### Built from `design-fixes-automations-1` (2026-11-18, walked 2026-11-19)
 
-The package `hris/design/handoffs/2026-11-18-fixes-automations/FIXES-automations.md` is built as written; where the text above disagrees, it wins. What differs from it:
+The designers' fixes of 18 Nov are built as written; where the text above disagrees, it wins. What differs from them:
 - C32: the company line names the zone, "Europe/Vilnius · everyone at the same moment" (since 2026-11-19, the catalogue carries the company's time zone); the person line names the reader and this browser's zone.
 - A trigger saved with OR still opens: its conditions as one flat list, with a note that a change joins them with "and".

@@ -2,6 +2,7 @@
 
 import { navigationOptions } from "@/lib/navigation/postLink";
 import React, { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ArrowDown01Icon, FileTextIcon } from "@hugeicons/core-free-icons";
@@ -28,17 +29,26 @@ import { useDebouncedValue } from "@/components/modules/organization/modules/pro
 import { MIN_SEARCH_LENGTH, QUICK_SEARCH_LIMIT, useGlobalSearch } from "@/components/modules/search/hooks";
 import {
   buildSearchPages,
+  matchSearchActions,
   matchSearchPages,
+  mayRunSearchAction,
+  SEARCH_ACTIONS,
   SEARCH_KIND_LABELS,
   searchItemHref,
+  type SearchActionId,
   type SearchPage,
 } from "@/components/modules/search/utils";
+import { useOptionalCurrentUserId } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
+import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
 import { isActiveStatus } from "@/models/user/status";
 import type { SearchGroup, SearchItem, SearchKind } from "@/models/search";
 import { NodRing } from "@/components/desact/nod";
 import { useSkillsFieldId } from "@/components/modules/publicProfile/hooks";
 
 const DEBOUNCE_MS = 200;
+
+// The windows load when one is asked for: the shell carries search, not every window it can open.
+const SearchActionWindow = dynamic(() => import("../SearchActions/SearchActionWindow"), { ssr: false });
 
 type Props = {
   open: boolean;
@@ -80,6 +90,24 @@ export const QuickSearchDialog: React.FC<Props> = ({ open, onOpenChange, appPage
   );
   const pages = useMemo(() => matchSearchPages(allPages, term), [allPages, term]);
 
+  // Requesting time off is offered only to someone with a balance to request from, as on Home.
+  const userId = useOptionalCurrentUserId();
+  const balances = useEmployeeTimeOffBalancesByUser({ userId: open ? (userId ?? "") : "" });
+  const hasLeaveBalance = (balances.data ?? []).length > 0;
+  const actions = useMemo(
+    () =>
+      matchSearchActions(
+        SEARCH_ACTIONS.filter((action) => mayRunSearchAction(action.id, access, { hasLeaveBalance })).map((action) => ({
+          ...action,
+          label: t(`do.actions.${action.id}.label`),
+          hint: t(`do.actions.${action.id}.hint`),
+        })),
+        term,
+      ),
+    [access, hasLeaveBalance, t, term],
+  );
+  const [running, setRunning] = useState<SearchActionId | null>(null);
+
   const reset = () => {
     setTerm("");
     setExpanded([]);
@@ -89,6 +117,11 @@ export const QuickSearchDialog: React.FC<Props> = ({ open, onOpenChange, appPage
   const handleOpenChange = (next: boolean) => {
     if (!next) reset();
     onOpenChange(next);
+  };
+
+  const run = (action: SearchActionId) => {
+    handleOpenChange(false);
+    setRunning(action);
   };
 
   const go = (href: string) => {
@@ -178,19 +211,46 @@ export const QuickSearchDialog: React.FC<Props> = ({ open, onOpenChange, appPage
       </CommandGroup>
     ) : null;
 
+  // First when the term names something the reader may do; Enter runs it.
+  const renderActions = () =>
+    actions.length > 0 ? (
+      <CommandGroup heading={t("do.heading")}>
+        {actions.map((action) => (
+          <CommandItem key={action.id} value={`do:${action.id}`} onSelect={() => run(action.id)}>
+            <Icon icon={action.icon} aria-hidden className="text-secondary" />
+            <span className="truncate">{action.label}</span>
+            <span className="ml-auto truncate text-hint text-tertiary">{action.hint}</span>
+          </CommandItem>
+        ))}
+      </CommandGroup>
+    ) : null;
+
   const renderResults = () => {
-    if (!searching) return renderPages(t("pages.goTo"));
+    if (!searching) {
+      return (
+        <>
+          {renderActions()}
+          {renderPages(t("pages.goTo"))}
+        </>
+      );
+    }
     if (search.error) {
       return <ErrorState error={search.error} compact onRetry={() => void search.refetch()}/>;
     }
     if (search.isLoading) {
-      return <div role="status" className="px-4 py-6 text-center text-body text-tertiary">{t("dialog.searching")}</div>;
+      return (
+        <>
+          {renderActions()}
+          <div role="status" className="px-4 py-6 text-center text-body text-tertiary">{t("dialog.searching")}</div>
+        </>
+      );
     }
-    if (!hasServerHits && visiblePages.length === 0) {
-      return <NoResults variant="panel" hint={t("dialog.noResultsHint")}/>;
+    if (!hasServerHits && visiblePages.length === 0 && actions.length === 0) {
+      return <NoResults variant="panel" title={t("dialog.nothingFound", { query: debounced.trim() })} hint=""/>;
     }
     return (
       <>
+        {renderActions()}
         {search.groups.map(renderGroup)}
         {renderPages(t("pages.heading"))}
       </>
@@ -198,6 +258,8 @@ export const QuickSearchDialog: React.FC<Props> = ({ open, onOpenChange, appPage
   };
 
   return (
+    <>
+    {running ? <SearchActionWindow action={running} onClose={() => setRunning(null)} /> : null}
     <Dialog open={open} onOpenChange={handleOpenChange}>
       {/* Near the top, not centred: it grows downwards as results come. */}
       <DialogContent hideClose className="top-[12vh] translate-y-0 overflow-hidden p-0 sm:max-w-[560px]">
@@ -217,6 +279,7 @@ export const QuickSearchDialog: React.FC<Props> = ({ open, onOpenChange, appPage
         </Command>
       </DialogContent>
     </Dialog>
+    </>
   );
 };
 

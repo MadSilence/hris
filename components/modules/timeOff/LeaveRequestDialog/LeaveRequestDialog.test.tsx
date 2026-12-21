@@ -246,13 +246,13 @@ describe("LeaveRequestDialog — the request in full", () => {
   it("draws one balance row for a request across the period boundary, as the window does", () => {
     mockContext = context({
       awaitingYou: true,
-      request: { ...context().request, requestedAmount: 1, nextBalanceId: "b-next", nextPeriodAmount: 0.5 },
+      request: { ...context().request, requestedAmount: 1, laterParts: [{ balanceId: "b-next", amount: 0.5 }] },
       balance: partialMock<NonNullable<TimeOffDecisionContext["balance"]>>({
         currentBalance: 20.5, availableBalance: 20, periodStart: "2026-01-01", periodEnd: "2026-12-31",
       }),
-      nextBalance: partialMock<NonNullable<TimeOffDecisionContext["balance"]>>({
+      laterBalances: [partialMock<NonNullable<TimeOffDecisionContext["balance"]>>({
         currentBalance: 25, availableBalance: 24.5, periodStart: "2027-01-01", periodEnd: "2027-12-31",
-      }),
+      })],
     });
     open();
     expect(screen.getByText("0.5 of them come from 2027")).toBeInTheDocument();
@@ -266,13 +266,13 @@ describe("LeaveRequestDialog — the request in full", () => {
   it("asks Approve anyway when the next period's part is short", () => {
     mockContext = context({
       awaitingYou: true,
-      request: { ...context().request, requestedAmount: 3, nextBalanceId: "b-next", nextPeriodAmount: 2 },
+      request: { ...context().request, requestedAmount: 3, laterParts: [{ balanceId: "b-next", amount: 2 }] },
       balance: partialMock<NonNullable<TimeOffDecisionContext["balance"]>>({
         currentBalance: 10, availableBalance: 9, periodStart: "2026-01-01", periodEnd: "2026-12-31",
       }),
-      nextBalance: partialMock<NonNullable<TimeOffDecisionContext["balance"]>>({
+      laterBalances: [partialMock<NonNullable<TimeOffDecisionContext["balance"]>>({
         currentBalance: 0, availableBalance: -2, periodStart: "2027-01-01", periodEnd: "2027-12-31",
-      }),
+      })],
     });
     open();
     expect(screen.getByRole("button", { name: "Approve anyway" })).toBeInTheDocument();
@@ -351,5 +351,31 @@ describe("LeaveRequestDialog — the request in full", () => {
     const list = screen.getByText("Who approves").closest("div")!.parentElement!;
     expect(within(list).getByText(/^Head of Design · Approved/)).toBeInTheDocument();
     expect(within(list).queryByText(/^Manager ·/)).not.toBeInTheDocument();
+  });
+});
+
+describe("LeaveRequestDialog — a cancellation nobody made", () => {
+  it("words the system's cause in the reader's language rather than leaving it blank", () => {
+    mockMe = "ruta";
+    const base = context({ status: "CANCELLED" });
+    mockContext = { ...base, request: { ...base.request, cancellationCause: "POLICY_ARCHIVED" } };
+    open();
+    expect(screen.getByText("Cancelled automatically")).toBeInTheDocument();
+    expect(screen.getByText("The policy was archived.")).toBeInTheDocument();
+  });
+});
+
+describe("LeaveRequestDialog — an administrator", () => {
+  it("may change the dates of agreed leave", () => {
+    mockContext = context({ status: "APPROVED", canEditApproved: true });
+    render(<LeaveRequestDialog requestId="r1" onClose={jest.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Edit dates" }));
+    expect(screen.getByTestId("edit-dates")).toBeInTheDocument();
+  });
+
+  it("is the only reader offered it", () => {
+    mockContext = context({ status: "APPROVED" });
+    render(<LeaveRequestDialog requestId="r1" onClose={jest.fn()} />);
+    expect(screen.queryByRole("button", { name: "Edit dates" })).toBeNull();
   });
 });

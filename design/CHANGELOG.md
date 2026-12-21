@@ -4,6 +4,22 @@ Newest first, one or two lines per round: what was built and what is shared acro
 differently from its drawing is only in its spec's "Built"; the product-wide differences from SPEC are
 `rules/DESIGN_SYSTEM.md` § 7. The longer text of older entries is in git.
 
+**2026-12-21**
+- Built: your package of 21 Dec — 21 of its screens `built`, `attendance-grouped` still `building` (no department on a
+  row). Shared across the product: `PersonName` (every person opens their profile, the name alone takes the accent's
+  text colour on hover); back links name the parent; ✕ only without Cancel, and every window closes on a click outside;
+  times without a leading zero; pickers whose field is the search. Pictures follow the walk.
+- Your package of 21 Dec taken in: 22 screens `ready` in `screens/` (`profile-invite`, `search-do`, `org-chart-*`,
+  `person-hover`, `hub-*`, `documents-*`, `time-off-request-window`, `calendar-people-off-today`, `forms-*`,
+  `lifecycle-process-actions`, `home-tasks-once`, `attendance-*`, `lifecycle-link-dead`, `end-employment-likely-day`,
+  `my-preferences-remove-password`); all built, so the package itself is not kept. Your answers closed Q-15 … Q-110;
+  questions back Q-113, answered the same day.
+- `briefs/PUBLIC_HOLIDAYS_BRIEF.md`: everything Public holidays does, for designing its screens, with five questions. The
+  "Public holidays updated" notification is gone again: the source's changes go in with nobody told.
+
+**2026-12-20**
+- The Lifecycle template's draft card (`ai-draft-cards` LT-01) built. A new notification, "Public holidays updated": the source's changes now go in by themselves.
+
 **2026-12-18**
 - The working files of built screens and the packages already taken in are gone from this folder — `HANDOFF.md` § "What stays after a screen is built".
 - Profile (`personal-info-*`, `public-profile-*`, `people-by-skill`, `profile-header-teams`, `search-go-to`) built and laid over your frames. Questions: Q-107.

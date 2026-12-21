@@ -110,7 +110,7 @@ export const AnswersContainer: React.FC<{ sendingId: string }> = ({ sendingId })
         <AnswersStatsSkeleton />
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-64 w-full rounded-panel" />
+            <Skeleton key={i} className="h-64 w-full rounded-report" />
           ))}
         </div>
       </div>
@@ -180,7 +180,7 @@ export const AnswersContainer: React.FC<{ sendingId: string }> = ({ sendingId })
       <header className="flex flex-wrap items-center gap-3">
         <BackLink />
         <FormIconTile colour={row.look.colour} icon={row.look.icon} />
-        <h1 className="min-w-0 truncate text-page-title text-primary" title={title}>
+        <h1 className="min-w-0 truncate text-form-title text-primary" title={title}>
           {title}
         </h1>
         {row.anonymous && <TagChip color="gray">{t("answers.anonymous")}</TagChip>}
@@ -222,7 +222,7 @@ export const AnswersContainer: React.FC<{ sendingId: string }> = ({ sendingId })
         ) : summary.isLoading || !summary.data ? (
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2" aria-busy="true">
             {[0, 1, 2, 3].map((i) => (
-              <Skeleton key={i} className="h-64 w-full rounded-panel" />
+              <Skeleton key={i} className="h-64 w-full rounded-report" />
             ))}
           </div>
         ) : noAnswers ? (

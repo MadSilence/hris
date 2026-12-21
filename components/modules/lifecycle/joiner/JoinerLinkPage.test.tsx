@@ -111,7 +111,7 @@ describe("JoinerLinkPage", () => {
   it("says a dead link is dead and whom to ask, with nothing to retry", () => {
     render(<JoinerDeadLink companyName="Acme" />);
 
-    expect(screen.getByText("This link doesn’t work")).toBeInTheDocument();
+    expect(screen.getByText("This link no longer works")).toBeInTheDocument();
     expect(screen.getByText("Ask Acme for a new link.")).toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });

@@ -163,4 +163,18 @@ describe("holdWithUndo", () => {
     expect(result).toBe(false);
     expect(screen.queryByRole("button", { name: /undo/i })).not.toBeInTheDocument();
   });
+
+  it("a second action on the toast applies the answer first, then runs", async () => {
+    render(<Toaster />);
+    const onClick = jest.fn();
+    await act(() =>
+      holdWithUndo({ kind: "HUB_PAGE_PUBLISH", targetId: "p1", message: "Page published", invalidate: jest.fn(), action: { label: "View page", onClick } }),
+    );
+
+    await userEvent.click(await screen.findByRole("button", { name: "View page" }));
+
+    await waitFor(() => expect(onClick).toHaveBeenCalledTimes(1));
+    expect(applyHeldActionAction).toHaveBeenCalledWith("h1");
+    expect(cancelHeldActionAction).not.toHaveBeenCalled();
+  });
 });

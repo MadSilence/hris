@@ -141,6 +141,7 @@ describe("scope choices", () => {
       "SELF",
       "DIRECT_REPORTS",
       "SELF_AND_REPORTS",
+      "ALL_REPORTS",
       "MY_TEAM",
       "MY_TEAM_SUBTREE",
       "MY_DEPARTMENT",

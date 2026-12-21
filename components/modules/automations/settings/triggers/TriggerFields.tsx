@@ -8,6 +8,7 @@ import { DateTriggerFields } from "./DateTriggerFields";
 import { FieldChangeFields } from "./FieldChangeFields";
 import { ProcessFields, TimeOffFields } from "./EventTriggerFields";
 import { ScheduleFields } from "./ScheduleFields";
+import { HolidayTriggerFields } from "./HolidayTriggerFields";
 import { JoinsGroupFields, NoSettingsLine } from "./OtherTriggerFields";
 import type { TriggerPartProps } from "./triggerPartProps";
 
@@ -37,6 +38,8 @@ export const TriggerFields: React.FC<TriggerFieldsProps> = ({ definition, catalo
       return <FieldChangeFields {...props} />;
     case "SCHEDULE":
       return <ScheduleFields {...props} />;
+    case "PUBLIC_HOLIDAY":
+      return <HolidayTriggerFields {...props} />;
     case "JOINS_SEGMENT":
       return <JoinsGroupFields {...props} />;
     case "EVENT":

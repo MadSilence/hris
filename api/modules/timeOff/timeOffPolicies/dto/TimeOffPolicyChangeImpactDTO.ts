@@ -5,8 +5,12 @@ export interface TimeOffPolicyChangeImpactDTO {
   requests: TimeOffPolicyChangeImpactItem[];
   /** People the changed quota reaches; 0 when it does not change. */
   peopleOnPolicy: number;
+  /** People a moved renewal date gives a shorter period next; 0 when none. */
+  shortPeriods: number;
   /** Requests it touches of people the reader may not see. */
   notShown: number;
+  /** The policy moves between days and hours: whose balances and requests turn over with the save; null when it stays. */
+  conversion?: { people: number; requests: number } | null;
 }
 
 export interface TimeOffPolicyChangeImpactItem {

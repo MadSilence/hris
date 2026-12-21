@@ -3,6 +3,7 @@
 import { FC, useEffect, useMemo, useRef, useState, type ComponentProps } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { Skeleton } from "@/components/desact/skeleton";
+import { PersonName } from "@/components/ui/PersonName";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { cn } from "@/lib/cn";
@@ -205,7 +206,7 @@ export const CompanyCalendarRow: FC<RowProps> = ({ user: u, marks, absences = NO
         <Tooltip>
           <TooltipTrigger asChild>
             <span className="flex min-w-0 flex-col">
-              <span className="truncate text-body font-medium text-primary">{name}</span>
+              <PersonName id={u.id} name={name} className="truncate text-body font-medium text-primary" />
               {u.jobName ? <span className="truncate text-hint text-tertiary">{u.jobName}</span> : null}
             </span>
           </TooltipTrigger>

@@ -5,3 +5,5 @@ export * from "./ToAgreeContainer";
 export * from "./HandbookContainer";
 export * from "./PageContainer";
 export * from "./AgreeBar";
+export * from "./useNewPage";
+export * from "./HubNewButton";

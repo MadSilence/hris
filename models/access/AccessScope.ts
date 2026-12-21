@@ -3,6 +3,7 @@
 export const ACCESS_SCOPES = [
   "SELF",
   "DIRECT_REPORTS",
+  "ALL_REPORTS",
   "COMPANY",
   // Resolved from the actor's own record, so one role covers every manager. Labelled "My …" so
   // they never read like CUSTOM's "department = Sales", which is the same for every holder.
@@ -20,6 +21,7 @@ export type AccessScope = (typeof ACCESS_SCOPES)[number];
 export const ACCESS_SCOPE_LABELS: Record<AccessScope, string> = {
   SELF: "Own record",
   DIRECT_REPORTS: "Direct reports",
+  ALL_REPORTS: "Everybody below",
   COMPANY: "Whole company",
   MY_DEPARTMENT: "My department",
   MY_DEPARTMENT_SUBTREE: "My department and sub-departments",

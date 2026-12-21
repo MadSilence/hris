@@ -73,14 +73,17 @@ export const ProcessCard: React.FC<{ process: ProcessSummary; showWhy?: boolean 
         <span className="shrink-0">{when}</span>
       </div>
 
-      <div className="flex items-center gap-2.5">
-        <span className="h-1.5 w-55 max-w-full overflow-hidden rounded-pill bg-mist" aria-hidden>
-          <span className={cn("block h-full rounded-pill", BAR[p.type])} style={{ width: `${percent}%` }} />
-        </span>
-        <span className="text-label font-normal text-secondary tabular-nums">
-          {t("lifecyclePage.card.progress", { done, total: p.taskCount })}
-        </span>
-      </div>
+      {/* A finished process with no tasks has no progress to draw. */}
+      {!p.closedAt || p.taskCount > 0 ? (
+        <div className="flex items-center gap-2.5">
+          <span className="h-1.5 w-55 max-w-full overflow-hidden rounded-pill bg-mist" aria-hidden>
+            <span className={cn("block h-full rounded-pill", BAR[p.type])} style={{ width: `${percent}%` }} />
+          </span>
+          <span className="text-label font-normal text-secondary tabular-nums">
+            {t("lifecyclePage.card.progress", { done, total: p.taskCount })}
+          </span>
+        </div>
+      ) : null}
 
       {why ? (
         <div className="flex items-center gap-2 rounded-control bg-accent-subtle px-2.5 py-2 text-label font-normal text-accent-text">

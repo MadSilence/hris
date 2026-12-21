@@ -4,6 +4,7 @@ import type {
   TimeOffPolicyDTO,
   SaveTimeOffPolicyRequest,
   TimeOffGrantChoice,
+  TimeOffPolicyArchiveImpactDTO,
   TimeOffPolicyChangeImpactDTO,
   TimeOffPolicyEditImpactDTO,
   TimeOffPolicyPlannedChangeDTO,
@@ -74,6 +75,10 @@ export class HrisApiTimeOffPoliciesClient {
     return hrisApiClient.get<TimeOffPolicyEditImpactDTO>(
       `${this.BASE_PATH}/${id}/edit-impact`
     );
+  }
+
+  public async archiveImpact(id: string): Promise<TimeOffPolicyArchiveImpactDTO> {
+    return hrisApiClient.get<TimeOffPolicyArchiveImpactDTO>(`${this.BASE_PATH}/${id}/archive-impact`);
   }
 
   /** What saving this body would do to requests already filed. Writes nothing. */

@@ -8,17 +8,30 @@ import { Button } from "@/components/desact/button";
 import { PermissionGate, useCanAccess } from "@/components/auth";
 import { Skeleton } from "@/components/desact/skeleton";
 import { ErrorPage } from "@/components/feedback/ErrorPage";
-import type { AccessAction } from "@/models/access";
+import type { AccessCheck } from "@/models/access";
 import { Tabs, TabsList, TabsTrigger } from "@/components/desact/tabs";
 import { HubPage, HubTitle } from "../shared";
 import BackLink from "@/components/layout/BackLink";
 
+/** Which right a Manage hub screen needs: either writing right, one of them, or running the hub. */
+export type HubManageRight = "author" | "news" | "handbook" | "manage";
+
+const RIGHT_CHECKS: Record<HubManageRight, AccessCheck[]> = {
+  author: [
+    { resource: "HUB.NEWS", action: "EDIT" },
+    { resource: "HUB.HANDBOOK", action: "EDIT" },
+  ],
+  news: [{ resource: "HUB.NEWS", action: "EDIT" }],
+  handbook: [{ resource: "HUB.HANDBOOK", action: "EDIT" }],
+  manage: [{ resource: "HUB.CONTENT", action: "MANAGE" }],
+};
+
 /**
- * Manage hub's gate (`HUB.CONTENT`). UX only — the backend decides. While access is checked it shows the frame's own
- * skeleton, never words.
+ * Manage hub's gate. UX only — the backend decides. While access is checked it shows the frame's own skeleton, never
+ * words.
  */
-export const HubManageGate: React.FC<{ children: React.ReactNode; action?: AccessAction }> = ({ children, action = "EDIT" }) => (
-  <PermissionGate resource="HUB.CONTENT" action={action} fallback={<HubPrivatePage />} loadingFallback={<ManageFrameSkeleton />}>
+export const HubManageGate: React.FC<{ children: React.ReactNode; right?: HubManageRight }> = ({ children, right = "author" }) => (
+  <PermissionGate anyOf={RIGHT_CHECKS[right]} fallback={<HubPrivatePage />} loadingFallback={<ManageFrameSkeleton />}>
     {children}
   </PermissionGate>
 );
@@ -60,7 +73,7 @@ const TABS = [
   { id: "settings", href: "/hub/manage/settings" },
 ] as const;
 
-/** The frame of every Manage hub tab: the back link, the title with the tab's buttons, the tabs. Settings only with `HUB.CONTENT` MANAGE. */
+/** The frame of every Manage hub tab: the back link, the title with the tab's buttons, the tabs — each tab only with its right. */
 export const ManageFrame: React.FC<{
   actions?: React.ReactNode;
   /** A quiet line at the end of the tabs' row. */
@@ -70,7 +83,11 @@ export const ManageFrame: React.FC<{
   const t = useTranslations("hub");
   const pathname = usePathname();
   const canManage = useCanAccess("HUB.CONTENT", "MANAGE");
-  const tabs = TABS.filter((tab) => tab.id !== "settings" || canManage);
+  const canNews = useCanAccess("HUB.NEWS", "EDIT");
+  const canHandbook = useCanAccess("HUB.HANDBOOK", "EDIT");
+  const tabs = TABS.filter(
+    (tab) => (tab.id !== "settings" || canManage) && (tab.id !== "posts" || canNews) && (tab.id !== "pages" || canHandbook),
+  );
   const label = (id: (typeof TABS)[number]["id"]) =>
     id === "overview" ? t("manage.tabs.overview") : id === "posts" ? t("manage.tabs.posts") : id === "pages" ? t("manage.tabs.pages") : t("manage.tabs.settings");
 

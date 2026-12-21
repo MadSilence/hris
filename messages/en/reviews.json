@@ -155,9 +155,9 @@
     "saveTemplate": "Save template",
     "saveDraft": "Save draft",
     "actions": "Cycle actions",
-    "saveTemplateFirst": "Save the template first.",
+    "saveTemplateFirst": "Save the template first",
     "addCycleFromIt": "Add cycle from it",
-    "saveDraftFirst": "Save the draft first.",
+    "saveDraftFirst": "Save the draft first",
     "repeat": "Repeat…",
     "saveAsTemplate": "Save as template",
     "saveToLaunch": "Save the draft to launch it.",
@@ -632,7 +632,7 @@
       "lockedNote": "A launched cycle keeps its forms, kinds, scale and anonymity; only the dates change, from Edit Dates."
     },
     "peers": {
-      "asked": "Peers asked.",
+      "asked": "Peers asked",
       "description": "Colleagues who review {name}. They have {count} now; this cycle asks for {min}–{max}. Each is asked at once and gets a task.",
       "full": "This person already has the most peers the cycle allows.",
       "asking": "Asking…",

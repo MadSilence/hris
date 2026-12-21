@@ -16,7 +16,6 @@ export interface PublicHolidayCalendar {
   sourceExternalId: string | null;
   sourceCountryCode: string | null;
   sourceRegionCode: string | null;
-  sourceLocale: string | null;
   weekendSubstitution: PublicHolidayCalendarWeekendSubstitution;
   autoFillEnabled: boolean;
   archivedAt: string | null;
@@ -24,14 +23,18 @@ export interface PublicHolidayCalendar {
   holidayCount: number;
   /** Newest first. Empty for a calendar nobody has filled yet. */
   years: number[];
-  /** Sent back by the editor on save, so a colleague's save in between is refused, not overwritten. */
+  /** A year that has ended, opened for one correction on `reopenedOn` only; null when none is. */
+  reopenedYear?: number | null;
+  /** The company day the reopening lasts — ISO date. */
+  reopenedOn?: string | null;
+  /** Sent back by every write, so a colleague's change in between is refused, not overwritten. */
   version?: number;
 }
 
 /** What deleting a calendar takes with it, shown before Delete is pressed. */
 export type PublicHolidayCalendarDeleteImpact = {
   name: string;
-  /** People who lose the calendar. Leave already approved against it is not recalculated. */
+  /** People who lose the calendar; their leave from today on is re-priced. */
   peopleAssigned: number;
   /** Holiday days deleted with it. */
   holidayDays: number;

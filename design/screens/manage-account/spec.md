@@ -57,7 +57,7 @@ Every string above, sentence case, US English. First names in sentences, full na
 - **Images of the real screen:** not taken yet.
 
 ## Built from manage-account-answers (AQ-06, AQ-07, AQ-08 — 2026-11-23)
-*`hris/design/handoffs/2026-11-20-answers-from-design/specs/manage-account-answers`, the build `(claude)/HISTORY.md` § "Identity, sessions and isolation"
+*the designers' answers of 20 Nov, the build `(claude)/HISTORY.md` § "Identity, sessions and isolation"
 item 6. Code: `ManageAccountDialog` and `modals/AccountAccessModal` (both with tests). Not walked yet.*
 - **AQ-06 · Reset two-step login** is one window: "Reset {first}’s two-step login?", the line, the admin's own proof, the
   tick, Cancel · Reset. The proof follows step-up's rule (`(claude)/technical_documentation/MFA.md` § 4): **"Your password"** for an admin with

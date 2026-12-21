@@ -1,7 +1,7 @@
 import type { AttendanceLogDay } from "@/models/attendance";
 import { translatorFor } from "@/test/nextIntl";
 import { partialMock } from "@/test/types";
-import { beyondNormNotice, daysTheLogWrites } from "./PersonAttendanceTab";
+import { beyondNormNotice, daysTheLogWrites, dragFromPress } from "./PersonAttendanceTab";
 import { othersWhoLogged } from "./LoggedDays";
 
 const t = translatorFor("attendance") as unknown as Parameters<typeof beyondNormNotice>[2];
@@ -35,10 +35,20 @@ describe("the overtime notice of Log hours", () => {
     });
   });
 
+  it("counts the days off among several picked, in the singular for one", () => {
+    const week = [day("2026-12-04", 0), day("2026-12-05", 0, 0), day("2026-12-06", 0, 0)];
+    expect(beyondNormNotice(week, 240, t)?.lines).toEqual([
+      "2 of these days are days off. Hours on them count as overtime.",
+    ]);
+    expect(beyondNormNotice(week.slice(0, 2), 240, t)?.lines).toEqual([
+      "1 of these days is a day off. Hours on it count as overtime.",
+    ]);
+  });
+
   it("says a day of leave is time off, not a day that is never worked", () => {
     const leave = partialMock<AttendanceLogDay>({ ...day("2026-12-03", 0, 0), onLeave: true });
     expect(beyondNormNotice([leave], 120, t, "en")).toEqual({
-      title: "You’re on time off on Thursday",
+      title: "Thursday is a day of time off",
       lines: ["All 2:00 count as overtime."],
     });
   });
@@ -64,5 +74,20 @@ describe("who else logged a day", () => {
   it("says nothing when the person logged it all", () => {
     expect(othersWhoLogged(partialMock<AttendanceLogDay>({ entries: [entry({ id: "oliver", fullName: "Oliver Hill" })] }), "x"))
       .toEqual([]);
+  });
+});
+
+describe("a press on a logged day", () => {
+  it("waits on the day itself, so a release there opens it", () => {
+    expect(dragFromPress("2026-12-03", "2026-12-03", true)).toBeNull();
+  });
+
+  it("starts the pick from it once the pointer reaches another day", () => {
+    expect(dragFromPress("2026-12-03", "2026-12-04", true)).toBe("2026-12-03");
+  });
+
+  it("picks nothing for a reader who may not log, nor without a press", () => {
+    expect(dragFromPress("2026-12-03", "2026-12-04", false)).toBeNull();
+    expect(dragFromPress(null, "2026-12-04", true)).toBeNull();
   });
 });

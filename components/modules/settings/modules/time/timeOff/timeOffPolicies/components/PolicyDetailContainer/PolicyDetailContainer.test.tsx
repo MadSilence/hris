@@ -43,7 +43,7 @@ jest.mock("../wizard", () => ({
         <button type="button" onClick={() => onSubmitAction({}, false, {}, "2027-02-01")}>save later</button>
       </div>
     ) : null,
-  NO_CHOICES: { quotaChange: "NEXT_PERIOD", recountRequestIds: [], approveRequestIds: [] },
+  NO_CHOICES: { quotaChange: "NEXT_PERIOD", renewalChange: "PRORATED", recountRequestIds: [], approveRequestIds: [] },
   policyToWizardValues: () => ({}),
   plannedChangeToWizardValues: () => ({}),
   approvalStepChanged: () => false,

@@ -5,6 +5,7 @@ import {
   useCompanyCalendarAbsences,
   useCompanyCalendarGroups,
   useCompanyCalendarMarks,
+  useCompanyCalendarOffCount,
   useCompanyCalendarPeople,
 } from "@/components/modules/calendar/hooks/useCompanyCalendar";
 import { useCalendarViewMutations, useCalendarViews } from "@/components/modules/calendar/hooks/useCalendarViews";
@@ -39,11 +40,18 @@ jest.mock("@/components/modules/calendar/hooks/useCompanyCalendar", () => ({
   useCompanyCalendarMarks: jest.fn(),
   useCompanyCalendarAbsences: jest.fn(),
   useCompanyCalendarViewCounts: () => ({}),
+  useCompanyCalendarOffCount: jest.fn(),
 }));
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({
-  useCurrentUser: () => ({ userId: "me", user: { teams: [{ id: "t-design", name: "Design" }] } }),
+  useCurrentUser: () => ({ userId: "me", user: { teams: mockTeams.current } }),
 }));
-jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: () => false }));
+const mockAccess: { current: { hasReports?: boolean } | null } = { current: null };
+const mockTeams: { current: { id: string; name: string }[] } = { current: [{ id: "t-design", name: "Design" }] };
+jest.mock("@/components/auth/useAccess", () => ({
+  useCanAccess: () => false,
+  useCanAny: () => false,
+  useAccess: () => ({ access: mockAccess.current }),
+}));
 jest.mock("@/components/modules/calendar/hooks/useCalendarViews", () => ({
   useCalendarViews: jest.fn(),
   useCalendarViewMutations: jest.fn(),
@@ -53,6 +61,7 @@ jest.mock("@/components/modules/timeOff", () => ({
   DeclineLeaveDialog: ({ target }: { target: { requestId: string; firstName?: string | null } | null }) =>
     target ? <div data-test="decline-dialog">{`${target.requestId} ${target.firstName ?? ""}`}</div> : null,
 }));
+jest.mock("@/components/modules/calendar/components/CompanyRequestsDialog", () => ({ CompanyRequestsDialog: () => null }));
 jest.mock("@/components/modules/calendar/components/CompanyCalendarToolbar/CompanyCalendarExport", () => ({
   CompanyCalendarExport: () => null,
 }));
@@ -77,6 +86,7 @@ type BoardDouble = { grouped?: ReactNode; overlay?: ReactNode; decisions: LeaveD
 // The toolbar, the views row and the board are stand-ins: what is under test is the state between them.
 jest.mock("@/components/modules/calendar/components/CompanyCalendarToolbar/CompanyCalendarToolbar", () => ({
   usePersonField: () => ({ key: "person", label: "Person", operators: ["eq"], valueSource: "people", group: "System" }),
+  useMyTeamField: () => ({ key: "sys:my_team", label: "My team", operators: ["eq"], valueSource: "freeText", group: "System" }),
   CompanyCalendarToolbar: (props: ToolbarDouble) => (
     <div>
       <span data-test="grouping">{props.grouping ?? "flat"}</span>
@@ -161,6 +171,7 @@ describe("CompanyCalendarBoardContainer", () => {
     (useCompanyCalendarGroups as jest.Mock).mockReturnValue({ data: [], isLoading: false });
     (useCompanyCalendarMarks as jest.Mock).mockReturnValue({ data: [] });
     (useCompanyCalendarAbsences as jest.Mock).mockReturnValue({ data: [] });
+    (useCompanyCalendarOffCount as jest.Mock).mockReturnValue({ data: 0 });
     (useCalendarViews as jest.Mock).mockReturnValue({
       data: [view("Legacy"), view("By department", "DEPARTMENT"), view("Tampered", "nonsense")],
     });
@@ -231,12 +242,25 @@ describe("CompanyCalendarBoardContainer", () => {
       expect(screen.getByTestId("builtins")).toHaveTextContent("Everyone,My team");
     });
 
-    it("narrows My team to the reader's own teams", () => {
+    // The server reads the marker as the reader's own teams or anybody below them: an "or" the filter list cannot say.
+    it("narrows My team to the reader's team, which the server resolves", () => {
       render(<CompanyCalendarBoardContainer />);
       fireEvent.click(screen.getByText("open My team"));
       expect(useCompanyCalendarPeople).toHaveBeenLastCalledWith(
-        expect.objectContaining({ filters: [{ field: "sys:team", op: "has_any", values: ["t-design"] }] }),
+        expect.objectContaining({ filters: [{ field: "sys:my_team", op: "eq" }] }),
       );
+    });
+
+    it("offers a manager in no team My team too", () => {
+      mockAccess.current = { hasReports: true };
+      mockTeams.current = [];
+      try {
+        render(<CompanyCalendarBoardContainer />);
+        expect(screen.getByTestId("builtins")).toHaveTextContent("Everyone,My team");
+      } finally {
+        mockAccess.current = null;
+        mockTeams.current = [{ id: "t-design", name: "Design" }];
+      }
     });
 
     it("saves a new order at once", () => {
@@ -288,6 +312,43 @@ describe("CompanyCalendarBoardContainer", () => {
       expect(replace.mock.calls.at(-1)?.[2]).toContain("group=team");
       replace.mockRestore();
       jest.useRealTimers();
+    });
+  });
+
+  describe("people off today", () => {
+    const today = (() => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    })();
+
+    it("is not offered when nobody is off", () => {
+      render(<CompanyCalendarBoardContainer />);
+      expect(screen.queryByText(/off today/)).not.toBeInTheDocument();
+    });
+
+    it("counts within the current view on the reader's own today, and narrows the board to who is off", () => {
+      (useCompanyCalendarOffCount as jest.Mock).mockReturnValue({ data: 3 });
+      render(<CompanyCalendarBoardContainer />);
+      fireEvent.click(screen.getByText("open My team"));
+      expect(useCompanyCalendarOffCount).toHaveBeenLastCalledWith(
+        expect.objectContaining({ day: today, filters: [{ field: "sys:my_team", op: "eq" }] }),
+      );
+      expect(useCompanyCalendarPeople).toHaveBeenLastCalledWith(expect.objectContaining({ offOn: null }));
+
+      fireEvent.click(screen.getByRole("button", { name: "3 people off today" }));
+      expect(useCompanyCalendarPeople).toHaveBeenLastCalledWith(expect.objectContaining({ offOn: today }));
+      expect(screen.getByTestId("active")).toHaveTextContent("my-team");
+
+      fireEvent.click(screen.getByRole("button", { name: "Show everyone" }));
+      expect(useCompanyCalendarPeople).toHaveBeenLastCalledWith(expect.objectContaining({ offOn: null }));
+    });
+
+    it("narrows a grouped board's headers too", () => {
+      (useCompanyCalendarOffCount as jest.Mock).mockReturnValue({ data: 1 });
+      render(<CompanyCalendarBoardContainer />);
+      fireEvent.click(screen.getByText("group by team"));
+      fireEvent.click(screen.getByRole("button", { name: "1 person off today" }));
+      expect(useCompanyCalendarGroups).toHaveBeenLastCalledWith(expect.objectContaining({ groupBy: "TEAM", offOn: today }));
     });
   });
 

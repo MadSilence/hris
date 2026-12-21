@@ -21,7 +21,7 @@ export type Attribute = {
   isUnique: boolean,
   /** A field seeded into one of noddo's sections; null on a company's own. */
   systemKey?: AttributeKey | null,
-  /** Sensitive: no auto-granted access on create; masked for viewers without access. */
+  /** Sensitive: no auto-granted access on create. */
   sensitive?: boolean,
   options?: AttributeOption[],
   required?: boolean,

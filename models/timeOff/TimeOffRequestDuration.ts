@@ -1,14 +1,19 @@
+import type { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
+import type { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffRequestStatus";
+import type { TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffPolicyUnit";
 import { TimeOffPolicyCountingMode } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffPolicyCountingMode";
 
 /** Counted duration of a time-off period under a policy (working days vs calendar days). */
 export type TimeOffRequestDuration = {
   amount: number;
   countingMode: TimeOffPolicyCountingMode;
+  /** What the amount is in. */
+  unit?: `${TimeOffPolicyUnit}` | null;
   /** The picked days that are half-day holidays: each costs half a day. */
   halfDayHolidays?: string[];
   /**
-   * A range that reaches into the next balance period is split by date between the two: one entry per period —
-   * what the request takes from it and what it has before. Empty or absent inside one period.
+   * One entry per balance period the range takes days from — what it takes and what the period has before it. Empty
+   * when the range cannot be filed.
    */
   periods?: TimeOffRequestPeriodPart[];
   /** No balance period holds the first day: the request would be refused as it stands. */
@@ -17,10 +22,39 @@ export type TimeOffRequestDuration = {
   appliesFrom?: string | null;
   /** A request of this length asks for a certificate. */
   certificateRequired?: boolean;
+  /** Time off the person already has on the picked days; empty unless the call says what to do with it. */
+  booked?: TimeOffBookedDays[];
+  /** What would be filed once the booked days that stay are out, a request each. */
+  filed?: TimeOffFiledSpan[];
 };
 
-/** One balance period's share of a request split across the boundary. */
+export type TimeOffFiledSpan = {
+  startDate: string;
+  startPart?: `${TimeOffDayPart}` | null;
+  endDate: string;
+  endPart?: `${TimeOffDayPart}` | null;
+  /** The hours of leave taken by the hour. */
+  fromHour?: number | null;
+  toHour?: number | null;
+};
+
+/** The part of an existing request the picked days cover. */
+export type TimeOffBookedDays = TimeOffFiledSpan & {
+  policyName: string;
+  status: `${TimeOffRequestStatus}`;
+  /** What those days cost the existing request, in `unit`. */
+  days: number;
+  unit?: `${TimeOffPolicyUnit}` | null;
+  /** The same type of leave: those days stay as they are whatever is chosen. */
+  sameType: boolean;
+  /** Hours of a day that leave in days cannot give up: nothing can be filed over them. */
+  blocks?: boolean;
+};
+
+/** One balance period's share of a request. */
 export type TimeOffRequestPeriodPart = {
+  /** Null for a period not opened yet. */
+  balanceId: string | null;
   periodStart: string;
   /** Null for an unbounded period. */
   periodEnd: string | null;

@@ -54,7 +54,30 @@ describe("ProcessDetailContainer", () => {
     expect(screen.getByText("Peter Clark, onboarding manager")).toBeInTheDocument();
     expect(screen.getByText("Day 1")).toBeInTheDocument();
     expect(screen.getByTestId("phase-grid")).toHaveTextContent("Order a laptop");
+  });
+
+  it("makes Add task the main button while tasks are open, with Finish process first in the menu", async () => {
+    showing(aProcess());
+    render(<ProcessDetailContainer processId="proc1" />);
+    expect(screen.getByRole("button", { name: "Add task" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Finish process" })).not.toBeInTheDocument();
+
+    fireEvent.keyDown(screen.getByRole("button", { name: "Process actions" }), { key: "Enter" });
+    const items = await screen.findAllByRole("menuitem");
+    expect(items[0]).toHaveTextContent("Finish process");
+  });
+
+  it("brings Finish process back as the main button once every task is done", () => {
+    showing(aProcess({ tasks: [aTask({ status: "DONE" })] }));
+    render(<ProcessDetailContainer processId="proc1" />);
     expect(screen.getByRole("button", { name: "Finish process" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add task" })).toBeInTheDocument();
+  });
+
+  it("draws no progress line for a finished process with no tasks", () => {
+    showing(aProcess({ status: "COMPLETED", closedAt: "2026-12-18T10:00:00Z", tasks: [] }));
+    render(<ProcessDetailContainer processId="proc1" />);
+    expect(screen.queryByText(/0 of 0/)).not.toBeInTheDocument();
   });
 
   it("calls a finished process Finished, with the day it ended", () => {

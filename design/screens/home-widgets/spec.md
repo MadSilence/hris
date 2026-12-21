@@ -237,7 +237,7 @@ The numbers keep their word on the same line (a non-breaking space, `PRODUCT-RUL
 - **`CalendarLeaf`** (Next time off S: month + day, 36).
 
 ## Open questions
-Q-5 (where the Skip order is kept), Q-6 (the per-day automation read) — in `handoffs/2026-11-11-home/QUESTIONS-to-add.md`. Both are about storage only; the design does not change. Neither blocks.
+Q-5 (where the Skip order is kept), Q-6 (the per-day automation read) — asked in the home round. Both are about storage only; the design does not change. Neither blocks.
 
 ---
 
@@ -282,7 +282,7 @@ Built from `design-fixes-round-1` (FIXES.md Part 4.1, H1–H24; the owner's call
 
 ### Built from `design-fixes-misc-1` (2026-11-18)
 
-This week (T1–T3) and the Light top (L1–L2) as `hris/design/handoffs/2026-11-18-fixes-misc/FIXES-misc.md` says; the confetti's two accent tints are new tokens `--confetti-2` and `--confetti-light`. Not walked live yet (`(claude)/testing/DESIGN_FIXES_SMOKE_TESTS.md`).
+This week (T1–T3) and the Light top (L1–L2) as the designers' fixes of 18 Nov say; the confetti's two accent tints are new tokens `--confetti-2` and `--confetti-light`. Not walked live yet (`(claude)/testing/DESIGN_FIXES_SMOKE_TESTS.md`).
 
 ### Built from the fixes of 2026-11-19
 

@@ -12,13 +12,12 @@ import {
   PlusSignIcon,
   Upload01Icon,
   Upload04Icon,
-  ViewIcon,
-  ViewOffSlashIcon,
 } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
-import { DialogFooter } from "@/components/desact/dialog";
+import { DialogCancel, DialogFooter } from "@/components/desact/dialog";
 import { Label } from "@/components/desact/label";
+import { Switch } from "@/components/desact/switch";
 import { NodRing } from "@/components/desact/nod";
 import { FileTypeTile } from "@/components/modules/signing/components/DocumentPieces";
 import { cn } from "@/lib/cn";
@@ -67,11 +66,11 @@ export interface UploadDocumentFormProps {
   folders: FolderOption[];
   categories?: CategoryOption[];
   defaultFolderId?: string;
-  /** Own space defaults to employee-visible; filing into someone else's defaults to HR-only. */
+  /** Visible to the person unless the uploader switches it off. */
   defaultVisibility?: DocumentVisibility;
   onCancelAction: () => void;
   onSubmitAction: (values: UploadDocumentFormValues) => void | Promise<void>;
-  /** "Hidden from Reza" / "Visible to Reza"; absent on one's own tab. */
+  /** "Visible to Reza"; absent on one's own tab, where there is no one to hide the files from. */
   personFirstName?: string | null;
   onDirtyChangeAction?: (isDirty: boolean) => void;
 }
@@ -86,7 +85,7 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
   folders,
   categories = [],
   defaultFolderId,
-  defaultVisibility = "HR_ONLY",
+  defaultVisibility = "VISIBLE_TO_EMPLOYEE",
   onCancelAction,
   onSubmitAction,
   personFirstName,
@@ -205,7 +204,7 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
               "flex rounded-card border border-dashed transition-colors",
               compactZone
                 ? "items-center gap-3.5 px-4 py-4 text-left"
-                : "h-[220px] flex-col items-center justify-center gap-2 px-4 py-7 text-center",
+                : "h-[200px] flex-col items-center justify-center gap-2 px-4 py-7 text-center",
               isLoading ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:border-field-hover",
               isDragging ? "border-accent-ring bg-accent-subtle" : "border-field bg-subtle",
             )}
@@ -287,7 +286,7 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
           <FieldError>{tried && files.length === 0 ? t("documents.upload.chooseAtLeastOne") : null}</FieldError>
         </div>
 
-        {/* Folder · Category (optional) · Valid until · Who can see. */}
+        {/* Folder · Category (optional) · Valid until · Visible to {first name}. */}
         <div className="flex flex-col gap-5">
         <div className="space-y-2">
           <Label htmlFor={newFolder === null ? undefined : "upload-new-folder"}>{t("documents.upload.folder")}</Label>
@@ -404,61 +403,27 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
           <FieldError>{dateError}</FieldError>
         </div>
 
-        <div className="space-y-2.5">
-          <Label id="upload-who-can-see">{t("documents.upload.visibility")}</Label>
-
-          {/*
-            Who can see: Hidden first, and picked by default when filing into somebody else's documents; the person's
-            first name when the files are theirs.
-          */}
-          <div
-            role="radiogroup"
-            aria-labelledby="upload-who-can-see"
-            className="flex flex-col gap-[3px] rounded-control bg-mist p-[3px]"
-          >
-            {([
-              {
-                value: "HR_ONLY" as const,
-                icon: ViewOffSlashIcon,
-                label: personFirstName ? t("documents.table.hiddenFrom", { name: personFirstName }) : t("documents.table.hidden"),
-              },
-              {
-                value: "VISIBLE_TO_EMPLOYEE" as const,
-                icon: ViewIcon,
-                label: personFirstName ? t("documents.table.visibleTo", { name: personFirstName }) : t("documents.table.visible"),
-              },
-            ]).map((option) => {
-              const on = visibility === option.value;
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  disabled={isLoading}
-                  onClick={() => setVisibility(option.value)}
-                  className={cn(
-                    "flex h-[34px] items-center gap-2 rounded-tag px-3 text-left text-label font-medium transition-colors",
-                    on ? "bg-card text-primary shadow-raised" : "text-secondary hover:text-primary",
-                  )}
-                >
-                  <Icon icon={option.icon} size="sm" className="text-tertiary" />
-                  <span className="truncate">{option.label}</span>
-                </button>
-              );
-            })}
+        {/* Off hides the files from the person; only people with access to their documents see them. */}
+        {personFirstName && (
+          <div className="flex items-center gap-3">
+            <Switch
+              id="upload-visible-to"
+              checked={visibility === "VISIBLE_TO_EMPLOYEE"}
+              disabled={isLoading}
+              onCheckedChange={(on) => setVisibility(on ? "VISIBLE_TO_EMPLOYEE" : "HR_ONLY")}
+            />
+            <label htmlFor="upload-visible-to" className="text-body font-medium text-primary">
+              {t("documents.table.visibleTo", { name: personFirstName })}
+            </label>
           </div>
-          {personFirstName && visibility === "HR_ONLY" && (
-            <p className="text-hint text-tertiary">{t("documents.upload.onlyPeople", { name: personFirstName })}</p>
-          )}
-        </div>
+        )}
         </div>
       </div>
 
       <DialogFooter className="mt-8">
-        <Button type="button" variant="secondary" onClick={onCancelAction}>
+        <DialogCancel type="button" variant="secondary" onClick={onCancelAction}>
           {tCommon("actions.cancel")}
-        </Button>
+        </DialogCancel>
 
         <Button type="submit" loading={isLoading}>
           <Icon icon={Upload01Icon} size="sm" />

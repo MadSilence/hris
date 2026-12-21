@@ -4,6 +4,7 @@ import {
   dateToISO,
   displayLocale,
   formatDisplayDate,
+  formatDisplayRange,
   formatLongDate,
   formatAgo,
   formatDayThisWeek,
@@ -15,12 +16,14 @@ import {
   momentDay,
   parseMoment,
   parseTypedDate,
+  readerDateStyle,
   resetDisplayPreferences,
   setDisplayPreferences,
   threeLetterMonths,
   useDateFormatter,
   weekStartsOnOf,
 } from "@/lib/date";
+import type { PersonalFormat } from "@/components/providers/UserSettingsProvider/personalFormatContext";
 import { withTestLocale } from "@/test/nextIntl";
 
 /**
@@ -172,6 +175,22 @@ describe("useDateFormatter", () => {
   });
 });
 
+describe("formatDisplayRange", () => {
+  afterEach(() => resetDisplayPreferences());
+
+  it("writes a single day once and a span as both ends", () => {
+    setDisplayPreferences({ language: "en", dateStyle: "EUROPEAN" });
+
+    expect(formatDisplayRange("2026-05-01", "2026-05-01", { style: "medium" })).toBe("1 May 2026");
+    expect(formatDisplayRange("2026-05-01", null, { style: "medium" })).toBe("1 May 2026");
+    expect(formatDisplayRange("2026-12-24", "2026-12-26", { style: "medium" })).toBe("24 Dec 2026 – 26 Dec 2026");
+  });
+
+  it("writes through the formatter it is handed", () => {
+    expect(formatDisplayRange("2026-05-01", "2026-05-03", undefined, (iso) => `<${iso}>`)).toBe("<2026-05-01> – <2026-05-03>");
+  });
+});
+
 describe("the short style", () => {
   const today = new Date(2026, 10, 5);
   const en = { today, language: "en" } as const;
@@ -258,6 +277,32 @@ describe("the long style", () => {
   });
 });
 
+describe("a reader who chose digits", () => {
+  const today = new Date(2026, 10, 5);
+  const slash = { language: "en", dateStyle: readerDateStyle("US", { dateFormat: "DMY" } as PersonalFormat) } as const;
+  const iso = { language: "en", dateStyle: readerDateStyle("EUROPEAN", { dateFormat: "ISO" } as PersonalFormat) } as const;
+
+  it("reads them wherever the whole date is written", () => {
+    expect(formatDisplayDate("2026-11-18", { ...slash, style: "medium" })).toBe("18/11/2026");
+    expect(formatDisplayDate("2026-11-18", { ...iso, style: "long" })).toBe("2026-11-18");
+    expect(formatShortDate("2025-11-18", { ...iso, today })).toBe("2025-11-18");
+    expect(formatShortRange("2025-11-25", "2025-11-27", { ...slash, today })).toBe("25/11/2025 – 27/11/2025");
+    expect(formatShortRange("2026-12-28", "2027-01-03", { ...iso, today })).toBe("2026-12-28 – 2027-01-03");
+    expect(formatLongDate("2026-11-18", { ...slash, weekday: true })).toBe("Wednesday, 18/11/2026");
+  });
+
+  it("keeps words where the year is left out", () => {
+    expect(formatShortDate("2026-11-18", { ...iso, today })).toBe("18 Nov");
+    expect(formatShortRange("2026-11-25", "2026-11-27", { ...slash, today })).toBe("25–27 Nov");
+    expect(formatDisplayDate("2026-11-18", { ...iso, style: "medium", hideYear: true })).toBe("18 Nov");
+    expect(formatLongDate("2026-11-18", { ...slash, hideYear: true })).toBe("18 November");
+  });
+
+  it("types back what the field writes", () => {
+    expect(parseTypedDate("18/11/2026", slash)).toEqual(new Date(2026, 10, 18));
+  });
+});
+
 describe("the week start", () => {
   it("counts the company's first day as Date.getDay() does, Monday when unknown", () => {
     expect(weekStartsOnOf("SUNDAY")).toBe(0);
@@ -275,7 +320,7 @@ describe("the company's clock", () => {
   it("writes 12-hour times for a company in the US and 24-hour ones for everybody else", () => {
     expect(formatTime(morning, { language: "en", dateStyle: "US", timeZone: "UTC" })).toBe("9:05 AM");
     expect(formatTime(evening, { language: "en", dateStyle: "US", timeZone: "UTC" })).toBe("9:05 PM");
-    expect(formatTime(morning, { language: "en", dateStyle: "EUROPEAN", timeZone: "UTC" })).toBe("09:05");
+    expect(formatTime(morning, { language: "en", dateStyle: "EUROPEAN", timeZone: "UTC" })).toBe("9:05");
     expect(formatTime(evening, { language: "en", dateStyle: "EUROPEAN", timeZone: "UTC" })).toBe("21:05");
   });
 
@@ -285,7 +330,7 @@ describe("the company's clock", () => {
 
   it("reads a wall-clock time of day the same way", () => {
     expect(formatTimeOfDay("17:30", { language: "en", dateStyle: "US" })).toBe("5:30 PM");
-    expect(formatTimeOfDay("09:00", { language: "en", dateStyle: "EUROPEAN" })).toBe("09:00");
+    expect(formatTimeOfDay("09:00", { language: "en", dateStyle: "EUROPEAN" })).toBe("9:00");
     expect(formatTimeOfDay("later", { language: "en", dateStyle: "US" })).toBe("later");
     expect(formatTimeOfDay(null)).toBe("");
   });

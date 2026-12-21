@@ -18,20 +18,28 @@ export type TimeOffRequestArgs = {
   endDate: string;
   startPart?: TimeOffDayPart;
   endPart?: TimeOffDayPart;
+  fromHour?: number;
+  toHour?: number;
   reason?: string;
 };
 
-const unitOf = (mode: TimeOffPolicyCountingMode) => (mode === TimeOffPolicyCountingMode.WorkingDays ? "working" : "calendar");
+const unitOf = ({ unit, countingMode }: { unit?: string | null; countingMode: TimeOffPolicyCountingMode }) =>
+  unit === "HOURS" ? "hours" : countingMode === TimeOffPolicyCountingMode.WorkingDays ? "working" : "calendar";
+
+const hoursIn = ({ fromHour, toHour }: Pick<TimeOffRequestArgs, "fromHour" | "toHour">) => ({
+  ...(fromHour !== undefined ? { fromHour } : {}),
+  ...(toHour !== undefined ? { toHour } : {}),
+});
 
 const HOLDING = [TimeOffRequestStatus.Pending, TimeOffRequestStatus.Approved, TimeOffRequestStatus.CancellationPending];
 
 /** A new leave request, created as the reader through the ordinary create endpoint. */
 export const timeOffRequestKind: ProposalKind<TimeOffRequestArgs> = {
   operation: "propose_time_off_request",
-  preview: async ({ personId, assignmentId, startDate, endDate, startPart, endPart }) => {
+  preview: async ({ personId, assignmentId, startDate, endDate, startPart, endPart, fromHour, toHour }) => {
     const [person, duration, overlaps, own, balances, policyName] = await Promise.all([
       hrisApiUsersService.getUser(personId),
-      hrisTimeOffRequestsService.previewDuration(assignmentId, startDate, endDate, { startPart, endPart }),
+      hrisTimeOffRequestsService.previewDuration(assignmentId, startDate, endDate, { startPart, endPart, ...hoursIn({ fromHour, toHour }) }),
       hrisTimeOffRequestsService.listOverlaps(personId, startDate, endDate),
       hrisTimeOffRequestsService.listByUserId(personId),
       hrisEmployeeTimeOffBalancesService.listByUserId(personId),
@@ -51,7 +59,7 @@ export const timeOffRequestKind: ProposalKind<TimeOffRequestArgs> = {
       {
         name: phrase("row.duration"),
         from: "",
-        to: phrase("value.amount", { unit: unitOf(duration.countingMode), count: duration.amount }),
+        to: phrase("value.amount", { unit: unitOf(duration), count: duration.amount }),
       },
     ];
     const warnings: ProposalChange["name"][] = [];
@@ -96,7 +104,7 @@ export const timeOffRequestKind: ProposalKind<TimeOffRequestArgs> = {
       }),
     };
   },
-  apply: async ({ assignmentId, startDate, endDate, startPart, endPart, reason }) => {
+  apply: async ({ assignmentId, startDate, endDate, startPart, endPart, fromHour, toHour, reason }) => {
     const created = await hrisTimeOffRequestsService.create({
       assignmentId,
       startDate,
@@ -104,10 +112,11 @@ export const timeOffRequestKind: ProposalKind<TimeOffRequestArgs> = {
       reason: reason ?? null,
       ...(startPart ? { startPart } : {}),
       ...(endPart ? { endPart } : {}),
+      ...hoursIn({ fromHour, toHour }),
     });
     return { ...created, approverName: await firstApprover(assignmentId) };
   },
-  edit: async ({ personId, assignmentId, startDate, endDate, startPart, endPart, reason }) => {
+  edit: async ({ personId, assignmentId, startDate, endDate, startPart, endPart, fromHour, toHour, reason }) => {
     const person = await hrisApiUsersService.getUser(personId);
     return {
       kind: "timeOffRequest",
@@ -118,6 +127,7 @@ export const timeOffRequestKind: ProposalKind<TimeOffRequestArgs> = {
       endDate,
       ...(startPart ? { startPart } : {}),
       ...(endPart ? { endPart } : {}),
+      ...hoursIn({ fromHour, toHour }),
       ...(reason ? { reason } : {}),
     };
   },

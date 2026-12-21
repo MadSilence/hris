@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonName } from "@/components/ui/PersonName";
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -200,7 +201,7 @@ export function CycleRunContainer({ cycleId }: { cycleId: string }) {
                   return (
                     <tr key={r.reviewer.userId} className="border-b border-divider last:border-0">
                       <td className="px-4 py-2 text-primary">
-                        {r.reviewer.name}
+                        <PersonName id={r.reviewer.userId} name={r.reviewer.name} />
                         {r.leftCompany && <span className="ml-2 text-hint text-tertiary">{t("run.reviewers.left")}</span>}
                       </td>
                       <td className="px-4 py-2">{t("run.ofTotal", { count: r.submitted, total: r.total })}</td>
@@ -354,7 +355,7 @@ function PersonCard({
   return (
     <li className={`rounded-card border border-divider bg-card px-5 py-4 ${removed ? "opacity-60" : ""}`}>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-medium text-primary">{p.subject.name}</span>
+        <PersonName id={p.subject.userId} name={p.subject.name} className="font-medium text-primary" />
         <PacketStatusBadge status={p.status} />
         {p.leftCompany && <span className="text-hint text-tertiary">{t("run.person.leftCompany")}</span>}
         <span className="text-hint text-tertiary">
@@ -434,7 +435,7 @@ function PersonCard({
           {shown.map((a) => (
             <li key={a.id} className="flex items-center gap-2 rounded-control border border-divider px-3 py-1.5 text-hint">
               <span className="text-tertiary">{t(REVIEW_KIND_KEYS[a.kind])}</span>
-              <span className="text-primary">{a.reviewer.name}</span>
+              <PersonName id={a.reviewer.userId} name={a.reviewer.name} className="text-primary" />
               <AssignmentStatusBadge status={a.status} overdue={a.overdue} />
               {manage && a.status === "OPEN" && (
                 <RowActionsMenu label={t("run.person.reviewActions")}>

@@ -184,6 +184,9 @@ export const useRunWords = () => {
     const changed = fieldChange(run);
     if (changed) return changed;
     const anchor = str(a.anchorDate);
+    // A holiday run reads as the holiday and its day: "Christmas Day · 25 Dec".
+    const holiday = str(a.holiday);
+    if (holiday && anchor) return tr("row.triggerOn", { trigger: holiday, date: dates.date(anchor) });
     // The trigger and its date, as the Activity list says ("Probation ends · 25 Nov"); "Counted from 7 Nov"
     // read as if a step were meant.
     if (anchor) return tr("row.triggerOn", { trigger: t(`trigger.${run.triggerType === "EVENT" ? "TIME_OFF_REQUESTED" : run.triggerType}`), date: dates.date(anchor) });

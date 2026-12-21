@@ -66,7 +66,7 @@ describe("picked days that already have hours", () => {
 
     rerender(logFace({ replace: true }));
     expect(screen.getByRole("button", { name: "Log 24 hours" })).toBeInTheDocument();
-    expect(screen.getByText("Their hours change to 09:00 – 17:00.")).toBeInTheDocument();
+    expect(screen.getByText("Their hours change to 9:00 – 17:00.")).toBeInTheDocument();
   });
 
   it("has nothing to log when every picked day is kept", () => {
@@ -95,6 +95,15 @@ describe("a refused write", () => {
   });
 });
 
+describe("the head of one picked day", () => {
+  it("says a day of leave is time off, and any other day without hours is not a working day", () => {
+    const { rerender } = render(logFace({ dates: ["2026-11-18"], offDays: true, onTimeOff: true }));
+    expect(screen.getByText("On time off")).toBeInTheDocument();
+    rerender(logFace({ dates: ["2026-11-18"], offDays: true }));
+    expect(screen.getByText("Not a working day")).toBeInTheDocument();
+  });
+});
+
 describe("copying a day", () => {
   const source = { ...day("2026-11-17"), loggedMinutes: 480, entries: [entry("2026-11-17", "09:00", "13:00", 240), entry("2026-11-17", "13:30", "17:30", 240)] };
   const copyFace = (replace: boolean) => (
@@ -114,7 +123,7 @@ describe("copying a day", () => {
 
   it("shows the day's spans and counts the days that change", () => {
     const { rerender } = render(copyFace(false));
-    expect(screen.getByText("09:00 – 13:00 · 13:30 – 17:30 · 8:00")).toBeInTheDocument();
+    expect(screen.getByText("9:00 – 13:00 · 13:30 – 17:30 · 8:00")).toBeInTheDocument();
     expect(screen.getByText("3 working days, picked on the right")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Copy to 2 days" })).toBeInTheDocument();
     rerender(copyFace(true));

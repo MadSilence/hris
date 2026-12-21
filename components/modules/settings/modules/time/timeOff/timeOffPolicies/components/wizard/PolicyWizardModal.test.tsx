@@ -10,6 +10,9 @@ import {
 const values = { ...defaultPolicyWizardValues, name: "Annual Leave" };
 
 // The other policies' colours: what the picker marks "In use" and what a new policy skips.
+jest.mock("@/components/modules/settings/modules/general/companyProfile/hooks/useCompanySettings", () => ({
+  useCompanySettings: () => ({ data: { dailyNormMinutes: 480 } }),
+}));
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies", () => ({
   useTimeOffPolicies: () => ({
     data: [
@@ -101,7 +104,7 @@ describe("PolicyWizardModal — when the change takes effect", () => {
   });
 
   it("opens a planned change on its day and its choices", async () => {
-    const choices = { quotaChange: "PRORATED" as const, recountRequestIds: ["r1"], approveRequestIds: [] };
+    const choices = { quotaChange: "PRORATED" as const, renewalChange: "PRORATED" as const, recountRequestIds: ["r1"], approveRequestIds: [] };
     const planned = { startsOn: "2099-01-01", choices };
     const onSubmit = open({ planned });
     save();

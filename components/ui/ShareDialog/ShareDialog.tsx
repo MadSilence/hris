@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { LockIcon } from "@hugeicons/core-free-icons";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/desact/dialog";
+import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogTitle } from "@/components/desact/dialog";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
@@ -106,9 +106,9 @@ export const ShareConfirm: React.FC<{
         <div className="mt-2 flex flex-col gap-2 text-body text-secondary">{children}</div>
       </DialogDescription>
       <div className="mt-6 flex justify-end gap-2">
-        <Button type="button" variant="secondary" onClick={onCancel} disabled={busy}>
+        <DialogCancel onClick={onCancel} disabled={busy}>
           {t("actions.cancel")}
-        </Button>
+        </DialogCancel>
         <Button type="button" onClick={onConfirm} loading={busy}>
           {confirmLabel}
         </Button>

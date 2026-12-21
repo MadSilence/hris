@@ -96,13 +96,15 @@ export type User = {
   updatedAt?: string;
   custom: Record<string, unknown>;
   /**
-   * Per-field access the server resolved for *this* caller on *this* target.
-   * `MASKED` = a sensitive field the caller may not read: the value arrives already masked.
+   * Per-field access the server resolved for *this* caller on *this* target. A field the caller may not read is not
+   * in it, and its value is not sent.
    */
-  fieldAccess?: Record<string, "VIEW" | "EDIT" | "MASKED">;
+  fieldAccess?: Record<string, "VIEW" | "EDIT">;
   /**
    * What the caller may do *to this person*, per resource — `{"PEOPLE.TIME_OFF": ["VIEW"], …}`. Only the server can
    * answer this; never derive it here from scope names. Profile only; lists do not carry it.
    */
   capabilities?: Record<string, ("VIEW" | "EDIT" | "MANAGE" | "BLOCK")[]>;
+  /** When the person's data was erased: their record is only read from then on. Profile only. */
+  erasedAt?: string | null;
 }

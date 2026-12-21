@@ -52,7 +52,6 @@ export function QuestionnaireFormField({ idPrefix, formId, disabled, onChange, e
           value: f.id,
           label: formName(f.name),
           icon: <FormIconTile colour={f.look.colour} icon={f.look.icon} size="sm" />,
-          hint: f.archivedAt ? t("kindConfig.formArchived") : undefined,
         }))}
         value={formId}
         onChange={onChange}
@@ -70,6 +69,7 @@ export function QuestionnaireFormField({ idPrefix, formId, disabled, onChange, e
         } : null}
       />
       <FieldError>{error}</FieldError>
+      {own?.archivedAt ? <p className="text-hint text-tertiary">{t("kindConfig.formArchived")}</p> : null}
       {formId && <FormPreviewCard formId={formId} readOnly={disabled} onCopied={onChange} />}
     </div>
   );

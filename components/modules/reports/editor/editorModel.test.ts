@@ -97,3 +97,33 @@ describe("the editor's settings and the report they make", () => {
     expect(next.when.kind).toBe("PERIOD");
   });
 });
+
+describe("a report on public holidays", () => {
+  const holidays = (patch: Partial<EditorSettings> = {}): EditorSettings => ({
+    ...withMeasure({ ...emptySettings(TODAY), when: { ...emptySettings(TODAY).when, kind: "PERIOD" } }, { dataset: "PUBLIC_HOLIDAYS", id: "holiday_days" }, STOCK),
+    ...patch,
+  });
+
+  it("reads every day the calendars hold, for no population, whatever was picked for people before", () => {
+    const definition = toDefinition(
+      holidays({
+        people: { some: true, filters: [{ field: "sys:department", op: "eq", value: "x" }], includeInactive: true },
+        compare: { preset: "YEAR", date: TODAY },
+        split: { kind: "FIELD", field: "holiday:calendar" },
+        thenBy: { kind: "FIELD", field: "holiday:year" },
+      }),
+      STOCK,
+    );
+    expect(definition?.dataset).toBe("PUBLIC_HOLIDAYS");
+    expect(definition?.shape).toBe("AGGREGATE");
+    expect(definition?.time).toEqual({ mode: "LIVE" });
+    expect(definition?.population).toBeNull();
+    expect(definition?.groupBy).toEqual([{ field: "holiday:calendar" }, { field: "holiday:year" }]);
+  });
+
+  it("is ready as soon as something is counted, and is never drawn over time", () => {
+    const settings = holidays({ split: { kind: "FIELD", field: "holiday:calendar" } });
+    expect(isComplete(settings)).toBe(true);
+    expect(chartsThatFit(settings, STOCK)).not.toContain("MULTI_LINE");
+  });
+});

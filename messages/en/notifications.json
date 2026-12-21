@@ -145,7 +145,7 @@
   "presenter": {
     "withReason": "{message} Reason: {reason}",
     "anAmount": "an amount",
-    "signedDays": "{sign}{count, plural, one {{amount} day} other {{amount} days}}",
+    "signedDays": "{sign}{unit, select, HOURS {{count, plural, one {{amount} hour} other {{amount} hours}}} other {{count, plural, one {{amount} day} other {{amount} days}}}}",
     "driftCount": {
       "added": "{count} added",
       "changed": "{count} changed",
@@ -153,7 +153,7 @@
     },
     "approvalRequested": {
       "title": "Time off approval requested",
-      "message": "{requester} requested {count, plural, one {{amount} day} other {{amount} days}} · {dates}{forSomeone, select, yes { · for {onBehalfOf}} other {}}"
+      "message": "{requester} requested {unit, select, HOURS {{count, plural, one {{amount} hour} other {{amount} hours}}} other {{count, plural, one {{amount} day} other {{amount} days}}}} · {dates}{forSomeone, select, yes { · for {onBehalfOf}} other {}}"
     },
     "cancellationRequested": {
       "title": "Cancellation requested",
@@ -173,7 +173,7 @@
     },
     "cancellationApproved": {
       "title": "Cancellation approved",
-      "message": "Your request to cancel {hasPolicy, select, yes {{policy} request} other {time off}} {dates} was approved{hasActor, select, yes { by {actor}} other {}}{hasRestored, select, yes {, and {restoredCount, plural, one {{restored} day} other {{restored} days}} went back to your balance} other {}}."
+      "message": "Your request to cancel {hasPolicy, select, yes {{policy} request} other {time off}} {dates} was approved{hasActor, select, yes { by {actor}} other {}}{hasRestored, select, yes {, and {unit, select, HOURS {{restoredCount, plural, one {{restored} hour} other {{restored} hours}}} other {{restoredCount, plural, one {{restored} day} other {{restored} days}}}} went back to your balance} other {}}."
     },
     "cancellationDeclined": {
       "title": "Cancellation declined",
@@ -181,7 +181,7 @@
     },
     "leaveCancelled": {
       "title": "Time off canceled",
-      "message": "Your {hasPolicy, select, yes {{policy} request} other {time off}} {dates} was canceled{hasActor, select, yes { by {actor}} other {}}{hasRestored, select, yes {, and {restoredCount, plural, one {{restored} day} other {{restored} days}} went back to your balance} other {}}.{cause, select, EMPLOYMENT_ENDED { Employment has ended.} ASSIGNMENT_ENDED { The policy no longer applies.} POLICY_ARCHIVED { The policy was archived.} NOTHING_LEFT { Every day of it became a day off.} other {}}"
+      "message": "Your {hasPolicy, select, yes {{policy} request} other {time off}} {dates} was canceled{hasActor, select, yes { by {actor}} other {}}{hasRestored, select, yes {, and {unit, select, HOURS {{restoredCount, plural, one {{restored} hour} other {{restored} hours}}} other {{restoredCount, plural, one {{restored} day} other {{restored} days}}}} went back to your balance} other {}}.{cause, select, EMPLOYMENT_ENDED { Employment has ended.} ASSIGNMENT_ENDED { The policy no longer applies.} POLICY_ARCHIVED { The policy was archived.} LEAVE_TYPE_ARCHIVED { The leave type was archived.} NOTHING_LEFT { Every day of it became a day off.} TAKEN_OVER { Those days are other time off now.} other {}}"
     },
     "policyAssigned": {
       "title": "Leave policy assigned",
@@ -204,7 +204,7 @@
     },
     "requestRepriced": {
       "title": "Time off re-priced",
-      "message": "{forDecider, select, yes {{requester}’s request {dates}} other {Your {hasPolicy, select, yes {{policy} request} other {time off}} {dates}}} was counted again and now costs {count, plural, one {{amount} day} other {{amount} days}}{hasPrevious, select, yes { instead of {previousCount, plural, one {{previous} day} other {{previous} days}}} other {}}.{wentNegative, select, yes { The balance is below zero now.} other {}}"
+      "message": "{forDecider, select, yes {{requester}’s request {dates}} other {Your {hasPolicy, select, yes {{policy} request} other {time off}} {dates}}} was counted again and now costs {unit, select, HOURS {{count, plural, one {{amount} hour} other {{amount} hours}}} other {{count, plural, one {{amount} day} other {{amount} days}}}}{hasPrevious, select, yes { instead of {unit, select, HOURS {{previousCount, plural, one {{previous} hour} other {{previous} hours}}} other {{previousCount, plural, one {{previous} day} other {{previous} days}}}}} other {}}.{wentNegative, select, yes { The balance is below zero now.} other {}}"
     },
     "holidayConflict": {
       "title": "Your holiday edits differ from the source",
@@ -213,6 +213,12 @@
       "dismissed": "Your version was kept.",
       "superseded": "A newer check replaced it.",
       "open": "Your version stays in force until someone takes the source's."
+    },
+    "holidaySourceFailing": {
+      "title": "Holiday source not answering",
+      "failing": "The holiday source has not answered {count, plural, one {the last monthly update} other {the last # monthly updates}} of {calendar}. The days already in it stay as they are.",
+      "empty": "{year} of {calendar} is still empty. Load it, or add the days by hand.",
+      "failingAndEmpty": "The holiday source has not answered {count, plural, one {the last monthly update} other {the last # monthly updates}} of {calendar}. {year} of {calendar} is still empty — load it, or add the days by hand."
     },
     "holidayDrift": {
       "title": "Holidays changed at the source",
@@ -502,7 +508,7 @@
     },
     "carryoverExpiring": {
       "title": "Carried-over days expire soon",
-      "message": "{count, plural, one {{amount} carried-over day} other {{amount} carried-over days}} of {hasPolicy, select, yes {{policy}} other {your leave}} expire on {date}. Take them before then."
+      "message": "{unit, select, HOURS {{count, plural, one {{amount} carried-over hour} other {{amount} carried-over hours}}} other {{count, plural, one {{amount} carried-over day} other {{amount} carried-over days}}}} of {hasPolicy, select, yes {{policy}} other {your leave}} expire on {date}. Take them before then."
     },
     "sharedWithYou": {
       "title": "Shared with you",
@@ -510,6 +516,7 @@
     },
     "span": {
       "day": "{date}, {part, select, FIRST_HALF {first half} SECOND_HALF {second half} other {full day}}",
+      "hours": "{date}, {from}–{to}",
       "range": "{start}{startPart, select, SECOND_HALF { second half} other {}} – {end}{endPart, select, FIRST_HALF { first half} other {}}"
     },
     "outsideClientConnected": {
@@ -540,7 +547,7 @@
     },
     "leaveRecorded": {
       "title": "Time off on your team",
-      "message": "{requester} is taking {count, plural, one {{amount} day} other {{amount} days}} off · {dates}. This policy needs no approval."
+      "message": "{requester} is taking {unit, select, HOURS {{count, plural, one {{amount} hour} other {{amount} hours}}} other {{count, plural, one {{amount} day} other {{amount} days}}}} off · {dates}. This policy needs no approval."
     },
     "decidedOverYou": {
       "title": "Time off approved without you",

@@ -1,5 +1,6 @@
 export * from "./TimeOffRequestStatus";
 export * from "./TimeOffRequestDTO";
+export * from "./TimeOffRequestPageDTO";
 export * from "./CreateTimeOffRequestRequest";
 export * from "./CancelTimeOffRequestRequest";
 export * from "./RejectTimeOffRequestRequest";
@@ -14,4 +15,5 @@ export * from "./TimeOffDecisionContextDTO";
 export * from "./TimeOffApprovalStepDTO";
 
 export * from "./TimeOffDayPart";
+export * from "./TimeOffOverlapChoice";
 export * from "./ApproveTimeOffRequestRequest";

@@ -266,6 +266,15 @@ export const automationWords = (d: WordsDeps) => {
         });
       case "SCHEDULE":
         return scheduleTitle(trigger);
+      case "PUBLIC_HOLIDAY":
+        if (trigger.direction === "ON") return upperFirst(t("words.onTheDate", { date: t("words.aHoliday") }));
+        return upperFirst(
+          t("words.relative", {
+            days: trigger.days ?? 0,
+            dir: trigger.direction === "AFTER" ? "AFTER" : "BEFORE",
+            date: t("words.aHoliday"),
+          }),
+        );
       case "JOINS_SEGMENT": {
         const only = segmentFilters(conditions).length === 1 ? segmentFilters(conditions)[0] : null;
         return only
@@ -301,6 +310,8 @@ export const automationWords = (d: WordsDeps) => {
         });
       case "SCHEDULE":
         return t("words.sub.schedule");
+      case "PUBLIC_HOLIDAY":
+        return t("words.sub.holiday");
       case "JOINS_SEGMENT":
         return t("words.sub.joins");
       case "EVENT": {
@@ -337,6 +348,11 @@ export const automationWords = (d: WordsDeps) => {
         return t("words.sentence.fieldChanges", { field: anyField(trigger.field) });
       case "SCHEDULE":
         return lowerFirst(scheduleTitle(trigger));
+      case "PUBLIC_HOLIDAY":
+        if (trigger.direction === "ON") return t("words.sentence.holidayOn");
+        return trigger.direction === "AFTER"
+          ? t("words.sentence.holidayAfter", { days: trigger.days ?? 0 })
+          : t("words.sentence.holidayBefore", { days: trigger.days ?? 0 });
       case "JOINS_SEGMENT": {
         const only = segmentFilters(conditions).length === 1 ? segmentFilters(conditions)[0] : null;
         return only

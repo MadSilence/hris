@@ -11,7 +11,7 @@ import type {
   SalaryChangeWrite,
   SalaryExtraDTO,
   SalaryExtraWrite,
-  OvertimeTerms,
+  OvertimeChange,
   PersonOvertime,
 } from "@/models/salary";
 
@@ -64,9 +64,15 @@ export async function deleteSalaryExtraAction(input: { userId: string; extraId: 
   return run("deleteSalaryExtraAction", () => hrisApiSalaryService.deleteExtra(input.userId, input.extraId));
 }
 
-/** A person's overtime terms; the company's own terms take the exception away. */
+/** A person's overtime terms from a day on; the company's own terms take the exception away. */
 export async function updatePersonOvertimeAction(
-  input: { userId: string; terms: OvertimeTerms },
+  input: { userId: string } & OvertimeChange,
 ): Promise<ActionResult<PersonOvertime>> {
-  return run("updatePersonOvertimeAction", () => hrisApiSalaryService.updateOvertime(input.userId, input.terms));
+  return run("updatePersonOvertimeAction", () =>
+    hrisApiSalaryService.updateOvertime(input.userId, { terms: input.terms, from: input.from }));
+}
+
+/** Takes back the overtime terms planned for the person. */
+export async function cancelPlannedOvertimeAction(input: { userId: string }): Promise<ActionResult<PersonOvertime>> {
+  return run("cancelPlannedOvertimeAction", () => hrisApiSalaryService.cancelPlannedOvertime(input.userId));
 }

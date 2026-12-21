@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { partialMock } from "@/test/types";
 import type { EmployeeTimeOffBalance, TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
-import { TimeOffPolicyCountingMode } from "@/api/modules/timeOff/timeOffPolicies/dto";
+import { TimeOffPolicyCountingMode, TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { TimeOffDayPart, TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { TimeOffRequestUnit } from "@/api/modules/timeOff/timeOffPolicyRequestRules/dto";
 import { useTimeOffRequestDuration } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffRequestDuration";
@@ -20,6 +20,9 @@ jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/ho
 }));
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffApproverPreview", () => ({
   useTimeOffApproverPreview: () => ({ data: undefined }),
+}));
+jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffRequestsByUser", () => ({
+  useTimeOffRequestsByUser: () => ({ data: [] }),
 }));
 jest.mock("@/components/modules/calendar/hooks/useUserPublicHolidays", () => ({
   useUserPublicHolidays: () => ({ data: [] }),
@@ -67,6 +70,18 @@ const open = (extra: Partial<React.ComponentProps<typeof RequestTimeOffModal>> =
 describe("RequestTimeOffModal", () => {
   beforeEach(() => duration.mockReset());
 
+  it("picks nothing when the person has several policies of the type, and says what is left on each", () => {
+    duration.mockReturnValue(partialMock<ReturnType<typeof useTimeOffRequestDuration>>({ data: undefined }));
+    const policies = new Map(["p1", "p2"].map((id) => [
+      id, partialMock<TimeOffPolicy>({ id, name: `Leave ${id}`, leaveTypeId: "annual", unlimitedQuota: false }),
+    ] as const));
+    open({ policyMap: policies, balances: [balance, { ...balance, id: "b2", assignmentId: "a2", policyId: "p2", availableBalance: 4 }] });
+    fireEvent.click(screen.getByRole("combobox"));
+    expect(screen.getByText("20 days left")).toBeInTheDocument();
+    expect(screen.getByText("4 days left")).toBeInTheDocument();
+    expect(screen.getByRole("combobox")).toHaveValue("");
+  });
+
   it("shows the count as loading until the server answers — no calendar-day estimate", () => {
     duration.mockReturnValue(partialMock({ data: undefined, isError: false }));
     open();
@@ -88,6 +103,49 @@ describe("RequestTimeOffModal", () => {
     expect(screen.getByRole("button", { name: "Request 3 days" })).toBeInTheDocument();
   });
 
+  const bookedLeave = (sameType: boolean, filed = [{ startDate: "2026-11-23", endDate: "2026-11-24" }]) =>
+    duration.mockReturnValue(
+      partialMock({
+        data: {
+          amount: 2,
+          countingMode: TimeOffPolicyCountingMode.WorkingDays,
+          booked: [{
+            policyName: sameType ? "Annual leave" : "Sick leave", startDate: "2026-11-18", endDate: "2026-11-20",
+            status: TimeOffRequestStatus.Approved, days: 3, sameType,
+          }],
+          filed,
+        },
+        isError: false,
+      }),
+    );
+
+  it("leaves days booked as the same leave alone and says which days the request covers", () => {
+    bookedLeave(true);
+    open();
+    expect(screen.getByText("3 days are already booked")).toBeInTheDocument();
+    expect(screen.getByText("Wed 18 – Fri 20 Nov · Annual leave, approved")).toBeInTheDocument();
+    expect(screen.getByText("They stay as they are. This request covers Mon 23 – Tue 24 Nov.")).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "What to do with these days" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Request 2 days" })).toBeInTheDocument();
+  });
+
+  it("asks what to do with days of another leave, takes them over by default and sends the choice", async () => {
+    bookedLeave(false);
+    createRequest.mockReset().mockResolvedValue({ data: {} });
+    open();
+    expect(screen.getByText("3 days are already Sick leave")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Make them Annual leave" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("Sick leave gets 3 days back.")).toBeInTheDocument();
+    expect(duration.mock.lastCall?.[4]).toBe("TAKE_OVER");
+
+    fireEvent.click(screen.getByRole("button", { name: "Keep Sick leave" }));
+    expect(duration.mock.lastCall?.[4]).toBe("KEEP");
+    expect(screen.getByText("They stay as they are. This request covers Mon 23 – Tue 24 Nov.")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Request 2 days" }));
+    await waitFor(() => expect(createRequest).toHaveBeenCalledWith(expect.objectContaining({ onOverlap: "KEEP" })));
+  });
+
   const acrossNewYear = (thisYear: { amount: number; available: number }, nextYear: { amount: number; available: number }) =>
     duration.mockReturnValue(
       partialMock({
@@ -96,8 +154,8 @@ describe("RequestTimeOffModal", () => {
           countingMode: TimeOffPolicyCountingMode.WorkingDays,
           halfDayHolidays: [],
           periods: [
-            { periodStart: "2026-01-01", periodEnd: "2026-12-31", ...thisYear },
-            { periodStart: "2027-01-01", periodEnd: "2027-12-31", ...nextYear },
+            { balanceId: "b1", periodStart: "2026-01-01", periodEnd: "2026-12-31", ...thisYear },
+            { balanceId: null, periodStart: "2027-01-01", periodEnd: "2027-12-31", ...nextYear },
           ],
         },
         isError: false,
@@ -139,6 +197,44 @@ describe("RequestTimeOffModal", () => {
     expect(rows[0]).toHaveTextContent("9");
   });
 
+  const inPeriods = (periods: { balanceId: string | null; year: number; amount: number; available: number }[]) =>
+    duration.mockReturnValue(
+      partialMock({
+        data: {
+          amount: periods.reduce((sum, p) => sum + p.amount, 0),
+          countingMode: TimeOffPolicyCountingMode.WorkingDays,
+          halfDayHolidays: [],
+          periods: periods.map(({ year, ...p }) => ({ ...p, periodStart: `${year}-01-01`, periodEnd: `${year}-12-31` })),
+        },
+        isError: false,
+      }),
+    );
+
+  it("checks a request wholly in the next year against that year, and names it", () => {
+    inPeriods([{ balanceId: null, year: 2027, amount: 3, available: 25 }]);
+    open({ initialStartDate: "2027-02-01", initialEndDate: "2027-02-03" });
+
+    const row = document.querySelector(".rounded-tint");
+    expect(row).toHaveTextContent("22");
+    expect(row).toHaveTextContent("days left in 2027");
+    expect(row).not.toHaveTextContent("come from");
+  });
+
+  it("says what every later year gives when leave runs over three, and which one is short", () => {
+    inPeriods([
+      { balanceId: "b1", year: 2026, amount: 2, available: 10 },
+      { balanceId: "b2", year: 2027, amount: 260, available: 300 },
+      { balanceId: null, year: 2028, amount: 30, available: 25 },
+    ]);
+    open({ initialStartDate: "2026-12-30", initialEndDate: "2028-02-10" });
+
+    const row = document.querySelector(".rounded-tint");
+    expect(row).toHaveAttribute("data-short", "true");
+    expect(row).toHaveTextContent("260 of them come from 2027");
+    expect(row).toHaveTextContent("30 of them come from 2028, which is 5 days short");
+    expect(row).toHaveTextContent("days left in 2026");
+  });
+
   it("says the count failed rather than shimmering for ever", () => {
     duration.mockReturnValue(partialMock({ data: undefined, isError: true }));
     open();
@@ -167,6 +263,26 @@ describe("RequestTimeOffModal", () => {
     expect(screen.getByRole("heading", { name: "Edit dates" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Request/ })).not.toBeInTheDocument();
+  });
+
+  it.each([TimeOffRequestStatus.Pending, TimeOffRequestStatus.Approved])("gives an edited request its own days back first — %s", (status) => {
+    const count = { amount: 2, countingMode: TimeOffPolicyCountingMode.WorkingDays, halfDayHolidays: [] };
+    const editing = partialMock<TimeOffRequest>({
+      id: "r1", version: 1, assignmentId: "a1", balanceId: "b1", policyId: "p1", status,
+      startDate: "2026-11-23", endDate: "2026-11-24", requestedAmount: 2,
+    });
+    // 20 are left with the two days already taken: the same two days leave 20, by either way of counting.
+    duration.mockReturnValue(partialMock({ data: count, isError: false }));
+    const { unmount } = open({ editing });
+    expect(screen.getByText("20")).toBeInTheDocument();
+    unmount();
+
+    duration.mockReturnValue(partialMock({
+      data: { ...count, periods: [{ balanceId: "b1", periodStart: "2026-01-01", periodEnd: "2026-12-31", amount: 2, available: 20 }] },
+      isError: false,
+    }));
+    open({ editing });
+    expect(screen.getByText("20")).toBeInTheDocument();
   });
 
   it("drops a refusal once other days are picked — it was about the days it was sent with", async () => {
@@ -210,12 +326,13 @@ describe("RequestTimeOffModal — Enter", () => {
     await waitFor(() => expect(createRequest).toHaveBeenCalledTimes(1));
   });
 
-  it("is a line in the note alone, and sends with Ctrl", async () => {
+  it("sends from the note, where Shift+Enter is a new line", async () => {
     open();
     const note = screen.getByPlaceholderText("Anything your manager should know");
-    fireEvent.keyDown(note, { key: "Enter" });
+    fireEvent.keyDown(note, { key: "Enter", shiftKey: true });
+    fireEvent.keyDown(note, { key: "Enter", isComposing: true });
     expect(createRequest).not.toHaveBeenCalled();
-    fireEvent.keyDown(note, { key: "Enter", ctrlKey: true });
+    fireEvent.keyDown(note, { key: "Enter" });
     await waitFor(() => expect(createRequest).toHaveBeenCalledTimes(1));
   });
 
@@ -282,6 +399,24 @@ describe("RequestTimeOffModal — half days", () => {
     expect(Array.from(first.querySelectorAll("[role=radio]")).map((b) => b.textContent)).toEqual(["Full day", "Second half"]);
     expect(last).toHaveAccessibleName("Last day");
     expect(Array.from(last.querySelectorAll("[role=radio]")).map((b) => b.textContent)).toEqual(["Full day", "First half"]);
+  });
+
+  it("on a policy in hours one day is whole or from one hour to another, the end kept after the start", async () => {
+    counted(4);
+    createRequest.mockResolvedValue({ data: {} });
+    const policy = partialMock<TimeOffPolicy>({
+      id: "p1", name: "Appointments", unlimitedQuota: false, unit: TimeOffPolicyUnit.Hours, minRequestUnit: TimeOffRequestUnit.Hours,
+    });
+    open({ policyMap: new Map([["p1", policy]]), initialEndDate: "2026-11-20" });
+    expect(screen.getAllByRole("radio").map((b) => b.textContent)).toEqual(["Full day", "Part of the day"]);
+
+    fireEvent.click(screen.getByRole("radio", { name: "Part of the day" }));
+    expect(lastPartsAsked()).toMatchObject({ startPart: TimeOffDayPart.Hours, endPart: TimeOffDayPart.Hours, fromHour: 9, toHour: 13 });
+    expect(screen.getByRole("combobox", { name: "From" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Request 4 hours" }));
+    await waitFor(() => expect(createRequest).toHaveBeenCalled());
+    expect(createRequest.mock.calls[0][0]).toMatchObject({ startPart: TimeOffDayPart.Hours, fromHour: 9, toHour: 13 });
   });
 
   it("asks the count with the halves, follows the server's amount and sends what it shows", async () => {

@@ -6,7 +6,7 @@ import { Calendar03Icon, CheckListIcon, InboxIcon, Mail01Icon, UserIcon, ViewIco
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { useDateFormatter } from "@/lib/date";
+import { useShortDates } from "@/lib/date";
 import type { RecipientKind, StepExample, StepSpec } from "@/models/automations";
 import { hasConditions } from "@/models/segment/Segment";
 import { usePlaceholderLabel } from "../seams";
@@ -81,10 +81,10 @@ export const WhoSeesWhat: React.FC<{
     // The samples are compared by what they say: the caller builds a new object on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [given, placeholderLabel, JSON.stringify(samples)]);
-  const formatDate = useDateFormatter();
+  const shortDates = useShortDates();
 
   // "by 17 Dec": the template's days to sign, counted from today.
-  const signBy = step.type === "SIGN_DOCUMENT" && example?.dueDate ? formatDate(example.dueDate) : null;
+  const signBy = step.type === "SIGN_DOCUMENT" && example?.dueDate ? shortDates.date(example.dueDate) : null;
   const role = roleOf(step);
   const recipient = firstName(example?.recipients?.[0]?.name) || t("whoSeesWhat.someone");
   const person = firstName(example?.person?.name) || t("whoSeesWhat.someone");
@@ -175,8 +175,12 @@ export const WhoSeesWhat: React.FC<{
         return (
           <>
             <Place icon={InboxIcon} label={withRole(t("whoSeesWhat.inbox", { name: recipient }))}>
-              {example.dueDate && <p className="text-hint text-tertiary">{t("whoSeesWhat.due", { date: formatDate(example.dueDate) })}</p>}
-              <p className="text-body font-medium text-primary">{t("whoSeesWhat.fillIn", { form: example.title ?? "" })}</p>
+              {example.dueDate && (
+                <p className="text-hint text-tertiary">{t("whoSeesWhat.due", { date: shortDates.date(example.dueDate, { weekday: true }) })}</p>
+              )}
+              <p className="text-body font-medium text-primary">
+                {example.title ? t("whoSeesWhat.fillIn", { form: example.title }) : t("whoSeesWhat.fillInNoForm")}
+              </p>
             </Place>
             <p className="text-hint text-tertiary">{t("whoSeesWhat.emailToo", { name: recipient })}</p>
           </>
@@ -186,7 +190,7 @@ export const WhoSeesWhat: React.FC<{
         return (
           <Place icon={CheckListIcon} label={withRole(t("whoSeesWhat.tasks", { name: recipient }))}>
             <p className="text-body text-primary">{example.title}</p>
-            {example.dueDate && <p className="mt-1 text-hint text-tertiary">{t("whoSeesWhat.due", { date: formatDate(example.dueDate) })}</p>}
+            {example.dueDate && <p className="mt-1 text-hint text-tertiary">{t("whoSeesWhat.due", { date: shortDates.date(example.dueDate) })}</p>}
           </Place>
         );
       default:

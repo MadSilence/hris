@@ -17,7 +17,7 @@ There are three emails:
 The backend sends them in the company's accent, from "noddo <no-reply@noddo.so>", like every email (`sign-in-emails` § Sender, 18 Nov; Q-21 closed).
 
 ## Layout
-Every email is built on the **login email template** (`sign-in-emails` spec, Layout), with the same values. The full rule set is in `handoffs/2026-11-17-documents/EMAIL-RULES.md`.
+Every email is built on the **login email template** (`sign-in-emails` spec, Layout), with the same values.
 
 - **G15 — Moment, the code: the same as M16**, with only the words changed.
   - Band: "Here’s your / code to sign", with a row of 6 rings, r 20, cut in half by the band's edge.

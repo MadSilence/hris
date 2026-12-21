@@ -63,7 +63,7 @@ None.
 
 ## Decided with the owners
 
-The package's tasks and product-wide rules are in `design/handoffs/2026-12-10-attendance/` (`TASKS-attendance.md`, `PRODUCT-WIDE.md`). These answers win over the frames; the questions back are `QUESTIONS.md` Q-77.
+These answers win over the frames; the questions back are `QUESTIONS.md` Q-77.
 
 - **A schedule also decides whether a person's hours are tracked** (missing days, reminders, Salary's deduction); whether that needs its own switch in this window is open with the owners.
 

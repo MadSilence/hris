@@ -65,12 +65,13 @@ describe("the operations registry", () => {
       lastName: "Berg",
       email: undefined,
       status: "ACTIVE",
-      fieldAccess: { salary: "MASKED", phone: "VIEW" },
-      custom: { salary: "***", phone: "+1" },
+      fieldAccess: { phone: "VIEW", room: "VIEW" },
+      custom: { phone: "+1" },
     });
     const result = (await runOperation("mcp", "get_person", { personId: ID })) as Record<string, unknown>;
     expect(result.email).toBe(NOT_VISIBLE);
-    expect(result.fields).toEqual({ salary: NOT_VISIBLE, phone: "+1" });
+    // A field the reader sees but that holds nothing is empty, not withheld.
+    expect(result.fields).toEqual({ phone: "+1", room: null });
   });
 });
 

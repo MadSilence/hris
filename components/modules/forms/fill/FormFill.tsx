@@ -258,7 +258,7 @@ export function FormFill({
                   aria-labelledby={`${base}-label-${q.id}`}
                   className={cn(
                     "flex scroll-mt-6 flex-col gap-3 rounded-card border bg-card px-4 pt-6 pb-5 shadow-card sm:px-6",
-                    problem ? "border-danger ring-1 ring-danger" : "border-divider",
+                    problem ? "border-danger" : "border-divider",
                   )}
                 >
                   <div className="flex flex-col gap-1">
@@ -291,7 +291,7 @@ export function FormFill({
                       onBlur={() => setTouched((all) => (all.has(q.id) ? all : new Set(all).add(q.id)))}
                     />
                   )}
-                  <FieldError id={errorId} className="mt-0">{problem ? problemText(problem) : null}</FieldError>
+                  <FieldError id={errorId} size="question" className="mt-0">{problem ? problemText(problem) : null}</FieldError>
                 </section>
               );
             })}
@@ -339,7 +339,7 @@ function HeaderCard({ form, headerImageUrl }: { form: FillContent; headerImageUr
         ))}
       <div className={cn("flex flex-col gap-1 px-4 pb-6 sm:px-7", band ? "" : "pt-7")}>
         <FormIconTile colour={look.colour} icon={look.icon} size="lg" className={cn("mb-3", band && "-mt-8")} />
-        <h2 className="text-page-title break-words text-primary">{form.name.trim() || t("untitled")}</h2>
+        <h2 className="text-form-title break-words text-primary">{form.name.trim() || t("untitled")}</h2>
         {form.description && <p className="text-body break-words whitespace-pre-line text-secondary">{form.description}</p>}
       </div>
     </div>
@@ -363,7 +363,7 @@ function EndCard({ icon, tone, title, children }: {
       >
         <Icon icon={icon} size="lg" />
       </span>
-      <h3 className="text-section-title text-primary">{title}</h3>
+      <h3 className="text-dialog-title text-primary">{title}</h3>
       {children}
     </section>
   );

@@ -1,8 +1,9 @@
 "use client";
 
+import { PersonName } from "@/components/ui/PersonName";
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { CheckmarkCircle02Icon, Clock01Icon, Notification03Icon, Search01Icon } from "@hugeicons/core-free-icons";
+import { Clock01Icon, Notification03Icon, Search01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
@@ -46,11 +47,11 @@ export const PeopleView: React.FC<{
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        <div className="relative w-64">
+        <div className="relative w-[280px]">
           <Icon icon={Search01Icon} size="sm" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-tertiary" />
           <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("search")} aria-label={t("search")} className="pl-9" />
         </div>
-        <FilterChip selected={chip === "ALL"} onClick={() => setChip("ALL")}>
+        <FilterChip selected={chip === "ALL"} noCheck onClick={() => setChip("ALL")}>
           {t("all")}
         </FilterChip>
         <FilterChip selected={chip === "WAITING"} count={waiting} onClick={() => setChip("WAITING")}>
@@ -89,7 +90,7 @@ export const PeopleView: React.FC<{
                       <span className="flex min-w-0 items-center gap-2.5">
                         <PersonAvatar name={name} avatarUrl={p.person?.avatarUrl} size={32} />
                         <span className="flex min-w-0 flex-col">
-                          <span className="truncate text-body font-medium text-primary">{name}</span>
+                          <PersonName id={userId} name={name} className="truncate text-body font-medium text-primary" />
                           {p.person?.jobTitle && <span className="truncate text-hint text-tertiary">{p.person.jobTitle}</span>}
                         </span>
                       </span>
@@ -97,7 +98,7 @@ export const PeopleView: React.FC<{
                     <TableCell className="text-secondary">{p.person?.team ?? "—"}</TableCell>
                     <TableCell>
                       {p.answered ? (
-                        <StatusBadge status="approved" icon={CheckmarkCircle02Icon} label={t("answered")} />
+                        <StatusBadge status="approved" icon={Tick02Icon} label={t("answered")} />
                       ) : (
                         <StatusBadge status="inactive" icon={Clock01Icon} label={t("waiting")} />
                       )}

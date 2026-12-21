@@ -69,6 +69,7 @@ export const SendToField: React.FC<{
   const [seed, setSeed] = React.useState(0);
   const [words, setWords] = React.useState<Record<string, string>>({});
   const fieldId = React.useId();
+  const rowRef = React.useRef<HTMLDivElement>(null);
   const errorId = React.useId();
 
   const wordKey = (filter: FilterDTO, i: number) => `${i}:${JSON.stringify(filter)}`;
@@ -95,7 +96,7 @@ export const SendToField: React.FC<{
       <label htmlFor={fieldId} className="text-label font-medium text-primary">
         {t("send.to")}
       </label>
-      <div className="flex items-start gap-2">
+      <div ref={rowRef} className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           {value.everyone ? (
             <div
@@ -123,6 +124,8 @@ export const SendToField: React.FC<{
               aria-label={t("send.to")}
               placeholder={value.userIds.length === 0 ? t("send.addPeople") : undefined}
               chip="avatar"
+              list="checklist"
+              anchorRef={rowRef}
               invalid={Boolean(error)}
               catalog={{ recipientKinds: [], roles: [] }}
               value={people}

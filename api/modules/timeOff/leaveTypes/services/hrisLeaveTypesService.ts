@@ -1,5 +1,6 @@
 import type {
   CreateLeaveTypeRequest,
+  LeaveTypeArchiveImpactDTO,
   UpdateLeaveTypeRequest,
 } from "@/api/modules/timeOff/leaveTypes/dto";
 import { CreateResponse, UpdateResponse } from "@/api/models/misc";
@@ -28,6 +29,10 @@ export class HrisLeaveTypesService {
 
   public async restore(id: string): Promise<UpdateResponse> {
     return hrisApiLeaveTypesClient.restore(id);
+  }
+
+  public async archiveImpact(id: string): Promise<LeaveTypeArchiveImpactDTO> {
+    return hrisApiLeaveTypesClient.archiveImpact(id);
   }
 
   public async archive(id: string): Promise<UpdateResponse> {

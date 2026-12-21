@@ -19,7 +19,11 @@ export class HrisCompanyCalendarService {
     return hrisApiCompanyCalendarClient.people(params);
   }
 
-  public async count(params: { q?: string | null; filters?: FilterDTO[] | null }): Promise<{ total: number }> {
+  public async count(params: {
+    q?: string | null;
+    filters?: FilterDTO[] | null;
+    offOn?: string | null;
+  }): Promise<{ total: number }> {
     return hrisApiCompanyCalendarClient.count(params);
   }
 

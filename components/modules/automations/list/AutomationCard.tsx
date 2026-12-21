@@ -173,7 +173,7 @@ const LastLabel: React.FC<{ automation: AutomationSummary }> = ({ automation }) 
   const dateStyle = useDateStyle();
   const when = useWhen();
   const failed = automation.status === "ACTIVE" && Boolean(automation.lastRun?.failed);
-  let label: string;
+  let label: string | null;
   let at: string | null = null;
   switch (automation.status) {
     case "ARCHIVED":
@@ -181,7 +181,8 @@ const LastLabel: React.FC<{ automation: AutomationSummary }> = ({ automation }) 
       at = automation.archivedAt ? t("card.when", { when: formatShortDate(automation.archivedAt, { language, dateStyle }) }) : null;
       break;
     case "DRAFT":
-      label = t("card.draftLabel");
+      // The status chip already says Draft.
+      label = null;
       at = automation.updatedAt
         ? t("card.draftEdited", { date: formatShortDate(parseMoment(automation.updatedAt), { language, dateStyle }) })
         : null;
@@ -200,7 +201,7 @@ const LastLabel: React.FC<{ automation: AutomationSummary }> = ({ automation }) 
   }
   return (
     <span className="flex min-w-0 items-center gap-1 text-hint">
-      <span className="shrink-0 font-medium text-secondary">{label}</span>
+      {label && <span className="shrink-0 font-medium text-secondary">{label}</span>}
       {at ? <span className={cn("truncate", failed ? "text-status-declined-text" : "text-tertiary")}>{at}</span> : null}
     </span>
   );

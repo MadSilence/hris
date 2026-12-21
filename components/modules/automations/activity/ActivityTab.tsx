@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonName } from "@/components/ui/PersonName";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { AiMagicIcon, Cancel01Icon, FlashIcon } from "@hugeicons/core-free-icons";
@@ -317,9 +318,13 @@ const RunsTable: React.FC<{
                             size={28}
                           />
                           <div className="min-w-0">
-                            <p className="truncate text-body font-medium text-primary" title={run.person?.name ?? undefined}>
+                            <PersonName
+                              id={run.person?.id}
+                              title={run.person?.name ?? undefined}
+                              className="block truncate text-body font-medium text-primary"
+                            >
                               {run.person?.name ?? t("card.someone")}
-                            </p>
+                            </PersonName>
                             {subtitle ? <p className="truncate text-hint text-tertiary">{subtitle}</p> : null}
                           </div>
                         </div>

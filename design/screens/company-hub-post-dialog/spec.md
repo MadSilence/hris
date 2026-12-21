@@ -96,7 +96,7 @@ None.
   - **Radius 20** as the spec says (the panel radius); Q-73 on the simple window's 24 is still open.
   - The toast sits where every toast of the app sits — 32 in from the content's left edge and 32 from the bottom (T09,
     DT17), not 24.
-  - The fade follows the shared rule (RULES-2026-11-30 § 5): it also shows at the top once the post has scrolled
+  - The fade follows the shared rule (the designers' rules of 30 Nov): it also shows at the top once the post has scrolled
     (more above), and not at the end (N3b).
   - The text column is the post's own `HubDocumentView`: images in it take radius 12 here, as drawn (16 on a handbook
     page).

@@ -28,6 +28,20 @@ export type DeckCard =
 
 export const REVIEW_KINDS = new Set<Task["kind"]>(["REVIEW", "NOMINATE_PEERS", "APPROVE_PEERS", "APPROVE_REVIEW"]);
 
+/** What somebody else waits on from the reader: a decision, a form to fill, a document to sign. */
+const WAITED_ON_KINDS = new Set<Task["kind"]>(["APPROVE_AUTOMATION", "QUESTIONNAIRE", "SIGN", ...REVIEW_KINDS]);
+
+/**
+ * Where a task shows on Home — each task in one place. The reader's own onboarding or offboarding is its own block;
+ * what others wait on is Waiting on you; everything else is My tasks.
+ */
+export const homePlaceOf = (task: Pick<Task, "kind" | "processId" | "subject">, readerId: string | null | undefined): "OWN_PROCESS" | "WAITING" | "MY_TASKS" =>
+  task.processId && readerId && task.subject.id === readerId
+    ? "OWN_PROCESS"
+    : WAITED_ON_KINDS.has(task.kind)
+      ? "WAITING"
+      : "MY_TASKS";
+
 /** The key a card is skipped under (`homeSkipped`) — a kind and an id. */
 export const cardKey = {
   timeOff: (id: string) => `time-off:${id}`,
@@ -106,6 +120,7 @@ export const buildDeck = (input: {
   profileFieldsLeft?: number;
   skipped: readonly string[];
 }): DeckCard[] => {
+  const tasks = input.tasks.filter((task) => homePlaceOf(task, input.userId) === "WAITING");
   const decide: DeckCard[] = [
     ...[...input.requests]
       .sort((a, b) => (a.createdAt ?? "").localeCompare(b.createdAt ?? ""))
@@ -114,12 +129,12 @@ export const buildDeck = (input: {
           ? { key: cardKey.timeOff(request.id), group: "DECIDE", kind: "CANCELLATION", request }
           : { key: cardKey.timeOff(request.id), group: "DECIDE", kind: "TIME_OFF", request },
       ),
-    ...input.tasks
+    ...tasks
       .filter((task) => task.kind === "APPROVE_AUTOMATION" && task.status === "OPEN")
       .sort(byDueDate)
       .map((task): DeckCard => ({ key: cardKey.task(task.id), group: "DECIDE", kind: "AUTOMATION", task })),
   ];
-  const taskCards: DeckCard[] = input.tasks
+  const taskCards: DeckCard[] = tasks
     .filter((task) => task.kind !== "APPROVE_AUTOMATION" && task.status === "OPEN")
     .sort(byDueDate)
     .map((task): DeckCard =>

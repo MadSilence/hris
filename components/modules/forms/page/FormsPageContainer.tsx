@@ -62,6 +62,7 @@ export function FormsPageContainer() {
   const { data, isLoading, error, refetch } = showArchived ? archive : active;
   const invalidate = useInvalidateForms();
   const canEdit = useCanAccess("FORMS.FORM", "EDIT");
+  const canDelete = useCanAccess("FORMS.FORM", "MANAGE");
 
   const all = useMemo(() => data ?? [], [data]);
   const groups = useMemo(() => (showArchived ? [] : groupForms(all, query, category)), [all, query, category, showArchived]);
@@ -108,7 +109,7 @@ export function FormsPageContainer() {
   const chips = (
     <div className="flex items-center justify-between gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        <SearchBox searchIn="forms" value={query} onChange={setQuery} className="mr-1" />
+        <SearchBox searchIn="forms" size="md" value={query} onChange={setQuery} className="mr-1 w-70" />
         <FilterChip selected={category === null} tone="accent" onClick={() => onCategory(null)}>
           {t("page.all")}
         </FilterChip>
@@ -127,6 +128,7 @@ export function FormsPageContainer() {
       key={f.id}
       form={f}
       canEdit={canEdit}
+      canDelete={canDelete}
       onOpen={() => router.push(formEditorHref(f.id))}
       onSend={() => setSending(f)}
       onDuplicate={() => setConfirm({ kind: "duplicate", form: f })}
@@ -148,10 +150,10 @@ export function FormsPageContainer() {
           {[0, 1].map((g) => (
             <div key={g} className="space-y-3">
               <div className="h-5 w-32 shimmer rounded-tag bg-mist" />
-              <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3">
+              <ul className="grid max-w-[1360px] grid-cols-[repeat(auto-fill,331px)] gap-3">
                 {[0, 1, 2, 3].map((i) => (
-                  <li key={i} className="flex h-[102px] items-center gap-3 rounded-card border border-divider bg-card p-4">
-                    <div className="size-9 shimmer rounded-control bg-mist" />
+                  <li key={i} className="flex h-[84px] items-center gap-3 rounded-card border border-divider bg-card px-4">
+                    <div className="size-9 shimmer rounded-popover bg-mist" />
                     <div className="flex-1 space-y-2">
                       <div className="h-4 w-3/4 shimmer rounded-tag bg-mist" />
                       <div className="h-3 w-1/2 shimmer rounded-tag bg-mist" />
@@ -176,7 +178,7 @@ export function FormsPageContainer() {
           />
         )
       ) : showArchived ? (
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3">{archivedShown.map(card)}</ul>
+        <ul className="grid max-w-[1360px] grid-cols-[repeat(auto-fill,331px)] gap-3">{archivedShown.map(card)}</ul>
       ) : (
         groups.map((group) => (
           <section key={group.category ?? "NONE"} className="space-y-3" aria-labelledby={`forms-${group.category ?? "NONE"}`}>
@@ -196,7 +198,7 @@ export function FormsPageContainer() {
                 </button>
               )}
             </div>
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3">
+            <ul className="grid max-w-[1360px] grid-cols-[repeat(auto-fill,331px)] gap-3">
               {group.forms.map(card)}
             </ul>
           </section>

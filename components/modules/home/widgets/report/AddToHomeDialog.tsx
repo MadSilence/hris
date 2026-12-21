@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Tick02Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
+import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Icon } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
 import type { HomeWidgetSize } from "@/models/home";
@@ -88,9 +88,9 @@ export const AddToHomeDialog: React.FC<{
         <DialogFooter className="items-center sm:justify-between">
           <p className="text-hint text-tertiary">{t("dialog.hint")}</p>
           <div className="flex gap-2">
-            <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
+            <DialogCancel onClick={() => onOpenChange(false)}>
               {t("dialog.cancel")}
-            </Button>
+            </DialogCancel>
             <Button
               type="button"
               glyph="add"

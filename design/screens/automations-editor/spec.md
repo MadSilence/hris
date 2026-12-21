@@ -158,7 +158,7 @@ None block.
 
 ### Built from `design-fixes-automations-1` (2026-11-18, walked 2026-11-19)
 
-The package `hris/design/handoffs/2026-11-18-fixes-automations/FIXES-automations.md` is built as written; where the text above disagrees, it wins. What differs from it:
+The designers' fixes of 18 Nov are built as written; where the text above disagrees, it wins. What differs from them:
 - CR1: read mode shows × only — nothing in the step menu works there (Q-45).
 - C1b: the fit keeps the selected card level with the window too, so an insert that refits the canvas still ends the line on the window.
 - C13, E3b: initials are 12, not 11 — the design-system guard allows the 11 px size on Home only.

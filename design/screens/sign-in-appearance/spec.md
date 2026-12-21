@@ -133,7 +133,7 @@ Page 1512 × 982. Left column 420, gap 56 to the stage; heading 44/46; rings 44 
   The segmented control is the kit's, at 36. The quiet line shows only near Approved, and a "red workspace" is measured
   by hue and lightness (Q-30).
 - **Images of the real screen:** not taken yet — the screen has not been walked.
-- **The designers' fixes of 19 Nov** (`design/handoffs/2026-11-19-appearance-empty-states`, AP1–AP20 but AP0; built
+- **The designers' fixes of 19 Nov** (AP1–AP20 but AP0; built
   2026-11-20, not yet seen in a browser):
   - **The page runs edge to edge** (AP1, AP2, AP5): the app frame's new `full` mode (`components/layout/AppFrame`) drops
     the page padding under the banners; the column sits 40 from the sidebar, 420 wide, and scrolls on its own only as a

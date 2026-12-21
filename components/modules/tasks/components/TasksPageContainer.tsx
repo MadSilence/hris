@@ -82,7 +82,10 @@ export const TasksPageContainer: React.FC = () => {
 
   return (
     <div className="flex w-full max-w-[1360px] flex-col pb-10">
-      <PageTitle>{t("page.title")}</PageTitle>
+      <div className="flex min-h-9 items-center justify-between gap-4">
+        <PageTitle>{t("page.title")}</PageTitle>
+        {data && !showCompleted && <BarActions onCompleted={() => setShowCompleted(true)} onAdd={() => setAdding(true)} />}
+      </div>
       {tabs}
 
       {showCompleted ? (
@@ -96,20 +99,17 @@ export const TasksPageContainer: React.FC = () => {
         </div>
       ) : (
         <>
-          <div className="mt-6 flex min-h-9 flex-wrap items-center gap-2.5">
-            {board && canSeeAll && !empty && (
-              <>
-                <PeopleFilter kind="person" people={people} value={person} onChange={setPerson} pickedName="full" />
-                {view === "ALL" && (
-                  <>
-                    <span aria-hidden className="mx-1.5 h-3.5 w-px bg-[var(--border-field)]" />
-                    <PeopleFilter kind="assignee" people={assignees} value={assignee} onChange={setAssignee} viewerId={viewer?.id} />
-                  </>
-                )}
-              </>
-            )}
-            {data && <BarActions onCompleted={() => setShowCompleted(true)} onAdd={() => setAdding(true)} />}
-          </div>
+          {board && canSeeAll && !empty && (
+            <div className="mt-6 flex min-h-9 flex-wrap items-center gap-2.5">
+              <PeopleFilter kind="person" people={people} value={person} onChange={setPerson} pickedName="full" />
+              {view === "ALL" && (
+                <>
+                  <span aria-hidden className="mx-1.5 h-3.5 w-px bg-[var(--border-field)]" />
+                  <PeopleFilter kind="assignee" people={assignees} value={assignee} onChange={setAssignee} viewerId={viewer?.id} />
+                </>
+              )}
+            </div>
+          )}
           <div className="mt-5">
             {query.error ? (
               <ErrorState

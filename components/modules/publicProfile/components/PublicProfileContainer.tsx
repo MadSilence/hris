@@ -5,8 +5,6 @@ import { useTranslations } from "next-intl";
 import { useSWRConfig } from "swr";
 import { useQueryClient } from "@tanstack/react-query";
 import { Globe02Icon } from "@hugeicons/core-free-icons";
-import { AccessDenied } from "@/components/auth/AccessDenied";
-import { ForbiddenError } from "@/components/clients/exceptions";
 import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
 import { Switch } from "@/components/desact/switch";
@@ -84,7 +82,8 @@ export const PublicProfileContainer: React.FC<{ userId: string }> = ({ userId })
   const [isSaving, setIsSaving] = React.useState(false);
   const [saveError, setSaveError] = React.useState<string | null>(null);
   const [triedSave, setTriedSave] = React.useState(false);
-  const [serverLinkError, setServerLinkError] = React.useState<"linkedin" | "links" | null>(null);
+  /** The link the server refused: LinkedIn, or one of the other links by its row's key. */
+  const [serverLinkError, setServerLinkError] = React.useState<{ linkedin: true } | { row: string } | null>(null);
   const [focusPart, setFocusPart] = React.useState<FocusPart | null>(null);
   const [isAskingDiscard, setIsAskingDiscard] = React.useState(false);
   const [newSoundUrl, setNewSoundUrl] = React.useState<string | null>(null);
@@ -165,8 +164,15 @@ export const PublicProfileContainer: React.FC<{ userId: string }> = ({ userId })
     const fail = (result: ActionResult<unknown>) => {
       setIsSaving(false);
       const field = result.fieldErrors ? Object.keys(result.fieldErrors)[0] : undefined;
-      if (result.code === "PP00008" && (field === "linkedin" || field === "links")) {
-        setServerLinkError(field);
+      if (result.code === "PP00008" && field === "linkedin") {
+        setServerLinkError({ linkedin: true });
+        return false;
+      }
+      // The server counts the links it was sent — the filled rows, in order — and names the one it refused.
+      const refused = result.code === "PP00008" ? /^links\[(\d+)]$/.exec(field ?? "") : null;
+      const row = refused ? draft.links.filter((r) => normalizeLink(r.value))[Number(refused[1])] : undefined;
+      if (row) {
+        setServerLinkError({ row: row.key });
         return false;
       }
       // The pill says it, beside Save, and the draft stays to be fixed.
@@ -211,25 +217,18 @@ export const PublicProfileContainer: React.FC<{ userId: string }> = ({ userId })
   };
 
   const hasError = query.isError;
-  if (hasError && query.error instanceof ForbiddenError) return <AccessDenied />;
   if (hasError) {
     return (
-      <div className="h-full overflow-y-auto">
-        <ErrorState
-          error={query.error}
-          title={t("page.loadFailed")}
-          message={t("page.loadFailedText")}
-          onRetry={() => void query.refetch()}
-        />
-      </div>
+      <ErrorState
+        error={query.error}
+        title={t("page.loadFailed")}
+        message={t("page.loadFailedText")}
+        onRetry={() => void query.refetch()}
+      />
     );
   }
   if (!profile) {
-    return (
-      <div className="h-full overflow-y-auto">
-        <PublicProfileSkeleton />
-      </div>
-    );
+    return <PublicProfileSkeleton />;
   }
 
   const inactive = !!profile.inactive;
@@ -371,8 +370,8 @@ export const PublicProfileContainer: React.FC<{ userId: string }> = ({ userId })
               setServerLinkError(null);
               patch({ links: value });
             }}
-            linkedinError={(triedSave && linkedinBad) || serverLinkError === "linkedin"}
-            badLinks={triedSave ? badLinks : serverLinkError === "links" ? draft.links.map((r) => r.key) : []}
+            linkedinError={(triedSave && linkedinBad) || (!!serverLinkError && "linkedin" in serverLinkError)}
+            badLinks={[...(triedSave ? badLinks : []), ...(serverLinkError && "row" in serverLinkError ? [serverLinkError.row] : [])]}
           />
         </div>
       )}
@@ -415,8 +414,8 @@ export const PublicProfileContainer: React.FC<{ userId: string }> = ({ userId })
     ) : null;
 
   return (
-    <div className="relative h-full min-h-0">
-      <div className="relative h-full min-h-0 overflow-y-auto">
+    <div className="relative flex flex-1 flex-col">
+      <div className="relative flex-1">
         <div className="pt-2 pb-28">
           <ProfileStage card={card} right={draft ? editRight : viewRight} />
           <ProfileColumnsRow editing={!!draft}>

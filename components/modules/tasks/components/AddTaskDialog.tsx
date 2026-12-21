@@ -5,7 +5,7 @@ import { useFormik } from "formik";
 import * as Yup from "yup";
 import { useTranslations } from "next-intl";
 import { showSuccess } from "@/lib/errors/errorToast";
-import { Dialog, DialogContent, DialogTitle } from "@/components/desact/dialog";
+import { Dialog, DialogCancel, DialogContent, DialogTitle } from "@/components/desact/dialog";
 import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
 import { Textarea } from "@/components/desact/textarea";
@@ -271,7 +271,7 @@ export const AddTaskDialog: React.FC<{
             <FormError message={error} />
 
             <div className="flex justify-end gap-2 pt-1">
-              <Button type="button" variant="ghost" onClick={requestClose} disabled={formik.isSubmitting}>{t("add.cancel")}</Button>
+              <DialogCancel variant="ghost" onClick={requestClose} disabled={formik.isSubmitting}>{t("add.cancel")}</DialogCancel>
               <Button type="submit" loading={formik.isSubmitting}>{t("add.submit")}</Button>
             </div>
           </form>

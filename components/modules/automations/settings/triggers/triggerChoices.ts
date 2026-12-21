@@ -11,6 +11,7 @@ import {
   UserGroupIcon,
   UserRemove01Icon,
   Clock01Icon,
+  Sun03Icon,
 } from "@hugeicons/core-free-icons";
 import type { IconSvgElement } from "@/components/desact/icon";
 import type { AutomationCatalog, AutomationEvent, TriggerSpec } from "@/models/automations";
@@ -27,6 +28,7 @@ export type TriggerChoiceKey =
   | "FIELD_CHANGED"
   | "DATE_OFFSET"
   | "SCHEDULE"
+  | "PUBLIC_HOLIDAY"
   | "TIME_OFF_REQUESTED"
   | "TIME_OFF_APPROVED"
   | "TIME_OFF_REJECTED"
@@ -45,6 +47,7 @@ export const TRIGGER_CHOICES: TriggerChoice[] = [
   { key: "FIELD_CHANGED", group: "people", icon: Edit02Icon },
   { key: "DATE_OFFSET", group: "dates", icon: Calendar03Icon },
   { key: "SCHEDULE", group: "dates", icon: RepeatIcon },
+  { key: "PUBLIC_HOLIDAY", group: "dates", icon: Sun03Icon },
   { key: "TIME_OFF_REQUESTED", group: "timeOff", icon: Airplane01Icon },
   { key: "TIME_OFF_APPROVED", group: "timeOff", icon: CheckmarkCircle02Icon },
   { key: "TIME_OFF_REJECTED", group: "timeOff", icon: CancelCircleIcon },
@@ -80,7 +83,7 @@ export const offered = (catalog: Pick<AutomationCatalog, "triggers" | "events">,
 
 /**
  * A new trigger with the design's defaults: a related date is 14 days before the hire date; a schedule monthly on
- * day 1 at 09:00 in each person's zone; a field change the office, dated as the change starts; time off counts step
+ * day 1 at 09:00 in each person's zone; a holiday 5 days before it; a field change the office, dated as the change starts; time off counts step
  * days from the first day off; a process is any onboarding.
  */
 export const defaultTrigger = (key: TriggerChoiceKey): TriggerSpec => {
@@ -89,6 +92,8 @@ export const defaultTrigger = (key: TriggerChoiceKey): TriggerSpec => {
       return { type: "DATE_OFFSET", field: "HIRE_DATE", days: 14, direction: "BEFORE", everyYear: false };
     case "SCHEDULE":
       return { type: "SCHEDULE", frequency: "MONTHLY", dayOfMonth: 1, at: "09:00", timeZone: "PERSON" };
+    case "PUBLIC_HOLIDAY":
+      return { type: "PUBLIC_HOLIDAY", days: 5, direction: "BEFORE" };
     case "FIELD_CHANGED":
       return { type: "FIELD_CHANGED", field: "office", from: null, to: null, when: "EFFECTIVE" };
     case "JOINS_SEGMENT":

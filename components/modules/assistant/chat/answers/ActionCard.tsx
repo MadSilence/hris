@@ -25,6 +25,7 @@ import { reportDraftHref } from "@/lib/reportDraftHandoff";
 import { applyProposalAction, dismissProposalAction } from "../../actions";
 import type { AnswerBlock, ChangeVerb } from "../../model/types";
 import { AnswerCard } from "./AnswerCard";
+import { formatTime } from "@/lib/date";
 import { useProposalWords } from "./useProposalWords";
 
 const DraftRequestWindow = dynamic(() => import("./DraftRequestWindow").then((m) => m.DraftRequestWindow), { ssr: false });
@@ -36,10 +37,8 @@ const profileHref = (personId: string) => `/organization/people/${encodeURICompo
 /** A proposal lives this long on the server; after it, the card says so instead of offering a button that fails. */
 const DRAFT_LIFE_MS = 30 * 60 * 1000;
 
-const hhmm = () => {
-  const d = new Date();
-  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-};
+/** The moment, as the product writes a time — kept as text on the block, so it is written when it happens. */
+const hhmm = () => formatTime(new Date());
 
 const MAIN_ICON: Record<ChangeVerb, Parameters<typeof Icon>[0]["icon"]> = {
   send: Sent02Icon,

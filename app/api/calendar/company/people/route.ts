@@ -13,6 +13,7 @@ export const POST = apiRequestWrapper(async (req: Request) => {
     filters?: FilterDTO[] | null;
     groupBy?: CompanyCalendarGrouping | null;
     groupId?: string | null;
+    offOn?: string | null;
   };
 
   const page = await hrisCompanyCalendarService.people({
@@ -22,6 +23,7 @@ export const POST = apiRequestWrapper(async (req: Request) => {
     filters: body.filters ?? null,
     groupBy: body.groupBy ?? null,
     groupId: body.groupId ?? null,
+    offOn: body.offOn ?? null,
   });
 
   return NextResponse.json(page);

@@ -84,7 +84,8 @@
       "SKIPPED": "Skipped"
     },
     "waitingTime": "Waits until {time} on {date}.",
-    "waitingPath": "Choosing its path."
+    "waitingPath": "Choosing its path.",
+    "waitingLastDay": "Waits until their last working day, {date}, has passed."
   },
   "versions": {
     "title": "Versions",
@@ -162,7 +163,8 @@
       "signsAlone": "{name} signs",
       "signsFirst": "{first} signs first, then {then}",
       "toSign": "{what}. {days, plural, one {# day} other {# days}} to sign.",
-      "wouldSetInactive": "Would set the person to inactive"
+      "wouldSetInactive": "Would set the person to inactive",
+      "wouldSetInactiveAfter": "Would set the person to inactive once their last working day, {date}, has passed"
     },
     "sendToMe": "Send it to me",
     "sent": "Sent to you",

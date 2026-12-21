@@ -16,7 +16,7 @@ function PageFallback() {
 
 export default function NewPublicHolidayCalendarPage() {
   return (
-    <PageGate resource="ORG.PUBLIC_HOLIDAY_CALENDAR" action="MANAGE">
+    <PageGate resource="ORG.PUBLIC_HOLIDAY_CALENDAR" action="EDIT">
       <Suspense fallback={<PageFallback />}>
         <PublicHolidayCalendarNewPage />
       </Suspense>

@@ -6,7 +6,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@/components/desact/button";
 import { InlineAlert } from "@/components/desact/alert";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
+import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { FormError } from "@/components/feedback/FormError";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { Key01Icon } from "@hugeicons/core-free-icons";
@@ -22,7 +22,8 @@ import { useImpersonationContext } from "@/components/providers/ImpersonationPro
 import type { SignInOverviewDTO } from "@/api/modules/identity/services";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { showSuccess } from "@/lib/errors/errorToast";
-import { disconnectAccountAction, removePasswordAction, setFirstPasswordAction } from "../actions/personalSignInActions";
+import { disconnectAccountAction, setFirstPasswordAction } from "../actions/personalSignInActions";
+import { RemovePasswordDialog } from "./RemovePasswordDialog";
 
 export const SIGN_IN_OVERVIEW_QK = ["ME", "SIGN_IN"] as const;
 
@@ -52,19 +53,11 @@ export function SignInMethodsSection({ returned = null }: { returned?: ProviderR
   const [busy, setBusy] = React.useState<string | null>(null);
   const [setting, setSetting] = React.useState(false);
   const [changing, setChanging] = React.useState(false);
+  const [removing, setRemoving] = React.useState(false);
   const [leaving, setLeaving] = React.useState<Provider | null>(null);
   const [leaveError, setLeaveError] = React.useState<string | null>(null);
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: SIGN_IN_OVERVIEW_QK });
-
-  const run = async (key: string, action: () => Promise<{ status: ActionStatus; errorMessage?: string }>) => {
-    setBusy(key);
-    setError(null);
-    const res = await action();
-    setBusy(null);
-    if (res.status === ActionStatus.SUCCESS) await refresh();
-    else setError(res.errorMessage ?? null);
-  };
 
   const connect = async (provider: Provider) => {
     setBusy(provider);
@@ -85,6 +78,8 @@ export function SignInMethodsSection({ returned = null }: { returned?: ProviderR
   const providers = Array.from(new Set<Provider>([...data.offered, ...data.accounts.map((a) => a.provider)]));
 
   const onlyWay = !data.hasPassword && data.accounts.length === 1;
+  // The way in that stays once the password goes: a connected account the company offers, else its single sign-on.
+  const remaining = data.accounts.find((a) => data.offered.includes(a.provider))?.provider ?? "SSO";
 
   const disconnect = async () => {
     if (!leaving) return;
@@ -113,12 +108,11 @@ export function SignInMethodsSection({ returned = null }: { returned?: ProviderR
             {!data.hasPassword && <p className="text-label font-normal text-tertiary">{t("signIn.noPassword")}</p>}
           </div>
         </div>
-        <div className="flex flex-none gap-2">
+        <div className="flex flex-none items-center gap-6">
           {data.hasPassword ? (
             <>
               {data.passwordRemovable && (
-                <Button type="button" variant="secondary" size="sm" disabled={busy !== null}
-                        onClick={() => run("password", () => withStepUpAction(() => removePasswordAction()))}>
+                <Button type="button" variant="link" size="sm" disabled={busy !== null} onClick={() => setRemoving(true)}>
                   {t("signIn.removePassword")}
                 </Button>
               )}
@@ -170,7 +164,12 @@ export function SignInMethodsSection({ returned = null }: { returned?: ProviderR
 
       <FormError message={error} />
       <SetPasswordDialog open={setting} onClose={() => setSetting(false)} onDone={refresh} />
-      <ChangePasswordModal open={changing} onCloseAction={() => setChanging(false)} />
+      <ChangePasswordModal
+        open={changing}
+        onCloseAction={() => setChanging(false)}
+        onRemovePasswordAction={data.passwordRemovable ? () => { setChanging(false); setRemoving(true); } : undefined}
+      />
+      <RemovePasswordDialog open={removing} provider={remaining} onClose={() => setRemoving(false)} onDone={refresh} />
       <ConfirmActionModal
         isOpen={leaving !== null}
         title={t("signIn.disconnectTitle", { provider: leaving ? LABEL[leaving] : "" })}
@@ -240,7 +239,7 @@ export function SetPasswordDialog({ open, onClose, onDone }: { open: boolean; on
           <PasswordRuleTicks value={password} />
           <FormError message={error} />
           <DialogFooter>
-            <Button type="button" variant="secondary" onClick={onClose} disabled={busy}>{t("signIn.cancel")}</Button>
+            <DialogCancel onClick={onClose} disabled={busy}>{t("signIn.cancel")}</DialogCancel>
             <Button type="submit" loading={busy}>{t("signIn.setPassword")}</Button>
           </DialogFooter>
         </form>

@@ -31,11 +31,12 @@ import {
   usePayPeriod,
   useInvalidateAttendance,
 } from "@/components/modules/attendance/hooks";
-import { AttendanceGrid, type GridGroup } from "@/components/modules/attendance/grid";
+import { AttendanceGrid } from "@/components/modules/attendance/grid";
 import type { AttendanceRemindRequest, AttendanceReportRow, AttendanceView as SavedView } from "@/models/attendance";
 import { AttendanceExportDialog } from "./AttendanceExportDialog";
 import { AttendanceLegend } from "./AttendanceLegend";
-import { useAttendanceView } from "./useAttendanceView";
+import { groupRows } from "./groupRows";
+import { type AttendanceGroup, useAttendanceView } from "./useAttendanceView";
 
 const SEARCH_DEBOUNCE_MS = 300;
 const EVERYONE = "everyone";
@@ -49,22 +50,6 @@ const daysBetween = (from: string, to: string): string[] => {
     out.push(iso);
   }
   return out;
-};
-
-const groupRows = (rows: AttendanceReportRow[], group: "none" | "team"): GridGroup[] => {
-  if (group === "none") return [{ key: "all", name: null, rows }];
-  const byTeam = new Map<string, GridGroup>();
-  const without: AttendanceReportRow[] = [];
-  for (const row of rows) {
-    if (!row.teams?.length) without.push(row);
-    for (const team of row.teams ?? []) {
-      const entry = byTeam.get(team.id) ?? { key: team.id, name: team.name, rows: [] };
-      entry.rows.push(row);
-      byTeam.set(team.id, entry);
-    }
-  }
-  const groups = [...byTeam.values()].sort((a, b) => (a.name ?? "").localeCompare(b.name ?? ""));
-  return without.length ? [...groups, { key: "none", name: null, rows: without }] : groups;
 };
 
 /**
@@ -209,17 +194,20 @@ export const AttendanceOverviewContainer: React.FC = () => {
         </Button>
       </section>
 
-      <Tabs value={view.tab} onValueChange={(value) => setTab(value === "missing" ? "missing" : "hours")}>
-        <TabsList aria-label={t("page.title")}>
-          <TabsTrigger value="hours">{t("tabs.hours")}</TabsTrigger>
-          <TabsTrigger value="missing" className="gap-1.5">
-            {t("tabs.missing")}
-            {missingTotal !== null && missingTotal > 0 && (
-              <span className="text-label font-normal tabular-nums text-tertiary">{missingTotal}</span>
-            )}
-          </TabsTrigger>
-        </TabsList>
-      </Tabs>
+      <div className="flex flex-none items-center gap-6">
+        <Tabs value={view.tab} onValueChange={(value) => setTab(value === "missing" ? "missing" : "hours")}>
+          <TabsList aria-label={t("page.title")}>
+            <TabsTrigger value="hours">{t("tabs.hours")}</TabsTrigger>
+            <TabsTrigger value="missing" className="gap-1.5">
+              {t("tabs.missing")}
+              {missingTotal !== null && missingTotal > 0 && (
+                <span className="text-label font-normal tabular-nums text-tertiary">{missingTotal}</span>
+              )}
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+        <AttendanceLegend variant={view.tab} />
+      </div>
 
       <ViewsRow
         builtIns={builtIns}
@@ -263,17 +251,18 @@ export const AttendanceOverviewContainer: React.FC = () => {
               <DropdownMenuTrigger asChild>
                 <Button type="button" variant="ghost" className="text-secondary">
                   <Icon icon={LayersIcon} size="sm" />
-                  {view.group === "team" ? t("group.team") : t("group.label")}
+                  {view.group === "none" ? t("group.label") : t(`group.${view.group}`)}
                   <Icon icon={ArrowDown01Icon} size="sm" />
                 </Button>
               </DropdownMenuTrigger>
-              <ChoiceMenuContent<"none" | "team">
+              <ChoiceMenuContent<AttendanceGroup>
                 align="start"
                 className="w-55"
                 label={tCommon("grouping.groupBy")}
                 options={[
                   { value: "none", label: t("group.none") },
                   { value: "team", label: t("group.team") },
+                  { value: "department", label: t("group.department") },
                 ]}
                 value={view.group}
                 onChange={setGroup}
@@ -309,8 +298,6 @@ export const AttendanceOverviewContainer: React.FC = () => {
         }
       />
 
-      <AttendanceLegend variant={view.tab} />
-
       {report.error || period.error ? (
         <ErrorState
           error={report.error ?? period.error}
@@ -321,6 +308,7 @@ export const AttendanceOverviewContainer: React.FC = () => {
           dates={dates}
           today={today}
           groups={groups}
+          noGroupName={view.group === "department" ? tCommon("grouping.noDepartment") : undefined}
           variant={view.tab}
           isLoading={report.isLoading || period.isLoading}
           refreshing={report.isPlaceholderData || period.isPlaceholderData}

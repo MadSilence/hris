@@ -7,14 +7,7 @@
     "editHome": "Edit home"
   },
   "profileMenu": {
-    "label": "My profile menu",
-    "myProfile": "My profile",
-    "myTimeOff": "My time off",
-    "myDocuments": "My documents",
-    "toSign": "{count, plural, one {# to sign} other {# to sign}}",
-    "myAttendance": "My attendance",
-    "personalSettings": "Personal settings",
-    "logOut": "Log out"
+    "label": "My profile menu"
   },
   "ai": {
     "label": "Ask, search or tell noddo what to do",
@@ -276,8 +269,8 @@
     "pending": "Pending",
     "lane": "{name} · {type}{runsOff, select, yes {, back {back}} other {}}",
     "onlyToday": "today",
-    "typeHalf": "{type} · {part, select, FIRST_HALF {first half} SECOND_HALF {second half} other {}}",
-    "laneHalf": "{name} · {part, select, FIRST_HALF {first half} SECOND_HALF {second half} other {}}"
+    "typeHalf": "{type} · {part, select, FIRST_HALF {first half} SECOND_HALF {second half} HOURS {{from}–{to}} other {}}",
+    "laneHalf": "{name} · {part, select, FIRST_HALF {first half} SECOND_HALF {second half} HOURS {{from}–{to}} other {}}"
   },
   "thisWeek": {
     "birthdayToday": "{name}’s birthday is today",
@@ -416,7 +409,7 @@
       "added": "Added to Home",
       "openHome": "Open Home",
       "removed": "Removed from Home",
-      "failed": "Home could not be saved. Try again."
+      "failed": "Home could not be saved. Try again"
     },
     "picker": {
       "label": "Report",
@@ -442,9 +435,11 @@
     "onboardingManager": "{name}, your onboarding manager",
     "offboardingManager": "{name}, your offboarding manager",
     "mentor": "{name}, your mentor",
+    "managerAndMentor": "{name}, your onboarding manager and mentor",
     "nextForYou": "Next for you",
     "allTasks": "All your tasks",
     "by": "by {date}",
+    "overdue": "Overdue · {date}",
     "allSetTitle": "You’re all set for now",
     "allSetBody": "Everything on your list is done. New tasks show up here.",
     "loading": "Loading your process"

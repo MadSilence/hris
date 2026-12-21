@@ -40,7 +40,6 @@ const renderDialog = () =>
     <RequestDocumentsDialog
       open
       person={{ id: "u-reza", name: "Reza Karimi" }}
-      documents={[]}
       replacing={passport}
       onCloseAction={jest.fn()}
       onSentAction={jest.fn()}

@@ -34,7 +34,8 @@ type Props<V extends SavedViewItem> = {
    */
   counts?: Record<string, number | null>;
   onPick: (id: string) => void;
-  onSave: (name: string) => void;
+  /** Absent for a reader who keeps no views of their own here: no "Save as a view". */
+  onSave?: (name: string) => void;
   onRename: (view: V, name: string) => void;
   onDelete: (view: V) => void;
   /** Drop saves the new order at once. */
@@ -284,24 +285,28 @@ export function ViewsRow<V extends SavedViewItem>({
         ) : null}
 
         <div ref={tailRef} className="flex shrink-0 items-center gap-1">
-          <span aria-hidden className="mx-1 h-4.5 w-px bg-divider" />
-          <ViewNamePopover
-            open={saveOpen}
-            onOpenChange={setSaveOpen}
-            title={t("savedViews.saveAsView")}
-            submitLabel={t("savedViews.saveView")}
-            initial=""
-            busy={busy}
-            onSubmit={(name) => {
-              onSave(name);
-              setSaveOpen(false);
-            }}
-            trigger={
-              <Button glyph="add" type="button" variant="ghost" size="sm" className="text-accent-text" disabled={busy}>
-                {t("savedViews.saveAsView")}
-              </Button>
-            }
-          />
+          {onSave ? (
+            <>
+              <span aria-hidden className="mx-1 h-4.5 w-px bg-divider" />
+              <ViewNamePopover
+                open={saveOpen}
+                onOpenChange={setSaveOpen}
+                title={t("savedViews.saveAsView")}
+                submitLabel={t("savedViews.saveView")}
+                initial=""
+                busy={busy}
+                onSubmit={(name) => {
+                  onSave(name);
+                  setSaveOpen(false);
+                }}
+                trigger={
+                  <Button glyph="add" type="button" variant="ghost" size="sm" className="text-accent-text" disabled={busy}>
+                    {t("savedViews.saveAsView")}
+                  </Button>
+                }
+              />
+            </>
+          ) : null}
         </div>
       </div>
 

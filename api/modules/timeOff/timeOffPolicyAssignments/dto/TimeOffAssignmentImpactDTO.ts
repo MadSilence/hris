@@ -10,6 +10,8 @@ export interface TimeOffAssignmentImpactDTO {
   withoutHireDate: AffectedPersonDTO[];
   /** Null when no choice is to be made: the period starts with the assignment, or nothing is granted up front. */
   firstPeriod?: TimeOffAssignmentFirstPeriodDTO | null;
+  /** People who already have another policy of this type, and its names; null when nobody does. */
+  sameType?: { people: number; policies: string[] } | null;
 }
 
 /** What each choice gives for the period already running on the day the assignment starts. */

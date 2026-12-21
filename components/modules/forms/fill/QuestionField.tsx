@@ -110,7 +110,13 @@ function YesNoField({ question, value, onChange, invalid, describedBy, disabled 
     { answer: false, label: t("no"), icon: Cancel01Icon },
   ];
   return (
-    <div role="radiogroup" aria-label={question.label} aria-describedby={describedBy} className="grid grid-cols-2 gap-2 sm:flex">
+    <div
+      role="radiogroup"
+      aria-label={question.label}
+      aria-describedby={describedBy}
+      aria-invalid={invalid || undefined}
+      className="grid grid-cols-2 gap-2 sm:flex"
+    >
       {choices.map((c) => {
         const on = value === c.answer;
         return (
@@ -124,8 +130,7 @@ function YesNoField({ question, value, onChange, invalid, describedBy, disabled 
             onClick={() => onChange(on ? undefined : c.answer)}
             className={cn(
               "inline-flex h-11 items-center justify-center gap-2 rounded-control border text-body font-medium transition-colors sm:w-40",
-              on ? "border-accent bg-accent text-on-accent" : "border-field bg-card text-primary hover:bg-subtle",
-              invalid && !on && "border-danger",
+              on ? "border-accent bg-accent-subtle text-accent" : "border-field bg-card text-primary hover:bg-subtle",
               "disabled:cursor-not-allowed disabled:opacity-60",
             )}
           >
@@ -142,6 +147,7 @@ function OneChoiceField({ question, value, onChange, id, invalid, describedBy, d
   return (
     <RadioGroup
       aria-label={question.label}
+      aria-invalid={invalid || undefined}
       aria-describedby={describedBy}
       value={typeof value === "string" ? value : ""}
       onValueChange={(v) => onChange(v)}
@@ -150,7 +156,7 @@ function OneChoiceField({ question, value, onChange, id, invalid, describedBy, d
     >
       {optionsOf(question).map((o, i) => (
         <label key={o} htmlFor={`${id}-${i}`} className="flex min-h-9 cursor-pointer items-center gap-2.5 text-body text-primary">
-          <RadioGroupItem id={`${id}-${i}`} value={o} aria-invalid={invalid || undefined} />
+          <RadioGroupItem id={`${id}-${i}`} value={o} />
           {o}
         </label>
       ))}
@@ -158,7 +164,7 @@ function OneChoiceField({ question, value, onChange, id, invalid, describedBy, d
   );
 }
 
-function SeveralChoicesField({ question, value, onChange, id, invalid, describedBy, disabled }: FieldProps) {
+function SeveralChoicesField({ question, value, onChange, id, describedBy, disabled }: FieldProps) {
   const picked = Array.isArray(value) ? value.map(String) : [];
   const options = optionsOf(question);
   return (
@@ -169,7 +175,6 @@ function SeveralChoicesField({ question, value, onChange, id, invalid, described
             id={`${id}-${i}`}
             checked={picked.includes(o)}
             disabled={disabled}
-            aria-invalid={invalid || undefined}
             // Kept in the form's order of options, whatever order they were ticked in.
             onCheckedChange={(c) => onChange(options.filter((x) => (x === o ? c === true : picked.includes(x))))}
           />
@@ -189,7 +194,13 @@ function ScaleField({ question, value, onChange, invalid, describedBy, disabled 
   const high = question.scale?.high;
   return (
     <div className="flex w-fit flex-col gap-2">
-      <div role="radiogroup" aria-label={question.label} aria-describedby={describedBy} className={cn("flex", stars ? "gap-1" : "gap-3")}>
+      <div
+        role="radiogroup"
+        aria-label={question.label}
+        aria-describedby={describedBy}
+        aria-invalid={invalid || undefined}
+        className={cn("flex", stars ? "gap-1" : "gap-3")}
+      >
         {points.map((n) => {
           const on = picked === n;
           return (
@@ -206,9 +217,8 @@ function ScaleField({ question, value, onChange, invalid, describedBy, disabled 
                 stars
                   ? "size-10 rounded-control hover:bg-subtle"
                   : cn(
-                      "size-11 rounded-pill border text-body font-medium tabular-nums",
+                      "size-11 rounded-pill border font-heading text-card-title leading-5 tabular-nums",
                       on ? "border-accent bg-accent text-on-accent" : "border-field bg-card text-primary hover:bg-subtle",
-                      invalid && !on && "border-danger",
                     ),
               )}
             >

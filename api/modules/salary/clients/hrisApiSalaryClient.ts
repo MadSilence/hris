@@ -17,7 +17,7 @@ import type {
   SalaryPagePersonDTO,
   SalaryPageQuery,
   PayPeriodQuery,
-  OvertimeTerms,
+  OvertimeChange,
   PersonOvertime,
 } from "@/models/salary";
 
@@ -38,8 +38,10 @@ const yearQuery = (year: number | null | undefined) => (year === null || year ==
 export class HrisApiSalaryClient {
   overview = (userId: string) => hrisApiClient.get<SalaryOverviewDTO>(`/users/${userId}/salary`);
   overtime = (userId: string) => hrisApiClient.get<PersonOvertime>(`/users/${userId}/overtime`);
-  updateOvertime = (userId: string, terms: OvertimeTerms) =>
-    hrisApiClient.put<PersonOvertime>(`/users/${userId}/overtime`, body(terms));
+  updateOvertime = (userId: string, change: OvertimeChange) =>
+    hrisApiClient.put<PersonOvertime>(`/users/${userId}/overtime`, body(change));
+  cancelPlannedOvertime = (userId: string) =>
+    hrisApiClient.delete<PersonOvertime>(`/users/${userId}/overtime/planned`);
   changes = (userId: string, year?: number | null) =>
     hrisApiClient.get<SalaryChangesDTO>(`/users/${userId}/salary/changes${yearQuery(year)}`);
   payPeriods = (userId: string, year?: number | null) =>

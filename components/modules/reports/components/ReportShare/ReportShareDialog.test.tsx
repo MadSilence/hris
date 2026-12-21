@@ -228,6 +228,11 @@ describe("Share a report — people", () => {
     expect(await screen.findByText("No one by that name")).toBeInTheDocument();
   });
 
+  it("always says that each reader's numbers follow their own access", () => {
+    renderDialog();
+    expect(screen.getByText(/numbers count only the people they can see/)).toBeInTheDocument();
+  });
+
   it("changes a role at once", () => {
     state.shares = [shareOf({})];
     renderDialog();

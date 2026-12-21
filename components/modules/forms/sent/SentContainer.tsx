@@ -82,18 +82,20 @@ export function SentContainer() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-2">
-        <SearchBox searchIn={{ name: t("layout.tabs.sent").toLocaleLowerCase() }} value={query} onChange={setQuery} className="mr-1" />
-        <FilterChip selected={filter === "ALL"} tone="accent" onClick={() => setFilter("ALL")}>
-          {t("page.all")}
-        </FilterChip>
-        <FilterChip selected={filter === "OPEN"} tone="accent" count={openCount} onClick={() => setFilter("OPEN")}>
-          {t("sent.open")}
-        </FilterChip>
-        <FilterChip selected={filter === "CLOSED"} tone="accent" count={all.length - openCount} onClick={() => setFilter("CLOSED")}>
-          {t("sent.closed")}
-        </FilterChip>
+    <div>
+      <div className="mb-1 space-y-3">
+        <SearchBox searchIn={{ name: t("layout.tabs.sent").toLocaleLowerCase() }} size="md" value={query} onChange={setQuery} className="w-70" />
+        <div className="flex flex-wrap items-center gap-2">
+          <FilterChip selected={filter === "ALL"} tone="accent" onClick={() => setFilter("ALL")}>
+            {t("page.all")}
+          </FilterChip>
+          <FilterChip selected={filter === "OPEN"} tone="accent" count={openCount} onClick={() => setFilter("OPEN")}>
+            {t("sent.open")}
+          </FilterChip>
+          <FilterChip selected={filter === "CLOSED"} tone="accent" count={all.length - openCount} onClick={() => setFilter("CLOSED")}>
+            {t("sent.closed")}
+          </FilterChip>
+        </div>
       </div>
 
       {error ? (
@@ -101,8 +103,8 @@ export function SentContainer() {
       ) : isLoading ? (
         <ul className="space-y-1" aria-busy="true">
           {[0, 1, 2, 3, 4].map((i) => (
-            <li key={i} className="flex h-14 items-center gap-4 border-b border-divider px-2">
-              <div className="size-8 shimmer rounded-tag bg-mist" />
+            <li key={i} className="flex h-16 items-center gap-4 border-b border-divider px-2">
+              <div className="size-9 shimmer rounded-popover bg-mist" />
               <div className="h-4 w-48 shimmer rounded-tag bg-mist" />
               <div className="ml-auto h-3 w-28 shimmer rounded-tag bg-mist" />
             </li>
@@ -118,8 +120,8 @@ export function SentContainer() {
         )
       ) : (
         groups.map((group) => (
-          <section key={group.month} className="space-y-2">
-            <h2 className="text-section-title text-primary">{monthTitle(group.month)}</h2>
+          <section key={group.month}>
+            <h2 className="pt-5 pb-2 text-label font-semibold text-tertiary">{monthTitle(group.month)}</h2>
             <ul>
               {group.rows.map((row) => (
                 <SentRow

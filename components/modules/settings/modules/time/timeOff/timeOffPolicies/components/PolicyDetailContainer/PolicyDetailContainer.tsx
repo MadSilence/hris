@@ -4,7 +4,6 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { showError } from "@/lib/errors/errorToast";
 import { useCanAccess } from "@/components/auth/useAccess";
-import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -25,6 +24,7 @@ import SettingsPageHeader from "@/components/layout/SettingsPageHeader/SettingsP
 import { PolicyOverview } from "./PolicyOverview";
 import { PlannedChangeBanner } from "./PlannedChangeBanner";
 import { PolicyAssignmentsTab } from "./PolicyAssignmentsTab";
+import { ArchiveTimeOffPolicyModal } from "../modals/ArchiveTimeOffPolicyModal";
 import { DeleteTimeOffPolicyModal } from "../modals/DeleteTimeOffPolicyModal";
 import {
   PolicyWizardModal,
@@ -163,6 +163,7 @@ export default function PolicyDetailContainer({ leaveTypeId, policyId }: Props) 
             startsOn: planned.startsOn,
             choices: {
               quotaChange: planned.change.quotaChange ?? NO_CHOICES.quotaChange,
+              renewalChange: planned.change.renewalChange ?? NO_CHOICES.renewalChange,
               recountRequestIds: planned.change.recountRequestIds ?? [],
               approveRequestIds: planned.change.approveRequestIds ?? [],
             },
@@ -382,11 +383,8 @@ export default function PolicyDetailContainer({ leaveTypeId, policyId }: Props) 
         onCancelAction={() => setIsEditOpen(false)}
       />
 
-      <ConfirmActionModal
-        isOpen={isArchiveOpen}
-        title={t("policies.archive.title", { name: policy.name })}
-        description={t("policies.archive.description")}
-        confirmLabel={tCommon("actions.archive")}
+      <ArchiveTimeOffPolicyModal
+        policy={isArchiveOpen ? policy : null}
         isLoading={archiveMutation.isPending}
         errorMessage={archiveError}
         onConfirmAction={handleArchive}

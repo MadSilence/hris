@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonName } from "@/components/ui/PersonName";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import {
@@ -92,7 +93,7 @@ export const NoteCard: React.FC<{
         <div className="flex h-5 min-w-0 items-center gap-2">
           <Tooltip>
             <TooltipTrigger asChild>
-              <span className="max-w-[440px] truncate text-body font-medium text-primary">{authorName}</span>
+              <PersonName id={author?.id} linked={!left} name={authorName} className="max-w-[440px] truncate text-body font-medium text-primary" />
             </TooltipTrigger>
             <TooltipContent>{authorName}</TooltipContent>
           </Tooltip>

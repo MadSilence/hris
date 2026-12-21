@@ -8,7 +8,7 @@ updated: 2026-12-10
 # Chat start — the box, the empty start, and voice
 
 Adds to `screens/chat/` (N1j / CH1). Written on the code side from Ulia's two fix lists of 10 Dec
-(`handoffs/2026-12-10-fixes/VOICE-INPUT-FIXES.md`, `handoffs/2026-12-10-ai-answers/CHAT-FIXES.md`); every frame here
+(the chat and voice-input fixes of 10 Dec); every frame here
 is approved ("Done") on the board "noddo · Where AI lives" › Chat screen (CE1 = S01, CE4 = S02). Values:
 `measurements/`. Pictures: `images/`. Pages: `export/`.
 

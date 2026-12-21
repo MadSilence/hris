@@ -58,6 +58,8 @@ type PeopleTopbarProps = {
   onQueryChangeAction: (v: string) => void;
   columns: ColumnItem[];
   onColumnsChangeAction: (next: ColumnItem[]) => void;
+  /** Off for a reader who keeps no views here: the columns are the company's. */
+  canChooseColumns?: boolean;
   filters: FilterDTO[];
   onFiltersChangeAction: (next: FilterDTO[]) => void;
   fields: FieldDTO[];
@@ -75,6 +77,8 @@ type PeopleTopbarProps = {
   drafts?: { count: number; showing: boolean; onChange: (showDrafts: boolean) => void };
   /** A demo's *Hide samples*. Omitted outside a demo. */
   samples?: { hiding: boolean; onChange: (hide: boolean) => void };
+  /** *Show inactive*, while the table is filtered by a skill: the list opens on those who still work here. */
+  inactive?: { showing: boolean; onChange: (show: boolean) => void };
 };
 
 /**
@@ -88,6 +92,7 @@ export default function PeopleTopbar({
   onQueryChangeAction,
   columns,
   onColumnsChangeAction,
+  canChooseColumns = true,
   filters,
   onFiltersChangeAction,
   fields,
@@ -97,6 +102,7 @@ export default function PeopleTopbar({
   onGroupingChangeAction,
   drafts,
   samples,
+  inactive,
 }: PeopleTopbarProps) {
   const tDemo = useTranslations("demo.sample");
   const t = useTranslations("organization");
@@ -120,21 +126,29 @@ export default function PeopleTopbar({
         <GroupControl grouping={grouping} options={groupingOptions} onChange={onGroupingChangeAction} />
       ) : null}
 
+      {inactive ? (
+        <FilterChip selected={inactive.showing} onClick={() => inactive.onChange(!inactive.showing)} className="shrink-0">
+          {t("topbar.showInactive")}
+        </FilterChip>
+      ) : null}
+
       {drafts ? <DraftsToggle count={drafts.count} showingDrafts={drafts.showing} onChange={drafts.onChange} /> : null}
 
-      <Popover>
-        <Folded folded={folded} label={t("topbar.columns")}>
-          <PopoverTrigger asChild>
-            <Button type="button" variant="ghost" size={folded ? "icon" : "md"} className="text-secondary">
-              <Icon icon={LayoutThreeColumnIcon} size="sm" />
-              <span className={folded ? "sr-only" : undefined}>{t("topbar.columns")}</span>
-            </Button>
-          </PopoverTrigger>
-        </Folded>
-        <PopoverContent align="end" className="w-60 p-1">
-          <ColumnsManager columns={columns} onChange={onColumnsChangeAction} pinnedId={PINNED_COLUMN_ID} />
-        </PopoverContent>
-      </Popover>
+      {canChooseColumns ? (
+        <Popover>
+          <Folded folded={folded} label={t("topbar.columns")}>
+            <PopoverTrigger asChild>
+              <Button type="button" variant="ghost" size={folded ? "icon" : "md"} className="text-secondary">
+                <Icon icon={LayoutThreeColumnIcon} size="sm" />
+                <span className={folded ? "sr-only" : undefined}>{t("topbar.columns")}</span>
+              </Button>
+            </PopoverTrigger>
+          </Folded>
+          <PopoverContent align="end" className="w-60 p-1">
+            <ColumnsManager columns={columns} onChange={onColumnsChangeAction} pinnedId={PINNED_COLUMN_ID} />
+          </PopoverContent>
+        </Popover>
+      ) : null}
 
       {samples ? (
         <Folded folded={folded} label={tDemo("hide")}>

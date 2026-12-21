@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonName } from "@/components/ui/PersonName";
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -266,15 +267,20 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({
     <span className="text-task-body font-medium text-primary">{task.dueDate ? dates.due(task.dueDate) : t("comingUp.noDate")}</span>
   );
 
-  // "About" on the reader's own task (who it is about), "Who does it" on anybody else's.
-  const whoLabel = own ? t("facts.about") : task.kind === "SIGN" ? t("facts.whoSigns") : t("facts.who");
-  const whoPerson: Ref | null = own ? task.subject : task.assignee;
-  const whoValue = (
+  // The same label for everyone; on the reader's own task it is read-only, since nobody hands their own task on here.
+  const whoLabel = task.kind === "SIGN" ? t("facts.whoSigns") : t("facts.who");
+  const whoPerson: Ref | null = task.assignee;
+  // Inside the reassign menu's button the name stays plain: a link cannot sit in a button.
+  const whoValueOf = (linked: boolean) => (
     <span className="flex min-w-0 items-center gap-2">
       <PersonAvatar name={whoPerson?.name ?? ""} avatarUrl={whoPerson?.avatarUrl ?? null} size={22} />
-      <span className={cn("truncate text-task-body font-medium", left && !own ? "text-tertiary" : "text-primary")}>
+      <PersonName
+        id={whoPerson?.id}
+        linked={linked}
+        className={cn("truncate text-task-body font-medium", left && !own ? "text-tertiary" : "text-primary")}
+      >
         {whoPerson?.name ?? tLifecycle("shared.nobody")}
-      </span>
+      </PersonName>
     </span>
   );
 
@@ -338,12 +344,12 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({
                 onPick={(person) => void run(async () => onReassign(task, person))}
                 trigger={
                   <button type="button" className="flex min-w-0 items-center gap-1.5 rounded-control outline-none focus-visible:shadow-focus" aria-label={t("window.changeWho")}>
-                    {whoValue}
+                    {whoValueOf(false)}
                     <Icon icon={ArrowDown01Icon} size="sm" className="text-tertiary" />
                   </button>
                 }
               />
-            ) : whoValue}
+            ) : whoValueOf(true)}
             {left && !own && (
               <ResultPill tone="neutral">{leftOn ? t("window.left", { date: dates.due(leftOn) }) : t("window.leftUndated")}</ResultPill>
             )}

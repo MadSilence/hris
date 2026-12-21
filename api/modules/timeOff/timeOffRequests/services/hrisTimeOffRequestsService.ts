@@ -9,10 +9,10 @@ import type {
   TimeOffRequestDurationDTO,
   TimeOffOverlapDTO,
   TimeOffApproverPreviewDTO,
-  TimeOffDayParts,
+  TimeOffDayParts, TimeOffOverlapChoice,
 } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { UpdateResponse } from "@/api/models/misc";
-import type { TimeOffDecisionContext, TimeOffRequest } from "@/models/timeOff";
+import type { TimeOffDecisionContext, TimeOffRequest, TimeOffRequestListFilters, TimeOffRequestPage, } from "@/models/timeOff";
 
 export class HrisTimeOffRequestsService {
   public async create(
@@ -26,8 +26,9 @@ export class HrisTimeOffRequestsService {
     startDate: string,
     endDate: string,
     parts: TimeOffDayParts = {},
+    onOverlap?: TimeOffOverlapChoice,
   ): Promise<TimeOffRequestDurationDTO> {
-    return hrisApiTimeOffRequestsClient.previewDuration(assignmentId, startDate, endDate, parts);
+    return hrisApiTimeOffRequestsClient.previewDuration(assignmentId, startDate, endDate, parts, onOverlap);
   }
 
   public async previewApprovers(assignmentId: string): Promise<TimeOffApproverPreviewDTO> {
@@ -37,9 +38,10 @@ export class HrisTimeOffRequestsService {
   public async listOverlaps(
     userId: string,
     startDate: string,
-    endDate: string
+    endDate: string,
+    department = false
   ): Promise<TimeOffOverlapDTO[]> {
-    return hrisApiTimeOffRequestsClient.listOverlaps(userId, startDate, endDate);
+    return hrisApiTimeOffRequestsClient.listOverlaps(userId, startDate, endDate, department);
   }
 
   public async getById(id: string): Promise<TimeOffRequest> {
@@ -48,6 +50,10 @@ export class HrisTimeOffRequestsService {
 
   public async getDecisionContext(id: string): Promise<TimeOffDecisionContext> {
     return hrisApiTimeOffRequestsClient.getDecisionContext(id);
+  }
+
+  public async listCompany(filters: TimeOffRequestListFilters, page: number): Promise<TimeOffRequestPage> {
+    return hrisApiTimeOffRequestsClient.listCompany(filters, page);
   }
 
   public async listAwaitingMe(): Promise<TimeOffRequest[]> {

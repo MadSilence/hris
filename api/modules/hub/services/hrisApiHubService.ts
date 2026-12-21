@@ -111,6 +111,8 @@ export class HrisApiHubService {
   saveDraft = (id: string, write: DraftWrite) => hrisApiHubClient.saveDraft(id, write);
   updatePageProps = (id: string, write: PagePropsWrite) => hrisApiHubClient.updatePageProps(id, write);
   publishPage = (id: string, request: PublishRequest) => hrisApiHubClient.publishPage(id, request);
+  discardDraft = (id: string) => hrisApiHubClient.discardDraft(id);
+  askAgain = (id: string, agreeBy: string | null) => hrisApiHubClient.askAgain(id, agreeBy);
   previewPage = async (id: string) => {
     const dto = await hrisApiHubClient.previewPage(id);
     return { ...dto, owner: person(dto.owner) };

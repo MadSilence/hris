@@ -4,7 +4,6 @@ import { showError } from "@/lib/errors/errorToast";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
 
 import { LeaveTypesSettingsComponent } from "../LeaveTypesSettingsComponent";
 import { CreateLeaveTypeModal } from "../modals/CreateLeaveTypeModal";
@@ -20,11 +19,9 @@ import type { LeaveType } from "@/models/timeOff";
 import type { LeaveTypeFormValues } from "../modals/LeaveTypeForm";
 import { AccessDenied } from "@/components/auth/AccessDenied";
 import { ForbiddenError } from "@/components/clients/exceptions";
-import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
+import { ArchiveLeaveTypeModal } from "../modals/ArchiveLeaveTypeModal";
 
 export default function LeaveTypesSettingsContainer() {
-  const t = useTranslations("timeOff");
-  const tCommon = useTranslations("common");
   const router = useRouter();
   const { data: leaveTypes, isLoading, error } = useLeaveTypes();
 
@@ -117,11 +114,8 @@ export default function LeaveTypesSettingsContainer() {
         onCancelAction={() => setEditingLeaveType(null)}
       />
 
-      <ConfirmActionModal
-        isOpen={archiveTarget !== null}
-        title={t("leaveTypes.archive.title", { name: archiveTarget?.name ?? "" })}
-        description={t("leaveTypes.archive.description")}
-        confirmLabel={tCommon("actions.archive")}
+      <ArchiveLeaveTypeModal
+        leaveType={archiveTarget}
         isLoading={archiveMutation.isPending}
         onConfirmAction={confirmArchive}
         onCancelAction={() => setArchiveTarget(null)}

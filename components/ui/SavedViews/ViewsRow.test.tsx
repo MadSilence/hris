@@ -56,4 +56,19 @@ describe("ViewsRow", () => {
     offset.mockRestore();
     client.mockRestore();
   });
+
+  it("offers no Save as a view without a way to save one", () => {
+    render(
+      <ViewsRow
+        builtIns={[{ id: "everyone", name: "Everyone" }]}
+        views={[]}
+        activeId="everyone"
+        onPick={jest.fn()}
+        onRename={jest.fn()}
+        onDelete={jest.fn()}
+        onReorder={jest.fn()}
+      />,
+    );
+    expect(screen.queryByRole("button", { name: "Save as a view" })).not.toBeInTheDocument();
+  });
 });

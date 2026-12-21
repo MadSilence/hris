@@ -11,9 +11,18 @@ type QueryClientProviderWrapperProps = {
 
 /*
  * A background tab is not a paused one. react-query otherwise stops retries and polls while the window is unfocused,
- * so polls stopped in a background tab and a failed read stayed failed. Refetch on focus is off anyway (below).
+ * so polls stopped in a background tab and a failed read stayed failed. The app therefore counts as focused at all
+ * times, and only coming back to the tab is announced, for the few queries that ask to refetch then.
  */
-focusManager.setEventListener(() => () => {});
+focusManager.setEventListener((announce) => {
+  // The module is also loaded on the server, which has no window.
+  if (typeof window === "undefined") return undefined;
+  const onVisible = () => {
+    if (document.visibilityState === "visible") announce();
+  };
+  window.addEventListener("visibilitychange", onVisible);
+  return () => window.removeEventListener("visibilitychange", onVisible);
+});
 focusManager.setFocused(true);
 
 const QueryClientProviderWrapper: React.FC<QueryClientProviderWrapperProps> = ({ children }) => {

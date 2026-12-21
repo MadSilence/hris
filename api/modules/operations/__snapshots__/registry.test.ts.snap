@@ -608,6 +608,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
             "LIFECYCLE",
             "SALARY",
             "REVIEWS",
+            "PUBLIC_HOLIDAYS",
           ],
           "type": "string",
         },
@@ -645,6 +646,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
             "LIFECYCLE",
             "SALARY",
             "REVIEWS",
+            "PUBLIC_HOLIDAYS",
           ],
           "type": "string",
         },
@@ -766,6 +768,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
             "LIFECYCLE",
             "SALARY",
             "REVIEWS",
+            "PUBLIC_HOLIDAYS",
           ],
           "type": "string",
         },
@@ -1022,6 +1025,88 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "draft_form",
   },
   {
+    "description": "Drafts a Lifecycle template — the tasks of an onboarding or an offboarding, each with its day and who does it ("make an onboarding template for engineers", "a checklist for when somebody leaves"). Use it when the person asks for an onboarding or offboarding plan, checklist or template to reuse; one task for one person is propose_task. Shown as a card the person opens in the template editor; nothing is created until they open it. Write every text in the person's language, short and plain: type, name (a few words), and the tasks. Each task: title (starts with a verb), day (a whole number counted from the start day, or from the last working day of an offboarding: -5 is five days before, 0 is the day itself, 30 is thirty days after), who (NEW_PERSON — the joiner or the leaver; MANAGER; BUDDY — onboarding only; OTHER — somebody else, with team saying who in a word or two, such as IT or HR; the person picks them by name in the editor), kind (TODO, or DOCUMENT when a file is to be uploaded), and an optional description of one sentence. Keep to what the person asked for and the few tasks such a plan always needs. Forms to fill in, documents to sign or read and profile fields are added in the editor: say so when the person wants them.",
+    "doors": [
+      "panel",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "maxLength": 2000,
+          "type": "string",
+        },
+        "name": {
+          "maxLength": 200,
+          "type": "string",
+        },
+        "tasks": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "day": {
+                "maximum": 365,
+                "minimum": -365,
+                "type": "integer",
+              },
+              "description": {
+                "maxLength": 2000,
+                "type": "string",
+              },
+              "kind": {
+                "enum": [
+                  "TODO",
+                  "DOCUMENT",
+                ],
+                "type": "string",
+              },
+              "team": {
+                "maxLength": 60,
+                "type": "string",
+              },
+              "title": {
+                "maxLength": 200,
+                "type": "string",
+              },
+              "who": {
+                "enum": [
+                  "NEW_PERSON",
+                  "MANAGER",
+                  "BUDDY",
+                  "OTHER",
+                ],
+                "type": "string",
+              },
+            },
+            "required": [
+              "title",
+              "day",
+              "who",
+            ],
+            "type": "object",
+          },
+          "maxItems": 40,
+          "type": "array",
+        },
+        "type": {
+          "enum": [
+            "ONBOARDING",
+            "OFFBOARDING",
+          ],
+          "type": "string",
+        },
+      },
+      "required": [
+        "type",
+        "name",
+        "tasks",
+      ],
+      "type": "object",
+    },
+    "kind": "propose",
+    "name": "draft_lifecycle_template",
+  },
+  {
     "description": "Proposes a time-off request for a person — the reader, or someone they may request for — and shows it as a card with the days it charges, the balance before and after, and who else is off. Nothing is requested until the person presses Send request. personId from search_people (or the reader's own id); assignmentId is the person's policy assignment, from get_time_off_balances.",
     "doors": [
       "panel",
@@ -1040,13 +1125,20 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
           "type": "string",
         },
         "endPart": {
-          "description": "The last day: whole, morning or afternoon. A whole day when not given.",
+          "description": "The last day: whole, its first or second half, or HOURS as startPart. A whole day when not given.",
           "enum": [
             "FULL_DAY",
             "FIRST_HALF",
             "SECOND_HALF",
+            "HOURS",
           ],
           "type": "string",
+        },
+        "fromHour": {
+          "description": "With both parts HOURS: the hour it starts.",
+          "maximum": 23,
+          "minimum": 0,
+          "type": "integer",
         },
         "personId": {
           "format": "uuid",
@@ -1062,13 +1154,20 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
           "type": "string",
         },
         "startPart": {
-          "description": "The first day: whole, morning or afternoon. A whole day when not given.",
+          "description": "The first day: whole, its first or second half. A whole day when not given. HOURS, on both parts of a one-day request, only for a policy counted in hours.",
           "enum": [
             "FULL_DAY",
             "FIRST_HALF",
             "SECOND_HALF",
+            "HOURS",
           ],
           "type": "string",
+        },
+        "toHour": {
+          "description": "With both parts HOURS: the hour it ends.",
+          "maximum": 24,
+          "minimum": 1,
+          "type": "integer",
         },
       },
       "required": [
@@ -1287,6 +1386,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
             "LIFECYCLE",
             "SALARY",
             "REVIEWS",
+            "PUBLIC_HOLIDAYS",
           ],
           "type": "string",
         },

@@ -6,6 +6,8 @@ export type RoleDTO = {
   isDefault: boolean;
   /** The mandatory Admin role: found by this flag, never by its name. */
   isAdmin: boolean;
+  /** The mandatory Manager role: held by whoever has reports, given and taken by the reporting line only. */
+  isManager: boolean;
   archived: boolean;
   archivedAt?: string | null;
   userCount?: number;

@@ -11,9 +11,15 @@ export const skillFilter = (skillsFieldId: string, skillId: string): FilterDTO =
   values: [`opt:${bareOptionId(skillId)}`],
 });
 
-/** Organization › People with "Skills: {skill}". */
+/** Everybody but those who have left — whom a skill's count leaves out too. */
+export const NOT_INACTIVE: FilterDTO = { field: "sys:status", op: "neq", value: "ARCHIVED" };
+
+export const isNotInactive = (filter: FilterDTO): boolean =>
+  filter.field === NOT_INACTIVE.field && filter.op === NOT_INACTIVE.op && filter.value === NOT_INACTIVE.value;
+
+/** Organization › People with "Skills: {skill}", as many as the skill's count says. */
 export const peopleBySkillHref = (skillsFieldId: string, skillId: string): string =>
-  peopleWith([skillFilter(skillsFieldId, skillId)]);
+  peopleWith([skillFilter(skillsFieldId, skillId), NOT_INACTIVE]);
 
 /** Organization › People filtered by one team — "See all {n}". */
 export const peopleByTeamHref = (teamId: string): string =>

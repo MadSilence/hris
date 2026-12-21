@@ -1,6 +1,6 @@
 import { internalApiClient } from "@/components/clients/apiClient";
-import type { TimeOffApproverPreview, TimeOffOverlap, TimeOffRequest, TimeOffRequestDuration } from "@/models/timeOff";
-import type { TimeOffDayParts } from "@/api/modules/timeOff/timeOffRequests/dto";
+import type { TimeOffApproverPreview, TimeOffOverlap, TimeOffRequest, TimeOffRequestDuration, TimeOffRequestListFilters, TimeOffRequestPage } from "@/models/timeOff";
+import type { TimeOffDayParts, TimeOffOverlapChoice } from "@/api/modules/timeOff/timeOffRequests/dto";
 
 export class TimeOffRequestsService {
   public async previewDuration(
@@ -8,6 +8,7 @@ export class TimeOffRequestsService {
     startDate: string,
     endDate: string,
     parts: TimeOffDayParts = {},
+    onOverlap?: TimeOffOverlapChoice,
   ): Promise<TimeOffRequestDuration> {
     const qs = new URLSearchParams({
       assignmentId,
@@ -15,6 +16,9 @@ export class TimeOffRequestsService {
       endDate,
       ...(parts.startPart ? { startPart: parts.startPart } : {}),
       ...(parts.endPart ? { endPart: parts.endPart } : {}),
+      ...(parts.fromHour !== undefined ? { fromHour: String(parts.fromHour) } : {}),
+      ...(parts.toHour !== undefined ? { toHour: String(parts.toHour) } : {}),
+      ...(onOverlap ? { onOverlap } : {}),
     }).toString();
     return internalApiClient.get<TimeOffRequestDuration>(`/time-off/requests/duration?${qs}`);
   }
@@ -27,14 +31,23 @@ export class TimeOffRequestsService {
   public async listOverlaps(
     userId: string,
     startDate: string,
-    endDate: string
+    endDate: string,
+    department = false
   ): Promise<TimeOffOverlap[]> {
-    const qs = new URLSearchParams({ userId, startDate, endDate }).toString();
+    const qs = new URLSearchParams({ userId, startDate, endDate, ...(department ? { department: "true" } : {}) }).toString();
     return internalApiClient.get<TimeOffOverlap[]>(`/time-off/overlaps?${qs}`);
   }
 
   public async getById(id: string): Promise<TimeOffRequest> {
     return internalApiClient.get<TimeOffRequest>(`/time-off/requests/${id}`);
+  }
+
+  public async listCompany(filters: TimeOffRequestListFilters, page: number): Promise<TimeOffRequestPage> {
+    const qs = new URLSearchParams({ page: String(page) });
+    if (filters.status) qs.set("status", filters.status);
+    if (filters.policyId) qs.set("policyId", filters.policyId);
+    if (filters.q) qs.set("q", filters.q);
+    return internalApiClient.get<TimeOffRequestPage>(`/time-off/requests?${qs}`);
   }
 
   public async listByUserId(

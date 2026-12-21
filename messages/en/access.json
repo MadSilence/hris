@@ -128,9 +128,17 @@
       "label": "Reports",
       "description": "The reports tool. View opens reports shared with you; Edit creates, shares and exports them; Manage publishes snapshots outside the company. What a report shows still follows access to people and their data."
     },
+    "hubNews": {
+      "label": "Company news",
+      "description": "News posts in the company hub. Everyone reads what is meant for them; Edit writes, schedules and publishes posts."
+    },
+    "hubHandbook": {
+      "label": "Handbook",
+      "description": "Handbook pages in the company hub. Everyone reads what is meant for them; Edit writes and publishes pages, makes and arranges their sections, sees who agreed to them and reminds."
+    },
     "hubContent": {
       "label": "Company hub",
-      "description": "News and the handbook. Everyone reads what is meant for them; Edit writes posts and pages, sees who agreed and reminds; Manage runs the hub’s settings, pins and sections."
+      "description": "Running the company hub: its settings, pinned posts and deleting news, pages and sections."
     },
     "orgDepartment": {
       "label": "Departments",
@@ -349,7 +357,6 @@
         "invalidTarget": "cannot be assigned here",
         "handOverride": "set by hand to something else",
         "ruleConflict": "another rule sets this for them",
-        "leaveTypeTaken": "covered by another policy of this leave type",
         "policyDraft": "policy still a draft",
         "noHireDate": "no hire date for an anniversary policy",
         "domainError": "rejected by the system",
@@ -378,16 +385,11 @@
       "listLabel": "Assignment history"
     },
     "provenance": {
-      "fromSource": "From {source}",
       "fromRule": "From rule: {rule}",
       "nameFromRule": "{name}: from rule {rule}",
-      "setByHandInstead": "Set by hand, in place of {calendar} from {source}.",
-      "returnedToCalendar": "Returned to {calendar} from {source}.",
       "setByHandRule": "Set by hand — the rule “{rule}” would set something else.",
-      "returnedToRule": "Returned to the rule “{rule}”.",
-      "returnToRule": "Return to rule",
-      "setByHandInsteadDefault": "Set by hand, in place of the calendar from {source}.",
-      "returnedToCalendarDefault": "Returned to the calendar from {source}."
+      "returnedToRule": "Returned to the rule “{rule}”",
+      "returnToRule": "Return to rule"
     }
   },
   "systemFields": {

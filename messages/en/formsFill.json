@@ -41,5 +41,8 @@
     "title": "Fill in a form",
     "back": "Back to your tasks",
     "madeWith": "Made with"
+  },
+  "link": {
+    "notSent": "Your answers didn’t go through. Try again."
   }
 }

@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { CheckmarkCircle02Icon, Clock01Icon, SentIcon } from "@hugeicons/core-free-icons";
+import { Clock01Icon, SentIcon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
@@ -42,7 +42,7 @@ const ProfileFormCard: React.FC<{ form: ProfileForm; own: boolean; onOpenAnswers
       <div className="flex items-start justify-between gap-2">
         <FormIconTile colour={form.look.colour} icon={form.look.icon} />
         {form.answered ? (
-          <StatusBadge status="approved" icon={CheckmarkCircle02Icon} label={t("answered")} />
+          <StatusBadge status="approved" icon={Tick02Icon} label={t("answered")} />
         ) : (
           <StatusBadge status="inactive" icon={Clock01Icon} label={t("waiting")} />
         )}
@@ -89,13 +89,14 @@ export function PersonFormsTab({ userId }: { userId: string }) {
   const tForms = useTranslations("forms");
   const { user: viewer } = useCurrentUser();
   const own = Boolean(viewer?.id) && viewer?.id === userId;
-  const canSend = useCanAccess("FORMS.FORM", "EDIT") && !own;
   const subject = useUser(userId);
+  const canSend = useCanAccess("FORMS.FORM", "EDIT") && !own && !subject.data?.erasedAt;
   const forms = usePersonForms(userId);
   const [chip, setChip] = React.useState<ProfileChip>("ALL");
   const [sending, setSending] = React.useState(false);
   const [open, setOpen] = React.useState<ProfileForm | null>(null);
   const answers = useProfileAnswers(open?.recipientId ?? null);
+  const formName = useFormTitle();
 
   const person: FormPerson | null = subject.data
     ? { id: userId, name: displayName(subject.data), avatarUrl: subject.data.avatarUrl ?? null, jobTitle: null, team: null }
@@ -132,7 +133,9 @@ export function PersonFormsTab({ userId }: { userId: string }) {
           </ul>
         </>
       ) : all.length === 0 ? (
-        <EmptyState
+        <>
+          {sendButton && <div className="flex justify-end">{sendButton}</div>}
+          <EmptyState
           scene="forms"
           title={t("empty.title")}
           description={
@@ -140,8 +143,8 @@ export function PersonFormsTab({ userId }: { userId: string }) {
               ? t("empty.own")
               : t("empty.other", { name: subject.data ? givenName(subject.data) : "", pronoun: subject.data?.pronouns ?? "THEY" })
           }
-          action={sendButton || undefined}
-        />
+          />
+        </>
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-2">
@@ -172,7 +175,8 @@ export function PersonFormsTab({ userId }: { userId: string }) {
         error={answers.error}
         onRetry={() => void answers.refetch()}
         sendingId={open?.sendingId ?? null}
-        title={open?.name ?? ""}
+        title={open ? formName(open.name) : ""}
+        form={open ? { name: formName(open.name), look: open.look } : undefined}
       />
       {canSend && <SendFormDialog open={sending} onOpenChange={setSending} form={null} person={person} />}
     </div>

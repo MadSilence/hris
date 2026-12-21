@@ -1,6 +1,6 @@
 "use client";
 
-import { useDisplayLocale, parseMoment } from "@/lib/date";
+import { useShortDates } from "@/lib/date";
 import React, { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Delete02Icon, Download01Icon } from "@hugeicons/core-free-icons";
@@ -34,7 +34,7 @@ const key = (rowNumber: number, column: number) => `${rowNumber}:${column}`;
  */
 export const PreviewEditor: React.FC<Props> = ({ anImport }) => {
   const t = useTranslations("peopleImport");
-  const locale = useDisplayLocale();
+  const dates = useShortDates();
   const tCommon = useTranslations("common");
   const [showAll, setShowAll] = useState(false);
   const rows = usePeopleImportRows(anImport.id, !showAll);
@@ -108,7 +108,7 @@ export const PreviewEditor: React.FC<Props> = ({ anImport }) => {
             <p className="text-hint text-tertiary">
               {t("preview.lastEdited", {
                 name: anImport.lastEditedByName,
-                when: parseMoment(anImport.lastEditedAt).toLocaleString(locale),
+                when: dates.ago(anImport.lastEditedAt),
               })}
             </p>
           )}

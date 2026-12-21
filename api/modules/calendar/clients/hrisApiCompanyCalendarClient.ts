@@ -17,12 +17,15 @@ export type CompanyCalendarPeopleQuery = {
   /** With `groupBy` set, the rows of one group; a null `groupId` is the "no value" group. */
   groupBy?: CompanyCalendarGrouping | null;
   groupId?: string | null;
+  /** Only the people on approved leave that day (ISO) — the reader's own today. */
+  offOn?: string | null;
 };
 
 export type CompanyCalendarGroupsQuery = {
   q?: string;
   filters?: FilterDTO[] | null;
   groupBy: CompanyCalendarGrouping;
+  offOn?: string | null;
 };
 
 /** The board as a file: its window, search and filters. Exported flat, whatever the grouping. */
@@ -51,6 +54,7 @@ export class HrisApiCompanyCalendarClient {
       filters: params.filters ?? null,
       groupBy: params.groupBy ?? null,
       groupId: params.groupId ?? null,
+      offOn: params.offOn ?? null,
     });
   }
 
@@ -58,10 +62,15 @@ export class HrisApiCompanyCalendarClient {
    * The count beside a saved view: the people the board would show for its `q` and `filters`, within the
    * reader's own calendar scope.
    */
-  public async count(params: { q?: string | null; filters?: FilterDTO[] | null }): Promise<{ total: number }> {
+  public async count(params: {
+    q?: string | null;
+    filters?: FilterDTO[] | null;
+    offOn?: string | null;
+  }): Promise<{ total: number }> {
     return hrisApiClient.post<{ total: number }>(`${this.BASE_PATH}/people/count`, {
       q: params.q ?? null,
       filters: params.filters ?? null,
+      offOn: params.offOn ?? null,
     });
   }
 
@@ -70,6 +79,7 @@ export class HrisApiCompanyCalendarClient {
       q: params.q ?? null,
       filters: params.filters ?? null,
       groupBy: params.groupBy,
+      offOn: params.offOn ?? null,
     });
   }
 

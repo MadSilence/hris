@@ -92,7 +92,7 @@ None beyond the Attendance page's (squares from the accent, the band).
 
 ## Decided with the owners
 
-The package's tasks and product-wide rules are in `design/handoffs/2026-12-10-attendance/` (`TASKS-attendance.md`, `PRODUCT-WIDE.md`). These answers win over the frames; the questions back are `QUESTIONS.md` Q-77.
+These answers win over the frames; the questions back are `QUESTIONS.md` Q-77.
 
 - **The strip shows the company's pay period** (see attendance-page).
 - **An entry somebody else logged says so** ("Logged by {full name}") in the day card, though the frames do not draw it.

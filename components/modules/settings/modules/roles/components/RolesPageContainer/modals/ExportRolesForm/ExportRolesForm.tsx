@@ -8,7 +8,7 @@ import { FileTextIcon, Xls01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Badge } from "@/components/desact/badge";
 import { Button } from "@/components/desact/button";
-import { DialogFooter } from "@/components/desact/dialog";
+import { DialogCancel, DialogFooter } from "@/components/desact/dialog";
 import { FieldError } from "@/components/desact/field-error";
 
 export type ExportRolesFormat = "csv" | "xlsx";
@@ -133,14 +133,14 @@ export const ExportRolesForm: FC<ExportRolesFormProps> = ({
       </div>
 
       <DialogFooter className="mt-8">
-        <Button
+        <DialogCancel
           type="button"
           variant="secondary"
           disabled={isLoading}
           onClick={onCancelAction}
  >
           {tCommon("actions.cancel")}
-        </Button>
+        </DialogCancel>
 
         <Button
           type="submit"

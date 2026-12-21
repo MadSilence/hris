@@ -50,9 +50,9 @@ describe("UserMapper", () => {
 
   it("carries the field-access map through", () => {
     const user = userMapper.mapUserDTOtoUser(
-      dto({ fieldAccess: { "sys:email": "VIEW", "attr:salary": "MASKED" } })
+      dto({ fieldAccess: { "sys:email": "VIEW", "attr:salary": "EDIT" } })
     );
 
-    expect(user.fieldAccess).toEqual({ "sys:email": "VIEW", "attr:salary": "MASKED" });
+    expect(user.fieldAccess).toEqual({ "sys:email": "VIEW", "attr:salary": "EDIT" });
   });
 });

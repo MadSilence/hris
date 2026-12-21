@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { createContext, useContext, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { DragDropVerticalIcon, LockIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
@@ -16,6 +16,14 @@ import {
   reorderChecked,
   toggleColumn,
 } from "@/components/modules/organization/components/PeopleTopbar/components/ColumnsManager/columnOrder";
+
+type RowRenderer = (item: ColumnItem, sortable?: SortableApi) => React.ReactNode;
+const RenderRow = createContext<RowRenderer>(() => null);
+
+/** One row component for good: a new one each render would remount the rows and drop a drag mid-way. */
+function ColumnRow({ item, sortable }: { item: ColumnItem; sortable: SortableApi }) {
+  return <>{useContext(RenderRow)(item, sortable)}</>;
+}
 
 type ColumnsManagerProps = {
   columns: ColumnItem[];
@@ -95,6 +103,7 @@ export const ColumnsManager: React.FC<ColumnsManagerProps> = ({ columns, onChang
   };
 
   return (
+    <RenderRow.Provider value={renderRow}>
     <div className="flex w-full flex-col gap-1">
       <div className="px-2.5 pt-2 pb-1 text-hint font-medium text-tertiary">{t("columns.title")}</div>
       <div className="px-1">
@@ -117,7 +126,7 @@ export const ColumnsManager: React.FC<ColumnsManagerProps> = ({ columns, onChang
             items={draggable}
             getId={(c) => c.id}
             onReorder={reorder}
-            RowComponent={({ item, sortable }) => renderRow(item, sortable)}
+            RowComponent={ColumnRow}
           />
         )}
 
@@ -140,6 +149,7 @@ export const ColumnsManager: React.FC<ColumnsManagerProps> = ({ columns, onChang
         ) : null}
       </div>
     </div>
+    </RenderRow.Provider>
   );
 };
 

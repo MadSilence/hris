@@ -3,8 +3,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { DeleteProfileModal } from "./DeleteProfileModal";
 
+let mockImpact: Promise<unknown> = new Promise(() => {});
 jest.mock("@/components/providers/AppDataProvider", () => ({
-  useAppDataContext: () => ({ internalApiClient: { get: () => new Promise(() => {}) } }),
+  useAppDataContext: () => ({ internalApiClient: { get: () => mockImpact } }),
 }));
 
 const open = (onTerminateInstead: (() => void) | null) =>
@@ -34,5 +35,16 @@ describe("DeleteProfileModal", () => {
     open(null);
     expect(screen.queryByText(/end the employment instead/i)).not.toBeInTheDocument();
     expect(screen.getByText(/cannot be undone/i)).toBeInTheDocument();
+  });
+
+  it("says only what Delete does when nothing is attached to the profile", async () => {
+    mockImpact = Promise.resolve({
+      name: "Ada Lovelace", refusal: null, approverInPolicies: [], timeOffRequests: 0, balances: 0,
+      policyAssignments: 0, assignmentRecords: 0, jobHistoryEntries: 0, documentsToTrash: 0, processesDeleted: 0,
+      approvalsSignedForOthers: 0, directReports: 0, reportsMoveTo: null,
+    });
+    open(null);
+    expect(await screen.findByText("This deletes Ada Lovelace. It can't be undone.")).toBeInTheDocument();
+    expect(screen.queryByText("Kept")).not.toBeInTheDocument();
   });
 });

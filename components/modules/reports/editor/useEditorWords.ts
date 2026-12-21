@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useDateFormatter } from "@/lib/date";
 import type { ReportFieldDTO } from "@/api/modules/reports/dto";
 import { isAggregate, KNOWN_MEASURES, systemFieldKey, type EditorDataset } from "./editorCatalogue";
-import { resolveDay, type EditorSettings, type MeasureChoice, type SplitChoice } from "./editorModel";
+import { aboutCalendars, resolveDay, type EditorSettings, type MeasureChoice, type SplitChoice } from "./editorModel";
 
 /** The first letter lower-cased, for a name standing inside a sentence; a company's own field keeps its case. */
 const inline = (text: string) => (text ? text.charAt(0).toLocaleLowerCase() + text.slice(1) : text);
@@ -63,6 +63,7 @@ export const useEditorWords = (datasets: EditorDataset[]) => {
   /** The name a report gives itself from its settings, until the person types their own. */
   const autoName = (settings: EditorSettings, today: string): string | null => {
     if (!settings.measure) return null;
+    if (aboutCalendars(settings.measure)) return measureName(settings.measure);
     const { when } = settings;
     let period: string;
     if (when.kind === "PERIOD") {

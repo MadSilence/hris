@@ -3,9 +3,9 @@
 import { FC, useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/desact/button";
 import {
   Dialog,
+  DialogCancel,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -64,9 +64,9 @@ export const BoardRequestTimeOff: FC<Props> = ({ request, onClose }) => {
           </DialogHeader>
           {isError ? <ErrorState compact error={error} onRetry={() => void refetch()} /> : null}
           <DialogFooter>
-            <Button type="button" variant="secondary" onClick={onClose}>
+            <DialogCancel onClick={onClose}>
               {tCommon("actions.close")}
-            </Button>
+            </DialogCancel>
           </DialogFooter>
         </DialogContent>
       </Dialog>

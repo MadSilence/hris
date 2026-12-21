@@ -4,7 +4,7 @@ import { formColour, formIconSvg } from "./formLook";
 
 const SIZES = {
   sm: { box: "size-8 rounded-tag", icon: "sm" as const },
-  md: { box: "size-9 rounded-control", icon: "md" as const },
+  md: { box: "size-9 rounded-popover", icon: "md" as const },
   lg: { box: "size-16 rounded-card", icon: "lg" as const },
 };
 

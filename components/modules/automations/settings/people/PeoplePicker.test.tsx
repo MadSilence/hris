@@ -95,4 +95,33 @@ describe("PeoplePicker", () => {
     expect(onChange).toHaveBeenLastCalledWith([{ kind: "APPROVER" }]);
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
   });
+
+  it("as a checklist keeps the picked person listed and ticked, stays open, and a second click unticks", () => {
+    const onChange = jest.fn();
+    const Checklist = () => {
+      const [value, setValue] = React.useState<RecipientSpec[]>([]);
+      return (
+        <PeoplePicker
+          aria-label="To"
+          list="checklist"
+          catalog={{ recipientKinds: [], roles: [] }}
+          value={value}
+          onChange={(v) => {
+            setValue(v);
+            onChange(v);
+          }}
+        />
+      );
+    };
+    render(<Checklist />);
+    fireEvent.focus(screen.getByRole("combobox", { name: "To" }));
+    const row = () => screen.getByRole("option", { name: /Aistė Jonaitė/ });
+    expect(row()).toHaveAttribute("aria-selected", "false");
+    fireEvent.click(row());
+    expect(onChange).toHaveBeenLastCalledWith([{ kind: "USER", userId: "u-aiste" }]);
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+    expect(row()).toHaveAttribute("aria-selected", "true");
+    fireEvent.click(row());
+    expect(onChange).toHaveBeenLastCalledWith([]);
+  });
 });

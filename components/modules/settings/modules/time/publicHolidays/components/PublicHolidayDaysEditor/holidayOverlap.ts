@@ -1,4 +1,5 @@
 import type { useTranslations } from "next-intl";
+import { type DateFormatter, formatDisplayRange } from "@/lib/date";
 import type { DraftHoliday } from "./PublicHolidayDaysEditor";
 
 /**
@@ -8,6 +9,7 @@ import type { DraftHoliday } from "./PublicHolidayDaysEditor";
 export function findDraftOverlaps(
   holidays: DraftHoliday[],
   t: ReturnType<typeof useTranslations<"timeOff">>,
+  format: DateFormatter,
 ): Record<string, string> {
   const errors: Record<string, string> = {};
 
@@ -28,15 +30,11 @@ export function findDraftOverlaps(
 
   for (const span of spans.slice(1)) {
     if (span.start <= holder.end) {
-      errors[span.localId] = t("publicHolidays.days.overlaps", { name: holder.name, range: formatRange(holder.start, holder.end) });
+      errors[span.localId] = t("publicHolidays.days.overlaps", { name: holder.name, range: formatDisplayRange(holder.start, holder.end, { style: "medium" }, format) });
     }
     // Keep whichever span reaches furthest: a long one can collide with several that follow it.
     if (span.end > holder.end) holder = span;
   }
 
   return errors;
-}
-
-function formatRange(start: string, end: string): string {
-  return start === end ? start : `${start} → ${end}`;
 }

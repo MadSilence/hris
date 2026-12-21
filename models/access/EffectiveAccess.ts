@@ -17,6 +17,8 @@ export type EffectiveAccess = {
   // Holds the company's mandatory Admin role. Grants nothing by itself — a screen pairs it with a
   // permission, as the backend does (`MfaPolicy`): see `mayChangeSecuritySettings`.
   admin: boolean;
+  // Somebody reports to the reader — the same people who hold Manager. Offers "my people" views; grants nothing.
+  hasReports?: boolean;
   permissions: Partial<Record<ResourceCode, ResourceAccess>>;
   fields: Record<string, FieldAccessGrant>;
   moduleSummary: Partial<Record<ResourceCode, AccessAction>>;
@@ -35,4 +37,8 @@ export function isSystemOwner(access: EffectiveAccess | null | undefined): boole
 
 export function isAdmin(access: EffectiveAccess | null | undefined): boolean {
   return access?.admin === true;
+}
+
+export function hasReports(access: EffectiveAccess | null | undefined): boolean {
+  return access?.hasReports === true;
 }

@@ -1,4 +1,3 @@
-import { MASKED_VALUE } from "@/models/attribute/objectValueSummary";
 import { NOT_VISIBLE } from "../operation";
 import { personField } from "./personFields";
 import { parseFilter, searchPeople } from "./searchPeople";
@@ -35,10 +34,9 @@ describe("personField", () => {
     expect(personField(row, "sys:no_such_field", "yes")).toBe(NOT_VISIBLE);
   });
 
-  it("says a masked or withheld value is not visible rather than repeating the mask", () => {
-    expect(personField(row, "attr:a1", "masked")).toBe(NOT_VISIBLE);
+  it("says a withheld field is not visible", () => {
+    expect(personField(row, "attr:a1", "withheld")).toBe(NOT_VISIBLE);
     expect(personField(row, "attr:a1", "yes")).toBe("Blue Card");
-    expect(personField({ ...row, custom: { "attr:s": `${MASKED_VALUE} 1234` } }, "attr:s", "yes")).toBe(NOT_VISIBLE);
   });
 });
 

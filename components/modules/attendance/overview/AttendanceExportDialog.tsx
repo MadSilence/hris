@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
+import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Skeleton } from "@/components/desact/skeleton";
 import { FilterChip } from "@/components/ui/FilterChip";
 import { ErrorState } from "@/components/feedback/ErrorState";
@@ -153,7 +153,7 @@ export const AttendanceExportDialog: React.FC<Props> = ({ open, onClose, period,
 
         <FormError message={errorMessage} />
         <DialogFooter>
-          <Button type="button" variant="secondary" onClick={close}>{tCommon("actions.cancel")}</Button>
+          <DialogCancel onClick={close}>{tCommon("actions.cancel")}</DialogCancel>
           <Button type="button" loading={busy} onClick={() => void download()}>{tCommon("actions.export")}</Button>
         </DialogFooter>
       </DialogContent>

@@ -12,7 +12,7 @@ import { useDayAmount } from "@/models/timeOff/formatDayAmount";
 import type { CompanyCalendarAbsence } from "@/models/calendar";
 import { useLeaveName } from "@/components/modules/calendar/components/LeavePill/LeavePill";
 import { backDay, requestSpan, type AlsoAway } from "@/components/modules/calendar/lib/leaveText";
-import { backAfter, isHalfDayLeave } from "@/components/modules/timeOff/lib/dayParts";
+import { backAfter, isPartDayLeave } from "@/components/modules/timeOff/lib/dayParts";
 import { useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import { ShortBalanceWarning } from "@/components/modules/timeOff/ShortBalanceWarning";
 
@@ -43,7 +43,7 @@ export const LeaveCard: FC<Props> = ({ absence, isNonWorkingDay, alsoAway, openF
   const spanText = useLeaveSpanText();
   const span = requestSpan(absence);
   // A leave ending on a morning is back the same afternoon; a half day off has no "back" at all.
-  const back = isHalfDayLeave(span)
+  const back = isPartDayLeave(span)
     ? null
     : shortDates.date(backAfter(span, (endISO) => backDay(endISO, isNonWorkingDay)), { weekday: true, hideYear: true });
   const length =

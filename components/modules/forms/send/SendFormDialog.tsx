@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { SentIcon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Checkbox } from "@/components/desact/checkbox";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
+import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { FieldError } from "@/components/desact/field-error";
 import { Icon } from "@/components/desact/icon";
 import { Textarea } from "@/components/desact/textarea";
@@ -179,9 +179,9 @@ const SendWindow: React.FC<{
           )}
         </div>
         <div className="flex flex-col-reverse gap-2 sm:flex-row">
-          <Button type="button" variant="secondary" onClick={onCancel}>
+          <DialogCancel onClick={onCancel}>
             {tCommon("actions.cancel")}
-          </Button>
+          </DialogCancel>
           <Button
             type="button"
             onClick={() => void send()}

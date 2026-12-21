@@ -13,8 +13,8 @@ const deckOf = (overrides: Partial<Parameters<typeof buildDeck>[0]> = {}) =>
   buildDeck({
     requests: [request("late", "2026-11-10T10:00:00Z"), request("early", "2026-11-09T10:00:00Z"), request("cancel", "2026-11-11T08:00:00Z", "CANCELLATION_PENDING")],
     tasks: [
-      task("t-later", "TODO", "2026-11-20"),
-      task("t-soon", "TODO", "2026-11-12"),
+      task("t-later", "QUESTIONNAIRE", "2026-11-20"),
+      task("t-soon", "SIGN", "2026-11-12"),
       task("review", "REVIEW", "2026-11-15"),
       task("approve-run", "APPROVE_AUTOMATION", null),
       task("waiting", "TODO", "2026-11-11", "WAITING"),
@@ -25,6 +25,18 @@ const deckOf = (overrides: Partial<Parameters<typeof buildDeck>[0]> = {}) =>
   });
 
 describe("Waiting on you, the deck", () => {
+  it("holds what others wait on, never an ordinary task or one of the reader's own process", () => {
+    const own = partialMock<Task>({ id: "own", kind: "QUESTIONNAIRE", dueDate: null, status: "OPEN", title: "own", processId: "p", subject: { id: "me", name: "Me" } });
+    const deck = buildDeck({
+      requests: [],
+      tasks: [task("todo", "TODO", null), task("form", "QUESTIONNAIRE", null), own],
+      failedRuns: [],
+      userId: "me",
+      skipped: [],
+    });
+    expect(deck.map((c) => c.key)).toEqual(["task:form"]);
+  });
+
   it("asks the reader to finish their profile after everything dated, and only while a field is left", () => {
     const deck = deckOf({ profileFieldsLeft: 2 });
     const profile = deck.find((c) => c.kind === "PROFILE");

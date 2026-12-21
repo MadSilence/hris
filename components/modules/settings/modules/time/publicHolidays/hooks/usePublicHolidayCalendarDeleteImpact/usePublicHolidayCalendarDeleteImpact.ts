@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { getPublicHolidayCalendarDeleteImpactQueryKey } from "@/components/modules/settings/modules/time/publicHolidays/utils";
 import { publicHolidayCalendarsService } from "@/components/modules/settings/modules/time/publicHolidays/services/publicHolidayCalendarsService";
 
 /**
@@ -7,7 +8,7 @@ import { publicHolidayCalendarsService } from "@/components/modules/settings/mod
  */
 export const usePublicHolidayCalendarDeleteImpact = (calendarId: string | null) =>
   useQuery({
-    queryKey: ["PUBLIC_HOLIDAY_CALENDAR_DELETE_IMPACT", calendarId],
+    queryKey: getPublicHolidayCalendarDeleteImpactQueryKey(calendarId),
     queryFn: () => publicHolidayCalendarsService.getDeleteImpact(calendarId as string),
     enabled: Boolean(calendarId),
     staleTime: 0,

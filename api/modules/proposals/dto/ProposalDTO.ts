@@ -54,6 +54,8 @@ export type ProposalEdit =
       endDate: string;
       startPart?: string;
       endPart?: string;
+      fromHour?: number;
+      toHour?: number;
       reason?: string;
     }
   | { kind: "profile"; personId: string }

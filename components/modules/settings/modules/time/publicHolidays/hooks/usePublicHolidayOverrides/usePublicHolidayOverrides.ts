@@ -1,17 +1,18 @@
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 
-import { ActionStatus } from "@/components/models/ActionStatus";
 import {
-  assertPublicHolidayId,
   getPublicHolidayOverridesQueryKey,
+  unwrapPublicHolidayAction,
 } from "@/components/modules/settings/modules/time/publicHolidays/utils";
 import { publicHolidaysService } from "@/components/modules/settings/modules/time/publicHolidays/services/publicHolidaysService";
 import {
   useInvalidatePublicHolidaysQuery
 } from "@/components/modules/settings/modules/time/publicHolidays/hooks/usePublicHolidayCalendars";
 import {
+  usePublicHolidayCalendarVersion
+} from "@/components/modules/settings/modules/time/publicHolidays/hooks/usePublicHolidayCalendarVersion";
+import {
   revertPublicHolidayOverrideAction,
-  type RevertPublicHolidayOverrideActionInput,
 } from "@/components/modules/settings/modules/time/publicHolidays/actions/revertPublicHolidayOverrideAction";
 
 type UsePublicHolidayOverridesArgs = {
@@ -26,10 +27,7 @@ export const usePublicHolidayOverrides = ({ calendarId, year, enabled = true }: 
   return useQuery({
     queryKey: getPublicHolidayOverridesQueryKey(calendarId, year),
     placeholderData: keepPreviousData,
-    queryFn: () => {
-      assertPublicHolidayId(calendarId, "calendarId");
-      return publicHolidaysService.listOverrides(calendarId, year);
-    },
+    queryFn: () => publicHolidaysService.listOverrides(calendarId, year),
     enabled: enabled && Boolean(calendarId && calendarId !== "undefined"),
   });
 };
@@ -40,16 +38,12 @@ export const usePublicHolidayOverrides = ({ calendarId, year, enabled = true }: 
  */
 export const useRevertPublicHolidayOverride = () => {
   const invalidatePublicHolidays = useInvalidatePublicHolidaysQuery();
+  const calendarVersion = usePublicHolidayCalendarVersion();
 
   return useMutation({
-    mutationFn: async (payload: RevertPublicHolidayOverrideActionInput) => {
-      const result = await revertPublicHolidayOverrideAction(payload);
-
-      if (result.status === ActionStatus.ERROR) {
-        throw new Error(result.errorMessage || "Failed to return the day to the provider's version");
-      }
-
-      return result.data;
+    mutationFn: async ({ overrideId, calendarId }: { overrideId: string; calendarId: string }) => {
+      const version = await calendarVersion.read(calendarId);
+      return unwrapPublicHolidayAction(await revertPublicHolidayOverrideAction({ overrideId, version }));
     },
     onSuccess: () => {
       invalidatePublicHolidays();

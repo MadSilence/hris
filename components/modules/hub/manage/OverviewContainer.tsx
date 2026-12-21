@@ -11,7 +11,8 @@ import { cn } from "@/lib/cn";
 import { useHubOverview } from "../hooks";
 import { mustReadHint } from "./overviewHints";
 import { HubHeading, HubLoadError, LoadingBlock, ProgressBar, SkeletonRows, useHubDates } from "../shared";
-import { useNewPage } from "../reader/HubHomeContainer";
+import { useCanAccess } from "@/components/auth";
+import { useNewPage } from "../reader/useNewPage";
 import { ManageFrame } from "./ManageFrame";
 import { ManagePostRowView, PostEditorDialog, usePostDialog } from "./posts";
 import { useRemind } from "./remind";
@@ -111,19 +112,24 @@ export const OverviewContainer: React.FC = () => {
   const hints = useOverviewHints();
   const dialog = usePostDialog();
   const newPage = useNewPage();
+  const canNews = useCanAccess("HUB.NEWS", "EDIT");
+  const canHandbook = useCanAccess("HUB.HANDBOOK", "EDIT");
   const o = overview.data;
 
   return (
     <ManageFrame
       actions={
         <>
-          <Button glyph="add" type="button" variant="secondary" onClick={dialog.openNew}>
-            {t("manage.newPost")}
-          </Button>
-          <Button glyph="add" type="button" variant="secondary" loading={newPage.busy} onClick={() => void newPage.create()}>
-            {t("manage.newPage")}
-          </Button>
-          {newPage.dialog}
+          {canNews && (
+            <Button glyph="add" type="button" variant="secondary" onClick={dialog.openNew}>
+              {t("manage.newPost")}
+            </Button>
+          )}
+          {canHandbook && (
+            <Button glyph="add" type="button" variant="secondary" loading={newPage.busy} onClick={() => void newPage.create()}>
+              {t("manage.newPage")}
+            </Button>
+          )}
         </>
       }
     >

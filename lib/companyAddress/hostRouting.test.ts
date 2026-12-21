@@ -134,7 +134,7 @@ describe("routeForHost — a company's address", () => {
     });
   });
 
-  it.each(["/invite", "/confirm-email", "/joining", "/link-expired", "/sign/abc", "/sign/copy/abc", "/m/sign", "/report-link/abc"])(
+  it.each(["/invite", "/confirm-email", "/joining", "/form-link", "/link-expired", "/sign/abc", "/sign/copy/abc", "/m/sign", "/report-link/abc"])(
     "opens %s without a session — the link in the email is the credential",
     (path) => {
       expect(routeForHost(acme, path, "?token=x", SIGNED_OUT)).toEqual({ type: "next" });

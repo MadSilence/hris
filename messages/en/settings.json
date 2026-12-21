@@ -207,6 +207,7 @@
         "self": "Own record",
         "directReports": "Direct reports",
         "selfAndReports": "Own record + direct reports",
+        "allReports": "Everybody below, direct and indirect",
         "myTeam": "My team",
         "myTeamSubtree": "My team and sub-teams",
         "myDepartment": "My department",
@@ -293,6 +294,7 @@
       "noRoles": "No roles available",
       "fallbackUser": "User",
       "lockDefault": "Default role — always assigned and can’t be removed",
+      "lockManager": "Given to whoever has people reporting to them, and taken with the last one — not by hand",
       "lockOwner": "Only a System Owner can grant or remove this role",
       "lockArchived": "This role is archived — it grants nothing and cannot be assigned again",
       "resolving": "Resolving access…",
@@ -327,7 +329,7 @@
     "assignedPanel": {
       "title": "Assigned people",
       "position": "Position",
-      "archived": "This record is archived, so nobody new can be assigned to it.",
+      "archived": "This record is archived, so nobody new can be assigned to it",
       "assign": "Assign",
       "limited": "Only the people your access covers are listed.",
       "emptyHiddenTitle": "No one you can see",
@@ -527,7 +529,6 @@
     "list": {
       "collapseAll": "Collapse all",
       "expandAll": "Expand all",
-      "addFromLibrary": "Add from library",
       "addSection": "Add section",
       "export": "Export attributes",
       "exportDescription": "Export all sections and their attributes.",
@@ -802,6 +803,7 @@
     "scope": {
       "company": "Company",
       "directReports": "Direct reports",
+      "allReports": "Everybody below",
       "self": "Own"
     },
     "due": {
@@ -880,7 +882,7 @@
       "saved": "Single sign-on saved",
       "title": "Single sign-on",
       "ownerOnlyHint": "Only a System Owner can change the provider, its address, and whether its two-step login and its email are trusted.",
-      "ownerOnly": "Only a System Owner can change this.",
+      "ownerOnly": "Only a System Owner can change this",
       "trustIdpMfa": "Trust the provider's two-step login",
       "trustIdpMfaHint": "People who pass the provider's second step skip ours. System Owners always answer ours.",
       "providerOther": "another provider",
@@ -1070,6 +1072,7 @@
     "noPassword": "You have no password. Set one to log in without Google or Microsoft.",
     "setPassword": "Set a password",
     "removePassword": "Remove password",
+    "removePasswordLead": "From now on you’ll log in with {provider, select, GOOGLE {Google} MICROSOFT {Microsoft} other {your company’s single sign-on}}. You can set a password again anytime.",
     "setPasswordTitle": "Set a password",
     "setPasswordLead": "You will be able to log in with your email and this password, as well as the accounts you connected.",
     "cancel": "Cancel",
@@ -1090,7 +1093,7 @@
   },
   "dataPrivacy": {
     "title": "Data and privacy",
-    "saved": "Saved.",
+    "saved": "Saved",
     "saveFailed": "Could not save. Try again.",
     "yearsInvalid": "Enter a number of years from 1 to 100.",
     "leavers": {
@@ -1119,7 +1122,7 @@
       "confirmButton": "Erase",
       "confirmDescription": "Everything that names them goes: their profile's details, documents (to the trash for 30 days), pay, leave, hours and notes. What stays is a record without a name — their dates, department and job — so past headcount and turnover do not change. This can't be undone.",
       "deleteFailed": "Could not erase. Try again.",
-      "deleted": "{n, plural, one {# person was} other {# people were}} erased.",
+      "deleted": "{n, plural, one {# person was} other {# people were}} erased",
       "refusedTitle": "{n, plural, one {# person was} other {# people were}} not erased:",
       "refusedLine": "{name}: {reason}",
       "refusedNoReason": "You can no longer erase this person, or they are no longer due.",

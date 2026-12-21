@@ -21,7 +21,32 @@
     "title": "Search",
     "description": "Search people, skills, teams, offices, jobs, policies and pages.",
     "searching": "Searching…",
-    "noResultsHint": "Try a different name."
+    "nothingFound": "Nothing found for “{query}”"
   },
-  "skillPeople": "{count, plural, one {# person} other {# people}}"
+  "skillPeople": "{count, plural, one {# person} other {# people}}",
+  "do": {
+    "heading": "Do",
+    "actions": {
+      "requestTimeOff": {
+        "label": "Request time off",
+        "hint": "Opens the request"
+      },
+      "addPerson": {
+        "label": "Add person",
+        "hint": "To Organization"
+      },
+      "addTask": {
+        "label": "Add task",
+        "hint": "For you or someone else"
+      },
+      "sendForm": {
+        "label": "Send a form",
+        "hint": "To people you pick"
+      },
+      "startOnboarding": {
+        "label": "Start onboarding",
+        "hint": "For a new joiner"
+      }
+    }
+  }
 }

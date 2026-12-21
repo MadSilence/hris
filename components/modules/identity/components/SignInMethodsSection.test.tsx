@@ -1,11 +1,12 @@
 import * as React from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { SignInMethodsSection } from "./SignInMethodsSection";
 import type { SignInOverviewDTO } from "@/api/modules/identity/services";
-import { disconnectAccountAction } from "../actions/personalSignInActions";
+import { ActionStatus } from "@/components/models/ActionStatus";
+import { disconnectAccountAction, removePasswordAction } from "../actions/personalSignInActions";
 
 const get = jest.fn();
 jest.mock("@/components/providers/AppDataProvider", () => ({
@@ -13,6 +14,11 @@ jest.mock("@/components/providers/AppDataProvider", () => ({
 }));
 let impersonating = false;
 jest.mock("@/components/providers/ImpersonationProvider", () => ({ useImpersonationContext: () => ({ isImpersonating: impersonating }) }));
+jest.mock("@/components/modules/mfa/stepUp", () => ({
+  withStepUp: <T,>(run: () => Promise<T>) => run(),
+  withStepUpAction: <T,>(run: () => Promise<T>) => run(),
+}));
+jest.mock("@/components/modules/auth/hooks/useLogoutAction", () => ({ useLogoutAction: () => ({ mutateAsync: jest.fn() }) }));
 jest.mock("../actions/personalSignInActions", () => ({
   setFirstPasswordAction: jest.fn(),
   removePasswordAction: jest.fn(),
@@ -78,5 +84,32 @@ describe("SignInMethodsSection (My Preferences → Ways to log in)", () => {
     expect(screen.queryByText(/ada@gmail.test/)).not.toBeInTheDocument();
     expect(get).not.toHaveBeenCalled();
     impersonating = false;
+  });
+
+  it("removing the password asks for the current one, names the way in that stays, and shows a wrong one under the field", async () => {
+    const remove = removePasswordAction as jest.MockedFunction<typeof removePasswordAction>;
+    remove.mockResolvedValue({
+      status: ActionStatus.ERROR,
+      code: "AUTH00004",
+      errorMessage: "The current password is not correct.",
+      fieldErrors: { currentPassword: "The current password is not correct." },
+    });
+    show({ hasPassword: true, accounts: [google], offered: ["GOOGLE"], passwordRemovable: true });
+
+    await userEvent.click(await screen.findByRole("button", { name: "Remove password" }));
+    expect(await screen.findByText("From now on you’ll log in with Google. You can set a password again anytime.")).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText(/^current password/i), "wrong one");
+    await userEvent.click(screen.getAllByRole("button", { name: "Remove password" }).at(-1)!);
+
+    expect(remove).toHaveBeenCalledWith("wrong one");
+    expect(await screen.findByText("The current password is not correct.")).toBeInTheDocument();
+  });
+
+  it("the Change password window offers Remove password only while another way in remains", async () => {
+    show({ hasPassword: true, accounts: [google], offered: ["GOOGLE"], passwordRemovable: true });
+    await userEvent.click(await screen.findByRole("button", { name: "Change password" }));
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Remove password" }));
+    expect(await screen.findByText(/From now on you’ll log in with Google/)).toBeInTheDocument();
   });
 });

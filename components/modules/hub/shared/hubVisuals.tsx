@@ -59,6 +59,7 @@ const TILE_SIZES = {
   44: { box: "size-11 rounded-tint", icon: "md" as const },
   48: { box: "size-12 rounded-tint", icon: "md" as const },
   52: { box: "size-[52px] rounded-card", icon: "lg" as const },
+  56: { box: "size-14 rounded-card", icon: "lg" as const },
 };
 
 /** An icon on a soft tile in a tag colour. `dot` marks "to agree" on the tile's corner; `dotOn` is the card's colour around it. */

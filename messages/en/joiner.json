@@ -62,7 +62,7 @@
     "retry": "Try again"
   },
   "dead": {
-    "title": "This link doesn’t work",
+    "title": "This link no longer works",
     "body": "Ask {company} for a new link.",
     "bodyNoCompany": "Ask the person who sent it to you for a new link."
   }

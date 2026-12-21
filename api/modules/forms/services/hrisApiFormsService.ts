@@ -6,6 +6,7 @@ import type {
   AnswerSample,
   AnswersSummary,
   AudiencePreview,
+  FileAnswer,
   FormAudience,
   FormPerson,
   FormWrite,
@@ -28,6 +29,12 @@ const sample = (s: AnswerSample): AnswerSample => ({ ...s, person: person(s.pers
 export class HrisApiFormsService {
   list = (archived = false) => hrisApiFormsClient.list(archived);
   get = (id: string) => hrisApiFormsClient.get(id);
+  linkView = (token: string) => hrisApiFormsClient.linkView(token);
+  linkSubmit = (token: string, answers: Answers) => hrisApiFormsClient.linkSubmit(token, answers);
+  linkFile = async (token: string, file: File): Promise<FileAnswer> => {
+    const f = await hrisApiFormsClient.linkFile(token, file);
+    return { fileId: f.id, name: f.name, size: f.size };
+  };
   create = (write: FormWrite) => hrisApiFormsClient.create(write);
   update = (id: string, write: FormWrite) => hrisApiFormsClient.update(id, write);
   duplicate = (id: string) => hrisApiFormsClient.duplicate(id);

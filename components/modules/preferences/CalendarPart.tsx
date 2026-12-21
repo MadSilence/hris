@@ -1,31 +1,26 @@
 "use client";
 
 import * as React from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { AiMagicIcon, CalendarCheckIn01Icon, Copy01Icon, Link02Icon } from "@hugeicons/core-free-icons";
+import { AiMagicIcon, CalendarCheckIn01Icon, Copy01Icon, Link02Icon, Refresh01Icon } from "@hugeicons/core-free-icons";
 
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
 import { Switch } from "@/components/desact/switch";
-import { ActionStatus } from "@/components/models/ActionStatus";
-import {
-  issueCalendarFeedAction,
-  rotateCalendarFeedAction,
-} from "@/components/modules/settings/modules/time/publicHolidays/actions/calendarFeedActions";
+import { useCalendarFeedLink } from "@/components/modules/calendarFeeds/hooks/useCalendarFeedLink";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { CalendarFeedKind } from "@/api/modules/calendarFeeds/dto";
 import type { UserSettingsDTO } from "@/api/modules/firstRun/dto";
 import { showSuccess } from "@/lib/errors/errorToast";
+import { messageForError } from "@/lib/errors/errorMessages";
+import { useDateFormatter } from "@/lib/date";
+import { InlineAlert } from "@/components/desact/alert";
+import { FormError } from "@/components/feedback/FormError";
 import { PreferenceRow, PreferencesPart, useSaveSetting, useSavedMark } from "./sheet";
 
 type App = "google" | "outlook" | "apple";
-
-const CALENDAR_LINK_QK = ["MY_CALENDAR_LINK"] as const;
-
-const absolute = (path: string) => `${window.location.origin}/api${path}`;
 
 const AppLabel: React.FC<{ app: App; children: React.ReactNode }> = ({ app, children }) => (
   <span className="flex items-center gap-2">
@@ -37,47 +32,41 @@ const AppLabel: React.FC<{ app: App; children: React.ReactNode }> = ({ app, chil
 
 /**
  * The person's own time off as a link their calendar app subscribes to. The link is the whole credential — anyone
- * holding it reads what is in it — so it can be reset, which ends the old one. Two switches decide what else the
- * link carries.
+ * holding it reads what is in it — and only its hash is kept: it is shown once, when it is made, and a new one ends
+ * the old. Two switches decide what else the link carries.
  */
 export const CalendarPart: React.FC<{ settings: UserSettingsDTO }> = ({ settings }) => {
   const t = useTranslations("preferences");
-  const queryClient = useQueryClient();
+  const tCommon = useTranslations("common");
   const save = useSaveSetting();
   const { show } = useSavedMark();
+  const formatDate = useDateFormatter();
   const [app, setApp] = React.useState<App>("google");
-  const [resetting, setResetting] = React.useState(false);
-  const [busy, setBusy] = React.useState(false);
-  const [resetError, setResetError] = React.useState<string | null>(null);
-
-  const link = useQuery<string>({
-    queryKey: CALENDAR_LINK_QK,
-    queryFn: async () => {
-      const result = await issueCalendarFeedAction({ kind: CalendarFeedKind.User });
-      if (result.status !== ActionStatus.SUCCESS || !result.data) throw new Error(result.errorMessage);
-      return absolute(result.data.path);
-    },
-    staleTime: Infinity,
-  });
+  const [replacing, setReplacing] = React.useState(false);
+  const link = useCalendarFeedLink({ kind: CalendarFeedKind.User });
 
   const copy = async () => {
-    if (!link.data) return;
-    await navigator.clipboard?.writeText(link.data);
+    if (!link.url) return;
+    await navigator.clipboard?.writeText(link.url);
     show("copied");
   };
 
-  const reset = async () => {
-    setBusy(true);
-    setResetError(null);
-    const result = await rotateCalendarFeedAction({ kind: CalendarFeedKind.User });
-    setBusy(false);
-    if (result.status !== ActionStatus.SUCCESS || !result.data) {
-      setResetError(result.errorMessage ?? null);
-      return;
+  const create = async () => {
+    try {
+      await link.create();
+    } catch {
+      // The refusal is the mutation's error, shown in place of the link.
     }
-    queryClient.setQueryData<string>(CALENDAR_LINK_QK, absolute(result.data.path));
-    setResetting(false);
-    showSuccess(t("calendar.resetDone"));
+  };
+
+  const replace = async () => {
+    try {
+      await link.replace();
+      setReplacing(false);
+      showSuccess(t("calendar.resetDone"));
+    } catch {
+      // The dialog stays open and shows the refusal.
+    }
   };
 
   const steps: Record<App, { steps: string[]; note?: string }> = {
@@ -108,30 +97,66 @@ export const CalendarPart: React.FC<{ settings: UserSettingsDTO }> = ({ settings
       </PreferenceRow>
 
       <div className="mt-3 flex items-center gap-3">
-        {link.data ? (
-          <label className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-control border border-field bg-card px-3">
-            <Icon icon={Link02Icon} size="sm" className="flex-none text-tertiary" />
-            <input
-              readOnly
-              value={link.data}
-              aria-label={t("calendar.link")}
-              onFocus={(e) => e.currentTarget.select()}
-              className="min-w-0 flex-1 truncate bg-transparent text-body text-primary outline-none"
-            />
-          </label>
-        ) : (
+        {link.feeds.isError ? (
+          <InlineAlert
+            tone="declined"
+            className="min-w-0 flex-1"
+            action={
+              <Button type="button" variant="secondary" size="sm" onClick={() => void link.feeds.refetch()}>
+                {tCommon("actions.retry")}
+              </Button>
+            }
+          >
+            {t("calendar.linkFailed", { reason: messageForError(link.feeds.error) })}
+          </InlineAlert>
+        ) : link.url ? (
+          <>
+            <label className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-control border border-field bg-card px-3">
+              <Icon icon={Link02Icon} size="sm" className="flex-none text-tertiary" />
+              <input
+                readOnly
+                value={link.url}
+                aria-label={t("calendar.link")}
+                onFocus={(e) => e.currentTarget.select()}
+                className="min-w-0 flex-1 truncate bg-transparent text-body text-primary outline-none"
+              />
+            </label>
+            <Button type="button" className="gap-1.5" onClick={() => void copy()}>
+              <Icon icon={Copy01Icon} size="sm" />
+              {t("calendar.copy")}
+            </Button>
+          </>
+        ) : link.feeds.isLoading ? (
           <Skeleton className="h-9 flex-1" />
+        ) : link.existing ? (
+          <>
+            <p className="min-w-0 flex-1 text-body text-secondary">
+              {link.existing.createdAt
+                ? t("calendar.exists", { date: formatDate(link.existing.createdAt, { style: "medium" }) })
+                : t("calendar.existsUndated")}
+            </p>
+            <Button type="button" variant="secondary" className="gap-1.5" onClick={() => setReplacing(true)}>
+              <Icon icon={Refresh01Icon} size="sm" />
+              {t("calendar.newLink")}
+            </Button>
+          </>
+        ) : (
+          <Button
+            type="button"
+            className="gap-1.5"
+            disabled={link.isPending}
+            loading={link.isPending}
+            loadingLabel={tCommon("states.loading")}
+            onClick={() => void create()}
+          >
+            <Icon icon={Link02Icon} size="sm" />
+            {t("calendar.getLink")}
+          </Button>
         )}
-        <Button type="button" className="gap-1.5" onClick={() => void copy()}>
-          <Icon icon={Copy01Icon} size="sm" />
-          {t("calendar.copy")}
-        </Button>
       </div>
+      {link.error && !replacing ? <FormError message={messageForError(link.error)} className="mt-2" /> : null}
       <p className="mt-2 text-label font-normal text-tertiary">
-        {t("calendar.anyone")}{" "}
-        <button type="button" className="font-medium text-accent-text hover:underline" onClick={() => setResetting(true)}>
-          {t("calendar.reset")}
-        </button>
+        {link.url ? t("calendar.shownOnce") : t("calendar.anyone")}
       </p>
 
       <div className="mt-4 rounded-tint bg-accent-subtle px-6 pt-5 pb-5.5">
@@ -164,17 +189,17 @@ export const CalendarPart: React.FC<{ settings: UserSettingsDTO }> = ({ settings
       </div>
 
       <ConfirmActionModal
-        isOpen={resetting}
+        isOpen={replacing}
         title={t("calendar.resetTitle")}
         description={t("calendar.resetBody")}
-        confirmLabel={t("calendar.reset")}
+        confirmLabel={t("calendar.newLink")}
         destructive
-        isLoading={busy}
-        errorMessage={resetError}
-        onConfirmAction={reset}
+        isLoading={link.isPending}
+        errorMessage={link.error ? messageForError(link.error) : null}
+        onConfirmAction={replace}
         onCancelAction={() => {
-          setResetting(false);
-          setResetError(null);
+          setReplacing(false);
+          link.forget();
         }}
       />
     </PreferencesPart>

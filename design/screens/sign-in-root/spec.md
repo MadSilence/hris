@@ -100,7 +100,7 @@ keeps Russian for now). Each keeps the meaning of "Every yes, handled."; the las
 | uk | Кожне «так» — вирішено. |
 | et | Iga jah, korras. |
 
-A native check runs before launch (`handoffs/2026-11-20-answers-from-design/7-product-wide/LANGUAGES.md`).
+A native check runs before launch.
 
 ## Values
 Pane 520 (desktop), form max 400, heading 32/40 (SPEC § 5 heading), lead 15/22 (body-l), controls lg 44 (SPEC § 13.2), radius control 8. Desktop frames are 1280 × 800 (A) — the layout holds from 1024 up; below 768 it is the phone layout.
@@ -138,7 +138,7 @@ See "Common". A2's company tile is new (`RememberedCompany`): 56 logo tile, name
   `tan(atan2(100vw, 1280px))` — the window ÷ 1280 as a plain number; the pane's width is
   `calc(520px * var(--auth-grow))`, only `.auth-rings` and `.auth-orbit` take the factor, and the Appearance preview
   pins it to 1. Every `sign-in-*` and `first-run-*` screen with a colour pane or ring art uses the same factor.
-  Superseded in part by the rules round (RULES-2026-11-30 § 14): **only the decorative art grows** — the ring grid and
+  Superseded in part by the rules round (the designers' rules of 30 Nov): **only the decorative art grows** — the ring grid and
   the orbit; the logo tile, the company name, "powered by noddo", the slogan and its line, the padding and the form on
   the white side (max 400, controls 44) stay at their drawn size.
 - DQ-15: the ten slogans are in § Words as strings for later; no code, no new locale.

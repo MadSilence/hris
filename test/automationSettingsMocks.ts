@@ -79,7 +79,6 @@ const calendar = (id: string, name: string, sourceCountryCode: string): PublicHo
   sourceExternalId: null,
   sourceCountryCode,
   sourceRegionCode: null,
-  sourceLocale: null,
   weekendSubstitution: "NONE" as PublicHolidayCalendar["weekendSubstitution"],
   autoFillEnabled: false,
   archivedAt: null,

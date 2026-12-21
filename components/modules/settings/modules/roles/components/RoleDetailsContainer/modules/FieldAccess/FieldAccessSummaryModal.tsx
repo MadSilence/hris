@@ -7,6 +7,7 @@ import { ArrowRight02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import {
   Dialog,
+  DialogCancel,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -69,9 +70,9 @@ export const FieldAccessSummaryModal: FC<FieldAccessSummaryModalProps> = ({
         <FormError message={errorMessage} />
 
         <DialogFooter>
-          <Button type="button" variant="secondary" onClick={onCancelAction} disabled={isSaving}>
+          <DialogCancel onClick={onCancelAction} disabled={isSaving}>
             {tCommon("actions.cancel")}
-          </Button>
+          </DialogCancel>
           <Button type="button" onClick={onConfirmAction} disabled={isSaving} loading={isSaving} loadingLabel={tCommon("actions.saving")}>
             {tCommon("actions.save")}
           </Button>

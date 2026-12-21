@@ -53,10 +53,10 @@
   },
   "log": {
     "notice": {
-      "daysWithoutNorm": "{count} of the picked days have no norm — a weekend, a holiday or leave: all time logged on them counts as overtime.",
+      "daysWithoutNorm": "{count, plural, one {# of these days is a day off. Hours on it count as overtime.} other {# of these days are days off. Hours on them count as overtime.}}",
       "daysBeyondNorm": "This takes {count} of the picked days beyond their norm; the time above it counts as overtime.",
       "offDay": "{weekday} isn’t a working day",
-      "leaveDay": "You’re on time off on {weekday}",
+      "leaveDay": "{weekday} is a day of time off",
       "offDayLine": "All {time} count as overtime.",
       "overDay": "{over} is over the day’s {norm}",
       "overDayLine": "It counts as overtime."
@@ -155,6 +155,7 @@
       "log": "Log {hours}",
       "logTime": "Log {time} hours",
       "notWorkingDay": "Not a working day",
+      "onTimeOff": "On time off",
       "add": "Add {time}",
       "hasHours": "{count, plural, one {# day already has hours} other {# days already have hours}}",
       "keep": "Keep their hours",
@@ -192,6 +193,7 @@
   },
   "grid": {
     "timeOff": "Time off",
+    "unpaidLeave": "{name} (unpaid)",
     "joined": "Joined {date}",
     "tip": {
       "logged": "{time} logged",
@@ -256,7 +258,8 @@
   "group": {
     "label": "Group",
     "none": "No grouping",
-    "team": "Team"
+    "team": "Team",
+    "department": "Department"
   },
   "legend": {
     "logged": "Logged",

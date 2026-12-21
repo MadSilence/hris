@@ -35,6 +35,7 @@ import { useCompanyData } from "@/components/providers/CompanyDataProvider/Compa
 import {
   CanvasBar,
   CanvasMinimap,
+  CanvasLabelTip,
   CanvasToolButton,
   CanvasToolRail,
   CanvasToolRailDivider,
@@ -175,7 +176,23 @@ export default function OrgChartContainer() {
 
   const { data: users, isLoading, error, refetch } = useOrgChart();
   const units = useOrgChartUnits(UNIT_TYPE[chartBy]);
-  const forest = useMemo(() => buildOrgForest(users ?? []), [users]);
+  // A manager change held with Undo shows at once; the chart's own data catches up when the server applies it.
+  const [moved, setMoved] = useState<ReadonlyMap<string, string | null>>(new Map());
+  useEffect(() => {
+    if (!users) return;
+    setMoved((prev) => {
+      const left = [...prev].filter(([id, managerId]) => (users.find((u) => u.id === id)?.managerId ?? null) !== managerId);
+      return left.length === prev.size ? prev : new Map(left);
+    });
+  }, [users]);
+  const shownUsers = useMemo(
+    () =>
+      moved.size === 0
+        ? users
+        : users?.map((u) => (moved.has(u.id) ? { ...u, managerId: moved.get(u.id) ?? null, managerHidden: false } : u)),
+    [users, moved],
+  );
+  const forest = useMemo(() => buildOrgForest(shownUsers ?? []), [shownUsers]);
 
   const view = useCanvasView();
   const viewRef = useRef(view);
@@ -404,20 +421,32 @@ export default function OrgChartContainer() {
 
   const changeManager = useCallback(
     async (userId: string, managerId: string | null) => {
+      const person = forest.byId.get(userId);
+      const forget = () =>
+        setMoved((prev) => {
+          const next = new Map(prev);
+          next.delete(userId);
+          return next;
+        });
       const held = await holdWithUndo({
         kind: "USER_MANAGER_CHANGE",
         targetId: userId,
         payload: { managerId },
-        message: managerId ? t("orgChart.managerChanged") : t("orgChart.managerRemoved"),
+        message: managerId
+          ? t("orgChart.managerChanged")
+          : t("orgChart.noManagerNow", { name: person ? personName(person) : "" }),
         invalidate: () => queryClient.invalidateQueries({ queryKey: [ORG_CHART_QK] }),
+        onUndone: forget,
       });
-      if (held) {
-        if (managerId) setOpen((prev) => new Set([...prev, ...pathTo(trees, managerId), managerId]));
-        setPicked({ id: userId, changing: false });
-        setPending({ kind: "centre", id: userId });
-      }
+      if (!held) return;
+      setMoved((prev) => new Map(prev).set(userId, managerId));
+      // Dropped on No manager: the card moves to the group at the side and the chart stays where the reader left it.
+      if (!managerId) return;
+      setOpen((prev) => new Set([...prev, ...pathTo(trees, managerId), managerId]));
+      setPicked({ id: userId, changing: false });
+      setPending({ kind: "centre", id: userId });
     },
-    [queryClient, t, trees],
+    [queryClient, t, trees, forest],
   );
 
   const canEdit = useMemo(() => (users ?? []).some((u) => u.canChangeManager), [users]);
@@ -589,7 +618,7 @@ export default function OrgChartContainer() {
         kind: chartBy === "teams" ? "team" : "department",
         name: u.name,
         count: u.totalPeople,
-        lead: u.lead ? { name: u.lead.name, avatarUrl: u.lead.avatarUrl } : null,
+        lead: u.lead ? { id: u.lead.id, name: u.lead.name, avatarUrl: u.lead.avatarUrl } : null,
         leadHidden: u.leadHidden,
       };
     },
@@ -667,16 +696,18 @@ export default function OrgChartContainer() {
     <>
       {ready && !onlyYou ? (
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              type="button"
-              variant="secondary"
-              size="icon"
-              aria-label={t("orgChart.download.button")}
-            >
-              <Icon icon={Download04Icon} size="sm" />
-            </Button>
-          </DropdownMenuTrigger>
+          <CanvasLabelTip label={t("orgChart.download.button")} side="bottom">
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                variant="secondary"
+                size="icon"
+                aria-label={t("orgChart.download.button")}
+              >
+                <Icon icon={Download04Icon} size="sm" />
+              </Button>
+            </DropdownMenuTrigger>
+          </CanvasLabelTip>
           <DropdownMenuContent align="end" className="w-60">
             <DropdownMenuLabel>{t("orgChart.download.label")}</DropdownMenuLabel>
             <DropdownMenuItem onSelect={() => void download()}>
@@ -975,7 +1006,6 @@ export default function OrgChartContainer() {
               {me && chartBy === "people" ? (
                 <CanvasToolButton
                   label={t("orgChart.rail.findMe")}
-                  hint={t("orgChart.rail.findMeHint")}
                   onClick={findMe}
                 >
                   <PersonFace name={personName(me)} avatarUrl={me.avatarUrl} className="size-7" />
@@ -983,7 +1013,6 @@ export default function OrgChartContainer() {
               ) : null}
               <CanvasToolButton
                 label={t("orgChart.rail.fit")}
-                hint={t("orgChart.rail.fitHint")}
                 onClick={fitTwoLevels}
               >
                 <Icon icon={ArrowExpandIcon} size="md" />
@@ -993,7 +1022,6 @@ export default function OrgChartContainer() {
                   <CanvasToolRailDivider />
                   <CanvasToolButton
                     label={t("orgChart.rail.edit")}
-                    hint={t("orgChart.rail.editHint")}
                     pressed={editing}
                     onClick={() => setEditing((v) => !v)}
                   >

@@ -17,6 +17,7 @@ import { updateFolderLookAction } from "../../actions/documentsFolder/updateFold
 import { latestByDocument, useEnvelopesForPerson, useInvalidateSigning } from "@/components/modules/signing/hooks/useSigning";
 import type { EnvelopeDTO } from "@/api/modules/signing/dto";
 import { RequestDocumentsDialog } from "@/components/modules/signing/components/RequestDocumentsDialog";
+import { RequestDocumentsWindow } from "@/components/modules/signing/components/RequestDocumentsWindow";
 import { EditExpiryDialog } from "@/components/modules/signing/components/ExpiryPieces";
 import { RequestBoxes, isDocumentRequest } from "@/components/modules/signing/components/RequestBox";
 import { useMyTasks } from "@/components/modules/lifecycle/hooks/useLifecycleQueries";
@@ -163,11 +164,12 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
   const isOwnSpace = currentUserId === userId;
   const hasEditPermission = useCanAccess("PEOPLE.DOCUMENTS", "EDIT");
   const hasManagePermission = useCanAccess("PEOPLE.DOCUMENTS", "MANAGE");
-  const canEdit = isOwnSpace || hasEditPermission;
-  const canManage = isOwnSpace || hasManagePermission;
-
   // The drop overlay says whose documents a file lands in.
   const { data: owner } = useUser(userId);
+  // An erased leaver's record takes no write, whatever the reader's role.
+  const isErased = Boolean(owner?.erasedAt);
+  const canEdit = !isErased && (isOwnSpace || hasEditPermission);
+  const canManage = !isErased && (isOwnSpace || hasManagePermission);
   const isDemo = useIsDemo();
   const ownerFirstName = owner?.firstName?.trim() || null;
   const router = useRouter();
@@ -262,7 +264,12 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
     }
     setUploading(false);
     resetUploadFile();
-    if (failed === 0) setAddDocumentOpen(false);
+    if (failed === 0) {
+      setAddDocumentOpen(false);
+      showSuccess(todo.length === 1
+        ? tSigning("requests.uploadedToast", { name: todo[0].name })
+        : t("documents.upload.filesUploaded", { count: todo.length }));
+    }
   };
 
   const [showTrash, setShowTrash] = useState(false);
@@ -448,7 +455,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
     <>
       {/* No card around the tab — the toolbar sits under the tab row, flush with the tabs' left edge. */}
       <div
-        className="relative flex h-full flex-col"
+        className="relative flex flex-1 flex-col"
         onDragEnter={(e) => {
           if (!canEdit || !e.dataTransfer.types.includes("Files")) return;
           dragDepth.current += 1;
@@ -482,7 +489,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
           </div>
         )}
 
-        <div className="flex min-h-0 flex-1 flex-col gap-6">
+        <div className="flex flex-1 flex-col gap-6">
           {myRequests.length > 0 && !showTrash && (
             <RequestBoxes
               tasks={myRequests}
@@ -524,7 +531,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
             </div>
           )}
 
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="flex flex-1 flex-col">
             {showTrash ? (
               <PersonalDocumentsTrash
                 userId={userId}
@@ -582,7 +589,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
                 ) : undefined}
               />
             ) : (
-              <div className="flex min-h-full flex-col gap-6">
+              <div className="flex flex-1 flex-col gap-6">
                 {/* Folders hide while searching: the search looks in every folder. */}
                 {!isFiltered && (
                   <PersonalDocumentsFoldersSection
@@ -788,7 +795,6 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
         personFirstName={isOwnSpace ? null : ownerFirstName}
         personName={isOwnSpace ? null : ownerName}
         defaultFolderId={(uploadFolderId === undefined ? currentFolderId : uploadFolderId) ?? undefined}
-        defaultVisibility={isOwnSpace ? "VISIBLE_TO_EMPLOYEE" : "HR_ONLY"}
         errorMessage={uploadError}
         onCancelAction={() => {
           setAddDocumentOpen(false);
@@ -868,16 +874,21 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
         />
       )}
 
-      {requestState && (
+      {requestState?.replacing ? (
         <RequestDocumentsDialog
           open
           person={{ id: userId, name: ownerName }}
-          documents={documents}
           replacing={requestState.replacing}
           onCloseAction={() => setRequestState(null)}
           onSentAction={() => setRequestState(null)}
         />
-      )}
+      ) : requestState ? (
+        <RequestDocumentsWindow
+          person={{ id: userId, name: ownerName }}
+          onCloseAction={() => setRequestState(null)}
+          onSentAction={() => setRequestState(null)}
+        />
+      ) : null}
 
       {sendState && (
         <SendForSignatureDialog

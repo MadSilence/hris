@@ -58,6 +58,8 @@ export type UserSettingsDTO = {
   attendanceTracked?: boolean;
   /** Whether Attendance is on in the company at all. Read only. */
   attendanceOn?: boolean;
+  /** The People table's shown columns as this person arranged them, field ids in order; empty is the default set. */
+  peopleColumns?: string[];
 };
 
 export type UpdateUserSettingsRequest = {
@@ -88,4 +90,6 @@ export type UpdateUserSettingsRequest = {
   reportPins?: string[];
   /** Four different numbers, in order; an empty list goes back to the default. */
   reportNumbers?: string[];
+  /** The People table's shown columns, field ids in order; an empty list goes back to the default set. */
+  peopleColumns?: string[];
 };

@@ -5,7 +5,7 @@ type Props = { params: Promise<{ id: string }> };
 export default async function HubWhoAgreedPage({ params }: Props) {
   const { id } = await params;
   return (
-    <HubManageGate>
+    <HubManageGate right="handbook">
       <WhoAgreedContainer id={id} />
     </HubManageGate>
   );

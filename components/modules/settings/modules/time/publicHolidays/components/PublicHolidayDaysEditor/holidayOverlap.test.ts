@@ -1,8 +1,11 @@
-import { findDraftOverlaps } from "./holidayOverlap";
+import { findDraftOverlaps as findOverlaps } from "./holidayOverlap";
 import type { DraftHoliday } from "./PublicHolidayDaysEditor";
 import { translatorFor } from "@/test/nextIntl";
+import { dateFormatterFor } from "@/lib/date";
 
-const t = translatorFor("timeOff") as unknown as Parameters<typeof findDraftOverlaps>[1];
+const t = translatorFor("timeOff") as unknown as Parameters<typeof findOverlaps>[1];
+const format = dateFormatterFor("en", "EUROPEAN");
+const findDraftOverlaps = (holidays: DraftHoliday[], tr: typeof t) => findOverlaps(holidays, tr, format);
 
 const draft = (
   localId: string,
@@ -20,6 +23,16 @@ describe("findDraftOverlaps", () => {
 
     expect(Object.keys(errors)).toEqual(["b"]);
     expect(errors.b).toContain("Summer closure");
+  });
+
+  it("names the other day's dates as a person reads them, not as the API writes them", () => {
+    const errors = findDraftOverlaps([
+      draft("a", "Summer closure", "2026-08-10", "2026-08-14"),
+      draft("b", "Company day", "2026-08-12"),
+    ], t);
+
+    expect(errors.b).toContain("10 Aug 2026 – 14 Aug 2026");
+    expect(errors.b).not.toMatch(/\d{4}-\d{2}-\d{2}/);
   });
 
   it("finds two days on the same date", () => {

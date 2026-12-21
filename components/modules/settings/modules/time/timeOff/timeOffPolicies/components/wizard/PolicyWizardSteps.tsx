@@ -1,6 +1,6 @@
 "use client";
 
-import { FC, ReactNode } from "react";
+import { FC, ReactNode, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Delete02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
@@ -139,9 +139,10 @@ function Reveal({ children }: { children: ReactNode }) {
 // ── Step 1: Basics ───────────────────────────────────────────────────
 
 /** `nameError` is a refusal of the name by the server — a name already taken (TOP00004). */
-export const BasicsStep: FC<StepProps & { nameError?: string | null; usedBy?: Partial<Record<TagColor, string[]>> }> = ({
+export const BasicsStep: FC<StepProps & { nameError?: string | null; usedBy?: Partial<Record<TagColor, string[]>>; onUnitChange: (unit: TimeOffPolicyUnit) => void }> = ({
   values,
   set,
+  onUnitChange,
   nameError,
   usedBy,
 }) => {
@@ -180,7 +181,7 @@ export const BasicsStep: FC<StepProps & { nameError?: string | null; usedBy?: Pa
 
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Field label={t("policyWizard.basics.unit")} htmlFor="wiz-unit">
-        <Select value={values.unit} onValueChange={(v) => set("unit", v as TimeOffPolicyUnit)}>
+        <Select value={values.unit} onValueChange={(v) => onUnitChange(v as TimeOffPolicyUnit)}>
           <SelectTrigger id="wiz-unit">
             <SelectValue />
           </SelectTrigger>
@@ -228,12 +229,12 @@ const RENEWAL_FIXED_DATE = "FIXED_DATE";
 const isYearStart = (v: PolicyWizardValues) =>
   v.renewalFixedDay.trim() === "1" && v.renewalFixedMonth.trim() === "1";
 
-function renewalSelectValue(v: PolicyWizardValues): string {
+function renewalSelectValue(v: PolicyWizardValues, customDate: boolean): string {
   if (v.renewalType === TimeOffPolicyRenewalType.Anniversary)
     return TimeOffPolicyRenewalType.Anniversary;
   if (v.renewalType === TimeOffPolicyRenewalType.Manual)
     return TimeOffPolicyRenewalType.Manual;
-  return isYearStart(v) ? RENEWAL_YEAR_START : RENEWAL_FIXED_DATE;
+  return customDate ? RENEWAL_FIXED_DATE : RENEWAL_YEAR_START;
 }
 
 function setRenewalMode(set: WizardSetter, mode: string) {
@@ -271,6 +272,9 @@ function renewalSummary(v: PolicyWizardValues, t: TimeOffT): string {
 
 export const EntitlementStep: FC<StepProps> = ({ values, set }) => {
   const t = useTranslations("timeOff");
+  // Kept apart from the numbers: a custom date passes through 1 / 1 while it is typed, and its fields must not close.
+  const [customDate, setCustomDate] = useState(!isYearStart(values));
+  const renewal = renewalSelectValue(values, customDate);
   return (
   <div className="space-y-6">
     <StepIntro>{t("policyWizard.entitlement.intro")}</StepIntro>
@@ -317,7 +321,13 @@ export const EntitlementStep: FC<StepProps> = ({ values, set }) => {
     </Field>
 
     <Field label={t("policyWizard.entitlement.renewal")} htmlFor="wiz-renewal" hint={t("policyWizard.entitlement.renewalHint")}>
-      <Select value={renewalSelectValue(values)} onValueChange={(v) => setRenewalMode(set, v)}>
+      <Select
+        value={renewal}
+        onValueChange={(v) => {
+          setCustomDate(v === RENEWAL_FIXED_DATE);
+          setRenewalMode(set, v);
+        }}
+      >
         <SelectTrigger id="wiz-renewal">
           <SelectValue />
         </SelectTrigger>
@@ -334,7 +344,7 @@ export const EntitlementStep: FC<StepProps> = ({ values, set }) => {
       </Select>
     </Field>
 
-    {renewalSelectValue(values) === RENEWAL_FIXED_DATE && (
+    {renewal === RENEWAL_FIXED_DATE && (
       <Reveal>
         <div className="grid grid-cols-2 gap-4">
           <Field label={t("policyWizard.entitlement.renewalDay")} htmlFor="wiz-rday">
@@ -553,13 +563,14 @@ export const RequestsStep: FC<StepProps> = ({ values, set }) => {
   <div className="space-y-6">
     <StepIntro>{t("policyWizard.requests.intro")}</StepIntro>
 
-    {/* Whole or half days, off for a new policy. A policy stored as HOURS shows it on and keeps HOURS until
-        the switch is touched. */}
     <ToggleField
-      label={t("policyWizard.requests.halfDays")}
-      hint={t("policyWizard.requests.halfDaysHint")}
+      label={t("policyWizard.requests.halfDays", { unit: values.unit })}
+      hint={t("policyWizard.requests.halfDaysHint", { unit: values.unit })}
       checked={allowsHalfDays(values.reqMinRequestUnit)}
-      onCheckedChange={(v) => set("reqMinRequestUnit", v ? TimeOffRequestUnit.HalfDay : TimeOffRequestUnit.FullDay)}
+      onCheckedChange={(v) =>
+        set("reqMinRequestUnit", !v
+          ? TimeOffRequestUnit.FullDay
+          : values.unit === TimeOffPolicyUnit.Hours ? TimeOffRequestUnit.Hours : TimeOffRequestUnit.HalfDay)}
     />
 
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -570,15 +581,6 @@ export const RequestsStep: FC<StepProps> = ({ values, set }) => {
           onValueChange={(v) => set("reqMinDurationPerRequest", v)}
         />
       </Field>
-    </div>
-
-    <div className="space-y-1">
-      <ToggleField
-        label={t("policyWizard.requests.overlapping")}
-        hint={t("policyWizard.requests.overlappingHint")}
-        checked={values.reqAllowOverlapping}
-        onCheckedChange={(v) => set("reqAllowOverlapping", v)}
-      />
     </div>
 
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -598,7 +600,7 @@ export const RequestsStep: FC<StepProps> = ({ values, set }) => {
           onChange={(e) => set("reqMinGapBetweenRequests", e.currentTarget.value)}
         />
       </Field>
-      <Field label={t("policyWizard.requests.maxPerYear")} htmlFor="wiz-maxyear" hint={t("policyWizard.requests.maxPerYearHint")}>
+      <Field label={t("policyWizard.requests.maxPerYear", { unit: values.unit })} htmlFor="wiz-maxyear" hint={t("policyWizard.requests.maxPerYearHint")}>
         <DecimalInput
           id="wiz-maxyear"
           value={values.reqMaxRequestDaysPerYear}
@@ -679,7 +681,7 @@ export const RequestsStep: FC<StepProps> = ({ values, set }) => {
       </Field>
       {values.reqCertificateRequirementType === TimeOffCertificateRequirementType.FromDuration && (
         <Reveal>
-          <Field label={t("policyWizard.requests.certificateDays")} htmlFor="wiz-cert-days">
+          <Field label={t("policyWizard.requests.certificateDays", { unit: values.unit })} htmlFor="wiz-cert-days">
             <DecimalInput
               id="wiz-cert-days"
               value={values.reqCertificateRequiredFromDuration}
@@ -1153,7 +1155,7 @@ export const TenureStep: FC<StepProps> = ({ values, set }) => {
             </div>
             <span className="pb-2 text-body text-tertiary">{t("policyWizard.tenure.grant")}</span>
             <div className="space-y-1">
-              <Label className="text-hint">{t("policyWizard.tenure.bonus")}</Label>
+              <Label className="text-hint">{t("policyWizard.tenure.bonus", { unit: values.unit })}</Label>
               <DecimalInput
                 className="w-28"
                 value={row.bonusDays}

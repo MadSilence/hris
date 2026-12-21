@@ -5,7 +5,13 @@ import { useTranslations } from "next-intl";
 import { Alert02Icon, UnavailableIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+  Dialog,
+  DialogCancel,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/desact/dialog";
 import { Button } from "@/components/desact/button";
 import { Skeleton } from "@/components/desact/skeleton";
@@ -130,7 +136,7 @@ export function LaunchDialog({ cycleId, open, onCloseAction, onLaunchedAction }:
 
         <FormError message={error} />
         <DialogFooter>
-          <Button type="button" variant="secondary" onClick={onCloseAction} disabled={busy}>{tCommon("actions.cancel")}</Button>
+          <DialogCancel onClick={onCloseAction} disabled={busy}>{tCommon("actions.cancel")}</DialogCancel>
           {/* With a blocker there is no Launch — the alert above says what stops it (NEVER-DISABLED); while the check
               loads, it waits. */}
           {!(p && p.blockers.length > 0) && (

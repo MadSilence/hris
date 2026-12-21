@@ -15,7 +15,7 @@ import {
 } from "@/components/desact/tooltip";
 import { Button } from "@/components/desact/button";
 import { Checkbox } from "@/components/desact/checkbox";
-import { DialogFooter } from "@/components/desact/dialog";
+import { DialogCancel, DialogFooter } from "@/components/desact/dialog";
 
 import { Role } from "@/models/role/Role";
 import { UsersSearchItemDTO } from "@/models/user/fields";
@@ -241,13 +241,17 @@ export const AssignRolesForm: FC<AssignRolesFormProps> = ({
               const checked = formik.values.roleIds.includes(role.id);
               // Default is always on; System Owner can only be granted or revoked by an owner (an Admin
               // assigns every other role). An archived role can be taken away but never put back, so
-              // the box locks again once it is clear.
+              // the box locks again once it is clear. Manager follows the reporting line, so it shows
+              // whether the person holds it and nobody ticks it.
               const locked =
                 role.isDefault
+                || role.isManager
                 || (role.systemOwner && !iAmOwner)
                 || (role.archived && !checked);
               const lockMsg = role.isDefault
                 ? t("roles.assign.lockDefault")
+                : role.isManager
+                  ? t("roles.assign.lockManager")
                 : role.systemOwner && !iAmOwner
                   ? t("roles.assign.lockOwner")
                   : role.archived
@@ -280,7 +284,7 @@ export const AssignRolesForm: FC<AssignRolesFormProps> = ({
                       <Badge variant="neutral" className="shrink-0">{t("roles.table.default")}</Badge>
                     )}
 
-                    {role.isAdmin && (
+                    {(role.isAdmin || role.isManager) && (
                       <Badge variant="neutral" className="shrink-0">{t("roles.table.mandatory")}</Badge>
                     )}
 
@@ -321,14 +325,14 @@ export const AssignRolesForm: FC<AssignRolesFormProps> = ({
             {tCommon("actions.reset")}
           </Button>
         ) : (
-          <Button
+          <DialogCancel
             type="button"
             variant="secondary"
             disabled={isLoading}
             onClick={onCancelAction}
  >
             {tCommon("actions.cancel")}
-          </Button>
+          </DialogCancel>
         )}
 
         <Button

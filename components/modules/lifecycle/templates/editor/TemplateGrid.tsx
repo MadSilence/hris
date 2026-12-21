@@ -163,7 +163,7 @@ export function TemplateGrid({ type, items, lanes, readOnly, onOpenAction, onAdd
               <PersonAvatar name={lane.label} size={28} />
               <span className="flex min-w-0 flex-col">
                 <span className="truncate text-body font-semibold text-primary">{lane.label}</span>
-                {rowSub(lane) && <span className="truncate text-hint text-tertiary">{rowSub(lane)}</span>}
+                {rowSub(lane) && <span className="text-hint break-words text-secondary">{rowSub(lane)}</span>}
               </span>
             </>
           ),

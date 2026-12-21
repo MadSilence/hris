@@ -15,6 +15,7 @@ import {
   SignatureIcon,
   Tick02Icon,
   UserCheck01Icon,
+  Clock01Icon,
 } from "@hugeicons/core-free-icons";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
@@ -47,6 +48,7 @@ export const SOURCE_ICON: Record<TaskSource, IconSvgElement> = {
   AUTOMATION: FlashIcon,
   RETENTION: LockKeyIcon,
   SET_INACTIVE: UserRemove01Icon,
+  OVERTIME_CREDIT: Clock01Icon,
 };
 
 /** Where a task comes from in words; null for a hand-made task. */

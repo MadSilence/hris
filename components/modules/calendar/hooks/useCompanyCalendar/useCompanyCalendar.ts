@@ -26,11 +26,13 @@ export const useCompanyCalendarPeople = ({
   q,
   filters,
   group,
+  offOn = null,
   enabled = true,
 }: {
   q?: string;
   filters?: FilterDTO[];
   group?: CompanyCalendarGroupRef | null;
+  offOn?: string | null;
   enabled?: boolean;
 }) =>
   useInfiniteQuery({
@@ -39,9 +41,10 @@ export const useCompanyCalendarPeople = ({
       q ?? "",
       JSON.stringify(filters ?? []),
       groupKeySegment(group),
+      offOn ?? "",
     ],
     queryFn: ({ pageParam }) =>
-      companyCalendarService.people({ cursor: pageParam, q, filters, group, limit: PAGE_SIZE }),
+      companyCalendarService.people({ cursor: pageParam, q, filters, group, offOn, limit: PAGE_SIZE }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     // A group's rows must never borrow another group's: placeholder data would draw the previous
@@ -71,6 +74,17 @@ export const useCompanyCalendarViewCounts = (views: { id: string; filters: Filte
 };
 
 /**
+ * How many of the people the board shows for this search and these filters are off on `day` — the reader's today.
+ * Keyed on the day, so the count turns over at midnight with the page's own today.
+ */
+export const useCompanyCalendarOffCount = ({ q, filters, day }: { q?: string; filters?: FilterDTO[]; day: string }) =>
+  useQuery({
+    queryKey: [COMPANY_CALENDAR_VIEW_COUNT_QUERY_KEY, "off", day, q ?? "", JSON.stringify(filters ?? [])],
+    queryFn: () => companyCalendarService.count({ q, filters, offOn: day }),
+    staleTime: 60_000,
+  });
+
+/**
  * The headers of a grouped board with a count each. Off while the board is flat.
  *
  * Keyed on the search and the filters like the rows, never on the window: which group a person is
@@ -80,14 +94,16 @@ export const useCompanyCalendarGroups = ({
   q,
   filters,
   groupBy,
+  offOn = null,
 }: {
   q?: string;
   filters?: FilterDTO[];
   groupBy: CompanyCalendarGrouping | null;
+  offOn?: string | null;
 }) =>
   useQuery({
-    queryKey: [COMPANY_CALENDAR_GROUPS_QUERY_KEY, q ?? "", JSON.stringify(filters ?? []), groupBy ?? ""],
-    queryFn: () => companyCalendarService.groups({ q, filters, groupBy: groupBy as CompanyCalendarGrouping }),
+    queryKey: [COMPANY_CALENDAR_GROUPS_QUERY_KEY, q ?? "", JSON.stringify(filters ?? []), groupBy ?? "", offOn ?? ""],
+    queryFn: () => companyCalendarService.groups({ q, filters, offOn, groupBy: groupBy as CompanyCalendarGrouping }),
     enabled: groupBy !== null,
   });
 

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
+import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { NodRing } from "@/components/desact/nod";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
@@ -12,7 +12,7 @@ import { AudienceBuilder } from "@/components/audience/AudienceBuilder";
 import { useUserFields } from "@/components/modules/organization/hooks/useUserFields";
 import type { AudienceResolved, HubAudience, HubAudienceMode } from "@/models/hub";
 import { useAudienceResolve } from "../../hooks";
-import { HubDialogClose, HubSegmented, PersonAvatar, useCompanyName } from "../../shared";
+import { HubSegmented, PersonAvatar, useCompanyName } from "../../shared";
 import { canApplyAudience, normalizeAudience, sameAudience } from "./audienceDraft";
 import { HubPeopleField } from "./HubPeopleField";
 import { OptionalMark } from "@/components/ui/RequiredLabel";
@@ -130,7 +130,6 @@ export const AudienceDialog: React.FC<{
           <DialogHeader className="flex-row items-center justify-between gap-4 py-3 pr-6 pl-6">
             <DialogTitle>{title}</DialogTitle>
             <DialogDescription className="sr-only">{title}</DialogDescription>
-            <HubDialogClose onClick={close} />
           </DialogHeader>
           <div className="flex flex-1 flex-col gap-5.5 overflow-y-auto px-6 pt-4 pb-5.5">
             <HubSegmented<HubAudienceMode>
@@ -177,9 +176,9 @@ export const AudienceDialog: React.FC<{
             <AudienceSummary audience={audience} resolved={resolved.data} loading={resolved.isFetching} />
           </div>
           <DialogFooter className="border-t border-divider px-6 py-4">
-            <Button type="button" variant="secondary" onClick={close}>
+            <DialogCancel onClick={close}>
               {t("actions.cancel")}
-            </Button>
+            </DialogCancel>
             {/* Nothing is shown disabled: while the audience reaches nobody (the summary says so), there is no Apply. */}
             {applicable && (
               <Button

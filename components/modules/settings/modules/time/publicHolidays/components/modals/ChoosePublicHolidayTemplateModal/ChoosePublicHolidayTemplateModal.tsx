@@ -1,6 +1,8 @@
 "use client";
 
 import { ErrorState } from "@/components/feedback/ErrorState";
+import { InlineAlert } from "@/components/desact/alert";
+import { messageForError } from "@/lib/errors/errorMessages";
 import * as React from "react";
 import { FC, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -11,6 +13,7 @@ import { Icon } from "@/components/desact/icon";
 
 import {
   Dialog,
+  DialogCancel,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -39,7 +42,6 @@ import { TagChip } from "@/components/ui/TagChip";
 
 /** Radix Select cannot hold an empty value, so "no subdivision" needs a sentinel. */
 const NATIONAL = "__national__";
-const CURRENT_YEAR = new Date().getFullYear();
 
 type Props = {
   isOpen: boolean;
@@ -58,16 +60,21 @@ export const ChoosePublicHolidayTemplateModal: FC<Props> = ({
     data: templates = [],
     isLoading,
     error,
+    refetch: refetchTemplates,
   } = usePublicHolidayTemplates({ enabled: isOpen });
 
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>("");
   const [selectedRegion, setSelectedRegion] = useState<string>(NATIONAL);
   const [tried, setTried] = useState(false);
 
-  const { data: regions = [], isFetching: isRegionsFetching } =
-    usePublicHolidayTemplateRegions({
+  const {
+    data: regions = [],
+    isFetching: isRegionsFetching,
+    error: regionsError,
+    refetch: refetchRegions,
+  } = usePublicHolidayTemplateRegions({
       templateId: selectedTemplateId,
-      year: CURRENT_YEAR,
+      year: new Date().getFullYear(),
       enabled: Boolean(selectedTemplateId),
     });
 
@@ -101,9 +108,6 @@ export const ChoosePublicHolidayTemplateModal: FC<Props> = ({
     router.push(`/settings/time/public-holidays/new?templateId=${selectedTemplate.id}${region}`);
   };
 
-  // Below every hook: an early return above them would change the hook count.
-  if (error) return <ErrorState error={error} compact />;
-
   return (
     <Dialog
       open={isOpen}
@@ -127,7 +131,10 @@ export const ChoosePublicHolidayTemplateModal: FC<Props> = ({
               {t("publicHolidays.chooseTemplate.template")}
             </p>
 
-            {isLoading ? (
+            {/* The failure stays inside the dialog, so it can still be closed or retried. */}
+            {error ? (
+              <ErrorState error={error} compact onRetry={() => void refetchTemplates()} />
+            ) : isLoading ? (
               <Skeleton className="h-9 w-full"/>
             ) : (
               <PublicHolidayTemplatePicker
@@ -139,7 +146,7 @@ export const ChoosePublicHolidayTemplateModal: FC<Props> = ({
             )}
             <FieldError>{tried && !selectedTemplate ? tCommon("validation.required") : null}</FieldError>
 
-            {!isLoading && templates.length === 0 ? (
+            {!isLoading && !error && templates.length === 0 ? (
               <p className="text-hint text-tertiary">
                 {t("publicHolidays.chooseTemplate.noTemplates")}
               </p>
@@ -147,12 +154,24 @@ export const ChoosePublicHolidayTemplateModal: FC<Props> = ({
           </div>
 
           {/* Only when the source has subdivisions: Google's templates are country-level and return none. */}
-          {selectedTemplate && (isRegionsFetching || regions.length > 0) ? (
+          {selectedTemplate && (isRegionsFetching || regions.length > 0 || regionsError) ? (
             <div className="space-y-2">
               <Label htmlFor="template-region">{t("publicHolidays.chooseTemplate.region")}</Label>
 
               {isRegionsFetching ? (
                 <Skeleton className="h-9 w-full"/>
+              ) : regionsError ? (
+                // The national calendar does not need the list, so the template stays usable without it.
+                <InlineAlert
+                  tone="declined"
+                  action={
+                    <Button type="button" variant="secondary" size="sm" onClick={() => void refetchRegions()}>
+                      {tCommon("actions.retry")}
+                    </Button>
+                  }
+                >
+                  {t("publicHolidays.chooseTemplate.regionsFailed", { reason: messageForError(regionsError) })}
+                </InlineAlert>
               ) : (
                 <SearchableSelect
                   id="template-region"
@@ -179,14 +198,12 @@ export const ChoosePublicHolidayTemplateModal: FC<Props> = ({
 
         <div className="px-8 py-5">
           <DialogFooter>
-            <Button
-              type="button"
-              variant="secondary"
+            <DialogCancel
               disabled={isLoading}
               onClick={requestClose}
             >
               {tCommon("actions.cancel")}
-            </Button>
+            </DialogCancel>
 
             <Button
               type="button"
@@ -242,11 +259,15 @@ const TemplateSummary: FC<TemplateSummaryProps> = ({ template }) => {
           )}
         </div>
 
-        {template.description ? (
-          <p className="mt-2 text-body leading-6 text-tertiary">
-            {template.description}
-          </p>
-        ) : null}
+        {/* Built here rather than taken from the template: its stored description is English only. */}
+        <p className="mt-2 text-body leading-6 text-tertiary">
+          {t("publicHolidays.chooseTemplate.summary", {
+            global: template.countryCode === "GLOBAL" ? "yes" : "no",
+            name: template.name,
+            country: template.countryName,
+            provider: template.provider,
+          })}
+        </p>
       </div>
 
       <Separator className="my-5"/>
@@ -272,12 +293,6 @@ const TemplateSummary: FC<TemplateSummaryProps> = ({ template }) => {
           icon={<Icon icon={LanguageSkillIcon} size="sm" />}
           label={t("publicHolidays.chooseTemplate.language")}
           value={languageName(template.languageCode, locale)}
-        />
-
-        <SummaryRow
-          icon={<Icon icon={Calendar03Icon} size="sm" />}
-          label={t("publicHolidays.chooseTemplate.supportedYears")}
-          value={formatSupportedYears(template, t)}
         />
       </div>
     </div>
@@ -315,25 +330,3 @@ const SummaryRow: FC<SummaryRowProps> = ({ icon, label, value }) => {
     </div>
   );
 };
-
-function formatSupportedYears(
-  template: PublicHolidayTemplate,
-  t: ReturnType<typeof useTranslations<"timeOff">>,
-) {
-  const from = template.supportedYearFrom;
-  const to = template.supportedYearTo;
-
-  if (from && to) {
-    return t("publicHolidays.chooseTemplate.yearsRange", { from, to });
-  }
-
-  if (from) {
-    return t("publicHolidays.chooseTemplate.yearsFrom", { from });
-  }
-
-  if (to) {
-    return t("publicHolidays.chooseTemplate.yearsUntil", { to });
-  }
-
-  return t("publicHolidays.chooseTemplate.anyYear");
-}

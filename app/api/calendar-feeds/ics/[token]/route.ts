@@ -1,4 +1,5 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
+import { ApiError } from "@/components/clients/exceptions";
 
 type RouteContext = {
   params: Promise<{ token: string }>;
@@ -32,7 +33,11 @@ export async function GET(_req: Request, context: RouteContext) {
         "Cache-Control": "private, max-age=900",
       },
     });
-  } catch {
+  } catch (error) {
+    // Read too often: a calendar app told "not found" drops the subscription, so it is told to come back later.
+    if (error instanceof ApiError && error.status === 429) {
+      return new Response("Too many requests", { status: 429, headers: { "Retry-After": "3600" } });
+    }
     // A revoked or invented token must not confirm that anything was ever there.
     return new Response("Not found", { status: 404 });
   }

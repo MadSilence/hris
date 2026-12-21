@@ -23,7 +23,7 @@ const entry = (over: Partial<TemplateSummaryDTO>): TemplateSummaryDTO => ({
 
 const catalogue = [
   entry({}),
-  entry({ key: "process.standard-onboarding", kind: "PROCESS", title: "Standard Onboarding", suggested: false }),
+  entry({ key: "process.standard-onboarding", kind: "PROCESS", title: "Onboarding essentials", suggested: false }),
   entry({
     key: "field-set.work-authorisation", kind: "FIELD_SET", title: "Work Authorisation", suggested: false,
     itemCount: 3, appliedVersion: 1, appliedAt: "2026-10-29T10:00:00", version: 2,

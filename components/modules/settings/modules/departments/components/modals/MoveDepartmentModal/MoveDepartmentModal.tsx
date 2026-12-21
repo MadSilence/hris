@@ -7,6 +7,7 @@ import { Icon } from "@/components/desact/icon";
 
 import {
   Dialog,
+  DialogCancel,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -74,9 +75,9 @@ export function MoveDepartmentModal({
         </div>
 
         <DialogFooter>
-          <Button type="button" variant="secondary" onClick={onClose} disabled={isPending}>
+          <DialogCancel onClick={onClose} disabled={isPending}>
             {tCommon("actions.cancel")}
-          </Button>
+          </DialogCancel>
           <Button type="button" onClick={onConfirm} disabled={isPending}>
             {isPending ? tShared("moving") : target ? t("move.confirm") : tShared("makeTopLevel")}
           </Button>

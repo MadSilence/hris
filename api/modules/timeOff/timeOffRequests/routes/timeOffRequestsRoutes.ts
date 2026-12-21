@@ -1,5 +1,5 @@
 import { hrisTimeOffRequestsService } from "@/api/modules/timeOff/timeOffRequests/services";
-import { asTimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto";
+import { asHourOfDay, asTimeOffDayPart, asTimeOffOverlapChoice } from "@/api/modules/timeOff/timeOffRequests/dto";
 
 // Mutations go through server actions; reads go through these methods only where a route handler exists.
 export class TimeOffRequestsRoutes {
@@ -12,7 +12,10 @@ export class TimeOffRequestsRoutes {
       {
         startPart: asTimeOffDayPart(url.searchParams.get("startPart")),
         endPart: asTimeOffDayPart(url.searchParams.get("endPart")),
+        fromHour: asHourOfDay(url.searchParams.get("fromHour")),
+        toHour: asHourOfDay(url.searchParams.get("toHour")),
       },
+      asTimeOffOverlapChoice(url.searchParams.get("onOverlap")),
     );
     return Response.json(data);
   }
@@ -29,13 +32,22 @@ export class TimeOffRequestsRoutes {
     const data = await hrisTimeOffRequestsService.listOverlaps(
       url.searchParams.get("userId") ?? "",
       url.searchParams.get("startDate") ?? "",
-      url.searchParams.get("endDate") ?? ""
+      url.searchParams.get("endDate") ?? "",
+      url.searchParams.get("department") === "true"
     );
     return Response.json(data);
   }
 
   public async getDecisionContext(id: string) {
     return Response.json(await hrisTimeOffRequestsService.getDecisionContext(id));
+  }
+
+  public async listCompany(req: Request) {
+    const params = new URL(req.url).searchParams;
+    return Response.json(await hrisTimeOffRequestsService.listCompany(
+      { status: params.get("status"), policyId: params.get("policyId"), q: params.get("q") ?? undefined },
+      Number(params.get("page")) || 0,
+    ));
   }
 
   public async listAwaitingMe(_req: Request) {

@@ -50,7 +50,7 @@ jest.mock("@/components/ui/RowActionsMenu", () => ({
 }));
 
 const template: Template = {
-  id: "t1", type: "ONBOARDING", name: "Standard onboarding", description: null, archivedAt: null, version: 4, deletable: false,
+  id: "t1", type: "ONBOARDING", name: "Onboarding essentials", description: null, archivedAt: null, version: 4, deletable: false,
   items: [
     {
       id: "order", position: 0, kind: "TODO", title: "Order a laptop", description: null, dueKind: "OFFSET",

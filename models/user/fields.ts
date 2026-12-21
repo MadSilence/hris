@@ -15,7 +15,7 @@ export type FieldDTO = {
   label: string;
   type: AttributeType;
   isSystem: boolean;
-  // Sensitive custom attribute: never auto-granted, and masked for anyone without VIEW.
+  // Sensitive custom attribute: never auto-granted.
   sensitive?: boolean;
   // The calling user's own level on this field — not the configuration of any role.
   level: "NONE" | "READ" | "EDIT";

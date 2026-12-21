@@ -3,14 +3,6 @@ import { displayLocale } from "@/lib/date";
 import { AttributeType } from "@/models/attribute/AttributeType";
 import { getObjectSchema, type ObjectRecord } from "@/models/attribute/objectFields";
 
-/** The mask the backend writes in place of a value the reader may not see (`AttributeValueMasker.MASK`). */
-export const MASKED_VALUE = "••••";
-
-/** A masked value: the bare mask, or the mask with a visible tail ("•••• 1234"). */
-export function isMaskedValue(value: unknown): boolean {
-  return typeof value === "string" && value.startsWith(MASKED_VALUE);
-}
-
 function records(value: unknown): ObjectRecord[] {
   if (Array.isArray(value)) return value.filter((r): r is ObjectRecord => !!r && typeof r === "object");
   if (value && typeof value === "object") return [value as ObjectRecord];

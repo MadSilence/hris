@@ -42,7 +42,7 @@ A card in **Waiting on you** (the existing `DecisionCard` deck), kind "Do":
 | Two days | Email lists them | R01 |
 | Many days | Count + from–to | R02 |
 | Home card | In Waiting on you | R03 |
-| Light company colour | As the document emails (Gray 50 band, card border) — `claude/email-rules.md` | — |
+| Light company colour | As the document emails (Gray 50 band, card border) — `sign-in-emails` | — |
 | Narrow (< 480) | As the document emails: card edge to edge, paddings 20, button full width | — |
 
 ## Words
@@ -58,11 +58,11 @@ A card in **Waiting on you** (the existing `DecisionCard` deck), kind "Do":
 | Home card | Log your hours · Reminder · {n} days with no hours · {days} · ← Skip · Log hours |
 
 ## Changes to SPEC
-None (email values follow G14 and `claude/email-rules.md` § 3 "Document").
+None (email values follow G14 and `sign-in-emails`, the Document kind).
 
 ## Decided with the owners
 
-The package's tasks and product-wide rules are in `design/handoffs/2026-12-10-attendance/` (`TASKS-attendance.md`, `PRODUCT-WIDE.md`). These answers win over the frames; the questions back are `QUESTIONS.md` Q-77.
+These answers win over the frames; the questions back are `QUESTIONS.md` Q-77.
 
 - **The sender is `noddo <no-reply@noddo.so>`**, as every email the product already sends.
 - **The card is in the one list of what waits on a person**: Home's *Waiting on you*, the inbox's *Needs action* and the profile's bar. It cannot be muted (a call to act).

@@ -3,7 +3,7 @@ import { HubManageGate, SettingsContainer } from "@/components/modules/hub/manag
 /** The hub's settings need MANAGE: who may post, reminders and celebrations are the company's settings. */
 export default function HubManageSettingsPage() {
   return (
-    <HubManageGate action="MANAGE">
+    <HubManageGate right="manage">
       <SettingsContainer />
     </HubManageGate>
   );

@@ -277,6 +277,8 @@ export const LogFace: FC<{
   dates: string[];
   /** Some picked day has no norm — a weekend, a holiday — so the head counts days, not working days. */
   offDays: boolean;
+  /** The one picked day is leave: it says so, rather than that nobody works that day. */
+  onTimeOff?: boolean;
   presets: Record<Preset, TimeRange>;
   ranges: TimeRange[];
   onRanges: (ranges: TimeRange[]) => void;
@@ -294,7 +296,7 @@ export const LogFace: FC<{
   onSubmit: () => void;
   onCancel: () => void;
 }> = ({
-  dates, offDays, presets, ranges, onRanges, note, onNote, notice, hasHours, replace, onReplace, leftOut, error, busy, onSubmit,
+  dates, offDays, onTimeOff = false, presets, ranges, onRanges, note, onNote, notice, hasHours, replace, onReplace, leftOut, error, busy, onSubmit,
   onCancel,
 }) => {
   const t = useTranslations("attendance");
@@ -325,7 +327,9 @@ export const LogFace: FC<{
         <Head
           label={t("log.logTitle")}
           title={title}
-          sub={offDays && dates.length === 1
+          sub={onTimeOff && dates.length === 1
+            ? t("tab.form.onTimeOff")
+            : offDays && dates.length === 1
             ? t("tab.form.notWorkingDay")
             : t(offDays ? "tab.form.days" : "tab.form.workingDays", { count: dates.length })}
           onClose={onCancel}

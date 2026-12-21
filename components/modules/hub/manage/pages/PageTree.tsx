@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonName } from "@/components/ui/PersonName";
 import * as React from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -20,7 +21,12 @@ import {
   type DragOverEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
-import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 import {
   PlusSignIcon,
   ArrowDown01Icon,
@@ -41,8 +47,25 @@ import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { TreePage, TreeSection } from "@/models/hub";
 import { cn } from "@/lib/cn";
-import { firstNameOf, hubIcon, IconTile, PersonAvatar, ProgressBar, TruncatedTitle, useHubDates } from "../../shared";
-import { dropDragId, movePage, moveSection, pageDragId, parseDragId, sectionDragId, type PageMove, type SectionMove } from "./treeOps";
+import {
+  firstNameOf,
+  hubIcon,
+  IconTile,
+  PersonAvatar,
+  ProgressBar,
+  TruncatedTitle,
+  useHubDates,
+} from "../../shared";
+import {
+  dropDragId,
+  movePage,
+  moveSection,
+  pageDragId,
+  parseDragId,
+  sectionDragId,
+  type PageMove,
+  type SectionMove,
+} from "./treeOps";
 
 const ROW = "group relative flex h-11 items-center gap-2 rounded-popover px-2 hover:bg-subtle";
 const OWNER = "flex w-40 shrink-0 items-center gap-2";
@@ -63,18 +86,29 @@ export type PageTreeHandlers = {
   onDuplicatePage: (page: TreePage) => void;
   onUnpublishPage: (page: TreePage) => void;
   onDeletePage: (page: TreePage) => void;
-  /** Sections — their menu, their order, deleting a page — are MANAGE. */
+  /** Deleting — a page or a section — is MANAGE; the rest of the tree is handbook work. */
   canManage: boolean;
 };
 
 /** Where a dragged row will land right now: above or below this row. */
 type Landing = "before" | "after" | null;
 
-type SortableBits = Pick<ReturnType<typeof useSortable>, "setNodeRef" | "attributes" | "listeners" | "isDragging">;
+type SortableBits = Pick<
+  ReturnType<typeof useSortable>,
+  "setNodeRef" | "attributes" | "listeners" | "isDragging"
+>;
 
 /** The landing place: a line at the row's top or its bottom. */
 const LandingLine: React.FC<{ at: Landing }> = ({ at }) =>
-  at ? <span aria-hidden className={cn("pointer-events-none absolute right-0 left-0 z-10 h-0.5 rounded-pill bg-accent", at === "before" ? "-top-px" : "-bottom-px")} /> : null;
+  at ? (
+    <span
+      aria-hidden
+      className={cn(
+        "pointer-events-none absolute right-0 left-0 z-10 h-0.5 rounded-pill bg-accent",
+        at === "before" ? "-top-px" : "-bottom-px",
+      )}
+    />
+  ) : null;
 
 /** The drag handle, on hover only. */
 const DragHandle: React.FC<{ sortable?: SortableBits; label: string }> = ({ sortable, label }) =>
@@ -91,17 +125,21 @@ const DragHandle: React.FC<{ sortable?: SortableBits; label: string }> = ({ sort
   ) : null;
 
 /** A page row that drags (`useSortable`); the overlay draws the same row without it. Rows never shift while dragging. */
-const SortablePageRow: React.FC<{ page: TreePage; handlers: PageTreeHandlers; landing: Landing }> = ({ page, handlers, landing }) => {
+const SortablePageRow: React.FC<{
+  page: TreePage;
+  handlers: PageTreeHandlers;
+  landing: Landing;
+}> = ({ page, handlers, landing }) => {
   const sortable = useSortable({ id: pageDragId(page.id) });
   return <PageRow page={page} handlers={handlers} sortable={sortable} landing={landing} />;
 };
 
-const PageRow: React.FC<{ page: TreePage; handlers: PageTreeHandlers; sortable?: SortableBits; landing?: Landing }> = ({
-  page,
-  handlers,
-  sortable,
-  landing = null,
-}) => {
+const PageRow: React.FC<{
+  page: TreePage;
+  handlers: PageTreeHandlers;
+  sortable?: SortableBits;
+  landing?: Landing;
+}> = ({ page, handlers, sortable, landing = null }) => {
   const t = useTranslations("hub");
   const router = useRouter();
   const dates = useHubDates();
@@ -109,7 +147,11 @@ const PageRow: React.FC<{ page: TreePage; handlers: PageTreeHandlers; sortable?:
   return (
     <div
       ref={sortable?.setNodeRef}
-      className={cn(ROW, sortable?.isDragging && "opacity-40", overlay && "rotate-[-1.5deg] bg-card shadow-drag hover:bg-card")}
+      className={cn(
+        ROW,
+        sortable?.isDragging && "opacity-40",
+        overlay && "rotate-[-1.5deg] bg-card shadow-drag hover:bg-card",
+      )}
     >
       <LandingLine at={landing} />
       <DragHandle sortable={sortable} label={t("manage.pages.dragToMove")} />
@@ -117,60 +159,92 @@ const PageRow: React.FC<{ page: TreePage; handlers: PageTreeHandlers; sortable?:
       <span aria-hidden className="w-[22px] shrink-0" />
       <span className="flex min-w-0 flex-1 items-center gap-2">
         <Icon icon={hubIcon(page.icon)} size="sm" className="shrink-0 text-tertiary" />
-        <Link href={`/hub/manage/pages/${page.id}/edit`} className="flex min-w-0 text-body text-primary no-underline hover:underline">
+        <Link
+          href={`/hub/manage/pages/${page.id}/edit`}
+          className="flex min-w-0 text-body text-primary no-underline hover:underline"
+        >
           <TruncatedTitle title={page.title || t("manage.untitled")} />
         </Link>
         {page.status === "DRAFT" ? (
           <StatusBadge status="draft" label={t("manage.pageStatus.DRAFT")} />
         ) : page.status !== "PUBLISHED" ? (
-          <span className="shrink-0 text-hint text-tertiary">{t(`manage.pageStatus.${page.status}`)}</span>
+          <span className="shrink-0 text-hint text-tertiary">
+            {t(`manage.pageStatus.${page.status}`)}
+          </span>
         ) : null}
       </span>
       <span className={cn(OWNER, "text-body text-secondary")}>
         {page.owner && (
           <>
             <PersonAvatar person={page.owner} />
-            <span className="truncate">{firstNameOf(page.owner.name)}</span>
+            <PersonName
+              id={page.owner.id}
+              name={firstNameOf(page.owner.name)}
+              title={page.owner.name}
+              className="truncate"
+            />
           </>
         )}
       </span>
       <span className={MUST_READ}>
         {page.mustRead ? (
           <>
-            <span className="text-hint text-tertiary tabular-nums">{t("manage.agreedOf", { agreed: page.agreed, needed: page.needed })}</span>
+            <span className="text-hint text-tertiary tabular-nums">
+              {t("manage.agreedOf", { agreed: page.agreed, needed: page.needed })}
+            </span>
             <ProgressBar value={page.agreed} max={page.needed} className="w-44" />
           </>
         ) : (
           <span className="text-hint text-tertiary">—</span>
         )}
       </span>
-      <span className={cn(UPDATED, "text-hint text-tertiary tabular-nums")}>{dates.short(page.updatedAt)}</span>
+      <span className={cn(UPDATED, "text-hint text-tertiary tabular-nums")}>
+        {dates.short(page.updatedAt)}
+      </span>
       <span className={cn(ACTIONS, "[&_button>svg]:size-5")}>
         {!overlay && (
           <RowActionsMenu label={t("manage.pageMenu", { title: page.title })}>
-            <RowAction icon={<Icon icon={PencilEdit02Icon} size="sm" />} onClick={() => router.push(`/hub/manage/pages/${page.id}/edit`)}>
+            <RowAction
+              icon={<Icon icon={PencilEdit02Icon} size="sm" />}
+              onClick={() => router.push(`/hub/manage/pages/${page.id}/edit`)}
+            >
               {t("manage.menu.edit")}
             </RowAction>
             {page.mustRead && (
-              <RowAction icon={<Icon icon={CheckmarkCircle02Icon} size="sm" />} onClick={() => router.push(`/hub/manage/pages/${page.id}/agreed`)}>
+              <RowAction
+                icon={<Icon icon={CheckmarkCircle02Icon} size="sm" />}
+                onClick={() => router.push(`/hub/manage/pages/${page.id}/agreed`)}
+              >
                 {t("manage.menu.whoAgreed")}
               </RowAction>
             )}
             {handlers.onMovePageTo && (
-              <RowAction icon={<Icon icon={ArrowTurnBackwardIcon} size="sm" />} onClick={() => handlers.onMovePageTo?.(page)}>
+              <RowAction
+                icon={<Icon icon={ArrowTurnBackwardIcon} size="sm" />}
+                onClick={() => handlers.onMovePageTo?.(page)}
+              >
                 {t("manage.menu.moveTo")}
               </RowAction>
             )}
-            <RowAction icon={<Icon icon={Copy01Icon} size="sm" />} onClick={() => handlers.onDuplicatePage(page)}>
+            <RowAction
+              icon={<Icon icon={Copy01Icon} size="sm" />}
+              onClick={() => handlers.onDuplicatePage(page)}
+            >
               {t("manage.menu.duplicate")}
             </RowAction>
             {page.status === "PUBLISHED" && (
-              <RowAction icon={<Icon icon={UnavailableIcon} size="sm" />} onClick={() => handlers.onUnpublishPage(page)}>
+              <RowAction
+                icon={<Icon icon={UnavailableIcon} size="sm" />}
+                onClick={() => handlers.onUnpublishPage(page)}
+              >
                 {t("manage.menu.unpublish")}
               </RowAction>
             )}
             {handlers.canManage && (
-              <RowActionDestructive icon={<Icon icon={Delete02Icon} size="sm" />} onClick={() => handlers.onDeletePage(page)}>
+              <RowActionDestructive
+                icon={<Icon icon={Delete02Icon} size="sm" />}
+                onClick={() => handlers.onDeletePage(page)}
+              >
                 {t("manage.menu.delete")}
               </RowActionDestructive>
             )}
@@ -181,7 +255,11 @@ const PageRow: React.FC<{ page: TreePage; handlers: PageTreeHandlers; sortable?:
   );
 };
 
-const SectionName: React.FC<{ section: TreeSection; renaming: boolean; onRename: (name: string | null) => void }> = ({ section, renaming, onRename }) => {
+const SectionName: React.FC<{
+  section: TreeSection;
+  renaming: boolean;
+  onRename: (name: string | null) => void;
+}> = ({ section, renaming, onRename }) => {
   const t = useTranslations("hub");
   const [value, setValue] = React.useState(section.name);
   const field = React.useRef<HTMLInputElement>(null);
@@ -192,7 +270,12 @@ const SectionName: React.FC<{ section: TreeSection; renaming: boolean; onRename:
     const id = window.setTimeout(() => field.current?.focus(), 0);
     return () => window.clearTimeout(id);
   }, [renaming]);
-  if (!renaming) return <span className="min-w-0 flex-1 truncate text-body font-semibold text-primary">{section.name}</span>;
+  if (!renaming)
+    return (
+      <span className="min-w-0 flex-1 truncate text-body font-semibold text-primary">
+        {section.name}
+      </span>
+    );
   return (
     <input
       ref={field}
@@ -218,8 +301,12 @@ const SectionOverlayRow: React.FC<{ section: TreeSection }> = ({ section }) => {
     <div className={cn(ROW, "rotate-[-1.5deg] bg-card shadow-drag hover:bg-card")}>
       <Icon icon={ArrowRight01Icon} size="sm" className="shrink-0 text-tertiary" />
       <IconTile icon={hubIcon(section.icon)} color={section.color} size={24} />
-      <span className="min-w-0 flex-1 truncate text-body font-semibold text-primary">{section.name}</span>
-      <span className={cn(OWNER, "text-hint text-tertiary")}>{t("handbook.pages", { count: section.pages.length })}</span>
+      <span className="min-w-0 flex-1 truncate text-body font-semibold text-primary">
+        {section.name}
+      </span>
+      <span className={cn(OWNER, "text-hint text-tertiary")}>
+        {t("handbook.pages", { count: section.pages.length })}
+      </span>
       <span className="w-[200px] shrink-0" />
       <span className="w-20 shrink-0" />
       <span className="w-[72px] shrink-0" />
@@ -239,10 +326,21 @@ const SectionBlock: React.FC<{
   landing: Landing;
   pageLanding: { pageId: string; at: Landing } | null;
   joining: boolean;
-}> = ({ section, handlers, expanded, onToggle, renaming, setRenaming, dragging, landing, pageLanding, joining }) => {
+}> = ({
+  section,
+  handlers,
+  expanded,
+  onToggle,
+  renaming,
+  setRenaming,
+  dragging,
+  landing,
+  pageLanding,
+  joining,
+}) => {
   const t = useTranslations("hub");
   const [all, setAll] = React.useState(false);
-  const sortable = useSortable({ id: sectionDragId(section.id), disabled: !handlers.canManage });
+  const sortable = useSortable({ id: sectionDragId(section.id) });
   const drop = useDroppable({ id: dropDragId(section.id) });
   const pages = all ? section.pages : section.pages.slice(0, 3);
   // Rename from the menu: the menu must not take focus back to its kebab from the name's field.
@@ -250,10 +348,19 @@ const SectionBlock: React.FC<{
 
   return (
     // The hairline under the group: under a closed section's row, or under the last row of an open one.
-    <div ref={sortable.setNodeRef} className={cn("relative border-b border-divider", sortable.isDragging && "opacity-40")}>
+    <div
+      ref={sortable.setNodeRef}
+      className={cn("relative border-b border-divider", sortable.isDragging && "opacity-40")}
+    >
       <LandingLine at={dragging === "section" ? landing : null} />
-      <div ref={drop.setNodeRef} className={cn(ROW, joining && dragging === "page" && "bg-accent-subtle hover:bg-accent-subtle")}>
-        {handlers.canManage && <DragHandle sortable={sortable} label={t("manage.pages.dragToMove")} />}
+      <div
+        ref={drop.setNodeRef}
+        className={cn(
+          ROW,
+          joining && dragging === "page" && "bg-accent-subtle hover:bg-accent-subtle",
+        )}
+      >
+        <DragHandle sortable={sortable} label={t("manage.pages.dragToMove")} />
         <button
           type="button"
           onClick={onToggle}
@@ -272,12 +379,15 @@ const SectionBlock: React.FC<{
             if (name && name !== section.name) handlers.onRenameSection(section, name);
           }}
         />
-        <span className={cn(OWNER, "text-hint text-tertiary")}>{t("handbook.pages", { count: section.pages.length })}</span>
+        <span className={cn(OWNER, "text-hint text-tertiary")}>
+          {t("handbook.pages", { count: section.pages.length })}
+        </span>
         <span className={cn(MUST_READ, "text-hint text-tertiary")}>
-          {section.mustReadCount > 0 ? t("manage.pages.mustReadCount", { count: section.mustReadCount }) : ""}
+          {section.mustReadCount > 0
+            ? t("manage.pages.mustReadCount", { count: section.mustReadCount })
+            : ""}
         </span>
         <span className={UPDATED} />
-        {/* The section menu is MANAGE: not shown otherwise. */}
         <span className={ACTIONS}>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -294,39 +404,52 @@ const SectionBlock: React.FC<{
             </TooltipTrigger>
             <TooltipContent>{t("manage.pages.addToSection")}</TooltipContent>
           </Tooltip>
-          {handlers.canManage && (
-            <RowActionsMenu
-              label={t("manage.pages.sectionOptions")}
-              onCloseAutoFocus={(event) => {
-                if (!renameRequested.current) return;
-                renameRequested.current = false;
-                event.preventDefault();
+          <RowActionsMenu
+            label={t("manage.pages.sectionOptions")}
+            onCloseAutoFocus={(event) => {
+              if (!renameRequested.current) return;
+              renameRequested.current = false;
+              event.preventDefault();
+            }}
+          >
+            <RowAction
+              icon={<Icon icon={PencilEdit02Icon} size="sm" />}
+              onClick={() => {
+                renameRequested.current = true;
+                setRenaming(section.id);
               }}
             >
-              <RowAction
-                icon={<Icon icon={PencilEdit02Icon} size="sm" />}
-                onClick={() => {
-                  renameRequested.current = true;
-                  setRenaming(section.id);
-                }}
+              {t("manage.menu.rename")}
+            </RowAction>
+            <RowAction
+              icon={<Icon icon={hubIcon(section.icon)} size="sm" />}
+              onClick={() => handlers.onSectionAppearance(section)}
+            >
+              {t("manage.menu.iconColour")}
+            </RowAction>
+            <RowAction
+              icon={<Icon icon={UserGroupIcon} size="sm" />}
+              onClick={() => handlers.onSectionAudience(section)}
+            >
+              {t("manage.menu.sectionAudience")}
+            </RowAction>
+            {/* Deleting a section can take its pages with it: MANAGE, as deleting a page is. */}
+            {handlers.canManage && (
+              <RowActionDestructive
+                icon={<Icon icon={Delete02Icon} size="sm" />}
+                onClick={() => handlers.onDeleteSection(section)}
               >
-                {t("manage.menu.rename")}
-              </RowAction>
-              <RowAction icon={<Icon icon={hubIcon(section.icon)} size="sm" />} onClick={() => handlers.onSectionAppearance(section)}>
-                {t("manage.menu.iconColour")}
-              </RowAction>
-              <RowAction icon={<Icon icon={UserGroupIcon} size="sm" />} onClick={() => handlers.onSectionAudience(section)}>
-                {t("manage.menu.sectionAudience")}
-              </RowAction>
-              <RowActionDestructive icon={<Icon icon={Delete02Icon} size="sm" />} onClick={() => handlers.onDeleteSection(section)}>
                 {t("manage.menu.deleteSection")}
               </RowActionDestructive>
-            </RowActionsMenu>
-          )}
+            )}
+          </RowActionsMenu>
         </span>
       </div>
       {expanded && (
-        <SortableContext items={pages.map((p) => pageDragId(p.id))} strategy={verticalListSortingStrategy}>
+        <SortableContext
+          items={pages.map((p) => pageDragId(p.id))}
+          strategy={verticalListSortingStrategy}
+        >
           {pages.map((page) => (
             <SortablePageRow
               key={page.id}
@@ -343,7 +466,9 @@ const SectionBlock: React.FC<{
                 className="ml-[102px] text-hub-small font-medium text-accent hover:underline"
                 onClick={() => setAll((open) => !open)}
               >
-                {all ? t("handbook.showLess") : t("manage.pages.morePages", { count: section.pages.length - 3 })}
+                {all
+                  ? t("handbook.showLess")
+                  : t("manage.pages.morePages", { count: section.pages.length - 3 })}
               </button>
             </div>
           )}
@@ -365,7 +490,12 @@ export const treeCollision: CollisionDetection = (args) => {
   if (kind === "section") {
     const sections = of("section").filter((h) => h.id !== args.active.id);
     if (sections.length) return sections;
-    return closestCenter({ ...args, droppableContainers: args.droppableContainers.filter((c) => parseDragId(c.id)?.kind === "section") });
+    return closestCenter({
+      ...args,
+      droppableContainers: args.droppableContainers.filter(
+        (c) => parseDragId(c.id)?.kind === "section",
+      ),
+    });
   }
   const pages = of("page").filter((h) => h.id !== args.active.id);
   if (pages.length) return pages;
@@ -390,7 +520,9 @@ export const PageTree: React.FC<{
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
-  const [open, setOpen] = React.useState<Set<string>>(() => new Set(sections.filter((s) => s.mustReadCount > 0).map((s) => s.id)));
+  const [open, setOpen] = React.useState<Set<string>>(
+    () => new Set(sections.filter((s) => s.mustReadCount > 0).map((s) => s.id)),
+  );
   const [active, setActive] = React.useState<{ kind: "page" | "section"; id: string } | null>(null);
   const [overId, setOverId] = React.useState<string | null>(null);
   const [mounted, setMounted] = React.useState(false);
@@ -400,7 +532,8 @@ export const PageTree: React.FC<{
     const parsed = parseDragId(event.active.id);
     if (parsed && parsed.kind !== "drop") setActive({ kind: parsed.kind, id: parsed.id });
   };
-  const onDragOver = (event: DragOverEvent) => setOverId(typeof event.over?.id === "string" ? event.over.id : null);
+  const onDragOver = (event: DragOverEvent) =>
+    setOverId(typeof event.over?.id === "string" ? event.over.id : null);
   const reset = () => {
     setActive(null);
     setOverId(null);
@@ -412,7 +545,8 @@ export const PageTree: React.FC<{
     const to = parseDragId(event.over?.id);
     if (!from || !to) return;
     if (from.kind === "section") {
-      const overSection = to.kind === "page" ? sections.find((s) => s.pages.some((p) => p.id === to.id))?.id : to.id;
+      const overSection =
+        to.kind === "page" ? sections.find((s) => s.pages.some((p) => p.id === to.id))?.id : to.id;
       const move = overSection ? moveSection(sections, from.id, overSection) : null;
       if (move) handlers.onSectionMove(move);
       return;
@@ -421,7 +555,12 @@ export const PageTree: React.FC<{
       if (to.kind === "page") {
         const target = sections.find((s) => s.pages.some((p) => p.id === to.id));
         if (!target) return;
-        const move = movePage(sections, from.id, target.id, target.pages.findIndex((p) => p.id === to.id));
+        const move = movePage(
+          sections,
+          from.id,
+          target.id,
+          target.pages.findIndex((p) => p.id === to.id),
+        );
         if (move) handlers.onPageMove(move);
       } else {
         const move = movePage(sections, from.id, to.id, null);
@@ -454,8 +593,12 @@ export const PageTree: React.FC<{
   }
   if (active?.kind === "page" && over?.kind === "drop") joiningId = over.id;
 
-  const activePage = active?.kind === "page" ? sections.flatMap((s) => s.pages).find((p) => p.id === active.id) : null;
-  const activeSection = active?.kind === "section" ? sections.find((s) => s.id === active.id) : null;
+  const activePage =
+    active?.kind === "page"
+      ? sections.flatMap((s) => s.pages).find((p) => p.id === active.id)
+      : null;
+  const activeSection =
+    active?.kind === "section" ? sections.find((s) => s.id === active.id) : null;
 
   const overlay = (
     <DragOverlay dropAnimation={null}>
@@ -476,8 +619,18 @@ export const PageTree: React.FC<{
         <span className={UPDATED}>{t("manage.pages.columns.updated")}</span>
         <span className="w-[72px] shrink-0" />
       </div>
-      <DndContext sensors={sensors} collisionDetection={treeCollision} onDragStart={onDragStart} onDragOver={onDragOver} onDragEnd={onDragEnd} onDragCancel={reset}>
-        <SortableContext items={sections.map((s) => sectionDragId(s.id))} strategy={verticalListSortingStrategy}>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={treeCollision}
+        onDragStart={onDragStart}
+        onDragOver={onDragOver}
+        onDragEnd={onDragEnd}
+        onDragCancel={reset}
+      >
+        <SortableContext
+          items={sections.map((s) => sectionDragId(s.id))}
+          strategy={verticalListSortingStrategy}
+        >
           {sections.map((section) => (
             <SectionBlock
               key={section.id}
@@ -495,7 +648,9 @@ export const PageTree: React.FC<{
               renaming={renamingId === section.id}
               setRenaming={setRenamingId}
               dragging={active?.kind ?? null}
-              landing={sectionLanding && sectionLanding.id === section.id ? sectionLanding.at : null}
+              landing={
+                sectionLanding && sectionLanding.id === section.id ? sectionLanding.at : null
+              }
               pageLanding={pageLanding}
               joining={joiningId === section.id}
             />

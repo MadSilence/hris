@@ -18,12 +18,13 @@ export interface AssignedUsersModuleProps {
   roleId: string;
   roleName?: string;
   isDefaultRole?: boolean;
+  isManagerRole?: boolean;
   isSystemOwnerRole?: boolean;
   isArchived?: boolean;
   isLoading?: boolean;
 }
 
-export default function AssignedUsersModule({ roleId, roleName, isDefaultRole = false, isSystemOwnerRole = false, isArchived = false, isLoading = false }: AssignedUsersModuleProps) {
+export default function AssignedUsersModule({ roleId, roleName, isDefaultRole = false, isManagerRole = false, isSystemOwnerRole = false, isArchived = false, isLoading = false }: AssignedUsersModuleProps) {
   const [query, setQuery] = useState("");
   const debouncedQ = useDebouncedValue(query.trim(), 300);
   const qForApi = debouncedQ.length >= 2 ? debouncedQ : null;
@@ -48,6 +49,7 @@ export default function AssignedUsersModule({ roleId, roleName, isDefaultRole = 
       roleId={roleId}
       roleName={roleName}
       isDefaultRole={isDefaultRole}
+      isManagerRole={isManagerRole}
       isSystemOwnerRole={isSystemOwnerRole}
       isArchived={isArchived}
       rows={rows}

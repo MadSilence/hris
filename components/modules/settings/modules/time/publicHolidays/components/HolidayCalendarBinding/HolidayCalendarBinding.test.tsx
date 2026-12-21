@@ -1,5 +1,6 @@
 import * as React from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { HolidayCalendarBindingSection } from "./HolidayCalendarBindingSection";
@@ -18,17 +19,26 @@ import type { HolidayCalendarBinding, HolidayCalendarBindingPreview } from "@/mo
 jest.mock("@/components/modules/settings/modules/time/publicHolidays/actions/holidayCalendarBindingActions");
 jest.mock("@/components/modules/settings/modules/time/publicHolidays/services/holidayCalendarBindingsService");
 jest.mock("@/lib/errors/errorToast", () => ({ showError: jest.fn(), showSuccess: jest.fn() }));
+const mockGateChecks: unknown[] = [];
 jest.mock("@/components/auth/PermissionGate", () => ({
-  PermissionGate: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  PermissionGate: ({ children, allOf }: { children: React.ReactNode; allOf?: unknown }) => {
+    mockGateChecks.push(allOf);
+    return <>{children}</>;
+  },
 }));
+const calendarList = {
+  data: [
+    { id: "cal-de", name: "Germany 2026", status: PublicHolidayCalendarStatus.Active },
+    { id: "cal-old", name: "Old Calendar", status: PublicHolidayCalendarStatus.Archived },
+    { id: "cal-uk", name: "United Kingdom 2026", status: PublicHolidayCalendarStatus.Inactive },
+  ],
+  error: null,
+  isLoading: false,
+  refetch: jest.fn(),
+};
+let calendarListAnswer: Record<string, unknown> = calendarList;
 jest.mock("@/components/modules/settings/modules/time/publicHolidays/hooks/usePublicHolidayCalendars", () => ({
-  usePublicHolidayCalendars: () => ({
-    data: [
-      { id: "cal-de", name: "Germany 2026", status: PublicHolidayCalendarStatus.Active },
-      { id: "cal-old", name: "Old Calendar", status: PublicHolidayCalendarStatus.Archived },
-      { id: "cal-uk", name: "United Kingdom 2026", status: PublicHolidayCalendarStatus.Inactive },
-    ],
-  }),
+  usePublicHolidayCalendars: () => calendarListAnswer,
 }));
 jest.mock("next/link", () => ({
   __esModule: true,
@@ -84,7 +94,61 @@ const renderSection = () =>
   );
 
 describe("HolidayCalendarBindingSection", () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    jest.clearAllMocks();
+    calendarListAnswer = calendarList;
+  });
+
+  it("moves the choice with the arrow keys", async () => {
+    (holidayCalendarBindingsService.get as jest.Mock).mockResolvedValue(unbound);
+    renderSection();
+
+    await screen.findByText("None");
+    fireEvent.click(screen.getByRole("button", { name: "Set calendar" }));
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("radio", { name: "Germany 2026" }));
+    // Held down, not tapped: the group moves focus a tick after the key, and checks only while it is held.
+    await user.keyboard("{ArrowDown>}");
+
+    await waitFor(() =>
+      expect(screen.getByRole("radio", { name: "United Kingdom 2026" })).toHaveAttribute("aria-checked", "true"));
+    expect(screen.getByRole("radio", { name: "Germany 2026" })).toHaveAttribute("aria-checked", "false");
+  });
+
+  it("keeps the choice made in the open dialog when the field refetches underneath it", async () => {
+    (holidayCalendarBindingsService.get as jest.Mock).mockResolvedValue(bound);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <HolidayCalendarBindingSection kind="OFFICE" refId="berlin" placeName="Berlin" />
+      </QueryClientProvider>,
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Change" }));
+    expect(screen.getByRole("radio", { name: "Germany 2026" })).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(screen.getByRole("radio", { name: "United Kingdom 2026" }));
+
+    // Somebody else cleared the field meanwhile; the next read says so.
+    (holidayCalendarBindingsService.get as jest.Mock).mockResolvedValue(unbound);
+    await act(() => client.invalidateQueries());
+    // The field behind the dialog now reads unbound.
+    await screen.findByRole("button", { name: "Set calendar", hidden: true });
+
+    expect(screen.getByRole("radio", { name: "United Kingdom 2026" })).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("says the calendars did not load instead of offering only None", async () => {
+    (holidayCalendarBindingsService.get as jest.Mock).mockResolvedValue(unbound);
+    calendarListAnswer = { data: undefined, error: new Error("The list is down."), isLoading: false, refetch: jest.fn() };
+    renderSection();
+
+    await screen.findByText("None");
+    fireEvent.click(screen.getByRole("button", { name: "Set calendar" }));
+
+    expect(screen.getByRole("alert")).toHaveTextContent("The list is down.");
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Review" })).toBeDisabled();
+  });
 
   it("shows the bound calendar, how many inherit it, and the binding's run log", async () => {
     (holidayCalendarBindingsService.get as jest.Mock).mockResolvedValue(bound);
@@ -156,6 +220,34 @@ describe("HolidayCalendarBindingSection", () => {
 
     expect(await screen.findByText("An archived office or legal entity cannot be given a holiday calendar.")).toBeInTheDocument();
     expect(showSuccess).not.toHaveBeenCalled();
+  });
+
+  it("says how many more keep their own when the names are fewer than the count", async () => {
+    (holidayCalendarBindingsService.get as jest.Mock).mockResolvedValue(unbound);
+    (previewHolidayCalendarBindingAction as jest.Mock).mockResolvedValue({
+      status: ActionStatus.SUCCESS,
+      data: { ...preview, keepOwn: 5 },
+    });
+    renderSection();
+
+    await screen.findByText("None");
+    fireEvent.click(screen.getByRole("button", { name: "Set calendar" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Germany 2026" }));
+    fireEvent.click(screen.getByRole("button", { name: "Review" }));
+
+    expect(await screen.findByText("Keeping their own: Fiona Tester, Jana Tester and 3 more people.")).toBeInTheDocument();
+  });
+
+  it("asks for the right to edit calendars and the office, not to manage them", async () => {
+    mockGateChecks.length = 0;
+    (holidayCalendarBindingsService.get as jest.Mock).mockResolvedValue(unbound);
+    renderSection();
+
+    await screen.findByText("None");
+    expect(mockGateChecks).toContainEqual([
+      { resource: "ORG.PUBLIC_HOLIDAY_CALENDAR", action: "EDIT" },
+      { resource: "ORG.OFFICE", action: "EDIT" },
+    ]);
   });
 });
 

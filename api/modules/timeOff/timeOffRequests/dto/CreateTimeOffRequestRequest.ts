@@ -1,4 +1,5 @@
 import type { TimeOffDayPart } from "./TimeOffDayPart";
+import type { TimeOffOverlapChoice } from "./TimeOffOverlapChoice";
 
 export interface CreateTimeOffRequestRequest {
   assignmentId: string;
@@ -8,4 +9,9 @@ export interface CreateTimeOffRequestRequest {
   /** The half of the first and the last day; absent is a whole day. */
   startPart?: TimeOffDayPart;
   endPart?: TimeOffDayPart;
+  /** With both parts `HOURS`: whole hours of the one day. */
+  fromHour?: number;
+  toHour?: number;
+  /** What to do with days already booked; absent, a request over such days is refused. */
+  onOverlap?: TimeOffOverlapChoice;
 }

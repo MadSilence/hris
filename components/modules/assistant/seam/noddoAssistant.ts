@@ -1,7 +1,7 @@
 import { internalApiClient } from "@/components/clients/apiClient";
 import { ApiError } from "@/components/clients/exceptions";
 import { messageForCode } from "@/lib/errors/errorMessages";
-import type { AgentDraft, AnswerBlock, FormDraft, AttachedFile, ChangeVerb, ChatContext, ChatMessage } from "../model/types";
+import type { AgentDraft, AnswerBlock, FormDraft, TemplateDraft, AttachedFile, ChangeVerb, ChatContext, ChatMessage } from "../model/types";
 import type { DataBlock } from "../model/blocks";
 import type { ProposalEdit } from "@/api/modules/proposals/dto";
 import type { AutomationDefinition } from "@/models/automations";
@@ -49,6 +49,8 @@ export type LiveWords = {
   flowIntro: string;
   /** The same over a drafted form. */
   formIntro: string;
+  /** The same over a drafted Lifecycle template. */
+  templateIntro: string;
 };
 
 const TOPICS: Record<string, WorkingTopic> = {
@@ -91,6 +93,7 @@ type ServerEvent =
   | { type: "proposal"; proposal: ProposalEventIn }
   | { type: "agent"; agent: AgentDraft }
   | { type: "formDraft"; form: FormDraft }
+  | { type: "templateDraft"; template: TemplateDraft }
   | { type: "stopped"; reason: StopWhy }
   | { type: "refused"; code: string; params?: string[] }
   | { type: "failed"; requestId?: string }
@@ -276,6 +279,9 @@ export async function* askLive(input: AskInput, words: LiveWords): AsyncGenerato
       case "formDraft":
         cards.push({ kind: "formDraft", id: id(), state: "draft", form: event.form });
         break;
+      case "templateDraft":
+        cards.push({ kind: "templateDraft", id: id(), state: "draft", template: event.template });
+        break;
       case "stopped":
         notes.push({ kind: "cannotDo", text: words.stopped(event.reason) });
         break;
@@ -289,14 +295,16 @@ export async function* askLive(input: AskInput, words: LiveWords): AsyncGenerato
         break;
     }
   }
-  // A drafted agent, flow or form is introduced in the product's own sentence: the card under it says the rest.
+  // A drafted agent, flow, form or template is introduced in the product's own sentence: the card under it says the rest.
   const said = cards.some((c) => c.kind === "agent")
     ? words.agentIntro
     : cards.some((c) => c.kind === "flowDraft")
       ? words.flowIntro
       : cards.some((c) => c.kind === "formDraft")
         ? words.formIntro
-        : text.trim();
+        : cards.some((c) => c.kind === "templateDraft")
+          ? words.templateIntro
+          : text.trim();
   const blocks: AnswerBlock[] = [
     ...unread,
     ...(said ? [{ kind: "text" as const, text: said }] : []),

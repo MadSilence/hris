@@ -72,7 +72,7 @@ keeps Russian for now). Each keeps the meaning of "Every yes, handled."; the las
 | uk | Кожне «так» — вирішено. |
 | et | Iga jah, korras. |
 
-A native check runs before launch (`handoffs/2026-11-20-answers-from-design/7-product-wide/LANGUAGES.md`).
+A native check runs before launch.
 
 ## Values
 Heading 40/44 Inter Tight 600 (Changes to SPEC, § Common), lead 15/22, controls lg 44, form max 400. `CodeInput`: six equal boxes filling the form width (max 400), 56 high, gap 8, radius control 8, 1 px `border-field` on `surface-card`; digits Inter Tight 600 24/32 tabular; the next box has the focus (accent border + 3 px `accent-muted` ring) and a caret; error = `status-declined-fill` border on all six.

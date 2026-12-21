@@ -21,7 +21,7 @@ import { dateToISO } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import { buildChart, hasNoData, ReportChart } from "../charts";
 // Past the folder's index on purpose: it also carries the report window, and with it the server actions.
-import { ReportWindowTable, ReportWindowTotal } from "../window/ReportWindowTable";
+import { ReportTableColumns, ReportWindowTable, ReportWindowTotal } from "../window/ReportWindowTable";
 import { noDataReason, noDataTitleKey, zeroIsEmpty, type NoDataReason } from "../card";
 import { useCreateReport, useReport, useReportRun, useUpdateReport } from "../hooks";
 import type { ReadyReport } from "../ready/readyReports";
@@ -638,10 +638,12 @@ const ReportPreview: React.FC<{
     >
       <ReportChart chart={built} size="window" />
       {built.kind !== "TABLE" ? (
-        <div className="flex flex-col gap-2">
-          <ReportWindowTable result={result} chart={built} accent />
-          <ReportWindowTotal result={result} chart={built} />
-        </div>
+        <ReportTableColumns>
+          <div className="flex flex-col gap-2">
+            <ReportWindowTable result={result} chart={built} accent />
+            <ReportWindowTotal result={result} chart={built} />
+          </div>
+        </ReportTableColumns>
       ) : null}
     </div>
   );

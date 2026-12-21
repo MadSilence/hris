@@ -45,9 +45,10 @@ export class HrisApiPublicHolidaysClient {
   }
 
   /** "Revert to Provider": the day becomes the provider's version again; leave under it is re-priced. */
-  public async revertOverride(overrideId: string): Promise<PublicHolidayOverrideRevertResultDTO> {
+  public async revertOverride(overrideId: string, version: number | undefined): Promise<PublicHolidayOverrideRevertResultDTO> {
     return hrisApiClient.post<PublicHolidayOverrideRevertResultDTO>(
-      `/public-holiday-overrides/${overrideId}/revert`
+      `/public-holiday-overrides/${overrideId}/revert`,
+      { version }
     );
   }
 }

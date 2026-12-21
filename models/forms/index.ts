@@ -56,6 +56,8 @@ export type FormSummary = {
   hasAnswers: boolean;
   archivedAt: string | null;
   updatedAt: string;
+  /** A flow's or a template's own copy: the name of what uses it. Null for any other form. */
+  usedBy?: string | null;
 };
 
 export type Form = {
@@ -148,6 +150,8 @@ export type QuestionSummary = {
   lowest: Answer | null;
   highest: Answer | null;
   samples: AnswerSample[] | null;
+  /** Only on a scale question. */
+  scaleStyle?: ScaleStyle | null;
 };
 
 export type AnswersSummary = { heldBack: boolean; minimum: number; questions: QuestionSummary[] };
@@ -186,6 +190,14 @@ export type FillForm = {
   answeredAt: string | null;
   answers: Answers;
   maxFileMb: number;
+};
+
+/** What a form's personal link opens: the form, or only its address in the app once the person has an account. */
+export type FormLinkView = {
+  personName: string | null;
+  companyName: string | null;
+  form: FillForm | null;
+  appUrl: string | null;
 };
 
 export type ProfileForm = {

@@ -191,7 +191,7 @@ export function FormHeadCard({
         <FormIconTile colour={draft.colour} icon={draft.icon} size="lg" className="shadow-card" />
         <div className="flex flex-col gap-1">
           {readOnly ? (
-            <h1 className="font-heading text-page-title break-words text-primary">{draft.name}</h1>
+            <h1 className="text-form-title break-words text-primary">{draft.name}</h1>
           ) : (
             <>
               <textarea
@@ -204,7 +204,7 @@ export function FormHeadCard({
                 aria-invalid={nameError ? true : undefined}
                 onKeyDown={oneLine}
                 onChange={(e) => onChange({ name: e.currentTarget.value.replace(/\n/g, " ") })}
-                className="field-sizing-content w-full min-w-0 resize-none bg-transparent font-heading text-page-title text-primary outline-none placeholder:text-tertiary"
+                className="field-sizing-content w-full min-w-0 resize-none bg-transparent text-form-title text-primary outline-none placeholder:text-disabled"
               />
               {nameError && <FieldError>{nameError}</FieldError>}
             </>
@@ -225,7 +225,7 @@ export function FormHeadCard({
                   setDescribing(false);
                   if (!e.currentTarget.value.trim()) onChange({ description: null });
                 }}
-                className="field-sizing-content w-full min-w-0 resize-none bg-transparent text-body text-secondary outline-none placeholder:text-tertiary"
+                className="field-sizing-content w-full min-w-0 resize-none bg-transparent text-body text-secondary outline-none placeholder:text-disabled"
               />
             )
           ) : (

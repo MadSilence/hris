@@ -6,7 +6,9 @@ type Props = { params: Promise<{ id: string }> };
 export default async function ProcessPage({ params }: Props) {
   const { id } = await params;
   return (
-    <div className="w-full max-w-6xl">
+    // The board takes the whole width; the right margin is wider than the shell's so the last column never meets the
+    // AI panel's edge tab.
+    <div className="w-full xl:pr-4">
       <ProcessDetailContainer processId={id} />
     </div>
   );

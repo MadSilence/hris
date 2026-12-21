@@ -18,15 +18,20 @@ import {
   useCompanyCalendarGroups,
   useCompanyCalendarViewCounts,
   useCompanyCalendarMarks,
+  useCompanyCalendarOffCount,
   useCompanyCalendarPeople,
 } from "@/components/modules/calendar/hooks/useCompanyCalendar";
-import { useCalendarViewMutations, useCalendarViews } from "@/components/modules/calendar/hooks/useCalendarViews";
+import {
+  useCalendarViewMutations,
+  useCalendarViews,
+} from "@/components/modules/calendar/hooks/useCalendarViews";
 import { CompanyCalendarBoard } from "@/components/modules/calendar/components/CompanyCalendarBoard/CompanyCalendarBoard";
 import type { LeaveDecisions } from "@/components/modules/calendar/components/CompanyCalendarBoard/boardContext";
 import { displayName } from "@/components/modules/calendar/components/CompanyCalendarBoard/boardContext";
 import { CompanyCalendarGroupedRows } from "@/components/modules/calendar/components/CompanyCalendarGroupedRows/CompanyCalendarGroupedRows";
 import {
   CompanyCalendarToolbar,
+  useMyTeamField,
   usePersonField,
 } from "@/components/modules/calendar/components/CompanyCalendarToolbar/CompanyCalendarToolbar";
 import {
@@ -38,6 +43,8 @@ import {
   shareChipClass,
   type ViewPill,
 } from "@/components/ui/SavedViews";
+import { CompanyRequestsDialog } from "@/components/modules/calendar/components/CompanyRequestsDialog";
+import { OffTodayToggle } from "@/components/modules/calendar/components/OffTodayToggle/OffTodayToggle";
 import { CompanyCalendarExport } from "@/components/modules/calendar/components/CompanyCalendarToolbar/CompanyCalendarExport";
 import {
   BoardRequestTimeOff,
@@ -48,15 +55,23 @@ import { REQUEST_PARAM } from "@/components/modules/timeOff/lib/requestLink";
 import { useLeaveRequestHref } from "@/components/modules/timeOff/lib/useLeaveRequestHref";
 import { useInvalidateLeaveAnswer } from "@/components/modules/timeOff/lib/useInvalidateLeaveAnswer";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-import { useCanAccess } from "@/components/auth/useAccess";
+import { useAccess, useCanAccess, useCanAny } from "@/components/auth/useAccess";
+import { ACCESS_SCOPES, hasReports, type AccessCheck } from "@/models/access";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import { showError } from "@/lib/errors/errorToast";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { isoToDate, useShortDates, useWeekStartsOn } from "@/lib/date";
 import type { CalendarView } from "@/models/calendarView";
-import type { CompanyCalendarAbsence, CompanyCalendarGrouping, CompanyCalendarUser } from "@/models/calendar";
+import type {
+  CompanyCalendarAbsence,
+  CompanyCalendarGrouping,
+  CompanyCalendarUser,
+} from "@/models/calendar";
 import type { FilterDTO } from "@/models/user/fields";
-import { availableGroupings, parseCalendarGrouping } from "@/components/modules/calendar/lib/grouping";
+import {
+  availableGroupings,
+  parseCalendarGrouping,
+} from "@/components/modules/calendar/lib/grouping";
 import { addDays, nonWorkingDayTest, toISO } from "@/components/modules/calendar/lib/dateRange";
 import {
   extendRange,
@@ -66,15 +81,30 @@ import {
   rangeISO,
   type BoardScale,
 } from "@/components/modules/calendar/lib/boardGeometry";
-import { BUILT_IN_VIEWS, calendarUrlQuery, parseCalendarUrl } from "@/components/modules/calendar/lib/calendarUrlState";
+import {
+  BUILT_IN_VIEWS,
+  calendarUrlQuery,
+  parseCalendarUrl,
+} from "@/components/modules/calendar/lib/calendarUrlState";
+import {
+  MY_TEAM_FILTER,
+  isMyTeamFilter,
+  splitMyTeam,
+} from "@/components/modules/calendar/lib/myTeam";
 import PageTitle from "@/components/layout/PageTitle";
+
+/** Any grant on leave that reaches past oneself. */
+const OTHERS_LEAVE: AccessCheck[] = ACCESS_SCOPES.filter((scope) => scope !== "SELF").map(
+  (scope) => ({ resource: "PEOPLE.TIME_OFF", action: "VIEW", scope }),
+);
 
 const NO_COLLAPSED: ReadonlySet<string> = new Set();
 /** The export's window is a quarter at most. */
 const EXPORT_MAX_DAYS = 93;
 
-/** "My team": the reader's own teams — not stored, so it follows them when they move. */
-const teamFilter = (teamIds: string[]): FilterDTO[] => [{ field: "sys:team", op: "has_any", values: teamIds }];
+/** "My team" is offered to whoever has one: a manager, or somebody in a team. */
+const myTeamFilter = (managesPeople: boolean, teamIds: string[]): FilterDTO[] | null =>
+  managesPeople || teamIds.length > 0 ? [MY_TEAM_FILTER] : null;
 
 /**
  * The company calendar: the header with Share and Export, the views
@@ -120,7 +150,8 @@ export const CompanyCalendarBoardContainer: FC = () => {
   }, []);
   const goToday = () => {
     const landing = landingDay(new Date(), weekStartsOn, scale);
-    if (landing < range.start || landing > rangeEnd(range)) setRange(initialRange(new Date(), weekStartsOn));
+    if (landing < range.start || landing > rangeEnd(range))
+      setRange(initialRange(new Date(), weekStartsOn));
     setTarget((t0) => ({ iso: toISO(landing), nonce: t0.nonce + 1 }));
   };
   const changeScale = (next: BoardScale) => {
@@ -137,14 +168,20 @@ export const CompanyCalendarBoardContainer: FC = () => {
 
   // Shading follows the company's configured week, not a hardcoded Saturday/Sunday.
   const { company } = useCompanyData();
-  const isNonWorkingDay = useMemo(() => nonWorkingDayTest(company?.workingDays), [company?.workingDays]);
+  const isNonWorkingDay = useMemo(
+    () => nonWorkingDayTest(company?.workingDays),
+    [company?.workingDays],
+  );
 
   const { data: fields } = useUserFields();
   const groupingOptions = useMemo(() => availableGroupings(fields), [fields]);
   const { data: views } = useCalendarViews();
   const viewMutations = useCalendarViewMutations();
   const { userId: me, user: meUser } = useCurrentUser();
+  const { access } = useAccess();
+  const managesPeople = hasReports(access);
   const myTeamIds = useMemo(() => (meUser?.teams ?? []).map((team) => team.id), [meUser?.teams]);
+  const myTeam = useMemo(() => myTeamFilter(managesPeople, myTeamIds), [managesPeople, myTeamIds]);
 
   // ── One person: the board shows that person alone, read from their own record ──
   const onePerson = person !== null;
@@ -152,11 +189,25 @@ export const CompanyCalendarBoardContainer: FC = () => {
   const personUsers = useMemo<CompanyCalendarUser[]>(
     () =>
       person && personRecord
-        ? [{ id: person, firstName: personRecord.firstName, lastName: personRecord.lastName, preferredName: personRecord.preferredName, email: personRecord.email ?? "", avatarUrl: personRecord.avatarUrl }]
+        ? [
+            {
+              id: person,
+              firstName: personRecord.firstName,
+              lastName: personRecord.lastName,
+              preferredName: personRecord.preferredName,
+              email: personRecord.email ?? "",
+              avatarUrl: personRecord.avatarUrl,
+            },
+          ]
         : [],
     [person, personRecord],
   );
   const effectiveGrouping = onePerson ? null : grouping;
+
+  // ── "People off today": the reader's own today, counted within the current view and search ──
+  const [offToday, setOffToday] = useState(false);
+  const offOn = offToday && !onePerson ? todayISO : null;
+  const { data: offCount } = useCompanyCalendarOffCount({ q, filters, day: todayISO });
 
   // Two queries, deliberately: the roster is keyed on the search and the filters alone, so loading more days keeps
   // every page already scrolled; the marks and the leave are keyed on the days and the rows.
@@ -169,7 +220,12 @@ export const CompanyCalendarBoardContainer: FC = () => {
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
-  } = useCompanyCalendarPeople({ q, filters, enabled: effectiveGrouping === null && !onePerson });
+  } = useCompanyCalendarPeople({
+    q,
+    filters,
+    offOn,
+    enabled: effectiveGrouping === null && !onePerson,
+  });
 
   const {
     data: groups,
@@ -177,7 +233,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
     isError: groupsFailed,
     error: groupsError,
     refetch: refetchGroups,
-  } = useCompanyCalendarGroups({ q, filters, groupBy: effectiveGrouping });
+  } = useCompanyCalendarGroups({ q, filters, offOn, groupBy: effectiveGrouping });
 
   const users = useMemo(
     () => (onePerson ? personUsers : (peoplePages?.pages ?? []).flatMap((p) => p.users)),
@@ -186,7 +242,12 @@ export const CompanyCalendarBoardContainer: FC = () => {
   const userIds = useMemo(() => users.map((u) => u.id), [users]);
   const flatIds = effectiveGrouping === null ? userIds : [];
 
-  const { data: marks, isError: marksFailed, error: marksError, refetch: refetchMarks } = useCompanyCalendarMarks({
+  const {
+    data: marks,
+    isError: marksFailed,
+    error: marksError,
+    refetch: refetchMarks,
+  } = useCompanyCalendarMarks({
     from,
     to,
     userIds: flatIds,
@@ -199,12 +260,15 @@ export const CompanyCalendarBoardContainer: FC = () => {
   } = useCompanyCalendarAbsences({ from, to, userIds: flatIds });
 
   // ── Requesting from the board: one's own row; any row for a reader who may file leave for others ──
+  const seesOthersLeave = useCanAny(OTHERS_LEAVE);
+  const [listing, setListing] = useState(false);
   const mayFileForOthers = useCanAccess("PEOPLE.TIME_OFF_POLICIES", "EDIT");
   const [boardRequest, setBoardRequest] = useState<BoardRequest | null>(null);
   const requestFor = useCallback(
     (u: CompanyCalendarUser) =>
       u.id === me || mayFileForOthers
-        ? (start: string, end: string) => setBoardRequest({ userId: u.id, name: displayName(u), start, end })
+        ? (start: string, end: string) =>
+            setBoardRequest({ userId: u.id, name: displayName(u), start, end })
         : undefined,
     [me, mayFileForOthers],
   );
@@ -222,7 +286,8 @@ export const CompanyCalendarBoardContainer: FC = () => {
   );
   const decisions = useMemo<LeaveDecisions>(
     () => ({
-      canDecide: (a: CompanyCalendarAbsence) => Boolean(a.awaitingYou && a.status === "PENDING" && a.requestId),
+      canDecide: (a: CompanyCalendarAbsence) =>
+        Boolean(a.awaitingYou && a.status === "PENDING" && a.requestId),
       approve: (a: CompanyCalendarAbsence) => {
         if (!a.requestId) return;
         void holdWithUndo({
@@ -240,6 +305,8 @@ export const CompanyCalendarBoardContainer: FC = () => {
           endDate: a.requestEndDate ?? a.endDate,
           startPart: a.startPart ?? null,
           endPart: a.endPart ?? null,
+          fromHour: a.fromHour,
+          toHour: a.toHour,
           policyName: a.policyName ?? a.leaveTypeName ?? null,
           policyColor: a.policyColor ?? null,
           firstName: name?.split(" ")[0] ?? null,
@@ -266,19 +333,19 @@ export const CompanyCalendarBoardContainer: FC = () => {
   const builtIns = useMemo<ViewPill<CalendarView>[]>(
     () => [
       { id: BUILT_IN_VIEWS.everyone, name: tCommon("savedViews.everyone") },
-      ...(myTeamIds.length > 0 ? [{ id: BUILT_IN_VIEWS.myTeam, name: t("views.myTeam") }] : []),
+      ...(myTeam ? [{ id: BUILT_IN_VIEWS.myTeam, name: t("views.myTeam") }] : []),
     ],
-    [t, tCommon, myTeamIds.length],
+    [t, tCommon, myTeam],
   );
   const savedViews = useMemo(() => views ?? [], [views]);
   // The count beside each view: the people its filters show, within the reader's own scope.
   const viewFilters = useMemo(
     () => [
       { id: BUILT_IN_VIEWS.everyone, filters: [] as FilterDTO[] },
-      ...(myTeamIds.length > 0 ? [{ id: BUILT_IN_VIEWS.myTeam, filters: teamFilter(myTeamIds) }] : []),
+      ...(myTeam ? [{ id: BUILT_IN_VIEWS.myTeam, filters: myTeam }] : []),
       ...savedViews.map((v) => ({ id: v.id, filters: v.payload?.filters ?? [] })),
     ],
-    [myTeamIds, savedViews],
+    [myTeam, savedViews],
   );
   const viewCounts = useCompanyCalendarViewCounts(viewFilters);
 
@@ -297,31 +364,32 @@ export const CompanyCalendarBoardContainer: FC = () => {
         return;
       }
       if (id === BUILT_IN_VIEWS.myTeam) {
-        setFilters(teamFilter(myTeamIds));
+        setFilters(myTeam ?? []);
         return;
       }
       const view = savedViews.find((v) => v.id === id);
       if (!view) return;
       setFilters(view.payload?.filters ?? []);
-      if (view.payload?.density && view.payload.density !== scale) changeScale(view.payload.density);
+      if (view.payload?.density && view.payload.density !== scale)
+        changeScale(view.payload.density);
       changeGrouping(parseCalendarGrouping(view.payload?.grouping));
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [savedViews, myTeamIds, scale, changeGrouping],
+    [savedViews, myTeam, scale, changeGrouping],
   );
 
-  // A link that names a view: "My team" once the reader's teams are known; one of their own once the views are.
+  // A link that names a view: "My team" once the reader's people are known; one of their own once the views are.
   const appliedFromLink = useRef(false);
   useEffect(() => {
     if (appliedFromLink.current || !initial.view || initial.filters.length > 0) return;
-    if (initial.view === BUILT_IN_VIEWS.myTeam && myTeamIds.length > 0) {
+    if (initial.view === BUILT_IN_VIEWS.myTeam && myTeam) {
       appliedFromLink.current = true;
-      setFilters(teamFilter(myTeamIds));
+      setFilters(myTeam);
     } else if (views && views.some((v) => v.id === initial.view)) {
       appliedFromLink.current = true;
       applyView(initial.view);
     }
-  }, [initial, myTeamIds, views, applyView]);
+  }, [initial, myTeam, views, applyView]);
 
   const saveView = (name: string) =>
     viewMutations.create.mutate(
@@ -329,7 +397,10 @@ export const CompanyCalendarBoardContainer: FC = () => {
       { onSuccess: (created) => setActiveView(created.id), onError: showError },
     );
   const renameView = (view: CalendarView, name: string) =>
-    viewMutations.update.mutate({ id: view.id, name, payload: view.payload }, { onError: showError });
+    viewMutations.update.mutate(
+      { id: view.id, name, payload: view.payload },
+      { onError: showError },
+    );
   const deleteView = (view: CalendarView) =>
     viewMutations.remove.mutate(view.id, {
       onSuccess: () => {
@@ -342,7 +413,13 @@ export const CompanyCalendarBoardContainer: FC = () => {
   // Editing the filters by hand detaches from the view whose filters they were.
   const changeFilters = useCallback((next: FilterDTO[]) => {
     setFilters(next);
-    setActiveView(next.length === 0 ? BUILT_IN_VIEWS.everyone : null);
+    setActiveView(
+      next.length === 0
+        ? BUILT_IN_VIEWS.everyone
+        : next.length === 1 && isMyTeamFilter(next[0])
+          ? BUILT_IN_VIEWS.myTeam
+          : null,
+    );
   }, []);
   const clearPerson = () => {
     setPerson(null);
@@ -367,7 +444,8 @@ export const CompanyCalendarBoardContainer: FC = () => {
       scale,
       // The board where it lands on today leaves `from` out, so a plain `/calendar` — reloaded tomorrow, or shared —
       // opens on that day's today rather than on a day that has since gone by.
-      from: visible.first === toISO(landingDay(new Date(), weekStartsOn, scale)) ? null : visible.first,
+      from:
+        visible.first === toISO(landingDay(new Date(), weekStartsOn, scale)) ? null : visible.first,
       person,
     }),
     [activeView, filters, effectiveGrouping, scale, visible.first, person, weekStartsOn],
@@ -380,7 +458,8 @@ export const CompanyCalendarBoardContainer: FC = () => {
       const next = `${window.location.pathname}${query}${
         open ? `${query ? "&" : "?"}${REQUEST_PARAM}=${encodeURIComponent(open)}` : ""
       }`;
-      if (next !== `${window.location.pathname}${window.location.search}`) window.history.replaceState(window.history.state, "", next);
+      if (next !== `${window.location.pathname}${window.location.search}`)
+        window.history.replaceState(window.history.state, "", next);
     }, 300);
     return () => window.clearTimeout(id);
   }, [urlState]);
@@ -392,7 +471,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
       ? peopleFailed || marksFailed || absencesFailed
       : groupsFailed;
   const failure = onePerson
-    ? personError ?? (marksFailed ? marksError : absencesError)
+    ? (personError ?? (marksFailed ? marksError : absencesError))
     : effectiveGrouping === null
       ? peopleFailed
         ? peopleError
@@ -408,13 +487,22 @@ export const CompanyCalendarBoardContainer: FC = () => {
         : marksFailed
           ? refetchMarks()
           : refetchAbsences());
-  const loading = onePerson ? !personRecord && !personError : effectiveGrouping === null ? peopleLoading : groupsLoading;
+  const loading = onePerson
+    ? !personRecord && !personError
+    : effectiveGrouping === null
+      ? peopleLoading
+      : groupsLoading;
   const empty =
     !loading && (effectiveGrouping === null ? users.length === 0 : (groups?.length ?? 0) === 0);
 
   const overlay = failed ? (
     failure instanceof ForbiddenError ? (
-      <EmptyState fill scene="policies" title={t("states.noAccessTitle")} description={t("states.noAccessHint")} />
+      <EmptyState
+        fill
+        scene="policies"
+        title={t("states.noAccessTitle")}
+        description={t("states.noAccessHint")}
+      />
     ) : (
       <EmptyState
         fill
@@ -430,7 +518,12 @@ export const CompanyCalendarBoardContainer: FC = () => {
     )
   ) : empty ? (
     q ? (
-      <EmptyState fill scene="no-results" title={t("states.noResultsTitle")} description={t("states.noResultsHint")} />
+      <EmptyState
+        fill
+        scene="no-results"
+        title={t("states.noResultsTitle")}
+        description={t("states.noResultsHint")}
+      />
     ) : filters.length > 0 ? (
       <EmptyState
         fill
@@ -449,8 +542,11 @@ export const CompanyCalendarBoardContainer: FC = () => {
   ) : undefined;
 
   const personField = usePersonField();
+  const myTeamField = useMyTeamField();
   const activeName =
-    activeView === null ? null : [...builtIns, ...savedViews].find((v) => v.id === activeView)?.name ?? null;
+    activeView === null
+      ? null
+      : ([...builtIns, ...savedViews].find((v) => v.id === activeView)?.name ?? null);
   const exportTo = (() => {
     const last = addDays(isoToDate(visible.first), EXPORT_MAX_DAYS - 1);
     return visible.last < toISO(last) ? visible.last : toISO(last);
@@ -470,9 +566,16 @@ export const CompanyCalendarBoardContainer: FC = () => {
           description={t("share.keeps")}
         >
           {activeName ? <ShareViewPill name={activeName} /> : null}
-          <ShareFilterChips fields={fields} filters={filters} />
+          {splitMyTeam(filters).myTeam ? (
+            <ShareFilterChip filter={MY_TEAM_FILTER} field={myTeamField} dto={null} />
+          ) : null}
+          <ShareFilterChips fields={fields} filters={splitMyTeam(filters).rest} />
           {person ? (
-            <ShareFilterChip filter={{ field: "person", op: "eq", value: person }} field={personField} dto={null} />
+            <ShareFilterChip
+              filter={{ field: "person", op: "eq", value: person }}
+              field={personField}
+              dto={null}
+            />
           ) : null}
           <span className={shareChipClass}>
             {t.rich("share.period", {
@@ -485,19 +588,28 @@ export const CompanyCalendarBoardContainer: FC = () => {
         <CompanyCalendarExport from={visible.first} to={exportTo} q={q} filters={filters} />
       </section>
 
-      <div className="flex-none pt-4">
-        <ViewsRow
-          builtIns={builtIns}
-          views={savedViews}
-          activeId={activeView}
-          counts={viewCounts}
-          onPick={applyView}
-          onSave={saveView}
-          onRename={renameView}
-          onDelete={deleteView}
-          onReorder={reorderViews}
-          busy={viewMutations.create.isPending || viewMutations.remove.isPending || viewMutations.update.isPending}
-        />
+      <div className="flex flex-none items-center gap-4 pt-4">
+        <div className="min-w-0 flex-1">
+          <ViewsRow
+            builtIns={builtIns}
+            views={savedViews}
+            activeId={activeView}
+            counts={viewCounts}
+            onPick={applyView}
+            onSave={saveView}
+            onRename={renameView}
+            onDelete={deleteView}
+            onReorder={reorderViews}
+            busy={
+              viewMutations.create.isPending ||
+              viewMutations.remove.isPending ||
+              viewMutations.update.isPending
+            }
+          />
+        </div>
+        {onePerson ? null : (
+          <OffTodayToggle count={offCount} on={offToday} onChange={setOffToday} />
+        )}
       </div>
 
       <div className="flex-none pt-5">
@@ -515,6 +627,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
           scale={scale}
           onScaleChange={changeScale}
           onToday={goToday}
+          {...(seesOthersLeave ? { onRequests: () => setListing(true) } : {})}
         />
       </div>
 
@@ -551,6 +664,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
                     requestFor={requestFor}
                     q={q}
                     filters={filters}
+                    offOn={offOn}
                     from={from}
                     to={to}
                   />
@@ -560,8 +674,21 @@ export const CompanyCalendarBoardContainer: FC = () => {
         />
       </div>
 
-      {boardRequest ? <BoardRequestTimeOff request={boardRequest} onClose={() => setBoardRequest(null)} /> : null}
-      <DeclineLeaveDialog target={declining} onClose={() => setDeclining(null)} onDeclined={refreshLeave} />
+      {boardRequest ? (
+        <BoardRequestTimeOff request={boardRequest} onClose={() => setBoardRequest(null)} />
+      ) : null}
+      {listing ? (
+        <CompanyRequestsDialog
+          open={!searchParams?.get(REQUEST_PARAM)}
+          onOpenRequest={(id) => router.push(leaveHref(id), { scroll: false })}
+          onClose={() => setListing(false)}
+        />
+      ) : null}
+      <DeclineLeaveDialog
+        target={declining}
+        onClose={() => setDeclining(null)}
+        onDeclined={refreshLeave}
+      />
     </div>
   );
 };

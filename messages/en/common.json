@@ -450,6 +450,10 @@
     "placeholder": "Select a person",
     "clear": "Clear",
     "empty": "No people found.",
-    "loadingMore": "Loading more…"
+    "search": "Search people",
+    "you": "{name} (you)",
+    "loadingMore": "Loading more…",
+    "onLeaveUntil": "· on leave until {date}",
+    "onLeave": "· on leave"
   }
 }

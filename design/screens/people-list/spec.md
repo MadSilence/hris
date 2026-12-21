@@ -155,5 +155,5 @@ None blocking.
 - **Fixed by the walk:** the column titles row was 18 high, not 40 (a flex column shrank it); the Group button's
   icon is Layers, as drawn; "Select all N" now ticks every loaded row; the open view stays in the row when it would
   sit in "N more".
-- **Still differs:** the title is 32/40 (`rules/DESIGN_SYSTEM.md` § 7) where the board draws 24/32 (asked, `handoffs/2026-12-01-answers-to-design/` 10). Job, Department and Team sort by name
+- **Still differs:** the title is 32/40 (`rules/DESIGN_SYSTEM.md` § 7) where the board draws 24/32 (asked on 1 Dec). Job, Department and Team sort by name
   since 2026-12-02 (H03); Manager does not.

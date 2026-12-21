@@ -11,9 +11,31 @@ import { dialogWidths } from "./dialog";
  * A confirmation. The title names the object ("Remove 3 employees?"), one line says the consequence, the
  * button repeats the verb. A destroying action takes `destructive` on `AlertDialogAction` — the only red fill —
  * and the dialog then has no accent button. It does not animate out (styles/globals.css says why).
+ * Like every window it closes on a click outside, which answers as its Cancel does; Radix's alert dialog refuses
+ * outside clicks on its own, so the scrim closes it through the root's `onOpenChange`.
  */
-function AlertDialog({ ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Root>) {
-  return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />;
+const AlertDialogOpenChange = React.createContext<((open: boolean) => void) | null>(null);
+
+function AlertDialog({
+  open: openProp,
+  defaultOpen,
+  onOpenChange,
+  ...props
+}: React.ComponentProps<typeof AlertDialogPrimitive.Root>) {
+  const [ownOpen, setOwnOpen] = React.useState(defaultOpen ?? false);
+  const controlled = openProp !== undefined;
+  const change = React.useCallback(
+    (next: boolean) => {
+      if (!controlled) setOwnOpen(next);
+      onOpenChange?.(next);
+    },
+    [controlled, onOpenChange],
+  );
+  return (
+    <AlertDialogOpenChange.Provider value={change}>
+      <AlertDialogPrimitive.Root data-slot="alert-dialog" open={controlled ? openProp : ownOpen} onOpenChange={change} {...props} />
+    </AlertDialogOpenChange.Provider>
+  );
 }
 
 function AlertDialogTrigger({ ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Trigger>) {
@@ -27,15 +49,22 @@ function AlertDialogPortal({ ...props }: React.ComponentProps<typeof AlertDialog
 const AlertDialogOverlay = React.forwardRef<
   React.ElementRef<typeof AlertDialogPrimitive.Overlay>,
   React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Overlay>
->(({ className, ...props }, ref) => (
-  <AlertDialogPrimitive.Overlay
-    ref={ref}
-    data-slot="alert-dialog-overlay"
-    data-motion="dialog"
-    className={cn("fixed inset-0 z-50 bg-scrim", className)}
-    {...props}
-  />
-));
+>(({ className, onClick, ...props }, ref) => {
+  const change = React.useContext(AlertDialogOpenChange);
+  return (
+    <AlertDialogPrimitive.Overlay
+      ref={ref}
+      data-slot="alert-dialog-overlay"
+      data-motion="dialog"
+      className={cn("fixed inset-0 z-50 bg-scrim", className)}
+      onClick={(event) => {
+        onClick?.(event);
+        if (!event.defaultPrevented) change?.(false);
+      }}
+      {...props}
+    />
+  );
+});
 AlertDialogOverlay.displayName = AlertDialogPrimitive.Overlay.displayName;
 
 const AlertDialogContent = React.forwardRef<

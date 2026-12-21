@@ -7,6 +7,7 @@ import { showUndoToast, UNDO_WINDOW_MS } from "./undoToast";
 const showError = jest.fn();
 jest.mock("@/lib/errors/errorToast", () => ({
   showError: (error: unknown) => showError(error),
+  toastText: (message: string) => message,
 }));
 
 const renderToaster = () => render(<Toaster />);

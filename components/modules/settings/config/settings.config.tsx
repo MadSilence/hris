@@ -116,7 +116,8 @@ export const settingsGroups: SettingsMenuGroup[] = [
       {
         labelKey: "settingsMenu.items.publicHolidays",
         href: "/settings/time/public-holidays",
-        resources: ["ORG.PUBLIC_HOLIDAY_CALENDAR", "ORG.PUBLIC_HOLIDAY_TEMPLATE"],
+        // A place to change calendars: reading one is open to anybody who picks it elsewhere.
+        grants: [{ resource: "ORG.PUBLIC_HOLIDAY_CALENDAR", action: "EDIT" }],
       },
       { labelKey: "settingsMenu.items.attendance", href: "/settings/time/attendance", resources: ["SETTINGS.GENERAL"] },
     ],

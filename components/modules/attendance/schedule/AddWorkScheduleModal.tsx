@@ -7,6 +7,7 @@ import * as yup from "yup";
 import { Button } from "@/components/desact/button";
 import {
   Dialog,
+  DialogCancel,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -162,9 +163,9 @@ export const AddWorkScheduleModal: React.FC<Props> = ({ isOpen, current, onClose
             </p>
 
             <DialogFooter>
-              <Button type="button" variant="secondary" onClick={requestClose} disabled={formik.isSubmitting}>
+              <DialogCancel onClick={requestClose} disabled={formik.isSubmitting}>
                 {tCommon("actions.cancel")}
-              </Button>
+              </DialogCancel>
               <Button type="submit" disabled={formik.isSubmitting}
  >
                 {tCommon("actions.add")}

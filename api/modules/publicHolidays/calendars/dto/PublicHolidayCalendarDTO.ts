@@ -12,7 +12,6 @@ export interface PublicHolidayCalendarDTO {
   sourceExternalId: string | null;
   sourceCountryCode: string | null;
   sourceRegionCode: string | null;
-  sourceLocale: string | null;
   weekendSubstitution: PublicHolidayCalendarWeekendSubstitution;
   autoFillEnabled: boolean;
   archivedAt: string | null;
@@ -20,6 +19,10 @@ export interface PublicHolidayCalendarDTO {
   holidayCount: number;
   /** Years this calendar holds days for, newest first. */
   years: number[];
-  /** Sent back by the editor on save; a stale one is refused with E00409. */
+  /** A year that has ended, opened for one correction on `reopenedOn` only; null when none is. */
+  reopenedYear?: number | null;
+  /** The company day the reopening lasts — ISO date. */
+  reopenedOn?: string | null;
+  /** Sent back by every write; a stale one is refused with E00409. */
   version?: number;
 }

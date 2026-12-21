@@ -25,11 +25,11 @@ export const BackToAttendance: FC = () => {
     return subscribeToTrail(update);
   }, []);
   if (!shown || !onTab) return null;
-  // Above the profile's header, closer to it than the page's own top: the header keeps its own air.
+  // A row of its own above the profile's header, never pulled into it.
   return (
     <BackLink
       parent={{ href: "/attendance", label: t("page.title") }}
-      className="-mt-2 -mb-2 leading-4.5 text-secondary"
+      className="mb-4 leading-4.5 text-secondary"
     />
   );
 };

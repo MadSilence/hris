@@ -2,8 +2,9 @@
  * Where every card of an org tree stands and how the lines run between them.
  *
  * Reports who manage somebody stand side by side under their manager; reports who manage nobody stand in one column
- * under them, hung off a spine. When a manager has both, the column closes the row. Every line turns with a rounded
- * corner, the fork under a manager included, so no line has a sharp corner anywhere.
+ * under them, hung off a spine. When a manager has both, the column closes the row. A line from a manager to their row
+ * leaves the fold button in one soft sweep and turns down to its card with a rounded corner; a card right under its
+ * manager gets a straight stem. No line has a sharp corner anywhere.
  */
 
 export type Size = { w: number; h: number };
@@ -29,6 +30,8 @@ export const COLUMN_INDENT = 44;
 export const SPINE_INDENT = 22;
 export const COLUMN_GAP = 12;
 export const CORNER = 16;
+/** The radius of the sweep a line makes as it leaves the manager's card: the whole way down to the fork. */
+export const SWEEP = LEVEL_GAP / 2;
 export const GROUP_GAP = 60;
 export const GROUP_PADDING = 12;
 /** The group's label sits inside its top edge, above the cards. */
@@ -42,15 +45,31 @@ type Sub = {
   rootX: number;
   placed: Placed[];
   /** Points in the subtree's own frame. */
-  lines: { from: string; to: string; points: [number, number][] }[];
+  lines: { from: string; to: string; points: [number, number][]; sweep?: boolean }[];
 };
 
+/** Drops repeated points and the middle of three in a line, so a turn is drawn only where the line turns. */
+function turnsOf(points: [number, number][]): [number, number][] {
+  const out: [number, number][] = [];
+  for (const p of points) {
+    const last = out[out.length - 1];
+    if (last && last[0] === p[0] && last[1] === p[1]) continue;
+    const before = out[out.length - 2];
+    if (before && last && (before[0] - last[0]) * (last[1] - p[1]) === (before[1] - last[1]) * (last[0] - p[0])) {
+      out[out.length - 1] = p;
+      continue;
+    }
+    out.push(p);
+  }
+  return out;
+}
+
 /**
- * A polyline as a path whose every turn is a quarter curve of radius {@link CORNER}, shrunk where a segment is too short
- * to hold it.
+ * A polyline as a path whose every turn is a quarter curve of radius {@link CORNER} — the first `firstRadius` instead —
+ * shrunk where a segment is too short to hold it.
  */
-export function roundedPath(points: [number, number][]): string {
-  const pts = points.filter((p, i) => i === 0 || p[0] !== points[i - 1][0] || p[1] !== points[i - 1][1]);
+export function roundedPath(points: [number, number][], firstRadius: number = CORNER): string {
+  const pts = turnsOf(points);
   if (pts.length === 0) return "";
   const parts = [`M${pts[0][0]} ${pts[0][1]}`];
   for (let i = 1; i < pts.length; i++) {
@@ -66,12 +85,14 @@ export function roundedPath(points: [number, number][]): string {
     // A segment between two turns lends each half of itself; an end segment lends all of itself.
     const inRoom = i === 1 ? inLen : inLen / 2;
     const outRoom = i + 2 === pts.length ? outLen : outLen / 2;
-    const r = Math.min(CORNER, inRoom, outRoom);
+    const r = Math.min(i === 1 ? firstRadius : CORNER, inRoom, outRoom);
     const ax = x - ((x - px) / inLen) * r;
     const ay = y - ((y - py) / inLen) * r;
     const bx = x + ((next[0] - x) / outLen) * r;
     const by = y + ((next[1] - y) / outLen) * r;
-    parts.push(`L${ax} ${ay}`, `Q${x} ${y} ${bx} ${by}`);
+    // No straight bit before a curve that starts where the line does.
+    if (ax !== px || ay !== py) parts.push(`L${ax} ${ay}`);
+    parts.push(`Q${x} ${y} ${bx} ${by}`);
   }
   return parts.join(" ");
 }
@@ -159,13 +180,13 @@ function layoutSubtree(node: LayoutTree, size: (id: string) => Size, collapsed: 
     lines.push(...moved.lines);
     const child = moved.placed[0];
     const ccx = child.x + size(child.id).w / 2;
-    lines.push({ from: node.id, to: child.id, points: [[cx, own.h], [cx, fork], [ccx, fork], [ccx, rowTop]] });
+    lines.push({ from: node.id, to: child.id, points: [[cx, own.h], [cx, fork], [ccx, fork], [ccx, rowTop]], sweep: true });
   }
   if (leaves.length > 0) {
     const left = columnLeft + rowShift;
     const col = column(node.id, leaves, size, left, rowTop, [[cx, own.h], [cx, fork], [left + SPINE_INDENT, fork]]);
     placed.push(...col.placed);
-    lines.push(...col.lines);
+    lines.push(...col.lines.map((line) => ({ ...line, sweep: true })));
   }
 
   return { width: Math.max(own.w, rowWidth + rowShift * 2), rootX, placed, lines };
@@ -193,7 +214,7 @@ export function layoutForest({
   for (const tree of trees) {
     const sub = shift(layoutSubtree(tree, size, collapsed), cursor, 0);
     for (const p of sub.placed) boxes.set(p.id, { x: p.x, y: p.y, ...size(p.id) });
-    for (const l of sub.lines) connectors.push({ from: l.from, to: l.to, d: roundedPath(l.points) });
+    for (const l of sub.lines) connectors.push({ from: l.from, to: l.to, d: roundedPath(l.points, l.sweep ? SWEEP : CORNER) });
     cursor += sub.width + SIBLING_GAP;
   }
 

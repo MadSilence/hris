@@ -7,7 +7,7 @@ import { InlineAlert } from "@/components/desact/alert";
 import type { AutomationCatalog, AutomationDefinition, AutomationEventOption, StepSpec } from "@/models/automations";
 import type { StepFieldsProps } from "../../contracts";
 import { StepReadRows } from "../read/StepReadRows";
-import { FieldStack, PartDivider } from "../parts/parts";
+import { FieldStack, MistNote, PartDivider } from "../parts/parts";
 import { CommonFields } from "./CommonFields";
 import { ApprovalFields, EmailFields, NotifyFields, ReviewFields, SignFields, SurveyFields, TaskFields } from "./PeopleSteps";
 import { AssignFields, PolicyFields } from "./RecordSteps";
@@ -24,17 +24,27 @@ export const eventOf = (definition: AutomationDefinition, catalog: AutomationCat
   return catalog.events.find((e) => e.value === trigger.event) ?? null;
 };
 
+/** A holiday trigger's own fields: the holiday's name and its date. */
+export const HOLIDAY_PLACEHOLDERS = ["holidayName", "holidayDate"] as const;
+
 /**
- * The fields a text may insert: the catalogue's and the trigger event's, once each — and "document", the signed
+ * The fields a text may insert: the catalogue's, the trigger event's and a holiday's, once each — and "document", the signed
  * document, when the automation sends one for signature.
  */
 export const placeholdersOf = (definition: AutomationDefinition, catalog: AutomationCatalog): string[] => [
   ...new Set([
     ...(catalog.placeholders ?? []),
     ...(eventOf(definition, catalog)?.placeholders ?? []),
+    ...(definition.trigger?.type === "PUBLIC_HOLIDAY" ? HOLIDAY_PLACEHOLDERS : []),
     ...(allSteps(definition).some((s) => s.type === "SIGN_DOCUMENT") ? ["document"] : []),
   ]),
 ];
+
+/** The step has nothing to choose, only a day it never comes before. */
+const SetInactiveNote: React.FC = () => {
+  const t = useTranslations("automationsSettings");
+  return <MistNote>{t("setInactive.waits")}</MistNote>;
+};
 
 const OwnFields: React.FC<StepPartProps> = (props) => {
   switch (props.step.type) {
@@ -63,6 +73,8 @@ const OwnFields: React.FC<StepPartProps> = (props) => {
       return <FormStepFields {...props} />;
     case "SEND_SURVEY":
       return <SurveyFields {...props} />;
+    case "SET_INACTIVE":
+      return <SetInactiveNote />;
     default:
       return null;
   }

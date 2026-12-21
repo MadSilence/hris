@@ -101,6 +101,13 @@ export const beyondNormNotice = (
   return lines.length ? { lines } : null;
 };
 
+/**
+ * Where a drag that began on a logged day starts its pick: the moment the pointer reaches another day — for a reader
+ * who may log. Null while it has not moved off the day, so the release opens it.
+ */
+export const dragFromPress = (pressed: string | null, entered: string, canLog: boolean): string | null =>
+  pressed !== null && entered !== pressed && canLog ? pressed : null;
+
 /** Kept days are not written and replaced ones lose their hours first, so only what the write leaves can go past a norm. */
 export const daysTheLogWrites = (days: AttendanceLogDay[], replace: boolean): AttendanceLogDay[] =>
   replace ? days.map((day) => ({ ...day, loggedMinutes: 0 })) : days.filter((day) => day.loggedMinutes === 0);
@@ -181,6 +188,8 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
   const drag = useRef<{ from: string; base: string[] } | null>(null);
   // The last day clicked: a Shift-click picks the range from it.
   const anchor = useRef<string | null>(null);
+  // A logged day pressed while nothing is picked: released where it was, it opens; dragged off it, it picks a range.
+  const press = useRef<string | null>(null);
 
   const workdayStart = log.data?.workdayStartMinutes ?? 540;
   const dayNorm = picked.map((d) => byDate.get(d)?.normMinutes ?? 0).find((m) => m > 0)
@@ -256,9 +265,7 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
       return;
     }
     if (day.loggedMinutes > 0) {
-      setPicked([]);
-      setFace({ kind: "day", date: day.date, adding: false });
-      setError(null);
+      press.current = day.date;
       return;
     }
     if (!canLog || !day.employed) return;
@@ -267,11 +274,25 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
     openForm([day.date]);
   };
   const onDayEnter = (day: AttendanceLogDay) => {
+    const from = dragFromPress(press.current, day.date, canLog);
+    if (from) {
+      press.current = null;
+      anchor.current = from;
+      drag.current = { from, base: [] };
+      openForm(rangeTo(from, day.date).filter((d) => byDate.get(d)?.employed));
+      return;
+    }
     if (!drag.current || !picking) return;
     setPicks([...drag.current.base, ...rangeTo(drag.current.from, day.date)]);
   };
   const onDragEnd = useCallback(() => {
     drag.current = null;
+    const date = press.current;
+    press.current = null;
+    if (!date) return;
+    setPicked([]);
+    setFace({ kind: "day", date, adding: false });
+    setError(null);
   }, []);
 
   /** Time off inside the picked range and not picked: the card says it is left out rather than leave a silent gap. */
@@ -281,7 +302,9 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
     const byName = new Map<string, string[]>();
     for (const day of days) {
       if (day.date < first || day.date > last || !day.onLeave || dates.includes(day.date)) continue;
-      const name = day.leaveName ?? t("grid.timeOff");
+      const name = day.leaveName
+        ? day.paidLeave === false ? t("grid.unpaidLeave", { name: day.leaveName }) : day.leaveName
+        : t("grid.timeOff");
       byName.set(name, [...(byName.get(name) ?? []), day.date]);
     }
     return [...byName.entries()].flatMap(([what, list]) =>
@@ -407,6 +430,7 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
       <LogFace
         dates={picked}
         offDays={pickedDays.some((day) => day.normMinutes === 0)}
+        onTimeOff={pickedDays.length === 1 && Boolean(pickedDays[0].onLeave)}
         presets={presets}
         ranges={ranges}
         onRanges={setRanges}

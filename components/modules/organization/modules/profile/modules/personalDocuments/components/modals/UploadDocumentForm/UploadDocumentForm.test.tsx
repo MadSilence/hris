@@ -158,22 +158,31 @@ describe("UploadDocumentForm", () => {
   it("hides the category picker when the company has none", () => {
     renderForm();
 
-    // The folder remains (visibility is a segmented choice); the category picker is the only conditional one.
+    // The folder remains; the category picker is the only conditional one.
     expect(screen.queryAllByRole("combobox")).toHaveLength(1);
   });
 
-  it("submits the chosen visibility", async () => {
+  it("is visible to the person by default, and the switch hides the files from them", async () => {
     const onSubmitAction = jest.fn();
 
-    renderForm({ onSubmitAction });
+    renderForm({ onSubmitAction, personFirstName: "Reza" });
 
+    const visible = screen.getByRole("switch", { name: "Visible to Reza" });
+    expect(visible).toBeChecked();
     fireEvent.change(screen.getByLabelText(/^files$/i), { target: { files: [file] } });
-    fireEvent.click(screen.getByRole("radio", { name: "Visible" }));
     fireEvent.click(screen.getByRole("button", { name: /^upload$/i }));
-
     await waitFor(() => expect(onSubmitAction).toHaveBeenCalledTimes(1));
-
     expect(onSubmitAction.mock.calls[0][0].visibility).toBe("VISIBLE_TO_EMPLOYEE");
+
+    fireEvent.click(visible);
+    fireEvent.click(screen.getByRole("button", { name: /^upload$/i }));
+    await waitFor(() => expect(onSubmitAction).toHaveBeenCalledTimes(2));
+    expect(onSubmitAction.mock.calls[1][0].visibility).toBe("HR_ONLY");
+  });
+
+  it("has no switch on one's own documents", () => {
+    renderForm();
+    expect(screen.queryByRole("switch")).not.toBeInTheDocument();
   });
 
   it("shows selected file after file input change", () => {
@@ -264,7 +273,7 @@ describe("UploadDocumentForm", () => {
       files: [file],
       folderId: "folder-1",
       categoryId: undefined,
-      visibility: "HR_ONLY",
+      visibility: "VISIBLE_TO_EMPLOYEE",
     });
   });
 
@@ -283,7 +292,7 @@ describe("UploadDocumentForm", () => {
       files: [file],
       folderId: undefined,
       categoryId: undefined,
-      visibility: "HR_ONLY",
+      visibility: "VISIBLE_TO_EMPLOYEE",
     });
   });
 
@@ -302,7 +311,7 @@ describe("UploadDocumentForm", () => {
       files: [file],
       folderId: "folder-1",
       categoryId: "category-1",
-      visibility: "HR_ONLY",
+      visibility: "VISIBLE_TO_EMPLOYEE",
     });
   });
 

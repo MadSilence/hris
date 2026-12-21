@@ -10,7 +10,7 @@ import { Avatar, AvatarFallback } from "@/components/desact/avatar";
 import { Switch } from "@/components/desact/switch";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { chooseDelegateAction } from "@/components/modules/delegations/actions";
-import { DELEGATIONS_QK, useDelegations } from "@/components/modules/delegations/hooks";
+import { DELEGATIONS_QK, useDelegations, useOnLeaveNote } from "@/components/modules/delegations/hooks";
 import { UserPickerField, type PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { DelegationPersonRef, DelegationsDTO } from "@/api/modules/delegations/dto";
@@ -42,6 +42,7 @@ export const DelegatePart: React.FC<{ settings: UserSettingsDTO }> = ({ settings
   const delegations = useDelegations();
   const on = settings.delegateApprovalsOnLeave;
   const data = delegations.data;
+  const onLeave = useOnLeaveNote(on);
 
   const choose = async (user: PickedUser | null) => {
     const before = data;
@@ -89,6 +90,7 @@ export const DelegatePart: React.FC<{ settings: UserSettingsDTO }> = ({ settings
                 onChange={(user) => void choose(user)}
                 placeholder={t("delegate.pick")}
                 allowClear={false}
+                noteFor={onLeave}
               />
             </div>
           </PreferenceRow>

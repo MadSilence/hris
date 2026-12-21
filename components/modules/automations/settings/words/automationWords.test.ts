@@ -205,4 +205,14 @@ describe("the words of an automation", () => {
     expect(words.stepTitle(tell(["u-unknown"]))).toContain("a person");
     expect(words.stepTitle(tell(["u-anna", "u-unknown"]))).not.toContain("Anna Petrova");
   });
+
+  it("says a holiday trigger as the holiday it counts from", () => {
+    expect(nb(words.triggerTitle({ type: "PUBLIC_HOLIDAY", days: 5, direction: "BEFORE" }))).toBe("5 days before a public holiday");
+    expect(words.triggerTitle({ type: "PUBLIC_HOLIDAY", direction: "ON" })).toBe("On a public holiday");
+    expect(words.triggerSubtitle({ type: "PUBLIC_HOLIDAY", days: 5, direction: "BEFORE" })).toBe(
+      "Each person, on the holidays of their own calendar",
+    );
+    const parts = words.sentence({ ...definitionFixture(), trigger: { type: "PUBLIC_HOLIDAY", days: 2, direction: "AFTER" } });
+    expect(nb(parts.map((p) => p.text).join(""))).toContain("2 days have passed since a public holiday");
+  });
 });

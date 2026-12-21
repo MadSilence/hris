@@ -34,3 +34,14 @@ export const lengthOf = (t: LeaveT, value: number, unit: LeaveUnit, sign: "" | "
 /** A signed change: "+25 days", "−5 days". */
 export const signedLengthOf = (t: LeaveT, value: number, unit: LeaveUnit) =>
   lengthOf(t, value, unit, value < 0 ? "−" : "+");
+
+/** What several requests took together: days and hours are never added to each other, "12 days · 6 hours". */
+export const takenWords = (t: LeaveT, taken: { amount: number; inHours: boolean }[]): string => {
+  const sum = (inHours: boolean) => taken.filter((r) => r.inHours === inHours).reduce((s, r) => s + r.amount, 0);
+  const hours = sum(true);
+  const days = sum(false);
+  return [
+    ...(days > 0 || hours === 0 ? [lengthOf(t, days, "days")] : []),
+    ...(hours > 0 ? [lengthOf(t, hours, "hours")] : []),
+  ].join(" · ");
+};

@@ -69,6 +69,9 @@ export interface CompanyCalendarAbsence {
    */
   startPart?: TimeOffDayPart;
   endPart?: TimeOffDayPart;
+  /** The hours of leave taken by the hour. */
+  fromHour?: number | null;
+  toHour?: number | null;
 }
 
 /**

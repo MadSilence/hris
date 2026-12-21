@@ -55,7 +55,7 @@ export const AgreeBar: React.FC<{
 
   return (
     // Always at the foot of the viewport.
-    <div className="sticky bottom-6 z-20 mt-auto">
+    <div className="sticky bottom-7 z-20 mt-auto">
       {state === "agreed" ? (
         <p role="status" className="flex h-[60px] items-center gap-2 rounded-card bg-card px-5 text-body text-secondary">
           <Icon icon={CheckmarkCircle02Icon} size="md" className="text-status-approved-icon" />

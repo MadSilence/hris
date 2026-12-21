@@ -15,12 +15,15 @@ export type CompanyCalendarPeopleQuery = {
   filters?: FilterDTO[];
   /** One group of a grouped board. `id: null` is the "no value" group. */
   group?: { by: CompanyCalendarGrouping; id: string | null } | null;
+  /** Only the people on approved leave that day (ISO). */
+  offOn?: string | null;
 };
 
 export type CompanyCalendarGroupsQuery = {
   q?: string;
   filters?: FilterDTO[];
   groupBy: CompanyCalendarGrouping;
+  offOn?: string | null;
 };
 
 export type CompanyCalendarMarksQuery = {
@@ -43,14 +46,20 @@ export class CompanyCalendarService {
       filters: params.filters?.length ? params.filters : null,
       groupBy: params.group?.by ?? null,
       groupId: params.group?.id ?? null,
+      offOn: params.offOn ?? null,
     });
   }
 
   /** The count beside a saved view, inside the reader's own calendar scope. */
-  public async count(params: { q?: string | null; filters?: FilterDTO[] | null }): Promise<number> {
+  public async count(params: {
+    q?: string | null;
+    filters?: FilterDTO[] | null;
+    offOn?: string | null;
+  }): Promise<number> {
     const res = await internalApiClient.post<{ total: number }>("/calendar/company/people/count", {
       q: params.q ?? null,
       filters: params.filters?.length ? params.filters : null,
+      offOn: params.offOn ?? null,
     });
     return res.total;
   }
@@ -61,6 +70,7 @@ export class CompanyCalendarService {
       q: params.q ?? null,
       filters: params.filters?.length ? params.filters : null,
       groupBy: params.groupBy,
+      offOn: params.offOn ?? null,
     });
   }
 

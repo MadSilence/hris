@@ -27,11 +27,13 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/desact/dropdown-menu";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
+import { formatTime } from "@/lib/date";
 import type { AnswerBlock, AnswerPerson, AttachedFile, ChatMessage, DraftChannel } from "../model/types";
 import type { DataBlock, Place } from "../model/blocks";
 import { FileChip } from "../field/AiField";
 import { AgentDraftCard } from "./AgentDraftCard";
 import { FormDraftCard } from "./FormDraftCard";
+import { TemplateDraftCard } from "./TemplateDraftCard";
 import { Markdown, plainOfMarkdown } from "./Markdown";
 import {
   ActionCard,
@@ -50,10 +52,8 @@ const HelpArticleDialog = dynamic(() => import("./HelpArticleDialog").then((m) =
 const initialsOf = (name: string) =>
   name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join("") || "?";
 
-const hhmm = () => {
-  const d = new Date();
-  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-};
+/** The moment, as the product writes a time — kept as text on the block, so it is written when it happens. */
+const hhmm = () => formatTime(new Date());
 
 /** The person's message: a bubble on the right, its files above the text. */
 export const MeBubble: React.FC<{ text: string; files?: AttachedFile[] }> = ({ text, files }) => (
@@ -391,6 +391,8 @@ export const NoddoMessage: React.FC<NoddoMessageProps> = ({ message, onBlockChan
               );
             case "formDraft":
               return <FormDraftCard key={i} block={block} onChange={(next) => onBlockChange(i, next)} onNavigate={onNavigate} />;
+            case "templateDraft":
+              return <TemplateDraftCard key={i} block={block} onChange={(next) => onBlockChange(i, next)} onNavigate={onNavigate} />;
             case "noAccess":
               return <QuietLine key={i} icon={SquareLock02Icon} text={block.text} />;
             case "cannotDo":

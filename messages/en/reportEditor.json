@@ -81,6 +81,7 @@
     "ATTENDANCE": "Attendance",
     "LIFECYCLE": "Lifecycle",
     "PAY": "Pay",
+    "HOLIDAYS": "Public holidays",
     "YOUR_FIELDS": "Your fields",
     "WHERE": "Where",
     "JOB": "Job",
@@ -103,6 +104,9 @@
     "absence_days": "Absence days",
     "absence_hours": "Absence hours",
     "absence_rate": "Absence rate",
+    "paid_days": "Paid absence days",
+    "unpaid_days": "Unpaid absence days",
+    "unpaid_hours": "Unpaid absence hours",
     "sick_days": "Sick days",
     "sick_spells": "Sick leave spells",
     "open_balance": "Unused leave",
@@ -120,7 +124,10 @@
     "median_monthly_salary": "Median salary",
     "salary_changes": "Pay raises",
     "people_raised": "People given a raise",
-    "pay_gap": "Pay gap, women and men"
+    "pay_gap": "Pay gap, women and men",
+    "holiday_days": "Holiday days",
+    "holiday_days_off": "Days off",
+    "holiday_half_days": "Half days"
   },
   "aggregates": {
     "avg": "Average",
@@ -142,7 +149,10 @@
     "reviews_shared": "Reviews shared",
     "avg_hourly_rate": "Hourly rate, average",
     "avg_raise_percent": "Raise, average",
-    "max_days_overdue": "Oldest"
+    "max_days_overdue": "Oldest",
+    "holiday_days": "Holidays, days",
+    "holiday_days_off": "Days off",
+    "holiday_half_days": "Half days"
   },
   "periodColumn": "Date",
   "fields": {
@@ -161,7 +171,16 @@
     "gender": "Gender",
     "eachPerson": "Each person",
     "reasonForLeaving": "Reason for leaving",
-    "whoDoesIt": "Who does it"
+    "whoDoesIt": "Who does it",
+    "holidayCalendar": "Calendar",
+    "region": "Region",
+    "year": "Year",
+    "holidayDate": "Date",
+    "officialDate": "Official date",
+    "holiday": "Holiday",
+    "halfDay": "Half day",
+    "holidayType": "Type",
+    "holidayOrigin": "Origin"
   },
   "time": {
     "MONTH": "Month",
@@ -206,6 +225,7 @@
   "sentence": {
     "empty": "Show <gap>what to count</gap>.",
     "full": "Show <m>{what}</m>{split, select, none {} other { by <m>{split}</m>}}{then, select, none {} other {, then by <m>{then}</m>}} for <m>{people}</m>, <m>{when}</m>{compare, select, none {} other {, compared with <m>{compare}</m>}}.",
+    "calendars": "Show <m>{what}</m>{split, select, none {} other { by <m>{split}</m>}}{then, select, none {} other {, then by <m>{then}</m>}} across <m>every calendar</m>.",
     "everyone": "everyone",
     "somePeople": "some people",
     "today": "today",

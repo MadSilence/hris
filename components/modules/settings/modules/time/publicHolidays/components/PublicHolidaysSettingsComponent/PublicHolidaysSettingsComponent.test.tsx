@@ -7,6 +7,7 @@ import {
   PublicHolidayCalendarWeekendSubstitution,
 } from "@/api/modules/publicHolidays/calendars/dto";
 import type { PublicHolidayCalendar } from "@/models/publicHolidays/calendar";
+import { showError } from "@/lib/errors/errorToast";
 
 jest.mock("next/navigation", () => ({
   useRouter: () => ({ push: jest.fn() }),
@@ -24,10 +25,13 @@ jest.mock(
   () => ({ HolidayCalendarBindingSection: () => null }),
 );
 
-// The row menu is offered only to MANAGE holders; access comes from a query these tests do not set up.
+// Access comes from a query these tests do not set up: MANAGE adds Delete to the row menu.
+const mockRights = { manage: true };
 jest.mock(
-  "@/components/modules/settings/modules/time/publicHolidays/hooks/useCanManagePublicHolidayCalendars",
-  () => ({ useCanManagePublicHolidayCalendars: () => true }),
+  "@/components/modules/settings/modules/time/publicHolidays/hooks/useCanDeletePublicHolidayCalendars",
+  () => ({
+    useCanDeletePublicHolidayCalendars: () => mockRights.manage,
+  }),
 );
 // The delete dialog's counts are fetched when it opens; the menu does not depend on them.
 jest.mock(
@@ -44,35 +48,27 @@ const mutations = {
   deactivate: jest.fn(),
 };
 
-const mutation = (mutateAsync: jest.Mock) => ({
-  mutateAsync,
+const mutation = (mutate: jest.Mock) => ({
+  mutate,
   isPending: false,
   isError: false,
 });
+
+jest.mock("@/lib/errors/errorToast", () => ({ showError: jest.fn() }));
 
 jest.mock(
   "@/components/modules/settings/modules/time/publicHolidays/hooks/useDuplicatePublicHolidayCalendar",
   () => ({ useDuplicatePublicHolidayCalendar: () => mutation(mutations.duplicate) }),
 );
 jest.mock(
-  "@/components/modules/settings/modules/time/publicHolidays/hooks/useArchivePublicHolidayCalendar",
-  () => ({ useArchivePublicHolidayCalendar: () => mutation(mutations.archive) }),
-);
-jest.mock(
-  "@/components/modules/settings/modules/time/publicHolidays/hooks/useRestorePublicHolidayCalendar",
-  () => ({ useRestorePublicHolidayCalendar: () => mutation(mutations.restore) }),
-);
-jest.mock(
-  "@/components/modules/settings/modules/time/publicHolidays/hooks/useDeletePublicHolidayCalendar",
-  () => ({ useDeletePublicHolidayCalendar: () => mutation(mutations.remove) }),
-);
-jest.mock(
-  "@/components/modules/settings/modules/time/publicHolidays/hooks/useActivatePublicHolidayCalendar",
-  () => ({ useActivatePublicHolidayCalendar: () => mutation(mutations.activate) }),
-);
-jest.mock(
-  "@/components/modules/settings/modules/time/publicHolidays/hooks/useDeactivatePublicHolidayCalendar",
-  () => ({ useDeactivatePublicHolidayCalendar: () => mutation(mutations.deactivate) }),
+  "@/components/modules/settings/modules/time/publicHolidays/hooks/useCalendarStatusMutations",
+  () => ({
+    useArchivePublicHolidayCalendar: () => mutation(mutations.archive),
+    useRestorePublicHolidayCalendar: () => mutation(mutations.restore),
+    useDeletePublicHolidayCalendar: () => mutation(mutations.remove),
+    useActivatePublicHolidayCalendar: () => mutation(mutations.activate),
+    useDeactivatePublicHolidayCalendar: () => mutation(mutations.deactivate),
+  }),
 );
 
 const calendar = (overrides: Partial<PublicHolidayCalendar> = {}): PublicHolidayCalendar => ({
@@ -83,7 +79,6 @@ const calendar = (overrides: Partial<PublicHolidayCalendar> = {}): PublicHoliday
   sourceExternalId: null,
   sourceCountryCode: "DE",
   sourceRegionCode: null,
-  sourceLocale: null,
   weekendSubstitution: PublicHolidayCalendarWeekendSubstitution.None,
   autoFillEnabled: true,
   archivedAt: null,
@@ -103,6 +98,7 @@ const openRowMenu = async (name: string) => {
 describe("PublicHolidaysSettingsComponent — activating and deactivating", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockRights.manage = true;
   });
 
   it("offers Deactivate for an active calendar", async () => {
@@ -139,7 +135,25 @@ describe("PublicHolidaysSettingsComponent — activating and deactivating", () =
     const user = await openRowMenu("Germany");
     await user.click(screen.getByRole("menuitem", { name: "Activate" }));
 
-    expect(mutations.activate).toHaveBeenCalledWith({ id: "cal-1" });
+    expect(mutations.activate).toHaveBeenCalledWith({ id: "cal-1" }, expect.anything());
+  });
+
+  it("puts a refused activation on the card — the menu that asked has closed", async () => {
+    const refusal = new Error("The calendar is archived");
+    mutations.activate.mockImplementation((_payload, options: { onError?: (error: Error) => void }) => {
+      options.onError?.(refusal);
+    });
+    render(
+      <PublicHolidaysSettingsComponent
+        calendars={[calendar({ status: PublicHolidayCalendarStatus.Inactive })]}
+        isLoading={false}
+      />,
+    );
+
+    const user = await openRowMenu("Germany");
+    await user.click(screen.getByRole("menuitem", { name: "Activate" }));
+
+    expect(showError).toHaveBeenCalledWith(refusal);
   });
 
   it("asks before deactivating, then deactivates", async () => {
@@ -154,7 +168,7 @@ describe("PublicHolidaysSettingsComponent — activating and deactivating", () =
 
     await user.click(screen.getByRole("button", { name: "Deactivate" }));
 
-    expect(mutations.deactivate).toHaveBeenCalledWith({ id: "cal-1" });
+    expect(mutations.deactivate).toHaveBeenCalledWith({ id: "cal-1" }, expect.anything());
   });
 
   it("shows neither on an archived calendar — it has to be unarchived first", async () => {
@@ -172,5 +186,30 @@ describe("PublicHolidaysSettingsComponent — activating and deactivating", () =
     expect(screen.getByRole("menuitem", { name: "Unarchive" })).toBeInTheDocument();
     expect(screen.queryByRole("menuitem", { name: "Activate" })).not.toBeInTheDocument();
     expect(screen.queryByRole("menuitem", { name: "Deactivate" })).not.toBeInTheDocument();
+  });
+});
+
+describe("PublicHolidaysSettingsComponent — rights", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockRights.manage = true;
+  });
+
+  it("offers Delete of a calendar to a MANAGE holder", async () => {
+    render(<PublicHolidaysSettingsComponent calendars={[calendar()]} isLoading={false} />);
+
+    await openRowMenu("Germany");
+
+    expect(screen.getByRole("menuitem", { name: "Delete" })).toBeInTheDocument();
+  });
+
+  it("keeps Delete from an editor who may not manage — the rest of the menu stays", async () => {
+    mockRights.manage = false;
+    render(<PublicHolidaysSettingsComponent calendars={[calendar()]} isLoading={false} />);
+
+    await openRowMenu("Germany");
+
+    expect(screen.getByRole("menuitem", { name: "Archive" })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Delete" })).not.toBeInTheDocument();
   });
 });

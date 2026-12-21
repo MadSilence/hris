@@ -63,13 +63,20 @@ export const JoinerShell: React.FC<{
   personName?: string | null;
   /** The handbook page is read on white; every other state on the page grey. */
   surface?: "page" | "card";
+  /** The company in the window's corner rather than over the column: a page with nothing of the joiner's on it. */
+  corner?: boolean;
   children: React.ReactNode;
-}> = ({ companyName, logoUrl, personName, surface = "page", children }) => {
+}> = ({ companyName, logoUrl, personName, surface = "page", corner, children }) => {
   const t = useTranslations("joiner");
   const name = companyName ?? "";
   return (
     <div className={cn("flex min-h-screen w-full flex-col", surface === "card" ? "bg-card" : "bg-page")}>
-      <header className="mx-auto flex w-full max-w-[1232px] items-center justify-between gap-4 px-4 pt-4 sm:pt-10">
+      <header
+        className={cn(
+          "flex w-full items-center justify-between gap-4 px-4 pt-4",
+          corner ? "sm:px-10 sm:pt-8" : "mx-auto max-w-[1232px] sm:pt-10",
+        )}
+      >
         <span className="flex min-w-0 items-center gap-3">
           {(name || logoUrl) && <CompanyMark name={name} logoUrl={logoUrl} />}
           <span className="truncate font-heading text-section-title text-primary">{name}</span>

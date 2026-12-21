@@ -39,3 +39,19 @@ describe("the Import & export entry", () => {
     expect(pages.map((page) => page.href)).toContain("/settings/general/import");
   });
 });
+
+const holidaysItem = settingsGroups.flatMap((group) => group.items).find((item) => item.href === "/settings/time/public-holidays")!;
+
+/** The page is for changing calendars; picking one elsewhere needs only VIEW and is not this page. */
+describe("the Public holidays entry", () => {
+  it("is offered to a calendar editor", () => {
+    expect(canSeeSettingsItem(reader({ "ORG.PUBLIC_HOLIDAY_CALENDAR": { VIEW: ["COMPANY"], EDIT: ["COMPANY"] } }), holidaysItem)).toBe(true);
+  });
+
+  it.each<[string, Grants]>([
+    ["a calendar reader", { "ORG.PUBLIC_HOLIDAY_CALENDAR": { VIEW: ["COMPANY"] } }],
+    ["a template reader", { "ORG.PUBLIC_HOLIDAY_TEMPLATE": { VIEW: ["COMPANY"] } }],
+  ])("is not offered to %s", (_who, permissions) => {
+    expect(canSeeSettingsItem(reader(permissions), holidaysItem)).toBe(false);
+  });
+});

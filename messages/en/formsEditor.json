@@ -107,6 +107,7 @@
     "noEarlier": "Add a Yes or no, a choice or a profile field question above this one first.",
     "chip": "Only if “{question}” is {answer}"
   },
+  "sentAlready": "This form was sent before. Your changes reach only new sendings; what was sent or answered stays as it was.",
   "conflict": {
     "title": "Someone else changed this form",
     "body": "Your latest changes here are not saved. Reload to see the form as it is now.",

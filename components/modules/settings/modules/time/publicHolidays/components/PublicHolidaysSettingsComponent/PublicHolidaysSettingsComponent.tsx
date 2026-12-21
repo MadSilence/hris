@@ -1,10 +1,9 @@
 "use client";
 
 import { freeCopyName } from "@/lib/copyName";
-import { useCanManagePublicHolidayCalendars } from "../../hooks/useCanManagePublicHolidayCalendars";
+import { useCanDeletePublicHolidayCalendars } from "../../hooks/useCanDeletePublicHolidayCalendars";
 import { usePublicHolidayCalendarDeleteImpact } from "../../hooks/usePublicHolidayCalendarDeleteImpact";
 import { FC, type ReactNode, useMemo, useRef, useState } from "react";
-import { FormError } from "@/components/feedback/FormError";
 import { FieldError } from "@/components/desact/field-error";
 // A refusal is worded by the dictionary by `code`, not by a sentence written here.
 import { messageForError } from "@/lib/errors/errorMessages";
@@ -16,14 +15,7 @@ import { Icon } from "@/components/desact/icon";
 
 import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/desact/dialog";
+import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -51,12 +43,15 @@ import { PublicHolidayCalendarStatus } from "@/api/modules/publicHolidays/calend
 import { PublicHolidayCalendar } from "@/models/publicHolidays/calendar";
 import { ChoosePublicHolidayTemplateModal } from "@/components/modules/settings/modules/time/publicHolidays/components/modals/ChoosePublicHolidayTemplateModal";
 import { useDuplicatePublicHolidayCalendar } from "@/components/modules/settings/modules/time/publicHolidays/hooks/useDuplicatePublicHolidayCalendar";
-import { useArchivePublicHolidayCalendar } from "@/components/modules/settings/modules/time/publicHolidays/hooks/useArchivePublicHolidayCalendar";
-import { useRestorePublicHolidayCalendar } from "@/components/modules/settings/modules/time/publicHolidays/hooks/useRestorePublicHolidayCalendar";
-import { useDeletePublicHolidayCalendar } from "@/components/modules/settings/modules/time/publicHolidays/hooks/useDeletePublicHolidayCalendar";
-import { useActivatePublicHolidayCalendar } from "@/components/modules/settings/modules/time/publicHolidays/hooks/useActivatePublicHolidayCalendar";
-import { useDeactivatePublicHolidayCalendar } from "@/components/modules/settings/modules/time/publicHolidays/hooks/useDeactivatePublicHolidayCalendar";
-import { StatusBadge, type EntityStatus } from "@/components/ui/StatusBadge";
+import {
+  useActivatePublicHolidayCalendar,
+  useArchivePublicHolidayCalendar,
+  useDeactivatePublicHolidayCalendar,
+  useDeletePublicHolidayCalendar,
+  useRestorePublicHolidayCalendar,
+} from "@/components/modules/settings/modules/time/publicHolidays/hooks/useCalendarStatusMutations";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { calendarStatus } from "@/components/modules/settings/modules/time/publicHolidays/utils";
 import {
   ExportDataModal,
   ExportDataFormValues,
@@ -79,17 +74,6 @@ const COLUMNS: TableColumn[] = [
 type Props = {
   calendars: PublicHolidayCalendar[];
   isLoading: boolean;
-};
-
-const calendarStatus = (status: PublicHolidayCalendarStatus): EntityStatus => {
-  switch (status) {
-    case PublicHolidayCalendarStatus.Active:
-      return "active";
-    case PublicHolidayCalendarStatus.Archived:
-      return "archived";
-    default:
-      return "inactive";
-  }
 };
 
 /** "2025–2027" for a run of years, "2025, 2027" when there is a gap. */
@@ -116,7 +100,7 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
   const tSettings = useTranslations("settings");
   const strong = (chunks: ReactNode) => <strong>{chunks}</strong>;
   const router = useRouter();
-  const canManage = useCanManagePublicHolidayCalendars();
+  const canDelete = useCanDeletePublicHolidayCalendars();
 
   const [isChooseTemplateModalOpen, setIsChooseTemplateModalOpen] = useState(false);
   const [isExportOpen, setIsExportOpen] = useState(false);
@@ -160,7 +144,7 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
   const deactivate = useDeactivatePublicHolidayCalendar();
 
   /** Two views, not one that widens: on shows only archived, off shows everything else. */
-  const visible = useMemo(
+  const calendarsInView = useMemo(
     () =>
       calendars.filter((c) =>
         showArchived
@@ -175,17 +159,17 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
     [calendars],
   );
 
-  const filtered = useMemo(() => {
+  const matchingCalendars = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return visible;
-    return visible.filter((c) =>
+    if (!q) return calendarsInView;
+    return calendarsInView.filter((c) =>
       [c.name, c.sourceCountryCode, c.sourceRegionCode, c.years.join(" ")]
         .filter(Boolean)
         .some((v) => v!.toLowerCase().includes(q)),
     );
-  }, [visible, query]);
+  }, [calendarsInView, query]);
 
-  const hasCalendars = visible.length > 0;
+  const viewHasCalendars = calendarsInView.length > 0;
 
   const openDetail = (id: string) => router.push(`/settings/time/public-holidays/${id}`);
   const handleCreateManually = () => router.push("/settings/time/public-holidays/new");
@@ -196,61 +180,42 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
     setDuplicateTarget(c);
   };
 
-  const confirmDuplicate = async () => {
+  // Each dialog below stays open on a refusal and shows the mutation's error itself.
+  const confirmDuplicate = () => {
     setDuplicateTried(true);
     if (!duplicateTarget || !duplicateName.trim()) return;
-    try {
-      await duplicate.mutateAsync({ id: duplicateTarget.id, name: duplicateName.trim() });
-      setDuplicateTarget(null);
-    } catch {
-    }
+    duplicate.mutate(
+      { id: duplicateTarget.id, name: duplicateName.trim() },
+      { onSuccess: () => setDuplicateTarget(null) },
+    );
   };
 
-  const confirmArchive = async () => {
+  const confirmArchive = () => {
     if (!archiveTarget) return;
-    try {
-      await archive.mutateAsync({ id: archiveTarget.id });
-      setArchiveTarget(null);
-    } catch {
-    }
+    archive.mutate({ id: archiveTarget.id }, { onSuccess: () => setArchiveTarget(null) });
   };
 
-  const confirmRestore = async () => {
+  const confirmRestore = () => {
     if (!restoreTarget) return;
-    try {
-      await restore.mutateAsync({ id: restoreTarget.id });
-      setRestoreTarget(null);
-    } catch {
-    }
+    restore.mutate({ id: restoreTarget.id }, { onSuccess: () => setRestoreTarget(null) });
   };
 
   /**
    * Activating only gives people days, so it does not confirm. Deactivating makes everyone assigned work
    * those days again, so that one gets a dialog saying so.
    */
-  const handleActivate = async (calendar: PublicHolidayCalendar) => {
-    try {
-      await activate.mutateAsync({ id: calendar.id });
-    } catch {
-    }
+  const handleActivate = (calendar: PublicHolidayCalendar) => {
+    activate.mutate({ id: calendar.id }, { onError: showError });
   };
 
-  const confirmDeactivate = async () => {
+  const confirmDeactivate = () => {
     if (!deactivateTarget) return;
-    try {
-      await deactivate.mutateAsync({ id: deactivateTarget.id });
-      setDeactivateTarget(null);
-    } catch {
-    }
+    deactivate.mutate({ id: deactivateTarget.id }, { onSuccess: () => setDeactivateTarget(null) });
   };
 
-  const confirmDelete = async () => {
-    if (!deleteTarget) return;
-    try {
-      await remove.mutateAsync({ id: deleteTarget.id });
-      setDeleteTarget(null);
-    } catch {
-    }
+  const confirmDelete = () => {
+    if (!deleteTarget || deleteImpact.isLoading) return;
+    remove.mutate({ id: deleteTarget.id }, { onSuccess: () => setDeleteTarget(null) });
   };
 
   const addCalendarMenu = (
@@ -279,7 +244,7 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
     </DropdownMenu>
   );
 
-  const fit = useFittedTable(COLUMNS, calendars, [filtered, isLoading]);
+  const fit = useFittedTable(COLUMNS, calendars, [matchingCalendars, isLoading]);
 
   return (
     <>
@@ -301,23 +266,21 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
             search={{ searchIn: "calendars", value: query, onChange: setQuery }}
             archived={{ count: archivedCount, showing: showArchived, onChange: setShowArchived }}
             secondary={
-              canManage ? (
-                <Button type="button"
-                  size="icon"
-                  variant="secondary"
-                  aria-label={t("publicHolidays.list.exportAria")}
-                  onClick={() => setIsExportOpen(true)}
-                >
-                  <Icon icon={Download01Icon} size="sm" />
-                </Button>
-              ) : undefined
+              <Button type="button"
+                size="icon"
+                variant="secondary"
+                aria-label={t("publicHolidays.list.exportAria")}
+                onClick={() => setIsExportOpen(true)}
+              >
+                <Icon icon={Download01Icon} size="sm" />
+              </Button>
             }
-            primary={canManage ? addCalendarMenu : undefined}
+            primary={addCalendarMenu}
           />
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col pb-6">
-          {!isLoading && !hasCalendars ? (
+          {!isLoading && !viewHasCalendars ? (
             <ListEmptyState
               scene="calendar"
               title={t("publicHolidays.list.emptyTitle")}
@@ -341,7 +304,7 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
                 <TableBody>
                   {isLoading ? (
                     <PublicHolidaysSettingsSkeleton />
-                  ) : filtered.length === 0 ? (
+                  ) : matchingCalendars.length === 0 ? (
                     <TableRow className="hover:bg-transparent">
                       <TableCell colSpan={6}>
                         <ListEmptyState
@@ -356,7 +319,7 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
                       </TableCell>
                     </TableRow>
                   ) : (
-                    filtered.map((calendar) => {
+                    matchingCalendars.map((calendar) => {
                       const status = calendarStatus(calendar.status);
                       const isArchived = calendar.status === PublicHolidayCalendarStatus.Archived;
                       const isActive = calendar.status === PublicHolidayCalendarStatus.Active;
@@ -390,7 +353,6 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
                           </TableCell>
                           <TableCell onClick={(e) => e.stopPropagation()}>
                             <div className="flex justify-end">
-                              {canManage ? (
                               <RowActionsMenu label={t("publicHolidays.list.rowActions")}>
                                 <RowAction
                                   icon={<Icon icon={Copy01Icon} size="sm" />}
@@ -430,14 +392,15 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
                                     </RowAction>
                                   </>
                                 )}
-                                <RowActionDestructive
-                                  icon={<Icon icon={Delete02Icon} size="sm" />}
-                                  onClick={() => setDeleteTarget(calendar)}
-                                >
-                                  {tCommon("actions.delete")}
-                                </RowActionDestructive>
+                                {canDelete ? (
+                                  <RowActionDestructive
+                                    icon={<Icon icon={Delete02Icon} size="sm" />}
+                                    onClick={() => setDeleteTarget(calendar)}
+                                  >
+                                    {tCommon("actions.delete")}
+                                  </RowActionDestructive>
+                                ) : null}
                               </RowActionsMenu>
-                              ) : null}
                             </div>
                           </TableCell>
                         </TableRow>
@@ -466,159 +429,109 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
         onConfirmAction={handleExport}
       />
 
-      <Dialog open={!!duplicateTarget} onOpenChange={(v) => !v && setDuplicateTarget(null)}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>{t("publicHolidays.list.duplicate.title")}</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-2 py-2">
-            <RequiredLabel htmlFor="duplicate-calendar-name" required>{t("publicHolidays.list.duplicate.name")}</RequiredLabel>
-            <Input
-              id="duplicate-calendar-name"
-              value={duplicateName}
-              onChange={(e) => setDuplicateName(e.currentTarget.value)}
-              autoFocus
-            />
-            <FieldError>{duplicateTried && !duplicateName.trim() ? tCommon("validation.enterName") : null}</FieldError>
-            <DialogDescription className="text-hint text-tertiary">
-              {t("publicHolidays.list.duplicate.hint", { name: duplicateTarget?.name ?? "" })}
-            </DialogDescription>
-            {duplicate.isError && (
-              <FormError message={duplicate.error ? messageForError(duplicate.error) : null} />
-            )}
-          </div>
-          <DialogFooter>
-            <Button type="button" variant="secondary" onClick={() => setDuplicateTarget(null)} disabled={duplicate.isPending}>
-              {tCommon("actions.cancel")}
-            </Button>
-            <Button type="button" onClick={confirmDuplicate} disabled={duplicate.isPending}>
-              {duplicate.isPending ? t("publicHolidays.list.duplicate.pending") : tCommon("actions.duplicate")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmActionModal
+        isOpen={!!duplicateTarget}
+        title={t("publicHolidays.list.duplicate.title")}
+        description={t("publicHolidays.list.duplicate.hint", { name: dialogName("duplicate", duplicateTarget) })}
+        confirmLabel={tCommon("actions.duplicate")}
+        isLoading={duplicate.isPending}
+        errorMessage={duplicate.error ? messageForError(duplicate.error) : null}
+        onConfirmAction={confirmDuplicate}
+        onCancelAction={() => setDuplicateTarget(null)}
+      >
+        <div className="space-y-2">
+          <RequiredLabel htmlFor="duplicate-calendar-name" required>{t("publicHolidays.list.duplicate.name")}</RequiredLabel>
+          <Input
+            id="duplicate-calendar-name"
+            value={duplicateName}
+            onChange={(e) => setDuplicateName(e.currentTarget.value)}
+            autoFocus
+          />
+          <FieldError>{duplicateTried && !duplicateName.trim() ? tCommon("validation.enterName") : null}</FieldError>
+        </div>
+      </ConfirmActionModal>
 
-      <Dialog open={!!archiveTarget} onOpenChange={(v) => !v && setArchiveTarget(null)}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>{t("publicHolidays.list.archive.title", { name: dialogName("archive", archiveTarget) })}</DialogTitle>
-          </DialogHeader>
-          <div className="py-2 text-body text-secondary">
-            <DialogDescription>{t.rich("publicHolidays.list.archive.body", { b: strong })}</DialogDescription>
-            <FormError message={archive.error ? messageForError(archive.error) : null} className="mt-2" />
-          </div>
-          <DialogFooter>
-            <Button type="button" variant="secondary" onClick={() => setArchiveTarget(null)} disabled={archive.isPending}>
-              {tCommon("actions.cancel")}
-            </Button>
-            <Button type="button" onClick={confirmArchive} disabled={archive.isPending}>
-              {archive.isPending ? t("publicHolidays.list.archive.pending") : tCommon("actions.archive")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmActionModal
+        isOpen={!!archiveTarget}
+        title={t("publicHolidays.list.archive.title", { name: dialogName("archive", archiveTarget) })}
+        description={t.rich("publicHolidays.list.archive.body", { b: strong })}
+        confirmLabel={tCommon("actions.archive")}
+        isLoading={archive.isPending}
+        errorMessage={archive.error ? messageForError(archive.error) : null}
+        onConfirmAction={confirmArchive}
+        onCancelAction={() => setArchiveTarget(null)}
+      />
 
-      <Dialog open={!!restoreTarget} onOpenChange={(v) => !v && setRestoreTarget(null)}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>{t("publicHolidays.list.restore.title", { name: dialogName("restore", restoreTarget) })}</DialogTitle>
-          </DialogHeader>
-          <div className="py-2 text-body text-secondary">
-            <DialogDescription>{t.rich("publicHolidays.list.restore.body", { b: strong })}</DialogDescription>
-            <FormError message={restore.error ? messageForError(restore.error) : null} className="mt-2" />
-          </div>
-          <DialogFooter>
-            <Button type="button" variant="secondary" onClick={() => setRestoreTarget(null)} disabled={restore.isPending}>
-              {tCommon("actions.cancel")}
-            </Button>
-            <Button type="button" onClick={confirmRestore} disabled={restore.isPending}>
-              {restore.isPending ? t("publicHolidays.list.restore.pending") : t("publicHolidays.list.unarchive")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmActionModal
+        isOpen={!!restoreTarget}
+        title={t("publicHolidays.list.restore.title", { name: dialogName("restore", restoreTarget) })}
+        description={t.rich("publicHolidays.list.restore.body", { b: strong })}
+        confirmLabel={t("publicHolidays.list.unarchive")}
+        isLoading={restore.isPending}
+        errorMessage={restore.error ? messageForError(restore.error) : null}
+        onConfirmAction={confirmRestore}
+        onCancelAction={() => setRestoreTarget(null)}
+      />
 
-      <Dialog open={!!deactivateTarget} onOpenChange={(v) => !v && setDeactivateTarget(null)}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>{t("publicHolidays.list.deactivateDialog.title", { name: dialogName("deactivate", deactivateTarget) })}</DialogTitle>
-          </DialogHeader>
-          <div className="py-2 text-body text-secondary">
-            <DialogDescription>{t("publicHolidays.list.deactivateDialog.body")}</DialogDescription>
-            {deactivate.isError && (
-              <FormError message={deactivate.error ? messageForError(deactivate.error) : null} className="mt-2" />
-            )}
-          </div>
-          <DialogFooter>
-            <Button type="button"
-              variant="secondary"
-              onClick={() => setDeactivateTarget(null)}
-              disabled={deactivate.isPending}
-            >
-              {tCommon("actions.cancel")}
-            </Button>
-            <Button type="button" onClick={confirmDeactivate} disabled={deactivate.isPending}>
-              {deactivate.isPending ? t("publicHolidays.list.deactivateDialog.pending") : t("publicHolidays.list.deactivate")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmActionModal
+        isOpen={!!deactivateTarget}
+        title={t("publicHolidays.list.deactivateDialog.title", { name: dialogName("deactivate", deactivateTarget) })}
+        description={t("publicHolidays.list.deactivateDialog.body")}
+        confirmLabel={t("publicHolidays.list.deactivate")}
+        isLoading={deactivate.isPending}
+        errorMessage={deactivate.error ? messageForError(deactivate.error) : null}
+        onConfirmAction={confirmDeactivate}
+        onCancelAction={() => setDeactivateTarget(null)}
+      />
 
-      <Dialog open={!!deleteTarget} onOpenChange={(v) => !v && setDeleteTarget(null)}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>{t("publicHolidays.list.delete.title", { name: dialogName("delete", deleteTarget) })}</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-2 py-2 text-body text-secondary">
-            <DialogDescription>
-              {t("publicHolidays.list.delete.body")}
-            </DialogDescription>
-            {deleteImpact.isLoading ? (
-              <p className="m-0 text-tertiary">{t("publicHolidays.list.delete.checking")}</p>
-            ) : deleteImpact.isError ? (
-              <p className="m-0 text-tertiary">
-                {t("publicHolidays.list.delete.checkFailed")}
-              </p>
-            ) : deleteImpact.data ? (
-              <ul className="m-0 list-disc space-y-1 pl-5">
+      <ConfirmActionModal
+        isOpen={!!deleteTarget}
+        title={t("publicHolidays.list.delete.title", { name: dialogName("delete", deleteTarget) })}
+        description={t("publicHolidays.list.delete.body")}
+        confirmLabel={tCommon("actions.delete")}
+        destructive
+        isLoading={remove.isPending}
+        errorMessage={remove.error ? messageForError(remove.error) : null}
+        onConfirmAction={confirmDelete}
+        onCancelAction={() => setDeleteTarget(null)}
+      >
+        <div className="text-body text-secondary">
+          {deleteImpact.isLoading ? (
+            <p className="m-0 text-tertiary">{t("publicHolidays.list.delete.checking")}</p>
+          ) : deleteImpact.isError ? (
+            <p className="m-0 text-tertiary">
+              {t("publicHolidays.list.delete.checkFailed")}
+            </p>
+          ) : deleteImpact.data ? (
+            <ul className="m-0 list-disc space-y-1 pl-5">
+              <li>
+                {t("publicHolidays.list.delete.people", { count: deleteImpact.data.peopleAssigned })}
+              </li>
+              <li>
+                {t("publicHolidays.list.delete.days", { count: deleteImpact.data.holidayDays })}
+              </li>
+              {deleteImpact.data.feedLinks > 0 ? (
                 <li>
-                  {t("publicHolidays.list.delete.people", { count: deleteImpact.data.peopleAssigned })}
+                  {t("publicHolidays.list.delete.links", { count: deleteImpact.data.feedLinks })}
                 </li>
+              ) : null}
+              {deleteImpact.data.assignmentRuleCount > 0 ? (
                 <li>
-                  {t("publicHolidays.list.delete.days", { count: deleteImpact.data.holidayDays })}
+                  {tSettings("shared.assignmentRules.removed", { count: deleteImpact.data.assignmentRuleCount })}
                 </li>
-                {deleteImpact.data.feedLinks > 0 ? (
-                  <li>
-                    {t("publicHolidays.list.delete.links", { count: deleteImpact.data.feedLinks })}
-                  </li>
-                ) : null}
-                {deleteImpact.data.assignmentRuleCount > 0 ? (
-                  <li>
-                    {tSettings("shared.assignmentRules.removed", { count: deleteImpact.data.assignmentRuleCount })}
-                  </li>
-                ) : null}
-                {(deleteImpact.data.automations?.length ?? 0) > 0 ? (
-                  <li>
-                    {tSettings("shared.assignmentRules.flowsPaused", {
-                      count: deleteImpact.data.automations.length,
-                      names: deleteImpact.data.automations.join(", "),
-                    })}
-                  </li>
-                ) : null}
-              </ul>
-            ) : null}
-            <FormError message={remove.error ? messageForError(remove.error) : null} className="mt-2" />
-          </div>
-          <DialogFooter>
-            <Button type="button" variant="secondary" onClick={() => setDeleteTarget(null)} disabled={remove.isPending}>
-              {tCommon("actions.cancel")}
-            </Button>
-            <Button type="button" variant="destructive" onClick={confirmDelete} disabled={remove.isPending || deleteImpact.isLoading}>
-              {remove.isPending ? tCommon("actions.deleting") : tCommon("actions.delete")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+              ) : null}
+              {(deleteImpact.data.automations?.length ?? 0) > 0 ? (
+                <li>
+                  {tSettings("shared.assignmentRules.flowsPaused", {
+                    count: deleteImpact.data.automations.length,
+                    names: deleteImpact.data.automations.join(", "),
+                  })}
+                </li>
+              ) : null}
+            </ul>
+          ) : null}
+        </div>
+      </ConfirmActionModal>
     </>
   );
 };

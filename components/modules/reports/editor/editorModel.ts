@@ -75,9 +75,18 @@ const rel = (relative: ReportRelativeDate, offset?: string): DateRef => ({
 });
 const fixed = (date: string): DateRef => ({ date });
 
+/**
+ * Public holidays are counted over calendars, not people: every day the calendars hold, with no population to pick, no
+ * day to read them on and nothing to compare with. The engine refuses all three.
+ */
+export const aboutCalendars = (measure: MeasureChoice | null | undefined): boolean => measure?.dataset === "PUBLIC_HOLIDAYS";
+
 /** Things that happen (hires) and a module's numbers (days absent) are counted over a period, never on one day. */
 export const needsPeriod = (measure: MeasureChoice | null, facts: MeasureFacts | null): boolean =>
-  Boolean(measure && (measure.dataset !== "PEOPLE" || facts?.kind === "FLOW"));
+  Boolean(measure && !aboutCalendars(measure) && (measure.dataset !== "PEOPLE" || facts?.kind === "FLOW"));
+
+/** Whether the settings read over a period: a calendar's days never are. */
+export const overPeriod = (settings: EditorSettings): boolean => !aboutCalendars(settings.measure) && settings.when.kind === "PERIOD";
 
 const DAY_MS = 86_400_000;
 
@@ -144,7 +153,7 @@ export const chartsThatFit = (settings: EditorSettings, facts: MeasureFacts | nu
   const field = settings.split?.kind === "FIELD" ? settings.split : null;
   if (field?.field === "sys:person") return ["TABLE"];
   const rate = facts?.percent ?? false;
-  if (settings.when.kind === "PERIOD") return field ? ["MULTI_LINE", "HEAT_MAP", "TABLE"] : ["LINE", "COLUMNS", "NUMBER"];
+  if (overPeriod(settings)) return field ? ["MULTI_LINE", "HEAT_MAP", "TABLE"] : ["LINE", "COLUMNS", "NUMBER"];
   if (!field) return ["NUMBER"];
   if (settings.thenBy) return rate ? ["HEAT_MAP", "TABLE"] : ["STACKED_BARS", "HEAT_MAP", "TABLE"];
   return rate ? ["BARS", "COLUMNS", "NUMBER"] : ["BARS", "COLUMNS", "DONUT", "NUMBER"];
@@ -167,16 +176,19 @@ export const toDefinition = (
   facts: MeasureFacts | null,
   base?: ReportDefinition | null,
 ): ReportDefinition | null => {
-  const population = {
-    filters: settings.people.some && settings.people.filters.length > 0 ? settings.people.filters : null,
-    includeInactive: settings.people.includeInactive || null,
-  };
+  const calendars = aboutCalendars(settings.measure);
+  const population = calendars
+    ? null
+    : {
+        filters: settings.people.some && settings.people.filters.length > 0 ? settings.people.filters : null,
+        includeInactive: settings.people.includeInactive || null,
+      };
   if (!settings.measure) {
     if (base?.shape === "TABLE" || (base?.shape as string | undefined) === "CHANGES") return { ...base, population };
     return null;
   }
 
-  const period = settings.when.kind === "PERIOD" || needsPeriod(settings.measure, facts);
+  const period = overPeriod(settings) || needsPeriod(settings.measure, facts);
   const chart = chartOf(settings, facts, base);
   // Number picked is the number alone with its comparison: a split would draw its parts under it.
   const fieldSplit = settings.split?.kind === "FIELD" && !(chart === "NUMBER" && !period) ? settings.split : null;
@@ -186,7 +198,9 @@ export const toDefinition = (
 
   const compareTo = compareOf(settings.compare);
   let time: ReportTime;
-  if (period) {
+  if (calendars) {
+    time = { mode: "LIVE" };
+  } else if (period) {
     const step: ReportStep = settings.split?.kind === "TIME" ? settings.split.step : autoStep(settings.when);
     const range: ReportRange = { ...rangeOf(settings.when), step };
     time = { mode: "RANGE", range, ...(compareTo ? { compareTo } : {}) };
@@ -326,6 +340,7 @@ export const resolveDay = (preset: DayPreset, date: string, today: string): stri
 /** Whether the settings are ready to run: something to count, and the dates a choice needs. */
 export const isComplete = (settings: EditorSettings): boolean => {
   if (!settings.measure) return false;
+  if (aboutCalendars(settings.measure)) return true;
   if (settings.when.kind === "PERIOD" && settings.when.period === "RANGE" && !settings.when.range) return false;
   if (settings.when.kind === "DAY" && settings.when.day === "DATE" && !settings.when.date) return false;
   return true;

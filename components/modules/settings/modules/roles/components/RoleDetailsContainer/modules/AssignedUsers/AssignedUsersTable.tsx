@@ -16,6 +16,7 @@ export interface AssignedUsersTableProps {
   roleId: string;
   roleName?: string;
   isDefaultRole?: boolean;
+  isManagerRole?: boolean;
   isSystemOwnerRole?: boolean;
   isArchived?: boolean;
   rows: UsersSearchItemDTO[] | undefined;
@@ -33,6 +34,7 @@ export default function AssignedUsersTable({
   roleId,
   roleName,
   isDefaultRole = false,
+  isManagerRole = false,
   isSystemOwnerRole = false,
   isArchived = false,
   rows = [],
@@ -66,7 +68,13 @@ export default function AssignedUsersTable({
           <AssignedUsersTableHeader
             query={query}
             onQueryChange={onQueryChange}
-            cannotAssignReason={isArchived ? t("roles.assigned.archivedCannotAssign") : undefined}
+            cannotAssignReason={
+              isArchived
+                ? t("roles.assigned.archivedCannotAssign")
+                : isManagerRole
+                  ? t("roles.assign.lockManager")
+                  : undefined
+            }
             onAssignClick={() => setAssignOpen(true)}
             onExportClick={() => setExportOpen(true)}
             showHistory={showHistory}
@@ -85,7 +93,8 @@ export default function AssignedUsersTable({
               isLoadingMore={isLoadingMore}
               onLoadMore={onLoadMore}
               onRemoveUser={onRemoveUser}
-              disableRemove={isDefaultRole}
+              disableRemove={isDefaultRole || isManagerRole}
+              disableRemoveReason={isManagerRole ? t("roles.assign.lockManager") : undefined}
               isSystemOwnerRole={isSystemOwnerRole}
               emptyText={
                 isArchived

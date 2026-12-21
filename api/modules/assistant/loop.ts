@@ -17,6 +17,7 @@ import type { ProposalEdit } from "@/api/modules/proposals/dto";
 import type { AgentCard } from "@/api/modules/operations/propose/draftAgent";
 import type { FlowDraftCard } from "@/api/modules/operations/propose/draftAutomation";
 import { formDraftOf, type FormDraftCard } from "@/api/modules/operations/propose/draftForm";
+import { templateDraftOf, type TemplateDraftCard } from "@/api/modules/operations/propose/draftTemplate";
 import type { DataBlock } from "@/components/modules/assistant/model/blocks";
 import { withTurn } from "./turnScope";
 import { replayable, withoutThinking } from "./history";
@@ -56,6 +57,8 @@ export type ChatEvent =
   | { type: "agent"; agent: AgentCard }
   /** A drafted form: saved only from the form editor the card opens. */
   | { type: "formDraft"; form: FormDraftCard }
+  /** A drafted Lifecycle template: created only when the card opens it in the template editor. */
+  | { type: "templateDraft"; template: TemplateDraftCard }
   | { type: "stopped"; reason: StopReason }
   | { type: "refused"; code: string; params?: string[] }
   | { type: "failed"; requestId?: string }
@@ -357,6 +360,11 @@ export const runTurn = async (input: TurnInput, emit: Emit, signal: AbortSignal)
           if (form) {
             proposals++;
             emit({ type: "formDraft", form });
+          }
+          const template = templateDraftOf(value);
+          if (template) {
+            proposals++;
+            emit({ type: "templateDraft", template });
           }
           const proposal = proposalIn(value);
           if (proposal) {

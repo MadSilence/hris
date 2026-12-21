@@ -7,7 +7,7 @@ import * as yup from "yup";
 
 import { Button } from "@/components/desact/button";
 import { Checkbox } from "@/components/desact/checkbox";
-import { DialogFooter } from "@/components/desact/dialog";
+import { DialogCancel, DialogFooter } from "@/components/desact/dialog";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
 import { FormError } from "@/components/feedback/FormError";
@@ -349,14 +349,14 @@ export const CreateOfficeForm: FC<CreateOfficeFormProps> = ({
       <FormError message={errorMessage} className="mx-6 mb-4"/>
 
       <DialogFooter className="border-t border-divider bg-card px-6 py-4">
-        <Button
+        <DialogCancel
           type="button"
           variant="secondary"
           disabled={isLoading}
           onClick={onCancelAction}
         >
           {tCommon("actions.cancel")}
-        </Button>
+        </DialogCancel>
 
         <Button type="submit" disabled={isLoading}>
           {tCommon("actions.add")}

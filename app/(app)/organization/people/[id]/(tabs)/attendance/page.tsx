@@ -15,8 +15,7 @@ export default function AttendanceTabPage() {
 
   return (
     <ProfileCapabilityGate userId={userId} resource="PEOPLE.ATTENDANCE">
-      {/* The tab scrolls here rather than on the page, which the profile shell clips. */}
-      <div className="h-full w-full overflow-y-auto pb-2">
+      <div className="w-full pb-2">
         <PersonAttendanceTab userId={userId} initialDay={day} openLog={openLog}/>
       </div>
     </ProfileCapabilityGate>

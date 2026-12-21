@@ -1,7 +1,6 @@
 "use client";
 
 import { FC, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Add01Icon, Copy01Icon, Delete02Icon, Download01Icon, DragDropVerticalIcon, PencilEdit02Icon, SquareLock02Icon, Tick02Icon, UnfoldLessIcon, UnfoldMoreIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
@@ -435,15 +434,6 @@ export const AttributeGroupsComponent: FC<AttributeGroupsComponentProps> = ({
               {allOpen ? t("collapseAll") : t("expandAll")}
             </Button>
           )}
-
-          {/* A section with its fields, ready-made: the field sets of the catalogue. */}
-          <PermissionGate resource="PEOPLE.ATTRIBUTES" action="EDIT">
-            <Button glyph="add" asChild variant="secondary">
-              <Link href="/settings/general/templates?kind=FIELD_SET" className="no-underline">
-                {t("addFromLibrary")}
-              </Link>
-            </Button>
-          </PermissionGate>
 
           <PermissionGate resource="PEOPLE.ATTRIBUTES" action="EDIT">
             <Button glyph="add" type="button" onClick={onCreateGroup}>

@@ -26,14 +26,13 @@ const ALL_ACTIONS: AccessAction[] = ["VIEW", "EDIT", "MANAGE"];
 // offers BLOCK — the circle who may end someone's sign-in, which is usually smaller than MANAGE's.
 const PEOPLE_ACTIONS: AccessAction[] = ["VIEW", "EDIT", "MANAGE", "BLOCK"];
 const MANAGE_ONLY: AccessAction[] = ["MANAGE"];
-/** Read by everyone without a right (the company hub): only writing and running it are granted. */
-const EDIT_MANAGE: AccessAction[] = ["EDIT", "MANAGE"];
 const COMPANY_ONLY: AccessScope[] = ["COMPANY"];
 // Mirrors ResourceRegistry.ALL_SCOPES on the backend — resourceRegistry.test.ts fails if they drift.
 // CUSTOM must arrive with its filters (RA00006), and filters without CUSTOM are rejected (RA00007).
 const PERSONAL_SCOPES: AccessScope[] = [
   "SELF",
   "DIRECT_REPORTS",
+  "ALL_REPORTS",
   "COMPANY",
   "MY_DEPARTMENT",
   "MY_DEPARTMENT_SUBTREE",
@@ -243,9 +242,23 @@ export const RESOURCE_GROUPS: ResourceGroup[] = [
         supportedScopes: COMPANY_ONLY,
       },
       {
+        // The company hub is read by everyone without a right: only writing and running it are granted, and posting
+        // news is apart from editing the handbook people agree to.
+        code: "HUB.NEWS",
+        messageKey: "hubNews",
+        supportedActions: ["EDIT"],
+        supportedScopes: COMPANY_ONLY,
+      },
+      {
+        code: "HUB.HANDBOOK",
+        messageKey: "hubHandbook",
+        supportedActions: ["EDIT"],
+        supportedScopes: COMPANY_ONLY,
+      },
+      {
         code: "HUB.CONTENT",
         messageKey: "hubContent",
-        supportedActions: EDIT_MANAGE,
+        supportedActions: MANAGE_ONLY,
         supportedScopes: COMPANY_ONLY,
       },
     ],
@@ -280,7 +293,7 @@ export const RESOURCE_GROUPS: ResourceGroup[] = [
       {
         code: "ORG.PUBLIC_HOLIDAY_CALENDAR",
         messageKey: "orgPublicHolidayCalendar",
-        supportedActions: ["VIEW", "MANAGE"],
+        supportedActions: ALL_ACTIONS,
         supportedScopes: COMPANY_ONLY,
       },
       {

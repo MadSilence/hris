@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonName } from "@/components/ui/PersonName";
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -14,7 +15,7 @@ import { TaskDialog, useTasksPage } from "@/components/modules/tasks";
 import { useTaskActions } from "@/components/modules/tasks/hooks/useTaskActions";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider";
 import { cn } from "@/lib/cn";
-import { daysUntil, useShortDates } from "@/lib/date";
+import { dateToISO, daysUntil, useShortDates } from "@/lib/date";
 import type { MyProcess, TaskKind } from "@/models/lifecycle";
 
 /** The kinds the block draws its own way; the rest wear the product's kind icon. */
@@ -27,13 +28,13 @@ const ROW_ICON: Partial<Record<TaskKind, IconSvgElement>> = {
 const initials = (name: string) =>
   name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? "").join("");
 
-const Person: React.FC<{ person: { name: string; avatarUrl: string | null }; line: string }> = ({ person, line }) => (
+const Person: React.FC<{ person: { id: string; name: string; avatarUrl: string | null }; line: string }> = ({ person, line }) => (
   <span className="flex min-w-0 items-center gap-2 text-body text-secondary">
     <Avatar className="size-6 shrink-0">
       {person.avatarUrl && <AvatarImage src={person.avatarUrl} alt="" />}
       <AvatarFallback name={person.name} className="text-avatar-xs">{initials(person.name)}</AvatarFallback>
     </Avatar>
-    <span className="truncate">{line}</span>
+    <PersonName id={person.id} name={line} className="truncate" />
   </span>
 );
 
@@ -74,6 +75,10 @@ const MyProcessCard: React.FC<{ mine: MyProcess }> = ({ mine }) => {
   const offboarding = mine.type === "OFFBOARDING";
   const days = mine.anchorDate ? daysUntil(mine.anchorDate) : null;
   const long = mine.anchorDate ? dates.long(mine.anchorDate, { weekday: true, hideYear: true }) : null;
+  const today = dateToISO(new Date());
+  const isLate = (dueDate: string | null) => Boolean(dueDate) && (dueDate ?? "") < today;
+  const next = [...mine.next].sort((a, b) => Number(isLate(b.dueDate)) - Number(isLate(a.dueDate)));
+  const oneHelper = !offboarding && mine.manager && mine.mentor && mine.manager.id === mine.mentor.id;
 
   const chip = (() => {
     if (days === null) return null;
@@ -121,19 +126,21 @@ const MyProcessCard: React.FC<{ mine: MyProcess }> = ({ mine }) => {
               person={mine.manager}
               line={offboarding
                 ? t("myProcess.offboardingManager", { name: mine.manager.name })
-                : t("myProcess.onboardingManager", { name: mine.manager.name })}
+                : oneHelper
+                  ? t("myProcess.managerAndMentor", { name: mine.manager.name })
+                  : t("myProcess.onboardingManager", { name: mine.manager.name })}
             />
           )}
-          {mine.mentor && <Person person={mine.mentor} line={t("myProcess.mentor", { name: mine.mentor.name })} />}
+          {mine.mentor && !oneHelper && <Person person={mine.mentor} line={t("myProcess.mentor", { name: mine.mentor.name })} />}
         </div>
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className={cn("flex items-center justify-between gap-3 pb-3", mine.next.length > 0 && "border-b border-divider")}>
+        <div className={cn("flex items-center justify-between gap-3 pb-3", next.length > 0 && "border-b border-divider")}>
           <span className="text-label font-semibold text-secondary">{t("myProcess.nextForYou")}</span>
           <Link href="/tasks" className="text-label text-accent-text hover:underline">{t("myProcess.allTasks")}</Link>
         </div>
-        {mine.next.length === 0 ? (
+        {next.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-2 py-6 text-center">
             <span className="flex size-10 items-center justify-center rounded-pill bg-status-approved-bg text-status-approved-icon">
               <Icon icon={Tick02Icon} />
@@ -143,17 +150,22 @@ const MyProcessCard: React.FC<{ mine: MyProcess }> = ({ mine }) => {
           </div>
         ) : (
           <ul>
-            {mine.next.map((task) => (
+            {next.map((task) => (
               <li key={task.id} className="border-b border-divider last:border-b-0">
                 <button type="button" onClick={() => setOpenId(task.id)} className="flex h-[53px] w-full items-center gap-3 text-left hover:bg-subtle">
                   <span className="size-5 shrink-0 rounded-pill border border-strong" />
                   <Icon icon={ROW_ICON[task.kind] ?? TASK_KIND_ICON[task.kind]} className="size-4.5 shrink-0 text-secondary" />
                   <span className="min-w-0 flex-1 truncate text-body font-medium text-primary">{task.title}</span>
-                  {task.dueDate && (
-                    <span className="shrink-0 text-label font-normal text-tertiary">
-                      {t("myProcess.by", { date: dates.date(task.dueDate, { weekday: true }) })}
-                    </span>
-                  )}
+                  {task.dueDate &&
+                    (isLate(task.dueDate) ? (
+                      <span className="shrink-0 text-label leading-5 font-medium text-status-declined-text">
+                        {t("myProcess.overdue", { date: dates.date(task.dueDate, { weekday: true }) })}
+                      </span>
+                    ) : (
+                      <span className="shrink-0 text-label font-normal text-tertiary">
+                        {t("myProcess.by", { date: dates.date(task.dueDate, { weekday: true }) })}
+                      </span>
+                    ))}
                 </button>
               </li>
             ))}

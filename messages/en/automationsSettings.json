@@ -144,7 +144,9 @@
     "stops": "When someone stops matching",
     "takeBack": "Take back what this flow gave",
     "takeBackHint": "Removes what this flow assigned and takes back what it granted. Things set by hand stay.",
-    "keep": "Leave everything as it is"
+    "keep": "Leave everything as it is",
+    "keepPolicyHint": "A time-off policy is still taken back. Days already taken stay in its history.",
+    "policyTakenBack": "The time-off policy is taken back. Days already taken stay in its history."
   },
   "noSettings": {
     "PERSON_HIRED": "It runs for each new person, on their hire date.",
@@ -544,7 +546,8 @@
       "ANY_OFFBOARDING": "Any offboarding process",
       "PERSON_HIRED": "On the hire date",
       "TERMINATION_SCHEDULED": "When it’s scheduled",
-      "LAST_WORKING_DAY_ARRIVES": "On their last working day"
+      "LAST_WORKING_DAY_ARRIVES": "On their last working day",
+      "holiday": "Each person, on the holidays of their own calendar"
     },
     "step": {
       "tell": "Tell {who}",
@@ -626,9 +629,13 @@
       },
       "PERSON_HIRED": "someone is hired",
       "TERMINATION_SCHEDULED": "a termination is scheduled",
-      "LAST_WORKING_DAY_ARRIVES": "a last working day comes"
+      "LAST_WORKING_DAY_ARRIVES": "a last working day comes",
+      "holidayOn": "a public holiday comes",
+      "holidayBefore": "a public holiday is {days, plural, one {# day} other {# days}} away",
+      "holidayAfter": "{days, plural, one {# day has} other {# days have}} passed since a public holiday"
     },
-    "aForm": "a form"
+    "aForm": "a form",
+    "aHoliday": "a public holiday"
   },
   "ifFails": {
     "label": "If it fails",
@@ -637,5 +644,11 @@
     "SKIP": "Skip it and go on",
     "SKIPHint": "The next steps run without it.",
     "dependant": "Step {number} waits for this task. If this step is skipped, step {number} is skipped too."
+  },
+  "setInactive": {
+    "waits": "If the person has a last working day ahead, this step waits until it has passed. They still work that day."
+  },
+  "holiday": {
+    "whose": "Each person’s own holiday calendar decides, on the day they are actually off — a holiday moved off a weekend counts on the day it moved to. Half days count too."
   }
 }

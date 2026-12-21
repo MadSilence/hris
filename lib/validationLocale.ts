@@ -32,7 +32,8 @@ const t = () => {
   return translator;
 };
 
-const date = (value: Date | string) => formatDisplayDate(value, { language: languageOf(clientLocale) }) || String(value);
+const date = (value: Date | string) =>
+  formatDisplayDate(value, { style: "medium", language: languageOf(clientLocale) }) || String(value);
 
 yup.setLocale({
   mixed: {

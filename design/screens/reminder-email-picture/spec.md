@@ -40,7 +40,7 @@ Product copy, sentence case, US spelling. `{…}` is data. Names, dates and numb
 - No new words.
 
 ## Components
-Email parts as the approved login / signing emails (claude/email-rules.md).
+Email parts as the approved login / signing emails (`sign-in-emails`).
 
 ## Changes to SPEC
 None.

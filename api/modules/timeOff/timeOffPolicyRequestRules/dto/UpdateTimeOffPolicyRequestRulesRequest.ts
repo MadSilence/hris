@@ -7,7 +7,6 @@ export interface UpdateTimeOffPolicyRequestRulesRequest {
   minDurationPerRequest: number | null;
   maxDurationPerRequest: number | null;
   minGapBetweenRequests: number | null;
-  allowOverlappingRequests: boolean;
   maximumRequestDaysPerYear: number | null;
 
   allowPastRequests: boolean;

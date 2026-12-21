@@ -50,7 +50,7 @@ import { DOCUMENTS_DRAG_TYPE } from "../../utils/documentDrag";
 import { useShortDates } from "@/lib/date";
 import { Button } from "@/components/desact/button";
 import { DataTable, stickyColumn } from "@/components/ui/DataTable";
-import { useAssistant } from "@/components/modules/assistant";
+import { useFittedTable, type ColumnFit, type TableColumn } from "@/components/ui/FittedColumns";
 
 type PersonalDocumentsFilesTableProps = {
   documents: DocumentDTO[];
@@ -129,13 +129,13 @@ const Head: React.FC<{
   label: string;
   sort: DocumentSort;
   onSortChange: (sort: DocumentSort) => void;
-  className?: string;
+  style?: React.CSSProperties;
   /** The Name column: held still when the table scrolls sideways. */
   sticky?: boolean;
-}> = ({ field, label, sort, onSortChange, className, sticky = false }) => {
+}> = ({ field, label, sort, onSortChange, style, sticky = false }) => {
   const active = sort.field === field;
   return (
-    <TableHead className={className} {...(sticky ? stickyColumn("name") : {})}>
+    <TableHead style={style} {...(sticky ? stickyColumn("name") : {})}>
       <SortHeader
         label={label}
         active={active}
@@ -147,24 +147,20 @@ const Head: React.FC<{
 };
 
 /*
- * Column widths: the name takes the rest and cuts with …, so the table fits a 1440 window with no sideways scroll. Each
- * width carries the 16 between columns. On a narrow page some pull in and Name may go down to 200.
+ * Every column fits its content: the name as People's Name, the dates whole, the rest short; the checkbox and the
+ * row's hover actions keep their own width. No column goes under its whole title; past that the table scrolls
+ * sideways with the name held.
  */
-const W = {
-  check: "w-10",
-  folder: "w-40",
-  category: "w-36 @max-[1000px]/page:w-32",
-  expires: "w-[184px]",
-  visibility: "w-36 @max-[1000px]/page:w-[118px]",
-  size: "w-24",
-  uploaded: "w-[120px] @max-[1000px]/page:w-[110px]",
-  actions: "w-28 @max-[1000px]/page:w-24",
-  actionsWide: "w-[248px]",
-} as const;
-/** The same widths in px, for the table's least width: Name never under 240, sideways scroll past it. */
-const PX = { folder: 160, category: 144, expires: 184, visibility: 144, size: 96, uploaded: 120, actions: 112, actionsWide: 248 } as const;
-const PX_BESIDE_PANEL = { ...PX, category: 128, visibility: 118, uploaded: 110, actions: 96 } as const;
-const NAME_MIN_BESIDE_PANEL = 200;
+const NAME_FIT: ColumnFit = { cap: 360, least: 240, guess: 280 };
+const FOLDER_FIT: ColumnFit = { cap: 200, least: 100, guess: 160 };
+const CATEGORY_FIT: ColumnFit = { cap: 200, least: 100, guess: 144 };
+const EXPIRES_FIT: ColumnFit = { cap: 220, least: 100, guess: 160, whole: true };
+const VISIBILITY_FIT: ColumnFit = { cap: 160, least: 90, guess: 140 };
+const SIZE_FIT: ColumnFit = { cap: 120, least: 64, guess: 96 };
+const UPLOADED_FIT: ColumnFit = { cap: 140, least: 90, guess: 110, whole: true };
+const CHECK = 40;
+const ACTIONS = 112;
+const ACTIONS_WIDE = 248;
 
 export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTableProps> = ({
   documents,
@@ -198,12 +194,34 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
     !hiddenColumns.includes(key) && (key !== "visibility" || showVisibility);
   const tSigning = useTranslations("signing");
   const t = useTranslations("organization");
-  const { open: besidePanel } = useAssistant();
   const shortDates = useShortDates();
   const wideActions = requestNewOnRow && Boolean(onRequestNew);
   const tCommon = useTranslations("common");
   const [dragging, setDragging] = React.useState<{ ids: Set<string>; first: DocumentDTO } | null>(null);
   const ghostRef = React.useRef<HTMLDivElement>(null);
+
+  // Each column's place in the row, as drawn: a column switched off has none.
+  const order: string[] = [
+    ...(selectedIds ? ["check"] : []),
+    "name",
+    ...(folderNames ? ["folder"] : []),
+    ...DOCUMENT_COLUMNS.filter(shows),
+    "actions",
+  ];
+  const FITS: Record<string, TableColumn> = {
+    check: CHECK,
+    name: NAME_FIT,
+    folder: FOLDER_FIT,
+    category: CATEGORY_FIT,
+    expires: EXPIRES_FIT,
+    visibility: VISIBILITY_FIT,
+    size: SIZE_FIT,
+    uploaded: UPLOADED_FIT,
+    actions: wideActions ? ACTIONS_WIDE : ACTIONS,
+  };
+  const fit = useFittedTable(order.map((key) => FITS[key]), documents, [documents, selectedIds]);
+  const head = (key: string) => fit.head(order.indexOf(key));
+  const nameAt = order.indexOf("name");
 
   if (!documents.length) return null;
 
@@ -220,20 +238,18 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
   const hiddenLabel = personFirstName ? t("documents.table.hiddenFrom", { name: personFirstName }) : t("documents.table.hidden");
   const visibleLabel = personFirstName ? t("documents.table.visibleTo", { name: personFirstName }) : t("documents.table.visible");
 
-  const px = besidePanel ? PX_BESIDE_PANEL : PX;
-  const fixedWidths = [
-    folderNames ? px.folder : 0,
-    ...(["category", "expires", "visibility", "size", "uploaded"] as const).map((key) => (shows(key) ? px[key] : 0)),
-    wideActions ? px.actionsWide : px.actions,
-  ];
-
   return (
     <>
-    <DataTable checkbox={Boolean(selectedIds)} fixedWidths={fixedWidths} nameMin={besidePanel ? NAME_MIN_BESIDE_PANEL : undefined}>
+    <DataTable
+      checkbox={Boolean(selectedIds)}
+      scrollRef={fit.frameRef}
+      nameMin={fit.least[nameAt]}
+      fixedWidths={fit.least.slice(nameAt + 1)}
+    >
       <TableHeader>
         <TableRow>
           {selectedIds && (
-            <TableHead className={W.check} {...stickyColumn("check")}>
+            <TableHead className="w-10" style={head("check")} {...stickyColumn("check")}>
               <Checkbox
                 aria-label={t("documents.table.selectAll")}
                 checked={
@@ -247,14 +263,14 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
               />
             </TableHead>
           )}
-          <Head field="name" label={tCommon("fields.name")} sort={sort} onSortChange={onSortChange} sticky/>
-          {folderNames && <TableHead className={W.folder}>{t("documents.table.folder")}</TableHead>}
-          {shows("category") && <Head className={W.category} field="category" label={t("documents.table.category")} sort={sort} onSortChange={onSortChange}/>}
-          {shows("expires") && <Head className={W.expires} field="expiresOn" label={tSigning("expiry.expires")} sort={sort} onSortChange={onSortChange}/>}
-          {shows("visibility") && <Head className={W.visibility} field="visibility" label={t("documents.table.whoCanSee")} sort={sort} onSortChange={onSortChange}/>}
-          {shows("size") && <Head className={W.size} field="size" label={t("documents.table.size")} sort={sort} onSortChange={onSortChange}/>}
-          {shows("uploaded") && <Head className={W.uploaded} field="createdAt" label={t("documents.table.uploaded")} sort={sort} onSortChange={onSortChange}/>}
-          <TableHead className={cn(wideActions ? W.actionsWide : W.actions, "text-right")}>{columnPicker}</TableHead>
+          <Head field="name" label={tCommon("fields.name")} sort={sort} onSortChange={onSortChange} style={head("name")} sticky/>
+          {folderNames && <TableHead style={head("folder")}>{t("documents.table.folder")}</TableHead>}
+          {shows("category") && <Head style={head("category")} field="category" label={t("documents.table.category")} sort={sort} onSortChange={onSortChange}/>}
+          {shows("expires") && <Head style={head("expires")} field="expiresOn" label={tSigning("expiry.expires")} sort={sort} onSortChange={onSortChange}/>}
+          {shows("visibility") && <Head style={head("visibility")} field="visibility" label={t("documents.table.whoCanSee")} sort={sort} onSortChange={onSortChange}/>}
+          {shows("size") && <Head style={head("size")} field="size" label={t("documents.table.size")} sort={sort} onSortChange={onSortChange}/>}
+          {shows("uploaded") && <Head style={head("uploaded")} field="createdAt" label={t("documents.table.uploaded")} sort={sort} onSortChange={onSortChange}/>}
+          <TableHead className="text-right" style={head("actions")}>{columnPicker}</TableHead>
         </TableRow>
       </TableHeader>
 
@@ -295,7 +311,7 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
             }}
           >
             {selectedIds && (
-              <TableCell className={W.check} data-row-control {...stickyColumn("check")}>
+              <TableCell className="w-10" data-row-control {...stickyColumn("check")}>
                 <Checkbox
                   aria-label={t("documents.table.select", { name: document.name })}
                   checked={selectedIds.has(document.id)}

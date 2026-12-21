@@ -64,7 +64,8 @@ export const WhatChanged: React.FC<{ points: string[] }> = ({ points }) => {
 };
 
 /**
- * One page: the breadcrumb, the title, the owner and version, What changed for a reader who agreed to an older
+ * One page: the page bar (the breadcrumb, Edit page and Save at the page's edges), then the document centred — the
+ * title, the owner and date, What changed for a reader who agreed to an older
  * version, the body, and the agree bar while the current version waits for them. `preview` is the editor's draft,
  * under a banner.
  */
@@ -72,7 +73,7 @@ export const PageContainer: React.FC<{ id: string; preview?: boolean }> = ({ id,
   const t = useTranslations("hub");
   const dates = useHubDates();
   const audience = useAudienceLabel();
-  const canEdit = useCanAccess("HUB.CONTENT", "EDIT");
+  const canEdit = useCanAccess("HUB.HANDBOOK", "EDIT");
   const invalidate = useInvalidateHub();
   const query = useHubPage(id, preview);
   const page = query.data;
@@ -99,8 +100,24 @@ export const PageContainer: React.FC<{ id: string; preview?: boolean }> = ({ id,
       {preview && (
         <Banner className="mb-6" title={t("page.previewBanner")} />
       )}
-      <div className="flex max-w-[720px] flex-1 flex-col">
+      {/* What belongs to the whole page sits at its edges; the document sits in the middle. */}
+      <div className="flex h-16 shrink-0 items-center gap-4">
         {breadcrumb}
+        {page && !preview && (
+          <span className="ml-auto flex shrink-0 items-center gap-2">
+            {canEdit && (
+              <Button asChild variant="secondary" className="gap-1.5">
+                <Link href={`/hub/manage/pages/${page.id}/edit`} className="no-underline">
+                  <Icon icon={PencilEdit02Icon} size="sm" />
+                  {t("page.edit")}
+                </Link>
+              </Button>
+            )}
+            <SaveButton type="PAGE" id={page.id} saved={page.saved} large />
+          </span>
+        )}
+      </div>
+      <div className="mx-auto flex w-full max-w-[720px] flex-1 flex-col">
         {query.isLoading ? (
           <LoadingBlock
             className="mt-10"
@@ -118,54 +135,43 @@ export const PageContainer: React.FC<{ id: string; preview?: boolean }> = ({ id,
           <HubReadError error={query.error} back={{ href: "/hub/handbook", label: t("errors.goToHandbook") }} title={t("editor.loadError")} onRetry={() => void query.refetch()} />
         ) : (
           <article className="flex flex-1 flex-col">
-            <div className="mt-10 flex items-start gap-4">
-              <IconTile icon={hubIcon(page.icon)} color={page.color} size={52} />
-              {/*
-                The title takes every free pixel and never shrinks below its own width (any shrink, even a fraction of a
-                pixel, wraps the h1); the right group gives way instead, its audience chip cutting with "…".
-              */}
-              <div className="flex max-w-[calc(100%-260px)] min-w-0 flex-[1_0_auto] items-baseline gap-4">
-                <h1 className="min-w-0 text-hub-doc-title text-primary">{page.title}</h1>
-                <span className="shrink-0 text-hint whitespace-nowrap text-tertiary">
-                  {t("page.readTime", { count: Math.max(1, page.readMinutes) })}
-                </span>
-              </div>
-              <span className="mt-2 flex min-w-0 shrink-[100] items-center gap-2">
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <span className="flex max-w-[200px] min-w-0">
-                      <TagChip color="ocean">{audience(page.audienceLabel)}</TagChip>
-                    </span>
-                  </TooltipTrigger>
-                  <TooltipContent>{audience(page.audienceLabel)}</TooltipContent>
-                </Tooltip>
-                {canEdit && !preview && (
-                  <Button asChild variant="secondary" size="sm" className="gap-1.5">
-                    <Link href={`/hub/manage/pages/${page.id}/edit`} className="no-underline">
-                      <Icon icon={PencilEdit02Icon} size="sm" />
-                      {t("page.edit")}
-                    </Link>
-                  </Button>
-                )}
-                {!preview && <SaveButton type="PAGE" id={page.id} saved={page.saved} large />}
-              </span>
-            </div>
-            <div className="mt-4 flex flex-wrap items-center gap-6 text-hint">
+            <IconTile icon={hubIcon(page.icon)} color={page.color} size={52} className="mt-10" />
+            <h1 className="mt-5 text-hub-doc-title text-primary">{page.title}</h1>
+            <div className="mt-4 flex min-w-0 items-center gap-2 border-b border-divider pb-6">
               {page.owner && (
-                <Link href={`/organization/people/${page.owner.id}/personal`} className="flex items-center gap-2 text-body text-secondary no-underline hover:underline">
+                <Link href={`/organization/people/${page.owner.id}/personal`} className="flex min-w-0 items-center gap-2 text-body text-secondary no-underline hover:text-accent-text">
                   <PersonAvatar person={page.owner} />
-                  {page.owner.name}
+                  <span className="truncate">{page.owner.name}</span>
                 </Link>
               )}
-              <span className="text-tertiary tabular-nums">
-                {t("page.version", { date: dates.long(page.updatedAt) })}
+              {page.owner && (
+                <span aria-hidden className="text-body text-disabled">
+                  ·
+                </span>
+              )}
+              <span className="shrink-0 text-hub-small text-tertiary tabular-nums">
+                {t("page.version", { date: dates.short(page.updatedAt) })}
                 {(agreedNow ?? (page.agreement && page.request === null ? page.agreement.agreedAt : null)) &&
                   t("page.youAgreed", { date: dates.short(agreedNow ?? page.agreement?.agreedAt) })}
               </span>
+              <span aria-hidden className="text-body text-disabled">
+                ·
+              </span>
+              <span className="shrink-0 text-hub-small whitespace-nowrap text-tertiary">
+                {t("page.readTime", { count: Math.max(1, page.readMinutes) })}
+              </span>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className="ml-auto flex max-w-[200px] min-w-0 shrink">
+                    <TagChip color="ocean">{audience(page.audienceLabel)}</TagChip>
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent>{audience(page.audienceLabel)}</TooltipContent>
+              </Tooltip>
             </div>
             {keepChanges && page.agreement && <WhatChanged points={page.whatChanged} />}
             <HubDocumentView
-              className="mt-12"
+              className="mt-7"
               body={page.body}
               changedBlockIds={keepChanges ? page.changedBlockIds : []}
               empty={<p className="mt-12 text-body text-tertiary">{t("page.emptyBody")}</p>}

@@ -101,6 +101,9 @@ export class HrisApiHubClient {
     hrisApiClient.patch<void, PagePropsWriteDTO>(`/hub/manage/pages/${id}`, write);
   publishPage = (id: string, request: PublishRequestDTO) =>
     hrisApiClient.post<PublishedDTO>(`/hub/manage/pages/${id}/publish`, body(request));
+  discardDraft = (id: string) => hrisApiClient.post<DraftSavedDTO>(`/hub/manage/pages/${id}/discard`);
+  askAgain = (id: string, agreeBy: string | null) =>
+    hrisApiClient.post<PublishedDTO>(`/hub/manage/pages/${id}/ask-again`, body({ agreeBy }));
   previewPage = (id: string) => hrisApiClient.get<PageDTO>(`/hub/manage/pages/${id}/preview`);
   movePage = (id: string, request: MoveRequestDTO) => hrisApiClient.post<void>(`/hub/manage/pages/${id}/move`, body(request));
   reorderPages = (request: ReorderRequestDTO) => hrisApiClient.post<void>("/hub/manage/pages/reorder", body(request));

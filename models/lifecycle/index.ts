@@ -65,7 +65,8 @@ export type TaskSource =
   | "REVIEW"
   | "AUTOMATION"
   | "RETENTION"
-  | "SET_INACTIVE";
+  | "SET_INACTIVE"
+  | "OVERTIME_CREDIT";
 
 /**
  * A file (uploaded to `/lifecycle/files`), a link, or a handbook page HR attaches to a task for whoever does it. A page
@@ -258,6 +259,8 @@ export type Task = {
   dueMovedFrom?: string | null;
   /** DONE: who did it. */
   completedBy?: Ref | null;
+  /** When it was given. Optional only for the older fixtures. */
+  createdAt?: string | null;
 };
 
 /**
@@ -267,7 +270,7 @@ export type Task = {
 export type TaskResult = {
   /** The file a closed upload task was done with. */
   file: { id: string; name: string; sizeBytes: number; uploadedAt: string | null } | null;
-  /** A fill-fields task: each field's value as the person's profile gives it to the reader — masked when sensitive. */
+  /** A fill-fields task: each field's value as the person's profile gives it to the reader. */
   fields: { id: string; value: unknown }[] | null;
   /** A questionnaire answered. */
   answers: PersonAnswers | null;

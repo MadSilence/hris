@@ -5,7 +5,13 @@ import { useTranslations } from "next-intl";
 import { FileTextIcon, Xls01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+  Dialog,
+  DialogCancel,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/desact/dialog";
 import { Button } from "@/components/desact/button";
 import { Badge } from "@/components/desact/badge";
@@ -185,9 +191,9 @@ export function ExportOrgTreeModal({
         </div>
 
         <DialogFooter className="mt-6">
-          <Button type="button" variant="secondary" onClick={onClose} disabled={isLoading}>
+          <DialogCancel onClick={onClose} disabled={isLoading}>
             {tCommon("actions.cancel")}
-          </Button>
+          </DialogCancel>
           <Button
             type="button"
             onClick={handleExport}

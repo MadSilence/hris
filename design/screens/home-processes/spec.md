@@ -10,7 +10,7 @@ updated: 2026-11-30
 Changed 2026-11-30 — approved by Ulia (board "noddo · Profile", page "Tasks · for review", HW09, Done).
 
 ## What changes
-Only colours and icons. The widget itself (sizes Small 254×160 / Medium 254×344 / Large 532×344, rows, states, who sees it, clicks) stays exactly as built from `design/handoffs/2026-11-19-fixes-home-widgets` (LW09). The board's grey notes are notes, not UI.
+Only colours and icons. The widget itself (sizes Small 254×160 / Medium 254×344 / Large 532×344, rows, states, who sees it, clicks) stays exactly as built from the designers' home-widget fixes of 19 Nov (LW09). The board's grey notes are notes, not UI.
 
 ## Bars — one balanced trio, the same visual weight
 | Process | Bar | Where it comes from |

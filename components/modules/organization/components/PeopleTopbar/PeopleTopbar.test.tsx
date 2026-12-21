@@ -48,4 +48,10 @@ describe("PeopleTopbar", () => {
     rerender(<PeopleTopbar {...base} grouping={null} samples={{ hiding: true, onChange: jest.fn() }} />);
     expect(screen.getByRole("button", { name: "Hide samples" })).toHaveAttribute("aria-pressed", "true");
   });
+
+  it("leaves Columns out for a reader who may not choose them", () => {
+    render(<PeopleTopbar {...base} grouping={null} canChooseColumns={false} />);
+    expect(screen.queryByRole("button", { name: "Columns" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Group" })).toBeInTheDocument();
+  });
 });

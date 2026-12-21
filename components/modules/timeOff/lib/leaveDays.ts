@@ -3,8 +3,15 @@ import type { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/T
 
 /** Day arithmetic the time off screens share. Local dates only, as `lib/date` writes them. */
 
-/** A run of days; `startPart` / `endPart` the half of an edge, where the range is leave with a half. */
-export type DayRange = { start: string; end: string; startPart?: TimeOffDayPart | null; endPart?: TimeOffDayPart | null };
+/** A run of days; `startPart` / `endPart` the part of an edge, where the range is leave that does not take it whole. */
+export type DayRange = {
+  start: string;
+  end: string;
+  startPart?: TimeOffDayPart | null;
+  endPart?: TimeOffDayPart | null;
+  fromHour?: number | null;
+  toHour?: number | null;
+};
 
 export type MonthCell = {
   iso: string;
@@ -37,7 +44,7 @@ export const monthWeeks = (year: number, month: number, weekStartsOn: number): M
 };
 
 /** Whether an ISO day falls inside a range, ends included. */
-export const inRange = (iso: string, range: DayRange | null | undefined) =>
+export const inRange = (iso: string, range: Pick<DayRange, "start" | "end"> | null | undefined) =>
   Boolean(range && iso >= range.start && iso <= range.end);
 
 /** The first working, non-holiday day after `endISO`. Gives up after a year. */

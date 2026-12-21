@@ -85,12 +85,12 @@ export const AnswerValue: React.FC<{ type: QuestionType; value: unknown; sending
   }
   if (typeof value === "string" && ISO_DAY.test(value)) {
     return (
-      <p className="flex items-center gap-2 text-card-title text-primary">
+      <p className="flex items-center gap-2 text-form-answer text-primary">
         <Icon icon={Calendar03Icon} size="sm" className="text-tertiary" />
         {text(value)}
       </p>
     );
   }
   if (type === "LONG_TEXT") return <Quote>{text(value)}</Quote>;
-  return <p className="text-card-title break-words text-primary">{text(value)}</p>;
+  return <p className="text-form-answer break-words text-primary">{text(value)}</p>;
 };

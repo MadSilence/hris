@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { PlusSignIcon, Cancel01Icon, Clock01Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
+import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { FieldError } from "@/components/desact/field-error";
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
@@ -307,7 +307,7 @@ export const PostForm: React.FC<{
         <DialogHeader className="flex-row items-center justify-between gap-4 pt-5 pr-6 pb-4 pl-6">
           <DialogTitle>{postId ? t("post.editTitle") : t("post.newTitle")}</DialogTitle>
           <DialogDescription className="sr-only">{postId ? t("post.editTitle") : t("post.newTitle")}</DialogDescription>
-          <HubDialogClose onClick={tryClose} />
+          {!published && <HubDialogClose onClick={tryClose} />}
         </DialogHeader>
         <div className="flex min-h-0 flex-1 flex-col gap-[18px] overflow-y-auto px-6 pb-5">
           <CoverField value={draft.coverFileId} onChange={(id) => set("coverFileId", id)} />
@@ -364,9 +364,9 @@ export const PostForm: React.FC<{
             <>
               <span />
               <span className="flex gap-2">
-                <Button type="button" variant="secondary" onClick={tryClose}>
+                <DialogCancel onClick={tryClose}>
                   {t("actions.cancel")}
-                </Button>
+                </DialogCancel>
                 <Button type="submit" loading={busy !== null} loadingLabel={t("post.saving")}>
                   {t("post.saveChanges")}
                 </Button>

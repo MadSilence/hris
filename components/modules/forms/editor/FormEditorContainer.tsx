@@ -46,7 +46,7 @@ import { AddQuestionButton, TypeGrid } from "./TypeGrid";
 const CONFLICT = "E00409";
 const AUTOSAVE_MS = 800;
 
-const COLUMN = "mx-auto flex w-full max-w-190 flex-col gap-3 px-4 pt-8 pb-24";
+const COLUMN = "mx-auto flex w-full max-w-198 flex-col gap-3 px-4 pt-8 pb-24";
 
 function TintedPage({ colour, children }: { colour: string | null; children: ReactNode }) {
   return (
@@ -356,6 +356,9 @@ export function FormEditorContainer({ formId: initialId }: { formId: string | nu
           >
             {t("conflict.body")}
           </InlineAlert>
+        )}
+        {canEdit && !conflict && (form.data?.timesSent ?? 0) > 0 && (
+          <InlineAlert tone="info">{t("sentAlready")}</InlineAlert>
         )}
         <FormHeadCard draft={draft} readOnly={!canEdit} nameError={nameError} titleRef={titleRef} onChange={patch} />
 

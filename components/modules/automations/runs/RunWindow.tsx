@@ -408,6 +408,8 @@ const WaitingReason: React.FC<{
   } else if (until === "TIME" && step.runAt) {
     // A step held for its time of day.
     first = t("run.waitingTime", { time: words.time(step.runAt), date: words.date(step.runAt) });
+  } else if (until === "LAST_DAY" && deadline) {
+    first = t("run.waitingLastDay", { date: dates.date(deadline) });
   } else if (until === "PATH") {
     first = t("run.waitingPath");
   } else {

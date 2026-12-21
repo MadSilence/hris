@@ -46,7 +46,7 @@ import { useUser } from "@/components/hooks/useUser/useUser";
 import { CancelLeaveRequestDialog } from "@/components/modules/timeOff/CancelLeaveRequestDialog";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import { isOverdueRequest } from "@/components/modules/timeOff/lib/overdue";
-import { backAfter, isHalfDayLeave } from "@/components/modules/timeOff/lib/dayParts";
+import { backAfter, isPartDayLeave } from "@/components/modules/timeOff/lib/dayParts";
 import { displayName, givenName } from "@/models/user/personName";
 
 type StatusKey = "status.pending" | "status.approved" | "status.cancellationPending" | "status.rejected" | "status.cancelled";
@@ -61,31 +61,31 @@ const STATUS: Record<TimeOffRequestStatus, { tone: StatusTone; key: StatusKey }>
 
 const CHANGED_SETTINGS = [
   "countingMode", "includePublicHolidays", "minRequestUnit", "minDurationPerRequest", "maxDurationPerRequest",
-  "minGapBetweenRequests", "allowOverlappingRequests", "maximumRequestDaysPerYear", "allowPastRequests",
+  "minGapBetweenRequests", "maximumRequestDaysPerYear", "allowPastRequests",
   "defaultNoticeDays", "certificateRequirementType",
 ] as const;
 type ChangedSetting = (typeof CHANGED_SETTINGS)[number];
 const isChangedSetting = (key: string): key is ChangedSetting => (CHANGED_SETTINGS as readonly string[]).includes(key);
 
-/** One period's share of a request split across the boundary, as its view draws it. */
+/** One period's share of a request split over several, as its view draws it. */
 export type SplitRow = { periodStart: string; periodEnd: string | null; amount: number; after: number; short: boolean };
 
 /**
- * The two shares of a filed request across the period boundary, each with what is left of its own period after it:
+ * The shares of a filed request running over several periods, the starting one first, each with what is left of its own period after it:
  * while waiting, the available balance (the part is reserved); while its cancel is answered, the balance with the
  * part given back; otherwise the balance, which already counts it. Null inside one period or while a balance is unknown.
  */
 export const splitRows = (input: {
-  request: Pick<TimeOffRequest, "requestedAmount" | "nextPeriodAmount" | "nextBalanceId">;
+  request: Pick<TimeOffRequest, "requestedAmount" | "laterParts">;
   balance: EmployeeTimeOffBalance | null;
-  nextBalance?: EmployeeTimeOffBalance | null;
+  laterBalances?: EmployeeTimeOffBalance[];
   pending: boolean;
   answeringCancel: boolean;
   unlimited: boolean;
 }): SplitRow[] | null => {
-  const { request, balance, nextBalance, pending, answeringCancel, unlimited } = input;
-  const second = request.nextPeriodAmount ?? 0;
-  if (!request.nextBalanceId || second <= 0 || !balance || !nextBalance) return null;
+  const { request, balance, laterBalances = [], pending, answeringCancel, unlimited } = input;
+  const later = request.laterParts ?? [];
+  if (later.length === 0 || !balance || laterBalances.length !== later.length) return null;
   const row = (b: EmployeeTimeOffBalance, amount: number): SplitRow => {
     const after = pending
       ? b.availableBalance ?? b.currentBalance - amount
@@ -94,7 +94,8 @@ export const splitRows = (input: {
         : b.currentBalance;
     return { periodStart: b.periodStart, periodEnd: b.periodEnd, amount, after, short: pending && !unlimited && after < 0 };
   };
-  return [row(balance, request.requestedAmount - second), row(nextBalance, second)];
+  const first = later.reduce((rest, part) => rest - part.amount, request.requestedAmount);
+  return [row(balance, first), ...later.map((part, i) => row(laterBalances[i], part.amount))];
 };
 
 /** The status of a request as its pill says it ("Pending", "Declined", "Canceled"). */
@@ -167,7 +168,8 @@ const LeaveRequestBody: React.FC<{
   const { company } = useCompanyData();
   const isNonWorking = React.useMemo(() => nonWorkingDayTest(company?.workingDays), [company?.workingDays]);
   const requesterId = context.data?.request.userId ?? "";
-  const { data: holidayRows } = useUserPublicHolidays({ userId: requesterId });
+  const { data: holidayRows, error: holidaysError } = useUserPublicHolidays({ userId: requesterId });
+  const tTimeOff = useTranslations("timeOff");
   const holidays = React.useMemo(
     () => new Set((holidayRows ?? []).flatMap((h) => expandSpanToDays(h.holidayDate, h.endDate))),
     [holidayRows],
@@ -215,7 +217,7 @@ const LeaveRequestBody: React.FC<{
   }
 
   const data = context.data;
-  const { request, requesterName, balance, nextBalance, awaitingYou, canDecideAnyway, steps, workingDays, chain, cancelNeedsApproval } = data;
+  const { request, requesterName, balance, laterBalances, awaitingYou, canDecideAnyway, steps, workingDays, chain, cancelNeedsApproval } = data;
   const policy = (policies ?? []).find((p) => p.id === request.policyId);
   const unit = request.countingMode ? requestUnitOf(policy, request.countingMode) : requestUnitOf(policy, workingDays ? "WORKING_DAYS" : null);
   const bUnit = balanceUnit(unit);
@@ -228,7 +230,10 @@ const LeaveRequestBody: React.FC<{
   const answeringCancel = cancellationPending && awaitingYou && !own;
   const ahead = request.startDate > dateToISO(new Date());
   const busy = approve.isPending || cancel.isPending || decideCancellation.isPending;
-  const range = { start: request.startDate, end: request.endDate, startPart: request.startPart, endPart: request.endPart };
+  const range = {
+    start: request.startDate, end: request.endDate, startPart: request.startPart, endPart: request.endPart,
+    fromHour: request.fromHour, toHour: request.toHour,
+  };
   // A leave ending on a morning is back the same afternoon.
   const back = backAfter(spanOf(request), (endISO) => backOn(endISO, isNonWorking, holidays));
   const unlimited = policy?.unlimitedQuota ?? false;
@@ -253,9 +258,9 @@ const LeaveRequestBody: React.FC<{
     : undefined;
   // Other waiting requests can already have taken the balance below zero; the note says so rather than a bare size.
   const leftBefore = (value: number) => lengthOf(t, value, bUnit, value < 0 ? "−" : "");
-  // Across the period boundary the request is two parts, each on its own period's balance; either short makes it
+  // Over several periods the request is a part on each one's own balance; any of them short makes it
   // "Approve anyway".
-  const periodParts = splitRows({ request, balance, nextBalance, pending, answeringCancel, unlimited });
+  const periodParts = splitRows({ request, balance, laterBalances, pending, answeringCancel, unlimited });
   const short = periodParts
     ? periodParts.some((p) => p.short)
     : pending && !unlimited && leftAfter !== undefined && leftAfter < 0;
@@ -297,6 +302,11 @@ const LeaveRequestBody: React.FC<{
     : ([...steps].reverse().find((s) => s.signed)?.decidedByName ?? null);
   const approvedCount = chain && chain.required > 1 ? t("full.approvedCount", { approved: chain.approved, total: chain.required }) : null;
 
+  // A system cancellation keeps a code, not a sentence, so it reads in the reader's language.
+  const cancellationWhy = request.cancellationCause
+    ? t("full.cancellationCause", { cause: request.cancellationCause })
+    : request.cancellationReason;
+
   const statusBlock = (() => {
     if (answeringCancel) {
       return {
@@ -337,7 +347,10 @@ const LeaveRequestBody: React.FC<{
       };
     }
     if (request.removed) {
-      return { tone: "archived", face: null, title: t("full.removed"), sub: request.cancellationReason };
+      return { tone: "archived", face: null, title: t("full.removed"), sub: cancellationWhy };
+    }
+    if (request.status === TimeOffRequestStatus.Cancelled && request.cancellationCause) {
+      return { tone: "archived", face: null, title: t("full.cancelledBySystem"), sub: cancellationWhy };
     }
     if (cancellationPending) {
       return { tone: "pending", face: <ClockFace />, title: t("full.cancellationRequested"), sub: request.cancellationReason };
@@ -408,7 +421,7 @@ const LeaveRequestBody: React.FC<{
       return (
         <DecideAnywayControls
           requestId={request.id}
-          target={{ startDate: request.startDate, endDate: request.endDate, startPart: request.startPart, endPart: request.endPart, policyName: policy?.name, policyColor: policy?.color, firstName }}
+          target={{ startDate: request.startDate, endDate: request.endDate, startPart: request.startPart, endPart: request.endPart, fromHour: request.fromHour, toHour: request.toHour, policyName: policy?.name, policyColor: policy?.color, firstName }}
           waitingOn={(waitingApprover ? givenName(waitingApprover) : "") || waitingName}
           short={short}
           onError={setError}
@@ -417,6 +430,13 @@ const LeaveRequestBody: React.FC<{
             onClose();
           }}
         />
+      );
+    }
+    if (data.canEditApproved) {
+      return (
+        <Button type="button" variant="secondary" className="ml-auto" disabled={busy} onClick={() => setEditOpen(true)}>
+          {t("full.editDates")}
+        </Button>
       );
     }
     return null;
@@ -445,7 +465,7 @@ const LeaveRequestBody: React.FC<{
       <DialogTitle className="mt-6 font-heading text-leave-dates text-primary">
         {spanText(spanOf(request), { weekday: true })}
       </DialogTitle>
-      {isHalfDayLeave(spanOf(request)) ? null : (
+      {isPartDayLeave(spanOf(request)) ? null : (
         <p className="mt-1 text-card-title font-normal text-secondary">
           {t("full.backOn", { date: shortDates.date(back, { weekday: true }) })}
         </p>
@@ -473,6 +493,9 @@ const LeaveRequestBody: React.FC<{
 
       <div className="mt-4">
         <LeaveDays range={range} holidays={holidays} isNonWorking={isNonWorking} />
+        {holidaysError ? (
+          <InlineAlert tone="declined" className="mt-2">{tTimeOff("publicHolidays.holidaysFailed")}</InlineAlert>
+        ) : null}
       </div>
 
       {counted && periodParts ? (
@@ -482,7 +505,7 @@ const LeaveRequestBody: React.FC<{
             ? t("full.changeBack", { length: lengthOf(t, request.requestedAmount, unit, "+") })
             : lengthOf(t, request.requestedAmount, unit, "−")}
           current={periodParts[0]}
-          next={periodParts[1]}
+          later={periodParts.slice(1)}
           unit={unit}
           noLimit={unlimited ? t("noLimit") : undefined}
         />
@@ -546,7 +569,7 @@ const LeaveRequestBody: React.FC<{
       <DeclineLeaveDialog
         target={declineOpen
           ? { requestId: request.id, startDate: request.startDate, endDate: request.endDate,
-              startPart: request.startPart, endPart: request.endPart,
+              startPart: request.startPart, endPart: request.endPart, fromHour: request.fromHour, toHour: request.toHour,
               policyName: policy?.name, policyColor: policy?.color, firstName }
           : null}
         onClose={() => setDeclineOpen(false)}
@@ -559,6 +582,7 @@ const LeaveRequestBody: React.FC<{
         <EditDates
           request={request}
           policies={policies ?? []}
+          mayRequestApprovals={data.canRequestApprovals}
           onClose={() => {
             setEditOpen(false);
             void queryClient.invalidateQueries({ queryKey: timeOffDecisionQueryKey(requestId) });
@@ -573,8 +597,9 @@ const LeaveRequestBody: React.FC<{
 const EditDates: React.FC<{
   request: TimeOffDecisionContext["request"];
   policies: TimeOffPolicy[];
+  mayRequestApprovals?: boolean;
   onClose: () => void;
-}> = ({ request, policies, onClose }) => {
+}> = ({ request, policies, mayRequestApprovals, onClose }) => {
   const t = useTranslations("leave");
   const { data: balances, error, refetch } = useEmployeeTimeOffBalancesByUser({ userId: request.userId });
   const policyMap = React.useMemo(() => new Map(policies.map((p) => [p.id, p])), [policies]);
@@ -604,6 +629,7 @@ const EditDates: React.FC<{
       balances={balances}
       policyMap={policyMap}
       editing={request}
+      mayRequestApprovals={mayRequestApprovals}
       onCloseAction={onClose}
     />
   );

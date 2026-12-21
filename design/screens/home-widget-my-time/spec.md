@@ -14,7 +14,7 @@ Frames W01–W03, page "My time on Home · approved", all Done. **This is a new 
 For a person whose hours are tracked: how many hours are logged this week out of what is needed, how many days have no hours, and a button to log them. Purely functional — no squares, strips or charts inside (drawn and rejected).
 
 ## Where it lives
-Home, in the widget catalogue under "For me". Offered only when the Attendance module is on and the person's hours are tracked (they have a work schedule). Built with `WidgetCard` and `WidgetGrid` exactly as the other widgets (radius 28, padding 24, `shadow-widget`; S 160 / M 344 high; L two columns). Drawn on the fixed Home layout (container max 1200, 4 fluid columns, gap 24 — `handoffs/2026-11-18-fixes-home` Part 3); at 1710 a column is 282.
+Home, in the widget catalogue under "For me". Offered only when the Attendance module is on and the person's hours are tracked (they have a work schedule). Built with `WidgetCard` and `WidgetGrid` exactly as the other widgets (radius 28, padding 24, `shadow-widget`; S 160 / M 344 high; L two columns). Drawn on the fixed Home layout (container max 1200, 4 fluid columns, gap 24); at 1710 a column is 282.
 
 ## Sizes and layout — measured (`measurements/home-widget-my-time/*.md`)
 - **Header** (all sizes): "My time" Inter Tight 20/26 500 · right "My attendance" 13/20 500 accent — the link to your own profile's Attendance tab (as "My time off" on Time off).
@@ -52,7 +52,7 @@ Q-49 / DQ 16.5 dropped the old My time from the catalogue. Add this new one back
 
 ## Decided with the owners
 
-The package's tasks and product-wide rules are in `design/handoffs/2026-12-10-attendance/` (`TASKS-attendance.md`, `PRODUCT-WIDE.md`). These answers win over the frames; the questions back are `QUESTIONS.md` Q-77.
+These answers win over the frames; the questions back are `QUESTIONS.md` Q-77.
 
 - **Offered only to a person whose hours are tracked** (a personal work schedule in force).
 

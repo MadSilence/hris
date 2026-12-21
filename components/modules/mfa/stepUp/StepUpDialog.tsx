@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 
 import {
   Dialog,
+  DialogCancel,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -195,7 +196,7 @@ export const StepUpDialog: React.FC = () => {
           )}
           <FormError message={error} />
           <DialogFooter>
-            <Button type="button" variant="secondary" onClick={() => finish(false)} disabled={busy}>{tCommon("actions.cancel")}</Button>
+            <DialogCancel onClick={() => finish(false)} disabled={busy}>{tCommon("actions.cancel")}</DialogCancel>
             {(enrolled || hasPassword || (byEmail && codeSent)) && (
               <Button type="submit" disabled={busy}>{busy ? t("emailChange.confirming") : tCommon("actions.confirm")}</Button>
             )}

@@ -9,8 +9,9 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { cn } from "@/lib/cn";
-import { useDisplayLocale, useShortDates, useWeekStartsOn } from "@/lib/date";
+import { useDisplayLocale, useShortDates, useTimeFormatter, useWeekStartsOn } from "@/lib/date";
 import { leaveClasses } from "@/lib/theme/leave";
+import { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
 import type { WhosOutAudience, WhosOutPerson } from "@/models/home";
 import { useWhosOut } from "@/components/modules/home/hooks";
 import {
@@ -26,8 +27,8 @@ import {
   fullName,
 } from "@/components/modules/home/components/WidgetCard";
 import type { HomeWidgetProps } from "./catalogue";
-import { halfOf } from "@/components/modules/timeOff/lib/dayParts";
-import { useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
+import { halfOf, hoursOf } from "@/components/modules/timeOff/lib/dayParts";
+import { clockOfHour, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import { calendarPersonHref } from "@/components/modules/calendar/lib/calendarUrlState";
 import { givenName } from "@/models/user/personName";
 
@@ -85,11 +86,15 @@ export const isOnlyToday = (person: WhosOutPerson, today: string): boolean =>
 const typeOf = (person: WhosOutPerson, away: string) => person.policyName ?? person.leaveTypeName ?? away;
 
 /**
- * The half a one-day row is away for ("Anna · morning"). The server cuts the parts to the row, so one day with a part
- * is exactly a half day off.
+ * The part of the day a one-day row is away for ("Anna · first half"). The server cuts the parts to the row, so one day
+ * with a part is exactly that part off.
  */
-export const rowHalf = (person: Pick<WhosOutPerson, "startDate" | "endDate" | "startPart" | "endPart">) =>
-  person.startDate === person.endDate ? halfOf(person.startPart) ?? halfOf(person.endPart) : undefined;
+export const rowHalf = (person: Pick<WhosOutPerson, "startDate" | "endDate" | "startPart" | "endPart" | "fromHour" | "toHour">) =>
+  person.startDate !== person.endDate
+    ? undefined
+    : hoursOf(person)
+      ? TimeOffDayPart.Hours
+      : halfOf(person.startPart) ?? halfOf(person.endPart);
 
 /** One leave's key: a person may have two leaves starting on one day, a waiting one over an approved one. */
 export const leaveKey = (person: WhosOutPerson): string =>
@@ -101,6 +106,8 @@ const rowSpan = (person: WhosOutPerson) => ({
   end: person.endDate,
   startPart: person.startPart,
   endPart: person.endPart,
+  fromHour: person.fromHour,
+  toHour: person.toHour,
 });
 
 /** Whether the leave goes on after the week, from its own last working day: the server cuts `endDate` to the window. */
@@ -141,15 +148,23 @@ const initialsOf = (name: string) =>
 export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const t = useTranslations("home");
   const dates = useShortDates();
+  const times = useTimeFormatter();
   const spanText = useLeaveSpanText();
   const locale = useDisplayLocale();
-  const [audience, setAudience] = useAudience();
+  const [chosenAudience, setAudience] = useAudience();
+  // Somebody in no team, no department and with nobody reporting to them has no "my team": everyone, and no switch.
+  const [noTeam, setNoTeam] = useState(false);
+  const audience: WhosOutAudience = noTeam ? "EVERYONE" : chosenAudience;
   const weekStartsOn = useWeekStartsOn();
   const query = useWhosOut(size === "L" ? "WEEK" : "TODAY", audience);
+  const hasTeam = query.data?.hasTeam;
+  useEffect(() => {
+    if (hasTeam !== undefined) setNoTeam(!hasTeam);
+  }, [hasTeam]);
   const title = t("widgets.whosOut.title");
   const away = t("whosOut.away");
   const calendarLink = <WidgetLink href="/calendar">{t("whosOut.calendar")}</WidgetLink>;
-  const scope = (
+  const scope = noTeam ? null : (
     <SegmentedControl<WhosOutAudience>
       aria-label={t("whosOut.whose")}
       value={audience}
@@ -183,9 +198,16 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const people = data.people;
   // "back" is the person's next working day, from the server; this week's day by its weekday ("back Thu"), a later
   // one by its date ("back 4 Jan"). A day off that is only today reads "today".
+  const awayHours = (person: WhosOutPerson) => {
+    const hours = hoursOf(person);
+    return {
+      from: hours ? times.ofDay(clockOfHour(hours.fromHour)) : "",
+      to: hours ? times.ofDay(clockOfHour(hours.toHour)) : "",
+    };
+  };
   const typeLine = (person: WhosOutPerson) => {
     const part = rowHalf(person);
-    return part ? t("whosOut.typeHalf", { type: typeOf(person, away), part }) : typeOf(person, away);
+    return part ? t("whosOut.typeHalf", { type: typeOf(person, away), part, ...awayHours(person) }) : typeOf(person, away);
   };
   const back = (person: WhosOutPerson) => dates.day(person.backOn ?? addDays(person.endDate, 1), { lowercase: true, hideYear: true });
   const returns = (person: WhosOutPerson) =>
@@ -224,7 +246,7 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   if (size === "M") {
     return (
       <WidgetCard title={title} size={size} aside={calendarLink}>
-        <div className="self-start">{scope}</div>
+        {scope && <div className="self-start">{scope}</div>}
         {people.length === 0 ? (
           empty
         ) : (
@@ -312,7 +334,7 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
                         <span className="truncate pr-2">
                           {oneDay
                             ? rowHalf(p)
-                              ? t("whosOut.laneHalf", { name: givenName(p) || name, part: rowHalf(p) ?? "" })
+                              ? t("whosOut.laneHalf", { name: givenName(p) || name, part: rowHalf(p) ?? "", ...awayHours(p) })
                               : (givenName(p) || name)
                             : t("whosOut.lane", {
                                 name: givenName(p) || name,

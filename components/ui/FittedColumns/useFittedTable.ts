@@ -17,6 +17,10 @@ export type FittedTable = {
 
 const leastOf = (c: TableColumn) => (typeof c === "number" ? c : c.least);
 
+/** A column's least width once measured: never under its whole title, and a `whole` column never under its value. */
+const measuredLeast = (c: ColumnFit, natural?: number, title?: number) =>
+  Math.max(c.least, title ?? 0, c.whole ? (natural ?? 0) : 0);
+
 /**
  * The fitted widths of a `table-fixed` table inside the box given to `frameRef`. The table is laid out once at its
  * natural width before paint and each column's title cell is read, so a column's width is its widest cell; the frame's
@@ -29,9 +33,14 @@ export function useFittedTable(
 ): FittedTable {
   const columnsKey = JSON.stringify(columns);
   const [naturals, setNaturals] = useState<(number | undefined)[]>([]);
+  const [titles, setTitles] = useState<(number | undefined)[]>([]);
   const [available, setAvailable] = useState(0);
   const [el, setEl] = useState<HTMLElement | null>(null);
-  const seen = useRef<{ key: unknown; widths: (number | undefined)[] }>({ key: undefined, widths: [] });
+  const seen = useRef<{ key: unknown; widths: (number | undefined)[]; titles: (number | undefined)[] }>({
+    key: undefined,
+    widths: [],
+    titles: [],
+  });
 
   useLayoutEffect(() => {
     if (!el) return;
@@ -48,7 +57,7 @@ export function useFittedTable(
     if (!el || !table) return;
     const heads = Array.from(table.querySelectorAll<HTMLElement>("thead tr:first-child > th"));
     if (heads.length !== cols.length) return;
-    if (seen.current.key !== measureKey) seen.current = { key: measureKey, widths: [] };
+    if (seen.current.key !== measureKey) seen.current = { key: measureKey, widths: [], titles: [] };
     const kept = { layout: table.style.tableLayout, width: table.style.width, minWidth: table.style.minWidth };
     const keptHeads = heads.map((h) => h.style.width);
     table.style.tableLayout = "auto";
@@ -61,6 +70,19 @@ export function useFittedTable(
       const width = Math.ceil(h.getBoundingClientRect().width);
       if (width > (next[i] ?? 0)) next[i] = width;
     });
+    // Without the rows a title cell is as wide as the title alone, which a column never cuts.
+    const parts = Array.from(table.querySelectorAll<HTMLElement>(":scope > tbody, :scope > tfoot"));
+    const keptParts = parts.map((part) => part.style.display);
+    for (const part of parts) part.style.display = "none";
+    const nextTitles = seen.current.titles;
+    heads.forEach((h, i) => {
+      if (typeof cols[i] === "number") return;
+      const width = Math.ceil(h.getBoundingClientRect().width);
+      if (width > (nextTitles[i] ?? 0)) nextTitles[i] = width;
+    });
+    parts.forEach((part, i) => {
+      part.style.display = keptParts[i];
+    });
     table.style.tableLayout = kept.layout;
     table.style.width = kept.width;
     table.style.minWidth = kept.minWidth;
@@ -68,12 +90,15 @@ export function useFittedTable(
       h.style.width = keptHeads[i];
     });
     if (cols.some((_, i) => naturals[i] !== next[i])) setNaturals([...next]);
+    if (cols.some((_, i) => titles[i] !== nextTitles[i])) setTitles([...nextTitles]);
     // Rows arriving can bring the page's scrollbar, and the observer has been seen to miss that narrowing.
     setAvailable(el.clientWidth);
-  }, [el, columnsKey, measureKey, naturals, drawn]);
+  }, [el, columnsKey, measureKey, naturals, titles, drawn]);
 
   return useMemo(() => {
-    const cols = JSON.parse(columnsKey) as TableColumn[];
+    const cols = (JSON.parse(columnsKey) as TableColumn[]).map((c, i) =>
+      typeof c === "number" ? c : { ...c, least: measuredLeast(c, naturals[i], titles[i]) },
+    );
     const least = cols.map(leastOf);
     if (available <= 0) return { frameRef: setEl, head: () => undefined, least };
     const fixed = cols.reduce<number>((sum, c) => sum + (typeof c === "number" ? c : 0), 0);
@@ -86,7 +111,7 @@ export function useFittedTable(
     let next = 0;
     const widths = cols.map((c) => (typeof c === "number" ? c : shared[next++]));
     return { frameRef: setEl, head: (i: number) => ({ width: widths[i] }), least };
-  }, [columnsKey, naturals, available]);
+  }, [columnsKey, naturals, titles, available]);
 }
 
 /** What a `DataTable` whose first column is the sticky Name takes from a fitted table: its frame and its least width. */

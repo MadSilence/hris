@@ -11,7 +11,7 @@ updated: 2026-12-16
 A warm, light welcome when an onboarding starts for someone with no noddo account, leading to their link page; one reminder if they haven’t done their tasks.
 
 ## Where it lives
-Sent by noddo <no-reply@noddo.so>. Kind **Moment**, built exactly like the approved invitation email M2 (`design/screens/sign-in-emails`) and claude/email-rules.md.
+Sent by noddo <no-reply@noddo.so>. Kind **Moment**, built exactly like the approved invitation email M2 (`design/screens/sign-in-emails`).
 
 ## Layout
 1. Company band with the logo; two-tone heading Inter Tight 600 44/46 (second line `color-mix(accent 35%, white)`); the row of six rings cut by the band’s bottom edge (2nd and 5th light, 5th dropped 9 px). Never scatter rings.

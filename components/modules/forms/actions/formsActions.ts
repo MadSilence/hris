@@ -5,7 +5,7 @@
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { hrisApiFormsService } from "@/api/modules/forms/services";
 import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
-import type { Answers, AudiencePreview, Form, FormAudience, FormWrite } from "@/models/forms";
+import type { Answers, AudiencePreview, FileAnswer, Form, FormAudience, FormWrite } from "@/models/forms";
 
 async function run<T>(context: string, body: () => Promise<T>): Promise<ActionResult<T>> {
   try {
@@ -54,6 +54,19 @@ export async function closeSendingAction(id: string): Promise<ActionResult<void>
 
 export async function reopenSendingAction(id: string): Promise<ActionResult<void>> {
   return run("reopenSendingAction", () => hrisApiFormsService.reopen(id));
+}
+
+/** Answers given on a form's personal link. Nobody is signed in: the backend reads the token on every call. */
+export async function submitFormLinkAction(input: { token: string; answers: Answers }): Promise<ActionResult<void>> {
+  return run("submitFormLinkAction", () => hrisApiFormsService.linkSubmit(input.token, input.answers));
+}
+
+export async function formLinkFileAction(form: FormData): Promise<ActionResult<FileAnswer>> {
+  return run("formLinkFileAction", async () => {
+    const file = form.get("file");
+    if (!(file instanceof File)) throw new Error("No file was attached.");
+    return hrisApiFormsService.linkFile(String(form.get("token") ?? ""), file);
+  });
 }
 
 export async function saveFormDraftAction(input: { recipientId: string; answers: Answers }): Promise<ActionResult<void>> {

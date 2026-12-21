@@ -33,8 +33,8 @@ export interface TimeOffDecisionContextDTO {
    * whose edit rules ask for re-approval.
    */
   cancelNeedsApproval?: boolean;
-  /** Across the period boundary: the next period's balance, which holds the request's second part. */
-  nextBalance?: EmployeeTimeOffBalanceDTO | null;
+  /** The balances of the later periods the request runs into, in the order of its later parts. */
+  laterBalances?: EmployeeTimeOffBalanceDTO[];
   /** Approving it, as it stands, takes a balance it draws on below zero. */
   shortBalance?: boolean;
   /** The policy is private: a text that leaves the screen does not name the type. */
@@ -43,4 +43,8 @@ export interface TimeOffDecisionContextDTO {
   settingsChangedSince?: string[];
   /** A request of this length asks for a certificate. */
   certificateRequired?: boolean;
+  /** The reader is an administrator who may change the dates of this agreed leave. */
+  canEditApproved?: boolean;
+  /** Changed by them, the new dates can be put to the approvers. */
+  canRequestApprovals?: boolean;
 }

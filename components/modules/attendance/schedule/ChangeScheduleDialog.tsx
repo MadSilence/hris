@@ -1,15 +1,16 @@
 "use client";
 
-import { useEffect, useState, type FC } from "react";
+import { useEffect, useRef, useState, type FC } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
+import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
 import { Switch } from "@/components/desact/switch";
 import { FieldError } from "@/components/desact/field-error";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { FormError } from "@/components/feedback/FormError";
+import { ConfirmCancelModal, submitFormIn, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { cn } from "@/lib/cn";
@@ -35,6 +36,20 @@ type Props = {
 };
 
 const ZERO = Object.fromEntries(WEEKDAY_FIELDS.map((f) => [f.key, 0])) as Record<WeekdayHoursKey, number>;
+
+/** What the window holds, for telling a change from what it opened with; hours of an unticked day do not count. */
+const shapeOf = (
+  days: Set<WeekdayHoursKey>,
+  perDay: boolean,
+  same: string,
+  each: Partial<Record<WeekdayHoursKey, string>>,
+  from: string,
+  logsHours: boolean,
+) => {
+  const picked = WEEKDAY_FIELDS.filter((f) => days.has(f.key)).map((f) => f.key);
+  const hours = perDay ? picked.map((key) => each[key] ?? "") : [same];
+  return JSON.stringify({ picked, perDay, hours, from, logsHours });
+};
 
 const nextDay = (iso: string): string => {
   const [y, m, d] = iso.split("-").map(Number);
@@ -62,6 +77,7 @@ export const ChangeScheduleDialog: FC<Props> = ({ userId, firstName, current, cu
   const [error, setError] = useState<string | null>(null);
   // The window lives on the Attendance tab, which only a person whose hours are counted has: it always opens on.
   const [logsHours, setLogs] = useState(true);
+  const [opened, setOpened] = useState("");
 
   useEffect(() => {
     if (!open) return;
@@ -75,6 +91,8 @@ export const ChangeScheduleDialog: FC<Props> = ({ userId, firstName, current, cu
     setTried(false);
     setError(null);
     setLogs(true);
+    setOpened(shapeOf(picked, new Set(hours).size > 1, formatMinutes((hours[0] ?? 8) * 60),
+      Object.fromEntries(WEEKDAY_FIELDS.map((f) => [f.key, formatMinutes((Number(start[f.key]) || hours[0] || 8) * 60)])), nextDay(today), true));
     // The window starts from what is in force each time it opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -113,9 +131,20 @@ export const ChangeScheduleDialog: FC<Props> = ({ userId, firstName, current, cu
     }
   };
 
+  const dirty = opened !== "" && shapeOf(days, perDay, same, each, from, logsHours) !== opened;
+  const leaveFormRef = useRef<HTMLDivElement>(null);
+  const busy = add.isPending || setLogsHours.isPending;
+  const discard = useConfirmDiscard({
+    dirty,
+    busy,
+    onClose: () => onOpenChange(false),
+    onSave: () => submitFormIn(leaveFormRef),
+  });
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-130">
+    <>
+    <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : discard.requestClose())}>
+      <DialogContent ref={leaveFormRef} className="sm:max-w-130">
         <DialogHeader>
           <DialogTitle>{t("changeSchedule.title")}</DialogTitle>
           {currentLine && (
@@ -202,11 +231,13 @@ export const ChangeScheduleDialog: FC<Props> = ({ userId, firstName, current, cu
 
           <FormError message={error} />
           <DialogFooter>
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>{tCommon("actions.cancel")}</Button>
-            <Button type="submit" loading={add.isPending || setLogsHours.isPending}>{t("changeSchedule.save")}</Button>
+            <DialogCancel variant="ghost" onClick={discard.requestClose}>{tCommon("actions.cancel")}</DialogCancel>
+            <Button type="submit" loading={busy}>{t("changeSchedule.save")}</Button>
           </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
+    <ConfirmCancelModal {...discard.confirmProps} />
+    </>
   );
 };

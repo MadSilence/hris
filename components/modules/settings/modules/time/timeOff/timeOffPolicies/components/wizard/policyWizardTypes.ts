@@ -134,7 +134,6 @@ export type PolicyWizardValues = {
   reqMinDurationPerRequest: string;
   reqMaxDurationPerRequest: string;
   reqMinGapBetweenRequests: string;
-  reqAllowOverlapping: boolean;
   reqMaxRequestDaysPerYear: string;
   reqAllowPastRequests: boolean;
   reqPastLimitDays: string;
@@ -195,6 +194,31 @@ export type PolicyWizardValues = {
   version?: number;
 };
 
+const IN_UNIT = [
+  "yearlyQuota", "carryoverLimit", "negativeCarryoverLimit", "maxNegativeBalance", "reqMinDurationPerRequest",
+  "reqMaxDurationPerRequest", "reqMaxRequestDaysPerYear", "reqCertificateRequiredFromDuration", "accrualAmount", "accrualCap",
+] as const satisfies readonly (keyof PolicyWizardValues)[];
+
+/** The policy's own numbers in another unit, a day being the company's working day; blanks stay blank. */
+export const inUnit = (values: PolicyWizardValues, unit: TimeOffPolicyUnit, hoursPerDay: number): PolicyWizardValues => {
+  if (values.unit === unit) return values;
+  const toHours = unit === TimeOffPolicyUnit.Hours;
+  const turn = (text: string) => {
+    const n = toNumber(text);
+    return n === null ? text : String(Math.round((toHours ? n * hoursPerDay : n / hoursPerDay) * 100) / 100);
+  };
+  return {
+    ...values,
+    ...Object.fromEntries(IN_UNIT.map((key) => [key, turn(values[key])])),
+    tenureRules: values.tenureRules.map((rule) => ({ ...rule, bonusDays: turn(rule.bonusDays) })),
+    reqMinRequestUnit:
+      values.reqMinRequestUnit === TimeOffRequestUnit.FullDay
+        ? TimeOffRequestUnit.FullDay
+        : toHours ? TimeOffRequestUnit.Hours : TimeOffRequestUnit.HalfDay,
+    unit,
+  };
+};
+
 export const defaultPolicyWizardValues: PolicyWizardValues = {
   name: "",
   description: "",
@@ -231,7 +255,6 @@ export const defaultPolicyWizardValues: PolicyWizardValues = {
   reqMinDurationPerRequest: "",
   reqMaxDurationPerRequest: "",
   reqMinGapBetweenRequests: "",
-  reqAllowOverlapping: false,
   reqMaxRequestDaysPerYear: "",
   reqAllowPastRequests: false,
   reqPastLimitDays: "",
@@ -497,7 +520,6 @@ export function buildRequestRulesRequest(
     minDurationPerRequest: toNumber(v.reqMinDurationPerRequest),
     maxDurationPerRequest: toNumber(v.reqMaxDurationPerRequest),
     minGapBetweenRequests: toNumber(v.reqMinGapBetweenRequests),
-    allowOverlappingRequests: v.reqAllowOverlapping,
     maximumRequestDaysPerYear: toNumber(v.reqMaxRequestDaysPerYear),
     allowPastRequests: v.reqAllowPastRequests,
     pastLimitDays: v.reqAllowPastRequests ? toNumber(v.reqPastLimitDays) : null,
@@ -721,7 +743,6 @@ export function policyToWizardValues(
     reqMinDurationPerRequest: numToStr(requestRules?.minDurationPerRequest),
     reqMaxDurationPerRequest: numToStr(requestRules?.maxDurationPerRequest),
     reqMinGapBetweenRequests: numToStr(requestRules?.minGapBetweenRequests),
-    reqAllowOverlapping: requestRules?.allowOverlappingRequests ?? d.reqAllowOverlapping,
     reqMaxRequestDaysPerYear: numToStr(requestRules?.maximumRequestDaysPerYear),
     reqAllowPastRequests: requestRules?.allowPastRequests ?? d.reqAllowPastRequests,
     reqPastLimitDays: numToStr(requestRules?.pastLimitDays),

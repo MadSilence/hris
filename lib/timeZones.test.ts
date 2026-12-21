@@ -1,12 +1,16 @@
 import { offsetOf, timeZoneChoices } from "@/lib/timeZones";
 
 describe("timeZoneChoices", () => {
-  it("writes a zone as the offset a person asked to see, with its city", () => {
+  it("writes a zone as its city, then the offset", () => {
     const warsaw = timeZoneChoices().find((c) => c.zone === "Europe/Warsaw");
 
     // The label carries the offset; the value stays a real zone so daylight saving keeps working.
-    expect(warsaw?.label).toMatch(/^\(UTC[+-]\d{2}:\d{2}\) Warsaw$/);
+    expect(warsaw?.label).toMatch(/^Warsaw, UTC[+-]\d{2}:\d{2}$/);
     expect(warsaw?.zone).toBe("Europe/Warsaw");
+  });
+
+  it("does not write UTC twice", () => {
+    expect(timeZoneChoices("UTC").find((c) => c.zone === "UTC")?.label).toBe("UTC");
   });
 
   it("is short enough to read", () => {

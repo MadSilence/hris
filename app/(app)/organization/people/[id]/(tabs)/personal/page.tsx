@@ -8,7 +8,7 @@ export default function PersonalInfoPage() {
   const { id } = useParams<{ id: string }>();
   const { data: user } = useUser(id);
   return (
-    <div className="h-full min-h-0">
+    <div className="flex flex-1 flex-col">
       <PersonalInfoContainer user={user}/>
     </div>
   );

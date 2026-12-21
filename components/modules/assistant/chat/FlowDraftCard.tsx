@@ -12,58 +12,30 @@ import { useAutomation } from "@/components/modules/automations/hooks";
 import { STEP_TYPE_ICONS, triggerLineIcon } from "@/components/modules/automations/shared";
 import { useAutomationWords } from "@/components/modules/automations/settings";
 import { useShortDates, useTimeFormatter } from "@/lib/date";
-import { cn } from "@/lib/cn";
 import type { AnswerBlock } from "../model/types";
 import { applyProposalAction, dismissProposalAction } from "../actions";
+import { DraftMap } from "./DraftMap";
 
 type FlowBlock = Extract<AnswerBlock, { kind: "flowDraft" }>;
 
 /** Steps drawn on the map before the rest are counted: the card is a glance, the editor is the flow. */
 const MAP_STEPS = 6;
 
-const Node: React.FC<{ icon: Parameters<typeof Icon>[0]["icon"]; trigger?: boolean; children: React.ReactNode }> = ({
-  icon,
-  trigger,
-  children,
-}) => (
-  <span
-    className={cn(
-      "flex h-[34px] w-fit max-w-full items-center gap-2 rounded-tint border px-3 text-label font-normal text-tertiary shadow-raised",
-      trigger ? "border-accent-muted bg-accent-subtle" : "border-divider bg-card",
-    )}
-  >
-    <Icon icon={icon} size="sm" className={cn("shrink-0", trigger ? "text-accent" : "text-tertiary")} />
-    <span className="truncate">{children}</span>
-  </span>
-);
-
-const Joint: React.FC = () => <span aria-hidden className="ml-[22px] h-3 w-0.5 bg-strong" />;
-
-/** The small map: the trigger in the company's tint, then each step as a chip, joined by lines. */
 const FlowMap: React.FC<{ definition: FlowBlock["definition"] }> = ({ definition }) => {
   const t = useTranslations("assistant.flowCard");
   const words = useAutomationWords(definition);
   const { trigger, conditions, steps } = definition;
-  const shown = steps.slice(0, MAP_STEPS);
   return (
-    <div role="list" aria-label={t("map")} className="flex flex-col">
-      <span role="listitem">
-        <Node icon={triggerLineIcon(trigger)} trigger>
-          {trigger ? words.triggerTitle(trigger, conditions) : t("noTrigger")}
-        </Node>
-      </span>
-      {shown.map((step) => (
-        <React.Fragment key={step.id}>
-          <Joint />
-          <span role="listitem">
-            <Node icon={STEP_TYPE_ICONS[step.type]}>{words.stepTitle(step, definition)}</Node>
-          </span>
-        </React.Fragment>
-      ))}
-      {steps.length > shown.length && (
-        <p className="mt-2 text-hint text-tertiary">{t("moreSteps", { count: steps.length - shown.length })}</p>
-      )}
-    </div>
+    <DraftMap
+      label={t("map")}
+      start={{ key: "trigger", icon: triggerLineIcon(trigger), label: trigger ? words.triggerTitle(trigger, conditions) : t("noTrigger") }}
+      steps={steps.slice(0, MAP_STEPS).map((step) => ({
+        key: step.id,
+        icon: STEP_TYPE_ICONS[step.type],
+        label: words.stepTitle(step, definition),
+      }))}
+      more={steps.length > MAP_STEPS ? t("moreSteps", { count: steps.length - MAP_STEPS }) : null}
+    />
   );
 };
 

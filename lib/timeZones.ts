@@ -56,7 +56,7 @@ const OFFERED_ZONES = [
 export type TimeZoneChoice = {
   /** A real IANA zone — what gets stored, so daylight saving keeps working. */
   zone: string;
-  /** `(UTC+01:00) Warsaw` */
+  /** `Warsaw, UTC+01:00` — the city first, as people look a zone up by it. */
   label: string;
   /** Minutes east of UTC right now, for sorting. */
   offsetMinutes: number;
@@ -99,7 +99,7 @@ const toChoice = (zone: string): TimeZoneChoice => {
   const offset = offsetOf(zone);
   return {
     zone,
-    label: `(UTC${offset.text}) ${cityOf(zone)}`,
+    label: zone === "UTC" ? "UTC" : `${cityOf(zone)}, UTC${offset.text}`,
     offsetMinutes: offset.minutes,
     // "+01", "0100" and the region all find it, as well as the city in the label.
     keywords: `${regionOf(zone)} ${zone} UTC${offset.text} GMT${offset.text} ${offset.text.replace(":", "")}`,

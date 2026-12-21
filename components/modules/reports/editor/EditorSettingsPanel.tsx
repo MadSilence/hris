@@ -35,7 +35,9 @@ import {
   COMPARE_PRESETS,
   DAY_PRESETS,
   PERIOD_PRESETS,
+  aboutCalendars,
   needsPeriod,
+  overPeriod,
   type ComparePreset,
   type DayPreset,
   type EditorSettings,
@@ -87,7 +89,8 @@ export const EditorSettingsPanel: React.FC<{
   const groups = React.useMemo(() => measureOptions(datasets), [datasets]);
   const allMeasures = groups.flatMap((g) => g.options);
   const dataset = datasets.find((d) => d.dataset === (settings.measure?.dataset ?? "PEOPLE"));
-  const period = settings.when.kind === "PERIOD";
+  const calendars = aboutCalendars(settings.measure);
+  const period = overPeriod(settings);
   const splits = splitOptions(dataset, { measureId: settings.measure?.id ?? null, period });
   const flatSplits = splits.flatMap((g) => g.options);
   const ownField = settings.measure?.field ? dataset?.fields.find((f) => f.id === settings.measure?.field) : undefined;
@@ -220,111 +223,115 @@ export const EditorSettingsPanel: React.FC<{
         </Setting>
       ) : null}
 
-      <Setting id={`${ids}-people`} label={t("settings.people")}>
-        <Select
-          value={settings.people.some ? "SOME" : "EVERYONE"}
-          onValueChange={(v) => set({ people: { ...settings.people, some: v === "SOME" } })}
-        >
-          <SelectTrigger aria-labelledby={`${ids}-people`} className="w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="EVERYONE">{t("settings.everyone")}</SelectItem>
-            <SelectItem value="SOME">{t("settings.somePeople")}</SelectItem>
-          </SelectContent>
-        </Select>
-        {settings.people.some ? (
-          <AudienceBuilder
-            layout="stacked"
-            subUnits={false}
-            fields={userFields.data}
-            isLoadingFields={userFields.isLoading}
-            value={settings.people.filters}
-            onChange={(filters) => set({ people: { ...settings.people, filters } })}
-          />
-        ) : null}
-      </Setting>
-
-      <Setting id={`${ids}-when`} label={t("settings.when")}>
-        {periodOnly ? null : (
-          <SegmentedControl<"DAY" | "PERIOD">
-            aria-labelledby={`${ids}-when`}
-            value={settings.when.kind}
-            onChange={(kind) =>
-              set({
-                when: { ...settings.when, kind },
-                thenBy: kind === "PERIOD" ? null : settings.thenBy,
-                split: kind === "DAY" && settings.split?.kind === "TIME" ? null : settings.split,
-              })
-            }
-            options={[
-              { value: "DAY", label: t("settings.oneDay") },
-              { value: "PERIOD", label: t("settings.aPeriod") },
-            ]}
-          />
-        )}
-        {period ? (
-          <>
+      {calendars ? null : (
+        <>
+          <Setting id={`${ids}-people`} label={t("settings.people")}>
             <Select
-              value={settings.when.period}
-              onValueChange={(p) => set({ when: { ...settings.when, period: p as PeriodPreset } })}
+              value={settings.people.some ? "SOME" : "EVERYONE"}
+              onValueChange={(v) => set({ people: { ...settings.people, some: v === "SOME" } })}
             >
-              <SelectTrigger aria-label={t("settings.period")} className="w-full">
+              <SelectTrigger aria-labelledby={`${ids}-people`} className="w-full">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className={LIST}>
-                {PERIOD_PRESETS.filter((p) => p !== "RANGE").map((p) => (
-                  <SelectItem key={p} value={p}>
-                    {t(`periods.${p}`)}
-                  </SelectItem>
-                ))}
-                <SelectSeparator />
-                <SelectItem value="RANGE">
-                  <Icon icon={Calendar03Icon} size="sm" />
-                  {t("periods.RANGE")}
-                </SelectItem>
+              <SelectContent>
+                <SelectItem value="EVERYONE">{t("settings.everyone")}</SelectItem>
+                <SelectItem value="SOME">{t("settings.somePeople")}</SelectItem>
               </SelectContent>
             </Select>
-            {settings.when.period === "RANGE" ? (
-              <DateRangePicker
-                value={settings.when.range}
-                onChange={(range) => set({ when: { ...settings.when, range } })}
-                clearable={false}
-                ariaLabel={t("periods.RANGE")}
+            {settings.people.some ? (
+              <AudienceBuilder
+                layout="stacked"
+                subUnits={false}
+                fields={userFields.data}
+                isLoadingFields={userFields.isLoading}
+                value={settings.people.filters}
+                onChange={(filters) => set({ people: { ...settings.people, filters } })}
               />
             ) : null}
-          </>
-        ) : (
-          <>
-            <DatePresetMenu<DayPreset>
-              label={t("settings.date")}
-              presets={DAY_PRESETS.filter((d) => d !== "DATE").map((d) => ({ value: d, label: t(`days.${d}`) }))}
-              value={settings.when.day}
+          </Setting>
+
+          <Setting id={`${ids}-when`} label={t("settings.when")}>
+            {periodOnly ? null : (
+              <SegmentedControl<"DAY" | "PERIOD">
+                aria-labelledby={`${ids}-when`}
+                value={settings.when.kind}
+                onChange={(kind) =>
+                  set({
+                    when: { ...settings.when, kind },
+                    thenBy: kind === "PERIOD" ? null : settings.thenBy,
+                    split: kind === "DAY" && settings.split?.kind === "TIME" ? null : settings.split,
+                  })
+                }
+                options={[
+                  { value: "DAY", label: t("settings.oneDay") },
+                  { value: "PERIOD", label: t("settings.aPeriod") },
+                ]}
+              />
+            )}
+            {period ? (
+              <>
+                <Select
+                  value={settings.when.period}
+                  onValueChange={(p) => set({ when: { ...settings.when, period: p as PeriodPreset } })}
+                >
+                  <SelectTrigger aria-label={t("settings.period")} className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className={LIST}>
+                    {PERIOD_PRESETS.filter((p) => p !== "RANGE").map((p) => (
+                      <SelectItem key={p} value={p}>
+                        {t(`periods.${p}`)}
+                      </SelectItem>
+                    ))}
+                    <SelectSeparator />
+                    <SelectItem value="RANGE">
+                      <Icon icon={Calendar03Icon} size="sm" />
+                      {t("periods.RANGE")}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+                {settings.when.period === "RANGE" ? (
+                  <DateRangePicker
+                    value={settings.when.range}
+                    onChange={(range) => set({ when: { ...settings.when, range } })}
+                    clearable={false}
+                    ariaLabel={t("periods.RANGE")}
+                  />
+                ) : null}
+              </>
+            ) : (
+              <>
+                <DatePresetMenu<DayPreset>
+                  label={t("settings.date")}
+                  presets={DAY_PRESETS.filter((d) => d !== "DATE").map((d) => ({ value: d, label: t(`days.${d}`) }))}
+                  value={settings.when.day}
+                  dateValue="DATE"
+                  date={settings.when.date}
+                  pickLabel={t("pickDate")}
+                  max={today}
+                  onPreset={(day) => set({ when: { ...settings.when, day } })}
+                  onDate={(date) => set({ when: { ...settings.when, day: "DATE", date } })}
+                />
+              </>
+            )}
+          </Setting>
+
+          <Setting id={`${ids}-compare`} label={t("settings.compareWith")}>
+            <DatePresetMenu<ComparePreset>
+              label={t("settings.compareWith")}
+              presets={COMPARE_PRESETS.filter((p) => p !== "DATE" && p !== "NONE").map((p) => ({ value: p, label: t(`compare.${p}`) }))}
+              after={[{ value: "NONE", label: t("compare.NONE") }]}
+              value={settings.compare.preset}
               dateValue="DATE"
-              date={settings.when.date}
+              date={settings.compare.date}
               pickLabel={t("pickDate")}
               max={today}
-              onPreset={(day) => set({ when: { ...settings.when, day } })}
-              onDate={(date) => set({ when: { ...settings.when, day: "DATE", date } })}
+              onPreset={(preset) => set({ compare: { ...settings.compare, preset } })}
+              onDate={(date) => set({ compare: { ...settings.compare, preset: "DATE", date } })}
             />
-          </>
-        )}
-      </Setting>
-
-      <Setting id={`${ids}-compare`} label={t("settings.compareWith")}>
-        <DatePresetMenu<ComparePreset>
-          label={t("settings.compareWith")}
-          presets={COMPARE_PRESETS.filter((p) => p !== "DATE" && p !== "NONE").map((p) => ({ value: p, label: t(`compare.${p}`) }))}
-          after={[{ value: "NONE", label: t("compare.NONE") }]}
-          value={settings.compare.preset}
-          dateValue="DATE"
-          date={settings.compare.date}
-          pickLabel={t("pickDate")}
-          max={today}
-          onPreset={(preset) => set({ compare: { ...settings.compare, preset } })}
-          onDate={(date) => set({ compare: { ...settings.compare, preset: "DATE", date } })}
-        />
-      </Setting>
+          </Setting>
+        </>
+      )}
 
       {charts.length > 0 ? (
         <Setting id={`${ids}-chart`} label={t("settings.chart")}>

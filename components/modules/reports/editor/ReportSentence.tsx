@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import type { EditorSettings } from "./editorModel";
+import { aboutCalendars, type EditorSettings } from "./editorModel";
 import type { EditorWords } from "./useEditorWords";
 
 /** A changeable word: highlighted, never a control — the settings are on the left. */
@@ -20,7 +20,14 @@ export const ReportSentence: React.FC<{ settings: EditorSettings; words: EditorW
   today,
 }) => {
   const t = useTranslations("reportEditor");
-  const text = settings.measure
+  const text = settings.measure && aboutCalendars(settings.measure)
+    ? t.rich("sentence.calendars", {
+        what: words.inlineMeasure(settings.measure),
+        split: settings.split ? words.inlineSplit(settings.split) : "none",
+        then: settings.split && settings.thenBy ? words.inlineSplit(settings.thenBy) : "none",
+        m: Mark,
+      })
+    : settings.measure
     ? t.rich("sentence.full", {
         what: words.inlineMeasure(settings.measure),
         split: settings.split ? words.inlineSplit(settings.split) : "none",

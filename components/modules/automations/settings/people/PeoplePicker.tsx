@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Cancel01Icon } from "@hugeicons/core-free-icons";
+import { Cancel01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/desact/popover";
@@ -13,6 +13,7 @@ import { useUser } from "@/components/hooks/useUser/useUser";
 import { emptySegment, type UserRefDTO } from "@/models/segment/Segment";
 import type { AutomationCatalog, AutomationEventOption, RecipientSpec } from "@/models/automations";
 import { cn } from "@/lib/cn";
+import { useScrollFade } from "@/components/ui/ScrollFade";
 import { PersonAvatar } from "../../shared";
 import { ListError, ListLoading } from "../parts/parts";
 import { addRecipient, recipientKey, removeRecipient, roleChoices, splitMatch, includesRecipient } from "./recipients";
@@ -40,6 +41,13 @@ export type PeoplePickerProps = {
    * person" is there (the person's name).
    */
   roleHint?: (r: RecipientSpec) => string | undefined;
+  /**
+   * `checklist`: everyone stays in the list with a box ticked when picked, a pick leaves the list open, and a ticked
+   * row unticks. Only with `multiple`.
+   */
+  list?: "options" | "checklist";
+  /** What the list hangs from and takes its width from, when that is wider than the field (the whole To row). */
+  anchorRef?: React.RefObject<HTMLElement | null>;
 };
 
 const fullName = (u: { firstName?: string | null; lastName?: string | null; email?: string | null }) =>
@@ -63,6 +71,13 @@ const placeOf = (u: UserRefDTO): string =>
     .map((r) => r?.name)
     .filter(Boolean)
     .join(" · ");
+
+/** Their job title alone, for a checklist row. */
+const jobOf = (u: UserRefDTO): string => (u.extras?.job as OrgRef | undefined)?.name ?? "";
+
+/** The field is the list's anchor, unless the caller hangs the list from something wider. */
+const FieldAnchor: React.FC<{ asAnchor: boolean; children: React.ReactElement }> = ({ asAnchor, children }) =>
+  asAnchor ? <PopoverAnchor asChild>{children}</PopoverAnchor> : children;
 
 /**
  * A person as a picker's option reads them: the photo, the name, and "job · office" under it. Read with
@@ -126,7 +141,11 @@ export const PeoplePicker: React.FC<PeoplePickerProps> = ({
   placeholder,
   chip = "compact",
   roleHint: hintOverride,
+  list = "options",
+  anchorRef,
 }) => {
+  const checklist = list === "checklist" && mode === "multiple";
+  const fadeRef = useScrollFade<HTMLDivElement>();
   const t = useTranslations("automationsSettings");
   const label = useRecipientLabel(catalog);
   const [open, setOpen] = React.useState(false);
@@ -142,7 +161,7 @@ export const PeoplePicker: React.FC<PeoplePickerProps> = ({
     .filter((r) => mode === "single" || !includesRecipient(value, r))
     .filter((r) => !q || label(r).toLocaleLowerCase().includes(q));
   const picked = new Set(value.filter((r) => r.kind === "USER").map((r) => r.userId));
-  const found = people.items.filter((u) => mode === "single" || !picked.has(u.id));
+  const found = people.items.filter((u) => mode === "single" || checklist || !picked.has(u.id));
   const options: { key: string; spec: RecipientSpec }[] = [
     ...roles.map((r) => ({ key: recipientKey(r), spec: r })),
     ...found.map((u) => ({ key: `USER:${u.id}`, spec: { kind: "USER" as const, userId: u.id } })),
@@ -151,6 +170,10 @@ export const PeoplePicker: React.FC<PeoplePickerProps> = ({
   React.useEffect(() => setActive(0), [query, open]);
 
   const pick = (spec: RecipientSpec) => {
+    if (checklist && spec.kind === "USER" && picked.has(spec.userId ?? "")) {
+      onChange(removeRecipient(value, spec));
+      return;
+    }
     onChange(addRecipient(value, spec, mode));
     setQuery("");
     // The rows keep the focus in the field (mousedown is prevented), so nothing has to put it back.
@@ -188,7 +211,8 @@ export const PeoplePicker: React.FC<PeoplePickerProps> = ({
 
   return (
     <Popover open={open && !disabled} onOpenChange={setOpen}>
-      <PopoverAnchor asChild>
+      {anchorRef && <PopoverAnchor virtualRef={anchorRef as React.RefObject<HTMLElement>} />}
+      <FieldAnchor asAnchor={!anchorRef}>
         <div
           onClick={() => {
             if (disabled) return;
@@ -239,17 +263,25 @@ export const PeoplePicker: React.FC<PeoplePickerProps> = ({
             )}
           />
         </div>
-      </PopoverAnchor>
+      </FieldAnchor>
       <PopoverContent
         align="start"
-        className="w-[var(--radix-popover-trigger-width)] min-w-72 p-0"
+        className={cn("w-[var(--radix-popover-trigger-width)] min-w-72 p-0", checklist && "rounded-tint")}
         onOpenAutoFocus={(e) => e.preventDefault()}
         onInteractOutside={(e) => {
           // A click back in the field keeps the list open.
           if (e.target instanceof Node && inputRef.current?.parentElement?.contains(e.target)) e.preventDefault();
         }}
       >
-        <div id={listId} role="listbox" aria-label={ariaLabel} className="max-h-80 overflow-y-auto p-1" onScroll={onScroll}>
+        <div
+          ref={checklist ? fadeRef : undefined}
+          id={listId}
+          role="listbox"
+          aria-label={ariaLabel}
+          aria-multiselectable={checklist || undefined}
+          className={cn("overflow-y-auto p-1", checklist ? "scroll-fade scroll-thumb max-h-[352px]" : "max-h-80")}
+          onScroll={onScroll}
+        >
           {roles.length > 0 && (
             <div role="group" aria-label={t("people.roles")}>
               <p className="px-2 pb-1 pt-2 text-hint font-medium text-tertiary">{t("people.roles")}</p>
@@ -291,6 +323,36 @@ export const PeoplePicker: React.FC<PeoplePickerProps> = ({
             ) : (
               found.map((u) => {
                 const key = `USER:${u.id}`;
+                if (checklist) {
+                  const on = picked.has(u.id);
+                  return (
+                    <div
+                      key={key}
+                      id={`${listId}-${key}`}
+                      role="option"
+                      aria-selected={on}
+                      data-active={key === activeKey || undefined}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => pick({ kind: "USER", userId: u.id })}
+                      className="flex h-10 cursor-default items-center gap-2.5 rounded-control px-2 text-body hover:bg-accent-subtle data-[active]:bg-accent-subtle"
+                    >
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "inline-flex size-4 shrink-0 items-center justify-center rounded-glyph border-[1.5px]",
+                          on ? "border-accent bg-accent text-on-accent" : "border-strong bg-card",
+                        )}
+                      >
+                        {on && <Icon icon={Tick02Icon} size="sm" className="size-3" />}
+                      </span>
+                      <PersonAvatar name={fullName(u)} avatarUrl={u.avatarUrl} size={24} className="shrink-0" />
+                      <span className="truncate text-primary">
+                        <Bolded text={fullName(u)} query={query} />
+                      </span>
+                      {jobOf(u) && <span className="truncate text-label font-normal text-tertiary">{jobOf(u)}</span>}
+                    </div>
+                  );
+                }
                 return (
                   <div
                     key={key}

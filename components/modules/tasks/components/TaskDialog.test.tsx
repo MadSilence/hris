@@ -62,10 +62,12 @@ describe("TaskDialog", () => {
     expect(screen.getByText("Peter Clark")).toBeInTheDocument();
   });
 
-  it("says About, not Who does it, on the reader's own task", () => {
-    open(aTask({ assignee: { id: "me", name: "Kate Taylor" } }), { can: { moveDue: false, reassign: false, cancel: false } });
-    expect(screen.getByText("About")).toBeInTheDocument();
-    expect(screen.getByText("Anna Miller")).toBeInTheDocument();
+  it("names the reader under Who does it on their own task, with nothing to hand it on", () => {
+    open(aTask({ assignee: { id: "me", name: "Kate Taylor" } }), { can: { moveDue: false, reassign: true, cancel: false } });
+    expect(screen.getByText("Who does it")).toBeInTheDocument();
+    expect(screen.getByText("Kate Taylor")).toBeInTheDocument();
+    expect(screen.queryByText("About")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Change who does it" })).not.toBeInTheDocument();
   });
 
   it("changes nothing for a reader without the capabilities", () => {

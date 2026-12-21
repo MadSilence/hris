@@ -1,11 +1,12 @@
 "use client";
 
+import { PersonName } from "@/components/ui/PersonName";
 import * as React from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import {
-  ArrowLeft01Icon, CalendarLock01Icon, CancelCircleIcon, Delete02Icon, Link01Icon, UserSettings01Icon, UserSwitchIcon,
+  ArrowLeft01Icon, CalendarLock01Icon, CancelCircleIcon, CheckmarkCircle02Icon, Delete02Icon, Link01Icon, UserSettings01Icon, UserSwitchIcon,
 } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
@@ -179,12 +180,17 @@ export function ProcessDetailContainer({ processId }: { processId: string }) {
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-3">
         <BackLink parent={{ href: "/processes", label: t("process.back") }} />
-        <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-2">
             <div className="flex items-center gap-2">
               <h1 className="font-heading text-page-title-lg text-primary">{title}</h1>
               {hasMenu && (
                 <RowActionsMenu label={t("process.menu.label")} align="start">
+                  {openCount > 0 && (
+                    <RowAction icon={<Icon icon={CheckmarkCircle02Icon} size="sm" className="text-tertiary" />} onClick={() => setOpen("finish")}>
+                      {t("process.finishProcess")}
+                    </RowAction>
+                  )}
                   <RowAction icon={<Icon icon={UserSettings01Icon} size="sm" className="text-tertiary" />} onClick={() => setOpen("manager")}>
                     {t("process.menu.changeManager", { type: process.type })}
                   </RowAction>
@@ -226,7 +232,9 @@ export function ProcessDetailContainer({ processId }: { processId: string }) {
                   {dot}
                   <span className="flex items-center gap-1.5">
                     <PersonAvatar name={process.manager.name ?? ""} avatarUrl={process.manager.avatarUrl ?? null} size={20} />
-                    {t("process.meta.manager", { name: process.manager.name ?? "", type: process.type })}
+                    <PersonName id={process.manager.id}>
+                      {t("process.meta.manager", { name: process.manager.name ?? "", type: process.type })}
+                    </PersonName>
                   </span>
                 </>
               )}
@@ -235,20 +243,24 @@ export function ProcessDetailContainer({ processId }: { processId: string }) {
                   {dot}
                   <span className="flex items-center gap-1.5">
                     <PersonAvatar name={process.mentor.name ?? ""} avatarUrl={process.mentor.avatarUrl ?? null} size={20} />
-                    {t("process.meta.mentor", { name: process.mentor.name ?? "" })}
+                    <PersonName id={process.mentor.id}>{t("process.meta.mentor", { name: process.mentor.name ?? "" })}</PersonName>
                   </span>
                 </>
               )}
             </p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-3">
             <ProcessStatusBadge status={process.status} />
-            {editable && (
-              <>
-                <Button glyph="add" type="button" variant="secondary" onClick={() => setOpen("add")}>{t("process.addTask")}</Button>
-                <Button type="button" onClick={() => setOpen("finish")}>{t("process.finishProcess")}</Button>
-              </>
-            )}
+            {/* While tasks are open the work is adding them; finishing early stays in the menu. */}
+            {editable &&
+              (openCount > 0 ? (
+                <Button glyph="add" type="button" onClick={() => setOpen("add")}>{t("process.addTask")}</Button>
+              ) : (
+                <>
+                  <Button glyph="add" type="button" variant="secondary" onClick={() => setOpen("add")}>{t("process.addTask")}</Button>
+                  <Button type="button" onClick={() => setOpen("finish")}>{t("process.finishProcess")}</Button>
+                </>
+              ))}
             {!running && can.canEdit && (
               <PermissionGate resource="PEOPLE.LIFECYCLE_PROCESSES" action="MANAGE">
                 <Button type="button" variant="ghost" onClick={() => setOpen("delete")}>{t("process.menu.delete")}</Button>
@@ -290,21 +302,24 @@ export function ProcessDetailContainer({ processId }: { processId: string }) {
       )}
 
       <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <Progress
-            value={progress.total ? (progress.done / progress.total) * 100 : 0}
-            aria-label={t("process.progressLabel", { done: progress.done, total: progress.total })}
-            className={`w-60 ${BAR[process.type]}`}
-          />
-          <span className="text-body text-secondary">
-            {t.rich("process.progress", { done: progress.done, total: progress.total, b: (chunks) => <b className="font-semibold text-primary">{chunks}</b> })}
-          </span>
-          {progress.overdue > 0 && (
-            <span className="inline-flex h-5.5 items-center rounded-pill bg-status-pending-bg px-2 text-hint font-semibold text-status-pending-text">
-              {t("process.overdue", { count: progress.overdue })}
+        {/* A finished process with no tasks has no progress to draw. */}
+        {(running || progress.total > 0) && (
+          <div className="flex flex-wrap items-center gap-3">
+            <Progress
+              value={progress.total ? (progress.done / progress.total) * 100 : 0}
+              aria-label={t("process.progressLabel", { done: progress.done, total: progress.total })}
+              className={`w-60 ${BAR[process.type]}`}
+            />
+            <span className="text-body text-secondary">
+              {t.rich("process.progress", { done: progress.done, total: progress.total, b: (chunks) => <b className="font-semibold text-primary">{chunks}</b> })}
             </span>
-          )}
-        </div>
+            {progress.overdue > 0 && (
+              <span className="inline-flex h-5.5 items-center rounded-pill bg-status-pending-bg px-2 text-hint font-semibold text-status-pending-text">
+                {t("process.overdue", { count: progress.overdue })}
+              </span>
+            )}
+          </div>
+        )}
         {running && onboarding && process.link?.active && (
           <ProcessLinkLine
             link={process.link}

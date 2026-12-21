@@ -24,6 +24,12 @@ import {
   profileHref,
 } from "@/components/modules/organization/components/PeopleTable/PeopleCell";
 
+/**
+ * Whether people can be picked here. Picking leads only to editing many at once, so a reader who may edit nobody sees
+ * the plain list; the checkbox's track stays so the columns line up the same either way.
+ */
+export const PeopleSelectableContext = React.createContext(true);
+
 type SortDir = "asc" | "desc";
 type SortState = { fieldId: string; dir: SortDir } | null;
 type Row = UsersSearchItemDTO;
@@ -79,6 +85,7 @@ export const PeopleGrid: React.FC<{
   children,
 }) => {
   const t = useTranslations("organization");
+  const selectable = React.useContext(PeopleSelectableContext);
   const ownRef = useRef<HTMLDivElement | null>(null);
   const setRef = useCallback(
     (el: HTMLDivElement | null) => {
@@ -129,16 +136,18 @@ export const PeopleGrid: React.FC<{
     >
       <div
         className="flex min-h-full flex-col"
-        style={{ minWidth: `calc(${gridMinWidth(ids)}px + 2 * var(--edge))` }}
+        style={{ minWidth: `calc(${gridMinWidth(ids, loading ? undefined : widths)}px + 2 * var(--edge))` }}
       >
         <div role="row" data-grid-row="head" style={{ gridTemplateColumns: COLUMNS }}>
           <span role="columnheader" className="flex items-center justify-center" data-sticky={nameFirst ? "check" : undefined}>
-            <Checkbox
-              checked={headerChecked}
-              onCheckedChange={(checked) => onToggleAll?.(checked === true)}
-              aria-label={t("table.selectAll")}
-              disabled={headerDisabled}
-            />
+            {selectable && (
+              <Checkbox
+                checked={headerChecked}
+                onCheckedChange={(checked) => onToggleAll?.(checked === true)}
+                aria-label={t("table.selectAll")}
+                disabled={headerDisabled}
+              />
+            )}
           </span>
           {visibleColumns.map((column) => {
             const sortKey = sortKeyForColumn(column.id, metaById.get(column.id));
@@ -195,6 +204,7 @@ export const PeopleRow = React.forwardRef<
   }
 >(({ row, visibleColumns, metaById, checked, onToggle }, ref) => {
   const t = useTranslations("organization");
+  const selectable = React.useContext(PeopleSelectableContext);
   const router = useRouter();
   const ids = visibleColumns.map((c) => c.id);
   const nameFirst = ids[0] === NAME_COLUMN;
@@ -212,11 +222,13 @@ export const PeopleRow = React.forwardRef<
       }}
     >
       <span role="cell" className="flex items-center justify-center" data-sticky={nameFirst ? "check" : undefined}>
-        <Checkbox
-          checked={checked}
-          onCheckedChange={(v) => onToggle?.(row.id, v === true)}
-          aria-label={t("table.selectRow")}
-        />
+        {selectable && (
+          <Checkbox
+            checked={checked}
+            onCheckedChange={(v) => onToggle?.(row.id, v === true)}
+            aria-label={t("table.selectRow")}
+          />
+        )}
       </span>
       {visibleColumns.map((column) => (
         <span
@@ -240,10 +252,11 @@ const SKELETON_BARS = ["w-30", "w-20", "w-18", "w-24", "w-16"];
 /** A row while the list loads: the checkbox, a circle and a bar in Name and Manager, a pill in Status, a bar elsewhere. */
 export const PeopleSkeletonRow: React.FC<{ visibleColumns: PeopleColumn[]; index: number }> = ({ visibleColumns, index }) => {
   const ids = visibleColumns.map((c) => c.id);
+  const selectable = React.useContext(PeopleSelectableContext);
   return (
     <div data-grid-row="body" aria-hidden style={{ gridTemplateColumns: COLUMNS }}>
       <span className="flex items-center justify-center">
-        <span className="block size-4 rounded-glyph border-[1.5px] border-strong bg-card" />
+        {selectable && <span className="block size-4 rounded-glyph border-[1.5px] border-strong bg-card" />}
       </span>
       {ids.map((id, col) => (
         <span key={id} className="flex items-center gap-2.5 px-3">

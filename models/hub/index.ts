@@ -36,6 +36,8 @@ export type PostCard = {
   audienceLabel: AudienceLabel;
   pinned: boolean;
   saved: boolean;
+  /** Not opened by the reader yet: the dot after the title. */
+  unread: boolean;
 };
 
 export type PostPage = { items: PostCard[]; nextCursor: string | null };

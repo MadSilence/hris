@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonName } from "@/components/ui/PersonName";
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -19,14 +20,13 @@ import {
 import { Button } from "@/components/desact/button";
 import { Checkbox } from "@/components/desact/checkbox";
 import { Icon } from "@/components/desact/icon";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogTitle } from "@/components/desact/dialog";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/desact/dropdown-menu";
-import { Label } from "@/components/desact/label";
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/desact/table";
 import { Skeleton } from "@/components/desact/skeleton";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
@@ -39,7 +39,6 @@ import { RowAction, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { EmptyState, NoResults } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { PersonAvatar } from "@/components/modules/automations/shared";
-import { UserPickerField, type PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
 import { PreviewDocumentModal } from "@/components/modules/organization/modules/profile/modules/personalDocuments/components/modals/PreviewDocumentModal";
 import { documentService } from "@/components/modules/organization/modules/profile/modules/personalDocuments/services/documentService";
 import {
@@ -65,6 +64,7 @@ import {
 import { useInvalidateSigning } from "../hooks/useSigning";
 import { CancelSigningButton, SigningPanel } from "./SigningPanel";
 import { RequestDocumentsDialog } from "./RequestDocumentsDialog";
+import { RequestDocumentsWindow } from "./RequestDocumentsWindow";
 import { SendForSignatureDialog } from "./SendForSignatureDialog";
 import { PickDocumentDialog } from "./PickDocumentDialog";
 import { ExpiryCell } from "./ExpiryPieces";
@@ -83,11 +83,12 @@ const daysFromToday = (iso: string) => Math.round((new Date(iso).setHours(0, 0, 
 
 /*
  * Every column fits its content (`FittedColumns`): the name and the people as People's Name and Manager, the dates
- * and statuses short; the checkbox and the row's hover actions keep their own width.
+ * and statuses short; the checkbox and the row's hover actions keep their own width. No column goes under its whole
+ * title nor a date under its own width; past that the table scrolls sideways with the name held.
  */
-const NAME_FIT: ColumnFit = { cap: 320, least: 196, guess: 260 };
+const NAME_FIT: ColumnFit = { cap: 320, least: 240, guess: 260 };
 const PERSON_FIT: ColumnFit = { cap: 240, least: 128, guess: 180 };
-const DATE_FIT: ColumnFit = { cap: 140, least: 100, guess: 120 };
+const DATE_FIT: ColumnFit = { cap: 140, least: 100, guess: 120, whole: true };
 const STATUS_FIT: ColumnFit = { cap: 140, least: 90, guess: 120 };
 const OTHER_FIT: ColumnFit = { cap: 240, least: 100, guess: 140 };
 const CHECK = 40;
@@ -100,12 +101,12 @@ const COLUMNS: Record<View, TableColumn[]> = {
 };
 
 /** A person in a cell: their photo or initials, and the name. */
-function PersonCell({ name, avatarUrl }: { name: string | null | undefined; avatarUrl?: string | null }) {
+function PersonCell({ id, name, avatarUrl }: { id?: string | null; name: string | null | undefined; avatarUrl?: string | null }) {
   if (!name) return <span className="text-tertiary">—</span>;
   return (
     <span className="inline-flex min-w-0 items-center gap-2">
       <PersonAvatar name={name} avatarUrl={avatarUrl} size={22} />
-      <span className="truncate text-body leading-[18px] text-primary">{name}</span>
+      <PersonName id={id} name={name} className="truncate text-body leading-[18px] text-primary" />
     </span>
   );
 }
@@ -136,8 +137,9 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
   const [sort, setSort] = React.useState<{ by: SectionSort; asc: boolean }>({ by: "UPLOADED", asc: false });
   const [preview, setPreview] = React.useState<SectionDocumentRow | null>(null);
   const [signing, setSigning] = React.useState<EnvelopeDTO | null>(null);
-  const [asking, setAsking] = React.useState<{ document: DocumentDTO | null; personId: string; personName: string; documents: DocumentDTO[] } | null>(null);
-  const [pickingPerson, setPickingPerson] = React.useState(false);
+  const [asking, setAsking] = React.useState<{ document: DocumentDTO; personId: string; personName: string } | null>(null);
+  // The Request window, with the one picked person already in it, or nobody.
+  const [requesting, setRequesting] = React.useState<{ person: { id: string; name: string } | null } | null>(null);
   const [picking, setPicking] = React.useState(false);
   const [sending, setSending] = React.useState<SectionDocumentRow | null>(null);
   const [selected, setSelected] = React.useState<Set<string>>(new Set());
@@ -191,15 +193,8 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
     if (r.status === "SUCCESS") void queryClient.invalidateQueries({ queryKey: ["SIGNING", "SECTION"] });
   };
 
-  const askFor = (personId: string, name: string, document: DocumentDTO | null) => {
-    const rows = documents.data?.pages.flatMap((p) => p.rows) ?? [];
-    setAsking({ document, personId, personName: name, documents: rows.filter((r) => r.personId === personId).map((r) => r.document) });
-  };
-  // Request asks the picked person, or picks one first.
-  const requestFromToolbar = () => {
-    if (onePerson) askFor(onePerson.id, onePerson.name, null);
-    else setPickingPerson(true);
-  };
+  const askFor = (personId: string, name: string, document: DocumentDTO) => setAsking({ document, personId, personName: name });
+  const requestFromToolbar = () => setRequesting({ person: onePerson ? { id: onePerson.id, name: onePerson.name } : null });
 
   const empty = (scene: "documents" | "signing" | "requests", title: string, body: string, action?: React.ReactNode) =>
     filtered ? (
@@ -303,7 +298,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
                       {r.document.signedAt && <Icon icon={SignatureIcon} size="sm" className="size-3.5 shrink-0 text-status-approved-icon" />}
                     </span>
                   </TableCell>
-                  <TableCell><PersonCell name={r.personName} avatarUrl={r.personAvatarUrl} /></TableCell>
+                  <TableCell><PersonCell id={r.personId} name={r.personName} avatarUrl={r.personAvatarUrl} /></TableCell>
                   <TableCell>
                     {r.document.categoryName ? <TagChip color={null} size="sm">{r.document.categoryName}</TagChip> : <span className="text-tertiary">—</span>}
                   </TableCell>
@@ -362,7 +357,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
                     <DocumentName name={r.document.name} />
                   </span>
                 </TableCell>
-                <TableCell><PersonCell name={r.personName} avatarUrl={r.personAvatarUrl} /></TableCell>
+                <TableCell><PersonCell id={r.personId} name={r.personName} avatarUrl={r.personAvatarUrl} /></TableCell>
                 <TableCell>
                   {r.document.categoryName ? <TagChip color={null} size="sm">{r.document.categoryName}</TagChip> : <span className="text-tertiary">—</span>}
                 </TableCell>
@@ -430,7 +425,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
                       <DocumentName name={e.title} />
                     </span>
                   </TableCell>
-                  <TableCell><PersonCell name={r.personName} avatarUrl={r.personAvatarUrl} /></TableCell>
+                  <TableCell><PersonCell id={e.subjectUserId} name={r.personName} avatarUrl={r.personAvatarUrl} /></TableCell>
                   <TableCell>
                     {e.status === "SENT" && turn ? (
                       <span className="flex min-w-0 items-center gap-2">
@@ -442,7 +437,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
                           <PersonAvatar name={turn.name} avatarUrl={turn.avatarUrl} size={22} />
                         )}
                         <span className="flex min-w-0 flex-col">
-                          <span className="truncate text-body leading-[18px] text-primary">{turn.name}</span>
+                          <PersonName id={turn.isGuest ? null : turn.userId} name={turn.name} className="truncate text-body leading-[18px] text-primary" />
                           <span className="text-hint text-tertiary">
                             {turn.isGuest
                               ? t("section.guestStep", { n: steps.indexOf(turn.order) + 1, total: steps.length })
@@ -514,11 +509,12 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
                 </TableCell>
                 <TableCell>
                   <PersonCell
+                    id={r.uploaderName ? r.uploaderId : r.personId}
                     name={r.uploaderName ?? r.personName}
                     avatarUrl={r.uploaderName ? r.uploaderAvatarUrl : r.personAvatarUrl}
                   />
                 </TableCell>
-                <TableCell><PersonCell name={r.askedByName} avatarUrl={r.askedByAvatarUrl} /></TableCell>
+                <TableCell><PersonCell id={r.askedById} name={r.askedByName} avatarUrl={r.askedByAvatarUrl} /></TableCell>
                 <TableCell>
                   {r.dueDate && days !== null ? (
                     <span className="flex flex-col tabular-nums">
@@ -599,7 +595,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
       {onePerson && (
         <div className="-mb-2 flex items-center gap-2.5 rounded-card bg-subtle px-3.5 py-2.5">
           <PersonAvatar name={onePerson.name} avatarUrl={onePerson.avatarUrl} size={22} />
-          <span className="text-body font-semibold text-primary">{onePerson.name}</span>
+          <PersonName id={onePerson.id} name={onePerson.name} className="text-body font-semibold text-primary" />
           {onePersonRole && <span className="truncate text-body text-tertiary">{onePersonRole}</span>}
           <Button asChild variant="ghost" size="sm" className="text-accent-text">
             <Link href={`/organization/people/${onePerson.id}/documents`}>
@@ -623,7 +619,6 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
         <RequestDocumentsDialog
           open
           person={{ id: asking.personId, name: asking.personName }}
-          documents={asking.documents}
           replacing={asking.document}
           onCloseAction={() => setAsking(null)}
           onSentAction={() => {
@@ -632,13 +627,13 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
           }}
         />
       )}
-      {pickingPerson && (
-        <PickPersonDialog
-          onCloseAction={() => setPickingPerson(false)}
-          onNextAction={(user) => {
-            setPickingPerson(false);
-            const name = `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim() || user.email || "";
-            askFor(user.id, name, null);
+      {requesting && (
+        <RequestDocumentsWindow
+          person={requesting.person}
+          onCloseAction={() => setRequesting(null)}
+          onSentAction={() => {
+            setRequesting(null);
+            void invalidate();
           }}
         />
       )}
@@ -802,36 +797,6 @@ function FacetChip({
         ))}
       </DropdownMenuContent>
     </DropdownMenu>
-  );
-}
-
-/** Request from the toolbar with nobody picked: whom to ask, first. */
-function PickPersonDialog({ onCloseAction, onNextAction }: { onCloseAction: () => void; onNextAction: (user: PickedUser) => void }) {
-  const t = useTranslations("signing");
-  const [user, setUser] = React.useState<PickedUser | null>(null);
-  return (
-    <Dialog open onOpenChange={(open) => !open && onCloseAction()}>
-      <DialogContent size="sm">
-        <DialogHeader>
-          <DialogTitle>{t("requests.documents")}</DialogTitle>
-          <DialogDescription>{t("section.pickPerson")}</DialogDescription>
-        </DialogHeader>
-        <div className="flex flex-col gap-1.5">
-          <Label>{t("section.person")}</Label>
-          <UserPickerField value={user} onChange={setUser} />
-        </div>
-        <DialogFooter>
-          <Button type="button" variant="secondary" onClick={onCloseAction}>
-            {t("requests.cancel")}
-          </Button>
-          {user && (
-            <Button type="button" onClick={() => onNextAction(user)}>
-              {t("pick.next")}
-            </Button>
-          )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
   );
 }
 

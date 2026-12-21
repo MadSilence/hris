@@ -7,6 +7,7 @@ import type {
   FillForm,
   Form,
   FormAudience,
+  FormLinkView,
   FormSummary,
   FormWrite,
   PersonAnswers,
@@ -59,6 +60,17 @@ export class HrisApiFormsClient {
     hrisApiClient.put<void, { answers: Answers }>(`/forms/answer/${recipientId}/draft`, { answers });
   submit = (recipientId: string, answers: Answers) =>
     hrisApiClient.post<void>(`/forms/answer/${recipientId}/submit`, { answers });
+
+  // A form's personal link — no session; the token is the credential and travels in the body.
+  linkView = (token: string) => hrisApiClient.post<FormLinkView>("/public/form-link/view", { token });
+  linkSubmit = (token: string, answers: Answers) => hrisApiClient.post<void>("/public/form-link/submit", { token, answers });
+  linkFile = (token: string, file: File) => {
+    const form = new FormData();
+    form.append("token", token);
+    form.append("file", file);
+    return hrisApiClient.postForm<{ id: string; name: string; size: number }>("/public/form-link/files", form);
+  };
+
   forPerson = (userId: string) => hrisApiClient.get<ProfileForm[]>(`/forms/people/${userId}`);
   profileAnswers = (recipientId: string) => hrisApiClient.get<PersonAnswers>(`/forms/people/answers/${recipientId}`);
 }

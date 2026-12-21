@@ -90,6 +90,8 @@ const styleParts = (style: DateStyle): { order: CompanyDateStyle; numeric: Numer
   return { order: dateStyleOf(order), numeric: numeric as NumericShape, clock: clock as Clock };
 };
 
+const digitsChosen = (shape: NumericShape): boolean => shape === "SLASH" || shape === "ISO";
+
 type DisplayPreferences = {
   /** IANA zone, or null to use the browser's. */
   timeZone: string | null;
@@ -212,7 +214,8 @@ export const formatDisplayDate: DateFormatter = (value, options) => {
     }).format(date));
   }
 
-  if (style !== "numeric") {
+  // A reader who chose digits reads them wherever the whole date is written; a day without its year stays in words.
+  if (style !== "numeric" && (options?.hideYear || !digitsChosen(shape))) {
     return threeLetterMonths(new Intl.DateTimeFormat(wordsLocale(options?.dateStyle, options?.language), {
       day: "numeric",
       month: style === "long" ? "long" : "short",
@@ -229,6 +232,18 @@ export const formatDisplayDate: DateFormatter = (value, options) => {
   const mark = shape === "SLASH" ? "/" : ".";
   return options?.hideYear ? `${day}${mark}${month}` : `${day}${mark}${month}${mark}${year}`;
 };
+
+/**
+ * A span of calendar dates in one display style: a single day reads as one date, a longer span as both ends.
+ * `format` is a bound formatter ({@link useDateFormatter}) during render.
+ */
+export const formatDisplayRange = (
+  start: string | null | undefined,
+  end: string | null | undefined,
+  options?: DisplayDateOptions,
+  format: DateFormatter = formatDisplayDate,
+): string =>
+  !end || end === start ? format(start, options) : `${format(start, options)} – ${format(end, options)}`;
 
 /** One bound formatter per language and order, so the hook hands back the same function on every render. */
 const boundFormatters = new Map<string, DateFormatter>();
@@ -366,6 +381,13 @@ const shapes = (options?: { language?: string; dateStyle?: DateStyle }) => {
   return { mf, locale, afterWeekday };
 };
 
+/** A whole date in the digits the reader chose for themselves, or null when they read words. */
+const inDigits = (date: Date, options?: { language?: string; dateStyle?: DateStyle }): string | null => {
+  const style = options?.dateStyle ?? preferences.dateStyle;
+  if (!digitsChosen(styleParts(style).numeric)) return null;
+  return formatDisplayDate(dateToISO(date), { style: "numeric", language: options?.language, dateStyle: style });
+};
+
 /** One date in the short style: "18 Nov", "Wed, 18 Nov", "Nov 18", "Wed, Nov 18", "18 Nov 2025". */
 export const formatShortDate = (value: string | Date | null | undefined, options?: ShortDateOptions): string => {
   if (value == null || value === "") return "";
@@ -375,6 +397,8 @@ export const formatShortDate = (value: string | Date | null | undefined, options
   const thisYear = (options?.today ?? new Date()).getFullYear();
   const dm = mf ? `${monthName(date, locale)} ${date.getDate()}` : `${date.getDate()} ${monthName(date, locale)}`;
   const dropYear = options?.hideYear || date.getFullYear() === thisYear;
+  const digits = dropYear ? null : inDigits(date, options);
+  if (digits) return digits;
   const withYear = dropYear ? dm : mf ? `${dm}, ${date.getFullYear()}` : `${dm} ${date.getFullYear()}`;
   return options?.weekday && withYear === dm ? `${weekdayName(date, locale)}, ${withYear}` : withYear;
 };
@@ -401,6 +425,8 @@ export const formatShortRange = (
   const crossesYear = a.getFullYear() !== b.getFullYear();
   const yearless = options?.hideYear || (!crossesYear && a.getFullYear() === thisYear);
   const weekday = Boolean(options?.weekday) && yearless;
+  const from = yearless ? null : inDigits(a, options);
+  if (from) return `${from} – ${inDigits(b, options)}`;
   const wd = (d: Date) => (weekday ? `${weekdayName(d, locale)}${afterWeekday}` : "");
 
   if (crossesYear || a.getMonth() !== b.getMonth()) {
@@ -440,6 +466,8 @@ export const formatLongDate = (
   const date = toCalendarDate(value);
   if (Number.isNaN(date.getTime())) return typeof value === "string" ? value : "";
   const { mf, locale } = shapes(options);
+  const digits = options?.hideYear ? null : inDigits(date, options);
+  if (digits) return options?.weekday ? `${weekdayName(date, locale, "long")}, ${digits}` : digits;
   const dm = mf ? `${monthName(date, locale, "long")} ${date.getDate()}` : `${date.getDate()} ${monthName(date, locale, "long")}`;
   const withYear = options?.hideYear ? dm : mf ? `${dm}, ${date.getFullYear()}` : `${dm} ${date.getFullYear()}`;
   if (!options?.weekday) {
@@ -546,7 +574,7 @@ export const formatTime = (value: string | Date | null | undefined, options?: Ti
   const twelve = twelveHourClock(options);
   const zone = options?.timeZone ?? undefined;
   return new Intl.DateTimeFormat(wordsLocale(options?.dateStyle, options?.language), {
-    hour: twelve ? "numeric" : "2-digit",
+    hour: "numeric",
     minute: "2-digit",
     hourCycle: twelve ? "h12" : "h23",
     ...(zone ? { timeZone: zone } : {}),
@@ -556,7 +584,7 @@ export const formatTime = (value: string | Date | null | undefined, options?: Ti
 
 /**
  * A wall-clock time with no date and no zone — `HH:mm` as the API spells it (an attendance span's From and To) — on
- * the company's clock: "09:00" stays "09:00", or reads "9:00 AM" for a US company. Anything else comes back as it was.
+ * the company's clock: "09:00" reads "9:00", or "9:00 AM" for a US company. Anything else comes back as it was.
  */
 export const formatTimeOfDay = (value: string | null | undefined, options?: Omit<TimeOptions, "timeZone" | "withZone">): string => {
   if (value == null || value === "") return "";

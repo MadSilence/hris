@@ -6,13 +6,19 @@ import { Cancel01Icon } from "@hugeicons/core-free-icons";
 
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
+import { Button, type ButtonProps } from "./button";
 import { Icon } from "./icon";
 
 /*
  * A dialog: widths `sm`, `md` (default), `lg`. It fades in and does not animate out (see styles/globals.css).
  * `frame="simple"`: no gap of its own, scrolls inside when taller.
+ * The corner ✕ shows only while no `DialogCancel` is mounted inside: two ways out that do the same thing are one too
+ * many, and a window that gains or loses its Cancel gets or loses the ✕ by itself.
  */
 const DialogFrameContext = React.createContext<"default" | "simple">("default");
+const DialogCancelContext = React.createContext<((delta: number) => void) | null>(null);
+// The count must land before the first paint, or the ✕ flashes; on the server there is no paint and no portal.
+const useBeforePaint = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
 function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
 }
@@ -62,8 +68,11 @@ const DialogContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.C
     // Radix gives focus back only to a Dialog.Trigger; a window opened from a card or a menu has none, so focus fell
     // to the page and a keyboard user lost their place. What had focus when it opened gets it back.
     const opener = React.useRef<HTMLElement | null>(null);
+    const [cancels, setCancels] = React.useState(0);
+    const countCancel = React.useCallback((delta: number) => setCancels((n) => n + delta), []);
     return (
     <DialogFrameContext.Provider value={frame}>
+    <DialogCancelContext.Provider value={countCancel}>
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Content
@@ -94,7 +103,7 @@ const DialogContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.C
         {...props}
       >
         {children}
-        {!hideClose && (
+        {!hideClose && cancels === 0 && (
           <DialogPrimitive.Close
             className="absolute top-4 right-4 inline-flex size-8 items-center justify-center rounded-control text-tertiary transition-colors duration-(--duration-hover) hover:bg-mist hover:text-primary disabled:pointer-events-none"
           >
@@ -104,6 +113,7 @@ const DialogContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.C
         )}
       </DialogPrimitive.Content>
     </DialogPortal>
+    </DialogCancelContext.Provider>
     </DialogFrameContext.Provider>
     );
   },
@@ -113,6 +123,33 @@ DialogContent.displayName = DialogPrimitive.Content.displayName;
 function CloseLabel() {
   const t = useTranslations("common");
   return <span className="sr-only">{t("actions.close")}</span>;
+}
+
+/**
+ * A window's Cancel. Mounted inside `DialogContent` it takes the corner ✕ away; outside a dialog it is a plain button.
+ * It reads "Cancel" unless given its own words, and does what `onClick` says — pass the window's guarded close so it
+ * asks the same question as Esc and a click outside.
+ */
+const DialogCancel = React.forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ variant = "secondary", type = "button", children, ...props }, ref) => {
+    const count = React.useContext(DialogCancelContext);
+    useBeforePaint(() => {
+      if (!count) return;
+      count(1);
+      return () => count(-1);
+    }, [count]);
+    return (
+      <Button ref={ref} type={type} variant={variant} data-slot="dialog-cancel" {...props}>
+        {children ?? <CancelLabel />}
+      </Button>
+    );
+  },
+);
+DialogCancel.displayName = "DialogCancel";
+
+function CancelLabel() {
+  const t = useTranslations("common");
+  return <>{t("actions.cancel")}</>;
 }
 
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
@@ -148,6 +185,7 @@ function DialogDescription({ className, ...props }: React.ComponentProps<typeof 
 
 export {
   Dialog,
+  DialogCancel,
   DialogClose,
   DialogContent,
   DialogDescription,

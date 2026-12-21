@@ -178,7 +178,7 @@ Q-35 (reading before your turn), Q-36 (the drawn signature and the phone hand-of
   - The logo tile shows the company's initial when the company has no logo.
 
 ### Built from the designers' answers of 2026-11-20 (2026-11-23)
-- STEPS (`handoffs/2026-11-20-answers-from-design/7-product-wide/STEPS.md`): the signing panel S07, the sign screen
+- STEPS: the signing panel S07, the sign screen
   G02 / G03, the guest page G09 and "Next to sign" in G04 draw their steps with the shared `StepList`
   (`components/ui/StepList`): done a 16 Mist circle with an Ink tick, now a 16 accent ring with its number and the names
   in the accent, not yet a grey ring with its number; avatars 24; no frame; the grey label "Who signs" (or "Next to

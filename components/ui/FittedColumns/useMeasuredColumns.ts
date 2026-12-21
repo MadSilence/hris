@@ -8,6 +8,9 @@ export type MeasuredColumn = { id: string; fixed?: string };
 /** The rows measured: a grid table's titles and rows, and anything laid on their columns (a pinned total). */
 const MEASURED_ROWS = '[data-grid-row][role="row"], [data-grid-measure]';
 
+/** Where the returned map keeps a column's title width, apart from its widest cell: a title is what a column never cuts. */
+export const headWidthKey = (id: string) => `head\u0000${id}`;
+
 /**
  * Each column's content width in a CSS-grid table, measured: the drawn rows and the titles are laid out once at their
  * natural width before paint, and the widest cell per column is kept. Only what is drawn counts, so a width grows
@@ -38,17 +41,20 @@ export function useMeasuredColumns(
     for (const row of rows) row.style.gridTemplateColumns = natural;
     const next = seen.current.widths;
     for (const row of rows) {
+      const head = row.dataset.gridRow === "head";
       cols.forEach((c, i) => {
         if (c.fixed) return;
         const cell = row.children[i];
         const width = cell ? Math.ceil(cell.getBoundingClientRect().width) : 0;
         if (width > (next.get(c.id) ?? 0)) next.set(c.id, width);
+        if (head && width > (next.get(headWidthKey(c.id)) ?? 0)) next.set(headWidthKey(c.id), width);
       });
     }
     rows.forEach((row, i) => {
       row.style.gridTemplateColumns = kept[i];
     });
-    if (cols.some((c) => !c.fixed && widths.get(c.id) !== next.get(c.id))) setWidths(new Map(next));
+    const changed = (key: string) => widths.get(key) !== next.get(key);
+    if (cols.some((c) => !c.fixed && (changed(c.id) || changed(headWidthKey(c.id))))) setWidths(new Map(next));
   }, [box, columnsKey, measureKey, widths, drawn]);
 
   return widths;

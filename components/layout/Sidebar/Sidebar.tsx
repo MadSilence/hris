@@ -3,23 +3,13 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import React, { useEffect, useState, type FC } from "react";
-import { usePathname, useRouter } from "next/navigation";
-import {
-  ArrowTurnBackwardIcon,
-  BeachIcon,
-  Clock01Icon,
-  Logout01Icon,
-  SlidersHorizontalIcon,
-  Search01Icon,
-  UserIcon,
-} from "@hugeicons/core-free-icons";
+import { usePathname } from "next/navigation";
+import { Search01Icon } from "@hugeicons/core-free-icons";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/desact/dropdown-menu";
 import { Skeleton } from "@/components/desact/skeleton";
@@ -37,9 +27,9 @@ import {
   SidebarSeparator,
   SidebarTrigger,
 } from "@/components/desact/sidebar";
-import { RowAction } from "@/components/ui/RowActionsMenu";
+import { AccountMenuItems } from "./AccountMenuItems";
 import { Company } from "@/models/company";
-import { previousScreen, subscribeToTrail } from "@/lib/navigation/backTrail";
+import { previousScreen, profileOf, subscribeToTrail } from "@/lib/navigation/backTrail";
 
 export type NavGroup = "personal" | "company";
 
@@ -57,6 +47,11 @@ export type NavItem = {
 const GROUP_ORDER: NavGroup[] = ["personal", "company"];
 
 const OPENING_LISTS = ["/inbox"];
+
+/** A form to fill in is an inbox item wherever it was opened: from Home's cards it keeps the Inbox lit, not Forms. */
+const INBOX_ITEMS = ["/forms/answer/"];
+
+const under = (path: string | undefined, href: string) => path === href || Boolean(path?.startsWith(`${href}/`));
 
 export type SidebarProfile = {
   id: string;
@@ -131,7 +126,6 @@ const AppSidebar: FC<SidebarProps> = ({
 }) => {
   const t = useTranslations("navigation");
   const pathname = usePathname();
-  const router = useRouter();
   const searchShortcut = useSearchShortcutLabel();
   const [peeking, setPeeking] = useState(false);
   useEffect(() => {
@@ -139,22 +133,24 @@ const AppSidebar: FC<SidebarProps> = ({
   }, [peekOnHover]);
   const folded = collapsed && !peeking;
 
-  const profileBase = profile.id ? `/organization/people/${profile.id}` : null;
-  const profileHref = profileBase ? `${profileBase}/personal` : "/organization/people";
   // A page opened from a list of things that live elsewhere (the inbox) keeps that list lit, matching its back link —
   // one lit item, never the list and the page's own section.
   const [openedFrom, setOpenedFrom] = useState<string | null>(null);
   useEffect(() => {
     const update = () => {
       const previous = previousScreen()?.url.split("?")[0];
-      const here = OPENING_LISTS.some((href) => pathname === href || pathname.startsWith(`${href}/`));
-      setOpenedFrom(here ? null : (OPENING_LISTS.find((href) => previous === href || previous?.startsWith(`${href}/`)) ?? null));
+      const here = OPENING_LISTS.some((href) => under(pathname, href));
+      const fromList = OPENING_LISTS.find((href) => under(previous, href)) ?? null;
+      const fromHome = (previous === "/" || previous === "/dashboard") && INBOX_ITEMS.some((prefix) => pathname.startsWith(prefix)) ? "/inbox" : null;
+      setOpenedFrom(here ? null : (fromList ?? fromHome));
     };
     update();
     return subscribeToTrail(update);
   }, [pathname]);
+  // One's own profile is reached from the profile block, not from Organization: no item is lit there.
+  const onOwnProfile = Boolean(profile.id) && profileOf(pathname) === profile.id.toLowerCase();
   const isActive = (href: string) =>
-    openedFrom ? href === openedFrom : pathname === href || pathname.startsWith(`${href}/`);
+    !onOwnProfile && (openedFrom ? href === openedFrom : pathname === href || pathname.startsWith(`${href}/`));
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (nextOpen === folded) {
@@ -315,39 +311,13 @@ const AppSidebar: FC<SidebarProps> = ({
                 </DropdownMenuTrigger>
 
                 <DropdownMenuContent side="top" align="start" className="w-54">
-                  <RowAction icon={<Icon icon={UserIcon} size="sm" />} onClick={() => router.push(profileHref)}>
-                    {t("menu.myProfile")}
-                  </RowAction>
-
-                  {showTimeOff && profileBase && (
-                    <RowAction icon={<Icon icon={BeachIcon} size="sm" />} onClick={() => router.push(`${profileBase}/time-off`)}>
-                      {t("menu.myTimeOff")}
-                    </RowAction>
-                  )}
-
-                  {showAttendance && profileBase && (
-                    <RowAction icon={<Icon icon={Clock01Icon} size="sm" />} onClick={() => router.push(`${profileBase}/attendance`)}>
-                      {t("menu.myAttendance")}
-                    </RowAction>
-                  )}
-
-                  <DropdownMenuSeparator />
-
-                  <RowAction icon={<Icon icon={SlidersHorizontalIcon} size="sm" />} onClick={() => router.push("/preferences")}>
-                    {t("menu.myPreferences")}
-                  </RowAction>
-
-                  {onBackToMyAccount && (
-                    <RowAction icon={<Icon icon={ArrowTurnBackwardIcon} size="sm" />} onClick={onBackToMyAccount}>
-                      {t("menu.backToMyAccount")}
-                    </RowAction>
-                  )}
-
-                  {/* Logging out loses nothing, so it is the accent, never the destructive red. */}
-                  <DropdownMenuItem onClick={onSignOut} className="cursor-pointer text-accent">
-                    <Icon icon={Logout01Icon} size="sm" className="text-accent" />
-                    {t("menu.signOut")}
-                  </DropdownMenuItem>
+                  <AccountMenuItems
+                    profileId={profile.id}
+                    showTimeOff={showTimeOff}
+                    showAttendance={showAttendance}
+                    onSignOut={onSignOut}
+                    onBackToMyAccount={onBackToMyAccount}
+                  />
                 </DropdownMenuContent>
               </DropdownMenu>
             </SidebarMenuItem>

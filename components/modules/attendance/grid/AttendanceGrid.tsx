@@ -1,10 +1,12 @@
 "use client";
 
-import { Fragment, useEffect, useRef, type FC, type ReactNode } from "react";
+import { PersonName } from "@/components/ui/PersonName";
+import { Fragment, useEffect, useRef, useState, type FC, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Notification01Icon, UserIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
+import { GroupBandLabel } from "@/components/ui/Grouping";
 import { PersonAvatar } from "@/components/modules/organization/components/PeopleTable/PeopleCell";
 import { cn } from "@/lib/cn";
 import { useShortDates } from "@/lib/date";
@@ -21,6 +23,8 @@ type Props = {
   dates: string[];
   today: string;
   groups: GridGroup[];
+  /** The band over the people in no group — the grouping names them ("No team", "No department"). */
+  noGroupName?: string;
   variant: "hours" | "missing";
   isLoading: boolean;
   /** Another period (or search) is on its way: the rows stay, their totals shimmer until it arrives. */
@@ -122,7 +126,7 @@ const Row: FC<{
     >
       <div role="rowheader" className={cn(PINNED, "left-0 gap-3 pr-3 after:left-full after:bg-linear-to-r", FADE_START)} style={{ width: PERSON_W }}>
         <PersonAvatar name={name} avatarUrl={row.person.avatarUrl} size="row" />
-        <span className="truncate text-body font-medium text-primary" title={name}>{name}</span>
+        <PersonName id={row.person.id} name={name} title={name} className="truncate text-body font-medium text-primary" />
       </div>
       <div role="cell" className="shrink-0">
         <DayRow
@@ -199,11 +203,20 @@ const SkeletonRows: FC<{ days: number; column: number }> = ({ days, column }) =>
  * it, the period's total on the right. Names and totals stay in view while the days scroll sideways.
  */
 export const AttendanceGrid: FC<Props> = ({
-  dates, today, groups, variant, isLoading, refreshing = false, hasNextPage, isFetchingNextPage, onLoadMore, onOpen, onLogDay, canLogFor,
+  dates, today, groups, noGroupName, variant, isLoading, refreshing = false, hasNextPage, isFetchingNextPage, onLoadMore, onOpen, onLogDay, canLogFor,
   onRemind, onRemindAll, reminding, empty,
 }) => {
   const t = useTranslations("attendance");
   const sentinel = useRef<HTMLDivElement | null>(null);
+  // Which groups are folded — for this visit only.
+  const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
+  const toggle = (key: string) =>
+    setFolded((current) => {
+      const next = new Set(current);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
   const totalW = variant === "missing" ? TOTAL_W + REMIND_W : TOTAL_W;
   const { box, column, fade } = useDayColumns<HTMLDivElement>(dates.length, PERSON_W + totalW);
 
@@ -267,12 +280,22 @@ export const AttendanceGrid: FC<Props> = ({
           groups.map((group) => (
             <Fragment key={group.key}>
               {grouped && (
-                <div className="sticky left-0 flex h-10 items-end border-b border-divider pb-2">
-                  <span className="text-label font-semibold text-primary">{group.name ?? t("grid.noTeam")}</span>
-                  <span className="ml-2 text-label font-normal text-tertiary">{group.rows.length}</span>
+                <div role="row" className="flex h-11 items-center border-b border-divider">
+                  <button
+                    type="button"
+                    aria-expanded={!folded.has(group.key)}
+                    onClick={() => toggle(group.key)}
+                    className="sticky left-0 flex h-full items-center gap-2 rounded-control text-left outline-none focus-visible:shadow-focus"
+                  >
+                    <GroupBandLabel
+                      title={group.name ?? noGroupName ?? t("grid.noTeam")}
+                      count={group.rows.length}
+                      collapsed={folded.has(group.key)}
+                    />
+                  </button>
                 </div>
               )}
-              {group.rows.map((row) => (
+              {(grouped && folded.has(group.key) ? [] : group.rows).map((row) => (
                 <Row
                   key={`${group.key}-${row.person.id}`}
                   row={row}

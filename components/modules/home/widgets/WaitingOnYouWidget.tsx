@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonName } from "@/components/ui/PersonName";
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -60,7 +61,7 @@ import type { HomeWidgetProps } from "./catalogue";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import { isOverdueRequest } from "@/components/modules/timeOff/lib/overdue";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { halfOf, hasHalf } from "@/components/modules/timeOff/lib/dayParts";
+import { halfOf, hasPart, hoursOf } from "@/components/modules/timeOff/lib/dayParts";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
 import { displayName, givenName } from "@/models/user/personName";
 
@@ -246,8 +247,16 @@ const daysBetween = (from: string, to: string) =>
  * A card's header: the person or the object, then what it is about. While a time-off card's context loads the name is
  * a skeleton — "Someone" would read as an answer.
  */
-const CardHeader: React.FC<{ face?: string | null; name: React.ReactNode; line: React.ReactNode; loading?: boolean }> = ({
+const CardHeader: React.FC<{
+  face?: string | null;
+  /** The person the card is about. The header is itself the card's link, so the name stays plain: links cannot nest. */
+  personId?: string | null;
+  name: React.ReactNode;
+  line: React.ReactNode;
+  loading?: boolean;
+}> = ({
   face,
+  personId,
   name,
   line,
   loading,
@@ -258,7 +267,7 @@ const CardHeader: React.FC<{ face?: string | null; name: React.ReactNode; line: 
     ) : (
       <span className="flex min-w-0 items-center gap-1.5 text-body leading-[18px] font-semibold text-primary">
         {face && <PersonFace name={face} size={20} />}
-        <span className="truncate">{name}</span>
+        <PersonName id={personId} name={name} linked={false} className="truncate" />
       </span>
     )}
     {line && <span className="truncate text-label font-normal text-tertiary">{line}</span>}
@@ -272,7 +281,8 @@ const DecisionCard: React.FC<{
   preview?: boolean;
   /** `short`: the button said "Approve anyway", the balance does not cover it. */
   onApprove: (short: boolean) => void;
-  onSkip: () => void;
+  /** Absent for the only card: there is nothing to skip to. */
+  onSkip?: () => void;
   onDone: () => void;
   onRead: () => void;
 }> = ({ card, leaving, preview, onApprove, onSkip, onDone, onRead }) => {
@@ -301,13 +311,15 @@ const DecisionCard: React.FC<{
   let tile: IconSvgElement = KIND_ICON[card.kind];
 
   if (card.kind === "TIME_OFF" || card.kind === "CANCELLATION") {
-    const days = tTimeOff("amount.days", dayAmountArgs(card.request.requestedAmount));
+    const inHours = card.request.unit === "HOURS";
+    const days = tTimeOff(inHours ? "amount.hours" : "amount.days", dayAmountArgs(card.request.requestedAmount));
     const type = typeWord(policyName, locale);
     const name = context.data?.requesterName ?? t("card.unnamed");
     header = (
       <CardHeader
         loading={!context.data}
         face={name}
+        personId={card.request.userId}
         name={name}
         line={t(card.kind === "CANCELLATION" ? "waitingOnYou.wantsToCancel" : "waitingOnYou.wantsTimeOff", {
           days,
@@ -325,7 +337,10 @@ const DecisionCard: React.FC<{
       // The first day both are away, with the colleague's half when that day is an edge of theirs ("11 Dec, morning").
       const day = peer.startDate > card.request.startDate ? peer.startDate : card.request.startDate;
       const part = (day === peer.startDate ? halfOf(peer.startPart) : undefined) ?? (day === peer.endDate ? halfOf(peer.endPart) : undefined);
-      const date = spanText({ start: day, end: day, startPart: part, endPart: part }, { hideYear: true });
+      const date = spanText(
+        hoursOf(peer) ? spanOf(peer) : { start: day, end: day, startPart: part, endPart: part },
+        { hideYear: true },
+      );
       under = (
         <p className="mt-0.5 flex min-w-0 items-center gap-2 text-label font-normal text-status-pending-text">
           <PersonFace name={peerName} avatarUrl={peer.avatarUrl} size={20} />
@@ -341,13 +356,13 @@ const DecisionCard: React.FC<{
       under = (
         <span className="mt-2 flex flex-wrap gap-1.5">
           <FactChip>
-            {context.data?.workingDays
+            {context.data?.workingDays && !inHours
               ? t("waitingOnYou.workingDays", dayAmountArgs(card.request.requestedAmount))
               : days}
           </FactChip>
           {/* A waiting request is not counted yet — what is left after it is the balance minus what waits. */}
           {balance && card.kind === "TIME_OFF" && (
-            <FactChip>{t("waitingOnYou.leftAfter", { left: tTimeOff("amount.days", dayAmountArgs(balance.availableBalance ?? balance.currentBalance)) })}</FactChip>
+            <FactChip>{t("waitingOnYou.leftAfter", { left: tTimeOff(inHours ? "amount.hours" : "amount.days", dayAmountArgs(balance.availableBalance ?? balance.currentBalance)) })}</FactChip>
           )}
         </span>
       );
@@ -431,6 +446,7 @@ const DecisionCard: React.FC<{
     const formTask = card.kind === "TASK" && task.kind === "QUESTIONNAIRE" && Boolean(task.formRecipientId);
     if (formTask) {
       tile = Task01Icon;
+      when = task.createdAt ? dates.ago(task.createdAt) : "";
       header = (
         <CardHeader
           name={t("waitingOnYou.fillInForm")}
@@ -604,16 +620,18 @@ const DecisionCard: React.FC<{
       </Link>
       {context.isLoading && (card.kind === "TIME_OFF" || card.kind === "CANCELLATION") ? <Skeleton className="mt-2 h-5 w-3/5" /> : under}
       <div className="mt-auto flex items-center justify-between gap-2">
-        <button
-          type="button"
-          tabIndex={tab}
-          onClick={onSkip}
-          className="inline-flex items-center gap-1 text-label leading-5 text-secondary transition-colors duration-100 hover:text-primary"
-        >
-          <Icon icon={ArrowLeft02Icon} size="sm" className="size-3.5" />
-          {t("waitingOnYou.skip")}
-        </button>
-        <span className="flex gap-2">{actions}</span>
+        {onSkip && (
+          <button
+            type="button"
+            tabIndex={tab}
+            onClick={onSkip}
+            className="inline-flex items-center gap-1 text-label leading-5 text-secondary transition-colors duration-100 hover:text-primary"
+          >
+            <Icon icon={ArrowLeft02Icon} size="sm" className="size-3.5" />
+            {t("waitingOnYou.skip")}
+          </button>
+        )}
+        <span className="ml-auto flex gap-2">{actions}</span>
       </div>
       {card.kind === "TIME_OFF" ? (
         <DeclineLeaveDialog
@@ -624,6 +642,8 @@ const DecisionCard: React.FC<{
                 endDate: card.request.endDate,
                 startPart: card.request.startPart,
                 endPart: card.request.endPart,
+                fromHour: card.request.fromHour,
+                toHour: card.request.toHour,
                 policyName,
                 firstName: context.data?.requesterName?.split(" ")[0] ?? null,
               }
@@ -647,6 +667,9 @@ const DecisionDeck: React.FC<{
   const t = useTranslations("home");
   const answers = useAnswers();
   const [leaving, setLeaving] = useState<{ key: string; how: "approve" | "skip" } | null>(null);
+  // Which card of the round the front one is: Skip moves on, past the last it starts again; an answered card leaves.
+  const [seen, setSeen] = useState(1);
+  const at = Math.min(seen, deck.length);
   const front = deck[0];
   const behind = Math.min(2, deck.length - 1);
 
@@ -666,11 +689,11 @@ const DecisionDeck: React.FC<{
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex items-center gap-2.5">
-        <span className="shrink-0 text-label leading-5 font-semibold text-accent-text">{t("waitingOnYou.counter", { at: 1, count: deck.length })}</span>
+        <span className="shrink-0 text-label leading-5 font-semibold text-accent-text">{t("waitingOnYou.counter", { at, count: deck.length })}</span>
         {deck.length <= MAX_DASHES && (
           <span className="flex flex-1 gap-1" aria-hidden>
             {deck.map((card, i) => (
-              <span key={card.key} className={cn("h-1 flex-1 rounded-pill", i === 0 ? "bg-accent" : "bg-divider")} />
+              <span key={card.key} className={cn("h-1 flex-1 rounded-pill", i === at - 1 ? "bg-accent" : "bg-divider")} />
             ))}
           </span>
         )}
@@ -701,7 +724,15 @@ const DecisionDeck: React.FC<{
               })
             }
             onDone={() => leave("approve", () => answers.markDone(front))}
-            onSkip={() => leave("skip", () => onSkip(front.key))}
+            onSkip={
+              deck.length > 1
+                ? () =>
+                    leave("skip", () => {
+                      onSkip(front.key);
+                      setSeen(at % deck.length + 1);
+                    })
+                : undefined
+            }
             onRead={() => leave("approve", () => onRead(front.key))}
           />
         )}
@@ -827,10 +858,10 @@ const DeckRow: React.FC<{ card: DeckCard; preview?: boolean }> = ({ card, previe
   const line = leave
     ? t("waitingOnYou.rowLine", {
         cancel: card.kind === "CANCELLATION" ? "yes" : "no",
-        days: tTimeOff("amount.days", dayAmountArgs(card.request.requestedAmount)),
+        days: tTimeOff(card.request.unit === "HOURS" ? "amount.hours" : "amount.days", dayAmountArgs(card.request.requestedAmount)),
         hasType: type ? "yes" : "no",
         type,
-        dates: hasHalf(spanOf(card.request))
+        dates: hasPart(spanOf(card.request))
           ? spanText(spanOf(card.request), { hideYear: true })
           : card.request.startDate === card.request.endDate
             ? dates.day(card.request.startDate, { lowercase: true, hideYear: true })

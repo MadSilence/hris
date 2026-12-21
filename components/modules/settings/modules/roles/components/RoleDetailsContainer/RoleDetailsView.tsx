@@ -21,12 +21,13 @@ export interface RoleDetailsViewProps {
   roleId: string;
   roleName?: string;
   isDefaultRole?: boolean;
+  isManagerRole?: boolean;
   isSystemOwnerRole?: boolean;
   isArchived?: boolean;
   isLoading?: boolean;
 }
 
-export default function RoleDetailsView({ roleId, roleName, isDefaultRole = false, isSystemOwnerRole = false, isArchived = false, isLoading = false }: RoleDetailsViewProps) {
+export default function RoleDetailsView({ roleId, roleName, isDefaultRole = false, isManagerRole = false, isSystemOwnerRole = false, isArchived = false, isLoading = false }: RoleDetailsViewProps) {
   const t = useTranslations("settings");
   // Counts loaded rows — the backend has no total yet, so this grows as pages load.
   const { items: assignedUsers, isLoading: assignedLoading } = useRoleUsers(roleId, null);
@@ -58,7 +59,7 @@ export default function RoleDetailsView({ roleId, roleName, isDefaultRole = fals
         </TabsList>
 
         <TabsContent value="assigned" className="mt-8">
-          <AssignedUsersModule roleId={roleId} roleName={roleName} isDefaultRole={isDefaultRole} isSystemOwnerRole={isSystemOwnerRole} isArchived={isArchived} isLoading={isLoading}/>
+          <AssignedUsersModule roleId={roleId} roleName={roleName} isDefaultRole={isDefaultRole} isManagerRole={isManagerRole} isSystemOwnerRole={isSystemOwnerRole} isArchived={isArchived} isLoading={isLoading}/>
         </TabsContent>
 
         <TabsContent value="permissions" className="mt-8">

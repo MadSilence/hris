@@ -13,10 +13,6 @@ export class HrisCalendarFeedsService {
   public async rotate(kind: CalendarFeedKind, calendarId?: string | null): Promise<CalendarFeedDTO> {
     return hrisApiCalendarFeedsClient.rotate(kind, calendarId);
   }
-
-  public async revoke(kind: CalendarFeedKind, calendarId?: string | null): Promise<void> {
-    return hrisApiCalendarFeedsClient.revoke(kind, calendarId);
-  }
 }
 
 export const hrisCalendarFeedsService = new HrisCalendarFeedsService();

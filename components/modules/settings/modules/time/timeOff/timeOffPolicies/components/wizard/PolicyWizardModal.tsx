@@ -9,6 +9,7 @@ import { Icon, type IconSvgElement } from "@/components/desact/icon";
 
 import {
   Dialog,
+  DialogCancel,
   DialogContent,
   DialogHeader,
   DialogTitle,
@@ -35,10 +36,12 @@ import {
   PolicyWizardValues,
   WizardStepId,
   defaultPolicyWizardValues,
+  inUnit,
   validatePolicyStep,
 } from "./policyWizardTypes";
 import { PolicyActionError } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/policyActionError";
-import type { SaveTimeOffPolicyRequest } from "@/api/modules/timeOff/timeOffPolicies/dto";
+import { TimeOffPolicyUnit, type SaveTimeOffPolicyRequest } from "@/api/modules/timeOff/timeOffPolicies/dto";
+import { useCompanySettings } from "@/components/modules/settings/modules/general/companyProfile/hooks/useCompanySettings";
 import { NO_CHOICES, PolicyChangeList, type PolicyChangeChoices } from "./PolicyChangeList";
 import { ChangeStartField } from "./ChangeStartField";
 import { FormError } from "@/components/feedback/FormError";
@@ -63,6 +66,9 @@ const STEPS: {
   { id: "editing", icon: PencilEdit01Icon },
   { id: "review", icon: CheckmarkCircle02Icon },
 ];
+
+/** A working day until the company has set its own. */
+const DEFAULT_DAY_MINUTES = 480;
 
 type Props = {
   isOpen: boolean;
@@ -121,6 +127,7 @@ export const PolicyWizardModal: FC<Props> = ({
 
   // The other policies' colours: "In use" in the picker, and a new policy opens on the first free one.
   const { data: policies } = useTimeOffPolicies();
+  const companySettings = useCompanySettings();
   const usedBy = useMemo(() => {
     const out: Partial<Record<TagColor, string[]>> = {};
     for (const p of policies ?? []) {
@@ -160,6 +167,12 @@ export const PolicyWizardModal: FC<Props> = ({
     setChoices(NO_CHOICES);
     setError(null);
     if (key === "name") setNameError(null);
+  };
+
+  const changeUnit = (unit: TimeOffPolicyUnit) => {
+    setValues((prev) => inUnit(prev, unit, (companySettings.data?.dailyNormMinutes ?? DEFAULT_DAY_MINUTES) / 60));
+    setChoices(NO_CHOICES);
+    setError(null);
   };
 
   const step = STEPS[stepIndex];
@@ -243,7 +256,7 @@ export const PolicyWizardModal: FC<Props> = ({
   const renderStep = () => {
     switch (step.id) {
       case "basics":
-        return <BasicsStep values={values} set={set} nameError={nameError} usedBy={usedBy} />;
+        return <BasicsStep values={values} set={set} nameError={nameError} usedBy={usedBy} onUnitChange={changeUnit} />;
       case "entitlement":
         return <EntitlementStep values={values} set={set} />;
       case "accrual":
@@ -382,9 +395,9 @@ export const PolicyWizardModal: FC<Props> = ({
                   </Button>
 
                   <div className="flex items-center gap-2">
-                    <Button type="button" variant="ghost" onClick={requestClose} disabled={busy}>
+                    <DialogCancel variant="ghost" onClick={requestClose} disabled={busy}>
                       {tCommon("actions.cancel")}
-                    </Button>
+                    </DialogCancel>
                     {isLast ? (
                       mode === "edit" ? (
                         <Button type="button" onClick={() => handleSave(false)} disabled={busy}>

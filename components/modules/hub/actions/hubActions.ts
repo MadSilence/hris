@@ -105,6 +105,12 @@ export async function updateHubPagePropsAction(input: { id: string; write: PageP
 export async function publishHubPageAction(input: { id: string; request: PublishRequest }): Promise<ActionResult<Published>> {
   return run("publishHubPageAction", () => hrisApiHubService.publishPage(input.id, input.request));
 }
+export async function discardHubPageDraftAction(id: string): Promise<ActionResult<DraftSaved>> {
+  return run("discardHubPageDraftAction", () => hrisApiHubService.discardDraft(id));
+}
+export async function askHubPageAgainAction(input: { id: string; agreeBy: string | null }): Promise<ActionResult<Published>> {
+  return run("askHubPageAgainAction", () => hrisApiHubService.askAgain(input.id, input.agreeBy));
+}
 export async function moveHubPageAction(input: { id: string; request: MoveRequest }): Promise<ActionResult<void>> {
   return run("moveHubPageAction", () => hrisApiHubService.movePage(input.id, input.request));
 }

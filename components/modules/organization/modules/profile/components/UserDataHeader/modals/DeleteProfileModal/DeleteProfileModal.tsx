@@ -49,6 +49,13 @@ export const DeleteProfileModal: FC<Props> = ({
     queryFn: () => internalApiClient.get<PersonDeleteImpactDTO>(`/users/${userId}/delete-impact`),
   });
 
+  // A profile with nothing attached has nothing to list: one line says what Delete does.
+  const empty = Boolean(impact) && !impact?.refusal && [
+    impact?.timeOffRequests, impact?.balances, impact?.policyAssignments, impact?.assignmentRecords,
+    impact?.jobHistoryEntries, impact?.documentsToTrash, impact?.processesDeleted, impact?.approvalsSignedForOthers,
+    impact?.directReports, impact?.salaryChanges, impact?.payPeriods,
+  ].every((n) => !n);
+
   const refusal = impact?.refusal
     ? messageForCode(impact.refusal, undefined, [impact.approverInPolicies.join(", ")])
     : null;
@@ -59,14 +66,18 @@ export const DeleteProfileModal: FC<Props> = ({
         <AlertDialogHeader>
           <AlertDialogTitle>{t("profile.header.deleteProfile")}</AlertDialogTitle>
           <AlertDialogDescription>
-            {t.rich("profile.delete.description", { name: fullName, b: (chunks) => <strong>{chunks}</strong> })}
-            {onTerminateInstead
-              ? <>{" "}{t("profile.delete.terminateHint")}</>
-              : null}
+            {empty ? t("profile.delete.emptyDescription", { name: fullName }) : (
+              <>
+                {t.rich("profile.delete.description", { name: fullName, b: (chunks) => <strong>{chunks}</strong> })}
+                {onTerminateInstead
+                  ? <>{" "}{t("profile.delete.terminateHint")}</>
+                  : null}
+              </>
+            )}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        {isLoading ? (
+        {empty ? null : isLoading ? (
           <p className="m-0 text-body text-tertiary">{t("profile.delete.checking")}</p>
         ) : isError || !impact ? (
           <p className="m-0 text-body text-tertiary">{t("profile.delete.checkFailed")}</p>

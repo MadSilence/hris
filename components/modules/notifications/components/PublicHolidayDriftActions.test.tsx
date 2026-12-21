@@ -6,8 +6,8 @@ import type { NotificationsTranslator } from "./notificationPresenter";
 import {
   PublicHolidayDriftActions,
   describeConflict as conflictLine,
-  describeDriftChange as changeLine,
 } from "./PublicHolidayDriftActions";
+import { describeDriftChange as changeLine } from "./holidayDriftWords";
 
 const t = translatorFor("notifications") as unknown as NotificationsTranslator;
 const describeDriftChange = (change: Parameters<typeof changeLine>[0]) => changeLine(change, t);
@@ -109,7 +109,7 @@ describe("PublicHolidayDriftActions", () => {
     render(<PublicHolidayDriftActions notification={openDrift(details)} />);
     await userEvent.click(screen.getByRole("button", { name: /Apply changes/ }));
 
-    expect(applyMutateAsync).toHaveBeenCalledWith({ driftId: "drift-1" });
+    expect(applyMutateAsync).toHaveBeenCalledWith({ driftId: "drift-1", calendarId: "calendar-1" });
     expect(invalidateNotifications).toHaveBeenCalled();
     expect(markRead).toHaveBeenCalledWith("n-1");
   });
@@ -120,7 +120,7 @@ describe("PublicHolidayDriftActions", () => {
     render(<PublicHolidayDriftActions notification={openDrift(details)} />);
     await userEvent.click(screen.getByRole("button", { name: /Dismiss/ }));
 
-    expect(dismissMutateAsync).toHaveBeenCalledWith({ driftId: "drift-1" });
+    expect(dismissMutateAsync).toHaveBeenCalledWith({ driftId: "drift-1", calendarId: "calendar-1" });
     expect(applyMutateAsync).not.toHaveBeenCalled();
   });
 
@@ -220,7 +220,7 @@ describe("PublicHolidayDriftActions — a conflict on days the company edited", 
     render(<PublicHolidayDriftActions notification={openConflict()} />);
     await userEvent.click(screen.getByRole("button", { name: /Keep ours/ }));
 
-    expect(dismissMutateAsync).toHaveBeenCalledWith({ driftId: "drift-1" });
+    expect(dismissMutateAsync).toHaveBeenCalledWith({ driftId: "drift-1", calendarId: "calendar-1" });
     expect(applyMutateAsync).not.toHaveBeenCalled();
     expect(markRead).toHaveBeenCalledWith("n-1");
   });
@@ -239,7 +239,7 @@ describe("PublicHolidayDriftActions — a conflict on days the company edited", 
     render(<PublicHolidayDriftActions notification={openConflict()} />);
     await userEvent.click(screen.getByRole("button", { name: /Take theirs/ }));
 
-    expect(applyMutateAsync).toHaveBeenCalledWith({ driftId: "drift-1" });
+    expect(applyMutateAsync).toHaveBeenCalledWith({ driftId: "drift-1", calendarId: "calendar-1" });
   });
 
   it("offers Edit, which opens the calendar", () => {

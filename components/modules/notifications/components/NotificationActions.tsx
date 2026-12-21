@@ -1,5 +1,5 @@
 "use client";
-import { asTimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
+import { asHourOfDay, asTimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
 
 import { FC, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -173,6 +173,8 @@ export const NotificationActions: FC<{ notification: Notification }> = ({ notifi
               endDate: text(params.endDate) ?? text(params.startDate) ?? "",
               startPart: asTimeOffDayPart(text(params.startPart)),
               endPart: asTimeOffDayPart(text(params.endPart)),
+              fromHour: asHourOfDay(String(params.fromHour ?? "")),
+              toHour: asHourOfDay(String(params.toHour ?? "")),
               policyName: text(params.policyName),
               firstName: text(params.requesterName)?.split(/\s+/)[0] ?? null,
             }

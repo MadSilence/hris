@@ -32,14 +32,29 @@ export const RowActionsMenu: React.FC<{
   onCloseAutoFocus?: (event: Event) => void;
   /** `secondary`: the outlined trigger of a page header; a row keeps the ghost. */
   trigger?: "ghost" | "secondary";
-}> = ({ children, label, align = "end", className, disabled, title, stopPropagation, onCloseAutoFocus, trigger = "ghost" }) => (
+}> = ({
+  children,
+  label,
+  align = "end",
+  className,
+  disabled,
+  title,
+  stopPropagation,
+  onCloseAutoFocus,
+  trigger = "ghost",
+}) => (
   <DropdownMenu>
     <DropdownMenuTrigger asChild disabled={disabled}>
       {/* `label` is required on purpose: an icon-only button without `aria-label` is unlabelled to a screen reader. */}
-      <Button type="button"
+      <Button
+        type="button"
         variant={trigger}
         size={trigger === "secondary" ? "icon" : "icon-sm"}
-        className={trigger === "secondary" ? "disabled:opacity-40" : "text-secondary hover:bg-subtle hover:text-primary disabled:opacity-40"}
+        className={
+          trigger === "secondary"
+            ? "disabled:opacity-40"
+            : "text-secondary hover:bg-subtle hover:text-primary disabled:opacity-40"
+        }
         aria-label={label}
         disabled={disabled}
         title={title}
@@ -74,8 +89,16 @@ export const RowAction: React.FC<{
   onClick: () => void;
   disabled?: boolean;
   title?: string;
-}> = ({ icon, children, onClick, disabled, title }) => (
-  <DropdownMenuItem onClick={onClick} disabled={disabled} title={title} className={ITEM_CLASS}>
+  /** The id of a {@link RowActionHint} saying why the item is disabled. */
+  describedBy?: string;
+}> = ({ icon, children, onClick, disabled, title, describedBy }) => (
+  <DropdownMenuItem
+    onClick={disabled ? undefined : onClick}
+    disabled={disabled}
+    title={title}
+    aria-describedby={describedBy}
+    className={ITEM_CLASS}
+  >
     {icon}
     {children}
   </DropdownMenuItem>
@@ -93,14 +116,16 @@ export const RowActionDestructive: React.FC<{
   onClick: () => void;
   disabled?: boolean;
   title?: string;
-}> = ({ icon, children, onClick, disabled, title }) => (
+  describedBy?: string;
+}> = ({ icon, children, onClick, disabled, title, describedBy }) => (
   <>
     <DropdownMenuSeparator />
     <DropdownMenuItem
       variant="destructive"
-      onClick={onClick}
+      onClick={disabled ? undefined : onClick}
       disabled={disabled}
       title={title}
+      aria-describedby={describedBy}
       className={ITEM_CLASS}
     >
       {icon}
@@ -111,3 +136,16 @@ export const RowActionDestructive: React.FC<{
 
 /** The hairline between two groups of ordinary items — the destructive group brings its own. */
 export const RowActionSeparator: React.FC = () => <DropdownMenuSeparator />;
+
+/**
+ * Why the items above it are shown disabled. A line in the menu, not a tooltip: a disabled item takes no pointer, so
+ * a tooltip on it would never open.
+ */
+export const RowActionHint: React.FC<{ id: string; children: React.ReactNode }> = ({
+  id,
+  children,
+}) => (
+  <p id={id} className="max-w-64 px-2 py-1 text-hint whitespace-normal text-tertiary">
+    {children}
+  </p>
+);

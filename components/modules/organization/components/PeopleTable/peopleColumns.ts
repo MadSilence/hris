@@ -10,12 +10,13 @@ import {
   UserGroupIcon,
   UserIcon,
 } from "@hugeicons/core-free-icons";
-import { fittedTrack, type FittedTrack } from "@/components/ui/FittedColumns";
+import { fittedTrack, headWidthKey, type FittedTrack } from "@/components/ui/FittedColumns";
 
 /**
  * The People table's grid: checkbox · Name · Job title · Department · Team · Manager · Status, then what the reader
  * adds, each column fitted to its content (`FittedColumns`); past the least widths the table scrolls sideways with
- * Name held.
+ * Name held. Name never goes under 240 (it is cut with … and a tooltip), no column under its whole title, and a date
+ * never under its own width — a cut date reads as a different date.
  */
 type Track = FittedTrack;
 
@@ -33,7 +34,7 @@ const OTHER_CAP = 200;
 
 /** The narrowest each column pulls in to — beside noddo's panel at 1710 the standard set fits without scrolling. */
 const LEAST: Record<string, number> = {
-  first_name: 196,
+  first_name: 240,
   job: 150,
   team: 100,
   office: 100,
@@ -66,22 +67,30 @@ export const columnCap = (id: string): number => {
   return (key && CAP[key]) || OTHER_CAP;
 };
 
-/** The track of one column; `natural` is its measured content width, padding included. */
-export function columnTrack(id: string, natural?: number): Track {
+/** The least width of one column, given what was measured of it: its title whole, and a date whole. */
+function leastOf(id: string, widths?: ReadonlyMap<string, number>): number {
   const key = sysKey(id);
   const least = (key && LEAST[key]) || OTHER_LEAST;
+  const head = widths?.get(headWidthKey(id)) ?? 0;
+  const date = key && DATE_KEYS.has(key) ? (widths?.get(id) ?? 0) : 0;
+  return Math.max(least, head, date);
+}
+
+/** The track of one column; `widths` are the measured ones by column id (content and title). */
+export function columnTrack(id: string, widths?: ReadonlyMap<string, number>): Track {
+  const key = sysKey(id);
   const guess = (key && (GUESS[key] ?? (DATE_KEYS.has(key) ? DATE_GUESS : undefined))) || OTHER_GUESS;
-  return fittedTrack({ cap: columnCap(id), least, guess }, natural);
+  return fittedTrack({ cap: columnCap(id), least: leastOf(id, widths), guess }, widths?.get(id));
 }
 
 /** The grid's columns for these visible columns, the checkbox first; `widths` are the measured ones by column id. */
 export function gridTemplate(ids: string[], widths?: ReadonlyMap<string, number>): string {
-  return [CHECK_TRACK.css, ...ids.map((id) => columnTrack(id, widths?.get(id)).css)].join(" ");
+  return [CHECK_TRACK.css, ...ids.map((id) => columnTrack(id, widths).css)].join(" ");
 }
 
 /** The least width of the columns — under it the table scrolls sideways with the checkbox and Name held. */
-export function gridMinWidth(ids: string[]): number {
-  return CHECK_TRACK.min + ids.reduce((sum, id) => sum + columnTrack(id).min, 0);
+export function gridMinWidth(ids: string[], widths?: ReadonlyMap<string, number>): number {
+  return CHECK_TRACK.min + ids.reduce((sum, id) => sum + columnTrack(id, widths).min, 0);
 }
 
 /** The icon before a column title: the system columns as drawn; the rest by their kind. */

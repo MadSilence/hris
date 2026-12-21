@@ -175,10 +175,11 @@ describe("the cards", () => {
     expect(within(paused).getByText("Marta Nowak left the company, so it can’t run.")).toBeInTheDocument();
     expect(menuOf("Probation review reminder")).toContain("Turn on");
 
-    expect(within(cardOf("Sick day notice")).getAllByText("Draft")).toHaveLength(2);
+    // Draft once: the chip says it, the last-edited line does not repeat it.
+    expect(within(cardOf("Sick day notice")).getAllByText("Draft")).toHaveLength(1);
     expect(within(cardOf("Sick day notice")).getByText("Only you can see it until it’s turned on.")).toBeInTheDocument();
     // The last edit is a date, not a count of days.
-    expect(within(cardOf("Sick day notice")).getByText(/^· edited 9 Dec/)).toBeInTheDocument();
+    expect(within(cardOf("Sick day notice")).getByText(/^Edited 9 Dec/)).toBeInTheDocument();
     expect(menuOf("Sick day notice")).toEqual(["Edit", "Duplicate", "Change owner", "Delete"]);
 
     expect(within(cardOf("Equipment return")).getByText(/^· failed on/)).toBeInTheDocument();

@@ -1,4 +1,3 @@
-import { isMaskedValue } from "@/models/attribute/objectValueSummary";
 import { NOT_VISIBLE } from "../operation";
 
 type Row = Record<string, unknown> & { custom?: Record<string, unknown> };
@@ -45,11 +44,11 @@ const SYSTEM: Record<string, [property: string, read: (row: Row) => unknown]> = 
 };
 
 /**
- * Whether the reader may see a field on this person. `yes` and `masked` come from the person's own `fieldAccess`
+ * Whether the reader may see a field on this person. `yes` and `withheld` come from the person's own `fieldAccess`
  * (`get_person`) or from a column the reader sees across the company; `unknown` is a column seen only in some scopes,
  * read in a list that does not say which.
  */
-export type Sight = "yes" | "masked" | "unknown";
+export type Sight = "yes" | "withheld" | "unknown";
 
 /**
  * One field of a person by its id (`sys:department`, `attr:<uuid>`), as `list_people_fields` names it. An empty value is
@@ -57,7 +56,7 @@ export type Sight = "yes" | "masked" | "unknown";
  * withheld one, so a missing value is empty only where the reader is known to see the field.
  */
 export const personField = (row: Row, fieldId: string, sight: Sight = "unknown"): unknown => {
-  if (sight === "masked") return NOT_VISIBLE;
+  if (sight === "withheld") return NOT_VISIBLE;
   const missing = sight === "yes" ? null : NOT_VISIBLE;
   let value: unknown;
   if (fieldId.startsWith("sys:")) {
@@ -70,6 +69,5 @@ export const personField = (row: Row, fieldId: string, sight: Sight = "unknown")
     if (!(fieldId in custom)) return missing;
     value = custom[fieldId];
   }
-  if (isMaskedValue(value)) return NOT_VISIBLE;
   return value ?? null;
 };

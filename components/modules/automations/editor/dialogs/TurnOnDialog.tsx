@@ -8,7 +8,7 @@ import { Checkbox } from "@/components/desact/checkbox";
 import { FieldError } from "@/components/desact/field-error";
 import { InlineAlert } from "@/components/desact/alert";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
+import { Dialog, DialogCancel, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/desact/radio-group";
 import { useDisplayLocale } from "@/lib/date";
 import type { AutomationCheck, BackfillChoice } from "@/models/automations";
@@ -161,9 +161,9 @@ export const TurnOnDialog: React.FC<{
               {t("turnOnDialog.testFirst")}
             </Button>
             <div className="flex flex-col-reverse gap-2 sm:flex-row">
-              <Button type="button" variant="ghost" onClick={onCancel}>
+              <DialogCancel variant="ghost" onClick={onCancel}>
                 {t("turnOnDialog.cancel")}
-              </Button>
+              </DialogCancel>
               <Button type="submit" loading={turning}>
                 {t("turnOnDialog.confirm")}
               </Button>

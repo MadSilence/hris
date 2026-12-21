@@ -45,6 +45,9 @@ export const subscribeToTrail = (listener: () => void) => {
   };
 };
 
+/** The screens behind the current one in this tab, the nearest first. */
+export const earlierScreens = (): string[] => read().map((entry) => entry.url).reverse();
+
 /** The screen a back link on the current one returns to, or `null` when the page was opened directly. */
 export const previousScreen = (): TrailEntry | null => read().at(-1) ?? null;
 
@@ -106,8 +109,14 @@ const pathOf = (url: string) => url.split("?")[0];
  * naming the screen before it rather than the tab just left.
  */
 const TABBED_SCREENS = [/^\/hub\/manage(?:\/(?:posts|pages|settings))?\/?$/];
+/** A person's profile — its tabs are addresses of their own, and one screen. */
+export const PROFILE_PATH = /^\/organization\/people\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:\/|$)/i;
+/** The person whose profile an address shows, or `null`. */
+export const profileOf = (url: string): string | null => PROFILE_PATH.exec(pathOf(url))?.[1]?.toLowerCase() ?? null;
 const screenOf = (url: string) => {
   const path = pathOf(url);
+  const person = profileOf(path);
+  if (person) return `person:${person}`;
   const tabbed = TABBED_SCREENS.findIndex((pattern) => pattern.test(path));
   return tabbed >= 0 ? `tabs:${tabbed}` : path;
 };

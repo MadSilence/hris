@@ -16,7 +16,7 @@ import { useDateFormatter } from "@/lib/date";
 import { ReportChart, type BuiltChart } from "../charts";
 import { DateTag, LiveMark, ReportCardMenu, type ReportCardActions } from "../card";
 import { MeasureDefinition, type DefinedMeasure } from "./MeasureDefinition";
-import { ReportWindowTable, ReportWindowTotal, type DrillTarget } from "./ReportWindowTable";
+import { ReportTableColumns, ReportWindowTable, ReportWindowTotal, type DrillTarget } from "./ReportWindowTable";
 import type { EngineNote } from "./reportView";
 
 /** What the window's body shows: the chart and its numbers, or one of its states. */
@@ -254,70 +254,72 @@ export const ReportWindowView: React.FC<ReportWindowViewProps> = ({
             </div>
           ) : null}
 
-          <div className="scroll-fade scroll-thumb flex min-h-0 flex-1 flex-col overflow-y-auto px-10 pt-10 pb-6">
-            {body.state === "loading" ? (
-              <LoadingBody />
-            ) : body.state === "error" ? (
-              <BodyState
-                scene="something-broke"
-                title={t("states.errorTitle")}
-                line={t("states.errorLine")}
-                action={
-                  <Button type="button" variant="secondary" onClick={body.onRetry}>
-                    {t("states.retry")}
-                  </Button>
-                }
-              />
-            ) : body.state === "tooBig" ? (
-              <BodyState
-                scene="analytics"
-                title={t("states.tooBigTitle")}
-                line={t("states.tooBigLine")}
-                action={
-                  body.onEdit ? (
-                    <Button type="button" variant="secondary" onClick={body.onEdit}>
-                      {t("states.editReport")}
+          <ReportTableColumns>
+            <div className="scroll-fade scroll-thumb flex min-h-0 flex-1 flex-col overflow-y-auto px-10 pt-10 pb-6">
+              {body.state === "loading" ? (
+                <LoadingBody />
+              ) : body.state === "error" ? (
+                <BodyState
+                  scene="something-broke"
+                  title={t("states.errorTitle")}
+                  line={t("states.errorLine")}
+                  action={
+                    <Button type="button" variant="secondary" onClick={body.onRetry}>
+                      {t("states.retry")}
                     </Button>
-                  ) : undefined
-                }
-              />
-            ) : body.state === "nobody" ? (
-              <BodyState
-                scene="no-match"
-                title={t("states.nobodyTitle")}
-                line={t("states.nobodyLine")}
-                action={
-                  <Button type="button" variant="secondary" onClick={body.onReset}>
-                    {t("quick.reset")}
-                  </Button>
-                }
-              />
-            ) : body.state === "noData" ? (
-              <BodyState
-                scene={body.scene}
-                title={body.title ?? t("states.noDataTitle")}
-                line={body.reason}
-                action={
-                  body.action ? (
-                    <Button asChild variant="secondary">
-                      <Link href={body.action.href}>{body.action.label}</Link>
+                  }
+                />
+              ) : body.state === "tooBig" ? (
+                <BodyState
+                  scene="analytics"
+                  title={t("states.tooBigTitle")}
+                  line={t("states.tooBigLine")}
+                  action={
+                    body.onEdit ? (
+                      <Button type="button" variant="secondary" onClick={body.onEdit}>
+                        {t("states.editReport")}
+                      </Button>
+                    ) : undefined
+                  }
+                />
+              ) : body.state === "nobody" ? (
+                <BodyState
+                  scene="no-match"
+                  title={t("states.nobodyTitle")}
+                  line={t("states.nobodyLine")}
+                  action={
+                    <Button type="button" variant="secondary" onClick={body.onReset}>
+                      {t("quick.reset")}
                     </Button>
-                  ) : undefined
-                }
-              />
-            ) : (
-              <div className="flex flex-col gap-14">
-                {isList ? null : (
-                  <div ref={chartRef} data-slot="report-window-chart" className="bg-card">
-                    <ReportChart chart={body.chart} size="window" height={340} />
-                  </div>
-                )}
-                <ReportWindowTable result={body.result} chart={body.chart} onDrill={onDrill} />
-              </div>
-            )}
-          </div>
+                  }
+                />
+              ) : body.state === "noData" ? (
+                <BodyState
+                  scene={body.scene}
+                  title={body.title ?? t("states.noDataTitle")}
+                  line={body.reason}
+                  action={
+                    body.action ? (
+                      <Button asChild variant="secondary">
+                        <Link href={body.action.href}>{body.action.label}</Link>
+                      </Button>
+                    ) : undefined
+                  }
+                />
+              ) : (
+                <div className="flex flex-col gap-14">
+                  {isList ? null : (
+                    <div ref={chartRef} data-slot="report-window-chart" className="bg-card">
+                      <ReportChart chart={body.chart} size="window" height={340} />
+                    </div>
+                  )}
+                  <ReportWindowTable result={body.result} chart={body.chart} onDrill={onDrill} />
+                </div>
+              )}
+            </div>
 
-          {body.state === "chart" ? <ReportWindowTotal result={body.result} chart={body.chart} className="mx-10 mt-2" /> : null}
+            {body.state === "chart" ? <ReportWindowTotal result={body.result} chart={body.chart} className="mx-10 mt-2" /> : null}
+          </ReportTableColumns>
 
           <div className="flex items-center justify-between gap-4 px-10 pt-3 pb-6">
             <span className="flex items-center gap-1.5 text-hint text-tertiary">

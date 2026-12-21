@@ -3,12 +3,12 @@ import type { PublicHolidayCalendarDeleteImpact } from "@/models/publicHolidays/
 import type {
   CreatePublicHolidayCalendarRequest,
   PublicHolidayCalendarDTO,
-  RenamePublicHolidayCalendarRequest,
   UpdatePublicHolidayCalendarRequest,
   UpdatePublicHolidayCalendarResponse,
+  PublicHolidayCalendarVersion,
 } from "@/api/modules/publicHolidays/calendars/dto";
 import { publicHolidayCalendarMapper } from "@/api/modules/publicHolidays/calendars/mappers";
-import { CreateResponse, UpdateResponse } from "@/api/models/misc";
+import { CreateResponse } from "@/api/models/misc";
 import { PublicHolidayCalendar } from "@/models/publicHolidays/calendar";
 import type {
   PublicHolidayDriftApplyResult,
@@ -53,46 +53,33 @@ export class HrisApiPublicHolidayCalendarsClient {
     >(`${this.BASE_PATH}/${id}`, body);
   }
 
-  public async rename(
-    id: string,
-    body: RenamePublicHolidayCalendarRequest
-  ): Promise<UpdateResponse> {
-    return hrisApiClient.post<UpdateResponse>(
-      `${this.BASE_PATH}/${id}/rename`,
-      body as unknown as Record<string, unknown>
-    );
+  public async activate(id: string, version: number | undefined): Promise<PublicHolidayCalendarVersion> {
+    return hrisApiClient.post<PublicHolidayCalendarVersion>(`${this.BASE_PATH}/${id}/activate`, { version });
   }
 
-  public async activate(id: string): Promise<UpdateResponse> {
-    return hrisApiClient.post<UpdateResponse>(
-      `${this.BASE_PATH}/${id}/activate`
-    );
+  public async deactivate(id: string, version: number | undefined): Promise<PublicHolidayCalendarVersion> {
+    return hrisApiClient.post<PublicHolidayCalendarVersion>(`${this.BASE_PATH}/${id}/deactivate`, { version });
   }
 
-  public async deactivate(id: string): Promise<UpdateResponse> {
-    return hrisApiClient.post<UpdateResponse>(
-      `${this.BASE_PATH}/${id}/deactivate`
-    );
+  public async archive(id: string, version: number | undefined): Promise<PublicHolidayCalendarVersion> {
+    return hrisApiClient.post<PublicHolidayCalendarVersion>(`${this.BASE_PATH}/${id}/archive`, { version });
   }
 
-  public async archive(id: string): Promise<UpdateResponse> {
-    return hrisApiClient.post<UpdateResponse>(
-      `${this.BASE_PATH}/${id}/archive`
-    );
+  public async restore(id: string, version: number | undefined): Promise<PublicHolidayCalendarVersion> {
+    return hrisApiClient.post<PublicHolidayCalendarVersion>(`${this.BASE_PATH}/${id}/unarchive`, { version });
   }
 
-  public async restore(id: string): Promise<UpdateResponse> {
-    return hrisApiClient.post<UpdateResponse>(
-      `${this.BASE_PATH}/${id}/unarchive`
-    );
+  /** Opens a year that has ended for one correction, today only; the next save closes it again. */
+  public async reopenYear(id: string, year: number, version: number | undefined): Promise<PublicHolidayCalendarVersion> {
+    return hrisApiClient.post<PublicHolidayCalendarVersion>(`${this.BASE_PATH}/${id}/years/${year}/reopen`, { version });
   }
 
   public async getDeleteImpact(id: string): Promise<PublicHolidayCalendarDeleteImpact> {
     return hrisApiClient.get<PublicHolidayCalendarDeleteImpact>(`${this.BASE_PATH}/${id}/delete-impact`);
   }
 
-  public async delete(id: string): Promise<void> {
-    return hrisApiClient.post<void>(`${this.BASE_PATH}/${id}/delete`);
+  public async delete(id: string, version: number | undefined): Promise<void> {
+    return hrisApiClient.post<void>(`${this.BASE_PATH}/${id}/delete`, { version });
   }
 
   public async duplicate(id: string, name?: string): Promise<CreateResponse> {
@@ -103,20 +90,18 @@ export class HrisApiPublicHolidayCalendarsClient {
   }
 
   /** Materialises one year from the calendar's provider. */
-  public async fillYear(id: string, year: number): Promise<PublicHolidayYearFillResult> {
-    return hrisApiClient.post<PublicHolidayYearFillResult>(
-      `${this.BASE_PATH}/${id}/years/${year}/fill`
-    );
+  public async fillYear(id: string, year: number, version: number | undefined): Promise<PublicHolidayYearFillResult> {
+    return hrisApiClient.post<PublicHolidayYearFillResult>(`${this.BASE_PATH}/${id}/years/${year}/fill`, { version });
   }
 
   /** Writes what the provider reported into the year, and re-prices the leave under the moved days. */
-  public async applyDrift(driftId: string): Promise<PublicHolidayDriftApplyResult> {
-    return hrisApiClient.post<PublicHolidayDriftApplyResult>(`/public-holiday-drifts/${driftId}/apply`);
+  public async applyDrift(driftId: string, version: number | undefined): Promise<PublicHolidayDriftApplyResult> {
+    return hrisApiClient.post<PublicHolidayDriftApplyResult>(`/public-holiday-drifts/${driftId}/apply`, { version });
   }
 
   /** Declines it; the same difference is not announced again. */
-  public async dismissDrift(driftId: string): Promise<void> {
-    return hrisApiClient.post<void>(`/public-holiday-drifts/${driftId}/dismiss`);
+  public async dismissDrift(driftId: string, version: number | undefined): Promise<void> {
+    return hrisApiClient.post<void>(`/public-holiday-drifts/${driftId}/dismiss`, { version });
   }
 
   public async exportCalendars(format: "csv" | "xlsx"): Promise<Response> {

@@ -6,4 +6,3 @@ export * from "./NewsRow";
 export * from "./HubSearchBox";
 export * from "./LoadingBlock";
 export * from "./HubStates";
-export * from "./NewSectionDialog";

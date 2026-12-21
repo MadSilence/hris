@@ -52,7 +52,7 @@ describe("IdentitySettings — the owner's fields", () => {
     expect(trust).not.toBeDisabled();
     fireEvent.click(trust);
 
-    expect(explain).toHaveBeenCalledWith("Only a System Owner can change this.");
+    expect(explain).toHaveBeenCalledWith("Only a System Owner can change this");
     expect(trust).not.toBeChecked();
     expect(screen.queryByRole("button", { name: "Remove" })).not.toBeInTheDocument();
   });
@@ -163,7 +163,7 @@ describe("IdentitySettings — one address, the provider read from it", () => {
 
     fireEvent.click(screen.getByLabelText("Identity provider address"));
 
-    expect(explain).toHaveBeenCalledWith("Only a System Owner can change this.");
+    expect(explain).toHaveBeenCalledWith("Only a System Owner can change this");
     expect(screen.queryByRole("button", { name: "Read" })).not.toBeInTheDocument();
   });
 });

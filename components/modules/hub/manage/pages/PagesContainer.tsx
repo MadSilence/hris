@@ -4,9 +4,23 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
+import {
+  Dialog,
+  DialogCancel,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/desact/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/desact/radio-group";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/desact/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/desact/select";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { useCanAccess } from "@/components/auth";
@@ -28,7 +42,7 @@ import {
 } from "../../actions";
 import { unwrapHub, useInvalidateHub, usePageTree, useSectionDeleteImpact } from "../../hooks";
 import { HUB_COLORS, HubLoadError, HubState, LoadingBlock, SkeletonRows } from "../../shared";
-import { useNewPage } from "../../reader/HubHomeContainer";
+import { useNewPage } from "../../reader/useNewPage";
 import { AudienceDialog } from "../audience";
 import { IconColorPicker } from "../IconColorPicker";
 import { ManageFrame } from "../ManageFrame";
@@ -43,7 +57,10 @@ type Pending =
   | { kind: "duplicate"; page: TreePage }
   | { kind: "deletePage"; page: TreePage };
 
-const writeOf = (section: TreeSection, change: Partial<{ name: string; icon: string; color: string; audience: HubAudience }>) => ({
+const writeOf = (
+  section: TreeSection,
+  change: Partial<{ name: string; icon: string; color: string; audience: HubAudience }>,
+) => ({
   name: change.name ?? section.name,
   icon: change.icon ?? section.icon,
   color: change.color ?? section.color,
@@ -51,12 +68,12 @@ const writeOf = (section: TreeSection, change: Partial<{ name: string; icon: str
 });
 
 /** Deleting a section: its impact, and what happens to its pages — moved to another section, or deleted with it. */
-const DeleteSectionDialog: React.FC<{ section: TreeSection; others: TreeSection[]; onClose: () => void; onDone: () => void }> = ({
-  section,
-  others,
-  onClose,
-  onDone,
-}) => {
+const DeleteSectionDialog: React.FC<{
+  section: TreeSection;
+  others: TreeSection[];
+  onClose: () => void;
+  onDone: () => void;
+}> = ({ section, others, onClose, onDone }) => {
   const t = useTranslations("hub");
   const impact = useSectionDeleteImpact(section.id);
   const [choice, setChoice] = React.useState<"delete" | "move">("delete");
@@ -72,7 +89,10 @@ const DeleteSectionDialog: React.FC<{ section: TreeSection; others: TreeSection[
       unwrapHub(
         await deleteHubSectionAction({
           id: section.id,
-          request: choice === "move" && target ? { movePagesTo: target, deletePages: false } : { movePagesTo: null, deletePages: pages > 0 },
+          request:
+            choice === "move" && target
+              ? { movePagesTo: target, deletePages: false }
+              : { movePagesTo: null, deletePages: pages > 0 },
         }),
       );
       onDone();
@@ -100,7 +120,11 @@ const DeleteSectionDialog: React.FC<{ section: TreeSection; others: TreeSection[
       onCancelAction={onClose}
     >
       {pages > 0 && others.length > 0 && (
-        <RadioGroup value={choice} onValueChange={(v) => setChoice(v as "delete" | "move")} className="flex flex-col gap-3">
+        <RadioGroup
+          value={choice}
+          onValueChange={(v) => setChoice(v as "delete" | "move")}
+          className="flex flex-col gap-3"
+        >
           <label className="flex items-center gap-2 text-body text-primary">
             <RadioGroupItem value="delete" />
             {t("manage.confirm.deleteItsPages")}
@@ -130,12 +154,12 @@ const DeleteSectionDialog: React.FC<{ section: TreeSection; others: TreeSection[
 };
 
 /** "Move to…": the page into another section, at its end. */
-const MoveToDialog: React.FC<{ page: TreePage; sections: TreeSection[]; onClose: () => void; onMove: (sectionId: string) => void }> = ({
-  page,
-  sections,
-  onClose,
-  onMove,
-}) => {
+const MoveToDialog: React.FC<{
+  page: TreePage;
+  sections: TreeSection[];
+  onClose: () => void;
+  onMove: (sectionId: string) => void;
+}> = ({ page, sections, onClose, onMove }) => {
   const t = useTranslations("hub");
   const current = sections.find((s) => s.pages.some((p) => p.id === page.id))?.id ?? "";
   // The page's own section is not offered: nothing is shown disabled.
@@ -161,9 +185,7 @@ const MoveToDialog: React.FC<{ page: TreePage; sections: TreeSection[]; onClose:
           </SelectContent>
         </Select>
         <DialogFooter>
-          <Button type="button" variant="secondary" onClick={onClose}>
-            {t("actions.cancel")}
-          </Button>
+          <DialogCancel onClick={onClose}>{t("actions.cancel")}</DialogCancel>
           <Button type="button" onClick={() => target && onMove(target)}>
             {t("manage.move")}
           </Button>
@@ -179,7 +201,8 @@ export const PagesContainer: React.FC = () => {
   const router = useRouter();
   const tree = usePageTree();
   const invalidate = useInvalidateHub();
-  const newPage = useNewPage();
+  // A hub with no section asks for one first, as the tree's own new section row.
+  const newPage = useNewPage(() => void newSection());
   const canManage = useCanAccess("HUB.CONTENT", "MANAGE");
   const [sections, setSections] = React.useState<TreeSection[]>([]);
   const [query, setQuery] = React.useState("");
@@ -223,7 +246,12 @@ export const PagesContainer: React.FC = () => {
         message: t("manage.toasts.movedTo", { section: name }),
         onUndo: async () => {
           setSections(before);
-          await act(() => moveHubPageAction({ id: move.pageId, request: { sectionId: move.from.sectionId, position: move.from.position } }));
+          await act(() =>
+            moveHubPageAction({
+              id: move.pageId,
+              request: { sectionId: move.from.sectionId, position: move.from.position },
+            }),
+          );
         },
       });
     } else {
@@ -232,7 +260,13 @@ export const PagesContainer: React.FC = () => {
         message: t("manage.toasts.movedTo", { section: name }),
         onUndo: async () => {
           setSections(before);
-          if (previous) await act(() => reorderHubPagesAction({ sectionId: previous.id, ids: previous.pages.map((p) => p.id) }));
+          if (previous)
+            await act(() =>
+              reorderHubPagesAction({
+                sectionId: previous.id,
+                ids: previous.pages.map((p) => p.id),
+              }),
+            );
         },
       });
     }
@@ -243,11 +277,14 @@ export const PagesContainer: React.FC = () => {
     onSectionMove: (move) => {
       const before = sections;
       setSections(move.sections);
-      void act(() => reorderHubSectionsAction(move.request)).then((ok) => !ok && setSections(before));
+      void act(() => reorderHubSectionsAction(move.request)).then(
+        (ok) => !ok && setSections(before),
+      );
     },
     onPageMove: (move) => void applyPageMove(move),
     onAddPage: (sectionId) => void newPage.create(sectionId),
-    onRenameSection: (section, name) => void act(() => updateHubSectionAction({ id: section.id, write: writeOf(section, { name }) })),
+    onRenameSection: (section, name) =>
+      void act(() => updateHubSectionAction({ id: section.id, write: writeOf(section, { name }) })),
     onSectionAppearance: (section) => setPending({ kind: "appearance", section }),
     onSectionAudience: (section) => setPending({ kind: "audience", section }),
     onDeleteSection: (section) => setPending({ kind: "deleteSection", section }),
@@ -272,7 +309,10 @@ export const PagesContainer: React.FC = () => {
           name: t("manage.pages.newSection"),
           icon: "book",
           // The next free tag colour — never gray, which disappears on the Mist cards.
-          color: nextFreeColor(sections.map((s) => s.color), HUB_COLORS.filter((c) => c !== "gray")),
+          color: nextFreeColor(
+            sections.map((s) => s.color),
+            HUB_COLORS.filter((c) => c !== "gray"),
+          ),
           audience: null,
         }),
       );
@@ -310,17 +350,25 @@ export const PagesContainer: React.FC = () => {
     <ManageFrame
       actions={
         <>
-          <Button glyph="add" type="button" loading={newPage.busy} onClick={() => void newPage.create()}>
+          <Button
+            glyph="add"
+            type="button"
+            loading={newPage.busy}
+            onClick={() => void newPage.create()}
+          >
             {t("manage.newPage")}
           </Button>
-          {newPage.dialog}
         </>
       }
     >
       {tree.isLoading ? (
         <LoadingBlock skeleton={<SkeletonRows count={8} height="h-11" />} />
       ) : tree.isError || !data ? (
-        <HubLoadError error={tree.error} title={t("manage.pages.error")} onRetry={() => void tree.refetch()} />
+        <HubLoadError
+          error={tree.error}
+          title={t("manage.pages.error")}
+          onRetry={() => void tree.refetch()}
+        />
       ) : sections.length === 0 ? (
         <EmptyState
           scene="policies"
@@ -331,7 +379,13 @@ export const PagesContainer: React.FC = () => {
               <Button glyph="add" type="button" onClick={() => void newSection()}>
                 {t("manage.pages.newSection")}
               </Button>
-              <Button glyph="add" type="button" variant="secondary" loading={newPage.busy} onClick={() => void newPage.create()}>
+              <Button
+                glyph="add"
+                type="button"
+                variant="secondary"
+                loading={newPage.busy}
+                onClick={() => void newPage.create()}
+              >
                 {t("manage.newPage")}
               </Button>
             </div>
@@ -340,8 +394,16 @@ export const PagesContainer: React.FC = () => {
       ) : (
         <div className="flex flex-1 flex-col gap-4">
           <div className="flex max-w-[1000px] items-center gap-4">
-            <p className="text-hint text-tertiary">{t("manage.pages.line", { sections: data.sectionCount, pages: data.pageCount })}</p>
-            <SearchBox searchIn="pages" className="ml-auto w-60" value={query} onChange={setQuery} aria-label={t("manage.pages.search")} />
+            <p className="text-hint text-tertiary">
+              {t("manage.pages.line", { sections: data.sectionCount, pages: data.pageCount })}
+            </p>
+            <SearchBox
+              searchIn="pages"
+              className="ml-auto w-60"
+              value={query}
+              onChange={setQuery}
+              aria-label={t("manage.pages.search")}
+            />
           </div>
           {shown.length === 0 ? (
             <HubState
@@ -351,13 +413,23 @@ export const PagesContainer: React.FC = () => {
               title={t("manage.nothingMatches", { text: query.trim() })}
             />
           ) : (
-            <PageTree sections={shown} handlers={handlers} renamingId={renamingId} setRenamingId={setRenamingId} expandAll={Boolean(query.trim())} />
+            <PageTree
+              sections={shown}
+              handlers={handlers}
+              renamingId={renamingId}
+              setRenamingId={setRenamingId}
+              expandAll={Boolean(query.trim())}
+            />
           )}
-          {canManage && (
-            <Button glyph="add" type="button" variant="ghost" className="w-fit" onClick={() => void newSection()}>
-              {t("manage.pages.newSection")}
-            </Button>
-          )}
+          <Button
+            glyph="add"
+            type="button"
+            variant="ghost"
+            className="w-fit"
+            onClick={() => void newSection()}
+          >
+            {t("manage.pages.newSection")}
+          </Button>
         </div>
       )}
 
@@ -375,7 +447,9 @@ export const PagesContainer: React.FC = () => {
                 const section = pending.section;
                 setSections((all) => all.map((s) => (s.id === section.id ? { ...s, ...next } : s)));
                 setPending({ kind: "appearance", section: { ...section, ...next } });
-                void act(() => updateHubSectionAction({ id: section.id, write: writeOf(section, next) }));
+                void act(() =>
+                  updateHubSectionAction({ id: section.id, write: writeOf(section, next) }),
+                );
               }}
             />
           </DialogContent>
@@ -387,7 +461,14 @@ export const PagesContainer: React.FC = () => {
           subject="section"
           value={pending.section.audience}
           onOpenChange={(open) => !open && setPending(null)}
-          onApply={(audience) => void act(() => updateHubSectionAction({ id: pending.section.id, write: writeOf(pending.section, { audience }) }))}
+          onApply={(audience) =>
+            void act(() =>
+              updateHubSectionAction({
+                id: pending.section.id,
+                write: writeOf(pending.section, { audience }),
+              }),
+            )
+          }
         />
       )}
       {pending?.kind === "deleteSection" && (
@@ -419,7 +500,11 @@ export const PagesContainer: React.FC = () => {
               from: { sectionId: from.id, position: from.pages.findIndex((p) => p.id === page.id) },
               request: { sectionId, position: target.pages.length },
               sections: sections.map((s) =>
-                s.id === from.id ? { ...s, pages: s.pages.filter((p) => p.id !== page.id) } : s.id === sectionId ? { ...s, pages: [...s.pages, page] } : s,
+                s.id === from.id
+                  ? { ...s, pages: s.pages.filter((p) => p.id !== page.id) }
+                  : s.id === sectionId
+                    ? { ...s, pages: [...s.pages, page] }
+                    : s,
               ),
             });
           }}
@@ -441,11 +526,16 @@ export const PagesContainer: React.FC = () => {
               t("manage.confirm.duplicateLine")
             ) : (
               <>
-                {t("manage.confirm.deleteLine")} {pending.page.mustRead && t("manage.confirm.deleteKept")}
+                {t("manage.confirm.deleteLine")}{" "}
+                {pending.page.mustRead && t("manage.confirm.deleteKept")}
               </>
             )
           }
-          confirmLabel={pending.kind === "duplicate" ? t("manage.menu.duplicate") : t("manage.confirm.deletePage")}
+          confirmLabel={
+            pending.kind === "duplicate"
+              ? t("manage.menu.duplicate")
+              : t("manage.confirm.deletePage")
+          }
           onConfirmAction={confirmPage}
           onCancelAction={() => {
             setPending(null);

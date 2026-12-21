@@ -73,4 +73,54 @@ describe("LeaveMonthGrid — the keyboard", () => {
     expect(day("2027-01-28").closest("[role=gridcell]")).toHaveAttribute("aria-selected", "true");
     expect(day("2027-01-27").closest("[role=gridcell]")).toHaveAttribute("aria-selected", "false");
   });
+
+  it("tints the days that are time off already and says so on each", () => {
+    render(
+      <LeaveMonthGrid year={2027} month={0} range={null} isNonWorking={() => false} onDayClick={jest.fn()}
+                      booked={[{ start: "2027-01-12", end: "2027-01-13" }]} />,
+    );
+    expect([...document.querySelectorAll("[data-booked]")].map((e) => e.getAttribute("data-booked")))
+      .toEqual(["2027-01-12", "2027-01-13"]);
+    expect(day("2027-01-12")).toHaveAccessibleName("Tuesday, 12 January 2027: already time off");
+  });
+});
+
+describe("LeaveMonthGrid — the request window's booked days and holidays", () => {
+  const dayOf = (container: HTMLElement, iso: string) => container.querySelector(`[data-day="${iso}"]`)!;
+
+  it("draws a booked day in its leave's colour, and a click on it picks nothing", async () => {
+    const onDayClick = jest.fn();
+    const { container } = render(
+      <LeaveMonthGrid year={2027} month={0} range={null} isNonWorking={() => false} onDayClick={onDayClick} lockBooked
+                      booked={[
+                        { start: "2027-01-12", end: "2027-01-13", color: "teal" },
+                        { start: "2027-01-20", end: "2027-01-20", color: "berry", pending: true },
+                      ]} />,
+    );
+    const approved = dayOf(container, "2027-01-12");
+    expect(approved.tagName).toBe("SPAN");
+    expect(approved.className).toContain("bg-leave-teal-fill");
+    expect(approved).toHaveAttribute("data-booked-day", "approved");
+    expect(dayOf(container, "2027-01-20").className).toContain("border-dashed");
+    expect(container.querySelector("[data-booked]")).toBeNull();
+    await userEvent.click(approved);
+    expect(onDayClick).not.toHaveBeenCalled();
+  });
+
+  it("leaves a day whose other half is free to be picked", () => {
+    const { container } = render(
+      <LeaveMonthGrid year={2027} month={0} range={null} isNonWorking={() => false} onDayClick={jest.fn()} lockBooked
+                      booked={[{ start: "2027-01-12", end: "2027-01-12", startPart: "FIRST_HALF", endPart: "FIRST_HALF" }]} />,
+    );
+    expect(dayOf(container, "2027-01-12").tagName).toBe("BUTTON");
+  });
+
+  it("marks a public holiday as a pale accent circle", () => {
+    const { container } = render(
+      <LeaveMonthGrid year={2027} month={0} range={null} isNonWorking={weekend} markHolidays frameless
+                      holidays={new Map([["2027-01-06", "Epiphany"]])} />,
+    );
+    expect(dayOf(container, "2027-01-06").className).toContain("bg-accent-subtle");
+    expect(dayOf(container, "2027-01-06").className).toContain("text-accent-text");
+  });
 });

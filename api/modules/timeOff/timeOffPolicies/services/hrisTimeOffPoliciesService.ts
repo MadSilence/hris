@@ -2,6 +2,7 @@ import type {
   CreateTimeOffPolicyRequest,
   SaveTimeOffPolicyRequest,
   TimeOffGrantChoice,
+  TimeOffPolicyArchiveImpactDTO,
   TimeOffPolicyChangeImpactDTO,
   TimeOffPolicyEditImpactDTO,
   TimeOffPolicyPlannedChangeDTO,
@@ -52,6 +53,10 @@ export class HrisTimeOffPoliciesService {
 
   public async editImpact(id: string): Promise<TimeOffPolicyEditImpactDTO> {
     return hrisApiTimeOffPoliciesClient.editImpact(id);
+  }
+
+  public async archiveImpact(id: string): Promise<TimeOffPolicyArchiveImpactDTO> {
+    return hrisApiTimeOffPoliciesClient.archiveImpact(id);
   }
 
   public async changeImpact(id: string, body: SaveTimeOffPolicyRequest): Promise<TimeOffPolicyChangeImpactDTO> {

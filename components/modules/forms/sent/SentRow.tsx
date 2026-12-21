@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { CheckmarkCircle02Icon, Clock01Icon, Notification03Icon, ViewIcon, Cancel01Icon } from "@hugeicons/core-free-icons";
+import { Clock01Icon, Notification03Icon, ViewIcon, Cancel01Icon, UserGroupIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Progress } from "@/components/desact/progress";
 import { PersonAvatar } from "@/components/modules/automations/shared/PersonAvatar";
@@ -10,6 +10,13 @@ import { cn } from "@/lib/cn";
 import type { SendingRow } from "@/models/forms";
 import { FormIconTile } from "../shared";
 import { canRemind, isOpen, type SendingStatus } from "./sentRows";
+
+/**
+ * Who a sending went to, when it was not one named person: the whole company, the words the filters said, or — for
+ * people picked by hand, whose sending stores no words — how many they were.
+ */
+const audienceWords = (row: SendingRow, t: ReturnType<typeof useTranslations<"forms">>) =>
+  row.to === "EVERYONE" ? t("sent.to.everyone") : row.label?.trim() ? row.label : t("sent.to.people", { count: row.recipients });
 
 /** One sending: the form, who it went to, how many answered, and where it stands. */
 export function SentRow({
@@ -45,10 +52,10 @@ export function SentRow({
       onKeyDown={(e) => {
         if (e.key === "Enter") onOpen();
       }}
-      className="grid cursor-pointer grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_minmax(0,1.2fr)_minmax(0,1fr)_2rem] items-center gap-4 border-b border-divider px-2 py-3 last:border-b-0 hover:bg-row-hover"
+      className="grid h-16 cursor-pointer grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_minmax(0,306px)_minmax(0,1fr)_2rem] items-center gap-4 border-b border-divider px-2 last:border-b-0 hover:bg-row-hover"
     >
       <div className="flex min-w-0 items-center gap-3">
-        <FormIconTile colour={row.look.colour} icon={row.look.icon} size="sm" />
+        <FormIconTile colour={row.look.colour} icon={row.look.icon} />
         <span className="truncate text-body font-medium text-primary" title={name}>
           {name}
         </span>
@@ -60,8 +67,16 @@ export function SentRow({
             <PersonAvatar name={row.person.name} avatarUrl={row.person.avatarUrl} size={24} />
             <span className="truncate">{row.person.name}</span>
           </>
+        ) : row.to === "PERSON" ? (
+          // The one person is gone from the company's people: the row still says it went to somebody.
+          <span className="truncate">{t("sent.to.someone")}</span>
         ) : (
-          <span className="truncate">{row.to === "EVERYONE" ? t("sent.to.everyone") : (row.label ?? "")}</span>
+          <>
+            <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-pill bg-subtle text-tertiary">
+              <Icon icon={UserGroupIcon} size="sm" />
+            </span>
+            <span className="truncate">{audienceWords(row, t)}</span>
+          </>
         )}
         {row.fromProcess && <span className="shrink-0 text-tertiary">· {t("sent.fromProcess")}</span>}
       </div>
@@ -71,15 +86,16 @@ export function SentRow({
           <span className="font-medium text-primary tabular-nums">{row.answered}</span>{" "}
           <span className="text-tertiary">{t("sent.answered", { count: row.recipients })}</span>
         </div>
-        <Progress value={percent} className="h-1" aria-hidden />
+        <Progress
+          value={percent}
+          className={cn("h-1", status.kind === "DONE" && "[&>*]:bg-status-approved-fill")}
+          aria-hidden
+        />
       </div>
 
       <div className="flex min-w-0 items-center justify-end gap-1.5 text-body">
         {status.kind === "DONE" && (
-          <span className="inline-flex items-center gap-1 text-status-approved-text">
-            <Icon icon={CheckmarkCircle02Icon} size="sm" />
-            {t("sent.done")}
-          </span>
+          <span className="font-medium text-status-approved-text">{t("sent.done")}</span>
         )}
         {status.kind === "CLOSED" && <span className="text-tertiary">{t("sent.closedOn", { date: formatDate(status.on) })}</span>}
         {status.kind === "DUE" && (

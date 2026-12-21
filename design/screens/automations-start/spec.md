@@ -111,6 +111,6 @@ Answered by the owner, 2026-11-06 (`(claude)/DECISIONS.md` § "Automations and l
 
 ### Built from `design-fixes-automations-1` (2026-11-18, walked 2026-11-19)
 
-The package `hris/design/handoffs/2026-11-18-fixes-automations/FIXES-automations.md` is built as written; where the text above disagrees, it wins. What differs from it:
+The designers' fixes of 18 Nov are built as written; where the text above disagrees, it wins. What differs from them:
 - Template cards' line 2: what each template does (Q-47).
 - The dialog is 960 wide and at most the window's height less 64; the template grid scrolls inside it.

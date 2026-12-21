@@ -3,7 +3,7 @@
 import { useTimeOffAssignmentImpact } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffAssignmentImpact";
 import { dateToISO } from "@/lib/date";
 
-import { FC, useMemo, useState } from "react";
+import { FC, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ShieldCheckIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
@@ -11,6 +11,7 @@ import { Icon } from "@/components/desact/icon";
 
 import {
   Dialog,
+  DialogCancel,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -22,13 +23,14 @@ import { DatePicker } from "@/components/ui/DatePicker";
 
 import { useCreateTimeOffPolicyAssignment } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useCreateTimeOffPolicyAssignment";
 import { useInvalidateEmployeeTimeOffBalancesQuery } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
-import { TimeOffPolicyStatus, TimeOffPolicyUnit, type TimeOffGrantChoice } from "@/api/modules/timeOff/timeOffPolicies/dto";
+import { TimeOffPolicyStatus, TimeOffPolicyUnit, type TimeOffGrantChoice, type TimeOffLeftoverCarryover } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import type { EmployeeTimeOffBalance, TimeOffPolicy } from "@/models/timeOff";
-import { AssignGrantField } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/components/GrantChoiceField";
+import { AssignGrantField, AssignMoveField } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/components/GrantChoiceField";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { FormError } from "@/components/feedback/FormError";
+import { ConfirmCancelModal, submitFormIn, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { FieldError } from "@/components/desact/field-error";
 import { InlineAlert } from "@/components/desact/alert";
 
@@ -60,8 +62,10 @@ export const AssignTimeOffPolicyModal: FC<Props> = ({
   const invalidateBalances = useInvalidateEmployeeTimeOffBalancesQuery();
 
   const [policyId, setPolicyId] = useState("");
-  const [effectiveFrom, setEffectiveFrom] = useState(dateToISO(new Date()));
+  const [today] = useState(() => dateToISO(new Date()));
+  const [effectiveFrom, setEffectiveFrom] = useState(today);
   const [grant, setGrant] = useState<TimeOffGrantChoice | null>(null);
+  const [move, setMove] = useState<TimeOffLeftoverCarryover | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
 
@@ -98,7 +102,7 @@ export const AssignTimeOffPolicyModal: FC<Props> = ({
     ? selected.unlimitedQuota
       ? t("balances.unlimited")
       : selected.yearlyQuota !== null
-        ? t("assign.quotaPerYear", {
+        ? t(selected.unit === TimeOffPolicyUnit.Hours ? "assign.quotaPerYearFullWeek" : "assign.quotaPerYear", {
             amount: String(selected.yearlyQuota),
             unit: selected.unit === TimeOffPolicyUnit.Hours ? t("units.hoursShort") : t("units.daysShort"),
           })
@@ -117,6 +121,7 @@ export const AssignTimeOffPolicyModal: FC<Props> = ({
         effectiveFrom,
         effectiveTo: null,
         firstPeriodGrant: grant,
+        moveLeftover: move,
       });
       invalidateBalances();
       onCloseAction();
@@ -125,9 +130,18 @@ export const AssignTimeOffPolicyModal: FC<Props> = ({
     }
   };
 
+  const leaveFormRef = useRef<HTMLDivElement>(null);
+  const discard = useConfirmDiscard({
+    dirty: policyId !== "" || effectiveFrom !== today || grant !== null || move !== null,
+    busy: createMutation.isPending,
+    onClose: onCloseAction,
+    onSave: () => submitFormIn(leaveFormRef),
+  });
+
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => { if (!open && !createMutation.isPending) onCloseAction(); }}>
-      <DialogContent hideClose className="overflow-hidden p-0">
+    <>
+    <Dialog open={isOpen} onOpenChange={(open) => { if (!open) discard.requestClose(); }}>
+      <DialogContent ref={leaveFormRef} className="overflow-hidden p-0">
         <DialogHeader className="border-b border-divider bg-subtle/40 px-6 py-5 text-left">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-popover border border-divider bg-card text-secondary">
@@ -160,6 +174,7 @@ export const AssignTimeOffPolicyModal: FC<Props> = ({
                     onChange={(v) => {
                       setPolicyId(v ?? "");
                       setGrant(null);
+                      setMove(null);
                     }}
                     placeholder={t("assign.selectPolicy")}
                     disabled={createMutation.isPending}
@@ -192,6 +207,7 @@ export const AssignTimeOffPolicyModal: FC<Props> = ({
                 </div>
 
                 <AssignGrantField policyId={policyId || null} userIds={userIds} effectiveFrom={effectiveFrom} value={grant} onChange={setGrant} />
+                <AssignMoveField policyId={policyId || null} userIds={userIds} effectiveFrom={effectiveFrom} value={move} onChange={setMove} />
 
                 <div className="flex items-center justify-between rounded-card border border-divider bg-subtle/40 px-4 py-3 text-body">
                   <span className="text-tertiary">{t("assign.yearlyEntitlement")}</span>
@@ -204,9 +220,9 @@ export const AssignTimeOffPolicyModal: FC<Props> = ({
           </div>
 
           <div className="flex justify-end gap-2 border-t border-divider px-6 py-4">
-            <Button type="button" variant="secondary" onClick={onCloseAction} disabled={createMutation.isPending}>
+            <DialogCancel onClick={discard.requestClose} disabled={createMutation.isPending}>
               {tCommon("actions.cancel")}
-            </Button>
+            </DialogCancel>
             <Button type="submit"
               disabled={createMutation.isPending}
             >
@@ -216,6 +232,8 @@ export const AssignTimeOffPolicyModal: FC<Props> = ({
         </form>
       </DialogContent>
     </Dialog>
+    <ConfirmCancelModal {...discard.confirmProps} />
+    </>
   );
 };
 

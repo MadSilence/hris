@@ -120,4 +120,9 @@ export function useCurrentUser() {
   return context;
 }
 
+/** The signed-in person's id, or undefined outside the provider — for shared widgets that only use it as a hint. */
+export function useOptionalCurrentUserId(): string | undefined {
+  return useContext(CurrentUserContext)?.userId;
+}
+
 export default CurrentUserProvider;

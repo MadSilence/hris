@@ -26,14 +26,15 @@ export const timeOffDecisionKind: ProposalKind<TimeOffDecisionArgs> = {
   preview: async ({ requestId, decision }) => {
     const ctx = await hrisTimeOffRequestsService.getDecisionContext(requestId);
     const { request } = ctx;
-    const nextAmount = request.nextPeriodAmount ?? 0;
+    const later = request.laterParts ?? [];
+    const laterAmount = later.reduce((sum, part) => sum + part.amount, 0);
     const changes: ProposalChange[] = [
       {
         name: phrase("row.dates"),
         from: "",
         to: phrase("value.datesAmount", {
           dates: { dates: [request.startDate, request.endDate] },
-          unit: ctx.workingDays ? "working" : "calendar",
+          unit: request.unit === "HOURS" ? "hours" : ctx.workingDays ? "working" : "calendar",
           count: request.requestedAmount,
         }),
       },
@@ -44,12 +45,12 @@ export const timeOffDecisionKind: ProposalKind<TimeOffDecisionArgs> = {
       },
     ];
     if (ctx.balance) {
-      changes.push(balanceRow(phrase("row.balance", { hasPolicy: "no", policy: "" }), ctx.balance, request.requestedAmount - nextAmount, decision));
+      changes.push(balanceRow(phrase("row.balance", { hasPolicy: "no", policy: "" }), ctx.balance, request.requestedAmount - laterAmount, decision));
     }
-    if (ctx.nextBalance && nextAmount > 0) {
-      const name = phrase("row.balanceFrom", { hasPolicy: "no", policy: "", date: { date: ctx.nextBalance.periodStart } });
-      changes.push(balanceRow(name, ctx.nextBalance, nextAmount, decision));
-    }
+    (ctx.laterBalances ?? []).forEach((balance, i) => {
+      const name = phrase("row.balanceFrom", { hasPolicy: "no", policy: "", date: { date: balance.periodStart } });
+      changes.push(balanceRow(name, balance, later[i]?.amount ?? 0, decision));
+    });
     const warnings = decision === "APPROVE" && ctx.shortBalance ? [phrase("warning.approveBelowZero")] : [];
     return {
       title: phrase("title.timeOffDecision", {
@@ -65,11 +66,11 @@ export const timeOffDecisionKind: ProposalKind<TimeOffDecisionArgs> = {
       ...(ctx.awaitingYou ? {} : { blocked: "This request is not waiting for your decision." }),
       fingerprint: JSON.stringify({
         status: request.status,
-        dates: [request.startDate, request.endDate, request.startPart, request.endPart],
+        dates: [request.startDate, request.endDate, request.startPart, request.endPart, request.fromHour ?? null, request.toHour ?? null],
         amount: request.requestedAmount,
         awaitingYou: ctx.awaitingYou,
         balance: ctx.balance ? [ctx.balance.currentBalance, ctx.balance.pendingBalance] : null,
-        nextBalance: ctx.nextBalance ? [ctx.nextBalance.currentBalance, ctx.nextBalance.pendingBalance] : null,
+        laterBalances: (ctx.laterBalances ?? []).map((b) => [b.currentBalance, b.pendingBalance]),
       }),
     };
   },

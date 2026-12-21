@@ -54,6 +54,9 @@
     "card": {
       "questions": "{count, plural, one {# question} other {# questions}}",
       "sent": "{count, plural, =0 {Not sent yet} one {Sent once} other {Sent # times}}",
+      "meta": "{questions} · {sent}",
+      "usedBy": "Used by {flow}",
+      "inUse": "Used by {flow}, so it cannot be archived or deleted",
       "menu": "Actions for {name}"
     },
     "noResults": {
@@ -90,11 +93,13 @@
     "open": "Open",
     "closed": "Closed",
     "to": {
-      "everyone": "All company"
+      "everyone": "All company",
+      "people": "{count, plural, one {# person} other {# people}}",
+      "someone": "A former colleague"
     },
     "answered": "of {count} answered",
     "due": "Due {date}",
-    "done": "Done",
+    "done": "✓ Done",
     "closedOn": "Closed {date}",
     "menu": {
       "label": "Actions for {name}",

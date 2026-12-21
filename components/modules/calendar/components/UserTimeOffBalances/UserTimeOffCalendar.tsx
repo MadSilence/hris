@@ -40,7 +40,7 @@ type Opened = { id: string; fromAll?: boolean } | null;
 
 /**
  * **The person profile's Time off tab**: the time off card on the left, the person's month on the right. **+ Assign
- * policy** is for whoever may assign, never on one's own view. Loading draws the month at once and the balances as
+ * policy** is for whoever may assign, one's own profile included. Loading draws the month at once and the balances as
  * shapes; a month that cannot load says so in its place.
  */
 export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
@@ -118,7 +118,7 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
         <ScrollFade className="flex flex-col gap-5 @min-[700px]/page:min-h-0">
           <div className="flex flex-col gap-3.5 rounded-card border border-divider bg-card p-5">
             {!loadingCard && !balancesQuery.error && !hasBalances ? (
-              <NoPolicy firstName={firstName} own={own} onAssign={() => setAssignOpen(true)} />
+              <NoPolicy erased={Boolean(person?.erasedAt)} firstName={firstName} own={own} onAssign={() => setAssignOpen(true)} />
             ) : (
               <>
                 {canRequest ? (
@@ -147,8 +147,8 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
           </div>
 
           {/* Without an assignment there is no balance and no way to request — the people who manage policies get
-              the entry point on the person. Not on one's own view; with no policy the empty state carries it. */}
-          {!own && hasBalances ? (
+              the entry point on the person, their own included; with no policy the empty state carries it. */}
+          {hasBalances ? (
             <PermissionGate resource="PEOPLE.TIME_OFF_POLICIES" action="EDIT">
               <button
                 type="button"
@@ -236,6 +236,8 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
               endDate: declined.endDate,
               startPart: declined.startPart,
               endPart: declined.endPart,
+              fromHour: declined.fromHour,
+              toHour: declined.toHour,
               policyName: policyMap.get(declined.policyId)?.name ?? null,
               policyColor: policyMap.get(declined.policyId)?.color ?? null,
               firstName: person ? givenName(person) || null : null,
@@ -258,8 +260,18 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
 };
 
 /** The card with no policy to show: the picture, what is missing, and Assign for whoever may. */
-const NoPolicy: FC<{ firstName: string | null; own: boolean; onAssign: () => void }> = ({ firstName, own, onAssign }) => {
+const NoPolicy: FC<{ firstName: string | null; own: boolean; erased: boolean; onAssign: () => void }> = ({
+  firstName, own, erased, onAssign,
+}) => {
   const t = useTranslations("leave");
+  if (erased) {
+    return (
+      <div className="flex flex-col items-center gap-1.5 py-6 text-center">
+        <Illustration scene="time-off-s" size="s" />
+        <p className="mt-2 text-card-title text-primary">{t("tab.noPolicyErased")}</p>
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col items-center gap-1.5 py-6 text-center">
       <Illustration scene="time-off-s" size="s" />
@@ -267,13 +279,11 @@ const NoPolicy: FC<{ firstName: string | null; own: boolean; onAssign: () => voi
       <p className="text-body text-secondary">
         {own || !firstName ? t("tab.noPolicyTextOwn") : t("tab.noPolicyText", { name: firstName })}
       </p>
-      {!own ? (
-        <PermissionGate resource="PEOPLE.TIME_OFF_POLICIES" action="EDIT">
-          <Button glyph="add" type="button" className="mt-4" onClick={onAssign}>
-            {t("tab.assignPolicy")}
-          </Button>
-        </PermissionGate>
-      ) : null}
+      <PermissionGate resource="PEOPLE.TIME_OFF_POLICIES" action="EDIT">
+        <Button glyph="add" type="button" className="mt-4" onClick={onAssign}>
+          {t("tab.assignPolicy")}
+        </Button>
+      </PermissionGate>
     </div>
   );
 };

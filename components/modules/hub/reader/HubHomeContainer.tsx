@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ArrowRight01Icon, File01Icon, Settings02Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
@@ -11,14 +10,12 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { useCanAccess } from "@/components/auth";
 import { cn } from "@/lib/cn";
-import { showActionError } from "@/lib/errors/errorToast";
-import { ActionStatus } from "@/components/models/ActionStatus";
-import type { FeedScope, HubHome, PageTree } from "@/models/hub";
-import { useQueryClient } from "@tanstack/react-query";
-import { useAppDataContext } from "@/components/providers/AppDataProvider";
-import { createHubPageAction } from "../actions";
-import { hubQueryKeys, useHubHome, useInvalidateHub } from "../hooks";
-import { HubSearchBox, HubHeading, HubLoadError, HubPage, HubSegmented, HubState, HubTitle, LoadingBlock, NewSectionDialog, NewsRow, PinnedPost, SkeletonRows, useHubDates } from "../shared";
+import type { FeedScope, HubHome } from "@/models/hub";
+import { useHubHome } from "../hooks";
+import { PostEditorDialog } from "../manage/posts";
+import { HubSearchBox, HubHeading, HubLoadError, HubPage, HubSegmented, HubState, HubTitle, LoadingBlock, NewsRow, PinnedPost, SkeletonRows, useHubDates } from "../shared";
+import { HubNewButton } from "./HubNewButton";
+import { useNewPage } from "./useNewPage";
 import { CelebrationStrip } from "./CelebrationStrip";
 import { AgreeCallout, HandbookSectionCard, orderSectionCards, SavedPopover, SectionLinkArrow, useFeedScope } from "./HomeParts";
 
@@ -99,7 +96,7 @@ const HandbookColumn: React.FC<{ home: HubHome; manager: boolean; onAddPage: () 
         </SectionLinkArrow>
       </div>
       {cards.length === 0 ? (
-        // Add a page only for someone who can manage the hub. A fixed area, so switching For me / Everyone never
+        // Add a page only for someone who may edit the handbook. A fixed area, so switching For me / Everyone never
         // moves it.
         <HubState
           scene="documents"
@@ -130,18 +127,18 @@ const HandbookColumn: React.FC<{ home: HubHome; manager: boolean; onAddPage: () 
             </SectionLinkArrow>
           )}
           {home.recentlyUpdated.length > 0 && (
-            <div className="mt-1 flex flex-col border-t border-divider pt-6">
+            <div className="mt-12 flex flex-col">
               <p className="text-hint font-medium text-tertiary">{t("handbook.recentlyUpdated")}</p>
-              <ul className="mt-3.5 flex flex-col gap-2.5">
+              <ul className="mt-2 flex flex-col border-t border-divider">
                 {home.recentlyUpdated.slice(0, 3).map((page) => (
-                  <li key={page.id} className="flex items-center gap-2 text-body">
-                    <Icon icon={File01Icon} size="sm" className="shrink-0 text-disabled" />
-                    <Link href={`/hub/handbook/${page.id}`} className="min-w-0 truncate text-primary underline underline-offset-2">
-                      {page.title}
+                  <li key={page.id} className="border-b border-divider">
+                    <Link href={`/hub/handbook/${page.id}`} className="flex h-12 items-center gap-2 text-body text-primary no-underline hover:text-accent-text">
+                      <Icon icon={File01Icon} size="sm" className="shrink-0 text-tertiary" />
+                      <span className="min-w-0 truncate">{page.title}</span>
+                      <span className="ml-auto shrink-0 text-hint text-tertiary">
+                        {t("handbook.recentMeta", { section: page.sectionName ?? "", date: dates.short(page.updatedAt) })}
+                      </span>
                     </Link>
-                    <span className="ml-auto shrink-0 text-hint text-tertiary">
-                      {t("handbook.recentMeta", { section: page.sectionName ?? "", date: dates.short(page.updatedAt) })}
-                    </span>
                   </li>
                 ))}
               </ul>
@@ -154,71 +151,19 @@ const HandbookColumn: React.FC<{ home: HubHome; manager: boolean; onAddPage: () 
 };
 
 /**
- * Creates a draft page and opens it in the editor. In a hub with no section yet it first asks for one in the New
- * section dialog: render `dialog` beside the button. The backend still makes a section of its own for a page sent
- * without one.
- */
-export const useNewPage = () => {
-  const router = useRouter();
-  const queryClient = useQueryClient();
-  const { internalApiClient } = useAppDataContext();
-  const invalidate = useInvalidateHub();
-  const [busy, setBusy] = React.useState(false);
-  const [asking, setAsking] = React.useState(false);
-
-  const open = async (sectionId: string | null) => {
-    setBusy(true);
-    const result = await createHubPageAction(sectionId);
-    setBusy(false);
-    if (result.status === ActionStatus.ERROR || !result.data) {
-      showActionError(result);
-      return;
-    }
-    router.push(`/hub/manage/pages/${result.data.id}/edit`);
-  };
-
-  const create = async (sectionId: string | null = null) => {
-    if (sectionId === null) {
-      setBusy(true);
-      const tree = await queryClient
-        .fetchQuery<PageTree>({ queryKey: hubQueryKeys.tree, queryFn: () => internalApiClient.get<PageTree>("/hub/manage/pages") })
-        .catch(() => null);
-      setBusy(false);
-      if (tree && tree.sections.length === 0) {
-        setAsking(true);
-        return;
-      }
-    }
-    await open(sectionId);
-  };
-
-  const dialog = asking ? (
-    <NewSectionDialog
-      onClose={() => setAsking(false)}
-      onCreated={(id) => {
-        setAsking(false);
-        void invalidate();
-        void open(id);
-      }}
-    />
-  ) : null;
-
-  return { busy, create, dialog };
-};
-
-/**
  * The hub's home: what waits on the reader, the ask box, today's celebrations, then News and the Handbook side by
  * side. Each block loads and fails on its own.
  */
 export const HubHomeContainer: React.FC = () => {
   const t = useTranslations("hub");
-  const router = useRouter();
   const [scope, setScope] = useFeedScope();
   const home = useHubHome(scope);
-  const canEdit = useCanAccess("HUB.CONTENT", "EDIT");
+  const canNews = useCanAccess("HUB.NEWS", "EDIT");
+  const canHandbook = useCanAccess("HUB.HANDBOOK", "EDIT");
   const newPage = useNewPage();
+  const [writingPost, setWritingPost] = React.useState(false);
   const data = home.data;
-  const manager = Boolean(data?.canManage) || canEdit;
+  const manager = canNews || canHandbook;
   const emptyHub = data && !data.pinned && data.posts.length === 0 && data.sections.length === 0 && scope === "ALL";
 
   return (
@@ -229,17 +174,24 @@ export const HubHomeContainer: React.FC = () => {
         <span className="ml-auto flex items-center gap-2">
           <SavedPopover count={data?.savedCount ?? 0} />
           {manager && (
-            <Button asChild variant="ghost" className="gap-2 text-secondary">
+            <Button asChild variant="ghost" className="gap-2">
               <Link href="/hub/manage" className="no-underline">
                 <Icon icon={Settings02Icon} size="sm" />
                 {t("home.manage")}
               </Link>
             </Button>
           )}
+          <HubNewButton
+            canNews={canNews}
+            canHandbook={canHandbook}
+            busy={newPage.busy}
+            onNewPost={() => setWritingPost(true)}
+            onNewPage={() => void newPage.create()}
+          />
         </span>
       </div>
 
-      <HubSearchBox className="mt-7" placeholder={t("search.placeholder")} />
+      <HubSearchBox className="mt-6 w-full max-w-[480px]" placeholder={t("search.placeholder")} />
 
       {data && <CelebrationStrip flags={data.celebrations} />}
 
@@ -271,12 +223,16 @@ export const HubHomeContainer: React.FC = () => {
             action={
               manager ? (
                 <div className="flex gap-3">
-                  <Button type="button" onClick={() => router.push("/hub/manage/posts?new=1")}>
-                    {t("home.emptyWrite")}
-                  </Button>
-                  <Button glyph="add" type="button" variant="secondary" loading={newPage.busy} onClick={() => void newPage.create()}>
-                    {t("home.emptyAddPage")}
-                  </Button>
+                  {canNews && (
+                    <Button type="button" onClick={() => setWritingPost(true)}>
+                      {t("home.emptyWrite")}
+                    </Button>
+                  )}
+                  {canHandbook && (
+                    <Button glyph="add" type="button" variant={canNews ? "secondary" : "primary"} loading={newPage.busy} onClick={() => void newPage.create()}>
+                      {t("home.emptyAddPage")}
+                    </Button>
+                  )}
                 </div>
               ) : undefined
             }
@@ -285,10 +241,10 @@ export const HubHomeContainer: React.FC = () => {
       ) : (
         <div className="mt-12 grid grid-cols-1 gap-16 @min-[576px]/page:grid-cols-[7fr_4fr] @min-[576px]/page:gap-8 @min-[1000px]/page:grid-cols-[7fr_5fr] @min-[1000px]/page:gap-16">
           <NewsColumn home={data} scope={scope} onScope={setScope} />
-          <HandbookColumn home={data} manager={manager} adding={newPage.busy} onAddPage={() => void newPage.create()} />
+          <HandbookColumn home={data} manager={canHandbook} adding={newPage.busy} onAddPage={() => void newPage.create()} />
         </div>
       )}
-      {newPage.dialog}
+      <PostEditorDialog open={writingPost} postId={null} onOpenChange={setWritingPost} />
     </HubPage>
   );
 };

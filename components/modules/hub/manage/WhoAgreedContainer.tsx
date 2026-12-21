@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonName } from "@/components/ui/PersonName";
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -17,10 +18,12 @@ import { SelectionBar } from "@/components/ui/SelectionBar";
 import type { AgreedPerson, AgreementTab } from "@/models/hub";
 import { cn } from "@/lib/cn";
 import { dateToISO, parseMoment } from "@/lib/date";
-import { useWhoAgreed } from "../hooks";
+import { useInvalidateHub, useWhoAgreed } from "../hooks";
 import { HubBreadcrumbs, HubLoadError, HubPage, HubSegmented, HubTitle, LoadingBlock, PersonAvatar, ProgressBar, SkeletonRows, TruncatedTitle, useHubDates } from "../shared";
 import { useRemind } from "./remind";
 import { useAskAboutSelection } from "@/components/modules/assistant";
+import { toast } from "sonner";
+import { AskAgainDialog } from "./AskAgainDialog";
 
 const PAGE_SIZE = 50;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -92,6 +95,7 @@ export const WhoAgreedContainer: React.FC<{ id: string }> = ({ id }) => {
   const t = useTranslations("hub");
   const dates = useHubDates();
   const remind = useRemind();
+  const invalidate = useInvalidateHub();
   const [tab, setTab] = React.useState<AgreementTab>("NOT_YET");
   const [filters, setFilters] = React.useState<Filters>({ department: null, office: null, q: "" });
   const [selected, setSelected] = React.useState<Set<string>>(new Set());
@@ -99,6 +103,7 @@ export const WhoAgreedContainer: React.FC<{ id: string }> = ({ id }) => {
   const [pageIndex, setPageIndex] = React.useState(0);
   const query = useWhoAgreed(id, tab);
   const data = query.data;
+  const [askingAgain, setAskingAgain] = React.useState(false);
 
   React.useEffect(() => {
     setSelected(new Set());
@@ -123,6 +128,18 @@ export const WhoAgreedContainer: React.FC<{ id: string }> = ({ id }) => {
 
   return (
     <HubPage>
+      {data && (
+        <AskAgainDialog
+          open={askingAgain}
+          onOpenChange={setAskingAgain}
+          pageId={id}
+          pageTitle={data.title}
+          onAsked={() => {
+            toast.success(t("agreed.askedAgain"));
+            void invalidate();
+          }}
+        />
+      )}
       <HubBreadcrumbs
         label={t("page.breadcrumb")}
         items={[
@@ -154,6 +171,11 @@ export const WhoAgreedContainer: React.FC<{ id: string }> = ({ id }) => {
             {t("page.edit")}
           </Link>
         </Button>
+        {data && (
+          <Button type="button" variant="secondary" onClick={() => setAskingAgain(true)}>
+            {t("agreed.askAgain")}
+          </Button>
+        )}
         {data && data.remindable > 0 && (
           <Button type="button" className="gap-2" onClick={() => remind(id, [], data.remindable, () => void query.refetch())}>
             <Icon icon={SentIcon} size="sm" />
@@ -291,10 +313,12 @@ export const WhoAgreedContainer: React.FC<{ id: string }> = ({ id }) => {
                           <Checkbox aria-label={row.name} checked={selected.has(row.userId)} onCheckedChange={() => toggle(row.userId)} />
                         </td>
                         <td className="max-w-64">
-                          <Link href={`/organization/people/${row.userId}/personal`} className="flex min-w-0 items-center gap-2 text-primary no-underline hover:underline">
+                          <span className="flex min-w-0 items-center gap-2 text-primary">
                             <PersonAvatar person={{ name: row.name, avatarUrl: row.avatarUrl }} />
-                            <TruncatedTitle title={row.name} />
-                          </Link>
+                            <PersonName id={row.userId} className="min-w-0">
+                              <TruncatedTitle title={row.name} />
+                            </PersonName>
+                          </span>
                         </td>
                         <td className="text-secondary">{row.department ?? "—"}</td>
                         <td className="text-secondary">{row.office ?? "—"}</td>

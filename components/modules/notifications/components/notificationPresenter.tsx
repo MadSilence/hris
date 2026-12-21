@@ -1,6 +1,6 @@
 import { postHref } from "@/lib/navigation/postLink";
 import type { useTranslations } from "next-intl";
-import { formatDisplayDate, formatShortDate, formatShortRange } from "@/lib/date";
+import { formatShortDate, formatShortRange, formatTimeOfDay } from "@/lib/date";
 import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
 import { Alert02Icon, Briefcase01Icon, Clock01Icon, CalendarLock01Icon, CancelCircleIcon, CheckListIcon, CheckmarkCircle02Icon, FileTextIcon, FlashIcon, Task01Icon, Notification01Icon, ShieldCheckIcon, SquareLock02Icon, TaskDone01Icon, UserGroupIcon } from "@hugeicons/core-free-icons";
 import type { Notification } from "@/models/notifications";
@@ -9,8 +9,9 @@ import { hasMessageForCode, messageForCode } from "@/lib/errors/errorMessages";
 import { isLanguage } from "@/i18n/locales";
 import type { IconSvgElement } from "@/components/desact/icon";
 import { leaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
-import { asTimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
+import { asHourOfDay, asTimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
 import { pronounSelect } from "@/models/user/pronouns";
+import { driftCalendarId, isConflictDrift } from "./holidayDriftWords";
 
 /** The `notifications` translator, handed to the pure helpers that build a notification's sentence. */
 export type NotificationsTranslator = ReturnType<typeof useTranslations<"notifications">>;
@@ -34,19 +35,21 @@ const str = (v: unknown): string => (v == null ? "" : String(v));
 const has = (v: unknown): "yes" | "no" => (str(v).trim() ? "yes" : "no");
 const yesNo = (b: boolean): "yes" | "no" => (b ? "yes" : "no");
 
-/** The arguments of an inline `{count, plural, … {{amount} days}}`: the plural by the number, the number as people write it. */
-const dayArgs = (amount: string, language?: string): { count: number; amount: string } => {
-  const n = Number(amount);
-  if (!Number.isFinite(n)) return { count: 0, amount };
-  return { count: n, amount: formatDayAmount(n, language) };
-};
-
+/** What an event carries. */
 type Params = Record<string, unknown>;
 
-const signedDays = (t: NotificationsTranslator, amount: string, language?: string): string => {
+/** The arguments of an inline `{count, plural, … {{amount} days}}`: the plural by the number, the number as people write it. */
+const dayArgs = (p: Params, amount: string, language?: string): { count: number; amount: string; unit: "HOURS" | "DAYS" } => {
+  const unit = p.unit === "HOURS" ? "HOURS" : "DAYS";
+  const n = Number(amount);
+  if (!Number.isFinite(n)) return { count: 0, amount, unit };
+  return { count: n, amount: formatDayAmount(n, language), unit };
+};
+
+const signedDays = (t: NotificationsTranslator, p: Params, amount: string, language?: string): string => {
   const n = Number(amount);
   if (!Number.isFinite(n) || amount === "") return t("presenter.anAmount");
-  return t("presenter.signedDays", { sign: n > 0 ? "+" : "", ...dayArgs(amount, language) });
+  return t("presenter.signedDays", { sign: n > 0 ? "+" : "", ...dayArgs(p, amount, language) });
 };
 
 /**
@@ -59,21 +62,30 @@ const sentenceDate = (value: unknown, language?: string): string =>
 
 /**
  * A leave's dates in a sentence, with its halves when the event carries them — the server writes `startPart` /
- * `endPart` only for a half: "Thu, 11 Dec, morning", "Thu, 11 Dec afternoon – Sat, 13 Dec".
+ * `endPart` only for a part of a day: "Thu, 11 Dec, morning", "Thu, 11 Dec afternoon – Sat, 13 Dec".
  */
 const dates = (p: Params, t: NotificationsTranslator, language?: string): string => {
   if (!str(p.startDate)) return "";
   const start = str(p.startDate);
   const end = str(p.endDate) || start;
   return leaveSpanText(
-    { start, end, startPart: asTimeOffDayPart(str(p.startPart)), endPart: asTimeOffDayPart(str(p.endPart)) },
+    {
+      start,
+      end,
+      startPart: asTimeOffDayPart(str(p.startPart)),
+      endPart: asTimeOffDayPart(str(p.endPart)),
+      fromHour: asHourOfDay(str(p.fromHour)),
+      toHour: asHourOfDay(str(p.toHour)),
+    },
     {
       date: (iso) => formatShortDate(iso, { weekday: true, language }),
       range: (a, b) => formatShortRange(a, b, { weekday: true, language }),
+      time: (clock) => formatTimeOfDay(clock, { language }),
     },
     {
       day: (args) => t("presenter.span.day", args),
       range: (args) => t("presenter.span.range", args),
+      hours: (args) => t("presenter.span.hours", args),
     },
   );
 };
@@ -86,8 +98,8 @@ const by = (p: Params) => ({ hasActor: has(p.actorName), actor: str(p.actorName)
 
 /** The days a cancellation gave back. */
 const returned = (p: Params, language?: string) => {
-  const restored = dayArgs(str(p.restoredAmount), language);
-  return { hasRestored: yesNo(Number(p.restoredAmount) > 0), restoredCount: restored.count, restored: restored.amount };
+  const restored = dayArgs(p, str(p.restoredAmount), language);
+  return { hasRestored: yesNo(Number(p.restoredAmount) > 0), restoredCount: restored.count, restored: restored.amount, unit: restored.unit };
 };
 
 const withReason = (t: NotificationsTranslator, message: string, reason: unknown): string =>
@@ -190,7 +202,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         // A delegate's copy says whom they are answering for ("for Anna").
         message: t("presenter.approvalRequested.message", {
           requester: str(p.requesterName) || t("fallback.anEmployee"),
-          ...dayArgs(str(p.amount), language),
+          ...dayArgs(p, str(p.amount), language),
           dates: dates(p, t, language),
           forSomeone: has(p.onBehalfOfName),
           onBehalfOf: str(p.onBehalfOfName),
@@ -218,7 +230,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         title: t("presenter.leaveRecorded.title"),
         message: t("presenter.leaveRecorded.message", {
           requester: str(p.requesterName) || t("fallback.anEmployee"),
-          ...dayArgs(str(p.amount), language),
+          ...dayArgs(p, str(p.amount), language),
           dates: dates(p, t, language),
         }),
         icon: CalendarLock01Icon,
@@ -360,7 +372,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         href: "/preferences",
       };
     case "TIMEOFF_BALANCE_ADJUSTED": {
-      const args = { ...leave(p), amount: signedDays(t, str(p.amount), language) };
+      const args = { ...leave(p), amount: signedDays(t, p, str(p.amount), language) };
       return {
         title: t("presenter.balanceAdjusted.title"),
         message: withReason(
@@ -375,7 +387,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       };
     }
     case "TIMEOFF_REQUEST_REPRICED": {
-      const previous = dayArgs(str(p.previousAmount), language);
+      const previous = dayArgs(p, str(p.previousAmount), language);
       return {
         title: t("presenter.requestRepriced.title"),
         message: t("presenter.requestRepriced.message", {
@@ -385,7 +397,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           requester: str(p.requesterName),
           wentNegative: yesNo(p.wentNegative === true || p.wentNegative === "true"),
           dates: dates(p, t, language),
-          ...dayArgs(str(p.amount), language),
+          ...dayArgs(p, str(p.amount), language),
           hasPrevious: has(p.previousAmount),
           previousCount: previous.count,
           previous: previous.amount,
@@ -395,7 +407,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       };
     }
     case "PUBLIC_HOLIDAY_CALENDAR_SOURCE_DRIFT": {
-      const calendarId = str(p.calendarId);
+      const calendarId = driftCalendarId(n);
       const counts = (
         [
           [p.added, "added"],
@@ -410,7 +422,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       const status = n.source?.status;
       // A conflict: the provider changed days the company overrode. It blocks nothing — the company's
       // version stays in force until somebody takes the source's.
-      if (p.conflict === true || p.conflict === "true") {
+      if (isConflictDrift(n)) {
         const conflictOutcome =
           status === "APPLIED"
             ? t("presenter.holidayConflict.applied")
@@ -447,6 +459,24 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           ...year,
           outcome,
         }),
+        icon: Alert02Icon,
+        href: calendarId ? `/settings/time/public-holidays/${calendarId}` : null,
+      };
+    }
+    case "PUBLIC_HOLIDAY_CALENDAR_SOURCE_FAILING": {
+      // Nothing to answer: the source is retried on its own, and an empty year is the reader's to fill.
+      const calendarId = str(p.calendarId);
+      const calendar = str(p.calendarName) || t("fallback.aHolidayCalendar");
+      const failedSweeps = Number(p.failedSweeps) || 0;
+      const emptyYear = str(p.emptyYear);
+      return {
+        title: t("presenter.holidaySourceFailing.title"),
+        message:
+          failedSweeps > 0 && emptyYear
+            ? t("presenter.holidaySourceFailing.failingAndEmpty", { calendar, count: failedSweeps, year: emptyYear })
+            : emptyYear
+              ? t("presenter.holidaySourceFailing.empty", { calendar, year: emptyYear })
+              : t("presenter.holidaySourceFailing.failing", { calendar, count: failedSweeps }),
         icon: Alert02Icon,
         href: calendarId ? `/settings/time/public-holidays/${calendarId}` : null,
       };
@@ -1271,7 +1301,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         title: t("presenter.carryoverExpiring.title"),
         message: t("presenter.carryoverExpiring.message", {
           ...leave(p),
-          ...dayArgs(str(p.amount), language),
+          ...dayArgs(p, str(p.amount), language),
           date: sentenceDate(p.expiresOn, language),
         }),
         icon: CalendarLock01Icon,
@@ -1368,6 +1398,6 @@ export const timeAgo = (iso: string, t: NotificationsTranslator, language?: stri
   if (hours < 24) return t("inbox.timeAgo.hours", { count: hours });
   const days = Math.floor(hours / 24);
   if (days < 7) return t("inbox.timeAgo.days", { count: days });
-  // Older than a week: an actual date, through the one formatter.
-  return formatDisplayDate(iso, { language });
+  // Older than a week: the short date, in words, its year only when it is not this year's.
+  return formatShortDate(iso, { language });
 };

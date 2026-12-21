@@ -12,6 +12,18 @@ import { useConditionFields } from "../conditions/ConditionBuilder";
 import { rowToFilter, treeFromSegment, type ConditionRow } from "../conditions/segmentRows";
 import type { Joiner } from "../conditions/conditionTree";
 import type { TriggerPartProps } from "./triggerPartProps";
+import { allSteps } from "../../model/tree";
+
+/**
+ * What leaving the group takes back: a time-off policy always goes back, so a rule that gives nothing else has no
+ * choice to make; one that also gives other things chooses for those.
+ */
+export const leavingChoice = (definition: TriggerPartProps["definition"]): "NONE" | "CHOOSE" | "POLICY_ONLY" => {
+  const placing = allSteps(definition).filter((s) => !s.skipped && (s.type === "ASSIGN" || s.type === "GRANT_TIME_OFF_POLICY"));
+  const policies = placing.filter((s) => s.type === "GRANT_TIME_OFF_POLICY").length;
+  if (policies === 0) return "NONE";
+  return policies === placing.length ? "POLICY_ONLY" : "CHOOSE";
+};
 
 /** Who it runs for in one line: "Department is Engineering and Office is Vilnius", or everyone; a nested group in brackets. */
 export const WhoLine: React.FC<{ definition: TriggerPartProps["definition"] }> = ({ definition }) => {
@@ -53,6 +65,7 @@ export const WhoLine: React.FC<{ definition: TriggerPartProps["definition"] }> =
 export const JoinsGroupFields: React.FC<TriggerPartProps> = ({ definition, trigger, onTrigger, onOpenWho }) => {
   const t = useTranslations("automationsSettings");
   const whoId = React.useId();
+  const choice = leavingChoice(definition);
   return (
     <FieldStack>
       <MistNote>
@@ -70,6 +83,9 @@ export const JoinsGroupFields: React.FC<TriggerPartProps> = ({ definition, trigg
         </Button>
       </Field>
       <WindowSection title={t("joins.stops")}>
+        {choice === "POLICY_ONLY" ? (
+          <GreyLine>{t("joins.policyTakenBack")}</GreyLine>
+        ) : (
         <RadioGroup
           value={trigger.onLeave ?? "TAKE_BACK"}
           onValueChange={(v) => onTrigger({ onLeave: v === "KEEP" ? "KEEP" : "TAKE_BACK" })}
@@ -83,11 +99,15 @@ export const JoinsGroupFields: React.FC<TriggerPartProps> = ({ definition, trigg
               <Hint>{t("joins.takeBackHint")}</Hint>
             </span>
           </label>
-          <label className="flex cursor-pointer items-center gap-2.5">
-            <RadioGroupItem value="KEEP" />
-            <span className="text-body">{t("joins.keep")}</span>
+          <label className="flex cursor-pointer items-start gap-2.5">
+            <RadioGroupItem value="KEEP" className="mt-0.5" />
+            <span className="flex flex-col gap-0.5">
+              <span className="text-body">{t("joins.keep")}</span>
+              {choice === "CHOOSE" && <Hint>{t("joins.keepPolicyHint")}</Hint>}
+            </span>
           </label>
         </RadioGroup>
+        )}
       </WindowSection>
     </FieldStack>
   );

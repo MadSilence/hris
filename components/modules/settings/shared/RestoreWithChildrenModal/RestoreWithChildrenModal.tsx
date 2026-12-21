@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { FormError } from "@/components/feedback/FormError";
 import {
   Dialog,
+  DialogCancel,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -133,9 +134,9 @@ export function RestoreWithChildrenModal({
         <FormError message={errorMessage} />
 
         <DialogFooter>
-          <Button type="button" variant="secondary" onClick={onCancelAction} disabled={isLoading}>
+          <DialogCancel onClick={onCancelAction} disabled={isLoading}>
             {tCommon("actions.cancel")}
-          </Button>
+          </DialogCancel>
           <Button type="button" onClick={submit} disabled={isLoading}>
             {isLoading ? t("shared.restore.busy", { label: confirmLabel }) : confirmLabel}
           </Button>

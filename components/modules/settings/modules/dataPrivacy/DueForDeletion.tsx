@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonName } from "@/components/ui/PersonName";
 import React, { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
@@ -140,7 +141,7 @@ export const DueForDeletion: React.FC = () => {
                   <div className="flex items-center gap-3">
                     <PersonAvatar name={person.name} avatarUrl={person.avatarUrl} size={32} />
                     <div className="min-w-0">
-                      <div className="truncate text-body font-medium text-primary">{person.name}</div>
+                      <PersonName id={person.userId} name={person.name} className="block truncate text-body font-medium text-primary" />
                       {person.jobName && <div className="truncate text-hint text-tertiary">{person.jobName}</div>}
                     </div>
                   </div>

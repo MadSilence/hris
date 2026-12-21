@@ -6,7 +6,13 @@ import * as Yup from "yup";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+  Dialog,
+  DialogCancel,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/desact/dialog";
 import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
@@ -170,9 +176,9 @@ export function AddPersonModal({ open, onCloseAction }: Props) {
         </div>
 
         <DialogFooter>
-          <Button type="button" variant="secondary" onClick={requestClose} disabled={busy}>
+          <DialogCancel onClick={requestClose} disabled={busy}>
             {tCommon("actions.cancel")}
-          </Button>
+          </DialogCancel>
           <Button type="button" onClick={() => formik.handleSubmit()} disabled={busy}>
             {busy ? t("addPerson.adding") : tCommon("actions.add")}
           </Button>

@@ -437,6 +437,8 @@
   --shadow-bar: 0 1px 2px rgba(11, 11, 12, 0.06), 0 4px 12px rgba(11, 11, 12, 0.06);
   /* A report card and the numbers plaque over Reports: softer than Home's widget. */
   --shadow-report: 0 1px 2px rgba(11, 11, 12, 0.05), 0 8px 24px rgba(11, 11, 12, 0.06);
+  /* A form's card on the Forms page: a touch more lift than a plain card, far less than a report's. */
+  --shadow-form-card: 0 1px 2px rgba(11, 11, 12, 0.05), 0 2px 8px rgba(11, 11, 12, 0.06);
   /* The public profile's business card: a drop tinted with the company colour, an approved exception; softer on the light card. */
   --shadow-profile-card: 0 34px 60px -22px color-mix(in srgb, var(--accent) 55%, transparent),
     0 8px 18px -8px color-mix(in srgb, var(--accent) 35%, transparent);
@@ -776,6 +778,17 @@
   --text-chart-total--font-weight: 600;
   --text-chart-small: 11px;
   --text-chart-small--line-height: 16px;
+  /* Forms: a form's title over its page, a stars question's average, and one person's answer in their answers window. */
+  --text-form-title: 28px;
+  --text-form-title--line-height: 36px;
+  --text-form-title--letter-spacing: -0.02em;
+  --text-form-title--font-weight: 600;
+  --text-form-average: 48px;
+  --text-form-average--line-height: 52px;
+  --text-form-average--letter-spacing: -0.03em;
+  --text-form-average--font-weight: 600;
+  --text-form-answer: 17px;
+  --text-form-answer--line-height: 24px;
 
   /* Motion */
   --ease-standard: var(--ease-standard);
@@ -835,6 +848,8 @@
   .text-report-hero-m,
   .text-report-plaque,
   .text-report-state,
+  .text-form-title,
+  .text-form-average,
   .text-chart-total {
     font-family: var(--font-heading);
   }
@@ -848,6 +863,7 @@
   .text-report-hero,
   .text-report-hero-m,
   .text-report-plaque,
+  .text-form-average,
   .text-chart-total,
   .text-chart-small,
   table {
@@ -1196,7 +1212,7 @@
 .hub-prose .ProseMirror-selectednode { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-tag); }
 .hub-prose .is-empty::before {
   content: attr(data-placeholder);
-  color: var(--text-tertiary);
+  color: var(--text-disabled);
   float: left;
   height: 0;
   pointer-events: none;

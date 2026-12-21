@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonName } from "@/components/ui/PersonName";
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -116,7 +117,7 @@ const PostBody: React.FC<{ post: Post }> = ({ post }) => {
         </div>
         <div className="mt-4 flex min-w-0 items-center gap-2">
           <PersonAvatar person={post.author} />
-          <span className="truncate text-body text-secondary">{post.author?.name ?? t("news.someone")}</span>
+          <PersonName id={post.author?.id} name={post.author?.name ?? t("news.someone")} className="truncate text-body text-secondary" />
           {post.author?.jobTitle && <span className="truncate text-hint text-tertiary">{post.author.jobTitle}</span>}
           {post.publishedAt && <span className="ml-2 shrink-0 text-hint text-tertiary tabular-nums">{dates.short(post.publishedAt)}</span>}
         </div>

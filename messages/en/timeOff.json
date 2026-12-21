@@ -40,7 +40,7 @@
       "description": "Everybody who works here gets this calendar, unless they have one of their own or a more specific place gives them another: the office comes before the legal entity, the legal entity before the company default. A change applies from today, and leave before today keeps its price.",
       "choiceAria": "Holiday calendar",
       "keepingOwn": "Keeping their own: {names}",
-      "keepingOwnMore": "Keeping their own: {names}, …",
+      "keepingOwnMore": "Keeping their own: {names} and {count, plural, one {# more person} other {# more people}}.",
       "unnamed": "Unnamed",
       "review": "Review",
       "reviewing": "Reviewing…",
@@ -65,30 +65,30 @@
       "noTemplates": "No public holiday templates are available yet.",
       "region": "Region",
       "nationalOnly": "National holidays only",
+      "regionsFailed": "The regions could not be loaded, so only the national holidays can be used for now. {reason}",
       "regionHint": "A region adds the days that apply only there on top of the national ones.",
       "useTemplate": "Use this template",
       "selectTemplate": "Select a template",
       "detailsHere": "Template details will appear here.",
+      "summary": "{global, select, yes {{name}} other {Public holidays in {country}}}{provider, select, GOOGLE_CALENDAR { from Google Calendar} NAGER_DATE { from Nager.Date} other {}}",
       "regional": "Regional",
       "national": "National",
       "country": "Country",
-      "language": "Language",
-      "supportedYears": "Supported years",
-      "yearsRange": "{from} - {to}",
-      "yearsFrom": "From {from}",
-      "yearsUntil": "Until {to}",
-      "anyYear": "Any supported year"
+      "language": "Language"
     },
     "subscribe": {
-      "createFailed": "Could not create the subscription link.",
+      "getLink": "Get the link",
       "copyFailed": "Could not copy. Select the link and copy it by hand.",
-      "resetFailed": "Could not reset the link.",
       "title": "Subscribe to “{name}”",
       "description": "Add this link in Outlook, Google Calendar or Apple Calendar and the holidays appear alongside your meetings. Changes made here follow automatically.",
       "link": "Subscription link",
       "copyLink": "Copy link",
-      "hint": "Anyone with this link can read the calendar. Reset it if it ends up somewhere it should not be — existing subscriptions stop working immediately.",
-      "reset": "Reset link"
+      "hint": "Anyone with this link can read the calendar. If it ends up somewhere it should not be, create a new link — the old one stops working at once.",
+      "shownOnce": "Copy it now: for security, the link is shown only once.",
+      "exists": "You made a link to this calendar on {date}. For security it cannot be shown again.",
+      "existsUndated": "You already have a link to this calendar. For security it cannot be shown again.",
+      "newLink": "Create a new link",
+      "newLinkHint": "The old link stops working, and calendars that use it stop updating."
     },
     "days": {
       "date": "Date",
@@ -121,9 +121,6 @@
     },
     "picker": {
       "placeholder": "Choose from a template",
-      "search": "Search templates",
-      "closeList": "Close template list",
-      "openList": "Open template list",
       "none": "No templates found"
     },
     "fields": {
@@ -145,11 +142,13 @@
       "column": "Holiday calendars"
     },
     "loadFailed": "This calendar could not be loaded",
+    "holidaysFailed": "Public holidays could not be loaded, so they are not marked on these days.",
     "newCalendar": {
       "title": "New public holiday calendar",
       "defaultName": "New public holiday calendar",
       "atLeastOne": "Please add at least one holiday day.",
-      "createFailed": "Something went wrong while creating the calendar. Please try again.",
+      "yearNotSaved": "The calendar was created, but its {year} days were not saved",
+      "openCalendar": "Open the calendar",
       "holidayDays": "Holiday days",
       "holidayDaysHint": "Add all public holiday days for this calendar.",
       "loadingYear": "Loading {year}…",
@@ -164,7 +163,7 @@
       "revertedRepriced": "{name} is the provider's version again. {count, plural, one {# leave request was} other {# leave requests were}} recalculated.",
       "loaded": "{count, plural, one {Loaded # day for {year}.} other {Loaded # days for {year}.}}",
       "alreadyHasDays": "{year} already has days — nothing was changed.",
-      "loadFailed": "Could not load that year. Please try again.",
+      "overridesFailed": "Which days your company edited could not be loaded, so the Edited marks and removed provider days are missing.",
       "saveFailed": "Something went wrong while saving. Please try again.",
       "subscribe": "Subscribe in your calendar app",
       "export": "Export calendar",
@@ -175,7 +174,6 @@
       "count": "<muted>{count}</muted> Holidays",
       "countHint": "Public holiday days included in this calendar.",
       "loadYear": "Load {year}",
-      "loadingYear": "Loading {year}…",
       "observed": "observed {date}",
       "spanDays": "{count, plural, one {# day} other {# days}}",
       "halfDay": "Half day",
@@ -187,6 +185,12 @@
       "addForYear": "Add holiday days for {year} to this calendar.",
       "exportTitle": "Export {name}",
       "exportDescription": "Export this calendar's details, its holiday days, and its assigned users.",
+      "closedYear": "{year} has ended, so its holidays are closed to changes. Leave already taken was counted with them.",
+      "reopen": "Reopen to correct",
+      "reopenTitle": "Reopen {year}?",
+      "reopenBody": "Days already worked were counted with {year}'s holidays, so the year is closed. Reopening lets you make one correction today: the year closes again when you save, or at the end of the day.",
+      "reopenConfirm": "Reopen",
+      "reopenedYear": "{year} is open for one correction today. It closes again when you save.",
       "exportIncluded": "Three sheets — General Information (name, country, region, days, status, created by, created at), Holidays (name, dates, year) and Assigned Users (first name, last name, email, position)."
     },
     "list": {
@@ -215,30 +219,26 @@
       "duplicate": {
         "title": "Duplicate calendar",
         "name": "New calendar name",
-        "hint": "Creates a copy with all holiday days from “{name}”. Nobody is assigned to it yet.",
-        "pending": "Duplicating…"
+        "hint": "Creates a copy with all holiday days from “{name}”. Nobody is assigned to it yet."
       },
       "archive": {
         "title": "Archive “{name}”",
-        "body": "An archived calendar <b>stops applying to everyone assigned to it</b> — its days no longer count as holidays for them — and it cannot be assigned to anybody new. The assignments themselves are kept, so unarchiving brings the calendar back with the same people still on it.",
-        "pending": "Archiving…"
+        "body": "An archived calendar <b>stops applying to everyone assigned to it</b> — its days no longer count as holidays for them — and it cannot be assigned to anybody new. The assignments themselves are kept, so unarchiving brings the calendar back with the same people still on it."
       },
       "restore": {
         "title": "Unarchive “{name}”",
-        "body": "This brings the calendar back <b>as inactive</b>, which is deliberate rather than a half-finished unarchive: nothing starts applying to anybody until you activate it. Its holiday days and the people assigned to it are both kept.",
-        "pending": "Unarchiving…"
+        "body": "This brings the calendar back <b>as inactive</b>, which is deliberate rather than a half-finished unarchive: nothing starts applying to anybody until you activate it. Its holiday days and the people assigned to it are both kept."
       },
       "deactivateDialog": {
         "title": "Deactivate “{name}”",
-        "body": "An inactive calendar stops applying: the people assigned to it keep the assignment, but its days no longer count as holidays, so new leave requests over those dates will be one day longer. Assignments and holiday days are kept — activate it again at any time.",
-        "pending": "Deactivating…"
+        "body": "An inactive calendar stops applying: the people assigned to it keep the assignment, but its days no longer count as holidays, so new leave requests over those dates will be one day longer. Assignments and holiday days are kept — activate it again at any time."
       },
       "delete": {
         "title": "Delete “{name}”",
         "body": "This permanently deletes the calendar. It cannot be undone — to take it out of use and keep everything, archive it instead.",
         "checking": "Checking what depends on this calendar…",
         "checkFailed": "What depends on this calendar could not be checked.",
-        "people": "{count, plural, one {# person loses} other {# people lose}} this calendar. Leave already approved is not recalculated.",
+        "people": "{count, plural, one {# person loses} other {# people lose}} this calendar. From today they get the next calendar that applies to them — their office’s, their legal entity’s or the company default — and their leave from today on is re-priced with it.",
         "days": "{count, plural, one {# holiday day is} other {# holiday days are}} deleted with it.",
         "links": "{count, plural, one {# subscription link stops} other {# subscription links stop}} working."
       }
@@ -254,7 +254,13 @@
   "leaveTypes": {
     "archive": {
       "title": "Archive \"{name}\"",
-      "description": "An archived leave type cannot be used for new requests. Existing requests keep it, and you can unarchive it at any time."
+      "description": "An archived leave type cannot be used for new requests. Its waiting requests are canceled; approved time off stays. You can unarchive it at any time, but canceled requests don’t come back.",
+      "touched": "It touches {count, plural, one {# person} other {# people}}",
+      "nobody": "Nobody has leave of this type waiting or ahead.",
+      "waiting": "{count, plural, one {# waiting request canceled} other {# waiting requests canceled}}",
+      "kept": "{count, plural, one {# approved time off stays} other {# approved time offs stay}}",
+      "notShown": "{count, plural, one {# more person you cannot see is touched too.} other {# more people you cannot see are touched too.}}",
+      "loadError": "We couldn’t check whom this touches"
     },
     "create": {
       "title": "Add leave type",
@@ -315,6 +321,20 @@
       "nextOn": "0 now, the whole amount on {date}",
       "next": "0 now, the whole amount when their next period starts"
     },
+    "assignMove": {
+      "labelOne": "This person already has a policy of this type: {policies}",
+      "label": "{people, plural, one {# of these people already has a policy} other {# of these people already have a policy}} of this type: {policies}",
+      "beside": "Keep both",
+      "besideHint": "Each policy has its own balance. A request is taken from the policy it names.",
+      "move": "Move to this policy",
+      "moveHint": "The old policy gives nothing more. What is left on it can be used until its period ends.",
+      "leftover": "Days still left on the old policy when its period ends",
+      "leftovers": {
+        "NEW_POLICY": "Carry over with the new policy’s balance, by the new policy’s rules",
+        "OLD_POLICY": "Carry over on their own, by the old policy’s rules",
+        "NOT_COUNTED": "Don’t carry over"
+      }
+    },
     "assignmentWarning": {
       "namesMore": "{names} and {rest} more",
       "noApprover": "{count} of {selected} selected {selected, plural, one {person has} other {people have}} nobody the approval chain can reach — usually no manager — so their requests could not be approved: {names}.",
@@ -337,8 +357,16 @@
     },
     "archive": {
       "title": "Archive \"{name}\"",
-      "description": "An archived policy stops being offered. Waiting requests on it are canceled, later leave is canceled and leave under way ends today. It can be unarchived at any time: it comes back as a draft, and that leave does not come back.",
-      "done": "{name} archived"
+      "description": "An archived policy stops being offered. Waiting requests on it are canceled; approved time off stays. It can be unarchived at any time: it comes back as a draft, and canceled requests don’t come back.",
+      "done": "{name} archived",
+      "touched": "It touches {count, plural, one {# person} other {# people}}",
+      "nobody": "Nobody is on this policy.",
+      "nothingLost": "Nothing to lose",
+      "waiting": "{count, plural, one {# waiting request canceled} other {# waiting requests canceled}}",
+      "kept": "{count, plural, one {# approved time off stays} other {# approved time offs stay}}",
+      "left": "{unit, select, hours {{count, plural, one {{amount} hour left unused} other {{amount} hours left unused}}} other {{count, plural, one {{amount} day left unused} other {{amount} days left unused}}}}",
+      "notShown": "{count, plural, one {# more person you cannot see is touched too.} other {# more people you cannot see are touched too.}}",
+      "loadError": "We couldn’t check whom this touches"
     },
     "overview": {
       "basics": "Basics",
@@ -530,7 +558,7 @@
       "unlimited": "Unlimited quota",
       "unlimitedHint": "No yearly balance limit (e.g. unlimited sick days).",
       "quota": "Yearly quota",
-      "quotaHint": "{unit, select, HOURS {Amount granted per year, in hours.} other {Amount granted per year, in days.}}",
+      "quotaHint": "{unit, select, HOURS {Hours a year for the company’s full working week. A person with a schedule of their own gets their share of it.} other {Amount granted per year, in days.}}",
       "grantingMode": "Granting mode",
       "grantingHint": "Upfront grants the full amount; accrued earns it over time (configure in the Accrual step).",
       "upfront": "Upfront (full amount)",
@@ -590,13 +618,11 @@
       "intro": "Rules for how employees may request time off under this policy.",
       "minDuration": "Min duration per request",
       "minDurationHint": "Optional (e.g. minimum a week).",
-      "halfDays": "Allow half days",
-      "halfDaysHint": "People can take the first or the second half of a day off — as a one-day request, or as the first or last day of a longer one.",
-      "overlapping": "Allow overlapping requests",
-      "overlappingHint": "Let an employee have two requests on the same dates.",
+      "halfDays": "{unit, select, HOURS {Allow part of a day} other {Allow half days}}",
+      "halfDaysHint": "{unit, select, HOURS {People can take some hours of a day off, from one whole hour to another.} other {People can take the first or the second half of a day off — as a one-day request, or as the first or last day of a longer one.}}",
       "maxDuration": "Max duration per request",
       "minGap": "Min gap between requests (days)",
-      "maxPerYear": "Max request days per year",
+      "maxPerYear": "{unit, select, HOURS {Max request hours per year} other {Max request days per year}}",
       "maxPerYearHint": "Optional cap across the year.",
       "allowPast": "Allow requests in the past",
       "daysBack": "How many days back",
@@ -608,7 +634,7 @@
       "certificateNone": "Not needed",
       "certificateAlways": "For every request",
       "certificateFrom": "For long requests",
-      "certificateDays": "From how many days"
+      "certificateDays": "{unit, select, HOURS {From how many hours} other {From how many days}}"
     },
     "approvals": {
       "selectApprover": "Select approver",
@@ -675,7 +701,7 @@
       "after": "After",
       "years": "Years of service",
       "grant": "grant",
-      "bonus": "Bonus days",
+      "bonus": "{unit, select, HOURS {Bonus hours} other {Bonus days}}",
       "remove": "Remove tenure tier",
       "add": "Add tenure tier"
     },
@@ -754,11 +780,13 @@
       "none": "No filed request is affected by these changes.",
       "loadError": "We couldn’t check what this change touches",
       "quota": "The quota changes for {count, plural, one {# person} other {# people}}. For the period already running they get",
+      "renewal": "The new renewal date leaves a shorter period before it for {count, plural, one {# person} other {# people}}. For that period they get",
       "recount": "{count, plural, one {# request counts} other {# requests count}} differently under the new settings",
-      "recountHint": "Tick the ones to count again. The rest keep the settings they were filed under. Days already taken never change.",
+      "recountHint": "Tick the ones to count again. The rest keep the way of counting they were filed under. Days already taken never change.",
       "recountAll": "Count all of them again",
-      "amount": "{before} → {after} days",
-      "days": "{count, plural, one {{amount} day} other {{amount} days}}",
+      "conversion": "Saving turns this policy into {unit, select, HOURS {hours} other {days}}: the balances of {people, plural, one {# person} other {# people}} and {requests, plural, one {# request} other {# requests}}, each by that person’s own working schedule.",
+      "amount": "{before} → {after} {unit, select, HOURS {hours} other {days}}",
+      "days": "{unit, select, HOURS {{count, plural, one {{amount} hour} other {{amount} hours}}} other {{count, plural, one {{amount} day} other {{amount} days}}}}",
       "underWay": "under way",
       "finish": "{count, plural, one {# waiting request needs} other {# waiting requests need}} nobody else’s approval under the new chain",
       "finishHint": "Tick the ones to approve when you save. The rest keep waiting.",

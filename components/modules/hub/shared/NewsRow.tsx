@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonName } from "@/components/ui/PersonName";
 import { postHref } from "@/lib/navigation/postLink";
 import * as React from "react";
 import Link from "next/link";
@@ -32,6 +33,12 @@ export const TruncatedTitle: React.FC<{ title: string; className?: string }> = (
   </Tooltip>
 );
 
+/** A news post the reader has not opened: a dot right after its title. */
+export const UnreadDot: React.FC<{ className?: string }> = ({ className }) => {
+  const t = useTranslations("hub");
+  return <span role="img" aria-label={t("news.unread")} className={cn("inline-block size-2 shrink-0 rounded-pill bg-accent", className)} />;
+};
+
 export const PinnedPill: React.FC = () => {
   const t = useTranslations("hub");
   return (
@@ -54,8 +61,9 @@ export const NewsRow: React.FC<{ post: PostCard; withSave?: boolean }> = ({ post
     <li className="group relative flex items-center gap-4 border-b border-divider py-4">
       <PostTile coverFileId={post.coverFileId} size={48} alt={t("news.photo")} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <Link href={postHref(post.id)} scroll={false} className="flex min-w-0 text-card-title text-primary no-underline after:absolute after:inset-0 hover:underline">
+        <Link href={postHref(post.id)} scroll={false} className="flex min-w-0 items-center gap-2 text-card-title text-primary no-underline after:absolute after:inset-0 hover:underline">
           <TruncatedTitle title={post.title} />
+          {post.unread && <UnreadDot />}
         </Link>
         <span className="truncate text-hint text-tertiary">{meta(post)}</span>
       </div>
@@ -101,11 +109,13 @@ export const PinnedPost: React.FC<{ post: PostCard; wide?: boolean }> = ({ post,
           className={cn("mt-2.5 line-clamp-3 text-primary no-underline after:absolute after:inset-0 hover:underline", wide ? "text-hub-pinned" : "text-hub-heading")}
         >
           {post.title}
+          {post.unread && <UnreadDot className="ml-2 align-middle" />}
         </Link>
         {post.excerpt && <p className="mt-1.5 line-clamp-2 text-body text-secondary">{post.excerpt}</p>}
         <div className="mt-auto flex items-center gap-2 pt-3">
           <PersonAvatar person={post.author} />
-          <span className="truncate text-label text-primary">{post.author?.name}</span>
+          {/* Above the title's stretched link, so the name opens the author rather than the post. */}
+          <PersonName id={post.author?.id} name={post.author?.name} className="relative z-1 truncate text-label text-primary" />
           {post.author?.jobTitle && <span className="truncate text-hint text-tertiary">{post.author.jobTitle}</span>}
           {wide ? (
             <span className="ml-auto flex shrink-0 items-center gap-3">

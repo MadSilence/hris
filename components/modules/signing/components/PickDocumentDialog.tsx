@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Search01Icon, SignatureIcon, Tick02Icon } from "@hugeicons/core-free-icons";
 
 import { Button } from "@/components/desact/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
+import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { FieldError } from "@/components/desact/field-error";
@@ -154,9 +154,9 @@ export function PickDocumentDialog({
         <DialogFooter className="items-center sm:justify-between">
           <p className="text-hint text-tertiary">{t("pick.onlyPdf")}</p>
           <div className="flex gap-2">
-            <Button type="button" variant="secondary" onClick={onCloseAction}>
+            <DialogCancel onClick={onCloseAction}>
               {t("requests.cancel")}
-            </Button>
+            </DialogCancel>
             <Button type="button" onClick={next}>
               {t("pick.next")}
             </Button>

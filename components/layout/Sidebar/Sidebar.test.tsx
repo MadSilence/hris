@@ -12,7 +12,8 @@ import {
 } from "@hugeicons/core-free-icons";
 import AppSidebar, { type NavItem } from "./Sidebar";
 
-jest.mock("next/navigation", () => ({ usePathname: () => "/chat", useRouter: () => ({ push: jest.fn() }) }));
+let mockPathname = "/chat";
+jest.mock("next/navigation", () => ({ usePathname: () => mockPathname, useRouter: () => ({ push: jest.fn() }) }));
 
 const labels = { personal: "Personal", company: "Company" };
 
@@ -104,7 +105,10 @@ describe("Sidebar (the 30 Nov structure)", () => {
 describe("Sidebar — one lit item", () => {
   const litLinks = () => Array.from(document.querySelectorAll("a[aria-current='page']")).map((a) => a.textContent?.replace(/\d+$/, ""));
 
-  afterEach(() => window.sessionStorage.clear());
+  afterEach(() => {
+    window.sessionStorage.clear();
+    mockPathname = "/chat";
+  });
 
   it("lights the page's own section", () => {
     renderSidebar(items);
@@ -115,5 +119,28 @@ describe("Sidebar — one lit item", () => {
     window.sessionStorage.setItem("hris_back_trail", JSON.stringify([{ url: "/inbox?tab=all", label: "Inbox", scroll: 0 }]));
     renderSidebar(items);
     expect(litLinks()).toEqual(["Inbox"]);
+  });
+
+  it("lights the inbox, not Forms, on a form to fill in opened from Home", () => {
+    const withForms = [...items, { label: "Forms", href: "/forms", icon: CheckListIcon, group: "company" as const }];
+    window.sessionStorage.setItem("hris_back_trail", JSON.stringify([{ url: "/dashboard", label: "Home", scroll: 0 }]));
+    mockPathname = "/forms/answer/00000000-0000-4000-8000-000000000009";
+    renderSidebar(withForms);
+    expect(litLinks()).toEqual(["Inbox"]);
+  });
+
+  it("lights nothing on one's own profile, and Organization on a colleague's", () => {
+    const own = "/organization/people/00000000-0000-4000-8000-000000000001/personal-info";
+    mockPathname = own;
+    const { unmount } = render(
+      <AppSidebar topItems={items} groupLabels={labels} bottomItems={[]} onSearch={jest.fn()} onSignOut={jest.fn()}
+        profile={{ id: "00000000-0000-4000-8000-000000000001", name: "Anna Petrova" }} />,
+    );
+    expect(litLinks()).toEqual([]);
+    unmount();
+
+    mockPathname = "/organization/people/00000000-0000-4000-8000-000000000002/personal-info";
+    renderSidebar(items);
+    expect(litLinks()).toEqual(["Organization"]);
   });
 });

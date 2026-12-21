@@ -271,7 +271,7 @@
     "addTaskFor": "Add task for {lane}",
     "addPerson": "Add person",
     "addPersonTitle": "Add a person to the timeline",
-    "addPersonHint": "Somebody named — HR, IT, a buddy. A named person makes the template depend on them.",
+    "addPersonHint": "Somebody named — HR, IT, a team lead. A named person makes the template depend on them.",
     "dayLane": "{day} · {lane}"
   },
   "draftProblems": {
@@ -330,7 +330,7 @@
     "loadingForms": "Loading forms…",
     "noFormMatch": "No form matches",
     "newForm": "New form",
-    "formArchived": "Archived — still sent by this template"
+    "formArchived": "Archived. New processes start without this task until you pick another form."
   },
   "sidePanel": {
     "label": "Task details",
@@ -532,7 +532,6 @@
     "giveToManager": "Give them to the onboarding manager",
     "leaveOut": "Don’t add them",
     "startDate": "Start date",
-    "lastDay": "Last day",
     "chooseDate": "Choose a date",
     "emailPlaceholder": "name@example.com",
     "emailHint": "The link to {pronoun, select, she {her} he {his} other {their}} tasks before day 1 is sent here.",
@@ -545,8 +544,7 @@
     "needsError": "Choose who does the task, or remove it",
     "start": "{type, select, OFFBOARDING {Start offboarding} other {Start onboarding}}",
     "startsOn": "starts {date}",
-    "lastDayOn": "last day {date}",
-    "endEmployment": "End employment"
+    "lastDayOn": "last day {date}"
   },
   "templateEditor": {
     "back": "Templates",
@@ -598,7 +596,7 @@
       "NO_ASSIGNEE": "Pick who does it to finish it",
       "NO_PERSON": "Pick who does it to finish it",
       "NO_FIELDS": "Add a field to finish it",
-      "NO_FORM": "Choose a form to finish it",
+      "NO_FORM": "Pick a form to finish it",
       "NO_DOCUMENT_TEMPLATE": "Pick a document to finish it",
       "NO_MATERIAL": "Add something to read to finish it"
     },
@@ -608,7 +606,7 @@
       "NO_ASSIGNEE": "Pick who does it",
       "NO_PERSON": "Pick who does it",
       "NO_FIELDS": "Add a field",
-      "NO_FORM": "Choose a form",
+      "NO_FORM": "Pick a form",
       "NO_DOCUMENT_TEMPLATE": "Pick a document",
       "NO_MATERIAL": "Add something to read"
     },
@@ -735,7 +733,7 @@
     "addTemplate": {
       "title": "Add template",
       "label": "Describe the process",
-      "example": "Onboarding for a remote engineer: laptop shipped a week before, accounts ready on day 1, a buddy for the first month",
+      "example": "Onboarding for a remote engineer: laptop shipped a week before, accounts ready on day 1, a mentor for the first month",
       "hint": "You check every task before using it.",
       "section": "Or start from a noddo template",
       "fromScratch": "Start from scratch",

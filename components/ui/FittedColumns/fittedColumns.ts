@@ -11,6 +11,8 @@ export type ColumnFit = {
   least: number;
   /** Before anything is measured: a likely width, so the columns barely move after. */
   guess: number;
+  /** Never narrower than its widest value: a date cut short reads as a different date. */
+  whole?: boolean;
 };
 
 export type FittedTrack = { css: string; min: number };

@@ -48,4 +48,24 @@ describe("SentRow", () => {
     renderRow(row({}));
     expect(screen.queryByText(/From a process/)).toBeNull();
   });
+
+  it("counts people picked by hand when the sending holds no words for them", () => {
+    renderRow(row({ to: "GROUP", label: null, recipients: 3 }));
+    expect(screen.getByText("3 people")).toBeInTheDocument();
+  });
+
+  it("keeps the filters' words when there are some", () => {
+    renderRow(row({ to: "GROUP", label: "Berlin, Engineering", recipients: 3 }));
+    expect(screen.getByText("Berlin, Engineering")).toBeInTheDocument();
+  });
+
+  it("says it went to all the company", () => {
+    renderRow(row({ to: "EVERYONE" }));
+    expect(screen.getByText("All company")).toBeInTheDocument();
+  });
+
+  it("names nobody but still says it went to someone when the one person is gone", () => {
+    renderRow(row({ to: "PERSON", person: null }));
+    expect(screen.getByText("A former colleague")).toBeInTheDocument();
+  });
 });

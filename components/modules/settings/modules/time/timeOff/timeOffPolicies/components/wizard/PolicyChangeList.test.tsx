@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { SaveTimeOffPolicyRequest, TimeOffPolicyChangeImpactDTO } from "@/api/modules/timeOff/timeOffPolicies/dto";
+import { TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffPolicyUnit";
 import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffRequestStatus";
 import { partialMock } from "@/test/types";
 import { NO_CHOICES, PolicyChangeList, type PolicyChangeChoices } from "./PolicyChangeList";
@@ -28,7 +29,7 @@ const item = (id: string, over: Partial<Item>): Item => ({
 });
 
 const answer = (over: Partial<TimeOffPolicyChangeImpactDTO>) => {
-  mockAnswer = { data: { requests: [], peopleOnPolicy: 0, notShown: 0, ...over }, isLoading: false, error: null, refetch: jest.fn() };
+  mockAnswer = { data: { requests: [], peopleOnPolicy: 0, shortPeriods: 0, notShown: 0, ...over }, isLoading: false, error: null, refetch: jest.fn() };
 };
 
 const onChange = jest.fn();
@@ -37,7 +38,7 @@ const Host = () => {
   return (
     <PolicyChangeList
       policyId="p1"
-      edited={partialMock<SaveTimeOffPolicyRequest>({})}
+      edited={partialMock<SaveTimeOffPolicyRequest>({ policy: partialMock<SaveTimeOffPolicyRequest["policy"]>({ unit: TimeOffPolicyUnit.Days }) })}
       choices={choices}
       onChange={(next) => {
         onChange(next);
@@ -65,6 +66,15 @@ describe("PolicyChangeList", () => {
     expect(last().approveRequestIds).toEqual([]);
   });
 
+  it("offers the recount beside a change of unit, in the new unit", () => {
+    answer({ requests: [item("a", { amountNow: 2, amountThen: 4 })], conversion: { people: 1, requests: 1 } });
+    render(<Host />);
+    expect(screen.getByText(/Saving turns this policy into days/)).toBeInTheDocument();
+    expect(screen.getByText("2 → 4 days")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("checkbox", { name: /Person a/ }));
+    expect(last().recountRequestIds).toEqual(["a"]);
+  });
+
   it("approves a finished request only when it is ticked, and names the ones a blackout refuses", () => {
     answer({ requests: [item("a", { wouldFinish: true }), item("b", { blockedDays: ["2027-03-02"] })], notShown: 2 });
     render(<Host />);
@@ -81,6 +91,15 @@ describe("PolicyChangeList", () => {
     expect(last().quotaChange).toBe("NEXT_PERIOD");
     fireEvent.click(screen.getByRole("radio", { name: "The share for the days still ahead" }));
     expect(last().quotaChange).toBe("PRORATED");
+  });
+
+  it("asks what a short period before the new renewal date gives, its share unless told otherwise", () => {
+    answer({ shortPeriods: 2 });
+    render(<Host />);
+    expect(screen.getByText(/leaves a shorter period before it for 2 people/)).toBeInTheDocument();
+    expect(last().renewalChange).toBe("PRORATED");
+    fireEvent.click(screen.getByRole("radio", { name: "The whole amount" }));
+    expect(last().renewalChange).toBe("WHOLE_PERIOD");
   });
 
   it("says so when nothing is touched, and when it could not be checked", () => {

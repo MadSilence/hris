@@ -9,6 +9,7 @@ import type { ProposalEdit } from "@/api/modules/proposals/dto";
 import type { Words } from "@/models/proposals/proposalWords";
 import type { AutomationDefinition } from "@/models/automations";
 import type { FormDraftCard } from "@/api/modules/operations/propose/draftForm";
+import type { TemplateDraftCard } from "@/api/modules/operations/propose/draftTemplate";
 
 export type ChatOrigin =
   | "chat"
@@ -61,6 +62,9 @@ export type AgentChannel = "inbox" | "email" | "chat";
 
 /** A form drafted in the chat: its name, category and questions, each with its id already. */
 export type FormDraft = FormDraftCard;
+
+/** An onboarding or offboarding template drafted in the chat: its tasks, their days and who does them. */
+export type TemplateDraft = TemplateDraftCard;
 
 export type AnswerBlock =
   | { kind: "text"; text: string }
@@ -143,6 +147,16 @@ export type AnswerBlock =
       form: FormDraft;
       /** Whether it was saved happens on another page: the card cannot know, so it stays a draft until dismissed. */
       state: "draft" | "dismissed";
+    }
+  /** A Lifecycle template drafted from what the person said; it is created only by Open in editor. */
+  | {
+      kind: "templateDraft";
+      id: string;
+      template: TemplateDraft;
+      state: "draft" | "dismissed" | "opened" | "failed";
+      /** Once opened: the template it became. */
+      templateId?: string;
+      failure?: string;
     }
   /** What an agent would say right now; nothing was sent to anyone. */
   | { kind: "testRun"; agentName: string; text: string; people: AnswerPerson[] }

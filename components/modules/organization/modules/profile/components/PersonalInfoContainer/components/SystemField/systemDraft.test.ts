@@ -4,7 +4,7 @@ import { partialMock } from "@/test/types";
 
 import { changedSystemFields, rebaseSystemDraft, systemDraftOf, systemFieldProblem, systemPatchOf } from "./systemDraft";
 
-const EDIT_ALL: Record<string, "EDIT" | "VIEW" | "MASKED"> = {
+const EDIT_ALL: Record<string, "EDIT" | "VIEW"> = {
   "sys:first_name": "EDIT",
   "sys:last_name": "EDIT",
   "sys:email": "EDIT",
@@ -98,7 +98,7 @@ describe("systemDraft", () => {
     expect(systemPatchOf(user, { ...systemDraftOf(user), manager: null })).toEqual({ managerId: null });
   });
 
-  it("sends every team, the department and the type; reordered teams are no change; the last team cannot go", () => {
+  it("sends every team, the department and the type; reordered teams are no change; every team may go", () => {
     const access = { "sys:department": "EDIT", "sys:team": "EDIT", "sys:employment_type": "EDIT" } as const;
     const user = person({
       department: { id: "d-1", name: "Product" },
@@ -112,7 +112,7 @@ describe("systemDraft", () => {
     const draft = { ...initial, departmentId: "d-2", teamIds: ["t-1", "t-3"], employmentType: "PART_TIME" };
     expect(systemPatchOf(user, draft)).toEqual({ departmentId: "d-2", teamIds: ["t-1", "t-3"], employmentType: "PART_TIME" });
 
-    expect(systemFieldProblem(user, { ...initial, teamIds: [] }, "sys:team")).toBe("cannotClear");
+    expect(systemFieldProblem(user, { ...initial, teamIds: [] }, "sys:team")).toBeNull();
     expect(systemFieldProblem(user, { ...initial, departmentId: NONE_VALUE }, "sys:department")).toBe("cannotClear");
   });
 });

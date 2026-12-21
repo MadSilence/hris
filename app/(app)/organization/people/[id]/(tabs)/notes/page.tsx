@@ -14,8 +14,7 @@ export default function NotesTabPage() {
 
   return (
     <ProfileCapabilityGate userId={userId} resource="PEOPLE.NOTES">
-      {/* The tab scrolls here rather than on the page, which the profile shell clips. */}
-      <div className="h-full w-full overflow-y-auto">
+      <div className="w-full">
         <NotesTab userId={userId} />
       </div>
     </ProfileCapabilityGate>

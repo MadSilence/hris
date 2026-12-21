@@ -3,12 +3,12 @@ import type { PublicHolidayCalendarDeleteImpact } from "@/models/publicHolidays/
 import type {
   CreatePublicHolidayCalendarRequest,
   PublicHolidayDriftApplyResult,
-  RenamePublicHolidayCalendarRequest,
   UpdatePublicHolidayCalendarRequest,
   UpdatePublicHolidayCalendarResponse,
+  PublicHolidayCalendarVersion,
 } from "@/api/modules/publicHolidays/calendars/dto";
 import { PublicHolidayCalendar } from "@/models/publicHolidays/calendar";
-import { CreateResponse, UpdateResponse } from "@/api/models/misc";
+import { CreateResponse } from "@/api/models/misc";
 
 export class HrisPublicHolidayCalendarsService {
   public async create(
@@ -36,43 +36,40 @@ export class HrisPublicHolidayCalendarsService {
     return hrisApiPublicHolidayCalendarsClient.update(id, body);
   }
 
-  public async rename(
-    id: string,
-    body: RenamePublicHolidayCalendarRequest
-  ): Promise<UpdateResponse> {
-    return hrisApiPublicHolidayCalendarsClient.rename(id, body);
+  public async activate(id: string, version: number | undefined): Promise<PublicHolidayCalendarVersion> {
+    return hrisApiPublicHolidayCalendarsClient.activate(id, version);
   }
 
-  public async activate(id: string): Promise<UpdateResponse> {
-    return hrisApiPublicHolidayCalendarsClient.activate(id);
+  public async deactivate(id: string, version: number | undefined): Promise<PublicHolidayCalendarVersion> {
+    return hrisApiPublicHolidayCalendarsClient.deactivate(id, version);
   }
 
-  public async deactivate(id: string): Promise<UpdateResponse> {
-    return hrisApiPublicHolidayCalendarsClient.deactivate(id);
+  public async archive(id: string, version: number | undefined): Promise<PublicHolidayCalendarVersion> {
+    return hrisApiPublicHolidayCalendarsClient.archive(id, version);
   }
 
-  public async archive(id: string): Promise<UpdateResponse> {
-    return hrisApiPublicHolidayCalendarsClient.archive(id);
+  public async reopenYear(id: string, year: number, version: number | undefined): Promise<PublicHolidayCalendarVersion> {
+    return hrisApiPublicHolidayCalendarsClient.reopenYear(id, year, version);
   }
 
-  public async fillYear(id: string, year: number) {
-    return hrisApiPublicHolidayCalendarsClient.fillYear(id, year);
+  public async fillYear(id: string, year: number, version: number | undefined) {
+    return hrisApiPublicHolidayCalendarsClient.fillYear(id, year, version);
   }
 
-  public async applyDrift(driftId: string): Promise<PublicHolidayDriftApplyResult> {
-    return hrisApiPublicHolidayCalendarsClient.applyDrift(driftId);
+  public async applyDrift(driftId: string, version: number | undefined): Promise<PublicHolidayDriftApplyResult> {
+    return hrisApiPublicHolidayCalendarsClient.applyDrift(driftId, version);
   }
 
-  public async dismissDrift(driftId: string): Promise<void> {
-    return hrisApiPublicHolidayCalendarsClient.dismissDrift(driftId);
+  public async dismissDrift(driftId: string, version: number | undefined): Promise<void> {
+    return hrisApiPublicHolidayCalendarsClient.dismissDrift(driftId, version);
   }
 
-  public async restore(id: string): Promise<UpdateResponse> {
-    return hrisApiPublicHolidayCalendarsClient.restore(id);
+  public async restore(id: string, version: number | undefined): Promise<PublicHolidayCalendarVersion> {
+    return hrisApiPublicHolidayCalendarsClient.restore(id, version);
   }
 
-  public async delete(id: string): Promise<void> {
-    return hrisApiPublicHolidayCalendarsClient.delete(id);
+  public async delete(id: string, version: number | undefined): Promise<void> {
+    return hrisApiPublicHolidayCalendarsClient.delete(id, version);
   }
 
   public async duplicate(id: string, name?: string): Promise<CreateResponse> {

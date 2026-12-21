@@ -54,7 +54,15 @@ type Row = { tx: EmployeeTimeOffBalanceTransactionDTO; running: number };
 type Period = { balance: EmployeeTimeOffBalance; rows: Row[] };
 
 /** The reasons the backend writes as codes (`BalanceLedgerReasons`). */
-const LEDGER_REASONS = ["YEARLY_ALLOWANCE", "ACCRUED", "TENURE_BONUS", "QUOTA_CHANGED", "CARRIED_OVER", "OPENING_ADJUSTMENT"] as const;
+const LEDGER_REASONS = [
+  "YEARLY_ALLOWANCE", "ACCRUED", "TENURE_BONUS", "QUOTA_CHANGED", "SCHEDULE_CHANGED", "CARRIED_OVER", "OPENING_ADJUSTMENT",
+  "OVERTIME_TIME_OFF", "EDIT_DATES_REVERSED", "EDIT_DATES_CHARGED", "RECOUNT_REVERSED", "RECOUNTED",
+  // Leave settled for a cause nobody decided: given back whole, or cut at a last day.
+  "EMPLOYMENT_ENDED", "ASSIGNMENT_ENDED", "POLICY_ARCHIVED", "NOTHING_LEFT", "TAKEN_OVER",
+  "EMPLOYMENT_ENDED_DATES_REVERSED", "EMPLOYMENT_ENDED_DAYS_CHARGED",
+  "ASSIGNMENT_ENDED_DATES_REVERSED", "ASSIGNMENT_ENDED_DAYS_CHARGED",
+  "POLICY_ARCHIVED_DATES_REVERSED", "POLICY_ARCHIVED_DAYS_CHARGED",
+] as const;
 type LedgerReason = (typeof LEDGER_REASONS)[number];
 
 /**

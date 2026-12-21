@@ -51,7 +51,7 @@ export function PhaseGrid({
 }: {
   columns: PhaseGridColumn[];
   rows: PhaseGridRow[];
-  /** Which anchor colour: Day 1 green, the last day amber; the template editor marks it in the accent. */
+  /** Which anchor colour: Day 1 green, the last day amber; the template editor marks it in a grey cell per row. */
   tone?: ProcessType | "ACCENT";
   ariaLabel?: string;
   className?: string;
@@ -59,7 +59,8 @@ export function PhaseGrid({
   cellProps?: (rowKey: string, columnKey: string) => React.HTMLAttributes<HTMLDivElement>;
 }) {
   const [scrolled, setScrolled] = React.useState(false);
-  const anchorCell = tone === "OFFBOARDING" ? "bg-phase-last-day-bg" : tone === "ACCENT" ? "bg-accent-subtle" : "bg-phase-day-one-bg";
+  const anchorPerRow = tone === "ACCENT";
+  const anchorCell = tone === "OFFBOARDING" ? "bg-phase-last-day-bg" : anchorPerRow ? "" : "bg-phase-day-one-bg";
   const anchorHead = tone === "OFFBOARDING"
     ? "text-phase-last-day-text"
     : tone === "ACCENT" ? "border-b-2 border-b-accent text-accent-text" : "text-phase-day-one-text";
@@ -101,9 +102,18 @@ export function PhaseGrid({
                   key={column.key}
                   role="cell"
                   {...extra}
-                  className={cn("flex min-w-0 flex-col gap-2 border-t border-divider p-2.5", column.anchor && anchorCell, extra?.className)}
+                  className={cn(
+                    "flex min-w-0 flex-col gap-2 border-t border-divider",
+                    column.anchor && anchorPerRow ? "p-1" : "p-2.5",
+                    column.anchor && anchorCell,
+                    extra?.className,
+                  )}
                 >
-                  {row.cells[column.key]}
+                  {column.anchor && anchorPerRow ? (
+                    <div className="flex flex-1 flex-col gap-2 rounded-control bg-subtle p-1.5">{row.cells[column.key]}</div>
+                  ) : (
+                    row.cells[column.key]
+                  )}
                 </div>
               );
             })}

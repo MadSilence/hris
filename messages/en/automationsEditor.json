@@ -195,6 +195,7 @@
     "whoGoesWhere": "Who goes where",
     "addConditionFirst": "Add a condition to {path} to see who goes where.",
     "fillIn": "Fill in {form}",
+    "fillInNoForm": "Fill in a form",
     "emailToo": "{name} gets it by email too."
   },
   "banners": {

@@ -11,8 +11,7 @@ export default function TasksTabPage() {
   const params = useParams();
   const userId = params.id as string;
   return (
-    // The tab scrolls here rather than on the page, which the profile shell clips.
-    <div className="h-full w-full overflow-y-auto">
+    <div className="w-full">
       <ProfileTasksTab userId={userId} />
     </div>
   );

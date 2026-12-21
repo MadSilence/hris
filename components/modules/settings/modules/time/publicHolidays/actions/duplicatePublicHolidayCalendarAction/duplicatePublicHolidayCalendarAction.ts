@@ -3,30 +3,19 @@
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { hrisPublicHolidayCalendarsService } from "@/api/modules/publicHolidays/calendars/services";
 import type { CreateResponse } from "@/api/models/misc";
-import { toActionError } from "@/lib/errors/withActionError";
-
-export const duplicatePublicHolidayCalendarAction = async (
-  submission: DuplicatePublicHolidayCalendarActionInput
-): Promise<DuplicatePublicHolidayCalendarActionOutput> => {
-  try {
-    const data = await hrisPublicHolidayCalendarsService.duplicate(
-      submission.id,
-      submission.name
-    );
-
-    return { status: ActionStatus.SUCCESS, data };
-  } catch (error) {
-    return toActionError(error, "duplicatePublicHolidayCalendarAction");
-  }
-};
+import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 
 export type DuplicatePublicHolidayCalendarActionInput = {
   id: string;
   name?: string;
 };
 
-export type DuplicatePublicHolidayCalendarActionOutput = {
-  status: ActionStatus;
-  data?: CreateResponse;
-  errorMessage?: string;
-};
+export async function duplicatePublicHolidayCalendarAction(
+  input: DuplicatePublicHolidayCalendarActionInput
+): Promise<ActionResult<CreateResponse>> {
+  try {
+    return { status: ActionStatus.SUCCESS, data: await hrisPublicHolidayCalendarsService.duplicate(input.id, input.name) };
+  } catch (error) {
+    return toActionError(error, "duplicatePublicHolidayCalendarAction");
+  }
+}

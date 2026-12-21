@@ -10,14 +10,11 @@ import {
   SelectValue,
 } from "@/components/desact/select";
 
-const CURRENT_YEAR = new Date().getFullYear();
 /** How far either side of today the dropdown reaches when it has to offer every year. */
 const YEAR_RANGE = 50;
 
-const ALL_YEARS = Array.from(
-  { length: YEAR_RANGE * 2 + 1 },
-  (_, index) => CURRENT_YEAR - YEAR_RANGE + index,
-);
+const yearsAround = (year: number) =>
+  Array.from({ length: YEAR_RANGE * 2 + 1 }, (_, index) => year - YEAR_RANGE + index);
 
 type Props = {
   value: number;
@@ -44,7 +41,7 @@ export const PublicHolidayYearSelect: FC<Props> = ({
   // The current value always has to be selectable, even if it is outside the offered set.
   const options = available && available.length > 0
     ? Array.from(new Set([...available, value])).sort((a, b) => b - a)
-    : ALL_YEARS;
+    : yearsAround(new Date().getFullYear());
 
   return (
     <Select

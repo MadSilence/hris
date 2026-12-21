@@ -1,22 +1,23 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Cancel01Icon, Tick02Icon, UnfoldMoreIcon } from "@hugeicons/core-free-icons";
+import { Cancel01Icon, Search01Icon, Tick02Icon, UnfoldMoreIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
+import { Popover, PopoverAnchor, PopoverContent } from "@/components/desact/popover";
 import { cn } from "@/lib/cn";
 import { useDebouncedValue } from "@/components/modules/organization/modules/profile/hooks/useDebouncedValue/useDebouncedValue";
 import { useSegmentResolve } from "@/components/audience/hooks/useSegmentResolve";
 import { emptySegment, type UserRefDTO } from "@/models/segment/Segment";
-import { SearchBox } from "@/components/ui/SearchBox";
 import { useQuery } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { NodRing } from "@/components/desact/nod";
 import { Illustration } from "@/components/illustrations";
 import { displayName, givenName } from "@/models/user/personName";
+import { useOptionalCurrentUserId } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
+import { selfFirst } from "./selfFirst";
 
 export type PickedUser = {
   id: string;
@@ -40,6 +41,8 @@ type Props = {
    * employee must be able to use whatever their directory rights (the Nominate Peers page).
    */
   searchPath?: string;
+  /** A grey word after a name in the list — "· on leave until 4 Jan"; null for none. */
+  noteFor?: (userId: string) => string | null;
 };
 
 function fullName(u: { firstName?: string | null; lastName?: string | null; email?: string | null }): string {
@@ -75,23 +78,39 @@ export function UserPickerField({
   disabled,
   id,
   searchPath,
+  noteFor,
 }: Props) {
   const t = useTranslations("common");
+  const selfId = useOptionalCurrentUserId();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const debounced = useDebouncedValue(query, 300);
 
   const directory = useSegmentResolve(emptySegment(), open && !searchPath, debounced);
   const scoped = usePathSearch(searchPath, open, debounced);
-  const { items, isLoading, hasNextPage, isFetchingNextPage, fetchNextPage } = searchPath
+  const { items: found, isLoading, hasNextPage, isFetchingNextPage, fetchNextPage } = searchPath
     ? { ...scoped, hasNextPage: false, isFetchingNextPage: false, fetchNextPage: () => Promise.resolve() }
     : directory;
+  const items = selfFirst(found, selfId);
 
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const listId = useId();
   const onScroll = () => {
     const el = listRef.current;
     if (!el || !hasNextPage || isFetchingNextPage) return;
     if (el.scrollHeight - el.scrollTop - el.clientHeight < 96) void fetchNextPage();
+  };
+
+  useEffect(() => {
+    if (open) inputRef.current?.focus();
+  }, [open]);
+
+  const close = () => {
+    setOpen(false);
+    setQuery("");
   };
 
   const select = (u: UserRefDTO) => {
@@ -103,59 +122,113 @@ export function UserPickerField({
       email: u.email,
       avatarUrl: u.avatarUrl,
     });
-    setOpen(false);
-    setQuery("");
+    close();
+    requestAnimationFrame(() => buttonRef.current?.focus());
+  };
+
+  const openWith = (typed: string) => {
+    if (disabled) return;
+    setQuery(typed);
+    setOpen(true);
   };
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button
-          id={id}
-          type="button"
-          disabled={disabled}
-          className={cn(
-            "flex h-9 w-full items-center justify-between gap-2 rounded-control border border-strong bg-card px-3 text-body outline-none transition-colors hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-50",
-          )}
-        >
-          {value ? (
-            <span className="flex min-w-0 items-center gap-2">
-              <Avatar className="h-5 w-5 shrink-0">
-                {value.avatarUrl ? <AvatarImage src={value.avatarUrl} alt="" /> : null}
-                <AvatarFallback name={displayName(value) || value.email}>{initials(value)}</AvatarFallback>
-              </Avatar>
-              <span className="truncate text-primary">{fullName(value)}</span>
-            </span>
-          ) : (
-            <span className="text-tertiary">{placeholder ?? t("userPicker.placeholder")}</span>
-          )}
-
-          <span className="flex flex-none items-center gap-1 text-tertiary">
-            {value && allowClear && !disabled && (
-              <span
-                role="button"
-                tabIndex={-1}
-                aria-label={t("userPicker.clear")}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onChange(null);
+    <Popover open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
+      <PopoverAnchor asChild>
+        <div ref={anchorRef} className="w-full">
+          {open ? (
+            <div className="flex h-9 w-full items-center gap-2 rounded-control border border-accent bg-card px-3 shadow-focus">
+              <Icon icon={Search01Icon} size="sm" className="flex-none text-tertiary" />
+              <input
+                ref={inputRef}
+                id={id}
+                role="combobox"
+                aria-expanded={open}
+                aria-controls={listId}
+                aria-autocomplete="list"
+                value={query}
+                placeholder={t("userPicker.search")}
+                onChange={(e) => setQuery(e.currentTarget.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    if (items[0]) select(items[0]);
+                  } else if (e.key === "ArrowDown") {
+                    e.preventDefault();
+                    listRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+                  } else if (e.key === "Escape") {
+                    e.preventDefault();
+                    close();
+                    requestAnimationFrame(() => buttonRef.current?.focus());
+                  }
                 }}
-                className="rounded-control p-0.5 hover:bg-mist hover:text-secondary"
-              >
-                <Icon icon={Cancel01Icon} size="sm" />
+                className="min-w-0 flex-1 bg-transparent text-body text-primary outline-none placeholder:text-tertiary"
+              />
+            </div>
+          ) : (
+            <button
+              ref={buttonRef}
+              id={id}
+              type="button"
+              disabled={disabled}
+              onClick={() => openWith("")}
+              onKeyDown={(e) => {
+                // A letter typed on the closed field starts the search with it.
+                if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && e.key !== " ") {
+                  e.preventDefault();
+                  openWith(e.key);
+                } else if (e.key === "ArrowDown" || e.key === "Enter") {
+                  e.preventDefault();
+                  openWith("");
+                }
+              }}
+              className={cn(
+                "flex h-9 w-full items-center justify-between gap-2 rounded-control border border-strong bg-card px-3 text-body outline-none transition-colors hover:bg-subtle focus-visible:shadow-focus disabled:cursor-not-allowed disabled:opacity-50",
+              )}
+            >
+              {value ? (
+                <span className="flex min-w-0 items-center gap-2">
+                  <Avatar className="h-5 w-5 shrink-0">
+                    {value.avatarUrl ? <AvatarImage src={value.avatarUrl} alt="" /> : null}
+                    <AvatarFallback name={displayName(value) || value.email}>{initials(value)}</AvatarFallback>
+                  </Avatar>
+                  <span className="truncate text-primary">{fullName(value)}</span>
+                </span>
+              ) : (
+                <span className="text-tertiary">{placeholder ?? t("userPicker.placeholder")}</span>
+              )}
+
+              <span className="flex flex-none items-center gap-1 text-tertiary">
+                {value && allowClear && !disabled && (
+                  <span
+                    role="button"
+                    tabIndex={-1}
+                    aria-label={t("userPicker.clear")}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onChange(null);
+                    }}
+                    className="rounded-control p-0.5 hover:bg-mist hover:text-secondary"
+                  >
+                    <Icon icon={Cancel01Icon} size="sm" />
+                  </span>
+                )}
+                <Icon icon={UnfoldMoreIcon} size="sm" className="opacity-60" />
               </span>
-            )}
-            <Icon icon={UnfoldMoreIcon} size="sm" className="opacity-60" />
-          </span>
-        </button>
-      </PopoverTrigger>
-
-      <PopoverContent align="start" className="w-[var(--radix-popover-trigger-width)] p-0">
-        <div className="border-b border-divider p-2">
-          <SearchBox searchIn="people" value={query} onChange={setQuery}/>
+            </button>
+          )}
         </div>
+      </PopoverAnchor>
 
-        <div ref={listRef} onScroll={onScroll} className="max-h-64 overflow-y-auto p-1">
+      <PopoverContent
+        align="start"
+        className="w-[var(--radix-popover-trigger-width)] p-0"
+        onOpenAutoFocus={(e) => e.preventDefault()}
+        onInteractOutside={(e) => {
+          if (e.target instanceof Node && anchorRef.current?.contains(e.target)) e.preventDefault();
+        }}
+      >
+        <div id={listId} ref={listRef} onScroll={onScroll} role="listbox" className="max-h-64 overflow-y-auto p-1">
           {isLoading ? (
             <div className="flex justify-center px-2 py-6"><NodRing size="md" /></div>
           ) : items.length === 0 ? (
@@ -164,27 +237,41 @@ export function UserPickerField({
               {t("userPicker.empty")}
             </div>
           ) : (
-            items.map((u) => {
+            items.map((u, index) => {
               const isSelected = value?.id === u.id;
+              const name = fullName(u);
               return (
                 <button
                   key={u.id}
                   type="button"
+                  role="option"
+                  aria-selected={isSelected}
                   onClick={() => select(u)}
+                  onKeyDown={(e) => {
+                    const buttons = listRef.current?.querySelectorAll<HTMLButtonElement>("button[role=option]");
+                    if (e.key === "ArrowDown") {
+                      e.preventDefault();
+                      buttons?.[index + 1]?.focus();
+                    } else if (e.key === "ArrowUp") {
+                      e.preventDefault();
+                      if (index === 0) inputRef.current?.focus();
+                      else buttons?.[index - 1]?.focus();
+                    }
+                  }}
                   className={cn(
-                    "flex w-full items-center gap-2 rounded-control px-2 py-1.5 text-left transition-colors hover:bg-subtle",
-                    isSelected && "bg-subtle",
+                    "flex h-9 w-full items-center gap-2 rounded-control px-2 text-left text-body outline-none transition-colors hover:bg-subtle focus-visible:bg-subtle",
+                    isSelected ? "font-medium text-accent-text" : "text-primary",
                   )}
                 >
                   <Avatar className="h-6 w-6 shrink-0">
                     {u.avatarUrl ? <AvatarImage src={u.avatarUrl} alt="" /> : null}
                     <AvatarFallback name={displayName(u) || u.email}>{initials(u)}</AvatarFallback>
                   </Avatar>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-body font-medium text-primary">{fullName(u)}</span>
-                    <span className="block truncate text-hint text-tertiary">{u.email}</span>
+                  <span className="flex min-w-0 flex-1 items-baseline gap-1">
+                    <span className="min-w-0 truncate">{u.id === selfId ? t("userPicker.you", { name }) : name}</span>
+                    {noteFor?.(u.id) && <span className="flex-none font-normal text-tertiary">{noteFor(u.id)}</span>}
                   </span>
-                  {isSelected && <Icon icon={Tick02Icon} size="sm" className="flex-none text-secondary" />}
+                  {isSelected && <Icon icon={Tick02Icon} size="sm" className="flex-none text-accent-text" />}
                 </button>
               );
             })

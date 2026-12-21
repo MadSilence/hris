@@ -14,6 +14,7 @@ import { Label } from "@/components/desact/label";
 import { Skeleton } from "@/components/desact/skeleton";
 import {
   Dialog,
+  DialogCancel,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -299,7 +300,7 @@ const DisableDialog: React.FC<{ open: boolean; onClose: () => void }> = ({ open,
           </button>
           <FormError message={error} />
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="secondary" onClick={onClose} disabled={busy}>{tCommon("actions.cancel")}</Button>
+            <DialogCancel onClick={onClose} disabled={busy}>{tCommon("actions.cancel")}</DialogCancel>
             <Button type="submit" disabled={busy}>{busy ? t("mfa.disable.submitBusy") : t("mfa.disable.submit")}</Button>
           </div>
         </form>

@@ -5,7 +5,8 @@ import type { FilterDTO } from "@/models/user/fields";
  * `/reports/run`. Java validates it before saving or running; nothing here is
  * trusted until then. Every part is optional on the wire: Java fills the defaults (PEOPLE, live, no filters).
  */
-export type ReportDataset = "PEOPLE" | "TIME_OFF" | "ATTENDANCE" | "LIFECYCLE" | "REVIEWS" | "SALARY";
+/** PUBLIC_HOLIDAYS is about calendars, not people: its rows are holiday days, and nothing opens into people. */
+export type ReportDataset = "PEOPLE" | "TIME_OFF" | "ATTENDANCE" | "LIFECYCLE" | "REVIEWS" | "SALARY" | "PUBLIC_HOLIDAYS";
 
 /** `CHANGES`: who changed which of the `columns` fields in a range — before, after, on which day. */
 export type ReportShape = "TABLE" | "AGGREGATE" | "SERIES" | "FLOW" | "CHANGES";

@@ -15,4 +15,6 @@ export * from "./SaveTimeOffPolicyRequest";
 export * from "./TimeOffPolicyEditImpactDTO";
 export * from "./TimeOffPolicyPlannedChangeDTO";
 export * from "./TimeOffPolicyChangeImpactDTO";
+export * from "./TimeOffPolicyArchiveImpactDTO";
 export * from "./TimeOffGrantChoice";
+export * from "./TimeOffLeftoverCarryover";

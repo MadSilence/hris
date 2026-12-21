@@ -25,6 +25,7 @@ import {
   WidgetSkeleton,
 } from "@/components/modules/home/components/WidgetCard";
 import type { HomeWidgetProps } from "./catalogue";
+import { homePlaceOf } from "./waitingOnYouDeck";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { NOTIFICATIONS_QUERY_KEY } from "@/components/modules/notifications/utils/notificationsQueryKeys";
 
@@ -132,7 +133,7 @@ export const MyTasksWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
     );
   }
 
-  const all = query.data ?? [];
+  const all = (query.data ?? []).filter((task) => homePlaceOf(task, userId) === "MY_TASKS");
   const isDone = (task: Task) => task.status === "DONE" || ticking.has(task.id);
   const doneToday = (task: Task) => isDone(task) && (ticking.has(task.id) || momentDay(task.completedAt ?? today) === today);
   const open = all.filter((task) => (task.status === "OPEN" || task.status === "WAITING") && !ticking.has(task.id)).sort(byDue);

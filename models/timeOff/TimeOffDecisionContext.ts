@@ -31,11 +31,8 @@ export interface TimeOffDecisionContext {
   chain: TimeOffChainDTO | null;
   /** Cancelling it goes to the approver ("Ask to cancel") rather than taking effect at once ("Cancel time off"). */
   cancelNeedsApproval: boolean;
-  /**
-   * Across the period boundary: the next period's balance, which holds the request's second part
-   * (`request.nextPeriodAmount`). Null inside one period.
-   */
-  nextBalance?: EmployeeTimeOffBalance | null;
+  /** The balances of the later periods the request runs into, in the order of `request.laterParts`. */
+  laterBalances?: EmployeeTimeOffBalance[];
   /**
    * Approving it, as it stands, takes a balance it draws on below zero: a quick Approve reads "Approve anyway" beside
    * a warning. The request's window draws its own rows from the balances.
@@ -47,4 +44,8 @@ export interface TimeOffDecisionContext {
   settingsChangedSince?: string[];
   /** A request of this length asks for a certificate. */
   certificateRequired?: boolean;
+  /** The reader is an administrator who may change the dates of this agreed leave. */
+  canEditApproved?: boolean;
+  /** Changed by them, the new dates can be put to the approvers: asked for, never automatic. */
+  canRequestApprovals?: boolean;
 }

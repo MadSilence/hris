@@ -10,8 +10,7 @@
   },
   "sample": {
     "chip": "Sample",
-    "hide": "Hide samples",
-    "warning": "This is a sample person. Sample people are deleted when the company goes live — add your real people after that."
+    "hide": "Hide samples"
   },
   "limits": {
     "invite": "A demo company sends no invitations. Go live first, then invite your real people.",

@@ -6,7 +6,8 @@ import { useTranslations } from "next-intl";
 import { useSWRConfig } from "swr";
 import { ViewIcon, ViewOffSlashIcon } from "@hugeicons/core-free-icons";
 import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
-import { showSuccess } from "@/lib/errors/errorToast";
+import { showActionError, showSuccess } from "@/lib/errors/errorToast";
+import { dateToISO } from "@/lib/date";
 import { AttributeType, bareOptionId, hasDefaultValueSupport, optionValueId } from "@/models/attribute";
 import type { FieldDTO } from "@/models/user/fields";
 import type { Attribute } from "@/models/attribute/Attribute";
@@ -46,7 +47,7 @@ import {
   type OvertimeProblem,
 } from "@/models/salary";
 import { useInvalidateSalary, usePersonOvertime } from "@/components/modules/salary/hooks";
-import { updatePersonOvertimeAction } from "@/components/modules/salary/actions/salaryActions";
+import { cancelPlannedOvertimeAction, updatePersonOvertimeAction } from "@/components/modules/salary/actions/salaryActions";
 import {
   EditValue,
   ViewValue,
@@ -122,6 +123,9 @@ const sameValue = (a: unknown, b: unknown): boolean => {
 /** What a hidden bank value reads as: the same dots whatever its length, so the dots give nothing away. */
 const HIDDEN_VALUE = "•••• ••••";
 
+/** `--page-padding-y`, the page's top margin: where the contents list sticks and a picked section lands. */
+const PAGE_TOP = 32;
+
 const attrRowId = (attributeId: string) => `attr:${attributeId}`;
 
 /** The field a refusal of the profile's save names, as the row it is drawn under. */
@@ -131,8 +135,8 @@ const SERVER_FIELD_ROWS: Record<string, string> = {
   employmentType: "sys:employment_type",
 };
 
-type OvertimeField = Exclude<OvertimeProblem, null>;
-const OVERTIME_FIELDS: OvertimeField[] = ["payKind", "payValue", "timeOffRatio", "leaveTypeId"];
+type OvertimeField = Exclude<OvertimeProblem, null> | "from";
+const OVERTIME_FIELDS: OvertimeField[] = ["payKind", "payValue", "timeOffRatio", "leaveTypeId", "from"];
 
 /**
  * Profile › Personal info: everything the company keeps about a person, as section cards with a contents column. One
@@ -148,7 +152,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
   // Whose decision each assigned value is: "From rule: …", or a hand value holding a rule off.
   const { data: provenance } = useAssignmentProvenance(user?.id ?? "");
 
-  const [scrollContainer, setScrollContainer] = useState<HTMLDivElement | null>(null);
+  const [recordEl, setRecordEl] = useState<HTMLDivElement | null>(null);
 
   const [isEditing, setIsEditing] = useState(false);
   const isEditingRef = useRef(false);
@@ -171,6 +175,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
   const [endServerError, setEndServerError] = useState<string | null>(null);
   /** The person's overtime terms as edited; null outside Edit or for a reader who may not change their pay. */
   const [overtimeDraft, setOvertimeDraft] = useState<OvertimeDraft | null>(null);
+  const [overtimeFrom, setOvertimeFrom] = useState(() => dateToISO(new Date()));
   const [overtimeServerErrors, setOvertimeServerErrors] = useState<Partial<Record<OvertimeField, string>>>({});
   /** Refusals of the last save tied to one built-in field, by the field's id. */
   const [systemServerErrors, setSystemServerErrors] = useState<Record<string, string>>({});
@@ -262,13 +267,6 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     [groups, fieldAccess],
   );
 
-  // Sensitive fields without VIEW: the server sends them with a masked value and access "MASKED",
-  // so they stay listed but are neither readable nor editable.
-  const maskedAttrIds = useMemo(
-    () => new Set(groups.flatMap((g) => g.attributes).filter((a) => fieldAccess[`attr:${a.id}`] === "MASKED").map((a) => a.id)),
-    [groups, fieldAccess],
-  );
-
   const editableAttrIds = useMemo(
     () => new Set(groups.flatMap((g) => g.attributes).filter((a) => fieldAccess[`attr:${a.id}`] === "EDIT").map((a) => a.id)),
     [groups, fieldAccess],
@@ -299,10 +297,8 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
   );
 
   const sectionIds = sections.map((s) => s.id);
-  const { activeId, registerSection, scrollToId } = useActiveSectionScroll({
-    container: scrollContainer,
-    sectionIds,
-  });
+  // A picked section lands below the page's top margin, where the contents list sticks.
+  const { activeId, registerSection, scrollToId } = useActiveSectionScroll({ sectionIds, offsetTop: PAGE_TOP });
 
   const attributesShown = useMemo(
     () => sections.flatMap((s) => s.groups.flat()).flatMap((row) => (row.kind === "attribute" ? [row.attribute] : [])),
@@ -417,6 +413,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     setEndDraft(isEnding && mayManageEmployment ? endValuesOf(user) : null);
     setEndServerError(null);
     setOvertimeDraft(mayEditPay && overtime ? overtimeDraftOf(overtime.effective) : null);
+    setOvertimeFrom(dateToISO(new Date()));
     setOvertimeServerErrors({});
     setSystemServerErrors({});
     setIsEditing(true);
@@ -438,14 +435,14 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
 
   useEffect(() => {
     if (!isEditing || !focusFieldId) return;
-    const row = scrollContainer?.querySelector<HTMLElement>(`[data-record-field="${focusFieldId}"]`);
+    const row = recordEl?.querySelector<HTMLElement>(`[data-record-field="${focusFieldId}"]`);
     row?.scrollIntoView?.({ block: "center" });
     row?.querySelector<HTMLElement>("input, textarea, button, [tabindex]:not([tabindex='-1'])")?.focus();
     setFocusFieldId(null);
-  }, [isEditing, focusFieldId, scrollContainer]);
+  }, [isEditing, focusFieldId, recordEl]);
 
   const showFirstError = () => {
-    const row = scrollContainer?.querySelector<HTMLElement>("[data-record-error='true']");
+    const row = recordEl?.querySelector<HTMLElement>("[data-record-error='true']");
     row?.scrollIntoView?.({ behavior: "smooth", block: "center" });
     row?.querySelector<HTMLElement>("input, textarea, button, [tabindex]:not([tabindex='-1'])")?.focus({ preventScroll: true });
   };
@@ -498,7 +495,11 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
       }
       // Overtime is the salary module's write, sent before the profile's: a refused rate leaves the rest unsaved.
       if (overtimeDraft && isOvertimeChanged) {
-        const saved = await updatePersonOvertimeAction({ userId: user.id, terms: overtimeTermsOf(overtimeDraft) });
+        const saved = await updatePersonOvertimeAction({
+          userId: user.id,
+          terms: overtimeTermsOf(overtimeDraft),
+          from: overtimeFrom,
+        });
         if (saved.status !== ActionStatus.SUCCESS) {
           const onField = OVERTIME_FIELDS.filter((field) => saved.fieldErrors?.[field]);
           if (onField.length > 0) {
@@ -554,7 +555,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
 
   if (groupsQuery.error || catalogueQuery.error) {
     return (
-      <div className="grid h-full min-h-0 place-items-center">
+      <div className="grid flex-1 place-items-center">
         <ErrorState
           error={groupsQuery.error ?? catalogueQuery.error}
           title={t("profile.record.loadFailed")}
@@ -591,6 +592,8 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
 
   const renderSystemRow = (field: FieldDTO) => {
     const id = field.id;
+    // The level is the job's grade: with no job there is no level to show or add.
+    if (id === "sys:level" && !user.jobId) return null;
     const label = fieldLabel(field);
     const editable = canEditSystemField(user, id);
 
@@ -672,16 +675,6 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     const label = attribute.name;
     const editable = editableAttrIds.has(attribute.id);
 
-    if (maskedAttrIds.has(attribute.id)) {
-      const mask = initialValues[attribute.id];
-      return (
-        <RecordRow key={id} label={label} fieldId={id}>
-          {/* The server sent a placeholder, not a value: a type's own reader would turn "••••" into nothing. */}
-          <span className="text-tertiary" title={t("profile.fields.maskedValue")}>{mask == null ? HIDDEN_VALUE : String(mask)}</span>
-        </RecordRow>
-      );
-    }
-
     if (isEditing && editable) {
       const error = attributeErrors.get(attribute.id);
       const was = initialValues[attribute.id];
@@ -727,7 +720,6 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     const id = attrRowId(attribute.id);
     const editable = editableAttrIds.has(attribute.id);
     const value = initialValues[attribute.id];
-    if (maskedAttrIds.has(attribute.id)) return renderAttributeRow({ kind: "attribute", attribute }, false);
     if (isEditing && editable) {
       return (
         <div key={id} data-record-field={id}>
@@ -754,6 +746,16 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     );
   };
 
+  const cancelPlannedOvertime = async () => {
+    const res = await cancelPlannedOvertimeAction({ userId: user.id });
+    if (res.status !== ActionStatus.SUCCESS) {
+      showActionError(res);
+      return;
+    }
+    await invalidateSalary();
+    showSuccess(t("profile.overtime.planCancelled"));
+  };
+
   const renderDerivedRow = (key: DerivedRowKey) => {
     if (key === "overtime") {
       if (!overtime) return null;
@@ -768,6 +770,12 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
             setOvertimeServerErrors({});
           }}
           errors={overtimeErrors}
+          from={overtimeFrom}
+          onFromChange={(from) => {
+            setOvertimeFrom(from);
+            setOvertimeServerErrors({});
+          }}
+          onCancelPlanned={mayEditPay ? () => void cancelPlannedOvertime() : undefined}
         />
       );
     }
@@ -782,9 +790,10 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
 
   const renderSection = (section: RecordSectionSpec) => {
     const name = sectionName(section);
-    // Bank details open hidden, for whoever may read them; in Edit, whoever may change them sees them.
-    const readableBank = section.key === "bank"
-      && section.groups.flat().some((row) => row.kind === "attribute" && !maskedAttrIds.has(row.attribute.id));
+    // A colleague's bank details open hidden, for whoever may read them; one's own are shown in full, and in Edit
+    // whoever may change them sees them.
+    const readableBank = section.key === "bank" && !isSelf
+      && section.groups.flat().some((row) => row.kind === "attribute");
     const hidden = readableBank && !isEditing && !isBankShown;
     const eye = readableBank && !isEditing ? (
       <button
@@ -850,8 +859,8 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
   };
 
   return (
-    <div className="relative h-full min-h-0">
-      <div ref={setScrollContainer} className="relative h-full min-h-0 overflow-y-auto">
+    <div className="relative flex flex-1 flex-col">
+      <div ref={setRecordEl} className="relative flex-1">
         <div className="mx-auto flex w-full max-w-[1004px] items-start justify-center gap-16 pb-28 @max-[1300px]/page:max-w-[900px] @max-[1300px]/page:gap-10 @max-[1100px]/page:max-w-[860px]">
           <div className="flex min-w-0 max-w-[740px] flex-1 flex-col gap-6 @max-[1300px]/page:max-w-[680px] @max-[1100px]/page:max-w-[640px]">
             {sections.length > 0
@@ -859,7 +868,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
               : <p className="py-6 text-body text-tertiary">{t("profile.fields.noneVisible")}</p>}
           </div>
           {sections.length > 0 && (
-            <aside className="sticky top-0 w-[200px] shrink-0 @max-[1300px]/page:w-[180px] @max-[864px]/page:hidden">
+            <aside className="sticky top-(--page-padding-y) w-[200px] shrink-0 @max-[1300px]/page:w-[180px] @max-[864px]/page:hidden">
               <SectionContents
                 sections={sections.map((s) => ({ id: s.id, name: sectionName(s) }))}
                 activeId={activeId || sections[0]?.id}

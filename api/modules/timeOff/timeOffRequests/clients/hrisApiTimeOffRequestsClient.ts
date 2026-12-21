@@ -1,7 +1,7 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import type {
   ApproveTimeOffRequestRequest,
-  TimeOffRequestDTO,
+  TimeOffRequestDTO, TimeOffRequestPageDTO,
   CreateTimeOffRequestRequest,
   CancelTimeOffRequestRequest,
   CreateTimeOffRequestResponse,
@@ -11,12 +11,12 @@ import type {
   TimeOffOverlapDTO,
   TimeOffApproverPreviewDTO,
   TimeOffDecisionContextDTO,
-  TimeOffDayParts,
+  TimeOffDayParts, TimeOffOverlapChoice,
 } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { timeOffRequestMapper } from "@/api/modules/timeOff/timeOffRequests/mappers";
 import { employeeTimeOffBalanceMapper } from "@/api/modules/timeOff/employeeTimeOffBalances/mappers/employeeTimeOffBalanceMapper";
 import { UpdateResponse } from "@/api/models/misc";
-import type { TimeOffDecisionContext, TimeOffRequest } from "@/models/timeOff";
+import type { TimeOffDecisionContext, TimeOffRequest, TimeOffRequestListFilters, TimeOffRequestPage, } from "@/models/timeOff";
 
 export class HrisApiTimeOffRequestsClient {
   private readonly REQUESTS_PATH = "/time-off/requests";
@@ -37,6 +37,7 @@ export class HrisApiTimeOffRequestsClient {
     startDate: string,
     endDate: string,
     parts: TimeOffDayParts = {},
+    onOverlap?: TimeOffOverlapChoice,
   ): Promise<TimeOffRequestDurationDTO> {
     // The halves ride only when there are some: absent is a whole day on the server too.
     const qs = new URLSearchParams({
@@ -45,6 +46,9 @@ export class HrisApiTimeOffRequestsClient {
       endDate,
       ...(parts.startPart ? { startPart: parts.startPart } : {}),
       ...(parts.endPart ? { endPart: parts.endPart } : {}),
+      ...(parts.fromHour !== undefined ? { fromHour: String(parts.fromHour) } : {}),
+      ...(parts.toHour !== undefined ? { toHour: String(parts.toHour) } : {}),
+      ...(onOverlap ? { onOverlap } : {}),
     }).toString();
     return hrisApiClient.get<TimeOffRequestDurationDTO>(`${this.REQUESTS_PATH}/duration?${qs}`);
   }
@@ -57,9 +61,10 @@ export class HrisApiTimeOffRequestsClient {
   public async listOverlaps(
     userId: string,
     startDate: string,
-    endDate: string
+    endDate: string,
+    department = false
   ): Promise<TimeOffOverlapDTO[]> {
-    const qs = new URLSearchParams({ userId, startDate, endDate }).toString();
+    const qs = new URLSearchParams({ userId, startDate, endDate, ...(department ? { department: "true" } : {}) }).toString();
     return hrisApiClient.get<TimeOffOverlapDTO[]>(`${this.OVERLAPS_PATH}?${qs}`);
   }
 
@@ -91,15 +96,30 @@ export class HrisApiTimeOffRequestsClient {
       chain: dto.chain ?? null,
       // Absent from an older backend: the cautious word, "Ask to cancel".
       cancelNeedsApproval: dto.cancelNeedsApproval ?? true,
-      nextBalance: dto.nextBalance ? employeeTimeOffBalanceMapper.mapEmployeeTimeOffBalanceDTO(dto.nextBalance) : null,
+      laterBalances: (dto.laterBalances ?? []).map((b) => employeeTimeOffBalanceMapper.mapEmployeeTimeOffBalanceDTO(b)),
       shortBalance: dto.shortBalance ?? false,
       privateLeave: dto.privateLeave ?? false,
       settingsChangedSince: dto.settingsChangedSince ?? [],
       certificateRequired: dto.certificateRequired ?? false,
+      canEditApproved: dto.canEditApproved ?? false,
+      canRequestApprovals: dto.canRequestApprovals ?? false,
     };
   }
 
-  /** What is waiting for my decision — deliberately personal, not a company-wide list. */
+  /** Everybody's requests, as far as the reader may see people's leave. */
+  public async listCompany(filters: TimeOffRequestListFilters, page: number): Promise<TimeOffRequestPage> {
+    const qs = new URLSearchParams({ page: String(page) });
+    if (filters.status) qs.set("status", filters.status);
+    if (filters.policyId) qs.set("policyId", filters.policyId);
+    if (filters.q) qs.set("q", filters.q);
+    const dto = await hrisApiClient.get<TimeOffRequestPageDTO>(`${this.REQUESTS_PATH}?${qs}`);
+    return {
+      rows: dto.rows.map((row) => ({ request: timeOffRequestMapper.mapTimeOffRequestDTO(row.request), person: row.person })),
+      hasMore: dto.hasMore,
+    };
+  }
+
+  /** What is waiting for my decision: personal, not the company's list. */
   public async listAwaitingMe(): Promise<TimeOffRequest[]> {
     const dtos = await hrisApiClient.get<TimeOffRequestDTO[]>(
       `${this.REQUESTS_PATH}/awaiting-me`

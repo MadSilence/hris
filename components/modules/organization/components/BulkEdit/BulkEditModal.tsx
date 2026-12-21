@@ -9,6 +9,7 @@ import { NodRing } from "@/components/desact/nod";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import {
   Dialog,
+  DialogCancel,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -324,9 +325,9 @@ export default function BulkEditModal({ isOpen, onClose, target, count, fields, 
               </>
             ) : (
               <>
-                <Button type="button" variant="ghost" onClick={discard.requestClose} disabled={busy}>
+                <DialogCancel variant="ghost" onClick={discard.requestClose} disabled={busy}>
                   {tCommon("actions.cancel")}
-                </Button>
+                </DialogCancel>
                 <Button type="button" onClick={onApply} disabled={busy}>
                   {bulkEdit.isPending
                     ? t("bulkEdit.applying")

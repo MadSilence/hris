@@ -33,7 +33,7 @@ import {
 } from "@/components/modules/home/components/WidgetCard";
 import type { HomeWidgetProps } from "./catalogue";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
-import { hasHalf } from "@/components/modules/timeOff/lib/dayParts";
+import { hasPart } from "@/components/modules/timeOff/lib/dayParts";
 import { useLeaveRequestHref } from "@/components/modules/timeOff/lib/useLeaveRequestHref";
 
 const HOLDING = new Set(["APPROVED", "PENDING", "CANCELLATION_PENDING"]);
@@ -61,7 +61,7 @@ const useRequestDays = () => {
   const dates = useShortDates();
   const spanText = useLeaveSpanText();
   return (request: TimeOffRequest) =>
-    hasHalf(spanOf(request))
+    hasPart(spanOf(request))
       ? spanText(spanOf(request), { weekday: request.startDate === request.endDate, hideYear: true })
       : request.startDate === request.endDate
         ? dates.date(request.startDate, { weekday: true, hideYear: true })

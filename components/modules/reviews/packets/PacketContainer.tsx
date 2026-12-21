@@ -65,7 +65,7 @@ export function PacketContainer({ participantId }: { participantId: string }) {
   return (
     <div className="flex w-full max-w-4xl flex-col gap-6 pb-16">
       <div className="flex flex-wrap items-center gap-3">
-        <SettingsPageHeader title={isSubject ? t("packet.yourReview") : p.subject.name} backHref={isSubject ? "/reviews/me" : undefined}
+        <SettingsPageHeader title={isSubject ? t("packet.yourReview") : p.subject.name} backHref={isSubject ? "/reviews/me" : "/reviews"}
           className="min-w-0 flex-1" />
         <PacketStatusBadge status={p.status} />
         {p.canShare && (

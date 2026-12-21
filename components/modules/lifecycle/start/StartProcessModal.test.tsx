@@ -24,6 +24,15 @@ jest.mock("@/components/hooks/useUser/useUser", () => ({
       : undefined,
   }),
 }));
+// End employment is its own window, tested on its own: here it only says it is open and saves.
+jest.mock("@/components/modules/organization/modules/profile/components/Employment/EndEmploymentWindow", () => ({
+  EndEmploymentWindow: ({ open, onCloseAction, onSavedAction }: { open: boolean; onCloseAction: () => void; onSavedAction?: () => void }) =>
+    open ? (
+      <div role="dialog" aria-label="End employment">
+        <button type="button" onClick={() => { onCloseAction(); onSavedAction?.(); }}>Save</button>
+      </div>
+    ) : null,
+}));
 // The directory search is not under test: each menu offers one person. What it was asked to search is kept.
 type MenuProps = {
   trigger: React.ReactElement;
@@ -85,7 +94,7 @@ const healthy = () => preview({ tasks: preview().tasks.slice(0, 1) });
 beforeEach(() => {
   jest.clearAllMocks();
   (useLifecycleTemplates as jest.Mock).mockReturnValue({
-    data: [{ id: "t1", type: "ONBOARDING", name: "Standard onboarding", description: null, taskCount: 2, archivedAt: null, updatedAt: "", hasProblems: true, dayOffsets: [] }],
+    data: [{ id: "t1", type: "ONBOARDING", name: "Onboarding essentials", description: null, taskCount: 2, archivedAt: null, updatedAt: "", hasProblems: true, dayOffsets: [] }],
     isLoading: false,
   });
   (previewStartAction as jest.Mock).mockResolvedValue({ status: ActionStatus.SUCCESS, data: preview() });
@@ -204,13 +213,21 @@ describe("StartProcessModal", () => {
     expect(screen.getByLabelText(/Start date/)).toBeInTheDocument();
   });
 
-  it("sends somebody with no termination to End employment on their profile, already open", async () => {
+  it("asks for the last day in End employment over the window, then starts the offboarding by itself", async () => {
     (previewStartAction as jest.Mock).mockResolvedValue({
       status: ActionStatus.ERROR, code: "LC00050", errorMessage: "End this person's employment before starting an offboarding.",
     });
     render(<StartProcessModal open type="OFFBOARDING" userId="p1" onCloseAction={jest.fn()} />);
-    fireEvent.click(await screen.findByRole("button", { name: "End employment" }));
-    expect(push).toHaveBeenCalledWith("/organization/people/p1/personal?action=end-employment");
+    await waitFor(() => expect(previewStartAction).toHaveBeenCalled());
+    expect(screen.queryByText(/Last day/)).not.toBeInTheDocument();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Start offboarding" }));
+    expect(startProcessAction).not.toHaveBeenCalled();
+    fireEvent.click(within(screen.getByRole("dialog", { name: "End employment", hidden: true })).getByRole("button", { name: "Save", hidden: true }));
+
+    await waitFor(() => expect(startProcessAction).toHaveBeenCalledTimes(1));
+    expect(sent()).toMatchObject({ type: "OFFBOARDING", templateId: "t1", lastDay: null });
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/processes/proc1"));
   });
 
   it("says why nothing can start and offers only Cancel", async () => {

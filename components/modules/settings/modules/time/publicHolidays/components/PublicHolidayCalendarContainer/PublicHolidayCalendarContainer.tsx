@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { PublicHolidayCalendarDetailsComponent } from "../PublicHolidayCalendarDetailsComponent";
@@ -10,16 +10,20 @@ import { usePublicHolidays } from "../../hooks/usePublicHolidays";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { AccessDenied } from "@/components/auth/AccessDenied";
 import { ForbiddenError } from "@/components/clients/exceptions";
+import type { PublicHolidayCalendar } from "@/models/publicHolidays/calendar";
 
-const CURRENT_YEAR = new Date().getFullYear();
+/** A year that has days: a calendar filled only for next year would otherwise open empty on this one and look broken. */
+const defaultYear = (calendar: PublicHolidayCalendar): number => {
+  const currentYear = new Date().getFullYear();
+  return calendar.years.length > 0 && !calendar.years.includes(currentYear) ? calendar.years[0] : currentYear;
+};
 
 export default function PublicHolidayCalendarContainer() {
   const t = useTranslations("timeOff");
   const params = useParams();
   const calendarId = params.id as string;
 
-  const [year, setYear] = useState(CURRENT_YEAR);
-  const [yearPicked, setYearPicked] = useState(false);
+  const [picked, setPicked] = useState<number | null>(null);
 
   const {
     data: calendar,
@@ -27,24 +31,13 @@ export default function PublicHolidayCalendarContainer() {
     error: calendarError,
   } = usePublicHolidayCalendar({ calendarId });
 
-  /**
-   * Land on a year that actually has days. A calendar filled only for next year would otherwise
-   * open empty on the current one and look broken.
-   */
-  useEffect(() => {
-    if (yearPicked || !calendar) return;
-
-    setYearPicked(true);
-    if (calendar.years.length > 0 && !calendar.years.includes(CURRENT_YEAR)) {
-      setYear(calendar.years[0]);
-    }
-  }, [calendar, yearPicked]);
+  const year = picked ?? (calendar ? defaultYear(calendar) : new Date().getFullYear());
 
   const {
     data: holidays,
     isLoading: isHolidaysLoading,
     error: holidaysError,
-  } = usePublicHolidays({ calendarId, year });
+  } = usePublicHolidays({ calendarId, year, enabled: Boolean(calendar) });
 
   // Rendered here, not thrown: `error.tsx` loses the coded message across the RSC boundary and
   // replaces the whole page. A failure stays in the region that failed.
@@ -61,7 +54,7 @@ export default function PublicHolidayCalendarContainer() {
       calendar={calendar}
       holidays={holidays ?? []}
       year={year}
-      onYearChange={setYear}
+      onYearChange={setPicked}
       isHolidaysLoading={isHolidaysLoading}
     />
   );

@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/desact/button";
 import { FieldError } from "@/components/desact/field-error";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
+import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Banner, InlineAlert } from "@/components/desact/alert";
 import { Icon } from "@/components/desact/icon";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/desact/popover";
@@ -197,9 +197,9 @@ export const ChangeOwnerDialog: React.FC<{
         </div>
 
         <DialogFooter>
-          <Button type="button" variant="secondary" disabled={busy} onClick={onCancel}>
+          <DialogCancel disabled={busy} onClick={onCancel}>
             {tCommon("actions.cancel")}
-          </Button>
+          </DialogCancel>
           <Button type="button" loading={busy} onClick={() => (picked ? onConfirm(picked) : setTried(true))}>
             {busy ? t("changeOwner.busy") : t("changeOwner.confirm")}
           </Button>

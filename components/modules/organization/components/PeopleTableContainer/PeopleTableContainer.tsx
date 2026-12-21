@@ -20,9 +20,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/desact/dropdown-menu";
 
-import PeopleTable, { PeopleGrid, PeopleSkeletonRow, type PeopleColumn } from "@/components/modules/organization/components/PeopleTable/PeopleTable";
+import PeopleTable, { PeopleGrid, PeopleSelectableContext, PeopleSkeletonRow, type PeopleColumn } from "@/components/modules/organization/components/PeopleTable/PeopleTable";
 import { PeopleSkillsFilterContext } from "@/components/modules/organization/components/PeopleTable/PeopleCell";
 import { skillsFilterOf, withSkillsColumn } from "@/components/modules/organization/components/PeopleTable/skillsColumn";
+import { isNotInactive, NOT_INACTIVE } from "@/components/modules/publicProfile/lib";
 import { useSkillsFieldId } from "@/components/modules/publicProfile/hooks";
 import { SYSTEM_FIELD_KEYS } from "@/models/user/fieldLabels";
 import {
@@ -44,6 +45,7 @@ import { usePeopleSearchInfinite } from "@/components/modules/organization/hooks
 import { usePeopleSearchCount } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearchCount";
 import { bulkTargetFor, heldCountFor, offersAllMatching, shownSelection } from "./selection";
 import { useLastHeight } from "./useLastHeight";
+import { arrangeColumns, usePeopleColumnsPreference } from "./peopleColumnsPreference";
 import { useUserFields } from "@/components/modules/organization/hooks/useUserFields";
 import { useDraftCount } from "@/components/modules/organization/hooks/useDraftCount";
 import {
@@ -128,6 +130,8 @@ const PeopleTableContainer: React.FC = () => {
   const tCommon = useTranslations("common");
   const tSigning = useTranslations("signing");
   const canRequestDocuments = useCanAccess("PEOPLE.DOCUMENTS", "EDIT");
+  // Picking people, saving a view and choosing columns are for whoever works on the list; a reader gets the plain one.
+  const worksOnPeople = useCanAccess("PEOPLE.PROFILE", "EDIT");
   const tAccess = useTranslations("access");
   const nameLabel = tCommon("fields.personName");
   const pathname = usePathname();
@@ -194,9 +198,29 @@ const PeopleTableContainer: React.FC = () => {
   const groupingOptions = useMemo(() => availableGroupings(fieldsData), [fieldsData]);
 
   const [columns, setColumns] = useState<ColumnItem[]>([]);
+  // The columns as this person arranged them last, from their settings. Nothing is laid out, and the address is
+  // neither read nor written, until they answer: a default laid out first would be written into the address as a link
+  // the moment they arrived, and a link wins over the saved arrangement.
+  const { savedShown, settled: columnsSettled, save: saveShown } = usePeopleColumnsPreference(NAME_COLUMN_ID);
+  const arrangedBySaved = useRef(false);
+  const changeColumns = useCallback(
+    (next: ColumnItem[]) => {
+      arrangedBySaved.current = true;
+      setColumns(next);
+      void saveShown(next.filter((c) => c.checked).map((c) => c.id));
+    },
+    [saveShown],
+  );
 
   useEffect(() => {
-    if (!fieldsData) return;
+    if (!fieldsData || !columnsSettled) return;
+    // The saved arrangement opens the table, unless a link already says which columns to show. Decided here, not in
+    // the updater: React may run an updater twice, and the second run would see the flag already set.
+    if (savedShown && !arrangedBySaved.current && !hasTableState(searchParams)) {
+      arrangedBySaved.current = true;
+      setColumns(arrangeColumns(defaultColumns(visibleFields, nameLabel), savedShown));
+      return;
+    }
     setColumns((prev) => {
       if (!prev.length) return defaultColumns(visibleFields, nameLabel);
       const byId = new Map(visibleFields.map((f) => [f.id, f]));
@@ -207,7 +231,9 @@ const PeopleTableContainer: React.FC = () => {
         .map((f): ColumnItem => ({ id: f.id, label: columnLabel(f, nameLabel), checked: false, group: f.isSystem ? "system" : "other" }));
       return [...kept, ...added];
     });
-  }, [fieldsData, visibleFields, nameLabel]);
+    // `searchParams` is read for the first arrangement only; a later change of the address is not a reason to redo it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fieldsData, columnsSettled, visibleFields, nameLabel, savedShown]);
 
   const visibleColumns = useMemo(() => columns.filter((c) => c.checked), [columns]);
   const skillsFieldId = useSkillsFieldId(filters.length > 0);
@@ -300,8 +326,13 @@ const PeopleTableContainer: React.FC = () => {
   );
 
   const tableDefaults = useMemo<TableStateDefaults>(
-    () => ({ columns: defaultColumns(visibleFields, nameLabel).filter((c) => c.checked).map((c) => c.id), sort: DEFAULT_SORT }),
-    [visibleFields, nameLabel],
+    () => ({
+      columns: (savedShown ? arrangeColumns(defaultColumns(visibleFields, nameLabel), savedShown) : defaultColumns(visibleFields, nameLabel))
+        .filter((c) => c.checked)
+        .map((c) => c.id),
+      sort: DEFAULT_SORT,
+    }),
+    [visibleFields, nameLabel, savedShown],
   );
 
   const changeGrouping = useCallback((next: PeopleGrouping | null) => {
@@ -345,6 +376,16 @@ const PeopleTableContainer: React.FC = () => {
     setActiveView(next.length === 0 ? EVERYONE : null);
   }, []);
 
+  // A skill's list leaves the inactive out; the chip brings them back. Any other status filter is the reader's own.
+  const inactive =
+    skillsFilter && !filters.some((f) => f.field === NOT_INACTIVE.field && !isNotInactive(f))
+      ? {
+          showing: !filters.some(isNotInactive),
+          onChange: (show: boolean) =>
+            changeFilters(show ? filters.filter((f) => !isNotInactive(f)) : [...filters, NOT_INACTIVE]),
+        }
+      : undefined;
+
   const saveView = (name: string) =>
     viewMutations.create.mutate(
       { name, payload: extractPayload(visibleColumns, filters, sort, grouping) },
@@ -376,7 +417,7 @@ const PeopleTableContainer: React.FC = () => {
   const [urlReady, setUrlReady] = useState(false);
   const [linkedView, setLinkedView] = useState<string | null>(null);
   useEffect(() => {
-    if (urlReadRef.current || !fieldsData) return;
+    if (urlReadRef.current || !fieldsData || !columnsSettled) return;
     urlReadRef.current = true;
     setUrlReady(true);
     if (!hasTableState(searchParams)) return;
@@ -386,7 +427,7 @@ const PeopleTableContainer: React.FC = () => {
     setShowDrafts(state.drafts);
     setActiveView(state.view ?? (state.filters.length ? null : EVERYONE));
     setLinkedView(state.view);
-  }, [fieldsData, searchParams, applyConfig, tableDefaults]);
+  }, [fieldsData, columnsSettled, searchParams, applyConfig, tableDefaults]);
 
   // A link names a view by id: it is a pill only for its author; anybody else keeps the link's state and no pill.
   useEffect(() => {
@@ -500,7 +541,7 @@ const PeopleTableContainer: React.FC = () => {
   const failure = listError ?? fieldsError;
   if (failure instanceof ForbiddenError) return <OrganizationNoAccess />;
 
-  const loading = fieldsLoading || (grouping === null ? isLoading : groupsLoading);
+  const loading = fieldsLoading || !columnsSettled || (grouping === null ? isLoading : groupsLoading);
   const empty = !loading && (grouping === null ? items.length === 0 : groups.length === 0);
   const nobodyYet = empty && !qForApi && filters.length === 0 && !showDrafts;
 
@@ -563,7 +604,7 @@ const PeopleTableContainer: React.FC = () => {
           activeId={activeView}
           counts={viewCounts}
           onPick={applyView}
-          onSave={saveView}
+          onSave={worksOnPeople ? saveView : undefined}
           onRename={renameView}
           onDelete={deleteView}
           onReorder={reorderViews}
@@ -616,7 +657,8 @@ const PeopleTableContainer: React.FC = () => {
               query={query}
               onQueryChangeAction={setQuery}
               columns={columns}
-              onColumnsChangeAction={setColumns}
+              onColumnsChangeAction={changeColumns}
+              canChooseColumns={worksOnPeople}
               filters={filters}
               onFiltersChangeAction={changeFilters}
               fields={fieldsData ?? []}
@@ -625,6 +667,7 @@ const PeopleTableContainer: React.FC = () => {
               groupingLoading={fieldsLoading}
               onGroupingChangeAction={changeGrouping}
               drafts={{ count: draftCount?.count ?? 0, showing: showDrafts, onChange: setShowDrafts }}
+              inactive={inactive}
               samples={isDemo ? { hiding: hideSamples, onChange: setHideSamples } : undefined}
             />
           </div>
@@ -634,6 +677,7 @@ const PeopleTableContainer: React.FC = () => {
       {/* Full width between the page's edges and down to its foot. */}
       <div className="-mx-(--page-padding-narrow) -mb-(--page-padding-y) mt-5 flex min-h-0 flex-1 flex-col xl:-mx-(--page-padding)">
         <PeopleSkillsFilterContext.Provider value={skillsFilter}>
+        <PeopleSelectableContext.Provider value={worksOnPeople}>
         {grouping === null ? (
           <PeopleTable
             data={items}
@@ -680,6 +724,7 @@ const PeopleTableContainer: React.FC = () => {
             )}
           </PeopleGrid>
         )}
+        </PeopleSelectableContext.Provider>
         </PeopleSkillsFilterContext.Provider>
       </div>
 

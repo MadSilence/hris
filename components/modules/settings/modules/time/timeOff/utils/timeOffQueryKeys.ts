@@ -1,3 +1,5 @@
+import type { TimeOffRequestListFilters } from "@/models/timeOff";
+
 export const TIME_OFF_QUERY_KEY = "timeOff";
 
 export const getLeaveTypesQueryKey = () => [TIME_OFF_QUERY_KEY, "leaveTypes"];
@@ -79,6 +81,20 @@ export const getTimeOffPolicyEditImpactQueryKey = (policyId: string) => [
   "editImpact",
 ];
 
+export const getTimeOffPolicyArchiveImpactQueryKey = (policyId: string) => [
+  TIME_OFF_QUERY_KEY,
+  "policies",
+  policyId,
+  "archiveImpact",
+];
+
+export const getLeaveTypeArchiveImpactQueryKey = (leaveTypeId: string) => [
+  TIME_OFF_QUERY_KEY,
+  "leaveTypes",
+  leaveTypeId,
+  "archiveImpact",
+];
+
 export const getTimeOffPolicyPlannedChangeQueryKey = (policyId: string) => [
   TIME_OFF_QUERY_KEY,
   "policies",
@@ -157,6 +173,15 @@ export const getTimeOffRequestsByUserQueryKey = (
   // by the prefix above still clears every filtered variant at once.
   filters?.year ?? null,
   filters?.status ?? null,
+];
+
+export const getCompanyTimeOffRequestsQueryKey = (filters: TimeOffRequestListFilters) => [
+  TIME_OFF_QUERY_KEY,
+  "requests",
+  "company",
+  filters.status ?? null,
+  filters.policyId ?? null,
+  filters.q ?? "",
 ];
 
 export const getTimeOffRequestsAwaitingMeQueryKey = () => [

@@ -35,10 +35,11 @@ type Props = {
   picking: boolean;
   onPrevious: () => void;
   onNext: () => void;
-  /** A press on a day: picks or drops it while picking; otherwise a logged day opens and an empty one starts a pick. */
+  /** A press on a day: picks or drops it while picking; otherwise an empty day starts a pick, a logged one waits for the release. */
   onDayDown: (day: AttendanceLogDay, shiftKey: boolean) => void;
-  /** Dragging over a day while a pick is open. */
+  /** Dragging over a day: extends a pick, or starts one from a pressed logged day. */
   onDayEnter: (day: AttendanceLogDay) => void;
+  /** The pointer is released anywhere: ends a drag, or opens a logged day pressed without moving. */
   onDragEnd: () => void;
 };
 

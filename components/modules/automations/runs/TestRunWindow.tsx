@@ -555,7 +555,9 @@ const useOutcomeHint = (definition: AutomationDefinition) => {
         case "WOULD_WAIT":
           return t("test.outcome.wouldWait");
         case "WOULD_SET_INACTIVE":
-          return t("test.outcome.wouldSetInactive");
+          return step.detail
+            ? t("test.outcome.wouldSetInactiveAfter", { date: dates.date(step.detail) })
+            : t("test.outcome.wouldSetInactive");
         case "WOULD_SEND_FOR_SIGNATURE": {
           // "Employment contract — Lena Kowalska signs first, then Marta Nowak. 30 days to sign."
           const days = step.detail != null && step.detail !== "" ? Number(step.detail) : null;
@@ -626,4 +628,6 @@ const PLACEHOLDER_KEYS = {
   leaveDays: true,
   processName: true,
   processType: true,
+  holidayName: true,
+  holidayDate: true,
 } as const;

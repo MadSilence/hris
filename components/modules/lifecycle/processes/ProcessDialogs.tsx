@@ -4,7 +4,7 @@ import * as React from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { useTranslations } from "next-intl";
-import { Dialog, DialogContent, DialogTitle } from "@/components/desact/dialog";
+import { Dialog, DialogCancel, DialogContent, DialogTitle } from "@/components/desact/dialog";
 import { Button } from "@/components/desact/button";
 import { FieldError } from "@/components/desact/field-error";
 import { FormError } from "@/components/feedback/FormError";
@@ -120,7 +120,7 @@ export function ChangePersonDialog({
           </div>
           <FormError message={error} />
           <div className="flex justify-end gap-2 pt-1">
-            <Button type="button" variant="ghost" onClick={onClose} disabled={formik.isSubmitting}>{tCommon("actions.cancel")}</Button>
+            <DialogCancel variant="ghost" onClick={onClose} disabled={formik.isSubmitting}>{tCommon("actions.cancel")}</DialogCancel>
             <Button type="submit" loading={formik.isSubmitting}>{tCommon("actions.save")}</Button>
           </div>
         </form>

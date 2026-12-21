@@ -60,7 +60,8 @@
     "scale": "Days shown",
     "week": "Week",
     "month": "Month",
-    "person": "Person"
+    "person": "Person",
+    "requests": "All requests"
   },
   "export": {
     "exportAria": "Export the calendar",
@@ -114,6 +115,7 @@
   },
   "assign": {
     "quotaPerYear": "{amount} {unit} / year",
+    "quotaPerYearFullWeek": "{amount} {unit} / year for a full working week",
     "pickPolicy": "Pick a policy to assign.",
     "failed": "Failed to assign the policy.",
     "title": "Assign a time-off policy",
@@ -135,7 +137,9 @@
     }
   },
   "views": {
-    "myTeam": "My team"
+    "myTeam": "My team",
+    "offToday": "{count, plural, one {# person off today} other {# people off today}}",
+    "showEveryone": "Show everyone"
   },
   "share": {
     "keeps": "The link opens the calendar as you see it now:",

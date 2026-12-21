@@ -144,7 +144,7 @@ const arrow = (color) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><g stroke="${color}" ${STROKE}><path d="M18.5 12L4.99997 12"/><path d="M13 18C13 18 19 13.5811 19 12C19 10.4188 13 6 13 6"/></g></svg>`;
 
 /**
- * The Document band's sheet (EMAIL-RULES.md "Document", G14 / G16): white, 340 wide, radius 10 at the top, a soft
+ * The Document band's sheet: white, 340 wide, radius 10 at the top, a soft
  * shadow, grey text lines, and at its foot either a dashed "sign here" box in the accent — a pen, no words, so one image
  * serves every language — or a drawn signature beside a green check. Transparent around it, so it stands on any band.
  */

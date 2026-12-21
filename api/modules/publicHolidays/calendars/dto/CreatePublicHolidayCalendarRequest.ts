@@ -11,7 +11,6 @@ export interface CreatePublicHolidayCalendarRequest {
   sourceExternalId: string | null;
   sourceCountryCode: string | null;
   sourceRegionCode: string | null;
-  sourceLocale: string | null;
   weekendSubstitution?: PublicHolidayCalendarWeekendSubstitution;
   autoFillEnabled?: boolean;
 }

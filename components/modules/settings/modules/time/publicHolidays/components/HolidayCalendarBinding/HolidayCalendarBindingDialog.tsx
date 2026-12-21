@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Calendar03Icon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
 import { Icon } from "@/components/desact/icon";
 import {
   Dialog,
+  DialogCancel,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -14,6 +15,9 @@ import {
 } from "@/components/desact/dialog";
 import { Button } from "@/components/desact/button";
 import { FormError } from "@/components/feedback/FormError";
+import { ErrorState } from "@/components/feedback/ErrorState";
+import { RadioGroup, RadioGroupItem } from "@/components/desact/radio-group";
+import { Skeleton } from "@/components/desact/skeleton";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { showSuccess } from "@/lib/errors/errorToast";
 import {
@@ -51,6 +55,8 @@ export const HolidayCalendarBindingDialog: React.FC<Props> = ({
 }) => {
   const t = useTranslations("timeOff");
   const tCommon = useTranslations("common");
+  const keepOwnNames = (people: { name?: string | null }[]) =>
+    people.map((p) => p.name ?? t("binding.dialog.unnamed")).join(", ");
   const calendarList = usePublicHolidayCalendars();
   // An archived calendar takes nobody new; an inactive one may be bound and activated later.
   const calendars = useMemo(
@@ -60,18 +66,11 @@ export const HolidayCalendarBindingDialog: React.FC<Props> = ({
       .sort((a, b) => a.name.localeCompare(b.name)),
     [calendarList.data],
   );
-  const [choice, setChoice] = useState<string>(NONE);
+  // Mounted only while open, so every opening starts from the binding as it is; a refetch keeps the choice.
+  const [choice, setChoice] = useState<string>(current?.calendarId ?? NONE);
   const preview = usePreviewHolidayCalendarBinding();
   const apply = useSetHolidayCalendarBinding();
   const { reset: resetPreview } = preview;
-  const { reset: resetApply } = apply;
-
-  useEffect(() => {
-    if (!isOpen) return;
-    setChoice(current?.calendarId ?? NONE);
-    resetPreview();
-    resetApply();
-  }, [isOpen, current?.calendarId, resetPreview, resetApply]);
 
   const calendarId = choice === NONE ? null : choice;
   // A paused binding (its calendar went away) is repaired by choosing again, even the same one.
@@ -87,14 +86,14 @@ export const HolidayCalendarBindingDialog: React.FC<Props> = ({
     }
     preview.mutate({ kind, refId, calendarId });
   };
-  const onApply = async () => {
-    try {
-      await apply.mutateAsync({ kind, refId, calendarId });
-      showSuccess(calendarId ? t("binding.dialog.set") : t("binding.dialog.removed"));
-      onRequestCloseAction();
-    } catch {
-      // Shown in the dialog, which stays open with the choice made.
-    }
+  // A refusal is shown in the dialog, which stays open with the choice made.
+  const onApply = () => {
+    apply.mutate({ kind, refId, calendarId }, {
+      onSuccess: () => {
+        showSuccess(calendarId ? t("binding.dialog.set") : t("binding.dialog.removed"));
+        onRequestCloseAction();
+      },
+    });
   };
 
   return (
@@ -112,13 +111,27 @@ export const HolidayCalendarBindingDialog: React.FC<Props> = ({
 
         <FormError message={error ? messageForError(error) : null} />
 
-        {preview.data === undefined ? (
-          <div className="max-h-72 space-y-2 overflow-y-auto" role="radiogroup" aria-label={t("binding.dialog.choiceAria")}>
-            {calendars.map((c) => (
-              <Choice key={c.id} label={c.name} selected={choice === c.id} onSelect={() => setChoice(c.id)} />
+        {preview.data === undefined && calendarList.error ? (
+          // Offering only None here would read as "there are no calendars" and let someone unbind by mistake.
+          <ErrorState error={calendarList.error} compact onRetry={() => void calendarList.refetch()} />
+        ) : preview.data === undefined && calendarList.isLoading ? (
+          <div className="space-y-2" aria-busy="true">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <Skeleton key={`binding-choice-skel-${i}`} className="h-11 w-full" />
             ))}
-            <Choice label={tCommon("values.none")} selected={choice === NONE} onSelect={() => setChoice(NONE)} muted />
           </div>
+        ) : preview.data === undefined ? (
+          <RadioGroup
+            value={choice}
+            onValueChange={setChoice}
+            className="max-h-72 gap-2 overflow-y-auto"
+            aria-label={t("binding.dialog.choiceAria")}
+          >
+            {calendars.map((c) => (
+              <Choice key={c.id} value={c.id} label={c.name} selected={choice === c.id} />
+            ))}
+            <Choice value={NONE} label={tCommon("values.none")} selected={choice === NONE} muted />
+          </RadioGroup>
         ) : (
           <div className="space-y-2" data-test="binding-preview">
             {previewLines(preview.data, current?.calendarName ?? null, t).map((line) => (
@@ -126,12 +139,13 @@ export const HolidayCalendarBindingDialog: React.FC<Props> = ({
             ))}
             {preview.data.keepOwnPeople.length > 0 && (
               <p className="m-0 text-hint text-tertiary">
-                {t(
-                  preview.data.keepOwn > preview.data.keepOwnPeople.length
-                    ? "binding.dialog.keepingOwnMore"
-                    : "binding.dialog.keepingOwn",
-                  { names: preview.data.keepOwnPeople.map((p) => p.name ?? t("binding.dialog.unnamed")).join(", ") },
-                )}
+                {/* Names come only for the people the reader may see, so the list can be shorter than the count. */}
+                {preview.data.keepOwn > preview.data.keepOwnPeople.length
+                  ? t("binding.dialog.keepingOwnMore", {
+                      names: keepOwnNames(preview.data.keepOwnPeople),
+                      count: preview.data.keepOwn - preview.data.keepOwnPeople.length,
+                    })
+                  : t("binding.dialog.keepingOwn", { names: keepOwnNames(preview.data.keepOwnPeople) })}
               </p>
             )}
           </div>
@@ -140,10 +154,10 @@ export const HolidayCalendarBindingDialog: React.FC<Props> = ({
         <DialogFooter>
           {preview.data === undefined ? (
             <>
-              <Button type="button" variant="secondary" onClick={onRequestCloseAction} disabled={busy}>
+              <DialogCancel onClick={onRequestCloseAction} disabled={busy}>
                 {tCommon("actions.cancel")}
-              </Button>
-              <Button type="button" onClick={onReview} disabled={busy}>
+              </DialogCancel>
+              <Button type="button" onClick={onReview} disabled={busy || !calendarList.data}>
                 {preview.isPending ? t("binding.dialog.reviewing") : t("binding.dialog.review")}
               </Button>
             </>
@@ -152,7 +166,7 @@ export const HolidayCalendarBindingDialog: React.FC<Props> = ({
               <Button type="button" variant="secondary" onClick={resetPreview} disabled={busy}>
                 {tCommon("actions.back")}
               </Button>
-              <Button type="button" onClick={() => void onApply()} disabled={busy}>
+              <Button type="button" onClick={onApply} disabled={busy}>
                 {apply.isPending ? t("binding.dialog.applying") : tCommon("actions.apply")}
               </Button>
             </>
@@ -163,30 +177,20 @@ export const HolidayCalendarBindingDialog: React.FC<Props> = ({
   );
 };
 
-function Choice({ label, selected, onSelect, muted = false }: {
+function Choice({ value, label, selected, muted = false }: {
+  value: string;
   label: string;
   selected: boolean;
-  onSelect: () => void;
   muted?: boolean;
 }) {
   return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={selected}
-      onClick={onSelect}
-      className={`flex w-full items-center gap-3 rounded-control border p-3 text-left text-body transition-colors ${
+    <label
+      className={`flex w-full cursor-pointer items-center gap-3 rounded-control border p-3 text-left text-body transition-colors ${
         selected ? "border-accent-ring bg-accent-subtle" : "border-divider hover:bg-subtle"
       }`}
     >
-      <span
-        className={`flex h-4 w-4 flex-none items-center justify-center rounded-pill border ${
-          selected ? "border-accent" : "border-field"
-        }`}
-      >
-        {selected && <span className="h-2 w-2 rounded-pill bg-accent" />}
-      </span>
+      <RadioGroupItem value={value} aria-label={label} />
       <span className={muted ? "text-tertiary" : "text-primary"}>{label}</span>
-    </button>
+    </label>
   );
 }

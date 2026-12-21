@@ -18,6 +18,7 @@ export * from "./TimeOffPolicyAssignment";
 export * from "./EmployeeTimeOffBalance";
 export * from "./TimeOffRequest";
 export * from "./TimeOffRequestDuration";
+export * from "./TimeOffRequestPage";
 export * from "./TimeOffOverlap";
 export * from "./TimeOffApproverPreview";
 export * from "./formatDayAmount";

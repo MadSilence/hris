@@ -9,6 +9,7 @@ import { InlineAlert } from "@/components/desact/alert";
 import { Button } from "@/components/desact/button";
 import {
   Dialog,
+  DialogCancel,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -21,7 +22,7 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { chooseDelegateForPersonAction } from "@/components/modules/delegations/actions";
-import { personDelegateQK, usePersonDelegate } from "@/components/modules/delegations/hooks";
+import { personDelegateQK, useOnLeaveNote, usePersonDelegate } from "@/components/modules/delegations/hooks";
 import { UserPickerField, type PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
 import { showSuccess } from "@/lib/errors/errorToast";
 
@@ -47,6 +48,7 @@ export const PersonDelegateDialog: React.FC<Props> = ({ open, userId, firstName,
   const tCommon = useTranslations("common");
   const queryClient = useQueryClient();
   const current = usePersonDelegate(userId, open);
+  const onLeave = useOnLeaveNote(open);
   // Undefined until the Admin touches the field: what is stored shows through.
   const [picked, setPicked] = React.useState<PickedUser | null | undefined>(undefined);
   const [busy, setBusy] = React.useState(false);
@@ -109,6 +111,7 @@ export const PersonDelegateDialog: React.FC<Props> = ({ open, userId, firstName,
                   id="person-delegate"
                   value={value}
                   onChange={setPicked}
+                  noteFor={onLeave}
                   placeholder={t("profile.delegate.lineManager")}
                   disabled={busy}
                 />
@@ -118,7 +121,7 @@ export const PersonDelegateDialog: React.FC<Props> = ({ open, userId, firstName,
           <FormError message={error} />
 
           <DialogFooter>
-            <Button type="button" variant="secondary" onClick={close} disabled={busy}>{tCommon("actions.cancel")}</Button>
+            <DialogCancel onClick={close} disabled={busy}>{tCommon("actions.cancel")}</DialogCancel>
             <Button type="submit" loading={busy} disabled={!data}>{tCommon("actions.save")}</Button>
           </DialogFooter>
         </form>

@@ -37,6 +37,18 @@ describe("layoutForest", () => {
     expect(boxes.get("priya")).toMatchObject({ x: 176, y: 0 });
   });
 
+  it("sweeps the lines into a row of managers and keeps a lone report under its manager straight", () => {
+    const { connectors } = layoutForest({
+      trees: [node("ceo", node("john", leaf("j1")), node("mary", leaf("m1"))), node("solo", node("only", leaf("o1")))],
+      group: [],
+      size: card,
+      collapsed: new Set(["john", "mary", "only"]),
+    });
+    // ceo stands over a 504-wide row: centre 252; john's centre 120.
+    expect(connectors.find((c) => c.to === "john")?.d).toBe("M252 120 Q252 152 220 152 L136 152 Q120 152 120 168 L120 184");
+    expect(connectors.find((c) => c.to === "only")?.d).toMatch(/^M\S+ 120 L\S+ 184$/);
+  });
+
   it("puts a folded branch's people nowhere", () => {
     const { boxes } = layoutForest({
       trees: [node("ceo", node("john", leaf("j1")), node("mary", leaf("m1")))],
@@ -84,6 +96,16 @@ describe("roundedPath", () => {
     expect(roundedPath([[0, 0], [0, 32], [100, 32], [100, 64]])).toBe(
       "M0 0 L0 16 Q0 32 16 32 L84 32 Q100 32 100 48 L100 64",
     );
+  });
+
+  it("leaves the manager in one sweep, with no straight bit first, when the first turn takes the whole stem", () => {
+    expect(roundedPath([[648, 120], [648, 152], [120, 152], [120, 184]], 32)).toBe(
+      "M648 120 Q648 152 616 152 L136 152 Q120 152 120 168 L120 184",
+    );
+  });
+
+  it("draws a card right under its manager as a straight stem", () => {
+    expect(roundedPath([[120, 120], [120, 152], [120, 152], [120, 184]], 32)).toBe("M120 120 L120 184");
   });
 });
 

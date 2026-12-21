@@ -8,8 +8,8 @@ import { Icon } from "@/components/desact/icon";
 
 import { Button } from "@/components/desact/button";
 import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
-import type { TimeOffGrantChoice } from "@/api/modules/timeOff/timeOffPolicies/dto";
-import { AssignGrantField } from "../GrantChoiceField";
+import type { TimeOffGrantChoice, TimeOffLeftoverCarryover } from "@/api/modules/timeOff/timeOffPolicies/dto";
+import { AssignGrantField, AssignMoveField } from "../GrantChoiceField";
 import { PolicyAssignmentWarning } from "./PolicyAssignmentWarning";
 import { AssignPeopleModal } from "@/components/audience/assignment/AssignPeopleModal";
 import { AssignmentHistoryList, HistoryToggle } from "@/components/audience/assignment/history/AssignmentHistory";
@@ -85,6 +85,7 @@ export const PolicyAssignmentsTab: FC<Props> = ({ policyId, policyName, isArchiv
   const canAssign = useCanAccess("PEOPLE.TIME_OFF_POLICIES", "EDIT") && !isArchived;
   const [assignOpen, setAssignOpen] = useState(false);
   const [grant, setGrant] = useState<TimeOffGrantChoice | null>(null);
+  const [move, setMove] = useState<TimeOffLeftoverCarryover | null>(null);
   /** The assignment whose ending is being confirmed. */
   const [ending, setEnding] = useState<TimeOffPolicyAssignment | null>(null);
   const [showEnded, setShowEnded] = useState(false);
@@ -140,6 +141,7 @@ export const PolicyAssignmentsTab: FC<Props> = ({ policyId, policyName, isArchiv
 
   const openAssign = () => {
     setGrant(null);
+    setMove(null);
     setAssignOpen(true);
   };
 
@@ -157,10 +159,11 @@ export const PolicyAssignmentsTab: FC<Props> = ({ policyId, policyName, isArchiv
       renderSelectionWarning={(userIds, effectiveFrom) => (
         <>
           <AssignGrantField policyId={policyId} userIds={userIds} effectiveFrom={effectiveFrom} value={grant} onChange={setGrant} />
+          <AssignMoveField policyId={policyId} userIds={userIds} effectiveFrom={effectiveFrom} value={move} onChange={setMove} />
           <PolicyAssignmentWarning policyId={policyId} userIds={userIds} effectiveFrom={effectiveFrom} />
         </>
       )}
-      requestExtras={{ firstPeriodGrant: grant }}
+      requestExtras={{ firstPeriodGrant: grant, moveLeftover: move }}
       currentHolderIds={active.map((a) => a.userId)}
     />
   );

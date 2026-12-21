@@ -4,7 +4,7 @@ import * as React from "react";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/desact/dialog";
+import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogTitle } from "@/components/desact/dialog";
 import { Button } from "@/components/desact/button";
 import { Label } from "@/components/desact/label";
 import { FieldError } from "@/components/desact/field-error";
@@ -185,7 +185,11 @@ export const EndEmploymentWindow: React.FC<{
                   invalid={Boolean(lastDayError)}
                   disabled={busy}
                 />
-                <FieldError>{lastDayError}</FieldError>
+                {lastDayError ? (
+                  <FieldError>{lastDayError}</FieldError>
+                ) : (
+                  <p className="mt-1.5 text-hint text-tertiary">{t("profile.employment.lastDayHint")}</p>
+                )}
               </div>
               <div className="min-w-0">
                 <Label htmlFor="end-notice" className="mb-2 block">{t("profile.employment.fields.noticeGivenOn")}</Label>
@@ -266,9 +270,9 @@ export const EndEmploymentWindow: React.FC<{
             )}
 
             <div className="mt-9 flex items-center justify-end gap-2">
-              <Button type="button" variant="secondary" onClick={discard.requestClose} disabled={busy}>
+              <DialogCancel onClick={discard.requestClose} disabled={busy}>
                 {tCommon("actions.cancel")}
-              </Button>
+              </DialogCancel>
               <Button type="submit" loading={busy}>{t("profile.employment.endSubmit")}</Button>
             </div>
           </form>

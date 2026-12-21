@@ -2,18 +2,18 @@
 
 import { formatAttributeNumber } from "@/models/attribute/formatAttributeNumber";
 import React from "react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Checkbox } from "@/components/desact/checkbox";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { SampleBadge } from "@/components/modules/demo";
 import { TruncatedText } from "@/components/ui/DataTable";
+import { PersonName, personHref } from "@/components/ui/PersonName";
 import { useDisplayLanguage, useDisplayLocale, useShortDates } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import { AttributeType } from "@/models/attribute/AttributeType";
 import { catalogLabel } from "@/models/attribute/managedCatalogs";
 import { optionValueLabel, parseCheckboxValue } from "@/models/attribute/attributeValue";
-import { isMaskedValue, objectValueSummary } from "@/models/attribute/objectValueSummary";
+import { objectValueSummary } from "@/models/attribute/objectValueSummary";
 import type { PersonRefDTO, RefDTO, UsersSearchItemDTO } from "@/models/user/fields";
 import { formatEmploymentType } from "@/models/user/employmentType";
 import { formatPronouns } from "@/models/user/pronouns";
@@ -26,7 +26,7 @@ import { orderSkillsForCell, type SkillsFilter } from "./skillsColumn";
 /** The Name column — both names in one (there is no Last name column). */
 export const NAME_COLUMN = "sys:first_name";
 
-export const profileHref = (id: string) => `/organization/people/${id}/personal`;
+export const profileHref = personHref;
 
 export const fullName = (row: Pick<UsersSearchItemDTO, "firstName" | "lastName" | "preferredName" | "email">): string =>
   displayName(row) || row.email || "";
@@ -61,7 +61,9 @@ const PersonValue: React.FC<{ value?: PersonRefDTO | null; raw?: unknown }> = ({
     return (
       <span className="flex min-w-0 items-center gap-2">
         <PersonAvatar name={value.name} avatarUrl={value.avatarUrl} size="ref" />
-        <TruncatedText text={value.name} />
+        <PersonName id={value.id} className="min-w-0">
+          <TruncatedText text={value.name} />
+        </PersonName>
       </span>
     );
   }
@@ -98,13 +100,9 @@ export const NameCell: React.FC<{ row: UsersSearchItemDTO }> = ({ row }) => {
   return (
     <span className="flex min-w-0 items-center gap-2.5">
       <PersonAvatar name={name} avatarUrl={row.avatarUrl} size="row" />
-      <Link
-        href={profileHref(row.id)}
-        className="min-w-0 text-body font-medium text-primary no-underline group-hover/row:text-accent-text"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <PersonName id={row.id} className="min-w-0 text-body font-medium text-primary group-hover/row:text-accent-text">
         <TruncatedText text={name} className="block" />
-      </Link>
+      </PersonName>
       {row.isSample ? <SampleBadge className="flex-none" /> : null}
     </span>
   );
@@ -218,7 +216,7 @@ export const PeopleCell: React.FC<{ row: UsersSearchItemDTO; colId: string; meta
 
 /**
  * A custom field's value as words, by its type — a table cell, or anywhere a person's field is shown read-only (a
- * fill-fields task's window). A sensitive value the reader may not see arrives as the mask and is drawn so.
+ * fill-fields task's window). A value the reader may not see is not sent, so it draws as empty.
  */
 export const AttributeValue: React.FC<{ value: unknown; type: string; label: string; decScale?: number | null }> = ({
   value: val,
@@ -226,21 +224,11 @@ export const AttributeValue: React.FC<{ value: unknown; type: string; label: str
   label,
   decScale,
 }) => {
-  const t = useTranslations("organization");
   const tCommon = useTranslations("common");
   const dates = useShortDates();
   const locale = useDisplayLocale();
   const displayLanguage = useDisplayLanguage();
   const date = (iso?: string | null) => (iso ? <Text value={dates.date(iso)} dim /> : null);
-
-  // A sensitive value the reader may not see arrives as the mask: drawn as absent-but-present, muted and labelled.
-  if (isMaskedValue(val) || (type === "SELECT" && isMaskedValue(optionValueLabel(val)))) {
-    return (
-      <span className="truncate text-tertiary" title={t("table.maskedValue")}>
-        {typeof val === "string" ? val : optionValueLabel(val)}
-      </span>
-    );
-  }
 
   switch (type) {
     case "PERSON":

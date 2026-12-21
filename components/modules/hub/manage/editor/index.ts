@@ -1,2 +1,2 @@
-export * from "./PublishPageDialog";
+export * from "./publishRequest";
 export * from "./PageEditorContainer";

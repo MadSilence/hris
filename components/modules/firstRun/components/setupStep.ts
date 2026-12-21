@@ -12,21 +12,9 @@ const SETUP_STEP_CODES: Record<string, SetupStepKey> = {
   FINISHING: "finishing",
 };
 
-/**
- * The fallback, for a backend that sends no `stepCode`: its English `step` (`CompanySetupStep.label()`) read as a
- * code. A step known neither way is shown as it came.
- */
-const SETUP_STEP_SENTENCES: Record<string, SetupStepKey> = {
-  "Getting started": "starting",
-  "Setting your time zone and working week": "localization",
-  "Building your public holiday calendar": "holidays",
-  "Creating your example company": "exampleData",
-  "Almost there": "finishing",
-};
-
 /** The catalogue key of the step, or null when only the server's words can say it. */
 export const setupStepKey = (step: string | null, stepCode: string | null | undefined): SetupStepKey | null => {
   if (stepCode && SETUP_STEP_CODES[stepCode]) return SETUP_STEP_CODES[stepCode];
-  if (!step) return "starting";
-  return SETUP_STEP_SENTENCES[step] ?? null;
+  // A step this screen has no words for yet is shown in the server's words; none at all is the start.
+  return step || stepCode ? null : "starting";
 };

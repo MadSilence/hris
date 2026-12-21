@@ -2,7 +2,7 @@
 status: built
 screen: ai-draft-cards
 owner: Ulia
-updated: 2026-12-11
+updated: 2026-12-20
 ---
 
 # noddo AI — big things drafted from Chat (draft cards)
@@ -77,8 +77,11 @@ None.
   editor →, never Save report. Open in editor opens the report editor over Reports with the drafted report, unsaved —
   Save report there is its first write — and noddo AI open under "Opened from Chat". Back in the chat the card is one
   line, "Opened in the report editor · 14:20", with Open again.
-- **Not built yet:** **Lifecycle templates (LT-01)** wait on the Lifecycle package (`DECISIONS.md` § "Lifecycle processes") — the template
-  editor they open in is not built.
+- **Lifecycle templates (LT-01), built, not yet walked:** the card as drawn, for an offboarding too (Last working day,
+  Before the last day, Last day, After the last day; the type pill in the pending colours). Open in editor creates the
+  template and opens it in the template editor, which saves as it goes; back in the chat the card reads Saved with Open.
+  A task for somebody in IT or HR arrives as a draft task: the person is picked in the editor. Code:
+  `components/modules/assistant/chat/TemplateDraftCard.tsx`.
 - **Differs from the design:** the chat's earlier messages above the divider are its words only — the cards and blocks
   stay in the chat. "On" sits in the card's footer
   beside the turned-on line, not after the name. The card has the kit's shadow, not a hairline. The editor's window

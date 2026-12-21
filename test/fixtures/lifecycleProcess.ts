@@ -35,7 +35,7 @@ export const aProcess = (over: Partial<Process> = {}): Process => ({
   target: { id: "anna", name: "Anna Miller" },
   manager: { id: "peter", name: "Peter Clark" },
   mentor: null,
-  templateName: "Standard onboarding",
+  templateName: "Onboarding essentials",
   templateVersion: 1,
   anchorDate: "2999-01-01",
   anchorDrift: null,
@@ -54,7 +54,7 @@ export const aProcessSummary = (over: Partial<ProcessSummary> = {}): ProcessSumm
   status: "IN_PROGRESS",
   target: { id: "anna", name: "Anna Miller" },
   manager: { id: "peter", name: "Peter Clark" },
-  templateName: "Standard onboarding",
+  templateName: "Onboarding essentials",
   anchorDate: "2026-12-07",
   taskCount: 12,
   openTaskCount: 8,
@@ -71,11 +71,11 @@ export const aProcessSummary = (over: Partial<ProcessSummary> = {}): ProcessSumm
   ...over,
 });
 
-/** The company's Standard onboarding as the Templates tab lists it, used by two running processes. */
+/** The company's Onboarding essentials as the Templates tab lists it, used by two running processes. */
 export const aTemplateSummary = (over: Partial<TemplateSummary> = {}): TemplateSummary => ({
   id: "tpl1",
   type: "ONBOARDING",
-  name: "Standard onboarding",
+  name: "Onboarding essentials",
   description: "The first month for any new teammate.",
   taskCount: 8,
   archivedAt: null,

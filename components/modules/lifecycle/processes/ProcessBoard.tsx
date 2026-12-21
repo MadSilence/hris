@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonName } from "@/components/ui/PersonName";
 import { useTranslations } from "next-intl";
 import { Link01Icon, UserEdit01Icon } from "@hugeicons/core-free-icons";
 import { PersonAvatar } from "@/components/modules/automations/shared/PersonAvatar";
@@ -82,9 +83,9 @@ export function ProcessBoard({
             <>
               <PersonAvatar name={row.person?.name ?? ""} avatarUrl={row.person?.avatarUrl ?? null} size={28} />
               <span className="flex min-w-0 flex-col">
-                <span className={cn("truncate text-body font-medium", row.left ? "text-tertiary" : "text-primary")}>
+                <PersonName id={row.person?.id} className={cn("truncate text-body font-medium", row.left ? "text-tertiary" : "text-primary")}>
                   {row.person?.name ?? t("process.row.nobody")}
-                </span>
+                </PersonName>
                 {sub && <span className="truncate text-hint text-tertiary">{sub}</span>}
               </span>
             </>

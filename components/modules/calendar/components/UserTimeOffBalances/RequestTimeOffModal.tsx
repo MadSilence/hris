@@ -6,8 +6,9 @@ import { useShortDates } from "@/lib/date";
 import { FC, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/desact/dialog";
+import { Dialog, DialogCancel, DialogContent, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Button } from "@/components/desact/button";
+import { Checkbox } from "@/components/desact/checkbox";
 import { Label } from "@/components/desact/label";
 import { Textarea } from "@/components/desact/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
@@ -26,22 +27,26 @@ import { useCompanyData } from "@/components/providers/CompanyDataProvider/Compa
 import { useEditTimeOffRequest } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useEditTimeOffRequest";
 import { useCreateTimeOffRequest } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useCreateTimeOffRequest";
 import { useTimeOffRequestDuration } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffRequestDuration";
+import { useTimeOffRequestsByUser } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffRequestsByUser";
 import { useTimeOffApproverPreview } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffApproverPreview";
-import { TimeOffPolicyCountingMode } from "@/api/modules/timeOff/timeOffPolicies/dto";
-import { asTimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto";
+import { TimeOffPolicyCountingMode, TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto";
+import { asTimeOffDayPart, TimeOffDayPart, TimeOffOverlapChoice, TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { LeaveTypeCategory } from "@/api/modules/timeOff/leaveTypes/dto";
 import type { EmployeeTimeOffBalance, TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
 import { useUserPublicHolidays } from "@/components/modules/calendar/hooks/useUserPublicHolidays";
 import { expandSpanToDays, nonWorkingDayTest } from "@/components/modules/calendar/lib/dateRange";
 import { LeaveBalanceRow, SplitBalanceRow } from "@/components/modules/timeOff/LeaveBalanceRow";
+import { BookedDays } from "@/components/modules/timeOff/BookedDays";
 import { LeaveMonthGrid } from "@/components/modules/timeOff/LeaveMonthGrid";
 import { balanceUnit, lengthOf, unitOf } from "@/components/modules/timeOff/lib/leaveWords";
 import { OptionalMark } from "@/components/ui/RequiredLabel";
 import { DayPartToggle } from "@/components/modules/timeOff/DayPartToggle";
 import {
-  allowsHalfDays,
   hasHalf,
+  hasPart,
+  hoursOf,
   keepDayParts,
+  partsOffer,
   sentDayParts,
   WHOLE_DAYS,
   type DayParts,
@@ -59,17 +64,23 @@ type Props = {
   forName?: string;
   /** "Edit dates" on one's own waiting request: the window filled in with it, saved as an edit. */
   editing?: TimeOffRequest;
+  /** An administrator changing agreed leave: whether to ask the approvers again is theirs to choose. */
+  mayRequestApprovals?: boolean;
   /** A new request filled in ahead — a drafted one opened to change before it is sent. */
-  draft?: { assignmentId: string; startPart?: string; endPart?: string; reason?: string };
+  draft?: { assignmentId: string; startPart?: string; endPart?: string; fromHour?: number; toHour?: number; reason?: string };
   /** The request is filed: whom it went to first, when anyone. */
   onSentAction?: (approverName: string | null) => void;
   onCloseAction: () => void;
 };
 
+const HOLDS_DAYS: readonly string[] = [
+  TimeOffRequestStatus.Pending, TimeOffRequestStatus.Approved, TimeOffRequestStatus.CancellationPending,
+];
+
 /**
  * The request window. The submit button is never disabled — pressing it with nothing picked says so. The count is the
- * server's alone: figures shimmer until it answers, no calendar-day guess. Half days only on a policy that offers
- * them; an edit always sends the halves it shows, as leaving them out makes them whole.
+ * server's alone: figures shimmer until it answers, no calendar-day guess. Parts of a day only on a policy that offers
+ * them; an edit always sends the parts it shows, as leaving them out makes them whole.
  */
 export const RequestTimeOffModal: FC<Props> = ({
   isOpen,
@@ -80,12 +91,13 @@ export const RequestTimeOffModal: FC<Props> = ({
   initialEndDate,
   forName,
   editing,
+  mayRequestApprovals = false,
   draft,
   onSentAction,
   onCloseAction,
 }) => {
   const t = useTranslations("leave");
-  const { format: formatDayAmount } = useDayAmount();
+  const { format: formatDayAmount, args: dayAmountArgs } = useDayAmount();
   const tCalendar = useTranslations("calendar");
   const tCommon = useTranslations("common");
   const formatDisplayDate = useDateFormatter();
@@ -93,10 +105,11 @@ export const RequestTimeOffModal: FC<Props> = ({
   const editMutation = useEditTimeOffRequest();
   const sending = createMutation.isPending || editMutation.isPending;
   const shortDates = useShortDates();
+  const tTimeOff = useTranslations("timeOff");
   const spanText = useLeaveSpanText();
   const { company } = useCompanyData();
   const isNonWorking = useMemo(() => nonWorkingDayTest(company?.workingDays), [company?.workingDays]);
-  const { data: holidayRows } = useUserPublicHolidays({ userId });
+  const { data: holidayRows, error: holidaysError, refetch: refetchHolidays } = useUserPublicHolidays({ userId });
   const holidays = useMemo(
     () => new Map((holidayRows ?? []).flatMap((h) => expandSpanToDays(h.holidayDate, h.endDate).map((d) => [d, h.name] as const))),
     [holidayRows],
@@ -116,10 +129,23 @@ export const RequestTimeOffModal: FC<Props> = ({
     return [...byAssignment.values()].sort((a, c) => isVacation(a) - isVacation(c));
   }, [balances, policyMap]);
 
+  // Types the person has several policies of: the name alone does not tell which balance is meant.
+  const severalOfType = useMemo(() => {
+    const seen = new Map<string, number>();
+    for (const b of selectable) {
+      const type = policyMap.get(b.policyId)?.leaveTypeId;
+      if (type) seen.set(type, (seen.get(type) ?? 0) + 1);
+    }
+    return new Set([...seen].filter(([, count]) => count > 1).map(([type]) => type));
+  }, [selectable, policyMap]);
+  const isOneOfSeveral = (b: EmployeeTimeOffBalance | undefined) =>
+    severalOfType.has((b && policyMap.get(b.policyId)?.leaveTypeId) ?? "");
+
   const [assignmentId, setAssignmentId] = useState(
     editing?.assignmentId ??
       (draft && selectable.some((b) => b.assignmentId === draft.assignmentId) ? draft.assignmentId : undefined) ??
-      selectable[0]?.assignmentId ??
+      // Nobody but the person knows which of several they mean.
+      (isOneOfSeveral(selectable[0]) ? undefined : selectable[0]?.assignmentId) ??
       "",
   );
   const [startDate, setStartDate] = useState(editing?.startDate ?? initialStartDate ?? "");
@@ -135,20 +161,61 @@ export const RequestTimeOffModal: FC<Props> = ({
   const [reason, setReason] = useState(editing?.reason ?? draft?.reason ?? "");
   const [parts, setParts] = useState<DayParts>(() =>
     editing
-      ? { startPart: editing.startPart ?? WHOLE_DAYS.startPart, endPart: editing.endPart ?? WHOLE_DAYS.endPart }
+      ? {
+          startPart: editing.startPart ?? WHOLE_DAYS.startPart,
+          endPart: editing.endPart ?? WHOLE_DAYS.endPart,
+          ...hoursOf(editing),
+        }
       : draft
         ? {
             startPart: asTimeOffDayPart(draft.startPart) ?? WHOLE_DAYS.startPart,
             endPart: asTimeOffDayPart(draft.endPart) ?? WHOLE_DAYS.endPart,
+            ...(asTimeOffDayPart(draft.startPart) === TimeOffDayPart.Hours ? { fromHour: draft.fromHour, toHour: draft.toHour } : {}),
           }
         : WHOLE_DAYS,
+  );
+  const [requestApprovals, setRequestApprovals] = useState(false);
+  const [onOverlap, setOnOverlap] = useState(TimeOffOverlapChoice.TakeOver);
+  const { data: requests } = useTimeOffRequestsByUser({ userId });
+  const taken = useMemo(
+    () =>
+      (requests ?? [])
+        .filter((r) => HOLDS_DAYS.includes(r.status) && r.id !== editing?.id)
+        .map((r) => {
+          const leave = policyMap.get(r.policyId);
+          const leaveName = leave?.name ?? tCalendar("balances.fallbackName");
+          const pending = r.status === TimeOffRequestStatus.Pending;
+          return {
+            ...spanOf(r),
+            color: leave?.color,
+            pending,
+            tip: {
+              title: forName
+                ? t("request.booked.tipFor", { name: forName, leave: leaveName })
+                : t("request.booked.tip", { leave: leaveName }),
+              detail: t("request.booked.tipDetail", {
+                dates: shortDates.range(r.startDate, r.endDate, { weekday: true }),
+                status: pending ? "PENDING" : "APPROVED",
+              }),
+            },
+          };
+        }),
+    [requests, editing?.id, policyMap, forName, t, tCalendar, shortDates],
+  );
+  // The key names the colours on the month: the first approved and the first waiting leave's.
+  const bookedKey = useMemo(
+    () => ({
+      approved: taken.find((b) => !b.pending)?.color ?? (taken.some((b) => !b.pending) ? "gray" : null),
+      pending: taken.find((b) => b.pending)?.color ?? (taken.some((b) => b.pending) ? "gray" : null),
+    }),
+    [taken],
   );
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<{ policy?: string; dates?: string }>({});
   /** Set once the request has been filed and the coverage cap wants the person to know. */
   const [coverageWarning, setCoverageWarning] = useState<string[] | null>(null);
   // The draft as the window opened, so closing asks only when something was changed in it.
-  const draftNow = JSON.stringify({ assignmentId, startDate, endDate, reason, parts });
+  const draftNow = JSON.stringify({ assignmentId, startDate, endDate, reason, parts, requestApprovals });
   const [draftAtOpen] = useState(draftNow);
   const discard = useConfirmDiscard({
     // A filed request that came back with a coverage warning has nothing left to lose.
@@ -171,43 +238,53 @@ export const RequestTimeOffModal: FC<Props> = ({
   const pickedEnd = awaitingEnd ? startDate : endDate;
   const picked = Boolean(startDate && pickedEnd);
   const oneDay = startDate === pickedEnd;
-  // Halves where the policy offers them — and on an edit of a request that already has one, so it can be kept or made
-  // whole; the server judges it by today's rules.
-  const offerHalves = allowsHalfDays(policy?.minRequestUnit) || Boolean(editing && hasHalf(spanOf(editing)));
-  const sent = sentDayParts(offerHalves, oneDay, parts);
-  const { data: durationPreview, isError: countFailed } = useTimeOffRequestDuration(
+  // Parts of a day where the policy offers them — and on an edit of a request that already has one, so it can be kept or
+  // made whole; the server judges it by today's rules.
+  const offered = partsOffer(policy);
+  const offer = editing && hoursOf(editing) ? "hours" : offered === "none" && editing && hasHalf(spanOf(editing)) ? "halves" : offered;
+  const sent = sentDayParts(offer, oneDay, parts);
+  const { data: lastPreview, isError: countFailed, isPlaceholderData: recounting } = useTimeOffRequestDuration(
     assignmentId || undefined,
     startDate,
     pickedEnd,
     sent,
+    // Filed leave is moved, not filed anew: an edit onto booked days is refused when it is saved.
+    editing ? undefined : onOverlap,
   );
+  const durationPreview = recounting ? undefined : lastPreview;
+  const booked = picked ? (lastPreview?.booked ?? []) : [];
   // The server's count, or nothing yet: no client estimate stands in for it.
   const counting = picked && Boolean(selected) && !durationPreview && !countFailed;
   const days = picked ? (durationPreview?.amount ?? 0) : 0;
   const unit = unitOf(policy, durationPreview ? durationPreview.countingMode === TimeOffPolicyCountingMode.WorkingDays : undefined);
   // What a request is checked against: the balance minus what waits for approval. Edited, the request's own
-  // reserve comes back first — it is replaced, not added to.
-  const available = selected
-    ? (selected.availableBalance ?? selected.currentBalance) + (editing?.status === "PENDING" ? editing.requestedAmount : 0)
+  // days come back first, waiting or approved — they are replaced, not added to.
+  const balanceNow = selected
+    ? (selected.availableBalance ?? selected.currentBalance) + (editing?.requestedAmount ?? 0)
     : 0;
-  const after = available - days;
   // A half-day holiday among the picked days costs half a day — the server says which they are. Not
   // said of a request that counts nothing: a second half on such a day is the holiday's whole, and
   // "counts as half a day" would be false.
   const halfDays = picked && days > 0 ? (durationPreview?.halfDayHolidays ?? []) : [];
-  // A range reaching into the next balance period is split by date between the two: each period is charged its
-  // own days and judged on its own balance. The server says what each gives and has; a waiting request being edited
-  // gets its own share back on each side, as it does on one.
-  const periodRows = (picked ? (durationPreview?.periods ?? []) : []).map((p, i) => {
-    const own = editing?.status === "PENDING"
-      ? i === 0
-        ? editing.requestedAmount - (editing.nextPeriodAmount ?? 0)
-        : (editing.nextPeriodAmount ?? 0)
-      : 0;
+  // Each balance period the range falls in is charged its own days and judged on its own balance. The server says what
+  // each gives and has; a request being edited gets its own share back on every one.
+  const ownShare = (balanceId: string | null) => {
+    if (!editing || !balanceId) return 0;
+    const later = editing.laterParts ?? [];
+    return balanceId === editing.balanceId
+      ? later.reduce((rest, part) => rest - part.amount, editing.requestedAmount)
+      : (later.find((part) => part.balanceId === balanceId)?.amount ?? 0);
+  };
+  const periodRows = (picked ? (durationPreview?.periods ?? []) : []).map((p) => {
+    const own = ownShare(p.balanceId);
     const periodAfter = p.available + own - p.amount;
     return { ...p, after: periodAfter, short: !unlimited && p.amount > 0 && periodAfter < 0 };
   });
-  const short = periodRows.length === 2
+  // Inside the period on show the row reads as it always does; over several, or in the next one, it names the period.
+  const namesPeriod = periodRows.length > 1 || (periodRows.length === 1 && periodRows[0].periodStart !== selected?.periodStart);
+  const available = !namesPeriod && periodRows.length === 1 ? periodRows[0].after + days : balanceNow;
+  const after = available - days;
+  const short = periodRows.length > 0
     ? periodRows.some((p) => p.short)
     : !unlimited && days > 0 && after < 0;
 
@@ -269,8 +346,9 @@ export const RequestTimeOffModal: FC<Props> = ({
           endDate: pickedEnd,
           ...sent,
           reason: reason.trim() || null,
+          ...(mayRequestApprovals ? { requestApprovals } : {}),
         });
-        showSuccess(t("request.datesChanged"));
+        showSuccess(requestApprovals ? t("request.datesChangedAsked") : t("request.datesChanged"));
         onCloseAction();
       } catch (e) {
         setError(e instanceof Error ? e.message : t("request.failed"));
@@ -284,6 +362,7 @@ export const RequestTimeOffModal: FC<Props> = ({
         endDate: pickedEnd,
         ...sent,
         reason: reason.trim() || null,
+        onOverlap,
       });
       onSentAction?.(firstApprover?.name ?? null);
       // A policy set to WARN lets the request through and tells the person the days are thin.
@@ -358,12 +437,12 @@ export const RequestTimeOffModal: FC<Props> = ({
         />
       );
     }
-    if (periodRows.length === 2) {
+    if (namesPeriod) {
       return (
         <SplitBalanceRow
           change={lengthOf(t, days, unit, "−")}
           current={periodRows[0]}
-          next={periodRows[1]}
+          later={periodRows.slice(1)}
           unit={unit}
           noLimit={unlimited ? t("noLimit") : undefined}
         />
@@ -373,7 +452,7 @@ export const RequestTimeOffModal: FC<Props> = ({
     return (
       <LeaveBalanceRow
         change={lengthOf(t, days, unit, "−")}
-        note={hasHalf(sentSpan) ? spanText(sentSpan, { weekday: oneDay }) : undefined}
+        note={hasPart(sentSpan) ? spanText(sentSpan, { weekday: oneDay }) : undefined}
         noLimit={unlimited ? t("noLimit") : undefined}
         short={short}
         value={formatDayAmount(after)}
@@ -389,6 +468,7 @@ export const RequestTimeOffModal: FC<Props> = ({
         <DialogContent
           aria-describedby={undefined}
           frame="simple"
+          className="sm:max-w-[840px]"
           onOpenAutoFocus={(e) => {
             e.preventDefault();
             (e.currentTarget as HTMLElement | null)?.focus();
@@ -411,7 +491,59 @@ export const RequestTimeOffModal: FC<Props> = ({
           </DialogHeader>
 
           <form noValidate className="grid" onSubmit={(e) => { e.preventDefault(); void handleSubmit(); }}>
-            <div className="mt-5">
+            <div className="mt-5 grid grid-cols-1 gap-y-5 sm:grid-cols-[392px_1px_minmax(0,1fr)] sm:gap-x-4">
+            <div className="min-w-0">
+              <LeaveMonthGrid
+                year={cursor.year}
+                month={cursor.month}
+                range={shownRange}
+                preview={awaitingEnd && Boolean(hovered && startDate && hovered > startDate)}
+                holidays={holidays}
+                isNonWorking={isNonWorking}
+                booked={taken}
+                lockBooked
+                markHolidays
+                frameless
+                onStep={step}
+                onDayClick={sending ? undefined : pickDay}
+                onDayHover={awaitingEnd ? setHovered : undefined}
+                sixRows
+              />
+              {holidaysError ? (
+                <InlineAlert
+                  tone="declined"
+                  className="mt-2"
+                  action={
+                    <Button type="button" variant="secondary" size="sm" onClick={() => void refetchHolidays()}>
+                      {tCommon("actions.retry")}
+                    </Button>
+                  }
+                >
+                  {tTimeOff("publicHolidays.holidaysFailed")}
+                </InlineAlert>
+              ) : null}
+              {bookedKey.approved || bookedKey.pending ? (
+                <p className="mx-1 mt-3 flex items-center gap-4 text-hint text-tertiary">
+                  {bookedKey.approved ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <PolicyMarker color={bookedKey.approved} size="sm" className="size-3" />
+                      {t("request.booked.key")}
+                    </span>
+                  ) : null}
+                  {bookedKey.pending ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <PolicyMarker color={bookedKey.pending} size="sm" pending className="size-3" />
+                      {t("request.booked.keyPending")}
+                    </span>
+                  ) : null}
+                </p>
+              ) : null}
+              <FieldError>{fieldErrors.dates}</FieldError>
+            </div>
+
+            <span aria-hidden className="hidden bg-divider sm:block" />
+
+            <div className="min-w-0">
               {editing ? (
                 <p className="flex h-9 items-center gap-2 text-body font-medium text-primary">
                   <PolicyMarker color={policy?.color} />
@@ -425,6 +557,11 @@ export const RequestTimeOffModal: FC<Props> = ({
                     value: b.assignmentId,
                     label: p?.name ?? tCalendar("balances.fallbackName"),
                     icon: <PolicyMarker color={p?.color} />,
+                    hint: isOneOfSeveral(b) && !p?.unlimitedQuota
+                      ? t("request.leftOnPolicy", {
+                          amount: tTimeOff(p?.unit === TimeOffPolicyUnit.Hours ? "amount.hours" : "amount.days", dayAmountArgs(b.availableBalance)),
+                        })
+                      : undefined,
                   };
                 })}
                 value={assignmentId || null}
@@ -439,31 +576,26 @@ export const RequestTimeOffModal: FC<Props> = ({
               />
               )}
               <FieldError>{fieldErrors.policy}</FieldError>
-            </div>
 
-            <div className="mt-4">
-              <LeaveMonthGrid
-                year={cursor.year}
-                month={cursor.month}
-                range={shownRange}
-                preview={awaitingEnd && Boolean(hovered && startDate && hovered > startDate)}
-                holidays={holidays}
-                isNonWorking={isNonWorking}
-                onStep={step}
-                onDayClick={sending ? undefined : pickDay}
-                onDayHover={awaitingEnd ? setHovered : undefined}
-                sixRows
-              />
-              <FieldError>{fieldErrors.dates}</FieldError>
-            </div>
-
-            {offerHalves && startDate ? (
+            {offer !== "none" && startDate ? (
               <div className="mt-3">
-                <DayPartToggle oneDay={oneDay} parts={sent} onChange={setParts} disabled={sending} />
+                <DayPartToggle oneDay={oneDay} offer={offer} parts={sent} onChange={setParts} disabled={sending} />
               </div>
             ) : null}
 
             <div className="mt-3">{balanceRow}</div>
+            {booked.length > 0 ? (
+              <div className="mt-3 flex flex-col gap-3">
+                <BookedDays
+                  booked={booked}
+                  filed={lastPreview?.filed ?? []}
+                  policyName={policy?.name ?? tCalendar("balances.fallbackName")}
+                  choice={onOverlap}
+                  onChoiceAction={(choice) => { setOnOverlap(choice); setError(null); }}
+                  disabled={sending}
+                />
+              </div>
+            ) : null}
             {halfDays.length > 0 ? (
               <InlineAlert tone="pending" icon={InformationCircleIcon} className="mt-2">
                 {t("request.halfDayHoliday", {
@@ -491,14 +623,27 @@ export const RequestTimeOffModal: FC<Props> = ({
                 value={reason}
                 onChange={(e) => setReason(e.currentTarget.value)}
                 onKeyDown={(e) => {
-                  // Enter alone is a new line in the note.
-                  if (e.key !== "Enter" || !(e.metaKey || e.ctrlKey)) return;
+                  // Shift+Enter is a new line; an Enter that picks a word in an input method is neither.
+                  if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
                   e.preventDefault();
                   void handleSubmit();
                 }}
                 rows={2}
                 disabled={sending}
               />
+            </div>
+
+            {mayRequestApprovals ? (
+              <label className="mt-4 flex items-center gap-2 text-body text-primary">
+                <Checkbox
+                  checked={requestApprovals}
+                  onCheckedChange={(next) => setRequestApprovals(next === true)}
+                  disabled={sending}
+                />
+                {t("request.requestApprovals")}
+              </label>
+            ) : null}
+            </div>
             </div>
 
             {error ? <FormError message={error} className="mt-4" /> : null}
@@ -517,7 +662,7 @@ export const RequestTimeOffModal: FC<Props> = ({
 
             <div className="mt-6 flex items-center justify-end gap-2">
               {/* Who decides: the first, and "+N"; no line when nobody resolves. */}
-              {firstApprover && !coverageWarning && (
+              {firstApprover && !coverageWarning && (!mayRequestApprovals || requestApprovals) && (
                 <p className="mr-auto flex min-w-0 items-center gap-2 text-label font-normal text-secondary">
                   <Avatar className="size-5">
                     {firstApprover.avatarUrl ? <AvatarImage src={firstApprover.avatarUrl} alt="" /> : null}
@@ -536,9 +681,9 @@ export const RequestTimeOffModal: FC<Props> = ({
                 <Button type="button" onClick={onCloseAction}>{tCalendar("request.gotIt")}</Button>
               ) : (
                 <>
-                  <Button type="button" variant="ghost" onClick={discard.requestClose} disabled={sending}>
+                  <DialogCancel variant="ghost" onClick={discard.requestClose} disabled={sending}>
                     {tCommon("actions.cancel")}
-                  </Button>
+                  </DialogCancel>
                   <Button type="submit" loading={sending}>
                     {editing
                       ? sending

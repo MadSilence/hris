@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { cn } from "@/lib/cn";
 import { TruncatedText } from "@/components/ui/DataTable";
+import { personHref } from "@/components/ui/PersonName";
 
 export interface UserChipProps {
   id?: string | null;
@@ -50,24 +51,24 @@ export default function UserChip({
         <AvatarFallback name={name || [firstName, lastName].filter(Boolean).join(" ") || email}>{initials}</AvatarFallback>
       </Avatar>
       {/* Cut with … only when there is no room, and then whole in a light tooltip. */}
-      <TruncatedText text={name} className="text-body font-medium text-primary" />
+      <TruncatedText
+        text={name}
+        className="text-body font-medium text-primary transition-colors duration-(--duration-hover) group-hover/chip:text-accent-text group-focus-visible/chip:text-accent-text"
+      />
     </>
   );
 
-  // The hover pill reaches past each side via `::before`: negative margins in a shrinking flex item
-  // cut names short even with room.
-  const base = "relative isolate inline-flex max-w-full items-center gap-2 py-1";
-  const pill =
-    "before:pointer-events-none before:absolute before:inset-y-0 before:-inset-x-1.5 before:-z-10 before:rounded-control before:transition-colors before:content-['']";
+  const base = "group/chip inline-flex max-w-full items-center gap-2 py-1";
 
   if (!id) {
     return <span className={cn(base, className)}>{inner}</span>;
   }
 
+  // Like every person's name: on hover only the name takes the accent's text shade, the avatar stays as it is.
   return (
     <Link
-      href={`/organization/people/${id}/personal`}
-      className={cn(base, pill, "no-underline hover:before:bg-card hover:before:shadow-card", className)}
+      href={personHref(id)}
+      className={cn(base, "no-underline focus-visible:outline-none", className)}
       onClick={(e) => e.stopPropagation()}
     >
       {inner}

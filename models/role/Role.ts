@@ -7,6 +7,8 @@ export type Role = {
   isDefault: boolean;
   // The mandatory Admin role: cannot be renamed, archived or deleted; its rights stay editable.
   isAdmin: boolean;
+  // The mandatory Manager role: held by whoever has reports, given and taken by the reporting line, never by hand.
+  isManager: boolean;
   // Soft-disabled: keeps its assignments but grants nothing until restored.
   archived: boolean;
   archivedAt?: string | null;

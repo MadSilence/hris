@@ -162,8 +162,7 @@ request is already taken off what is left, so the strip has no right-hand words)
 (AQ-12). Also not drawn and left as today: Assign policy's dialog, cancelling approved leave (a reason, in ⋯).
 Not shown for want of data: who adjusted a balance ("Adjusted by {Name}" — the ledger carries an id only).
 
-*2026-11-23, the answers of 20 Nov* (`hris/design/handoffs/2026-11-20-answers-from-design/specs/profile-time-off-answers`,
-the build `(claude)/HISTORY.md` § "Time Off"; the owner's U5, U7). Not yet looked at in a browser.
+*2026-11-23, the answers of 20 Nov* (the build `(claude)/HISTORY.md` § "Time Off"; the owner's U5, U7). Not yet looked at in a browser.
 
 - **AQ16a–d — actions inside the request in full** (`timeOff/LeaveRequestDialog`): own waiting — "Cancel request" (red
   text, left, Q31) · "Edit dates" (the request window filled in, saved as an edit); own approved leave ahead — "Ask to

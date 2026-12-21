@@ -1,11 +1,13 @@
 "use client";
 
+import { PersonName } from "@/components/ui/PersonName";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Cancel01Icon, CloudUploadIcon, FileImportIcon, HourglassIcon, Upload01Icon } from "@hugeicons/core-free-icons";
 
 import { Button } from "@/components/desact/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
+import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
+import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { Icon } from "@/components/desact/icon";
 import { Label } from "@/components/desact/label";
 import { FieldError } from "@/components/desact/field-error";
@@ -69,11 +71,11 @@ export function RequestBoxes({
               {task.requestedBy?.name && (
                 <span className="inline-flex items-center gap-1.5">
                   <PersonAvatar name={task.requestedBy.name} size={20} className="size-4" />
-                  {t("requests.box.askedBy", { name: task.requestedBy.name })}
+                  <PersonName id={task.requestedBy.id}>{t("requests.box.askedBy", { name: task.requestedBy.name })}</PersonName>
                 </span>
               )}
               {task.assignee && task.subject.id !== task.assignee.id && task.subject.name && (
-                <span>{task.subject.name}</span>
+                <PersonName id={task.subject.id} name={task.subject.name} />
               )}
               {task.dueDate && (
                 <span className="inline-flex items-center gap-1 font-medium text-status-pending-text">
@@ -150,8 +152,13 @@ function UploadForRequestDialog({
 
   const asker = task.requestedBy?.name?.trim().split(/\s+/)[0] ?? null;
 
+  // Uploading is an act, not a save: leaving with a file picked only offers to discard it.
+  const dirty = file !== null || date !== "";
+  const discard = useConfirmDiscard({ dirty, busy, onClose: onCloseAction });
+
   return (
-    <Dialog open onOpenChange={(next) => !next && onCloseAction()}>
+    <>
+    <Dialog open onOpenChange={(next) => !next && discard.requestClose()}>
       <DialogContent size="lg">
         <DialogHeader>
           <DialogTitle>{tOrg("documents.upload.title")}</DialogTitle>
@@ -244,9 +251,9 @@ function UploadForRequestDialog({
           </div>
           <FormError message={error} />
           <DialogFooter>
-            <Button type="button" variant="secondary" onClick={onCloseAction}>
+            <DialogCancel onClick={discard.requestClose}>
               {t("requests.cancel")}
-            </Button>
+            </DialogCancel>
             <Button type="submit" loading={busy}>
               <Icon icon={Upload01Icon} size="sm" />
               {t("requests.upload.submit")}
@@ -255,5 +262,7 @@ function UploadForRequestDialog({
         </form>
       </DialogContent>
     </Dialog>
+    <ConfirmCancelModal {...discard.confirmProps} />
+    </>
   );
 }

@@ -8,7 +8,7 @@ updated: 2026-12-10
 # Organization › Org chart
 
 Added 10 Dec 2026 — approved by Ulia (every board below has a green "Done" on the board "noddo · People", page "Org chart — for review").
-Replaces the current `components/modules/organization/orgChart/*` look and behaviour (framed box, always-open right panel, drag always on). What changes, item by item: `FIXES-org-chart.md`.
+Replaces the current `components/modules/organization/orgChart/*` look and behaviour (framed box, always-open right panel, drag always on). What changes, item by item: the designers' org chart fixes of 10 Dec.
 
 ## What it is for
 Anyone in the company opens it to see who reports to whom, find themselves and a colleague, and read a person's place (department, team, manager, reports, location, start date). People who may edit reporting lines change a manager from the person's card, or reorganise several lines at once in Edit mode. The same canvas also shows departments and teams as trees.
@@ -149,7 +149,7 @@ The package's tasks and questions are in `design/handoffs/2026-12-10-reports/` (
 - **Download** offers **Image (PNG)** only for now — a picture of what the reader sees. PDF later.
 - **Add person** shows only to people who may add a person (not in OC21, view only).
 - **Start date** and **Location** rows are left out when the reader may not see that field.
-- Corrections to the "now" in `FIXES-org-chart.md` (design/handoffs/2026-12-10-org-chart/): the chart API already returns the office — only the start date is new; the unit trees already carry the lead and counts; the Automations zoom card has radius 10 and 10 % steps, and Automations has no tool rail or minimap — the zoom card, tool rail and minimap are **new components** here, not reuse.
+- Corrections to the "now" in the org chart fixes of 10 Dec: the chart API already returns the office — only the start date is new; the unit trees already carry the lead and counts; the Automations zoom card has radius 10 and 10 % steps, and Automations has no tool rail or minimap — the zoom card, tool rail and minimap are **new components** here, not reuse.
 
 ---
 

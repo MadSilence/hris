@@ -28,6 +28,8 @@ describe("the stub's scenarios", () => {
     ["Make a flow that welcomes new joiners", "flow", "draft_automation"],
     ["Make a welcome survey for new joiners", "form", "draft_form"],
     ["Сделай анкету для новичков", "form", "draft_form"],
+    ["Make an onboarding template for engineers", "template", "draft_lifecycle_template"],
+    ["Сделай шаблон онбординга для инженеров", "template", "draft_lifecycle_template"],
   ])("“%s” plays %s", (question, name, tool) => {
     const scenario = SCENARIOS.find((s) => s.matches(question.toLowerCase()));
     expect(scenario?.name).toBe(name);

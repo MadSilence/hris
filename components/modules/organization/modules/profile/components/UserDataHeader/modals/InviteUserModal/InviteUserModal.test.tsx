@@ -4,8 +4,13 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { InviteUserModal } from "./InviteUserModal";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { inviteUserAction } from "@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions";
+import { showActionError, showSuccess } from "@/lib/errors/errorToast";
 
 jest.mock("@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions");
+jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({
+  useCurrentUser: () => ({ user: { email: "me@acme.com" } }),
+}));
+jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn(), showActionError: jest.fn() }));
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -20,6 +25,8 @@ const renderModal = (props: Partial<React.ComponentProps<typeof InviteUserModal>
       open
       userId="u1"
       fullName="Ada Lovelace"
+      firstName="Ada"
+      pronouns="SHE"
       email={null}
       onCloseAction={onClose}
       onInvitedAction={onInvited}
@@ -31,30 +38,57 @@ const renderModal = (props: Partial<React.ComponentProps<typeof InviteUserModal>
 
 describe("InviteUserModal", () => {
   it("stays an invitation while it closes, though the caller already knows the person is invited", () => {
-    const props = { open: true, userId: "u1", fullName: "Ada Lovelace", email: "ada@example.com",
+    const props = { open: true, userId: "u1", fullName: "Ada Lovelace", firstName: "Ada", email: "ada@example.com",
       onCloseAction: jest.fn(), onInvitedAction: jest.fn() };
     const { rerender } = render(<InviteUserModal {...props} isResend={false} />);
 
     rerender(<InviteUserModal {...props} isResend />);
 
-    expect(screen.getByRole("heading", { name: "Invite" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Invite Ada" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Resend invitation" })).not.toBeInTheDocument();
   });
 
-  it("asks for an address when the person has none, instead of refusing", async () => {
+  it("asks for the work email when the person has none, in the login's words", async () => {
     renderModal();
 
-    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    expect(screen.getByText("Ada has no work email yet. Add it and we’ll send her the invite.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Work email")).toHaveAttribute("placeholder", "name@acme.com");
+    fireEvent.click(screen.getByRole("button", { name: "Send invite" }));
+    expect(await screen.findByText("Enter your email.")).toBeInTheDocument();
 
-    expect(await screen.findByText("Enter an email address to send the invitation to.")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Work email"), { target: { value: "ada@acme" } });
+    expect(screen.queryByText("Enter your email.")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Send invite" }));
+    expect(await screen.findByText("Enter a valid email, like anna@company.com.")).toBeInTheDocument();
     expect(inviteUserAction).not.toHaveBeenCalled();
+  });
+
+  it("names the address on record and what happens next, with no field and no ✕", () => {
+    renderModal({ email: "ada@example.com", pronouns: null });
+
+    expect(screen.queryByLabelText("Work email")).not.toBeInTheDocument();
+    expect(screen.getByText("ada@example.com")).toBeInTheDocument();
+    expect(screen.getByText(/They set their password and log in; their profile stops being a draft\./)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Close" })).not.toBeInTheDocument();
+  });
+
+  it("says the invite went out, and keeps the dialog open when it did not", async () => {
+    const { onClose } = renderModal({ email: "ada@example.com" });
+    fireEvent.click(screen.getByRole("button", { name: "Send invite" }));
+    await waitFor(() => expect(showSuccess).toHaveBeenCalledWith("Invite sent to Ada"));
+    expect(onClose).toHaveBeenCalled();
+
+    jest.clearAllMocks();
+    (inviteUserAction as jest.Mock).mockResolvedValue({ status: ActionStatus.ERROR, errorMessage: "Down" });
+    fireEvent.click(screen.getByRole("button", { name: "Send invite" }));
+    await waitFor(() => expect(showActionError).toHaveBeenCalled());
   });
 
   it("sends now with the address typed into it", async () => {
     const { onClose, onInvited } = renderModal();
 
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "ada@example.com" } });
-    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    fireEvent.change(screen.getByLabelText("Work email"), { target: { value: "ada@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send invite" }));
 
     await waitFor(() =>
       expect(inviteUserAction).toHaveBeenCalledWith({ userId: "u1", email: "ada@example.com", sendOn: null }),
@@ -68,7 +102,7 @@ describe("InviteUserModal", () => {
     (inviteUserAction as jest.Mock).mockResolvedValue({ status: ActionStatus.SUCCESS, data: state });
     const { onInvited } = renderModal({ email: "ada@example.com" });
 
-    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    fireEvent.click(screen.getByRole("button", { name: "Send invite" }));
 
     await waitFor(() => expect(onInvited).toHaveBeenCalledWith(state));
   });
@@ -76,7 +110,7 @@ describe("InviteUserModal", () => {
   it("does not resend the address already on record", async () => {
     renderModal({ email: "ada@example.com" });
 
-    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    fireEvent.click(screen.getByRole("button", { name: "Send invite" }));
 
     await waitFor(() =>
       expect(inviteUserAction).toHaveBeenCalledWith({ userId: "u1", email: null, sendOn: null }),

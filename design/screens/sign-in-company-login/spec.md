@@ -94,7 +94,7 @@ None blocking. Backend points for C10 (lifetime, single use, link bound to the b
 - Not seen in a browser.
 
 ## Built from sign-in-company-login-no-lock (U2 — 2026-11-23)
-*`hris/design/handoffs/2026-11-20-answers-from-design/specs/sign-in-company-login-no-lock`, the build
+*the designers' answers of 20 Nov, the build
 `(claude)/HISTORY.md` § "Signing in". Code: `components/modules/auth/components/LoginContainer` (test C9-3r). Not
 walked yet.*
 - **C9-3r:** when the login's 401 carries `offerPasswordReset` (the 3rd wrong password in a row for the address), the

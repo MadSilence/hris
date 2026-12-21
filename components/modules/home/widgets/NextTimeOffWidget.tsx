@@ -32,7 +32,7 @@ const MAX_TYPE_NAME = 24;
 const daysBetween = (from: string, to: string) =>
   Math.round((new Date(`${to}T12:00:00Z`).getTime() - new Date(`${from}T12:00:00Z`).getTime()) / 86_400_000);
 
-type Next = { kind: "LEAVE" | "HOLIDAY"; start: string; end: string; name: string | null; amount: number | null; href: string };
+type Next = { kind: "LEAVE" | "HOLIDAY"; start: string; end: string; name: string | null; amount: number | null; inHours?: boolean; href: string };
 
 /** The calendar leaf in the Small widget's top right: the month over the day. */
 const CalendarLeaf: React.FC<{ date: string }> = ({ date }) => {
@@ -73,10 +73,18 @@ export const NextTimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) 
       </WidgetCard>
     );
   }
-  if (requests.error) {
+  // Without the holidays the countdown would name a later day as the next one off.
+  if (requests.error || holidays.error) {
     return (
       <WidgetCard title={title} size={size}>
-        <WidgetError size={size} message={t("card.couldNotLoad", { thing: "timeOff" })} onRetry={() => void requests.refetch()} />
+        <WidgetError
+          size={size}
+          message={t("card.couldNotLoad", { thing: "timeOff" })}
+          onRetry={() => {
+            if (requests.error) void requests.refetch();
+            if (holidays.error) void holidays.refetch();
+          }}
+        />
       </WidgetCard>
     );
   }
@@ -93,6 +101,7 @@ export const NextTimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) 
         // The leave type's name, never the policy's: "days to your vacation".
         name: policyMap.get(r.policyId)?.name ?? policyMap.get(r.policyId)?.leaveTypeName ?? null,
         amount: r.requestedAmount,
+        inHours: r.unit === "HOURS",
         href: leaveHref(r.id),
       })),
     ...(holidays.data ?? [])
@@ -177,7 +186,7 @@ export const NextTimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) 
     >
       <p className="flex items-center gap-1.5 text-label leading-5 font-normal text-secondary">
         <Icon icon={Calendar03Icon} size="sm" className="size-3.5 text-tertiary" />
-        {amount !== null ? t("nextTimeOff.span", { dates: span, days: tTimeOff("amount.days", dayAmountArgs(amount)) }) : span}
+        {amount !== null ? t("nextTimeOff.span", { dates: span, days: tTimeOff(next.inHours ? "amount.hours" : "amount.days", dayAmountArgs(amount)) }) : span}
       </p>
       <Link href={next.href} tabIndex={preview ? -1 : undefined} className="mt-auto block min-w-0">
         {countdown}

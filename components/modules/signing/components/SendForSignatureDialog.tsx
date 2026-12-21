@@ -15,7 +15,7 @@ import {
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { Button } from "@/components/desact/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
+import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
@@ -23,6 +23,7 @@ import { FieldError } from "@/components/desact/field-error";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/desact/popover";
 import { FormError } from "@/components/feedback/FormError";
 import { HighlightedLabel } from "@/components/ui/Combobox";
+import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { useSegmentResolve } from "@/components/audience/hooks/useSegmentResolve";
 import { useDebouncedValue } from "@/components/modules/organization/modules/profile/hooks/useDebouncedValue/useDebouncedValue";
 import { emptySegment, type UserRefDTO } from "@/models/segment/Segment";
@@ -37,6 +38,10 @@ import { sendForSignatureAction } from "../actions";
 type Draft =
   | { id: string; kind: "user"; userId: string; name: string; sub: string | null; avatarUrl?: string | null }
   | { id: string; kind: "guest"; guestName: string; guestEmail: string };
+
+/** Who signs, in which box: what the dirty check compares, not the ids the drafts are given. */
+const stepsShape = (steps: Draft[][]) =>
+  JSON.stringify(steps.map((step) => step.map((d) => (d.kind === "user" ? d.userId : `${d.guestName}<${d.guestEmail}>`))));
 
 const newId = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Math.random()));
 
@@ -109,6 +114,7 @@ export function SendForSignatureDialog({
   const [formError, setFormError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
   const dragged = React.useRef<{ step: number; id: string } | null>(null);
+  const [opened] = React.useState(() => ({ title, steps: stepsShape(steps) }));
 
   const add = (step: number, draft: Draft) =>
     setSteps((current) => {
@@ -206,8 +212,13 @@ export function SendForSignatureDialog({
     />
   );
 
+  // Sending is an act, not a save: leaving with the signers or the title changed only offers to discard it.
+  const dirty = title !== opened.title || stepsShape(steps) !== opened.steps;
+  const discard = useConfirmDiscard({ dirty, busy, onClose: onCloseAction });
+
   return (
-    <Dialog open={open} onOpenChange={(next) => !next && onCloseAction()}>
+    <>
+    <Dialog open={open} onOpenChange={(next) => !next && discard.requestClose()}>
       <DialogContent className="gap-5 sm:max-w-[680px]" onOpenAutoFocus={(e) => e.preventDefault()}>
         <DialogHeader>
           <div className="flex items-start gap-3 pr-8">
@@ -326,9 +337,9 @@ export function SendForSignatureDialog({
               <span>{t("send.hint")}</span>
             </p>
             <div className="flex gap-2">
-              <Button type="button" variant="secondary" onClick={onCloseAction}>
+              <DialogCancel onClick={discard.requestClose}>
                 {t("send.cancel")}
-              </Button>
+              </DialogCancel>
               <Button type="submit" loading={busy}>
                 {t("send.send")}
               </Button>
@@ -337,6 +348,8 @@ export function SendForSignatureDialog({
         </form>
       </DialogContent>
     </Dialog>
+    <ConfirmCancelModal {...discard.confirmProps} />
+    </>
   );
 }
 

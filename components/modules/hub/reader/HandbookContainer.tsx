@@ -16,8 +16,20 @@ import type { HandbookSection } from "@/models/hub";
 import { createHubSectionAction } from "../actions";
 import { unwrapHub, useHandbook, useInvalidateHub } from "../hooks";
 import { nextFreeColor } from "../manage/pages";
-import { HUB_COLORS, HubSearchBox, HubLoadError, HubPage, HubState, HubTitle, hubIcon, IconTile, LoadingBlock, TruncatedTitle, useCompanyName } from "../shared";
-import { useNewPage } from "./HubHomeContainer";
+import {
+  HUB_COLORS,
+  HubSearchBox,
+  HubLoadError,
+  HubPage,
+  HubState,
+  HubTitle,
+  hubIcon,
+  IconTile,
+  LoadingBlock,
+  TruncatedTitle,
+  useCompanyName,
+} from "../shared";
+import { useNewPage } from "./useNewPage";
 import BackLink from "@/components/layout/BackLink";
 
 /** A section's first pages: those waiting for the reader first, then the editor's order. */
@@ -27,23 +39,32 @@ export const orderSectionPages = <T extends { waiting: boolean }>(pages: T[]): T
 ];
 
 /** One section: its header, three pages and "{n} more" that opens in place; for who manages the hub, its drafts and New page. */
-const SectionCardView: React.FC<{ section: HandbookSection; manage: boolean; onNewPage: (sectionId: string) => void }> = ({
-  section,
-  manage,
-  onNewPage,
-}) => {
+const SectionCardView: React.FC<{
+  section: HandbookSection;
+  manage: boolean;
+  onNewPage: (sectionId: string) => void;
+}> = ({ section, manage, onNewPage }) => {
   const t = useTranslations("hub");
   const [open, setOpen] = React.useState(false);
   const pages = orderSectionPages(section.pages);
   const shown = open ? pages : pages.slice(0, 3);
   const waits = section.toAgree > 0;
   return (
-    <section id={`section-${section.id}`} className="flex scroll-mt-6 flex-col gap-1 rounded-panel bg-subtle p-4">
+    <section
+      id={`section-${section.id}`}
+      className="flex scroll-mt-6 flex-col gap-1 rounded-panel bg-subtle p-4"
+    >
       <SectionHead icon={hubIcon(section.icon)} color={section.color} dot={waits}>
         <h2 className="line-clamp-2 text-card-title text-primary">{section.name}</h2>
         <span className="text-hint text-tertiary">
-          {pages.length === 0 && manage ? t("manage.pages.emptyTitle") : t("handbook.pages", { count: section.pageCount })}
-          {waits && <span className="font-medium text-accent">{t("handbook.toAgreeSuffix", { count: section.toAgree })}</span>}
+          {pages.length === 0 && manage
+            ? t("manage.pages.emptyTitle")
+            : t("handbook.pages", { count: section.pageCount })}
+          {waits && (
+            <span className="font-medium text-accent">
+              {t("handbook.toAgreeSuffix", { count: section.toAgree })}
+            </span>
+          )}
         </span>
       </SectionHead>
       <ul className="mt-1.5 flex flex-col gap-1">
@@ -54,9 +75,17 @@ const SectionCardView: React.FC<{ section: HandbookSection; manage: boolean; onN
               className="flex h-8 items-center gap-2 rounded-control px-1.5 text-body text-primary no-underline hover:bg-card"
             >
               <Icon icon={hubIcon(page.icon)} size="sm" className="shrink-0 text-disabled" />
-              <TruncatedTitle title={page.title || t("manage.untitled")} className="min-w-0 flex-1" />
+              <TruncatedTitle
+                title={page.title || t("manage.untitled")}
+                className="min-w-0 flex-1"
+              />
               {page.draft && <StatusBadge status="draft" label={t("manage.pageStatus.DRAFT")} />}
-              {page.waiting && <span aria-label={t("handbook.waits")} className="size-1.5 shrink-0 rounded-pill bg-accent" />}
+              {page.waiting && (
+                <span
+                  aria-label={t("handbook.waits")}
+                  className="size-1.5 shrink-0 rounded-pill bg-accent"
+                />
+              )}
             </Link>
           </li>
         ))}
@@ -67,7 +96,12 @@ const SectionCardView: React.FC<{ section: HandbookSection; manage: boolean; onN
         )}
       </ul>
       {pages.length > 3 && (
-        <Button type="button" variant="link" className="mt-1 w-fit" onClick={() => setOpen((o) => !o)}>
+        <Button
+          type="button"
+          variant="link"
+          className="mt-1 w-fit"
+          onClick={() => setOpen((o) => !o)}
+        >
           {open ? t("handbook.showLess") : t("handbook.more", { count: pages.length - 3 })}
         </Button>
       )}
@@ -76,12 +110,12 @@ const SectionCardView: React.FC<{ section: HandbookSection; manage: boolean; onN
 };
 
 /** A card's header: the section's tile, then its name and count, over a hairline. */
-const SectionHead: React.FC<{ icon: Parameters<typeof IconTile>[0]["icon"]; color: string | null; dot?: boolean; children: React.ReactNode }> = ({
-  icon,
-  color,
-  dot,
-  children,
-}) => (
+const SectionHead: React.FC<{
+  icon: Parameters<typeof IconTile>[0]["icon"];
+  color: string | null;
+  dot?: boolean;
+  children: React.ReactNode;
+}> = ({ icon, color, dot, children }) => (
   <div className="flex items-center gap-3 border-b border-divider pb-3">
     <IconTile icon={icon} color={color} size={36} dot={dot} />
     <div className="flex min-w-0 flex-1 flex-col gap-0.5">{children}</div>
@@ -119,7 +153,10 @@ const NewSectionCard: React.FC<{
   const [name, setName] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   // The next free tag colour — never gray, which disappears on the Mist cards.
-  const color = nextFreeColor(usedColors, HUB_COLORS.filter((c) => c !== "gray"));
+  const color = nextFreeColor(
+    usedColors,
+    HUB_COLORS.filter((c) => c !== "gray"),
+  );
 
   const save = async (): Promise<string | null> => {
     const trimmed = name.trim();
@@ -129,7 +166,9 @@ const NewSectionCard: React.FC<{
     }
     setBusy(true);
     try {
-      const created = unwrapHub(await createHubSectionAction({ name: trimmed, icon: "book", color, audience: null }));
+      const created = unwrapHub(
+        await createHubSectionAction({ name: trimmed, icon: "book", color, audience: null }),
+      );
       await invalidate();
       setName("");
       onDone();
@@ -196,10 +235,20 @@ export const HandbookContainer: React.FC = () => {
   const t = useTranslations("hub");
   const company = useCompanyName();
   const handbook = useHandbook();
-  const canEdit = useCanAccess("HUB.CONTENT", "EDIT");
-  const newPage = useNewPage();
+  const canEdit = useCanAccess("HUB.HANDBOOK", "EDIT");
   const [making, setMaking] = React.useState(false);
+  const newPage = useNewPage(() => setMaking(true));
   const data = handbook.data;
+
+  // A page started where the hub has no section lands here asking for the section first, in its own card.
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("newSection") !== "1") return;
+    setMaking(true);
+    url.searchParams.delete("newSection");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  }, []);
 
   // `#section-{id}` scrolls to the section once the grid is there.
   React.useEffect(() => {
@@ -229,14 +278,25 @@ export const HandbookContainer: React.FC = () => {
             <Button type="button" variant="secondary" glyph="add" onClick={() => setMaking(true)}>
               {t("manage.pages.newSection")}
             </Button>
-            <Button type="button" glyph="add" loading={newPage.busy} onClick={() => void newPage.create()}>
+            <Button
+              type="button"
+              glyph="add"
+              loading={newPage.busy}
+              onClick={() => void newPage.create()}
+            >
               {t("manage.newPage")}
             </Button>
-            {newPage.dialog}
           </div>
         )}
       </div>
-      {!empty && <HubSearchBox compact className="mt-6 max-w-[400px]" placeholder={t("search.handbookPlaceholder")} pagesOnly />}
+      {!empty && (
+        <HubSearchBox
+          compact
+          className="mt-6 max-w-[400px]"
+          placeholder={t("search.handbookPlaceholder")}
+          pagesOnly
+        />
+      )}
       <div className={cn("flex flex-1 flex-col", empty ? "mt-10" : "mt-6")}>
         {handbook.isLoading ? (
           <LoadingBlock
@@ -249,7 +309,11 @@ export const HandbookContainer: React.FC = () => {
             }
           />
         ) : handbook.isError || !data ? (
-          <HubLoadError error={handbook.error} title={t("handbook.error")} onRetry={() => void handbook.refetch()} />
+          <HubLoadError
+            error={handbook.error}
+            title={t("handbook.error")}
+            onRetry={() => void handbook.refetch()}
+          />
         ) : empty ? (
           // Who manages the hub has the making buttons in the header; employees get none.
           <HubState
@@ -260,8 +324,13 @@ export const HandbookContainer: React.FC = () => {
             line={canEdit ? t("handbook.emptyManageLine") : t("handbook.emptyLine")}
             action={
               canEdit ? (
-                <Button type="button" glyph="add" onClick={() => setMaking(true)}>
-                  {t("manage.pages.newSection")}
+                <Button
+                  type="button"
+                  glyph="add"
+                  loading={newPage.busy}
+                  onClick={() => void newPage.create()}
+                >
+                  {t("handbook.addPage")}
                 </Button>
               ) : undefined
             }

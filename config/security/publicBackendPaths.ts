@@ -36,6 +36,8 @@ export const PUBLIC_BACKEND_PREFIX_PATHS = [
   "/auth/invite/",
   // The joiner's link page: somebody with no account, holding a link. Same reason.
   "/public/preboarding/",
+  // A form sent to somebody without an account: the emailed link's token is the credential.
+  "/public/form-link/",
   // A published report snapshot: whoever holds the link, signed in or not. The token is the credential,
   // and a session belonging to whoever is signed in on this browser has nothing to do with it.
   "/public/reports/",

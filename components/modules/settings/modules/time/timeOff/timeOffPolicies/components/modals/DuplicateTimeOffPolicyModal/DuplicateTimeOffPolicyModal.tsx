@@ -5,7 +5,7 @@ import { FC, FormEvent, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/feedback/FormError";
 import { FieldError } from "@/components/desact/field-error";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
+import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
@@ -84,9 +84,9 @@ export const DuplicateTimeOffPolicyModal: FC<DuplicateTimeOffPolicyModalProps> =
           </div>
 
           <DialogFooter className="mt-8">
-            <Button type="button" variant="secondary" disabled={isLoading} onClick={onCancelAction}>
+            <DialogCancel disabled={isLoading} onClick={onCancelAction}>
               {tCommon("actions.cancel")}
-            </Button>
+            </DialogCancel>
             <Button
               type="submit"
               disabled={isLoading}

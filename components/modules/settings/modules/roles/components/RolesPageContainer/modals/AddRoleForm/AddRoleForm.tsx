@@ -6,7 +6,7 @@ import * as yup from "yup";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/desact/button";
-import { DialogFooter } from "@/components/desact/dialog";
+import { DialogCancel, DialogFooter } from "@/components/desact/dialog";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
 import { Textarea } from "@/components/desact/textarea";
@@ -266,14 +266,14 @@ export const AddRoleForm: FC<AddRoleFormProps> = ({
       </div>
 
       <DialogFooter className="mt-8">
-        <Button
+        <DialogCancel
           type="button"
           variant="secondary"
           disabled={isLoading}
           onClick={onCancelAction}
         >
           {tCommon("actions.cancel")}
-        </Button>
+        </DialogCancel>
 
         <Button type="submit" disabled={isLoading}>
           {formik.values.useTemplate ? tCommon("actions.preview") : tCommon("actions.create")}

@@ -2,6 +2,7 @@ import * as React from "react";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import PeopleTableContainer from "./PeopleTableContainer";
+import { peopleBySkillHref } from "@/components/modules/publicProfile/lib";
 import type { FieldDTO } from "@/models/user/fields";
 import type { PeopleView } from "@/models/peopleView";
 import { partialMock } from "@/test/types";
@@ -18,6 +19,15 @@ jest.mock("@/components/auth/PermissionGate", () => ({
   PermissionGate: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 jest.mock("@/lib/feedback/explainToast", () => ({ explain: jest.fn() }));
+jest.mock("@/components/modules/firstRun/actions", () => ({ updateUserSettingsAction: jest.fn() }));
+jest.mock("@/components/modules/firstRun/hooks", () => ({ USER_SETTINGS_QK: ["USER_SETTINGS"], useUserSettings: jest.fn() }));
+let savedShown: string[] | null = null;
+let settled = true;
+const saveShown = jest.fn();
+jest.mock("./peopleColumnsPreference", () => ({
+  ...jest.requireActual("./peopleColumnsPreference"),
+  usePeopleColumnsPreference: () => ({ savedShown, settled, save: saveShown }),
+}));
 
 const field = (id: string, label: string): FieldDTO =>
   partialMock<FieldDTO>({ id, key: id, label, isSystem: true, configurable: true, viewScopes: ["COMPANY"], sortable: true });
@@ -30,12 +40,13 @@ const fields: FieldDTO[] = [
   field("sys:status", "Status"),
   field("sys:email", "Email"),
   field("sys:two_step", "Two-step login"),
+  field("attr:skills", "Skills"),
 ];
 jest.mock("@/components/modules/organization/hooks/useUserFields", () => ({
   useUserFields: () => ({ data: fields, isLoading: false, error: null }),
 }));
 jest.mock("@/components/modules/organization/hooks/useDraftCount", () => ({ useDraftCount: () => ({ data: { count: 0 } }) }));
-jest.mock("@/components/modules/publicProfile/hooks", () => ({ useSkillsFieldId: () => null }));
+jest.mock("@/components/modules/publicProfile/hooks", () => ({ useSkillsFieldId: () => "attr:skills" }));
 jest.mock("@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearchInfinite", () => ({
   usePeopleSearchInfinite: () => ({ items: [], isLoading: false, error: null, refetch: jest.fn(), fetchNextPage: jest.fn() }),
 }));
@@ -71,7 +82,13 @@ jest.mock("@/components/modules/organization/components/PeopleTable/PeopleGroupe
 }));
 
 type ViewsDouble = { activeId: string | null; onPick: (id: string) => void; onSave: (name: string) => void };
-type TopbarDouble = { grouping: string | null; filters: unknown[]; onGroupingChangeAction: (g: string | null) => void };
+type TopbarDouble = {
+  onColumnsChangeAction: (next: { id: string; label: string; checked: boolean }[]) => void;
+  grouping: string | null;
+  filters: unknown[];
+  onGroupingChangeAction: (g: string | null) => void;
+  inactive?: { showing: boolean; onChange: (show: boolean) => void };
+};
 // The views row, the toolbar and the table are stand-ins: what is under test is the state between them.
 jest.mock("@/components/ui/SavedViews", () => ({
   ViewsRow: (props: ViewsDouble) => (
@@ -93,6 +110,23 @@ jest.mock("@/components/modules/organization/components/PeopleTopbar/PeopleTopba
       <span data-test="grouping">{props.grouping ?? "flat"}</span>
       <span data-test="filters">{props.filters.length}</span>
       <button type="button" onClick={() => props.onGroupingChangeAction("DEPARTMENT")}>group by department</button>
+      <button
+        type="button"
+        onClick={() =>
+          props.onColumnsChangeAction([
+            { id: "sys:first_name", label: "Name", checked: true },
+            { id: "sys:email", label: "Email", checked: true },
+            { id: "sys:job", label: "Job title", checked: false },
+          ])
+        }
+      >
+        arrange columns
+      </button>
+      {props.inactive ? (
+        <button type="button" aria-pressed={props.inactive.showing} onClick={() => props.inactive?.onChange(!props.inactive.showing)}>
+          Show inactive
+        </button>
+      ) : null}
     </div>
   ),
 }));
@@ -105,6 +139,7 @@ jest.mock("@/components/modules/organization/components/PeopleTable/PeopleTable"
     <span data-test="columns">{props.visibleColumns.map((c) => c.id).join(",")}</span>
   ),
   PeopleSkeletonRow: () => null,
+  PeopleSelectableContext: jest.requireActual("react").createContext(true),
 }));
 jest.mock("@/components/modules/organization/components/PeopleTopbar/components/PeopleExport", () => ({ PeopleExport: () => null }));
 jest.mock("@/components/modules/organization/components/BulkEdit/BulkEditModal", () => ({ __esModule: true, default: () => null }));
@@ -123,6 +158,9 @@ beforeEach(() => {
   search = new URLSearchParams();
   window.history.replaceState(null, "", "/organization/people");
   createView.mockClear();
+  saveShown.mockClear();
+  savedShown = null;
+  settled = true;
 });
 
 describe("PeopleTableContainer — views, grouping and the address", () => {
@@ -177,6 +215,26 @@ describe("PeopleTableContainer — views, grouping and the address", () => {
     expect(screen.getByTestId("columns")).toHaveTextContent(/^sys:first_name,sys:email$/);
   });
 
+  it("opens a skill on those still here, and brings the inactive back on the chip", async () => {
+    search = new URLSearchParams(peopleBySkillHref("attr:skills", "figma").split("?")[1]);
+    await renderPage();
+    const user = userEvent.setup();
+
+    expect(screen.getByTestId("filters")).toHaveTextContent("2");
+    const chip = screen.getByRole("button", { name: "Show inactive" });
+    expect(chip).toHaveAttribute("aria-pressed", "false");
+    await user.click(chip);
+    expect(screen.getByTestId("filters")).toHaveTextContent("1");
+    expect(chip).toHaveAttribute("aria-pressed", "true");
+    await user.click(chip);
+    expect(screen.getByTestId("filters")).toHaveTextContent("2");
+  });
+
+  it("offers no Show inactive without a skill", async () => {
+    await renderPage();
+    expect(screen.queryByRole("button", { name: "Show inactive" })).not.toBeInTheDocument();
+  });
+
   it("opens a link to somebody else's view with its state, no pill, and no grouping the reader may not use", async () => {
     search = new URLSearchParams(`view=v-theirs&group=OFFICE&f=${encodeURIComponent(JSON.stringify(teamView.payload.filters))}`);
     await renderPage();
@@ -184,5 +242,35 @@ describe("PeopleTableContainer — views, grouping and the address", () => {
     expect(screen.getByTestId("active")).toHaveTextContent("none");
     expect(screen.getByTestId("filters")).toHaveTextContent("1");
     expect(screen.getByTestId("grouping")).toHaveTextContent("flat");
+  });
+
+  it("opens with the columns this person arranged, Name first, and keeps a new arrangement in their settings", async () => {
+    savedShown = ["sys:first_name", "sys:email", "sys:team"];
+    await renderPage();
+    expect(screen.getByTestId("columns")).toHaveTextContent(/^sys:first_name,sys:email,sys:team$/);
+
+    await userEvent.setup().click(screen.getByRole("button", { name: "arrange columns" }));
+    expect(saveShown).toHaveBeenCalledWith(["sys:first_name", "sys:email"]);
+    expect(screen.getByTestId("columns")).toHaveTextContent(/^sys:first_name,sys:email$/);
+  });
+
+  it("opens with the saved columns under strict mode, where React may run a state updater twice", async () => {
+    savedShown = ["sys:first_name", "sys:email"];
+    render(
+      <React.StrictMode>
+        <PeopleTableContainer />
+      </React.StrictMode>,
+    );
+    await act(async () => undefined);
+
+    expect(screen.getByTestId("columns")).toHaveTextContent(/^sys:first_name,sys:email$/);
+    expect(window.location.search).toBe("");
+  });
+
+  it("lets a link's columns win over the person's own arrangement", async () => {
+    savedShown = ["sys:first_name", "sys:email"];
+    search = new URLSearchParams("cols=sys:first_name,sys:team");
+    await renderPage();
+    expect(screen.getByTestId("columns")).not.toHaveTextContent("sys:email");
   });
 });

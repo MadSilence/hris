@@ -28,6 +28,8 @@ type Shared = {
   grouping: CompanyCalendarGrouping;
   q?: string;
   filters: FilterDTO[];
+  /** Only the people off that day (ISO), when "off today" is on. */
+  offOn?: string | null;
   from: string;
   to: string;
   /** See the flat board's `requestFor`. */
@@ -93,6 +95,7 @@ const CompanyCalendarGroupSection: FC<SectionProps> = ({
   grouping,
   q,
   filters,
+  offOn = null,
   from,
   to,
   collapsed,
@@ -139,6 +142,7 @@ const CompanyCalendarGroupSection: FC<SectionProps> = ({
     q,
     filters,
     group: { by: grouping, id: group.id },
+    offOn,
     enabled: !collapsed && nearScreen,
   });
 

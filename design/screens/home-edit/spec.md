@@ -125,7 +125,7 @@ Every string in the frames is in `words.md`.
 - **`EditBar`**: the two-line bar on the header band (Colour) or on white (Light).
 
 ## Open questions
-- Q-3 (how the layout with sizes is saved). See `handoffs/2026-11-11-home/QUESTIONS-to-add.md`. It is about storage only; the design does not change. It does not block.
+- Q-3 (how the layout with sizes is saved). Asked in the home round. It is about storage only; the design does not change. It does not block.
 
 ---
 

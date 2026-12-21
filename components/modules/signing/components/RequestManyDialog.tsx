@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
+import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
 import { Textarea } from "@/components/desact/textarea";
@@ -17,6 +17,7 @@ import { useDocumentCategories } from "@/components/modules/organization/modules
 import type { DocumentRequestPayload, DocumentRequestResult } from "@/api/modules/signing/dto";
 import { requestDocumentsAction } from "../actions";
 import { OptionalMark } from "@/components/ui/RequiredLabel";
+import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 
 /** Whom to ask: picked rows, or everyone the People table holds for its filters ("Select all N matching"). */
 export type RequestManyTarget =
@@ -78,6 +79,10 @@ export function RequestManyDialog({
     setResult(r.data);
   };
 
+  // Sending is an act, not a save: leaving with something filled in only offers to discard it. Once sent, nothing is.
+  const dirty = !result && (categoryId !== null || what.trim() !== "" || due !== "" || note.trim() !== "");
+  const discard = useConfirmDiscard({ dirty, busy, onClose: onCloseAction });
+
   if (result) {
     const reasons = new Map<string, number>();
     result.skipped.forEach((s) => reasons.set(s.reason, (reasons.get(s.reason) ?? 0) + 1));
@@ -119,7 +124,8 @@ export function RequestManyDialog({
   }
 
   return (
-    <Dialog open onOpenChange={(next) => !next && onCloseAction()}>
+    <>
+    <Dialog open onOpenChange={(next) => !next && discard.requestClose()}>
       <DialogContent size="md">
         <form
           className="flex flex-col gap-4"
@@ -173,9 +179,9 @@ export function RequestManyDialog({
           <DialogFooter className="items-center sm:justify-between">
             <p className="text-hint text-tertiary">{t("requests.many.hint")}</p>
             <div className="flex gap-2">
-              <Button type="button" variant="secondary" onClick={onCloseAction}>
+              <DialogCancel onClick={discard.requestClose}>
                 {t("requests.cancel")}
-              </Button>
+              </DialogCancel>
               <Button type="submit" loading={busy}>
                 {t("requests.send")}
               </Button>
@@ -184,5 +190,7 @@ export function RequestManyDialog({
         </form>
       </DialogContent>
     </Dialog>
+    <ConfirmCancelModal {...discard.confirmProps} />
+    </>
   );
 }

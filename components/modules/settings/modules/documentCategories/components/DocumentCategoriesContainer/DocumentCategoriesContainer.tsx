@@ -1,6 +1,6 @@
 "use client";
 
-import { FC, FormEvent, useEffect, useState } from "react";
+import { FC, FormEvent, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
@@ -20,6 +20,7 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { RadioGroup, RadioGroupItem } from "@/components/desact/radio-group";
 import {
   Dialog,
+  DialogCancel,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -35,6 +36,7 @@ import {
   useSaveDocumentCategory,
 } from "@/components/modules/settings/modules/documentCategories/hooks/useDocumentCategoryMutations";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
+import { ConfirmCancelModal, submitFormIn, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
@@ -286,7 +288,7 @@ function DeleteCategoryDialog({ category, others, onCloseAction }: {
           <FormError message={messageOf(remove.error)} />
 
           <DialogFooter>
-            <Button type="button" variant="secondary" onClick={onCloseAction}>{tCommon("actions.cancel")}</Button>
+            <DialogCancel onClick={onCloseAction}>{tCommon("actions.cancel")}</DialogCancel>
             <Button type="submit" variant="destructive-confirm" loading={remove.isPending}>
               {moving ? t("deleteAndMove") : t("deleteConfirm")}
             </Button>
@@ -347,9 +349,25 @@ const CategoryFormModal: FC<{
     });
   };
 
+  const dirty =
+    name !== (category?.name ?? "") ||
+    requiresExpiry !== (category?.requiresExpiry ?? false) ||
+    remind !== (category ? category.remindDaysBefore != null : true) ||
+    remindDays !== String(category?.remindDaysBefore ?? 30) ||
+    defaultVisibility !== (category?.defaultVisibility ?? "");
+  const leaveFormRef = useRef<HTMLDivElement>(null);
+  const discard = useConfirmDiscard({
+    dirty,
+    busy: isLoading,
+    onClose: onCancelAction,
+    onSave: () => submitFormIn(leaveFormRef),
+    changedName: category?.name,
+  });
+
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && !isLoading && onCancelAction()}>
-      <DialogContent hideClose size="md">
+    <>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && discard.requestClose()}>
+      <DialogContent ref={leaveFormRef} size="md">
         <DialogHeader>
           <DialogTitle>{category ? t("editTitle") : t("newTitle")}</DialogTitle>
           {/* An edited category is named under the title; a new one still says what categories are for. */}
@@ -433,9 +451,9 @@ const CategoryFormModal: FC<{
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="secondary" disabled={isLoading} onClick={onCancelAction}>
+            <DialogCancel disabled={isLoading} onClick={discard.requestClose}>
               {tCommon("actions.cancel")}
-            </Button>
+            </DialogCancel>
             <Button
               type="submit"
               disabled={isLoading}
@@ -448,5 +466,7 @@ const CategoryFormModal: FC<{
         </form>
       </DialogContent>
     </Dialog>
+    <ConfirmCancelModal {...discard.confirmProps} />
+    </>
   );
 };

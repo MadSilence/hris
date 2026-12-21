@@ -50,6 +50,7 @@ const REGISTERED_TYPES = [
   "ORG_UNIT_UNASSIGNED",
   "POSITION_CHANGED",
   "PUBLIC_HOLIDAY_CALENDAR_SOURCE_DRIFT",
+  "PUBLIC_HOLIDAY_CALENDAR_SOURCE_FAILING",
   "LIFECYCLE_PROCESS_STEP_FAILED",
   "LIFECYCLE_TASKS_ASSIGNED",
   "LIFECYCLE_TASK_DUE",
@@ -305,6 +306,36 @@ describe("a holiday drift", () => {
   });
 });
 
+describe("a holiday source that stopped answering", () => {
+  const failing = (params: Record<string, unknown>) =>
+    presentNotification(
+      notification({
+        type: "PUBLIC_HOLIDAY_CALENDAR_SOURCE_FAILING",
+        targetType: "PUBLIC_HOLIDAY_CALENDAR",
+        targetId: "c1",
+        params: { calendarId: "c1", calendarName: "Germany", ...params },
+      }),
+    );
+
+  it("counts the monthly updates it missed and links to the calendar", () => {
+    const p = failing({ failedSweeps: 3 });
+    expect(p.message).toMatch(/^The holiday source has not answered the last 3 monthly updates of Germany\./);
+    expect(p.href).toBe("/settings/time/public-holidays/c1");
+  });
+
+  it("says which year is still empty in December", () => {
+    expect(failing({ failedSweeps: 1, emptyYear: "2027" }).message).toBe(
+      "The holiday source has not answered the last monthly update of Germany. 2027 of Germany is still empty — load it, or add the days by hand.",
+    );
+  });
+
+  it("asks only for the empty year when no update was missed", () => {
+    expect(failing({ failedSweeps: 0, emptyYear: "2027" }).message).toBe(
+      "2027 of Germany is still empty. Load it, or add the days by hand.",
+    );
+  });
+});
+
 describe("a holiday conflict — the source changed days the company edited", () => {
   const conflict = (status: string) =>
     presentNotification(
@@ -325,6 +356,22 @@ describe("a holiday conflict — the source changed days the company edited", ()
   it("follows the answer: kept, or taken", () => {
     expect(conflict("DISMISSED").message).toMatch(/Your version was kept\.$/);
     expect(conflict("APPLIED").message).toMatch(/The source's version was taken\.$/);
+  });
+
+  // The card's buttons read the drift's details too; a title that asked the ordinary question would contradict them.
+  it("asks the conflict's question when only the drift's details say it is one", () => {
+    const p = presentNotification(
+      notification({
+        type: "PUBLIC_HOLIDAY_CALENDAR_SOURCE_DRIFT",
+        targetType: "PUBLIC_HOLIDAY_CALENDAR",
+        targetId: "c1",
+        params: { calendarName: "Germany", year: 2027, changed: 1 },
+        source: { type: "PUBLIC_HOLIDAY_DRIFT", id: "d1", status: "OPEN", open: true, details: { kind: "CONFLICT" } },
+      }),
+    );
+
+    expect(p.title).toBe("Your holiday edits differ from the source");
+    expect(p.href).toBe("/settings/time/public-holidays/c1");
   });
 });
 

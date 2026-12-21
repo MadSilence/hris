@@ -16,24 +16,16 @@ import {
 } from "@/components/modules/settings/modules/time/publicHolidays/hooks/usePublicHolidayDrift";
 import { useInvalidateNotifications } from "@/components/modules/notifications/hooks/useNotifications";
 import { useMarkNotificationRead } from "@/components/modules/notifications/hooks/useNotificationMutations";
-import { formatDisplayDate, useDisplayLanguage } from "@/lib/date";
+import { useDisplayLanguage } from "@/lib/date";
 import { showError } from "@/lib/errors/errorToast";
 import type { NotificationsTranslator } from "@/components/modules/notifications/components/notificationPresenter";
-
-/**
- * One change, as the backend projects it (`PublicHolidayDriftImpactService`). On a conflict the
- * `previous…` fields are the company's day as it stands and the others what the provider says now.
- */
-type DriftChange = {
-  kind: "ADDED" | "CHANGED" | "MOVED" | "REMOVED";
-  name: string | null;
-  previousName: string | null;
-  start: string | null;
-  end: string | null;
-  previousStart: string | null;
-  previousEnd: string | null;
-  conflict?: boolean;
-};
+import {
+  describeDriftChange,
+  driftCalendarId,
+  isConflictDrift,
+  span,
+  type DriftChange,
+} from "@/components/modules/notifications/components/holidayDriftWords";
 
 /** A live leave request covering a day the change moves — listed only when the reader may see it. */
 type AffectedRequest = {
@@ -87,7 +79,7 @@ const asArray = <T,>(value: unknown): T[] => (Array.isArray(value) ? (value as T
 const asNumber = (value: unknown): number => (typeof value === "number" ? value : 0);
 
 /** The projection's `details`, read defensively: it is untyped on the wire. */
-export const readDriftDetails = (details: Record<string, unknown> | null): DriftDetails => ({
+const readDriftDetails = (details: Record<string, unknown> | null): DriftDetails => ({
   kind: details?.kind === "CONFLICT" ? "CONFLICT" : "ORDINARY",
   changes: asArray<DriftChange>(details?.changes),
   changeCount: asNumber(details?.changeCount),
@@ -95,48 +87,6 @@ export const readDriftDetails = (details: Record<string, unknown> | null): Drift
   affectedRequests: asArray<AffectedRequest>(details?.affectedRequests),
   affectedRequestCount: asNumber(details?.affectedRequestCount),
 });
-
-/** A conflict is the same notification asking another question; either half of it can say so. */
-export const isConflictDrift = (notification: Notification): boolean =>
-  notification.params?.conflict === true ||
-  notification.params?.conflict === "true" ||
-  notification.source?.details?.kind === "CONFLICT";
-
-const day = (iso: string | null, language?: string) => formatDisplayDate(iso, { style: "medium", hideYear: true, language });
-
-const span = (start: string | null, end: string | null, language?: string) =>
-  !end || end === start ? day(start, language) : `${day(start, language)} – ${day(end, language)}`;
-
-/** One line per change, in words a calendar manager would use. */
-export const describeDriftChange = (change: DriftChange, t: NotificationsTranslator, language?: string): string => {
-  switch (change.kind) {
-    case "ADDED":
-      return t("drift.change.added", { name: change.name ?? "", span: span(change.start, change.end, language) });
-    case "REMOVED":
-      return t("drift.change.removed", {
-        name: change.name ?? change.previousName ?? "",
-        span: span(change.previousStart, change.previousEnd, language),
-      });
-    case "MOVED":
-      return t("drift.change.moved", {
-        name: change.name ?? "",
-        from: span(change.previousStart, change.previousEnd, language),
-        to: span(change.start, change.end, language),
-      });
-    case "CHANGED": {
-      const renamed = change.previousName && change.name && change.previousName !== change.name;
-      const redated = change.previousStart !== change.start || change.previousEnd !== change.end;
-      if (renamed && !redated) return t("drift.change.renamed", { previous: change.previousName ?? "", name: change.name ?? "" });
-      return t("drift.change.changed", {
-        name: change.name ?? "",
-        from: span(change.previousStart, change.previousEnd, language),
-        to: span(change.start, change.end, language),
-      });
-    }
-    default:
-      return change.name ?? "";
-  }
-};
 
 /** "The source now says X; yours says Y" — a conflict, one line per day. */
 export const describeConflict = (change: DriftChange, t: NotificationsTranslator, language?: string): string => {
@@ -198,8 +148,8 @@ export const PublicHolidayDriftActions: FC<{ notification: Notification }> = ({ 
   const busy = apply.isPending || dismiss.isPending;
   const hiddenRequests = details.affectedRequestCount - details.affectedRequests.length;
   const moreChanges = details.changeCount - details.changes.length;
-  // The same field the presenter's row link reads, so the two links cannot point at different calendars.
-  const calendarId = typeof notification.params.calendarId === "string" ? notification.params.calendarId : notification.targetId;
+  // Read as the presenter's row link reads it, so the two links cannot point at different calendars.
+  const calendarId = driftCalendarId(notification);
   const calendarHref = calendarId ? `/settings/time/public-holidays/${calendarId}` : null;
 
   const answered = () => {
@@ -221,10 +171,10 @@ export const PublicHolidayDriftActions: FC<{ notification: Notification }> = ({ 
 
   const applyDrift = () =>
     run(async () => {
-      const result = await apply.mutateAsync({ driftId: source.id });
+      const result = await apply.mutateAsync({ driftId: source.id, calendarId });
       if (result) setApplied(result);
     });
-  const dismissDrift = () => run(() => dismiss.mutateAsync({ driftId: source.id }));
+  const dismissDrift = () => run(() => dismiss.mutateAsync({ driftId: source.id, calendarId }));
 
   const leaveLine =
     details.affectedRequestCount === 0
@@ -256,10 +206,11 @@ export const PublicHolidayDriftActions: FC<{ notification: Notification }> = ({ 
         <ul className="flex flex-col gap-0.5">
           {details.affectedRequests.map((request) => (
             <li key={request.requestId}>
-              {request.personName || t("drift.someone")} · {span(request.startDate, request.endDate, language)} ·{" "}
+              {request.personName || t("drift.someone")} · {span(request.startDate, request.endDate, language)}
+              {/* A status the card has no words for is left out, never shown as the server's constant. */}
               {request.status in REQUEST_STATUS
-                ? t(REQUEST_STATUS[request.status as keyof typeof REQUEST_STATUS])
-                : request.status.toLowerCase()}
+                ? ` · ${t(REQUEST_STATUS[request.status as keyof typeof REQUEST_STATUS])}`
+                : null}
             </li>
           ))}
         </ul>
@@ -304,5 +255,3 @@ export const PublicHolidayDriftActions: FC<{ notification: Notification }> = ({ 
     </div>
   );
 };
-
-export default PublicHolidayDriftActions;

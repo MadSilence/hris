@@ -4,7 +4,7 @@ import { useEffect, useId, useMemo, useState, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
-import { Dialog, DialogContent, DialogDescription } from "@/components/desact/dialog";
+import { Dialog, DialogCancel, DialogContent, DialogDescription } from "@/components/desact/dialog";
 import { FieldError } from "@/components/desact/field-error";
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
@@ -297,9 +297,9 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
             {hint ? <Banner className="text-label">{hint}</Banner> : null}
 
             <div className="flex justify-end gap-2">
-              <Button type="button" variant="ghost" onClick={requestClose}>
+              <DialogCancel variant="ghost" onClick={requestClose}>
                 {t("extra.cancel")}
-              </Button>
+              </DialogCancel>
               <Button type="submit" loading={busy}>
                 {extra ? t("extra.save") : t("extra.add")}
               </Button>

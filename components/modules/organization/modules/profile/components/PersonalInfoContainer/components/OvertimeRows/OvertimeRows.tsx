@@ -2,15 +2,18 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/desact/button";
 import { FieldError } from "@/components/desact/field-error";
+import { DatePicker } from "@/components/ui/DatePicker";
 import { DecimalInput } from "@/components/ui/DecimalInput";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { useLeaveTypes } from "@/components/modules/settings/modules/time/timeOff/leaveTypes/hooks/useLeaveTypes";
-import { useDisplayLocale } from "@/lib/date";
+import { useDateFormatter, useDisplayLocale } from "@/lib/date";
 import { LeaveTypeStatus } from "@/models/timeOff";
 import {
   differsFromCompany,
+  overtimeChanged,
   type OvertimeDraft,
   type OvertimePaidAs,
   type OvertimePayKind,
@@ -20,7 +23,7 @@ import {
 } from "@/models/salary";
 import { RecordRow } from "../SectionCard";
 
-type OvertimeField = Exclude<OvertimeProblem, null>;
+type OvertimeField = Exclude<OvertimeProblem, null> | "from";
 
 const formatNumber = (value: number | null, locale: string | undefined) =>
   value == null ? "" : new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value);
@@ -30,6 +33,7 @@ export const useOvertimePayText = () => {
   const t = useTranslations("organization");
   const locale = useDisplayLocale();
   return (terms: OvertimeTerms, currency: string | null): string => {
+    if (!terms.eligible) return t("profile.overtime.view.notEligible");
     const value = formatNumber(terms.paidAs === "TIME_OFF" ? terms.timeOffRatio : terms.payValue, locale);
     switch (terms.paidAs) {
       case "MONEY": {
@@ -50,8 +54,8 @@ export const useOvertimePayText = () => {
 
 /**
  * The Payroll card's overtime: the pay schedule, whether the person may work overtime and how it is given back. Read,
- * it says whose rule it is; in Edit (`draft` set) the person's terms are fields, and a line says when they have become
- * an exception to the company's rule.
+ * it says whose rule it is and what is planned; in Edit (`draft` set) the person's terms are fields, a line says when
+ * they have become an exception to the company's rule, and changed terms ask which day they start from.
  */
 export const OvertimeRows: React.FC<{
   overtime: PersonOvertime;
@@ -59,10 +63,17 @@ export const OvertimeRows: React.FC<{
   draft: OvertimeDraft | null;
   onDraftChange: (draft: OvertimeDraft) => void;
   errors: Partial<Record<OvertimeField, string>>;
-}> = ({ overtime, firstName, draft, onDraftChange, errors }) => {
+  /** The day the changed terms start from, and its setter. */
+  from: string;
+  onFromChange: (from: string) => void;
+  /** Takes back the person's planned change; absent for a reader who may not change their pay. */
+  onCancelPlanned?: () => void;
+}> = ({ overtime, firstName, draft, onDraftChange, errors, from, onFromChange, onCancelPlanned }) => {
   const t = useTranslations("organization");
   const tCommon = useTranslations("common");
   const payText = useOvertimePayText();
+  const formatDate = useDateFormatter();
+  const planned = overtime.planned;
 
   const paySchedule = (
     <RecordRow label={t("profile.overtime.paySchedule")}>
@@ -84,6 +95,23 @@ export const OvertimeRows: React.FC<{
             <span className="font-normal text-tertiary">
               {" · "}
               {overtime.followsCompany ? t("profile.overtime.companyDefault") : t("profile.overtime.onlyFor", { name: firstName })}
+            </span>
+          </RecordRow>
+        )}
+        {planned && (
+          <RecordRow label={t("profile.overtime.planned", { date: formatDate(planned.from, { style: "medium" }) })}>
+            <span className="inline-flex flex-wrap items-center gap-x-2">
+              <span>
+                {payText(planned.terms, overtime.currency)}
+                {planned.ofCompany && (
+                  <span className="font-normal text-tertiary">{" · "}{t("profile.overtime.companyDefault")}</span>
+                )}
+              </span>
+              {!planned.ofCompany && onCancelPlanned && (
+                <Button type="button" variant="ghost" size="sm" onClick={onCancelPlanned} data-test="overtime-cancel-planned">
+                  {t("profile.overtime.cancelPlanned")}
+                </Button>
+              )}
             </span>
           </RecordRow>
         )}
@@ -130,6 +158,24 @@ export const OvertimeRows: React.FC<{
       )}
       {draft.eligible && draft.paidAs === "TIME_OFF" && (
         <TimeOffRows draft={draft} errors={errors} onChange={set}/>
+      )}
+      {overtimeChanged(draft, overtime) && (
+        <RecordRow label={t("profile.overtime.from")} state="edit" invalid={Boolean(errors.from)} fieldId="overtime:from">
+          <DatePicker
+            ariaLabel={t("profile.overtime.from")}
+            value={from}
+            onChange={onFromChange}
+            min={overtime.earliestFrom ?? undefined}
+            clearable={false}
+            invalid={Boolean(errors.from)}
+          />
+          <FieldError>{errors.from}</FieldError>
+        </RecordRow>
+      )}
+      {overtimeChanged(draft, overtime) && planned && !planned.ofCompany && from <= planned.from && (
+        <RecordRow label="" state="note">
+          {t("profile.overtime.replacesPlanned", { date: formatDate(planned.from, { style: "medium" }) })}
+        </RecordRow>
       )}
       {differsFromCompany(draft, overtime) && (
         <RecordRow label="" state="note">

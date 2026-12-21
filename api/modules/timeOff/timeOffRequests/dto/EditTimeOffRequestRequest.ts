@@ -11,4 +11,9 @@ export interface EditTimeOffRequestRequest {
    */
   startPart?: TimeOffDayPart;
   endPart?: TimeOffDayPart;
+  /** With both parts `HOURS`: whole hours of the one day. */
+  fromHour?: number;
+  toHour?: number;
+  /** An administrator's choice to put the new dates to the approvers; nobody else's edit reads it. */
+  requestApprovals?: boolean;
 }

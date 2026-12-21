@@ -29,8 +29,8 @@ class PersonalSignInService {
     await hrisApiClient.post<void>("/me/sign-in/password", { password });
   }
 
-  public async removePassword(): Promise<void> {
-    await hrisApiClient.delete<void>("/me/sign-in/password");
+  public async removePassword(currentPassword: string): Promise<void> {
+    await hrisApiClient.post<void>("/me/sign-in/password/remove", { currentPassword });
   }
 
   public async disconnect(provider: "GOOGLE" | "MICROSOFT"): Promise<void> {

@@ -66,10 +66,12 @@ export type UserDTO = {
   createdAt: string;
   updatedAt: string;
   custom: Record<string, unknown>;
-  fieldAccess?: Record<string, "VIEW" | "EDIT" | "MASKED">;
+  fieldAccess?: Record<string, "VIEW" | "EDIT">;
   /**
    * What the caller may do to *this* person, per resource. Profile only. Must be mapped through: the tabs and their
    * gate read nothing else.
    */
   capabilities?: Record<string, ("VIEW" | "EDIT" | "MANAGE" | "BLOCK")[]>;
+  /** When the person's data was erased: their record is only read from then on. Profile only. */
+  erasedAt?: string | null;
 }

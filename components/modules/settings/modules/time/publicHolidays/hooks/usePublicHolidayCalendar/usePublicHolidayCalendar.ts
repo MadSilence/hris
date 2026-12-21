@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { assertPublicHolidayId, getPublicHolidayCalendarQueryKey } from "@/components/modules/settings/modules/time/publicHolidays/utils";
+import { getPublicHolidayCalendarQueryKey } from "@/components/modules/settings/modules/time/publicHolidays/utils";
 import {
   publicHolidayCalendarsService
 } from "@/components/modules/settings/modules/time/publicHolidays/services/publicHolidayCalendarsService";
@@ -13,10 +13,7 @@ export const usePublicHolidayCalendar = ({
 }: UsePublicHolidayCalendarArgs) => {
   return useQuery({
     queryKey: getPublicHolidayCalendarQueryKey(calendarId),
-    queryFn: () => {
-      assertPublicHolidayId(calendarId, "calendarId");
-      return publicHolidayCalendarsService.getById(calendarId);
-    },
+    queryFn: () => publicHolidayCalendarsService.getById(calendarId),
     enabled: Boolean(calendarId && calendarId !== "undefined"),
   });
 };

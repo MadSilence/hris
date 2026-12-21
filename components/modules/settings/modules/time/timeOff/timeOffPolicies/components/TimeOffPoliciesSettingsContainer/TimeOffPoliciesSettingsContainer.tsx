@@ -10,6 +10,7 @@ import { TimeOffPoliciesSettingsComponent } from "../TimeOffPoliciesSettingsComp
 import { useLeaveType } from "@/components/modules/settings/modules/time/timeOff/leaveTypes/hooks/useLeaveType";
 import { LeaveTypeCategory } from "@/api/modules/timeOff/leaveTypes/dto";
 import { ActivateRestoredPolicyModal } from "../modals/ActivateRestoredPolicyModal";
+import { ArchiveTimeOffPolicyModal } from "../modals/ArchiveTimeOffPolicyModal";
 import { DeleteTimeOffPolicyModal } from "../modals/DeleteTimeOffPolicyModal";
 import { DuplicateTimeOffPolicyModal } from "../modals/DuplicateTimeOffPolicyModal";
 import { messageForError } from "@/lib/errors/errorMessages";
@@ -40,7 +41,6 @@ import { useDeleteTimeOffPolicy } from "@/components/modules/settings/modules/ti
 import type { TimeOffPolicy } from "@/models/timeOff";
 import { AccessDenied } from "@/components/auth/AccessDenied";
 import { ForbiddenError } from "@/components/clients/exceptions";
-import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 
 type Props = {
   leaveTypeId?: string;
@@ -54,7 +54,6 @@ export default function TimeOffPoliciesSettingsContainer({
   backHref,
 }: Props = {}) {
   const t = useTranslations("timeOff");
-  const tCommon = useTranslations("common");
   const router = useRouter();
   const { data: policies, isLoading, error } = useTimeOffPolicies();
 
@@ -214,11 +213,8 @@ export default function TimeOffPoliciesSettingsContainer({
         onConfirmAction={handleDelete}
         onRequestCloseAction={() => setDeletingPolicy(null)}
       />
-      <ConfirmActionModal
-        isOpen={archiveTarget !== null}
-        title={t("policies.archive.title", { name: archiveTarget?.name ?? "" })}
-        description={t("policies.archive.description")}
-        confirmLabel={tCommon("actions.archive")}
+      <ArchiveTimeOffPolicyModal
+        policy={archiveTarget}
         isLoading={archiveMutation.isPending}
         onConfirmAction={confirmArchive}
         onCancelAction={() => setArchiveTarget(null)}

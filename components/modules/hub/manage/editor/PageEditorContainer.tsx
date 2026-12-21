@@ -2,11 +2,13 @@
 
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { Alert02Icon, ArrowDown01Icon, PencilEdit02Icon, Tick02Icon, UserGroupIcon } from "@hugeicons/core-free-icons";
+import { Alert02Icon, ArrowDown01Icon, Folder01Icon, PencilEdit02Icon, Tick02Icon, UserGroupIcon } from "@hugeicons/core-free-icons";
 import { InlineAlert } from "@/components/desact/alert";
 import { Button } from "@/components/desact/button";
+import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Icon } from "@/components/desact/icon";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
 import { Skeleton } from "@/components/desact/skeleton";
@@ -16,14 +18,15 @@ import { dateToISO } from "@/lib/date";
 import { TAG_CLASSES, toTagColor } from "@/lib/theme/tags";
 import { cn } from "@/lib/cn";
 import type { DraftWrite, HubAudience, PageEdit } from "@/models/hub";
-import { saveHubPageDraftAction, updateHubPagePropsAction } from "../../actions";
+import { discardHubPageDraftAction, saveHubPageDraftAction, updateHubPagePropsAction } from "../../actions";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
+import { showError } from "@/lib/errors/errorToast";
 import { PageBodyEditor } from "../../document";
 import { HubActionError, hubQueryKeys, unwrapHub, useAudienceResolve, useInvalidateHub, usePageEdit, usePageTree } from "../../hooks";
-import { HubReadError, hubIcon, LoadingBlock, PersonAvatar, useAudienceLabel, useHubDates } from "../../shared";
+import { HubReadError, hubIcon, IconTile, LoadingBlock, PersonAvatar, useAudienceLabel, useHubDates } from "../../shared";
 import { AudienceDialog, HubPeopleField } from "../audience";
 import { IconColorPicker } from "../IconColorPicker";
-import { buildPublishRequest, PublishPageDialog, type PublishChoice } from "./PublishPageDialog";
+import { buildPublishRequest } from "./publishRequest";
 import BackLink from "@/components/layout/BackLink";
 
 /** The editor's text, saved as the draft on every pause (1 s). */
@@ -130,8 +133,9 @@ const PropertyRow: React.FC<{ label: string; children: React.ReactNode; htmlFor?
   </div>
 );
 
-const Editor: React.FC<{ page: PageEdit }> = ({ page }) => {
+const Editor: React.FC<{ page: PageEdit; onDiscarded: () => Promise<void> }> = ({ page, onDiscarded }) => {
   const t = useTranslations("hub");
+  const router = useRouter();
   const dates = useHubDates();
   const audienceLabel = useAudienceLabel();
   const queryClient = useQueryClient();
@@ -148,7 +152,8 @@ const Editor: React.FC<{ page: PageEdit }> = ({ page }) => {
     audienceLabel: page.audienceLabel,
   });
   const [audienceOpen, setAudienceOpen] = React.useState(false);
-  const [publishOpen, setPublishOpen] = React.useState(false);
+  const [discardOpen, setDiscardOpen] = React.useState(false);
+  const [discarding, setDiscarding] = React.useState(false);
   const [everPublished, setEverPublished] = React.useState(page.status === "PUBLISHED" || page.versionNo > 0);
   const autosave = useAutosave(page.id, page.version, (at) => setSavedAt(at));
 
@@ -175,42 +180,51 @@ const Editor: React.FC<{ page: PageEdit }> = ({ page }) => {
     }
   };
 
-  const publish = async (choice: PublishChoice | null, fromDialog: boolean) => {
+  // One click: publishing keeps every agreement; asking everyone again is its own action, on Who agreed.
+  const publish = async () => {
     await autosave.flush();
     const before = { everPublished, unpublished };
-    const request = buildPublishRequest({ firstPublish: !everPublished, choice, mustRead: draft.mustRead, draftAgreeBy: draft.agreeBy });
+    const request = buildPublishRequest({ firstPublish: !everPublished, mustRead: draft.mustRead, draftAgreeBy: draft.agreeBy });
     // Held on the server and written when the toast goes: Undo of a first publish leaves the page a draft.
     const held = await holdWithUndo({
       kind: "HUB_PAGE_PUBLISH",
       targetId: page.id,
       payload: request,
-      message: t("editor.published"),
+      message: t("editor.pagePublished"),
       invalidate,
-      // The window says it could not publish, on its own line.
-      quietRefusal: fromDialog,
+      action: { label: t("editor.viewPage"), onClick: () => router.push(`/hub/handbook/${page.id}`) },
       onUndone: () => {
         setEverPublished(before.everPublished);
         setUnpublished(before.unpublished);
       },
     });
-    if (!held) {
-      if (fromDialog) throw new Error("The publish was refused");
-      return;
-    }
+    if (!held) return;
     setEverPublished(true);
     setUnpublished(false);
   };
 
-  const agreedCount = React.useMemo(() => {
+  const discard = async () => {
+    setDiscarding(true);
+    try {
+      await autosave.flush();
+      unwrapHub(await discardHubPageDraftAction(page.id));
+      setDiscardOpen(false);
+      await onDiscarded();
+    } catch (error) {
+      setDiscardOpen(false);
+      showError(error);
+    } finally {
+      setDiscarding(false);
+    }
+  };
+
+  const agreement = React.useMemo(() => {
     for (const section of tree.data?.sections ?? []) {
       const found = section.pages.find((p) => p.id === page.id);
-      if (found) return found.agreed;
+      if (found) return { agreed: found.agreed, needed: found.needed };
     }
     return null;
   }, [tree.data, page.id]);
-  // Only a must-read page that people have agreed to asks whether their agreements stand.
-  const asks = everPublished && draft.mustRead && (agreedCount ?? (page.everAgreed ? 1 : 0)) > 0;
-  const onPublishClick = () => (asks ? setPublishOpen(true) : void publish(null, false));
 
   const openPreview = async () => {
     await autosave.flush();
@@ -218,8 +232,6 @@ const Editor: React.FC<{ page: PageEdit }> = ({ page }) => {
   };
 
   const sections = tree.data?.sections ?? [];
-  const tile = TAG_CLASSES[toTagColor(draft.color)];
-  const sectionColor = sections.find((s) => s.id === props.sectionId)?.color ?? null;
   const [sectionOpen, setSectionOpen] = React.useState(false);
   const [ownerOpen, setOwnerOpen] = React.useState(false);
   // A newly picked owner arrives as an id; the name comes from the audience resolver, as one person.
@@ -233,15 +245,7 @@ const Editor: React.FC<{ page: PageEdit }> = ({ page }) => {
   return (
     <div className="-mt-2 flex flex-col">
       <div className="sticky top-0 z-20 flex h-9 items-center gap-1.5 bg-page">
-        <BackLink parent={{ href: "/hub/manage/pages", label: t("manage.tabs.pages") }} />
-        {props.sectionName && (
-          <>
-            <span aria-hidden className="text-hint text-tertiary">
-              /
-            </span>
-            <span className="truncate text-hint text-tertiary">{props.sectionName}</span>
-          </>
-        )}
+        <BackLink parent={{ href: "/hub/handbook", label: t("handbook.title") }} />
         <span className="ml-auto flex items-center gap-3">
           {autosave.state === "saving" ? (
             <span className="text-hint text-tertiary">{t("editor.saving")}</span>
@@ -250,6 +254,8 @@ const Editor: React.FC<{ page: PageEdit }> = ({ page }) => {
               <Icon icon={Alert02Icon} size="sm" />
               {t("editor.notSaved")}
             </span>
+          ) : everPublished && !unpublished ? (
+            <span className="text-hub-small text-tertiary">{t("editor.publishedTo", { audience: audienceLabel(props.audienceLabel) })}</span>
           ) : savedAt ? (
             <span className="text-hint text-tertiary">{t("editor.savedAt", { time: dates.time(savedAt) })}</span>
           ) : null}
@@ -262,16 +268,21 @@ const Editor: React.FC<{ page: PageEdit }> = ({ page }) => {
           <Button type="button" variant="secondary" onClick={() => void openPreview()}>
             {t("editor.preview")}
           </Button>
+          {unpublished && everPublished && autosave.state !== "conflict" && (
+            <Button type="button" variant="secondary" onClick={() => setDiscardOpen(true)}>
+              {t("editor.discard")}
+            </Button>
+          )}
           {/* No Publish until the draft differs from what readers see; a conflict offers Reload in its alert instead. */}
           {unpublished && autosave.state !== "conflict" && (
-            <Button type="button" onClick={onPublishClick}>
+            <Button type="button" onClick={() => void publish()}>
               {everPublished ? t("editor.publishChanges") : t("editor.publish")}
             </Button>
           )}
         </span>
       </div>
 
-      <div className="mt-6 flex w-full max-w-[720px] flex-col">
+      <div className="mx-auto mt-6 flex w-full max-w-[760px] flex-col">
         {autosave.state === "conflict" && (
           <InlineAlert
             tone="declined"
@@ -285,44 +296,44 @@ const Editor: React.FC<{ page: PageEdit }> = ({ page }) => {
           />
         )}
 
-        <div className="flex items-start gap-4">
-          <Popover>
-            <PopoverTrigger asChild>
-              <button type="button" aria-label={t("editor.changeIcon")} className={cn("flex size-[52px] shrink-0 items-center justify-center rounded-card", tile.chip)}>
-                <Icon icon={hubIcon(draft.icon)} size="lg" className="size-7" />
-              </button>
-            </PopoverTrigger>
-            <PopoverContent align="start" className="w-auto p-4">
-              <IconColorPicker icon={draft.icon} color={draft.color} onChange={(next) => change(next)} />
-            </PopoverContent>
-          </Popover>
-          <textarea
-            autoFocus={!draft.title}
-            rows={1}
-            value={draft.title}
-            aria-label={t("editor.title")}
-            placeholder={t("manage.untitled")}
-            onChange={(e) => change({ title: e.target.value })}
-            onInput={(e) => {
-              const el = e.currentTarget;
-              el.style.height = "auto";
-              el.style.height = `${el.scrollHeight}px`;
-            }}
-            className="min-w-0 flex-1 resize-none bg-transparent text-hub-doc-title text-primary outline-none placeholder:text-disabled"
-          />
-        </div>
+        <Popover>
+          <PopoverTrigger asChild>
+            <button type="button" aria-label={t("editor.changeIcon")} className="w-fit rounded-card">
+              <IconTile icon={hubIcon(draft.icon)} color={draft.color} size={56} />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent align="start" className="w-auto p-4">
+            <IconColorPicker icon={draft.icon} color={draft.color} onChange={(next) => change(next)} />
+          </PopoverContent>
+        </Popover>
+        <textarea
+          autoFocus={!draft.title}
+          rows={1}
+          value={draft.title}
+          aria-label={t("editor.title")}
+          placeholder={t("manage.untitled")}
+          onChange={(e) => change({ title: e.target.value })}
+          onInput={(e) => {
+            const el = e.currentTarget;
+            el.style.height = "auto";
+            el.style.height = `${el.scrollHeight}px`;
+          }}
+          className="mt-5 w-full resize-none bg-transparent text-hub-doc-title text-primary outline-none placeholder:text-disabled"
+        />
 
         <div className="mt-7 flex flex-col gap-0.5">
           <PropertyRow label={t("editor.section")}>
             {/* The name comes with the page, so it shows before the list of sections loads. */}
             <Popover open={sectionOpen} onOpenChange={setSectionOpen}>
               <PopoverTrigger asChild>
-                <button type="button" aria-label={t("editor.section")} className="flex h-8 w-fit max-w-full items-center gap-1.5 rounded-control text-body text-primary">
+                <button
+                  type="button"
+                  aria-label={t("editor.section")}
+                  className="flex h-8 w-fit max-w-full items-center gap-2 rounded-control border border-field bg-card px-3 text-body text-primary hover:border-strong"
+                >
+                  <Icon icon={Folder01Icon} size="sm" className="shrink-0 text-tertiary" />
                   {props.sectionName ? (
-                    <>
-                      <span aria-hidden className={cn("size-[18px] shrink-0 rounded-tag", TAG_CLASSES[toTagColor(sectionColor)].chip)} />
-                      <span className="truncate">{props.sectionName}</span>
-                    </>
+                    <span className="truncate">{props.sectionName}</span>
                   ) : (
                     <span className="truncate text-tertiary">{t("editor.chooseSection")}</span>
                   )}
@@ -414,6 +425,11 @@ const Editor: React.FC<{ page: PageEdit }> = ({ page }) => {
               </div>
             </div>
           )}
+          {everPublished && draft.mustRead && agreement && agreement.needed > 0 && (
+            <p className="mt-2 ml-[158px] text-hint text-secondary tabular-nums">
+              {t("editor.agreedOf", { agreed: agreement.agreed, total: agreement.needed })}
+            </p>
+          )}
           <p className="mt-2 ml-[158px] text-hint text-tertiary">{t("editor.mustReadOffHint")}</p>
         </div>
 
@@ -432,13 +448,22 @@ const Editor: React.FC<{ page: PageEdit }> = ({ page }) => {
           void saveProps({ audience });
         }}
       />
-      <PublishPageDialog
-        open={publishOpen}
-        onOpenChange={setPublishOpen}
-        pageTitle={draft.title}
-        agreedCount={agreedCount}
-        onPublish={(choice) => publish(choice, true)}
-      />
+      <Dialog open={discardOpen} onOpenChange={(open) => !discarding && setDiscardOpen(open)}>
+        <DialogContent frame="simple">
+          <DialogHeader>
+            <DialogTitle>{t("editor.discardTitle")}</DialogTitle>
+            <DialogDescription>{t("editor.discardLine")}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="mt-7">
+            <DialogCancel disabled={discarding} onClick={() => setDiscardOpen(false)}>
+              {t("actions.cancel")}
+            </DialogCancel>
+            <Button type="button" variant="destructive" loading={discarding} onClick={() => void discard()}>
+              {t("editor.discard")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
@@ -447,15 +472,17 @@ const Editor: React.FC<{ page: PageEdit }> = ({ page }) => {
 export const PageEditorContainer: React.FC<{ id: string }> = ({ id }) => {
   const t = useTranslations("hub");
   const page = usePageEdit(id);
+  // A discarded draft starts the editor afresh from what readers see.
+  const [round, setRound] = React.useState(0);
   if (page.isLoading) {
     // The bar draws at once; the column waits with a ring, then a skeleton.
     return (
       <div className="-mt-2 flex flex-col">
         <div className="flex h-9 items-center">
-          <BackLink parent={{ href: "/hub/manage/pages", label: t("manage.tabs.pages") }} />
+          <BackLink parent={{ href: "/hub/handbook", label: t("handbook.title") }} />
         </div>
         <LoadingBlock
-          className="mt-6 w-full max-w-[720px]"
+          className="mx-auto mt-6 w-full max-w-[760px]"
           skeleton={
             <div className="flex flex-col gap-4">
               <Skeleton className="h-11 w-3/4" />
@@ -472,10 +499,19 @@ export const PageEditorContainer: React.FC<{ id: string }> = ({ id }) => {
       <HubReadError
         error={page.error}
         title={t("editor.loadError")}
-        back={{ href: "/hub/manage/pages", label: t("manage.tabs.pages") }}
+        back={{ href: "/hub/handbook", label: t("handbook.title") }}
         onRetry={() => void page.refetch()}
       />
     );
   }
-  return <Editor key={page.data.id} page={page.data} />;
+  return (
+    <Editor
+      key={`${page.data.id}-${round}`}
+      page={page.data}
+      onDiscarded={async () => {
+        await page.refetch();
+        setRound((r) => r + 1);
+      }}
+    />
+  );
 };

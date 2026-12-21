@@ -20,7 +20,8 @@ export type AutomationTriggerType =
   | "JOINS_SEGMENT"
   | "FIELD_CHANGED"
   | "EVENT"
-  | "SCHEDULE";
+  | "SCHEDULE"
+  | "PUBLIC_HOLIDAY";
 export type AutomationStepType =
   | "NOTIFY"
   | "SEND_EMAIL"
@@ -93,7 +94,6 @@ export type AssignmentSkipReason =
   | "INVALID_TARGET"
   | "HAND_OVERRIDE"
   | "RULE_CONFLICT"
-  | "LEAVE_TYPE_TAKEN"
   | "POLICY_DRAFT"
   | "NO_HIRE_DATE"
   | "OUT_OF_SCOPE";
@@ -566,10 +566,6 @@ export type AssignmentProvenance = {
   since: string | null;
   /** A live rule that would set something else here, held off by this hand value — "Return to rule". */
   overriddenRule: PersonRef | null;
-  /** A holiday calendar inherited from where the person works: which binding gave it ("From office: Berlin"). */
-  source?: HolidayCalendarBindingRef | null;
-  /** An own holiday calendar: the binding it holds off — "Return to Rule" applies it. */
-  overriddenSource?: HolidayCalendarBindingRef | null;
 };
 
 export type ReturnToRuleRequest = {

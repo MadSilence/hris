@@ -67,6 +67,7 @@ export const holdWithUndo = async ({
   quietRefusal = false,
   onRefused,
   onUndone,
+  action,
 }: {
   kind: HeldActionKind;
   /** The id the direct endpoint takes in its path. */
@@ -83,6 +84,8 @@ export const holdWithUndo = async ({
   onRefused?: (result: ActionResult<unknown>) => void;
   /** Undo was pressed: a caller that hid the answered item brings it back. */
   onUndone?: () => void;
+  /** A second action on the toast, before Undo: pressing it applies the answer now, then runs. */
+  action?: { label: string; onClick: () => void };
 }): Promise<boolean> => {
   const held = await call(() => holdActionAction(payload === undefined ? { kind, targetId } : { kind, targetId, payload }));
   if (held === null) return false;
@@ -105,6 +108,25 @@ export const holdWithUndo = async ({
     (ownId) => (
       <UndoCard
         message={message}
+        action={
+          action && {
+            label: action.label,
+            onClick: () => {
+              // Applied first, so what it opens already shows the answer.
+              if (!settle()) {
+                action.onClick();
+                return;
+              }
+              toast.dismiss(ownId);
+              void (async () => {
+                const result = await call(() => applyHeldActionAction(id));
+                if (result !== null && refusedOtherThanTooLate(result)) showActionError(result);
+                else action.onClick();
+                await refresh(invalidate);
+              })();
+            },
+          }
+        }
         onUndo={() => {
           if (!settle()) return;
           toast.dismiss(ownId);

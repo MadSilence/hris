@@ -2,30 +2,21 @@
 
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { hrisPublicHolidayCalendarsService } from "@/api/modules/publicHolidays/calendars/services";
-import type { UpdateResponse } from "@/api/models/misc";
-import { toActionError } from "@/lib/errors/withActionError";
-
-export const archivePublicHolidayCalendarAction = async (
-  submission: ArchivePublicHolidayCalendarActionInput
-): Promise<ArchivePublicHolidayCalendarActionOutput> => {
-  try {
-    const data = await hrisPublicHolidayCalendarsService.archive(submission.id);
-
-    return {
-      status: ActionStatus.SUCCESS,
-      data,
-    };
-  } catch (error) {
-    return toActionError(error, "archivePublicHolidayCalendarAction");
-  }
-};
+import type { PublicHolidayCalendarVersion } from "@/api/modules/publicHolidays/calendars/dto";
+import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 
 export type ArchivePublicHolidayCalendarActionInput = {
   id: string;
+  /** The calendar's version this screen holds; a missing one is refused. */
+  version: number | undefined;
 };
 
-export type ArchivePublicHolidayCalendarActionOutput = {
-  status: ActionStatus;
-  data?: UpdateResponse;
-  errorMessage?: string;
-};
+export async function archivePublicHolidayCalendarAction(
+  input: ArchivePublicHolidayCalendarActionInput
+): Promise<ActionResult<PublicHolidayCalendarVersion>> {
+  try {
+    return { status: ActionStatus.SUCCESS, data: await hrisPublicHolidayCalendarsService.archive(input.id, input.version) };
+  } catch (error) {
+    return toActionError(error, "archivePublicHolidayCalendarAction");
+  }
+}

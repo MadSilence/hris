@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
+import { Dialog, DialogCancel, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Label } from "@/components/desact/label";
 import { Textarea } from "@/components/desact/textarea";
 import { LEAVE_TEXT_MAX } from "@/components/modules/timeOff/lib/leaveText";
@@ -21,9 +21,11 @@ export type DeclineTarget = {
   requestId: string;
   startDate: string;
   endDate: string;
-  /** The halves of the first and last day, so the window writes "11 Dec, first half". */
+  /** The parts of the first and last day, so the window writes "11 Dec, first half" or the hours. */
   startPart?: TimeOffDayPart | null;
   endPart?: TimeOffDayPart | null;
+  fromHour?: number | null;
+  toHour?: number | null;
   /** The policy as the reader sees it; absent, "Time off". */
   policyName?: string | null;
   policyColor?: string | null;
@@ -131,9 +133,9 @@ export const DeclineLeaveDialog: React.FC<{
           <FormError message={error} />
 
           <DialogFooter>
-            <Button type="button" variant="ghost" onClick={onClose} disabled={pending}>
+            <DialogCancel variant="ghost" onClick={onClose} disabled={pending}>
               {tCommon("actions.cancel")}
-            </Button>
+            </DialogCancel>
             <Button type="submit" variant="destructive-confirm" loading={pending}>
               {t("full.decline")}
             </Button>

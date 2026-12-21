@@ -1,8 +1,5 @@
 "use server";
 
-// Every export is an explicit `async function`: Next refuses anything else in a "use server" file at
-// request time, while tsc, eslint and jest all pass it.
-
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { hrisHolidayCalendarBindingsService } from "@/api/modules/publicHolidays/bindings/services";
 import type {

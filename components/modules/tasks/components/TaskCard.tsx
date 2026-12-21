@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonName } from "@/components/ui/PersonName";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { TruncatedText } from "@/components/ui/DataTable";
@@ -33,7 +34,9 @@ export const WhoLabel: React.FC<{ task: Task; who: TaskWho; className?: string }
   return (
     <span className={cn("flex min-w-0 items-center gap-1.5", className)}>
       {who !== "subjectName" && <Face person={person} size={18} />}
-      <TruncatedText text={name} />
+      <PersonName id={person?.id} className="min-w-0">
+        <TruncatedText text={name} />
+      </PersonName>
     </span>
   );
 };

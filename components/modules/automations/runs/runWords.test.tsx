@@ -143,7 +143,7 @@ describe("a moment in the company's zone", () => {
 
   it("shows the time and the day as the company lives them, whatever the browser's zone", () => {
     // 22:30 UTC: already the next morning in Tokyo, still the afternoon in Los Angeles.
-    expect(inZone("Asia/Tokyo").moment("2020-03-05T22:30:00")).toBe("6 Mar 2020, 07:30");
+    expect(inZone("Asia/Tokyo").moment("2020-03-05T22:30:00")).toBe("6 Mar 2020, 7:30");
     expect(inZone("America/Los_Angeles").moment("2020-03-05T22:30:00")).toBe("5 Mar 2020, 14:30");
     expect(inZone("Asia/Tokyo").day("2020-03-05T22:30:00")).toBe("6 Mar 2020");
   });

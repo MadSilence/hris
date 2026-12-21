@@ -3,7 +3,8 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
+import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
+import { ConfirmCancelModal, submitFormIn, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
 import { Combobox, type ComboboxOption } from "@/components/ui/Combobox";
@@ -67,9 +68,15 @@ export const MakeTaskDialog: React.FC<{
     }
   };
 
+  const [opened] = React.useState(() => ({ title, assignee }));
+  const dirty = title !== opened.title || assignee !== opened.assignee || due !== "";
+  const leaveFormRef = React.useRef<HTMLDivElement>(null);
+  const discard = useConfirmDiscard({ dirty, busy, onClose, onSave: () => submitFormIn(leaveFormRef) });
+
   return (
-    <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
-      <DialogContent>
+    <>
+    <Dialog open onOpenChange={(open) => !open && discard.requestClose()}>
+      <DialogContent ref={leaveFormRef}>
         <DialogHeader>
           <DialogTitle>{t("task.title")}</DialogTitle>
           <DialogDescription className="sr-only">{t("task.title")}</DialogDescription>
@@ -129,9 +136,9 @@ export const MakeTaskDialog: React.FC<{
           {error && <FormError message={error} />}
 
           <DialogFooter>
-            <Button type="button" variant="ghost" onClick={onClose}>
+            <DialogCancel variant="ghost" onClick={discard.requestClose}>
               {t("task.cancel")}
-            </Button>
+            </DialogCancel>
             <Button type="submit" loading={busy}>
               {t("task.create")}
             </Button>
@@ -139,5 +146,7 @@ export const MakeTaskDialog: React.FC<{
         </form>
       </DialogContent>
     </Dialog>
+    <ConfirmCancelModal {...discard.confirmProps} />
+    </>
   );
 };

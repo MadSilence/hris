@@ -8,6 +8,7 @@ import { FC, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   Dialog,
+  DialogCancel,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -30,6 +31,7 @@ import { Separator } from "@/components/desact/separator";
 import { Alert02Icon, Cancel01Icon, CloudUploadIcon, Delete02Icon, ImageAdd01Icon, UserBlock01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { MiddleTruncate } from "@/components/ui/MiddleTruncate";
+import { Loader } from "@/components/ui/Loader";
 
 export type UpdateUserAvatarSubmission =
   | {
@@ -169,14 +171,20 @@ export const UpdateUserAvatarModal: FC<UpdateUserAvatarModalProps> = ({
 
           <div className="space-y-7 px-8 py-7">
             <div className="flex min-h-40 items-center gap-7">
-              <Avatar key={avatarKey} className="size-32 shrink-0 border shadow-card">
-                {displayedAvatarUrl ? (
-                  <AvatarImage src={displayedAvatarUrl} alt={fullName}/>
-                ) : null}
-                <AvatarFallback className="text-page-title">
-                  {initialsOf(fullName)}
-                </AvatarFallback>
-              </Avatar>
+              <div className="relative shrink-0">
+                <Avatar key={avatarKey} className="size-32 shrink-0 border shadow-card">
+                  {displayedAvatarUrl ? (
+                    <AvatarImage src={displayedAvatarUrl} alt={fullName}/>
+                  ) : null}
+                  <AvatarFallback className="text-page-title">
+                    {initialsOf(fullName)}
+                  </AvatarFallback>
+                </Avatar>
+                {/* While the picture goes up, noddo's ring sits on it: the wait is about the picture. */}
+                {isLoading && (
+                  <Loader className="absolute inset-0 rounded-pill bg-card/70 py-0" label={tCommon("actions.saving")} />
+                )}
+              </div>
 
               <div className="min-w-0 flex-1 space-y-3">
                 <div>
@@ -282,14 +290,12 @@ export const UpdateUserAvatarModal: FC<UpdateUserAvatarModalProps> = ({
 
           <div className="px-8 py-5">
             <DialogFooter>
-              <Button
-                type="button"
-                variant="secondary"
+              <DialogCancel
                 disabled={isLoading}
                 onClick={requestClose}
               >
                 {tCommon("actions.cancel")}
-              </Button>
+              </DialogCancel>
               <Button
                 type="button"
                 disabled={isLoading} loading={isLoading} loadingLabel={tCommon("actions.saving")}

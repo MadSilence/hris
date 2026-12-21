@@ -1,5 +1,9 @@
 {
   "profile": {
+    "erased": {
+      "title": "This person’s data was erased on {date}",
+      "body": "Their dates and department stay, without a name, for your statistics. Nothing can be added or changed."
+    },
     "tabs": {
       "publicProfile": "Public profile",
       "personal": "Personal info",
@@ -14,7 +18,6 @@
     },
     "fields": {
       "selectPlaceholder": "Pick one",
-      "maskedValue": "You don't have access to this field's value",
       "noneVisible": "You don't have access to any of this person's custom fields.",
       "pickCountry": "Pick a country",
       "pickCurrency": "Pick a currency",
@@ -136,13 +139,19 @@
       "journal": "The journal of what they did",
       "reportsMove": "{count, plural, one {# direct report moves} other {# direct reports move}} to {manager}.",
       "reportsLeft": "{count, plural, one {# direct report is} other {# direct reports are}} left without a manager.",
-      "terminateInstead": "End employment instead"
+      "terminateInstead": "End employment instead",
+      "emptyDescription": "This deletes {name}. It can't be undone.",
+      "deleted": "{name} deleted"
     },
     "invite": {
-      "emailRequired": "Enter an email address to send the invitation to.",
+      "title": "Invite {name}",
+      "sendTo": "We’ll send the invite to <b>{email}</b>. {pronoun, select, she {She sets her password and logs in; her profile stops being a draft.} he {He sets his password and logs in; his profile stops being a draft.} other {They set their password and log in; their profile stops being a draft.}}",
+      "noEmail": "{name} has no work email yet. Add it and we’ll send {pronoun, select, she {her} he {him} other {them}} the invite.",
+      "emailPlaceholder": "name@{domain}",
+      "sendInvite": "Send invite",
+      "sent": "Invite sent to {name}",
       "dateRequired": "Pick the day to send it.",
       "resendDescription": "{name} gets a new link to set a password. The previous one stops working.",
-      "description": "{name} gets a link to join and log in. Nothing is granted until they accept.",
       "when": "Send",
       "now": "Now",
       "onDate": "On a date",
@@ -432,6 +441,7 @@
       "no": "No",
       "startDateRequired": "Pick a start date.",
       "lastDayRequired": "Pick the last day.",
+      "lastDayHint": "Not sure yet? Pick a likely day. You can change it later.",
       "newTitle": "New employment",
       "newLine": "{name}’s current employment ends the day before and moves to Earlier.",
       "addSubmit": "Add employment",
@@ -500,6 +510,11 @@
       "timeOffGiven": "Time off given",
       "hoursUnit": "hours for each overtime hour",
       "addedTo": "Added to",
+      "from": "Applies from",
+      "planned": "From {date}",
+      "cancelPlanned": "Cancel change",
+      "planCancelled": "Planned change cancelled",
+      "replacesPlanned": "This replaces the change planned for {date}.",
       "exception": "Different from the company settings. Saved only for {name}.",
       "companyDefault": "Company default",
       "onlyFor": "Only for {name}",
@@ -508,7 +523,8 @@
         "rate": "{value}× the hourly rate",
         "percent": "{value}% of the hourly rate",
         "fixed": "{value} {currency} an hour",
-        "timeOff": "{value} h off for each hour · {leaveType}"
+        "timeOff": "{value} h off for each hour · {leaveType}",
+        "notEligible": "Not eligible for overtime"
       },
       "errors": {
         "payKind": "Pick what the number means.",
@@ -672,20 +688,19 @@
       "chooseFiles": "Choose files",
       "removeFile": "Remove {name}",
       "folder": "Folder",
-      "visibility": "Who can see",
       "category": "Category",
       "selectCategory": "Select category",
       "submit": "{count, plural, =0 {Upload} =1 {Upload} other {Upload # files}}",
       "uploading": "Uploading…",
       "waiting": "Waiting",
       "done": "Uploaded",
+      "filesUploaded": "{count, plural, one {# file uploaded} other {# files uploaded}}",
       "toOwn": "To your documents",
       "toPerson": "To {name}’s documents",
       "dropHere": "Drop files here",
       "orChoose": "or choose them",
       "dropMore": "Drop more files",
       "noCategory": "No category",
-      "onlyPeople": "Only people with access to {name}’s documents see them.",
       "needsDate": "Your company asks for an expiry date on {category}.",
       "newFolder": "New folder…",
       "newFolderHint": "New folder — it’s created with the upload.",
@@ -759,7 +774,6 @@
       "hireDate": "Hire date",
       "probationEnd": "Probation end",
       "contractEnd": "Contract end",
-      "terminationDate": "Termination date",
       "employmentType": "Employment type",
       "role": "Role",
       "timeOffPolicies": "Time off policies"
@@ -789,7 +803,6 @@
     }
   },
   "table": {
-    "maskedValue": "Hidden — you do not have access to this value",
     "selectAll": "select all",
     "selectRow": "select row",
     "loadingMore": "Loading more…",
@@ -798,7 +811,7 @@
       "description": "Add your first teammate — it takes a minute."
     },
     "notice": {
-      "fieldsHidden": "Some fields in this view aren't available to you and were hidden."
+      "fieldsHidden": "Some fields in this view aren't available to you and were hidden"
     },
     "selection": {
       "selectAllMatching": "Select all {count}",
@@ -824,7 +837,8 @@
     "includedShown": "Included: {list}. Status is added when the view leaves it out, so a former employee is never mistaken for a current one."
   },
   "topbar": {
-    "columns": "Columns"
+    "columns": "Columns",
+    "showInactive": "Show inactive"
   },
   "layout": {
     "title": "Organization",
@@ -853,11 +867,8 @@
     "rail": {
       "label": "Chart tools",
       "findMe": "Find me",
-      "findMeHint": "Go to your card.",
       "fit": "Fit to screen",
-      "fitHint": "The top two levels; the map shows the rest.",
-      "edit": "Edit reporting lines",
-      "editHint": "Drag people to change who they report to."
+      "edit": "Edit reporting lines"
     },
     "zoom": {
       "out": "Zoom out",
@@ -892,7 +903,7 @@
       "nobody": "No one matches"
     },
     "managerChanged": "Manager changed",
-    "managerRemoved": "Manager removed",
+    "noManagerNow": "{name} has no manager now",
     "edit": {
       "dropToRemove": "Drop here to remove the manager",
       "title": "Editing reporting lines",

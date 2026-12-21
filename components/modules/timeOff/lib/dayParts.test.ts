@@ -4,9 +4,11 @@ import {
   allowsHalfDays,
   backAfter,
   halfColumns,
-  isHalfDayLeave,
+  hoursOf,
+  isPartDayLeave,
   isValidDayParts,
   keepDayParts,
+  partsOffer,
   pillBox,
   sentDayParts,
   WHOLE_DAYS,
@@ -15,7 +17,7 @@ import {
 const { FullDay: FULL, FirstHalf: MORNING, SecondHalf: AFTERNOON } = TimeOffDayPart;
 
 describe("allowsHalfDays — the policy switch", () => {
-  it("is off for whole days, on for half days and for hours, which behave as half days", () => {
+  it("is off for whole days, on for half days and for hours", () => {
     expect(allowsHalfDays(TimeOffRequestUnit.FullDay)).toBe(false);
     expect(allowsHalfDays(TimeOffRequestUnit.HalfDay)).toBe(true);
     expect(allowsHalfDays(TimeOffRequestUnit.Hours)).toBe(true);
@@ -47,8 +49,36 @@ describe("the pairs a request may have", () => {
   });
 
   it("sends whole days where the policy takes no halves", () => {
-    expect(sentDayParts(false, true, { startPart: MORNING, endPart: MORNING })).toEqual(WHOLE_DAYS);
-    expect(sentDayParts(true, true, { startPart: MORNING, endPart: MORNING })).toEqual({ startPart: MORNING, endPart: MORNING });
+    expect(sentDayParts("none", true, { startPart: MORNING, endPart: MORNING })).toEqual(WHOLE_DAYS);
+    expect(sentDayParts("halves", true, { startPart: MORNING, endPart: MORNING })).toEqual({ startPart: MORNING, endPart: MORNING });
+  });
+});
+
+describe("leave by the hour", () => {
+  const HOURS = TimeOffDayPart.Hours;
+  const afternoon = { startPart: HOURS, endPart: HOURS, fromHour: 14, toHour: 16 };
+
+  it("is offered only where both the policy's unit and its smallest piece are hours", () => {
+    expect(partsOffer({ unit: "HOURS", minRequestUnit: "HOURS" })).toBe("hours");
+    expect(partsOffer({ unit: "DAYS", minRequestUnit: "HOURS" })).toBe("halves");
+    expect(partsOffer({ unit: "HOURS", minRequestUnit: "FULL_DAY" })).toBe("none");
+    expect(partsOffer(undefined)).toBe("none");
+  });
+
+  it("is sent for one day with its hours in order, else as whole days", () => {
+    expect(sentDayParts("hours", true, afternoon)).toEqual(afternoon);
+    expect(sentDayParts("halves", true, afternoon)).toEqual(WHOLE_DAYS);
+    expect(sentDayParts("hours", false, afternoon)).toEqual(WHOLE_DAYS);
+    expect(sentDayParts("hours", true, { ...afternoon, toHour: 14 })).toEqual(WHOLE_DAYS);
+  });
+
+  it("is drawn on the half it starts in, and the person is back the same day", () => {
+    const span = { start: "2026-12-09", end: "2026-12-09", ...afternoon };
+    expect(halfColumns(3, 3, span, { startIsEdge: true, endIsEdge: true })).toEqual({ from: 7, to: 8 });
+    expect(halfColumns(3, 3, { ...span, fromHour: 9, toHour: 11 }, { startIsEdge: true, endIsEdge: true })).toEqual({ from: 6, to: 7 });
+    expect(isPartDayLeave(span)).toBe(true);
+    expect(backAfter(span, () => "later")).toBe("2026-12-09");
+    expect(hoursOf({ ...span, startPart: MORNING })).toBeUndefined();
   });
 });
 
@@ -87,11 +117,11 @@ describe("backAfter", () => {
   });
 });
 
-describe("isHalfDayLeave", () => {
+describe("isPartDayLeave", () => {
   it("is a single morning or afternoon, not a whole day nor a span with a half edge", () => {
-    expect(isHalfDayLeave({ start: "2026-12-09", end: "2026-12-09", startPart: MORNING, endPart: MORNING })).toBe(true);
-    expect(isHalfDayLeave({ start: "2026-12-09", end: "2026-12-09", startPart: AFTERNOON, endPart: AFTERNOON })).toBe(true);
-    expect(isHalfDayLeave({ start: "2026-12-09", end: "2026-12-09", startPart: FULL, endPart: FULL })).toBe(false);
-    expect(isHalfDayLeave({ start: "2026-12-08", end: "2026-12-09", startPart: AFTERNOON, endPart: MORNING })).toBe(false);
+    expect(isPartDayLeave({ start: "2026-12-09", end: "2026-12-09", startPart: MORNING, endPart: MORNING })).toBe(true);
+    expect(isPartDayLeave({ start: "2026-12-09", end: "2026-12-09", startPart: AFTERNOON, endPart: AFTERNOON })).toBe(true);
+    expect(isPartDayLeave({ start: "2026-12-09", end: "2026-12-09", startPart: FULL, endPart: FULL })).toBe(false);
+    expect(isPartDayLeave({ start: "2026-12-08", end: "2026-12-09", startPart: AFTERNOON, endPart: MORNING })).toBe(false);
   });
 });

@@ -79,12 +79,12 @@ export const searchPeople: Operation<Args> = {
     // A column seen across the company is seen on every row, so a missing value there is empty; one seen only in some
     // scopes cannot be told apart from a withheld one in a list, and is said as not visible rather than as empty.
     const sight = new Map<string, Sight>(
-      catalogue.map((f) => [f.id, f.level === "NONE" ? "masked" : f.viewScopes?.includes("COMPANY") ? "yes" : "unknown"]),
+      catalogue.map((f) => [f.id, f.level === "NONE" ? "withheld" : f.viewScopes?.includes("COMPANY") ? "yes" : "unknown"]),
     );
     const people = page.items.slice(0, LIST_LIMIT).map((item) => {
       const row = item as unknown as Record<string, unknown> & { custom?: Record<string, unknown> };
       const values: Record<string, unknown> = {};
-      for (const key of selected) values[key] = personField(row, key, sight.get(key) ?? "masked");
+      for (const key of selected) values[key] = personField(row, key, sight.get(key) ?? "withheld");
       // The face is for the drawn answer; the loop keeps it from the model.
       return { id: item.id, name: displayName(item), avatarUrl: item.avatarUrl ?? null, ...values };
     });

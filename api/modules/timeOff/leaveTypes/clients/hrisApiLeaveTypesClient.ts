@@ -1,6 +1,7 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import type {
   CreateLeaveTypeRequest,
+  LeaveTypeArchiveImpactDTO,
   LeaveTypeDTO,
   UpdateLeaveTypeRequest,
 } from "@/api/modules/timeOff/leaveTypes/dto";
@@ -43,6 +44,10 @@ export class HrisApiLeaveTypesClient {
   /** Archive is reversible — the verb pair is Archive / Unarchive, as everywhere else. */
   public async restore(id: string): Promise<UpdateResponse> {
     return hrisApiClient.post<UpdateResponse>(`${this.BASE_PATH}/${id}/unarchive`);
+  }
+
+  public async archiveImpact(id: string): Promise<LeaveTypeArchiveImpactDTO> {
+    return hrisApiClient.get<LeaveTypeArchiveImpactDTO>(`${this.BASE_PATH}/${id}/archive-impact`);
   }
 
   public async archive(id: string): Promise<UpdateResponse> {

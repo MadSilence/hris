@@ -126,6 +126,7 @@ export const StepReadRows: React.FC<{ definition: AutomationDefinition; step: St
   return (
     <div className="flex flex-col gap-4">
       <ReadRows rows={rows} />
+      {step.type === "SET_INACTIVE" && <MistNote>{t("setInactive.waits")}</MistNote>}
       {step.type === "SEND_SURVEY" && <MistNote>{t("notConnected.surveys")}</MistNote>}
     </div>
   );

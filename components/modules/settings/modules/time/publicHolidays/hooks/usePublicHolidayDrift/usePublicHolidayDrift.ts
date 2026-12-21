@@ -1,13 +1,23 @@
 import { useMutation } from "@tanstack/react-query";
-import { ActionStatus } from "@/components/models/ActionStatus";
+import {
+  unwrapPublicHolidayAction,
+} from "@/components/modules/settings/modules/time/publicHolidays/utils";
 import {
   useInvalidatePublicHolidaysQuery
 } from "@/components/modules/settings/modules/time/publicHolidays/hooks/usePublicHolidayCalendars";
 import {
+  usePublicHolidayCalendarVersion
+} from "@/components/modules/settings/modules/time/publicHolidays/hooks/usePublicHolidayCalendarVersion";
+import {
   applyPublicHolidayDriftAction,
   dismissPublicHolidayDriftAction,
-  type PublicHolidayDriftActionInput,
 } from "@/components/modules/settings/modules/time/publicHolidays/actions/publicHolidayDriftActions";
+
+export type PublicHolidayDriftInput = {
+  driftId: string;
+  /** The calendar the drift is about; both answers are writes to it and carry its version. */
+  calendarId: string | null;
+};
 
 /**
  * Applies a provider's holiday changes. The calendar's days move, so every holiday query is stale
@@ -15,16 +25,12 @@ import {
  */
 export const useApplyPublicHolidayDrift = () => {
   const invalidatePublicHolidays = useInvalidatePublicHolidaysQuery();
+  const calendarVersion = usePublicHolidayCalendarVersion();
 
   return useMutation({
-    mutationFn: async (payload: PublicHolidayDriftActionInput) => {
-      const result = await applyPublicHolidayDriftAction(payload);
-
-      if (result.status === ActionStatus.ERROR) {
-        throw new Error(result.errorMessage || "Failed to apply the holiday changes");
-      }
-
-      return result.data;
+    mutationFn: async ({ driftId, calendarId }: PublicHolidayDriftInput) => {
+      const version = calendarId ? await calendarVersion.read(calendarId) : undefined;
+      return unwrapPublicHolidayAction(await applyPublicHolidayDriftAction({ driftId, version }));
     },
     onSuccess: () => {
       invalidatePublicHolidays();
@@ -32,15 +38,18 @@ export const useApplyPublicHolidayDrift = () => {
   });
 };
 
-/** Dismisses them. Nothing on the calendar changes, so no holiday query does either. */
+/** Dismisses them. The days stay, but the calendar's version moves, so it is read again before the next write. */
 export const useDismissPublicHolidayDrift = () => {
-  return useMutation({
-    mutationFn: async (payload: PublicHolidayDriftActionInput) => {
-      const result = await dismissPublicHolidayDriftAction(payload);
+  const invalidatePublicHolidays = useInvalidatePublicHolidaysQuery();
+  const calendarVersion = usePublicHolidayCalendarVersion();
 
-      if (result.status === ActionStatus.ERROR) {
-        throw new Error(result.errorMessage || "Failed to dismiss the holiday changes");
-      }
+  return useMutation({
+    mutationFn: async ({ driftId, calendarId }: PublicHolidayDriftInput) => {
+      const version = calendarId ? await calendarVersion.read(calendarId) : undefined;
+      unwrapPublicHolidayAction(await dismissPublicHolidayDriftAction({ driftId, version }));
+    },
+    onSuccess: () => {
+      invalidatePublicHolidays();
     },
   });
 };

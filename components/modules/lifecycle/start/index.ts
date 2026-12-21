@@ -1,2 +1,2 @@
 export { StartProcessModal } from "./StartProcessModal";
-export { END_EMPLOYMENT, endEmploymentHref } from "./endEmploymentLink";
+export { END_EMPLOYMENT } from "./endEmploymentLink";

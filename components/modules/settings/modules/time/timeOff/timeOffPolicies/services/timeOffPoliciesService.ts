@@ -2,6 +2,7 @@ import { internalApiClient } from "@/components/clients/apiClient";
 import type { TimeOffPolicy } from "@/models/timeOff";
 import type {
   SaveTimeOffPolicyRequest,
+  TimeOffPolicyArchiveImpactDTO,
   TimeOffPolicyChangeImpactDTO,
   TimeOffPolicyEditImpactDTO,
   TimeOffPolicyPlannedChangeDTO,
@@ -26,6 +27,11 @@ export class TimeOffPoliciesService {
 
   public async plannedChange(id: string): Promise<TimeOffPolicyPlannedChangeDTO> {
     return internalApiClient.get<TimeOffPolicyPlannedChangeDTO>(`/time-off/policies/${id}/planned-change`);
+  }
+
+  /** Whom archiving it touches and what each loses. */
+  public async archiveImpact(id: string): Promise<TimeOffPolicyArchiveImpactDTO> {
+    return internalApiClient.get<TimeOffPolicyArchiveImpactDTO>(`/time-off/policies/${id}/archive-impact`);
   }
 
   /** What is already standing under the rules an edit would change. */

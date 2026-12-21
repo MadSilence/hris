@@ -58,6 +58,7 @@
     "FIELD_CHANGED": "A field changes",
     "DATE_OFFSET": "A related date comes up",
     "SCHEDULE": "Schedule",
+    "PUBLIC_HOLIDAY": "A public holiday comes up",
     "TIME_OFF_REQUESTED": "Time off is requested",
     "TIME_OFF_APPROVED": "Time off is approved",
     "TIME_OFF_REJECTED": "Time off is declined",
@@ -138,6 +139,8 @@
     "leaveDays": "Days off",
     "processName": "Process",
     "processType": "Process type",
+    "holidayName": "Holiday",
+    "holidayDate": "Holiday date",
     "document": "Document"
   },
   "eventField": {
@@ -188,7 +191,6 @@
     "HAND_OVERRIDE": "It was skipped: it was set by hand to something else.",
     "RULE_CONFLICT": "It was skipped: another flow sets this.",
     "DUPLICATE": "It was skipped: they already have it.",
-    "LEAVE_TYPE_TAKEN": "It was skipped: they already have a policy of this leave type.",
     "POLICY_DRAFT": "It was skipped: the policy is a draft.",
     "NO_HIRE_DATE": "It was skipped: the policy renews on the hire anniversary, and the person has no hire date.",
     "OUTRANKED": "It was skipped: a more specific place gives this person their holiday calendar.",
@@ -210,7 +212,9 @@
     "NOT_CONNECTED": "This step isn’t connected yet, so it was skipped.",
     "UNKNOWN": "Something went wrong.",
     "SKIPPED_ON_FAILURE": "It failed and was skipped, as the step is set to: the run went on without it.",
-    "DEPENDS_ON_SKIPPED": "It was skipped: the step it waits for was skipped."
+    "DEPENDS_ON_SKIPPED": "It was skipped: the step it waits for was skipped.",
+    "LAST_DAY_REMOVED": "It was skipped: the person’s last working day was removed, so they stay.",
+    "HOLIDAY_GONE": "It was canceled: the day is no longer a holiday in the person’s calendar."
   },
   "unnamed": "Untitled flow",
   "pathDefault": "Path {n}"

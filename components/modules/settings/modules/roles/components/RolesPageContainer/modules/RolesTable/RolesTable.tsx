@@ -201,7 +201,7 @@ export default function RolesTable({
                     </Badge>
                   )}
 
-                  {r.isAdmin && (
+                  {(r.isAdmin || r.isManager) && (
                     <Badge variant="neutral" className="ml-2">
                       {t("roles.table.mandatory")}
                     </Badge>
@@ -229,7 +229,7 @@ export default function RolesTable({
                         setArchiveTarget({ id: r.id, name: r.name, userCount: r.userCount ?? 0 });
                       }}
                       onRestore={() => void onArchiveRole?.(r.id, false)}
-                      locked={r.systemOwner || r.isDefault || r.isAdmin}
+                      locked={r.systemOwner || r.isDefault || r.isAdmin || r.isManager}
                       archived={r.archived}
                     />
                   </div>

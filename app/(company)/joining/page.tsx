@@ -44,7 +44,7 @@ export default async function JoiningPage({ searchParams }: Props) {
 
   if (token && page) return <JoinerTokenPage token={token} page={page} logoUrl={logoUrl} />;
   return (
-    <JoinerShell companyName={companyName} logoUrl={logoUrl}>
+    <JoinerShell companyName={companyName} logoUrl={logoUrl} corner={dead}>
       {dead ? <JoinerDeadLink companyName={companyName} /> : <JoinerLoadFailed />}
     </JoinerShell>
   );

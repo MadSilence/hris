@@ -6,7 +6,7 @@ import { setNestedObjectValues, useFormik } from "formik";
 import * as yup from "yup";
 
 import { Button } from "@/components/desact/button";
-import { DialogFooter } from "@/components/desact/dialog";
+import { DialogCancel, DialogFooter } from "@/components/desact/dialog";
 import { Input } from "@/components/desact/input";
 import { Textarea } from "@/components/desact/textarea";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
@@ -137,14 +137,14 @@ export const CreateGroupForm: FC<CreateGroupFormProps> = ({
       </div>
 
       <DialogFooter className="mt-6 border-t border-divider pt-4">
-        <Button
+        <DialogCancel
           type="button"
           variant="secondary"
           disabled={isLoading}
           onClick={onCancelAction}
         >
           {tCommon("actions.cancel")}
-        </Button>
+        </DialogCancel>
 
         <Button type="submit" disabled={isLoading}>
           {tCommon("actions.add")}

@@ -14,7 +14,9 @@ export const requestView = (r: TimeOffRequest, name: PolicyNames) => ({
   endDate: r.endDate,
   startPart: r.startPart,
   endPart: r.endPart,
+  ...(r.fromHour != null ? { fromHour: r.fromHour, toHour: r.toHour } : {}),
   amount: r.requestedAmount,
+  unit: r.unit ?? "DAYS",
 });
 
 /** A person's requests, by year and status. */

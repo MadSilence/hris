@@ -1,16 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+  Dialog,
+  DialogCancel,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/desact/dialog";
 import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
 import { Skeleton } from "@/components/desact/skeleton";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
+import { ConfirmCancelModal, submitFormIn, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { FormError } from "@/components/feedback/FormError";
 import { FieldError } from "@/components/desact/field-error";
 import { ErrorState } from "@/components/feedback/ErrorState";
@@ -116,9 +123,18 @@ function AddSessionDialog({ cycleId, open, onCloseAction }: { cycleId: string; o
     }
   };
 
+  const leaveFormRef = useRef<HTMLDivElement>(null);
+  const discard = useConfirmDiscard({
+    dirty: open && (name.trim() !== "" || filters.length > 0),
+    busy,
+    onClose: onCloseAction,
+    onSave: () => submitFormIn(leaveFormRef),
+  });
+
   return (
-    <Dialog open={open} onOpenChange={(v) => { if (!v && !busy) onCloseAction(); }}>
-      <DialogContent className="sm:max-w-2xl">
+    <>
+    <Dialog open={open} onOpenChange={(v) => { if (!v) discard.requestClose(); }}>
+      <DialogContent ref={leaveFormRef} className="sm:max-w-2xl">
         <form onSubmit={(e) => { e.preventDefault(); void save(); }}>
           <DialogHeader>
             <DialogTitle>{t("calibration.sessions.add")}</DialogTitle>
@@ -137,11 +153,13 @@ function AddSessionDialog({ cycleId, open, onCloseAction }: { cycleId: string; o
           </div>
           <FormError message={error} />
           <DialogFooter className="mt-4">
-            <Button type="button" variant="secondary" onClick={onCloseAction} disabled={busy}>{tCommon("actions.cancel")}</Button>
+            <DialogCancel onClick={discard.requestClose} disabled={busy}>{tCommon("actions.cancel")}</DialogCancel>
             <Button type="submit" disabled={busy}>{busy ? t("addForm.adding") : tCommon("actions.add")}</Button>
           </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
+    <ConfirmCancelModal {...discard.confirmProps} />
+    </>
   );
 }

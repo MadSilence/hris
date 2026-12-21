@@ -11,6 +11,7 @@ import type { QueryKey } from "@tanstack/react-query";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Dialog,
+  DialogCancel,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -87,7 +88,7 @@ export type AssignPeopleModalProps = {
    */
   renderSelectionWarning?: (userIds: string[], effectiveFrom: string) => React.ReactNode;
   /** What the target's own page asks beside the people and the dates; sent with the picked people. */
-  requestExtras?: Pick<AssignmentRequest, "firstPeriodGrant">;
+  requestExtras?: Pick<AssignmentRequest, "firstPeriodGrant" | "moveLeftover">;
   /**
    * People who already hold the target — the fallback for a reader who may not filter by the domain's sensitive
    * field (e.g. `sys:policy`); they stay in the list, greyed and unpickable.
@@ -444,9 +445,9 @@ export const AssignPeopleModal: React.FC<AssignPeopleModalProps> = ({
             </>
           ) : (
             <>
-              <Button type="button" variant="secondary" onClick={onCloseAction} disabled={busy}>
+              <DialogCancel onClick={onCloseAction} disabled={busy}>
                 {tCommon("actions.cancel")}
-              </Button>
+              </DialogCancel>
               <Button type="button" onClick={handlePreview} disabled={busy || (live && !assignableType)}>
                 {busy ? t("audience.assign.checking") : t("audience.assign.reviewPeople", { count: willAffect })}
               </Button>

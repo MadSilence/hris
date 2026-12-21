@@ -15,7 +15,7 @@ import { showUndoToast } from "@/lib/feedback/undoToast";
 import { explain } from "@/lib/feedback/explainToast";
 import { showError } from "@/lib/errors/errorToast";
 import { isFallbackErrorMessage, messageForError } from "@/lib/errors/errorMessages";
-import { useDateFormatter } from "@/lib/date";
+import { useShortDates } from "@/lib/date";
 import { STEP_TYPE_ICONS } from "@/components/modules/automations/shared";
 import {
   createAutomationAction,
@@ -190,7 +190,7 @@ export const AutomationEditor: React.FC<{
     return key ? tShared(`trigger.${key}`) : words.triggerTitle(trigger);
   };
   const router = useRouter();
-  const formatDate = useDateFormatter();
+  const shortDates = useShortDates();
   const { company } = useCompanyData();
 
   // ── what is being edited ─────────────────────────────────────────────────────────────────
@@ -1276,7 +1276,7 @@ export const AutomationEditor: React.FC<{
               >
                 {t("banners.version", {
                   number: version.versionNo,
-                  date: formatDate(version.createdAt),
+                  date: shortDates.date(version.createdAt),
                 })}
               </CanvasBanner>
             )}

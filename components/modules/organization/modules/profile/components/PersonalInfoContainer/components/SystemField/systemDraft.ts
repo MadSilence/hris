@@ -238,7 +238,7 @@ export const rebaseSystemDraft = (before: User, after: User, draft: SystemDraft)
 
 /**
  * Fields that may not be emptied once they hold a value — the star beside the label. A new hire's empty one does not
- * hold the save up.
+ * hold the save up. Manager and team are not among them: a company's head has no manager, and a person may be in none.
  */
 export const REQUIRED_SYSTEM_FIELDS = new Set([
   "sys:first_name",
@@ -247,9 +247,7 @@ export const REQUIRED_SYSTEM_FIELDS = new Set([
   "sys:date_of_birth",
   "sys:job",
   "sys:department",
-  "sys:team",
   "sys:office",
-  "sys:manager",
   "sys:hire_date",
   "sys:employment_type",
 ]);

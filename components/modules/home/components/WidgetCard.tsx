@@ -91,7 +91,7 @@ export const FactChip: React.FC<{ icon?: React.ReactNode; children: React.ReactN
   </span>
 );
 
-/** A big number and its word on one baseline (PRODUCT-RULES 1: they never break apart). */
+/** A big number and its word on one baseline: they never break apart. */
 export const BigNumber: React.FC<{
   value: React.ReactNode;
   word?: React.ReactNode;
@@ -256,7 +256,7 @@ export const PersonFace: React.FC<{
   </Tooltip>
 );
 
-/** Text cut with … that shows its whole self in a tooltip (PRODUCT-RULES 18). */
+/** Text cut with … that shows its whole self in a tooltip. */
 export const Truncated: React.FC<{ text: string; className?: string }> = ({ text, className }) => (
   <Tooltip>
     <TooltipTrigger asChild>

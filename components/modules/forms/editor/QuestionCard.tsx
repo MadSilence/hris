@@ -167,7 +167,7 @@ const AutoText = ({
       if (e.key === "Enter") e.preventDefault();
       props.onKeyDown?.(e);
     }}
-    className={cn("field-sizing-content w-full min-w-0 resize-none bg-transparent outline-none placeholder:text-tertiary", className)}
+    className={cn("field-sizing-content w-full min-w-0 resize-none bg-transparent outline-none placeholder:text-disabled", className)}
   />
 );
 
