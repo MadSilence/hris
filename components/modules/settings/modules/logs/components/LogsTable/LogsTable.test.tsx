@@ -37,6 +37,24 @@ describe("LogsTable people", () => {
   });
 });
 
+describe("the time of a line", () => {
+  it("reads a time with no zone as UTC, not as the reader's clock", () => {
+    const when = (createdAt: string) => {
+      const { container, unmount } = render(
+        <LogsTable
+          items={[entry({ createdAt })]}
+          isLoading={false} isLoadingMore={false} hasMore={false} onLoadMore={() => {}} query=""
+        />,
+      );
+      const text = container.querySelector("tbody td")?.textContent;
+      unmount();
+      return text;
+    };
+
+    expect(when("2026-12-01T09:00:00")).toBe(when("2026-12-01T09:00:00Z"));
+  });
+});
+
 describe("a line about an erased person", () => {
   const openRow = (metadata: Record<string, unknown>) => {
     render(

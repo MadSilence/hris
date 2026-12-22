@@ -1,55 +1,46 @@
 "use client";
 
-import { FC, ReactNode, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { Building03Icon, Clock01Icon, Globe02Icon } from "@hugeicons/core-free-icons";
-import { Icon } from "@/components/desact/icon";
-
-import { Button } from "@/components/desact/button";
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import { Building03Icon, Calendar03Icon, Clock01Icon } from "@hugeicons/core-free-icons";
+import type {
+  CompanyGeneralDTO,
+  UpdateCompanyGeneralRequest,
+} from "@/api/modules/company/dto/CompanyDTO";
+import { PublicHolidayCalendarStatus, type PublicHolidayCalendarDTO } from "@/api/modules/publicHolidays/calendars/dto";
 import { Input } from "@/components/desact/input";
-import { Label } from "@/components/desact/label";
-import { Textarea } from "@/components/desact/textarea";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/desact/select";
-import { cn } from "@/lib/cn";
-import SettingsPageHeader from "@/components/layout/SettingsPageHeader/SettingsPageHeader";
-import PageDescription from "@/components/ui/PageDescription/PageDescription";
-import type { Company } from "@/models/company/Company";
-import type { CompanySettings } from "@/models/company/CompanySettings";
-import type { UpdateCompanyRequest, UpdateCompanySettingsRequest } from "@/api/modules/company/dto/CompanyDTO";
+  SettingsField,
+  SettingsPage,
+  SettingsSaveRow,
+  SettingsSection,
+  SettingsSheet,
+  SettingsValue,
+} from "@/components/modules/settings/shared/SettingsSheet";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
+import { CountryFlag } from "@/components/ui/CountryFlag";
+import { SearchableSelect } from "@/components/ui/SearchableSelect";
+import { LANGUAGE_NAMES, languagesOffered } from "@/i18n/locales";
 import { companyHost, companyOrigin } from "@/lib/companyAddress";
 import { timeZoneChoices } from "@/lib/timeZones";
-import { SearchableSelect } from "@/components/ui/SearchableSelect";
-import { FieldError } from "@/components/desact/field-error";
-import { useTranslations } from "next-intl";
-import { LANGUAGE_NAMES, languagesOffered, type Language } from "@/i18n/locales";
-import { FormError } from "@/components/feedback/FormError";
-
-type Saved = { version?: number } | undefined;
+import { cn } from "@/lib/cn";
+import type { Company } from "@/models/company/Company";
+import type { CompanySettings } from "@/models/company/CompanySettings";
 
 type Props = {
   company: Company;
   settings: CompanySettings;
-  /** Resolves with what was saved, when the caller has it, so the form holds the version it produced. */
-  onSaveProfile: (body: UpdateCompanyRequest) => Promise<Saved | void> | void;
-  onSaveSettings: (body: UpdateCompanySettingsRequest) => Promise<Saved | void> | void;
-  savingProfile: boolean;
-  savingSettings: boolean;
-  profileError: string | null;
-  settingsError: string | null;
+  /** Null for a reader who may not see calendars: the section is left out. */
+  calendars: PublicHolidayCalendarDTO[] | null;
+  defaultCalendar: { id: string | null; name: string | null } | null;
+  canEdit: boolean;
+  canEditCalendar: boolean;
+  /** Rejects when refused; the refusal comes back as `error`. */
+  onSave: (body: UpdateCompanyGeneralRequest) => Promise<Pick<CompanyGeneralDTO, "company" | "settings">>;
+  saving: boolean;
+  error: string | null;
 };
 
-/** Where the logo is changed. */
-const APPEARANCE_HREF = "/settings/general/customisation";
-
-/** The week, with the catalogue keys of each day's short (the toggles) and full (the week-start menu) name. */
 const DAYS = [
   { value: "MONDAY", short: "days.monday.short", long: "days.monday.long" },
   { value: "TUESDAY", short: "days.tuesday.short", long: "days.tuesday.long" },
@@ -60,51 +51,290 @@ const DAYS = [
   { value: "SUNDAY", short: "days.sunday.short", long: "days.sunday.long" },
 ] as const;
 
-const initials = (name: string) =>
-  name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("") || "?";
+const sameDays = (a: string[], b: string[]) => [...a].sort().join() === [...b].sort().join();
 
-const Section: FC<{
-  icon: ReactNode;
-  title: string;
-  description: string;
-  children: ReactNode;
-}> = ({ icon, title, description, children }) => (
-  <section className="flex flex-col gap-5">
-    <div>
-      <h2 className="m-0 flex items-center gap-2 text-body font-semibold text-primary">
-        {icon}
-        {title}
-      </h2>
-
-      <p className="m-0 mt-1.5 text-body text-tertiary">{description}</p>
-    </div>
-
-    {children}
-  </section>
+const Flag: React.FC<{ code: string | null }> = ({ code }) => (
+  <CountryFlag countryCode={code} className="size-[18px] rounded-pill" />
 );
 
-const Field: FC<{ id: string; label: string; className?: string; children: ReactNode }> = ({
-  id,
-  label,
-  className,
-  children,
-}) => (
-  <div className={cn("grid gap-2", className)}>
-    <Label htmlFor={id} className="mb-0">
-      {label}
-    </Label>
+/** Settings › Company: who the company is, how it keeps time and its default holidays, kept by one Save. */
+export const CompanyProfileSettingsComponent: React.FC<Props> = ({
+  company,
+  settings,
+  calendars,
+  defaultCalendar,
+  canEdit,
+  canEditCalendar,
+  onSave,
+  saving,
+  error,
+}) => {
+  const t = useTranslations("settings.company");
+  const [name, setName] = React.useState(company.name);
+  const [website, setWebsite] = React.useState(company.website ?? "");
+  const [timezone, setTimezone] = React.useState(settings.timezone);
+  const [language, setLanguage] = React.useState(settings.language);
+  const [weekStartDay, setWeekStartDay] = React.useState(settings.weekStartDay);
+  const [workingDays, setWorkingDays] = React.useState(settings.workingDays);
+  const [calendarId, setCalendarId] = React.useState(defaultCalendar?.id ?? null);
+  // Held here as well: right after a save the read still answers with the old calendar.
+  const [savedCalendarId, setSavedCalendarId] = React.useState(defaultCalendar?.id ?? null);
+  const storedCalendarId = defaultCalendar?.id ?? null;
+  React.useEffect(() => setSavedCalendarId(storedCalendarId), [storedCalendarId]);
+  const [tried, setTried] = React.useState(false);
 
-    {children}
-  </div>
-);
+  const profileDirty = name.trim() !== company.name || website.trim() !== (company.website ?? "");
+  const settingsDirty =
+    timezone !== settings.timezone ||
+    weekStartDay !== settings.weekStartDay ||
+    language !== settings.language ||
+    !sameDays(workingDays, settings.workingDays);
+  const calendarDirty = calendarId !== savedCalendarId;
+  const dirty = profileDirty || settingsDirty || calendarDirty;
 
-/** Where the company's people sign in — copyable text, not a disabled input that looks editable. */
-const SignInAddress: FC<{ subdomain: string }> = ({ subdomain }) => {
-  const web = useAppDataContext().envConfig?.web;
-  const address = web ? companyHost(subdomain, web) : subdomain;
-  const [copied, setCopied] = useState(false);
+  /*
+   * The versions the form was opened with, so a colleague's save in between is refused. Each half follows the latest
+   * read only while it is unchanged; once somebody types, its version is held.
+   */
+  const [profileVersion, setProfileVersion] = React.useState(company.version);
+  const [settingsVersion, setSettingsVersion] = React.useState(settings.version);
+  React.useEffect(() => {
+    if (!profileDirty) setProfileVersion(company.version);
+  }, [profileDirty, company.version]);
+  React.useEffect(() => {
+    if (!settingsDirty) setSettingsVersion(settings.version);
+  }, [settingsDirty, settings.version]);
+
+  const nameMissing = name.trim() === "";
+  const noWorkingDays = workingDays.length === 0;
+
+  const save = async () => {
+    setTried(true);
+    if (nameMissing || noWorkingDays) return;
+    if (!dirty) return;
+    try {
+      const saved = await onSave({
+        ...(profileDirty && {
+          company: { name: name.trim(), website: website.trim() || null, version: profileVersion },
+        }),
+        ...(settingsDirty && {
+          settings: {
+            timezone,
+            workingDays: DAYS.map((day) => day.value).filter((day) => workingDays.includes(day)),
+            weekStartDay,
+            language,
+            version: settingsVersion,
+          },
+        }),
+        ...(calendarDirty && { holidayCalendar: { calendarId } }),
+      });
+      setName(saved.company.name);
+      setWebsite(saved.company.website ?? "");
+      setProfileVersion(saved.company.version);
+      setSettingsVersion(saved.settings.version);
+      setSavedCalendarId(calendarId);
+      setTried(false);
+    } catch {
+      // The refusal is `error`, in the save row.
+    }
+  };
+
+  // A company already on a zone outside the list keeps it: narrowing the menu must not rewrite saved data.
+  const zones = React.useMemo(
+    () => timeZoneChoices(settings.timezone).map(({ zone, label, keywords }) => ({ value: zone, label, keywords })),
+    [settings.timezone],
+  );
+  const languages = languagesOffered(language).map((code) => ({ value: code, label: LANGUAGE_NAMES[code] }));
+  const weekDays = DAYS.map((day) => ({ value: day.value, label: t(day.long) }));
+  const calendarOptions = (calendars ?? [])
+    .filter((calendar) => calendar.status !== PublicHolidayCalendarStatus.Archived || calendar.id === calendarId)
+    .map((calendar) => ({ value: calendar.id, label: calendar.name, icon: <Flag code={calendar.sourceCountryCode} /> }));
+  const labelOf = (options: { value: string; label: string }[], value: string | null) =>
+    options.find((option) => option.value === value)?.label;
+  const calendarName = labelOf(calendarOptions, calendarId) ?? defaultCalendar?.name;
+
+  return (
+    <SettingsPage title={t("title")}>
+      <SettingsSheet>
+        <SettingsSection icon={Building03Icon} title={t("identity.title")}>
+          {canEdit ? (
+            <>
+              <SettingsField
+                label={t("identity.name")}
+                htmlFor="company-name"
+                error={nameMissing && tried ? t("identity.nameRequired") : null}
+              >
+                <Input
+                  id="company-name"
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  aria-invalid={(nameMissing && tried) || undefined}
+                  disabled={saving}
+                />
+              </SettingsField>
+              <SettingsField label={t("identity.website")} htmlFor="company-website">
+                <Input
+                  id="company-website"
+                  value={website}
+                  onChange={(event) => setWebsite(event.target.value)}
+                  placeholder={t("identity.websiteExample")}
+                  disabled={saving}
+                />
+              </SettingsField>
+              <LoginAddress subdomain={company.subdomain} />
+            </>
+          ) : (
+            <>
+              <SettingsValue label={t("identity.name")} value={company.name} />
+              <SettingsValue label={t("identity.website")} value={company.website} />
+              <LoginAddress subdomain={company.subdomain} readOnly />
+            </>
+          )}
+        </SettingsSection>
+
+        <SettingsSection icon={Clock01Icon} title={t("time.title")}>
+          {canEdit ? (
+            <>
+              <SettingsField label={t("language.label")} htmlFor="company-language" hint={t("language.hint")}>
+                <SearchableSelect
+                  id="company-language"
+                  options={languages}
+                  value={language}
+                  onChange={(value) => value && setLanguage(value)}
+                  findLabel={t("language.find")}
+                  clearable={false}
+                  disabled={saving}
+                />
+              </SettingsField>
+              <SettingsField label={t("time.timezone")} htmlFor="company-timezone">
+                <SearchableSelect
+                  id="company-timezone"
+                  options={zones}
+                  value={timezone || null}
+                  onChange={(value) => value && setTimezone(value)}
+                  placeholder={t("time.timezonePlaceholder")}
+                  findLabel={t("time.findTimezone")}
+                  clearable={false}
+                  disabled={saving}
+                />
+              </SettingsField>
+              <SettingsField label={t("time.weekStart")} htmlFor="company-week-start">
+                <SearchableSelect
+                  id="company-week-start"
+                  options={weekDays}
+                  value={weekStartDay}
+                  onChange={(value) => value && setWeekStartDay(value)}
+                  findLabel={t("time.findDay")}
+                  clearable={false}
+                  disabled={saving}
+                />
+              </SettingsField>
+              <WorkingDays
+                value={workingDays}
+                onChange={setWorkingDays}
+                error={noWorkingDays && tried ? t("time.noWorkingDays") : null}
+                disabled={saving}
+              />
+            </>
+          ) : (
+            <>
+              <SettingsValue label={t("language.label")} value={labelOf(languages, settings.language)} />
+              <SettingsValue label={t("time.timezone")} value={labelOf(zones, settings.timezone)} />
+              <SettingsValue label={t("time.weekStart")} value={labelOf(weekDays, settings.weekStartDay)} />
+              <SettingsValue
+                label={t("time.workingDays")}
+                value={DAYS.filter((day) => settings.workingDays.includes(day.value)).map((day) => t(day.short)).join(", ")}
+              />
+            </>
+          )}
+        </SettingsSection>
+
+        {calendars && (
+          <SettingsSection icon={Calendar03Icon} title={t("holidays.title")}>
+            {canEdit && canEditCalendar ? (
+              <SettingsField label={t("holidays.calendar")} htmlFor="company-calendar" hint={t("holidays.hint")}>
+                <SearchableSelect
+                  id="company-calendar"
+                  options={calendarOptions}
+                  value={calendarId}
+                  onChange={setCalendarId}
+                  placeholder={t("holidays.placeholder")}
+                  findLabel={t("holidays.find")}
+                  disabled={saving}
+                />
+              </SettingsField>
+            ) : (
+              <SettingsValue
+                label={t("holidays.calendar")}
+                value={
+                  calendarName && (
+                    <span className="flex items-center gap-2">
+                      {calendarOptions.find((option) => option.value === calendarId)?.icon}
+                      {calendarName}
+                    </span>
+                  )
+                }
+              />
+            )}
+          </SettingsSection>
+        )}
+
+        {canEdit && (
+          <SettingsSaveRow
+            dirty={dirty}
+            saving={saving}
+            error={error}
+            onSave={() => void save()}
+          />
+        )}
+      </SettingsSheet>
+    </SettingsPage>
+  );
+};
+
+const WorkingDays: React.FC<{
+  value: string[];
+  onChange: (days: string[]) => void;
+  error: string | null;
+  disabled: boolean;
+}> = ({ value, onChange, error, disabled }) => {
+  const t = useTranslations("settings.company");
+  const labelId = React.useId();
+  return (
+    <SettingsField label={t("time.workingDays")} labelId={labelId} error={error}>
+      <div role="group" aria-labelledby={labelId} className="flex flex-wrap gap-1.5">
+        {DAYS.map((day) => {
+          const on = value.includes(day.value);
+          return (
+            <button
+              key={day.value}
+              type="button"
+              aria-pressed={on}
+              disabled={disabled}
+              onClick={() => onChange(on ? value.filter((one) => one !== day.value) : [...value, day.value])}
+              className={cn(
+                "h-9 cursor-pointer rounded-pill border px-3 text-label outline-none focus-visible:shadow-focus disabled:cursor-not-allowed",
+                on ? "border-transparent bg-accent-muted text-accent-text" : "border-field text-secondary hover:bg-subtle",
+                error && !on && "border-danger",
+              )}
+            >
+              {t(day.short)}
+            </button>
+          );
+        })}
+      </div>
+    </SettingsField>
+  );
+};
+
+/** Where the company's people log in: text to copy, not a disabled input that looks editable. */
+const LoginAddress: React.FC<{ subdomain: string; readOnly?: boolean }> = ({ subdomain, readOnly }) => {
   const t = useTranslations("settings.company");
   const tCommon = useTranslations("common");
+  const web = useAppDataContext().envConfig?.web;
+  const address = web ? companyHost(subdomain, web) : subdomain;
+  const [copied, setCopied] = React.useState(false);
+  if (readOnly) return <SettingsValue label={t("signInAddress")} value={address} />;
 
   const copy = async () => {
     try {
@@ -114,336 +344,18 @@ const SignInAddress: FC<{ subdomain: string }> = ({ subdomain }) => {
       setCopied(false);
     }
   };
-
   return (
-    <div className="grid gap-2">
-      <Label className="mb-0">{t("signInAddress")}</Label>
-
-      <div className="flex h-9 min-w-0 items-center justify-between gap-2">
+    <SettingsField label={t("signInAddress")}>
+      <div className="flex h-9 min-w-0 items-center justify-between gap-2 rounded-control border border-strong px-3">
         <span data-test="company-sign-in-address" className="truncate text-body text-primary">{address}</span>
-
-        <Button type="button" variant="secondary" size="sm" onClick={copy}>
+        <button
+          type="button"
+          onClick={() => void copy()}
+          className="shrink-0 cursor-pointer rounded-control text-label text-accent-text outline-none hover:underline focus-visible:shadow-focus"
+        >
           {copied ? tCommon("states.copied") : tCommon("actions.copy")}
-        </Button>
+        </button>
       </div>
-    </div>
-  );
-};
-
-/** The logo, read-only: it is changed in Appearance, beside the colour it goes with. */
-const LogoPointer: FC<{ hasLogo: boolean }> = ({ hasLogo }) => {
-  const t = useTranslations("settings.company");
-
-  return (
-    <div className="flex flex-col gap-1.5">
-      <p className="m-0 text-body font-medium">{t("logo.title")}</p>
-      <p className="m-0 text-body text-tertiary">
-        {hasLogo ? t("logo.shown") : t("logo.initials")}
-      </p>
-      <Link href={APPEARANCE_HREF} className="text-body text-accent-text underline-offset-4 hover:underline">
-        {t("logo.changeInAppearance")}
-      </Link>
-    </div>
-  );
-};
-
-export const CompanyProfileSettingsComponent: FC<Props> = ({
-  company,
-  settings,
-  onSaveProfile,
-  onSaveSettings,
-  savingProfile,
-  savingSettings,
-  profileError,
-  settingsError,
-}) => {
-  const [name, setName] = useState(company.name);
-  const [description, setDescription] = useState(company.description ?? "");
-  const [website, setWebsite] = useState(company.website ?? "");
-
-  const [timezone, setTimezone] = useState(settings.timezone);
-
-  // The same zones as a person's own preference (`lib/timeZones`), stored as IANA so daylight saving works.
-  // A company already on a zone outside the list keeps it — narrowing the menu must not rewrite saved data.
-  const timezoneOptions = useMemo(
-    () =>
-      timeZoneChoices(settings.timezone).map((choice) => ({
-        value: choice.zone,
-        label: choice.label,
-        keywords: choice.keywords,
-      })),
-    [settings.timezone],
-  );
-  const [workingDays, setWorkingDays] = useState<Set<string>>(new Set(settings.workingDays));
-  const [weekStartDay, setWeekStartDay] = useState(settings.weekStartDay);
-  const [language, setLanguage] = useState(settings.language);
-  const t = useTranslations("settings.company");
-  const tCommon = useTranslations("common");
-
-  const saving = savingProfile || savingSettings;
-
-  const profileDirty =
-    name !== company.name ||
-    description !== (company.description ?? "") ||
-    website !== (company.website ?? "");
-
-  const settingsDirty =
-    timezone !== settings.timezone ||
-    weekStartDay !== settings.weekStartDay ||
-    language !== settings.language ||
-    [...workingDays].sort().join(",") !== [...settings.workingDays].sort().join(",");
-
-  const dirty = profileDirty || settingsDirty;
-
-  /**
-   * The versions each half was opened with, sent back so a colleague's save in between is refused (E00409).
-   * A half follows the latest read only while it is clean; once somebody types, the version is held.
-   */
-  const [profileVersion, setProfileVersion] = useState(company.version);
-  const [settingsVersion, setSettingsVersion] = useState(settings.version);
-
-  useEffect(() => {
-    if (!profileDirty) setProfileVersion(company.version);
-  }, [profileDirty, company.version]);
-
-  useEffect(() => {
-    if (!settingsDirty) setSettingsVersion(settings.version);
-  }, [settingsDirty, settings.version]);
-
-  const nameMissing = name.trim().length === 0;
-  const noWorkingDays = workingDays.size === 0;
-
-  const toggleDay = (value: string) =>
-    setWorkingDays((previous) => {
-      const next = new Set(previous);
-
-      if (next.has(value)) next.delete(value);
-      else next.add(value);
-
-      return next;
-    });
-
-  const orderedWorkingDays = useMemo(
-    () => DAYS.filter((day) => workingDays.has(day.value)).map((day) => day.value),
-    [workingDays],
-  );
-
-  const handleCancel = () => {
-    setName(company.name);
-    setDescription(company.description ?? "");
-    setWebsite(company.website ?? "");
-    setTimezone(settings.timezone);
-    setWorkingDays(new Set(settings.workingDays));
-    setWeekStartDay(settings.weekStartDay);
-    setLanguage(settings.language);
-  };
-
-  /**
-   * The two halves of this page are two endpoints, so a save fans out to whichever is actually
-   * dirty. Sequential rather than parallel: if the profile call fails, the settings call never runs
-   * and the form still shows one coherent error.
-   */
-  const handleSave = async () => {
-    // A missing name or no working day already says so under its field.
-    if (nameMissing || noWorkingDays) return;
-    // After a save, the half holds the version that save produced. Following the read is not enough:
-    // a name saved as "  Acme " comes back trimmed, the field still differs, the half stays dirty, and
-    // the next save would be refused for a version this person moved themselves.
-    if (profileDirty) {
-      const saved = await onSaveProfile({
-        name: name.trim(),
-        description: description.trim() || null,
-        website: website.trim() || null,
-        version: profileVersion,
-      });
-      if (saved?.version !== undefined) setProfileVersion(saved.version);
-    }
-
-    if (settingsDirty) {
-      const saved = await onSaveSettings({
-        timezone,
-        workingDays: orderedWorkingDays,
-        weekStartDay,
-        language,
-        version: settingsVersion,
-      });
-      if (saved?.version !== undefined) setSettingsVersion(saved.version);
-    }
-  };
-
-  return (
-    <div className="flex h-(--page-fill-height) min-h-0 flex-col gap-6 overflow-hidden">
-      <div className="flex flex-col gap-4">
-        <SettingsPageHeader title={t("title")} backHref="/settings"/>
-
-        <PageDescription>
-          {t("description")}
-        </PageDescription>
-      </div>
-
-      {/* `overflow-y-auto` also clips horizontally: the padding keeps the fields' focus ring, the negative
-         margin takes it back off the layout. */}
-      <div className="-mx-1 grid min-h-0 flex-1 grid-cols-2 gap-16 overflow-y-auto px-1">
-        <Section
-          icon={<Icon icon={Building03Icon} size="sm" />}
-          title={t("identity.title")}
-          description={t("identity.description")}
-        >
-          <div className="grid grid-cols-2 gap-4">
-            <Field id="company-name" label={t("identity.name")}>
-              <Input
-                id="company-name"
-                value={name}
-                onChange={(e) => setName(e.currentTarget.value)}
-                aria-invalid={nameMissing}
-                disabled={saving}
-              />
-            </Field>
-
-            <SignInAddress subdomain={company.subdomain}/>
-          </div>
-
-          {nameMissing ? (
-            <FieldError>{t("identity.nameRequired")}</FieldError>
-          ) : null}
-
-          <Field id="company-website" label={t("identity.website")}>
-            <div className="relative">
-              <Icon icon={Globe02Icon} size="sm" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-tertiary" />
-
-              <Input
-                id="company-website"
-                className="pl-9"
-                value={website}
-                onChange={(e) => setWebsite(e.currentTarget.value)}
-                disabled={saving}
-              />
-            </div>
-          </Field>
-
-          <Field id="company-description" label={tCommon("fields.description")}>
-            <Textarea
-              id="company-description"
-              value={description}
-              onChange={(e) => setDescription(e.currentTarget.value)}
-              className="min-h-24 resize-none"
-              disabled={saving}
-            />
-          </Field>
-
-          <div className="flex items-center gap-4">
-            <Avatar className="h-16 w-16 rounded-popover">
-              <AvatarImage src={company.companyLogo ?? undefined} alt={company.name}/>
-              <AvatarFallback className="rounded-popover text-body">{initials(company.name)}</AvatarFallback>
-            </Avatar>
-
-            <LogoPointer hasLogo={!!company.companyLogo}/>
-          </div>
-        </Section>
-
-        <Section
-          icon={<Icon icon={Clock01Icon} size="sm" />}
-          title={t("time.title")}
-          description={t("time.description")}
-        >
-          <Field id="company-timezone" label={t("time.timezone")}>
-            <SearchableSelect
-              id="company-timezone"
-              options={timezoneOptions}
-              value={timezone || null}
-              onChange={(v) => v && setTimezone(v)}
-              placeholder={t("time.timezonePlaceholder")}
-              disabled={saving}
-              clearable={false}
-            />
-          </Field>
-
-          <Field id="company-language" label={t("language.label")} className="max-w-xs">
-            <Select value={language} onValueChange={setLanguage} disabled={saving}>
-              <SelectTrigger id="company-language" className="w-full">
-                <SelectValue/>
-              </SelectTrigger>
-
-              <SelectContent>
-                {languagesOffered(language).map((code: Language) => (
-                  <SelectItem key={code} value={code}>
-                    {LANGUAGE_NAMES[code]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            <p className="text-hint text-secondary">{t("language.hint")}</p>
-          </Field>
-
-          <Field id="company-week-start" label={t("time.weekStart")} className="max-w-xs">
-            <Select value={weekStartDay} onValueChange={setWeekStartDay} disabled={saving}>
-              <SelectTrigger id="company-week-start" className="w-full">
-                <SelectValue/>
-              </SelectTrigger>
-
-              <SelectContent>
-                {DAYS.map((day) => (
-                  <SelectItem key={day.value} value={day.value}>
-                    {t(day.long)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-
-          <div className="grid gap-2">
-            <Label className="mb-0">{t("time.workingDays")}</Label>
-
-            <div className="flex flex-wrap gap-2">
-              {DAYS.map((day) => {
-                const on = workingDays.has(day.value);
-
-                return (
-                  <button
-                    key={day.value}
-                    type="button"
-                    onClick={() => toggleDay(day.value)}
-                    aria-pressed={on}
-                    disabled={saving}
-                    className={cn(
-                      "h-9 rounded-control px-4 text-body transition-colors",
-                      on
-                        ? "bg-accent font-medium text-on-accent"
-                        : "bg-subtle text-secondary hover:bg-mist",
-                    )}
-                  >
-                    {t(day.short)}
-                  </button>
-                );
-              })}
-            </div>
-
-            {noWorkingDays ? (
-              <FieldError>{t("time.noWorkingDays")}</FieldError>
-            ) : null}
-          </div>
-        </Section>
-      </div>
-
-      {profileError ? <FormError message={profileError} /> : null}
-      {settingsError ? <FormError message={settingsError} /> : null}
-
-      {dirty ? (
-        <div className="flex items-center justify-end gap-3">
-          <Button type="button" variant="secondary" onClick={handleCancel} disabled={saving}>
-            {tCommon("actions.cancel")}
-          </Button>
-
-          <Button
-            type="button"
-            onClick={handleSave}
-            disabled={saving} loading={saving} loadingLabel={tCommon("actions.saving")}
-          >
-            {tCommon("actions.saveChanges")}
-          </Button>
-        </div>
-      ) : null}
-    </div>
+    </SettingsField>
   );
 };

@@ -8,13 +8,6 @@ import { LANGUAGE_NAMES, languageOf, languagesOffered, type Language } from "@/i
 import { Button } from "@/components/desact/button";
 import { InlineAlert } from "@/components/desact/alert";
 import { FieldError } from "@/components/desact/field-error";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/desact/select";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { CountryPicker } from "@/components/modules/firstRun/components/CountryPicker";
 import {
@@ -224,6 +217,7 @@ export const CompanySetupContainer: React.FC<{ companyName: string | null }> = (
                 setErrors((e) => ({ ...e, industry: undefined }));
               }}
               placeholder={t("setup.industry.placeholder")}
+              findLabel={t("setup.industry.find")}
               clearable={false}
             />
             <FieldError>{errors.industry}</FieldError>
@@ -231,24 +225,20 @@ export const CompanySetupContainer: React.FC<{ companyName: string | null }> = (
 
           <div className="flex flex-col gap-1.5">
             <label htmlFor="setup-size" className="text-label text-primary">{t("setup.size.label")}</label>
-            <Select
-              value={sizeBand ?? undefined}
-              onValueChange={(v) => {
+            <SearchableSelect
+              id="setup-size"
+              options={SIZE_BANDS.map((band) => ({ value: band.value, label: t(`setup.size.options.${band.key}`) }))}
+              value={sizeBand ?? null}
+              onChange={(v) => {
+                if (!v) return;
                 setSizeBand(v as CompanySizeBand);
                 setErrors((e) => ({ ...e, size: undefined }));
               }}
-            >
-              <SelectTrigger id="setup-size" className="w-full" aria-invalid={Boolean(errors.size) || undefined}>
-                <SelectValue placeholder={t("setup.size.placeholder")} />
-              </SelectTrigger>
-              <SelectContent>
-                {SIZE_BANDS.map((band) => (
-                  <SelectItem key={band.value} value={band.value}>
-                    {t(`setup.size.options.${band.key}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              placeholder={t("setup.size.placeholder")}
+              findLabel={t("setup.size.find")}
+              clearable={false}
+              aria-invalid={Boolean(errors.size)}
+            />
             <FieldError>{errors.size}</FieldError>
           </div>
 
@@ -281,18 +271,14 @@ export const CompanySetupContainer: React.FC<{ companyName: string | null }> = (
 
           <div className="flex flex-col gap-1.5">
             <label htmlFor="setup-language" className="text-label text-primary">{t("setup.language.label")}</label>
-            <Select value={language} onValueChange={(v) => setLanguage(v as Language)}>
-              <SelectTrigger id="setup-language" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {languagesOffered(language).map((code) => (
-                  <SelectItem key={code} value={code}>
-                    {LANGUAGE_NAMES[code]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <SearchableSelect
+              id="setup-language"
+              options={languagesOffered(language).map((code) => ({ value: code, label: LANGUAGE_NAMES[code] }))}
+              value={language}
+              onChange={(v) => v && setLanguage(v as Language)}
+              findLabel={t("setup.language.find")}
+              clearable={false}
+            />
             <p className="text-hint text-tertiary">{t("setup.language.hint")}</p>
           </div>
 

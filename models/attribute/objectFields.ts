@@ -1,12 +1,18 @@
 import { AttributeType } from "@/models/attribute/AttributeType";
 
-/** Sub-field of a repeatable-object (OBJECT type) attribute. v1 supports scalar sub-types. */
-export type ObjectSubfieldType = AttributeType.TEXT | AttributeType.NUMBER | AttributeType.DATE;
-
-export const OBJECT_SUBFIELD_TYPES: ObjectSubfieldType[] = [
+/** What a field inside a group of fields can be. */
+export const OBJECT_SUBFIELD_TYPES: AttributeType[] = [
   AttributeType.TEXT,
+  AttributeType.LONG_TEXT,
   AttributeType.NUMBER,
   AttributeType.DATE,
+  AttributeType.SELECT,
+  AttributeType.CHECKBOX,
+  AttributeType.EMAIL,
+  AttributeType.PHONE,
+  AttributeType.URL,
+  AttributeType.COUNTRY,
+  AttributeType.LANGUAGE,
 ];
 
 /** Catalogue key (namespace `organization`) naming a preset sub-field; user-defined sub-fields have none. */
@@ -26,10 +32,15 @@ export type ObjectFieldDef = {
   label: string;
   /** Set on the ADDRESS/MONEY presets: their label is product text, translated where it renders. */
   labelKey?: ObjectPresetLabelKey;
-  /** Sub-field render type. User-defined OBJECT sub-fields are limited to OBJECT_SUBFIELD_TYPES;
+  /** Sub-field render type. A company's own are of OBJECT_SUBFIELD_TYPES;
    *  the ADDRESS/MONEY presets also use COUNTRY/CURRENCY (managed pickers). */
   type: AttributeType;
   sortOrder: number;
+  required?: boolean;
+  /** Made by noddo: keeps its name and type. */
+  builtIn?: boolean;
+  /** SELECT: the words to choose from; the word itself is stored. */
+  options?: string[];
 };
 
 /** One record of an object value = a map of sub-field key → value. */
@@ -82,6 +93,9 @@ export function parseObjectFields(json: string | null | undefined): ObjectFieldD
         label: typeof f.label === "string" && f.label.trim() ? f.label : String(f.key),
         type: OBJECT_SUBFIELD_TYPES.includes(f.type) ? f.type : AttributeType.TEXT,
         sortOrder: typeof f.sortOrder === "number" ? f.sortOrder : i,
+        ...(f.required === true && { required: true }),
+        ...(f.builtIn === true && { builtIn: true }),
+        ...(Array.isArray(f.options) && { options: f.options.map(String) }),
       }))
       .sort((a, b) => a.sortOrder - b.sortOrder);
   } catch {
@@ -92,7 +106,15 @@ export function parseObjectFields(json: string | null | undefined): ObjectFieldD
 /** Serialize the schema back to the JSON string the backend stores. */
 export function serializeObjectFields(fields: ObjectFieldDef[]): string {
   return JSON.stringify(
-    fields.map((f, i) => ({ key: f.key, label: f.label, type: f.type, sortOrder: i })),
+    fields.map((f, i) => ({
+      key: f.key,
+      label: f.label.trim(),
+      type: f.type,
+      sortOrder: i,
+      ...(f.required && { required: true }),
+      ...(f.builtIn && { builtIn: true }),
+      ...(f.type === AttributeType.SELECT && { options: (f.options ?? []).map((o) => o.trim()).filter(Boolean) }),
+    })),
   );
 }
 

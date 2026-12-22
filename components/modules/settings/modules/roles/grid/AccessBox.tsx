@@ -1,0 +1,124 @@
+"use client";
+
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import { BoxMenu, type BoxCheck } from "./BoxMenu";
+import { addsIn, changedIn, effectiveIn, everyoneIn, floorIn, mutedIn, pickBox, setMuted, type AccessDraft } from "./draft";
+import { GridBox } from "./GridBox";
+import { levelsIn, MUTE_KINDS, type GridRow, type PlainColumn } from "./rows";
+import { useGridWords } from "./useGridWords";
+
+type Props = {
+  row: GridRow;
+  column: PlainColumn;
+  draft: AccessDraft;
+  saved: AccessDraft;
+  base: AccessDraft;
+  readOnly: boolean;
+  onChange: (draft: AccessDraft) => void;
+  /** Over the menu's levels — whose they are, where the page has no columns for it. */
+  heading?: string;
+  name?: string;
+  text?: string;
+};
+
+/** A box of the access grid and the menu that opens under it. */
+export const AccessBox: React.FC<Props> = (props) =>
+  props.row.mute ? <MuteBox {...props} /> : <LevelBox {...props} />;
+
+const LevelBox: React.FC<Props> = ({ row, column, draft, saved, base, readOnly, onChange, heading, name, text }) => {
+  const t = useTranslations("roles");
+  const words = useGridWords();
+  const box = effectiveIn(draft, base, row, column);
+  const says = words.box(row, column, box);
+  const tone = !says ? "none" : addsIn(draft, base, row, column) ? "given" : "everyone";
+  const floor = floorIn(draft, base, row, column);
+  const levels = levelsIn(row, column);
+  const pick = (next: Partial<typeof box>) => onChange(pickBox(draft, saved, base, row, column, { ...box, ...next }));
+
+  const checks: BoxCheck[] = [];
+  if (column === "reports" && box.level > 0) {
+    checks.push({ id: "below", label: t("grid.below"), hint: t("grid.belowHint"), checked: box.wide, onChange: (wide) => pick({ wide }) });
+  }
+  if (column === "department" && box.level > 0) {
+    checks.push({ id: "sub", label: t("grid.subDepartments"), checked: box.wide, onChange: (wide) => pick({ wide }) });
+  }
+  if (row.blocks && column !== "own") {
+    checks.push({ id: "blocks", label: t("grid.blocks"), checked: box.blocks, onChange: (blocks) => pick({ blocks }) });
+  }
+  // What Whole company or everyone already has at this level cannot be taken away here, so it is not offered.
+  const offered = checks.filter((check) => (check.id === "blocks" ? !floor.blocks : box.level > floor.level || !floor.level));
+  const options = [
+    ...(floor.level === 0 ? [{ value: 0, label: t("levels.none") }] : []),
+    ...levels.flatMap((level, at) =>
+      at + 1 < floor.level
+        ? []
+        : [{
+            value: at + 1,
+            label: words.level(level.id),
+            hint: at + 1 !== floor.level
+              ? words.hint(row.id, level.id)
+              : everyoneIn(base, row, column).level === floor.level ? t("grid.everyoneHas") : t("grid.companyHas"),
+          }]),
+  ];
+  const fixed = readOnly || row.ownerOnly || (options.length < 2 && offered.length === 0);
+  const drawn = (
+    <GridBox
+      name={name ?? t("grid.box", { row: words.label(row.id), whose: words.whose(column), level: says ?? t("levels.none") })}
+      tone={tone}
+      text={text ?? says}
+      changed={changedIn(saved, draft, row, column)}
+      fixed={fixed}
+    />
+  );
+  if (fixed) return row.ownerOnly && !readOnly ? <span title={t("grid.ownerOnly")}>{drawn}</span> : drawn;
+  return (
+    <BoxMenu
+      heading={heading}
+      options={options}
+      value={box.level}
+      onPick={(level) => pick({ level, wide: level > 0 && box.wide })}
+      checks={offered}
+    >
+      {drawn}
+    </BoxMenu>
+  );
+};
+
+const MuteBox: React.FC<Props> = ({ row, column, draft, saved, base, readOnly, onChange, name }) => {
+  const t = useTranslations("roles");
+  const words = useGridWords();
+  const everyone = mutedIn(base);
+  const muted = mutedIn(draft);
+  const all = MUTE_KINDS.filter(({ id }) => muted.includes(id) || everyone.includes(id)).length;
+  const text = all > 0 ? t("mute.count", { count: all, total: MUTE_KINDS.length }) : undefined;
+  const drawn = (
+    <GridBox
+      name={name ?? t("grid.box", { row: words.label(row.id), whose: words.whose(column), level: text ?? t("levels.none") })}
+      tone={!text ? "none" : addsIn(draft, base, row, column) ? "given" : "everyone"}
+      text={text}
+      changed={changedIn(saved, draft, row, column)}
+      fixed={readOnly}
+    />
+  );
+  if (readOnly) return drawn;
+  return (
+    <BoxMenu
+      heading={t("mute.title")}
+      options={[]}
+      value={0}
+      onPick={() => undefined}
+      checks={MUTE_KINDS.map(({ id }) => ({
+        id,
+        label: t(`mute.kinds.${id}.label`),
+        hint: everyone.includes(id)
+          ? t("grid.everyoneHas")
+          : t.has(`mute.kinds.${id}.about` as never) ? t(`mute.kinds.${id}.about` as never) : undefined,
+        checked: muted.includes(id) || everyone.includes(id),
+        onChange: (on) => !everyone.includes(id) && onChange(setMuted(draft, id, on)),
+      }))}
+    >
+      {drawn}
+    </BoxMenu>
+  );
+};

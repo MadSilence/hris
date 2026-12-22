@@ -1,1 +1,0 @@
-export { DepartmentCanvas } from "./DepartmentCanvas";

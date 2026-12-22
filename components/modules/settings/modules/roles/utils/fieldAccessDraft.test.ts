@@ -1,5 +1,5 @@
 import {
-  buildFieldAccessBody, buildFieldAccessPayload, draftFromRows, enforceHierarchy, FIELD_SCOPES, keptFromRows,
+  buildFieldAccessBody, buildFieldAccessPayload, draftFromRows, keptFromRows,
 } from "./fieldAccessDraft";
 import type { FieldDTO } from "@/models/user/fields";
 import { AttributeType } from "@/models/attribute";
@@ -26,15 +26,8 @@ describe("buildFieldAccessBody", () => {
   });
 });
 
-describe("the scopes the editor shows and keeps", () => {
+describe("the scopes the editor keeps", () => {
   const fields = [field("sys:hire_date")];
-
-  it("offers Everybody below, and Whole company lifts it", () => {
-    expect(FIELD_SCOPES).toContain("ALL_REPORTS");
-    const cell = enforceHierarchy({ SELF: "NONE", DIRECT_REPORTS: "NONE", ALL_REPORTS: "NONE", COMPANY: "VIEW" });
-    expect(cell.ALL_REPORTS).toBe("VIEW");
-    expect(enforceHierarchy({ ...cell, COMPANY: "NONE", ALL_REPORTS: "EDIT" }).DIRECT_REPORTS).toBe("EDIT");
-  });
 
   it("saves a scope it has no column for back as it came", () => {
     const rows = [{ fieldId: "sys:hire_date", viewScopes: ["MY_DEPARTMENT", "ALL_REPORTS"], editScopes: [], manageScopes: [] }];

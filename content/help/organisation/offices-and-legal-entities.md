@@ -29,14 +29,14 @@ Open an office or legal entity to see its details. From there you can:
 
 - **Edit** its details.
 - See and manage everyone assigned to it on **Assigned users**, and assign more people.
-- Set its **Holiday calendar**. Everyone who works there gets that calendar's public holidays, unless they have a calendar of their own. An office's calendar comes before the legal entity's, which comes before the company default. Before you confirm, the dialog shows how many people the change affects. More in [Public holidays](/help/public-holidays).
+- For an office, set its **Holiday calendar**. Everyone who works there gets that calendar's public holidays, unless they have a calendar of their own. An office's calendar comes before the company default. Before you confirm, the dialog shows how many people the change affects. More in [Public holidays](/help/public-holidays).
 - Export it, with its details and assigned people.
 
 You can also export the whole list of offices or legal entities.
 
 ## Archive or delete
 
-**Archive** hides an office or legal entity from the active list. It can no longer be edited or assigned to anyone new, but the people already assigned stay assigned, and unarchiving brings everything back as it was. An archived place no longer gives its people a holiday calendar: they fall back to the next one in line, and the calendar setting is empty after you unarchive, so set it again.
+**Archive** hides an office or legal entity from the active list. It can no longer be edited or assigned to anyone new, but the people already assigned stay assigned, and unarchiving brings everything back as it was. An archived office no longer gives its people a holiday calendar: they fall back to the company default, and the calendar setting is empty after you unarchive, so set it again.
 
 **Delete** removes it permanently and cannot be undone. The dialog tells you how many people will lose that assignment first.
 

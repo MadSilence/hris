@@ -2,8 +2,6 @@ import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import type {
   DepartmentDTO,
   DepartmentTreeNodeDTO,
-  DepartmentSummaryDTO,
-  DepartmentPersonDTO,
   CreateDepartmentRequest,
   UpdateDepartmentRequest,
   MoveDepartmentRequest,
@@ -17,8 +15,6 @@ import type { CreateResponse, UpdateResponse } from "@/api/models/misc";
 import type {
   Department,
   DepartmentTreeNode,
-  DepartmentSummary,
-  DepartmentPerson,
 } from "@/models/departments";
 
 function toBackendBody(
@@ -43,24 +39,6 @@ export class HrisApiDepartmentsClient {
       `${this.BASE_PATH}/tree?${params}`
     );
     return departmentMapper.mapTreeNodeDTOs(dtos);
-  }
-
-  public async summary(includeArchived = false): Promise<DepartmentSummary> {
-    const params = new URLSearchParams();
-    if (includeArchived) params.set("includeArchived", "true");
-    const dto = await hrisApiClient.get<DepartmentSummaryDTO>(
-      `${this.BASE_PATH}/summary?${params}`
-    );
-    return { peopleAssigned: dto.peopleAssigned, unitsTotal: dto.unitsTotal };
-  }
-
-  public async people(q?: string): Promise<DepartmentPerson[]> {
-    const params = new URLSearchParams();
-    if (q) params.set("q", q);
-    const dtos = await hrisApiClient.get<DepartmentPersonDTO[]>(
-      `${this.BASE_PATH}/people?${params}`
-    );
-    return dtos;
   }
 
   public async getById(id: string): Promise<Department> {

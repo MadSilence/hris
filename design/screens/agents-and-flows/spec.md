@@ -108,4 +108,4 @@ Nothing runs until Turn on. A new agent starts at the lowest level (decision 2).
   browser; their feed shows who turned them on and paused them, nothing else (B4 and the loading/error states have
   nothing to load). No template is an agent yet, so no "✦ Agent" mark shows in the dialog. Status moved from chips to a
   "Status" menu beside All · Agents · Flows. A reader without MANAGE sees Mine and Templates, no Company.
-- **Images of the real screen:** owed after the walk.
+- **Images of the real screen:** none yet.

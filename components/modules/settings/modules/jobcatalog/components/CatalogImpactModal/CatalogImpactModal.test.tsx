@@ -67,7 +67,7 @@ describe("CatalogImpactModal", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Archive job" }));
+    fireEvent.click(screen.getByRole("button", { name: "Archive role" }));
 
     expect(onConfirmAction).toHaveBeenCalledTimes(1);
     expect(onRequestCloseAction).not.toHaveBeenCalled();

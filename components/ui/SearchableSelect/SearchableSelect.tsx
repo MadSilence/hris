@@ -7,9 +7,7 @@ import { Combobox, type ComboboxOption, type ComboboxProps } from "@/components/
 export type SearchableOption = ComboboxOption;
 
 /**
- * A select for a list nobody can scan — countries, time zones — where the reader can already name what they want.
- * Deliberately not a replacement for `Select`: a short list is better as a plain select. The field itself is the
- * search (the shared {@link Combobox}).
+ * The product's select, short list or long: the field itself is the search (the shared {@link Combobox}).
  */
 export const SearchableSelect: React.FC<{
   options: SearchableOption[];
@@ -17,6 +15,8 @@ export const SearchableSelect: React.FC<{
   onChange: (value: string | null) => void;
   /** Shown on the trigger while nothing is chosen. A select's one allowed placeholder. */
   placeholder?: string;
+  /** What the open field asks for — "Find a country". */
+  findLabel?: string;
   /** Sentence for the empty result. */
   emptyLabel?: string;
   /** Clicking the chosen option again clears it. Off where the field must hold a value. */
@@ -35,6 +35,7 @@ export const SearchableSelect: React.FC<{
   value,
   onChange,
   placeholder,
+  findLabel,
   emptyLabel,
   clearable = true,
   id,
@@ -50,6 +51,7 @@ export const SearchableSelect: React.FC<{
     value={value}
     onChange={onChange}
     placeholder={placeholder}
+    findLabel={findLabel}
     emptyLabel={emptyLabel}
     clearable={clearable}
     id={id}

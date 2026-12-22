@@ -1,7 +1,7 @@
 "use client";
 
 import { PersonName } from "@/components/ui/PersonName";
-import { Fragment, useEffect, useRef, useState, type FC, type ReactNode } from "react";
+import { Fragment, memo, useCallback, useEffect, useRef, useState, type FC, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Notification01Icon, UserIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
@@ -85,18 +85,19 @@ const Totals: FC<{ row: AttendanceReportRow; variant: "hours" | "missing"; refre
   );
 };
 
-const Row: FC<{
+/** Memoised: the list grows by a page at a time, and drawing every earlier person's month again froze a long one for seconds. */
+const Row = memo<{
   row: AttendanceReportRow;
   today: string;
   column: number;
   totalW: number;
   variant: "hours" | "missing";
   onOpen: (row: AttendanceReportRow) => void;
-  onLogDay?: (day: AttendanceLogDay) => void;
-  onRemind?: () => void;
+  onLogDay?: (row: AttendanceReportRow, day: AttendanceLogDay) => void;
+  onRemind: (row: AttendanceReportRow) => void;
   reminding: boolean;
   refreshing: boolean;
-}> = ({ row, today, column, totalW, variant, onOpen, onLogDay, onRemind, reminding, refreshing }) => {
+}>(function Row({ row, today, column, totalW, variant, onOpen, onLogDay, onRemind, reminding, refreshing }) {
   const t = useTranslations("attendance");
   const dates = useShortDates();
   const name = [row.person.preferredName || row.person.firstName, row.person.lastName].filter(Boolean).join(" ")
@@ -155,7 +156,7 @@ const Row: FC<{
             return null;
           }}
           onDayClick={(day) => {
-            if (day.missing && onLogDay) onLogDay(day);
+            if (day.missing && onLogDay) onLogDay(row, day);
             else onOpen(row);
           }}
           weekLabel={variant === "missing" ? missingLabel : weekHours}
@@ -172,7 +173,7 @@ const Row: FC<{
             {row.remindedToday ? (
               <span className="text-label font-normal text-tertiary">{t("remind.remindedToday")}</span>
             ) : (
-              <Button type="button" variant="secondary" size="sm" loading={reminding} onClick={onRemind}>
+              <Button type="button" variant="secondary" size="sm" loading={reminding} onClick={() => onRemind(row)}>
                 <Icon icon={Notification01Icon} size="sm" />
                 {t("remind.remind")}
               </Button>
@@ -182,7 +183,7 @@ const Row: FC<{
       </div>
     </div>
   );
-};
+});
 
 const SkeletonRows: FC<{ days: number; column: number }> = ({ days, column }) => (
   <>
@@ -217,6 +218,14 @@ export const AttendanceGrid: FC<Props> = ({
       else next.add(key);
       return next;
     });
+  // The page hands new callbacks every render; the rows get ones that never change, so a drawn row stays drawn.
+  const latest = useRef({ onOpen, onLogDay, onRemind });
+  useEffect(() => {
+    latest.current = { onOpen, onLogDay, onRemind };
+  });
+  const openRow = useCallback((row: AttendanceReportRow) => latest.current.onOpen(row), []);
+  const logRowDay = useCallback((row: AttendanceReportRow, day: AttendanceLogDay) => latest.current.onLogDay?.(row, day), []);
+  const remindRow = useCallback((row: AttendanceReportRow) => latest.current.onRemind?.(row), []);
   const totalW = variant === "missing" ? TOTAL_W + REMIND_W : TOTAL_W;
   const { box, column, fade } = useDayColumns<HTMLDivElement>(dates.length, PERSON_W + totalW);
 
@@ -303,9 +312,9 @@ export const AttendanceGrid: FC<Props> = ({
                   column={column}
                   totalW={totalW}
                   variant={variant}
-                  onOpen={onOpen}
-                  onLogDay={onLogDay && (canLogFor?.(row) ?? true) ? (day) => onLogDay(row, day) : undefined}
-                  onRemind={onRemind ? () => onRemind(row) : undefined}
+                  onOpen={openRow}
+                  onLogDay={onLogDay && (canLogFor?.(row) ?? true) ? logRowDay : undefined}
+                  onRemind={remindRow}
                   reminding={reminding?.has(row.person.id) ?? false}
                   refreshing={refreshing}
                 />

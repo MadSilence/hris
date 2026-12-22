@@ -12,7 +12,8 @@ type PersonalDocumentsToolbarProps = {
   search: string;
   onSearchChange: (value: string) => void;
   onUploadFromLocal: () => void;
-  onCreateFolder: () => void;
+  /** Absent for those who may not shape this person's folders. */
+  onCreateFolder?: () => void;
   /** Hides the Add menu for a reader — the backend would reject the call anyway. */
   canEdit?: boolean;
   /** "Request" beside Add: only for those who may ask the person for documents. */
@@ -66,10 +67,12 @@ export const PersonalDocumentsToolbar: React.FC<PersonalDocumentsToolbarProps> =
                 <Icon icon={Upload01Icon} size="sm" />
                 {t("documents.container.uploadFiles")}
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={onCreateFolder} className="cursor-pointer">
-                <Icon icon={FolderAddIcon} size="sm" />
-                {t("documents.container.newFolder")}
-              </DropdownMenuItem>
+              {onCreateFolder && (
+                <DropdownMenuItem onClick={onCreateFolder} className="cursor-pointer">
+                  <Icon icon={FolderAddIcon} size="sm" />
+                  {t("documents.container.newFolder")}
+                </DropdownMenuItem>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         )}

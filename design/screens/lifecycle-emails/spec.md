@@ -73,7 +73,7 @@ None — every item here was decided by Ulia. Product changes are in `../../FIXE
 - **Where to see it:** Mailpit, when an onboarding starts for a person with no account (the welcome), on *Send {name}
   the link again*, and the reminder. Code: `hris-api` `EmailService.sendJoinerWelcome` / `sendJoinerReminder`, words
   in `i18n/emails.properties` (`joinerWelcome.*`, `joinerReminder.*`); the reminder's schedule is
-  `JoinerReminderScheduler`. Built 2026-12-16, not walked yet.
+  `JoinerReminderScheduler`.
 - **Differs from the design:**
   - No welcome when the page has nothing on it (Q-93); *Send again* and *Copy link* still can.
   - The reminder goes once, two days before the first open task on the page; a task with no date counts from the start

@@ -1,13 +1,13 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 
-import { CompanyProfileSettingsComponent } from "./CompanyProfileSettingsComponent";
+import {
+  PublicHolidayCalendarStatus,
+  type PublicHolidayCalendarDTO,
+} from "@/api/modules/publicHolidays/calendars/dto";
 import type { Company } from "@/models/company/Company";
 import type { CompanySettings } from "@/models/company/CompanySettings";
-
-jest.mock("@/components/layout/SettingsPageHeader/SettingsPageHeader", () => ({
-  __esModule: true,
-  default: ({ title }: { title: string }) => <h1>{title}</h1>,
-}));
+import { partialMock } from "@/test/types";
+import { CompanyProfileSettingsComponent } from "./CompanyProfileSettingsComponent";
 
 const company: Company = {
   id: "company-1",
@@ -27,159 +27,121 @@ const settings: CompanySettings = {
   version: 9,
 };
 
-const renderComponent = (overrides: Partial<Company> = {}) => {
-  const props = {
-    company: { ...company, ...overrides },
-    settings,
-    onSaveProfile: jest.fn(),
-    onSaveSettings: jest.fn(),
-    savingProfile: false,
-    savingSettings: false,
-    profileError: null,
-    settingsError: null,
-  };
+const calendar = (id: string, name: string, status = PublicHolidayCalendarStatus.Active) =>
+  partialMock<PublicHolidayCalendarDTO>({ id, name, status, sourceCountryCode: "LT" });
 
-  const view = render(<CompanyProfileSettingsComponent {...props} />);
-  return { ...props, rerender: view.rerender };
+type Props = React.ComponentProps<typeof CompanyProfileSettingsComponent>;
+
+const renderPage = (overrides: Partial<Props> = {}) => {
+  const props: Props = {
+    company,
+    settings,
+    calendars: [calendar("lt", "Lithuania"), calendar("pl", "Poland")],
+    defaultCalendar: { id: "lt", name: "Lithuania" },
+    canEdit: true,
+    canEditCalendar: true,
+    onSave: jest.fn(async () => ({ company: { ...company, version: 5 }, settings: { ...settings, version: 10 } })),
+    saving: false,
+    error: null,
+    ...overrides,
+  };
+  return { props, ...render(<CompanyProfileSettingsComponent {...props} />) };
 };
 
-const saveButton = () => screen.getByRole("button", { name: /save changes/i });
-const querySaveButton = () => screen.queryByRole("button", { name: /save changes/i });
-const nameInput = () => screen.getByLabelText(/company name/i);
+const save = () => act(async () => void fireEvent.click(screen.getByRole("button", { name: "Save" })));
+const nameInput = () => screen.getByLabelText("Company name");
+const pick = (label: string, option: string) => {
+  fireEvent.focus(screen.getByLabelText(label));
+  fireEvent.click(screen.getByRole("option", { name: option }));
+};
 
-describe("CompanyProfileSettingsComponent", () => {
-  it("offers no Save or Cancel until something changes", () => {
-    renderComponent();
-
-    expect(querySaveButton()).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /cancel/i })).not.toBeInTheDocument();
+describe("Settings › Company", () => {
+  it("always offers Save, and says whether anything waits for it", async () => {
+    renderPage();
+    expect(screen.getByRole("status")).toHaveTextContent("All changes are saved.");
 
     fireEvent.change(nameInput(), { target: { value: "Seven Software" } });
-
-    expect(saveButton()).toBeEnabled();
-    expect(screen.getByRole("button", { name: /cancel/i })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("You have unsaved changes.");
   });
 
-  it("saves only the half that changed", () => {
-    const { onSaveProfile, onSaveSettings } = renderComponent();
-
+  it("sends only what changed, with the versions the form was opened with", async () => {
+    const { props } = renderPage();
     fireEvent.change(nameInput(), { target: { value: "  Seven Software  " } });
-    fireEvent.click(saveButton());
+    await save();
 
-    expect(onSaveProfile).toHaveBeenCalledWith({
-      name: "Seven Software",
-      description: "We build things.",
-      website: "https://six.example",
-      version: 4,
+    expect(props.onSave).toHaveBeenCalledTimes(1);
+    expect(props.onSave).toHaveBeenCalledWith({
+      company: { name: "Seven Software", website: "https://six.example", version: 4 },
     });
-    expect(onSaveSettings).not.toHaveBeenCalled();
   });
 
-  it("holds the version it was opened with once edited, so a colleague's save in between is refused", () => {
-    const { rerender, ...props } = renderComponent();
-
-    fireEvent.change(nameInput(), { target: { value: "Seven Software" } });
-
-    // A refetch brings a colleague's change while this form is being edited.
-    rerender(
-      <CompanyProfileSettingsComponent
-        {...props}
-        company={{ ...company, description: "Changed by a colleague.", version: 5 }}
-      />,
-    );
-    fireEvent.click(saveButton());
-
-    expect(props.onSaveProfile).toHaveBeenCalledWith(expect.objectContaining({ version: 4 }));
-  });
-
-  it("follows a newer version while nothing has been typed", () => {
-    const { rerender, ...props } = renderComponent();
-
-    rerender(
-      <CompanyProfileSettingsComponent {...props} company={{ ...company, version: 5 }} />,
-    );
-    fireEvent.change(nameInput(), { target: { value: "Seven Software" } });
-    fireEvent.click(saveButton());
-
-    expect(props.onSaveProfile).toHaveBeenCalledWith(expect.objectContaining({ version: 5 }));
-  });
-
-  it("sends working days in week order, whichever order they were clicked", () => {
-    const { onSaveSettings, onSaveProfile } = renderComponent();
-
+  it("sends the working week in its own order and the calendar in the same save", async () => {
+    const { props } = renderPage();
     fireEvent.click(screen.getByRole("button", { name: "Sun" }));
-    fireEvent.click(screen.getByRole("button", { name: "Sat" }));
-    fireEvent.click(saveButton());
+    fireEvent.click(screen.getByRole("button", { name: "Mon" }));
+    pick("Holiday calendar", "Poland");
+    await save();
 
-    expect(onSaveSettings).toHaveBeenCalledWith({
-      timezone: "Europe/Warsaw",
-      weekStartDay: "MONDAY",
-      language: "en",
-      workingDays: [
-        "MONDAY",
-        "TUESDAY",
-        "WEDNESDAY",
-        "THURSDAY",
-        "FRIDAY",
-        "SATURDAY",
-        "SUNDAY",
-      ],
-      version: 9,
+    expect(props.onSave).toHaveBeenCalledWith({
+      settings: expect.objectContaining({
+        workingDays: ["TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SUNDAY"],
+        version: 9,
+      }),
+      holidayCalendar: { calendarId: "pl" },
     });
-    expect(onSaveProfile).not.toHaveBeenCalled();
   });
 
-  it("does not save an empty name or an empty working week, and says so under the field", () => {
-    const { onSaveProfile, onSaveSettings } = renderComponent();
-
-    fireEvent.change(nameInput(), { target: { value: "  " } });
-
-    expect(screen.getByText(/company name is required/i)).toBeInTheDocument();
-    expect(saveButton()).toBeEnabled();
-    fireEvent.click(saveButton());
-    expect(onSaveProfile).not.toHaveBeenCalled();
-
-    fireEvent.change(nameInput(), { target: { value: "Acme" } });
-
-    for (const day of ["Mon", "Tue", "Wed", "Thu", "Fri"]) {
-      fireEvent.click(screen.getByRole("button", { name: day }));
-    }
-
-    expect(screen.getByText(/at least one working day/i)).toBeInTheDocument();
-    fireEvent.click(saveButton());
-    expect(onSaveSettings).not.toHaveBeenCalled();
+  it("says everything is saved, though the calendar's read still answers with the old one", async () => {
+    renderPage();
+    pick("Holiday calendar", "Poland");
+    await save();
+    expect(screen.getByRole("status")).toHaveTextContent("All changes are saved.");
   });
 
-  it("cancel returns every field to the saved state", () => {
-    renderComponent();
-
+  it("holds the version once edited, so a colleague's save in between is refused", async () => {
+    const { props, rerender } = renderPage();
     fireEvent.change(nameInput(), { target: { value: "Seven Software" } });
-    fireEvent.click(screen.getByRole("button", { name: "Sun" }));
-
-    fireEvent.click(screen.getByRole("button", { name: /cancel/i }));
-
-    expect(querySaveButton()).not.toBeInTheDocument();
-    expect(nameInput()).toHaveValue("Acme");
-    expect(screen.getByRole("button", { name: "Sun" })).toHaveAttribute("aria-pressed", "false");
+    rerender(<CompanyProfileSettingsComponent {...props} company={{ ...company, website: "changed.example", version: 5 }} />);
+    await save();
+    expect(props.onSave).toHaveBeenCalledWith({ company: expect.objectContaining({ version: 4 }) });
   });
 
-  it("offers the company's language, named in its own language", () => {
-    renderComponent();
+  it("names what is missing after Save, and sends nothing", async () => {
+    const { props } = renderPage();
+    fireEvent.change(nameInput(), { target: { value: " " } });
+    for (const day of ["Mon", "Tue", "Wed", "Thu", "Fri"]) fireEvent.click(screen.getByRole("button", { name: day }));
+    expect(screen.queryByText("A company name is required.")).not.toBeInTheDocument();
 
-    expect(screen.getByLabelText("Language")).toHaveTextContent("English");
-    expect(screen.getByText(/the language noddo speaks/i)).toBeInTheDocument();
+    await save();
+    expect(screen.getByText("A company name is required.")).toBeInTheDocument();
+    expect(screen.getByText("Select at least one working day.")).toBeInTheDocument();
+    expect(props.onSave).not.toHaveBeenCalled();
   });
 
-  it("shows initials while no logo is uploaded", () => {
-    renderComponent({ name: "Acme Industries", companyLogo: null });
-
-    expect(screen.getByText("AI")).toBeInTheDocument();
+  it("keeps what was typed when the save is refused, and shows the refusal", async () => {
+    const { props, rerender } = renderPage({ onSave: jest.fn().mockRejectedValue(new Error("no")) });
+    fireEvent.change(nameInput(), { target: { value: "Seven Software" } });
+    await save();
+    rerender(<CompanyProfileSettingsComponent {...props} error="Somebody else changed this." />);
+    expect(screen.getByRole("alert")).toHaveTextContent("Somebody else changed this.");
+    expect(nameInput()).toHaveValue("Seven Software");
   });
 
-  it("shows the logo read-only and points to Appearance, where it is changed now", () => {
-    renderComponent();
+  it("shows plain values and no Save to a reader", () => {
+    renderPage({ canEdit: false, company: { ...company, website: null } });
+    expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(screen.getByText("Not added")).toBeInTheDocument();
+    expect(screen.getByText("Mon, Tue, Wed, Thu, Fri")).toBeInTheDocument();
+  });
 
-    expect(screen.getByRole("link", { name: "Change it in Appearance" })).toHaveAttribute("href", "/settings/general/customisation");
-    expect(screen.queryByRole("button", { name: /upload logo|replace/i })).not.toBeInTheDocument();
+  it("leaves the calendar to whoever may change calendars, and out for who may not see them", () => {
+    const { unmount } = renderPage({ canEditCalendar: false });
+    expect(screen.queryByRole("combobox", { name: "Holiday calendar" })).not.toBeInTheDocument();
+    expect(screen.getByText("Lithuania")).toBeInTheDocument();
+    unmount();
+
+    renderPage({ calendars: null, defaultCalendar: null });
+    expect(screen.queryByText("Public holidays")).not.toBeInTheDocument();
   });
 });

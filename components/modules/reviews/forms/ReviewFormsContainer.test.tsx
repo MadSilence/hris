@@ -9,6 +9,7 @@ import { ReviewFormsContainer } from "./ReviewFormsContainer";
 const push = jest.fn();
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: () => true }));
+jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ userId: "u1" }) }));
 jest.mock("@/components/auth/PermissionGate", () => ({ PermissionGate: () => null }));
 jest.mock("@/components/modules/reviews/actions/reviewFormActions");
 jest.mock("./AddReviewFormDialog", () => ({ AddReviewFormDialog: () => null }));

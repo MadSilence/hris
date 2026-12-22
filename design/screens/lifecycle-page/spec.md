@@ -115,7 +115,6 @@ None — every item here was decided by Ulia. Product changes are in `../../FIXE
 ## Built
 - **Where to see it:** Lifecycle in the sidebar, `/processes` (`?tab=templates`). Code: `components/modules/lifecycle/page`
   (`LifecyclePage`, `OngoingTab`, `ProcessCard`, `FinishedList`, `TemplatesTab`, `TemplateCard`, `AddTemplateWindow`).
-  Built 2026-12-16, not walked yet.
 - **Differs from the design:**
   - Cards keep the kit's card radius, 16 (`rounded-card`), not the 14 drawn.
   - Filter › *Start date* takes is / before / after / between, as every date filter in the product, not one day.

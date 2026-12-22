@@ -1,12 +1,12 @@
 "use client";
 
-import JobFamilyContainer from "@/components/modules/settings/modules/jobcatalog/components/JobFamilyContainer/JobFamilyContainer";
 import { PageGate } from "@/components/auth/PageGate";
+import JobCatalogContainer from "@/components/modules/settings/modules/jobcatalog/JobCatalogContainer";
 
 export default function JobCatalogPage() {
   return (
     <PageGate resource="JOBS.FAMILY" action="VIEW">
-      <JobFamilyContainer/>
+      <JobCatalogContainer />
     </PageGate>
   );
 }

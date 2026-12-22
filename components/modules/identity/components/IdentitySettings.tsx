@@ -10,7 +10,7 @@ import { Checkbox } from "@/components/desact/checkbox";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
 import { Skeleton } from "@/components/desact/skeleton";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/desact/select";
+import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import {
   Dialog,
   DialogCancel,
@@ -400,14 +400,14 @@ const ConnectionPanel: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="idp-mode">{t("identity.sso.title")}</Label>
-          <Select value={draft.ssoMode} onValueChange={(v) => set("ssoMode", v as typeof draft.ssoMode)}>
-            <SelectTrigger id="idp-mode"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {(Object.keys(MODE_LABEL_KEY) as IdentityConnectionDTO["ssoMode"][]).map((m) => (
-                <SelectItem key={m} value={m}>{t(MODE_LABEL_KEY[m])}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <SearchableSelect
+            id="idp-mode"
+            options={(Object.keys(MODE_LABEL_KEY) as IdentityConnectionDTO["ssoMode"][]).map((m) => ({ value: m, label: t(MODE_LABEL_KEY[m]) }))}
+            value={draft.ssoMode}
+            onChange={(v) => v && set("ssoMode", v as typeof draft.ssoMode)}
+            findLabel={t("identity.sso.findMode")}
+            clearable={false}
+          />
           {draft.ssoMode === "REQUIRED" && c.ssoMode !== "REQUIRED" && (
             <p className="text-hint text-tertiary">
               {t("identity.sso.requiredWarning")}
@@ -420,14 +420,14 @@ const ConnectionPanel: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
         </div>
         <div className="space-y-2">
           <Label htmlFor="idp-hours">{t("identity.sso.sessionLasts")}</Label>
-          <Select value={String(draft.ssoSessionHours)} onValueChange={(v) => set("ssoSessionHours", Number(v))}>
-            <SelectTrigger id="idp-hours"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {[1, 4, 8, 12, 24].map((h) => (
-                <SelectItem key={h} value={String(h)}>{tCommon("time.hours", { count: h })}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <SearchableSelect
+            id="idp-hours"
+            options={[1, 4, 8, 12, 24].map((h) => ({ value: String(h), label: tCommon("time.hours", { count: h }) }))}
+            value={String(draft.ssoSessionHours)}
+            onChange={(v) => v && set("ssoSessionHours", Number(v))}
+            findLabel={t("identity.sso.findDuration")}
+            clearable={false}
+          />
         </div>
       </div>
       </>)}
@@ -567,7 +567,14 @@ const ProvisioningPanel: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
       )}
 
       <Dialog open={issuing} onOpenChange={(o) => { if (!o) { setIssuing(false); setSecret(null); setError(null); } }}>
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent
+          className="sm:max-w-lg"
+          // The first field is a dropdown: focused by the window itself, it would open over the form.
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            (event.currentTarget as HTMLElement).focus();
+          }}
+        >
           <DialogHeader>
             <DialogTitle>{secret ? t("identity.scim.copyNow") : t("identity.scim.issueTitle")}</DialogTitle>
             <DialogDescription>
@@ -582,14 +589,18 @@ const ProvisioningPanel: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
           ) : (
             <div className="space-y-3">
               <Label htmlFor="scim-expiry">{t("identity.scim.expiry")}</Label>
-              <Select value={months} onValueChange={setMonths}>
-                <SelectTrigger id="scim-expiry"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="6">{t("identity.scim.inMonths", { count: 6 })}</SelectItem>
-                  <SelectItem value="12">{t("identity.scim.inMonths", { count: 12 })}</SelectItem>
-                  <SelectItem value="0">{t("identity.scim.never")}</SelectItem>
-                </SelectContent>
-              </Select>
+              <SearchableSelect
+                id="scim-expiry"
+                options={[
+                  { value: "6", label: t("identity.scim.inMonths", { count: 6 }) },
+                  { value: "12", label: t("identity.scim.inMonths", { count: 12 }) },
+                  { value: "0", label: t("identity.scim.never") },
+                ]}
+                value={months}
+                onChange={(v) => v && setMonths(v)}
+                findLabel={t("identity.scim.findExpiry")}
+                clearable={false}
+              />
               <FormError message={error} />
               <Button type="button" className="w-full" onClick={issue}>{t("identity.scim.issue")}</Button>
             </div>

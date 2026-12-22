@@ -9,7 +9,7 @@ import { Badge } from "@/components/desact/badge";
 import { Button } from "@/components/desact/button";
 import { Checkbox } from "@/components/desact/checkbox";
 import { Skeleton } from "@/components/desact/skeleton";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/desact/select";
+import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import SettingsPageHeader from "@/components/layout/SettingsPageHeader/SettingsPageHeader";
 import PageDescription from "@/components/ui/PageDescription/PageDescription";
 import { StatusBadge, type StatusTone } from "@/components/ui/StatusBadge";
@@ -252,17 +252,18 @@ const ItemRow: React.FC<{
           )}
           {item.outcome === "CLASH" && item.include && (
             <div className="max-w-sm pt-1">
-              <Select
+              <SearchableSelect
+                aria-label={t("templates.preview.clashChoice", { name: item.name })}
+                options={[
+                  { value: "SKIP", label: t("templates.preview.clashSkip") },
+                  { value: "RENAME", label: t("templates.preview.clashRename", { name: item.name }) },
+                ]}
                 value={item.clash}
-                onValueChange={(v) => onChoose({ clash: v as TemplateClashChoice })}
+                onChange={(v) => v && onChoose({ clash: v as TemplateClashChoice })}
+                findLabel={t("templates.preview.findChoice")}
+                clearable={false}
                 disabled={disabled}
-              >
-                <SelectTrigger aria-label={t("templates.preview.clashChoice", { name: item.name })}><SelectValue/></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="SKIP">{t("templates.preview.clashSkip")}</SelectItem>
-                  <SelectItem value="RENAME">{t("templates.preview.clashRename", { name: item.name })}</SelectItem>
-                </SelectContent>
-              </Select>
+              />
               {item.renameTaken && (
                 <FieldError>
                   {t("templates.preview.renameTaken", { name: item.finalName })}

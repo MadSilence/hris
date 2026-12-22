@@ -40,4 +40,4 @@ Use **Clear** to reset the filters.
 
 **Export** downloads the entries that match your current filters as a CSV file. The export itself is recorded in the log.
 
-Related: [Roles, permissions, scopes and field access](/help/roles-and-permissions), [Export](/help/export).
+Related: [Roles and access](/help/roles-and-permissions), [Export](/help/export).

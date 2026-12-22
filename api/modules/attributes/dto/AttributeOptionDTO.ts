@@ -1,7 +1,7 @@
 export type AttributeOptionDTO = {
   id: string,
   value: string,
-  color: string,
+  color: string | null,
   sortOrder: number,
 
   createdAt: string,

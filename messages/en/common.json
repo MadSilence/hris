@@ -70,12 +70,16 @@
     "yes": "Yes",
     "no": "No",
     "none": "None",
+    "notAdded": "Not added",
     "all": "All",
     "today": "Today",
     "todayLower": "today",
     "unknown": "Unknown",
     "notSet": "Not set",
     "entries": "{count, plural, one {# entry} other {# entries}}"
+  },
+  "saveBar": {
+    "changes": "{count, plural, one {# change} other {# changes}}"
   },
   "states": {
     "loading": "Loading…",
@@ -177,7 +181,8 @@
     "pm": "PM"
   },
   "searchableSelect": {
-    "empty": "Nothing found"
+    "empty": "Nothing found",
+    "find": "Find"
   },
   "searchBox": {
     "placeholder": "Search in {thing}",
@@ -223,10 +228,7 @@
     "clear": "Clear search"
   },
   "tagColor": {
-    "color": "Color",
     "optionColor": "{option}: {color}",
-    "pick": "Pick a color",
-    "pickDescription": "Used for this option's tag.",
     "names": {
       "gray": "Gray",
       "berry": "Berry",
@@ -318,8 +320,7 @@
     },
     "enterCode": "Enter the code from your app.",
     "enterPassword": "Enter your password.",
-    "enterName": "Enter a name.",
-    "chooseOne": "Choose one to go on."
+    "enterName": "Enter a name."
   },
   "archiveImpact": {
     "checking": "Checking which flows and planned changes this affects…",
@@ -381,6 +382,7 @@
     "offRequired": "Required, not set up"
   },
   "pronouns": {
+    "find": "Find pronouns",
     "she": "she/her",
     "he": "he/him",
     "they": "they/them",
@@ -391,6 +393,9 @@
   "gender": {
     "woman": "Woman",
     "man": "Man",
+    "nonBinary": "Non-binary",
+    "other": "Another gender",
+    "undisclosed": "Prefer not to say",
     "notStated": "Not stated"
   },
   "savedViews": {
@@ -468,10 +473,10 @@
     "temporary": "Temporary"
   },
   "userPicker": {
+    "find": "Find a person",
     "placeholder": "Select a person",
     "clear": "Clear",
     "empty": "No people found.",
-    "search": "Search people",
     "you": "{name} (you)",
     "loadingMore": "Loading more…",
     "onLeaveUntil": "· on leave until {date}",

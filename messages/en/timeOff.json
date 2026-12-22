@@ -17,47 +17,8 @@
     },
     "policiesFallbackTitle": "Policies"
   },
-  "binding": {
-    "theCompany": "the company",
-    "section": {
-      "title": "Holiday calendar",
-      "description": "Which public holidays the people who work here get, unless they have a calendar of their own.",
-      "change": "Change",
-      "set": "Set calendar",
-      "inherits": "{count, plural, one {# person inherits it} other {# people inherit it}}",
-      "runLog": "Run log",
-      "paused": "Paused: this calendar is no longer available. Choose a calendar again to apply it.",
-      "fallback": {
-        "office": "People here get their legal entity's calendar, or the company default.",
-        "legalEntity": "People here get their office's calendar, or the company default.",
-        "companyDefault": "People get only their office's or legal entity's calendar, or one of their own."
-      }
-    },
-    "dialog": {
-      "set": "Holiday calendar set",
-      "removed": "Holiday calendar removed",
-      "title": "Holiday Calendar for {place}",
-      "description": "Everybody who works here gets this calendar, unless they have one of their own or a more specific place gives them another: the office comes before the legal entity, the legal entity before the company default. A change applies from today, and leave before today keeps its price.",
-      "choiceAria": "Holiday calendar",
-      "keepingOwn": "Keeping their own: {names}",
-      "keepingOwnMore": "Keeping their own: {names} and {count, plural, one {# more person} other {# more people}}.",
-      "unnamed": "Unnamed",
-      "review": "Review",
-      "reviewing": "Reviewing…",
-      "applying": "Applying…"
-    },
-    "preview": {
-      "nothingChanges": "Nobody inherits a calendar from here now, so nothing changes for anyone.",
-      "losing": "{count, plural, one {# person} other {# people}} will stop inheriting {name} from today and fall back to the next binding down, if there is one.",
-      "thisCalendar": "this calendar",
-      "nobodyYet": "Nobody works here yet. Whoever joins will get {name}.",
-      "willGet": "{count, plural, one {# person} other {# people}} will get {name}.",
-      "alreadyByHand": "{count, plural, one {# person already has} other {# people already have}} it by hand and will now inherit it.",
-      "keepOwn": "{count, plural, one {# person keeps} other {# people keep}} their own calendar as an override.",
-      "outranked": "{count, plural, one {# person keeps} other {# people keep}} {kind, select, LEGAL_ENTITY {their office's calendar} other {their office's or legal entity's calendar}}, which comes first."
-    }
-  },
   "publicHolidays": {
+    "findYear": "Find a year",
     "chooseTemplate": {
       "title": "Choose public holiday template",
       "description": "Select a template to preview holidays before creating a company calendar.",
@@ -91,6 +52,7 @@
       "newLinkHint": "The old link stops working, and calendars that use it stop updating."
     },
     "days": {
+      "findLength": "Find a length",
       "date": "Date",
       "endDate": "End date",
       "name": "Name",
@@ -124,6 +86,7 @@
       "none": "No templates found"
     },
     "fields": {
+      "findSubstitution": "Find a rule",
       "name": "Name",
       "country": "Country",
       "region": "Region",
@@ -227,7 +190,7 @@
       },
       "restore": {
         "title": "Unarchive “{name}”",
-        "body": "This brings the calendar back <b>as inactive</b>, which is deliberate rather than a half-finished unarchive: nothing starts applying to anybody until you activate it. Its holiday days and the people assigned to it are both kept."
+        "body": "This brings the calendar back <b>as inactive</b>: nothing applies to anybody until you activate it. Its holiday days and the people assigned to it are kept."
       },
       "deactivateDialog": {
         "title": "Deactivate “{name}”",
@@ -238,7 +201,7 @@
         "body": "This permanently deletes the calendar. It cannot be undone — to take it out of use and keep everything, archive it instead.",
         "checking": "Checking what depends on this calendar…",
         "checkFailed": "What depends on this calendar could not be checked.",
-        "people": "{count, plural, one {# person loses} other {# people lose}} this calendar. From today they get the next calendar that applies to them — their office’s, their legal entity’s or the company default — and their leave from today on is re-priced with it.",
+        "people": "{count, plural, =0 {Nobody is on this calendar.} one {# person loses this calendar. From today they get the next calendar that applies to them — their office’s, their legal entity’s or the company default — and their leave from today on is re-priced with it.} other {# people lose this calendar. From today they get the next calendar that applies to them — their office’s, their legal entity’s or the company default — and their leave from today on is re-priced with it.}}",
         "days": "{count, plural, one {# holiday day is} other {# holiday days are}} deleted with it.",
         "links": "{count, plural, one {# subscription link stops} other {# subscription links stop}} working."
       }
@@ -456,6 +419,14 @@
     }
   },
   "policyWizard": {
+    "find": {
+      "unit": "Find a unit",
+      "option": "Find an option",
+      "frequency": "Find a frequency",
+      "approver": "Find an approver",
+      "scope": "Find a group",
+      "reference": "Find a date"
+    },
     "steps": {
       "basics": {
         "title": "Basics",

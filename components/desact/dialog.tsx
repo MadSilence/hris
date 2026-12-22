@@ -6,6 +6,7 @@ import { Cancel01Icon } from "@hugeicons/core-free-icons";
 
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
+import { DIALOG_PLACE, useDialogBeside } from "./beside-dialogs";
 import { Button, type ButtonProps } from "./button";
 import { Icon } from "./icon";
 
@@ -64,23 +65,25 @@ type DialogContentProps = React.ComponentPropsWithoutRef<typeof DialogPrimitive.
 const SIMPLE_FRAME = "max-h-[calc(100vh-2rem)] gap-0 overflow-y-auto rounded-simple-dialog p-8 sm:max-w-[520px]";
 
 const DialogContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.Content>, DialogContentProps>(
-  ({ className, children, hideClose, size = "md", frame = "default", onOpenAutoFocus, onCloseAutoFocus, ...props }, ref) => {
+  ({ className, children, hideClose, size = "md", frame = "default", onOpenAutoFocus, onCloseAutoFocus, onInteractOutside, onEscapeKeyDown, ...props }, ref) => {
     // Radix gives focus back only to a Dialog.Trigger; a window opened from a card or a menu has none, so focus fell
     // to the page and a keyboard user lost their place. What had focus when it opened gets it back.
     const opener = React.useRef<HTMLElement | null>(null);
     const [cancels, setCancels] = React.useState(0);
     const countCancel = React.useCallback((delta: number) => setCancels((n) => n + delta), []);
+    const beside = useDialogBeside(ref);
     return (
     <DialogFrameContext.Provider value={frame}>
     <DialogCancelContext.Provider value={countCancel}>
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Content
-        ref={ref}
+        ref={beside.ref}
         data-slot="dialog-content"
         data-motion="dialog"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-6",
+          DIALOG_PLACE,
+          "z-50 grid gap-6",
           "rounded-panel bg-overlay p-6 text-primary shadow-dialog",
           // Radix focuses the panel itself; without this the global focus outline frames the whole dialog.
           "outline-none focus:outline-none focus-visible:outline-none",
@@ -88,6 +91,14 @@ const DialogContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.C
           frame === "simple" && SIMPLE_FRAME,
           className,
         )}
+        onInteractOutside={(event) => {
+          beside.keepOpen(event);
+          if (!event.defaultPrevented) onInteractOutside?.(event);
+        }}
+        onEscapeKeyDown={(event) => {
+          beside.keepOpenOnEscape(event);
+          if (!event.defaultPrevented) onEscapeKeyDown?.(event);
+        }}
         onOpenAutoFocus={(event) => {
           opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
           onOpenAutoFocus?.(event);

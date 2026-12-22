@@ -94,17 +94,16 @@ describe("the employment window", () => {
     });
   });
 
-  it("lists each job at its level, archived ones only when held", () => {
+  it("lists the jobs by name, archived ones only when held", () => {
     const options = jobOptionsOf(
       [
-        { id: "b", name: "Engineer", familyName: null, level: { id: "l2", name: "Senior", sortOrder: 2 }, archived: false },
-        { id: "a", name: "Engineer", familyName: null, level: { id: "l1", name: "Junior", sortOrder: 1 }, archived: false },
-        { id: "c", name: "Analyst", familyName: null, level: null, archived: true },
-        { id: "d", name: "Designer", familyName: null, level: null, archived: true },
+        { id: "b", name: "Engineer", familyName: null, archived: false },
+        { id: "c", name: "Analyst", familyName: null, archived: true },
+        { id: "d", name: "Designer", familyName: null, archived: true },
       ],
       "c",
     );
-    expect(options.map((o) => o.label)).toEqual(["Analyst", "Engineer · Junior", "Engineer · Senior"]);
+    expect(options.map((o) => o.label)).toEqual(["Analyst", "Engineer"]);
   });
 });
 

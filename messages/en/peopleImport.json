@@ -34,6 +34,7 @@
     "personOffice": "Office",
     "personLegalEntity": "Legal entity",
     "personJob": "Job",
+    "personLevel": "Level",
     "balanceEmail": "Email",
     "balanceLeaveType": "Leave type",
     "balancePolicy": "Policy",
@@ -75,6 +76,8 @@
     "tooLarge": "The file is larger than {maxMb} MB."
   },
   "map": {
+    "findField": "Find a field",
+    "findFormat": "Find a format",
     "rowsHint": "{count, plural, one {# row} other {# rows}} · Match each column to a field, or leave it out.",
     "columnInFile": "Column in the file",
     "importedAs": "Imported as",

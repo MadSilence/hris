@@ -8,9 +8,7 @@ import { Button } from "@/components/desact/button";
 import { Checkbox } from "@/components/desact/checkbox";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/desact/select";
+import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { cn } from "@/lib/cn";
 import {
   isChoiceQuestion,
@@ -78,18 +76,17 @@ export function QuestionCard({
               />
             </div>
             {!section && (
-              <Select
+              <SearchableSelect
+                id={`${idBase}-type`}
+                aria-label={t("editor.question.answerType")}
+                options={(Object.keys(REVIEW_QUESTION_TYPE_KEYS) as (keyof typeof REVIEW_QUESTION_TYPE_KEYS)[]).map((type) => ({ value: type, label: t(REVIEW_QUESTION_TYPE_KEYS[type]) }))}
                 value={q.type}
+                onChange={(v) => v && v !== q.type && onChange(retype(q, v as ReviewQuestionType))}
+                findLabel={t("editor.question.findType")}
+                clearable={false}
                 disabled={readOnly}
-                onValueChange={(v) => onChange(retype(q, v as ReviewQuestionType))}
-              >
-                <SelectTrigger id={`${idBase}-type`} aria-label={t("editor.question.answerType")} className="sm:w-48"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {(Object.keys(REVIEW_QUESTION_TYPE_KEYS) as (keyof typeof REVIEW_QUESTION_TYPE_KEYS)[]).map((type) => (
-                    <SelectItem key={type} value={type}>{t(REVIEW_QUESTION_TYPE_KEYS[type])}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                className="sm:w-48"
+              />
             )}
           </div>
 

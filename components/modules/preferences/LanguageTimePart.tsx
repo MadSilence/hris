@@ -6,7 +6,7 @@ import type { IconSvgElement } from "@hugeicons/react";
 import { Calendar03Icon, Clock01Icon, GlobeIcon, RepeatIcon, TranslateIcon } from "@hugeicons/core-free-icons";
 
 import { Icon } from "@/components/desact/icon";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/desact/select";
+import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { FOLLOW_COMPANY, TimeZoneSelect } from "@/components/modules/firstRun/components/PersonalPreferencesForm";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import type { PersonalDateFormat, PersonalTimeFormat, PersonalWeekStart, UserSettingsDTO } from "@/api/modules/firstRun/dto";
@@ -29,16 +29,6 @@ const Field: React.FC<{ id: string; icon: IconSvgElement; label: string; childre
   </div>
 );
 
-/** "Same as the company" with the company's own value beside it in grey. */
-const SameAsCompany: React.FC<{ value: string }> = ({ value }) => {
-  const t = useTranslations("preferences");
-  return (
-    <span className="min-w-0 truncate">
-      {t("sameAsCompany")} <span className="text-tertiary">({value})</span>
-    </span>
-  );
-};
-
 /**
  * How the product reads to this person: language, time zone, date format, clock and the first day of the week.
  * Each is the company's until the person picks their own. A closed field reads the value in effect; whose it is, the
@@ -57,6 +47,7 @@ export const LanguageTimePart: React.FC<{ settings: UserSettingsDTO }> = ({ sett
   const companyClock = twelveHourClock({ language, dateStyle: companyStyle }) ? t("languageTime.h12") : t("languageTime.h24");
   const companyWeekStart = (company?.weekStartDay ?? "MONDAY").toUpperCase() as keyof Messages["preferences"]["languageTime"]["days"];
   const companyLanguage = toLanguage(settings.companyLanguage);
+  const companyLanguageName = companyLanguage ? LANGUAGE_NAMES[companyLanguage] : "";
 
   const pickLanguage = async (value: string) => {
     const next = value === FOLLOW_COMPANY ? null : (value as Language);
@@ -74,19 +65,18 @@ export const LanguageTimePart: React.FC<{ settings: UserSettingsDTO }> = ({ sett
     <PreferencesPart icon={GlobeIcon} title={t("parts.languageTime")}>
       <div className="grid grid-cols-2 gap-x-8 gap-y-6 @max-[560px]/sheet:grid-cols-1">
         <Field id="pref-language" icon={TranslateIcon} label={t("languageTime.language")}>
-          <Select value={toLanguage(settings.language) ?? FOLLOW_COMPANY} onValueChange={(v) => void pickLanguage(v)}>
-            <SelectTrigger id="pref-language" className="w-full">
-              <SelectValue>{LANGUAGE_NAMES[toLanguage(settings.language) ?? companyLanguage ?? "en"]}</SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={FOLLOW_COMPANY}>
-                <SameAsCompany value={companyLanguage ? LANGUAGE_NAMES[companyLanguage] : ""} />
-              </SelectItem>
-              {LANGUAGES_BY_NAME.map((code) => (
-                <SelectItem key={code} value={code}>{LANGUAGE_NAMES[code]}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <SearchableSelect
+            id="pref-language"
+            options={[
+              ...LANGUAGES_BY_NAME.map((code) => ({ value: code, label: LANGUAGE_NAMES[code] })),
+              { value: FOLLOW_COMPANY, label: t("sameAsCompany"), hint: `(${companyLanguageName})`, keywords: companyLanguageName, special: true },
+            ]}
+            value={toLanguage(settings.language) ?? FOLLOW_COMPANY}
+            onChange={(v) => v && v !== (toLanguage(settings.language) ?? FOLLOW_COMPANY) && void pickLanguage(v)}
+            displayLabel={LANGUAGE_NAMES[toLanguage(settings.language) ?? companyLanguage ?? "en"]}
+            findLabel={t("languageTime.findLanguage")}
+            clearable={false}
+          />
         </Field>
 
         <Field id="pref-zone" icon={GlobeIcon} label={t("languageTime.timeZone")}>
@@ -100,67 +90,60 @@ export const LanguageTimePart: React.FC<{ settings: UserSettingsDTO }> = ({ sett
         </Field>
 
         <Field id="pref-date-format" icon={Calendar03Icon} label={t("languageTime.dateFormat")}>
-          <Select
+          <SearchableSelect
+            id="pref-date-format"
+            options={[
+              ...DATE_FORMATS.map((format) => ({ value: format, label: sampleIn(format) })),
+              { value: FOLLOW_COMPANY, label: t("sameAsCompany"), hint: `(${sampleIn(null)})`, keywords: sampleIn(null), special: true },
+            ]}
             value={settings.dateFormat ?? FOLLOW_COMPANY}
-            onValueChange={(v) => {
+            onChange={(v) => {
+              if (!v || v === (settings.dateFormat ?? FOLLOW_COMPANY)) return;
               const next = v === FOLLOW_COMPANY ? null : (v as PersonalDateFormat);
               void save({ dateFormat: next ?? "" }, { dateFormat: next }, "dateFormat");
             }}
-          >
-            <SelectTrigger id="pref-date-format" className="w-full">
-              <SelectValue>{sampleIn(settings.dateFormat ?? null)}</SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={FOLLOW_COMPANY}><SameAsCompany value={sampleIn(null)} /></SelectItem>
-              {DATE_FORMATS.map((format) => (
-                <SelectItem key={format} value={format}>{sampleIn(format)}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            displayLabel={sampleIn(settings.dateFormat ?? null)}
+            findLabel={t("languageTime.findFormat")}
+            clearable={false}
+          />
         </Field>
 
         <Field id="pref-time-format" icon={Clock01Icon} label={t("languageTime.timeFormat")}>
-          <Select
+          <SearchableSelect
+            id="pref-time-format"
+            options={[
+              ...TIME_FORMATS.map((format) => ({ value: format, label: t(format === "H12" ? "languageTime.h12" : "languageTime.h24") })),
+              { value: FOLLOW_COMPANY, label: t("sameAsCompany"), hint: `(${companyClock})`, keywords: companyClock, special: true },
+            ]}
             value={settings.timeFormat ?? FOLLOW_COMPANY}
-            onValueChange={(v) => {
+            onChange={(v) => {
+              if (!v || v === (settings.timeFormat ?? FOLLOW_COMPANY)) return;
               const next = v === FOLLOW_COMPANY ? null : (v as PersonalTimeFormat);
               void save({ timeFormat: next ?? "" }, { timeFormat: next }, "timeFormat");
             }}
-          >
-            <SelectTrigger id="pref-time-format" className="w-full">
-              <SelectValue>
-                {settings.timeFormat ? t(settings.timeFormat === "H12" ? "languageTime.h12" : "languageTime.h24") : companyClock}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={FOLLOW_COMPANY}><SameAsCompany value={companyClock} /></SelectItem>
-              {TIME_FORMATS.map((format) => (
-                <SelectItem key={format} value={format}>{format === "H12" ? t("languageTime.h12") : t("languageTime.h24")}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            displayLabel={settings.timeFormat ? t(settings.timeFormat === "H12" ? "languageTime.h12" : "languageTime.h24") : companyClock}
+            findLabel={t("languageTime.findFormat")}
+            clearable={false}
+          />
         </Field>
 
         <Field id="pref-week-start" icon={RepeatIcon} label={t("languageTime.weekStart")}>
-          <Select
+          <SearchableSelect
+            id="pref-week-start"
+            options={[
+              ...WEEK_STARTS.map((day) => ({ value: day, label: t(`languageTime.days.${day}`) })),
+              { value: FOLLOW_COMPANY, label: t("sameAsCompany"), hint: `(${t(`languageTime.days.${companyWeekStart}`)})`, keywords: t(`languageTime.days.${companyWeekStart}`), special: true },
+            ]}
             value={settings.weekStart ?? FOLLOW_COMPANY}
-            onValueChange={(v) => {
+            onChange={(v) => {
+              if (!v || v === (settings.weekStart ?? FOLLOW_COMPANY)) return;
               const next = v === FOLLOW_COMPANY ? null : (v as PersonalWeekStart);
               void save({ weekStart: next ?? "" }, { weekStart: next }, "weekStart");
             }}
-          >
-            <SelectTrigger id="pref-week-start" className="w-full">
-              <SelectValue>{t(`languageTime.days.${settings.weekStart ?? companyWeekStart}`)}</SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={FOLLOW_COMPANY}>
-                <SameAsCompany value={t(`languageTime.days.${companyWeekStart}`)} />
-              </SelectItem>
-              {WEEK_STARTS.map((day) => (
-                <SelectItem key={day} value={day}>{t(`languageTime.days.${day}`)}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            displayLabel={t(`languageTime.days.${settings.weekStart ?? companyWeekStart}`)}
+            findLabel={t("languageTime.findDay")}
+            clearable={false}
+          />
         </Field>
       </div>
     </PreferencesPart>

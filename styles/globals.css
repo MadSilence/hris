@@ -453,6 +453,17 @@
   --font-weight-medium: var(--weight-medium);
   --font-weight-semibold: var(--weight-semibold);
 
+  /* The Settings home's title, and a settings page's. */
+  --text-settings-home: 48px;
+  --text-settings-home--line-height: 56px;
+  --text-settings-home--letter-spacing: -0.03em;
+  --text-settings-home--font-weight: 600;
+  --text-settings-title: 40px;
+  --text-settings-title--line-height: 48px;
+  --text-settings-title--letter-spacing: -0.025em;
+  --text-settings-title--font-weight: 600;
+  --text-settings-find: 18px;
+  --text-settings-find--line-height: 26px;
   --text-greeting: 32px;
   --text-greeting--line-height: 40px;
   --text-greeting--letter-spacing: -0.02em;
@@ -813,6 +824,8 @@
 
   /* Inter Tight from 18 px up, Inter below. */
   .text-greeting,
+  .text-settings-home,
+  .text-settings-title,
   .text-page-title,
   .text-page-title-lg,
   .text-dialog-title,

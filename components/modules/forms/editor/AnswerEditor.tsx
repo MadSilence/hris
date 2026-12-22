@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Cancel01Icon, StarIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/desact/select";
+import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import type { FormQuestion, ProfileField, ScaleStyle } from "@/models/forms";
 import { AnswerPreview, ChoiceMark, ScalePreview } from "./AnswerPreview";
@@ -100,29 +100,22 @@ function ProfileFieldEditor({
       <div className="flex flex-col gap-1.5 rounded-popover bg-subtle px-3 py-2">
         <div className="flex flex-wrap items-center gap-2 text-label font-normal text-secondary">
           {t("field.savesTo")}
-          <Select
-            value={current?.attributeId ?? ""}
-            onValueChange={(id) => {
+          <SearchableSelect
+            aria-label={t("field.savesTo")}
+            options={[
+              ...(missing && current ? [{ value: current.attributeId, label: current.name ?? t("field.pick"), disabled: true }] : []),
+              ...known.map((f) => ({ value: f.attributeId, label: f.name })),
+            ]}
+            value={current?.attributeId ?? null}
+            onChange={(id) => {
               const field = known.find((f) => f.attributeId === id);
               if (field) update((qs) => patchQuestion(qs, question.id, (q) => withField(q, field)));
             }}
-          >
-            <SelectTrigger size="sm" className="w-auto max-w-full bg-card">
-              <SelectValue placeholder={t("field.pick")} />
-            </SelectTrigger>
-            <SelectContent>
-              {missing && current && (
-                <SelectItem value={current.attributeId} disabled>
-                  {current.name ?? t("field.pick")}
-                </SelectItem>
-              )}
-              {known.map((f) => (
-                <SelectItem key={f.attributeId} value={f.attributeId}>
-                  {f.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            placeholder={t("field.pick")}
+            findLabel={t("field.find")}
+            clearable={false}
+            className="h-8 w-60"
+          />
         </div>
         <p className="text-hint text-tertiary">{fields && fields.length === 0 ? t("field.none") : t("field.hint")}</p>
       </div>

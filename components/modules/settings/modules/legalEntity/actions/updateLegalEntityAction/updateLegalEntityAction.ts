@@ -3,6 +3,7 @@
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { UpdatedEntity } from "@/models/misc";
 import { legalEntityService } from "@/api/modules/legalEntity/services/legalEntityService";
+import type { UpdateLegalEntityRequest } from "@/api/modules/legalEntity/dto";
 import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 
 export const updateLegalEntityAction = async (
@@ -20,20 +21,6 @@ export const updateLegalEntityAction = async (
   }
 };
 
-export type UpdateLegalEntityActionInput = {
-  id: string;
-  name?: string;
-  description?: string;
-  isSystem: boolean;
-  registrationNumber?: string;
-  taxId?: string;
-  country?: string;
-  city?: string;
-  street?: string;
-  building?: string;
-  postCode?: string;
-  /** The version the form was opened with; a stale one comes back as E00409. */
-  version?: number;
-};
+export type UpdateLegalEntityActionInput = UpdateLegalEntityRequest;
 
 export type UpdateLegalEntityActionOutput = ActionResult<UpdatedEntity>;

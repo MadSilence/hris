@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Cancel01Icon, Search01Icon, Tick02Icon, UnfoldMoreIcon } from "@hugeicons/core-free-icons";
+import { ArrowUp01Icon, Cancel01Icon, Search01Icon, Tick02Icon, UnfoldMoreIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
@@ -137,7 +137,16 @@ export function UserPickerField({
       <PopoverAnchor asChild>
         <div ref={anchorRef} className="w-full">
           {open ? (
-            <div className="flex h-9 w-full items-center gap-2 rounded-control border border-accent bg-card px-3 shadow-focus">
+            <div
+              onMouseDown={(e) => {
+                // A press beside the text (the arrow) closes the list, and never takes the caret out of the field first.
+                if (e.target === inputRef.current) return;
+                e.preventDefault();
+                close();
+                requestAnimationFrame(() => buttonRef.current?.focus());
+              }}
+              className="flex h-9 w-full items-center gap-2 rounded-control border border-accent bg-card px-3 shadow-focus"
+            >
               <Icon icon={Search01Icon} size="sm" className="flex-none text-tertiary" />
               <input
                 ref={inputRef}
@@ -147,7 +156,7 @@ export function UserPickerField({
                 aria-controls={listId}
                 aria-autocomplete="list"
                 value={query}
-                placeholder={t("userPicker.search")}
+                placeholder={t("userPicker.find")}
                 onChange={(e) => setQuery(e.currentTarget.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
@@ -164,6 +173,7 @@ export function UserPickerField({
                 }}
                 className="min-w-0 flex-1 bg-transparent text-body text-primary outline-none placeholder:text-tertiary"
               />
+              <Icon icon={ArrowUp01Icon} size="sm" className="flex-none text-tertiary" />
             </div>
           ) : (
             <button

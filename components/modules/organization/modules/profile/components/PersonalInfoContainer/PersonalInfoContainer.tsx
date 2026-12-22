@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useSWRConfig } from "swr";
 import { ViewIcon, ViewOffSlashIcon } from "@hugeicons/core-free-icons";
@@ -11,6 +11,7 @@ import { dateToISO } from "@/lib/date";
 import { AttributeType, bareOptionId, hasDefaultValueSupport, optionValueId } from "@/models/attribute";
 import type { FieldDTO } from "@/models/user/fields";
 import type { Attribute } from "@/models/attribute/Attribute";
+import { parseObjectFields } from "@/models/attribute/objectFields";
 import { User } from "@/models/user/User";
 import { Icon } from "@/components/desact/icon";
 import { FieldError } from "@/components/desact/field-error";
@@ -55,10 +56,11 @@ import {
   isAttributeEmpty,
   isEmptyValue,
   resolveMultiOptions,
+  unfilledPartOf,
 } from "./components/PersonalInfoAttributesRow";
 import {
   PROFILE_HIDDEN_SYSTEM_FIELDS,
-  REQUIRED_SYSTEM_FIELDS,
+  isSystemFieldRequired,
   RecordTags,
   SystemFieldEditor,
   SystemFieldText,
@@ -75,7 +77,9 @@ import {
 } from "./components/SystemField";
 import { RecordRow, SectionCard, SectionGroupLine } from "./components/SectionCard";
 import { SectionContents } from "./components/SectionContents";
-import { ChangesPill, EditPill } from "./components/EditPills";
+import { cn } from "@/lib/cn";
+import { FloatingSaveBar } from "@/components/ui/FloatingSaveBar";
+import { EditPill } from "./components/EditPills";
 import { ChangedFieldNote } from "./components/ChangedFieldNote";
 import { DerivedValue, derivedRowsOf, isDerivedEmpty, useDerivedLabel } from "./components/DerivedValue";
 import { OvertimeRows } from "./components/OvertimeRows";
@@ -88,6 +92,7 @@ import {
 import { PersonalInfoSkeleton } from "./PersonalInfoSkeleton";
 import {
   planRecordSections,
+  requiredSystemFields,
   type DerivedRowKey,
   type RecordRowSpec,
   type RecordSectionSpec,
@@ -125,6 +130,12 @@ const HIDDEN_VALUE = "•••• ••••";
 
 /** `--page-padding-y`, the page's top margin: where the contents list sticks and a picked section lands. */
 const PAGE_TOP = 32;
+
+/** The record and its save bar share these columns, so the bar stays under the card and not under the contents list. */
+const RECORD_COLUMNS =
+  "mx-auto flex w-full max-w-[1004px] justify-center gap-16 @max-[1300px]/page:max-w-[900px] @max-[1300px]/page:gap-10 @max-[1100px]/page:max-w-[860px]";
+const RECORD_CARD_COLUMN = "min-w-0 max-w-[740px] flex-1 @max-[1300px]/page:max-w-[680px] @max-[1100px]/page:max-w-[640px]";
+const RECORD_CONTENTS_COLUMN = "w-[200px] shrink-0 @max-[1300px]/page:w-[180px] @max-[864px]/page:hidden";
 
 const attrRowId = (attributeId: string) => `attr:${attributeId}`;
 
@@ -262,10 +273,10 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
   const visibleGroups = useMemo(
     () =>
       groups
-        .map((g) => ({ ...g, attributes: g.attributes.filter((a) => fieldAccess[`attr:${a.id}`]) }))
-        .filter((g) => g.attributes.length > 0),
+        .map((g) => ({ ...g, attributes: g.attributes.filter((a) => fieldAccess[`attr:${a.id}`]) })),
     [groups, fieldAccess],
   );
+  const requiredFields = useMemo(() => requiredSystemFields(groups), [groups]);
 
   const editableAttrIds = useMemo(
     () => new Set(groups.flatMap((g) => g.attributes).filter((a) => fieldAccess[`attr:${a.id}`] === "EDIT").map((a) => a.id)),
@@ -291,10 +302,6 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     [systemFields, visibleGroups, derivedRows],
   );
   const derivedLabel = useDerivedLabel();
-  const sectionName = useCallback(
-    (section: RecordSectionSpec) => (section.key ? t(`profile.record.sections.${section.key}`) : section.name ?? ""),
-    [t],
-  );
 
   const sectionIds = sections.map((s) => s.id);
   // A picked section lands below the page's top margin, where the contents list sticks.
@@ -331,22 +338,22 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
         attribute,
         draftValues[attribute.id],
         !isEmptyValue(initialValues[attribute.id]),
-      );
+      ) ?? (changedAttrIds.has(attribute.id) ? unfilledPartOf(t, attribute, draftValues[attribute.id]) : null);
       if (error) out.set(attribute.id, error);
     }
     return out;
-  }, [isEditing, attributesShown, editableAttrIds, draftValues, initialValues, t]);
+  }, [isEditing, attributesShown, editableAttrIds, changedAttrIds, draftValues, initialValues, t]);
 
   const systemErrors = useMemo(() => {
     const out = new Map<string, string>();
     if (!isEditing || !user) return out;
     for (const field of systemFields) {
-      const problem = systemFieldProblem(user, systemDraft, field.id);
+      const problem = systemFieldProblem(user, systemDraft, field.id, requiredFields);
       if (problem) out.set(field.id, t(problem === "email" ? "profile.validation.email" : "profile.validation.cannotClear"));
       else if (systemServerErrors[field.id]) out.set(field.id, systemServerErrors[field.id]);
     }
     return out;
-  }, [isEditing, user, systemFields, systemDraft, systemServerErrors, t]);
+  }, [isEditing, user, systemFields, systemDraft, systemServerErrors, requiredFields, t]);
 
   const overtimeErrors = useMemo<Partial<Record<OvertimeField, string>>>(() => {
     if (!isEditing || !overtimeDraft || !isOvertimeChanged) return {};
@@ -600,7 +607,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     if (isEditing && editable && systemDraft) {
       const error = systemErrors.get(id);
       return (
-        <RecordRow key={id} label={label} state="edit" required={REQUIRED_SYSTEM_FIELDS.has(id)} fieldId={id} invalid={Boolean(error)}>
+        <RecordRow key={id} label={label} state="edit" required={isSystemFieldRequired(id, requiredFields)} fieldId={id} invalid={Boolean(error)}>
           <SystemFieldEditor
             user={user}
             field={{ ...field, label }}
@@ -635,13 +642,10 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     );
   };
 
-  /** A value as this tab reads it: seeded lists as entries, choices as outlined tags, the notice period in days. */
+  /** A value as this tab reads it: seeded lists as entries, choices as outlined tags. */
   const attributeView = (attribute: Attribute, value: unknown): React.ReactNode => {
     if (attribute.systemKey === "EDUCATION") return <EntryListView kind="education" value={value}/>;
     if (attribute.systemKey === "CERTIFICATES") return <EntryListView kind="certificates" value={value}/>;
-    if (attribute.systemKey === "NOTICE_PERIOD" && Number.isFinite(Number(value))) {
-      return t("profile.record.noticeDays", { count: Number(value) });
-    }
     if (attribute.type === AttributeType.MULTI_SELECT) {
       return <RecordTags values={resolveMultiOptions(attribute, value).map((o) => ({ id: o.key, name: o.label }))}/>;
     }
@@ -683,6 +687,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
       return (
         <RecordRow key={id} label={label} state="edit" required={Boolean(attribute.required)} fieldId={id} invalid={Boolean(error)}>
           {attributeEditor(attribute)}
+          {attribute.description && <p className="mt-1.5 text-hint text-tertiary">{attribute.description}</p>}
           <FieldError>{error}</FieldError>
           {changedAttrIds.has(attribute.id) && (
             <ChangedFieldNote
@@ -722,11 +727,13 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     const value = initialValues[attribute.id];
     if (isEditing && editable) {
       return (
-        <div key={id} data-record-field={id}>
+        <div key={id} data-record-field={id} data-record-error={attributeErrors.has(attribute.id) || undefined}>
           <EmergencyContactsEditor
+            fields={parseObjectFields(attribute.objectFields)}
             value={draftValues[attribute.id]}
             onChange={(records) => setDraftValues((d) => ({ ...d, [attribute.id]: records }))}
           />
+          <FieldError>{attributeErrors.get(attribute.id)}</FieldError>
           {changedAttrIds.has(attribute.id) && (
             <ChangedFieldNote onUndo={() => setDraftValues((d) => ({ ...d, [attribute.id]: initialValues[attribute.id] }))}/>
           )}
@@ -741,7 +748,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     }
     return (
       <div key={id} data-record-field={id}>
-        <EmergencyContactsView value={value} onAdd={editable && !isEditing ? () => startEditing(id) : undefined}/>
+        <EmergencyContactsView fields={parseObjectFields(attribute.objectFields)} value={value} onAdd={editable && !isEditing ? () => startEditing(id) : undefined}/>
       </div>
     );
   };
@@ -789,7 +796,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
   };
 
   const renderSection = (section: RecordSectionSpec) => {
-    const name = sectionName(section);
+    const name = section.name;
     // A colleague's bank details open hidden, for whoever may read them; one's own are shown in full, and in Edit
     // whoever may change them sees them.
     const readableBank = section.key === "bank" && !isSelf
@@ -861,16 +868,16 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
   return (
     <div className="relative flex flex-1 flex-col">
       <div ref={setRecordEl} className="relative flex-1">
-        <div className="mx-auto flex w-full max-w-[1004px] items-start justify-center gap-16 pb-28 @max-[1300px]/page:max-w-[900px] @max-[1300px]/page:gap-10 @max-[1100px]/page:max-w-[860px]">
-          <div className="flex min-w-0 max-w-[740px] flex-1 flex-col gap-6 @max-[1300px]/page:max-w-[680px] @max-[1100px]/page:max-w-[640px]">
+        <div className={cn(RECORD_COLUMNS, "items-start pb-28")}>
+          <div className={cn(RECORD_CARD_COLUMN, "flex flex-col gap-6")}>
             {sections.length > 0
               ? sections.map(renderSection)
               : <p className="py-6 text-body text-tertiary">{t("profile.fields.noneVisible")}</p>}
           </div>
           {sections.length > 0 && (
-            <aside className="sticky top-(--page-padding-y) w-[200px] shrink-0 @max-[1300px]/page:w-[180px] @max-[864px]/page:hidden">
+            <aside className={cn("sticky top-(--page-padding-y)", RECORD_CONTENTS_COLUMN)}>
               <SectionContents
-                sections={sections.map((s) => ({ id: s.id, name: sectionName(s) }))}
+                sections={sections.map((s) => ({ id: s.id, name: s.name }))}
                 activeId={activeId || sections[0]?.id}
                 onSelect={(id) => scrollToId(id)}
               />
@@ -881,12 +888,19 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
 
       {canEditAny && (isEditing
         ? (
-          <ChangesPill
+          <FloatingSaveBar
+            label={t("profile.record.editing")}
             changeCount={changeCount}
             isSaving={isSaving}
             error={saveError}
             onCancel={onCancel}
             onSave={() => void onSave()}
+            frame={(bar) => (
+              <div className={RECORD_COLUMNS}>
+                <div className={cn(RECORD_CARD_COLUMN, "flex justify-center")}>{bar}</div>
+                {sections.length > 0 && <div className={RECORD_CONTENTS_COLUMN} />}
+              </div>
+            )}
           />
         )
         : <EditPill onClick={() => startEditing()}/>)}

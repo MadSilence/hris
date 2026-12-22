@@ -44,4 +44,4 @@ None.
 ## Built
 - **Where to see it:** Documents page › Request documents.
 - **Differs from the design:** None known. The note starts empty with its placeholder; the step that asked whom to ask first is gone.
-- **Images of the real screen:** owed — built and tested, never run; pictured at the round's walk.
+- **Images of the real screen:** none yet.

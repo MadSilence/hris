@@ -8,7 +8,7 @@ import {
   City01Icon,
   HierarchySquare02Icon,
   LinkSquare02Icon,
-  UserGroupIcon,
+  DragDropVerticalIcon,
   UserIcon,
 } from "@hugeicons/core-free-icons";
 
@@ -25,7 +25,7 @@ import {
   type CardLook,
 } from "@/components/modules/organization/orgChart/components/CardParts";
 
-export type UnitKind = "company" | "department" | "team";
+export type UnitKind = "company" | "department";
 
 export type UnitFace = {
   kind: UnitKind;
@@ -47,7 +47,7 @@ export type PickedUnit = {
   onClose: () => void;
 };
 
-const KIND_ICON = { company: City01Icon, department: Building03Icon, team: UserGroupIcon } as const;
+const KIND_ICON = { company: City01Icon, department: Building03Icon } as const;
 
 /** How many of the unit's people the open card lists before "See all". */
 export const UNIT_PEOPLE_SHOWN = 5;
@@ -55,12 +55,18 @@ export const UNIT_PEOPLE_SHOWN = 5;
 export function UnitCard({
   unit,
   look,
+  grip,
+  yours,
   fold,
   onPick,
   picked,
 }: {
   unit: UnitFace;
   look: CardLook;
+  /** Edit mode: a grip on every department. */
+  grip?: boolean;
+  /** The reader's own department, just found. */
+  yours?: boolean;
   fold?: { count: number; folded: boolean; onToggle: () => void };
   onPick?: () => void;
   picked?: PickedUnit;
@@ -69,9 +75,7 @@ export function UnitCard({
   const kindLine =
     unit.kind === "company"
       ? t("orgChart.company.kind", { count: unit.count })
-      : unit.kind === "department"
-        ? t("orgChart.unit.department", { count: unit.count })
-        : t("orgChart.unit.team", { count: unit.count });
+      : t("orgChart.unit.department", { count: unit.count });
 
   const head = (
     <span className={cn("flex min-w-0 items-center gap-2.5", picked ? "pr-10" : "")}>
@@ -105,7 +109,7 @@ export function UnitCard({
             </DetailRow>
           ) : null}
           {picked.partOf ? (
-            <DetailRow icon={KIND_ICON[unit.kind === "team" ? "team" : "department"]} label={t("orgChart.unit.partOf")}>
+            <DetailRow icon={Building03Icon} label={t("orgChart.unit.partOf")}>
               <span className="truncate">{picked.partOf}</span>
             </DetailRow>
           ) : null}
@@ -191,9 +195,21 @@ export function UnitCard({
       ) : (
         <>
           {faceLead}
-          <span className="truncate text-hint text-tertiary">{kindLine}</span>
+          <span className="flex min-w-0 items-center gap-2">
+            <span className="min-w-0 flex-1 truncate text-hint text-tertiary">{kindLine}</span>
+            {yours ? (
+              <span className="rounded-pill bg-accent-subtle px-2 py-0.5 text-hint font-semibold text-accent-text">
+                {t("orgChart.unit.yours")}
+              </span>
+            ) : null}
+          </span>
         </>
       )}
+      {grip ? (
+        <span aria-hidden className="absolute top-4 right-3 flex text-tertiary">
+          <Icon icon={DragDropVerticalIcon} size="sm" />
+        </span>
+      ) : null}
       {fold ? <FoldPill {...fold} /> : null}
     </div>
   );

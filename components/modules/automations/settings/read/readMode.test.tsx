@@ -50,6 +50,26 @@ describe("read mode", () => {
     expect(screen.getByText("If the date has already passed")).toBeInTheDocument();
   });
 
+  it("says a policy goes back when somebody stops matching, whatever the rule keeps", () => {
+    const joins = (...steps: StepSpec[]) => (
+      <TriggerFields
+        definition={definitionFixture({ trigger: { type: "JOINS_SEGMENT", onLeave: "KEEP" }, steps })}
+        catalog={catalog}
+        readOnly
+        problems={[]}
+        onChange={jest.fn()}
+      />
+    );
+    const policy: StepSpec = { id: "s1", type: "GRANT_TIME_OFF_POLICY", policyId: "p1" };
+    const { rerender } = render(joins(policy));
+    expect(screen.getByText(/^The time-off policy is taken back/)).toBeInTheDocument();
+    expect(screen.queryByText("Leave everything as it is")).not.toBeInTheDocument();
+
+    rerender(joins(policy, { id: "s2", type: "ASSIGN", assignableType: "TEAM", assignableId: "t1" }));
+    expect(screen.getByText("Leave everything as it is")).toBeInTheDocument();
+    expect(screen.getByText(/^A time-off policy is still taken back/)).toBeInTheDocument();
+  });
+
   it("Who it runs for: the conditions as cards and the count", () => {
     const conditions: Segment = { filters: [{ field: "sys:office", op: "eq", value: "o-vil" }], excludeUserIds: [] };
     render(<WhoItRunsFor conditions={conditions} readOnly check={check(48)} onChange={jest.fn()} />);

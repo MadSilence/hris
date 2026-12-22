@@ -1,0 +1,250 @@
+# Words — Add calendars
+
+Every string in the frames, as drawn (the sidebar left out). Sample names, dates and numbers are example data.
+
+## 20-AddCalendars
+
+- Settings
+- Public holidays
+- Add calendar
+- Calendars
+- Who gets what
+- Company days off
+- Days when nobody works, in every country. Add them once, for everyone.
+- Add day off
+- Lithuania
+- Company default
+- Vilnius office and everyone without an office
+- holidays in 2027
+- people
+- Thu, 24 Dec
+- next holiday
+- Estonia
+- Tallinn office
+- Germany · Bavaria
+- Picked person by person
+- Fri, 25 Dec
+- Poland
+- Warsaw office
+- Add calendars
+- Find a country
+- Where your people live
+- Georgia
+- 5 people · 17 holidays
+- Ireland
+- 1 person · 10 holidays
+- Portugal
+- 3 people · 13 holidays
+- All countries
+- Albania
+- 12 holidays
+- Andorra
+- 14 holidays
+- Argentina
+- 17 holidays
+- Armenia
+- 13 holidays
+- Australia
+- 7 holidays + regional
+- Austria
+- 13 holidays + regional
+- Make your own calendar
+- Cancel
+- Add 2 calendars
+
+## 21-Region
+
+- Settings
+- Public holidays
+- Add calendar
+- Calendars
+- Who gets what
+- Company days off
+- Days when nobody works, in every country. Add them once, for everyone.
+- Add day off
+- Lithuania
+- Company default
+- Vilnius office and everyone without an office
+- holidays in 2027
+- people
+- Thu, 24 Dec
+- next holiday
+- Estonia
+- Tallinn office
+- Germany · Bavaria
+- Picked person by person
+- Fri, 25 Dec
+- Poland
+- Warsaw office
+- Add calendars
+- Find a country
+- Georgia
+- 17 holidays
+- Germany
+- 9 holidays + regional
+- National holidays only
+- Gibraltar
+- 15 holidays
+- Greece
+- 13 holidays
+- Greenland
+- 11 holidays
+- Guatemala
+- Guernsey
+- Hungary
+- 14 holidays
+- Iceland
+- Baden-Württemberg
+- Bavaria
+- Berlin
+- Brandenburg
+- Make your own calendar
+- Cancel
+
+## 21a-RegionPicked
+
+- Settings
+- Public holidays
+- Add calendar
+- Calendars
+- Who gets what
+- Company days off
+- Days when nobody works, in every country. Add them once, for everyone.
+- Add day off
+- Lithuania
+- Company default
+- Vilnius office and everyone without an office
+- holidays in 2027
+- people
+- Thu, 24 Dec
+- next holiday
+- Estonia
+- Tallinn office
+- Germany · Bavaria
+- Picked person by person
+- Fri, 25 Dec
+- Poland
+- Warsaw office
+- Add calendars
+- Find a country
+- Georgia
+- 17 holidays
+- Germany
+- 2 regions
+- Bavaria
+- Berlin
+- Gibraltar
+- 15 holidays
+- Greece
+- 13 holidays
+- Greenland
+- 11 holidays
+- Guatemala
+- Guernsey
+- Hungary
+- 14 holidays
+- Iceland
+- National holidays only
+- Baden-Württemberg
+- Brandenburg
+- Make your own calendar
+- Cancel
+- Add 2 calendars
+
+## 21b-RegionsDone
+
+- Settings
+- Public holidays
+- Add calendar
+- Calendars
+- Who gets what
+- Company days off
+- Days when nobody works, in every country. Add them once, for everyone.
+- Add day off
+- Lithuania
+- Company default
+- Vilnius office and everyone without an office
+- holidays in 2027
+- people
+- Thu, 24 Dec
+- next holiday
+- Estonia
+- Tallinn office
+- Germany · Bavaria
+- Picked person by person
+- Fri, 25 Dec
+- Poland
+- Warsaw office
+- Add calendars
+- Find a country
+- Georgia
+- 17 holidays
+- Germany
+- 2 regions
+- Bavaria
+- Berlin
+- Gibraltar
+- 15 holidays
+- Greece
+- 13 holidays
+- Greenland
+- 11 holidays
+- Guatemala
+- Guernsey
+- Hungary
+- 14 holidays
+- Iceland
+- Make your own calendar
+- Cancel
+- Add 2 calendars
+
+## 22-SourceDown
+
+- Settings
+- Public holidays
+- Add calendar
+- Calendars
+- Who gets what
+- Company days off
+- Days when nobody works, in every country. Add them once, for everyone.
+- Add day off
+- Lithuania
+- Company default
+- Vilnius office and everyone without an office
+- holidays in 2027
+- people
+- Thu, 24 Dec
+- next holiday
+- Estonia
+- Tallinn office
+- Germany · Bavaria
+- Picked person by person
+- Fri, 25 Dec
+- Poland
+- Warsaw office
+- Add calendars
+- Find a country
+- We couldn’t load the holidays of Portugal. Try again, or make this calendar by hand.
+- Where your people live
+- Georgia
+- 5 people · 17 holidays
+- Ireland
+- 1 person · 10 holidays
+- Portugal
+- 3 people · 13 holidays
+- All countries
+- Albania
+- 12 holidays
+- Andorra
+- 14 holidays
+- Argentina
+- 17 holidays
+- Armenia
+- 13 holidays
+- Australia
+- 7 holidays + regional
+- Austria
+- 13 holidays + regional
+- Make your own calendar
+- Cancel
+- Try again

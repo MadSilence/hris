@@ -136,7 +136,7 @@ Q-35 (reading before your turn), Q-36 (the drawn signature and the phone hand-of
   `PdfViewer` on pdf.js (`components/ui/PdfViewer`, also the tab's preview), and a signing sent from a profile has
   its Home card (`/me/actions`, `toSign.ts`, `waitingOnYouDeck.ts`).
 
-**The designers' round of 19 Nov (2026-11-20, built, not yet seen on screen):**
+**The designers' round of 19 Nov:**
 - **G0 — the code is checked on its own step.** `POST /documents/envelopes/{id}/code/check`, `/public/sign/code/check` and
   `/public/preboarding/tasks/{taskId}/sign/code/check` (`EnvelopeService.checkCode`): a wrong code counts one of the code's
   five tries, exactly as at the final Sign, and a right one is not spent — the signature spends it. Wrong → the step

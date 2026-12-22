@@ -30,13 +30,15 @@ export function CanvasToolRailDivider() {
   return <span aria-hidden className="mx-1 h-px bg-divider" />;
 }
 
-/** The name of a canvas control, to its right: one line, the button's own label and nothing else. */
+/** The name of a canvas control, to its right: the button's own label, and a second line only where one is given. */
 export function CanvasLabelTip({
   label,
+  hint,
   side = "right",
   children,
 }: {
   label: string;
+  hint?: string;
   side?: "right" | "top" | "left" | "bottom";
   children: React.ReactElement;
 }) {
@@ -46,9 +48,13 @@ export function CanvasLabelTip({
       <TooltipContent
         side={side}
         sideOffset={8}
-        className="flex h-8 max-w-none items-center justify-center rounded-control px-2.5 py-0 text-label whitespace-nowrap text-primary"
+        className={cn(
+          "flex max-w-none flex-col justify-center rounded-control text-label whitespace-nowrap text-primary",
+          hint ? "px-3 py-2" : "h-8 items-center px-2.5 py-0",
+        )}
       >
         {label}
+        {hint && <span className="text-hint text-secondary">{hint}</span>}
       </TooltipContent>
     </Tooltip>
   );
@@ -57,17 +63,19 @@ export function CanvasLabelTip({
 /** A rail button: 40 square, named by a tooltip to its right. */
 export function CanvasToolButton({
   label,
+  hint,
   pressed,
   onClick,
   children,
 }: {
   label: string;
+  hint?: string;
   pressed?: boolean;
   onClick: () => void;
   children: React.ReactNode;
 }) {
   return (
-    <CanvasLabelTip label={label}>
+    <CanvasLabelTip label={label} hint={hint}>
       <button
         type="button"
         aria-label={label}

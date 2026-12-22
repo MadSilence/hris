@@ -64,12 +64,12 @@ export function ArchiveUnitModal({ kind, unit, allUnits, onClose, onArchived }: 
 
         {choices.hasChildren && (
           <UnitChoice
-            label={t(`${kind}.labels.subUnits`)}
+            label={t("departments.labels.subUnits")}
             value={choices.childrenStrategy}
             onChange={choices.setChildrenStrategy}
             options={[
-              { value: "ARCHIVE_CASCADE", label: t(`${kind}.archive.archiveAllSub`) },
-              { value: "PROMOTE", label: t(`${kind}.archive.promoteAllSub`) },
+              { value: "ARCHIVE_CASCADE", label: t("departments.archive.archiveAllSub") },
+              { value: "PROMOTE", label: t("departments.archive.promoteAllSub") },
             ]}
           />
         )}
@@ -90,13 +90,13 @@ export function ArchiveUnitModal({ kind, unit, allUnits, onClose, onArchived }: 
 
         {choices.asksSubMembers && (
           <UnitChoice
-            label={t(`${kind}.labels.subMembers`)}
+            label={t("departments.labels.subMembers")}
             value={choices.subMembersStrategy}
             onChange={choices.setSubMembers}
             options={[
-              { value: "UNASSIGN", label: t(`${kind}.archive.unassignSubMembers`) },
+              { value: "UNASSIGN", label: t("departments.archive.unassignSubMembers") },
               ...(parent
-                ? [{ value: "MOVE_TO" as const, label: t(`${kind}.labels.promoteSubMembers`, { parent: parent.name }) }]
+                ? [{ value: "MOVE_TO" as const, label: t("departments.labels.promoteSubMembers", { parent: parent.name }) }]
                 : []),
             ]}
           />

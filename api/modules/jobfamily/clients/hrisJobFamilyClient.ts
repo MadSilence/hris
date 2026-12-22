@@ -3,7 +3,6 @@ import { CreateResponse, UpdateResponse } from "@/api/models/misc";
 import {
   ActivateJobFamilyRequest,
   CreateJobFamilyRequest,
-  DuplicateJobFamilyRequest,
   JobFamilyDTO,
   JobFamilyIdRequest,
   JobFamilyRestoreImpactDTO,
@@ -24,10 +23,6 @@ class HrisJobFamilyClient {
 
   public async updateJobFamily({ id, ...body }: UpdateJobFamilyRequest) {
     return hrisApiClient.patch<UpdateResponse>(`${this.BASE_PATH}/${id}`, body);
-  }
-
-  public async duplicateJobFamily({ id, ...body }: DuplicateJobFamilyRequest) {
-    return hrisApiClient.post<CreateResponse>(`${this.BASE_PATH}/${id}/duplicate`, body);
   }
 
   public async archiveJobFamily({ id }: JobFamilyIdRequest) {

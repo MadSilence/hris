@@ -29,7 +29,7 @@ describe("UserPickerField", () => {
     render(<UserPickerField value={null} onChange={jest.fn()} placeholder="Pick someone" />);
     await userEvent.click(screen.getByRole("button", { name: /Pick someone/ }));
     const search = screen.getByRole("combobox");
-    expect(search).toHaveAttribute("placeholder", "Search people");
+    expect(search).toHaveAttribute("placeholder", "Find a person");
     expect(search).toHaveFocus();
     expect(screen.queryAllByRole("textbox")).toHaveLength(0);
   });

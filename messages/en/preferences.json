@@ -19,6 +19,9 @@
     "sessions": "Logged-in sessions"
   },
   "languageTime": {
+    "findLanguage": "Find a language",
+    "findFormat": "Find a format",
+    "findDay": "Find a day",
     "language": "Language",
     "timeZone": "Time zone",
     "dateFormat": "Date format",
@@ -53,6 +56,7 @@
     "left": "{name} has left the company. Pick someone else, or your approvals wait for you while you’re away."
   },
   "notifications": {
+    "findHour": "Find a time",
     "inApp": "In the app",
     "email": "By email",
     "alwaysOn": "Always on",

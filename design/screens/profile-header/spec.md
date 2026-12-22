@@ -72,7 +72,7 @@ Q-51 ("With us" under a week) — answered in the code's way; not blocking.
 ## Built
 - **Where to see it:** any person profile, `/organization/people/{id}/…`. Code:
   `components/modules/organization/modules/profile/components/UserDataHeader` (`UserDataHeader.tsx`; which status shows
-  is `headerStatus.ts`, with its test). Built 2026-11-20, not walked yet.
+  is `headerStatus.ts`, with its test).
 - **Data:** "Off until" and the next leave come from `GET /calendar/company/people/{id}/absences/current-and-next`
   (BFF `app/api/calendar/company/people/[userId]/absences/current-and-next`), read only by a holder of
   `PEOPLE.CALENDAR` VIEW, disclosed as the board is: a policy the reader may not see is gray and named "Away".
@@ -89,7 +89,7 @@ Q-51 ("With us" under a week) — answered in the code's way; not blocking.
   - "With us" before the first day reads "—"; with no start date at all the fact is not shown.
   - Two type roles were added for the numbers: `text-profile-name` (30/38) and `text-profile-job` (16/24).
 - **Images of the real screen:** not taken yet.
-- **The next leave's link asks first** (2026-11-30, `FIXES_AND_FOUNDATION_PLAN.md` B10): with an unsaved draft on the
+- **The next leave's link asks first** (2026-11-30): with an unsaved draft on the
   tab below, it asks "Leave without saving?" exactly as a tab does — the question now lives in
   `ProfileEditGuardProvider` (`context/ProfileEditGuard.tsx`, with a test), and both the tabs and this link go through
   it. Not walked yet.

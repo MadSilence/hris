@@ -26,4 +26,4 @@ None.
 ## Built
 - **Where to see it:** Organization › Org chart, a drop on No manager.
 - **Differs from the design:** None known.
-- **Images of the real screen:** owed — built and tested, never run; pictured at the round's walk.
+- **Images of the real screen:** none yet.

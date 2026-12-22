@@ -104,7 +104,6 @@ None.
 ## Built
 *Filled by the code side when the screen is built.*
 
-Built 2026-12-08; typecheck and unit tests green, **not yet seen in a browser**.
 
 - **Where:** `hris/components/modules/demo/trial/` — `SubscriptionContainer` (the page), `AskWindow` (the window's four
   views), `TrialCard`, `PersonCard`, `TipCards`, `NeetoCalEmbed`; `components/ui/StatusHero` (the top block, its tile,

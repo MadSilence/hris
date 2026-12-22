@@ -98,6 +98,30 @@ describe("the editor's settings and the report they make", () => {
   });
 });
 
+describe("a list of what changed", () => {
+  const CHANGES = {
+    definitionVersion: 1,
+    dataset: "PEOPLE",
+    shape: "CHANGES",
+    columns: ["sys:job", "sys:department"],
+    time: { mode: "RANGE", range: { from: { relative: "TODAY", offset: "-P29D" }, to: { relative: "TODAY" } } },
+    limit: 200,
+    chart: { type: "TABLE" },
+  } as unknown as Parameters<typeof fromDefinition>[0];
+
+  it("opens as the table it is, without anything to count", () => {
+    const settings = fromDefinition(CHANGES, TODAY);
+    expect(chartsThatFit(settings, null, CHANGES)).toEqual(["TABLE"]);
+    expect(toDefinition(settings, null, CHANGES)).toMatchObject({ shape: "CHANGES", columns: CHANGES!.columns, time: CHANGES!.time, limit: 200 });
+  });
+
+  it("lists the period picked", () => {
+    const settings = fromDefinition(CHANGES, TODAY);
+    settings.when = { ...settings.when, period: "THIS_YEAR" };
+    expect(toDefinition(settings, null, CHANGES)?.time?.range?.from).toEqual({ relative: "START_OF_THIS_YEAR" });
+  });
+});
+
 describe("a report on public holidays", () => {
   const holidays = (patch: Partial<EditorSettings> = {}): EditorSettings => ({
     ...withMeasure({ ...emptySettings(TODAY), when: { ...emptySettings(TODAY).when, kind: "PERIOD" } }, { dataset: "PUBLIC_HOLIDAYS", id: "holiday_days" }, STOCK),

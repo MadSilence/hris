@@ -17,7 +17,7 @@ import {
   UserPickerField,
   type PickedUser,
 } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
-import { getObjectSchema } from "@/models/attribute/objectFields";
+import { getObjectSchema, parseObjectFields } from "@/models/attribute/objectFields";
 import {
   ObjectRecordsView,
   ObjectRecordsEditor,
@@ -195,7 +195,7 @@ export function ViewValue({ attribute, rawValue }: { attribute: Attribute; rawVa
     case AttributeType.NUMBER: {
       const n = Number(rawValue);
       if (!Number.isFinite(n)) return <span>{String(rawValue)}</span>;
-      return <span>{formatAttributeNumber(n, attribute.decScale, locale)}</span>;
+      return <span>{[formatAttributeNumber(n, attribute.decScale, locale), attribute.unit].filter(Boolean).join(" ")}</span>;
     }
 
     case AttributeType.CHECKBOX:
@@ -253,8 +253,9 @@ function AddressView({ value }: { value: unknown }) {
 }
 
 /** An option of a list field, as the tag it is: its colour's dot and its name. */
-function OptionBadge({ label, color }: { label: string; color?: string }) {
-  return <TagChip color={color}>{label}</TagChip>;
+function OptionBadge({ label, color }: { label: string; color?: string | null }) {
+  // An option the company gave no colour is plain, not gray.
+  return color === null ? <>{label}</> : <TagChip color={color}>{label}</TagChip>;
 }
 
 /* ---------- Edit ---------- */
@@ -360,6 +361,7 @@ export function EditValue({
         <SingleRecordEditor
           fields={getObjectSchema(t)}
           value={rawValue}
+          start={t === AttributeType.MONEY && attribute.currency ? { currency: attribute.currency } : undefined}
           onChange={(records) => onChange(records)}
         />
       );
@@ -518,6 +520,15 @@ export function isAttributeEmpty(attribute: Attribute, raw: unknown): boolean {
 
 type OrgTranslator = ReturnType<typeof useTranslations<"organization">>;
 
+/** A record of a group with a field left empty that has to be filled in: what is missing, or null. */
+export function unfilledPartOf(t: OrgTranslator, attribute: Attribute, raw: unknown): string | null {
+  if (attribute.type !== AttributeType.OBJECT || !Array.isArray(raw)) return null;
+  const records = raw as Record<string, unknown>[];
+  const missing = parseObjectFields(attribute.objectFields).find(
+    (field) => field.required && records.some((record) => String(record[field.key] ?? "").trim() === ""));
+  return missing ? t("profile.validation.partRequired", { name: missing.label }) : null;
+}
+
 /**
  * Client-side pre-validation of one attribute value: an error string or null. Inline feedback only; the server
  * (UserAttributeValueWriter) is authoritative. `required` means "cannot be cleared", the rule the server applies —
@@ -652,7 +663,7 @@ function toInputDateValue(raw: unknown): string {
 function resolveSingleOption(
   attribute: Attribute,
   raw: unknown,
-): { label: string | null; color: string | undefined } {
+): { label: string | null; color: string | null | undefined } {
   if (raw == null) return { label: null, color: undefined };
   const id = optionValueId(raw) ?? String(raw);
   const found = attribute.options?.find((o) => sameOptionId(o.id, id));
@@ -665,7 +676,7 @@ function resolveSingleOption(
 export function resolveMultiOptions(
   attribute: Attribute,
   raw: unknown,
-): Array<{ key: string; label: string; color?: string }> {
+): Array<{ key: string; label: string; color?: string | null }> {
   const arr = raw == null ? [] : Array.isArray(raw) ? raw : [raw];
 
   return arr.map((val) => {

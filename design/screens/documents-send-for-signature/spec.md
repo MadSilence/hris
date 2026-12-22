@@ -109,7 +109,7 @@ Q-31, Q-32, Q-33, Q-34 — none blocks the drawing.
 - **Differs from the design:** "Their manager · {name}" is a one-click button first in the signer picker
   (`SendForSignatureDialog.tsx`): it adds today's manager **as a person**, not a role resolved later — a change of
   manager after sending does not move the step. With no manager it is not shown.
-- **The designers' round of 19 Nov, built 2026-11-20 (S1–S8b; not yet seen in a browser):**
+- **The designers' round of 19 Nov:**
   - **S1–S3, the dialog:** 680 wide; the step number a 24 accent-subtle circle; each signer a 44 row with a drag
     handle (drag a signer into another box), a 24 avatar (photo or coloured initials), the name 14 500 and its line
     ("The person", "Their manager", or "{job} · {office}"); "Add co-signer" / "Add next signer" 13/18 accent with a

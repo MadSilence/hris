@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Cancel01Icon, GitBranchIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/desact/select";
+import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import type { FormQuestion } from "@/models/forms";
 import { answerShape, conditionAnswers } from "@/models/forms/questions";
 import { conditionCandidates, patchQuestion } from "./editorModel";
@@ -16,7 +16,7 @@ export function useAnswerWord() {
     on && answerShape(on) === "YES_NO" ? (answer.toUpperCase() === "YES" ? t("yes") : t("no")) : answer;
 }
 
-const TRIGGER = "h-8 w-auto max-w-60 bg-card [&_[data-slot=select-value]]:truncate";
+const FIELD = "h-8 w-56";
 
 /** "Show only if [an earlier question] is [one of its answers]" and × — inside the open card. */
 export function ConditionRow({
@@ -47,43 +47,33 @@ export function ConditionRow({
       ) : (
         <>
           {t("condition.showOnlyIf")}
-          <Select
-            value={on?.id ?? ""}
-            onValueChange={(id) => {
+          <SearchableSelect
+            aria-label={t("condition.pickQuestion")}
+            options={candidates.map((q) => ({ value: q.id, label: label(q) }))}
+            value={on?.id ?? null}
+            onChange={(id) => {
+              if (id === on?.id) return;
               const picked = candidates.find((q) => q.id === id);
               const first = picked ? conditionAnswers(picked)[0] : undefined;
               if (picked && first !== undefined) set({ questionId: picked.id, answer: first });
             }}
-          >
-            <SelectTrigger size="sm" className={TRIGGER} aria-label={t("condition.pickQuestion")}>
-              <SelectValue placeholder={t("condition.pickQuestion")} />
-            </SelectTrigger>
-            <SelectContent>
-              {candidates.map((q) => (
-                <SelectItem key={q.id} value={q.id} className="max-w-md">
-                  <span className="truncate">{label(q)}</span>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            placeholder={t("condition.pickQuestion")}
+            findLabel={t("condition.findQuestion")}
+            clearable={false}
+            className={FIELD}
+          />
           {t("condition.is")}
-          <Select
-            value={condition?.answer ?? ""}
+          <SearchableSelect
+            aria-label={t("condition.pickAnswer")}
+            options={on ? [...new Set(conditionAnswers(on))].map((answer) => ({ value: answer, label: answerWord(on, answer) })) : []}
+            value={condition?.answer ?? null}
+            onChange={(answer) => on && answer && set({ questionId: on.id, answer })}
+            placeholder={t("condition.pickAnswer")}
+            findLabel={t("condition.findAnswer")}
+            clearable={false}
             disabled={!on}
-            onValueChange={(answer) => on && set({ questionId: on.id, answer })}
-          >
-            <SelectTrigger size="sm" className={TRIGGER} aria-label={t("condition.pickAnswer")}>
-              <SelectValue placeholder={t("condition.pickAnswer")} />
-            </SelectTrigger>
-            <SelectContent>
-              {on &&
-                [...new Set(conditionAnswers(on))].map((answer) => (
-                  <SelectItem key={answer} value={answer} className="max-w-md">
-                    <span className="truncate">{answerWord(on, answer)}</span>
-                  </SelectItem>
-                ))}
-            </SelectContent>
-          </Select>
+            className={FIELD}
+          />
           <span className="grow" />
         </>
       )}

@@ -45,4 +45,4 @@ In Settings, open [Login & SSO](/settings/tech/login-and-sso). Under **Login sec
 
 Only System Owners, and Admins who manage settings, can change these. You will be asked to confirm it is you first.
 
-Related: [Roles, permissions, scopes and field access](/help/roles-and-permissions), [Preferences](/help/preferences).
+Related: [Roles and access](/help/roles-and-permissions), [Preferences](/help/preferences).

@@ -103,22 +103,14 @@ A **clock time** is not a duration and has no leading zero: `9:00` on the 24-hou
 
 One quantity has one spelling (never `8` on one screen and `8.00` on another). Leave is counted in **days**, not durations, and keeps its own format (`formatDayAmount`).
 
-## 7. A vocabulary is a plain select, data is a searchable one
+## 7. A dropdown field is its own search
 
-**The product's own short list is a plain `Select`; a list that is data is the searchable select**
-(`components/ui/SearchableSelect`, on the shared `components/ui/Combobox` — the field is its own search, below).
+**Every dropdown field is the searchable select** (`components/ui/SearchableSelect`, on the shared
+`components/ui/Combobox`), whatever its list — the product's own short vocabulary and the company's data alike. The field
+says what it finds ("Find a department"). A choice that is not one of the list ("None", "Everyone") stands at the bottom,
+under a divider.
 
-- **Plain** — the product's vocabulary, two to eight options that never grow: first day of
-  the week, approval mode, who sees a document, when a lifecycle task is due, an attribute's type, how a
-  balance accrues, a status in a filter.
-- **Searchable** — the world's lists (countries, time zones, languages, currencies) and the company's
-  (people, jobs, departments, teams, offices, leave types), **however short they are today**: a company
-  with five departments gets a search box over five items, which costs nothing, and the field does not
-  change its look when the sixteenth office is added.
-
-The line is drawn by meaning, not by a count, so it is known when the field is written. Two lists that come from
-the server stay plain on purpose, because they are the product's vocabulary served as data: the Logs
-page's modules, actions and verbs, and the role templates on *Add role*.
+A plain `Select` stays only where the control is not a field of a form: a switch of the view in a toolbar.
 
 What the control carries for the lists it took over: an option `group` (job levels under their level
 group), a `depth` (a department under its parent), `disabled` items, and `aria-label` / `aria-invalid`.

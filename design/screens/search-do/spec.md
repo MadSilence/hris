@@ -31,4 +31,4 @@ None.
 ## Built
 - **Where to see it:** Search (Ctrl/Cmd + K), the Do group.
 - **Differs from the design:** *Upload document* is left out — it needs a person first; the hints are our words (`(claude)/NEED_TO_DISCUSS.md` § 118).
-- **Images of the real screen:** owed — built and tested, never run; pictured at the round's walk.
+- **Images of the real screen:** none yet.

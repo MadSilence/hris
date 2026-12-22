@@ -1,6 +1,6 @@
 "use client";
 
-import { useShortDates, useTimeFormatter } from "@/lib/date";
+import { parseMoment, useShortDates, useTimeFormatter } from "@/lib/date";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
@@ -431,7 +431,7 @@ const formatWhen = (
   date: (value: Date) => string,
   time: (value: Date) => string,
 ): string => {
-  const at = new Date(iso);
+  const at = parseMoment(iso);
   if (Number.isNaN(at.getTime())) return iso;
   return `${date(at)}, ${time(at)}`;
 };

@@ -39,14 +39,13 @@ Each person gets one calendar, chosen in this order:
 
 1. A calendar assigned to them directly, from a calendar's **Assigned people** tab.
 2. Their office's calendar.
-3. Their legal entity's calendar.
-4. The company default, set at the top of the **Public holidays** page.
+3. The company default, set at the top of the **Public holidays** page.
 
-Set an office's or legal entity's calendar on its page under **Holiday calendar** — see [Offices and legal entities](/help/offices-and-legal-entities). The dialog previews who is affected. A change applies from today; leave before today keeps its price.
+Set an office's calendar on its page under **Holiday calendar** — see [Offices and legal entities](/help/offices-and-legal-entities). The dialog previews who is affected. A change applies from today; leave before today keeps its price.
 
 ## Activate, archive and delete
 
-From a calendar's row menu on the **Public holidays** page you can **Deactivate** it (it stops counting for everyone, but people stay assigned) or **Activate** it again, **Duplicate** it, **Archive** it, or **Delete** it. **Unarchive** brings an archived calendar back as inactive, so nothing changes until you activate it. Deleting is permanent; the dialog first shows how many people, days and subscription links are affected. Its people move, from today, to the next calendar that applies to them — their office's, their legal entity's or the company default — and their leave from today on is recalculated with it; leave before today keeps its price. An office, legal entity or company default that gave out the deleted calendar is left with none, so set it again if its people should get another one.
+From a calendar's row menu on the **Public holidays** page you can **Deactivate** it (it stops counting for everyone, but people stay assigned) or **Activate** it again, **Duplicate** it, **Archive** it, or **Delete** it. **Unarchive** brings an archived calendar back as inactive, so nothing changes until you activate it. Deleting is permanent; the dialog first shows how many people, days and subscription links are affected. Its people move, from today, to the next calendar that applies to them — their office's or the company default — and their leave from today on is recalculated with it; leave before today keeps its price. An office or company default that gave out the deleted calendar is left with none, so set it again if its people should get another one.
 
 ## Subscribe and export
 

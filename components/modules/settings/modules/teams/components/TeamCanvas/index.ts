@@ -1,1 +1,0 @@
-export { TeamCanvas } from "./TeamCanvas";

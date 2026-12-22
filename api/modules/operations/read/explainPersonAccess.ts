@@ -1,7 +1,7 @@
 import { hrisApiRolesService } from "@/api/modules/roles/services/hrisRolesService/hrisApiRolesService";
 import { hrisUserRolesService } from "@/api/modules/roles/services/hrisUserRolesService/hrisUserRolesService";
 import type { Operation } from "../operation";
-import { grantsOf, rolesGranting, spoken, subjectProblem, subjectSchema, type AccessSubject } from "./roleGrants";
+import { LEVEL_WORDS, grantsOf, rolesGranting, spoken, subjectProblem, subjectSchema, type AccessSubject } from "./roleGrants";
 
 type Args = AccessSubject & { personId: string };
 
@@ -9,7 +9,7 @@ type Args = AccessSubject & { personId: string };
 export const explainPersonAccess: Operation<Args> = {
   name: "explain_person_access",
   description:
-    "Explains why a person may or may not see or do one thing — an area (area) or a people field (field): which of their roles grant it and over whom, or that none does and which roles would. Over whom is a relation (their own record, their reports, their department): to say whether it reaches one colleague, read both people with get_person.",
+    "Explains why a person may or may not see or do one thing — an area (area) or a people field (field): which of their roles grant it and over whom, or that none does and which roles would. Over whom is a relation (their own record, their reports, their department): to say whether it reaches one colleague, read both people with get_person." + LEVEL_WORDS,
   kind: "read",
   doors: ["panel", "mcp"],
   inputSchema: {

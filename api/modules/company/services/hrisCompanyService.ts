@@ -1,7 +1,7 @@
 import { Company } from "@/models/company/Company";
 import { CompanySettings } from "@/models/company/CompanySettings";
 import {
-  UpdateCompanyRequest,
+  UpdateCompanyGeneralRequest,
   UpdateCompanySettingsRequest,
 } from "@/api/modules/company/dto/CompanyDTO";
 import { hrisApiCompanyClient } from "@/api/modules/company/clients/hrisApiCompanyClient";
@@ -11,8 +11,8 @@ export class HrisApiCompanyService {
     return hrisApiCompanyClient.getCompany();
   }
 
-  public async updateCompany(body: UpdateCompanyRequest): Promise<Company> {
-    return hrisApiCompanyClient.updateCompany(body);
+  public async updateGeneral(body: UpdateCompanyGeneralRequest): Promise<{ company: Company; settings: CompanySettings }> {
+    return hrisApiCompanyClient.updateGeneral(body);
   }
 
   public async getSettings(): Promise<CompanySettings> {

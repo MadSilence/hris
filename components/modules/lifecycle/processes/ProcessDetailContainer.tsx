@@ -14,7 +14,6 @@ import { InlineAlert } from "@/components/desact/alert";
 import { Progress } from "@/components/desact/progress";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import BackLink from "@/components/layout/BackLink/BackLink";
-import { PermissionGate } from "@/components/auth/PermissionGate";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { showActionError, showSuccess } from "@/lib/errors/errorToast";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
@@ -186,7 +185,7 @@ export function ProcessDetailContainer({ processId }: { processId: string }) {
               <h1 className="font-heading text-page-title-lg text-primary">{title}</h1>
               {hasMenu && (
                 <RowActionsMenu label={t("process.menu.label")} align="start">
-                  {openCount > 0 && (
+                  {can.canFinish && openCount > 0 && (
                     <RowAction icon={<Icon icon={CheckmarkCircle02Icon} size="sm" className="text-tertiary" />} onClick={() => setOpen("finish")}>
                       {t("process.finishProcess")}
                     </RowAction>
@@ -215,11 +214,11 @@ export function ProcessDetailContainer({ processId }: { processId: string }) {
                   <RowAction icon={<Icon icon={CancelCircleIcon} size="sm" className="text-tertiary" />} onClick={() => setOpen("cancel")}>
                     {t("process.menu.cancel")}
                   </RowAction>
-                  <PermissionGate resource="PEOPLE.LIFECYCLE_PROCESSES" action="MANAGE">
+                  {can.canDelete && (
                     <RowActionDestructive icon={<Icon icon={Delete02Icon} size="sm" />} onClick={() => setOpen("delete")}>
                       {t("process.menu.delete")}
                     </RowActionDestructive>
-                  </PermissionGate>
+                  )}
                 </RowActionsMenu>
               )}
             </div>
@@ -258,13 +257,11 @@ export function ProcessDetailContainer({ processId }: { processId: string }) {
               ) : (
                 <>
                   <Button glyph="add" type="button" variant="secondary" onClick={() => setOpen("add")}>{t("process.addTask")}</Button>
-                  <Button type="button" onClick={() => setOpen("finish")}>{t("process.finishProcess")}</Button>
+                  {can.canFinish && <Button type="button" onClick={() => setOpen("finish")}>{t("process.finishProcess")}</Button>}
                 </>
               ))}
-            {!running && can.canEdit && (
-              <PermissionGate resource="PEOPLE.LIFECYCLE_PROCESSES" action="MANAGE">
-                <Button type="button" variant="ghost" onClick={() => setOpen("delete")}>{t("process.menu.delete")}</Button>
-              </PermissionGate>
+            {!running && can.canDelete && (
+              <Button type="button" variant="ghost" onClick={() => setOpen("delete")}>{t("process.menu.delete")}</Button>
             )}
           </div>
         </div>

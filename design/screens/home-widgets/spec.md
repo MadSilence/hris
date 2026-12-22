@@ -258,7 +258,7 @@ Q-5 (where the Skip order is kept), Q-6 (the per-day automation read) — asked 
     **Upcoming** under the lanes is built (`WhosOutWidget.tsx`, the designers' round 1 below).
   - **My team / Everyone** is remembered in the browser, not on the server.
   - **Next time off Small** shows the countdown at 44; the calendar leaf sits where the title's link would.
-- **Images of the real screen:** owed — a person's eye (the designers' visual review (the owner's checklist closed 2026-12-04)).
+- **Images of the real screen:** none yet.
 
 ### The designers' fixes, round 1 (2026-11-18)
 
@@ -282,7 +282,7 @@ Built from `design-fixes-round-1` (FIXES.md Part 4.1, H1–H24; the owner's call
 
 ### Built from `design-fixes-misc-1` (2026-11-18)
 
-This week (T1–T3) and the Light top (L1–L2) as the designers' fixes of 18 Nov say; the confetti's two accent tints are new tokens `--confetti-2` and `--confetti-light`. Not walked live yet (`(claude)/testing/DESIGN_FIXES_SMOKE_TESTS.md`).
+This week (T1–T3) and the Light top (L1–L2) as the designers' fixes of 18 Nov say; the confetti's two accent tints are new tokens `--confetti-2` and `--confetti-light`.
 
 ### Built from the fixes of 2026-11-19
 

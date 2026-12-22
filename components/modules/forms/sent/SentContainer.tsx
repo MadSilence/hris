@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { EmptyState, NoResults } from "@/components/feedback/EmptyState";
-import { useCanAccess } from "@/components/auth/useAccess";
+import { useMayChange } from "@/components/auth/useMayChange";
 import { FilterChip } from "@/components/ui/FilterChip";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { ActionStatus } from "@/components/models/ActionStatus";
@@ -32,7 +32,7 @@ export function SentContainer() {
 
   const { data, isLoading, error, refetch } = useSendings();
   const invalidate = useInvalidateForms();
-  const canEdit = useCanAccess("FORMS.FORM", "EDIT");
+  const mayChange = useMayChange("FORMS.FORM");
 
   const all = useMemo(() => data ?? [], [data]);
   const openCount = all.filter(isOpen).length;
@@ -130,7 +130,7 @@ export function SentContainer() {
                   name={nameOf(row)}
                   status={statusOf(row, today)}
                   formatDate={formatDate}
-                  canEdit={canEdit}
+                  canEdit={mayChange(row.sentBy)}
                   onOpen={() => router.push(sendingHref(row.id))}
                   onRemind={() => remind(row)}
                   onClose={() => void close(row)}

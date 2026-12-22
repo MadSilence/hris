@@ -79,15 +79,6 @@ export function avatarColor(name: string): TagColor {
   return AVATAR_COLORS[hash % AVATAR_COLORS.length];
 }
 
-/** The order new options take their colours in — the backend seeds in the same order (`TagColor.seededAt`). */
-export const TAG_COLOR_SEQUENCE: readonly TagColor[] = ["ocean", "berry", "teal", "bronze", "plum", "indigo", "cocoa", "gray"];
-
-/** The first colour of the sequence nobody uses yet; once all are taken, the sequence starts over. */
-export function nextTagColor(used: readonly (string | null | undefined)[]): TagColor {
-  const taken = new Set(used.map((c) => toTagColor(c)));
-  return TAG_COLOR_SEQUENCE.find((c) => !taken.has(c)) ?? TAG_COLOR_SEQUENCE[used.length % TAG_COLOR_SEQUENCE.length];
-}
-
 /** A policy's colour, or the first free one when a stored value is unknown — never gray. */
 export function toPolicyColor(value: string | null | undefined): TagColor {
   return isTagColor(value) && value !== "gray" ? value : POLICY_COLORS[0];

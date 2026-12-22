@@ -63,7 +63,7 @@ export function ReviewsOverviewContainer() {
         search={{ searchIn: "reviews", value: query, onChange: setQuery }}
         archived={closedCount > 0 ? { count: closedCount, showing: showClosed, onChange: setShowClosed } : undefined}
         primary={
-          <PermissionGate resource="REVIEWS.CYCLE" action="MANAGE">
+          <PermissionGate resource="REVIEWS.CYCLE" action="EDIT">
             <AddCycleButton templates={templates.data ?? []} busy={copies.busy}
               onBlank={() => router.push("/reviews/cycles/new")}
               onTemplate={(id) => void copies.startFromTemplate(id)} />
@@ -92,7 +92,7 @@ export function ReviewsOverviewContainer() {
           archivedDescription={t("overview.empty.archived")}
           onCreate={() => router.push("/reviews/cycles/new")}
           createLabel={t("overview.addCycle")}
-          createAccess={{ resource: "REVIEWS.CYCLE", action: "MANAGE" }}
+          createAccess={{ resource: "REVIEWS.CYCLE", action: "EDIT" }}
         />
       ) : (
         <ul className="space-y-2">

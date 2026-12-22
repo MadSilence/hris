@@ -234,6 +234,7 @@
       "narrowed": "Narrowed to the {count, plural, one {# person} other {# people}} whose {field} you can see.",
       "narrowedDataset": "Narrowed to the {count, plural, one {# person} other {# people}} whose {dataset, select, TIME_OFF {time off} ATTENDANCE {hours} LIFECYCLE {processes} REVIEWS {reviews} SALARY {pay} other {records}} you can see.",
       "leftOut": "{field} is left out. You don’t have access to it.",
+      "leftOutUnnamed": "{count, plural, one {# field of this report is} other {# fields of this report are}} left out: turned off for the company, or not open to you.",
       "noHistory": "{field} has no history before {date}. Earlier dates show it as unknown."
     },
     "states": {

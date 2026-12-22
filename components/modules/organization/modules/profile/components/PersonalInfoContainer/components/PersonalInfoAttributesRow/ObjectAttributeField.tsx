@@ -2,84 +2,56 @@
 
 import { FC } from "react";
 import { useTranslations } from "next-intl";
-import { useDisplayLanguage } from "@/lib/date";
 import { Delete02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 
-import { Input } from "@/components/desact/input";
-import { DecimalInput } from "@/components/ui/DecimalInput";
-import { Label } from "@/components/desact/label";
 import { Button } from "@/components/desact/button";
-import { AttributeType } from "@/models/attribute";
+import { RequiredMark } from "@/components/ui/RequiredLabel";
 import { ObjectFieldDef, ObjectRecord } from "@/models/attribute/objectFields";
-import { getCatalogOptions, isManagedCatalogType } from "@/models/attribute/managedCatalogs";
-import { SearchableSelect } from "@/components/ui/SearchableSelect";
-import { useAllowedCurrencies } from "@/components/modules/currencies/hooks";
-
-function inputType(t: AttributeType): string {
-  return t === AttributeType.DATE ? "date" : "text";
-}
+import { GroupFieldEditor, useGroupFieldText } from "./GroupField";
 
 function asRecords(value: unknown): ObjectRecord[] {
   return Array.isArray(value) ? (value as ObjectRecord[]) : [];
 }
 
-/** One record's sub-field inputs (managed sub-types render a catalog Select). */
+/** One record's fields, side by side. */
 const RecordFieldsEditor: FC<{
   fields: ObjectFieldDef[];
   record: ObjectRecord;
   onChange: (record: ObjectRecord) => void;
 }> = ({ fields, record, onChange }) => {
   const t = useTranslations("organization");
-  const language = useDisplayLanguage();
-  // A MONEY field's currency options are the backend's list: read once, handed to the catalogue.
-  useAllowedCurrencies();
   return (
-  <div className="grid gap-2 sm:grid-cols-2">
-    {fields.map((f) => {
-      const cur = record[f.key] == null ? "" : String(record[f.key]);
-      return (
-        <div key={f.key} className="space-y-1">
-          <Label className="text-hint">{f.labelKey ? t(f.labelKey) : f.label}</Label>
-          {isManagedCatalogType(f.type) ? (
-            <SearchableSelect
-              options={getCatalogOptions(f.type, language)}
-              value={cur || null}
-              onChange={(v) => v && onChange({ ...record, [f.key]: v })}
-              placeholder={t("profile.fields.selectPlaceholder")}
-              clearable={false}
-            />
-          ) : f.type === AttributeType.NUMBER ? (
-            <DecimalInput value={cur} onValueChange={(v) => onChange({ ...record, [f.key]: v })} />
-          ) : (
-            <Input
-              type={inputType(f.type)}
-              value={cur}
-              onChange={(e) => onChange({ ...record, [f.key]: e.currentTarget.value })}
-            />
-          )}
-        </div>
-      );
-    })}
-  </div>
+    <div className="grid gap-2 sm:grid-cols-2">
+      {fields.map((f) => {
+        const label = f.labelKey ? t(f.labelKey) : f.label;
+        return (
+          <div key={f.key} className="space-y-1">
+            <span aria-hidden className="text-hint text-primary">
+              {label}
+              {f.required && <RequiredMark />}
+            </span>
+            <GroupFieldEditor field={f} label={label} value={record[f.key]} onChange={(v) => onChange({ ...record, [f.key]: v })} />
+          </div>
+        );
+      })}
+    </div>
   );
 };
 
 const RecordFieldsView: FC<{ fields: ObjectFieldDef[]; record: ObjectRecord }> = ({ fields, record }) => {
   const t = useTranslations("organization");
+  const textOf = useGroupFieldText();
   return (
-  <dl className="grid gap-x-4 gap-y-1 sm:grid-cols-2">
-    {fields.map((f) => {
-      const v = record[f.key];
-      return (
+    <dl className="grid gap-x-4 gap-y-1 sm:grid-cols-2">
+      {fields.map((f) => (
         // Wraps inside its cell: a label and a value wider than a half column pushed the profile into a sideways scroll.
         <div key={f.key} className="flex min-w-0 flex-wrap gap-x-2 text-body">
           <dt className="text-tertiary">{f.labelKey ? t(f.labelKey) : f.label}:</dt>
-          <dd className="min-w-0 break-words text-primary">{v == null ? "" : String(v)}</dd>
+          <dd className="min-w-0 break-words text-primary">{textOf(f, record[f.key])}</dd>
         </div>
-      );
-    })}
-  </dl>
+      ))}
+    </dl>
   );
 };
 
@@ -149,7 +121,9 @@ export const SingleRecordEditor: FC<{
   fields: ObjectFieldDef[];
   value: unknown;
   onChange: (records: ObjectRecord[]) => void;
-}> = ({ fields, value, onChange }) => {
-  const record = asRecords(value)[0] ?? {};
+  /** What an empty record starts with. */
+  start?: ObjectRecord;
+}> = ({ fields, value, onChange, start }) => {
+  const record = asRecords(value)[0] ?? start ?? {};
   return <RecordFieldsEditor fields={fields} record={record} onChange={(r) => onChange([r])} />;
 };

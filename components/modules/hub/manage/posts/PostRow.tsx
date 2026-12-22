@@ -14,7 +14,7 @@ import {
   UnavailableIcon,
 } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
-import { useCanAccess } from "@/components/auth";
+import { cn } from "@/lib/cn";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -105,8 +105,8 @@ export const usePostActions = () => {
 export const PostRowMenu: React.FC<{ post: ManagePostRow; onEdit: () => void }> = ({ post, onEdit }) => {
   const t = useTranslations("hub");
   const actions = usePostActions();
-  // Pin and delete are MANAGE; an editor writes, publishes and schedules.
-  const canManage = useCanAccess("HUB.CONTENT", "MANAGE");
+  // Their own posts, or anybody's for who manages the news. A copy is always the reader's own.
+  const { canChange } = post;
   const [confirm, setConfirm] = React.useState<"duplicate" | "delete" | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [refusal, setRefusal] = React.useState<string | null>(null);
@@ -134,10 +134,12 @@ export const PostRowMenu: React.FC<{ post: ManagePostRow; onEdit: () => void }> 
     <>
       <span className="flex shrink-0 [&_button>svg]:size-5">
       <RowActionsMenu label={t("manage.postMenu", { title: post.title })} stopPropagation>
-        <RowAction icon={<Icon icon={PencilEdit02Icon} size="sm" />} onClick={onEdit}>
-          {t("manage.menu.edit")}
-        </RowAction>
-        {!canManage ? null : post.pinned ? (
+        {canChange && (
+          <RowAction icon={<Icon icon={PencilEdit02Icon} size="sm" />} onClick={onEdit}>
+            {t("manage.menu.edit")}
+          </RowAction>
+        )}
+        {!canChange ? null : post.pinned ? (
           <RowAction icon={<Icon icon={PinOffIcon} size="sm" />} onClick={() => void actions.unpin(post)}>
             {t("manage.menu.unpin")}
           </RowAction>
@@ -149,12 +151,12 @@ export const PostRowMenu: React.FC<{ post: ManagePostRow; onEdit: () => void }> 
         <RowAction icon={<Icon icon={Copy01Icon} size="sm" />} onClick={() => setConfirm("duplicate")}>
           {t("manage.menu.duplicate")}
         </RowAction>
-        {post.status === "PUBLISHED" && (
+        {canChange && post.status === "PUBLISHED" && (
           <RowAction icon={<Icon icon={UnavailableIcon} size="sm" />} onClick={() => void actions.unpublish(post)}>
             {t("manage.menu.unpublish")}
           </RowAction>
         )}
-        {post.status === "SCHEDULED" && (
+        {canChange && post.status === "SCHEDULED" && (
           <>
             <RowAction icon={<Icon icon={SentIcon} size="sm" />} onClick={() => void actions.publishNow(post)}>
               {t("manage.menu.publishNow")}
@@ -164,7 +166,7 @@ export const PostRowMenu: React.FC<{ post: ManagePostRow; onEdit: () => void }> 
             </RowAction>
           </>
         )}
-        {canManage && (
+        {canChange && (
           <RowActionDestructive icon={<Icon icon={Delete02Icon} size="sm" />} onClick={() => setConfirm("delete")}>
             {t("manage.menu.delete")}
           </RowActionDestructive>
@@ -193,10 +195,13 @@ export const PostRowMenu: React.FC<{ post: ManagePostRow; onEdit: () => void }> 
 /** A post on Manage hub (also as `NewsRow`). The row opens the post in the editor. */
 export const ManagePostRowView: React.FC<{ post: ManagePostRow; onEdit: (id: string) => void; compact?: boolean }> = ({ post, onEdit, compact = false }) => {
   const t = useTranslations("hub");
+  const router = useRouter();
   const audience = useRowAudience();
   const dates = useHubDates();
   const today = new Date().toDateString();
   const when = post.publishedAt ?? post.createdAt;
+  // Somebody else's post opens to be read, once it is out.
+  const open = post.canChange ? () => onEdit(post.id) : post.status === "PUBLISHED" ? () => router.push(`/hub/news/${post.id}`) : undefined;
   const date = when && new Date(when).toDateString() === today ? t("manage.today") : dates.short(when);
   const meta = compact
     ? post.status === "DRAFT"
@@ -211,12 +216,12 @@ export const ManagePostRowView: React.FC<{ post: ManagePostRow; onEdit: (id: str
       : t(post.pinned ? "manage.meta.authorPinned" : "manage.meta.author", { author: post.author?.name ?? "", audience: audience(post.audienceLabel) });
   return (
     <li
-      className="relative flex cursor-pointer items-center gap-4 border-b border-divider py-4 hover:bg-row-hover"
-      onClick={() => onEdit(post.id)}
+      className={cn("relative flex items-center gap-4 border-b border-divider py-4 hover:bg-row-hover", open && "cursor-pointer")}
+      onClick={open}
     >
       <PostTile coverFileId={post.coverFileId} size={compact ? 48 : 56} alt={t("news.photo")} className="rounded-card" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <button type="button" className="flex min-w-0 text-left text-card-title text-primary" onClick={() => onEdit(post.id)}>
+        <button type="button" className="flex min-w-0 text-left text-card-title text-primary" onClick={open}>
           <TruncatedTitle title={post.title || t("manage.untitled")} />
         </button>
         <span className="truncate text-hint text-tertiary">{meta}</span>

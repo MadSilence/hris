@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { useTopDialog } from "@/components/desact/beside-dialogs";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import type { AttachedFile, ChatContext, ChatOrigin, SelectionNoun } from "../model/types";
 import { type ChatState, type ChatStore } from "../store/chatStore";
@@ -125,17 +126,24 @@ export const AssistantProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setSelection(null);
     setDismissed(false);
   }, [pathname]);
-  React.useEffect(() => setDismissed(false), [selection]);
+  // A dialog is where the person is now: the chip names it until it closes.
+  const dialog = useTopDialog();
+  const [dialogName, setDialogName] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    setDialogName(dialog?.querySelector("[data-slot$='dialog-title']")?.textContent?.trim() || null);
+  }, [dialog]);
+  React.useEffect(() => setDismissed(false), [selection, dialogName]);
 
   const context: ChatContext | null = React.useMemo(() => {
     if (dismissed) return null;
     if (withheld > 0) return { kind: "page", origin, page: origin, count: null };
+    if (dialogName) return { kind: "named", origin, name: dialogName };
     if (selection) {
       return { kind: "selection", origin: selection.origin, count: selection.count, noun: selection.noun, ids: selection.ids };
     }
     if (facts?.name) return { kind: "named", origin, name: facts.name };
     return { kind: "page", origin, page: origin, count: facts?.count ?? null };
-  }, [dismissed, withheld, selection, facts, origin]);
+  }, [dismissed, withheld, dialogName, selection, facts, origin]);
 
   const onChatScreen = isChatScreen(pathname);
 

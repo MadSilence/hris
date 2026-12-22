@@ -28,7 +28,7 @@ export const automationCatalogFixture = (): AutomationCatalog => ({
     { id: "r-mkt", name: "Marketing lead" },
     { id: "r-hr", name: "Admin" },
   ],
-  relations: ["OFFICE_CALENDAR", "COUNTRY_CALENDAR", "LEGAL_ENTITY_CALENDAR"],
+  relations: ["OFFICE_CALENDAR", "COUNTRY_CALENDAR"],
   defaultLateWindowDays: 30,
   events: [
     ...(["TIME_OFF_REQUESTED", "TIME_OFF_APPROVED", "TIME_OFF_REJECTED", "TIME_OFF_CANCELLED"] as const).map((value) => ({

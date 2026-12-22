@@ -135,8 +135,7 @@ What differs, and why:
 - **↗ opens the request in full over the board** (AQ-12 b) by the page's address (`?leaveRequest={id}`); the parameter survives the board rewriting the rest of its address. There is no request page any more.
 - **Decline** is the AQ-13 window; **"5 working days"** on the card and the pill (B5).
 
-*2026-12-02, half days* (`TIME_OFF.md` § "Half days"). Not drawn by the designers and not yet
-looked at in a browser — **pictures are owed from the live walk**.
+*2026-12-02, half days* (`TIME_OFF.md` § "Half days"). Not drawn by the designers.
 - **The half pill**: a half day covers the half of its day — a morning the left half, an afternoon the right; a range
   that starts in the afternoon or ends in the morning is cut at that half. A morning and an afternoon of two people on
   one day can share a lane. A pill cut by the loaded days or a week break stays whole at the cut.

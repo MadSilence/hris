@@ -17,8 +17,8 @@ export interface TeamDTO {
   about: string | null;
   status: TeamStatus;
   sortOrder: number;
-  parentId: string | null;
   leadUserId: string | null;
+  lead?: TeamLeadDTO | null;
   membersCount: number;
   /** Sent back by the edit dialog; the backend refuses a save over a newer row (E00409). */
   version?: number;

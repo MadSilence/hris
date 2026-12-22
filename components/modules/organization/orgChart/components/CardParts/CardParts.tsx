@@ -9,7 +9,7 @@ import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
 
 /** How a card on the chart is drawn right now. */
-export type CardLook = "default" | "picked" | "target" | "ghost" | "dragging";
+export type CardLook = "default" | "picked" | "lit" | "target" | "ghost" | "dragging";
 
 /** The card's frame: 16 radius, level 1; picked glows in the accent; a drop target and a ghost are dashed. */
 export function cardFrame(look: CardLook, interactive: boolean) {
@@ -18,6 +18,8 @@ export function cardFrame(look: CardLook, interactive: boolean) {
     look === "default" && "gap-2 border border-divider p-4 shadow-raised",
     look === "default" && interactive && "hover:border-field hover:shadow-popover",
     look === "picked" && "gap-3 border-[1.5px] border-accent p-[15.5px] shadow-picked",
+    look === "lit" && "gap-2 border-2 border-accent p-[15px] shadow-raised",
+    look === "lit" && interactive && "hover:shadow-popover",
     look === "target" && "gap-2 border-[1.5px] border-dashed border-accent-ring bg-accent-subtle p-[15.5px]",
     look === "ghost" && "border-[1.5px] border-dashed border-strong bg-transparent",
     look === "dragging" && "rotate-[-1.5deg] gap-2 border border-divider p-4 shadow-drag",

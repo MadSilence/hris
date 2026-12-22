@@ -39,7 +39,6 @@ const PERSONAL_SCOPES: AccessScope[] = [
   "MY_DEPARTMENT",
   "MY_DEPARTMENT_SUBTREE",
   "MY_TEAM",
-  "MY_TEAM_SUBTREE",
   "MY_OFFICE",
   "MY_LEGAL_ENTITY",
   "CUSTOM",
@@ -183,7 +182,7 @@ export const RESOURCE_GROUPS: ResourceGroup[] = [
       {
         code: "REVIEWS.CYCLE",
         messageKey: "reviewsCycle",
-        supportedActions: ["VIEW", "MANAGE"],
+        supportedActions: ALL_ACTIONS,
         supportedScopes: COMPANY_ONLY,
       },
       {
@@ -196,12 +195,6 @@ export const RESOURCE_GROUPS: ResourceGroup[] = [
         code: "FORMS.FORM",
         messageKey: "formsForm",
         supportedActions: ALL_ACTIONS,
-        supportedScopes: COMPANY_ONLY,
-      },
-      {
-        code: "FORMS.ANSWERS",
-        messageKey: "formsAnswers",
-        supportedActions: ["VIEW"],
         supportedScopes: COMPANY_ONLY,
       },
       {
@@ -224,10 +217,10 @@ export const RESOURCE_GROUPS: ResourceGroup[] = [
         supportedScopes: PERSONAL_SCOPES,
       },
       {
-        // Mirrors ResourceRegistry: notes about a person — View reads, Edit writes.
+        // Mirrors ResourceRegistry: notes about a person — View reads, Edit writes, Manage deletes anybody's.
         code: "PEOPLE.NOTES",
         messageKey: "peopleNotes",
-        supportedActions: ["VIEW", "EDIT"],
+        supportedActions: ALL_ACTIONS,
         supportedScopes: PERSONAL_SCOPES,
       },
       {
@@ -249,19 +242,13 @@ export const RESOURCE_GROUPS: ResourceGroup[] = [
         // news is apart from editing the handbook people agree to.
         code: "HUB.NEWS",
         messageKey: "hubNews",
-        supportedActions: ["EDIT"],
+        supportedActions: ["EDIT", "MANAGE"],
         supportedScopes: COMPANY_ONLY,
       },
       {
         code: "HUB.HANDBOOK",
         messageKey: "hubHandbook",
-        supportedActions: ["EDIT"],
-        supportedScopes: COMPANY_ONLY,
-      },
-      {
-        code: "HUB.CONTENT",
-        messageKey: "hubContent",
-        supportedActions: MANAGE_ONLY,
+        supportedActions: ["EDIT", "MANAGE"],
         supportedScopes: COMPANY_ONLY,
       },
     ],
@@ -313,12 +300,6 @@ export const RESOURCE_GROUPS: ResourceGroup[] = [
       {
         code: "JOBS.FAMILY",
         messageKey: "jobsFamily",
-        supportedActions: ALL_ACTIONS,
-        supportedScopes: COMPANY_ONLY,
-      },
-      {
-        code: "JOBS.LEVEL_GROUP",
-        messageKey: "jobsLevelGroup",
         supportedActions: ALL_ACTIONS,
         supportedScopes: COMPANY_ONLY,
       },
@@ -377,6 +358,12 @@ export const RESOURCE_GROUPS: ResourceGroup[] = [
       {
         code: "NOTIFICATION.COMPANY_NEWS",
         messageKey: "notificationCompanyNews",
+        supportedActions: MANAGE_ONLY,
+        supportedScopes: COMPANY_ONLY,
+      },
+      {
+        code: "NOTIFICATION.SYSTEM",
+        messageKey: "notificationSystem",
         supportedActions: MANAGE_ONLY,
         supportedScopes: COMPANY_ONLY,
       },

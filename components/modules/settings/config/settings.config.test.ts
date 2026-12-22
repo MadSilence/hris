@@ -17,7 +17,7 @@ const importItem = settingsGroups.flatMap((group) => group.items).find((item) =>
 /** Whoever may run one of the three import kinds finds the page, and nobody else is offered it. */
 describe("the Import & export entry", () => {
   it.each<[string, Grants]>([
-    ["a company-wide profile editor", { "PEOPLE.PROFILE": { EDIT: ["COMPANY"] } }],
+    ["whoever adds people", { "PEOPLE.PROFILE": { MANAGE: ["COMPANY"] } }],
     ["a department editor", { "ORG.DEPARTMENT": { EDIT: ["COMPANY"] } }],
     ["a team editor", { "ORG.TEAM": { EDIT: ["COMPANY"] } }],
     ["a time-off policy editor", { "PEOPLE.TIME_OFF_POLICIES": { EDIT: ["COMPANY"] } }],
@@ -26,7 +26,8 @@ describe("the Import & export entry", () => {
   });
 
   it.each<[string, Grants]>([
-    ["a profile editor over their department only", { "PEOPLE.PROFILE": { EDIT: ["MY_DEPARTMENT"] } }],
+    ["whoever only changes profiles", { "PEOPLE.PROFILE": { EDIT: ["COMPANY"] } }],
+    ["whoever manages their department only", { "PEOPLE.PROFILE": { MANAGE: ["MY_DEPARTMENT"] } }],
     ["a reader of every profile", { "PEOPLE.PROFILE": { VIEW: ["COMPANY"] } }],
     ["a general-settings admin with no import right", { "SETTINGS.GENERAL": { VIEW: ["COMPANY"], EDIT: ["COMPANY"] } }],
   ])("is not offered to %s", (_who, permissions) => {

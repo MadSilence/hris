@@ -37,6 +37,7 @@ const COUNT_KEYS: GoLiveCountKey[] = [
   "attendanceEntries",
   "automationRuns",
   "reviewCycles",
+  "plannedChanges",
   "journalLines",
 ];
 
@@ -183,9 +184,6 @@ function Choose({ items, counts, demo, live }: {
                       </li>
                     ))}
                   </ul>
-                  {kind === "ROLE" && rows.some((r) => keep[keepKey(r)]) && (
-                    <p className="text-hint text-tertiary">{t("list.rolesKeptNote")}</p>
-                  )}
                 </div>
               ))}
             </section>

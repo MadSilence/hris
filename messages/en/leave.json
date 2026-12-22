@@ -257,6 +257,7 @@
     "placeholderPlain": "The person sees this"
   },
   "dayPart": {
+    "findTime": "Find a time",
     "label": "Part of the day",
     "fullDay": "Full day",
     "hours": "Part of the day",

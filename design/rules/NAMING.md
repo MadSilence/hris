@@ -71,7 +71,7 @@ From the designers' home round.
   "Calendar", "Inbox". Never a repeat of the card's own title ("All automations" under *Automations*).
 - **A balance shows what is left**, never "of N" or "used"; a type with no limit says **"No limit"**.
 - **A birthday never shows a year.**
-- **One date with its weekday has the comma** — "Mon, 14 Dec" (SPEC § 1; the designers' rules of 30 Nov, designers' Q-72) on every screen, calendar and time off included: "Back Mon, 7 Dec", "Off until Fri,
+- **One date with its weekday has the comma** — "Mon, 14 Dec" (SPEC § 1; the designers' rule) on every screen, calendar and time off included: "Back Mon, 7 Dec", "Off until Fri,
   20 Nov", "Requested Mon, 30 Nov". **Ranges keep their own form**: "Mon–Fri, 16–20 Nov", "Thu 12 → Sat 14 Nov", "Wed
   25 – Fri 27 Nov". No year in the current year; European day-month order for every company except those in the US.
   `formatShortDate(…, { weekday: true })` and `useShortDates().date` write it (`lib/date.ts`); a weekday never gets

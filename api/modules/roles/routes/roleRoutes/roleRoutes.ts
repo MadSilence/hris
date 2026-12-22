@@ -30,12 +30,6 @@ export class RoleRoutes {
         return Response.json(await this.hrisApiRolesService.getRoleRestoreImpact(roleId));
     }
 
-    public async previewRoleAccess(roleIds: string[]) {
-        const preview = await this.hrisApiRolesService.previewRoleAccess(roleIds);
-
-        return Response.json(preview);
-    }
-
     public async exportRoles(req: Request) {
         const backendResponse = await this.hrisApiRolesService.exportRoles(formatOf(req));
         return streamBinary(backendResponse);

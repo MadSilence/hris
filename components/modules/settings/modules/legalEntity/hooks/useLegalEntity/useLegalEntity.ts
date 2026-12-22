@@ -11,22 +11,23 @@ const getLegalEntities = async (
 ): Promise<LegalEntity[]> =>
   apiClient.get<LegalEntity[]>("/legal-entity");
 
-export const useLegalEntity = () => {
+export const useLegalEntity = (enabled = true) => {
   const { internalApiClient } = useAppDataContext();
 
   return useQuery<LegalEntity[]>({
     queryKey: [LEGAL_ENTITIES_QUERY_KEY],
     queryFn: () => getLegalEntities(internalApiClient),
+    enabled,
   });
 };
 
 export const useInvalidateLegalEntityQuery = () => {
   const queryClient = useQueryClient();
 
-  return () => {
-    void queryClient.invalidateQueries({
-      queryKey: [LEGAL_ENTITIES_QUERY_KEY],
-    });
-    void queryClient.invalidateQueries({ queryKey: [REFERENCE_OPTIONS_QK, "legalEntities"] });
-  };
+  /** Settles when the open lists have the new rows, so a form that waits for it never shows the old ones. */
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: [LEGAL_ENTITIES_QUERY_KEY] }),
+      queryClient.invalidateQueries({ queryKey: [REFERENCE_OPTIONS_QK, "legalEntities"] }),
+    ]);
 };

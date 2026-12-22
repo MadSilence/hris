@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: profile-edit-and-save
 owner: Ulia
 updated: 2026-12-22
@@ -56,4 +56,5 @@ The sidebar in these frames is a stand-in: build with the product's real sidebar
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
+Not laid over the frames yet. Differences from the frames:
+- The bar has a place for a refusal from the server, which is not drawn.

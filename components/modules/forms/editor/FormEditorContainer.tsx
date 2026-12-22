@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { NotFoundError } from "@/components/clients/exceptions";
 import { useCanAccess } from "@/components/auth/useAccess";
+import { useMayChange } from "@/components/auth/useMayChange";
 import { useAppFrame } from "@/components/layout/AppFrame";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useRestoreAsking } from "@/components/modules/archive";
@@ -88,8 +89,11 @@ export function FormEditorContainer({ formId: initialId }: { formId: string | nu
   const router = useRouter();
   const params = useSearchParams();
   const queryClient = useQueryClient();
-  const canEdit = useCanAccess("FORMS.FORM", "EDIT");
+  const edits = useCanAccess("FORMS.FORM", "EDIT");
+  const mayChange = useMayChange("FORMS.FORM");
   const form = useForm(initialId);
+  // A flow's or a template's own copy belongs to that place, so to whoever may edit forms.
+  const canEdit = form.data && !form.data.usedBy ? mayChange(form.data.createdBy) : edits;
   const fields = useProfileFields(canEdit);
   // Read once: the address is rewritten after the first save.
   const [opened] = useState(() => {

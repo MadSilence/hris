@@ -59,8 +59,8 @@ type PersonalDocumentsFilesTableProps = {
   onToggleStar: (document: DocumentDTO) => Promise<void> | void;
   /** Handlers take the whole document — the confirm dialogs need its name, not just an id. */
   onDelete?: (document: DocumentDTO) => void;
-  /** Whether this file is the reader's to delete; every one is when absent. */
-  canDelete?: (document: DocumentDTO) => boolean;
+  /** Whether this file is the reader's to rename, move, re-date or delete; every one is when absent. */
+  canChange?: (document: DocumentDTO) => boolean;
   onMove?: (document: DocumentDTO) => void;
   onRename?: (document: DocumentDTO) => void;
   onPreview?: (document: DocumentDTO) => void;
@@ -170,7 +170,7 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
   onSortChange,
   onToggleStar,
   onDelete,
-  canDelete = () => true,
+  canChange = () => true,
   onMove,
   onRename,
   onPreview,
@@ -298,7 +298,7 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
               selectedIds?.has(document.id) && "bg-accent-subtle",
               dragging?.ids.has(document.id) && "opacity-40",
             )}
-            draggable={draggableToFolders || undefined}
+            draggable={(draggableToFolders && canChange(document)) || undefined}
             onDragStart={draggableToFolders ? (event) => startDrag(event, document) : undefined}
             onDragEnd={draggableToFolders ? () => setDragging(null) : undefined}
             onClick={(event) => {
@@ -412,14 +412,14 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
                 />
               </button>
               {/* Each item below has its own condition; the ⋯ is drawn only when one of them can show. */}
-              {(onRename && !document.signedAt && !out) ||
-              (onEditExpiry && !document.signedAt) ||
+              {(onRename && canChange(document) && !document.signedAt && !out) ||
+              (onEditExpiry && canChange(document) && !document.signedAt) ||
               (onSendForSignature && document.mimeType === "application/pdf" && !document.signedAt && !out) ||
               (onOpenSigning && signing) ||
               (onRequestNew && (document.expiryState === "EXPIRING" || document.expiryState === "EXPIRED")) ||
-              onMove ||
+              (onMove && canChange(document)) ||
               onChangeVisibility ||
-              (onDelete && canDelete(document)) ? (
+              (onDelete && canChange(document)) ? (
               // ⋯ on hover too, like Download and Star; on touch, and while its menu is open, it stays.
               <span className="inline-flex opacity-0 group-hover/row:opacity-100 focus-within:opacity-100 has-[[data-state=open]]:opacity-100 touch:opacity-100">
               <RowActionsMenu label={t("documents.table.actions")} className="min-w-[230px]" stopPropagation>
@@ -427,12 +427,12 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
                   The menu: Rename · Edit expiry date · Send for signature · Move to… · Who can see › · — Move to trash.
                   Download is the row's hover action, always visible on touch, and is not copied in here.
                 */}
-                {onRename && !document.signedAt && !out ? (
+                {onRename && canChange(document) && !document.signedAt && !out ? (
                   <RowAction icon={<Icon icon={PencilEdit02Icon} size="sm" />} onClick={() => onRename(document)}>
                     {tCommon("actions.rename")}
                   </RowAction>
                 ) : null}
-                {onEditExpiry && !document.signedAt ? (
+                {onEditExpiry && canChange(document) && !document.signedAt ? (
                   <RowAction icon={<Icon icon={HourglassIcon} size="sm" />} onClick={() => onEditExpiry(document)}>
                     {tSigning("expiry.edit")}
                   </RowAction>
@@ -453,7 +453,7 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
                     {tSigning("requests.newOne")}
                   </RowAction>
                 ) : null}
-                {onMove ? (
+                {onMove && canChange(document) ? (
                   <RowAction icon={<Icon icon={FolderTransferIcon} size="sm" />} onClick={() => onMove(document)}>
                     {t("documents.table.moveTo")}
                   </RowAction>
@@ -479,7 +479,7 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
                     </DropdownMenuSubContent>
                   </DropdownMenuSub>
                 ) : null}
-                {onDelete && canDelete(document) ? (
+                {onDelete && canChange(document) ? (
                   <RowActionDestructive icon={<Icon icon={Delete02Icon} size="sm" />} onClick={() => onDelete(document)}>
                     {t("documents.table.moveToTrash")}
                   </RowActionDestructive>

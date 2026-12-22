@@ -28,6 +28,7 @@ import {
 import { Icon } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
 import { PermissionGate } from "@/components/auth/PermissionGate";
+import { useAccess } from "@/components/auth/useAccess";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { useAppFrame } from "@/components/layout/AppFrame/AppFrameContext";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
@@ -44,16 +45,21 @@ import {
 import { OrganizationFrame } from "@/components/modules/organization/components/OrganizationFrame";
 import { AddPersonModal } from "@/components/modules/organization/components/AddPerson";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
-import { showError } from "@/lib/errors/errorToast";
+import { showError, showSuccess } from "@/lib/errors/errorToast";
 import { cn } from "@/lib/cn";
+import { canAccess } from "@/models/access";
 import type { OrgChartUser } from "@/models/orgChart/OrgChartUser";
-import type { OrgChartUnit, OrgChartUnitType } from "@/models/orgChart/OrgChartUnit";
+import type { OrgChartUnit } from "@/models/orgChart/OrgChartUnit";
 
 import {
   ORG_CHART_QK,
   useOrgChart,
 } from "@/components/modules/organization/orgChart/hooks/useOrgChart";
-import { useOrgChartUnits } from "@/components/modules/organization/orgChart/hooks/useOrgChartUnits";
+import {
+  ORG_CHART_UNITS_QK,
+  useOrgChartUnits,
+} from "@/components/modules/organization/orgChart/hooks/useOrgChartUnits";
+import { useMoveDepartment } from "@/components/modules/settings/modules/departments/hooks/useMoveDepartment/useMoveDepartment";
 import {
   MAX_ZOOM,
   MIN_ZOOM,
@@ -95,12 +101,15 @@ import {
   type ImageCard,
 } from "@/components/modules/organization/orgChart/utils/chartImage";
 import {
+  CHART_TEAM_PARAM,
   CHART_VIEW_PARAM,
+  chartTeamHref,
   chartViewHref,
   parseChartView,
   unitPeopleHref,
   type ChartBy,
 } from "@/components/modules/organization/orgChart/utils/chartView";
+import { foldedAway, waysToTeam } from "@/components/modules/organization/orgChart/utils/teamOnChart";
 import { openingView } from "@/components/modules/organization/orgChart/utils/openingView";
 import {
   PersonCard,
@@ -108,17 +117,13 @@ import {
   teamsOf,
 } from "@/components/modules/organization/orgChart/components/PersonCard";
 import { PersonFace } from "@/components/modules/organization/orgChart/components/CardParts";
+import { TeamLine, TeamPicker } from "@/components/modules/organization/orgChart/components/TeamOnChart";
 import {
   UNIT_PEOPLE_SHOWN,
   UnitCard,
   type UnitFace,
 } from "@/components/modules/organization/orgChart/components/UnitCard";
 
-const UNIT_TYPE: Record<ChartBy, OrgChartUnitType | null> = {
-  people: null,
-  departments: "DEPARTMENT",
-  teams: "TEAM",
-};
 const COMPANY_ID = "company";
 /** The root's top this far below the canvas's top when the chart opens. */
 const OPEN_TOP = 88;
@@ -145,8 +150,8 @@ type Drag = {
   x: number;
   y: number;
   targetId: string | null;
-  /** Over the "No manager" group or the drop place rather than a card: the drop removes the manager. */
-  noManager: boolean;
+  /** Over a place with nobody above it rather than a card: the drop removes the manager, or the parent department. */
+  noParent: boolean;
   /** Over the drop place pinned to the viewport, which stays reachable however far the chart is scrolled. */
   overPlace: boolean;
   allowed: boolean;
@@ -175,7 +180,11 @@ export default function OrgChartContainer() {
   );
 
   const { data: users, isLoading, error, refetch } = useOrgChart();
-  const units = useOrgChartUnits(UNIT_TYPE[chartBy]);
+  const units = useOrgChartUnits(chartBy === "departments" ? "DEPARTMENT" : null);
+  const teamUnits = useOrgChartUnits(chartBy === "people" ? "TEAM" : null);
+  const { access } = useAccess();
+  const canEditDepartments = canAccess({ access, resource: "ORG.DEPARTMENT", action: "EDIT" });
+  const moveDepartment = useMoveDepartment();
   // A manager change held with Undo shows at once; the chart's own data catches up when the server applies it.
   const [moved, setMoved] = useState<ReadonlyMap<string, string | null>>(new Map());
   useEffect(() => {
@@ -214,11 +223,13 @@ export default function OrgChartContainer() {
   const [pickedHeight, setPickedHeight] = useState(PICKED_ESTIMATE);
   const [pickedMeasured, setPickedMeasured] = useState(false);
   const [editing, setEditing] = useState(false);
+  /** The reader's own department, after "Find my department". */
+  const [mine, setMine] = useState<string | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const dropPlace = useRef<HTMLDivElement | null>(null);
   /** What the next layout should bring into view: a branch just opened, a person, or everything. */
   const [pending, setPending] = useState<{
-    kind: "branch" | "centre" | "fit" | "open";
+    kind: "branch" | "centre" | "fit" | "open" | "team";
     id?: string;
     /** Centre at this zoom rather than the current one. */
     zoom?: number;
@@ -283,6 +294,33 @@ export default function OrgChartContainer() {
     [allWithChildren, open],
   );
 
+  // Teams whose people the reader may not see have nobody to light up.
+  const teams = useMemo(
+    () =>
+      (teamUnits.data ?? [])
+        .filter((one) => one.people.length > 0)
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    [teamUnits.data],
+  );
+  const teamId = searchParams.get(CHART_TEAM_PARAM);
+  const team = (chartBy === "people" && teams.find((one) => one.id === teamId)) || null;
+  const lit = useMemo(() => (team ? new Set(team.people) : null), [team]);
+  const teamLine = useMemo(() => {
+    if (!lit) return null;
+    const people = (ids: Iterable<string>) =>
+      [...ids]
+        .map((id) => forest.byId.get(id))
+        .filter((u): u is OrgChartUser => Boolean(u))
+        .sort((a, b) => personName(a).localeCompare(personName(b)));
+    return {
+      members: people(lit),
+      folded: [...foldedAway(trees, lit, collapsed)].flatMap(([id, ids]) => {
+        const under = forest.byId.get(id);
+        return under ? [{ under, people: people(ids) }] : [];
+      }),
+    };
+  }, [lit, forest, trees, collapsed]);
+
   const pickedId = picked?.id ?? null;
   const size = useCallback(
     (id: string): Size => {
@@ -326,6 +364,20 @@ export default function OrgChartContainer() {
     }
   }, [ready, topId, chartBy, focusId, forest, trees]);
 
+  // A team lit up is opened to once, when it is picked or came with the address; folding after that is the reader's.
+  const openedTeam = useRef<string | null>(null);
+  useEffect(() => {
+    if (!team) {
+      openedTeam.current = null;
+      return;
+    }
+    if (!ready || openedTeam.current === team.id) return;
+    openedTeam.current = team.id;
+    setOpen((prev) => new Set([...prev, ...waysToTeam(trees, new Set(team.people))]));
+    setPicked(null);
+    setPending({ kind: "team" });
+  }, [team, ready, trees]);
+
   // Brings into view what the last action asked for, once the layout has it.
   useLayoutEffect(() => {
     if (!pending || view.size.w === 0) return;
@@ -340,6 +392,9 @@ export default function OrgChartContainer() {
       const area = fitArea(trees[0], boxes);
       if (!area) return;
       view.fit(area, { padding: FIT_PADDING });
+    } else if (pending.kind === "team") {
+      const cards = [...(lit ?? [])].map((id) => boxes.get(id)).filter((b): b is Box => Boolean(b));
+      if (cards.length > 0) view.fit(boundsOf(cards), { padding: OPEN_TOP, noZoomIn: true });
     } else if (pending.id) {
       const box = boxes.get(pending.id);
       if (!box) return;
@@ -361,7 +416,7 @@ export default function OrgChartContainer() {
       }
     }
     setPending(null);
-  }, [pending, layout, view, topId, trees, picked, pickedMeasured]);
+  }, [pending, layout, view, topId, trees, picked, pickedMeasured, lit]);
 
   // ---- Actions ---------------------------------------------------------------------------------------------------
 
@@ -380,6 +435,7 @@ export default function OrgChartContainer() {
 
   const pick = useCallback(
     (id: string | null) => {
+      setMine(null);
       setPicked(id ? { id, changing: false } : null);
       // The same card picked again is the same element: it is not measured anew, so its height stands.
       if (id === pickedId) return;
@@ -388,6 +444,24 @@ export default function OrgChartContainer() {
     },
     [pickedId],
   );
+
+  // A unit counts everybody under it, so the reader is in the whole way down; theirs is the deepest.
+  const myDepartment = useMemo(
+    () =>
+      meId
+        ? (unitList
+            .filter((u) => u.people.includes(meId))
+            .sort((a, b) => pathTo(trees, b.id).length - pathTo(trees, a.id).length)[0]?.id ?? null)
+        : null,
+    [unitList, meId, trees],
+  );
+  const findMyDepartment = () => {
+    if (!myDepartment) return;
+    setOpen((prev) => new Set([...prev, ...pathTo(trees, myDepartment).slice(0, -1)]));
+    pick(null);
+    setMine(myDepartment);
+    setPending({ kind: "centre", id: myDepartment, zoom: 1 });
+  };
 
   const findMe = useCallback(() => {
     if (!meId || !forest.byId.has(meId)) return;
@@ -449,10 +523,31 @@ export default function OrgChartContainer() {
     [queryClient, t, trees, forest],
   );
 
-  const canEdit = useMemo(() => (users ?? []).some((u) => u.canChangeManager), [users]);
+  /** Whether the department may go there: not into itself, its own branch, or where it already is. */
+  const canPutInside = (id: string, parentId: string | null) =>
+    (unitsById.get(id)?.parentId ?? null) !== parentId && (!parentId || !pathTo(trees, parentId).includes(id));
+
+  const putInside = async (id: string, parentId: string | null) => {
+    const name = unitsById.get(id)?.name ?? "";
+    try {
+      await moveDepartment.mutateAsync({ id, parentId });
+      await queryClient.invalidateQueries({ queryKey: [ORG_CHART_UNITS_QK] });
+      if (parentId) setOpen((prev) => new Set([...prev, ...pathTo(trees, parentId)]));
+      showSuccess(
+        parentId
+          ? t("orgChart.editDepartments.moved", { name, parent: unitsById.get(parentId)?.name ?? "" })
+          : t("orgChart.editDepartments.movedToTop", { name }),
+      );
+    } catch (failed) {
+      showError(failed);
+    }
+  };
+
+  const canEditPeople = useMemo(() => (users ?? []).some((u) => u.canChangeManager), [users]);
+  const canEdit = chartBy === "people" ? canEditPeople : canEditDepartments && unitList.length > 0;
   useEffect(() => {
-    if (!canEdit || chartBy !== "people") setEditing(false);
-  }, [canEdit, chartBy]);
+    if (!canEdit) setEditing(false);
+  }, [canEdit]);
 
   // Esc closes the open card; inside the manager search it only leaves the search (the field stops it).
   useEffect(() => {
@@ -532,7 +627,9 @@ export default function OrgChartContainer() {
       p.moved = true;
       e.currentTarget.setPointerCapture(p.pointer);
       const movable =
-        p.cardId && editing && chartBy === "people" && forest.byId.get(p.cardId)?.canChangeManager;
+        p.cardId &&
+        editing &&
+        (chartBy === "people" ? forest.byId.get(p.cardId)?.canChangeManager : unitsById.has(p.cardId));
       if (movable && p.cardId) {
         const box = layout.boxes.get(p.cardId)!;
         const w = toWorld(p.x, p.y);
@@ -543,7 +640,7 @@ export default function OrgChartContainer() {
           x: box.x,
           y: box.y,
           targetId: null,
-          noManager: false,
+          noParent: false,
           overPlace: false,
           allowed: true,
         });
@@ -558,11 +655,21 @@ export default function OrgChartContainer() {
         place && e.clientX >= place.left && e.clientX <= place.right && e.clientY >= place.top && e.clientY <= place.bottom,
       );
       const over = overPlace ? null : cardAt(w.x, w.y, drag.id);
-      const noManager = overPlace || (over === null && layout.group !== null && contains(layout.group, w.x, w.y));
-      const allowed = noManager
+      const at = { ...drag, x: w.x - drag.dx, y: w.y - drag.dy, targetId: over, overPlace };
+      if (chartBy === "departments") {
+        const noParent = overPlace || over === COMPANY_ID;
+        setDrag({
+          ...at,
+          noParent,
+          allowed: noParent ? canPutInside(drag.id, null) : over === null || canPutInside(drag.id, over),
+        });
+        return;
+      }
+      const noParent = overPlace || (over === null && layout.group !== null && contains(layout.group, w.x, w.y));
+      const allowed = noParent
         ? canLoseManager(forest.byId.get(drag.id))
         : over === null || (!forest.byId.has(over) ? false : canBeManagerOf(forest, drag.id, over));
-      setDrag({ ...drag, x: w.x - drag.dx, y: w.y - drag.dy, targetId: over, noManager, overPlace, allowed });
+      setDrag({ ...at, noParent, allowed });
     } else {
       view.panBy(e.movementX, e.movementY);
     }
@@ -572,11 +679,16 @@ export default function OrgChartContainer() {
     const p = press.current;
     press.current = null;
     if (drag) {
-      const { id, targetId, noManager, allowed } = drag;
+      const { id, targetId, noParent, allowed } = drag;
       setDrag(null);
       if (!allowed) return;
+      if (chartBy === "departments") {
+        if (noParent) void putInside(id, null);
+        else if (targetId) void putInside(id, targetId);
+        return;
+      }
       if (targetId) void changeManager(id, targetId);
-      else if (noManager) void changeManager(id, null);
+      else if (noParent) void changeManager(id, null);
       return;
     }
     if (p && !p.moved && !p.cardId) pick(null);
@@ -615,14 +727,14 @@ export default function OrgChartContainer() {
       }
       const u = unitsById.get(id)!;
       return {
-        kind: chartBy === "teams" ? "team" : "department",
+        kind: "department",
         name: u.name,
         count: u.totalPeople,
         lead: u.lead ? { id: u.lead.id, name: u.lead.name, avatarUrl: u.lead.avatarUrl } : null,
         leadHidden: u.leadHidden,
       };
     },
-    [chartBy, company, unitsById, users],
+    [company, unitsById, users],
   );
 
   const candidates = useMemo(() => {
@@ -717,7 +829,7 @@ export default function OrgChartContainer() {
           </DropdownMenuContent>
         </DropdownMenu>
       ) : null}
-      <PermissionGate resource="PEOPLE.PROFILE" action="EDIT">
+      <PermissionGate resource="PEOPLE.PROFILE" action="MANAGE" scope="COMPANY">
         <Button glyph="add" type="button" onClick={() => setAddPersonOpen(true)}>
           {t("addPerson.title")}
         </Button>
@@ -738,12 +850,7 @@ export default function OrgChartContainer() {
     h: view.visible.h + 2 * CULL_MARGIN,
   };
 
-  const chartByIcon =
-    chartBy === "people"
-      ? UserGroupIcon
-      : chartBy === "departments"
-        ? Building03Icon
-        : UserGroupIcon;
+  const chartByIcon = chartBy === "people" ? UserGroupIcon : Building03Icon;
 
   return (
     <OrganizationFrame bleed actions={actions}>
@@ -794,7 +901,7 @@ export default function OrgChartContainer() {
               <h2 className="text-section-title text-primary">{t("orgChart.onlyYou.title")}</h2>
               <p className="text-body text-secondary">{t("orgChart.onlyYou.hint")}</p>
             </div>
-            <PermissionGate resource="PEOPLE.PROFILE" action="EDIT">
+            <PermissionGate resource="PEOPLE.PROFILE" action="MANAGE" scope="COMPANY">
               <Button glyph="add" type="button" onClick={() => setAddPersonOpen(true)}>
                 {t("addPerson.title")}
               </Button>
@@ -841,7 +948,7 @@ export default function OrgChartContainer() {
                 <div
                   className={cn(
                     "absolute rounded-card border border-dashed",
-                    drag?.noManager && !drag.overPlace && drag.allowed
+                    drag?.noParent && !drag.overPlace && drag.allowed
                       ? "border-[1.5px] border-accent-ring bg-accent-subtle"
                       : "border-strong",
                   )}
@@ -872,8 +979,13 @@ export default function OrgChartContainer() {
                   : drag?.id === id
                     ? "ghost"
                     : drag?.targetId === id && drag.allowed
-                      ? "target"
-                      : "default";
+                      ? chartBy === "people"
+                        ? "target"
+                        : "lit"
+                      : lit?.has(id) || mine === id
+                        ? "lit"
+                        : "default";
+                const faded = lit !== null && !lit.has(id) && !isPicked && !drag;
 
                 if (chartBy !== "people") {
                   const face = unitFace(id);
@@ -886,7 +998,7 @@ export default function OrgChartContainer() {
                       key={id}
                       ref={isPicked ? pickedRef : undefined}
                       data-card-id={id}
-                      className="absolute"
+                      className={cn("absolute", editing && unit && !isPicked && "cursor-grab")}
                       style={{
                         left: box.x,
                         top: box.y,
@@ -897,6 +1009,8 @@ export default function OrgChartContainer() {
                       <UnitCard
                         unit={face}
                         look={look}
+                        grip={editing && unit !== undefined}
+                        yours={mine === id}
                         fold={fold}
                         onPick={() => pick(id)}
                         picked={
@@ -919,10 +1033,7 @@ export default function OrgChartContainer() {
                                     avatarUrl: u.avatarUrl,
                                   })),
                                 peopleHref: unit
-                                  ? unitPeopleHref(
-                                      chartBy === "teams" ? "sys:team" : "sys:department",
-                                      id,
-                                    )
+                                  ? unitPeopleHref("sys:department", id)
                                   : null,
                                 onClose: () => pick(null),
                               }
@@ -943,6 +1054,7 @@ export default function OrgChartContainer() {
                     className={cn(
                       "absolute",
                       editing && user.canChangeManager && !isPicked && "cursor-grab",
+                      faded && "opacity-40",
                     )}
                     style={{
                       left: box.x,
@@ -982,7 +1094,16 @@ export default function OrgChartContainer() {
                 );
               })}
 
-              {drag && forest.byId.get(drag.id) ? (
+              {drag?.targetId && !drag.noParent && drag.allowed && chartBy === "departments" ? (
+                <DropWords box={layout.boxes.get(drag.targetId)}>
+                  {t("orgChart.editDepartments.goesInside", {
+                    name: unitsById.get(drag.id)?.name ?? "",
+                    parent: unitsById.get(drag.targetId)?.name ?? "",
+                  })}
+                </DropWords>
+              ) : null}
+
+              {drag && (unitsById.has(drag.id) || forest.byId.get(drag.id)) ? (
                 <div
                   className="pointer-events-none absolute z-20"
                   style={{
@@ -992,12 +1113,11 @@ export default function OrgChartContainer() {
                     height: layout.boxes.get(drag.id)?.h,
                   }}
                 >
-                  <PersonCard
-                    user={forest.byId.get(drag.id)!}
-                    isYou={drag.id === meId}
-                    look="dragging"
-                    grip
-                  />
+                  {unitsById.has(drag.id) ? (
+                    <UnitCard unit={unitFace(drag.id)} look="dragging" grip />
+                  ) : (
+                    <PersonCard user={forest.byId.get(drag.id)!} isYou={drag.id === meId} look="dragging" grip />
+                  )}
                 </div>
               ) : null}
             </div>
@@ -1011,17 +1131,26 @@ export default function OrgChartContainer() {
                   <PersonFace name={personName(me)} avatarUrl={me.avatarUrl} className="size-7" />
                 </CanvasToolButton>
               ) : null}
+              {me && myDepartment ? (
+                <CanvasToolButton
+                  label={t("orgChart.rail.findMyDepartment")}
+                  hint={t("orgChart.rail.findMyDepartmentHint")}
+                  onClick={findMyDepartment}
+                >
+                  <PersonFace name={personName(me)} avatarUrl={me.avatarUrl} className="size-7" />
+                </CanvasToolButton>
+              ) : null}
               <CanvasToolButton
                 label={t("orgChart.rail.fit")}
                 onClick={fitTwoLevels}
               >
                 <Icon icon={ArrowExpandIcon} size="md" />
               </CanvasToolButton>
-              {canEdit && chartBy === "people" ? (
+              {canEdit ? (
                 <>
                   <CanvasToolRailDivider />
                   <CanvasToolButton
-                    label={t("orgChart.rail.edit")}
+                    label={chartBy === "people" ? t("orgChart.rail.edit") : t("orgChart.rail.editDepartments")}
                     pressed={editing}
                     onClick={() => setEditing((v) => !v)}
                   >
@@ -1035,8 +1164,8 @@ export default function OrgChartContainer() {
               <CanvasBar
                 className="absolute top-6 left-1/2 z-10 -translate-x-1/2"
                 icon={<Icon icon={DragDropVerticalIcon} size="sm" />}
-                title={t("orgChart.edit.title")}
-                line={t("orgChart.edit.hint")}
+                title={chartBy === "people" ? t("orgChart.edit.title") : t("orgChart.editDepartments.title")}
+                line={chartBy === "people" ? t("orgChart.edit.hint") : t("orgChart.editDepartments.hint")}
                 action={
                   <Button
                     type="button"
@@ -1050,20 +1179,34 @@ export default function OrgChartContainer() {
               />
             ) : null}
 
-            {drag ? (
+            {team && teamLine ? (
+              <TeamLine
+                team={team}
+                members={teamLine.members}
+                folded={teamLine.folded}
+                className="absolute bottom-6 left-1/2 z-10 -translate-x-1/2"
+              />
+            ) : null}
+
+            {drag && (chartBy === "people" || canPutInside(drag.id, null)) ? (
               <div
                 ref={dropPlace}
                 data-drop-place
                 data-over={(drag.overPlace && drag.allowed) || undefined}
                 className={cn(
-                  "absolute bottom-6 left-1/2 z-10 flex h-14 -translate-x-1/2 items-center gap-2 rounded-card border border-dashed px-6 text-body font-medium shadow-raised",
+                  "absolute z-10 flex items-center gap-2 rounded-card border border-dashed font-medium",
+                  chartBy === "people"
+                    ? "bottom-6 left-1/2 h-14 -translate-x-1/2 px-6 text-body shadow-raised"
+                    : "top-24 left-24 h-12 bg-accent-subtle px-4 text-label text-accent-text",
                   drag.overPlace && drag.allowed
                     ? "border-accent-ring bg-accent-subtle text-accent"
-                    : "border-strong bg-card text-secondary",
+                    : chartBy === "people"
+                      ? "border-strong bg-card text-secondary"
+                      : "border-transparent",
                 )}
               >
-                <Icon icon={UserRemove01Icon} size="md" />
-                {t("orgChart.edit.dropToRemove")}
+                <Icon icon={chartBy === "people" ? UserRemove01Icon : Building03Icon} size={chartBy === "people" ? "md" : "sm"} />
+                {chartBy === "people" ? t("orgChart.edit.dropToRemove") : t("orgChart.editDepartments.dropToTop")}
               </div>
             ) : null}
 
@@ -1103,10 +1246,10 @@ export default function OrgChartContainer() {
         )}
 
         {!failure && !onlyYou ? (
-          <div className="absolute top-6 right-6 z-10">
+          <div className="absolute top-6 left-22 z-10">
             <ChoiceMenu<ChartBy>
               label={t("orgChart.chartBy.label")}
-              align="end"
+              align="start"
               value={chartBy}
               onChange={(v) => {
                 setChartBy(v);
@@ -1115,7 +1258,6 @@ export default function OrgChartContainer() {
               options={[
                 { value: "people", label: t("orgChart.chartBy.people") },
                 { value: "departments", label: t("orgChart.chartBy.departments") },
-                { value: "teams", label: t("orgChart.chartBy.teams") },
               ]}
               trigger={
                 <button
@@ -1131,9 +1273,32 @@ export default function OrgChartContainer() {
             />
           </div>
         ) : null}
+        {!failure && !onlyYou && ready && teams.length > 0 ? (
+          <div className="absolute top-6 right-6 z-10">
+            <TeamPicker
+              teams={teams}
+              shown={team}
+              onShow={(id) => router.replace(chartTeamHref(pathname, searchParams, id), { scroll: false })}
+            />
+          </div>
+        ) : null}
       </div>
       <AddPersonModal open={addPersonOpen} onCloseAction={() => setAddPersonOpen(false)} />
     </OrganizationFrame>
+  );
+}
+
+/** Above the card a department is held over: what letting go does. */
+function DropWords({ box, children }: { box: Box | undefined; children: React.ReactNode }) {
+  if (!box) return null;
+  return (
+    <span
+      className="pointer-events-none absolute z-20 flex h-6 -translate-x-1/2 -translate-y-full items-center gap-1.5 rounded-pill bg-card px-3 text-hint font-semibold whitespace-nowrap text-accent-text shadow-card"
+      style={{ left: box.x + box.w / 2, top: box.y - 8 }}
+    >
+      <Icon icon={ArrowDown01Icon} size="sm" className="size-3.5" />
+      {children}
+    </span>
   );
 }
 

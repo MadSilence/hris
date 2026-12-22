@@ -58,6 +58,7 @@ export type FormSummary = {
   updatedAt: string;
   /** A flow's or a template's own copy: the name of what uses it. Null for any other form. */
   usedBy?: string | null;
+  createdBy?: string | null;
 };
 
 export type Form = {
@@ -74,6 +75,7 @@ export type Form = {
   version: number;
   /** The one flow or process template this copy belongs to (`AUTOMATION:<id>`, `TEMPLATE:<id>`); null for the company's own. */
   usedBy?: string | null;
+  createdBy?: string | null;
 };
 
 export type FormWrite = {
@@ -124,6 +126,8 @@ export type SendingRow = {
   anonymous: boolean;
   remindable: number;
   fromProcess: boolean;
+  /** Null when a process or a flow sent it. */
+  sentBy?: string | null;
 };
 
 export type RemindResult = { count: number; firstName: string | null };

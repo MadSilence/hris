@@ -139,6 +139,20 @@ describe("the engine's own lines", () => {
     ]);
   });
 
+  it("counts the left-out fields it has no name for instead of showing their ids", () => {
+    const result: ReportResult = {
+      shape: "TABLE",
+      asOf: "2026-10-01",
+      columns: [],
+      rows: [],
+      droppedFields: ["sys:employment_type", "attr:gender", "sys:office"],
+    };
+    expect(engineNotes(result, (f) => (f === "attr:gender" ? "Gender" : f))).toEqual([
+      { kind: "LEFT_OUT", field: "Gender" },
+      { kind: "LEFT_OUT_UNNAMED", count: 2 },
+    ]);
+  });
+
   it("names a module's own reach by its data, not as a field", () => {
     const result: ReportResult = {
       shape: "AGGREGATE",

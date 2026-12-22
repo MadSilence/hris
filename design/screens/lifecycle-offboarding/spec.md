@@ -73,7 +73,7 @@ None — every item here was decided by Ulia. Product changes are in `../../FIXE
 ## Built
 - **Where to see it:** an offboarding template in Lifecycle › Templates, and an offboarding's process page. Code: the
   same editor and process page as onboarding, with the offboarding's phases (*By last day*, *Last day*, *Later*).
-  Built 2026-12-16, not walked yet.
+ 
 - **Differs from the design:**
   - OF-P3 reads as drawn, "Canceled {date}, when the termination was taken back", from the process's own cancel reason;
     a process canceled by hand reads only "Canceled {date}".

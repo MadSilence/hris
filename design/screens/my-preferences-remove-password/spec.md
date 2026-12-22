@@ -41,4 +41,4 @@ None.
 ## Built
 - **Where to see it:** My preferences › Ways to log in.
 - **Differs from the design:** Remove password asks step-up as well as the current password (`(claude)/NEED_TO_DISCUSS.md` § 119).
-- **Images of the real screen:** owed — built and tested, never run; pictured at the round's walk.
+- **Images of the real screen:** none yet.

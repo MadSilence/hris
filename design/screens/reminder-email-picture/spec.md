@@ -1,6 +1,6 @@
 # Email "Reminder: log your hours" — the picture
 
-status: building
+status: built
 answers: 14 Dec · 1
 approved by Ulia: 12–14 Dec 2026
 frames: Q1-ReminderEmail — drawn at 1440 × 1000
@@ -55,4 +55,4 @@ None.
 - **Differs from the design:**
   - One picture per accent preset (the tiles' tint); a company's own HEX gets a neutral grey one, as the signing emails' sheet does.
   - The dashed edge of the lifted day is drawn 4–3, the email can't take CSS.
-- **Images of the real screen:** not yet — owed by the walk of the round.
+- **Images of the real screen:** none yet.

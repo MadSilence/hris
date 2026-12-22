@@ -84,8 +84,7 @@ const localizeOptions = (
 };
 
 /**
- * A registry group's name for a section header. The group itself stays English on the field: code orders and
- * places sections by it (`SystemFieldsSection.GROUP_ORDER`, the profile's position-history slot).
+ * A registry group's name for a section header. The group itself stays English on the field: code orders by it.
  */
 export const fieldGroupLabel = (tAccess: AccessT, group: string): string =>
   has(FIELD_GROUP_KEYS, group) ? tAccess(FIELD_GROUP_KEYS[group]) : group;

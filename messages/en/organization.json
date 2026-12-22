@@ -39,7 +39,8 @@
       "minDate": "Must be on or after {date}.",
       "maxDate": "Must be on or before {date}.",
       "minSelect": "Select at least {count}.",
-      "maxSelect": "Select at most {count}."
+      "maxSelect": "Select at most {count}.",
+      "partRequired": "Fill in {name}."
     },
     "system": {
       "firstName": "First name",
@@ -320,15 +321,6 @@
       "yearsMonths": "{years}y {months}m"
     },
     "record": {
-      "sections": {
-        "employment": "Employment",
-        "personal": "Personal",
-        "emergency": "Emergency contacts",
-        "payroll": "Payroll",
-        "bank": "Bank details",
-        "qualifications": "Qualifications",
-        "account": "Account"
-      },
       "fields": {
         "startDate": "Start date",
         "workEmail": "Work email",
@@ -337,7 +329,6 @@
       },
       "contents": "Sections",
       "editing": "Editing personal info",
-      "changes": "{count, plural, one {# change} other {# changes}}",
       "was": "Was <old></old>",
       "addField": "Add {field}",
       "discardTitle": "{count, plural, one {Discard # change?} other {Discard # changes?}}",
@@ -391,10 +382,10 @@
         "SSO": "SSO"
       },
       "lastLoginToday": "Today, {time}",
-      "lastLoginOn": "{date}, {time}",
-      "noticeDays": "{count, plural, one {# day} other {# days}}"
+      "lastLoginOn": "{date}, {time}"
     },
     "employment": {
+      "findReason": "Find a reason",
       "since": "Since {date}",
       "span": "{from} – {to}",
       "spanWithDuration": "{from} – {to} ({duration})",
@@ -464,6 +455,8 @@
       "endLineHandover": "Only the last day is needed now. Nothing changes in noddo until then.",
       "endSubmit": "End employment",
       "handover": {
+        "findPerson": "Find a person",
+        "managerShown": "{name} · line manager",
         "title": "What {name} looks after",
         "line": "On {name}’s last day each goes to the person picked here.",
         "requests": "Requests to approve",
@@ -749,6 +742,11 @@
     "shareKeeps": "The link opens the list as you see it now:"
   },
   "bulkEdit": {
+    "findField": "Find a field",
+    "findAction": "Find an action",
+    "findValue": "Find a value",
+    "findStatus": "Find a status",
+    "findRole": "Find a role",
     "title": "Edit people",
     "description": "Apply a change to {target}.",
     "targetAll": "all people matching the current filters",
@@ -867,14 +865,16 @@
     "chartBy": {
       "label": "Show the chart by",
       "people": "People",
-      "departments": "Departments",
-      "teams": "Teams"
+      "departments": "Departments"
     },
     "rail": {
       "label": "Chart tools",
       "findMe": "Find me",
       "fit": "Fit to screen",
-      "edit": "Edit reporting lines"
+      "edit": "Edit reporting lines",
+      "findMyDepartment": "Find my department",
+      "findMyDepartmentHint": "Go to your department.",
+      "editDepartments": "Edit departments"
     },
     "zoom": {
       "out": "Zoom out",
@@ -928,14 +928,31 @@
     },
     "unit": {
       "department": "Department · {count, plural, one {# person} other {# people}}",
-      "team": "Team · {count, plural, one {# person} other {# people}}",
       "noLead": "No lead",
       "lead": "Lead",
       "partOf": "Part of",
       "inside": "Inside",
       "people": "People",
       "seeAll": "See all {count}",
-      "openInPeople": "Open in People"
+      "openInPeople": "Open in People",
+      "yours": "Yours"
+    },
+    "editDepartments": {
+      "title": "Editing departments",
+      "hint": "Drop a department on another one to put it inside.",
+      "goesInside": "{name} goes inside {parent}",
+      "dropToTop": "Drop here to make it a top-level department",
+      "moved": "{name} is now inside {parent}",
+      "movedToTop": "{name} is now a top-level department"
+    },
+    "team": {
+      "show": "Show a team",
+      "find": "Find a team",
+      "clear": "Stop showing the team",
+      "line": "<b>{team}</b> · {people, plural, one {# person} other {# people}} from {departments, plural, one {# department} other {# departments}}.",
+      "insideNamed": "{count, plural, one {{first} is inside {person}’s branch.} other {{first} and {second} are inside {person}’s branch.}}",
+      "insideOne": "{count, plural, one {# person is} other {# people are}} inside {person}’s branch.",
+      "insideMany": "{count, plural, one {# person is} other {# people are}} inside folded branches."
     }
   },
   "page": {

@@ -1,0 +1,287 @@
+{
+ "title": "Task window · mark done failed",
+ "els": [
+  {
+   "sel": "",
+   "x": 0,
+   "y": 0,
+   "w": 1710,
+   "h": 1112,
+   "bg": "rgb(255, 255, 255) (--surface-page)"
+  },
+  {
+   "sel": "div.lc-scrim",
+   "x": 0,
+   "y": 0,
+   "w": 1710,
+   "h": 1112,
+   "bg": "rgba(11, 11, 12, 0.4) (--scrim)"
+  },
+  {
+   "sel": "div.lc-qtd",
+   "x": 575,
+   "y": 338,
+   "w": 560,
+   "h": 437,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "radius": "24px",
+   "shadow": "rgba(11, 11, 12, 0.14) 0px 8px 32px 0px",
+   "padding": "32px"
+  },
+  {
+   "sel": "div.lc-qtd > div.lc-qtop",
+   "x": 607,
+   "y": 370,
+   "w": 496,
+   "h": 32,
+   "text": "Onboarding",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(69, 69, 74) (--text-secondary)",
+   "gap": "6px"
+  },
+  {
+   "sel": "div.lc-qtd > div.lc-qtop > svg",
+   "x": 607,
+   "y": 378,
+   "w": 16,
+   "h": 16,
+   "icon": true,
+   "iconName": "Login03Icon",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.lc-qtd > div.lc-qtop > button.ib",
+   "x": 1071,
+   "y": 370,
+   "w": 32,
+   "h": 32,
+   "radius": "8px",
+   "padding": "1px 6px"
+  },
+  {
+   "sel": "div.lc-qtop > button.ib > svg.i20",
+   "x": 1077,
+   "y": 376,
+   "w": 20,
+   "h": 20,
+   "icon": true,
+   "iconName": "custom",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.lc-qtd > h2",
+   "x": 607,
+   "y": 412,
+   "w": 496,
+   "h": 30,
+   "text": "Record the right to work",
+   "font": "Inter Tight 24px/30px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div.lc-qtd > div > span",
+   "x": 607,
+   "y": 450,
+   "w": 199,
+   "h": 25,
+   "text": "Due",
+   "font": "Inter 14px/24px 400",
+   "color": "rgb(118, 118, 124)",
+   "gap": "6px"
+  },
+  {
+   "sel": "span > span > span.lc-qval",
+   "x": 640,
+   "y": 450,
+   "w": 81,
+   "h": 24,
+   "text": "Tue, 24 Nov",
+   "font": "Inter 14px/24px 500",
+   "color": "rgb(11, 11, 12) (--text-primary)",
+   "gap": "8px"
+  },
+  {
+   "sel": "span > span > span.lc-qpl.lc-ov",
+   "x": 732,
+   "y": 451,
+   "w": 74,
+   "h": 24,
+   "text": "1 day late",
+   "font": "Inter 12px/16px 600",
+   "color": "rgb(122, 72, 0) (--status-pending-text)",
+   "bg": "rgb(255, 243, 223) (--status-pending-bg)",
+   "radius": "999px",
+   "padding": "0px 10px",
+   "gap": "4px"
+  },
+  {
+   "sel": "div.lc-qtd > div > span",
+   "x": 814,
+   "y": 450,
+   "w": 4,
+   "h": 24,
+   "text": "·",
+   "font": "Inter 14px/24px 400",
+   "color": "rgb(118, 118, 124)"
+  },
+  {
+   "sel": "div.lc-qtd > div > span",
+   "x": 826,
+   "y": 450,
+   "w": 151,
+   "h": 24,
+   "text": "About",
+   "font": "Inter 14px/24px 400",
+   "color": "rgb(118, 118, 124)",
+   "gap": "6px"
+  },
+  {
+   "sel": "span > span > span.lc-qval",
+   "x": 871,
+   "y": 450,
+   "w": 105,
+   "h": 24,
+   "text": "Anna Miller",
+   "font": "Inter 14px/24px 500",
+   "color": "rgb(11, 11, 12) (--text-primary)",
+   "gap": "8px"
+  },
+  {
+   "sel": "span > span.lc-qval > span.lc-qav",
+   "x": 871,
+   "y": 451,
+   "w": 22,
+   "h": 22,
+   "text": "AM",
+   "font": "Inter 9px/24px 600",
+   "color": "rgb(42, 45, 121) (--tag-indigo-text)",
+   "bg": "rgb(231, 232, 245) (--tag-indigo-bg)",
+   "radius": "50%"
+  },
+  {
+   "sel": "div > div > span.lc-qlb",
+   "x": 607,
+   "y": 495,
+   "w": 496,
+   "h": 18,
+   "text": "Visa type",
+   "font": "Inter 13px/18px 500",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > div > div.lc-qfd",
+   "x": 607,
+   "y": 519,
+   "w": 496,
+   "h": 40,
+   "text": "Permanent resident",
+   "font": "Inter 15px/20px 400",
+   "color": "rgb(11, 11, 12) (--text-primary)",
+   "border": "1px solid rgb(180, 180, 186) (--border-strong)",
+   "radius": "10px",
+   "padding": "0px 12px"
+  },
+  {
+   "sel": "div > div.lc-qfd > svg",
+   "x": 1074,
+   "y": 531,
+   "w": 16,
+   "h": 16,
+   "icon": true,
+   "iconName": "ArrowDownIcon",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > div > span.lc-qlb",
+   "x": 607,
+   "y": 575,
+   "w": 496,
+   "h": 18,
+   "text": "Permit expiry",
+   "font": "Inter 13px/18px 500",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > div > div.lc-qfd",
+   "x": 607,
+   "y": 599,
+   "w": 496,
+   "h": 40,
+   "text": "Thu, 30 Nov 2028",
+   "font": "Inter 15px/20px 400",
+   "color": "rgb(11, 11, 12) (--text-primary)",
+   "border": "1px solid rgb(180, 180, 186) (--border-strong)",
+   "radius": "10px",
+   "padding": "0px 12px"
+  },
+  {
+   "sel": "div > div.lc-qfd > svg",
+   "x": 1074,
+   "y": 611,
+   "w": 16,
+   "h": 16,
+   "icon": true,
+   "iconName": "Calendar03Icon",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div.lc-qtd > div.lc-qerr",
+   "x": 607,
+   "y": 655,
+   "w": 496,
+   "h": 20,
+   "text": "We couldn’t mark it done. Nothing is lost — try again.",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(196, 43, 28) (--danger)"
+  },
+  {
+   "sel": "div.lc-qtd > div.lc-qft > button.btn.pri",
+   "x": 914,
+   "y": 707,
+   "w": 189,
+   "h": 36,
+   "text": "Save and mark done",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(255, 255, 255) (--text-inverse)",
+   "align": "center",
+   "bg": "rgb(110, 22, 48) (--accent)",
+   "border": "1px solid rgb(110, 22, 48) (--accent)",
+   "radius": "8px",
+   "padding": "0px 14px",
+   "gap": "6px"
+  },
+  {
+   "sel": "div.lc-qft > button.btn.pri > svg",
+   "x": 929,
+   "y": 717,
+   "w": 16,
+   "h": 16,
+   "icon": true,
+   "iconName": "Tick02Icon",
+   "color": "rgb(255, 255, 255) (--text-inverse)"
+  },
+  {
+   "sel": "div.eh-tab",
+   "x": 1680,
+   "y": 516,
+   "w": 30,
+   "h": 80,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 1px solid rgb(234, 234, 236) (--border-divider)",
+   "radius": "40px 0px 0px 40px",
+   "shadow": "rgba(11, 11, 12, 0.08) -4px 0px 14px 0px",
+   "padding": "0px 0px 0px 4px"
+  },
+  {
+   "sel": "div.eh-tab > svg",
+   "x": 1689,
+   "y": 547,
+   "w": 18,
+   "h": 18,
+   "icon": true,
+   "iconName": "AiMagicIcon",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "stroke": "1.75"
+  }
+ ]
+}

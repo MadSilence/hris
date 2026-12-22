@@ -37,4 +37,4 @@ None.
 ## Built
 - **Where to see it:** Forms › a form › Answers.
 - **Differs from the design:** The answers page's header still names the person where a window's header names the form.
-- **Images of the real screen:** owed — built and tested, never run; pictured at the round's walk.
+- **Images of the real screen:** none yet.

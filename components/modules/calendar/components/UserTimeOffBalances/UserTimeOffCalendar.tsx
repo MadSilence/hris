@@ -280,7 +280,7 @@ const NoPolicy: FC<{ firstName: string | null; own: boolean; erased: boolean; on
         {own || !firstName ? t("tab.noPolicyTextOwn") : t("tab.noPolicyText", { name: firstName })}
       </p>
       <PermissionGate resource="PEOPLE.TIME_OFF_POLICIES" action="EDIT">
-        <Button glyph="add" type="button" className="mt-4" onClick={onAssign}>
+        <Button type="button" className="mt-4" onClick={onAssign}>
           {t("tab.assignPolicy")}
         </Button>
       </PermissionGate>

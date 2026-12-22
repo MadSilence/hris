@@ -8,7 +8,7 @@ export type ArchivableUnit = "departments" | "teams";
 export type ArchivableResource =
   | "offices"
   | "legal-entities"
-  | "jobs"
+  | "job-roles"
   | "job-family"
   | "public-holiday/calendars"
   | "roles"

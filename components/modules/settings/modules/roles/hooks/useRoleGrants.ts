@@ -13,6 +13,7 @@ export function useRoleGrants<Grants, Save extends object>(roleId: string, path:
 
   const query = useQuery<Grants>({
     queryKey,
+    enabled: Boolean(roleId),
     queryFn: async () => internalApiClient.get<Grants>(`/roles/${roleId}/${path}`),
   });
 

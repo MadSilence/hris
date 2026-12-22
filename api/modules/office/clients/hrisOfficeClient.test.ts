@@ -20,10 +20,9 @@ describe("HrisOfficeClient.updateOffice", () => {
     await hrisOfficeClient.updateOffice({
       id: "office-1",
       name: "Berlin",
-      description: "",
       email: "",
       phone: "",
-      country: "Germany",
+      country: "DE",
       city: "Berlin",
       street: "Teststrasse",
       building: "5",
@@ -33,10 +32,9 @@ describe("HrisOfficeClient.updateOffice", () => {
 
     expect(hrisApiClient.patch).toHaveBeenCalledWith("/offices/office-1", {
       name: "Berlin",
-      description: "",
       email: "",
       phone: "",
-      country: "Germany",
+      country: "DE",
       city: "Berlin",
       street: "Teststrasse",
       building: "5",

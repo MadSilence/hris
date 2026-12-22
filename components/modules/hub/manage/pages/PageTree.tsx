@@ -86,8 +86,6 @@ export type PageTreeHandlers = {
   onDuplicatePage: (page: TreePage) => void;
   onUnpublishPage: (page: TreePage) => void;
   onDeletePage: (page: TreePage) => void;
-  /** Deleting — a page or a section — is MANAGE; the rest of the tree is handbook work. */
-  canManage: boolean;
 };
 
 /** Where a dragged row will land right now: above or below this row. */
@@ -160,7 +158,7 @@ const PageRow: React.FC<{
       <span className="flex min-w-0 flex-1 items-center gap-2">
         <Icon icon={hubIcon(page.icon)} size="sm" className="shrink-0 text-tertiary" />
         <Link
-          href={`/hub/manage/pages/${page.id}/edit`}
+          href={page.canChange ? `/hub/manage/pages/${page.id}/edit` : `/hub/handbook/${page.id}?preview=1`}
           className="flex min-w-0 text-body text-primary no-underline hover:underline"
         >
           <TruncatedTitle title={page.title || t("manage.untitled")} />
@@ -204,12 +202,14 @@ const PageRow: React.FC<{
       <span className={cn(ACTIONS, "[&_button>svg]:size-5")}>
         {!overlay && (
           <RowActionsMenu label={t("manage.pageMenu", { title: page.title })}>
-            <RowAction
-              icon={<Icon icon={PencilEdit02Icon} size="sm" />}
-              onClick={() => router.push(`/hub/manage/pages/${page.id}/edit`)}
-            >
-              {t("manage.menu.edit")}
-            </RowAction>
+            {page.canChange && (
+              <RowAction
+                icon={<Icon icon={PencilEdit02Icon} size="sm" />}
+                onClick={() => router.push(`/hub/manage/pages/${page.id}/edit`)}
+              >
+                {t("manage.menu.edit")}
+              </RowAction>
+            )}
             {page.mustRead && (
               <RowAction
                 icon={<Icon icon={CheckmarkCircle02Icon} size="sm" />}
@@ -232,7 +232,7 @@ const PageRow: React.FC<{
             >
               {t("manage.menu.duplicate")}
             </RowAction>
-            {page.status === "PUBLISHED" && (
+            {page.canChange && page.status === "PUBLISHED" && (
               <RowAction
                 icon={<Icon icon={UnavailableIcon} size="sm" />}
                 onClick={() => handlers.onUnpublishPage(page)}
@@ -240,7 +240,7 @@ const PageRow: React.FC<{
                 {t("manage.menu.unpublish")}
               </RowAction>
             )}
-            {handlers.canManage && (
+            {page.canChange && (
               <RowActionDestructive
                 icon={<Icon icon={Delete02Icon} size="sm" />}
                 onClick={() => handlers.onDeletePage(page)}
@@ -404,7 +404,7 @@ const SectionBlock: React.FC<{
             </TooltipTrigger>
             <TooltipContent>{t("manage.pages.addToSection")}</TooltipContent>
           </Tooltip>
-          <RowActionsMenu
+          {section.canChange && <RowActionsMenu
             label={t("manage.pages.sectionOptions")}
             onCloseAutoFocus={(event) => {
               if (!renameRequested.current) return;
@@ -433,16 +433,13 @@ const SectionBlock: React.FC<{
             >
               {t("manage.menu.sectionAudience")}
             </RowAction>
-            {/* Deleting a section can take its pages with it: MANAGE, as deleting a page is. */}
-            {handlers.canManage && (
-              <RowActionDestructive
-                icon={<Icon icon={Delete02Icon} size="sm" />}
-                onClick={() => handlers.onDeleteSection(section)}
-              >
-                {t("manage.menu.deleteSection")}
-              </RowActionDestructive>
-            )}
-          </RowActionsMenu>
+            <RowActionDestructive
+              icon={<Icon icon={Delete02Icon} size="sm" />}
+              onClick={() => handlers.onDeleteSection(section)}
+            >
+              {t("manage.menu.deleteSection")}
+            </RowActionDestructive>
+          </RowActionsMenu>}
         </span>
       </div>
       {expanded && (

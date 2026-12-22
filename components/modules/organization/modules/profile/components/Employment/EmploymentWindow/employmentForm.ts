@@ -29,7 +29,6 @@ export type JobOption = {
   id: string;
   name: string;
   familyName: string | null;
-  level: { id: string; name: string; sortOrder?: number } | null;
   archived: boolean;
 };
 
@@ -89,13 +88,13 @@ export const toRehirePayload = (values: EmploymentFormValues): RehirePayload => 
   return rest;
 };
 
-/** Every job once, by name and then level; an archived one only if the person holds it. */
+/** Every job once, by name; an archived one only if the person holds it. */
 export const jobOptionsOf = (jobs: JobOption[], heldJobId: string | null) =>
   jobs
     .filter((job) => !job.archived || job.id === heldJobId)
-    .sort((a, b) => a.name.localeCompare(b.name) || (a.level?.sortOrder ?? -1) - (b.level?.sortOrder ?? -1))
+    .sort((a, b) => a.name.localeCompare(b.name))
     .map((job) => ({
       value: job.id,
-      label: job.level ? `${job.name} · ${job.level.name}` : job.name,
+      label: job.name,
       group: job.familyName ?? undefined,
     }));

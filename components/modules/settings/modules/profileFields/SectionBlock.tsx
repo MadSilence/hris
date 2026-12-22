@@ -1,0 +1,175 @@
+"use client";
+
+import * as React from "react";
+import { useDroppable } from "@dnd-kit/core";
+import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { Calendar03Icon, Money03Icon } from "@hugeicons/core-free-icons";
+import { useTranslations } from "next-intl";
+import { SortableRow, type SortableApi } from "@/components/utils/SortableRow";
+import { AddField, type Typing } from "./AddField";
+import { isFixedSection, sectionDropId, type DraftField, type DraftSection, type Problem } from "./draft";
+import { FieldCard } from "./FieldCard";
+import { useFieldLook, type FieldLook } from "./fieldKinds";
+import { FieldRow } from "./FieldRow";
+import { SectionHeading } from "./SectionHeading";
+import { SubFieldRows } from "./SubFields";
+
+/** Shown with the payroll fields and set elsewhere: nothing here can change them. */
+const usePayrollLooks = (): FieldLook[] => {
+  const t = useTranslations("settings.profileFields");
+  const look = (name: string, more: Partial<FieldLook> = {}): FieldLook =>
+    ({ name, icon: null, text: "", pills: [], many: false, sensitive: false, ...more });
+  return [
+    look(t("payroll.eligible"), { text: t("sources.salary"), icon: Money03Icon }),
+    look(t("payroll.paidAs"), {
+      pills: [t("payroll.money"), t("payroll.timeOff"), t("payroll.notPaid")].map((label) => ({ label, color: null })),
+    }),
+    look(t("payroll.pay"), { text: t("sources.salary"), icon: Money03Icon }),
+    look(t("payroll.lastReview"), { text: t("sources.salary"), icon: Calendar03Icon }),
+  ];
+};
+
+export type SectionBlockProps = {
+  section: DraftSection;
+  /** What the search asks for; the list then holds only what matches and keeps its order. */
+  find: string;
+  canEdit: boolean;
+  canDelete: boolean;
+  editing: boolean;
+  openField: string | null;
+  fresh: ReadonlySet<string>;
+  problems: ReadonlyMap<string, Problem>;
+  typing: Typing | null;
+  onTyping: (typing: Typing | null) => void;
+  onAdd: () => void;
+  onEditSection: (editing: boolean) => void;
+  onNamed: () => void;
+  onOpenField: (key: string | null) => void;
+  onChangeSection: (part: Partial<DraftSection>) => void;
+  onChangeField: (key: string, part: Partial<DraftField>) => void;
+  onDuplicate: (field: DraftField) => void;
+  onDeleteField: (field: DraftField) => void;
+  onDeleteSection: () => void;
+};
+
+const contains = (texts: string[], find: string) => texts.some((text) => text.toLowerCase().includes(find.toLowerCase()));
+
+/** Whether the search finds the field: by its name, its kind or one of its options. */
+export const useFieldMatch = () => {
+  const { look } = useFieldLook();
+  const payroll = usePayrollLooks();
+  const matches = (field: DraftField, find: string) => {
+    const seen = look(field);
+    return contains([seen.name, seen.text, ...seen.pills.map((pill) => pill.label)], find);
+  };
+  return (section: DraftSection, find: string): boolean =>
+    !find ||
+    section.fields.some((field) => matches(field, find)) ||
+    (section.systemKey === "PAYROLL" && payroll.some((one) => contains([one.name], find)));
+};
+
+export const SectionBlock: React.FC<SectionBlockProps> = ({
+  section, find, canEdit, canDelete, editing, openField, fresh, problems, typing,
+  onTyping, onAdd, onEditSection, onNamed, onOpenField, onChangeSection, onChangeField, onDuplicate, onDeleteField, onDeleteSection,
+}) => {
+  const t = useTranslations("settings.profileFields");
+  const id = React.useId();
+  const { look } = useFieldLook();
+  const payroll = usePayrollLooks();
+  const fixed = isFixedSection(section);
+  const drop = useDroppable({ id: sectionDropId(section.key), disabled: fixed || Boolean(find) || !canEdit });
+
+  const contacts = section.systemKey === "EMERGENCY" ? section.fields.find((field) => field.systemKey === "EMERGENCY_CONTACTS") : undefined;
+  const shown = section.fields.filter((field) => {
+    if (field === contacts) return false;
+    const seen = look(field);
+    return !find || contains([seen.name, seen.text, ...seen.pills.map((pill) => pill.label)], find);
+  });
+  const staticRows = section.systemKey === "PAYROLL" ? payroll.filter((one) => !find || contains([one.name], find)) : [];
+  const isNewEmpty = editing && !section.id && section.fields.length === 0;
+
+  const canOpen = (field: DraftField) => canEdit && (!fixed || field.systemKey === "SKILLS");
+  const row = (field: DraftField, sortable?: SortableApi) =>
+    openField === field.key ? (
+      <FieldCard
+        field={field}
+        sectionSensitive={section.sensitive}
+        sortable={sortable}
+        problem={problems.get(field.key)}
+        onChange={(part) => onChangeField(field.key, part)}
+        onDuplicate={() => onDuplicate(field)}
+        onDelete={field.id && !canDelete ? undefined : () => onDeleteField(field)}
+        onClose={() => onOpenField(null)}
+      />
+    ) : (
+      <FieldRow
+        look={look(field)}
+        required={field.required}
+        hidden={field.hidden}
+        system={field.builtIn}
+        fresh={fresh.has(field.key)}
+        find={find}
+        sortable={sortable}
+        onOpen={canOpen(field) ? () => onOpenField(field.key) : undefined}
+      />
+    );
+
+  const divider = (index: number) =>
+    index > 0 && shown[index].block !== shown[index - 1].block && <div aria-hidden className="my-1.5 h-px bg-divider" />;
+
+  return (
+    <section
+      ref={drop.setNodeRef}
+      aria-labelledby={id}
+      data-section={section.key}
+      className="grid gap-x-10 gap-y-4 border-t border-divider px-[34px] py-6 @min-[860px]/page:grid-cols-[230px_minmax(0,1fr)]"
+    >
+      <SectionHeading
+        id={id}
+        section={section}
+        editing={editing}
+        canEdit={canEdit}
+        problem={problems.get(section.key)}
+        onEdit={() => onEditSection(true)}
+        onChange={onChangeSection}
+        onDone={section.fields.length === 0 ? onNamed : () => onEditSection(false)}
+        onDelete={section.systemKey === null && (!section.id || canDelete) ? onDeleteSection : undefined}
+      />
+      <div className="flex min-w-0 flex-col">
+        {staticRows.map((one) => <FieldRow key={one.name} look={one} system find={find} />)}
+        {staticRows.length > 0 && shown.length > 0 && <div aria-hidden className="my-1.5 h-px bg-divider" />}
+        {contacts && (
+          <SubFieldRows
+            fields={contacts.subFields}
+            find={find}
+            canEdit={canEdit}
+            error={problems.has(contacts.key) ? t(`problems.${problems.get(contacts.key)!}`) : null}
+            onChange={(subFields) => onChangeField(contacts.key, { subFields })}
+          />
+        )}
+        {fixed || find || !canEdit ? (
+          shown.map((field, index) => <React.Fragment key={field.key}>{divider(index)}{row(field)}</React.Fragment>)
+        ) : (
+          <SortableContext items={shown.map((field) => field.key)} strategy={verticalListSortingStrategy}>
+            {shown.map((field, index) => (
+              <React.Fragment key={field.key}>
+                {divider(index)}
+                <SortableRow id={field.key}>{(sortable) => row(field, sortable)}</SortableRow>
+              </React.Fragment>
+            ))}
+          </SortableContext>
+        )}
+        {contacts && !find && <Note>{t("notes.contacts")}</Note>}
+        {section.systemKey === "PUBLIC_PROFILE" && canEdit && !find && <Note>{t("notes.publicProfile")}</Note>}
+        {section.systemKey === "ACCOUNT" && !find && <Note>{t("notes.account")}</Note>}
+        {!fixed && !find && canEdit && !isNewEmpty && (
+          <AddField section={section.key} typing={typing} onTyping={onTyping} onAdd={onAdd} />
+        )}
+      </div>
+    </section>
+  );
+};
+
+const Note: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <p className="pt-2 pb-1 text-label font-normal text-secondary">{children}</p>
+);

@@ -7,6 +7,11 @@ export type AssignedUser = {
   email: string;
   avatarUrl?: string | null;
   jobName?: string | null;
+  /** On the lists of an office and a legal entity only. */
+  officeName?: string | null;
+  legalEntityName?: string | null;
+  /** On the lists of a department and a team only. */
+  departmentName?: string | null;
   status: string;
   calendars?: AssignedUserCalendarRef[] | null;
 };

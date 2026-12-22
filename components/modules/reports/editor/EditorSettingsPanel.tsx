@@ -6,16 +6,7 @@ import { Calendar03Icon, Cancel01Icon, PlusSignIcon } from "@hugeicons/core-free
 import { AudienceBuilder } from "@/components/audience/AudienceBuilder";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectSeparator,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/desact/select";
+import { Combobox } from "@/components/ui/Combobox";
 import { DateRangePicker } from "@/components/ui/DatePicker";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
@@ -62,9 +53,6 @@ const Setting: React.FC<{ id: string; label: string; children: React.ReactNode }
     {children}
   </div>
 );
-
-/** The lists never grow past 400; a longer one scrolls inside its menu. */
-const LIST = "max-h-[400px]";
 
 export type SettingsChange = (next: EditorSettings) => void;
 
@@ -130,32 +118,24 @@ export const EditorSettingsPanel: React.FC<{
           .filter((g) => g.options.length > 0)
       : splits;
     return (
-      <Select value={value ? splitKey(value) : NOTHING} onValueChange={(key) => pickSplit(key, which)}>
-        <SelectTrigger aria-labelledby={`${ids}-${which === "thenBy" ? "then" : "split"}`} className="w-full">
-          <SelectValue>{value ? words.splitName(value) : t("settings.nothing")}</SelectValue>
-        </SelectTrigger>
-        <SelectContent className={LIST}>
-          {shown.map((g) => (
-            <SelectGroup key={g.group}>
-              <SelectLabel>{t(`groups.${g.group}`)}</SelectLabel>
-              {g.options.map((o) => (
-                <SelectItem key={splitKey(o)} value={splitKey(o)}>
-                  {labelOfSplit(o)}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          ))}
-          <SelectSeparator />
-          <SelectItem value={NOTHING}>{t("settings.nothing")}</SelectItem>
-        </SelectContent>
-      </Select>
+      <Combobox
+        aria-labelledby={`${ids}-${which === "thenBy" ? "then" : "split"}`}
+        options={[
+          ...shown.flatMap((g) => g.options.map((o) => ({ value: splitKey(o), label: labelOfSplit(o), group: t(`groups.${g.group}`) }))),
+          { value: NOTHING, label: t("settings.nothing"), special: true },
+        ]}
+        value={value ? splitKey(value) : NOTHING}
+        onChange={(key) => key && pickSplit(key, which)}
+        displayLabel={value ? words.splitName(value) : undefined}
+        findLabel={t("settings.findSplit")}
+        clearable={false}
+      />
     );
   };
 
   return (
     <div className="flex flex-col gap-4">
       <Setting id={`${ids}-what`} label={t("settings.whatToCount")}>
-        {/* Some forty measures: the field is the list's search. */}
         <SearchableSelect
           aria-label={t("settings.whatToCount")}
           options={groups.flatMap((g) =>
@@ -164,6 +144,7 @@ export const EditorSettingsPanel: React.FC<{
           value={settings.measure ? measureKey(settings.measure) : null}
           onChange={(key) => key && pickMeasure(key)}
           placeholder={t("settings.pick")}
+          findLabel={t("settings.findMeasure")}
           clearable={false}
           className="w-full"
         />
@@ -171,21 +152,14 @@ export const EditorSettingsPanel: React.FC<{
 
       {ownField && settings.measure ? (
         <Setting id={`${ids}-counted`} label={t("settings.countedAs")}>
-          <Select
+          <Combobox
+            aria-labelledby={`${ids}-counted`}
+            options={aggregatesFor(ownField).map((id) => ({ value: id, label: t(`aggregates.${id}`) }))}
             value={settings.measure.id}
-            onValueChange={(id) => settings.measure && onMeasure({ ...settings.measure, id })}
-          >
-            <SelectTrigger aria-labelledby={`${ids}-counted`} className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {aggregatesFor(ownField).map((id) => (
-                <SelectItem key={id} value={id}>
-                  {t(`aggregates.${id}`)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            onChange={(id) => id && settings.measure && onMeasure({ ...settings.measure, id })}
+            findLabel={t("settings.findCountedAs")}
+            clearable={false}
+          />
         </Setting>
       ) : null}
 
@@ -226,18 +200,17 @@ export const EditorSettingsPanel: React.FC<{
       {calendars ? null : (
         <>
           <Setting id={`${ids}-people`} label={t("settings.people")}>
-            <Select
+            <Combobox
+              aria-labelledby={`${ids}-people`}
+              options={[
+                { value: "EVERYONE", label: t("settings.everyone") },
+                { value: "SOME", label: t("settings.somePeople") },
+              ]}
               value={settings.people.some ? "SOME" : "EVERYONE"}
-              onValueChange={(v) => set({ people: { ...settings.people, some: v === "SOME" } })}
-            >
-              <SelectTrigger aria-labelledby={`${ids}-people`} className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="EVERYONE">{t("settings.everyone")}</SelectItem>
-                <SelectItem value="SOME">{t("settings.somePeople")}</SelectItem>
-              </SelectContent>
-            </Select>
+              onChange={(v) => v && set({ people: { ...settings.people, some: v === "SOME" } })}
+              findLabel={t("settings.findPeople")}
+              clearable={false}
+            />
             {settings.people.some ? (
               <AudienceBuilder
                 layout="stacked"
@@ -270,26 +243,22 @@ export const EditorSettingsPanel: React.FC<{
             )}
             {period ? (
               <>
-                <Select
+                <SearchableSelect
+                  aria-label={t("settings.period")}
+                  options={[
+                    ...PERIOD_PRESETS.filter((p) => p !== "RANGE").map((p) => ({ value: p, label: t(`periods.${p}`) })),
+                    {
+                      value: "RANGE",
+                      label: t("periods.RANGE"),
+                      icon: <Icon icon={Calendar03Icon} size="sm" className="shrink-0 text-tertiary" />,
+                      special: true,
+                    },
+                  ]}
                   value={settings.when.period}
-                  onValueChange={(p) => set({ when: { ...settings.when, period: p as PeriodPreset } })}
-                >
-                  <SelectTrigger aria-label={t("settings.period")} className="w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className={LIST}>
-                    {PERIOD_PRESETS.filter((p) => p !== "RANGE").map((p) => (
-                      <SelectItem key={p} value={p}>
-                        {t(`periods.${p}`)}
-                      </SelectItem>
-                    ))}
-                    <SelectSeparator />
-                    <SelectItem value="RANGE">
-                      <Icon icon={Calendar03Icon} size="sm" />
-                      {t("periods.RANGE")}
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
+                  onChange={(p) => p && set({ when: { ...settings.when, period: p as PeriodPreset } })}
+                  findLabel={t("settings.findPeriod")}
+                  clearable={false}
+                />
                 {settings.when.period === "RANGE" ? (
                   <DateRangePicker
                     value={settings.when.range}

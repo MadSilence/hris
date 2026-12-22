@@ -3,13 +3,6 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/desact/select";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { offsetOf, timeZoneChoices } from "@/lib/timeZones";
 import { LANGUAGE_NAMES, languagesOffered } from "@/i18n/locales";
@@ -47,6 +40,7 @@ export function TimeZoneSelect({
           ? t("preferences.timeZone.followCompanyWithOffset", { offset: offsetOf(companyTimeZone).text })
           : t("preferences.timeZone.followCompany"),
         keywords: companyTimeZone ?? "",
+        special: true,
       },
       // A short list of real zones written as offsets — see `lib/timeZones` for why the value stays
       // a zone. The person's own stored zone is kept even when it is not one of the offered ones.
@@ -60,12 +54,12 @@ export function TimeZoneSelect({
   }, [companyTimeZone, value, t]);
 
   return (
-    // Searchable, not a plain Select: a reader who knows they are in Warsaw should type it rather than scroll.
     <SearchableSelect
       id={id}
       options={options}
       value={value ?? FOLLOW_COMPANY}
       onChange={(v) => onChange(v === FOLLOW_COMPANY || v === null ? null : v)}
+      findLabel={t("preferences.timeZone.find")}
       clearable={false}
       disabled={disabled}
       displayLabel={valueAlone && !value && companyTimeZone ? timeZoneChoices(companyTimeZone).find((choice) => choice.zone === companyTimeZone)?.label : undefined}
@@ -74,7 +68,7 @@ export function TimeZoneSelect({
 }
 
 /**
- * A person's own language. With `followLabel` the first option is "same as the
+ * A person's own language. With `followLabel` the last option is "same as the
  * company" (`null`); without it the list is the languages alone, preset to the one in effect.
  */
 export function LanguageSelect({
@@ -90,21 +84,19 @@ export function LanguageSelect({
   followLabel?: string;
   disabled?: boolean;
 }) {
+  const t = useTranslations("firstRun");
   return (
-    <Select
+    <SearchableSelect
+      id={id}
+      options={[
+        ...languagesOffered(value).map((code) => ({ value: code, label: LANGUAGE_NAMES[code] })),
+        ...(followLabel ? [{ value: FOLLOW_COMPANY, label: followLabel, special: true }] : []),
+      ]}
       value={value ?? FOLLOW_COMPANY}
-      onValueChange={(v) => onChange(v === FOLLOW_COMPANY ? null : v)}
+      onChange={(v) => v && onChange(v === FOLLOW_COMPANY ? null : v)}
+      findLabel={t("preferences.language.find")}
+      clearable={false}
       disabled={disabled}
-    >
-      <SelectTrigger id={id} className="w-full">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {followLabel && <SelectItem value={FOLLOW_COMPANY}>{followLabel}</SelectItem>}
-        {languagesOffered(value).map((code) => (
-          <SelectItem key={code} value={code}>{LANGUAGE_NAMES[code]}</SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    />
   );
 }

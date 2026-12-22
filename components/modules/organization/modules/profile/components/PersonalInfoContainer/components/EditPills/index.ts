@@ -1,1 +1,1 @@
-export * from "./EditPills";
+export { EditPill } from "./EditPills";

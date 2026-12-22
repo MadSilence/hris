@@ -1,6 +1,6 @@
 # Home — no My time for a person who doesn’t log hours
 
-status: ready
+status: built
 answers: 14 Dec · 2, D-2
 approved by Ulia: 12–14 Dec 2026
 frames: Q2-Home — drawn at 1710 × 1520
@@ -43,3 +43,8 @@ None.
 
 ## Needs from the backend
 The widget list and the catalogue leave out My time for a person with "logs hours" off, and for everyone when the company has Attendance off.
+
+## Built
+- **Where to see it:** Home of a person whose hours are not logged; the widget is also missing from Edit home. Code: `components/modules/home/widgets/catalogue.ts`.
+- **Differs from the design:** not laid over the frame yet.
+- **Images of the real screen:** none yet.

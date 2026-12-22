@@ -5,10 +5,12 @@
 export const ATTRIBUTE_GROUP_KEYS = [
   "EMPLOYMENT",
   "PERSONAL",
+  "EMERGENCY",
   "PAYROLL",
   "BANK_DETAILS",
   "QUALIFICATIONS",
   "PUBLIC_PROFILE",
+  "ACCOUNT",
 ] as const;
 export type AttributeGroupKey = (typeof ATTRIBUTE_GROUP_KEYS)[number];
 

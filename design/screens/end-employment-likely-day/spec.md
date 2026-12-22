@@ -27,4 +27,4 @@ None.
 ## Built
 - **Where to see it:** Lifecycle › Start a process › Offboarding, for somebody with no last day.
 - **Differs from the design:** None known.
-- **Images of the real screen:** owed — built and tested, never run; pictured at the round's walk.
+- **Images of the real screen:** none yet.

@@ -53,6 +53,11 @@
     "emptyLine": "Describe it on the left."
   },
   "settings": {
+    "findMeasure": "Find a measure",
+    "findCountedAs": "Find a way to count",
+    "findSplit": "Find a field",
+    "findPeople": "Find an option",
+    "findPeriod": "Find a period",
     "whatToCount": "What to count",
     "pick": "Pick what to count",
     "countedAs": "Counted as",

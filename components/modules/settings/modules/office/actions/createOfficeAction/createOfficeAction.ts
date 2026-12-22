@@ -3,6 +3,7 @@
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { NewEntity } from "@/models/misc";
 import { officeService } from "@/api/modules/office/services/officeService";
+import type { CreateOfficeRequest } from "@/api/modules/office/dto";
 import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 
 export const createOfficeAction = async (
@@ -20,19 +21,7 @@ export const createOfficeAction = async (
   }
 };
 
-export type CreateOfficeActionInput = {
-  name: string;
-  description?: string;
-  email?: string;
-  phone?: string;
-  /** A remote office needs only its country; the backend refuses a missing address otherwise (O00009). */
-  isRemote?: boolean;
-  country: string;
-  city?: string;
-  street?: string;
-  building?: string;
-  postCode?: string;
-};
+export type CreateOfficeActionInput = CreateOfficeRequest;
 
 /** The full envelope, so callers also see the `fieldErrors` that `toActionError` returns. */
 export type CreateOfficeActionOutput = ActionResult<NewEntity>;

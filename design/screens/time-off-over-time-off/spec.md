@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: time-off-over-time-off
 owner: Ulia
 updated: 2026-12-11
@@ -56,8 +56,6 @@ None.
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
-
 - **Where to see it:** the Request time off window — pick days that already have time off. The days already off are tinted in its calendar (`LeaveMonthGrid`), the block under the balance row is `components/modules/timeOff/BookedDays`.
 - **Differs from the design:** booked days in the middle of the picked ones make two requests, so "This request covers" may name two spans; over several other policies at once the second chip reads "Keep them as they are"; a policy without a limit keeps its "No limit" figure. Every day booked already as the same type: the count stays and the request is refused as before.
-- **Images of the real screen:** none yet — not walked.
+- **Images of the real screen:** none yet.

@@ -8,7 +8,6 @@ const updateUserSettingsAction = jest.fn();
 const post = jest.fn();
 let overview: SignInOverviewDTO;
 
-jest.mock("@/components/desact/select", () => jest.requireActual("@/test/selectMock"));
 jest.mock("@/components/ui/SearchableSelect", () => jest.requireActual("@/test/searchableSelectMock"));
 
 jest.mock("@/components/modules/firstRun/actions", () => ({

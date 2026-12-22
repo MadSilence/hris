@@ -9,8 +9,6 @@ export const useUpdateLegalEntityAction = () => {
   return useMutation({
     mutationFn: (payload: UpdateLegalEntityActionInput) =>
       updateLegalEntityAction(payload),
-    onSuccess: () => {
-      invalidate();
-    },
+    onSuccess: () => invalidate(),
   });
 };

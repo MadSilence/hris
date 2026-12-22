@@ -132,6 +132,7 @@ const PeopleTableContainer: React.FC = () => {
   const canRequestDocuments = useCanAccess("PEOPLE.DOCUMENTS", "EDIT");
   // Picking people, saving a view and choosing columns are for whoever works on the list; a reader gets the plain one.
   const worksOnPeople = useCanAccess("PEOPLE.PROFILE", "EDIT");
+  const addsPeople = useCanAccess("PEOPLE.PROFILE", "MANAGE", "COMPANY");
   const tAccess = useTranslations("access");
   const nameLabel = tCommon("fields.personName");
   const pathname = usePathname();
@@ -506,14 +507,18 @@ const PeopleTableContainer: React.FC = () => {
               <Icon icon={Download04Icon} size="sm" />
               {t("page.exportTable")}
             </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              <Link href="/settings/general/import" className="no-underline">
-                <Icon icon={Upload01Icon} size="sm" />
-                {t("page.importPeople")}
-              </Link>
-            </DropdownMenuItem>
+            {addsPeople && (
+              <DropdownMenuItem asChild>
+                <Link href="/settings/general/import" className="no-underline">
+                  <Icon icon={Upload01Icon} size="sm" />
+                  {t("page.importPeople")}
+                </Link>
+              </DropdownMenuItem>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
+      </PermissionGate>
+      <PermissionGate resource="PEOPLE.PROFILE" action="MANAGE" scope="COMPANY">
         <Button glyph="add" type="button" onClick={() => setAddPersonOpen(true)}>
           {t("addPerson.title")}
         </Button>
@@ -576,7 +581,7 @@ const PeopleTableContainer: React.FC = () => {
         title={t("table.empty.title")}
         description={t("table.empty.description")}
         action={
-          <PermissionGate resource="PEOPLE.PROFILE" action="EDIT">
+          <PermissionGate resource="PEOPLE.PROFILE" action="MANAGE" scope="COMPANY">
             <Button glyph="add" type="button" onClick={() => setAddPersonOpen(true)}>
               {t("addPerson.title")}
             </Button>

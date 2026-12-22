@@ -55,6 +55,6 @@ None — existing tokens only.
 Setting a person's manager to none (existing "No manager" group).
 
 ## Built
-Built 15 Dec, not yet seen live. **Where to see it:** Org chart › Edit › drag a person. Code: `components/modules/organization/orgChart/OrgChartContainer.tsx`.
+**Where to see it:** Org chart › Edit › drag a person. Code: `components/modules/organization/orgChart/OrgChartContainer.tsx`.
 - **Differs from the design:** none intended. The drop place shows for the whole drag and lights while the pointer is over it; the toast reads "Manager removed". The chart now shows active people only (D5.6).
-- **Images of the real screen:** owed after the walk.
+- **Images of the real screen:** none yet.

@@ -111,7 +111,7 @@ None — every item here was decided by Ulia. Product changes are in `../../FIXE
 - **Where to see it:** Lifecycle › Templates › a template, `/processes/templates/{id}`. Code:
   `components/modules/lifecycle/templates/editor` (`TemplateEditor`, `TemplateGrid`, `TemplateTaskCard`, `TaskWindow`,
   `AddTaskWindow`, `DraftsMenu`); the grid is `components/modules/lifecycle/shared/phaseGrid/PhaseGrid`, shared with the
-  process page. Built 2026-12-16, not walked yet.
+  process page.
 - **Differs from the design:**
   - **No "Not saved" line:** an unfinished task is saved as a draft (T-15), so the header says *Saved* and
     "{n} draft tasks" (Q-98). Only what the server refuses outright — no template name, a Sign task outside the person's

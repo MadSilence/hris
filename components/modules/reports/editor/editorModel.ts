@@ -147,9 +147,13 @@ const dimensionOf = (split: Extract<SplitChoice, { kind: "FIELD" }>): ReportDime
   ...(split.edges ? { edges: split.edges } : {}),
 });
 
+/** A report that lists people or their changes: it counts nothing, so it is whole without a measure. */
+export const isList = (base: ReportDefinition | null | undefined): boolean =>
+  base?.shape === "TABLE" || (base?.shape as string | undefined) === "CHANGES";
+
 /** The charts this report may be drawn as, the first picked by default (the rule behind the picture buttons). */
 export const chartsThatFit = (settings: EditorSettings, facts: MeasureFacts | null, base?: ReportDefinition | null): ChartKind[] => {
-  if (!settings.measure) return base?.shape === "TABLE" ? ["TABLE"] : [];
+  if (!settings.measure) return isList(base) ? ["TABLE"] : [];
   const field = settings.split?.kind === "FIELD" ? settings.split : null;
   if (field?.field === "sys:person") return ["TABLE"];
   const rate = facts?.percent ?? false;
@@ -184,8 +188,10 @@ export const toDefinition = (
         includeInactive: settings.people.includeInactive || null,
       };
   if (!settings.measure) {
-    if (base?.shape === "TABLE" || (base?.shape as string | undefined) === "CHANGES") return { ...base, population };
-    return null;
+    if (!base || !isList(base)) return null;
+    // Changes are listed over a period, so theirs is the one picked; a list of people is of now.
+    const listed = base.shape !== "TABLE" && overPeriod(settings) ? { time: { ...base.time, mode: "RANGE" as const, range: rangeOf(settings.when) } } : {};
+    return { ...base, population, ...listed };
   }
 
   const period = overPeriod(settings) || needsPeriod(settings.measure, facts);

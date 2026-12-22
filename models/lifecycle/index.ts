@@ -479,8 +479,8 @@ export type Process = {
   cancelReason?: "MANUAL" | "TERMINATION_WITHDRAWN" | null;
 };
 
-/** canEdit: add or cancel a task, finish, change the manager or mentor, keep dates or move tasks. */
-export type ProcessCapabilities = { canEdit: boolean; canMoveDue: boolean; canReassign: boolean };
+/** canEdit: add or cancel a task, change the manager or mentor, keep dates or move tasks. canFinish: end it, early or not. */
+export type ProcessCapabilities = { canEdit: boolean; canMoveDue: boolean; canReassign: boolean; canFinish: boolean; canDelete: boolean };
 
 export type ProcessLink = { active: boolean; sentAt: string | null; openedAt: string | null; email: string | null };
 

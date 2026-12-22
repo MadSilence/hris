@@ -1,3 +1,6 @@
+/** What keeps a reader who manages roles from changing one of them. */
+export type RoleLock = "SYSTEM_OWNER" | "HELD_BY_YOU" | "BEYOND_YOURS";
+
 export type Role = {
   id: string;
   name: string;
@@ -18,4 +21,8 @@ export type Role = {
   updatedAt: string;
   /** Sent back by the edit form; a stale one is refused with E00409. */
   version?: number;
+  /** Why the reader may not change this role; null when they may. */
+  locked?: RoleLock | null;
+  /** Whether the reader may give it to people; it would be more than they have themselves. */
+  givable?: boolean;
 }

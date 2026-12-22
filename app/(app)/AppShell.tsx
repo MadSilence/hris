@@ -44,10 +44,13 @@ import { OpenSearchFromLink, QuickSearchDialog, useQuickSearchShortcut, type Sea
 import { StepUpDialog } from "@/components/modules/mfa/stepUp";
 import { LeaveRequestHost } from "@/components/modules/timeOff/LeaveRequestHost";
 import { AppFrameProvider, useAppFrameMode } from "@/components/layout/AppFrame";
+import { BesideDialogs, useTopDialog } from "@/components/desact/beside-dialogs";
 import { cn } from "@/lib/cn";
 import { NavigationTrail } from "@/components/layout/BackLink";
 import { displayName } from "@/models/user/personName";
 import { AiEdgeTab, AiPanel, AssistantProvider, useAssistant, useAssistantShown } from "@/components/modules/assistant";
+
+const AI_PANEL_WIDTH = "var(--ai-panel-width)";
 
 const LayoutContent = ({ children }: { children: ReactNode }) => {
   const t = useTranslations("navigation");
@@ -80,6 +83,7 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
   const assistantShown = useAssistantShown();
   const withAssistant = assistantShown && !canvas && !assistant.onChatScreen;
   const panelOpen = withAssistant && assistant.open;
+  const dialogOpen = useTopDialog() !== null;
 
   // Non-GET calls through InternalApiClient announce a refusal this way (a failed read belongs to its own region).
   // Server actions have no window; mutations reach the same cards through showActionError.
@@ -226,10 +230,13 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
 
         {/* The panel pushes the page rather than covering it; closed, the column is the tab alone. */}
         {withAssistant && (
-          <div
+          <BesideDialogs
+            width={panelOpen ? AI_PANEL_WIDTH : null}
             className={cn(
-              "relative min-h-0 transition-[width] duration-(--duration-dialog) ease-(--ease-standard) motion-reduce:transition-none",
+              "pointer-events-auto relative min-h-0 transition-[width] duration-(--duration-dialog) ease-(--ease-standard) motion-reduce:transition-none",
               panelOpen ? "w-(--ai-panel-width)" : "w-0",
+              // Over the dim of a centred dialog; under everything else that opens over the page.
+              dialogOpen && "z-[60]",
             )}
           >
             <AiEdgeTab className="absolute top-1/2 right-full z-20 -translate-y-1/2" />
@@ -238,7 +245,7 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
                 <AiPanel />
               </div>
             </div>
-          </div>
+          </BesideDialogs>
         )}
       </div>
 

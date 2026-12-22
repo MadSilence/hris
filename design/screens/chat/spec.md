@@ -80,4 +80,4 @@ Greeting "Good afternoon, {first name}" (Inter Tight 32/40 600), the tall field 
 - **Differs from the design:** a new folder is named "New folder N" and cannot be renamed — renaming a folder is not
   drawn. "For you today" shows only in the development preview: nothing produces it yet. Search looks in names and
   message text, in this browser.
-- **Images of the real screen:** owed after the walk.
+- **Images of the real screen:** none yet.

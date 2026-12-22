@@ -50,4 +50,4 @@ None.
 ## Built
 - **Where to see it:** A draft's profile › Invite.
 - **Differs from the design:** "Send now / On a date" stays below the field, not drawn; the email placeholder takes the inviter's domain.
-- **Images of the real screen:** owed — built and tested, never run; pictured at the round's walk.
+- **Images of the real screen:** none yet.

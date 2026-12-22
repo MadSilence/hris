@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import * as React from "react";
-import { ArrowDown01Icon, Cancel01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, ArrowUp01Icon, Cancel01Icon, Search01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 
 import { Icon } from "@/components/desact/icon";
 import { fieldClasses } from "@/components/desact/input";
@@ -27,6 +27,10 @@ export type ComboboxOption = {
   depth?: number;
   /** Listed but not choosable; the hint says why. */
   disabled?: boolean;
+  /** A hairline above it — sections of a list that have no headings. */
+  dividerBefore?: boolean;
+  /** "Not set", "Same as the company": kept under a hairline at the bottom of the list whatever is typed. */
+  special?: boolean;
 };
 
 /** Lower case, accents off: "Zürich" is found by "zur". */
@@ -93,8 +97,10 @@ const showScrollbarWhileScrolling = (event: React.UIEvent<HTMLElement>) => {
 
 type ComboboxBaseProps = {
   options: ComboboxOption[];
-  /** The field's own text while nothing is chosen — "Select a field". It stays the placeholder while searching. */
+  /** The field's own text while nothing is chosen — "Select a field". */
   placeholder?: string;
+  /** What the open field asks for — "Find a country". "Find" unless given. */
+  findLabel?: string;
   /** The muted row when nothing matches; "Nothing found" unless the caller has a better sentence. */
   emptyLabel?: string;
   id?: string;
@@ -117,6 +123,10 @@ type ComboboxBaseProps = {
   footer?: { label: string; onSelect: () => void; icon?: React.ReactNode; accent?: boolean } | null;
   /** The text the closed field shows, over the chosen label — a value the options do not list. */
   displayLabel?: string | null;
+  /** The caller does the searching (people, on the server): the options are listed as they come. */
+  onQueryChange?: (query: string) => void;
+  /** The reader may not change the value: the field reads as it is, never opens, and a press calls this to say why. */
+  onLocked?: () => void;
   defaultOpen?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -149,6 +159,7 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
   const {
     options,
     placeholder,
+    findLabel,
     emptyLabel,
     id,
     disabled,
@@ -163,14 +174,20 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
     groupDividers = false,
     footer,
     displayLabel,
+    onQueryChange,
+    onLocked,
     defaultOpen = false,
     open: openFromOutside,
     onOpenChange,
   } = props;
   const t = useTranslations("common");
   const [openInside, setOpenInside] = React.useState(defaultOpen);
-  const open = (openFromOutside ?? openInside) && !disabled;
-  const [query, setQuery] = React.useState("");
+  const open = (openFromOutside ?? openInside) && !disabled && !onLocked;
+  const [query, setQueryInside] = React.useState("");
+  const setQuery = (next: string) => {
+    setQueryInside(next);
+    if (next !== query) onQueryChange?.(next);
+  };
   const [active, setActive] = React.useState(-1);
   const inputRef = React.useRef<HTMLInputElement>(null);
   const anchorRef = React.useRef<HTMLDivElement>(null);
@@ -183,6 +200,7 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
   }, [openFromOutside, disabled]);
 
   const setOpen = (next: boolean) => {
+    if (onLocked) return;
     setOpenInside(next);
     onOpenChange?.(next);
     if (!next) setQuery("");
@@ -201,16 +219,25 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
     if (props.multiple) props.onChange(props.value.filter((v) => v !== value));
   };
 
-  const visible = React.useMemo(() => options.filter((o) => matches(o, query)), [options, query]);
-  const choosable = visible.filter((o) => !o.disabled);
+  const searchedOutside = onQueryChange !== undefined;
+  const covered = listState != null;
+  const visible = React.useMemo(
+    () => (covered ? [] : options.filter((o) => !o.special && (searchedOutside || matches(o, query)))),
+    [options, query, covered, searchedOutside],
+  );
+  const specials = React.useMemo(() => options.filter((o) => o.special), [options]);
+  const choosable = [...visible, ...specials].filter((o) => !o.disabled);
+  // Results that arrive after the typing move the highlight to the first of them; a next page does not.
+  const firstFound = searchedOutside ? visible[0]?.value : undefined;
 
-  // Opening, and every keystroke, highlights the chosen option when it is listed, otherwise the first one.
+  // Opening, and every keystroke, highlights the chosen option when it is listed, otherwise the first one. A special
+  // choice that does not match what is typed is never highlighted by itself, so Enter cannot pick it by accident.
   React.useEffect(() => {
     if (!open) return;
     const at = query ? -1 : choosable.findIndex((o) => isChosen(o.value));
-    setActive(at >= 0 ? at : choosable.length ? 0 : -1);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on opening and on a new query
-  }, [open, query]);
+    setActive(at >= 0 ? at : choosable.findIndex((o) => !o.special || (query !== "" && matches(o, query))));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on opening, on a new query and on its results
+  }, [open, query, firstFound]);
 
   const activeOption = active >= 0 ? choosable[active] : undefined;
   const optionId = (value: string) => `${listId}-${value}`;
@@ -237,6 +264,13 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (onLocked) {
+      if (["Enter", " ", "ArrowDown", "ArrowUp"].includes(e.key)) {
+        e.preventDefault();
+        onLocked();
+      }
+      return;
+    }
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       if (!open) {
@@ -245,7 +279,7 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
       }
       if (!choosable.length) return;
       const step = e.key === "ArrowDown" ? 1 : -1;
-      setActive((a) => (a < 0 ? 0 : (a + step + choosable.length) % choosable.length));
+      setActive((a) => (a < 0 ? (step > 0 ? 0 : choosable.length - 1) : (a + step + choosable.length) % choosable.length));
     } else if (e.key === "Enter") {
       if (open && activeOption) {
         e.preventDefault();
@@ -275,6 +309,45 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
     return [...map.entries()];
   }, [visible]);
 
+  const row = (o: ComboboxOption) => {
+    const isActive = activeOption?.value === o.value;
+    return (
+      <div
+        key={o.value}
+        id={optionId(o.value)}
+        role="option"
+        aria-selected={isChosen(o.value)}
+        aria-disabled={o.disabled || undefined}
+        data-highlighted={isActive || undefined}
+        onMouseDown={(e) => e.preventDefault()}
+        onMouseMove={() => {
+          if (o.disabled) return;
+          const at = choosable.indexOf(o);
+          if (at !== active) setActive(at);
+        }}
+        onClick={() => pick(o)}
+        style={o.depth ? { paddingLeft: `${0.5 + o.depth * 0.75}rem` } : undefined}
+        className={cn(
+          "flex min-h-8 cursor-default items-center gap-2 rounded-control px-2 py-1.5 text-body text-primary select-none",
+          isActive && "bg-accent-subtle",
+          o.disabled && "text-tertiary",
+        )}
+      >
+        {o.icon}
+        <span className="truncate">
+          <HighlightedLabel text={o.label} query={query} />
+        </span>
+        {o.hint && <span className="ml-2 shrink-0 text-hint text-tertiary">{o.hint}</span>}
+        {o.trailing}
+        <Icon
+          icon={Tick02Icon}
+          size="sm"
+          className={cn("ml-auto shrink-0 text-accent", isChosen(o.value) ? "opacity-100" : "opacity-0")}
+        />
+      </div>
+    );
+  };
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverAnchor asChild>
@@ -287,6 +360,7 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
             inputRef.current?.focus();
             setOpen(!open);
           }}
+          onClick={onLocked}
           data-state={open ? "open" : "closed"}
           className={cn(
             fieldClasses,
@@ -299,6 +373,7 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
             className,
           )}
         >
+          {open && !chips && <Icon icon={Search01Icon} size="sm" className={cn("shrink-0 text-tertiary", size === "sm" && "size-3")} />}
           {!open && single?.icon}
           {chips &&
             chosenOptions.map((o) => (
@@ -343,9 +418,10 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
             aria-labelledby={labelledBy}
             aria-invalid={invalid || undefined}
             disabled={disabled}
+            readOnly={onLocked !== undefined}
             value={open || chips || fitted ? query : (shown ?? "")}
             placeholder={
-              chips || fitted ? undefined : open ? (shown ?? placeholder ?? t("actions.select")) : (placeholder ?? t("actions.select"))
+              chips || fitted ? undefined : open ? (findLabel ?? t("searchableSelect.find")) : (placeholder ?? t("actions.select"))
             }
             onChange={(e) => {
               setQuery(e.target.value);
@@ -369,7 +445,7 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
               "disabled:cursor-not-allowed disabled:text-disabled",
             )}
           />
-          <Icon icon={ArrowDown01Icon} size="sm" className={cn("shrink-0 text-tertiary", size === "sm" && "size-3")} />
+          <Icon icon={open ? ArrowUp01Icon : ArrowDown01Icon} size="sm" className={cn("shrink-0 text-tertiary", size === "sm" && "size-3")} />
         </div>
       </PopoverAnchor>
       <PopoverContent
@@ -392,7 +468,7 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
             showScrollbarWhileScrolling(e);
             onListScroll?.(e);
           }}
-          className={cn("max-h-80 overflow-y-auto p-1", AUTOHIDE_SCROLLBAR)}
+          className={cn("max-h-80 overflow-y-auto p-1", specials.length > 0 && "scroll-pb-12", AUTOHIDE_SCROLLBAR)}
         >
           {listState ??
             (visible.length === 0 ? (
@@ -402,47 +478,18 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
                 <div key={group || "_"} role="group" aria-label={group || undefined}>
                   {groupDividers && at > 0 ? <div role="separator" className="mx-1 my-1 border-t border-divider" /> : null}
                   {group && <p className="px-2 pt-2 pb-1 text-hint font-medium text-tertiary">{group}</p>}
-                  {items.map((o) => {
-                    const isActive = activeOption?.value === o.value;
-                    return (
-                      <div
-                        key={o.value}
-                        id={optionId(o.value)}
-                        role="option"
-                        aria-selected={isChosen(o.value)}
-                        aria-disabled={o.disabled || undefined}
-                        data-highlighted={isActive || undefined}
-                        onMouseDown={(e) => e.preventDefault()}
-                        onMouseMove={() => {
-                          if (o.disabled) return;
-                          const at = choosable.indexOf(o);
-                          if (at !== active) setActive(at);
-                        }}
-                        onClick={() => pick(o)}
-                        style={o.depth ? { paddingLeft: `${0.5 + o.depth * 0.75}rem` } : undefined}
-                        className={cn(
-                          "flex min-h-8 cursor-default items-center gap-2 rounded-control px-2 py-1.5 text-body text-primary select-none",
-                          isActive && "bg-accent-subtle",
-                          o.disabled && "text-tertiary",
-                        )}
-                      >
-                        {o.icon}
-                        <span className="truncate">
-                          <HighlightedLabel text={o.label} query={query} />
-                        </span>
-                        {o.hint && <span className="ml-2 shrink-0 text-hint text-tertiary">{o.hint}</span>}
-                        {o.trailing}
-                        <Icon
-                          icon={Tick02Icon}
-                          size="sm"
-                          className={cn("ml-auto shrink-0 text-accent", isChosen(o.value) ? "opacity-100" : "opacity-0")}
-                        />
-                      </div>
-                    );
-                  })}
+                  {items.map((o, i) => (
+                    <React.Fragment key={o.value}>
+                      {o.dividerBefore && (at > 0 || i > 0) ? <div role="separator" className="mx-1 my-1 border-t border-divider" /> : null}
+                      {row(o)}
+                    </React.Fragment>
+                  ))}
                 </div>
               ))
             ))}
+          {specials.length > 0 && (
+            <div className="sticky -bottom-1 -mx-1 mt-1 -mb-1 border-t border-divider bg-overlay p-1">{specials.map(row)}</div>
+          )}
         </div>
         {footer && (
           <div className="border-t border-divider p-1">

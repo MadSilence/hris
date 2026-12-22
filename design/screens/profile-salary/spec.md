@@ -177,7 +177,7 @@ None.
 Removed in this state: "Attendance ›".
 
 ### Built (round of 4 Dec)
-Built 2026-12-08, not yet walked. Covers this round's fixes to the tab, the Salary page, the Pay periods window and
+Covers this round's fixes to the tab, the Salary page, the Pay periods window and
 the People list.
 - **The card without attendance (SK15b/c):** the Current pay period card always shows, with the lines the period pays
   (salary, extras paid with it, and "Not employed" when the person joined or left inside the period — that is

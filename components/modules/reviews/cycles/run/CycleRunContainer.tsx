@@ -14,6 +14,7 @@ import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { useCanAccess } from "@/components/auth/useAccess";
+import { useMayChange } from "@/components/auth/useMayChange";
 import { showActionError, showSuccess } from "@/lib/errors/errorToast";
 import { useDateFormatter } from "@/lib/date";
 import { ActionStatus } from "@/components/models/ActionStatus";
@@ -55,7 +56,8 @@ export function CycleRunContainer({ cycleId }: { cycleId: string }) {
   const router = useRouter();
   const overview = useCycleOverview(cycleId);
   const invalidate = useInvalidateReviews();
-  const canManage = useCanAccess("REVIEWS.CYCLE", "MANAGE");
+  const edits = useCanAccess("REVIEWS.CYCLE", "EDIT");
+  const mayRun = useMayChange("REVIEWS.CYCLE");
   const [peersFor, setPeersFor] = useState<PersonRow | null>(null);
   const [reassign, setReassign] = useState<ReassignTarget>(null);
   const [editingDates, setEditingDates] = useState(false);
@@ -67,7 +69,8 @@ export function CycleRunContainer({ cycleId }: { cycleId: string }) {
 
   const data = overview.data;
   const active = data?.cycle.status === "ACTIVE";
-  const manage = canManage && active;
+  const runs = mayRun(data?.cycle.ownerUserId);
+  const manage = runs && active;
 
   const byParticipant = useMemo(() => {
     const map = new Map<string, AssignmentRow[]>();
@@ -112,9 +115,10 @@ export function CycleRunContainer({ cycleId }: { cycleId: string }) {
       <div className="flex flex-wrap items-center gap-3">
         <SettingsPageHeader title={c.name} backHref="/reviews" className="min-w-0 flex-1" />
         <CycleStatusBadge status={c.status} />
-        {canManage && (
+        {/* A copy is the reader's own, so it takes no right over this one. */}
+        {edits && (
           <RowActionsMenu label={t("builder.actions")}>
-            {active && (
+            {manage && (
               <RowAction icon={<Icon icon={CalendarLock01Icon} size="sm" className="text-tertiary" />} onClick={() => setEditingDates(true)}>
                 {t("run.editDates")}
               </RowAction>
@@ -127,7 +131,7 @@ export function CycleRunContainer({ cycleId }: { cycleId: string }) {
             <RowAction icon={<Icon icon={CalendarAdd01Icon} size="sm" className="text-tertiary" />} onClick={() => setRepeating(true)}>
               {t("builder.repeat")}
             </RowAction>
-            {active && (
+            {manage && (
               <RowActionDestructive icon={<Icon icon={SquareLock02Icon} size="sm" />} onClick={() => setConfirm({ kind: "close" })}>
                 {t("run.closeCycle")}
               </RowActionDestructive>
@@ -232,7 +236,7 @@ export function CycleRunContainer({ cycleId }: { cycleId: string }) {
         </TabsContent>
 
         <TabsContent value="results" className="mt-4">
-          <CycleResultsTab cycleId={c.id} cycleName={c.name} canExport={canManage} />
+          <CycleResultsTab cycleId={c.id} cycleName={c.name} canExport={runs} />
         </TabsContent>
 
         <TabsContent value="settings" className="mt-4">

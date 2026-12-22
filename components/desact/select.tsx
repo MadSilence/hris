@@ -5,6 +5,7 @@ import * as SelectPrimitive from "@radix-ui/react-select";
 import { ArrowDown01Icon, ArrowUp01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 
 import { cn } from "@/lib/cn";
+import { useBesideDialogs } from "./beside-dialogs";
 import { WINDOW_EDGE } from "./popover";
 import { Icon } from "./icon";
 import { fieldClasses } from "./input";
@@ -56,9 +57,11 @@ function SelectContent({
   collisionPadding = WINDOW_EDGE,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content>) {
+  const beside = useBesideDialogs();
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
+        {...beside.mark}
         data-slot="select-content"
         data-motion="menu"
         className={cn(
@@ -66,6 +69,7 @@ function SelectContent({
           "rounded-popover border border-divider bg-overlay text-primary shadow-popover",
           position === "popper" &&
             "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
+          beside.className,
           className,
         )}
         position={position}

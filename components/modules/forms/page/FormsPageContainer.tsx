@@ -10,6 +10,7 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
 import { NoResults } from "@/components/feedback/EmptyState";
 import { useCanAccess } from "@/components/auth/useAccess";
+import { useMayChange } from "@/components/auth/useMayChange";
 import { ArchivedToggle } from "@/components/ui/ArchivedToggle";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { FilterChip } from "@/components/ui/FilterChip";
@@ -62,7 +63,7 @@ export function FormsPageContainer() {
   const { data, isLoading, error, refetch } = showArchived ? archive : active;
   const invalidate = useInvalidateForms();
   const canEdit = useCanAccess("FORMS.FORM", "EDIT");
-  const canDelete = useCanAccess("FORMS.FORM", "MANAGE");
+  const mayChange = useMayChange("FORMS.FORM");
 
   const all = useMemo(() => data ?? [], [data]);
   const groups = useMemo(() => (showArchived ? [] : groupForms(all, query, category)), [all, query, category, showArchived]);
@@ -137,7 +138,7 @@ export function FormsPageContainer() {
       key={f.id}
       form={f}
       canEdit={canEdit}
-      canDelete={canDelete}
+      canChange={f.usedBy ? canEdit : mayChange(f.createdBy)}
       onOpen={() => router.push(formEditorHref(f.id))}
       onSend={() => setSending(f)}
       onDuplicate={() => setConfirm({ kind: "duplicate", form: f })}

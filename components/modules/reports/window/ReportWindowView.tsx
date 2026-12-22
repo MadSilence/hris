@@ -74,6 +74,8 @@ const EngineLine: React.FC<{ note: EngineNote }> = ({ note }) => {
         ? t("narrowedDataset", { count: note.count, dataset: note.dataset })
         : note.kind === "LEFT_OUT"
         ? t("leftOut", { field: note.field })
+        : note.kind === "LEFT_OUT_UNNAMED"
+        ? t("leftOutUnnamed", { count: note.count })
           : t("noHistory", { field: note.field, date: formatDate(note.from, { style: "medium" }) });
   return (
     <p data-slot="report-engine-note" className="flex items-center gap-2 rounded-popover bg-mist px-3.5 py-2.5 text-label font-normal text-secondary">

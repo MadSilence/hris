@@ -5,7 +5,8 @@ import { CompanySettings } from "@/models/company/CompanySettings";
 import {
   CompanyDTO,
   CompanySettingsDTO,
-  UpdateCompanyRequest,
+  CompanyGeneralDTO,
+  UpdateCompanyGeneralRequest,
   UpdateCompanySettingsRequest,
 } from "@/api/modules/company/dto/CompanyDTO";
 
@@ -17,9 +18,9 @@ export class HrisApiCompanyClient {
     return companyMapper.mapCompanyDTOtoCompany(dto);
   }
 
-  public async updateCompany(body: UpdateCompanyRequest): Promise<Company> {
-    const dto = await hrisApiClient.put<CompanyDTO, UpdateCompanyRequest>(this.BASE_PATH, body);
-    return companyMapper.mapCompanyDTOtoCompany(dto);
+  public async updateGeneral(body: UpdateCompanyGeneralRequest): Promise<{ company: Company; settings: CompanySettings }> {
+    const dto = await hrisApiClient.put<CompanyGeneralDTO, UpdateCompanyGeneralRequest>(`${this.BASE_PATH}/general`, body);
+    return { company: companyMapper.mapCompanyDTOtoCompany(dto.company), settings: dto.settings };
   }
 
   public async getSettings(): Promise<CompanySettings> {

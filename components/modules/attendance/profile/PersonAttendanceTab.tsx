@@ -108,6 +108,10 @@ export const beyondNormNotice = (
 export const dragFromPress = (pressed: string | null, entered: string, canLog: boolean): string | null =>
   pressed !== null && entered !== pressed && canLog ? pressed : null;
 
+/** A range picks its working days, and the day it ends on whatever that day is: it was pointed at. Each day once. */
+export const pickedRange = (days: AttendanceLogDay[], from: string, to: string): string[] =>
+  [...new Set([...workingDaysIn(days, from, to), to])].sort();
+
 /** Kept days are not written and replaced ones lose their hours first, so only what the write leaves can go past a norm. */
 export const daysTheLogWrites = (days: AttendanceLogDay[], replace: boolean): AttendanceLogDay[] =>
   replace ? days.map((day) => ({ ...day, loggedMinutes: 0 })) : days.filter((day) => day.loggedMinutes === 0);
@@ -244,8 +248,7 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
     else if (sorted.length === 0) reset();
     else setPicked(sorted);
   };
-  // A range picks its working days, and the day it ends on whatever that day is: it was pointed at.
-  const rangeTo = (from: string, to: string) => [...workingDaysIn(days, from, to), to];
+  const rangeTo = (from: string, to: string) => pickedRange(days, from, to);
 
   const onDayDown = (day: AttendanceLogDay, shiftKey: boolean) => {
     if (picking) {

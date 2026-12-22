@@ -1,42 +1,47 @@
 ---
 slug: departments-and-teams
 title: Departments, teams, the org chart and reporting lines
-summary: Build the department and team structure, move people between units, and change who reports to whom on the org chart.
+summary: Build the departments and teams, move people between them, and change who reports to whom on the org chart.
 audience: [employee, manager, admin]
 routes: ["/settings/general/departments", "/settings/general/teams", "/organization/chart"]
 keywords: [departments, teams, org chart, reporting lines, manager, structure, hierarchy, lead]
-updated: 2026-12-11
+updated: 2026-12-22
 ---
 
 noddo has three structures: **departments**, **teams** and **reporting lines**. A person belongs to at most one department, can be on several teams, and has one manager.
 
-## Departments and teams
+## Departments
 
-Under **Settings**, **Departments** and **Teams** each show a chart of how the units nest. Everyone who may view the structure can browse it; changing it is for administrators or anyone whose role allows it.
+**Settings**, **Departments** lists the departments one inside another. Press the arrow by a name to see what is inside, or use **Find a department**. Everyone who may view the structure can browse it; changing it is for administrators or anyone whose role allows it.
 
-- Search by unit name. Click a unit to see its details: **Overview** has its lead, description, parent and counts; **People** lists its members.
-- **Show archived** brings archived units into view, so you can unarchive them.
+- **Add department** creates one: a name and, if you like, a lead and a parent department.
+- **Edit** lets you rearrange the list. Drag a department into another one, with everything inside it, or press **+** on a row to add one inside. Press **Done** when you are finished.
+- Click a department to open its page. **Details** has its name, lead, parent and the departments inside; change them there and press **Save**. **People** lists everyone in it and in the departments inside.
+- **Add people** on the page moves people into the department. A person has only one, so they leave their old one. To take somebody out, change **Department** on their profile.
 
-To change the structure:
+## Teams
 
-- **Add** creates a department or team. Give it a name, a parent (or none, for top-level) and, optionally, a code, a description and a lead.
-- Turn on **Edit**, then drag a unit onto another to move it there, together with everything inside it. Drop it on the company card to make it top-level. Press **Done** when you are finished.
-- Use **Add member** on a unit's **People** tab to add someone, or remove a person from their row. A person has only one department, so adding them to a department takes them out of their old one; teams keep their other teams.
-- A unit's actions menu has **Edit**, **Archive** (or **Unarchive**) and **Delete**.
+**Settings**, **Teams** lists the teams with their members and lead. Teams do not sit inside one another, and a person can be in several. Search by the team's name or by somebody in it.
 
-You can also export a unit with its people.
+- **Add team** asks for a name and, if you like, a lead and the first members.
+- Click a team to open its page: change its name or lead and press **Save**, press **Add people** to add members, or the cross on a row to take somebody out.
+- **Show in org chart** lights the team up on the chart.
 
-## Archiving and deleting a unit
+## Archiving, deleting and exporting
 
-**Archive** hides a department or team from active views. Before anything happens, the dialog asks what to do with its sub-units (archive them too, or promote them to the parent level) and with its people (unassign them, or move them to the parent unit). Unarchiving brings the unit back, but not its people.
+These are in the menu at the top of a department's or a team's page.
 
-**Delete** cannot be undone. It asks the same questions about sub-units and members first.
+**Archive** hides it from active views. For a department, the dialog asks what to do with the departments inside (archive them too, or move them up to the parent) and with its people. **Archived** on the list shows what is archived; open one to unarchive it. Unarchiving brings it back, but not its people.
+
+**Delete** cannot be undone. **Export** saves the people as a file.
 
 ## The org chart
 
 **Organization**, **Org chart** shows who reports to whom, starting from the top of the organisation. Click a person's card to open it: their department, team, manager, number of reports, office and start date, with **Open profile** to go to their profile. Expand or collapse a branch from a card. **Find me** goes to your own card, **Fit to screen** shows the whole company, and **Download** saves what is on screen as an image.
 
-**Show the chart by** switches between **People**, **Departments** and **Teams**. On a department or team, click its card to see its lead, the unit it is part of, the units inside it and its people.
+The switch at the top left goes between **People** and **Departments**. Click a department's card to see its lead, the department it is part of, those inside it and its people; **Find my department** goes to yours. If your role allows it, **Edit departments** lets you drop a department on another one to put it inside.
+
+**Show a team**, at the top right, lights up a team's people wherever they sit.
 
 If your role allows changing a person's manager, you can change reporting lines here:
 

@@ -56,7 +56,7 @@ export type Post = {
 
 // ── reading: the handbook ───────────────────────────────────────────────────────────────────────────
 /** `draft`: a page never published, listed only to those who manage the hub. */
-export type HandbookPageRow = { id: string; title: string; icon: string | null; waiting: boolean; draft: boolean };
+export type HandbookPageRow = { id: string; title: string; icon: string | null; waiting: boolean; draft: boolean; canChange: boolean };
 
 export type HandbookSection = {
   id: string;
@@ -96,6 +96,8 @@ export type HubPage = {
   whatChanged: string[];
   changedBlockIds: string[];
   preview: boolean;
+  /** The reader may change it. */
+  canChange: boolean;
 };
 
 export type AgreeRequest = { revisionId: string };
@@ -195,6 +197,8 @@ export type ManagePostRow = {
   publishedAt: string | null;
   createdAt: string | null;
   pinned: boolean;
+  /** The reader wrote it, or manages the news. */
+  canChange: boolean;
 };
 
 export type PostEdit = {
@@ -239,6 +243,8 @@ export type TreePage = {
   agreed: number;
   needed: number;
   updatedAt: string | null;
+  /** The reader made it or answers for it, or manages the handbook. */
+  canChange: boolean;
 };
 
 export type TreeSection = {
@@ -251,6 +257,8 @@ export type TreeSection = {
   audienceLabel: AudienceLabel;
   mustReadCount: number;
   pages: TreePage[];
+  /** The reader made it, or manages the handbook. */
+  canChange: boolean;
 };
 
 export type PageTree = { sectionCount: number; pageCount: number; sections: TreeSection[] };
@@ -365,17 +373,15 @@ export type Overview = {
 };
 
 // ── settings ────────────────────────────────────────────────────────────────────────────────────────
-export type EditorRole = { id: string; name: string; editableHere: boolean };
-export type Editors = { roles: EditorRole[]; people: PersonRef[] };
-
-export type HubSettings = {
+export type HandbookSettings = {
   /** 1, 3 or 7; null is "Don't remind". */
   reminderDaysBefore: number | null;
   notifyManagerOnMiss: boolean;
   onboardingTask: boolean;
-  celebrations: HubCelebrations;
-  editors: Editors;
 };
+
+/** Each half only for whoever manages it. */
+export type HubSettings = { celebrations: HubCelebrations | null; handbook: HandbookSettings | null };
 
 /** A partial save: every field optional. `clearReminder` says "Don't remind" (null cannot). */
 export type HubSettingsWrite = Partial<{
@@ -387,8 +393,6 @@ export type HubSettingsWrite = Partial<{
   celebrateBirthdays: boolean;
   celebrateAnniversaries: boolean;
   celebrateJoiners: boolean;
-  editorRoleIds: string[];
-  editorUserIds: string[];
 }>;
 
 // ── the audience dialog ─────────────────────────────────────────────────────────────────────────────

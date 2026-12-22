@@ -28,7 +28,7 @@ export async function updateUserAction(
  * "clear" in a partial patch, so a cleared reference is named in `clear` instead.
  */
 function toPatchPayload(submission: UpdateUserActionInput): PatchUserPayload {
-  const { userId: _userId, managerId, jobId, officeId, legalEntityId, contractEnd, attributes, ...fields } =
+  const { userId: _userId, managerId, jobId, officeId, legalEntityId, contractEnd, probationEnd, dateOfBirth, attributes, ...fields } =
     submission;
 
   const payload: PatchUserPayload = { ...fields };
@@ -44,6 +44,8 @@ function toPatchPayload(submission: UpdateUserActionInput): PatchUserPayload {
   reference("officeId", officeId);
   reference("legalEntityId", legalEntityId);
   reference("contractEnd", contractEnd);
+  reference("probationEnd", probationEnd);
+  reference("dateOfBirth", dateOfBirth);
 
   if (clear.length > 0) payload.clear = clear;
   if (attributes && Object.keys(attributes).length > 0) payload.attributes = attributes;
@@ -58,13 +60,15 @@ export type UpdateUserActionInput = {
   lastName?: string;
   email?: string;
   hireDate?: string;
-  probationEnd?: string;
-  dateOfBirth?: string;
+  /** `null` = clear. */
+  probationEnd?: string | null;
+  /** `null` = clear. */
+  dateOfBirth?: string | null;
   /** `""` clears it. */
   preferredName?: string;
   /** SHE / HE / THEY; `""` clears it. */
   pronouns?: string;
-  /** WOMAN / MAN; `""` clears it ("not stated"). */
+  /** A code of `GENDERS`; `""` clears it ("not stated"). */
   gender?: string;
   /** `undefined` = untouched, `null` = clear: a fixed-term contract made open-ended. */
   contractEnd?: string | null;

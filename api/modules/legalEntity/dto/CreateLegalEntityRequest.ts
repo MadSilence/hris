@@ -1,11 +1,8 @@
-export type CreateLegalEntityRequest = {
+import type { PlaceAddress } from "@/models/place";
+
+export type CreateLegalEntityRequest = PlaceAddress & {
   name: string;
-  description?: string;
   registrationNumber?: string;
   taxId?: string;
-  country: string;
-  city: string;
-  street: string;
-  building: string;
-  postCode: string;
+  registeredOn?: string;
 };

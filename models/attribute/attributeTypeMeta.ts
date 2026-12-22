@@ -1,33 +1,5 @@
 import { AttributeType } from "@/models/attribute/AttributeType";
 
-/**
- * Types an admin may pick for a custom attribute. An allow-list on purpose, not `Object.values(AttributeType)`: the
- * enum carries system-only types (REFERENCE), and a new type must not appear in the picker by itself.
- */
-export const ATTRIBUTE_TYPES_CREATABLE: AttributeType[] = [
-  AttributeType.TEXT,
-  AttributeType.LONG_TEXT,
-  AttributeType.SELECT,
-  AttributeType.MULTI_SELECT,
-  AttributeType.NUMBER,
-  AttributeType.DATE,
-  AttributeType.CHECKBOX,
-  AttributeType.EMAIL,
-  AttributeType.URL,
-  AttributeType.PHONE,
-  AttributeType.PERSON,
-  AttributeType.COUNTRY,
-  AttributeType.LANGUAGE,
-  AttributeType.TIMEZONE,
-  AttributeType.CURRENCY,
-  AttributeType.MONEY,
-  AttributeType.ADDRESS,
-  AttributeType.OBJECT,
-];
-
-/** @deprecated Use ATTRIBUTE_TYPES_CREATABLE for pickers. Kept as the full enum listing. */
-export const ALL_ATTRIBUTE_TYPES = Object.values(AttributeType) as AttributeType[];
-
 // Uniqueness is enforced on `user_attribute_values.string_value` (app check + the partial unique index
 // `ux_uav_unique_string`), so only types stored as a string can be unique. In step with the backend's
 // AttributeUniqueness.SUPPORTED, which refuses the flag anywhere else.

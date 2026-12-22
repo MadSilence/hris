@@ -25,5 +25,5 @@ None.
 
 ## Built
 - **Where to see it:** Organization › Org chart.
-- **Differs from the design:** The lines of people who manage nobody keep the old spine (`(claude)/NEED_TO_DISCUSS.md` § 118).
-- **Images of the real screen:** owed — built and tested, never run; pictured at the round's walk.
+- **Differs from the design:** The lines of people who manage nobody keep the old spine (`hris/design/QUESTIONS.md` Q-125).
+- **Images of the real screen:** none yet.

@@ -22,10 +22,9 @@ describe("createLegalEntityAction", () => {
 
   const mockInput: CreateLegalEntityActionInput = {
     name: "ACME GmbH",
-    description: "",
     registrationNumber: "HRB 987654",
     taxId: "DE123456",
-    country: "Germany",
+    country: "DE",
     city: "Berlin",
     street: "Unter den Linden",
     building: "10",

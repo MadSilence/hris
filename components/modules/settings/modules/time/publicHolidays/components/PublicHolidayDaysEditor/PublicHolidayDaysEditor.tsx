@@ -8,13 +8,7 @@ import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
 import { DatePicker } from "@/components/ui/DatePicker";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/desact/select";
+import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { PublicHolidayDayPart } from "@/api/modules/publicHolidays/holidays/dto";
 import {
   TableBody,
@@ -160,19 +154,19 @@ export const PublicHolidayDaysEditor: FC<Props> = ({
                   </TableCell>
 
                   <TableCell className="py-1.5 pr-2">
-                    <Select
+                    <SearchableSelect
+                      aria-label={t("publicHolidays.days.length")}
+                      options={[
+                        { value: PublicHolidayDayPart.FullDay, label: t("publicHolidays.days.fullDay") },
+                        { value: PublicHolidayDayPart.HalfDay, label: t("publicHolidays.days.halfDay") },
+                      ]}
                       value={holiday.dayPart ?? PublicHolidayDayPart.FullDay}
-                      onValueChange={(next) => handleChange(holiday.localId, "dayPart", next)}
+                      onChange={(next) => next && handleChange(holiday.localId, "dayPart", next)}
+                      findLabel={t("publicHolidays.days.findLength")}
+                      clearable={false}
                       disabled={disabled}
-                    >
-                      <SelectTrigger aria-label={t("publicHolidays.days.length")} className={QUIET_FIELD}>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value={PublicHolidayDayPart.FullDay}>{t("publicHolidays.days.fullDay")}</SelectItem>
-                        <SelectItem value={PublicHolidayDayPart.HalfDay}>{t("publicHolidays.days.halfDay")}</SelectItem>
-                      </SelectContent>
-                    </Select>
+                      className="border-transparent bg-transparent hover:border-field"
+                    />
                   </TableCell>
 
                   <TableCell className="py-1.5">

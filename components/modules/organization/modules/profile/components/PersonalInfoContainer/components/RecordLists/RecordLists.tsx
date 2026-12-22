@@ -5,11 +5,11 @@ import { useTranslations } from "next-intl";
 import { Add01Icon, Delete02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
-import { Textarea } from "@/components/desact/textarea";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { DecimalInput } from "@/components/ui/DecimalInput";
 import { useDateFormatter } from "@/lib/date";
-import type { ObjectRecord } from "@/models/attribute/objectFields";
+import type { ObjectFieldDef, ObjectRecord } from "@/models/attribute/objectFields";
+import { GroupFieldEditor, useGroupFieldText } from "../PersonalInfoAttributesRow/GroupField";
 import { RecordRow, SectionGroupLine } from "../SectionCard";
 
 /*
@@ -50,16 +50,35 @@ const RemoveIcon: React.FC<{ label: string; onClick: () => void }> = ({ label, o
 
 /* ── Emergency contacts: the whole card ─────────────────────────────────── */
 
-const CONTACT_PARTS = ["phone", "email", "comment"] as const;
+/** Known by key whatever stands beside them: the contact's own line. */
+const HEAD = ["name", "relationship"];
+const CONTACT_WORDS = ["name", "relationship", "phone", "email", "comment"] as const;
+type ContactWord = (typeof CONTACT_WORDS)[number];
+
+/** noddo's own fields are named by the screen, the company's by the company. */
+const useContactLabel = () => {
+  const t = useTranslations("organization");
+  return (field: ObjectFieldDef): string =>
+    field.builtIn && CONTACT_WORDS.includes(field.key as ContactWord)
+      ? t(`profile.record.contact.${field.key as ContactWord}`)
+      : field.label;
+};
+
+type ContactFields = {
+  /** What a contact holds, in the company's order. */
+  fields: ObjectFieldDef[];
+};
 
 /**
- * Each contact: the name with the relationship under it on the left, then Phone · Email · Comment. An editor sees "Add"
- * on a part left empty, which opens Edit.
+ * Each contact: the name with the relationship under it on the left, then its other fields. An editor sees "Add" on a
+ * part left empty, which opens Edit.
  */
-export const EmergencyContactsView: React.FC<{ value: unknown; onAdd?: () => void }> = ({ value, onAdd }) => {
-  const t = useTranslations("organization");
+export const EmergencyContactsView: React.FC<ContactFields & { value: unknown; onAdd?: () => void }> = ({ fields, value, onAdd }) => {
   const tCommon = useTranslations("common");
+  const labelOf = useContactLabel();
+  const textOf = useGroupFieldText();
   const contacts = recordsOf(value);
+  const parts = fields.filter((field) => !HEAD.includes(field.key));
   return (
     <>
       {contacts.map((contact, index) => (
@@ -70,13 +89,13 @@ export const EmergencyContactsView: React.FC<{ value: unknown; onAdd?: () => voi
               <b className="font-medium text-primary">{text(contact, "name")}</b>
               {text(contact, "relationship") && <span className="text-tertiary">{text(contact, "relationship")}</span>}
             </span>
-            <dl className="grid grid-cols-[90px_minmax(0,1fr)] gap-x-3 gap-y-3">
-              {CONTACT_PARTS.map((part) => {
-                const shown = text(contact, part);
+            <dl className="grid grid-cols-[minmax(90px,auto)_minmax(0,1fr)] gap-x-3 gap-y-3">
+              {parts.map((field) => {
+                const shown = textOf(field, contact[field.key]);
                 if (!shown && !onAdd) return null;
                 return (
-                  <React.Fragment key={part}>
-                    <dt className="text-secondary">{t(`profile.record.contact.${part}`)}</dt>
+                  <React.Fragment key={field.key}>
+                    <dt className="text-secondary">{labelOf(field)}</dt>
                     <dd className="min-w-0 font-medium text-primary [overflow-wrap:anywhere] whitespace-pre-wrap">
                       {shown || (
                         <button type="button" onClick={onAdd} className="font-medium text-accent-text hover:underline">
@@ -95,36 +114,29 @@ export const EmergencyContactsView: React.FC<{ value: unknown; onAdd?: () => voi
   );
 };
 
-export const EmergencyContactsEditor: React.FC<{ value: unknown; onChange: (records: ObjectRecord[]) => void }> = ({
+export const EmergencyContactsEditor: React.FC<ContactFields & { value: unknown; onChange: (records: ObjectRecord[]) => void }> = ({
+  fields,
   value,
   onChange,
 }) => {
   const t = useTranslations("organization");
+  const labelOf = useContactLabel();
   const contacts = recordsOf(value);
-  const set = (index: number, key: string) => (next: string) => onChange(withPart(contacts, index, key, next));
   return (
     <>
       {contacts.map((contact, index) => (
         <React.Fragment key={index}>
           {index > 0 && <SectionGroupLine/>}
-          {(["name", "relationship", "phone", "email"] as const).map((part) => (
-            <RecordRow key={part} label={t(`profile.record.contact.${part}`)} state="edit">
-              <Input
-                type={part === "email" ? "email" : part === "phone" ? "tel" : "text"}
-                aria-label={t(`profile.record.contact.${part}`)}
-                value={text(contact, part)}
-                onChange={(e) => set(index, part)(e.target.value)}
+          {fields.map((field) => (
+            <RecordRow key={field.key} label={labelOf(field)} state="edit" required={field.required}>
+              <GroupFieldEditor
+                field={field}
+                label={labelOf(field)}
+                value={contact[field.key]}
+                onChange={(next) => onChange(withPart(contacts, index, field.key, next))}
               />
             </RecordRow>
           ))}
-          <RecordRow label={t("profile.record.contact.comment")} state="edit">
-            <Textarea
-              aria-label={t("profile.record.contact.comment")}
-              value={text(contact, "comment")}
-              onChange={(e) => set(index, "comment")(e.currentTarget.value)}
-              className="min-h-[76px]"
-            />
-          </RecordRow>
           <div className="flex justify-end pb-2">
             <button
               type="button"

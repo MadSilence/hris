@@ -6,7 +6,7 @@ import { hrisApiCompanyService } from "@/api/modules/company/services";
 import type { Company } from "@/models/company/Company";
 import type { CompanySettings } from "@/models/company/CompanySettings";
 import type {
-  UpdateCompanyRequest,
+  UpdateCompanyGeneralRequest,
   UpdateCompanySettingsRequest,
 } from "@/api/modules/company/dto/CompanyDTO";
 
@@ -16,11 +16,11 @@ type ActionResult<T> = {
   errorMessage?: string;
 };
 
-export async function updateCompanyAction(
-  body: UpdateCompanyRequest,
-): Promise<ActionResult<Company>> {
+export async function updateCompanyGeneralAction(
+  body: UpdateCompanyGeneralRequest,
+): Promise<ActionResult<{ company: Company; settings: CompanySettings }>> {
   try {
-    const data = await hrisApiCompanyService.updateCompany(body);
+    const data = await hrisApiCompanyService.updateGeneral(body);
     return { status: ActionStatus.SUCCESS, data };
   } catch (error) {
     return toActionError(error, "companyActions");

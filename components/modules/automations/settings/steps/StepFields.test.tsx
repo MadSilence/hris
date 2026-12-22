@@ -156,8 +156,8 @@ describe("StepFields", () => {
     expect(seen.step).toMatchObject({ assignableType: "PUBLIC_HOLIDAY_CALENDAR", assignableId: null, relation: null });
     const which = screen.getByLabelText("Which");
     const names = within(which).getAllByRole("option").map((o) => o.textContent);
-    expect(names.slice(1, 4)).toEqual(["Their office’s calendar", "Their country’s calendar", "Their legal entity’s calendar"]);
-    expect(names.slice(4)).toEqual(["Lithuania", "Poland"]);
+    expect(names.slice(1, 3)).toEqual(["Their office’s calendar", "Their country’s calendar"]);
+    expect(names.slice(3)).toEqual(["Lithuania", "Poland"]);
     fireEvent.change(which, { target: { value: "rel:COUNTRY_CALENDAR" } });
     expect(seen.step).toMatchObject({ relation: "COUNTRY_CALENDAR", assignableId: null });
     fireEvent.change(which, { target: { value: "c-pl" } });

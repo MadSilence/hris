@@ -6,8 +6,10 @@ import { Office } from "@/models/office";
 const mockOffice = {
   id: "1",
   name: "Berlin Office",
-  description: "Main DE office",
-  country: "Germany",
+  isSystem: false,
+  archived: false,
+  headquarters: false,
+  country: "DE",
   city: "Berlin",
 } as Office;
 

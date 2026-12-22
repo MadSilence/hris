@@ -155,7 +155,8 @@ export const draftReport = async (
     });
     await assistantTurns.settle(call.turnId, { model: call.model, usage: usageOf(reply.usage), answer: null });
     if (reply.stop_reason === "refusal") return null;
-    const answer = answerOf(reply);
+    // Any other stop leaves an answer the schema does not vouch for, even when it parses.
+    const answer = reply.stop_reason === "end_turn" ? answerOf(reply) : null;
     const args = answer && parse(answer.reportJson);
     if (!answer || !args) return null;
     const checked = await problemOf({ ...(args as ReportArgs), name: answer.name.slice(0, 200) || "Report" });

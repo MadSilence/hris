@@ -435,7 +435,7 @@ Answered by the owner (2026-11-12): **Q-9** — HR only in v1, no team-lead mode
 ## Built
 *Filled by the code side when the screen is built.*
 
-- **Where to see it:** `/hub/manage`, `/hub/manage/posts`, `/hub/manage/pages`, `/hub/manage/pages/{id}/edit`, `/hub/manage/pages/{id}/agreed`, `/hub/manage/settings` — `components/modules/hub/manage/`. Built 2026-11-12; walked by the assistant the same day with the window hidden — **not yet looked at by a person**.
+- **Where to see it:** `/hub/manage`, `/hub/manage/posts`, `/hub/manage/pages`, `/hub/manage/pages/{id}/edit`, `/hub/manage/pages/{id}/agreed`, `/hub/manage/settings` — `components/modules/hub/manage/`.
 - **Differs from the design:**
   - The editors chosen in Settings are the holders of an ordinary role, "Hub editors", also visible in Settings → Roles; a role with MANAGE set there is listed read-only.
   - *Remind* counts only people not reminded in the last 24 hours, and is disabled when there is nobody.

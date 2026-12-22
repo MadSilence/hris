@@ -3,6 +3,7 @@
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { NewEntity } from "@/models/misc";
 import { legalEntityService } from "@/api/modules/legalEntity/services/legalEntityService";
+import type { CreateLegalEntityRequest } from "@/api/modules/legalEntity/dto";
 import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 
 export const createLegalEntityAction = async (
@@ -20,17 +21,7 @@ export const createLegalEntityAction = async (
   }
 };
 
-export type CreateLegalEntityActionInput = {
-  name: string;
-  description: string;
-  registrationNumber: string;
-  taxId: string;
-  country: string;
-  city: string;
-  street: string;
-  building: string;
-  postCode: string;
-};
+export type CreateLegalEntityActionInput = CreateLegalEntityRequest;
 
 /** The full envelope, so callers also see the `fieldErrors` that `toActionError` returns. */
 export type CreateLegalEntityActionOutput = ActionResult<NewEntity>;

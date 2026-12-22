@@ -1,12 +1,9 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import type {
   TeamDTO,
-  TeamTreeNodeDTO,
-  TeamSummaryDTO,
   TeamPersonDTO,
   CreateTeamRequest,
   UpdateTeamRequest,
-  MoveTeamRequest,
   DeleteTeamRequest,
   ArchiveTeamRequest,
   ActivateTeamRequest,
@@ -14,7 +11,7 @@ import type {
 } from "@/api/modules/teams/dto";
 import { teamMapper } from "@/api/modules/teams/mappers";
 import type { CreateResponse, UpdateResponse } from "@/api/models/misc";
-import type { Team, TeamTreeNode, TeamSummary, TeamPerson } from "@/models/teams";
+import type { Team, TeamPerson } from "@/models/teams";
 
 function toBackendBody(
   body: CreateTeamRequest | UpdateTeamRequest,
@@ -26,25 +23,9 @@ function toBackendBody(
 export class HrisApiTeamsClient {
   private readonly BASE_PATH = "/teams";
 
-  public async list(): Promise<Team[]> {
-    const dtos = await hrisApiClient.get<TeamDTO[]>(this.BASE_PATH);
+  public async list(includeArchived = false): Promise<Team[]> {
+    const dtos = await hrisApiClient.get<TeamDTO[]>(`${this.BASE_PATH}${includeArchived ? "?includeArchived=true" : ""}`);
     return teamMapper.mapDTOs(dtos);
-  }
-
-  public async tree(nested: boolean, includeArchived = false): Promise<TeamTreeNode[]> {
-    const params = new URLSearchParams({ nested: String(nested) });
-    if (includeArchived) params.set("includeArchived", "true");
-    const dtos = await hrisApiClient.get<TeamTreeNodeDTO[]>(
-      `${this.BASE_PATH}/tree?${params}`
-    );
-    return teamMapper.mapTreeNodeDTOs(dtos);
-  }
-
-  public async summary(includeArchived = false): Promise<TeamSummary> {
-    const params = new URLSearchParams();
-    if (includeArchived) params.set("includeArchived", "true");
-    const dto = await hrisApiClient.get<TeamSummaryDTO>(`${this.BASE_PATH}/summary?${params}`);
-    return { peopleAssigned: dto.peopleAssigned, unitsTotal: dto.unitsTotal };
   }
 
   public async people(q?: string): Promise<TeamPerson[]> {
@@ -65,13 +46,6 @@ export class HrisApiTeamsClient {
 
   public async update(id: string, body: UpdateTeamRequest): Promise<UpdateResponse> {
     return hrisApiClient.patch<UpdateResponse>(`${this.BASE_PATH}/${id}`, toBackendBody(body));
-  }
-
-  public async move(id: string, body: MoveTeamRequest): Promise<UpdateResponse> {
-    return hrisApiClient.post<UpdateResponse>(
-      `${this.BASE_PATH}/${id}/move`,
-      body as unknown as Record<string, unknown>,
-    );
   }
 
   public async archive(id: string, body?: ArchiveTeamRequest): Promise<UpdateResponse> {
@@ -105,11 +79,10 @@ export class HrisApiTeamsClient {
 
   public async exportTree(
     id: string,
-    opts: { format: "csv" | "xlsx"; includeSubNodes: boolean; includePeople: boolean },
+    opts: { format: "csv" | "xlsx"; includePeople: boolean },
   ): Promise<Response> {
     const params = new URLSearchParams({
       format: opts.format,
-      includeSubNodes: String(opts.includeSubNodes),
       includePeople: String(opts.includePeople),
     });
     return hrisApiClient.fetch(`${this.BASE_PATH}/${id}/export?${params}`);

@@ -18,11 +18,9 @@ describe("updateLegalEntityAction", () => {
   const mockInput: UpdateLegalEntityActionInput = {
     id: "entity-123",
     name: "ACME Updated",
-    description: "",
     registrationNumber: "HRB987",
     taxId: "DE987",
-    isSystem: true,
-    country: "Germany",
+    country: "DE",
     city: "Berlin",
     street: "Teststrasse",
     building: "5",

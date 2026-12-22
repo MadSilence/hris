@@ -73,11 +73,11 @@ None.
   noddo AI under "Opened from Chat"; each prompt there joins the same conversation on the server. Turn on stays in the
   editor. Back in the chat the card reads the flow as it is now — its name and map — and once it is on, a green "On"
   and "Turned on today at 14:20" (the moment it was turned on, not its last edit), one button Open.
-- **Reports (RD-01, RD-02), built, not yet walked:** the chat's report card keeps its rows and offers Dismiss · Open in
+- **Reports (RD-01, RD-02):** the chat's report card keeps its rows and offers Dismiss · Open in
   editor →, never Save report. Open in editor opens the report editor over Reports with the drafted report, unsaved —
   Save report there is its first write — and noddo AI open under "Opened from Chat". Back in the chat the card is one
   line, "Opened in the report editor · 14:20", with Open again.
-- **Lifecycle templates (LT-01), built, not yet walked:** the card as drawn, for an offboarding too (Last working day,
+- **Lifecycle templates (LT-01):** the card as drawn, for an offboarding too (Last working day,
   Before the last day, Last day, After the last day; the type pill in the pending colours). Open in editor creates the
   template and opens it in the template editor, which saves as it goes; back in the chat the card reads Saved with Open.
   A task for somebody in IT or HR arrives as a draft task: the person is picked in the editor. Code:

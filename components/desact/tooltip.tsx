@@ -4,6 +4,7 @@ import * as React from "react";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 
 import { cn } from "@/lib/cn";
+import { useBesideDialogs } from "./beside-dialogs";
 import { WINDOW_EDGE } from "./popover";
 
 /*
@@ -49,9 +50,11 @@ function TooltipContent({
   /** A first line in the primary text, 500 — what the rest is about. */
   title?: React.ReactNode;
 }) {
+  const beside = useBesideDialogs();
   return (
     <TooltipPrimitive.Portal>
       <TooltipPrimitive.Content
+        {...beside.mark}
         data-slot="tooltip-content"
         data-motion="menu"
         sideOffset={sideOffset}
@@ -59,6 +62,7 @@ function TooltipContent({
         className={cn(
           "z-50 w-fit max-w-[240px] origin-(--radix-tooltip-content-transform-origin) break-words",
           "rounded-popover border border-divider bg-overlay px-3 py-2 text-hint text-secondary shadow-popover",
+          beside.className,
           className,
         )}
         {...props}

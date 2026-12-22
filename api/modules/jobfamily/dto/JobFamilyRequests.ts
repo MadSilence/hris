@@ -12,11 +12,6 @@ export type UpdateJobFamilyRequest = {
   version?: number;
 };
 
-export type DuplicateJobFamilyRequest = {
-  id: string;
-  name: string;
-};
-
 /** Archive, activate and delete all take nothing but the id. */
 export type JobFamilyIdRequest = {
   id: string;

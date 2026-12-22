@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: settings-company
 owner: Ulia
 updated: 2026-12-22
@@ -77,4 +77,6 @@ The sidebar in these frames is a stand-in: build with the product's real sidebar
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
+Not laid over the frames yet. Differences from the frames:
+- The company's description leaves the page.
+- The default holiday calendar can be read, not changed, by somebody without the right to change calendars.

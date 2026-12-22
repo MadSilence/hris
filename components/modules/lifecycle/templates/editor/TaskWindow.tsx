@@ -10,7 +10,7 @@ import { Textarea } from "@/components/desact/textarea";
 import { ChoiceMenu } from "@/components/desact/choice-menu";
 import { Dialog, DialogContent, DialogTitle } from "@/components/desact/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/desact/select";
+import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { cn } from "@/lib/cn";
 import { UserPickerField } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
 import { useDocumentTemplates } from "@/components/modules/signing/hooks/useDocumentsSection";
@@ -176,23 +176,21 @@ function TaskWindowBody({ item, items, type, readOnly, onChangeAction, onDeleteA
             <p className="py-1.5 text-body text-primary">{assigneeKindText(t, "TARGET", type)}</p>
           ) : (
             <div className="flex flex-col gap-2">
-              <Select
+              <SearchableSelect
+                id={`${id}-assignee`}
+                options={assigneeKinds.map((k) => ({ value: k, label: assigneeKindText(t, k, type) }))}
                 value={item.assigneeKind}
-                disabled={readOnly}
-                onValueChange={(v) => onChangeAction({
+                onChange={(v) => v && onChangeAction({
                   assigneeKind: v as TemplateAssigneeKind,
                   assigneeUserId: v === "SPECIFIC_USER" ? item.assigneeUserId : null,
                   assigneeName: v === "SPECIFIC_USER" ? item.assigneeName : null,
                   assigneeProblem: null,
                 })}
-              >
-                <SelectTrigger id={`${id}-assignee`} className="h-8"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {assigneeKinds.map((k) => (
-                    <SelectItem key={k} value={k}>{assigneeKindText(t, k, type)}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                findLabel={t("templateEditor.findAssignee")}
+                clearable={false}
+                disabled={readOnly}
+                className="h-8"
+              />
               {item.assigneeKind === "SPECIFIC_USER" && (
                 <UserPickerField
                   value={item.assigneeUserId ? { id: item.assigneeUserId, firstName: item.assigneeName ?? "" } : null}

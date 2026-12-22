@@ -1,18 +1,12 @@
-export type LegalEntity = {
-  id: string;
-  name: string;
-  description?: string;
-  isSystem: boolean;
-  archived: boolean;
-  archivedAt?: string | null;
-  registrationNumber?: string;
-  taxId?: string;
-  country: string;
-  city: string;
-  street: string;
-  building: string;
-  postCode: string;
-  assignedUsersCount?: number;
-  /** The row version the edit form sends back, so a save over someone else's change is refused. */
-  version?: number;
+import type { Place, PlacePerson } from "@/models/place";
+
+export type LegalEntity = Place & {
+  registrationNumber?: string | null;
+  taxId?: string | null;
+  /** `yyyy-MM-dd`. */
+  registeredOn?: string | null;
+  defaultSignerUserId?: string | null;
+  defaultSigner?: PlacePerson | null;
+  defaultTemplateId?: string | null;
+  defaultTemplateName?: string | null;
 };

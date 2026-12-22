@@ -1,16 +1,16 @@
-export type UpdateOfficeRequest = {
+import type { PlaceAddress } from "@/models/place";
+
+/** A field left out stays as it is; a blank one is cleared. */
+export type UpdateOfficeRequest = PlaceAddress & {
   id: string;
   name?: string;
-  description?: string;
   email?: string;
   phone?: string;
-  country?: string;
-  city?: string;
-  street?: string;
-  building?: string;
-  postCode?: string;
-  /** A remote office (people working anywhere in its country). Absent leaves it as it is. */
-  isRemote?: boolean;
+  headquarters?: boolean;
+  managerUserId?: string;
+  clearManager?: boolean;
+  /** Present only when the calendar changes; a null calendar takes it off. */
+  holidayCalendar?: { calendarId: string | null };
   /** The version the form was opened with. */
   version?: number;
 };

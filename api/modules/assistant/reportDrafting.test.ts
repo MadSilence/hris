@@ -85,4 +85,10 @@ describe("draftReport", () => {
 
     expect(await draftReport({ client, turnId: "t1", model: "m", maxTokens: 100 }, "count", null)).toBeNull();
   });
+
+  it("drops an answer that stopped short of its schema, even when it can be read", async () => {
+    const { client } = clientAnswering({ ...answer({ measures: [{ id: "headcount" }] }), stop_reason: "schema_enforcement_failed" });
+    expect(await draftReport({ client, turnId: "t1", model: "m", maxTokens: 100 }, "count", null)).toBeNull();
+    expect(preview).not.toHaveBeenCalled();
+  });
 });

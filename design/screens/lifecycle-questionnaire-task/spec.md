@@ -74,8 +74,7 @@ None — every item here was decided by Ulia. Product changes are in `../../FIXE
 ## Built
 - **Where to see it:** a template's questionnaire task window, in the template editor. Code:
   `components/modules/lifecycle/templates/editor/QuestionnaireFormField` on the shared
-  `components/modules/forms/shared/FormPreviewCard` — the same card as a flow's Send form step. Built 2026-12-16, not
-  walked yet.
+  `components/modules/forms/shared/FormPreviewCard` — the same card as a flow's Send form step.
 - **Differs from the design:** the copy made by *Edit a copy* belongs to the whole template, not to one task (Q-85); it
   is not on the Forms page.
-- **Images of the real screen:** not taken yet.
+- **Images of the real screen:** none yet.

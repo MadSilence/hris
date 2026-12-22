@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: settings-departments
 owner: Ulia
 updated: 2026-12-22
@@ -82,4 +82,7 @@ The sidebar in these frames is a stand-in: build with the product's real sidebar
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
+Not laid over the frames yet. Differences from the frames:
+- Archive, Delete, Export and the archived list are kept though not drawn (Q-114).
+- Nobody is taken out of a department from its page: a person is moved to another one.
+- *Add people* no longer offers rules and dates; a rule is made in Agents & flows.

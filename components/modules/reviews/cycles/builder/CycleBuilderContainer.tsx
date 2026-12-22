@@ -14,9 +14,7 @@ import { Switch } from "@/components/desact/switch";
 import { Label } from "@/components/desact/label";
 import { Skeleton } from "@/components/desact/skeleton";
 import { RadioGroup, RadioGroupItem } from "@/components/desact/radio-group";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/desact/select";
+import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import SettingsPageHeader from "@/components/layout/SettingsPageHeader/SettingsPageHeader";
 import { StickyPageBar } from "@/components/layout/StickyPageBar";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
@@ -28,6 +26,7 @@ import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { AudienceBuilder } from "@/components/audience/AudienceBuilder";
 import { useCanAccess } from "@/components/auth/useAccess";
+import { useMayChange } from "@/components/auth/useMayChange";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { explain } from "@/lib/feedback/explainToast";
 import { ActionStatus } from "@/components/models/ActionStatus";
@@ -80,7 +79,8 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
   const invalidate = useInvalidateReviews();
   const forms = useReviewForms();
   const { data: fields, isLoading: fieldsLoading } = useUserFields();
-  const canManage = useCanAccess("REVIEWS.CYCLE", "MANAGE");
+  const edits = useCanAccess("REVIEWS.CYCLE", "EDIT");
+  const mayRun = useMayChange("REVIEWS.CYCLE");
 
   const [baseline, setBaseline] = useState<CycleDraft>(() => (cycle ? cycleDraftOf(cycle, t) : newCycleDraft(t)));
   const [draft, setDraft] = useState<CycleDraft>(baseline);
@@ -105,7 +105,7 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cycle]);
 
-  const readOnly = !canManage;
+  const readOnly = !(cycle ? mayRun(cycle.ownerUserId) : edits);
   const dirty = !sameCycleDraft(draft, baseline);
   const guard = useUnsavedChangesGuard(dirty && !readOnly);
   // Launch and the copies work on what is saved: with changes unsaved they say so when pressed (NEVER-DISABLED).
@@ -304,15 +304,15 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
             <RequiredLabel htmlFor="cycle-approval" required>{t("builder.results.approval")}</RequiredLabel>
-            <Select value={draft.approvalMode} disabled={readOnly}
-              onValueChange={(v) => patch({ approvalMode: v as ReviewApprovalMode })}>
-              <SelectTrigger id="cycle-approval"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {(Object.keys(REVIEW_APPROVAL_MODE_KEYS) as ReviewApprovalMode[]).map((m) => (
-                  <SelectItem key={m} value={m}>{t(REVIEW_APPROVAL_MODE_KEYS[m])}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <SearchableSelect
+              id="cycle-approval"
+              options={(Object.keys(REVIEW_APPROVAL_MODE_KEYS) as ReviewApprovalMode[]).map((m) => ({ value: m, label: t(REVIEW_APPROVAL_MODE_KEYS[m]) }))}
+              value={draft.approvalMode}
+              onChange={(v) => v && patch({ approvalMode: v as ReviewApprovalMode })}
+              findLabel={t("builder.results.findApproval")}
+              clearable={false}
+              disabled={readOnly}
+            />
           </div>
           {draft.approvalMode === "PERSON" && (
             <div className="space-y-1.5">
@@ -424,12 +424,16 @@ function KindRow({ kind, value, forms, readOnly, onChange }: {
         <div className="grid gap-3 pl-12 sm:grid-cols-3">
           <div className="space-y-1.5">
             <RequiredLabel htmlFor={`${id}-form`} required>{t("builder.kind.form")}</RequiredLabel>
-            <Select value={value.formId ?? ""} disabled={readOnly} onValueChange={(v) => onChange({ formId: v })}>
-              <SelectTrigger id={`${id}-form`}><SelectValue placeholder={t("builder.kind.selectForm")} /></SelectTrigger>
-              <SelectContent>
-                {forms.map((f) => <SelectItem key={f.id} value={f.id}>{f.name}</SelectItem>)}
-              </SelectContent>
-            </Select>
+            <SearchableSelect
+              id={`${id}-form`}
+              options={forms.map((f) => ({ value: f.id, label: f.name }))}
+              value={value.formId ?? null}
+              onChange={(v) => v && onChange({ formId: v })}
+              placeholder={t("builder.kind.selectForm")}
+              findLabel={t("builder.kind.findForm")}
+              clearable={false}
+              disabled={readOnly}
+            />
           </div>
           <div className="space-y-1.5">
             <RequiredLabel htmlFor={`${id}-opens`}>{t("builder.kind.opensOn")}</RequiredLabel>
@@ -453,14 +457,16 @@ function KindRow({ kind, value, forms, readOnly, onChange }: {
             <>
               <div className="space-y-1.5 sm:col-span-3">
                 <RequiredLabel htmlFor={`${id}-mode`} required>{t("builder.kind.peerMode")}</RequiredLabel>
-                <Select value={value.peerMode} disabled={readOnly} onValueChange={(v) => onChange({ peerMode: v as ReviewPeerMode })}>
-                  <SelectTrigger id={`${id}-mode`} className="max-w-md"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {(Object.keys(REVIEW_PEER_MODE_KEYS) as ReviewPeerMode[]).map((m) => (
-                      <SelectItem key={m} value={m}>{t(REVIEW_PEER_MODE_KEYS[m])}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <SearchableSelect
+                  id={`${id}-mode`}
+                  options={(Object.keys(REVIEW_PEER_MODE_KEYS) as ReviewPeerMode[]).map((m) => ({ value: m, label: t(REVIEW_PEER_MODE_KEYS[m]) }))}
+                  value={value.peerMode}
+                  onChange={(v) => v && onChange({ peerMode: v as ReviewPeerMode })}
+                  findLabel={t("builder.kind.findPeerMode")}
+                  clearable={false}
+                  disabled={readOnly}
+                  className="max-w-md"
+                />
               </div>
               {value.peerMode === "SUBJECT_NOMINATES" && (
                 <>

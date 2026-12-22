@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 import { PersonalInfoContainer } from "./PersonalInfoContainer";
-import { AttributeType } from "@/models/attribute";
+import { AttributeType, type AttributeGroupKey, type ProfileSystemField } from "@/models/attribute";
 import type { Attribute } from "@/models/attribute/Attribute";
 import type { AttributeGroup } from "@/models/attribute/AttributeGroup";
 import type { User } from "@/models/user/User";
@@ -93,8 +93,30 @@ const user = (over: Partial<User>): User =>
     ...over,
   });
 
-const mockGroups = (groups: AttributeGroup[], isLoading = false) =>
-  (useAttributeGroups as jest.Mock).mockReturnValue({ data: groups, isLoading, error: null });
+const place = (fieldId: string, sortOrder: number, required = false) =>
+  partialMock<ProfileSystemField>({ fieldId, sortOrder, block: 0, required, hidden: false });
+/** Where noddo's own fields stand; a test's own group of the same key keeps its attributes and gets the places. */
+const NODDO: { name: string; systemKey: AttributeGroupKey; systemFields: ProfileSystemField[] }[] = [
+  { name: "Employment", systemKey: "EMPLOYMENT", systemFields: [
+    place("sys:email", 1, true), place("sys:hire_date", 2, true), place("sys:employment_type", 3, true), place("sys:probation_end", 4),
+    place("sys:job", 5, true), place("sys:level", 6), place("sys:department", 7), place("sys:team", 8), place("sys:manager", 9),
+    place("sys:office", 10), place("derived:work_schedule", 11),
+  ] },
+  { name: "Personal", systemKey: "PERSONAL", systemFields: [
+    place("sys:first_name", 1, true), place("sys:last_name", 2, true), place("sys:preferred_name", 3), place("sys:date_of_birth", 4),
+  ] },
+  { name: "Payroll", systemKey: "PAYROLL", systemFields: [] },
+];
+const mockGroups = (groups: AttributeGroup[], isLoading = false) => {
+  const data = [
+    ...NODDO.map((one, index) => {
+      const own = groups.find((g) => g.systemKey === one.systemKey);
+      return own ? { ...own, systemFields: one.systemFields } : group([], { id: one.systemKey, sortOrder: index - 10, ...one });
+    }),
+    ...groups.filter((g) => !NODDO.some((one) => one.systemKey === g.systemKey)),
+  ];
+  (useAttributeGroups as jest.Mock).mockReturnValue({ data, isLoading, error: null });
+};
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -234,7 +256,7 @@ describe("PersonalInfoContainer — the sections", () => {
   const field = (over: Partial<FieldDTO>): FieldDTO =>
     partialMock<FieldDTO>({ isSystem: true, type: AttributeType.TEXT, level: "READ", ...over });
 
-  it("puts noddo's sections first, in their order, and the company's own after them — in the contents too", () => {
+  it("lists the sections in the company's order and under its names — in the contents too", () => {
     (useUserFields as jest.Mock).mockReturnValue({
       data: [
         field({ id: "sys:first_name", label: "First name", group: "Account" }),
@@ -243,7 +265,7 @@ describe("PersonalInfoContainer — the sections", () => {
       isLoading: false,
     });
     mockGroups([
-      group([attribute({ id: "a1", name: "Shoe size" })], { id: "g1", name: "Extras", sortOrder: 0 }),
+      group([attribute({ id: "a1", name: "Shoe size" })], { id: "g1", name: "Extras", sortOrder: -20 }),
       group([attribute({ id: "a2", name: "IBAN", systemKey: "IBAN" })], { id: "g2", name: "Bankverbindung", systemKey: "BANK_DETAILS", sortOrder: 1 }),
     ]);
     render(
@@ -258,13 +280,13 @@ describe("PersonalInfoContainer — the sections", () => {
     const sectionIds = Array.from(document.querySelectorAll("section[data-group-id]")).map((el) =>
       el.getAttribute("data-group-id")
     );
-    expect(sectionIds).toEqual(["section:employment", "section:personal", "section:bank", "g1"]);
+    expect(sectionIds).toEqual(["g1", "section:employment", "section:personal", "section:bank"]);
     const contents = screen.getByRole("navigation", { name: "Sections" });
     expect(Array.from(contents.querySelectorAll("button")).map((b) => b.textContent)).toEqual([
+      "Extras",
       "Employment",
       "Personal",
-      "Bank details",
-      "Extras",
+      "Bankverbindung",
     ]);
   });
 

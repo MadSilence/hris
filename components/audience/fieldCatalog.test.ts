@@ -98,7 +98,7 @@ describe("operatorsForField", () => {
       operatorsForField(
         reference({ id: "sys:team", valueSource: "teams", cardinality: "MANY" }),
       ),
-    ).toEqual(["eq", "in", "has_any", "not_has_any", "in_subtree", "is_empty", "is_not_empty"]);
+    ).toEqual(["eq", "in", "has_any", "not_has_any", "is_empty", "is_not_empty"]);
   });
 
   it("offers including sub-units on the units that nest, and only there", () => {

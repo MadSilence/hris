@@ -1,0 +1,156 @@
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ActionStatus } from "@/components/models/ActionStatus";
+import type { JobFamily, JobLevelLadder } from "@/models/job";
+import JobCatalogContainer from "./JobCatalogContainer";
+
+const mockMay = jest.fn();
+jest.mock("@/components/auth/useAccess", () => ({ useAccess: () => ({ access: {} }) }));
+jest.mock("@/models/access", () => ({ ...jest.requireActual("@/models/access"), canAccess: (asked: unknown) => mockMay(asked) }));
+const mockGet = jest.fn();
+jest.mock("@/components/clients/apiClient", () => ({ internalApiClient: { get: (path: string) => mockGet(path) } }));
+const mockCreateRole = jest.fn();
+const mockOpenLevel = jest.fn();
+const mockCreateFamily = jest.fn();
+const mockSaveLevels = jest.fn();
+jest.mock("./actions/jobCatalogActions", () => ({
+  createJobRoleAction: (input: unknown) => mockCreateRole(input),
+  openJobRoleLevelAction: (input: unknown) => mockOpenLevel(input),
+  createJobFamilyAction: (input: unknown) => mockCreateFamily(input),
+  saveJobLevelsAction: (input: unknown) => mockSaveLevels(input),
+}));
+
+const MID = { id: "l2", name: "Mid", sortOrder: 1, assignedUsersCount: 6 };
+const SENIOR = { id: "l3", name: "Senior", sortOrder: 2, assignedUsersCount: 0 };
+const engineering: JobFamily = {
+  id: "f1", name: "Engineering", description: null, archived: false, assignedUsersCount: 6,
+  jobs: [{
+    id: "b2", name: "Backend Engineer", code: null, description: null, archived: false,
+    familyId: "f1", familyName: "Engineering", level: MID, assignedUsersCount: 6,
+  }],
+};
+
+const show = (families: JobFamily[], ladder: JobLevelLadder) => {
+  mockGet.mockImplementation((path: string) => Promise.resolve(path === "/job-family" ? families : ladder));
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <JobCatalogContainer />
+    </QueryClientProvider>,
+  );
+};
+const ok = (data?: unknown) => ({ status: ActionStatus.SUCCESS, data });
+const enter = (field: HTMLElement, text: string) => {
+  fireEvent.change(field, { target: { value: text } });
+  fireEvent.keyDown(field, { key: "Enter" });
+};
+
+describe("the job catalog", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockMay.mockReturnValue(true);
+  });
+
+  it("says how many people are on each open level and opens another with its dot", async () => {
+    mockOpenLevel.mockResolvedValue(ok({ id: "b2" }));
+    show([engineering], { levels: [MID, SENIOR], unused: false });
+
+    const row = (await screen.findByRole("link", { name: "Backend Engineer" })).closest<HTMLElement>("[role=row]")!;
+    expect(within(row).getByText("Mid: 6 people")).toBeInTheDocument();
+    fireEvent.click(within(row).getByRole("button", { name: "Open Senior for Backend Engineer" }));
+    await waitFor(() => expect(mockOpenLevel).toHaveBeenCalledWith({ id: "b2", levelId: "l3" }));
+  });
+
+  it("adds role after role from the keyboard, with the levels picked for each", async () => {
+    mockCreateRole.mockImplementation(({ name }: { name: string }) => Promise.resolve(ok({ id: name })));
+    mockOpenLevel.mockResolvedValue(ok({ id: "x" }));
+    show([engineering], { levels: [MID, SENIOR], unused: false });
+
+    fireEvent.click(await screen.findByRole("button", { name: "Add a role to Engineering" }));
+    const field = screen.getByRole("textbox", { name: "Role name" });
+    fireEvent.click(screen.getByRole("button", { name: "Open Senior for the new role" }));
+    enter(field, "Mobile Engineer");
+    enter(field, "Data Engineer");
+
+    await waitFor(() => expect(mockCreateRole).toHaveBeenCalledTimes(2));
+    expect(mockCreateRole.mock.calls.map(([input]) => input)).toEqual([
+      { familyId: "f1", name: "Mobile Engineer" },
+      { familyId: "f1", name: "Data Engineer" },
+    ]);
+    expect(mockOpenLevel).toHaveBeenCalledTimes(1);
+    expect(mockOpenLevel).toHaveBeenCalledWith({ id: "Mobile Engineer", levelId: "l3" });
+  });
+
+  it("gives a refused name back to be corrected", async () => {
+    mockCreateRole.mockResolvedValue({ status: ActionStatus.ERROR, errorMessage: "This family already has it." });
+    show([engineering], { levels: [MID], unused: false });
+
+    fireEvent.click(await screen.findByRole("button", { name: "Add a role to Engineering" }));
+    enter(screen.getByRole("textbox", { name: "Role name" }), "Backend Engineer");
+    expect(await screen.findByText("This family already has it.")).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Role name" })).toHaveValue("Backend Engineer");
+  });
+
+  it("starts with the levels, and goes on to the first family", async () => {
+    mockSaveLevels.mockResolvedValue(ok({ levels: [], unused: false }));
+    show([], { levels: [], unused: false });
+
+    fireEvent.click(await screen.findByRole("button", { name: "Head" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add your own" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Level name" }), { target: { value: "Fellow" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save levels" }));
+
+    await waitFor(() => expect(mockSaveLevels).toHaveBeenCalledWith({
+      levels: ["Junior", "Mid", "Senior", "Lead", "Fellow"].map((name) => ({ name })),
+      removed: [],
+    }));
+    expect(await screen.findByRole("textbox", { name: "Family name" })).toBeInTheDocument();
+  });
+
+  it("does not ask for levels again once the company said it has none", async () => {
+    show([], { levels: [], unused: true });
+    expect(await screen.findByText("No families yet")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add levels" })).toBeInTheDocument();
+  });
+
+  it("leaves out what a reader may not do", async () => {
+    mockMay.mockImplementation(({ action }: { action: string }) => action === "VIEW");
+    show([engineering], { levels: [MID, SENIOR], unused: false });
+    await screen.findByRole("link", { name: "Backend Engineer" });
+    for (const name of [/Add family/, /Add a role/, /Edit levels/, /Open Senior/, /Actions for/, /Export/]) {
+      expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
+    }
+  });
+});
+
+describe("the levels window", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockMay.mockReturnValue(true);
+  });
+  const open = async () => {
+    show([engineering], { levels: [MID, SENIOR], unused: false });
+    fireEvent.click(await screen.findByRole("button", { name: "Edit levels" }));
+    return screen.getByRole("dialog");
+  };
+
+  it("asks before taking away a level people are on, and sends the whole ladder", async () => {
+    mockSaveLevels.mockResolvedValue(ok({ levels: [SENIOR], unused: false }));
+    const dialog = await open();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Remove Mid" }));
+    expect(screen.getByText(/6 people are on this level/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Remove level" }));
+    fireEvent.change(within(dialog).getByRole("textbox", { name: "Level name" }), { target: { value: "Expert" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(mockSaveLevels).toHaveBeenCalledWith({ levels: [{ id: "l3", name: "Expert" }], removed: ["l2"] }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("refuses two levels of one name before asking the server", async () => {
+    const dialog = await open();
+    fireEvent.change(within(dialog).getAllByRole("textbox", { name: "Level name" })[1], { target: { value: " mid " } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+    expect(within(dialog).getByText("Two levels have the same name.")).toBeInTheDocument();
+    expect(mockSaveLevels).not.toHaveBeenCalled();
+  });
+});

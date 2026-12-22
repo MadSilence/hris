@@ -1,0 +1,176 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { ArrowRight01Icon, Cancel01Icon, Search01Icon } from "@hugeicons/core-free-icons";
+import { Button } from "@/components/desact/button";
+import { Icon } from "@/components/desact/icon";
+import { NoResults } from "@/components/feedback/EmptyState";
+import { cn } from "@/lib/cn";
+import { SettingsSheet } from "./SettingsSheet";
+
+/** `width`: a share of the row, as a grid track. */
+export type SettingsColumn = { label: string; width: string; center?: boolean };
+
+const Tracks = React.createContext("");
+
+/** A list in the settings sheet: its search, its column names and its rows. */
+export const SettingsList: React.FC<{
+  find: string;
+  query: string;
+  onQuery: (query: string) => void;
+  /** At the end of the search row — the archived switch. */
+  tools?: React.ReactNode;
+  columns: SettingsColumn[];
+  /** In place of the search row: what the list is being used for right now. */
+  bar?: React.ReactNode;
+  /** Nothing matches the search: said in place of the rows. */
+  nothingFound?: boolean;
+  /** What to try next, under "Nothing called …". */
+  nothingHint?: string;
+  /** Nothing to list yet: the columns stay and this stands under them. */
+  empty?: React.ReactNode;
+  loading?: boolean;
+  /** Another view of the same list, shown in place of its search and rows. */
+  instead?: React.ReactNode;
+  /** The list's own width; a list beside a page's other tabs keeps the sheet's. */
+  wide?: boolean;
+  /** The table scrolls sideways under this width; many columns need more than the usual. */
+  minWidth?: number;
+  after?: React.ReactNode;
+  children: React.ReactNode;
+}> = ({ find, query, onQuery, tools, bar, columns, nothingFound, nothingHint, empty, loading, instead, wide = true, minWidth, after, children }) => {
+  const t = useTranslations("common");
+  return (
+    <SettingsSheet className={cn("overflow-hidden", wide && "max-w-[1100px]")}>
+      {bar ?? <div className="flex h-16 items-center gap-4 px-[34px]">
+        <Icon icon={Search01Icon} size="md" className="shrink-0 text-tertiary" />
+        <input
+          disabled={Boolean(instead)}
+          type="text"
+          value={query}
+          onChange={(event) => onQuery(event.target.value)}
+          placeholder={find}
+          aria-label={find}
+          className="min-w-0 flex-1 bg-transparent text-record text-primary outline-none placeholder:text-tertiary"
+        />
+        {tools}
+        {query && (
+          <Button type="button" variant="secondary" size="icon" aria-label={t("actions.clear")} onClick={() => onQuery("")}>
+            <Icon icon={Cancel01Icon} size="sm" />
+          </Button>
+        )}
+      </div>}
+      {instead ? (
+        <div className="border-t border-divider px-[34px] py-6">{instead}</div>
+      ) : nothingFound ? (
+        <div className="border-t border-divider py-12">
+          <NoResults title={t("emptyState.nothingCalled", { query: query.trim() })} hint={nothingHint} />
+        </div>
+      ) : (
+        <>
+          <SettingsTable label={find} columns={columns} loading={loading} minWidth={minWidth}>{empty ? null : children}</SettingsTable>
+          {empty}
+          {after}
+        </>
+      )}
+    </SettingsSheet>
+  );
+};
+
+/** The column names and the rows under them. */
+export const SettingsTable: React.FC<{
+  label: string;
+  columns: SettingsColumn[];
+  loading?: boolean;
+  minWidth?: number;
+  children: React.ReactNode;
+}> = ({ label, columns, loading, minWidth, children }) => (
+  <Tracks.Provider value={`${columns.map((column) => column.width).join(" ")} 32px`}>
+    <div role="table" aria-label={label} aria-busy={loading || undefined} className="overflow-x-auto">
+      <div role="rowgroup" style={{ minWidth }}>
+        <SettingsRow header>
+          {columns.map((column) => (
+            <span role="columnheader" key={column.label} className={cn("truncate", column.center && "text-center")}>{column.label}</span>
+          ))}
+        </SettingsRow>
+      </div>
+      <div role="rowgroup" style={{ minWidth }}>
+        {loading
+          ? [0, 1, 2].map((row) => (
+              <SettingsRow key={row}>
+                {columns.map((column) => (
+                  <SettingsCell key={column.label}>
+                    <span className="shimmer block h-[18px] w-3/5 rounded-control bg-mist" />
+                  </SettingsCell>
+                ))}
+              </SettingsRow>
+            ))
+          : children}
+      </div>
+    </div>
+  </Tracks.Provider>
+);
+
+/** The grid the rows of this table share, for a row that draws itself. */
+export const useSettingsTracks = () => React.useContext(Tracks);
+
+/** One row. With `href` the whole of it opens the page its `title` names. */
+export const SettingsRow: React.FC<{
+  header?: boolean;
+  href?: string;
+  title?: string;
+  /** Right after the title: the headquarters' house, a status. */
+  mark?: React.ReactNode;
+  /** Under the title: what it is for. */
+  about?: string;
+  /** Opens in place, where there is no page to go to. */
+  onOpen?: () => void;
+  /** In the last, narrow column in place of the arrow. */
+  end?: React.ReactNode;
+  children?: React.ReactNode;
+}> = ({ header, href, title, mark, about, onOpen, end, children }) => (
+  <div
+    role="row"
+    style={{ gridTemplateColumns: React.useContext(Tracks) }}
+    className={cn(
+      "relative grid min-w-[640px] items-center gap-x-4 border-t border-divider px-[34px]",
+      header ? "h-11 text-hint font-medium text-tertiary" : "min-h-[60px] text-body text-primary",
+      (href || onOpen) && "hover:bg-accent-subtle",
+      about && "py-3",
+    )}
+  >
+    {href && (
+      <span role="cell" className="flex min-w-0 flex-wrap items-center gap-x-2.5">
+        <Link
+          href={href}
+          className="truncate text-record font-medium text-primary no-underline outline-none after:absolute after:inset-0 focus-visible:after:shadow-focus"
+        >
+          {title}
+        </Link>
+        {mark}
+        {about && <span className="w-full truncate text-label font-normal text-secondary">{about}</span>}
+      </span>
+    )}
+    {onOpen && (
+      <span role="cell" className="min-w-0">
+        <button type="button" onClick={onOpen} className="block w-full min-w-0 text-left outline-none after:absolute after:inset-0 focus-visible:after:shadow-focus">
+          {title}
+          {mark}
+        </button>
+      </span>
+    )}
+    {children}
+    {!header && (
+      <span role="cell" className="relative flex justify-end">
+        {end ?? ((href || onOpen) && <Icon icon={ArrowRight01Icon} size="sm" className="text-tertiary" />)}
+      </span>
+    )}
+  </div>
+);
+
+/** A cell after the title. */
+export const SettingsCell: React.FC<{ quiet?: boolean; children?: React.ReactNode }> = ({ quiet, children }) => (
+  <span role="cell" className={cn("min-w-0 truncate", quiet && "text-secondary")}>{children}</span>
+);

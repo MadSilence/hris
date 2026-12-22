@@ -32,9 +32,9 @@ export const searchItemHref = (
     case "SKILL":
       return context?.skillsFieldId ? peopleBySkillHref(context.skillsFieldId, item.id) : null;
     case "DEPARTMENT":
-      return "/settings/general/departments";
+      return `/settings/general/departments/${item.id}`;
     case "TEAM":
-      return "/settings/general/teams";
+      return `/settings/general/teams/${item.id}`;
     case "OFFICE":
       return `/settings/general/offices/${item.id}`;
     case "LEGAL_ENTITY":

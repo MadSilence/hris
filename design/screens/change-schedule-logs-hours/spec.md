@@ -1,6 +1,6 @@
 # Change schedule — "{First name} logs hours"
 
-status: ready
+status: built
 answers: AT-1a, D-2
 approved by Ulia: 12–14 Dec 2026
 frames: AT1-LogsHoursOn, AT1-LogsHoursOff — drawn at 1710 × 1112
@@ -48,3 +48,8 @@ None.
 
 ## Needs from the backend
 A per-person flag "logs hours" (default on), read everywhere Attendance shows: profile tab, Home widget and catalogue, account menu, reminders, Attendance page rows, export, reports.
+
+## Built
+- **Where to see it:** Profile › Attendance › Change schedule. Code: `components/modules/attendance/schedule/ChangeScheduleDialog.tsx`.
+- **Differs from the design:** not laid over the frame yet.
+- **Images of the real screen:** none yet.

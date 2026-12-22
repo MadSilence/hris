@@ -94,7 +94,7 @@ None blocks this.
 - **Differs from the design:** the Home widget is offered to anyone with documents VIEW, in all three sizes — for the
   person it lists their own (the read is scoped), and since 2026-11-19 they are offered M only (a documents VIEW that reaches only their own record); whoever sees others' documents gets S · M · L.
 
-- **The designers' package of 2026-11-19, built 2026-11-20**, not yet seen in a browser:
+- **The designers' package of 2026-11-19:**
   - ExpiryCell 14/20 500 with icons 14 — the hourglass amber, the crossed circle red; valid grey 400; none "—" (X1).
   - "Expiring" is always in the tab's switch, with its hourglass and "0" (X2, AQ-18 asks the designers to confirm).
   - Expiry date (X04, X3): the title "Expiry date", "Valid until (optional)", "Reza and whoever manages their
@@ -125,7 +125,7 @@ item 6. Code: `components/modules/settings/modules/documentCategories` (with a t
   counts. Not walked.
 - **Differs:** the select is the product's searchable select, not a native one; the dialog is the md width (520).
 
-### Built 2026-11-30 (`FIXES_AND_FOUNDATION_PLAN.md` B11) — not walked yet
+### Built later
 - **X9, the list:** frameless, rows 56 with a hairline under each (padding 0 8, gap 16), the name 14/20 500 in a 220
   column, the rules on the same line 14/20 tertiary, ⋯ at the end; the skeleton has the same shape.
 - **X9's page frame, answered 2026-11-30 (the owner): the shared settings frame stays** — nothing to build. The

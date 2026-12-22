@@ -6,21 +6,13 @@ import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { Button } from "@/components/desact/button";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/desact/select";
+import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import type { ActivityCatalog, ActivityLogFilters } from "@/models/activityLog";
 
 const ANY = "__any__";
 
 /**
- * The filters over what a row is actually stored by. The action select is grouped by module — there are close
+ * The filters over what a row is actually stored by. The action list is grouped by module — there are close
  * to two hundred actions. Deliberately no free-text filter over the metadata, which varies by event; the search
  * matches the three names snapshotted on the row.
  */
@@ -64,79 +56,64 @@ export const LogsFilters: React.FC<{
         className="w-[9.5rem]"
       />
 
-      <Select
+      <SearchableSelect
+        aria-label={t("module")}
+        options={[
+          ...(catalog?.modules ?? []).map((module) => ({ value: module.code, label: module.label })),
+          { value: ANY, label: t("allModules"), special: true },
+        ]}
         value={value.module ?? ANY}
-        onValueChange={(next) => set({ module: next === ANY ? undefined : next, action: undefined })}
-      >
-        <SelectTrigger className="w-[11rem]">
-          <SelectValue placeholder={t("module")}/>
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={ANY}>{t("allModules")}</SelectItem>
-          {(catalog?.modules ?? []).map((module) => (
-            <SelectItem key={module.code} value={module.code}>
-              {module.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+        onChange={(next) => {
+          if (next === (value.module ?? ANY)) return;
+          set({ module: !next || next === ANY ? undefined : next, action: undefined });
+        }}
+        findLabel={t("findModule")}
+        clearable={false}
+        className="w-[11rem]"
+      />
 
-      <Select
-        value={value.action ?? ANY}
-        onValueChange={(next) => set({ action: next === ANY ? undefined : next })}
-      >
-        <SelectTrigger className="w-[15rem]">
-          <SelectValue placeholder={t("action")}/>
-        </SelectTrigger>
-        <SelectContent className="max-h-80">
-          <SelectItem value={ANY}>{t("allActions")}</SelectItem>
-          {[...actionsByModule.entries()]
+      <SearchableSelect
+        aria-label={t("action")}
+        options={[
+          ...[...actionsByModule.entries()]
             .filter(([module]) => !value.module || module === value.module)
-            .map(([module, actions]) => (
-              <SelectGroup key={module}>
-                <SelectLabel>{moduleLabel(module)}</SelectLabel>
-                {actions.map((action) => (
-                  <SelectItem key={action.code} value={action.code}>
-                    {action.label}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            ))}
-        </SelectContent>
-      </Select>
+            .flatMap(([module, actions]) => actions.map((action) => ({ value: action.code, label: action.label, group: moduleLabel(module) }))),
+          { value: ANY, label: t("allActions"), special: true },
+        ]}
+        value={value.action ?? ANY}
+        onChange={(next) => set({ action: !next || next === ANY ? undefined : next })}
+        findLabel={t("findAction")}
+        clearable={false}
+        className="w-[15rem]"
+      />
 
-      <Select
+      <SearchableSelect
+        aria-label={t("kind")}
+        options={[
+          ...(catalog?.verbs ?? []).map((verb) => ({ value: verb.code, label: verb.label })),
+          { value: ANY, label: t("anyKind"), special: true },
+        ]}
         value={value.verb ?? ANY}
-        onValueChange={(next) => set({ verb: next === ANY ? undefined : next })}
-      >
-        <SelectTrigger className="w-[11rem]">
-          <SelectValue placeholder={t("kind")}/>
-        </SelectTrigger>
-        <SelectContent className="max-h-80">
-          {/* The question the page is opened for on a bad day: every deletion, anywhere. */}
-          <SelectItem value={ANY}>{t("anyKind")}</SelectItem>
-          {(catalog?.verbs ?? []).map((verb) => (
-            <SelectItem key={verb.code} value={verb.code}>
-              {verb.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+        onChange={(next) => set({ verb: !next || next === ANY ? undefined : next })}
+        findLabel={t("findKind")}
+        clearable={false}
+        className="w-[11rem]"
+      />
 
-      <Select
+      <SearchableSelect
+        aria-label={t("doneBy")}
+        options={[
+          { value: "USER", label: t("actorUser") },
+          { value: "SYSTEM", label: t("actorSystem") },
+          { value: "INTEGRATION", label: t("actorIntegration") },
+          { value: ANY, label: t("anyone"), special: true },
+        ]}
         value={value.actorType ?? ANY}
-        onValueChange={(next) => set({ actorType: next === ANY ? undefined : next })}
-      >
-        <SelectTrigger className="w-[10rem]">
-          <SelectValue placeholder={t("doneBy")}/>
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={ANY}>{t("anyone")}</SelectItem>
-          <SelectItem value="USER">{t("actorUser")}</SelectItem>
-          <SelectItem value="SYSTEM">{t("actorSystem")}</SelectItem>
-          <SelectItem value="INTEGRATION">{t("actorIntegration")}</SelectItem>
-        </SelectContent>
-      </Select>
+        onChange={(next) => set({ actorType: !next || next === ANY ? undefined : next })}
+        findLabel={t("findDoneBy")}
+        clearable={false}
+        className="w-[11rem]"
+      />
 
       {active && (
         <Button type="button"

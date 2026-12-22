@@ -4,6 +4,7 @@ import * as React from "react";
 import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog";
 
 import { cn } from "@/lib/cn";
+import { DIALOG_PLACE, useDialogBeside } from "./beside-dialogs";
 import { buttonVariants } from "./button";
 import { dialogWidths } from "./dialog";
 
@@ -70,15 +71,22 @@ AlertDialogOverlay.displayName = AlertDialogPrimitive.Overlay.displayName;
 const AlertDialogContent = React.forwardRef<
   React.ElementRef<typeof AlertDialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content>
->(({ className, ...props }, ref) => (
+>(({ className, onEscapeKeyDown, ...props }, ref) => {
+  const beside = useDialogBeside(ref);
+  return (
   <AlertDialogPortal>
     <AlertDialogOverlay />
     <AlertDialogPrimitive.Content
-      ref={ref}
+      ref={beside.ref}
+      onEscapeKeyDown={(event) => {
+        beside.keepOpenOnEscape(event);
+        if (!event.defaultPrevented) onEscapeKeyDown?.(event);
+      }}
       data-slot="alert-dialog-content"
       data-motion="dialog"
       className={cn(
-        "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4",
+        DIALOG_PLACE,
+        "z-50 grid gap-4",
         "rounded-panel bg-overlay p-6 text-primary shadow-dialog",
         dialogWidths.sm,
         className,
@@ -86,7 +94,8 @@ const AlertDialogContent = React.forwardRef<
       {...props}
     />
   </AlertDialogPortal>
-));
+  );
+});
 AlertDialogContent.displayName = AlertDialogPrimitive.Content.displayName;
 
 function AlertDialogHeader({ className, ...props }: React.ComponentProps<"div">) {

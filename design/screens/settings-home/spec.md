@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: settings-home
 owner: Ulia
 updated: 2026-12-22
@@ -80,4 +80,6 @@ The sidebar in these frames is a stand-in: build with the product's real sidebar
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
+Not laid over the frames yet. Differences from the frames:
+- *Overtime* is shown as *Soon*: it has no page. *Who can post* is left out: posting is set in roles.
+- Approvals, Notifications and Support left the menu: they were pages with nothing on them.

@@ -23,7 +23,6 @@ import {
 } from "@/components/desact/select";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { SearchBox } from "@/components/ui/SearchBox";
-import { useCanAccess } from "@/components/auth";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { showUndoToast } from "@/lib/feedback/undoToast";
 import { showError } from "@/lib/errors/errorToast";
@@ -245,7 +244,6 @@ export const PagesContainer: React.FC = () => {
   const invalidate = useInvalidateHub();
   // A hub with no section asks for one first, as the tree's own new section row.
   const newPage = useNewPage(() => void newSection());
-  const canManage = useCanAccess("HUB.CONTENT", "MANAGE");
   const [sections, setSections] = React.useState<TreeSection[]>([]);
   const [query, setQuery] = React.useState("");
   const [renamingId, setRenamingId] = React.useState<string | null>(null);
@@ -315,7 +313,6 @@ export const PagesContainer: React.FC = () => {
   };
 
   const handlers: PageTreeHandlers = {
-    canManage,
     onSectionMove: (move) => {
       const before = sections;
       setSections(move.sections);

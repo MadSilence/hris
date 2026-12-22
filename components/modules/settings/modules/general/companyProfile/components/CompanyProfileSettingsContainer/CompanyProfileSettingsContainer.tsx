@@ -1,60 +1,72 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useAccess } from "@/components/auth/useAccess";
 import { CompanyProfileSettingsComponent } from "@/components/modules/settings/modules/general/companyProfile/components/CompanyProfileSettingsComponent";
-import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import {
   useCompanySettings,
-  useUpdateCompany,
-  useUpdateCompanySettings,
+  useUpdateCompanyGeneral,
 } from "@/components/modules/settings/modules/general/companyProfile/hooks/useCompanySettings";
-import type { UpdateCompanyRequest, UpdateCompanySettingsRequest } from "@/api/modules/company/dto/CompanyDTO";
+import { useHolidayCalendarBinding } from "@/components/modules/settings/modules/time/publicHolidays/hooks/useHolidayCalendarBinding";
+import { usePublicHolidayCalendars } from "@/components/modules/settings/modules/time/publicHolidays/hooks/usePublicHolidayCalendars";
+import { SettingsLoadError, SettingsPage, SettingsSheetSkeleton } from "@/components/modules/settings/shared/SettingsSheet";
+import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
+import type { UpdateCompanyGeneralRequest } from "@/api/modules/company/dto/CompanyDTO";
+import { canAccess } from "@/models/access";
 
 export default function CompanyProfileSettingsContainer() {
+  const t = useTranslations("settings");
+  const { access } = useAccess();
   const { company, isLoading: companyLoading, refreshCompany } = useCompanyData();
-  const { data: settings, isLoading: settingsLoading } = useCompanySettings();
-
-  const updateCompany = useUpdateCompany();
-  const updateSettings = useUpdateCompanySettings();
+  const settings = useCompanySettings();
+  const seesCalendars = canAccess({ access, resource: "ORG.PUBLIC_HOLIDAY_CALENDAR", action: "VIEW" });
+  const binding = useHolidayCalendarBinding("COMPANY_DEFAULT", null, seesCalendars);
+  const calendars = usePublicHolidayCalendars({ enabled: seesCalendars });
+  const update = useUpdateCompanyGeneral();
   const router = useRouter();
 
-  const isLoading = companyLoading || settingsLoading;
-
-  if (isLoading || !company || !settings) {
+  const failed = [settings, binding, calendars].find((query) => query.isError);
+  if (failed) {
     return (
-      <div className="grid h-(--page-fill-height) grid-cols-2 gap-16">
-        {[...Array(2)].map((_, i) => (
-          <div key={i} className="h-full shimmer rounded-popover bg-subtle"/>
-        ))}
-      </div>
+      <SettingsLoadError
+        error={failed.error}
+        onRetry={() => {
+          for (const query of [settings, binding, calendars]) if (query.isError) void query.refetch();
+        }}
+      />
     );
   }
 
-  // Both hand back what was saved, so the form holds the version the save produced for its next save.
-  const handleSaveProfile = async (body: UpdateCompanyRequest) => {
-    const saved = await updateCompany.mutateAsync(body);
-    await refreshCompany();
-    return saved;
-  };
+  const waiting = companyLoading || !company || !settings.data || (seesCalendars && (!binding.data || !calendars.data));
+  if (waiting) {
+    return (
+      <SettingsPage title={t("company.title")}>
+        <SettingsSheetSkeleton sections={[3, 4, 1]} />
+      </SettingsPage>
+    );
+  }
 
-  const handleSaveSettings = async (body: UpdateCompanySettingsRequest) => {
-    const saved = await updateSettings.mutateAsync(body);
-    // The language is decided on the server for the whole page (i18n/resolveLocale): a new one needs the
-    // server components and the catalogue rendered again, which a client-side cache update cannot do.
-    if (body.language && body.language !== settings.language) router.refresh();
+  const save = async (body: UpdateCompanyGeneralRequest) => {
+    const saved = await update.mutateAsync(body);
+    await refreshCompany();
+    // The language is decided on the server for the whole page: a new one needs the server components and the
+    // catalogue rendered again, which a client-side cache update cannot do.
+    if (body.settings?.language && body.settings.language !== settings.data.language) router.refresh();
     return saved;
   };
 
   return (
     <CompanyProfileSettingsComponent
       company={company}
-      settings={settings}
-      onSaveProfile={handleSaveProfile}
-      onSaveSettings={handleSaveSettings}
-      savingProfile={updateCompany.isPending}
-      savingSettings={updateSettings.isPending}
-      profileError={updateCompany.error instanceof Error ? updateCompany.error.message : null}
-      settingsError={updateSettings.error instanceof Error ? updateSettings.error.message : null}
+      settings={settings.data}
+      calendars={seesCalendars ? (calendars.data ?? []) : null}
+      defaultCalendar={binding.data ? { id: binding.data.calendarId, name: binding.data.calendarName } : null}
+      canEdit={canAccess({ access, resource: "SETTINGS.GENERAL", action: "EDIT" })}
+      canEditCalendar={canAccess({ access, resource: "ORG.PUBLIC_HOLIDAY_CALENDAR", action: "EDIT" })}
+      onSave={save}
+      saving={update.isPending}
+      error={update.error instanceof Error ? update.error.message : null}
     />
   );
 }

@@ -22,6 +22,7 @@ const post: ManagePostRow = {
   publishedAt: "2026-12-02T10:00:00Z",
   createdAt: "2026-12-02T10:00:00Z",
   pinned: false,
+  canChange: true,
 };
 
 // The confirmation renders inside the row, and React carries a click out of a portal to the row: answering it must

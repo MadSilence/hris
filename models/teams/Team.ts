@@ -1,3 +1,4 @@
+import type { TeamLead } from "./TeamLead";
 import type { TeamStatus } from "./TeamStatus";
 
 export interface Team {
@@ -5,9 +6,10 @@ export interface Team {
   name: string;
   description: string | null;
   code: string | null;
-  parentId: string | null;
   status: TeamStatus;
   leadId: string | null;
+  /** Null while nobody leads it. */
+  lead: TeamLead | null;
   memberCount: number;
   archivedAt: string | null;
   /** The row version the edit dialog sends back, so a save over someone else's change is refused. */

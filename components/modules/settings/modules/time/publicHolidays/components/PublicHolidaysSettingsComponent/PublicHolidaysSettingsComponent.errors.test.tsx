@@ -14,9 +14,6 @@ jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }) }))
 jest.mock("@/components/modules/settings/modules/time/publicHolidays/components/modals/ChoosePublicHolidayTemplateModal", () => ({
   ChoosePublicHolidayTemplateModal: () => null,
 }));
-jest.mock("@/components/modules/settings/modules/time/publicHolidays/components/HolidayCalendarBinding", () => ({
-  HolidayCalendarBindingSection: () => null,
-}));
 jest.mock("@/components/modules/settings/modules/time/publicHolidays/hooks/useCanDeletePublicHolidayCalendars", () => ({
   useCanDeletePublicHolidayCalendars: () => true,
 }));

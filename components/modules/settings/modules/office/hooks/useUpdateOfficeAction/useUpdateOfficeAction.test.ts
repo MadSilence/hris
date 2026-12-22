@@ -6,8 +6,10 @@ import { updateOfficeAction } from "@/components/modules/settings/modules/office
 import { useInvalidateOfficeQuery } from "@/components/modules/settings/modules/office/hooks/useOffice";
 import { useUpdateOfficeAction } from "./useUpdateOfficeAction";
 
+const invalidateQueries = jest.fn();
 jest.mock("@tanstack/react-query", () => ({
   useMutation: jest.fn(),
+  useQueryClient: () => ({ invalidateQueries }),
 }));
 
 jest.mock(
@@ -33,11 +35,9 @@ describe("useUpdateOfficeAction", () => {
     const mockPayload: UpdateOfficeActionInput = {
       id: "office-123",
       name: "Berlin HQ Updated",
-      description: "",
       email: "",
       phone: "",
-      isSystem: false,
-      country: "Germany",
+      country: "DE",
       city: "Berlin",
       street: "Teststrasse",
       building: "5",
@@ -69,7 +69,8 @@ describe("useUpdateOfficeAction", () => {
 
     expect(updateOfficeAction).toHaveBeenCalledWith(mockPayload);
 
-    capturedOpts.onSuccess?.();
+    capturedOpts.onSuccess?.({ status: "SUCCESS" }, mockPayload);
+    expect(invalidateQueries).not.toHaveBeenCalled();
 
     expect(mockRevalidate).toHaveBeenCalled();
   });

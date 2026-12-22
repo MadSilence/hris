@@ -54,4 +54,4 @@ The endpoint returns everyone (paged for the scroll), not the first 50.
 ## Built
 - **Where to see it:** any opened report › a number in its table. Code: `components/modules/reports/window/ReportPeopleView.tsx`; the server's drill-down (`ReportService.drilldown`) returns every id.
 - **Differs from the design:** the list is in the order the server pages it — by last name, then first name — not A–Z by first name: sorting on the screen would move rows the reader has already scrolled past each time the next page of 100 arrives. Two grey skeleton rows stand at the end while the next page loads.
-- **Images of the real screen:** not yet — owed with the first live run.
+- **Images of the real screen:** none yet.

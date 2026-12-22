@@ -141,7 +141,7 @@ export type UpdateUserPayload = {
   preferredName?: string;
   /** SHE / HE / THEY; an empty string clears it ("not said"). */
   pronouns?: string;
-  /** WOMAN / MAN; an empty string clears it ("not stated"). */
+  /** A code of `GENDERS`; an empty string clears it ("not stated"). */
   gender?: string;
   /** The last day of a fixed-term contract; emptied by naming it in `clear`. */
   contractEnd?: string;
@@ -150,7 +150,7 @@ export type UpdateUserPayload = {
 };
 
 /** The values `PATCH /users/{id}` can empty — by name, because a null value means "leave it alone". */
-export type PatchUserClearable = "managerId" | "jobId" | "officeId" | "legalEntityId" | "contractEnd";
+export type PatchUserClearable = "managerId" | "jobId" | "officeId" | "legalEntityId" | "contractEnd" | "probationEnd" | "dateOfBirth";
 
 /**
  * `PATCH /users/{id}` — everything the profile edits, in one request and one transaction. Omitted means

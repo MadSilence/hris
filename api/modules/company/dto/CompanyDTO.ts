@@ -36,9 +36,18 @@ export type CompanySettingsDTO = {
   version?: number;
 };
 
+/** The Company page's one save; a part left out stays as it is. */
+export type UpdateCompanyGeneralRequest = {
+  company?: UpdateCompanyRequest;
+  settings?: UpdateCompanySettingsRequest;
+  /** Needs the right to change calendars. `null` inside: the company has no default calendar. */
+  holidayCalendar?: { calendarId: string | null };
+};
+
+export type CompanyGeneralDTO = { company: CompanyDTO; settings: CompanySettingsDTO };
+
 export type UpdateCompanyRequest = {
   name: string;
-  description: string | null;
   website: string | null;
   /** The version the form was opened with; a stale one is refused with E00409. */
   version?: number;

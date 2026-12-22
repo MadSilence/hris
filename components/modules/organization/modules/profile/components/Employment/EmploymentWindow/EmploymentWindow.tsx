@@ -8,15 +8,6 @@ import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogTitle } f
 import { Button } from "@/components/desact/button";
 import { Label } from "@/components/desact/label";
 import { FieldError } from "@/components/desact/field-error";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectSeparator,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/desact/select";
 import { FormError } from "@/components/feedback/FormError";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { RequiredMark } from "@/components/ui/RequiredLabel";
@@ -259,29 +250,22 @@ export const EmploymentWindow: React.FC<{
               </Field>
               {mode !== "rehire" && (
                 <Field id={f("reason")} label={t("profile.employment.fields.reason")} error={fieldErrors.reason}>
-                  <Select
-                    value={values.reason ?? ""}
-                    onValueChange={(v) => set("reason")(v as PickableEmploymentReason)}
+                  <SearchableSelect
+                    id={f("reason")}
+                    options={EMPLOYMENT_REASON_GROUPS.flatMap((group, index) =>
+                      group.map((reason, at) => ({
+                        value: reason,
+                        label: t(`profile.employment.reasons.${reason}`),
+                        dividerBefore: index > 0 && at === 0,
+                      })),
+                    )}
+                    value={values.reason ?? null}
+                    onChange={(v) => v && set("reason")(v as PickableEmploymentReason)}
+                    placeholder={tCommon("values.notSet")}
+                    findLabel={t("profile.employment.findReason")}
+                    clearable={false}
                     disabled={busy}
-                  >
-                    <SelectTrigger id={f("reason")} className="w-full">
-                      <SelectValue placeholder={tCommon("values.notSet")}/>
-                    </SelectTrigger>
-                    <SelectContent>
-                      {EMPLOYMENT_REASON_GROUPS.map((group, index) => (
-                        <React.Fragment key={group[0]}>
-                          {index > 0 && <SelectSeparator/>}
-                          <SelectGroup>
-                            {group.map((reason) => (
-                              <SelectItem key={reason} value={reason} className="h-9">
-                                {t(`profile.employment.reasons.${reason}`)}
-                              </SelectItem>
-                            ))}
-                          </SelectGroup>
-                        </React.Fragment>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  />
                 </Field>
               )}
             </div>

@@ -93,12 +93,15 @@
     "endLabel": "Label (optional)"
   },
   "field": {
+    "find": "Find a field",
     "savesTo": "Saves the answer to",
     "pick": "Pick a field",
     "hint": "The answer fills in this field on the person’s profile. The options come from the field.",
     "none": "No profile field can be filled in by a form yet."
   },
   "condition": {
+    "findQuestion": "Find a question",
+    "findAnswer": "Find an answer",
     "showOnlyIf": "Show only if",
     "is": "is",
     "pickQuestion": "Pick a question",

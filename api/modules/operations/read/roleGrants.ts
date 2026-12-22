@@ -48,6 +48,10 @@ export const rolesGranting = async (roles: Role[], subject: AccessSubject) => {
   return graded.filter((g) => g.grants.length > 0);
 };
 
+/** Added to every operation that answers with rights: the page shows levels in words, never the codes. */
+export const LEVEL_WORDS =
+  " Say a level the way Roles and access shows it: VIEW is Sees; EDIT is Changes (Writes for notes, news and the handbook, Requests for time off, Logs time for attendance, Starts for processes, Runs for reviews, Sends for forms, Creates for reports); MANAGE is Manages. Of documents, notes, forms, reviews, processes, reports, news and handbook pages, EDIT changes only what the person made themselves and MANAGE anybody's.";
+
 /** Scopes, read aloud: the model says "everybody below them", not ALL_REPORTS. */
 const SCOPE_WORDS: Record<AccessScope, string> = {
   SELF: "their own record",
@@ -57,7 +61,6 @@ const SCOPE_WORDS: Record<AccessScope, string> = {
   MY_DEPARTMENT: "their department",
   MY_DEPARTMENT_SUBTREE: "their department and those under it",
   MY_TEAM: "their team",
-  MY_TEAM_SUBTREE: "their team and those under it",
   MY_OFFICE: "their office",
   MY_LEGAL_ENTITY: "their legal entity",
   CUSTOM: "the people its conditions name",

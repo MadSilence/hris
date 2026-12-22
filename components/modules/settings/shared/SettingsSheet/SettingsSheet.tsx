@@ -1,0 +1,177 @@
+"use client";
+
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import { Button } from "@/components/desact/button";
+import { FieldError } from "@/components/desact/field-error";
+import { Icon, type IconSvgElement } from "@/components/desact/icon";
+import SettingsTrail, { type SettingsTrailStep } from "@/components/layout/SettingsTrail";
+import { RequiredMark } from "@/components/ui/RequiredLabel";
+import { cn } from "@/lib/cn";
+
+/** A settings page: the trail in the corner, the title in the company colour, and the page's sheet centred under it. */
+export const SettingsPage: React.FC<{
+  title: string;
+  steps?: SettingsTrailStep[];
+  /** Before the title: what sets this one apart — the headquarters' house. */
+  mark?: React.ReactNode;
+  /** Beside the title's line, on the right: the page's create button. */
+  action?: React.ReactNode;
+  /** Under the title, `SettingsTabs`. */
+  tabs?: React.ReactNode;
+  children: React.ReactNode;
+}> = ({ title, steps, mark, action, tabs, children }) => (
+  <div className="flex min-h-(--page-fill-height) flex-col">
+    {/* The trail sits 4 px above the page's margin line, the title 20 under it. */}
+    <SettingsTrail steps={steps} current={title} className="-mt-1" />
+    <div className="mt-5 grid min-h-12 grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-4">
+      <div className="col-start-2 flex min-w-0 items-center gap-3 text-accent-text">
+        {mark}
+        <h1 className="min-w-0 truncate text-settings-title">{title}</h1>
+      </div>
+      {action && <div className="flex items-center justify-end gap-2">{action}</div>}
+    </div>
+    {tabs && <div className="mt-4 flex justify-center">{tabs}</div>}
+    <div className={cn("flex flex-1 flex-col", tabs ? "mt-5" : "mt-7")}>{children}</div>
+  </div>
+);
+
+/** The page's one white card. */
+export const SettingsSheet: React.FC<React.ComponentProps<"div">> = ({ className, ...props }) => (
+  <div
+    {...props}
+    className={cn("mx-auto w-full max-w-[920px] rounded-(--radius-report) border border-divider bg-card shadow-raised", className)}
+  />
+);
+
+/** A part of the sheet: its icon and name on the left, its fields on the right. */
+export const SettingsSection: React.FC<{ icon: IconSvgElement; title: string; children: React.ReactNode }> = ({
+  icon,
+  title,
+  children,
+}) => {
+  const id = React.useId();
+  return (
+    <section
+      aria-labelledby={id}
+      className="grid gap-x-12 gap-y-6 border-t border-divider px-[34px] py-8 first:border-t-0 @min-[860px]/page:grid-cols-[260px_minmax(0,520px)]"
+    >
+      <div className="flex h-10 items-center gap-3">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-pill bg-accent-subtle text-accent-text">
+          <Icon icon={icon} size="md" />
+        </span>
+        <h2 id={id} className="text-section-title text-primary">{title}</h2>
+      </div>
+      <div className="flex min-w-0 flex-col gap-4">{children}</div>
+    </section>
+  );
+};
+
+/** A part of the sheet that is a table: its icon and name above, the rows across the whole sheet. */
+export const SettingsTableSection: React.FC<{
+  icon: IconSvgElement;
+  title: string;
+  action?: React.ReactNode;
+  children: React.ReactNode;
+}> = ({ icon, title, action, children }) => {
+  const id = React.useId();
+  return (
+    <section aria-labelledby={id} className="border-t border-divider pt-7">
+      <div className="flex min-h-10 items-center justify-between gap-4 px-[34px] pb-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-pill bg-accent-subtle text-accent-text">
+            <Icon icon={icon} size="md" />
+          </span>
+          <h2 id={id} className="text-section-title text-primary">{title}</h2>
+        </div>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+};
+
+/** One field of a section: label, control, then the error or the hint. */
+export const SettingsField: React.FC<{
+  label: string;
+  htmlFor?: string;
+  labelId?: string;
+  hint?: React.ReactNode;
+  error?: string | null;
+  required?: boolean;
+  children: React.ReactNode;
+}> = ({ label, htmlFor, labelId, hint, error, required, children }) => (
+  <div className="flex min-w-0 flex-col gap-2">
+    <label htmlFor={htmlFor} id={labelId} className="text-label text-primary">
+      {label}
+      {required && <RequiredMark />}
+    </label>
+    {children}
+    {error ? <FieldError>{error}</FieldError> : hint ? <p className="text-hint text-tertiary">{hint}</p> : null}
+  </div>
+);
+
+/** A field somebody may read and not change: its name and its value. */
+export const SettingsValue: React.FC<{ label: string; value?: React.ReactNode }> = ({ label, value }) => {
+  const t = useTranslations("common");
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      <span className="text-label font-normal text-tertiary">{label}</span>
+      <span className={cn("text-record", value ? "text-primary" : "text-tertiary")}>{value || t("values.notAdded")}</span>
+    </div>
+  );
+};
+
+/** The sheet while its settings are on the way. `sections`: how many fields each has. */
+export const SettingsSheetSkeleton: React.FC<{ sections: number[] }> = ({ sections }) => {
+  const t = useTranslations("common");
+  return (
+    <SettingsSheet role="status" aria-label={t("states.loadingShort")}>
+      {sections.map((fields, section) => (
+        <div
+          key={section}
+          className="grid gap-x-12 gap-y-6 border-t border-divider px-[34px] py-8 first:border-t-0 @min-[860px]/page:grid-cols-[260px_minmax(0,520px)]"
+        >
+          <div className="flex h-10 items-center gap-3">
+            <span className="shimmer size-10 rounded-pill bg-mist" />
+            <span className="shimmer h-[18px] w-36 rounded-control bg-mist" />
+          </div>
+          <div className="flex flex-col gap-4">
+            {Array.from({ length: fields }, (_, field) => (
+              <div key={field} className="flex flex-col gap-2">
+                <span className="shimmer h-[18px] w-28 rounded-control bg-mist" />
+                <span className="shimmer h-9 w-full rounded-control bg-mist" />
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </SettingsSheet>
+  );
+};
+
+/** The foot of the sheet: what is saved, and Save. Always there, since a settings page never saves by itself. */
+export const SettingsSaveRow: React.FC<{
+  dirty: boolean;
+  saving: boolean;
+  /** What the server refused, in the place of the status line. */
+  error?: string | null;
+  onSave: () => void;
+}> = ({ dirty, saving, error, onSave }) => {
+  const t = useTranslations("settings");
+  const tCommon = useTranslations("common");
+  return (
+    <div className="flex min-h-[73px] items-center justify-between gap-4 border-t border-divider px-[34px] py-[18px]">
+      {error && !saving ? (
+        <FieldError className="mt-0 min-w-0">{error}</FieldError>
+      ) : (
+        <p role="status" className="min-w-0 text-label font-normal text-tertiary">
+          {saving ? null : dirty ? t("saveRow.unsaved") : t("saveRow.saved")}
+        </p>
+      )}
+      <Button type="button" onClick={onSave} loading={saving}>
+        {tCommon("actions.save")}
+      </Button>
+    </div>
+  );
+};

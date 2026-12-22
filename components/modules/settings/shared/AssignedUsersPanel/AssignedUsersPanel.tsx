@@ -163,7 +163,7 @@ export default function AssignedUsersPanel({
   // Nothing is shown disabled: with no way to assign there is no button, and on an archived record it says why when
   // pressed.
   const assignButton = assign ? (
-    <Button glyph="add" type="button"
+    <Button type="button"
 
       onClick={() => (isArchived ? explain(t("shared.assignedPanel.archived")) : setAssignOpen(true))}
     >
@@ -253,8 +253,9 @@ export default function AssignedUsersPanel({
               : (empty?.description ?? t("shared.assignedPanel.emptyDescription"))}
             /* An archived record takes no new people, so the block is a panel rather than a
                button — a control that cannot work is not offered. */
-            onCreate={assign && !isArchived ? () => setAssignOpen(true) : undefined}
-            createLabel={t("shared.assignedPanel.assignPeople")}
+            action={assign && !isArchived ? (
+              <Button type="button" onClick={() => setAssignOpen(true)}>{t("shared.assignedPanel.assignPeople")}</Button>
+            ) : undefined}
             className={emptyClass}
           />
         </div>

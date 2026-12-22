@@ -1,6 +1,6 @@
 # Salary — several scheduled changes
 
-status: building
+status: built
 answers: C-1
 approved by Ulia: 12–14 Dec 2026
 frames: C1-TwoScheduled, C1-TwoScheduledMenu — drawn at 1710 × 1112

@@ -1,0 +1,476 @@
+# Words — Settings › Public holidays — Who gets what
+
+Every string in the frames, as drawn (the sidebar left out). Sample names, dates and numbers are example data.
+
+## 2-WhoGetsWhat
+
+- Settings
+- Public holidays
+- Add calendar
+- Calendars
+- Who gets what
+- The same for everyone
+- One calendar for the whole company: a country’s or your own.
+- By office
+- Everyone gets the calendar of their office.
+- By country
+- Everyone gets the calendar of the country they live in.
+- Custom mix
+- Mix offices, teams, countries and your own calendars, line by line.
+- New people get their calendar the same way.
+- Offices
+- Tallinn office
+- 15 people
+- Estonia
+- Vilnius office
+- 31 people
+- Lithuania
+- Warsaw office
+- 12 people
+- Poland
+- People without an office
+- 2 people
+- Company’s calendar
+- Picked by hand
+- AB
+- Anna Bell
+- Germany · Bavaria
+- JK
+- James Kim
+- Georgia
+- LB
+- Lukas Becker
+- PW
+- Peter Wolf
+- Add a person
+- For those who need a different calendar. It stays until someone changes it.
+- All changes are saved.
+- Save
+
+## 2a-ByCountry
+
+- Settings
+- Public holidays
+- Add calendar
+- Calendars
+- Who gets what
+- The same for everyone
+- One calendar for the whole company: a country’s or your own.
+- By office
+- Everyone gets the calendar of their office.
+- By country
+- Everyone gets the calendar of the country they live in.
+- Custom mix
+- Mix offices, teams, countries and your own calendars, line by line.
+- New people get their calendar the same way.
+- Countries
+- Denmark
+- 1 person
+- Estonia
+- 13 people
+- Finland
+- Georgia
+- 5 people
+- Ireland
+- Latvia
+- 2 people
+- Lithuania
+- 23 people
+- Lithuania · Acme
+- Poland
+- 11 people
+- No home address yet
+- 3 people
+- Ask them
+- noddo takes the country from the home address and adds its calendar. New people are asked for the address when they join.
+- Picked by hand
+- AB
+- Anna Bell
+- Germany · Bavaria
+
+## 2b-SameForAll
+
+- Settings
+- Public holidays
+- Add calendar
+- Calendars
+- Who gets what
+- The same for everyone
+- One calendar for the whole company: a country’s or your own.
+- By office
+- Everyone gets the calendar of their office.
+- By country
+- Everyone gets the calendar of the country they live in.
+- Custom mix
+- Mix offices, teams, countries and your own calendars, line by line.
+- New people get their calendar the same way.
+- Everyone
+- All people
+- 60 people
+- Lithuania · Acme
+- Your own calendar or any country’s.
+- Picked by hand
+- AB
+- Anna Bell
+- Germany · Bavaria
+- JK
+- James Kim
+- Georgia
+- LB
+- Lukas Becker
+- PW
+- Peter Wolf
+- Add a person
+- For those who need a different calendar. It stays until someone changes it.
+- All changes are saved.
+- Save
+
+## 2c-Switch
+
+- Settings
+- Public holidays
+- Add calendar
+- Calendars
+- Who gets what
+- The same for everyone
+- One calendar for the whole company: a country’s or your own.
+- By office
+- Everyone gets the calendar of their office.
+- By country
+- Everyone gets the calendar of the country they live in.
+- Custom mix
+- Mix offices, teams, countries and your own calendars, line by line.
+- New people get their calendar the same way.
+- Offices
+- Tallinn office
+- 15 people
+- Estonia
+- Vilnius office
+- 31 people
+- Lithuania
+- Warsaw office
+- 12 people
+- Poland
+- People without an office
+- 2 people
+- Company’s calendar
+- Picked by hand
+- AB
+- Anna Bell
+- Germany · Bavaria
+- JK
+- James Kim
+- Georgia
+- LB
+- Lukas Becker
+- PW
+- Peter Wolf
+- Add a person
+- For those who need a different calendar. It stays until someone changes it.
+- All changes are saved.
+- Save
+- Switch to By country?
+- get another calendar from today
+- 10 people
+- are added: Denmark, Finland, Ireland, Latvia
+- 4 calendars
+- picked by hand keep theirs
+- 4 people
+- have no home address yet and get Lithuania
+- 3 people
+- Cancel
+- Switch
+
+## 2d-NoOffice
+
+- Settings
+- Public holidays
+- Add calendar
+- Calendars
+- Who gets what
+- The same for everyone
+- One calendar for the whole company: a country’s or your own.
+- By office
+- Everyone gets the calendar of their office.
+- By country
+- Everyone gets the calendar of the country they live in.
+- Custom mix
+- Mix offices, teams, countries and your own calendars, line by line.
+- New people get their calendar the same way.
+- Your mix
+- Support team
+- 4 people
+- United States
+- Contractors
+- 3 people
+- No public holidays
+- Tallinn office
+- 14 people
+- Estonia
+- Vilnius office
+- 28 people
+- Lithuania · Acme
+- Warsaw office
+- 9 people
+- Country they live in
+- Add a line
+- Everyone else
+- 2 people
+- Someone who fits two lines gets the upper one. Drag a line to change the order.
+- Picked by hand
+- AB
+- Anna Bell
+- Germany · Bavaria
+- JK
+- James Kim
+- Georgia
+- LB
+- Lukas Becker
+- PW
+- Peter Wolf
+
+## 2d-2-MixAdd
+
+- Settings
+- Public holidays
+- Add calendar
+- Calendars
+- Who gets what
+- The same for everyone
+- One calendar for the whole company: a country’s or your own.
+- By office
+- Everyone gets the calendar of their office.
+- By country
+- Everyone gets the calendar of the country they live in.
+- Custom mix
+- Mix offices, teams, countries and your own calendars, line by line.
+- New people get their calendar the same way.
+- Your mix
+- Support team
+- 4 people
+- United States
+- Contractors
+- 3 people
+- No public holidays
+- Tallinn office
+- 14 people
+- Estonia
+- Vilnius office
+- 28 people
+- Lithuania · Acme
+- Warsaw office
+- 9 people
+- Country they live in
+- Add a line
+- Office
+- Team
+- Country
+- Employment type
+- Everyone else
+- 2 people
+- Someone who fits two lines gets the upper one. Drag a line to change the order.
+- Picked by hand
+- AB
+- Anna Bell
+- Germany · Bavaria
+- JK
+- James Kim
+- Georgia
+- LB
+- Lukas Becker
+- PW
+- Peter Wolf
+
+## 2e-Region
+
+- Settings
+- Public holidays
+- Add calendar
+- Calendars
+- Who gets what
+- The same for everyone
+- One calendar for the whole company: a country’s or your own.
+- By office
+- Everyone gets the calendar of their office.
+- By country
+- Everyone gets the calendar of the country they live in.
+- Custom mix
+- Mix offices, teams, countries and your own calendars, line by line.
+- New people get their calendar the same way.
+- Countries
+- Denmark
+- 1 person
+- Estonia
+- 13 people
+- Finland
+- Georgia
+- 5 people
+- Germany
+- Pick a region
+- Holidays there depend on the region
+- Ireland
+- Latvia
+- 2 people
+- Lithuania
+- 23 people
+- Lithuania · Acme
+- Poland
+- 11 people
+- No home address yet
+- 3 people
+- Ask them
+- noddo takes the country from the home address and adds its calendar. New people are asked for the address when they join.
+
+## 2f-PickCalendar
+
+- Settings
+- Public holidays
+- Add calendar
+- Calendars
+- Who gets what
+- The same for everyone
+- One calendar for the whole company: a country’s or your own.
+- By office
+- Everyone gets the calendar of their office.
+- By country
+- Everyone gets the calendar of the country they live in.
+- Custom mix
+- Mix offices, teams, countries and your own calendars, line by line.
+- New people get their calendar the same way.
+- Offices
+- Tallinn office
+- 15 people
+- Estonia
+- Vilnius office
+- 31 people
+- Lithuania
+- Your calendars
+- Lithuania · Acme
+- Your company’s country
+- All countries
+- Albania
+- Andorra
+- Argentina
+- Armenia
+- Australia
+- Regions
+- Austria
+- Belgium
+- Bulgaria
+- Canada
+- Make your own calendar
+- Warsaw office
+- 12 people
+- Poland
+- People without an office
+- 2 people
+- Company’s calendar
+- Picked by hand
+- AB
+- Anna Bell
+- Germany · Bavaria
+- JK
+- James Kim
+- Georgia
+- LB
+- Lukas Becker
+- PW
+- Peter Wolf
+- Add a person
+- For those who need a different calendar. It stays until someone changes it.
+- All changes are saved.
+- Save
+
+## 44-MixHandle
+
+- Settings
+- Public holidays
+- Add calendar
+- Calendars
+- Who gets what
+- The same for everyone
+- One calendar for the whole company: a country’s or your own.
+- By office
+- Everyone gets the calendar of their office.
+- By country
+- Everyone gets the calendar of the country they live in.
+- Custom mix
+- Mix offices, teams, countries and your own calendars, line by line.
+- New people get their calendar the same way.
+- Your mix
+- Support team
+- 4 people
+- United States
+- Contractors
+- 3 people
+- No public holidays
+- Tallinn office
+- 14 people
+- Estonia
+- Vilnius office
+- 28 people
+- Lithuania · Acme
+- Warsaw office
+- 9 people
+- Country they live in
+- Add a line
+- Everyone else
+- 2 people
+- Someone who fits two lines gets the upper one. Drag a line to change the order.
+- Picked by hand
+- AB
+- Anna Bell
+- Germany · Bavaria
+- JK
+- James Kim
+- Georgia
+- LB
+- Lukas Becker
+- PW
+- Peter Wolf
+
+## 44a-MixDragging
+
+- Settings
+- Public holidays
+- Add calendar
+- Calendars
+- Who gets what
+- The same for everyone
+- One calendar for the whole company: a country’s or your own.
+- By office
+- Everyone gets the calendar of their office.
+- By country
+- Everyone gets the calendar of the country they live in.
+- Custom mix
+- Mix offices, teams, countries and your own calendars, line by line.
+- New people get their calendar the same way.
+- Your mix
+- Support team
+- 4 people
+- United States
+- Contractors
+- 3 people
+- No public holidays
+- Tallinn office
+- 14 people
+- Estonia
+- Vilnius office
+- 28 people
+- Lithuania · Acme
+- Warsaw office
+- 9 people
+- Country they live in
+- Add a line
+- Everyone else
+- 2 people
+- Someone who fits two lines gets the upper one. Drag a line to change the order.
+- Picked by hand
+- AB
+- Anna Bell
+- Germany · Bavaria
+- JK
+- James Kim
+- Georgia
+- LB
+- Lukas Becker

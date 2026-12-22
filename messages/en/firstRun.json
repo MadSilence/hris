@@ -10,6 +10,7 @@
     "titleNoName": "Let’s set up your company",
     "lead": "A few questions, so noddo arrives set up, not blank. You can change any of it later.",
     "industry": {
+      "find": "Find an industry",
       "label": "What does the company do?",
       "placeholder": "Choose an industry",
       "required": "Choose an industry.",
@@ -30,6 +31,7 @@
       }
     },
     "size": {
+      "find": "Find a size",
       "label": "How many people are in the company?",
       "placeholder": "Choose a size",
       "required": "Choose a size.",
@@ -46,6 +48,7 @@
       "hintFor": "Sets your time zone to {timezone}, starts the week on {weekday, select, MONDAY {Monday} TUESDAY {Tuesday} WEDNESDAY {Wednesday} THURSDAY {Thursday} FRIDAY {Friday} SATURDAY {Saturday} SUNDAY {Sunday} other {the first working day}} and builds {country}’s public holiday calendar."
     },
     "language": {
+      "find": "Find a language",
       "label": "Language",
       "hint": "Everybody in the company sees noddo in it — screens, emails and exports."
     },
@@ -144,6 +147,7 @@
   },
   "preferences": {
     "timeZone": {
+      "find": "Find a time zone",
       "label": "Time zone",
       "followCompany": "Same as the company",
       "followCompanyWithOffset": "Same as the company (UTC{offset})",
@@ -151,6 +155,7 @@
       "hint": "When something happened is shown in this zone. Dates in the calendar sense — a hire date, a day of leave — are the same day for everybody and do not move."
     },
     "language": {
+      "find": "Find a language",
       "label": "Language",
       "followCompany": "Same as the company ({language})",
       "hint": "The language you see noddo in — screens and emails."

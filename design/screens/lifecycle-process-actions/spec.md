@@ -31,4 +31,4 @@ None.
 ## Built
 - **Where to see it:** Lifecycle › a process.
 - **Differs from the design:** None known.
-- **Images of the real screen:** owed — built and tested, never run; pictured at the round's walk.
+- **Images of the real screen:** none yet.

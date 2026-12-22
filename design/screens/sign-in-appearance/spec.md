@@ -132,9 +132,8 @@ Page 1512 × 982. Left column 420, gap 56 to the stage; heading 44/46; rings 44 
   page). The previews are drawn in the page, not rendered by the backend (see "The designers' fixes of 19 Nov" below).
   The segmented control is the kit's, at 36. The quiet line shows only near Approved, and a "red workspace" is measured
   by hue and lightness (Q-30).
-- **Images of the real screen:** not taken yet — the screen has not been walked.
-- **The designers' fixes of 19 Nov** (AP1–AP20 but AP0; built
-  2026-11-20, not yet seen in a browser):
+- **Images of the real screen:** none yet.
+- **The designers' fixes of 19 Nov** (AP1–AP20 but AP0):
   - **The page runs edge to edge** (AP1, AP2, AP5): the app frame's new `full` mode (`components/layout/AppFrame`) drops
     the page padding under the banners; the column sits 40 from the sidebar, 420 wide, and scrolls on its own only as a
     last resort — under 940 px of height its gaps close up (32 → 20) so step 3 stays above Save; the stage fills the

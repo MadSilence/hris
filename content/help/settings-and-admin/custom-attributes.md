@@ -1,43 +1,47 @@
 ---
 slug: custom-attributes
-title: Custom attributes
-summary: Add your own fields to people's profiles, group them into sections, and decide their type, rules and sensitivity.
+title: Profile fields
+summary: Decide what a profile holds — add sections and fields, put them in order, and say what is required, sensitive or hidden.
 audience: [admin]
 routes: ["/settings/people/attributes"]
-keywords: [attributes, custom fields, profile fields, sections, person information, sensitive]
-updated: 2026-12-10
+keywords: [attributes, custom fields, profile fields, sections, templates, hidden, required, sensitive]
+updated: 2026-12-22
 ---
 
-Custom attributes are the fields your company adds to every person's profile — a T-shirt size, a work permit number, an emergency contact. You manage them in Settings under **Employee information**, on the [Person information](/settings/people/attributes) page.
+Everything a person's profile holds is laid out in **Settings › Profile fields**: the fields built into noddo and the ones your company adds. The [Profile fields](/settings/people/attributes) page shows the sections and fields in the same order as the profile.
 
-The page has two tabs. **Custom fields** are yours to define. **System fields** are built in and read-only: their values come from their own parts of the product, such as departments or the job catalog.
+Nothing changes until you press **Save**. All your changes are saved at once.
 
 ## Sections
 
-Fields are grouped into sections, and each section appears on the profile under its name. Select **Add section**, give it a name and, if you like, a description shown under it. Drag sections and fields to change their order. Sections marked **System** cannot be edited or deleted.
+Select **Add section**, type its name and press Enter, then add its first field. Click a section's name to rename it, pick its icon, make it sensitive or delete it. Sections that come with noddo cannot be deleted.
 
-To start faster, **Add from library** offers ready-made sets of fields.
+**Templates** has ready-made sections, such as Equipment or Visa and work permit, and single fields you can add to any section.
 
 ## Adding a field
 
-In a section, select **Add attribute**, name it and pick its type: text, long text, number, date, checkbox, email, URL, phone, select, multi select, person, country, language, timezone, currency, address, money, or object (a repeating record with its own sub-fields, such as education history). The type cannot be changed later.
+Select **Add a field** in a section, type a name and press Enter; then type the next one. noddo picks the type from the name, and you can pick another before you save. The type cannot be changed after that.
 
-Depending on the type you can set:
+Click a field to open it. Depending on its type you can set:
 
-- **Options** for a select or multi select, each with a colour. Renaming an option later keeps everyone's values and filters intact.
-- Limits such as min and max, length, a pattern, or the earliest and latest date.
-- **Hide the year**, for birthdays.
-- **Unique value**, so no two people can have the same value.
-- **Cannot be cleared**: once the field has a value it cannot be emptied again. It does not make the field required.
+- **Options** for a select or multi select, with a color if you like. Renaming an option later keeps everyone's answers.
+- **Decimals** and a **unit** for a number, and the **currency** an amount starts in.
+- **Fields in the group**, for something people fill in more than once, such as children or certificates.
+- **Required**: once the field has a value it cannot be emptied.
+- Under **More settings**: **Sensitive**, **Unique**, **Hide the year**, how many options to pick, and a **hint** shown under the field.
+
+Drag a field by its handle to move it, also into another section.
+
+## Fields built into noddo
+
+They are marked **System**. You can move them, make most of them required, and hide the ones your company does not use. A hidden field is not on profiles, forms or lists; its values are kept and come back when you show it again. Name, work email, start date, manager and status cannot be hidden.
 
 ## Who sees a new field
 
-A new field gets the same reach each role already has over people's fields. Tick **Sensitive** to change that: nobody gets access automatically, and people without access see a placeholder instead of the value. Either way, you can fine-tune it per role on the **Field access** tab — see [Roles, permissions, scopes and field access](/help/roles-and-permissions).
+A new field gets the same reach each role already has over people's fields. Turn on **Sensitive** to change that: only roles with access to it see it. You can fine-tune it for each role — see [Roles and access](/help/roles-and-permissions).
 
-## Duplicating and deleting
+## Deleting
 
-**Duplicate** copies the field's definition and options to the end of the same section, never anyone's values. **Delete** shows how many values and people it affects first. Deleting cannot be undone: every value goes with the field, and a flow that filters on it stops rather than reaching the wrong people.
+noddo tells you how many people have the field filled in before it goes. Deleting happens when you save and cannot be undone: every answer goes with the field, and a flow that filters on it stops rather than reaching the wrong people.
 
-**Export attributes** downloads every section with its fields, types, rules and options.
-
-Custom fields work everywhere a system field does: as columns and filters in the [People table](/help/people-table), in [Bulk edit](/help/bulk-edit) and in [Import](/help/import-people).
+Your fields work everywhere a built-in one does: as columns and filters in the [People table](/help/people-table), in [Bulk edit](/help/bulk-edit) and in [Import](/help/import-people).

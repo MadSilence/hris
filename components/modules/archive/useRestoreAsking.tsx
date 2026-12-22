@@ -14,7 +14,7 @@ import { PausedRulesNotice } from "./PausedRulesNotice";
 export type RestorableResource =
   | "offices"
   | "legal-entities"
-  | "jobs"
+  | "job-roles"
   | "forms"
   | "reviews/forms"
   | "lifecycle/templates"

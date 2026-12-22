@@ -14,13 +14,7 @@ import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
 import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
 import { PermissionGate } from "@/components/auth/PermissionGate";
-import { useRoles } from "@/components/modules/settings/modules/roles/hooks/useRoles";
-import {
-  useAssignUserRolesAction,
-} from "@/components/modules/settings/modules/roles/hooks/Role/useAssignUserRolesAction/useAssignUserRolesAction";
-import {
-  AssignRolesModal,
-} from "@/components/modules/settings/modules/roles/components/RolesPageContainer/modules/UsersRolesTable/modals/AssignRolesModal";
+import { PersonRolesDialog } from "@/components/modules/settings/modules/roles/page/PersonRolesDialog";
 import { UserPickerField } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { type DateFormatter, useDateFormatter } from "@/lib/date";
@@ -37,7 +31,6 @@ import type { AssignmentProvenance } from "@/models/automations";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { UserStatusBadge } from "@/components/ui/StatusBadge";
 import { formatTwoStep } from "@/models/user/twoStep";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { durationOf } from "@/components/modules/organization/modules/profile/lib/tenure";
 import { formatPronouns } from "@/models/user/pronouns";
 import { PronounsField } from "@/components/ui/PronounsField";
@@ -144,18 +137,15 @@ export const SystemFieldEditor: React.FC<{
       return <DatePicker value={d.contractEnd} ariaLabel={label} invalid={invalid} onChange={(value) => set({ contractEnd: value })} />;
     case "sys:date_of_birth":
       return <DatePicker value={d.dateOfBirth} ariaLabel={label} invalid={invalid} onChange={(value) => set({ dateOfBirth: value })} />;
-    // Three choices, all on show: not stated is one of them.
     case "sys:gender":
       return (
-        <SegmentedControl
+        <SearchableSelect
           aria-label={label}
-          options={[
-            { value: NONE, label: tCommon("gender.notStated") },
-            ...GENDERS.map((g) => ({ value: g, label: formatGender(tCommon, g) })),
-          ]}
-          value={d.gender}
-          onChange={(v) => set({ gender: v })}
-          fill={false}
+          aria-invalid={invalid}
+          options={GENDERS.map((g) => ({ value: g, label: formatGender(tCommon, g) }))}
+          value={d.gender === NONE ? null : d.gender}
+          onChange={(v) => set({ gender: v ?? NONE })}
+          placeholder={tCommon("gender.notStated")}
         />
       );
     case "sys:preferred_name":
@@ -348,17 +338,13 @@ export const RecordTags: React.FC<{ values: { id: string; name: string }[] }> = 
 );
 
 /**
- * Roles are the one system field with a write path that is not a plain input: the same
- * `AssignRolesModal` the roles settings page uses is reused here, so role management lives on the
- * person as well as in settings. Gated on PROFILE MANAGE — Java enforces it regardless.
+ * Roles are the one system field with a write path that is not a plain input: the window the roles settings open for a
+ * person opens here too. Gated on PROFILE MANAGE — Java enforces it regardless.
  */
 const RolesCell: React.FC<{ user: User }> = ({ user }) => {
   const tCommon = useTranslations("common");
   const { mutate } = useSWRConfig();
   const [isOpen, setIsOpen] = useState(false);
-  // Read when the modal opens, not with the page: an employee viewing a profile may not list roles.
-  const { data: allRoles } = useRoles({ enabled: isOpen });
-  const assignRoles = useAssignUserRolesAction();
 
   return (
     <span className="flex flex-wrap items-center gap-2">
@@ -370,25 +356,14 @@ const RolesCell: React.FC<{ user: User }> = ({ user }) => {
         </Button>
       </PermissionGate>
 
-      <AssignRolesModal
-        isOpen={isOpen}
-        user={isOpen ? { ...user, roles: user.roles ?? [] } : null}
-        allRoles={allRoles ?? []}
-        isLoading={assignRoles.isPending}
-        errorMessage={
-          assignRoles.error instanceof Error ? assignRoles.error.message : undefined
-        }
-        onCancelAction={() => setIsOpen(false)}
-        onApplyAction={async (userId, roleIds) => {
-          await assignRoles.mutateAsync({
-            userId,
-            roleIds,
-            currentRoleIds: (user.roles ?? []).map((role) => role.id),
-          });
-          setIsOpen(false);
-          await mutate(`/api/users/${user.id}`);
-        }}
-      />
+      {/* Mounted while open, so the roles are read then: somebody viewing a profile may not list them. */}
+      {isOpen && (
+        <PersonRolesDialog
+          person={{ ...user, roles: user.roles ?? [] }}
+          onClose={() => setIsOpen(false)}
+          onSaved={() => void mutate(`/api/users/${user.id}`)}
+        />
+      )}
     </span>
   );
 };

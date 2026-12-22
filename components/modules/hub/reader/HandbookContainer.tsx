@@ -71,7 +71,7 @@ const SectionCardView: React.FC<{
         {shown.map((page) => (
           <li key={page.id}>
             <Link
-              href={page.draft ? `/hub/manage/pages/${page.id}/edit` : `/hub/handbook/${page.id}`}
+              href={!page.draft ? `/hub/handbook/${page.id}` : page.canChange ? `/hub/manage/pages/${page.id}/edit` : `/hub/handbook/${page.id}?preview=1`}
               className="flex h-8 items-center gap-2 rounded-control px-1.5 text-body text-primary no-underline hover:bg-card"
             >
               <Icon icon={hubIcon(page.icon)} size="sm" className="shrink-0 text-disabled" />

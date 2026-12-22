@@ -1,17 +1,11 @@
-/** A grade inside a career track (`JobLevelGroup`). Mirrors the backend `JobLevel`. */
+/** A step of the company's one ladder. */
 export type JobLevel = {
   id: string;
   name: string;
-  /** Position within the group; absent on the trimmed projection nested in a Job. */
+  /** Its place on the ladder, lowest first; absent on the trimmed projection nested in a Job. */
   sortOrder?: number;
 
-  groupId?: string;
-  groupName?: string;
-
-  /** Counters are filled on the catalogue read, not on the picker projection. */
+  /** Counters are filled on the ladder's read. */
   assignedJobsCount?: number;
   assignedUsersCount?: number;
-
-  /** The row version the rename form sends back, so a save over someone else's change is refused. */
-  version?: number;
 };

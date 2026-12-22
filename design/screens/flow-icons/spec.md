@@ -53,4 +53,4 @@ The flow’s icon field takes these 12 names.
 - **Differs from the spec's words:** the picked tile is `--accent-muted` with the icon in the accent, as measured — the spec's text says accent-subtle; the measurements win.
 - **A flow made before this set:** keeps its icon on the tile and on its card until somebody picks one of the twelve; no tile reads as picked for it. Codes whose meaning stayed (time off, onboarding, offboarding, documents, signing, a date, reminder, birthday, tasks) keep their names and take the new drawing. A flow with no icon wears its trigger's, now always one of the twelve.
 - **Accessible names:** each tile is named for its meaning — "Time off", "Approval", "Onboarding", "Offboarding", "Documents", "Signing", "A date comes up", "Reminder", "Birthday", "Work anniversary", "A change", "Tasks".
-- **Images of the real screen:** none yet — not run in the app.
+- **Images of the real screen:** none yet.

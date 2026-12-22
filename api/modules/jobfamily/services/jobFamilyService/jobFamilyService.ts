@@ -3,7 +3,6 @@ import { hrisJobFamilyClient } from "@/api/modules/jobfamily/clients";
 import {
   ActivateJobFamilyRequest,
   CreateJobFamilyRequest,
-  DuplicateJobFamilyRequest,
   JobFamilyIdRequest,
   UpdateJobFamilyRequest,
 } from "@/api/modules/jobfamily/dto";
@@ -23,11 +22,6 @@ export class JobFamilyService {
 
   public async updateJobFamily(payload: UpdateJobFamilyRequest): Promise<UpdatedEntity> {
     return hrisJobFamilyClient.updateJobFamily(payload);
-  }
-
-  public async duplicateJobFamily(payload: DuplicateJobFamilyRequest): Promise<NewEntity> {
-    const createResponse = await hrisJobFamilyClient.duplicateJobFamily(payload);
-    return { id: createResponse.id };
   }
 
   public async archiveJobFamily(payload: JobFamilyIdRequest): Promise<UpdatedEntity> {

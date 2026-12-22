@@ -7,7 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/desact/button";
 import { Label } from "@/components/desact/label";
 import { Skeleton } from "@/components/desact/skeleton";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/desact/select";
+import { Combobox } from "@/components/ui/Combobox";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
 import { ActionStatus } from "@/components/models/ActionStatus";
@@ -52,8 +52,6 @@ export const SecuritySettingsForm: React.FC = () => {
   const { access } = useAccess();
   const mayChange = mayChangeSecuritySettings(access);
   const whoMay = () => explain(t("mfa.security.ownersAndAdminsOnly"));
-  // A locked select reads as it is and, pressed, says who may change it.
-  const lockedSelect = mayChange ? {} : { open: false, onOpenChange: (o: boolean) => { if (o) whoMay(); } };
   const queryClient = useQueryClient();
   const [draft, setDraft] = React.useState<Partial<SecuritySettingsDTO>>({});
   const [busy, setBusy] = React.useState(false);
@@ -100,14 +98,15 @@ export const SecuritySettingsForm: React.FC = () => {
       <div className="max-w-xl space-y-6">
         <div className="space-y-2">
           <Label htmlFor="security-mfa-required">{t("mfa.security.requiredFor")}</Label>
-          <Select {...lockedSelect} value={s.mfaRequired} onValueChange={(v) => setDraft((d) => ({ ...d, mfaRequired: v as MfaRequirement }))}>
-            <SelectTrigger id="security-mfa-required"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {(Object.keys(REQUIREMENT) as MfaRequirement[]).map((r) => (
-                <SelectItem key={r} value={r}>{t(REQUIREMENT[r])}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Combobox
+            id="security-mfa-required"
+            options={(Object.keys(REQUIREMENT) as MfaRequirement[]).map((r) => ({ value: r, label: t(REQUIREMENT[r]) }))}
+            value={s.mfaRequired}
+            onChange={(v) => v && setDraft((d) => ({ ...d, mfaRequired: v as MfaRequirement }))}
+            findLabel={t("mfa.security.findGroup")}
+            clearable={false}
+            onLocked={mayChange ? undefined : whoMay}
+          />
           <p className="text-hint text-tertiary">
             {t("mfa.security.privilegedHint", { count: s.privilegedCount })}
             {settings.data!.requiredWithoutFactor > 0 && (
@@ -119,27 +118,29 @@ export const SecuritySettingsForm: React.FC = () => {
   
         <div className="space-y-2">
           <Label htmlFor="security-remember">{t("mfa.security.rememberFor")}</Label>
-          <Select {...lockedSelect} value={String(s.mfaRememberDays)} onValueChange={(v) => setDraft((d) => ({ ...d, mfaRememberDays: Number(v) }))}>
-            <SelectTrigger id="security-remember"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {REMEMBER.map((d) => (
-                <SelectItem key={d} value={String(d)}>{d === 0 ? t("mfa.security.rememberNever") : tCommon("time.days", { count: d })}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Combobox
+            id="security-remember"
+            options={REMEMBER.map((d) => ({ value: String(d), label: d === 0 ? t("mfa.security.rememberNever") : tCommon("time.days", { count: d }) }))}
+            value={String(s.mfaRememberDays)}
+            onChange={(v) => v && setDraft((d) => ({ ...d, mfaRememberDays: Number(v) }))}
+            findLabel={t("mfa.security.findDuration")}
+            clearable={false}
+            onLocked={mayChange ? undefined : whoMay}
+          />
           <p className="text-hint text-tertiary">{t("mfa.security.ownersAlwaysAsked")}</p>
         </div>
   
         <div className="space-y-2">
           <Label htmlFor="security-idle">{t("mfa.security.idleFor")}</Label>
-          <Select {...lockedSelect} value={String(s.sessionIdleMinutes)} onValueChange={(v) => setDraft((d) => ({ ...d, sessionIdleMinutes: Number(v) }))}>
-            <SelectTrigger id="security-idle"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {idleOptions.map((o) => (
-                <SelectItem key={o.minutes} value={String(o.minutes)}>{tCommon(UNIT_KEY[o.unit], { count: o.count })}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Combobox
+            id="security-idle"
+            options={idleOptions.map((o) => ({ value: String(o.minutes), label: tCommon(UNIT_KEY[o.unit], { count: o.count }) }))}
+            value={String(s.sessionIdleMinutes)}
+            onChange={(v) => v && setDraft((d) => ({ ...d, sessionIdleMinutes: Number(v) }))}
+            findLabel={t("mfa.security.findDuration")}
+            clearable={false}
+            onLocked={mayChange ? undefined : whoMay}
+          />
           <p className="text-hint text-tertiary">{t("mfa.security.absoluteLimit")}</p>
         </div>
   

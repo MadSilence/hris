@@ -111,7 +111,7 @@ Answered by the owner, 2026-11-06 (`(claude)/DECISIONS.md` § "Automations and l
 - **Where to see it:** a step's settings in the editor. Code: `components/modules/automations/settings/steps`.
 - **Differs from the design:** none of the three noted before 2026-12-04 — people rows read "job · office", a picked
   person is named in card titles (several are counted), and a policy reads "Everyone" when an automation that is on
-  gives it to everybody, else "{n} days" or "No limit" (the owner, 2026-12-03, `(claude)/NEED_TO_DISCUSS.md` § 33
+  gives it to everybody, else "{n} days" or "No limit" (the owner, 2026-12-03
   A2–A4); the approval's no-answer option reads "Count as declined" (QA1; the designers' word, Q-2, 2026-11-18); the survey step carries
   "Not connected yet" (the signature step works since the documents build, 2026-11-18).
 - **Images of the real screen:** not taken yet. Walked 2026-11-07 against these frames (`(claude)/HISTORY.md` § "Automations and live rules").

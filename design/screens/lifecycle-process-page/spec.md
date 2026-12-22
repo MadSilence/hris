@@ -129,7 +129,7 @@ None — every item here was decided by Ulia. Product changes are in `../../FIXE
 ## Built
 - **Where to see it:** Lifecycle › a process, `/processes/{id}`. Code: `components/modules/lifecycle/processes`
   (`ProcessDetailContainer`, `ProcessBoard`, `ProcessLinkLine`, `ProcessDialogs`); the task window is
-  `components/modules/tasks/components/TaskDialog`. Built 2026-12-16, not walked yet.
+  `components/modules/tasks/components/TaskDialog`.
 - **Differs from the design:**
   - The row is "Mentor", not "Buddy" (Q-92); *Change mentor* is in the process menu.
   - **Open the page** is a read-only preview in HR's own session; **Copy link** warns that whoever has it acts as the

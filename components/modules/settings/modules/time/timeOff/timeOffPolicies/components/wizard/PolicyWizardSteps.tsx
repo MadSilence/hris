@@ -12,13 +12,6 @@ import { DecimalInput } from "@/components/ui/DecimalInput";
 import { Label } from "@/components/desact/label";
 import { Switch } from "@/components/desact/switch";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/desact/select";
-import {
   TimeOffPolicyCarryoverExpiryType,
   TimeOffPolicyCarryoverExpiryUnit,
   TimeOffPolicyCarryoverType,
@@ -181,15 +174,17 @@ export const BasicsStep: FC<StepProps & { nameError?: string | null; usedBy?: Pa
 
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Field label={t("policyWizard.basics.unit")} htmlFor="wiz-unit">
-        <Select value={values.unit} onValueChange={(v) => onUnitChange(v as TimeOffPolicyUnit)}>
-          <SelectTrigger id="wiz-unit">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={TimeOffPolicyUnit.Days}>{t("policyWizard.basics.days")}</SelectItem>
-            <SelectItem value={TimeOffPolicyUnit.Hours}>{t("policyWizard.basics.hours")}</SelectItem>
-          </SelectContent>
-        </Select>
+        <SearchableSelect
+          id="wiz-unit"
+          options={[
+            { value: TimeOffPolicyUnit.Days, label: t("policyWizard.basics.days") },
+            { value: TimeOffPolicyUnit.Hours, label: t("policyWizard.basics.hours") },
+          ]}
+          value={values.unit}
+          onChange={(v) => v && v !== values.unit && onUnitChange(v as TimeOffPolicyUnit)}
+          findLabel={t("policyWizard.find.unit")}
+          clearable={false}
+        />
       </Field>
 
       <Field label={t("policyWizard.basics.effectiveDate")} htmlFor="wiz-eff" hint={t("policyWizard.basics.effectiveHint")}>
@@ -303,45 +298,38 @@ export const EntitlementStep: FC<StepProps> = ({ values, set }) => {
     )}
 
     <Field label={t("policyWizard.entitlement.grantingMode")} htmlFor="wiz-grant" hint={values.grantingModeLocked ? t("policyWizard.entitlement.grantingLocked") : t("policyWizard.entitlement.grantingHint")}>
-      <Select
+      <SearchableSelect
+        id="wiz-grant"
+        options={[
+          { value: TimeOffPolicyEntitlementMode.Upfront, label: t("policyWizard.entitlement.upfront") },
+          { value: TimeOffPolicyEntitlementMode.Accrued, label: t("policyWizard.entitlement.accrued") },
+        ]}
         value={values.entitlementGrantingMode}
-        onValueChange={(v) => set("entitlementGrantingMode", v as TimeOffPolicyEntitlementMode)}
+        onChange={(v) => v && set("entitlementGrantingMode", v as TimeOffPolicyEntitlementMode)}
+        findLabel={t("policyWizard.find.option")}
+        clearable={false}
         disabled={values.grantingModeLocked}
-      >
-        <SelectTrigger id="wiz-grant">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={TimeOffPolicyEntitlementMode.Upfront}>{t("policyWizard.entitlement.upfront")}</SelectItem>
-          <SelectItem value={TimeOffPolicyEntitlementMode.Accrued}>
-            {t("policyWizard.entitlement.accrued")}
-          </SelectItem>
-        </SelectContent>
-      </Select>
+      />
     </Field>
 
     <Field label={t("policyWizard.entitlement.renewal")} htmlFor="wiz-renewal" hint={t("policyWizard.entitlement.renewalHint")}>
-      <Select
+      <SearchableSelect
+        id="wiz-renewal"
+        options={[
+          { value: RENEWAL_YEAR_START, label: t("policyWizard.entitlement.yearStart") },
+          { value: RENEWAL_FIXED_DATE, label: t("policyWizard.entitlement.customDate") },
+          { value: TimeOffPolicyRenewalType.Anniversary, label: t("policyWizard.entitlement.hireDate") },
+          { value: TimeOffPolicyRenewalType.Manual, label: t("policyWizard.entitlement.never") },
+        ]}
         value={renewal}
-        onValueChange={(v) => {
+        onChange={(v) => {
+          if (!v) return;
           setCustomDate(v === RENEWAL_FIXED_DATE);
           setRenewalMode(set, v);
         }}
-      >
-        <SelectTrigger id="wiz-renewal">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={RENEWAL_YEAR_START}>{t("policyWizard.entitlement.yearStart")}</SelectItem>
-          <SelectItem value={RENEWAL_FIXED_DATE}>{t("policyWizard.entitlement.customDate")}</SelectItem>
-          <SelectItem value={TimeOffPolicyRenewalType.Anniversary}>
-            {t("policyWizard.entitlement.hireDate")}
-          </SelectItem>
-          <SelectItem value={TimeOffPolicyRenewalType.Manual}>
-            {t("policyWizard.entitlement.never")}
-          </SelectItem>
-        </SelectContent>
-      </Select>
+        findLabel={t("policyWizard.find.option")}
+        clearable={false}
+      />
     </Field>
 
     {renewal === RENEWAL_FIXED_DATE && (
@@ -398,19 +386,18 @@ export const CarryoverStep: FC<StepProps> = ({ values, set }) => {
     <StepIntro>{t("policyWizard.carryover.intro")}</StepIntro>
 
     <Field label={t("policyWizard.carryover.carryover")} htmlFor="wiz-co" hint={t("policyWizard.carryover.carryoverHint")}>
-      <Select
+      <SearchableSelect
+        id="wiz-co"
+        options={[
+          { value: TimeOffPolicyCarryoverType.None, label: t("policyWizard.carryover.none") },
+          { value: TimeOffPolicyCarryoverType.Unlimited, label: t("policyWizard.carryover.unlimited") },
+          { value: TimeOffPolicyCarryoverType.Limited, label: t("policyWizard.carryover.limited") },
+        ]}
         value={values.carryoverType}
-        onValueChange={(v) => set("carryoverType", v as TimeOffPolicyCarryoverType)}
-      >
-        <SelectTrigger id="wiz-co">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={TimeOffPolicyCarryoverType.None}>{t("policyWizard.carryover.none")}</SelectItem>
-          <SelectItem value={TimeOffPolicyCarryoverType.Unlimited}>{t("policyWizard.carryover.unlimited")}</SelectItem>
-          <SelectItem value={TimeOffPolicyCarryoverType.Limited}>{t("policyWizard.carryover.limited")}</SelectItem>
-        </SelectContent>
-      </Select>
+        onChange={(v) => v && set("carryoverType", v as TimeOffPolicyCarryoverType)}
+        findLabel={t("policyWizard.find.option")}
+        clearable={false}
+      />
     </Field>
 
     {values.carryoverType !== TimeOffPolicyCarryoverType.None && (
@@ -426,18 +413,17 @@ export const CarryoverStep: FC<StepProps> = ({ values, set }) => {
         )}
 
         <Field label={t("policyWizard.carryover.expires")} htmlFor="wiz-coexp">
-          <Select
+          <SearchableSelect
+            id="wiz-coexp"
+            options={[
+              { value: TimeOffPolicyCarryoverExpiryType.Never, label: t("policyWizard.carryover.never") },
+              { value: TimeOffPolicyCarryoverExpiryType.AfterPeriod, label: t("policyWizard.carryover.afterPeriod") },
+            ]}
             value={values.carryoverExpiryType}
-            onValueChange={(v) => set("carryoverExpiryType", v as TimeOffPolicyCarryoverExpiryType)}
-          >
-            <SelectTrigger id="wiz-coexp">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={TimeOffPolicyCarryoverExpiryType.Never}>{t("policyWizard.carryover.never")}</SelectItem>
-              <SelectItem value={TimeOffPolicyCarryoverExpiryType.AfterPeriod}>{t("policyWizard.carryover.afterPeriod")}</SelectItem>
-            </SelectContent>
-          </Select>
+            onChange={(v) => v && set("carryoverExpiryType", v as TimeOffPolicyCarryoverExpiryType)}
+            findLabel={t("policyWizard.find.option")}
+            clearable={false}
+          />
         </Field>
 
         {values.carryoverExpiryType === TimeOffPolicyCarryoverExpiryType.AfterPeriod && (
@@ -452,18 +438,17 @@ export const CarryoverStep: FC<StepProps> = ({ values, set }) => {
               />
             </Field>
             <Field label={t("policyWizard.carryover.unit")} htmlFor="wiz-coexpunit">
-              <Select
+              <SearchableSelect
+                id="wiz-coexpunit"
+                options={[
+                  { value: TimeOffPolicyCarryoverExpiryUnit.Days, label: t("policyWizard.carryover.days") },
+                  { value: TimeOffPolicyCarryoverExpiryUnit.Months, label: t("policyWizard.carryover.months") },
+                ]}
                 value={values.carryoverExpiryUnit}
-                onValueChange={(v) => set("carryoverExpiryUnit", v as TimeOffPolicyCarryoverExpiryUnit)}
-              >
-                <SelectTrigger id="wiz-coexpunit">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={TimeOffPolicyCarryoverExpiryUnit.Days}>{t("policyWizard.carryover.days")}</SelectItem>
-                  <SelectItem value={TimeOffPolicyCarryoverExpiryUnit.Months}>{t("policyWizard.carryover.months")}</SelectItem>
-                </SelectContent>
-              </Select>
+                onChange={(v) => v && set("carryoverExpiryUnit", v as TimeOffPolicyCarryoverExpiryUnit)}
+                findLabel={t("policyWizard.find.unit")}
+                clearable={false}
+              />
             </Field>
           </div>
         )}
@@ -528,18 +513,17 @@ export const CountingStep: FC<StepProps> = ({ values, set }) => {
     <StepIntro>{t("policyWizard.counting.intro")}</StepIntro>
 
     <Field label={t("policyWizard.counting.mode")} htmlFor="wiz-count" hint={t("policyWizard.counting.modeHint")}>
-      <Select
+      <SearchableSelect
+        id="wiz-count"
+        options={[
+          { value: TimeOffPolicyCountingMode.CalendarDays, label: t("policyWizard.counting.calendarDays") },
+          { value: TimeOffPolicyCountingMode.WorkingDays, label: t("policyWizard.counting.workingDays") },
+        ]}
         value={values.countingMode}
-        onValueChange={(v) => set("countingMode", v as TimeOffPolicyCountingMode)}
-      >
-        <SelectTrigger id="wiz-count">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={TimeOffPolicyCountingMode.CalendarDays}>{t("policyWizard.counting.calendarDays")}</SelectItem>
-          <SelectItem value={TimeOffPolicyCountingMode.WorkingDays}>{t("policyWizard.counting.workingDays")}</SelectItem>
-        </SelectContent>
-      </Select>
+        onChange={(v) => v && set("countingMode", v as TimeOffPolicyCountingMode)}
+        findLabel={t("policyWizard.find.option")}
+        clearable={false}
+      />
     </Field>
 
     {/* No weekday picker on purpose: working days come from the person's own schedule, falling back to
@@ -665,19 +649,18 @@ export const RequestsStep: FC<StepProps> = ({ values, set }) => {
 
     <div className="space-y-4 border-t border-divider pt-5">
       <Field label={t("policyWizard.requests.certificate")} htmlFor="wiz-cert" hint={t("policyWizard.requests.certificateHint")}>
-        <Select
+        <SearchableSelect
+          id="wiz-cert"
+          options={[
+            { value: TimeOffCertificateRequirementType.None, label: t("policyWizard.requests.certificateNone") },
+            { value: TimeOffCertificateRequirementType.Always, label: t("policyWizard.requests.certificateAlways") },
+            { value: TimeOffCertificateRequirementType.FromDuration, label: t("policyWizard.requests.certificateFrom") },
+          ]}
           value={values.reqCertificateRequirementType}
-          onValueChange={(v) => set("reqCertificateRequirementType", v as TimeOffCertificateRequirementType)}
-        >
-          <SelectTrigger id="wiz-cert">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={TimeOffCertificateRequirementType.None}>{t("policyWizard.requests.certificateNone")}</SelectItem>
-            <SelectItem value={TimeOffCertificateRequirementType.Always}>{t("policyWizard.requests.certificateAlways")}</SelectItem>
-            <SelectItem value={TimeOffCertificateRequirementType.FromDuration}>{t("policyWizard.requests.certificateFrom")}</SelectItem>
-          </SelectContent>
-        </Select>
+          onChange={(v) => v && set("reqCertificateRequirementType", v as TimeOffCertificateRequirementType)}
+          findLabel={t("policyWizard.find.option")}
+          clearable={false}
+        />
       </Field>
       {values.reqCertificateRequirementType === TimeOffCertificateRequirementType.FromDuration && (
         <Reveal>
@@ -841,25 +824,21 @@ export const ApprovalsStep: FC<StepProps> = ({ values, set }) => {
                   </span>
 
                   <div className="flex min-w-0 flex-1 items-center gap-2">
-                    <Select
+                    <SearchableSelect
+                      aria-label={t("policyWizard.steps.approvals.subtitle")}
+                      options={[
+                        { value: TimeOffPolicyApproverType.Manager, label: t("policyWizard.approvals.manager") },
+                        { value: TimeOffPolicyApproverType.SpecificUser, label: t("policyWizard.approvals.specificUser") },
+                      ]}
                       value={approver.type}
-                      onValueChange={(v) =>
-                        patchApprover(index, {
-                          type: v as TimeOffPolicyApproverType,
-                          user: v === TimeOffPolicyApproverType.SpecificUser ? approver.user : null,
-                        })
-                      }
-                    >
-                      <SelectTrigger className="h-9 w-[150px] flex-none">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value={TimeOffPolicyApproverType.Manager}>{t("policyWizard.approvals.manager")}</SelectItem>
-                        <SelectItem value={TimeOffPolicyApproverType.SpecificUser}>
-                          {t("policyWizard.approvals.specificUser")}
-                        </SelectItem>
-                      </SelectContent>
-                    </Select>
+                      onChange={(v) => v && patchApprover(index, {
+                        type: v as TimeOffPolicyApproverType,
+                        user: v === TimeOffPolicyApproverType.SpecificUser ? approver.user : null,
+                      })}
+                      findLabel={t("policyWizard.find.approver")}
+                      clearable={false}
+                      className="w-44 flex-none"
+                    />
 
                     {approver.type === TimeOffPolicyApproverType.SpecificUser ? (
                       <div className="min-w-0 flex-1">
@@ -898,19 +877,18 @@ export const ApprovalsStep: FC<StepProps> = ({ values, set }) => {
           {/* One question with three answers, so "any two of these three" can be expressed. */}
           <div className="space-y-2 border-t border-divider pt-4">
             <Label>{t("policyWizard.approvals.howDecide")}</Label>
-            <Select
+            <SearchableSelect
+              aria-label={t("policyWizard.approvals.howDecide")}
+              options={[
+                { value: "SEQUENTIAL", label: t("policyWizard.approvals.sequential") },
+                { value: "ALL", label: t("policyWizard.approvals.all") },
+                { value: "N_OF_M", label: t("policyWizard.approvals.nOfM") },
+              ]}
               value={values.apprMode}
-              onValueChange={(v) => set("apprMode", v as PolicyWizardValues["apprMode"])}
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="SEQUENTIAL">{t("policyWizard.approvals.sequential")}</SelectItem>
-                <SelectItem value="ALL">{t("policyWizard.approvals.all")}</SelectItem>
-                <SelectItem value="N_OF_M">{t("policyWizard.approvals.nOfM")}</SelectItem>
-              </SelectContent>
-            </Select>
+              onChange={(v) => v && set("apprMode", v as PolicyWizardValues["apprMode"])}
+              findLabel={t("policyWizard.find.option")}
+              clearable={false}
+            />
 
             {values.apprMode === "N_OF_M" && (
               <div className="flex items-center gap-2 pt-1">
@@ -968,38 +946,36 @@ export const EligibilityStep: FC<StepProps> = ({ values, set }) => {
                 value={values.eligDelayValue}
                 onChange={(e) => set("eligDelayValue", e.target.value)}
               />
-              <Select
+              <SearchableSelect
+                aria-label={t("policyWizard.carryover.unit")}
+                options={[
+                  { value: TimeOffEligibilityDelayUnit.Days, label: t("policyWizard.eligibility.days") },
+                  { value: TimeOffEligibilityDelayUnit.Months, label: t("policyWizard.eligibility.months") },
+                  { value: TimeOffEligibilityDelayUnit.Years, label: t("policyWizard.eligibility.years") },
+                ]}
                 value={values.eligDelayUnit}
-                onValueChange={(v) => set("eligDelayUnit", v as TimeOffEligibilityDelayUnit)}
-              >
-                <SelectTrigger className="h-9 w-[130px]">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={TimeOffEligibilityDelayUnit.Days}>{t("policyWizard.eligibility.days")}</SelectItem>
-                  <SelectItem value={TimeOffEligibilityDelayUnit.Months}>{t("policyWizard.eligibility.months")}</SelectItem>
-                  <SelectItem value={TimeOffEligibilityDelayUnit.Years}>{t("policyWizard.eligibility.years")}</SelectItem>
-                </SelectContent>
-              </Select>
+                onChange={(v) => v && set("eligDelayUnit", v as TimeOffEligibilityDelayUnit)}
+                findLabel={t("policyWizard.find.unit")}
+                clearable={false}
+                className="w-36"
+              />
             </div>
           </div>
 
           <div className="space-y-1">
             <Label>{t("policyWizard.eligibility.countedFrom")}</Label>
-            <Select
+            <SearchableSelect
+              aria-label={t("policyWizard.eligibility.countedFrom")}
+              options={[
+                { value: TimeOffEligibilityReference.HireDate, label: t("policyWizard.eligibility.hireDate") },
+                { value: TimeOffEligibilityReference.ProbationEnd, label: t("policyWizard.eligibility.probationEnd") },
+              ]}
               value={values.eligReference}
-              onValueChange={(v) => set("eligReference", v as TimeOffEligibilityReference)}
-            >
-              <SelectTrigger className="h-9">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={TimeOffEligibilityReference.HireDate}>{t("policyWizard.eligibility.hireDate")}</SelectItem>
-                <SelectItem value={TimeOffEligibilityReference.ProbationEnd}>
-                  {t("policyWizard.eligibility.probationEnd")}
-                </SelectItem>
-              </SelectContent>
-            </Select>
+              onChange={(v) => v && set("eligReference", v as TimeOffEligibilityReference)}
+              findLabel={t("policyWizard.find.reference")}
+              clearable={false}
+              className="h-9"
+            />
           </div>
         </div>
         {values.eligReference === TimeOffEligibilityReference.ProbationEnd ? (
@@ -1048,19 +1024,18 @@ export const AccrualStep: FC<StepProps> = ({ values, set }) => {
       <StepIntro>{t("policyWizard.accrual.introAccrued")}</StepIntro>
 
       <Field label={t("policyWizard.accrual.frequency")} htmlFor="wiz-accrual-freq">
-        <Select
+        <SearchableSelect
+          id="wiz-accrual-freq"
+          options={[
+            { value: TimeOffAccrualFrequency.Weekly, label: t("policyWizard.accrual.weekly") },
+            { value: TimeOffAccrualFrequency.Monthly, label: t("policyWizard.accrual.monthly") },
+            { value: TimeOffAccrualFrequency.Annually, label: t("policyWizard.accrual.annually") },
+          ]}
           value={values.accrualFrequency}
-          onValueChange={(v) => set("accrualFrequency", v as TimeOffAccrualFrequency)}
-        >
-          <SelectTrigger id="wiz-accrual-freq">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={TimeOffAccrualFrequency.Weekly}>{t("policyWizard.accrual.weekly")}</SelectItem>
-            <SelectItem value={TimeOffAccrualFrequency.Monthly}>{t("policyWizard.accrual.monthly")}</SelectItem>
-            <SelectItem value={TimeOffAccrualFrequency.Annually}>{t("policyWizard.accrual.annually")}</SelectItem>
-          </SelectContent>
-        </Select>
+          onChange={(v) => v && set("accrualFrequency", v as TimeOffAccrualFrequency)}
+          findLabel={t("policyWizard.find.frequency")}
+          clearable={false}
+        />
       </Field>
 
       <div className="grid grid-cols-2 gap-3">
@@ -1086,22 +1061,17 @@ export const AccrualStep: FC<StepProps> = ({ values, set }) => {
         htmlFor="wiz-accrual-timing"
         hint={t("policyWizard.accrual.timingHint")}
       >
-        <Select
+        <SearchableSelect
+          id="wiz-accrual-timing"
+          options={[
+            { value: TimeOffAccrualTiming.StartOfPeriod, label: t("policyWizard.accrual.start") },
+            { value: TimeOffAccrualTiming.EndOfPeriod, label: t("policyWizard.accrual.end") },
+          ]}
           value={values.accrualTiming}
-          onValueChange={(v) => set("accrualTiming", v as TimeOffAccrualTiming)}
-        >
-          <SelectTrigger id="wiz-accrual-timing">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={TimeOffAccrualTiming.StartOfPeriod}>
-              {t("policyWizard.accrual.start")}
-            </SelectItem>
-            <SelectItem value={TimeOffAccrualTiming.EndOfPeriod}>
-              {t("policyWizard.accrual.end")}
-            </SelectItem>
-          </SelectContent>
-        </Select>
+          onChange={(v) => v && set("accrualTiming", v as TimeOffAccrualTiming)}
+          findLabel={t("policyWizard.find.option")}
+          clearable={false}
+        />
       </Field>
 
       <ToggleField
@@ -1293,68 +1263,52 @@ export const RestrictionsStep: FC<StepProps> = ({ values, set }) => {
               <div className="flex flex-wrap items-end gap-2">
                 <div className="space-y-1">
                   <Label className="text-hint">{t("policyWizard.restrictions.appliesTo")}</Label>
-                  <Select
+                  <SearchableSelect
+                    aria-label={t("policyWizard.restrictions.appliesTo")}
+                    options={[
+                      { value: TimeOffRestrictionScope.Team, label: t("policyWizard.restrictions.team") },
+                      { value: TimeOffRestrictionScope.Department, label: t("policyWizard.restrictions.department") },
+                      { value: TimeOffRestrictionScope.Company, label: t("policyWizard.restrictions.company") },
+                    ]}
                     value={row.scope}
-                    onValueChange={(v) => patchRow(index, { scope: v as TimeOffRestrictionScope })}
-                  >
-                    <SelectTrigger className="h-9 w-48">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={TimeOffRestrictionScope.Team}>{t("policyWizard.restrictions.team")}</SelectItem>
-                      <SelectItem value={TimeOffRestrictionScope.Department}>
-                        {t("policyWizard.restrictions.department")}
-                      </SelectItem>
-                      <SelectItem value={TimeOffRestrictionScope.Company}>
-                        {t("policyWizard.restrictions.company")}
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
+                    onChange={(v) => v && patchRow(index, { scope: v as TimeOffRestrictionScope })}
+                    findLabel={t("policyWizard.find.scope")}
+                    clearable={false}
+                    className="w-48"
+                  />
                 </div>
 
                 <div className="space-y-1">
                   <Label className="text-hint">{t("policyWizard.restrictions.whenApplies")}</Label>
-                  <Select
+                  <SearchableSelect
+                    aria-label={t("policyWizard.restrictions.whenApplies")}
+                    options={[
+                      { value: TimeOffRestrictionBehavior.Block, label: t("policyWizard.restrictions.block") },
+                      { value: TimeOffRestrictionBehavior.Warn, label: t("policyWizard.restrictions.warn") },
+                    ]}
                     value={row.behavior}
-                    onValueChange={(v) =>
-                      patchRow(index, { behavior: v as TimeOffRestrictionBehavior })
-                    }
-                  >
-                    <SelectTrigger className="h-9 w-48">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={TimeOffRestrictionBehavior.Block}>
-                        {t("policyWizard.restrictions.block")}
-                      </SelectItem>
-                      <SelectItem value={TimeOffRestrictionBehavior.Warn}>
-                        {t("policyWizard.restrictions.warn")}
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
+                    onChange={(v) => v && patchRow(index, { behavior: v as TimeOffRestrictionBehavior })}
+                    findLabel={t("policyWizard.find.option")}
+                    clearable={false}
+                    className="w-48"
+                  />
                 </div>
 
                 {blackout && (
                   <div className="space-y-1">
                     <Label className="text-hint">{t("policyWizard.restrictions.repeats")}</Label>
-                    <Select
+                    <SearchableSelect
+                      aria-label={t("policyWizard.restrictions.repeats")}
+                      options={[
+                        { value: TimeOffRestrictionRecurrence.None, label: t("policyWizard.restrictions.once") },
+                        { value: TimeOffRestrictionRecurrence.Yearly, label: t("policyWizard.restrictions.yearly") },
+                      ]}
                       value={row.recurrence}
-                      onValueChange={(v) =>
-                        patchRow(index, { recurrence: v as TimeOffRestrictionRecurrence })
-                      }
-                    >
-                      <SelectTrigger className="h-9 w-44">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value={TimeOffRestrictionRecurrence.None}>
-                          {t("policyWizard.restrictions.once")}
-                        </SelectItem>
-                        <SelectItem value={TimeOffRestrictionRecurrence.Yearly}>
-                          {t("policyWizard.restrictions.yearly")}
-                        </SelectItem>
-                      </SelectContent>
-                    </Select>
+                      onChange={(v) => v && patchRow(index, { recurrence: v as TimeOffRestrictionRecurrence })}
+                      findLabel={t("policyWizard.find.frequency")}
+                      clearable={false}
+                      className="w-44"
+                    />
                   </div>
                 )}
               </div>

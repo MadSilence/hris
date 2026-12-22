@@ -53,4 +53,4 @@ None.
 ## Built
 In the profile's header and on the business card. Nobody in the sample company is in several teams, so UV3 is checked by tests only.
 
-- **Images of the real screen:** none — it needs a person in two teams.
+- **Images of the real screen:** none yet.

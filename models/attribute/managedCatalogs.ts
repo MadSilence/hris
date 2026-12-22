@@ -129,6 +129,15 @@ function buildOptions(type: AttributeType, language?: string): CatalogOption[] {
   }
 }
 
+/** Countries kept by code (an address), named in the reader's language. */
+export function countryOptions(language?: string): CatalogOption[] {
+  return COUNTRY_CODES.map((code) => ({ value: code, label: countryName(code, language) }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+}
+
+export const countryName = (code: string, language?: string): string =>
+  displayName("region", code, labelLocale(language)) ?? code;
+
 /**
  * Options for a managed catalog type (cached). Empty for non-managed types. `language` is the page's
  * (`useDisplayLanguage()`) — pass it during render, so the server writes the same labels as the browser.

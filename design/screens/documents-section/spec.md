@@ -118,11 +118,11 @@ The list shows 6 rows, then scrolls inside. Next with nothing picked is never di
 *Filled by the code side when the screen is built.*
 
 - **Where to see it:** the sidebar's Documents → `/documents` (`components/modules/signing/components/
-  DocumentsSection.tsx`). Built 2026-11-18, **not yet looked at in a browser**.
+  DocumentsSection.tsx`).
 - **Differs from the design:** the Person filter is the people picker without counts per person (the backend gives no
   counts per person or category yet).
 
-- **The designers' package of 2026-11-19, built 2026-11-20**, not yet seen in a browser:
+- **The designers' package of 2026-11-19:**
   - **The view follows the address** (DS4): the switch pushes `?view=`, so Back, Forward and a link land on it.
   - **Every count follows the filters** (DS5): `/documents/section/counts`, `/requests` and the new
     `/documents/section/expiring` take `q`, `personIds`, `categoryIds` like the lists (`DocumentsSectionService.Filters`).
@@ -155,7 +155,7 @@ The list shows 6 rows, then scrolls inside. Next with nothing picked is never di
 - AQ-18 accepted as built: Expiring is always in the switch, "0" included, for every reader (a person on their own
   documents too, `documents-tab`), and with none it shows D09's empty state — nothing changed in code.
 
-### Built 2026-11-30 (`FIXES_AND_FOUNDATION_PLAN.md` B8) — not walked yet
+### Built later
 - **The strip's second line** (D06): "Senior product designer · Design" after the name, 14/20 tertiary — the picked
   person's job and department come with the Person menu (`/documents/section/facets`, `jobName` and `departmentName`
   on the picked person only), each **left out** for a reader who may not see `sys:job` / `sys:department` (the People

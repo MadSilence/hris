@@ -84,4 +84,51 @@ describe("Combobox", () => {
     fireEvent.click(screen.getByRole("button", { name: "Add a condition" }));
     expect(field()).toHaveFocus();
   });
+
+  describe("special choices", () => {
+    const withNone = [{ value: "none", label: "Not set", special: true }, ...options];
+
+    it("keeps them last whatever is typed, and Enter never lands on one by accident", () => {
+      const onChange = jest.fn();
+      render(<Combobox aria-label="Country" options={withNone} value={null} onChange={onChange} />);
+      fireEvent.focus(field());
+      expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Germany", "France", "Finland", "Not set"]);
+
+      fireEvent.change(field(), { target: { value: "zzz" } });
+      expect(screen.getByText("Nothing found")).toBeInTheDocument();
+      expect(screen.getAllByRole("option")).toHaveLength(1);
+      fireEvent.keyDown(field(), { key: "Enter" });
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it("picks one that is typed by name", () => {
+      const onChange = jest.fn();
+      render(<Combobox aria-label="Country" options={withNone} value={null} onChange={onChange} />);
+      fireEvent.change(field(), { target: { value: "not" } });
+      fireEvent.keyDown(field(), { key: "Enter" });
+      expect(onChange).toHaveBeenCalledWith("none");
+    });
+  });
+
+  it("leaves the searching to a caller that asks for the typed text", () => {
+    const onQueryChange = jest.fn();
+    render(<Combobox aria-label="Country" options={options} value={null} onChange={() => {}} onQueryChange={onQueryChange} />);
+    fireEvent.change(field(), { target: { value: "zz" } });
+    expect(onQueryChange).toHaveBeenLastCalledWith("zz");
+    expect(screen.getAllByRole("option")).toHaveLength(3);
+
+    fireEvent.keyDown(field(), { key: "Escape" });
+    expect(onQueryChange).toHaveBeenLastCalledWith("");
+  });
+
+  it("stays closed when locked, and says why once for a press", () => {
+    const onLocked = jest.fn();
+    render(<Combobox aria-label="Country" options={options} value="de" onChange={() => {}} onLocked={onLocked} />);
+    fireEvent.focus(field());
+    expect(onLocked).not.toHaveBeenCalled();
+    fireEvent.click(field());
+    expect(onLocked).toHaveBeenCalledTimes(1);
+    expect(field()).toHaveValue("Germany");
+    expect(screen.queryByRole("option")).not.toBeInTheDocument();
+  });
 });

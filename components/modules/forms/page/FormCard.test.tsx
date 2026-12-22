@@ -26,35 +26,35 @@ const actions = {
 };
 
 describe("FormCard", () => {
-  it("offers Delete only with the right to delete", async () => {
+  it("leaves somebody else's form to send and copy", async () => {
     const user = userEvent.setup();
     const { unmount } = render(
-      <FormCard form={form("Welcome")} canEdit canDelete={false} {...actions} />,
+      <FormCard form={form("Welcome")} canEdit canChange={false} {...actions} />,
     );
     await user.click(screen.getByRole("button", { name: "Actions for Welcome" }));
-    expect(await screen.findByRole("menuitem", { name: "Archive" })).toBeInTheDocument();
-    expect(screen.queryByRole("menuitem", { name: "Delete" })).not.toBeInTheDocument();
+    expect(await screen.findByRole("menuitem", { name: "Duplicate" })).toBeInTheDocument();
+    for (const name of ["Edit", "Archive", "Delete"]) expect(screen.queryByRole("menuitem", { name })).not.toBeInTheDocument();
     unmount();
 
-    render(<FormCard form={form("Welcome")} canEdit canDelete {...actions} />);
+    render(<FormCard form={form("Welcome")} canEdit canChange {...actions} />);
     await user.click(screen.getByRole("button", { name: "Actions for Welcome" }));
     expect(await screen.findByRole("menuitem", { name: "Delete" })).toBeInTheDocument();
   });
 
   it("names a form saved before its title was written", () => {
-    render(<FormCard form={form("  ")} canEdit canDelete {...actions} />);
+    render(<FormCard form={form("  ")} canEdit canChange {...actions} />);
     expect(screen.getByRole("link", { name: "Untitled form" })).toBeInTheDocument();
     expect(screen.getByTitle("Untitled form")).toHaveTextContent("Untitled form");
     expect(screen.getByRole("button", { name: "Actions for Untitled form" })).toBeInTheDocument();
   });
 
   it("shows a form's own name", () => {
-    render(<FormCard form={form("Welcome")} canEdit canDelete {...actions} />);
+    render(<FormCard form={form("Welcome")} canEdit canChange {...actions} />);
     expect(screen.getByTitle("Welcome")).toHaveTextContent("Welcome");
   });
 
   it("puts the questions and the sendings on one line", () => {
-    render(<FormCard form={form("Welcome")} canEdit canDelete {...actions} />);
+    render(<FormCard form={form("Welcome")} canEdit canChange {...actions} />);
     expect(screen.getByText(/questions? · Not sent yet/)).toBeInTheDocument();
   });
 
@@ -66,7 +66,7 @@ describe("FormCard", () => {
       <FormCard
         form={{ ...form("Welcome (copy)"), usedBy: "New joiner" }}
         canEdit
-        canDelete
+        canChange
         {...actions}
         onArchive={onArchive}
         onDelete={onDelete}
@@ -90,7 +90,7 @@ describe("FormCard", () => {
       <FormCard
         form={{ ...form("Welcome (copy)"), usedBy: "New joiner" }}
         canEdit
-        canDelete
+        canChange
         {...actions}
       />,
     );

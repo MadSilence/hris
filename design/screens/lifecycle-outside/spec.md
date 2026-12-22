@@ -73,7 +73,7 @@ None — every item here was decided by Ulia. Product changes are in `../../FIXE
 
 ## Built
 - **Where to see it:** Home › Processes (FX-1), a profile's Tasks tab (FX-2, FX-3), the profile header's menus (FX-4,
-  FX-5), Settings › Automation (its lifecycle tabs removed). Built 2026-12-16, not walked yet; each screen's own spec
+  FX-5), Settings › Automation (its lifecycle tabs removed).; each screen's own spec
   (`home-processes`, `profile-tasks`, `profile-header`) records its change.
 - **Differs from the design:**
   - **Start onboarding keeps Rocket01**, not Login03: Login03 is already *Log in as* in the same menu (Q-98).

@@ -1,0 +1,74 @@
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import type { RolePermissionDTO } from "@/api/modules/roles/dto/RolePermissionsDTO";
+import type { Role } from "@/models/role/Role";
+import { partialMock } from "@/test/types";
+import { CompareRoles } from "./CompareRoles";
+
+const mockSave = jest.fn();
+jest.mock("@/components/auth/useAccess", () => ({ useAccess: () => ({ access: {} }), useCanAccess: () => true }));
+jest.mock("@/components/hooks/useUnsavedChangesGuard", () => ({
+  useUnsavedChangesGuard: () => ({ pendingHref: null, stay: jest.fn(), leave: jest.fn() }),
+}));
+const mockData: Record<string, { permissions: RolePermissionDTO[]; version: number }> = {};
+jest.mock("../hooks/useRolePermissions", () => ({
+  useRolePermissions: (id: string) => ({ data: mockData[id], save: (body: unknown) => mockSave(id, body), saving: false }),
+}));
+jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn() }));
+
+const role = (part: Partial<Role>): Role => partialMock<Role>({
+  systemOwner: false, isDefault: false, isAdmin: false, isManager: false, archived: false, userCount: 2, givable: true, locked: null, ...part,
+});
+const right = (resourceCode: string, action: string, scope: string) => partialMock<RolePermissionDTO>({
+  resourceCode: resourceCode as RolePermissionDTO["resourceCode"], action: action as RolePermissionDTO["action"],
+  scopes: [scope] as RolePermissionDTO["scopes"],
+});
+const roles = [
+  role({ id: "own", name: "System owner", systemOwner: true, locked: "SYSTEM_OWNER" }),
+  role({ id: "hr", name: "HR" }),
+  role({ id: "fin", name: "Finance" }),
+  role({ id: "all", name: "Default user", isDefault: true }),
+  role({ id: "it", name: "IT" }),
+];
+
+beforeEach(() => {
+  mockSave.mockReset().mockResolvedValue(undefined);
+  const put = (id: string, ...permissions: RolePermissionDTO[]) => { mockData[id] = { permissions, version: 1 }; };
+  put("own");
+  put("hr", right("PEOPLE.NOTES", "VIEW", "DIRECT_REPORTS"));
+  put("fin", right("PEOPLE.NOTES", "VIEW", "COMPANY"));
+  put("it");
+  put("all", right("ORG.TEAM", "VIEW", "COMPANY"));
+});
+
+it("says the widest reach of each role, and everything for the owner", () => {
+  render(<CompareRoles roles={roles} />);
+  expect(screen.getAllByRole("columnheader")).toHaveLength(5);
+  expect(screen.getByRole("button", { name: "Finance, Notes: Company · sees" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "HR, Notes: Direct reports · sees" })).toBeInTheDocument();
+  expect(screen.getByRole("img", { name: "System owner, Notes: Everything" })).toBeInTheDocument();
+});
+
+it("reads an empty box as no access when the role mutes notifications", () => {
+  mockData.all = { permissions: [...mockData.all.permissions, right("NOTIFICATION.APPROVALS", "MANAGE", "COMPANY")], version: 1 };
+  render(<CompareRoles roles={roles} />);
+  expect(screen.getByRole("button", { name: "Default user, Notes: No access" })).toBeInTheDocument();
+});
+
+it("hides what the roles share", () => {
+  render(<CompareRoles roles={roles} />);
+  fireEvent.click(screen.getByRole("button", { name: "Take System owner out" }));
+  fireEvent.click(screen.getByRole("radio", { name: "Only differences" }));
+  expect(screen.getByText("Notes")).toBeInTheDocument();
+  expect(screen.queryByText("Teams")).not.toBeInTheDocument();
+});
+
+it("changes a role in place and saves it through the review", async () => {
+  render(<CompareRoles roles={roles} />);
+  fireEvent.keyDown(screen.getByRole("button", { name: "HR, Notes: Direct reports · sees" }), { key: "Enter" });
+  fireEvent.click(screen.getByRole("menuitemradio", { name: /^Writes/ }));
+  fireEvent.click(await screen.findByRole("button", { name: "Save" }));
+  const review = screen.getByRole("dialog", { name: "Save changes to HR?" });
+  fireEvent.click(within(review).getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(1));
+  expect(mockSave).toHaveBeenCalledWith("hr", expect.objectContaining({ version: 1 }));
+});

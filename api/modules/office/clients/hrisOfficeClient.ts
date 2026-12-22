@@ -27,20 +27,8 @@ class HrisOfficeClient {
     return hrisApiClient.post<CreateResponse>(`${this.BASE_PATH}/create`, payload)
   }
 
-  public async updateOffice(payload: UpdateOfficeRequest) {
-    return hrisApiClient.patch<UpdateResponse>(`${this.BASE_PATH}/${payload.id}`, {
-      name: payload.name,
-      description: payload.description,
-      email: payload.email,
-      phone: payload.phone,
-      country: payload.country,
-      city: payload.city,
-      street: payload.street,
-      building: payload.building,
-      postCode: payload.postCode,
-      isRemote: payload.isRemote,
-      version: payload.version,
-    })
+  public async updateOffice({ id, ...body }: UpdateOfficeRequest) {
+    return hrisApiClient.patch<UpdateResponse>(`${this.BASE_PATH}/${id}`, body);
   }
 
   public async deleteOffice(payload: DeleteOfficeRequest) {

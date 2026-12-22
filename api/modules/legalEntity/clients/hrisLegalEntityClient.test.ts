@@ -20,10 +20,9 @@ describe("HrisLegalEntityClient.updateLegalEntity", () => {
     await hrisLegalEntityClient.updateLegalEntity({
       id: "le-1",
       name: "Acme GmbH",
-      description: "",
       registrationNumber: "HRB 1",
       taxId: "DE1",
-      country: "Germany",
+      country: "DE",
       city: "Berlin",
       street: "Teststrasse",
       building: "5",
@@ -33,10 +32,9 @@ describe("HrisLegalEntityClient.updateLegalEntity", () => {
 
     expect(hrisApiClient.patch).toHaveBeenCalledWith("/legal-entities/le-1", {
       name: "Acme GmbH",
-      description: "",
       registrationNumber: "HRB 1",
       taxId: "DE1",
-      country: "Germany",
+      country: "DE",
       city: "Berlin",
       street: "Teststrasse",
       building: "5",

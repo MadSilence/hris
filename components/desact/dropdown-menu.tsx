@@ -5,6 +5,7 @@ import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { ArrowRight01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 
 import { cn } from "@/lib/cn";
+import { useBesideDialogs } from "./beside-dialogs";
 import { WINDOW_EDGE } from "./popover";
 import { Icon } from "./icon";
 
@@ -40,9 +41,11 @@ function DropdownMenuContent({
   collisionPadding = WINDOW_EDGE,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
+  const beside = useBesideDialogs();
   return (
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content
+        {...beside.mark}
         data-slot="dropdown-menu-content"
         data-motion="menu"
         sideOffset={sideOffset}
@@ -50,6 +53,7 @@ function DropdownMenuContent({
         className={cn(
           menuSurface,
           "max-h-(--radix-dropdown-menu-content-available-height) origin-(--radix-dropdown-menu-content-transform-origin)",
+          beside.className,
           className,
         )}
         {...props}

@@ -12,7 +12,8 @@ import { Textarea } from "@/components/desact/textarea";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useUserSettings } from "@/components/modules/firstRun/hooks";
-import { ChangesPill, EditPill } from "@/components/modules/organization/modules/profile/components/PersonalInfoContainer/components/EditPills";
+import { FloatingSaveBar } from "@/components/ui/FloatingSaveBar";
+import { EditPill } from "@/components/modules/organization/modules/profile/components/PersonalInfoContainer/components/EditPills";
 import { useProfileEditGuard } from "@/components/modules/organization/modules/profile/context/ProfileEditGuard";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
@@ -460,7 +461,7 @@ export const PublicProfileContainer: React.FC<{ userId: string }> = ({ userId })
 
       {mayEdit &&
         (isEditing ? (
-          <ChangesPill
+          <FloatingSaveBar
             changeCount={changeCount}
             isSaving={isSaving}
             error={saveError}

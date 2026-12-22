@@ -182,6 +182,7 @@
       "addPoint": "Add point"
     },
     "results": {
+      "findApproval": "Find an approval",
       "title": "Results",
       "hint": "The person reviewed reads their self review and their manager's. They never see peer reviews.",
       "managerShares": "<b>The manager shares</b> — each manager shares a review once theirs is in, when they are ready.",
@@ -201,6 +202,8 @@
       "cycleBody": "<b>{name}</b> is removed. It has not been launched, so nobody has been asked for anything."
     },
     "kind": {
+      "findForm": "Find a form",
+      "findPeerMode": "Find an option",
       "form": "Form",
       "selectForm": "Select a form",
       "opensOn": "Opens on",
@@ -499,6 +502,7 @@
   },
   "editor": {
     "question": {
+      "findType": "Find an answer type",
       "section": "Section",
       "sectionHeading": "Section heading",
       "question": "Question {number}",
@@ -657,6 +661,7 @@
     }
   },
   "calibration": {
+    "findPotential": "Find a potential",
     "sessionActions": "Session actions",
     "closeSession": "Close session",
     "intro": "{cycle} · {count, plural, one {# person} other {# people}}{hasClosed, select, yes { · closed {closed}} other {}}. A changed rating becomes the person's final rating; the manager review stays as written. Calibrating does not share or approve anything.",
@@ -686,6 +691,7 @@
     "noPotential": "No potential",
     "changeRating": "Change rating",
     "adjust": {
+      "findRating": "Find a rating",
       "done": "Rating calibrated",
       "description": "{name}'s final rating. Their manager gave {hasRating, select, yes {{rating}} other {no rating}}; what the manager wrote stays as it is. The change and its reason are recorded.",
       "selectRating": "Select a rating",

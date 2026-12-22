@@ -123,6 +123,8 @@ A rule that is not a component drifts, so these are the only ways to draw what t
 | An icon | `Icon` with a Hugeicons glyph, 16/20/24, stroke 1.75 | any other set |
 | A sidebar page's title | `PageTitle` (`components/layout/PageTitle`) — 32/40, `text-page-title-lg`, 8 more above (§ 7) | an `h1` with `text-page-title` or `text-greeting` |
 | A back link (‹ …) | `BackLink` (`components/layout/BackLink`, `parent={{ href, label }}`) — names the parent, § 9 | a static `Link` to a parent, a round arrow button, `router.back()` |
+| Where a Settings page is | `SettingsTrail` (`components/layout/SettingsTrail`) — the whole path, each step a link; Settings only | `BackLink` inside Settings |
+| Saving a long page | `FloatingSaveBar` (`components/ui/FloatingSaveBar`) — Cancel, the number of changes, Save, a place for a refusal; Profile fields, a role, the profile | a pill of changes; a second bar |
 | A person's name | `PersonName` (`components/ui/PersonName`) — opens the profile; on hover only the name takes `--accent-text`, no underline | a hand-made `Link` to `/organization/people/…`, a name that opens nothing |
 | Something that scrolls inside a box | `ScrollFade` (`components/ui/ScrollFade`), or `useScrollFade` + the `scroll-fade` class — § 9 | a hard cut, a `mask-image` written by hand |
 | A list of records in a table | `DataTable` + `stickyColumn` (`components/ui/DataTable`) — TABLES_AND_LISTS.md § 7 | Desact's bare `Table` for a list with a Name column |
@@ -357,8 +359,8 @@ From the designers' rules of 25–30 Nov (the designers' rules of 30 Nov):
   `sessionStorage`), kept by `NavigationTrail` in the app shell: as a person clicks or presses Enter to leave a screen
   it notes the screen's name — a page's `data-back-label` if it sets one (Home does: "Home", not the greeting), else its
   `h1` — and `main`'s scroll; returning takes the entry off and scrolls back. A change of the query alone (a filter, a
-  view) is the same screen. `SettingsPageHeader` draws it over the title; the hub's frames, Attendance's person page and
-  Manage hub use it. A step back inside a flow (the signing screen's "Back" to reading) is not a back link and keeps
+  view) is the same screen. `SettingsPageHeader` draws it over the title outside Settings and
+  `SettingsTrail` inside; the hub's frames, Attendance's person page and Manage hub use it. A step back inside a flow (the signing screen's "Back" to reading) is not a back link and keeps
   its own button.
 - **Scrolling content never ends with a hard cut** (§ 5, QA21). Wherever something that scrolls is cut by its
   container's edge — a panel, a window, a card's list, a menu, a table in a card — the cut edge fades over 24 px

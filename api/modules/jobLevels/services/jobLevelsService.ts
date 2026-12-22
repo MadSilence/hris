@@ -1,10 +1,5 @@
-import { NewEntity, UpdatedEntity } from "@/models/misc";
-import {
-  CreateJobLevelRequest,
-  hrisJobLevelsClient,
-  JobLevelIdRequest,
-  UpdateJobLevelRequest,
-} from "@/api/modules/jobLevels/clients";
+import { hrisJobLevelsClient } from "@/api/modules/jobLevels/clients";
+import type { JobLevelLadder, JobLevelLadderInput } from "@/models/job";
 
 export class JobLevelsService {
   /** Identity-only projection for pickers: { id, name }. */
@@ -13,17 +8,12 @@ export class JobLevelsService {
     return levels.map((l) => ({ id: l.id, name: l.name }));
   }
 
-  public async createJobLevel(payload: CreateJobLevelRequest): Promise<NewEntity> {
-    const createResponse = await hrisJobLevelsClient.createJobLevel(payload);
-    return { id: createResponse.id };
+  public async getLadder(): Promise<JobLevelLadder> {
+    return hrisJobLevelsClient.getLadder();
   }
 
-  public async updateJobLevel(payload: UpdateJobLevelRequest): Promise<UpdatedEntity> {
-    return hrisJobLevelsClient.updateJobLevel(payload);
-  }
-
-  public async deleteJobLevel(payload: JobLevelIdRequest): Promise<Response> {
-    return hrisJobLevelsClient.deleteJobLevel(payload);
+  public async saveLadder(payload: JobLevelLadderInput): Promise<JobLevelLadder> {
+    return hrisJobLevelsClient.saveLadder(payload);
   }
 }
 

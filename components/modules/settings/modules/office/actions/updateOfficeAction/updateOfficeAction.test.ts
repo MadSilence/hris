@@ -23,11 +23,9 @@ describe("updateOfficeAction", () => {
   const mockInput: UpdateOfficeActionInput = {
     id: "office-123",
     name: "Berlin HQ Updated",
-    description: "",
     email: "",
     phone: "",
-    isSystem: false,
-    country: "Germany",
+    country: "DE",
     city: "Berlin",
     street: "Teststrasse",
     building: "5",

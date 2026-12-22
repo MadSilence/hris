@@ -1,0 +1,31 @@
+import type { Team, TeamPerson } from "@/models/teams";
+import { displayName, legalName } from "@/models/user/personName";
+
+export const TEAMS_HREF = "/settings/general/teams";
+
+export const membersByTeam = (people: TeamPerson[]): Map<string, TeamPerson[]> => {
+  const out = new Map<string, TeamPerson[]>();
+  for (const person of people) {
+    for (const id of person.teamIds) out.set(id, [...(out.get(id) ?? []), person]);
+  }
+  return out;
+};
+
+/** Both the name a person goes by and the one in their documents: a colleague may know either. */
+export const isCalled = (person: TeamPerson, words: string): boolean =>
+  [displayName(person), legalName(person)].some((name) => name.toLowerCase().includes(words));
+
+/** The teams a search finds, by their own name or by somebody in them, and who that was. */
+export const findTeams = (
+  teams: Team[],
+  members: Map<string, TeamPerson[]>,
+  query: string,
+): { team: Team; people: ReadonlySet<string> }[] => {
+  const words = query.trim().toLowerCase();
+  return teams.flatMap((team) => {
+    const people = new Set(
+      words ? (members.get(team.id) ?? []).filter((one) => isCalled(one, words)).map((one) => one.id) : [],
+    );
+    return !words || people.size > 0 || team.name.toLowerCase().includes(words) ? [{ team, people }] : [];
+  });
+};

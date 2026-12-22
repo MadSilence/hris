@@ -297,7 +297,7 @@ Answered by the owner (2026-11-12, `(claude)/DECISIONS.md` § "Company hub"): **
 ## Built
 *Filled by the code side when the screen is built.*
 
-- **Where to see it:** `/hub`, `/hub/news`, `/hub/news/{id}`, `/hub/to-agree` — `components/modules/hub/reader/` (`HubHomeContainer`, `NewsContainer`). Built 2026-11-12; walked by the assistant the same day with the window hidden — **not yet looked at by a person**.
+- **Where to see it:** `/hub`, `/hub/news`, `/hub/news/{id}`, `/hub/to-agree` — `components/modules/hub/reader/` (`HubHomeContainer`, `NewsContainer`).
 - **Differs from the design:**
   - The pinned post stays on top under *For me* on both `/hub` and *All news* (answered 2026-11-14, `DECISIONS.md` § "Company hub", WQ34).
   - The celebration tiles read "Today · {team}" — the person's first team by name, "Today" alone when they are in none or the reader may not see teams (B4, 2026-11-14).

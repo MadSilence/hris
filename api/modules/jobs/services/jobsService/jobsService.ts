@@ -1,33 +1,16 @@
-import { NewEntity, UpdatedEntity } from "@/models/misc";
 import { hrisJobsClient } from "@/api/modules/jobs/clients";
-import { CreateJobRequest, JobDTO, JobIdRequest, UpdateJobRequest } from "@/api/modules/jobfamily/dto";
+import { positionName } from "@/models/job";
 
 export class JobsService {
-  /** Identity-only projection for pickers: { id, name }. */
-  public async listJobs(): Promise<{ id: string; name: string }[]> {
-    const jobs: JobDTO[] = await hrisJobsClient.listJobs();
-    return jobs.map((j) => ({ id: j.id, name: j.name }));
-  }
-
-  public async createJob(payload: CreateJobRequest): Promise<NewEntity> {
-    const createResponse = await hrisJobsClient.createJob(payload);
-    return { id: createResponse.id };
-  }
-
-  public async updateJob(payload: UpdateJobRequest): Promise<UpdatedEntity> {
-    return hrisJobsClient.updateJob(payload);
-  }
-
-  public async archiveJob(payload: JobIdRequest): Promise<UpdatedEntity> {
-    return hrisJobsClient.archiveJob(payload);
-  }
-
-  public async activateJob(payload: JobIdRequest): Promise<UpdatedEntity> {
-    return hrisJobsClient.activateJob(payload);
-  }
-
-  public async deleteJob(payload: JobIdRequest): Promise<Response> {
-    return hrisJobsClient.deleteJob(payload);
+  /** For pickers; a role open at several levels is one row per level, so the name says which. */
+  public async listJobs(): Promise<{ id: string; name: string; familyName: string | null; archived: boolean }[]> {
+    const jobs = await hrisJobsClient.listJobs();
+    return jobs.map((job) => ({
+      id: job.id,
+      name: positionName(job),
+      familyName: job.familyName,
+      archived: job.archived,
+    }));
   }
 }
 

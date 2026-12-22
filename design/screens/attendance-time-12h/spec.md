@@ -1,6 +1,6 @@
 # Log hours — time fields in a US company
 
-status: building
+status: built
 answers: D-3, AT-6
 approved by Ulia: 12–14 Dec 2026
 frames: D3-TimeAmPm — drawn at 1710 × 1112
@@ -58,4 +58,4 @@ None (the company’s clock setting exists).
   - The 12-hour clock is a US company read on an English page — the clock every other time in the product uses; on a Russian page the same company reads 24 hours and no switch.
   - The switch is one tab stop (a radio group): arrow keys change the half.
   - A bare hour from 1 to 12 takes the half the switch shows; an empty field starts in AM.
-- **Images of the real screen:** not yet — owed by the walk of the round.
+- **Images of the real screen:** none yet.

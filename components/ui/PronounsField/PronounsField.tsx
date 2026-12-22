@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 
 import { Input } from "@/components/desact/input";
-import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "@/components/desact/select";
+import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { NONE_VALUE } from "@/models/select";
 import { PRONOUNS, PRONOUNS_OWN_MAX, formatPronouns, isPronouns } from "@/models/user/pronouns";
 
@@ -28,9 +28,17 @@ export const PronounsField: React.FC<{
 
   return (
     <div className="flex flex-col gap-2">
-      <Select
+      <SearchableSelect
+        id={id}
+        aria-label={ariaLabel}
+        options={[
+          ...PRONOUNS.map((code) => ({ value: code, label: formatPronouns(tCommon, code) })),
+          { value: OWN, label: tCommon("pronouns.writeOwn"), special: true },
+          { value: NONE_VALUE, label: tCommon("values.notSet"), special: true },
+        ]}
         value={selected}
-        onValueChange={(v) => {
+        onChange={(v) => {
+          if (!v) return;
           if (v === OWN) {
             setWriting(true);
             if (isPronouns(value)) onChange("");
@@ -39,19 +47,9 @@ export const PronounsField: React.FC<{
           setWriting(false);
           onChange(v === NONE_VALUE ? "" : v);
         }}
-      >
-        <SelectTrigger id={id} className="w-full" aria-label={ariaLabel}>
-          <SelectValue placeholder={tCommon("actions.select")} />
-        </SelectTrigger>
-        <SelectContent>
-          {PRONOUNS.map((code) => (
-            <SelectItem key={code} value={code}>{formatPronouns(tCommon, code)}</SelectItem>
-          ))}
-          <SelectSeparator />
-          <SelectItem value={OWN}>{tCommon("pronouns.writeOwn")}</SelectItem>
-          <SelectItem value={NONE_VALUE}>{tCommon("values.notSet")}</SelectItem>
-        </SelectContent>
-      </Select>
+        findLabel={tCommon("pronouns.find")}
+        clearable={false}
+      />
       {own && (
         <Input
           aria-label={tCommon("pronouns.ownLabel")}

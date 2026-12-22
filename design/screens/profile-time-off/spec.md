@@ -198,7 +198,7 @@ What differs, and why:
 
 
 *2026-12-02, half days* (the owner's H2–H4, H6; `TIME_OFF.md` § "Half days"). Not drawn by the
-designers and not yet looked at in a browser — **pictures are owed from the live walk**.
+designers.
 - **The request window** (`RequestTimeOffModal`, `timeOff/DayPartToggle`): under the month, for a policy that allows half
   days, a segmented control. One day picked — "Part of the day": Full day · Morning · Afternoon. A range — two rows,
   "First day": Full day · From afternoon, and "Last day": Full day · Morning only (a request is one continuous absence,

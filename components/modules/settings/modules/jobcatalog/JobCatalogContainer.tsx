@@ -1,0 +1,218 @@
+"use client";
+
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import { Download01Icon, Layers01Icon } from "@hugeicons/core-free-icons";
+import { useAccess } from "@/components/auth/useAccess";
+import { Button } from "@/components/desact/button";
+import { Icon } from "@/components/desact/icon";
+import { EmptyState } from "@/components/feedback/EmptyState";
+import { ExportDataModal, triggerExportDownload } from "@/components/modules/settings/shared/ExportDataModal";
+import { SettingsList, SettingsLoadError, SettingsPage, SettingsSheetSkeleton } from "@/components/modules/settings/shared/SettingsSheet";
+import { ArchivedToggle } from "@/components/ui/ArchivedToggle";
+import { messageForError } from "@/lib/errors/errorMessages";
+import { showError } from "@/lib/errors/errorToast";
+import { canAccess } from "@/models/access";
+import { AddFamilyRow } from "./AddFamilyRow";
+import { AddRoleRow } from "./AddRoleRow";
+import { archivedCount, familyRows, levelsInUse, type RoleRow } from "./catalogRows";
+import { FamilyRow } from "./FamilyRow";
+import { useJobFamilies, useJobLevelLadder, useOpenJobRoleLevel } from "./hooks/useJobCatalog";
+import { LevelsDialog } from "./LevelsDialog";
+import { MatrixRow } from "./MatrixRow";
+import { StartLevels } from "./StartLevels";
+
+/** The roles added in this go stay last, in the order they were typed, until the row is closed. */
+const freshLast = (roles: RoleRow[], fresh: readonly string[]): RoleRow[] => [
+  ...roles.filter((role) => !fresh.includes(role.id)),
+  ...fresh.flatMap((id) => roles.filter((role) => role.id === id)),
+];
+
+/** Settings › Job catalog: families, their roles and the levels each is open at. */
+export default function JobCatalogContainer() {
+  const t = useTranslations("structure.jobCatalog");
+  const { access } = useAccess();
+  const may = (resource: "JOBS.FAMILY" | "JOBS.TITLE" | "JOBS.LEVEL", action: "VIEW" | "EDIT" | "MANAGE") =>
+    canAccess({ access, resource, action });
+  const editsFamilies = may("JOBS.FAMILY", "EDIT");
+  const editsRoles = may("JOBS.TITLE", "EDIT");
+  const editsLevels = may("JOBS.LEVEL", "EDIT");
+  const seesLevels = may("JOBS.LEVEL", "VIEW");
+  const opensRoles = may("JOBS.TITLE", "VIEW");
+
+  const families = useJobFamilies();
+  const ladder = useJobLevelLadder(seesLevels);
+  const openLevel = useOpenJobRoleLevel();
+  const [query, setQuery] = React.useState("");
+  const [archived, setArchived] = React.useState(false);
+  const [folded, setFolded] = React.useState<ReadonlySet<string>>(new Set());
+  const [addingFamily, setAddingFamily] = React.useState(false);
+  const [addingTo, setAddingTo] = React.useState<string | null>(null);
+  const [fresh, setFresh] = React.useState<readonly string[]>([]);
+  const [editingLevels, setEditingLevels] = React.useState(false);
+  const [exporting, setExporting] = React.useState(false);
+  const [exportError, setExportError] = React.useState<string | null>(null);
+
+  const failed = families.isError ? families : ladder.isError ? ladder : null;
+  if (failed) {
+    return <SettingsLoadError error={failed.error} onRetry={() => { void families.refetch(); if (seesLevels) void ladder.refetch(); }} />;
+  }
+
+  const loading = families.data === undefined || (seesLevels && ladder.data === undefined);
+  const all = families.data ?? [];
+  const levels = ladder.data?.levels ?? levelsInUse(all);
+  const atStart = !loading && editsLevels && all.length === 0 && levels.length === 0 && !ladder.data?.unused && !addingFamily;
+
+  const startFamily = () => {
+    setQuery("");
+    setArchived(false);
+    setAddingTo(null);
+    setFolded(new Set(all.map((family) => family.id)));
+    setAddingFamily(true);
+  };
+  const startRole = (familyId: string | null) => {
+    setFresh([]);
+    setAddingTo(familyId);
+  };
+
+  if (atStart) {
+    return (
+      <SettingsPage title={t("page.title")}>
+        <StartLevels onSaved={() => editsFamilies && setAddingFamily(true)} />
+      </SettingsPage>
+    );
+  }
+  if (loading) {
+    return <SettingsPage title={t("page.title")}><SettingsSheetSkeleton sections={[2, 2]} /></SettingsPage>;
+  }
+
+  const words = query.trim();
+  const rows = familyRows(all, archived, words);
+  const live = all.filter((family) => !family.archived);
+  const nothingYet = live.length === 0 && !archived && !addingFamily;
+  const add = editsFamilies && <Button type="button" glyph="add" onClick={startFamily}>{t("page.addFamily")}</Button>;
+  const toggle = (id: string) => {
+    const next = new Set(folded);
+    if (!next.delete(id)) next.add(id);
+    setFolded(next);
+  };
+
+  return (
+    <SettingsPage
+      title={t("page.title")}
+      action={
+        <>
+          {editsFamilies && all.length > 0 && (
+            <Button type="button" size="icon" variant="secondary" aria-label={t("export.title")} onClick={() => setExporting(true)}>
+              <Icon icon={Download01Icon} size="sm" />
+            </Button>
+          )}
+          {!nothingYet && add}
+        </>
+      }
+    >
+      <SettingsList
+        wide={levels.length > 0}
+        minWidth={levels.length > 0 ? 422 + 96 * levels.length : undefined}
+        find={t("list.find")}
+        query={query}
+        onQuery={setQuery}
+        tools={
+          <>
+            <ArchivedToggle count={archivedCount(all)} showingArchived={archived} onChange={setArchived} />
+            {editsLevels && (
+              <Button type="button" size="sm" variant="secondary" onClick={() => setEditingLevels(true)}>
+                <Icon icon={Layers01Icon} size="sm" className="text-tertiary" />
+                {levels.length > 0 ? t("list.editLevels") : t("list.addLevels")}
+              </Button>
+            )}
+          </>
+        }
+        columns={[
+          { label: t("list.role"), width: "minmax(220px,1fr)" },
+          ...levels.map((level) => ({ label: level.name, width: "80px", center: true })),
+          { label: t("list.people"), width: "70px" },
+        ]}
+        nothingFound={words !== "" && rows.length === 0}
+        nothingHint={t("list.nothingHint")}
+        empty={
+          nothingYet && (
+            <div className="border-t border-divider py-12">
+              <EmptyState scene="team-and-org" title={t("list.emptyTitle")} description={t("list.emptyText")} action={add} />
+            </div>
+          )
+        }
+      >
+        {rows.map(({ family, roles, people }) => {
+          const open = words !== "" || !folded.has(family.id);
+          const adding = addingTo === family.id;
+          return (
+            <React.Fragment key={family.id}>
+              <FamilyRow
+                family={family}
+                roles={roles.length}
+                people={people}
+                open={open}
+                onToggle={words === "" ? () => toggle(family.id) : undefined}
+              />
+              {open && (adding ? freshLast(roles, fresh) : roles).map((role) => (
+                <MatrixRow
+                  key={role.id}
+                  role={role}
+                  levels={levels}
+                  query={words}
+                  fresh={adding && fresh.includes(role.id)}
+                  linked={opensRoles}
+                  onOpenLevel={
+                    editsRoles && !archived
+                      ? (levelId) => openLevel.mutate({ id: role.id, levelId }, { onError: showError })
+                      : undefined
+                  }
+                  busyLevel={openLevel.isPending && openLevel.variables.id === role.id ? openLevel.variables.levelId : null}
+                />
+              ))}
+              {open && editsRoles && !archived && words === "" && (
+                <AddRoleRow
+                  family={family}
+                  levels={levels}
+                  adding={adding}
+                  onStart={() => startRole(family.id)}
+                  onAdded={(id) => setFresh((before) => [...before, id])}
+                  onClose={() => startRole(null)}
+                />
+              )}
+            </React.Fragment>
+          );
+        })}
+        {addingFamily && (
+          <AddFamilyRow
+            onClose={() => setAddingFamily(false)}
+            onAdded={(id) => {
+              setAddingFamily(false);
+              if (editsRoles) startRole(id);
+            }}
+          />
+        )}
+      </SettingsList>
+
+      {editingLevels && <LevelsDialog levels={levels} onClose={() => setEditingLevels(false)} />}
+      <ExportDataModal
+        isOpen={exporting}
+        title={t("export.title")}
+        description={t("export.description")}
+        includedText={t("export.included")}
+        errorMessage={exportError}
+        onCancelAction={() => setExporting(false)}
+        onConfirmAction={async ({ format }) => {
+          setExportError(null);
+          try {
+            await triggerExportDownload("/api/job-family/export", format);
+            setExporting(false);
+          } catch (error) {
+            setExportError(messageForError(error));
+          }
+        }}
+      />
+    </SettingsPage>
+  );
+}

@@ -100,10 +100,6 @@
       "label": "Forms",
       "description": "Surveys and questionnaires sent to people. View sees the forms and what was sent; Edit builds, sends, reminds and closes them; Manage deletes a form."
     },
-    "formsAnswers": {
-      "label": "Form answers",
-      "description": "Reading what people answered in a form sent to them. Answers to a lifecycle task's form are also open to whoever follows that process."
-    },
     "peopleForms": {
       "label": "Forms on a profile",
       "description": "A person’s Forms tab: the forms they were sent and what they answered. The scope decides whose. Everyone reads their own; anonymous answers never show."
@@ -130,15 +126,11 @@
     },
     "hubNews": {
       "label": "Company news",
-      "description": "News posts in the company hub. Everyone reads what is meant for them; Edit writes, schedules and publishes posts."
+      "description": "Edit: writes and publishes posts, pins and deletes their own. Manage: anyone’s posts and the feed’s settings."
     },
     "hubHandbook": {
       "label": "Handbook",
-      "description": "Handbook pages in the company hub. Everyone reads what is meant for them; Edit writes and publishes pages, makes and arranges their sections, sees who agreed to them and reminds."
-    },
-    "hubContent": {
-      "label": "Company hub",
-      "description": "Running the company hub: its settings, pinned posts and deleting news, pages and sections."
+      "description": "Edit: writes pages and sections, deletes their own. Manage: anyone’s pages and the handbook’s settings."
     },
     "orgDepartment": {
       "label": "Departments",
@@ -167,10 +159,6 @@
     "jobsFamily": {
       "label": "Job families",
       "description": "Job family catalog."
-    },
-    "jobsLevelGroup": {
-      "label": "Job level groups",
-      "description": "Job level group catalog."
     },
     "jobsLevel": {
       "label": "Job levels",
@@ -203,6 +191,10 @@
     "notificationCompanyNews": {
       "label": "Company news",
       "description": "May mute the company hub’s news: posts sent to them and who missed a page’s deadline."
+    },
+    "notificationSystem": {
+      "label": "System messages",
+      "description": "May mute messages from noddo itself, such as a flow that stopped."
     }
   },
   "audience": {

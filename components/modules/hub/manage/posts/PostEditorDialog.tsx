@@ -20,7 +20,6 @@ import { TimePicker } from "@/components/ui/TimePicker";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { useUserFields } from "@/components/modules/organization/hooks/useUserFields";
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
-import { useCanAccess } from "@/components/auth";
 import { FormError } from "@/components/feedback/FormError";
 import { dateToISO } from "@/lib/date";
 import type { AudienceResolved, HubAudience } from "@/models/hub";
@@ -259,8 +258,6 @@ export const PostForm: React.FC<{
   const [audienceOpen, setAudienceOpen] = React.useState(false);
   const [confirmDiscard, setConfirmDiscard] = React.useState(false);
   const published = status === "PUBLISHED";
-  // Pinning is MANAGE.
-  const canPin = useCanAccess("HUB.CONTENT", "MANAGE");
   const set = <K extends keyof PostDraft>(key: K, value: PostDraft[K]) => setDraft((d) => ({ ...d, [key]: value }));
 
   const tryClose = () => (isPostDirty(draft, initial) ? setConfirmDiscard(true) : onClose());
@@ -339,7 +336,7 @@ export const PostForm: React.FC<{
               <AudienceField draft={draft} onOpen={() => setAudienceOpen(true)} onChange={(audience) => set("audience", audience)} />
             </div>
             <div className="flex w-full flex-col gap-3 sm:w-[280px]">
-              <div className={canPin ? "flex flex-col gap-1" : "hidden"}>
+              <div className="flex flex-col gap-1">
                 <label className="flex items-center justify-between gap-3 text-label text-primary">
                   {t("post.pin")}
                   <Switch checked={draft.pinned} onCheckedChange={(v) => set("pinned", v)} aria-label={t("post.pin")} />

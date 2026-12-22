@@ -5,12 +5,15 @@ differently from its drawing is only in its spec's "Built"; the product-wide dif
 `rules/DESIGN_SYSTEM.md` § 7. The longer text of older entries is in git.
 
 **2026-12-22**
-- Your package of 22 Dec taken in: ten screens `ready` in `screens/`, its rules in `handoffs/2026-12-22-round/`. The org chart's new
+- Built: your ten screens of 22 Dec, walked by the code side. Shared across the product: `FloatingSaveBar` (the white bar with the number of
+  changes), `SettingsTrail` (the whole path, Settings only), every dropdown field its own search, noddo AI usable over a dialog.
+  Questions back: Q-122, Q-123.
+- Every built screen's status corrected to `built`; what still waits is only the pictures and the comparison with your frames.
+- Your package of 22 Dec taken in: its rules in `handoffs/2026-12-22-round/`. The org chart's new
   frames are `org-chart-departments-and-teams`, beside the built `org-chart`. Tokens unchanged. Questions: Q-114 … Q-119.
 
 **2026-12-21**
-- Built: your package of 21 Dec — 21 of its screens `built`, `attendance-grouped` still `building` (no department on a
-  row). Shared across the product: `PersonName` (every person opens their profile, the name alone takes the accent's
+- Built: your package of 21 Dec — all its screens `built`. Shared across the product: `PersonName` (every person opens their profile, the name alone takes the accent's
   text colour on hover); back links name the parent; ✕ only without Cancel, and every window closes on a click outside;
   times without a leading zero; pickers whose field is the search. Pictures follow the walk.
 - Your package of 21 Dec taken in: 22 screens `ready` in `screens/` (`profile-invite`, `search-do`, `org-chart-*`,

@@ -32,10 +32,9 @@ describe("useCreateLegalEntityAction", () => {
   it("calls createLegalEntityAction and runs revalidation on success", async () => {
     const mockPayload: CreateLegalEntityActionInput = {
       name: "ACME",
-      description: "",
       registrationNumber: "123",
       taxId: "TAX",
-      country: "UK",
+      country: "GB",
       city: "London",
       street: "Baker",
       building: "221B",

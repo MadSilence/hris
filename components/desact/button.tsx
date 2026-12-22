@@ -2,7 +2,7 @@ import * as React from "react";
 import { Slot, Slottable } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 
-import { PlusSignIcon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { Add01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 
 import { cn } from "@/lib/cn";
 import { Icon } from "./icon";
@@ -69,7 +69,12 @@ export interface ButtonProps
 
 export type ButtonGlyph = "add" | "complete";
 
-const GLYPHS = { add: PlusSignIcon, complete: Tick02Icon } as const;
+const GLYPHS = { add: Add01Icon, complete: Tick02Icon } as const;
+
+/** The plus is a step larger than a tick: 18 against 16. */
+const Glyph: React.FC<{ name: ButtonGlyph }> = ({ name }) => (
+  <Icon icon={GLYPHS[name]} size="sm" className={cn(name === "add" && "size-[18px]")} />
+);
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, asChild = false, loading = false, loadingLabel, glyph, children, onClick, ...props }, ref) => {
@@ -91,11 +96,11 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
  >
         {loading && !approve && !stacked && <NodRing size="sm" label="" className="text-current" />}
         {approve && <ApproveRing />}
-        {glyph && !stacked && !loading && <Icon icon={GLYPHS[glyph]} size="sm" />}
+        {glyph && !stacked && !loading && <Glyph name={glyph} />}
         {stacked ? (
           <span className="inline-grid place-items-center">
             <span aria-hidden={loading || undefined} className={cn(STACKED_LABEL, glyph && "gap-1.5", loading && "invisible")}>
-              {glyph && <Icon icon={GLYPHS[glyph]} size="sm" />}
+              {glyph && <Glyph name={glyph} />}
               {children}
             </span>
             <span aria-hidden={!loading || undefined} className={cn(STACKED_LABEL, !loading && "invisible")}>

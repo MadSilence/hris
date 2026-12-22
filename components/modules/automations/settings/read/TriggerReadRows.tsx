@@ -4,6 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Clock01Icon, Globe02Icon, Calendar03Icon, UserGroupIcon, FilterIcon } from "@hugeicons/core-free-icons";
 import type { AutomationCatalog, AutomationDefinition } from "@/models/automations";
+import { leavingChoice } from "../triggers/OtherTriggerFields";
 import { TRIGGER_CHOICES, choiceOf } from "../triggers/triggerChoices";
 import { useAutomationWords } from "../words/useAutomationWords";
 import { ReadRows, type ReadRow } from "./ReadRows";
@@ -44,9 +45,17 @@ export const TriggerReadRows: React.FC<{ definition: AutomationDefinition; catal
       });
       break;
     }
-    case "JOINS_SEGMENT":
-      rows.push({ icon: UserGroupIcon, value: t(trigger.onLeave === "KEEP" ? "joins.keep" : "joins.takeBack"), caption: t("joins.stops") });
+    case "JOINS_SEGMENT": {
+      const leaving = leavingChoice(definition);
+      const kept = trigger.onLeave === "KEEP";
+      rows.push({
+        icon: UserGroupIcon,
+        value: t(leaving === "POLICY_ONLY" ? "joins.policyTakenBack" : kept ? "joins.keep" : "joins.takeBack"),
+        caption: t("joins.stops"),
+      });
+      if (leaving === "CHOOSE" && kept) rows.push({ icon: Calendar03Icon, value: t("joins.keepPolicyHint") });
       break;
+    }
     case "EVENT":
       if (trigger.event !== "PROCESS_COMPLETED") {
         rows.push({ icon: Calendar03Icon, value: t(`event.anchor.${trigger.anchor ?? "EVENT"}`), caption: t("event.countFrom") });

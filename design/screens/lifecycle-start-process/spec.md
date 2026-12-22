@@ -96,7 +96,7 @@ None — every item here was decided by Ulia. Product changes are in `../../FIXE
 
 ## Built
 - **Where to see it:** Lifecycle › *Start a process*, and the profile's *Start onboarding* / *Start offboarding*. Code:
-  `components/modules/lifecycle/start/StartProcessModal`. Built 2026-12-16, not walked yet.
+  `components/modules/lifecycle/start/StartProcessModal`.
 - **Differs from the design:**
   - The window is 760 wide (approved). The person search offers the start date from the
     person's hire date.

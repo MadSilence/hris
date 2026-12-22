@@ -4,6 +4,7 @@ import * as React from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 
 import { cn } from "@/lib/cn";
+import { useBesideDialogs } from "./beside-dialogs";
 
 function Popover({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Root>) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />;
@@ -23,9 +24,11 @@ function PopoverContent({
   collisionPadding = WINDOW_EDGE,
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Content>) {
+  const beside = useBesideDialogs();
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Content
+        {...beside.mark}
         data-slot="popover-content"
         data-motion="menu"
         align={align}
@@ -33,6 +36,7 @@ function PopoverContent({
         collisionPadding={collisionPadding}
         className={cn(
           "z-50 w-72 origin-(--radix-popover-content-transform-origin) rounded-popover border border-divider bg-overlay p-4 text-primary shadow-popover outline-hidden",
+          beside.className,
           className,
         )}
         {...props}

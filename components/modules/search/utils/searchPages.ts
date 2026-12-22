@@ -42,7 +42,7 @@ const SYNONYMS: Record<string, string[]> = {
   "/settings/time/leave-type": ["leave", "vacation", "time off", "policies", "absence"],
   "/settings/people/roles": ["roles", "permissions", "access"],
   "/settings/people/attributes": ["fields", "attributes", "custom fields"],
-  "/settings/general/legal-entities": ["offices", "legal entities", "companies"],
+  "/settings/general/offices": ["offices", "legal entities", "companies"],
   "/settings/general/job-catalog": ["jobs", "positions", "titles", "levels"],
   "/settings/admin/logs": ["audit", "activity", "journal"],
   "/processes": ["onboarding", "offboarding", "checklists", "templates"],
@@ -62,12 +62,16 @@ export const buildSearchPages = (
   const settingsPages = settingsGroups.flatMap((group) =>
     group.items
       .filter((item) => Boolean(item.resources?.length || item.grants?.length) && canSeeSettingsItem(access, item))
-      .map((item) => ({
-        label: labels.label(item.labelKey),
-        href: item.href,
-        section: labels.section(labels.label(group.titleKey)),
-        icon: SETTINGS_ICON,
-      })),
+      .flatMap((item) =>
+        item.href
+          ? [{
+              label: labels.label(item.labelKey),
+              href: item.href,
+              section: labels.section(labels.label(group.titleKey)),
+              icon: SETTINGS_ICON,
+            }]
+          : [],
+      ),
   );
   return [...appPages, ...settingsPages];
 };

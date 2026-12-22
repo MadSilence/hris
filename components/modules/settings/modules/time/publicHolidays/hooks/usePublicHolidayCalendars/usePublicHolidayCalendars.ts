@@ -7,10 +7,11 @@ import {
   publicHolidayCalendarsService
 } from "@/components/modules/settings/modules/time/publicHolidays/services/publicHolidayCalendarsService";
 
-export const usePublicHolidayCalendars = () => {
+export const usePublicHolidayCalendars = ({ enabled = true }: { enabled?: boolean } = {}) => {
   return useQuery({
     queryKey: getPublicHolidayCalendarsQueryKey(),
     queryFn: () => publicHolidayCalendarsService.list(),
+    enabled,
   });
 };
 

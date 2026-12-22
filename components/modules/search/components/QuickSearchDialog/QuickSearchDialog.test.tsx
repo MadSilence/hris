@@ -110,7 +110,7 @@ describe("QuickSearchDialog", () => {
     expect(screen.getByText("Go to")).toBeInTheDocument();
     expect(screen.getByText("Calendar")).toBeInTheDocument();
     // A settings page the reader holds the resource for, and not one they do not.
-    expect(screen.getByText("Employee roles & access")).toBeInTheDocument();
+    expect(screen.getByText("Roles and access")).toBeInTheDocument();
     expect(screen.queryByText("Logs")).not.toBeInTheDocument();
     expect(searchMock).not.toHaveBeenCalled();
 
@@ -124,7 +124,7 @@ describe("QuickSearchDialog", () => {
   it("groups the hits by kind, in the server's order, with a chip only for who has left", async () => {
     renderShell();
     openWithKeyboard();
-    typeTerm("an");
+    typeTerm("ann");
 
     expect(await screen.findByText("Anna Person1")).toBeInTheDocument();
     const headings = Array.from(document.querySelectorAll("[cmdk-group-heading]")).map((h) => h.textContent);
@@ -134,7 +134,7 @@ describe("QuickSearchDialog", () => {
 
     expect(screen.getByText("Inactive")).toBeInTheDocument();
     expect(screen.queryByText("Active")).not.toBeInTheDocument();
-    expect(searchMock).toHaveBeenCalledWith({ q: "an", limit: 5 });
+    expect(searchMock).toHaveBeenCalledWith({ q: "ann", limit: 5 });
   });
 
   it("does not ask the server for one character", async () => {

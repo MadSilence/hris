@@ -49,7 +49,7 @@ The editor; an agent made in a chat as it runs (only in the development preview)
 ---
 
 ## Built
-Built 10 Dec, not yet seen live. Differences from the frames:
+Differences from the frames:
 - Search keeps the list's shared 240 × 32 field on all three tabs (the frames draw 260 × 36), so the tabs match.
 - Templates show no "✦ Agent" mark: every template the server ships is a flow.
 - Activity's Agents chip shows "No agents match" until agents run on the server; every row is a flow today.

@@ -68,12 +68,12 @@ export function DeleteUnitModal({ kind, unit, allUnits, onClose, onDeleted }: Pr
 
         {choices.hasChildren && (
           <UnitChoice
-            label={t(`${kind}.labels.subUnits`)}
+            label={t("departments.labels.subUnits")}
             value={choices.childrenStrategy}
             onChange={choices.setChildrenStrategy}
             options={[
               { value: "PROMOTE", label: t("shared.promoteToParent") },
-              { value: "DELETE_CASCADE", label: t(`${kind}.delete.deleteAllSub`) },
+              { value: "DELETE_CASCADE", label: t("departments.delete.deleteAllSub") },
             ]}
           />
         )}
@@ -94,13 +94,13 @@ export function DeleteUnitModal({ kind, unit, allUnits, onClose, onDeleted }: Pr
 
         {choices.asksSubMembers && (
           <UnitChoice
-            label={t(`${kind}.labels.subMembers`)}
+            label={t("departments.labels.subMembers")}
             value={choices.subMembersStrategy}
             onChange={choices.setSubMembers}
             options={[
-              { value: "UNASSIGN", label: t(`${kind}.delete.unassignSub`) },
+              { value: "UNASSIGN", label: t("departments.delete.unassignSub") },
               ...(parent
-                ? [{ value: "MOVE_TO" as const, label: t(`${kind}.labels.promoteSubMembers`, { parent: parent.name }) }]
+                ? [{ value: "MOVE_TO" as const, label: t("departments.labels.promoteSubMembers", { parent: parent.name }) }]
                 : []),
             ]}
           />

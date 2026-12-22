@@ -53,6 +53,7 @@ export type ReviewFormSummary = {
   questionCount: number;
   archivedAt: string | null;
   updatedAt: string;
+  createdBy?: string | null;
 };
 
 export type ReviewForm = {
@@ -63,6 +64,7 @@ export type ReviewForm = {
   archivedAt: string | null;
   updatedAt: string;
   version: number;
+  createdBy?: string | null;
 };
 
 export type ReviewFormWrite = {

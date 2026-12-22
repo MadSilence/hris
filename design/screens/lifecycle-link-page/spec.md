@@ -98,7 +98,7 @@ None — every item here was decided by Ulia. Product changes are in `../../FIXE
 ## Built
 - **Where to see it:** the joiner's link, `/joining?token=…` (the page is no longer called "preboarding"); its form and
   signing pages `/joining/form/{taskId}` and `/joining/sign/{taskId}`; HR's read-only preview from the process page.
-  Code: `components/modules/lifecycle/joiner`. Built 2026-12-16, not walked yet.
+  Code: `components/modules/lifecycle/joiner`.
 - **Differs from the design:**
   - It holds only the joiner's own tasks due before day 1, matching the "On the link page" chip (Q-93).
   - Pill buttons on this page only (approved); the chip and the line are the tokens

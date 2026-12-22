@@ -1,6 +1,6 @@
 # Log hours — the block when the day runs over
 
-status: building
+status: built
 answers: AT-4
 approved by Ulia: 12–14 Dec 2026
 frames: AT4-OverDay, AT4-NotWorkingDay — drawn at 1710 × 1112
@@ -62,4 +62,4 @@ None new.
   - Only "approval off" is built: overtime approval is parked until the company settings are designed, so "{h:mm} is over your hours · Overtime needs approval before it's paid" never shows.
   - Several picked days: the block has no title and says how many days have no norm or go past it — the frames draw one day only.
   - A day of leave or outside employment also reads "{Weekday} isn't a working day" — it has no norm either.
-- **Images of the real screen:** not yet — owed by the walk of the round.
+- **Images of the real screen:** none yet.

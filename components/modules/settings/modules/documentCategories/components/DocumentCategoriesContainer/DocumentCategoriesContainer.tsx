@@ -2,7 +2,7 @@
 
 import { FC, FormEvent, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import SettingsTrail from "@/components/layout/SettingsTrail";
 import { useQuery } from "@tanstack/react-query";
 import { FormError } from "@/components/feedback/FormError";
 import { FieldError } from "@/components/desact/field-error";
@@ -56,8 +56,6 @@ const messageOf = (error: unknown): string | null =>
 export const DocumentCategoriesContainer: FC = () => {
   const t = useTranslations("settings.documentCategories");
   const tPages = useTranslations("settings.pages.documents");
-  const tMenu = useTranslations("navigation.settingsMenu.groups");
-  const tNav = useTranslations("navigation");
   const { data: categories, isLoading, error } = useDocumentCategories();
   const save = useSaveDocumentCategory();
 
@@ -73,11 +71,7 @@ export const DocumentCategoriesContainer: FC = () => {
   return (
     <div className="space-y-6">
       <header className="flex flex-col gap-2">
-        <p className="text-label font-normal text-secondary">
-          <Link href="/settings" className="text-secondary no-underline hover:underline">{tNav("menu.settings")}</Link>
-          {" · "}
-          {tMenu("people")}
-        </p>
+        <SettingsTrail current={tPages("title")} />
         <div className="flex min-w-0 items-center justify-between gap-4">
           <h1 className="text-page-title">{tPages("title")}</h1>
           <Button glyph="add" type="button" onClick={() => setIsCreateOpen(true)}>

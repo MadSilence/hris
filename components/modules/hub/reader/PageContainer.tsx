@@ -10,7 +10,6 @@ import { Icon } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { TagChip } from "@/components/ui/TagChip";
-import { useCanAccess } from "@/components/auth";
 import type { HubPage as HubPageModel } from "@/models/hub";
 import { agreeToPageAction } from "../actions";
 import { HubDocumentView } from "../document";
@@ -73,7 +72,6 @@ export const PageContainer: React.FC<{ id: string; preview?: boolean }> = ({ id,
   const t = useTranslations("hub");
   const dates = useHubDates();
   const audience = useAudienceLabel();
-  const canEdit = useCanAccess("HUB.HANDBOOK", "EDIT");
   const invalidate = useInvalidateHub();
   const query = useHubPage(id, preview);
   const page = query.data;
@@ -105,7 +103,7 @@ export const PageContainer: React.FC<{ id: string; preview?: boolean }> = ({ id,
         {breadcrumb}
         {page && !preview && (
           <span className="ml-auto flex shrink-0 items-center gap-2">
-            {canEdit && (
+            {page.canChange && (
               <Button asChild variant="secondary" className="gap-1.5">
                 <Link href={`/hub/manage/pages/${page.id}/edit`} className="no-underline">
                   <Icon icon={PencilEdit02Icon} size="sm" />

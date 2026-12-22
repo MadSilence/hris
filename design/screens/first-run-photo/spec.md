@@ -61,8 +61,7 @@ None.
 *Filled by the code side when the screen is built.*
 
 - **Where to see it:** the computer's side is W2 (`PhotoStep.tsx`); the phone's `/m/avatar?token=…`
-  (`app/(company)/m/avatar/page.tsx`, `MobileAvatarUpload.tsx`) in the welcome's frame. Built 2026-11-13, **not yet
-  looked at in a browser**, no images yet.
+  (`app/(company)/m/avatar/page.tsx`, `MobileAvatarUpload.tsx`) in the welcome's frame.
 - **Differs from the design:**
   - P7's bar does not measure the upload (a server action has no progress events): it moves towards the end and
     completes with the answer.

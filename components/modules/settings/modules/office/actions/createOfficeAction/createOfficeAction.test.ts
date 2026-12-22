@@ -22,10 +22,9 @@ describe("createOfficeAction", () => {
 
   const mockInput: CreateOfficeActionInput = {
     name: "Berlin HQ",
-    description: "",
     email: "",
     phone: "",
-    country: "Germany",
+    country: "DE",
     city: "Berlin",
     street: "Unter den Linden",
     building: "10",

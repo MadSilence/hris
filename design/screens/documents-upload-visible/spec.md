@@ -34,4 +34,4 @@ None.
 ## Built
 - **Where to see it:** A person's Documents › Upload.
 - **Differs from the design:** One's own upload has no *Visible to* switch (`(claude)/NEED_TO_DISCUSS.md` § 114). The Category field shows only when the company has categories.
-- **Images of the real screen:** owed — built and tested, never run; pictured at the round's walk.
+- **Images of the real screen:** none yet.

@@ -45,7 +45,6 @@
         "LEGAL_ENTITY": "Legal entities",
         "ORG_UNIT": "Departments and teams",
         "JOB_FAMILY": "Job families",
-        "JOB_LEVEL_GROUP": "Level groups",
         "JOB_LEVEL": "Levels",
         "JOB": "Positions",
         "CALENDAR": "Holiday calendars",
@@ -55,8 +54,7 @@
         "AUTOMATION": "Agents & flows"
       },
       "keepAll": "Keep all",
-      "deleteAll": "Delete all",
-      "rolesKeptNote": "Kept roles go live without their dated grants: anything scheduled to give or take a role is canceled, so set those again once you are live."
+      "deleteAll": "Delete all"
     },
     "goes": {
       "title": "Deleted whatever you choose",
@@ -67,6 +65,7 @@
       "attendanceEntries": "{count, plural, one {# attendance entry} other {# attendance entries}}",
       "automationRuns": "{count, plural, one {# flow run} other {# flow runs}}",
       "reviewCycles": "{count, plural, one {# review cycle} other {# review cycles}}",
+      "plannedChanges": "{count, plural, one {# planned change} other {# planned changes}}, a role given or taken on a date included. Set yours again once you are live",
       "journalLines": "The whole activity log ({count, plural, one {# line} other {# lines}})"
     },
     "request": "Request activation",

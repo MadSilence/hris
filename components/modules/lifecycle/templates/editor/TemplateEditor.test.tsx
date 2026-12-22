@@ -36,7 +36,6 @@ jest.mock("@/components/modules/forms/hooks", () => ({
   useForm: () => ({ data: undefined }),
 }));
 jest.mock("@/components/modules/hub/hooks", () => ({ useHandbook: () => ({ data: undefined, isLoading: false }) }));
-jest.mock("@/components/desact/select", () => jest.requireActual("@/test/selectMock"));
 jest.mock("@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups", () => ({
   useAttributeGroups: () => ({ data: [] }),
 }));

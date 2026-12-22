@@ -38,6 +38,6 @@ Emails you may switch off carry an unsubscribe link, which turns off that catego
 
 ## For administrators
 
-Who may mute which category is part of each role. Open a role in [Roles and permissions](/settings/people/roles) and use the **Notifications** group on its **Permissions** tab. By default everyone may mute org changes, policies, documents and company news; approvals and system messages stay on, because a muted approver holds up other people's requests.
+Who may mute which category is part of each role. Open a role in [Roles and access](/settings/people/roles) and use the **Mute notifications** row on its **Access** tab. By default everyone may mute org changes, policies, documents and company news; approvals and system messages stay on, because a muted approver holds up other people's requests.
 
-Related: [Preferences](/help/preferences), [Approve requests](/help/approve-requests), [Roles, permissions, scopes and field access](/help/roles-and-permissions).
+Related: [Preferences](/help/preferences), [Approve requests](/help/approve-requests), [Roles and access](/help/roles-and-permissions).

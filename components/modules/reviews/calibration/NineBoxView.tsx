@@ -3,9 +3,7 @@
 import React, { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { DndContext, PointerSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/desact/select";
+import { Combobox } from "@/components/ui/Combobox";
 import { cn } from "@/lib/cn";
 import {
   PERFORMANCE_BAND_KEYS,
@@ -142,14 +140,18 @@ function PersonCard({ row, scale, canEdit, onPotentialAction, hint }: {
       </div>
       {editable ? (
         <div className="mt-1" onPointerDown={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
-          <Select value={row.potential ?? NONE}
-            onValueChange={(v) => onPotentialAction(row, v === NONE ? null : (v as ReviewPotential))}>
-            <SelectTrigger className="h-7 text-hint" aria-label={t("calibration.potentialOf", { name: row.subject.name })}><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value={NONE}>{t("calibration.noPotential")}</SelectItem>
-              {REVIEW_POTENTIALS.map((p) => <SelectItem key={p} value={p}>{t(REVIEW_POTENTIAL_KEYS[p])}</SelectItem>)}
-            </SelectContent>
-          </Select>
+          <Combobox
+            aria-label={t("calibration.potentialOf", { name: row.subject.name })}
+            size="sm"
+            options={[
+              ...REVIEW_POTENTIALS.map((p) => ({ value: p, label: t(REVIEW_POTENTIAL_KEYS[p]) })),
+              { value: NONE, label: t("calibration.noPotential"), special: true },
+            ]}
+            value={row.potential ?? NONE}
+            onChange={(v) => v && v !== (row.potential ?? NONE) && onPotentialAction(row, v === NONE ? null : (v as ReviewPotential))}
+            findLabel={t("calibration.findPotential")}
+            clearable={false}
+          />
         </div>
       ) : (
         lockedText(t, row, "nineBox.readOnly") && <div className="mt-0.5 text-tertiary">{lockedText(t, row, "nineBox.readOnly")}</div>

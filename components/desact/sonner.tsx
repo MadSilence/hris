@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 import { useTranslations } from "next-intl";
 import {
@@ -27,6 +28,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
       theme="light"
       position="bottom-left"
       duration={5000}
+      // The list's own width is the ceiling a toast hugs its words within; sonner's 356 cuts a name and its verb.
+      style={{ "--width": "420px" } as React.CSSProperties}
       closeButton
       icons={{
         success: <Icon icon={CheckmarkCircle02Icon} className="text-status-approved-icon" />,
@@ -41,7 +44,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
         unstyled: true,
         classNames: {
           toast:
-            "group flex !w-fit max-w-[420px] items-start gap-2.5 rounded-popover border border-divider bg-overlay py-3 pr-1.5 pl-3 text-body text-primary shadow-popover",
+            "group flex !w-fit items-start gap-2.5 rounded-popover border border-divider bg-overlay py-3 pr-1.5 pl-3 text-body text-primary shadow-popover",
           content: "min-w-0",
           title: "font-medium",
           description: "mt-1 text-hint text-tertiary select-all",

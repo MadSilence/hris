@@ -327,7 +327,8 @@ export default function PeopleTable({
     });
     obs.observe(target);
     return () => obs.disconnect();
-  }, [hasMore, onLoadMore, data.length]);
+    // `isLoading`: the skeleton has no sentinel, and the people can arrive before it goes.
+  }, [hasMore, onLoadMore, data.length, isLoading]);
 
   // Only the rows near the viewport are drawn once a long list has been scrolled far.
   const rows = useRowWindow(data.length, scrollRef);

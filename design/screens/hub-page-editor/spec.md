@@ -66,5 +66,5 @@ None.
 - **Images of the real screen:**
 
 ## Built
-Built 15 Dec with the 15 Dec answer A1 (`handbook-ask-again`), not yet seen live. Code: `components/modules/hub/manage/editor/`.
+Code: `components/modules/hub/manage/editor/`.
 - **Differs from the design:** the success toast has no "View page" link (the undo toast takes one action only); the editor's "Published · audience" line was not checked against the frame.

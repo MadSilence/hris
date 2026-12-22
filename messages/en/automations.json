@@ -118,8 +118,7 @@
   },
   "relation": {
     "OFFICE_CALENDAR": "Their office’s calendar",
-    "COUNTRY_CALENDAR": "Their country’s calendar",
-    "LEGAL_ENTITY_CALENDAR": "Their legal entity’s calendar"
+    "COUNTRY_CALENDAR": "Their country’s calendar"
   },
   "placeholder": {
     "firstName": "First name",

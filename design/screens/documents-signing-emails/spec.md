@@ -84,7 +84,7 @@ None blocks this.
   email (`LoginEmail` Kind.DOCUMENT, the paper band from `design/email-images.mjs`). Built 2026-11-18, walked in Mailpit the same day.
 - **Differs from the design:** nothing known.
 
-**The designers' round of 19 Nov (2026-11-20, built, not yet seen in Mailpit):**
+**The designers' round of 19 Nov:**
 - **G15:** the heading breaks "Here’s your code / to sign"; the document's name is regular; a guest's footer says
   "You get this because {Company} asked you to sign a document." (a member keeps "you have an account at").
 - **G14, G16:** no year in the current year ("sign by 17 Dec", "signed by 2 people on 18 Nov", "until 18 Dec"); the

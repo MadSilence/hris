@@ -1,54 +1,6 @@
 import { AttributeType } from "@/models/attribute";
 
-export const getAttributeTypeLabel = (attributeType: AttributeType): string => {
-  switch (attributeType) {
-    case AttributeType.TEXT:
-      return "Text";
-    case AttributeType.LONG_TEXT:
-      return "Long text";
-    case AttributeType.SELECT:
-      return "Select";
-    case AttributeType.PERSON:
-      return "Person";
-    case AttributeType.CHECKBOX:
-      return "Checkbox";
-    case AttributeType.NUMBER:
-      return "Number";
-    case AttributeType.MULTI_SELECT:
-      return "Multi select";
-    case AttributeType.DATE:
-      return "Date";
-    case AttributeType.EMAIL:
-      return "Email";
-    case AttributeType.URL:
-      return "URL";
-    case AttributeType.PHONE:
-      return "Phone";
-    case AttributeType.COUNTRY:
-      return "Country";
-    case AttributeType.LANGUAGE:
-      return "Language";
-    case AttributeType.TIMEZONE:
-      return "Timezone";
-    case AttributeType.CURRENCY:
-      return "Currency";
-    case AttributeType.OBJECT:
-      return "Object";
-    case AttributeType.ADDRESS:
-      return "Address";
-    case AttributeType.MONEY:
-      return "Money";
-    case AttributeType.REFERENCE:
-      return "Reference";
-    default:
-      return String(attributeType);
-  }
-};
-
-/**
- * The catalogue key of a type's label in the `settings` namespace — what a screen shows
- * (`t(attributeTypeLabelKey(type))`). `getAttributeTypeLabel` stays the English name for code that is not a screen.
- */
+/** The catalogue key of a type's name in the `settings` namespace: `t(attributeTypeLabelKey(type))`. */
 const ATTRIBUTE_TYPE_LABEL_KEYS = {
   [AttributeType.TEXT]: "attributes.types.text",
   [AttributeType.LONG_TEXT]: "attributes.types.longText",

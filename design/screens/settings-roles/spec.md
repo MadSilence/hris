@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: settings-roles
 owner: Ulia
 updated: 2026-12-22
@@ -99,4 +99,13 @@ The sidebar in these frames is a stand-in: build with the product's real sidebar
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
+Not laid over the frames yet. Differences from the frames:
+- Built as Q-116 recommends: Billing is a row that cannot be opened; nobody is added to Manager by hand.
+- All six kinds to mute are there, but *System messages* always arrive, so its checkbox changes nothing (Q-115).
+- **Impersonation has no ceiling on the other person's rights** (Petr): it exists to go in as somebody higher. RK02d's
+  "never as someone with more rights" is left out.
+- Rename, Duplicate, Archive, Restore and Delete are kept though not drawn; *Give it by a rule* too.
+- "Include sub-teams" is offered for departments alone: teams are flat.
+- Job, level, department and team are separate rows on Profile fields: each is granted on its own.
+- The person's own tab of "what they can see" is gone; the window lists their roles.
+- Time off · Manages also decides a request over the chain, and its line says so (`(claude)/NEED_TO_DISCUSS.md` § 122).

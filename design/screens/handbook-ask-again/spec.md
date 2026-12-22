@@ -62,6 +62,6 @@ None.
 Publish with a flag `reset_agreements`; when true, clear agreements and create the agree tasks for everyone who sees the page.
 
 ## Built
-Built 15 Dec, not yet seen live. **Where to see it:** Company hub › Handbook › a published must-read page somebody agreed to › edit › Publish changes. Code: `components/modules/hub/manage/editor/PublishPageDialog.tsx`.
+**Where to see it:** Company hub › Handbook › a published must-read page somebody agreed to › edit › Publish changes. Code: `components/modules/hub/manage/editor/PublishPageDialog.tsx`.
 - **Differs from the design:** the window opens only when it has a choice to offer — a published must-read page somebody agreed to; any other page publishes in one click. "Ask everyone to agree again" gives people a fresh 14 days to agree; "Keep their agreements" keeps the page's own date. No reader sees a version number anywhere now (the reader's page, Who agreed, To agree, notifications and emails).
-- **Images of the real screen:** owed after the walk.
+- **Images of the real screen:** none yet.

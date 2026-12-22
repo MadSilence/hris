@@ -1,6 +1,6 @@
 # Profile › Attendance tab — the back link
 
-status: building
+status: built
 answers: D-ii
 approved by Ulia: 12–14 Dec 2026
 frames: D2-BackLink — drawn at 1710 × 1112
@@ -50,4 +50,4 @@ None.
 - **Differs from the design:**
   - It is the product's back link, so it returns to the page as it was left; its colour is the frame's secondary, not the back link's accent elsewhere.
   - Shown on the Attendance tab only: going to another tab of the profile drops it, as the previous screen is then the tab.
-- **Images of the real screen:** not yet — owed by the walk of the round.
+- **Images of the real screen:** none yet.

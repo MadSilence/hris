@@ -20,13 +20,6 @@ import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
 import { DecimalInput } from "@/components/ui/DecimalInput";
 import { Checkbox } from "@/components/desact/checkbox";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/desact/select";
 
 import { USER_STATUSES, formatUserStatus } from "@/models/user/status";
 import type { FieldDTO } from "@/models/user/fields";
@@ -254,6 +247,7 @@ export default function BulkEditModal({ isOpen, onClose, target, count, fields, 
                   value={fieldKey || null}
                   onChange={(v) => setFieldKey(v ?? "")}
                   placeholder={t("bulkEdit.selectField")}
+                  findLabel={t("bulkEdit.findField")}
                   clearable={false}
                 />
                 <FieldError>{tried && !field ? tCommon("validation.required") : null}</FieldError>
@@ -262,18 +256,15 @@ export default function BulkEditModal({ isOpen, onClose, target, count, fields, 
               {field && field.operations.length > 1 ? (
                 <div className="flex flex-col gap-1.5">
                   <span className="text-hint font-medium text-tertiary">{t("bulkEdit.action")}</span>
-                  <Select value={operation} onValueChange={(v) => setOperation(v as BulkOperation)}>
-                    <SelectTrigger className="h-9">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {field.operations.map((op) => (
-                        <SelectItem key={op} value={op}>
-                          {t(`bulkEdit.operation.${op}`)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <SearchableSelect
+                    aria-label={t("bulkEdit.action")}
+                    options={field.operations.map((op) => ({ value: op, label: t(`bulkEdit.operation.${op}`) }))}
+                    value={operation}
+                    onChange={(v) => v && setOperation(v as BulkOperation)}
+                    findLabel={t("bulkEdit.findAction")}
+                    clearable={false}
+                    className="h-9"
+                  />
                 </div>
               ) : null}
 
@@ -372,6 +363,7 @@ function ValueEditor({
         onChange={setSingle}
         options={USER_STATUSES.map((s) => ({ id: s, label: formatUserStatus(tCommon, s) }))}
         placeholder={t("bulkEdit.selectStatus")}
+        findLabel={t("bulkEdit.findStatus")}
       />
     );
   }
@@ -388,7 +380,7 @@ function ValueEditor({
 
   const type = field.attrType;
   if (type === "SELECT") {
-    return <SelectOne value={single} onChange={setSingle} options={field.options ?? []} placeholder={t("bulkEdit.selectValue")} searchable />;
+    return <SelectOne value={single} onChange={setSingle} options={field.options ?? []} placeholder={t("bulkEdit.selectValue")} findLabel={t("bulkEdit.findValue")} />;
   }
   if (type === "MULTI_SELECT") {
     return (
@@ -436,42 +428,26 @@ function SelectOne({
   onChange,
   options,
   placeholder,
-  searchable = false,
+  findLabel,
 }: {
   value: string;
   onChange: (v: string) => void;
   options: { id: string; label: string }[];
   placeholder: string;
-  /** Data — the company's records or a company-defined option list — is searched; a vocabulary is not. */
-  searchable?: boolean;
+  findLabel: string;
 }) {
   const t = useTranslations("organization");
-  if (searchable) {
-    return (
-      <SearchableSelect
-        className="h-9"
-        aria-label={t("bulkEdit.value")}
-        options={options.map((o) => ({ value: o.id, label: o.label }))}
-        value={value || null}
-        onChange={(v) => onChange(v ?? "")}
-        placeholder={placeholder}
-        clearable={false}
-      />
-    );
-  }
   return (
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger className="h-9">
-        <SelectValue placeholder={placeholder} />
-      </SelectTrigger>
-      <SelectContent>
-        {options.map((o) => (
-          <SelectItem key={o.id} value={o.id}>
-            {o.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <SearchableSelect
+      className="h-9"
+      aria-label={t("bulkEdit.value")}
+      options={options.map((o) => ({ value: o.id, label: o.label }))}
+      value={value || null}
+      onChange={(v) => onChange(v ?? "")}
+      placeholder={placeholder}
+      findLabel={findLabel}
+      clearable={false}
+    />
   );
 }
 
@@ -488,7 +464,7 @@ function RemoteSelect({
   const tCommon = useTranslations("common");
   const { options, isLoading } = useAudienceFieldOptions(source);
   return (
-    <SelectOne value={value} onChange={onChange} options={options} placeholder={isLoading ? tCommon("states.loading") : t("bulkEdit.selectValue")} searchable />
+    <SelectOne value={value} onChange={onChange} options={options} placeholder={isLoading ? tCommon("states.loading") : t("bulkEdit.selectValue")} findLabel={t("bulkEdit.findValue")} />
   );
 }
 
@@ -502,5 +478,5 @@ function RoleSelect({ value, onChange }: { value: string; onChange: (v: string) 
     staleTime: 5 * 60 * 1000,
   });
   const options = (data ?? []).map((r) => ({ id: r.id, label: r.name }));
-  return <SelectOne value={value} onChange={onChange} options={options} placeholder={isLoading ? tCommon("states.loading") : t("bulkEdit.selectRole")} searchable />;
+  return <SelectOne value={value} onChange={onChange} options={options} placeholder={isLoading ? tCommon("states.loading") : t("bulkEdit.selectRole")} findLabel={t("bulkEdit.findRole")} />;
 }

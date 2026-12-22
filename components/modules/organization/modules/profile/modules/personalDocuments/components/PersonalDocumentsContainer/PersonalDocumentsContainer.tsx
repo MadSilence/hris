@@ -169,14 +169,11 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
   // An erased leaver's record takes no write, whatever the reader's role.
   const isErased = Boolean(owner?.erasedAt);
   const canEdit = !isErased && (isOwnSpace || hasEditPermission);
-  // In one's own space a file somebody else filed is not one's to delete, unless the role covers the whole company.
-  const editsCompany = useCanAccess("PEOPLE.DOCUMENTS", "EDIT", "COMPANY");
+  // A file somebody else filed is MANAGE's to change, in one's own space over the whole company.
   const managesCompany = useCanAccess("PEOPLE.DOCUMENTS", "MANAGE", "COMPANY");
-  const filedByReader = (document: DocumentDTO) => document.uploadedBy === currentUserId;
-  const canDelete = (document: DocumentDTO) =>
-    !isErased && (isOwnSpace ? editsCompany || filedByReader(document) : hasEditPermission);
-  const canPurge = (document: DocumentDTO) =>
-    !isErased && (isOwnSpace ? managesCompany || filedByReader(document) : hasManagePermission);
+  const managesHere = isOwnSpace ? managesCompany : hasManagePermission;
+  const canChange = (document: DocumentDTO) => canEdit && (managesHere || document.uploadedBy === currentUserId);
+  const newFolder = !isErased && (isOwnSpace || hasManagePermission) ? () => setCreateFolderOpen(true) : undefined;
   const isDemo = useIsDemo();
   const ownerFirstName = owner?.firstName?.trim() || null;
   const router = useRouter();
@@ -515,7 +512,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
                 search={search}
                 onSearchChange={setSearch}
                 onUploadFromLocal={() => openUpload(undefined)}
-                onCreateFolder={() => setCreateFolderOpen(true)}
+                onCreateFolder={newFolder}
                 canEdit={canEdit && !showTrash}
                 onRequest={hasEditPermission && !isOwnSpace && !showTrash ? () => setRequestState({ replacing: null }) : undefined}
                 onOpenTrash={canEdit && !showTrash ? () => { clearSelection(); setShowTrash(true); } : undefined}
@@ -543,8 +540,8 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
               <PersonalDocumentsTrash
                 userId={userId}
                 search={search}
-                canRestore={canDelete}
-                canPurge={canPurge}
+                canRestore={canChange}
+                canPurge={canChange}
                 folderNames={new Map([...folderOptions.map((f) => [f.id, f.name] as const), ...folderNames])}
                 trail={
                   <PersonalDocumentsBreadcrumbs
@@ -572,10 +569,12 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
                       <Icon icon={Upload01Icon} size="sm" />
                       {t("documents.container.uploadFile")}
                     </Button>
-                    <Button type="button" variant="secondary" onClick={() => setCreateFolderOpen(true)}>
-                      <Icon icon={FolderAddIcon} size="sm" />
-                      {t("documents.container.newFolder")}
-                    </Button>
+                    {newFolder && (
+                      <Button type="button" variant="secondary" onClick={newFolder}>
+                        <Icon icon={FolderAddIcon} size="sm" />
+                        {t("documents.container.newFolder")}
+                      </Button>
+                    )}
                   </div>
                 ) : undefined}
               />
@@ -605,12 +604,12 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
                     folders={folders}
                     fileCounts={atRoot ? folderFileCounts : undefined}
                     onOpen={(folder) => { clearSelection(); setOpenedFolder(folder); openFolder(folder); }}
-                    onRename={canEdit ? (folder) => setRenameFolderState(folder) : undefined}
-                    onDelete={canEdit ? (folder) => setDeleteFolderState(folder) : undefined}
+                    onRename={newFolder ? (folder) => setRenameFolderState(folder) : undefined}
+                    onDelete={newFolder ? (folder) => setDeleteFolderState(folder) : undefined}
                     onUploadHere={canEdit ? (folder) => openUpload(folder.id) : undefined}
                     onDropFiles={canEdit ? (folder, files) => openUpload(folder.id, files) : undefined}
                     onDropDocuments={canEdit ? (folder, ids) => void moveByDrag(folder, ids) : undefined}
-                    onChangeLook={canEdit ? (folder) => setLookState(folder) : undefined}
+                    onChangeLook={newFolder ? (folder) => setLookState(folder) : undefined}
                   />
                 )}
 
@@ -629,9 +628,9 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
                     ) : undefined}
                     actions={[
                       { key: "download", label: tCommon("actions.download"), icon: Download01Icon, href: zipUrl },
-                      ...(canEdit ? [{ key: "move", label: t("documents.table.moveTo"), icon: FolderTransferIcon, onClick: () => setBatchMoveOpen(true) }] : []),
+                      ...(documents.filter((d) => selected.has(d.id)).every(canChange) ? [{ key: "move", label: t("documents.table.moveTo"), icon: FolderTransferIcon, onClick: () => setBatchMoveOpen(true) }] : []),
                       { key: "star", label: t("documents.table.star"), icon: StarIcon, onClick: () => void runBatch("star").then((ok) => ok && clearSelection()) },
-                      ...(documents.filter((d) => selected.has(d.id)).every(canDelete) ? [{ key: "delete", label: t("documents.table.moveToTrash"), icon: Delete02Icon, danger: true, onClick: () => void batchDelete() }] : []),
+                      ...(documents.filter((d) => selected.has(d.id)).every(canChange) ? [{ key: "delete", label: t("documents.table.moveToTrash"), icon: Delete02Icon, danger: true, onClick: () => void batchDelete() }] : []),
                     ]}
                   />
                   </SelectionSlot>
@@ -682,7 +681,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
                   onSortChange={setSort}
                   onToggleStar={toggleStar}
                   onDelete={(document) => void deleteWithUndo(document)}
-                  canDelete={canDelete}
+                  canChange={canChange}
                   onChangeVisibility={hasManagePermission ? (document, next) => void changeVisibility(document, next) : undefined}
                   personFirstName={isOwnSpace ? null : ownerFirstName}
                   onMove={canEdit ? (document) => setMoveDocumentState(document) : undefined}
@@ -820,7 +819,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
         documentName={t("documents.moveDocument.nDocuments", { count: selectedIds.length })}
         count={selectedIds.length}
         folders={folderOptions}
-        onNewFolderAction={canEdit ? () => setCreateFolderOpen(true) : undefined}
+        onNewFolderAction={newFolder}
         onCancelAction={() => setBatchMoveOpen(false)}
         onConfirmAction={({ folderId }) => {
           void runBatch("move", { folderId: folderId ?? null }).then((ok) => {
@@ -838,7 +837,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
         folders={folderOptions}
         currentFolderId={moveDocumentState?.folderId ?? undefined}
         errorMessage={messageOf(moveDocumentError)}
-        onNewFolderAction={canEdit ? () => setCreateFolderOpen(true) : undefined}
+        onNewFolderAction={newFolder}
         onCancelAction={() => {
           setMoveDocumentState(null);
           resetMoveDocument();
@@ -953,7 +952,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
         footerAction={previewState && signingByDocument.get(previewState.id)?.status === "SENT" && hasEditPermission && !isOwnSpace ? (
           <CancelSigningButton envelope={signingByDocument.get(previewState.id)!} onDoneAction={() => void invalidateSigning()} />
         ) : undefined}
-        onRenameAction={previewState && canEdit && !previewState.signedAt && signingByDocument.get(previewState.id)?.status !== "SENT"
+        onRenameAction={previewState && canChange(previewState) && !previewState.signedAt && signingByDocument.get(previewState.id)?.status !== "SENT"
           ? async (name) => {
             try {
               await renameDocument(previewState.id, name);
@@ -969,7 +968,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
           void toggleStar(previewState);
           setPreviewState({ ...previewState, isStarred: !previewState.isStarred });
         } : undefined}
-        onTrashAction={previewState && canDelete(previewState) ? () => {
+        onTrashAction={previewState && canChange(previewState) ? () => {
           const doc = previewState;
           setPreviewState(null);
           void deleteWithUndo(doc);

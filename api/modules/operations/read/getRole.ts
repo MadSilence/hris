@@ -3,6 +3,7 @@ import { hrisApiRolesService } from "@/api/modules/roles/services/hrisRolesServi
 import { hrisUserRolesService } from "@/api/modules/roles/services/hrisUserRolesService/hrisUserRolesService";
 import { displayName } from "@/models/user/personName";
 import { cut, LIST_LIMIT, type Operation } from "../operation";
+import { LEVEL_WORDS } from "./roleGrants";
 
 type Args = { roleId?: string };
 
@@ -10,7 +11,7 @@ type Args = { roleId?: string };
 export const getRole: Operation<Args> = {
   name: "get_role",
   description:
-    "Without roleId, lists the company's roles with how many people hold each. With roleId, reads that role: what it may do on each area and over whom, which fields it shows or edits, and who holds it.",
+    "Without roleId, lists the company's roles with how many people hold each. With roleId, reads that role: what it may do on each area and over whom, which fields it shows or edits, and who holds it." + LEVEL_WORDS,
   kind: "read",
   doors: ["panel", "mcp"],
   inputSchema: {

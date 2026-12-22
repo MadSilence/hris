@@ -1,10 +1,10 @@
 import { hrisHolidayCalendarBindingsService } from "@/api/modules/publicHolidays/bindings/services";
 import type { HolidayCalendarBindingKind } from "@/models/publicHolidays/binding";
 
-const KINDS: readonly HolidayCalendarBindingKind[] = ["OFFICE", "LEGAL_ENTITY", "COMPANY_DEFAULT"];
+const KINDS: readonly HolidayCalendarBindingKind[] = ["OFFICE", "COMPANY_DEFAULT"];
 
 export class HolidayCalendarBindingsRoutes {
-  /** The field as it stands, for an office, a legal entity (`?refId=`) or the company default. */
+  /** The field as it stands, for an office (`?refId=`) or the company default. */
   public async get(req: Request, kind: string) {
     if (!KINDS.includes(kind as HolidayCalendarBindingKind)) {
       return Response.json({ message: "Unknown binding kind" }, { status: 404 });

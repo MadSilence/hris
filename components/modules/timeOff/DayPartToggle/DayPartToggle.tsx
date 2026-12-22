@@ -4,7 +4,7 @@ import { FC, useId } from "react";
 import { useTranslations } from "next-intl";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/desact/select";
+import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { useTimeFormatter } from "@/lib/date";
 import {
   DEFAULT_HOURS,
@@ -108,16 +108,16 @@ const HourRange: FC<Pick<Props, "parts" | "onChange" | "disabled">> = ({ parts, 
       <label htmlFor={`${id}${name}`} className="text-label font-medium text-secondary">
         {name === "from" ? t("dayPart.from") : t("dayPart.to")}
       </label>
-      <Select value={String(value)} onValueChange={(v) => pick(Number(v))} disabled={disabled}>
-        <SelectTrigger id={`${id}${name}`} className="w-32">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {hours.map((hour) => (
-            <SelectItem key={hour} value={String(hour)}>{times.ofDay(clockOfHour(hour))}</SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <SearchableSelect
+        id={`${id}${name}`}
+        options={hours.map((hour) => ({ value: String(hour), label: times.ofDay(clockOfHour(hour)) }))}
+        value={String(value)}
+        onChange={(v) => v && pick(Number(v))}
+        findLabel={t("dayPart.findTime")}
+        clearable={false}
+        disabled={disabled}
+        className="w-36"
+      />
     </>
   );
   return (

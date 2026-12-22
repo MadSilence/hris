@@ -6,5 +6,6 @@ export interface TeamPersonDTO {
   avatarUrl: string | null;
   status: string;
   jobName: string | null;
+  departmentName?: string | null;
   teamIds: string[];
 }

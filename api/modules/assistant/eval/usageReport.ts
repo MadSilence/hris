@@ -3,6 +3,7 @@ import type { ModelUsage } from "../turns";
 /** List prices in US dollars per million tokens. Java bills by its own configured copy; this one only estimates. */
 const PRICES: Record<string, { input: number; output: number; cacheRead: number; cacheWrite: number }> = {
   "claude-sonnet-5-5": { input: 2.0, output: 10.0, cacheRead: 0.1, cacheWrite: 2.5 },
+  "claude-opus-5-6": { input: 4.0, output: 20.0, cacheRead: 0.2, cacheWrite: 5.0 },
   "claude-opus-5-5": { input: 4.0, output: 20.0, cacheRead: 0.2, cacheWrite: 5.0 },
   "claude-haiku-5-5": { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125 },
 };

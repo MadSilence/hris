@@ -69,7 +69,7 @@ None — every item here was decided by Ulia. Product changes are in `../../FIXE
 - **Where to see it:** Agents & flows › a flow › a *Send a form* step. Code:
   `components/modules/automations/settings/steps/FormSteps` on `components/modules/forms/shared/FormPreviewCard`
   (three questions, Show all / Show less, Edit a copy / Edit form). *New form* from a template opens in a new tab and
-  the step comes back with it picked. Built 2026-12-16, not walked yet.
+  the step comes back with it picked.
 - **Differs from the design:** the copy belongs to the whole flow — two steps editing the same form share one copy
   (Q-85); it is not on the Forms page.
 - **Images of the real screen:** not taken yet.

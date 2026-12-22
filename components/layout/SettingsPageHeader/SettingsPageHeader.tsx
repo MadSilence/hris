@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import BackLink from "@/components/layout/BackLink";
+import SettingsTrail from "@/components/layout/SettingsTrail";
 import { cn } from "@/lib/cn";
 import { settingsGroups } from "@/components/modules/settings/config/settings.config";
 
@@ -26,19 +27,13 @@ const REVIEW_TABS: Record<string, "me" | "forms"> = {
   "/reviews/me": "me",
   "/reviews/forms": "forms",
 };
-/** Pages under one settings item that is not their own address (Offices is a tab of Legal entities & offices). */
-const SETTINGS_ALIASES: Record<string, string> = {
-  "/settings/general/offices": "/settings/general/legal-entities",
-};
-
 /** The settings item a page belongs to: the item at that address, else the one whose address it extends. */
 const settingsItemOf = (href: string) => {
-  const path = SETTINGS_ALIASES[href] ?? href;
   const items = settingsGroups.flatMap((group) => group.items);
-  return items.find((item) => item.href === path) ?? items.find((item) => path.startsWith(`${item.href}/`)) ?? null;
+  return items.find((item) => item.href === href) ?? items.find((item) => href.startsWith(`${item.href}/`)) ?? null;
 };
 
-/** A settings (or other sub-) page's header: the back link over the title. */
+/** A sub-page's header: over the title, the whole path in Settings and the back link everywhere else. */
 export default function SettingsPageHeader({
   title,
   backHref,
@@ -64,9 +59,15 @@ export default function SettingsPageHeader({
           ? tNav(item.labelKey)
           : tCommon("actions.back"));
 
+  const inSettings = href === "/settings" || href.startsWith("/settings/");
+
   return (
     <header className={cn("flex flex-col gap-3", className)}>
-      <BackLink parent={{ href, label }} />
+      {inSettings ? (
+        <SettingsTrail steps={href === "/settings" ? [] : [{ href, label }]} current={title} />
+      ) : (
+        <BackLink parent={{ href, label }} />
+      )}
       <div className="flex min-w-0 items-center gap-4">
         {leading}
         <h1 className="text-page-title">{title}</h1>

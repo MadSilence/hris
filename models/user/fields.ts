@@ -175,6 +175,8 @@ export type UsersSearchItemDTO = {
   // Role-assignment metadata — only populated by GET /roles/{id}/users.
   assignedAt?: string | null;
   assignedByName?: string | null;
+  /** The last day of a role given for a while. */
+  assignedUntil?: string | null;
   // Org references: department/office/legalEntity are single-or-null, teams/calendars arrays. null → not assigned.
   department?: RefDTO | null;
   teams?: RefDTO[];

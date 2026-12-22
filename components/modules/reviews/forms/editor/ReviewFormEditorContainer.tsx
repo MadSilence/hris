@@ -21,6 +21,7 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal/ConfirmCancelModal";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { useCanAccess } from "@/components/auth/useAccess";
+import { useMayChange } from "@/components/auth/useMayChange";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
@@ -58,6 +59,7 @@ export function ReviewFormEditorContainer({ formId }: { formId: string }) {
   const invalidate = useInvalidateReviewForms();
   const canEdit = useCanAccess("REVIEWS.FORM", "EDIT");
   const canManage = useCanAccess("REVIEWS.FORM", "MANAGE");
+  const canChange = useMayChange("REVIEWS.FORM")(form.data?.createdBy);
 
   const [baseline, setBaseline] = useState<Draft | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -103,7 +105,7 @@ export function ReviewFormEditorContainer({ formId }: { formId: string }) {
   };
 
   const archived = Boolean(form.data?.archivedAt);
-  const readOnly = !canEdit || archived;
+  const readOnly = !canChange || archived;
   const dirty = Boolean(draft && baseline && !sameDraft(draft, baseline));
   const guard = useUnsavedChangesGuard(dirty && !readOnly);
   const problems = useMemo(() => (draft ? problemsOf(draft.questions, t) : {}), [draft, t]);
@@ -204,7 +206,7 @@ export function ReviewFormEditorContainer({ formId }: { formId: string }) {
                     {tCommon("actions.archive")}
                   </RowAction>
                 ))}
-                {canManage && (
+                {canChange && (
                   <RowActionDestructive icon={<Icon icon={Delete02Icon} size="sm" />} onClick={() => setConfirm("delete")}>
                     {tCommon("actions.delete")}
                   </RowActionDestructive>

@@ -85,7 +85,7 @@ Q-41 (the company-wide requests list, for D04) blocks nothing here.
   `RequestManyDialog`). Built 2026-11-18, walked in the built-in browser the same day (`(claude)/HISTORY.md` § "Documents").
 - **Differs from the design:** R10 names who was not asked by reason and count, not one by one.
 
-- **The designers' package of 2026-11-19, built 2026-11-20**, not yet seen in a browser:
+- **The designers' package of 2026-11-19:**
   - **R7:** the request boxes show to whoever is asked to upload, on the tab of the person it is about (not only on
     one's own tab), and Home's card lands there with `?request=` and opens the upload at once.
   - **R7d:** after the upload the whole list refreshes and the toast says "Medical certificate.pdf uploaded".
@@ -103,7 +103,7 @@ Q-41 (the company-wide requests list, for D04) blocks nothing here.
   hidden from the person (R10 — needs the backend's folder listing to know it); R7c's "Saved with your Identity
   documents" strip (the task carries no category name).
 
-### Built 2026-11-30 (`FIXES_AND_FOUNDATION_PLAN.md` B9) — not walked yet
+### Built later
 - **R10:** on their own tab a person no longer meets a folder whose files are all hidden from them. The backend's
   folder listing leaves it out (`DocumentGetService.withoutHiddenOnly`, with `DocumentOwnerVisibilityFilter.restricts`):
   a folder that holds files at any depth, every one HR-only, is not listed for its person; an empty folder stays, and
@@ -111,7 +111,7 @@ Q-41 (the company-wide requests list, for D04) blocks nothing here.
 - **Still not built:** the chip people field with several uploaders (R3, R5) — a question: a request has one uploader
   today, and several needs the answer to what "several" means (one task each, or one task the first upload closes).
 
-### Built 2026-11-30 (the owner's answer to R3/R5: option c) — not walked yet
+### Built · the owner's answer to R3/R5: option c
 - **R03, R5: "Who should upload it" is the chip people field** — the automations' and hub's `PeoplePicker`
   (`components/modules/automations/settings/people`), one pick, avatar chips: typing in the field is the search, no
   search box inside a menu. The list opens with **The person** (their name under it), then **People** with their

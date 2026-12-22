@@ -39,7 +39,7 @@ export const aProcess = (over: Partial<Process> = {}): Process => ({
   templateVersion: 1,
   anchorDate: "2999-01-01",
   anchorDrift: null,
-  capabilities: { canEdit: true, canMoveDue: true, canReassign: true },
+  capabilities: { canEdit: true, canMoveDue: true, canReassign: true, canFinish: true, canDelete: true },
   tasks: [aTask()],
   closedAt: null,
   createdAt: "2026-12-01T10:00:00Z",

@@ -32,4 +32,4 @@ None.
 ## Built
 - **Where to see it:** Home.
 - **Differs from the design:** Tasks to fill fields or upload a document are in My tasks (`(claude)/NEED_TO_DISCUSS.md` § 117).
-- **Images of the real screen:** owed — built and tested, never run; pictured at the round's walk.
+- **Images of the real screen:** none yet.

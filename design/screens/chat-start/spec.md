@@ -61,7 +61,7 @@ None.
 ---
 
 ## Built
-Built 10 Dec, not yet seen live. Differences:
+Differences:
 - S02 "For you today" is not built; the four cards show whenever it has nothing, which today is always.
 - The voice listens in the browser's first language, then the app's: the browser's recogniser cannot detect a
   language. Any-language recognition is an open question between the owners.

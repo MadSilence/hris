@@ -14,20 +14,6 @@ export class DepartmentsRoutes {
     return Response.json(data);
   }
 
-  public async people(req: Request) {
-    const url = new URL(req.url);
-    const q = url.searchParams.get("q") ?? undefined;
-    const data = await hrisDepartmentsService.people(q);
-    return Response.json(data);
-  }
-
-  public async summary(req: Request) {
-    const url = new URL(req.url);
-    const includeArchived = url.searchParams.get("includeArchived") === "true";
-    const data = await hrisDepartmentsService.summary(includeArchived);
-    return Response.json(data);
-  }
-
   public async getById(_req: Request, id: string) {
     const data = await hrisDepartmentsService.getById(id);
     return Response.json(data);

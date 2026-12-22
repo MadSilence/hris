@@ -5,13 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/desact/select";
+import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { CountryFlag } from "@/components/ui/CountryFlag";
 import {
   PublicHolidayCalendarWeekendSubstitution
@@ -109,24 +103,15 @@ export const PublicHolidayCalendarFields: FC<Props> = ({
     {weekendSubstitution !== undefined && onWeekendSubstitutionChange ? (
       <div className="space-y-2">
         <Label htmlFor={`${idPrefix}-substitution`}>{t("publicHolidays.fields.substitution")}</Label>
-        <Select
+        <SearchableSelect
+          id={`${idPrefix}-substitution`}
+          options={Object.values(PublicHolidayCalendarWeekendSubstitution).map((value) => ({ value, label: t(SUBSTITUTION_LABELS[value]) }))}
           value={weekendSubstitution}
-          onValueChange={(next) =>
-            onWeekendSubstitutionChange(next as PublicHolidayCalendarWeekendSubstitution)
-          }
+          onChange={(next) => next && onWeekendSubstitutionChange(next as PublicHolidayCalendarWeekendSubstitution)}
+          findLabel={t("publicHolidays.fields.findSubstitution")}
+          clearable={false}
           disabled={disabled}
-        >
-          <SelectTrigger id={`${idPrefix}-substitution`} className="w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {Object.values(PublicHolidayCalendarWeekendSubstitution).map((value) => (
-              <SelectItem key={value} value={value}>
-                {t(SUBSTITUTION_LABELS[value])}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        />
       </div>
     ) : null}
   </div>

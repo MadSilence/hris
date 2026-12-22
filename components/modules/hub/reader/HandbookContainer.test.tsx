@@ -3,7 +3,6 @@ import type { Handbook } from "@/models/hub";
 import { HandbookContainer } from "./HandbookContainer";
 
 let canEdit = true;
-let canManage = true;
 let book: Handbook;
 const create = jest.fn();
 
@@ -16,7 +15,7 @@ jest.mock("../actions", () => ({ createHubSectionAction: jest.fn() }));
 jest.mock("./useNewPage", () => ({ useNewPage: () => ({ busy: false, create }) }));
 jest.mock("@/components/auth", () => ({
   useCanAccess: (resource: string) =>
-    resource === "HUB.CONTENT" ? canManage : resource === "HUB.HANDBOOK" ? canEdit : false,
+    resource === "HUB.HANDBOOK" ? canEdit : false,
 }));
 jest.mock("../shared", () => ({
   ...jest.requireActual("../shared"),
@@ -37,14 +36,13 @@ const section = (id: string, name: string, pages: Handbook["sections"][number]["
 describe("HandbookContainer", () => {
   beforeEach(() => {
     canEdit = true;
-    canManage = true;
     create.mockClear();
     book = {
       pageCount: 2,
       sectionCount: 2,
       sections: [
         section("s1", "Benefits", [
-          { id: "p1", title: "Health insurance", icon: null, waiting: false, draft: true },
+          { id: "p1", title: "Health insurance", icon: null, waiting: false, draft: true, canChange: true },
         ]),
         section("s2", "Travel", []),
       ],
@@ -77,11 +75,10 @@ describe("HandbookContainer", () => {
     expect(screen.queryByRole("textbox", { name: "Section name" })).not.toBeInTheDocument();
   });
 
-  it("lets a handbook editor who does not manage the hub make a section", () => {
-    canManage = false;
+  it("opens somebody else's draft to be read", () => {
+    book.sections[0].pages[0].canChange = false;
     render(<HandbookContainer />);
-    fireEvent.click(screen.getAllByRole("button", { name: "New section" })[0]);
-    expect(screen.getByRole("textbox", { name: "Section name" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Health insurance/ })).toHaveAttribute("href", "/hub/handbook/p1?preview=1");
   });
 
   it("gives a reader no making controls", () => {

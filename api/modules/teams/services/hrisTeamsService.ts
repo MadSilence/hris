@@ -2,25 +2,16 @@ import { hrisApiTeamsClient } from "@/api/modules/teams/clients";
 import type {
   CreateTeamRequest,
   UpdateTeamRequest,
-  MoveTeamRequest,
   DeleteTeamRequest,
   ArchiveTeamRequest,
   ActivateTeamRequest,
 } from "@/api/modules/teams/dto";
 import type { CreateResponse, UpdateResponse } from "@/api/models/misc";
-import type { Team, TeamTreeNode, TeamSummary, TeamPerson, TeamRestoreImpact } from "@/models/teams";
+import type { Team, TeamPerson, TeamRestoreImpact } from "@/models/teams";
 
 export class HrisTeamsService {
-  public async list(): Promise<Team[]> {
-    return hrisApiTeamsClient.list();
-  }
-
-  public async tree(nested: boolean, includeArchived?: boolean): Promise<TeamTreeNode[]> {
-    return hrisApiTeamsClient.tree(nested, includeArchived);
-  }
-
-  public async summary(includeArchived?: boolean): Promise<TeamSummary> {
-    return hrisApiTeamsClient.summary(includeArchived);
+  public async list(includeArchived = false): Promise<Team[]> {
+    return hrisApiTeamsClient.list(includeArchived);
   }
 
   public async people(q?: string): Promise<TeamPerson[]> {
@@ -37,10 +28,6 @@ export class HrisTeamsService {
 
   public async update(id: string, body: UpdateTeamRequest): Promise<UpdateResponse> {
     return hrisApiTeamsClient.update(id, body);
-  }
-
-  public async move(id: string, body: MoveTeamRequest): Promise<UpdateResponse> {
-    return hrisApiTeamsClient.move(id, body);
   }
 
   public async archive(id: string, body?: ArchiveTeamRequest): Promise<UpdateResponse> {
@@ -66,7 +53,7 @@ export class HrisTeamsService {
 
   public async exportTree(
     id: string,
-    opts: { format: "csv" | "xlsx"; includeSubNodes: boolean; includePeople: boolean },
+    opts: { format: "csv" | "xlsx"; includePeople: boolean },
   ): Promise<Response> {
     return hrisApiTeamsClient.exportTree(id, opts);
   }

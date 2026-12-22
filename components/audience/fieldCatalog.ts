@@ -84,7 +84,7 @@ export const fieldsByUse = <T extends { key: string; label: string }>(fields: T[
 };
 
 /** The references whose units nest, so "including sub-units" means something. */
-const NESTED_SOURCES: ReadonlySet<string> = new Set(["departments", "teams"]);
+const NESTED_SOURCES: ReadonlySet<string> = new Set(["departments"]);
 
 // Operators allowed for a catalogue field, aligned 1:1 with what the backend segment engine
 // (UserRepositoryImpl.appendAttrPredicate / appendSegmentPredicates) actually resolves.

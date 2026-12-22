@@ -18,7 +18,7 @@ translated into Russian by the code — Russian stays in the product (Q-42, answ
 
 ## 0 · What changed, in one page
 
-**A template used to be a Word file with `{{placeholders}}`, uploaded.** That is gone (`QUESTIONS.md` Q-44). On
+**A template used to be a Word file with `{{placeholders}}`, uploaded.** That is gone. On
 2026-11-18 the owner decided:
 
 | | Decided |

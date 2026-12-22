@@ -74,8 +74,7 @@ None — every item here was decided by Ulia. Product changes are in `../../FIXE
 
 ## Built
 - **Where to see it:** Home, above the widgets, for the person a running process is about. Code:
-  `components/modules/home/components/MyProcessBlock`, from `GET /lifecycle/my-process`. Built 2026-12-16, not walked
-  yet.
+  `components/modules/home/components/MyProcessBlock`, from `GET /lifecycle/my-process`.
 - **Differs from the design:** built as Q-94 recommends — "{done} of {total}" counts the person's own tasks; "Week {n}"
   counts from the start date; before it, "Starts {date}"; a block that fails to load is hidden.
 - **Images of the real screen:** in `built/`: HP-1 at 1470 and 1710, on the sample company.

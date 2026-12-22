@@ -136,7 +136,8 @@ export const draftDefinition = async (
     });
     await assistantTurns.settle(call.turnId, { model: call.model, usage: usageOf(reply.usage), answer: null });
     if (reply.stop_reason === "refusal") return gaveUp("the model refused", null);
-    const answer = answerOf(reply);
+    // Any other stop leaves an answer the schema does not vouch for, even when it parses.
+    const answer = reply.stop_reason === "end_turn" ? answerOf(reply) : null;
     const definition = answer && definitionOf(answer);
     if (!answer || !definition) {
       return gaveUp(`an answer it could not read (stop: ${reply.stop_reason}, attempt ${attempt + 1})`, draft);

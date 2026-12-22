@@ -23,7 +23,10 @@ const RIGHT_CHECKS: Record<HubManageRight, AccessCheck[]> = {
   ],
   news: [{ resource: "HUB.NEWS", action: "EDIT" }],
   handbook: [{ resource: "HUB.HANDBOOK", action: "EDIT" }],
-  manage: [{ resource: "HUB.CONTENT", action: "MANAGE" }],
+  manage: [
+    { resource: "HUB.NEWS", action: "MANAGE" },
+    { resource: "HUB.HANDBOOK", action: "MANAGE" },
+  ],
 };
 
 /**
@@ -82,7 +85,8 @@ export const ManageFrame: React.FC<{
 }> = ({ actions, tabsAside, children }) => {
   const t = useTranslations("hub");
   const pathname = usePathname();
-  const canManage = useCanAccess("HUB.CONTENT", "MANAGE");
+  const managesNews = useCanAccess("HUB.NEWS", "MANAGE");
+  const canManage = useCanAccess("HUB.HANDBOOK", "MANAGE") || managesNews;
   const canNews = useCanAccess("HUB.NEWS", "EDIT");
   const canHandbook = useCanAccess("HUB.HANDBOOK", "EDIT");
   const tabs = TABS.filter(

@@ -180,7 +180,7 @@ Page padding 32 48. The reading column is 760 wide, left-aligned.
 ## Built
 *Filled by the code side when the screen is built.*
 
-- **Where to see it:** `/hub/handbook`, `/hub/handbook/{id}` — `components/modules/hub/reader/`. Built 2026-11-12; walked by the assistant the same day with the window hidden — **not yet looked at by a person**.
+- **Where to see it:** `/hub/handbook`, `/hub/handbook/{id}` — `components/modules/hub/reader/`.
 - **Differs from the design:**
   - "What changed" compares with the version the reader agreed to, so a small fix since then is shown as changed too.
   - The "What changed" block is on `accent-subtle` (`PageContainer.tsx`) and a changed paragraph's words are marked

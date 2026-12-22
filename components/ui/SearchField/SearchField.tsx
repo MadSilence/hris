@@ -5,13 +5,7 @@ import { useTranslations } from "next-intl";
 import { Icon } from "@/components/desact/icon";
 
 import { Input } from "@/components/desact/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/desact/select";
+import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { cn } from "@/lib/cn";
 
 export type SearchFieldMode = {
@@ -62,21 +56,14 @@ export function SearchField({
       )}
     >
       {modes && modes.length > 1 && (
-        <Select value={mode} onValueChange={onModeChange}>
-          <SelectTrigger
-            aria-label={t("searchField.searchIn")}
-            className="h-7 w-[124px] flex-none border-0 bg-transparent pl-2.5 text-body shadow-none focus:ring-0"
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {modes.map((m) => (
-              <SelectItem key={m.value} value={m.value}>
-                {m.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <SearchableSelect
+          aria-label={t("searchField.searchIn")}
+          options={modes}
+          value={mode ?? null}
+          onChange={(next) => next && onModeChange?.(next)}
+          clearable={false}
+          className="h-7 w-[124px] flex-none border-0 bg-transparent pr-2 pl-2.5 shadow-none focus-within:shadow-none"
+        />
       )}
 
       <div className="relative min-w-0 flex-1">

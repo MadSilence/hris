@@ -23,12 +23,6 @@ jest.mock(
   () => ({ ChoosePublicHolidayTemplateModal: () => null }),
 );
 
-// The company default's Holiday calendar field reads through react-query; it is tested on its own.
-jest.mock(
-  "@/components/modules/settings/modules/time/publicHolidays/components/HolidayCalendarBinding",
-  () => ({ HolidayCalendarBindingSection: () => null }),
-);
-
 // Access comes from a query these tests do not set up: MANAGE adds Delete to the row menu.
 const mockRights = { manage: true };
 jest.mock(

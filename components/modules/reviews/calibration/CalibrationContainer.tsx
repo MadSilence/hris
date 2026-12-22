@@ -18,9 +18,7 @@ import { Button } from "@/components/desact/button";
 import { Textarea } from "@/components/desact/textarea";
 import { Skeleton } from "@/components/desact/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/desact/tabs";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/desact/select";
+import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import SettingsPageHeader from "@/components/layout/SettingsPageHeader/SettingsPageHeader";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
@@ -216,14 +214,18 @@ function CalibrationTable({ session: s, onAdjust, onPotential }: {
                 </td>
                 <td className="px-4 py-2">
                   {editable ? (
-                    <Select value={r.potential ?? NONE}
-                      onValueChange={(v) => onPotential(r, v === NONE ? null : (v as ReviewPotential))}>
-                      <SelectTrigger className="h-8 w-32" aria-label={t("calibration.potentialOf", { name: r.subject.name })}><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value={NONE}>{t("calibration.noPotential")}</SelectItem>
-                        {REVIEW_POTENTIALS.map((p) => <SelectItem key={p} value={p}>{t(REVIEW_POTENTIAL_KEYS[p])}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
+                    <SearchableSelect
+                      aria-label={t("calibration.potentialOf", { name: r.subject.name })}
+                      options={[
+                        ...REVIEW_POTENTIALS.map((p) => ({ value: p, label: t(REVIEW_POTENTIAL_KEYS[p]) })),
+                        { value: NONE, label: t("calibration.noPotential"), special: true },
+                      ]}
+                      value={r.potential ?? NONE}
+                      onChange={(v) => v && v !== (r.potential ?? NONE) && onPotential(r, v === NONE ? null : (v as ReviewPotential))}
+                      findLabel={t("calibration.findPotential")}
+                      clearable={false}
+                      className="h-8 w-40"
+                    />
                   ) : (r.potential ? t(REVIEW_POTENTIAL_KEYS[r.potential]) : "—")}
                 </td>
                 <td className="px-4 py-2 text-right">
@@ -293,7 +295,15 @@ function AdjustRatingDialog({ session, row, onCloseAction, onDoneAction }: {
   return (
     <>
     <Dialog open onOpenChange={(v) => { if (!v) discard.requestClose(); }}>
-      <DialogContent ref={leaveFormRef} className="sm:max-w-md">
+      <DialogContent
+        ref={leaveFormRef}
+        className="sm:max-w-md"
+        // The first field is a dropdown: focused by the window itself, it would open over the form.
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          (event.currentTarget as HTMLElement).focus();
+        }}
+      >
         <form onSubmit={(e) => { e.preventDefault(); void save(); }}>
           <DialogHeader>
             <DialogTitle>{t("calibration.changeRating")}</DialogTitle>
@@ -308,12 +318,15 @@ function AdjustRatingDialog({ session, row, onCloseAction, onDoneAction }: {
           <div className="mt-4 space-y-4">
             <div className="space-y-1.5">
               <RequiredLabel htmlFor="calibration-rating" required>{t("calibration.col.finalRating")}</RequiredLabel>
-              <Select value={rating} onValueChange={setRating}>
-                <SelectTrigger id="calibration-rating"><SelectValue placeholder={t("calibration.adjust.selectRating")} /></SelectTrigger>
-                <SelectContent>
-                  {session.scale.map((p) => <SelectItem key={p.value} value={String(p.value)}>{p.value} · {p.label}</SelectItem>)}
-                </SelectContent>
-              </Select>
+              <SearchableSelect
+                id="calibration-rating"
+                options={session.scale.map((p) => ({ value: String(p.value), label: `${p.value} · ${p.label}` }))}
+                value={rating || null}
+                onChange={(v) => v && setRating(v)}
+                placeholder={t("calibration.adjust.selectRating")}
+                findLabel={t("calibration.adjust.findRating")}
+                clearable={false}
+              />
               <FieldError>
                 {tried && !changed
                   ? rating === "" ? tCommon("validation.required") : t("calibration.adjust.sameRating")

@@ -1,14 +1,9 @@
 "use client";
 
 import type { FC } from "react";
+import { useTranslations } from "next-intl";
 
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/desact/select";
+import { SearchableSelect } from "@/components/ui/SearchableSelect";
 
 /** How far either side of today the dropdown reaches when it has to offer every year. */
 const YEAR_RANGE = 50;
@@ -38,27 +33,22 @@ export const PublicHolidayYearSelect: FC<Props> = ({
   disabled = false,
   className,
 }) => {
+  const t = useTranslations("timeOff");
   // The current value always has to be selectable, even if it is outside the offered set.
   const options = available && available.length > 0
     ? Array.from(new Set([...available, value])).sort((a, b) => b - a)
     : yearsAround(new Date().getFullYear());
 
   return (
-    <Select
+    <SearchableSelect
+      id={id}
+      options={options.map((year) => ({ value: String(year), label: String(year) }))}
       value={String(value)}
-      onValueChange={(next) => onChange(Number(next))}
+      onChange={(next) => next && onChange(Number(next))}
+      findLabel={t("publicHolidays.findYear")}
+      clearable={false}
       disabled={disabled}
-    >
-      <SelectTrigger id={id} className={className ?? "h-9 w-[120px]"}>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent className="max-h-72">
-        {options.map((year) => (
-          <SelectItem key={year} value={String(year)}>
-            {year}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+      className={className ?? "h-9 w-36"}
+    />
   );
 };

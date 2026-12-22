@@ -15,4 +15,4 @@ Approved by Ulia on 15 Dec 2026 (board "Automation screens", page "★ New — f
 The chip, both looks: component `archived-chip-off`, `archived-chip-on`. Words: `words.md`.
 
 ## Built
-Built 15 Dec, not yet seen live. The chip shows on an empty Mine with the empty state under it; its count is the tab's own (Mine: only the reader's).
+The chip shows on an empty Mine with the empty state under it; its count is the tab's own (Mine: only the reader's).

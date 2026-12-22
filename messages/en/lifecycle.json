@@ -538,6 +538,7 @@
     "lastDayOn": "last day {date}"
   },
   "templateEditor": {
+    "findAssignee": "Find an assignee",
     "back": "Templates",
     "templateName": "Template name",
     "moreActions": "Template actions",

@@ -10,6 +10,7 @@ import { ListToolbar } from "@/components/ui/ListToolbar";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { PermissionGate } from "@/components/auth/PermissionGate";
+import { useMayChange } from "@/components/auth/useMayChange";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
@@ -48,6 +49,7 @@ export function ReviewFormsContainer() {
   const invalidate = useInvalidateReviewForms();
   const canEdit = useCanAccess("REVIEWS.FORM", "EDIT");
   const canManage = useCanAccess("REVIEWS.FORM", "MANAGE");
+  const mayChange = useMayChange("REVIEWS.FORM");
 
   const all = useMemo(() => data ?? [], [data]);
   const archivedCount = all.filter((f) => f.archivedAt).length;
@@ -144,7 +146,7 @@ export function ReviewFormsContainer() {
               {(canEdit || canManage) && (
                 <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
                   <RowActionsMenu label={t("forms.row.actions")}>
-                    {canEdit && !f.archivedAt && (
+                    {mayChange(f.createdBy) && !f.archivedAt && (
                       <RowAction icon={<Icon icon={PencilEdit02Icon} size="sm" className="text-tertiary" />} onClick={() => open(f)}>
                         {tCommon("actions.edit")}
                       </RowAction>
@@ -166,7 +168,7 @@ export function ReviewFormsContainer() {
                         {tCommon("actions.archive")}
                       </RowAction>
                     ))}
-                    {canManage && (
+                    {mayChange(f.createdBy) && (
                       <RowActionDestructive icon={<Icon icon={Delete02Icon} size="sm" />} onClick={() => setConfirm({ kind: "delete", form: f })}>
                         {tCommon("actions.delete")}
                       </RowActionDestructive>

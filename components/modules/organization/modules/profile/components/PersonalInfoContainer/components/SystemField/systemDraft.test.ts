@@ -112,8 +112,15 @@ describe("systemDraft", () => {
     const draft = { ...initial, departmentId: "d-2", teamIds: ["t-1", "t-3"], employmentType: "PART_TIME" };
     expect(systemPatchOf(user, draft)).toEqual({ departmentId: "d-2", teamIds: ["t-1", "t-3"], employmentType: "PART_TIME" });
 
-    expect(systemFieldProblem(user, { ...initial, teamIds: [] }, "sys:team")).toBeNull();
-    expect(systemFieldProblem(user, { ...initial, departmentId: NONE_VALUE }, "sys:department")).toBe("cannotClear");
+    const none = new Set<string>();
+    expect(systemFieldProblem(user, { ...initial, teamIds: [] }, "sys:team", none)).toBeNull();
+    expect(systemFieldProblem(user, { ...initial, teamIds: [] }, "sys:team", new Set(["sys:team"]))).toBe("cannotClear");
+    expect(systemFieldProblem(user, { ...initial, departmentId: NONE_VALUE }, "sys:department", none)).toBe("cannotClear");
+  });
+
+  it("sends an emptied date as null, which the server reads as empty it", () => {
+    const user = person({ probationEnd: "2026-03-01", dateOfBirth: "1990-05-04", fieldAccess: { "sys:probation_end": "EDIT", "sys:date_of_birth": "EDIT" } });
+    expect(systemPatchOf(user, { ...systemDraftOf(user), probationEnd: "", dateOfBirth: "" })).toEqual({ probationEnd: null, dateOfBirth: null });
   });
 });
 

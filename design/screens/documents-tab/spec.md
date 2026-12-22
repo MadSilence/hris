@@ -109,17 +109,16 @@ None blocks this.
 - **Differs from the design:**
   - **The Upload dialog (M3)** is built as drawn (800 wide, two columns, per-file progress, a refused file kept with
     why), and so are dropping onto a folder tile and the tile's drop-target state (`UploadDocumentForm.tsx`,
-    `PersonalDocumentsFolderCard.tsx` `onDropFiles`) — documents batch 11, 2026-11-18, not yet seen in a visible window.
+    `PersonalDocumentsFolderCard.tsx` `onDropFiles`).
   - **Folder icons** are T03's sixteen (R15, 2026-11-23, below); the colours are the package's eight.
   - **All documents** heads a group with the folder its files sit in — the root's, or a nested one under its own name
-    (the root listing names every folder a file sits in, `folderNames`; 2026-11-19, not yet seen on screen). A nested
+    (the root listing names every folder a file sits in, `folderNames`). A nested
     folder heads its own group, not its root folder's.
   - The Expiring view (`documents-expiry`) is always in the switch, "Expiring 0" included (since 2026-11-20, X2).
 - **An empty folder for a reader who may not upload** (2026-11-19, F5.1): one line, no buttons and no "Drop files here or use Add".
 - **The selection bar takes the view tabs' row** (2026-11-20, the owner): at the root, while rows are selected, the bar stands where Loose · All · Starred were, so the list does not move under the pointer; clearing brings the tabs back. Inside a folder (no tabs row) it still sits above the list.
 
-- **The designers' package of 2026-11-19, built 2026-11-20** (`(claude)/HISTORY.md` § "Documents"), not yet seen
-  in a browser:
+- **The designers' package of 2026-11-19:**
   - **No card around the tab** (DT5); the files table is fixed-width as X01-List, the name takes the rest and cuts with
     … with its full name on hover, so it fits a 1440 window (DT30). Size is off by default and stays in the column
     picker (DT10); the columns are Category · Expires · Who can see · Uploaded (DT27); dates in grey, an empty category
@@ -161,14 +160,14 @@ None blocks this.
   `lib/feedback/undoToast`, `AppShell`'s Toaster); the 24 between the tab row and the toolbar (`ProfileShell` keeps
   its 32, batch 3's T1).
 
-### Built 2026-11-30 (`FIXES_AND_FOUNDATION_PLAN.md` B11) — not walked yet
+### Built later
 - **DT11, the menu's accent hover**, in the kit's menu and so product-wide: the item under the pointer or the keys is
   accent-subtle with its label and its icon in the accent; a dangerous item stays red.
 - **DT24** was built product-wide on 2026-11-23 (`SearchBox`'s ×; "Clear search" left the empty states, C10).
 - **Not built:** DT5's 24 between the tab row and the toolbar — Time off and Notes draw 40 under the same tab row and
   `ProfileShell` keeps one gap (32) for every tab, so the number is a question.
 
-### Built 2026-11-30 (the owner's answer to DT5) — not walked yet
+### Built · the owner's answer to DT5
 - **DT5: one gap under the profile's tab row, 40, for every tab** — the owner's call between Documents' 24 and Time
   off's and Notes' 40. `ProfileShell` gives it (`pb-10`, the system's 40); Notes' own 8 on top is gone, so it is 40
   there too. No other tab adds space of its own above its content.

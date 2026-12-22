@@ -89,7 +89,7 @@ describe("ProcessDetailContainer", () => {
   });
 
   it("gives a reader without edit rights the board only: no Add task, Finish or menu", () => {
-    showing(aProcess({ capabilities: { canEdit: false, canMoveDue: false, canReassign: false } }));
+    showing(aProcess({ capabilities: { canEdit: false, canMoveDue: false, canReassign: false, canFinish: false, canDelete: false } }));
     render(<ProcessDetailContainer processId="proc1" />);
     expect(screen.queryByRole("button", { name: "Add task" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Finish process" })).not.toBeInTheDocument();
@@ -127,7 +127,7 @@ describe("ProcessDetailContainer", () => {
     });
 
     it("offers no choice to a reader who may not edit", () => {
-      showing({ ...drifted, capabilities: { canEdit: false, canMoveDue: false, canReassign: false } });
+      showing({ ...drifted, capabilities: { canEdit: false, canMoveDue: false, canReassign: false, canFinish: false, canDelete: false } });
       render(<ProcessDetailContainer processId="proc1" />);
       expect(screen.queryByRole("button", { name: "Move tasks" })).not.toBeInTheDocument();
     });
@@ -185,7 +185,7 @@ describe("ProcessDetailContainer", () => {
     });
 
     it("has no copy for a reader who may not edit", () => {
-      showing({ ...linked, capabilities: { canEdit: false, canMoveDue: false, canReassign: false } });
+      showing({ ...linked, capabilities: { canEdit: false, canMoveDue: false, canReassign: false, canFinish: false, canDelete: false } });
       render(<ProcessDetailContainer processId="proc1" />);
       expect(within(screen.getByTestId("link-line")).queryByRole("button", { name: "Copy link" })).not.toBeInTheDocument();
     });

@@ -25,6 +25,7 @@ import automationsEditor from "./automationsEditor.json";
 import automationsSettings from "./automationsSettings.json";
 import automationsRuns from "./automationsRuns.json";
 import reviews from "./reviews.json";
+import roles from "./roles.json";
 import settings from "./settings.json";
 import peopleImport from "./peopleImport.json";
 import structure from "./structure.json";
@@ -68,6 +69,7 @@ const en = {
   automationsSettings,
   automationsRuns,
   reviews,
+  roles,
   settings,
   peopleImport,
   structure,

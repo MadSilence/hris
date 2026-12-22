@@ -24,7 +24,6 @@ export type GoLiveKind =
   | "LEGAL_ENTITY"
   | "ORG_UNIT"
   | "JOB_FAMILY"
-  | "JOB_LEVEL_GROUP"
   | "JOB_LEVEL"
   | "JOB"
   | "CALENDAR"
@@ -38,7 +37,6 @@ export const GO_LIVE_KINDS: GoLiveKind[] = [
   "LEGAL_ENTITY",
   "ORG_UNIT",
   "JOB_FAMILY",
-  "JOB_LEVEL_GROUP",
   "JOB_LEVEL",
   "JOB",
   "CALENDAR",
@@ -72,6 +70,7 @@ export type GoLiveCountKey =
   | "attendanceEntries"
   | "automationRuns"
   | "reviewCycles"
+  | "plannedChanges"
   | "journalLines";
 
 export type GoLivePreview = {

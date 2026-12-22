@@ -5,6 +5,19 @@ import { useOptionalCompanyData } from "@/components/providers/CompanyDataProvid
 import { type PersonalFormat, useOptionalPersonalFormat } from "@/components/providers/UserSettingsProvider/personalFormatContext";
 import { languageOf } from "@/i18n/locales";
 
+const formatters = new Map<string, Intl.DateTimeFormat>();
+
+/** One formatter per language and shape: building one costs about seventy times more than using it, and a grid writes thousands of dates. */
+const dateTimeFormat = (locale: string | string[] | undefined, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat => {
+  const key = JSON.stringify([locale, options]);
+  let formatter = formatters.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, options);
+    formatters.set(key, formatter);
+  }
+  return formatter;
+};
+
 /**
  * `Date` ↔ `yyyy-MM-dd`, in **local** time on purpose: `new Date("2026-01-01")` parses as UTC and `toISOString()`
  * converts to UTC, shifting the date west of Greenwich. So dates are built and split by components.
@@ -206,7 +219,7 @@ export const formatDisplayDate: DateFormatter = (value, options) => {
 
   // An explicit locale from the caller wins: the escape hatch for a screen that has a reason.
   if (options?.locale) {
-    return threeLetterMonths(new Intl.DateTimeFormat(options.locale, {
+    return threeLetterMonths(dateTimeFormat(options.locale, {
       day: "2-digit",
       month: style === "numeric" ? "2-digit" : style === "long" ? "long" : "short",
       ...(options?.hideYear ? {} : { year: "numeric" }),
@@ -216,7 +229,7 @@ export const formatDisplayDate: DateFormatter = (value, options) => {
 
   // A reader who chose digits reads them wherever the whole date is written; a day without its year stays in words.
   if (style !== "numeric" && (options?.hideYear || !digitsChosen(shape))) {
-    return threeLetterMonths(new Intl.DateTimeFormat(wordsLocale(options?.dateStyle, options?.language), {
+    return threeLetterMonths(dateTimeFormat(wordsLocale(options?.dateStyle, options?.language), {
       day: "numeric",
       month: style === "long" ? "long" : "short",
       ...(options?.hideYear ? {} : { year: "numeric" }),
@@ -337,7 +350,7 @@ export const useDisplayLocale = (): string | undefined => displayLocale(useDispl
 
 /** Day, month and year as the reader's zone sees them — the pieces the numeric styles assemble. */
 const numericParts = (date: Date, zone: string | undefined): { day: string; month: string; year: string } => {
-  const formatted = new Intl.DateTimeFormat("en-GB", {
+  const formatted = dateTimeFormat("en-GB", {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -367,9 +380,9 @@ export type ShortDateOptions = {
 const toCalendarDate = parseMoment;
 
 const monthName = (date: Date, locale: string, width: "short" | "long" = "short") =>
-  threeLetterMonths(new Intl.DateTimeFormat(locale, { month: width }).format(date).replace(/\.$/, ""));
+  threeLetterMonths(dateTimeFormat(locale, { month: width }).format(date).replace(/\.$/, ""));
 const weekdayName = (date: Date, locale: string, width: "short" | "long" = "short") =>
-  new Intl.DateTimeFormat(locale, { weekday: width }).format(date).replace(/\.$/, "");
+  dateTimeFormat(locale, { weekday: width }).format(date).replace(/\.$/, "");
 
 /** The pieces every short and long shape is assembled from, for one language and one order. */
 const shapes = (options?: { language?: string; dateStyle?: DateStyle }) => {
@@ -473,12 +486,12 @@ export const formatLongDate = (
   if (!options?.weekday) {
     // A language's own genitive month form is Intl's to know, not a concatenation's.
     if ((appLanguage(options?.language) ?? "en") !== "en") {
-      return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", ...(options?.hideYear ? {} : { year: "numeric" }) }).format(date);
+      return dateTimeFormat(locale, { day: "numeric", month: "long", ...(options?.hideYear ? {} : { year: "numeric" }) }).format(date);
     }
     return withYear;
   }
   if ((appLanguage(options?.language) ?? "en") !== "en") {
-    return new Intl.DateTimeFormat(locale, {
+    return dateTimeFormat(locale, {
       weekday: "long", day: "numeric", month: "long", ...(options?.hideYear ? {} : { year: "numeric" }),
     }).format(date);
   }
@@ -573,7 +586,7 @@ export const formatTime = (value: string | Date | null | undefined, options?: Ti
   if (Number.isNaN(date.getTime())) return "";
   const twelve = twelveHourClock(options);
   const zone = options?.timeZone ?? undefined;
-  return new Intl.DateTimeFormat(wordsLocale(options?.dateStyle, options?.language), {
+  return dateTimeFormat(wordsLocale(options?.dateStyle, options?.language), {
     hour: "numeric",
     minute: "2-digit",
     hourCycle: twelve ? "h12" : "h23",
@@ -692,7 +705,7 @@ export const parseTypedDate = (
       for (const width of ["long", "short"] as const) {
         names.push({ name: monthName(d, loc, width).toLowerCase(), month: m });
         // A language's genitive month form is the one a written date takes.
-        const inDate = new Intl.DateTimeFormat(loc, { day: "numeric", month: width })
+        const inDate = dateTimeFormat(loc, { day: "numeric", month: width })
           .formatToParts(d)
           .find((p) => p.type === "month")
           ?.value.replace(/\.$/, "")

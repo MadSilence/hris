@@ -1,6 +1,5 @@
 import { AttributeType } from "@/models/attribute/AttributeType";
 import { AttributeOption } from "@/models/attribute/AttributeOption";
-import { AttributeOptionUpsert } from "@/models/attribute/AttributeOptionUpsert";
 import type { AttributeKey } from "@/models/attribute/systemKeys";
 
 export type Attribute = {
@@ -38,14 +37,12 @@ export type Attribute = {
   minSelect?: number | null,
   maxSelect?: number | null,
   objectFields?: string | null,
+  /** Off profiles, forms and lists; only a field noddo made can be. */
+  hidden?: boolean,
+  /** Fields of one block stand together, a thin line between blocks. */
+  block?: number,
+  /** NUMBER: what is written after the number ("days"). */
+  unit?: string | null,
+  /** MONEY: the currency a new amount starts in. */
+  currency?: string | null,
 }
-
-/**
- * What the attribute editor hands back on save. Beyond the attribute's own fields it carries the
- * option set (persisted through a separate endpoint) and `clearFields` — the names of nullable
- * config fields to reset, since the update is a partial patch where null means "leave as is".
- */
-export type AttributePatch = Omit<Partial<Attribute>, "options"> & {
-  options?: AttributeOptionUpsert[];
-  clearFields?: string[];
-};

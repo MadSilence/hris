@@ -27,4 +27,4 @@ None.
 ## Built
 - **Where to see it:** Every list and card that shows a person: `components/ui/PersonName`.
 - **Differs from the design:** A whole row that is a link, a picker or menu option, a chip, a row with no person id (report tables) and a name inside a sentence draw the plain name: a link cannot nest.
-- **Images of the real screen:** owed — built and tested, never run; pictured at the round's walk.
+- **Images of the real screen:** none yet.

@@ -40,4 +40,4 @@ None.
 ## Built
 - **Where to see it:** Calendar, the views row.
 - **Differs from the design:** Counts approved leave only, a requested cancellation included — a pending request is not "off" (`(claude)/NEED_TO_DISCUSS.md` § 115). My team for a manager is everybody below them.
-- **Images of the real screen:** owed — built and tested, never run; pictured at the round's walk.
+- **Images of the real screen:** none yet.

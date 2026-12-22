@@ -459,8 +459,6 @@
     "errorLine": "Every yes is saved."
   },
   "settings": {
-    "editors": "Who can post and edit pages",
-    "addEditor": "Add a person or a role",
     "mustRead": "Must-read pages",
     "remind": "Remind people before the deadline",
     "remindHint": "By email and in the inbox",

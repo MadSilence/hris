@@ -88,4 +88,4 @@ Flow step type `send_form` (form_id, recipient, days_to_answer) and a wait condi
 ## Built
 Built 15 Dec, walked in the app. **Where to see it:** Agents & flows › a flow › Add a step › Send a form. Code: `components/modules/automations/settings/steps/FormSteps.tsx`.
 - **Differs from the design:** Wait until offers each Send a form step above it as "{form} is answered · from step {n}" in the same Task pick that lists task and signing steps, rather than a separate "Wait for" list. The hint under the form says "Only this flow uses the copy": a copy belongs to the flow, so two Send a form steps of one flow share it (Q-85). Edit form shows once the flow is saved for the first time. New form is picked in the step once the new tab saves the form.
-- **Images of the real screen:** owed after the walk.
+- **Images of the real screen:** none yet.

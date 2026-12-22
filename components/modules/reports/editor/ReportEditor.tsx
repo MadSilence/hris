@@ -31,6 +31,7 @@ import {
   chartsThatFit,
   fromDefinition,
   isComplete,
+  isList,
   toDefinition,
   withMeasure,
   type EditorSettings,
@@ -194,7 +195,7 @@ const EditorBody: React.FC<{
   const facts = settings ? factsOf(settings.measure, data.datasets) : null;
   const definition = React.useMemo(
     () =>
-      settings && (isComplete(settings) || base?.shape === "TABLE")
+      settings && (isComplete(settings) || isList(base))
         ? toDefinition(settings, facts, base)
         : null,
     [settings, facts, base],
@@ -316,7 +317,7 @@ const EditorBody: React.FC<{
     source.kind === "template" &&
     leftOut.length > 0 &&
     !settings?.measure &&
-    base?.shape !== "TABLE";
+    !isList(base);
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -507,7 +508,7 @@ const EditorBody: React.FC<{
                     })}
                     compact
                   />
-                ) : !settings.measure && base?.shape !== "TABLE" ? (
+                ) : !settings.measure && !isList(base) ? (
                   tool === "ai" ? (
                     <div
                       className="flex flex-col items-center justify-center gap-1 py-16 text-center"

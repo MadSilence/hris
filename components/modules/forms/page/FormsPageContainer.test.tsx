@@ -9,6 +9,7 @@ jest.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: () => true }));
+jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ userId: "u1" }) }));
 jest.mock("../actions", () => ({}));
 jest.mock("../send", () => ({ SendFormDialog: () => null }));
 const mockForm = partialMock<FormSummary>({ id: "f1", name: "Welcome", category: null, archivedAt: null });

@@ -31,15 +31,15 @@ export type FormCardActions = {
 
 /**
  * A form on the Forms page: opens the editor; the ⋯ appears on hover and stays for keyboard focus. A form somebody
- * answered offers no Delete — only the archive keeps its answers readable — and Delete takes a right of its own. A
+ * answered offers no Delete — only the archive keeps its answers readable — and somebody else's form takes a right of its own. A
  * flow's or a template's own copy shows Archive and Delete disabled while it is in use, and says why.
  */
 export function FormCard({
   form,
   canEdit,
-  canDelete,
+  canChange,
   ...on
-}: { form: FormSummary; canEdit: boolean; canDelete: boolean } & FormCardActions) {
+}: { form: FormSummary; canEdit: boolean; canChange: boolean } & FormCardActions) {
   const t = useTranslations("forms");
   const tCommon = useTranslations("common");
   const name = useFormTitle()(form.name);
@@ -82,23 +82,27 @@ export function FormCard({
         >
           <RowActionsMenu label={t("page.card.menu", { name })}>
             {archived ? (
-              <RowAction icon={tile(ArchiveArrowUpIcon)} onClick={on.onUnarchive}>
-                {t("page.archive.unarchive")}
-              </RowAction>
+              canChange && (
+                <RowAction icon={tile(ArchiveArrowUpIcon)} onClick={on.onUnarchive}>
+                  {t("page.archive.unarchive")}
+                </RowAction>
+              )
             ) : (
               <>
                 <RowAction icon={tile(SentIcon)} onClick={on.onSend}>
                   {t("send")}
                 </RowAction>
-                <RowAction icon={tile(PencilEdit02Icon)} onClick={on.onOpen}>
-                  {tCommon("actions.edit")}
-                </RowAction>
+                {canChange && (
+                  <RowAction icon={tile(PencilEdit02Icon)} onClick={on.onOpen}>
+                    {tCommon("actions.edit")}
+                  </RowAction>
+                )}
               </>
             )}
             <RowAction icon={tile(Copy01Icon)} onClick={on.onDuplicate}>
               {tCommon("actions.duplicate")}
             </RowAction>
-            {!archived && (
+            {canChange && !archived && (
               <RowAction
                 icon={tile(Archive02Icon)}
                 onClick={on.onArchive}
@@ -108,7 +112,7 @@ export function FormCard({
                 {t("page.archive.action")}
               </RowAction>
             )}
-            {canDelete && !form.hasAnswers && (
+            {canChange && !form.hasAnswers && (
               <>
                 <RowActionSeparator />
                 <RowActionDestructive
@@ -121,7 +125,7 @@ export function FormCard({
                 </RowActionDestructive>
               </>
             )}
-            {inUse && (
+            {canChange && inUse && (
               <RowActionHint id={hintId}>
                 {t("page.card.inUse", { flow: form.usedBy ?? "" })}
               </RowActionHint>

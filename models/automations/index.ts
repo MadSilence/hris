@@ -64,7 +64,7 @@ export type OnLeave = "TAKE_BACK" | "KEEP";
 export type WaitUntil = "TASK_DONE" | "FIELD_FILLED";
 export type OnTimeout = "CONTINUE" | "STOP" | "STOP_AND_TELL";
 export type NoAnswer = "ASK_THEIR_MANAGER" | "STOP" | "DECLINE";
-export type CalendarRelation = "OFFICE_CALENDAR" | "COUNTRY_CALENDAR" | "LEGAL_ENTITY_CALENDAR";
+export type CalendarRelation = "OFFICE_CALENDAR" | "COUNTRY_CALENDAR";
 export type TimingMode = "RIGHT_AWAY" | "LATER";
 export type TimingDirection = "BEFORE" | "AFTER";
 

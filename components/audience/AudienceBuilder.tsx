@@ -23,7 +23,7 @@ import {
   isValuelessOperator,
 } from "@/components/audience/fieldCatalog";
 import { withHeld } from "@/components/hooks/useReferenceOptions";
-import { useAudienceFieldOptions } from "@/components/audience/hooks/useAudienceFieldOptions";
+import { useAudienceFieldOptions, type AudienceOption } from "@/components/audience/hooks/useAudienceFieldOptions";
 import { carryOperand } from "@/components/audience/carryOperand";
 import {
   AddConditionButton,
@@ -57,6 +57,14 @@ type Props = {
   actions?: React.ReactNode;
   /** Off where the filter is read without today's tree of units — a report's population. */
   subUnits?: boolean;
+  /** Values of a field that are no record, on top of its list — "Their office" in a role. By the field's key. */
+  extraOptions?: Readonly<Record<string, AudienceOption[]>>;
+  /** Having no condition is an answer: nothing is drawn but "Add a condition". */
+  mayBeEmpty?: boolean;
+  /** At the end of the line of "Add a condition". */
+  aside?: React.ReactNode;
+  /** Whether a condition is begun and not finished; an unfinished one is not in `value`. */
+  onUnfinishedChange?: (unfinished: boolean) => void;
 };
 
 type Row = {
@@ -122,6 +130,10 @@ export const AudienceBuilder: React.FC<Props> = ({
   layout = "line",
   actions,
   subUnits = true,
+  extraOptions,
+  mayBeEmpty = false,
+  aside,
+  onUnfinishedChange,
 }) => {
   const t = useTranslations("access");
   const { access } = useAccess();
@@ -138,7 +150,7 @@ export const AudienceBuilder: React.FC<Props> = ({
     [fields, access, inPeopleList, subUnits],
   );
   const [rows, setRows] = useState<Row[]>(() =>
-    value.length ? value.map((f) => fromFilter(f, SEQ++)) : [blankRow()],
+    value.length || mayBeEmpty ? value.map((f) => fromFilter(f, SEQ++)) : [blankRow()],
   );
   // The row whose field list is open: a new condition opens it at once, and so does its operator or value pressed
   // before the field is picked.
@@ -177,12 +189,13 @@ export const AudienceBuilder: React.FC<Props> = ({
   };
   const removeRow = (id: number) => {
     const next = rows.filter((r) => r.id !== id);
-    commit(next.length ? next : [blankRow()]);
+    commit(next.length || mayBeEmpty ? next : [blankRow()]);
   };
   const setIncludeEmpty = (next: boolean) =>
     commit(rows.map((r) => (r.op && isNegativeOperator(r.op) ? { ...r, includeEmpty: next } : r)));
 
   const allComplete = rows.every(rowComplete);
+  React.useEffect(() => onUnfinishedChange?.(!allComplete), [allComplete, onUnfinishedChange]);
   const popover = actions !== undefined;
 
   const checkboxes = (
@@ -246,6 +259,7 @@ export const AudienceBuilder: React.FC<Props> = ({
                         field={field}
                         dto={fields?.find((f) => f.id === field.key) ?? null}
                         row={r}
+                        extra={extraOptions?.[field.key]}
                         onPatch={(changes) => patch(r.id, changes)}
                       />
                     </div>
@@ -266,9 +280,10 @@ export const AudienceBuilder: React.FC<Props> = ({
         );
       })}
 
-      {allComplete && (
-        <div className="py-1">
-          <AddConditionButton onClick={addRow}>{t("audience.builder.addCondition")}</AddConditionButton>
+      {(allComplete || aside) && (
+        <div className="flex min-h-[26px] items-center justify-between gap-3 py-1">
+          {allComplete ? <AddConditionButton onClick={addRow}>{t("audience.builder.addCondition")}</AddConditionButton> : <span />}
+          {aside}
         </div>
       )}
     </div>
@@ -312,8 +327,9 @@ const ValueCell: React.FC<{
   field: AudienceField;
   dto: FieldDTO | null;
   row: Row;
+  extra?: AudienceOption[];
   onPatch: (changes: Partial<Row>) => void;
-}> = ({ field, dto, row, onPatch }) => {
+}> = ({ field, dto, row, extra = [], onPatch }) => {
   const t = useTranslations("access");
   const tCommon = useTranslations("common");
   const source = field.valueSource;
@@ -328,7 +344,7 @@ const ValueCell: React.FC<{
     { id: "true", label: tCommon("values.yes") },
     { id: "false", label: tCommon("values.no") },
   ];
-  const options = source === "boolean" ? booleans : withHeld(loaded, known, [row.value, ...row.values]);
+  const options = source === "boolean" ? booleans : withHeld(loaded, known, [row.value, ...row.values].filter((id) => !extra.some((one) => one.id === id)));
 
   // People are searched, not enumerated — a company-wide dropdown of employees is unusable.
   if (source === "people") {
@@ -342,7 +358,10 @@ const ValueCell: React.FC<{
   // Every option list here is data — the company's records, its option lists, the world's countries — so every one
   // is searched. Several values are the list's multi-pick, named on the closed field.
   if (hasOptions || source === "boolean") {
-    const list = options.map((o) => ({ value: o.id, label: o.label }));
+    const list = [
+      ...extra.map((o) => ({ value: o.id, label: o.label })),
+      ...options.map((o, at) => ({ value: o.id, label: o.label, dividerBefore: at === 0 && extra.length > 0 })),
+    ];
     if (isMultiOp(op)) {
       return (
         <Combobox

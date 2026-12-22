@@ -18,7 +18,7 @@ export class FakeJava {
 
   constructor(
     private readonly provider: "stub" | "anthropic" = "stub",
-    private readonly models: TurnStart["models"] = { chat: "claude-sonnet-5-5", draft: "claude-opus-5-5", small: "claude-haiku-5-5" },
+    private readonly models: TurnStart["models"] = { chat: "claude-sonnet-5-5", draft: "claude-opus-5-6", small: "claude-haiku-5-5" },
   ) {}
 
   start(append: StoredMessage[]): TurnStart {

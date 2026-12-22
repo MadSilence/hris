@@ -1,6 +1,7 @@
 import { hrisApiRolesService } from "@/api/modules/roles/services/hrisRolesService/hrisApiRolesService";
 import { hrisUserRolesService } from "@/api/modules/roles/services/hrisUserRolesService/hrisUserRolesService";
 import type { Operation } from "../operation";
+import { LEVEL_WORDS } from "./roleGrants";
 
 type Args = { personId: string };
 
@@ -8,7 +9,7 @@ type Args = { personId: string };
 export const getPersonAccess: Operation<Args> = {
   name: "get_person_access",
   description:
-    "Reads what a person may see and do: the roles they hold and what those roles grant together — each area and action with over whom, and each field they may view or edit. For whoever may manage people's roles.",
+    "Reads what a person may see and do: the roles they hold and what those roles grant together — each area and action with over whom, and each field they may view or edit. For whoever may manage people's roles." + LEVEL_WORDS,
   kind: "read",
   doors: ["panel", "mcp"],
   inputSchema: {

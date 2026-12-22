@@ -27,6 +27,7 @@ const SYSTEM_FIELDS = {
   "sys:office": "fields.personOffice",
   "sys:legal_entity": "fields.personLegalEntity",
   "sys:job": "fields.personJob",
+  "sys:level": "fields.personLevel",
   "bal:email": "fields.balanceEmail",
   "bal:leave_type": "fields.balanceLeaveType",
   "bal:policy": "fields.balancePolicy",

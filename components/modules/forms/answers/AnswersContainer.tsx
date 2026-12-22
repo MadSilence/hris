@@ -9,7 +9,7 @@ import { Icon } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/desact/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
-import { useCanAccess } from "@/components/auth/useAccess";
+import { useMayChange } from "@/components/auth/useMayChange";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { triggerExportDownload } from "@/components/modules/settings/shared/ExportDataModal";
@@ -64,10 +64,11 @@ export const AnswersContainer: React.FC<{ sendingId: string }> = ({ sendingId })
   const t = useTranslations("formsAnswers");
   const tForms = useTranslations("forms");
   const tCommon = useTranslations("common");
-  const canEdit = useCanAccess("FORMS.FORM", "EDIT");
+  const mayChange = useMayChange("FORMS.FORM");
   const invalidate = useInvalidateForms();
 
   const sending = useSending(sendingId);
+  const canEdit = mayChange(sending.data?.row.sentBy);
   const mayRead = sending.data?.mayRead === true;
   const summary = useSendingSummary(sendingId, mayRead);
   const people = useSendingPeople(sendingId, mayRead);

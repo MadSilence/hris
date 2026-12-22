@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 import { UploadDocumentForm } from "./UploadDocumentForm";
@@ -26,40 +25,7 @@ beforeAll(() => {
   });
 });
 
-// The real Select renders through a portal; a plain <select> keeps the assertions readable. They are told apart by
-// position (folder, visibility, category): a label in the mock would be recomputed on every re-render, a race.
 jest.mock("@/components/ui/SearchableSelect", () => jest.requireActual("@/test/searchableSelectMock"));
-jest.mock("@/components/desact/select", () => ({
-  Select: ({
-    value,
-    onValueChange,
-    disabled,
-    children,
-  }: {
-    value?: string;
-    onValueChange: (value: string) => void;
-    disabled?: boolean;
-    children: ReactNode;
-  }) => (
-    <select
-      value={value}
-      disabled={disabled}
-      onChange={(e) => onValueChange(e.currentTarget.value)}
-    >
-      {children}
-    </select>
-  ),
-  SelectTrigger: ({ children }: { children: ReactNode }) => <>{children}</>,
-  SelectValue: () => null,
-  SelectContent: ({ children }: { children: ReactNode }) => <>{children}</>,
-  SelectItem: ({
-    value,
-    children,
-  }: {
-    value: string;
-    children: ReactNode;
-  }) => <option value={value}>{children}</option>,
-}));
 
 const folderSelect = () => screen.getByLabelText("Folder");
 const categorySelect = () => screen.getByLabelText("Category");

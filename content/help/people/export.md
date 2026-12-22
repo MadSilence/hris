@@ -36,6 +36,6 @@ The same **Export** button and format choice appear on other lists in settings, 
 
 ## Who can export
 
-Exporting needs edit rights on what you export, not just the right to view it. If you don't see the option, ask an administrator. See [Roles and permissions](/help/roles-and-permissions).
+Exporting needs edit rights on what you export, not just the right to view it. If you don't see the option, ask an administrator. See [Roles and access](/help/roles-and-permissions).
 
 To bring people in from a spreadsheet instead, see [Import people from a file](/help/import-people).

@@ -35,7 +35,7 @@ Every string above, sentence case, US English. First names in sentences, full na
 ## Built
 - **Where to see it:** a person profile › ⋯ › Manage account, for a holder of `PEOPLE.PROFILE` BLOCK over the person
   (never on your own profile). Code: `components/modules/organization/modules/profile/components/UserDataHeader/modals/ManageAccountDialog`
-  (with its test). Built 2026-11-20, not walked yet.
+  (with its test).
 - **Data:** `GET /users/{id}/account` and `/sessions` (BFF routes `app/api/users/[id]/account`, `…/sessions`), the emails
   `GET /users/{id}/emails?page&size` (20 a page; the section shows the first three and the total). Log out one device,
   unlink Google/Microsoft: server actions in `profile/actions/manageAccountActions`.

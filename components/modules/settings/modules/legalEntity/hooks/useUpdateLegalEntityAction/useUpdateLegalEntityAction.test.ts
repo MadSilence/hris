@@ -30,11 +30,9 @@ describe("useUpdateLegalEntityAction", () => {
     const mockPayload: UpdateLegalEntityActionInput = {
       id: "entity-1",
       name: "Name",
-      description: "",
       registrationNumber: "123",
       taxId: "TAX",
-      isSystem: false,
-      country: "UK",
+      country: "GB",
       city: "London",
       street: "Baker",
       building: "221B",

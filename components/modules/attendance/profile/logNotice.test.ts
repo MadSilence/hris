@@ -1,7 +1,7 @@
 import type { AttendanceLogDay } from "@/models/attendance";
 import { translatorFor } from "@/test/nextIntl";
 import { partialMock } from "@/test/types";
-import { beyondNormNotice, daysTheLogWrites, dragFromPress } from "./PersonAttendanceTab";
+import { beyondNormNotice, daysTheLogWrites, dragFromPress, pickedRange } from "./PersonAttendanceTab";
 import { othersWhoLogged } from "./LoggedDays";
 
 const t = translatorFor("attendance") as unknown as Parameters<typeof beyondNormNotice>[2];
@@ -89,5 +89,19 @@ describe("a press on a logged day", () => {
   it("picks nothing for a reader who may not log, nor without a press", () => {
     expect(dragFromPress("2026-12-03", "2026-12-04", false)).toBeNull();
     expect(dragFromPress(null, "2026-12-04", true)).toBeNull();
+  });
+});
+
+describe("the days a range picks", () => {
+  const working = (date: string) => partialMock<AttendanceLogDay>({ ...day(date, 480), workingDay: true });
+  const week = ["2026-12-07", "2026-12-08", "2026-12-09"].map(working);
+
+  it("holds the day it ends on once, in either direction", () => {
+    expect(pickedRange(week, "2026-12-07", "2026-12-09")).toEqual(["2026-12-07", "2026-12-08", "2026-12-09"]);
+    expect(pickedRange(week, "2026-12-09", "2026-12-07")).toEqual(["2026-12-07", "2026-12-08", "2026-12-09"]);
+  });
+
+  it("takes a day off it ends on", () => {
+    expect(pickedRange([...week, day("2026-12-12", 0, 0)], "2026-12-09", "2026-12-12")).toEqual(["2026-12-09", "2026-12-12"]);
   });
 });

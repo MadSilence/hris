@@ -53,8 +53,6 @@ export type {
   Reminded as RemindedDTO,
   OverviewPage as OverviewPageDTO,
   Overview as OverviewDTO,
-  EditorRole as EditorRoleDTO,
-  Editors as EditorsDTO,
   HubSettings as HubSettingsDTO,
   HubSettingsWrite as HubSettingsWriteDTO,
   AudienceResolveRequest as AudienceResolveRequestDTO,

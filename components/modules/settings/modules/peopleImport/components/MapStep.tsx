@@ -3,13 +3,6 @@
 import React, { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/desact/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/desact/table";
 import { FormError } from "@/components/feedback/FormError";
 import { FieldError } from "@/components/desact/field-error";
@@ -121,14 +114,15 @@ export const MapStep: React.FC<Props> = ({ anImport }) => {
                       className="h-8 max-w-xs"
                       aria-label={t("map.fieldFor", { header })}
                       options={[
-                        { value: SKIP, label: t("map.notImported") },
                         ...anImport.fields.map((field) => ({
                           value: field.id,
                           label: field.required ? t("map.requiredMark", { label: fieldLabel(t, field) }) : fieldLabel(t, field),
                         })),
+                        { value: SKIP, label: t("map.notImported"), special: true },
                       ]}
                       value={current}
                       onChange={(value) => choose(column, value ?? SKIP)}
+                      findLabel={t("map.findField")}
                       disabled={busy}
                       clearable={false}
                     />
@@ -146,31 +140,33 @@ export const MapStep: React.FC<Props> = ({ anImport }) => {
       {/* A structure file has no dates and no numbers to read. */}
       {anImport.kind !== "ORG_STRUCTURE" && (
       <div className="flex flex-wrap gap-6">
-        <label className="flex flex-col gap-1 text-body">
+        <div className="flex flex-col gap-1 text-body">
           <span className="text-secondary">{t("map.datesLabel")}</span>
-          <Select value={dateFormat} onValueChange={(v) => setDateFormat(v as PeopleImportDateFormat)} disabled={busy}>
-            <SelectTrigger className="h-8 w-48" aria-label={t("map.dateFormatAria")}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {anImport.dateFormats.map((format) => (
-                <SelectItem key={format.value} value={format.value}>{format.example}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <SearchableSelect
+            aria-label={t("map.dateFormatAria")}
+            options={anImport.dateFormats.map((format) => ({ value: format.value, label: format.example }))}
+            value={dateFormat}
+            onChange={(v) => v && setDateFormat(v as PeopleImportDateFormat)}
+            findLabel={t("map.findFormat")}
+            clearable={false}
+            disabled={busy}
+            className="h-8 w-48"
+          />
           <span className="text-hint text-tertiary">{t("map.datesHint")}</span>
-        </label>
-        <label className="flex flex-col gap-1 text-body">
+        </div>
+        <div className="flex flex-col gap-1 text-body">
           <span className="text-secondary">{t("map.numbersLabel")}</span>
-          <Select value={decimal} onValueChange={(v) => setDecimal(v as PeopleImportDecimalSeparator)} disabled={busy}>
-            <SelectTrigger className="h-8 w-48" aria-label={t("map.decimalAria")}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {DECIMALS.map((d) => <SelectItem key={d.value} value={d.value}>{d.example}</SelectItem>)}
-            </SelectContent>
-          </Select>
-        </label>
+          <SearchableSelect
+            aria-label={t("map.decimalAria")}
+            options={DECIMALS.map((d) => ({ value: d.value, label: d.example }))}
+            value={decimal}
+            onChange={(v) => v && setDecimal(v as PeopleImportDecimalSeparator)}
+            findLabel={t("map.findFormat")}
+            clearable={false}
+            disabled={busy}
+            className="h-8 w-48"
+          />
+        </div>
       </div>
       )}
 

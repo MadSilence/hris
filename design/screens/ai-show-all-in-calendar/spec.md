@@ -1,6 +1,6 @@
 # noddo AI — "Show all {N} in Calendar"
 
-status: ready
+status: built
 answers: C-6
 approved by Ulia: 12–14 Dec 2026
 frames: C6-ShowAllInCalendar — drawn at 1710 × 1112
@@ -43,3 +43,8 @@ None.
 
 ## Needs from the backend
 None.
+
+## Built
+- **Where to see it:** the assistant's answer to "who's out", when more than five people are: the link under the first five.
+- **Differs from the design:** not laid over the frame yet.
+- **Images of the real screen:** none yet.

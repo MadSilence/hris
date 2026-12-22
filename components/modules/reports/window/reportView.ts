@@ -179,6 +179,7 @@ export type EngineNote =
   | { kind: "NARROWED"; field: string; count: number }
   | { kind: "NARROWED_DATASET"; dataset: string; count: number }
   | { kind: "LEFT_OUT"; field: string }
+  | { kind: "LEFT_OUT_UNNAMED"; count: number }
   | { kind: "NO_HISTORY"; field: string; from: string };
 
 const DATASET_NARROWING = "dataset:";
@@ -196,7 +197,10 @@ export const engineNotes = (result: ReportResult | undefined, labelOf: (field: s
         : { kind: "NARROWED", field: labelOf(n.field), count: n.includedCount },
     );
   }
-  for (const f of result.droppedFields ?? []) notes.push({ kind: "LEFT_OUT", field: labelOf(f) });
+  // A field the company turned off, or one this reader has no name for, comes back as its id: said, never shown.
+  const [named, unnamed] = [true, false].map((has) => (result.droppedFields ?? []).filter((f) => (labelOf(f) !== f) === has));
+  for (const f of named) notes.push({ kind: "LEFT_OUT", field: labelOf(f) });
+  if (unnamed.length > 0) notes.push({ kind: "LEFT_OUT_UNNAMED", count: unnamed.length });
   const on = result.from ?? result.asOf;
   for (const c of result.coverage ?? []) {
     if (c.from && on && on < c.from) notes.push({ kind: "NO_HISTORY", field: labelOf(c.field), from: c.from });

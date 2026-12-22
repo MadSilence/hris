@@ -1,13 +1,13 @@
-import { chartViewHref, parseChartView, unitPeopleHref } from "./chartView";
+import { chartTeamHref, chartViewHref, parseChartView, unitPeopleHref } from "./chartView";
 import {
   decodeTableState,
   encodeTableState,
 } from "@/components/modules/organization/components/PeopleViews/utils/tableUrlState";
 
 describe("the chart's view in the address", () => {
-  it("reads the two unit views and falls back to people for anything else", () => {
+  it("reads the departments view and falls back to people for anything else", () => {
     expect(parseChartView("departments")).toBe("departments");
-    expect(parseChartView("teams")).toBe("teams");
+    expect(parseChartView("teams")).toBe("people");
     expect(parseChartView(null)).toBe("people");
     expect(parseChartView("people")).toBe("people");
     expect(parseChartView("offices")).toBe("people");
@@ -16,18 +16,24 @@ describe("the chart's view in the address", () => {
 
   it("writes a unit view and keeps the picked person", () => {
     const params = new URLSearchParams("person=u-1");
-    expect(chartViewHref("/organization/chart", params, "teams")).toBe("/organization/chart?person=u-1&view=teams");
+    expect(chartViewHref("/organization/chart", params, "departments")).toBe("/organization/chart?person=u-1&view=departments");
   });
 
   it("leaves the parameter out for people, so the plain address is the people view", () => {
-    expect(chartViewHref("/organization/chart", new URLSearchParams("view=teams"), "people")).toBe("/organization/chart");
-    expect(chartViewHref("/organization/chart", new URLSearchParams("view=teams&person=u-1"), "people")).toBe(
+    expect(chartViewHref("/organization/chart", new URLSearchParams("view=departments"), "people")).toBe("/organization/chart");
+    expect(chartViewHref("/organization/chart", new URLSearchParams("view=departments&person=u-1"), "people")).toBe(
       "/organization/chart?person=u-1",
     );
   });
 
+  it("lights a team and puts it out again, the rest of the address kept", () => {
+    const lit = chartTeamHref("/organization/chart", new URLSearchParams("person=u-1"), "t-1");
+    expect(lit).toBe("/organization/chart?person=u-1&team=t-1");
+    expect(chartTeamHref("/organization/chart", new URLSearchParams("team=t-1"), null)).toBe("/organization/chart");
+  });
+
   it("round-trips: what it writes, it reads back", () => {
-    for (const view of ["people", "departments", "teams"] as const) {
+    for (const view of ["people", "departments"] as const) {
       const href = chartViewHref("/organization/chart", new URLSearchParams(), view);
       const query = href.includes("?") ? href.slice(href.indexOf("?") + 1) : "";
       expect(parseChartView(new URLSearchParams(query).get("view"))).toBe(view);
@@ -52,10 +58,10 @@ describe("See all on a unit card", () => {
     expect(decodeTableState(new URLSearchParams(again)).filters).toEqual(filters);
   });
 
-  it("does the same for a team", () => {
+  it("opens People on the team itself: nothing sits inside a team", () => {
     const href = unitPeopleHref("sys:team", "t-1");
     expect(decodeTableState(new URLSearchParams(href.slice(href.indexOf("?") + 1))).filters).toEqual([
-      { field: "sys:team", op: "in_subtree", values: ["t-1"] },
+      { field: "sys:team", op: "in", values: ["t-1"] },
       { field: "sys:status", op: "eq", value: "ACTIVE" },
     ]);
   });

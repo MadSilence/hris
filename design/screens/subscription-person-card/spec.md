@@ -1,6 +1,6 @@
 # Subscription — your person at noddo, without a booking link
 
-status: ready
+status: built
 answers: E-5
 approved by Ulia: 12–14 Dec 2026
 frames: E5-WriteAnytime — drawn at 1710 × 1112
@@ -44,3 +44,8 @@ None.
 
 ## Needs from the backend
 None.
+
+## Built
+- **Where to see it:** Settings › Subscription, the person card, when that person has no booking link.
+- **Differs from the design:** not laid over the frame yet.
+- **Images of the real screen:** none yet.

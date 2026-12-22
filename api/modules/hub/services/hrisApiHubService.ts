@@ -30,7 +30,7 @@ const row = (r: ManagePostRow): ManagePostRow => ({ ...r, author: person(r.autho
 /**
  * The seam for the company hub: every transport — a route handler, a server action, an RSC — calls this. Nothing is
  * filtered here: who may read what is Java's answer (the audience, `hub_visibility`), and who may manage is
- * `HUB.CONTENT` in Java's `AccessEngine`.
+ * `HUB.NEWS` and `HUB.HANDBOOK` in Java's `AccessEngine`.
  */
 export class HrisApiHubService {
   // ── reading ──
@@ -140,10 +140,7 @@ export class HrisApiHubService {
     const dto = await hrisApiHubClient.resolveAudience(request);
     return { ...dto, people: dto.people.map((p) => person(p) as PersonRef) };
   };
-  settings = async () => {
-    const dto = await hrisApiHubClient.settings();
-    return { ...dto, editors: { ...dto.editors, people: dto.editors.people.map((p) => person(p) as PersonRef) } };
-  };
+  settings = () => hrisApiHubClient.settings();
   updateSettings = async (write: HubSettingsWrite) => {
     await hrisApiHubClient.updateSettings(write);
     return this.settings();

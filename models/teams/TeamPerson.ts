@@ -8,5 +8,6 @@ export interface TeamPerson {
   avatarUrl: string | null;
   status: string;
   jobName: string | null;
+  departmentName?: string | null;
   teamIds: string[];
 }

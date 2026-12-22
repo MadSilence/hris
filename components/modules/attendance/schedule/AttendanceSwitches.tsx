@@ -122,7 +122,7 @@ export const NotLoggingPeople: React.FC = () => {
           <p className="text-body text-tertiary">{t("switches.people.description")}</p>
         </div>
         {canAdd && (
-          <Button type="button" variant="secondary" glyph="add" onClick={() => setAdding(true)}>
+          <Button type="button" variant="secondary"  onClick={() => setAdding(true)}>
             {t("switches.people.add")}
           </Button>
         )}

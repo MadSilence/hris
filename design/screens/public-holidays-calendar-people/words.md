@@ -1,0 +1,391 @@
+# Words — A calendar — the People tab
+
+Every string in the frames, as drawn (the sidebar left out). Sample names, dates and numbers are example data.
+
+## 23-People
+
+- Settings
+- Public holidays
+- Georgia
+- Official
+- Make a copy to edit
+- Holidays
+- People
+- Details
+- Find a person
+- Add people
+- Person
+- Gets it from
+- Since
+- DC
+- Daniel Cole
+- Lives in Georgia
+- 3 Mar 2025
+- EB
+- Emma Brown
+- 14 Jul 2025
+- Remove from Georgia
+- JK
+- James Kim
+- Picked by hand
+- 1 Jan 2026
+- MS
+- Mia Stone
+- 2 Dec 2026
+- OL
+- Oliver Lee
+- 5 May 2025
+- PB
+- Peter Brown
+
+## 23a-RemoveAuto
+
+- Settings
+- Public holidays
+- Georgia
+- Official
+- Make a copy to edit
+- Holidays
+- People
+- Details
+- Find a person
+- Add people
+- Person
+- Gets it from
+- Since
+- DC
+- Daniel Cole
+- Lives in Georgia
+- 3 Mar 2025
+- EB
+- Emma Brown
+- 14 Jul 2025
+- JK
+- James Kim
+- Picked by hand
+- 1 Jan 2026
+- MS
+- Mia Stone
+- 2 Dec 2026
+- OL
+- Oliver Lee
+- 5 May 2025
+- PB
+- Peter Brown
+- Change calendar for Emma Brown
+- New calendar
+- Lithuania · company default
+- From today. Picked by hand, so it stays until someone changes it.
+- Cancel
+- Change calendar
+
+## 23b-RemoveHand
+
+- Settings
+- Public holidays
+- Georgia
+- Official
+- Make a copy to edit
+- Holidays
+- People
+- Details
+- Find a person
+- Add people
+- Person
+- Gets it from
+- Since
+- DC
+- Daniel Cole
+- Lives in Georgia
+- 3 Mar 2025
+- EB
+- Emma Brown
+- 14 Jul 2025
+- JK
+- James Kim
+- Picked by hand
+- 1 Jan 2026
+- MS
+- Mia Stone
+- 2 Dec 2026
+- OL
+- Oliver Lee
+- 5 May 2025
+- PB
+- Peter Brown
+- Change calendar for James Kim
+- New calendar
+- Poland · James lives there
+- From today. James gets a calendar automatically again.
+- Cancel
+- Change calendar
+
+## 23c-Several
+
+- Settings
+- Public holidays
+- Georgia
+- Official
+- Make a copy to edit
+- Holidays
+- People
+- Details
+- 3 selected
+- Select all 6
+- Change calendar
+- Remove
+- Person
+- Gets it from
+- Since
+- DC
+- Daniel Cole
+- Lives in Georgia
+- 3 Mar 2025
+- EB
+- Emma Brown
+- 14 Jul 2025
+- JK
+- James Kim
+- Picked by hand
+- 1 Jan 2026
+- MS
+- Mia Stone
+- 2 Dec 2026
+- OL
+- Oliver Lee
+- 5 May 2025
+- PB
+- Peter Brown
+
+## 23d-RemovePerson
+
+- Settings
+- Public holidays
+- Georgia
+- Official
+- Make a copy to edit
+- Holidays
+- People
+- Details
+- Find a person
+- Add people
+- Person
+- Gets it from
+- Since
+- DC
+- Daniel Cole
+- Lives in Georgia
+- 3 Mar 2025
+- EB
+- Emma Brown
+- 14 Jul 2025
+- JK
+- James Kim
+- Picked by hand
+- 1 Jan 2026
+- MS
+- Mia Stone
+- 2 Dec 2026
+- OL
+- Oliver Lee
+- 5 May 2025
+- PB
+- Peter Brown
+- Remove Emma Brown from Georgia?
+- from today
+- No public holidays
+- stay, everyone has them
+- Company days off
+- until someone picks a calendar for Emma
+- It stays this way
+- Cancel
+- Remove
+
+## 23e-Removed
+
+- Settings
+- Public holidays
+- Georgia
+- Official
+- Make a copy to edit
+- Holidays
+- People
+- Details
+- Find a person
+- Add people
+- Person
+- Gets it from
+- Since
+- DC
+- Daniel Cole
+- Lives in Georgia
+- 3 Mar 2025
+- JK
+- James Kim
+- Picked by hand
+- 1 Jan 2026
+- MS
+- Mia Stone
+- 2 Dec 2026
+- OL
+- Oliver Lee
+- 5 May 2025
+- PB
+- Peter Brown
+- Emma Brown has no public holidays now
+- Undo
+
+## 23f-WhereNone
+
+- Estonia
+- 13 people
+- Finland
+- 1 person
+- Georgia
+- 4 people
+- Ireland
+- Latvia
+- 2 people
+- Lithuania
+- 23 people
+- Lithuania · Acme
+- Poland
+- 11 people
+- No home address yet
+- 3 people
+- Ask them
+- noddo takes the country from the home address and adds its calendar. New people are asked for the address when they join.
+- Picked by hand
+- AB
+- Anna Bell
+- Germany · Bavaria
+- EB
+- Emma Brown
+- No public holidays
+- JK
+- James Kim
+- LB
+- Lukas Becker
+- PW
+- Peter Wolf
+- Add a person
+- For those who need a different calendar. It stays until someone changes it.
+- All changes are saved.
+- Save
+
+## 24-AddPick
+
+- Settings
+- Public holidays
+- Georgia
+- Official
+- Make a copy to edit
+- Holidays
+- People
+- Details
+- Find a person
+- Add people
+- Person
+- Gets it from
+- Since
+- DC
+- Daniel Cole
+- Lives in Georgia
+- 3 Mar 2025
+- EB
+- Emma Brown
+- 14 Jul 2025
+- JK
+- James Kim
+- Picked by hand
+- 1 Jan 2026
+- MS
+- Mia Stone
+- 2 Dec 2026
+- OL
+- Oliver Lee
+- 5 May 2025
+- PB
+- Peter Brown
+- Add people to Georgia
+- Filter
+- 3 picked
+- FB
+- Felix Becker
+- Has Lithuania
+- IA
+- Ida Andersen
+- JS
+- Jack Smith
+- Has Poland
+- NG
+- Noah Green
+- SC
+- Sarah Clark
+- Has Estonia
+- They switch to Georgia today. It stays until someone changes it.
+- Cancel
+- Add 3 people
+
+## 24a-AddFilterOpen
+
+- Settings
+- Public holidays
+- Georgia
+- Official
+- Make a copy to edit
+- Holidays
+- People
+- Details
+- Find a person
+- Add people
+- Person
+- Gets it from
+- Since
+- DC
+- Daniel Cole
+- Lives in Georgia
+- 3 Mar 2025
+- EB
+- Emma Brown
+- 14 Jul 2025
+- JK
+- James Kim
+- Picked by hand
+- 1 Jan 2026
+- MS
+- Mia Stone
+- 2 Dec 2026
+- OL
+- Oliver Lee
+- 5 May 2025
+- PB
+- Peter Brown
+- Add people to Georgia
+- Filter
+- Office
+- is
+- Vilnius
+- and
+- Team
+- Design
+- Add a condition
+- Reset
+- Apply
+- 3 picked
+- FB
+- Felix Becker
+- Has Lithuania
+- IA
+- Ida Andersen
+- JS
+- Jack Smith
+- Has Poland
+- NG
+- Noah Green
+- SC
+- Sarah Clark
+- Has Estonia
+- They switch to Georgia today. It stays until someone changes it.
+- Cancel
+- Add 3 people

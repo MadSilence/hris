@@ -1,6 +1,6 @@
 # Opened report — quick change from the header
 
-status: ready
+status: built
 answers: 14 Dec · 9 (RR-3)
 approved by Ulia: 12–14 Dec 2026
 frames: Q9-HeaderHover — drawn at 1710 × 1112

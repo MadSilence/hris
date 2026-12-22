@@ -72,13 +72,13 @@ None blocks the window. The running-process states wait for the processes design
 *Filled by the code side when the screen is built.*
 
 - **Where to see it:** Settings → a process template → Add task → Sign; the task's side panel
-  (`lifecycle/templates/canvas/AddTaskDialog.tsx`, `TaskKindConfigFields.tsx` `SignTemplateField`). Built 2026-11-18, **not yet looked at in a browser**.
+  (`lifecycle/templates/canvas/AddTaskDialog.tsx`, `TaskKindConfigFields.tsx` `SignTemplateField`).
 - **Differs from the design:** the Add task window keeps its kind cards (not a three-way `SegmentedControl`) and its
   timing is the cell clicked, as for every kind; When is changed in the side panel. A Sign task added to a lane that
   is not the person's is flagged by the draft's problems rather than refused in the window. Sign in a running
   process is built (documents batch 11, A6): offered in Add task with the template field and no assignee; the
   envelope is sent when the task opens (`SignTaskStarter`, as whoever added it).
-- **The designers' round of 19 Nov, built 2026-11-20 (PT1–PT4, P01e; not yet seen in a browser):**
+- **The designers' round of 19 Nov:**
   - **PT1, PT3:** the kind stays the dropdown with all six kinds, as Ulia settled.
   - **PT2:** the Document field is the shared `Combobox` (the field is the search, typed letters bold), each option
     with who signs in grey — "The person, then their manager" — and under the chosen one "The person signs, then their

@@ -51,7 +51,7 @@ export type SystemDraft = {
   preferredName: string;
   /** SHE / HE / THEY, or `NONE_VALUE` for not said — sent as `""`, which clears it. */
   pronouns: string;
-  /** WOMAN / MAN, or `NONE_VALUE` for not stated — sent as `""`, which clears it. */
+  /** A code of `GENDERS`, or `NONE_VALUE` for not stated — sent as `""`, which clears it. */
   gender: string;
   manager: PickedUser | null;
   jobId: string;
@@ -119,11 +119,11 @@ const FIELD_WRITERS: Record<
   },
   "sys:probation_end": {
     changed: (d, i) => d.probationEnd !== i.probationEnd,
-    write: (d) => ({ probationEnd: d.probationEnd }),
+    write: (d) => ({ probationEnd: d.probationEnd || null }),
   },
   "sys:contract_end": {
     changed: (d, i) => d.contractEnd !== i.contractEnd,
-    write: (d) => ({ contractEnd: d.contractEnd === "" ? null : d.contractEnd }),
+    write: (d) => ({ contractEnd: d.contractEnd || null }),
   },
   "sys:gender": {
     changed: (d, i) => d.gender !== i.gender,
@@ -131,7 +131,7 @@ const FIELD_WRITERS: Record<
   },
   "sys:date_of_birth": {
     changed: (d, i) => d.dateOfBirth !== i.dateOfBirth,
-    write: (d) => ({ dateOfBirth: d.dateOfBirth }),
+    write: (d) => ({ dateOfBirth: d.dateOfBirth || null }),
   },
   "sys:preferred_name": {
     changed: (d, i) => d.preferredName.trim() !== i.preferredName.trim(),
@@ -157,7 +157,7 @@ const FIELD_WRITERS: Record<
     changed: (d, i) => d.legalEntityId !== i.legalEntityId,
     write: (d) => ({ legalEntityId: idOrNull(d.legalEntityId) }),
   },
-  // The three below cannot be emptied on the server: an emptied draft is the field's own error, never sent.
+  // A department and an employment type cannot be emptied on the server: an emptied draft is the field's own error.
   "sys:department": {
     changed: (d, i) => d.departmentId !== i.departmentId && d.departmentId !== NONE_VALUE,
     write: (d) => ({ departmentId: d.departmentId }),
@@ -236,21 +236,22 @@ export const rebaseSystemDraft = (before: User, after: User, draft: SystemDraft)
     .reduce((next, fieldId) => undoSystemField(after, next, fieldId), draft);
 };
 
-/**
- * Fields that may not be emptied once they hold a value — the star beside the label. A new hire's empty one does not
- * hold the save up. Manager and team are not among them: a company's head has no manager, and a person may be in none.
- */
-export const REQUIRED_SYSTEM_FIELDS = new Set([
+/** The product stands on these, or their write has no way to empty them, whatever the company set. */
+const NEVER_EMPTIED = new Set([
   "sys:first_name",
   "sys:last_name",
   "sys:email",
-  "sys:date_of_birth",
-  "sys:job",
-  "sys:department",
-  "sys:office",
   "sys:hire_date",
+  "sys:department",
   "sys:employment_type",
 ]);
+
+/**
+ * May not be emptied once it holds a value — the star beside the label. A new hire's empty one does not hold the save
+ * up. `required`: what the company requires on its profiles.
+ */
+export const isSystemFieldRequired = (fieldId: string, required: ReadonlySet<string>): boolean =>
+  NEVER_EMPTIED.has(fieldId) || required.has(fieldId);
 
 const isBlankDraft = (value: SystemDraft[keyof SystemDraft]): boolean =>
   value == null || value === "" || value === NONE_VALUE || (Array.isArray(value) && value.length === 0);
@@ -260,12 +261,17 @@ const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 export type SystemFieldProblem = "cannotClear" | "email";
 
 /** What is wrong with one editable field of the draft, or null. Only fields the caller may write are checked. */
-export const systemFieldProblem = (user: User, draft: SystemDraft | null, fieldId: string): SystemFieldProblem | null => {
+export const systemFieldProblem = (
+  user: User,
+  draft: SystemDraft | null,
+  fieldId: string,
+  required: ReadonlySet<string>,
+): SystemFieldProblem | null => {
   if (!draft || !canEditSystemField(user, fieldId)) return null;
   const key = DRAFT_KEY[fieldId];
   if (!key) return null;
   const value = draft[key];
-  if (REQUIRED_SYSTEM_FIELDS.has(fieldId) && isBlankDraft(value) && !isBlankDraft(systemDraftOf(user)[key])) {
+  if (isSystemFieldRequired(fieldId, required) && isBlankDraft(value) && !isBlankDraft(systemDraftOf(user)[key])) {
     return "cannotClear";
   }
   if (fieldId === "sys:email" && typeof value === "string" && value !== "" && !EMAIL.test(value.trim())) return "email";

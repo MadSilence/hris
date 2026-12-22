@@ -62,8 +62,8 @@ Rights are per company role and may be scoped (to a department, an office, the p
 | `PEOPLE.TIME_OFF` MANAGE over a person | Act as an administrator of that person's leave: cancel at once, remove past leave, adjust a balance, *Approve anyway / Reject anyway*, be the last-resort approver |
 | `PEOPLE.TIME_OFF_POLICIES` VIEW / EDIT / MANAGE | Read the leave types and policies / file on someone's behalf and assign / create, edit, archive, delete |
 
-Roles a company always has: **System Owner**, **Admin**, **Default User** (employee). **Manager** is a seeded ordinary
-role today (❓ § 18 — Petr proposes making it mandatory, held automatically by everyone with reports).
+Roles a company always has: **System Owner**, **Admin**, **Default User** (employee). **Manager** is
+held automatically by everyone with reports.
 
 - **The System Owner's own requests are approved on submission.**
 - **A manager** decides their reports' requests because they are the `MANAGER` step of the chain, not because of a right.
@@ -91,10 +91,8 @@ role today (❓ § 18 — Petr proposes making it mandatory, held automatically 
   first among a person's balances.
 
 - A type has no delete — only archive.
-- **Archived type:** no new policy of it, and no new request on it. Its policies stay active, with no warning: accrual
-  and renewal go on, approved leave ahead stands. ⚠ What happens to its live policies, waiting
-  requests and approved leave ahead when the *type* is archived is not settled the way it is for a *policy* (§ 7.4):
-  ❓ § 18.
+- **Archived type:** no new policy of it, and no new request on it. A type with active policies cannot be archived: the
+  window names them, and they are archived first (§ 7.5).
 - ⚠ "Health data" is decided in two different ways in the product: some places look at the type's **category = Sick**,
   others at the policy's **private** flag. A private non-sick policy and a public sick one are both possible. ❓ § 18.
 
@@ -353,9 +351,8 @@ it back.
 | A live rule ("everyone who matches") | same | Assigns whoever matches, **whatever its author may see**; from the day the person starts matching |
 | An automation step | — | Takes the policy's own first-period setting |
 
-- ⚠ **A policy given by a rule is never taken back** when the person stops matching (Anna moves from Berlin to Prague and
-  keeps the Berlin policy; the Prague one is skipped for her). Petr wants it taken back. ❓ § 18 — the most important
-  open question of the module.
+- **A policy given by a rule is taken back** when the person stops matching (Anna moves from Berlin to Prague: the Berlin
+  policy ends and the Prague one is given). Always, with no setting.
 - 🐞 Bulk and rule assignments do not notify the person (§ 17).
 - An assignment may **start in the past**: every period since is created, each with its own grant.
 - A request **before the assignment's start** is refused in its own words: "Annual leave applies from 10 Dec".
@@ -826,7 +823,6 @@ where marked ❓** — design around the intended behaviour, not the defect. Num
 | T31 | "No fallback role" still escalates to the person's time-off managers — "none" is not none |
 | T32 | No sign or range checks: negative maximum, notice, past limit, certificate threshold, yearly maximum and carry-over debt limit accept negatives; minimum length above maximum is refused only by the server |
 | T33 | Meaningless combinations are accepted: unlimited with carry-over, negatives, tenure or first-period grant; manual renewal with carry-over or expiry; accrual settings on an up-front policy; negative carry-over with carry-over off; a cap of 0 people |
-| T34 | Archiving a **leave type** leaves its policies active with no warning |
 | T35 | The gap rule ignores leave being taken over, which the overlap check honours: falling ill on vacation can be refused by the gap rule |
 | T36 | A policy created through the API can be set active directly, skipping the activation checks; a wizard create is two calls, so a failure can leave a half-made policy |
 | T37 | Two history reasons are stored as English text ("Carryover expired", the recount's line), so they will not translate |
@@ -848,7 +844,6 @@ where marked ❓** — design around the intended behaviour, not the defect. Num
 - `TIME_OFF.md` says emails write "11 Dec, morning"; the email texts say never "morning".
 - `TIME_OFF.md` says the part-way choice covers the tenure reward — not on accrued policies or after a moved renewal date; and that a changed company week waits for renewal — only partly (T11).
 - `TIME_OFF.md` says the approver who granted leave answers a cancellation — any current decider or administrator does.
-- `analysis/time-off/SETTINGS.md` is history now (most of what it calls ignored works); this brief replaces it as a source.
 
 ---
 
@@ -856,12 +851,6 @@ where marked ❓** — design around the intended behaviour, not the defect. Num
 
 **For Ulia**
 
-1. **A policy given by a rule, when the person stops matching** (Anna moves Berlin → Prague). Petr: take it back. How
-   does an administrator set it on the rule (a choice, or always), and what do the person and the administrator see —
-   the days left on the old policy, leave booked on it, which policy the next request draws from? *The most important
-   open question of the module.*
-2. **Archiving a leave type** — what do people and administrators see, and what happens to its active policies, waiting
-   requests, approved leave ahead and balances? (Today: new requests refused, everything else carries on — T34.)
 3. **Blackouts and coverage caps** — one list with a type, or two sections?
 4. **"Also off"** — a label for the circle ("your team") and a switch to a wider one: the whole company or the department?
 5. **Half-day states of the request** — you draw them (Petr: "Ulia will do it")?
@@ -877,7 +866,6 @@ where marked ❓** — design around the intended behaviour, not the defect. Num
 
 **For both owners**
 
-11. **Manager as a mandatory role** — held by everyone with reports; direct reports only or everyone below?
 12. **A department-scoped HR role** — part of the model? If yes, T14 and T17 are blockers.
 13. **"Health"** — decided by the type's category (Sick) or by the policy's private flag?
 14. **Colleagues see decided absences only** — confirm as the decision.

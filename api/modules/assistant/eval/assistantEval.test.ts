@@ -18,7 +18,7 @@ import { buildUsageReport, formatUsageReport, type CaseUsage } from "./usageRepo
 const LIVE = process.env.ASSISTANT_EVAL_PROVIDER === "anthropic";
 const MODELS = {
   chat: process.env.ASSISTANT_EVAL_MODEL_CHAT || "claude-sonnet-5-5",
-  draft: process.env.ASSISTANT_EVAL_MODEL_DRAFT || "claude-opus-5-5",
+  draft: process.env.ASSISTANT_EVAL_MODEL_DRAFT || "claude-opus-5-6",
   small: process.env.ASSISTANT_EVAL_MODEL_SMALL || "claude-haiku-5-5",
 };
 const REPORT = process.env.ASSISTANT_EVAL_REPORT;

@@ -67,4 +67,10 @@ describe("draftDefinition", () => {
     const { client } = clientAnswering(answer(wrong), answer(wrong));
     expect(await draftDefinition(call(client), "a task when someone joins", null)).toBeNull();
   });
+
+  it("drops an answer that stopped short of its schema, even when it can be read", async () => {
+    const { client } = clientAnswering({ ...answer(right), stop_reason: "schema_enforcement_failed" });
+    expect(await draftDefinition(call(client), "a task when someone joins", null)).toBeNull();
+    expect(check).not.toHaveBeenCalled();
+  });
 });

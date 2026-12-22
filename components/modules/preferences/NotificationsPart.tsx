@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { Notification01Icon, SquareLock02Icon } from "@hugeicons/core-free-icons";
 
 import { Icon } from "@/components/desact/icon";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/desact/select";
+import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { Skeleton } from "@/components/desact/skeleton";
 import { Switch } from "@/components/desact/switch";
 import { ErrorState } from "@/components/feedback/ErrorState";
@@ -141,15 +141,15 @@ export const NotificationsPart: React.FC<{ settings: UserSettingsDTO }> = ({ set
       <div className="mt-2 border-t border-divider pt-3">
         <PreferenceRow htmlFor="pref-daily-email" label={t("notifications.daily")} hint={t("notifications.dailyHint")}>
           {(settings.dailyEmail ?? true) && (
-            <Select
+            <SearchableSelect
+              aria-label={t("notifications.dailyHour")}
+              options={HOURS.map((hour) => ({ value: String(hour), label: hourLabel(hour) }))}
               value={String(settings.digestHour)}
-              onValueChange={(v) => void save({ digestHour: Number(v) }, { digestHour: Number(v) }, "dailyEmail")}
-            >
-              <SelectTrigger className="w-28" aria-label={t("notifications.dailyHour")}><SelectValue /></SelectTrigger>
-              <SelectContent side="top">
-                {HOURS.map((hour) => <SelectItem key={hour} value={String(hour)}>{hourLabel(hour)}</SelectItem>)}
-              </SelectContent>
-            </Select>
+              onChange={(v) => v && v !== String(settings.digestHour) && void save({ digestHour: Number(v) }, { digestHour: Number(v) }, "dailyEmail")}
+              findLabel={t("notifications.findHour")}
+              clearable={false}
+              className="w-36"
+            />
           )}
           <Switch
             id="pref-daily-email"

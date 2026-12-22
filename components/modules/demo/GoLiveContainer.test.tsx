@@ -53,13 +53,14 @@ describe("GoLiveContainer", () => {
     expect(screen.getByText("From the example")).toBeInTheDocument();
   });
 
-  it("says kept roles lose their dated grants, and only while a role is kept", () => {
-    preview.items.push({ kind: "ROLE", id: "r1", name: "Payroll", detail: null, keep: true, reason: "EDITED" });
-    render(<GoLiveContainer />);
-    expect(screen.getByText(/without their dated grants/)).toBeInTheDocument();
+  it("says the changes planned for a date go too, roles given on a date included, and only when there are some", () => {
+    const { unmount } = render(<GoLiveContainer />);
+    expect(screen.queryByText(/planned change/)).not.toBeInTheDocument();
+    unmount();
 
-    fireEvent.click(screen.getAllByText("Delete all").at(-1)!);
-    expect(screen.queryByText(/without their dated grants/)).not.toBeInTheDocument();
+    preview.counts.plannedChanges = 3;
+    render(<GoLiveContainer />);
+    expect(screen.getByText(/^3 planned changes, a role given or taken on a date included/)).toBeInTheDocument();
   });
 
   // A row's `usedBy` is named, so the owner can tell which rule would break.

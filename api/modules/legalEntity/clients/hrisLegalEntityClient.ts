@@ -27,19 +27,8 @@ class HrisLegalEntityClient {
     return hrisApiClient.post<CreateResponse>(`${this.BASE_PATH}/create`, payload)
   }
 
-  public async updateLegalEntity(payload: UpdateLegalEntityRequest) {
-    return hrisApiClient.patch<UpdateResponse>(`${this.BASE_PATH}/${payload.id}`, {
-      name: payload.name,
-      description: payload.description,
-      registrationNumber: payload.registrationNumber,
-      taxId: payload.taxId,
-      country: payload.country,
-      city: payload.city,
-      street: payload.street,
-      building: payload.building,
-      postCode: payload.postCode,
-      version: payload.version,
-    })
+  public async updateLegalEntity({ id, ...body }: UpdateLegalEntityRequest) {
+    return hrisApiClient.patch<UpdateResponse>(`${this.BASE_PATH}/${id}`, body);
   }
 
   public async deleteLegalEntity(payload: DeleteLegalEntityRequest) {

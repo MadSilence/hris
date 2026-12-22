@@ -1,0 +1,824 @@
+{
+  "title": "Roles and access",
+  "fallbackName": "Role",
+  "notFound": "Role not found",
+  "notFoundText": "This role no longer exists. It may have been deleted.",
+  "tabs": {
+    "roles": "Roles",
+    "compare": "Compare",
+    "people": "People",
+    "access": "Access",
+    "fields": "Profile fields"
+  },
+  "list": {
+    "find": "Find a role",
+    "role": "Role",
+    "who": "Who has it",
+    "people": "People",
+    "add": "Add role",
+    "download": "Export roles",
+    "kind": {"systemOwner": "System", "admin": "Required", "default": "Default"},
+    "more": "+{count}"
+  },
+  "about": {
+    "systemOwner": "Everything, including billing and who owns the account",
+    "admin": "Runs the company in noddo: people, settings, processes",
+    "manager": "Sees and approves for their direct reports",
+    "default": "What everyone gets: their own profile, time off, documents"
+  },
+  "levels": {
+    "none": "No access",
+    "sees": "Sees",
+    "changes": "Changes",
+    "manages": "Manages",
+    "writes": "Writes",
+    "requests": "Requests",
+    "logs": "Logs time",
+    "starts": "Starts",
+    "runs": "Runs",
+    "sends": "Sends",
+    "creates": "Creates",
+    "uses": "Uses",
+    "everything": "Everything"
+  },
+  "columns": {
+    "own": "Own",
+    "reports": "Direct reports",
+    "team": "Same team",
+    "department": "Same department",
+    "company": "Whole company",
+    "other": "Other"
+  },
+  "short": {
+    "own": "Own",
+    "reports": "Direct reports",
+    "team": "Team",
+    "department": "Department",
+    "company": "Company",
+    "other": "Other"
+  },
+  "groups": {
+    "people": "People",
+    "time": "Time",
+    "lifecycle": "Lifecycle",
+    "reviews": "Reviews",
+    "forms": "Forms",
+    "hub": "Company hub",
+    "company": "Company",
+    "admin": "Admin"
+  },
+  "rows": {
+    "profiles": {
+      "label": "Profiles",
+      "levels": {
+        "sees": {
+          "hint": "Name, job, team, and the fields Profile fields allows",
+          "gain": "See profiles of <b>{who}</b>",
+          "loss": "No longer see profiles of <b>{who}</b>",
+          "gainOwn": "See their own profile",
+          "lossOwn": "No longer see their own profile"
+        },
+        "changes": {
+          "hint": "Edits their profile",
+          "gain": "Change profiles of <b>{who}</b>",
+          "loss": "No longer change profiles of <b>{who}</b>",
+          "gainOwn": "Change their own profile",
+          "lossOwn": "No longer change their own profile"
+        },
+        "manages": {
+          "hint": "Adds and removes people",
+          "gain": "Add and remove <b>{who}</b>",
+          "loss": "No longer add and remove <b>{who}</b>"
+        }
+      }
+    },
+    "documents": {
+      "label": "Documents",
+      "levels": {
+        "sees": {
+          "hint": "Opens their documents",
+          "gain": "Open documents of <b>{who}</b>",
+          "loss": "No longer open documents of <b>{who}</b>",
+          "gainOwn": "Open their own documents",
+          "lossOwn": "No longer open their own documents"
+        },
+        "changes": {
+          "hint": "Uploads; renames and deletes what they uploaded",
+          "gain": "Upload documents for <b>{who}</b>",
+          "loss": "No longer upload documents for <b>{who}</b>",
+          "gainOwn": "Upload their own documents",
+          "lossOwn": "No longer upload their own documents"
+        },
+        "manages": {
+          "hint": "Deletes any document, makes folders",
+          "gain": "Delete any document of <b>{who}</b>, make folders",
+          "loss": "No longer delete any document of <b>{who}</b>, make folders",
+          "gainOwn": "Delete any of their own documents, make folders",
+          "lossOwn": "No longer delete any of their own documents, make folders"
+        }
+      }
+    },
+    "notes": {
+      "label": "Notes",
+      "about": "About a person, on their profile",
+      "levels": {
+        "sees": {
+          "hint": "Reads every note about them",
+          "gain": "Read notes about <b>{who}</b>",
+          "loss": "No longer read notes about <b>{who}</b>"
+        },
+        "writes": {
+          "hint": "Writes, pins, makes tasks; changes and deletes their own",
+          "gain": "Write notes about <b>{who}</b>",
+          "loss": "No longer write notes about <b>{who}</b>"
+        },
+        "manages": {
+          "hint": "Deletes any note",
+          "gain": "Delete any note about <b>{who}</b>",
+          "loss": "No longer delete any note about <b>{who}</b>"
+        }
+      }
+    },
+    "salary": {
+      "label": "Salary",
+      "about": "Pay, its history, changes ahead, bonuses",
+      "levels": {
+        "sees": {
+          "hint": "Pay, its history, changes ahead, bonuses",
+          "gain": "See salary of <b>{who}</b>",
+          "loss": "No longer see salary of <b>{who}</b>",
+          "gainOwn": "See their own salary history",
+          "lossOwn": "No longer see their own salary history"
+        },
+        "changes": {
+          "hint": "Changes them",
+          "gain": "Change salary of <b>{who}</b>",
+          "loss": "No longer change salary of <b>{who}</b>"
+        }
+      }
+    },
+    "timeOff": {
+      "label": "Time off",
+      "about": "Everyone requests their own",
+      "levels": {
+        "sees": {
+          "hint": "Requests and balances",
+          "gain": "See time off of <b>{who}</b>",
+          "loss": "No longer see time off of <b>{who}</b>"
+        },
+        "requests": {
+          "hint": "Asks for time off for them, changes and cancels requests",
+          "gain": "Request time off for <b>{who}</b>",
+          "loss": "No longer request time off for <b>{who}</b>"
+        },
+        "manages": {
+          "hint": "Adjusts balances too, and can answer a request when its approver can’t",
+          "gain": "Adjust time off balances of <b>{who}</b>",
+          "loss": "No longer adjust time off balances of <b>{who}</b>"
+        }
+      }
+    },
+    "calendar": {
+      "label": "Company calendar",
+      "about": "Who is away, public holidays",
+      "levels": {
+        "sees": {
+          "hint": "Who is away, public holidays",
+          "gain": "See <b>{who}</b> in the company calendar",
+          "loss": "No longer see <b>{who}</b> in the company calendar",
+          "gainOwn": "See themselves in the company calendar",
+          "lossOwn": "No longer see themselves in the company calendar"
+        }
+      }
+    },
+    "attendance": {
+      "label": "Attendance",
+      "about": "Timesheets",
+      "levels": {
+        "sees": {
+          "hint": "Reads timesheets",
+          "gain": "See timesheets of <b>{who}</b>",
+          "loss": "No longer see timesheets of <b>{who}</b>",
+          "gainOwn": "See their own timesheet",
+          "lossOwn": "No longer see their own timesheet"
+        },
+        "logs": {
+          "hint": "Logs, corrects and removes days for them",
+          "gain": "Log time for <b>{who}</b>",
+          "loss": "No longer log time for <b>{who}</b>",
+          "gainOwn": "Log their own time",
+          "lossOwn": "No longer log their own time"
+        },
+        "manages": {
+          "hint": "Anything: overview, export",
+          "gain": "Manage attendance of <b>{who}</b>",
+          "loss": "No longer manage attendance of <b>{who}</b>"
+        }
+      }
+    },
+    "processes": {
+      "label": "Processes",
+      "about": "Onboarding and offboarding",
+      "levels": {
+        "sees": {
+          "hint": "Running processes and their tasks",
+          "gain": "See processes of <b>{who}</b>",
+          "loss": "No longer see processes of <b>{who}</b>",
+          "gainOwn": "See their own processes",
+          "lossOwn": "No longer see their own processes"
+        },
+        "starts": {
+          "hint": "Starts processes; closes and deletes the ones they started",
+          "gain": "Start processes for <b>{who}</b>",
+          "loss": "No longer start processes for <b>{who}</b>",
+          "gainOwn": "Start processes for themselves",
+          "lossOwn": "No longer start processes for themselves"
+        },
+        "manages": {
+          "hint": "Closes and deletes any process",
+          "gain": "Close and delete any process of <b>{who}</b>",
+          "loss": "No longer close and delete any process of <b>{who}</b>",
+          "gainOwn": "Close and delete any of their own processes",
+          "lossOwn": "No longer close and delete any of their own processes"
+        }
+      }
+    },
+    "templates": {
+      "label": "Templates",
+      "about": "Task lists processes start from",
+      "levels": {
+        "sees": {
+          "hint": "Opens the templates",
+          "gain": "See process templates",
+          "loss": "No longer see process templates"
+        },
+        "manages": {
+          "hint": "Makes, changes and deletes templates",
+          "gain": "Make, change and delete process templates",
+          "loss": "No longer make, change and delete process templates"
+        }
+      }
+    },
+    "reviews": {
+      "label": "Review cycles and forms",
+      "levels": {
+        "sees": {
+          "hint": "Cycles and who has written, never what",
+          "gain": "See review cycles and who has written",
+          "loss": "No longer see review cycles and who has written"
+        },
+        "runs": {
+          "hint": "Makes forms and cycles, launches, reminds; deletes their own",
+          "gain": "Make review forms and run their own cycles",
+          "loss": "No longer make review forms and run their own cycles"
+        },
+        "manages": {
+          "hint": "Anyone’s cycles and forms, archives",
+          "gain": "Run anyone’s review cycles, change and archive any form",
+          "loss": "No longer run anyone’s review cycles, change and archive any form"
+        }
+      }
+    },
+    "results": {
+      "label": "Review results",
+      "about": "What reviewers wrote, and the rating",
+      "levels": {
+        "sees": {
+          "hint": "What reviewers wrote about them, and the rating",
+          "gain": "See review results of <b>{who}</b>",
+          "loss": "No longer see review results of <b>{who}</b>",
+          "gainOwn": "See their own review results",
+          "lossOwn": "No longer see their own review results"
+        }
+      }
+    },
+    "forms": {
+      "label": "Forms",
+      "about": "Surveys and questionnaires",
+      "levels": {
+        "sees": {
+          "hint": "Forms and what was sent",
+          "gain": "See forms and what was sent",
+          "loss": "No longer see forms and what was sent"
+        },
+        "sends": {
+          "hint": "Builds, sends, reminds, closes; deletes their own; sees the answers summary of their own",
+          "gain": "Build and send forms, see answers to what they sent",
+          "loss": "No longer build and send forms, see answers to what they sent"
+        },
+        "manages": {
+          "hint": "Anyone’s forms and every summary",
+          "gain": "Change anyone’s forms and see every summary",
+          "loss": "No longer change anyone’s forms and see every summary"
+        }
+      }
+    },
+    "answers": {
+      "label": "Form answers",
+      "about": "In Forms and on a profile; anonymous answers never show by name",
+      "levels": {
+        "sees": {
+          "hint": "What they answered, by name — in Forms and on their profile",
+          "gain": "See form answers of <b>{who}</b>",
+          "loss": "No longer see form answers of <b>{who}</b>",
+          "gainOwn": "See their own form answers",
+          "lossOwn": "No longer see their own form answers"
+        }
+      }
+    },
+    "news": {
+      "label": "Company news",
+      "about": "Everyone reads what is meant for them",
+      "levels": {
+        "writes": {
+          "hint": "Writes and publishes; pins and deletes their own posts",
+          "gain": "Write and publish company news",
+          "loss": "No longer write and publish company news"
+        },
+        "manages": {
+          "hint": "Anyone’s posts, feed settings",
+          "gain": "Change anyone’s posts and the feed settings",
+          "loss": "No longer change anyone’s posts and the feed settings"
+        }
+      }
+    },
+    "handbook": {
+      "label": "Handbook",
+      "about": "Everyone reads what is meant for them",
+      "levels": {
+        "writes": {
+          "hint": "Writes pages and sections, reminds; deletes their own",
+          "gain": "Write handbook pages",
+          "loss": "No longer write handbook pages"
+        },
+        "manages": {
+          "hint": "Anyone’s pages, handbook settings",
+          "gain": "Change anyone’s handbook pages and the handbook settings",
+          "loss": "No longer change anyone’s handbook pages and the handbook settings"
+        }
+      }
+    },
+    "departments": {
+      "label": "Departments",
+      "levels": {
+        "sees": {
+          "hint": "Opens departments",
+          "gain": "See departments",
+          "loss": "No longer see departments"
+        },
+        "manages": {
+          "hint": "Adds, renames, deletes, nests units",
+          "gain": "Manage departments",
+          "loss": "No longer manage departments"
+        }
+      }
+    },
+    "teams": {
+      "label": "Teams",
+      "levels": {
+        "sees": {
+          "hint": "Opens teams",
+          "gain": "See teams",
+          "loss": "No longer see teams"
+        },
+        "manages": {
+          "hint": "Adds, renames, deletes teams",
+          "gain": "Manage teams",
+          "loss": "No longer manage teams"
+        }
+      }
+    },
+    "offices": {
+      "label": "Offices",
+      "levels": {
+        "sees": {
+          "hint": "Opens offices",
+          "gain": "See offices",
+          "loss": "No longer see offices"
+        },
+        "manages": {
+          "hint": "Adds, renames, deletes offices",
+          "gain": "Manage offices",
+          "loss": "No longer manage offices"
+        }
+      }
+    },
+    "legalEntities": {
+      "label": "Legal entities",
+      "levels": {
+        "sees": {
+          "hint": "Opens legal entities",
+          "gain": "See legal entities",
+          "loss": "No longer see legal entities"
+        },
+        "manages": {
+          "hint": "Adds, renames, deletes legal entities",
+          "gain": "Manage legal entities",
+          "loss": "No longer manage legal entities"
+        }
+      }
+    },
+    "holidays": {
+      "label": "Public holidays",
+      "levels": {
+        "sees": {
+          "hint": "Opens public holidays",
+          "gain": "See public holidays",
+          "loss": "No longer see public holidays"
+        },
+        "manages": {
+          "hint": "Adds calendars from noddo’s country lists, changes days",
+          "gain": "Manage public holidays",
+          "loss": "No longer manage public holidays"
+        }
+      }
+    },
+    "jobs": {
+      "label": "Job catalog",
+      "about": "Families, levels, titles",
+      "levels": {
+        "sees": {
+          "hint": "Opens the job catalog",
+          "gain": "See the job catalog",
+          "loss": "No longer see the job catalog"
+        },
+        "manages": {
+          "hint": "Families, levels and titles",
+          "gain": "Manage the job catalog",
+          "loss": "No longer manage the job catalog"
+        }
+      }
+    },
+    "reports": {
+      "label": "Reports",
+      "about": "What a report shows still follows access to people",
+      "levels": {
+        "sees": {
+          "hint": "Opens reports shared with them",
+          "gain": "Open reports shared with them",
+          "loss": "No longer open reports shared with them"
+        },
+        "creates": {
+          "hint": "Creates, shares, exports; changes and deletes their own",
+          "gain": "Create, share and export reports",
+          "loss": "No longer create, share and export reports"
+        },
+        "manages": {
+          "hint": "Anyone’s reports, publishes outside the company",
+          "gain": "Change anyone’s reports and publish them outside the company",
+          "loss": "No longer change anyone’s reports and publish them outside the company"
+        }
+      }
+    },
+    "company": {
+      "label": "Company settings",
+      "about": "Company profile, appearance",
+      "levels": {
+        "sees": {
+          "hint": "Opens company settings",
+          "gain": "See company settings",
+          "loss": "No longer see company settings"
+        },
+        "manages": {
+          "hint": "Changes, adds and deletes",
+          "gain": "Manage company settings",
+          "loss": "No longer manage company settings"
+        }
+      }
+    },
+    "fields": {
+      "label": "Profile fields",
+      "about": "Sections and custom fields",
+      "levels": {
+        "sees": {
+          "hint": "Opens the profile fields settings",
+          "gain": "See the profile fields settings",
+          "loss": "No longer see the profile fields settings"
+        },
+        "manages": {
+          "hint": "Changes, adds and deletes",
+          "gain": "Manage the profile fields settings",
+          "loss": "No longer manage the profile fields settings"
+        }
+      }
+    },
+    "policies": {
+      "label": "Time off policies",
+      "levels": {
+        "sees": {
+          "hint": "Opens time off policies",
+          "gain": "See time off policies",
+          "loss": "No longer see time off policies"
+        },
+        "manages": {
+          "hint": "Changes, adds and deletes",
+          "gain": "Manage time off policies",
+          "loss": "No longer manage time off policies"
+        }
+      }
+    },
+    "roles": {
+      "label": "Roles and access",
+      "levels": {
+        "sees": {
+          "hint": "Opens the roles",
+          "gain": "See roles and access",
+          "loss": "No longer see roles and access"
+        },
+        "manages": {
+          "hint": "Changes roles below their own",
+          "gain": "Change and give roles",
+          "loss": "No longer change and give roles"
+        }
+      }
+    },
+    "docCategories": {
+      "label": "Document categories",
+      "levels": {
+        "manages": {
+          "hint": "Adds, renames and deletes categories",
+          "gain": "Manage document categories",
+          "loss": "No longer manage document categories"
+        }
+      }
+    },
+    "docTemplates": {
+      "label": "Document templates",
+      "about": "Templates and who signs them",
+      "levels": {
+        "manages": {
+          "hint": "Adds, changes and deletes templates",
+          "gain": "Manage document templates",
+          "loss": "No longer manage document templates"
+        }
+      }
+    },
+    "flows": {
+      "label": "Agents and flows",
+      "about": "A flow only does what its author may do",
+      "levels": {
+        "sees": {
+          "hint": "Flows and their run log",
+          "gain": "See flows and their run log",
+          "loss": "No longer see flows and their run log"
+        },
+        "manages": {
+          "hint": "Creates, publishes, turns on",
+          "gain": "Create, publish and turn on flows",
+          "loss": "No longer create, publish and turn on flows"
+        }
+      }
+    },
+    "logs": {
+      "label": "Logs",
+      "about": "Who did what, who logged in",
+      "levels": {
+        "sees": {
+          "hint": "Who did what, who logged in",
+          "gain": "See who did what and who logged in",
+          "loss": "No longer see who did what and who logged in"
+        }
+      }
+    },
+    "billing": {
+      "label": "Billing",
+      "about": "Take the company live, pay for it",
+      "levels": {
+        "manages": {
+          "hint": "Only a System owner has it",
+          "gain": "Manage billing",
+          "loss": "No longer manage billing"
+        }
+      }
+    },
+    "sso": {
+      "label": "Single sign-on",
+      "about": "Identity provider, tokens, group roles",
+      "levels": {
+        "manages": {
+          "hint": "Identity provider, tokens, group roles",
+          "gain": "Manage single sign-on",
+          "loss": "No longer manage single sign-on"
+        }
+      }
+    },
+    "integrations": {
+      "label": "Integrations",
+      "about": "Assistant, outside AI clients and webhooks switches",
+      "levels": {
+        "manages": {
+          "hint": "Switches, webhooks and connections",
+          "gain": "Manage integrations",
+          "loss": "No longer manage integrations"
+        }
+      }
+    },
+    "aiClients": {
+      "label": "Outside AI clients",
+      "about": "Connect Claude or ChatGPT to one’s own account",
+      "levels": {
+        "uses": {
+          "hint": "Connects one to their own account",
+          "gain": "Connect outside AI clients to their own account",
+          "loss": "No longer connect outside AI clients to their own account"
+        }
+      }
+    },
+    "assistant": {
+      "label": "Assistant",
+      "about": "Ask noddo in the app",
+      "levels": {
+        "uses": {
+          "hint": "Asks noddo in the app",
+          "gain": "Use the assistant",
+          "loss": "No longer use the assistant"
+        }
+      }
+    },
+    "impersonation": {
+      "label": "Log in as someone else",
+      "about": "For support",
+      "levels": {
+        "manages": {
+          "hint": "Works in the app as that person",
+          "gain": "Log in as someone else",
+          "loss": "No longer log in as someone else"
+        }
+      }
+    },
+    "mute": {
+      "label": "Mute notifications",
+      "about": "Which notifications people may turn off"
+    }
+  },
+  "mute": {
+    "title": "May turn off",
+    "count": "{count} of {total}",
+    "kinds": {
+      "approvals": {
+        "label": "Approvals",
+        "about": "Off by default: a muted approver holds up requests"
+      },
+      "orgChanges": {
+        "label": "Org changes",
+        "about": "Departments, teams, reporting lines"
+      },
+      "policies": {
+        "label": "Policies"
+      },
+      "documents": {
+        "label": "Documents",
+        "about": "Added to their own file"
+      },
+      "news": {
+        "label": "Company news",
+        "about": "Posts sent to them, missed deadlines"
+      },
+      "system": {
+        "label": "System messages",
+        "about": "Off by default: these must not be silenced"
+      }
+    },
+    "gain": "Turn off notifications: <b>{kind}</b>",
+    "loss": "No longer turn off notifications: <b>{kind}</b>"
+  },
+  "grid": {
+    "find": "Find something",
+    "can": "What {role} can do",
+    "everything": "Everything",
+    "ofGroup": "{count} of {total}",
+    "foot": "{count} of {total} things. Everything else: no access.",
+    "nothingYet": "{role} adds nothing yet. People with it have what everyone has — the grey boxes.",
+    "clickBox": "Click a box to give {role} more.",
+    "showEverything": "Show everything",
+    "nothing": "Nothing called “{query}”",
+    "nothingHint": "Try another word.",
+    "box": "{row}, {whose}: {level}",
+    "fold": "Fold {group}",
+    "unfold": "Unfold {group}",
+    "blocks": "Blocks and resets passwords",
+    "withBlocks": "{level} + Blocks",
+    "onlyBlocks": "Blocks",
+    "subDepartments": "Include sub-departments",
+    "withSub": "{level} + sub-departments",
+    "below": "Include everyone below",
+    "belowHint": "Their reports’ reports too",
+    "withBelow": "{level} + below",
+    "everyoneHas": "Everyone has this",
+    "companyHas": "Whole company already gives this",
+    "ownerOnly": "Only a System owner has this. No role can be given it.",
+    "conditions": "{levels} · {count}",
+    "someone": "{level} · {names}"
+  },
+  "locked": {
+    "SYSTEM_OWNER": "The System owner can do everything. That can’t be changed.",
+    "HELD_BY_YOU": "You have this role, so you can’t change it. Ask someone else who manages roles.",
+    "BEYOND_YOURS": "This role can do more than you, so you can’t change it.",
+    "archived": "This role is archived: nobody has it and it can’t be given."
+  },
+  "other": {
+    "title": "{row}: other people",
+    "lead": "Anyone beyond the boxes in the row.",
+    "count": "{count, plural, one {# person} other {# people}}",
+    "seeWho": "See who",
+    "nobody": "Nobody else",
+    "depends": "Depends on who has the role",
+    "done": "Done",
+    "find": "Find a person",
+    "blocks": "Blocks",
+    "incomplete": "Finish the condition or take it out.",
+    "more": "Show more",
+    "theirOffice": "Their office",
+    "theirEntity": "Their legal entity"
+  },
+  "review": {
+    "title": "Save changes to {role}?",
+    "lead": "{count, plural, =0 {Nobody has this role yet. From now on people with it:} one {# person has this role. From now on they:} other {# people have this role. From now on they:}}",
+    "titleMany": "Save changes to {count, plural, one {# role} other {# roles}}?",
+    "keep": "Keep editing",
+    "only": "Now only: {level}.",
+    "blocksGain": "Block <b>{who}</b>, reset their passwords",
+    "blocksLoss": "No longer block <b>{who}</b> or reset their passwords",
+    "conditions": "{row}: the conditions for <b>other people</b> change",
+    "field": "{field}, for <b>{who}</b>: {level}",
+    "saved": "Role saved",
+    "savedMany": "Roles saved",
+    "savedPart": "{role} was not saved",
+    "who": {
+      "own": "themselves",
+      "reports": "direct reports",
+      "reportsBelow": "everyone below them",
+      "below": "their reports’ reports",
+      "team": "their team",
+      "department": "their department",
+      "departmentSub": "their department and its sub-departments",
+      "sub": "the sub-departments of their department",
+      "company": "everyone in the company",
+      "other": "the people you chose"
+    }
+  },
+  "fields": {
+    "find": "Find a field",
+    "can": "What {role} can see",
+    "every": "Every field",
+    "count": "{count, plural, one {# field} other {# fields}}",
+    "nothingHint": "Try another word.",
+    "sensitive": "Sensitive",
+    "none": "{role} adds no fields yet. People with it see what everyone sees — the grey boxes.",
+    "foot": "{count} of {total} fields. Everything else: what everyone has.",
+    "builtIn": "Built-in fields",
+    "other": "Other fields",
+    "box": "{field}, {whose}: {level}"
+  },
+  "compare": {
+    "find": "Find something",
+    "all": "All",
+    "differences": "Only differences",
+    "upTo": "Up to {count} roles",
+    "add": "Add a role",
+    "people": "{count, plural, one {# person} other {# people}}",
+    "remove": "Take {role} out",
+    "move": "Move {role}",
+    "same": "These roles can do the same things",
+    "sameHint": "Switch to All to see them.",
+    "cell": "{whose} · {level}",
+    "box": "{role}, {row}: {level}"
+  },
+  "people": {
+    "find": "Find a person",
+    "person": "Person",
+    "roles": "Roles",
+    "job": "Job",
+    "since": "Since",
+    "until": "Until {date}",
+    "defaultOnly": "Default user only",
+    "empty": "Nobody has this role yet",
+    "emptyText": "Add people to give it to them.",
+    "nobodyHere": "No people yet",
+    "nobodyHereText": "People appear here once they are added to the company.",
+    "remove": "Take {role} from {name}",
+    "more": "Show more",
+    "history": "History",
+    "current": "Back to people",
+    "title": "{name}’s roles",
+    "everyone": "Everyone has it",
+    "byReports": "Comes with having reports",
+    "tooHigh": "You can’t give this one",
+    "cannotTake": "You can’t take this one",
+    "none": "No roles"
+  },
+  "add": {
+    "button": "Add people",
+    "title": "Add people to {role}",
+    "submit": "Add {count, plural, one {# person} other {# people}}",
+    "already": "Already has it",
+    "forAWhile": "Only for a while: set dates",
+    "from": "From",
+    "until": "Until",
+    "untilHint": "Leave empty to keep it with no end.",
+    "order": "The last day can’t be before the first.",
+    "added": "{count, plural, one {# person has {role} now} other {# people have {role} now}}",
+    "planned": "{count, plural, one {# person gets {role} on {date}} other {# people get {role} on {date}}}",
+    "rules": "Give it by a rule"
+  }
+}

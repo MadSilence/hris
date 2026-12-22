@@ -1,0 +1,174 @@
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { AttributeType, type Attribute, type AttributeGroup } from "@/models/attribute";
+import type { ProfileFields } from "@/models/attribute/profileFields";
+import { partialMock } from "@/test/types";
+import ProfileFieldsContainer from "./ProfileFieldsContainer";
+
+let mockActions = ["VIEW", "EDIT", "MANAGE"];
+jest.mock("@/components/auth/useAccess", () => ({ useAccess: () => ({ access: {} }) }));
+jest.mock("@/models/access", () => ({
+  ...jest.requireActual("@/models/access"),
+  canAccess: ({ action }: { action: string }) => mockActions.includes(action),
+}));
+jest.mock("@/components/hooks/useUnsavedChangesGuard", () => ({
+  useUnsavedChangesGuard: () => ({ pendingHref: null, stay: jest.fn(), leave: jest.fn() }),
+}));
+const mockSave = jest.fn();
+let mockPage: ProfileFields;
+jest.mock("./hooks/useProfileFields", () => ({
+  useProfileFields: () => ({ data: mockPage, isError: false }),
+  useSaveProfileFields: () => ({ mutateAsync: mockSave, reset: jest.fn(), isPending: false, error: null }),
+}));
+jest.mock("@/components/modules/settings/modules/attributes/hooks/useDeleteImpact", () => ({
+  useAttributeDeleteImpact: () => ({ data: { valueCount: 34, peopleCount: 34 }, isPending: false, isError: false }),
+  useGroupDeleteImpact: () => ({ data: { attributeCount: 1, valueCount: 5, peopleCount: 5 }, isPending: false, isError: false }),
+}));
+jest.mock("@/components/modules/currencies/hooks", () => ({ useAllowedCurrencies: () => ({ data: [] }) }));
+jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn() }));
+
+const attribute = (id: string, name: string, more: Partial<Attribute> = {}) =>
+  partialMock<Attribute>({ id, name, type: AttributeType.TEXT, sortOrder: 5, isSystem: false, isUnique: false, decScale: null, block: 0, ...more });
+
+beforeEach(() => {
+  mockActions = ["VIEW", "EDIT", "MANAGE"];
+  mockSave.mockReset().mockResolvedValue(undefined);
+  mockPage = {
+    version: 7,
+    sections: [
+      partialMock<AttributeGroup>({
+        id: "work", name: "Employment", systemKey: "EMPLOYMENT", sortOrder: 1,
+        systemFields: [
+          { fieldId: "sys:email", sortOrder: 1, block: 0, hidden: false, required: true, canHide: false, canRequire: false },
+          { fieldId: "sys:probation_end", sortOrder: 2, block: 0, hidden: false, required: false, canHide: true, canRequire: true },
+        ],
+        attributes: [],
+      }),
+      partialMock<AttributeGroup>({
+        id: "sos", name: "Emergency contacts", systemKey: "EMERGENCY", sortOrder: 2,
+        attributes: [attribute("contacts", "Emergency contacts", {
+          type: AttributeType.OBJECT, isSystem: true, systemKey: "EMERGENCY_CONTACTS",
+          objectFields: JSON.stringify([{ key: "phone", label: "Phone", type: "PHONE", sortOrder: 0, required: true, builtIn: true }]),
+        })],
+      }),
+      partialMock<AttributeGroup>({ id: "gear", name: "Equipment", systemKey: null, sortOrder: 3, attributes: [attribute("laptop", "Laptop")] }),
+    ],
+  };
+});
+
+const section = (name: string) => screen.getByRole("region", { name });
+const save = () => fireEvent.click(screen.getByRole("button", { name: "Save" }));
+const sent = () => mockSave.mock.calls[0][0];
+
+describe("Profile fields", () => {
+  it("adds fields by name, the kind read from it, and saves the page once", async () => {
+    render(<ProfileFieldsContainer />);
+    fireEvent.click(within(section("Equipment")).getByRole("button", { name: "Add a field" }));
+    for (const name of ["Serial number", "Handed over on"]) {
+      const input = screen.getByRole("textbox", { name: "New field" });
+      fireEvent.change(input, { target: { value: name } });
+      fireEvent.keyDown(input, { key: "Enter" });
+    }
+    expect(screen.getByText("2 changes")).toBeInTheDocument();
+    save();
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(1));
+    expect(sent().version).toBe(7);
+    expect(sent().sections[2].fields.map((f: { name: string; type: string }) => [f.name, f.type])).toEqual(
+      [["Laptop", "TEXT"], ["Serial number", "TEXT"], ["Handed over on", "DATE"]]);
+  });
+
+  it("opens a choice for its options and says what is missing instead of saving", () => {
+    render(<ProfileFieldsContainer />);
+    fireEvent.click(within(section("Equipment")).getByRole("button", { name: "Add a field" }));
+    const input = screen.getByRole("textbox", { name: "New field" });
+    fireEvent.change(input, { target: { value: "Shoe size" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(screen.getByRole("textbox", { name: "Option 1" })).toBeInTheDocument();
+    save();
+    expect(mockSave).not.toHaveBeenCalled();
+    expect(screen.getByText("Add at least one option")).toBeInTheDocument();
+  });
+
+  it("hides a built-in field, which cannot be renamed or deleted", async () => {
+    render(<ProfileFieldsContainer />);
+    fireEvent.click(screen.getByRole("button", { name: "Open Probation end" }));
+    expect(screen.queryByRole("textbox", { name: "Field name" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Hide" }));
+    save();
+    await waitFor(() => expect(sent().sections[0].fields[1]).toMatchObject({ id: "sys:probation_end", hidden: true }));
+  });
+
+  it("asks before a saved field goes, and sends it as deleted", async () => {
+    render(<ProfileFieldsContainer />);
+    fireEvent.click(screen.getByRole("button", { name: "Open Laptop" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    const dialog = screen.getByRole("alertdialog", { name: "Delete Laptop?" });
+    expect(dialog).toHaveTextContent("34 people have it filled in.");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
+    save();
+    await waitFor(() => expect(sent()).toMatchObject({ deletedFields: ["laptop"], deletedSections: [] }));
+  });
+
+  it("adds a section by name, then asks for its first field", () => {
+    render(<ProfileFieldsContainer />);
+    fireEvent.click(screen.getByRole("button", { name: "Add section" }));
+    const input = screen.getByRole("textbox", { name: "Section name" });
+    fireEvent.change(input, { target: { value: "Parking" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(within(section("Parking")).getByRole("textbox", { name: "New field" })).toHaveFocus();
+  });
+
+  it("adds a section from a template, under a name nobody has", async () => {
+    render(<ProfileFieldsContainer />);
+    fireEvent.click(screen.getByRole("button", { name: "Templates" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Equipment/ }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Add section" }));
+    save();
+    await waitFor(() => expect(mockSave).toHaveBeenCalled());
+    const added = sent().sections[3];
+    expect(added.name).toBe("Equipment 2");
+    expect(added.fields[0].name).toBe("Laptop (Equipment 2)");
+  });
+
+  it("changes what an emergency contact holds", async () => {
+    render(<ProfileFieldsContainer />);
+    fireEvent.click(within(section("Emergency contacts")).getByRole("button", { name: "Add a field to the group" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Field name" }), { target: { value: "City" } });
+    save();
+    await waitFor(() => expect(mockSave).toHaveBeenCalled());
+    expect(JSON.parse(sent().sections[1].fields[0].objectFields)).toEqual([
+      { key: "phone", label: "Phone", type: "PHONE", sortOrder: 0, required: true, builtIn: true },
+      { key: "city", label: "City", type: "TEXT", sortOrder: 1 },
+    ]);
+  });
+
+  it("finds fields in their sections, and says when there are none", () => {
+    render(<ProfileFieldsContainer />);
+    const find = screen.getByRole("textbox", { name: "Find a field" });
+    fireEvent.change(find, { target: { value: "lap" } });
+    expect(screen.queryByRole("region", { name: "Employment" })).not.toBeInTheDocument();
+    expect(section("Equipment")).toHaveTextContent("Laptop");
+    fireEvent.change(find, { target: { value: "passport" } });
+    expect(screen.getByText("No field called “passport”")).toBeInTheDocument();
+  });
+
+  it("leaves every action out for a reader, and Delete for who may only edit", () => {
+    mockActions = ["VIEW", "EDIT"];
+    const { unmount } = render(<ProfileFieldsContainer />);
+    fireEvent.click(screen.getByRole("button", { name: "Open Laptop" }));
+    expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
+    unmount();
+    mockActions = ["VIEW"];
+    render(<ProfileFieldsContainer />);
+    expect(screen.getByText("Laptop")).toBeInTheDocument();
+    expect(screen.queryAllByRole("button")).toEqual([]);
+  });
+
+  it("goes back to what is saved on Cancel", () => {
+    render(<ProfileFieldsContainer />);
+    fireEvent.click(screen.getByRole("button", { name: "Open Laptop" }));
+    fireEvent.click(screen.getByRole("switch", { name: "Required" }));
+    act(() => screen.getByRole("button", { name: "Cancel" }).click());
+    expect(screen.getByText("All changes are saved.")).toBeInTheDocument();
+  });
+});

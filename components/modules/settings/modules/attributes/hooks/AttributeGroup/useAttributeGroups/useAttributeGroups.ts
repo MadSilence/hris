@@ -8,12 +8,13 @@ export const ATTRIBUTE_GROUPS_QUERY_KEY = "ATTRIBUTE_GROUPS_QUERY_KEY";
 const getAttributeGroups = async (apiClient: InternalApiClient): Promise<AttributeGroup[]> =>
   apiClient.get<AttributeGroup[]>("/groups");
 
-export const useAttributeGroups = () => {
+export const useAttributeGroups = ({ enabled = true }: { enabled?: boolean } = {}) => {
   const {internalApiClient} = useAppDataContext();
 
   return useQuery<AttributeGroup[]>({
     queryKey: [ATTRIBUTE_GROUPS_QUERY_KEY],
     queryFn: () => getAttributeGroups(internalApiClient),
+    enabled,
     /**
      * Several components read this at once; with the default staleTime of 0 each mount refetches. Every
      * mutation invalidates the key, so five minutes cannot serve a stale answer after a change.

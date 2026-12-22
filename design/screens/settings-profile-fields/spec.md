@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: settings-profile-fields
 owner: Ulia
 updated: 2026-12-22
@@ -117,4 +117,10 @@ The sidebar in these frames is a stand-in: build with the product's real sidebar
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
+Not laid over the frames yet. Differences from the frames:
+- Built as Q-117 recommends: no File type; a default value, least and most, a pattern and a section's description leave
+  the page; deleting a filled field happens with Save, and the window says so.
+- Sections are not reordered by hand, and the export has no button: neither is drawn.
+- *Document* in a template is a Link until there is a File type.
+- The options of the templates' lists, the section icons, two of the gender options and the relationships are ours.
+- A person field is not offered inside a group.
