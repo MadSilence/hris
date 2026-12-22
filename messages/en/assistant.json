@@ -584,7 +584,8 @@
       "automation": "Create the flow “{name}”, switched off",
       "attendanceEntry": "Log {duration} of work on {date}",
       "report": "Save the report “{name}”",
-      "task": "Create the task “{title}”"
+      "task": "Create the task “{title}”",
+      "roleChange": "Change the roles of {count, plural, =1 {{name}} other {# people}}"
     },
     "row": {
       "dates": "Dates",
@@ -611,7 +612,8 @@
       "yesNo": "{value, select, yes {Yes} other {No}}",
       "noun": "{noun, select, team {The team} department {The department} office {The office} legal_entity {The legal entity} job {The job} holiday_calendar {The holiday calendar} other {The time-off policy}}",
       "trigger": "{trigger, select, PERSON_HIRED {A person is hired} TERMINATION_SCHEDULED {A leave is scheduled} LAST_WORKING_DAY_ARRIVES {A last working day arrives} DATE_OFFSET {A date comes round} JOINS_SEGMENT {A person joins a group} FIELD_CHANGED {A field changes} EVENT {Something happens} SCHEDULE {On a schedule} other {None}}",
-      "you": "You"
+      "you": "You",
+      "noRoles": "No roles"
     },
     "warning": {
       "belowZero": "This takes the balance below zero.",
@@ -622,7 +624,11 @@
       "skipped": "{name} is skipped: {reason, select, DUPLICATE {already has it} USER_ARCHIVED {has left} USER_NOT_FOUND {was not found} HAND_OVERRIDE {keeps a value set by hand} RULE_CONFLICT {gets this field from a live rule} POLICY_DRAFT {cannot take a draft policy} NO_HIRE_DATE {has no hire date for an anniversary policy} OUT_OF_SCOPE {is outside what you may manage} other {cannot take it}}.",
       "automationProblems": "{count, plural, one {# thing needs} other {# things need}} fixing in the builder before it can be turned on.",
       "alreadyLogged": "Already logged: {span}{hasNote, select, yes { ({note})} other {}}.",
-      "narrowed": "Some fields limit this report to the people you may see them on."
+      "narrowed": "Some fields limit this report to the people you may see them on.",
+      "roleNotByHand": "{role} is not given or taken by hand: Manager follows the reporting line, System Owner is the owner's, the default role is everybody's.",
+      "roleArchived": "{role} is archived and grants nothing: it is not given.",
+      "roleConfirm": "Giving or taking Admin asks you to confirm it is you.",
+      "roleOutOfReach": "{name} is skipped: you may not change their roles."
     }
   },
   "proposalPage": {

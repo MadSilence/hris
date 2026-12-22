@@ -36,12 +36,3 @@ export async function reorderViewsAction(ids: string[]): Promise<ViewActionResul
     return toActionError(error, "peopleViewActions");
   }
 }
-
-export async function deleteViewAction(id: string): Promise<ViewActionResult<void>> {
-  try {
-    await hrisApiPeopleViewsService.remove(id);
-    return { status: ActionStatus.SUCCESS };
-  } catch (error) {
-    return toActionError(error, "peopleViewActions");
-  }
-}

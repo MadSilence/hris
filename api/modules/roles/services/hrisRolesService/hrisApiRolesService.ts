@@ -4,7 +4,7 @@ import { roleMapper } from "@/api/modules/roles/mappers/roleMapper";
 import { DuplicateRoleRequest } from "@/api/modules/roles/dto/DuplicateRoleRequest";
 import { CreateRoleRequest } from "@/api/modules/roles/dto/CreateRoleRequest";
 import { UpdateRoleRequest } from "@/api/modules/roles/dto/UpdateRoleRequest";
-import { RoleDeleteImpactDTO } from "@/api/modules/roles/dto/RoleDeleteImpactDTO";
+import { RoleDeleteImpactDTO, RoleRestoreImpactDTO } from "@/api/modules/roles/dto/RoleDeleteImpactDTO";
 import { RoleAccessPreviewDTO } from "@/api/modules/roles/dto/RoleAccessPreviewDTO";
 import { NewEntity, UpdatedEntity } from "@/models/misc";
 import {
@@ -34,6 +34,10 @@ export class HrisApiRolesService {
 
   public async getRoleDeleteImpact(roleId: string): Promise<RoleDeleteImpactDTO> {
     return hrisApiRolesClient.getRoleDeleteImpact(roleId);
+  }
+
+  public async getRoleRestoreImpact(roleId: string): Promise<RoleRestoreImpactDTO> {
+    return hrisApiRolesClient.getRoleRestoreImpact(roleId);
   }
 
   public async archiveRole(id: string): Promise<UpdatedEntity> {

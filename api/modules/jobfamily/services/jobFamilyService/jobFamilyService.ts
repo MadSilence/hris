@@ -40,7 +40,7 @@ export class JobFamilyService {
 
   public async getRestoreImpact(id: string): Promise<JobFamilyRestoreImpact> {
     const dto = await hrisJobFamilyClient.getRestoreImpact(id);
-    return { archivedJobs: dto.archivedJobs.map((job) => ({ ...job })) };
+    return { archivedJobs: dto.archivedJobs.map((job) => ({ ...job })), pausedRules: dto.pausedRules };
   }
 
   public async deleteJobFamily(payload: JobFamilyIdRequest): Promise<Response> {

@@ -5,13 +5,13 @@ import { useSearchParams } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/desact/tabs";
 import { Shield01Icon, UserGroupIcon, ViewIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
-import FieldAccessModule
-  from "@/components/modules/settings/modules/roles/components/RoleDetailsContainer/modules/FieldAccess/FieldAccessModule";
-import PermissionsModule
-  from "@/components/modules/settings/modules/roles/components/RoleDetailsContainer/modules/Permissions/PermissionsModule";
+import FieldAccessContainer
+  from "@/components/modules/settings/modules/roles/components/RoleDetailsContainer/modules/FieldAccess/FieldAccessContainer";
+import RolePermissionsContainer
+  from "@/components/modules/settings/modules/roles/components/RoleDetailsContainer/modules/Permissions/RolePermissionsContainer";
+import type { Role } from "@/models/role/Role";
 import AssignedUsersModule
   from "@/components/modules/settings/modules/roles/components/RoleDetailsContainer/modules/AssignedUsers/AssignedUsersModule";
-import { useRoleUsers } from "@/components/modules/settings/modules/roles/hooks/useRoleUsers";
 
 const TABS = ["assigned", "permissions", "field-access"] as const;
 type RoleTab = (typeof TABS)[number];
@@ -19,19 +19,15 @@ const isRoleTab = (value: string | null | undefined): value is RoleTab => TABS.i
 
 export interface RoleDetailsViewProps {
   roleId: string;
-  roleName?: string;
-  isDefaultRole?: boolean;
-  isManagerRole?: boolean;
-  isSystemOwnerRole?: boolean;
-  isArchived?: boolean;
+  /** Undefined while the list loads. */
+  role?: Role;
+  /** Every holder, from the role list — the tab's own list loads a page at a time. */
+  holderCount?: number;
   isLoading?: boolean;
 }
 
-export default function RoleDetailsView({ roleId, roleName, isDefaultRole = false, isManagerRole = false, isSystemOwnerRole = false, isArchived = false, isLoading = false }: RoleDetailsViewProps) {
+export default function RoleDetailsView({ roleId, role, holderCount, isLoading = false }: RoleDetailsViewProps) {
   const t = useTranslations("settings");
-  // Counts loaded rows — the backend has no total yet, so this grows as pages load.
-  const { items: assignedUsers, isLoading: assignedLoading } = useRoleUsers(roleId, null);
-  const assignedCount = assignedLoading ? undefined : assignedUsers.length;
   // A link may name the tab to open on — a notification about a role's field access opens on Field access.
   const requestedTab = useSearchParams()?.get("tab");
   const initialTab: RoleTab = isRoleTab(requestedTab) ? requestedTab : "assigned";
@@ -44,8 +40,8 @@ export default function RoleDetailsView({ roleId, roleName, isDefaultRole = fals
           <TabsTrigger value="assigned" className="flex items-center gap-2">
             <Icon icon={UserGroupIcon} size="sm" />
             {t("roles.detail.tabs.assigned")}
-            {assignedCount != null && (
-              <span className="text-tertiary">({assignedCount})</span>
+            {holderCount != null && (
+              <span className="text-tertiary">({holderCount})</span>
             )}
           </TabsTrigger>
           <TabsTrigger value="permissions" className="flex items-center gap-2">
@@ -59,15 +55,15 @@ export default function RoleDetailsView({ roleId, roleName, isDefaultRole = fals
         </TabsList>
 
         <TabsContent value="assigned" className="mt-8">
-          <AssignedUsersModule roleId={roleId} roleName={roleName} isDefaultRole={isDefaultRole} isManagerRole={isManagerRole} isSystemOwnerRole={isSystemOwnerRole} isArchived={isArchived} isLoading={isLoading}/>
+          <AssignedUsersModule roleId={roleId} role={role} isLoading={isLoading}/>
         </TabsContent>
 
         <TabsContent value="permissions" className="mt-8">
-          <PermissionsModule roleId={roleId} isLoading={isLoading}/>
+          <RolePermissionsContainer roleId={roleId}/>
         </TabsContent>
 
         <TabsContent value="field-access" className="mt-8">
-          <FieldAccessModule roleId={roleId} isLoading={isLoading}/>
+          <FieldAccessContainer roleId={roleId}/>
         </TabsContent>
       </Tabs>
     </div>

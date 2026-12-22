@@ -77,6 +77,8 @@ export const DeleteTimeOffPolicyModal: FC<Props> = ({
               <AssignmentRulesNotice
                 count={impact.data?.assignmentRuleCount}
                 automations={impact.data?.automations}
+                isLoading={impact.isLoading}
+                isError={impact.isError}
                 className="text-body text-secondary"
               />
             </div>
@@ -90,7 +92,7 @@ export const DeleteTimeOffPolicyModal: FC<Props> = ({
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isLoading}>{tCommon("actions.cancel")}</AlertDialogCancel>
           <AlertDialogAction
-            disabled={isLoading}
+            disabled={isLoading || impact.isLoading}
             onClick={(event) => {
               event.preventDefault();
               onConfirmAction();

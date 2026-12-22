@@ -11,7 +11,8 @@ jest.mock("@/components/auth/useAccess", () => ({
 // No reference catalogue is involved here; the real hook would need a query client.
 jest.mock("@/components/hooks/useReferenceOptions", () => ({
   REFERENCE_ENDPOINTS: {},
-  useReferenceOptions: () => ({ options: [], isLoading: false, hasEndpoint: false }),
+  withHeld: (options: unknown[]) => options,
+  useReferenceOptions: () => ({ options: [], known: [], isLoading: false, hasEndpoint: false }),
 }));
 
 const attribute = (over: Partial<FieldDTO>): FieldDTO => ({

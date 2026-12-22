@@ -11,7 +11,7 @@ import {
   AccordionTrigger,
 } from "@/components/desact/accordion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, } from "@/components/desact/select";
-import { ACCESS_ACTIONS, AccessAction, RESOURCE_GROUPS, ResourceCode } from "@/models/access";
+import { ACCESS_ACTIONS, AccessAction, GRANTABLE_RESOURCE_GROUPS, ResourceCode } from "@/models/access";
 import {
   availableScopeChoices,
   isMissingViewAccess,
@@ -65,9 +65,9 @@ export default function RolePermissionsView({
   const needle = query.trim().toLowerCase();
 
   const visibleGroups = React.useMemo(() => {
-    if (!needle) return RESOURCE_GROUPS;
+    if (!needle) return GRANTABLE_RESOURCE_GROUPS;
 
-    return RESOURCE_GROUPS
+    return GRANTABLE_RESOURCE_GROUPS
       .map((group) => ({
         ...group,
         resources: group.resources.filter((resource) =>

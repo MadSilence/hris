@@ -8,6 +8,9 @@ import { showUndoToast } from "@/lib/feedback/undoToast";
 import type { Template } from "@/models/lifecycle";
 import { partialMock } from "@/test/types";
 
+jest.mock("@/components/modules/archive/useArchiveImpact", () => ({
+  useArchiveImpact: () => ({ data: undefined, isLoading: false, isError: false }),
+}));
 jest.mock("next/navigation", () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn() }),
   usePathname: () => "/processes/templates/t1",

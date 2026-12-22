@@ -15,7 +15,6 @@ export interface RolesPageHeaderProps {
   onCreateRoleFromTemplate?: (values: { templateId: string; name?: string }) => void;
   onExportRoles?: (values: { format: "csv" | "xlsx" }) => void;
   isCreatingRole?: boolean;
-  isExporting?: boolean;
   createRoleErrorMessage?: string;
   templates?: { id: string; name: string; description?: string }[];
   /** The Add role dialog, when the page opens it from elsewhere too (the empty list). */
@@ -29,7 +28,6 @@ export default function RolesPageHeader({
   onCreateRoleFromTemplate,
   onExportRoles,
   isCreatingRole = false,
-  isExporting = false,
   createRoleErrorMessage,
   templates = [],
   addOpen: addOpenProp,
@@ -83,7 +81,6 @@ export default function RolesPageHeader({
 
       <ExportRolesModal
         isOpen={exportOpen}
-        isLoading={isExporting}
         onCancelAction={() => setExportOpen(false)}
         onConfirmAction={(values) => {
           onExportRoles?.(values);

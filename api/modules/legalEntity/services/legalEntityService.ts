@@ -35,11 +35,8 @@ export class LegalEntityService {
     return hrisLegalEntityClient.deleteLegalEntity(payload);
   }
 
-  public async archiveLegalEntity(
-    id: string,
-    strategy: "KEEP"
-  ): Promise<UpdatedEntity> {
-    return hrisLegalEntityClient.archiveLegalEntity(id, { assignedUsersStrategy: strategy });
+  public async archiveLegalEntity(id: string): Promise<UpdatedEntity> {
+    return hrisLegalEntityClient.archiveLegalEntity(id);
   }
 
   public async restoreLegalEntity(id: string): Promise<UpdatedEntity> {

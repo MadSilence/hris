@@ -4,11 +4,8 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { officeService } from "@/api/modules/office/services/officeService";
 import { toActionError } from "@/lib/errors/withActionError";
 
-export type AssignedUsersStrategy = "KEEP";
-
 export type ArchiveOfficeActionInput = {
   id: string;
-  assignedUsersStrategy: AssignedUsersStrategy;
 };
 
 export type ArchiveOfficeActionOutput = {
@@ -17,10 +14,10 @@ export type ArchiveOfficeActionOutput = {
 };
 
 export const archiveOfficeAction = async (
-  { id, assignedUsersStrategy }: ArchiveOfficeActionInput
+  { id }: ArchiveOfficeActionInput
 ): Promise<ArchiveOfficeActionOutput> => {
   try {
-    await officeService.archiveOffice(id, assignedUsersStrategy);
+    await officeService.archiveOffice(id);
     return { status: ActionStatus.SUCCESS };
   } catch (error) {
     return toActionError(error, "archiveOfficeAction");
@@ -34,6 +31,6 @@ export const restoreOfficeAction = async (
     await officeService.restoreOffice(id);
     return { status: ActionStatus.SUCCESS };
   } catch (error) {
-    return toActionError(error, "archiveOfficeAction");
+    return toActionError(error, "restoreOfficeAction");
   }
 };

@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { Textarea } from "@/components/desact/textarea";
 import SettingsPageHeader from "@/components/layout/SettingsPageHeader/SettingsPageHeader";
 import { ErrorState } from "@/components/feedback/ErrorState";
-import { ConfirmDialog } from "@/components/modules/lifecycle/shared/ConfirmDialog";
+import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useDateFormatter } from "@/lib/date";
 import { showSuccess } from "@/lib/errors/errorToast";
@@ -139,12 +139,15 @@ export function PacketContainer({ participantId }: { participantId: string }) {
         </div>
       )}
 
-      <ConfirmDialog
-        open={approving}
+      <ConfirmActionModal
+        isOpen={approving}
         title={t("packet.approveDialog.title")}
+        description={p.sharingMode === "RELEASED_ON_DATE"
+            ? t("packet.approveDialog.released", { hasManager: managerName ? "yes" : "no", manager: managerName ?? "", subject: p.subject.name })
+            : t("packet.approveDialog.share", { hasManager: managerName ? "yes" : "no", manager: managerName ?? "", subject: p.subject.name })}
         confirmLabel={t("packet.approve")}
         onCancelAction={() => setApproving(false)}
-        onConfirmAction={async () => {
+        onRunAction={async () => {
           const res = await approveReviewAction(p.participantId);
           if (res.status !== ActionStatus.SUCCESS) return res.errorMessage ?? t("error.generic");
           setApproving(false);
@@ -152,20 +155,15 @@ export function PacketContainer({ participantId }: { participantId: string }) {
           showSuccess(t("packet.approveDialog.done"));
           return null;
         }}
-      >
-        <p>
-          {p.sharingMode === "RELEASED_ON_DATE"
-            ? t("packet.approveDialog.released", { hasManager: managerName ? "yes" : "no", manager: managerName ?? "", subject: p.subject.name })
-            : t("packet.approveDialog.share", { hasManager: managerName ? "yes" : "no", manager: managerName ?? "", subject: p.subject.name })}
-        </p>
-      </ConfirmDialog>
+      />
 
-      <ConfirmDialog
-        open={sendingBack}
+      <ConfirmActionModal
+        isOpen={sendingBack}
         title={t("packet.sendBack")}
+        description={t("packet.sendBackDialog.body", { hasManager: managerName ? "yes" : "no", manager: managerName ?? "" })}
         confirmLabel={t("packet.sendBack")}
         onCancelAction={() => setSendingBack(false)}
-        onConfirmAction={async () => {
+        onRunAction={async () => {
           if (!sendBackComment.trim()) return t("packet.sendBackDialog.required");
           const res = await sendBackReviewAction({ participantId: p.participantId, comment: sendBackComment.trim() });
           if (res.status !== ActionStatus.SUCCESS) return res.errorMessage ?? t("error.generic");
@@ -176,17 +174,19 @@ export function PacketContainer({ participantId }: { participantId: string }) {
           return null;
         }}
       >
-        <p>{t("packet.sendBackDialog.body", { hasManager: managerName ? "yes" : "no", manager: managerName ?? "" })}</p>
         <Textarea rows={4} aria-label={t("packet.sendBackDialog.comment")} value={sendBackComment}
           onChange={(e) => setSendBackComment(e.target.value)} />
-      </ConfirmDialog>
+      </ConfirmActionModal>
 
-      <ConfirmDialog
-        open={sharing}
+      <ConfirmActionModal
+        isOpen={sharing}
         title={t("packet.shareDialog.title")}
+        description={onBehalf
+            ? t("packet.shareDialog.onBehalf", { subject: p.subject.name, hasManager: managerName ? "yes" : "no", manager: managerName ?? "" })
+            : t("packet.shareDialog.own", { subject: p.subject.name })}
         confirmLabel={t("packet.shareDialog.confirm")}
         onCancelAction={() => setSharing(false)}
-        onConfirmAction={async () => {
+        onRunAction={async () => {
           const res = await shareReviewAction(p.participantId);
           if (res.status !== ActionStatus.SUCCESS) return res.errorMessage ?? t("error.generic");
           setSharing(false);
@@ -194,20 +194,15 @@ export function PacketContainer({ participantId }: { participantId: string }) {
           showSuccess(t("packet.shareDialog.done"));
           return null;
         }}
-      >
-        <p>
-          {onBehalf
-            ? t("packet.shareDialog.onBehalf", { subject: p.subject.name, hasManager: managerName ? "yes" : "no", manager: managerName ?? "" })
-            : t("packet.shareDialog.own", { subject: p.subject.name })}
-        </p>
-      </ConfirmDialog>
+      />
 
-      <ConfirmDialog
-        open={acknowledging}
+      <ConfirmActionModal
+        isOpen={acknowledging}
         title={t("packet.acknowledgeDialog.title")}
+        description={t("packet.acknowledgeDialog.body")}
         confirmLabel={t("packet.acknowledge")}
         onCancelAction={() => setAcknowledging(false)}
-        onConfirmAction={async () => {
+        onRunAction={async () => {
           const res = await acknowledgeReviewAction({ participantId: p.participantId, comment: comment.trim() || null });
           if (res.status !== ActionStatus.SUCCESS) return res.errorMessage ?? t("error.generic");
           setAcknowledging(false);
@@ -216,9 +211,8 @@ export function PacketContainer({ participantId }: { participantId: string }) {
           return null;
         }}
       >
-        <p>{t("packet.acknowledgeDialog.body")}</p>
         <Textarea rows={3} aria-label={t("packet.acknowledgeDialog.comment")} value={comment} onChange={(e) => setComment(e.target.value)} />
-      </ConfirmDialog>
+      </ConfirmActionModal>
     </div>
   );
 }

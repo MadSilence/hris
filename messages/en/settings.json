@@ -162,6 +162,7 @@
       "scope": {
         "self": "Own",
         "directReports": "Direct reports",
+        "allReports": "Everybody below",
         "company": "Whole company"
       },
       "level": {
@@ -263,7 +264,11 @@
       "generic": "Users assigned to this role may lose access to systems and workflows.",
       "holders": "{count, plural, one {<b>#</b> person holds this role.} other {<b>#</b> people hold this role.}}",
       "lastRole": "<b>{count}</b> of them would be left with the default role only.",
-      "archiveInstead": "To take the role out of use without losing its permissions, archive it instead — it can be unarchived, though the people who held it lose it either way."
+      "archiveInstead": "To take the role out of use without losing its permissions, archive it instead — it can be unarchived, though the people who held it lose it either way.",
+      "holderNames": "{count, plural, one {Who: {names} and # more.} other {Who: {names} and # more.}}",
+      "holderNamesAll": "Who: {names}.",
+      "leavePolicies": "{count, plural, one {Leave policy {names} asks this role when nobody in its chain can answer; Admin will be asked instead.} other {Leave policies {names} ask this role when nobody in their chain can answer; Admin will be asked instead.}}",
+      "nobodyTold": "Nobody is notified; the change is kept in the activity log."
     },
     "table": {
       "columnName": "Name",
@@ -281,7 +286,10 @@
       "archiveHeld": "{count, plural, one {It will be taken from # person, and scheduled assignments of it are canceled. Unarchiving brings the role back, not its holders.} other {It will be taken from # people, and scheduled assignments of it are canceled. Unarchiving brings the role back, not its holders.}}",
       "archiveNobody": "Nobody holds it. Scheduled assignments of it are canceled, and it can be unarchived later.",
       "rowActions": "Role actions",
-      "unarchive": "Unarchive"
+      "unarchive": "Unarchive",
+      "archiveUnchecked": "Who loses this role could not be checked.",
+      "restoreTitle": "Unarchive {name}?",
+      "restoreBody": "The role comes back with its permissions and nobody holding it."
     },
     "assign": {
       "title": "Manage assigned roles",
@@ -346,6 +354,8 @@
       "unassignNamed": "Unassign {name}"
     },
     "assignmentRules": {
+      "checking": "Checking which assignment rules and flows this affects…",
+      "unchecked": "Which assignment rules and flows this affects could not be checked.",
       "removed": "{count, plural, one {# assignment rule will be removed.} other {# assignment rules will be removed.}}",
       "flowsPaused": "{count, plural, one {This flow acts on it and will be paused: {names}.} other {These flows act on it and will be paused: {names}.}}"
     },
@@ -396,7 +406,23 @@
       "busy": "{label}…",
       "archivedOn": "Archived separately on {date}",
       "archived": "Archived separately",
+      "descriptionAlone": "{name} comes back to the lists.",
+      "placement": {
+        "move": "Move it to",
+        "topLevel": "Top level",
+        "subDepartments": {
+          "legend": "The department above it is archived",
+          "restoreParents": "Restore the departments above it too: {names}",
+          "parent": "New parent department"
+        },
+        "subTeams": {
+          "legend": "The team above it is archived",
+          "restoreParents": "Restore the teams above it too: {names}",
+          "parent": "New parent team"
+        }
+      },
       "peopleNote": "People the archive removed are not put back; assign them again where they belong.",
+      "peopleKept": "People who hold these positions kept them while they were archived.",
       "description": {
         "positions": "Choose which archived positions come back with {name}.",
         "subDepartments": "Choose which archived sub-departments come back with {name}.",
@@ -704,6 +730,7 @@
       "objectId": "Object id",
       "device": "Device",
       "deletedSince": "deleted since",
+      "valuesErased": "The values were erased with the person's data.",
       "rest": "Everything else the row carries",
       "export": {
         "format": "Format",
@@ -1109,7 +1136,7 @@
     "due": {
       "title": "Due for erasure",
       "lead": "They left more than {years, plural, one {# year} other {# years}} ago. Check each one, then erase. This can't be undone.",
-      "deleteButton": "Erase {n, plural, one {# person} other {# people}}",
+      "eraseButton": "Erase {n, plural, one {# person} other {# people}}",
       "columns": {
         "person": "Person",
         "lastDay": "Last day",
@@ -1121,8 +1148,8 @@
       "confirmTitle": "Erase {n, plural, one {# person} other {# people}}?",
       "confirmButton": "Erase",
       "confirmDescription": "Everything that names them goes: their profile's details, documents (to the trash for 30 days), pay, leave, hours and notes. What stays is a record without a name — their dates, department and job — so past headcount and turnover do not change. This can't be undone.",
-      "deleteFailed": "Could not erase. Try again.",
-      "deleted": "{n, plural, one {# person was} other {# people were}} erased",
+      "eraseFailed": "Could not erase. Try again.",
+      "erased": "{n, plural, one {# person was} other {# people were}} erased",
       "refusedTitle": "{n, plural, one {# person was} other {# people were}} not erased:",
       "refusedLine": "{name}: {reason}",
       "refusedNoReason": "You can no longer erase this person, or they are no longer due.",

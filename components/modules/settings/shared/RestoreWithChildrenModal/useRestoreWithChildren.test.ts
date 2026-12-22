@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 
 import { useRestoreWithChildren } from "./useRestoreWithChildren";
+import type { UnitPlacement } from "@/models/archive";
 import type { RestoreChild } from "./restoreSelection";
 import { showError } from "@/lib/errors/errorToast";
 
@@ -25,7 +26,7 @@ const answered = (items: RestoreChild[] | undefined, isError = false): HookProps
 });
 
 const setup = (initial: Partial<HookProps>) => {
-  const restore = jest.fn<Promise<unknown>, [string, string[] | undefined]>().mockResolvedValue(undefined);
+  const restore = jest.fn<Promise<unknown>, [string, string[] | undefined, UnitPlacement?]>().mockResolvedValue(undefined);
   const onFinished = jest.fn();
   const props: HookProps = {
     targetId: "sales",
@@ -81,8 +82,29 @@ describe("useRestoreWithChildren", () => {
 
     await act(() => result.current.confirm(["inbound"]));
 
-    expect(restore).toHaveBeenCalledWith("sales", ["inbound"]);
+    expect(restore).toHaveBeenCalledWith("sales", ["inbound"], undefined);
     expect(onFinished).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens for an archived unit above it alone, and passes on where the unit goes", async () => {
+    const { result, rerender, props, restore } = setup({});
+
+    rerender({ ...props, impact: { ...answered([]), archivedParents: [{ id: "commercial", name: "Commercial" }] } });
+    await waitFor(() => expect(result.current.isDialogOpen).toBe(true));
+    expect(restore).not.toHaveBeenCalled();
+
+    await act(() => result.current.confirm([], { placement: "MOVE", parentId: null }));
+
+    expect(restore).toHaveBeenCalledWith("sales", [], { placement: "MOVE", parentId: null });
+  });
+
+  it("opens to name the flows that stay paused", async () => {
+    const { result, rerender, props } = setup({});
+    const rule = { id: "a1", name: "Welcome", wouldGive: null, firstPeople: [], broken: null };
+
+    rerender({ ...props, impact: { ...answered([]), pausedRules: [rule] } });
+
+    await waitFor(() => expect(result.current.pausedRules).toEqual([rule]));
   });
 
   it("keeps the dialog open with the refusal written inside it", async () => {

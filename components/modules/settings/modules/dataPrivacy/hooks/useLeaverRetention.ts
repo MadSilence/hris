@@ -2,6 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
+import { PEOPLE_SEARCH_QK } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearch";
 import type { DueList, RetentionSettings } from "@/models/leaverRetention";
 
 export const LEAVER_RETENTION_KEY = "LEAVER_RETENTION";
@@ -14,7 +15,7 @@ export const useRetentionSettings = () => {
   });
 };
 
-export const useDueForDeletion = () => {
+export const useDueForErasure = () => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<DueList>({
     queryKey: [LEAVER_RETENTION_KEY, "due"],
@@ -22,8 +23,11 @@ export const useDueForDeletion = () => {
   });
 };
 
-/** The setting's count and the list move together: a keep or a delete changes both. */
+/** The setting's count and the list move together: a keep or an erase changes both, and an erase the People list. */
 export const useInvalidateLeaverRetention = () => {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: [LEAVER_RETENTION_KEY] });
+  return () => {
+    void queryClient.invalidateQueries({ queryKey: [PEOPLE_SEARCH_QK] });
+    return queryClient.invalidateQueries({ queryKey: [LEAVER_RETENTION_KEY] });
+  };
 };

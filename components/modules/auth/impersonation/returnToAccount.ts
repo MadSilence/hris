@@ -32,14 +32,14 @@ const write = (walk: Walk | null) => {
   }
 };
 
-/** Starts the walk from the page in view; the earlier screens are the candidates, nearest first, each once. */
+/** Starts the way back from the page in view; the earlier screens are the candidates, nearest first, each once. */
 export const beginReturnToAccount = (current: string, now = Date.now()) => {
   const seen = new Set([current]);
   const left = earlierScreens().filter((url) => !seen.has(url) && seen.add(url));
   write({ left, at: now });
 };
 
-/** Where a refused page sends the reader during the walk — the next earlier screen, else Home — or null outside it. */
+/** Where a refused page sends the reader on the way back — the next earlier screen, else Home — or null outside it. */
 export const nextAfterRefusal = (now = Date.now()): string | null => {
   const walk = read();
   if (!walk || now - walk.at > STALE_MS) {

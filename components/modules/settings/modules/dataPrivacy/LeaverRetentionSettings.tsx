@@ -15,16 +15,16 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { setRetentionYearsAction } from "./actions/leaverRetentionActions";
 import { useInvalidateLeaverRetention, useRetentionSettings } from "./hooks/useLeaverRetention";
 
-export const DUE_FOR_DELETION_HREF = "/settings/people/data-privacy/due";
+export const DUE_FOR_ERASURE_HREF = "/settings/people/data-privacy/due";
 
-/** How long a leaver's files are kept, and who is past it. The count only lists: nothing is deleted on its own. */
+/** How long a leaver's files are kept, and who is past it. The count only lists: nothing is erased on its own. */
 export const LeaverRetentionSettings: React.FC = () => {
   const t = useTranslations("settings");
   const tCommon = useTranslations("common");
   const settings = useRetentionSettings();
   const invalidate = useInvalidateLeaverRetention();
   const canEdit = useCanAccess("SETTINGS.GENERAL", "EDIT");
-  const canDelete = useCanAccess("PEOPLE.PROFILE", "MANAGE");
+  const canErase = useCanAccess("PEOPLE.PROFILE", "MANAGE");
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -107,8 +107,8 @@ export const LeaverRetentionSettings: React.FC = () => {
         </form>
       )}
 
-      {/* Only to somebody who may delete a profile: the list is theirs to act on. */}
-      {canDelete && (
+      {/* Only to somebody who may erase a person: the list is theirs to act on. */}
+      {canErase && (
         <div className="flex items-center justify-between gap-4 border-t border-divider pt-5">
           <div className="space-y-1">
             <div className="text-body font-medium text-primary">{t("dataPrivacy.leavers.dueNow")}</div>
@@ -121,7 +121,7 @@ export const LeaverRetentionSettings: React.FC = () => {
             )}
           </div>
           <Button asChild variant="secondary">
-            <Link href={DUE_FOR_DELETION_HREF}>{t("dataPrivacy.leavers.seeWho")}</Link>
+            <Link href={DUE_FOR_ERASURE_HREF}>{t("dataPrivacy.leavers.seeWho")}</Link>
           </Button>
         </div>
       )}

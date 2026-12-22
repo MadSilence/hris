@@ -88,17 +88,6 @@ describe("HrisApiTimeOffPoliciesClient", () => {
     expect(result).toEqual(response);
   });
 
-  it("archives time off policy", async () => {
-    const response = { id: "policy-id", version: 1 };
-
-    jest.mocked(hrisApiClient.post).mockResolvedValue(response);
-
-    const result = await hrisApiTimeOffPoliciesClient.archive("policy-id");
-
-    expect(hrisApiClient.post).toHaveBeenCalledWith("/time-off/policies/policy-id/archive");
-    expect(result).toEqual(response);
-  });
-
   it("deletes time off policy", async () => {
     jest.mocked(hrisApiClient.post).mockResolvedValue(undefined);
 

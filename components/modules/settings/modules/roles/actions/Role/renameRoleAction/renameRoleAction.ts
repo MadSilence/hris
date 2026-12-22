@@ -3,7 +3,7 @@
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { UpdatedEntity } from "@/models/misc";
 import { hrisApiRolesService } from "@/api/modules/roles/services/hrisRolesService/hrisApiRolesService";
-import { toActionError } from "@/lib/errors/withActionError";
+import { type ActionResult, toActionError } from "@/lib/errors/withActionError";
 
 export async function renameRoleAction(
   submission: RenameRoleActionInput
@@ -34,8 +34,4 @@ export type RenameRoleActionInput = {
   version?: number;
 };
 
-export type RenameRoleActionOutput = {
-  status: ActionStatus;
-  data?: UpdatedEntity;
-  errorMessage?: string;
-};
+export type RenameRoleActionOutput = ActionResult<UpdatedEntity>;

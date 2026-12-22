@@ -7,7 +7,7 @@ import { toActionError } from "@/lib/errors/withActionError";
 
 export const archiveTeamAction = async (
   id: string,
-  submission?: ArchiveTeamActionInput,
+  submission: ArchiveTeamActionInput,
 ): Promise<ArchiveTeamActionOutput> => {
   try {
     await hrisTeamsService.archive(id, submission);

@@ -1,6 +1,7 @@
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { InternalApiClient } from "@/components/clients/apiClient";
+import { REFERENCE_OPTIONS_QK } from "@/components/hooks/useReferenceOptions";
 import { LegalEntity } from "@/models/legalEntity";
 
 export const LEGAL_ENTITIES_QUERY_KEY = "LEGAL_ENTITIES_QUERY_KEY";
@@ -26,5 +27,6 @@ export const useInvalidateLegalEntityQuery = () => {
     void queryClient.invalidateQueries({
       queryKey: [LEGAL_ENTITIES_QUERY_KEY],
     });
+    void queryClient.invalidateQueries({ queryKey: [REFERENCE_OPTIONS_QK, "legalEntities"] });
   };
 };

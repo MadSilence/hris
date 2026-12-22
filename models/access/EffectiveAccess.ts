@@ -25,14 +25,9 @@ export type EffectiveAccess = {
   accessHash: string;
 };
 
-export type MeAccessDTO = EffectiveAccess;
-
-// Legacy marker kept as a fallback for responses issued before `systemOwner` was added.
-export const SYSTEM_OWNER_ACCESS_HASH = "system-owner";
-
 export function isSystemOwner(access: EffectiveAccess | null | undefined): boolean {
   if (!access) return false;
-  return access.systemOwner === true || access.accessHash === SYSTEM_OWNER_ACCESS_HASH;
+  return access.systemOwner === true;
 }
 
 export function isAdmin(access: EffectiveAccess | null | undefined): boolean {

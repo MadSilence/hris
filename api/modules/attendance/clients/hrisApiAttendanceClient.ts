@@ -91,10 +91,6 @@ export class HrisApiAttendanceClient {
     return hrisApiClient.post<AttendanceView[]>("/attendance-views/reorder", { ids });
   }
 
-  public async removeView(id: string): Promise<void> {
-    return hrisApiClient.post<void>(`/attendance-views/${id}/delete`);
-  }
-
   public async workSchedules(userId: string): Promise<WorkSchedule[]> {
     return hrisApiClient.get<WorkSchedule[]>(`/users/${userId}/work-schedules`);
   }

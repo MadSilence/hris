@@ -4,11 +4,8 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { legalEntityService } from "@/api/modules/legalEntity/services/legalEntityService";
 import { toActionError } from "@/lib/errors/withActionError";
 
-export type AssignedUsersStrategy = "KEEP";
-
 export type ArchiveLegalEntityActionInput = {
   id: string;
-  assignedUsersStrategy: AssignedUsersStrategy;
 };
 
 export type ArchiveLegalEntityActionOutput = {
@@ -17,10 +14,10 @@ export type ArchiveLegalEntityActionOutput = {
 };
 
 export const archiveLegalEntityAction = async (
-  { id, assignedUsersStrategy }: ArchiveLegalEntityActionInput
+  { id }: ArchiveLegalEntityActionInput
 ): Promise<ArchiveLegalEntityActionOutput> => {
   try {
-    await legalEntityService.archiveLegalEntity(id, assignedUsersStrategy);
+    await legalEntityService.archiveLegalEntity(id);
     return { status: ActionStatus.SUCCESS };
   } catch (error) {
     return toActionError(error, "archiveLegalEntityAction");
@@ -34,6 +31,6 @@ export const restoreLegalEntityAction = async (
     await legalEntityService.restoreLegalEntity(id);
     return { status: ActionStatus.SUCCESS };
   } catch (error) {
-    return toActionError(error, "archiveLegalEntityAction");
+    return toActionError(error, "restoreLegalEntityAction");
   }
 };

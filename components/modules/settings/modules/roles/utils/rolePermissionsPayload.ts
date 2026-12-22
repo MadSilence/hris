@@ -8,7 +8,7 @@ import {
   AccessAction,
   AccessScope,
   isSupportedPermission,
-  RESOURCE_GROUPS,
+  GRANTABLE_RESOURCE_GROUPS,
   ResourceCode,
   type ResourceMessageKey,
 } from "@/models/access";
@@ -19,7 +19,7 @@ export type RolePermissionsDraft = Partial<
   Record<ResourceCode, Partial<Record<AccessAction, AccessScope[]>>>
 >;
 
-const RESOURCE_ORDER: ResourceCode[] = RESOURCE_GROUPS.flatMap((group) =>
+const RESOURCE_ORDER: ResourceCode[] = GRANTABLE_RESOURCE_GROUPS.flatMap((group) =>
   group.resources.map((resource) => resource.code),
 );
 
@@ -244,21 +244,26 @@ export type RolePermissionChange = {
   to: ScopeChoice;
 };
 
-// Lists every resource/action whose granted scope changed between two drafts.
-// Used to show a review summary before saving.
+// Lists every resource/action whose granted scope changed between two drafts — a custom scope whose conditions
+// changed among them, or a review would read "no changes" over a save that sends some.
 export function diffRolePermissions(
   before: RolePermissionsDraft,
   after: RolePermissionsDraft,
+  beforeFilters?: RoleScopeFilters,
+  afterFilters?: RoleScopeFilters,
 ): RolePermissionChange[] {
   const changes: RolePermissionChange[] = [];
 
-  for (const group of RESOURCE_GROUPS) {
+  for (const group of GRANTABLE_RESOURCE_GROUPS) {
     for (const resource of group.resources) {
       for (const action of resource.supportedActions) {
         const from = scopesToChoice(before[resource.code]?.[action]);
         const to = scopesToChoice(after[resource.code]?.[action]);
 
-        if (from !== to) {
+        const conditionsChanged = from === "CUSTOM" && to === "CUSTOM"
+          && JSON.stringify(beforeFilters?.[resource.code]?.[action] ?? null)
+            !== JSON.stringify(afterFilters?.[resource.code]?.[action] ?? null);
+        if (from !== to || conditionsChanged) {
           changes.push({
             resourceCode: resource.code,
             resourceMessageKey: resource.messageKey,

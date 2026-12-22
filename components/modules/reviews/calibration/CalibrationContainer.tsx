@@ -29,7 +29,7 @@ import { FieldError } from "@/components/desact/field-error";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { ConfirmCancelModal, submitFormIn, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
-import { ConfirmDialog } from "@/components/modules/lifecycle/shared/ConfirmDialog";
+import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { showActionError, showSuccess } from "@/lib/errors/errorToast";
 import { useDateFormatter } from "@/lib/date";
@@ -130,13 +130,14 @@ export function CalibrationContainer({ sessionId }: { sessionId: string }) {
       <AdjustRatingDialog session={s} row={adjusting} onCloseAction={() => setAdjusting(null)}
         onDoneAction={async () => { setAdjusting(null); await invalidate(); }} />
 
-      <ConfirmDialog
-        open={closing}
+      <ConfirmActionModal
+        isOpen={closing}
         title={t("calibration.closeSession")}
+        description={t("calibration.closeBody")}
         confirmLabel={t("calibration.closeSession")}
         destructive
         onCancelAction={() => setClosing(false)}
-        onConfirmAction={async () => {
+        onRunAction={async () => {
           const res = await closeCalibrationAction(s.id);
           if (res.status !== ActionStatus.SUCCESS) return res.errorMessage ?? t("error.generic");
           setClosing(false);
@@ -144,11 +145,7 @@ export function CalibrationContainer({ sessionId }: { sessionId: string }) {
           await invalidate();
           return null;
         }}
-      >
-        <p>
-          {t("calibration.closeBody")}
-        </p>
-      </ConfirmDialog>
+      />
     </div>
   );
 }

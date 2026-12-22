@@ -11,7 +11,7 @@ import { StickyPageBar } from "@/components/layout/StickyPageBar";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
-import { ConfirmDialog } from "@/components/modules/lifecycle/shared/ConfirmDialog";
+import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useDateFormatter, useDisplayLanguage } from "@/lib/date";
 import { showSuccess } from "@/lib/errors/errorToast";
@@ -261,32 +261,30 @@ export function WriteReviewContainer({ assignmentId }: { assignmentId: string })
         )}
       </div>
 
-      <ConfirmDialog
-        open={confirmSubmit}
+      <ConfirmActionModal
+        isOpen={confirmSubmit}
         title={w.canAmend ? t("write.confirm.updateTitle") : t("write.confirm.submitTitle")}
-        confirmLabel={w.canAmend ? t("write.confirm.updateAndShare") : tCommon("actions.submit")}
-        onCancelAction={() => setConfirmSubmit(false)}
-        onConfirmAction={async () => {
-          await submit();
-          return null;
-        }}
-      >
-        <p>
-          {w.canAmend
+        description={w.canAmend
             ? t("write.confirm.amend", { name: w.subject.name })
             : w.kind === "MANAGER"
               ? t("write.confirm.manager", { name: w.subject.name.split(" ")[0] })
               : t("write.confirm.final")}
-        </p>
-      </ConfirmDialog>
+        confirmLabel={w.canAmend ? t("write.confirm.updateAndShare") : tCommon("actions.submit")}
+        onCancelAction={() => setConfirmSubmit(false)}
+        onRunAction={async () => {
+          await submit();
+          return null;
+        }}
+      />
 
-      <ConfirmDialog
-        open={declining}
+      <ConfirmActionModal
+        isOpen={declining}
         title={t("write.declineDialog.title")}
+        description={t("write.declineDialog.body")}
         confirmLabel={t("write.decline")}
         destructive
         onCancelAction={() => setDeclining(false)}
-        onConfirmAction={async () => {
+        onRunAction={async () => {
           const res = await declineReviewAction({ id: w.id, reason: declineReason.trim() || null });
           if (res.status !== ActionStatus.SUCCESS) return res.errorMessage ?? t("error.generic");
           setDeclining(false);
@@ -295,9 +293,8 @@ export function WriteReviewContainer({ assignmentId }: { assignmentId: string })
           return null;
         }}
       >
-        <p>{t("write.declineDialog.body")}</p>
         <Textarea rows={3} aria-label={t("write.declineDialog.reason")} value={declineReason} onChange={(e) => setDeclineReason(e.target.value)} />
-      </ConfirmDialog>
+      </ConfirmActionModal>
     </div>
   );
 }

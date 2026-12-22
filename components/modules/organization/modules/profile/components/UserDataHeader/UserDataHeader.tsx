@@ -7,6 +7,8 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { DeleteProfileModal } from "./modals/DeleteProfileModal";
 import { useSWRConfig } from "swr";
+import { useQueryClient } from "@tanstack/react-query";
+import { PEOPLE_SEARCH_QK } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearch";
 import type { User } from "@/models/user/User";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
@@ -90,6 +92,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   // The profile's SWR cache is its own (`UserProvider` sets `provider: () => new Map()`), so use this provider's
   // `mutate`, not the global one from "swr".
   const { mutate } = useSWRConfig();
+  const queryClient = useQueryClient();
 
   const { userId: currentUserId, impersonating } = useCurrentUser();
   const router = useRouter();
@@ -746,8 +749,6 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
         fullName={fullName}
         isBusy={isLifecycleBusy}
         error={lifecycleError}
-        // Delete is offered for a draft and an inactive person only: neither has an employment to end.
-        onTerminateInstead={null}
         onClose={() => {
           setIsDeleteOpen(false);
           setLifecycleError(null);
@@ -760,6 +761,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
             if (res.status === ActionStatus.SUCCESS) {
               setIsDeleteOpen(false);
               showSuccess(t("profile.delete.deleted", { name: fullName }));
+              void queryClient.invalidateQueries({ queryKey: [PEOPLE_SEARCH_QK] });
               router.push("/organization/people");
             } else {
               setLifecycleError(res.errorMessage ?? t("profile.header.deleteFailed"));

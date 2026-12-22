@@ -69,15 +69,15 @@ const useReferenceBook = (): Record<ReferenceValueSource, ReferenceOption[]> => 
   const roles = useReferenceOptions("roles", may("roles"));
   const policies = useReferenceOptions("policies", may("policies"));
   return {
-    departments: departments.options,
-    teams: teams.options,
-    offices: offices.options,
-    legalEntities: legalEntities.options,
-    jobs: jobs.options,
-    levels: levels.options,
-    calendars: calendars.options,
-    roles: roles.options,
-    policies: policies.options,
+    departments: departments.known,
+    teams: teams.known,
+    offices: offices.known,
+    legalEntities: legalEntities.known,
+    jobs: jobs.known,
+    levels: levels.known,
+    calendars: calendars.known,
+    roles: roles.known,
+    policies: policies.known,
     people: [],
   };
 };

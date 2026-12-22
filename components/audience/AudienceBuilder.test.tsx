@@ -9,7 +9,7 @@ jest.mock("@/components/auth/useAccess", () => ({
 
 // Value pickers fetch their options; this suite is about the operator row, not the pickers.
 jest.mock("@/components/audience/hooks/useAudienceFieldOptions", () => ({
-  useAudienceFieldOptions: () => ({ options: [], isLoading: false, hasOptions: false }),
+  useAudienceFieldOptions: () => ({ options: [], known: [], isLoading: false, hasOptions: false }),
 }));
 
 beforeAll(() => {

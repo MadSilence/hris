@@ -28,7 +28,6 @@ import {
   useArchiveLegalEntityAction,
   useRestoreLegalEntityAction,
 } from "@/components/modules/settings/modules/legalEntity/hooks/useArchiveLegalEntityAction";
-import type { AssignedUsersStrategy } from "@/components/modules/settings/modules/legalEntity/actions/archiveLegalEntityAction";
 import { DeleteLegalEntityModal } from "@/components/modules/settings/modules/legalEntity/components/modals/DeleteLegalEntityModal";
 import { ArchiveLegalEntityModal } from "@/components/modules/settings/modules/legalEntity/components/modals/ArchiveLegalEntityModal";
 import { ActionStatus } from "@/components/models/ActionStatus";
@@ -45,6 +44,7 @@ import {
 import { AccessDenied } from "@/components/auth/AccessDenied";
 import { ForbiddenError } from "@/components/clients/exceptions";
 import { useDetachedPeopleImpact } from "@/components/modules/settings/shared/DetachedPeopleNotice";
+import { useRestoreAsking } from "@/components/modules/archive";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { reportError } from "@/lib/monitoring/reportError";
 
@@ -96,6 +96,10 @@ export default function LegalEntityDetailsContainer({
   const deleteAction = useDeleteLegalEntityAction();
   const archiveAction = useArchiveLegalEntityAction();
   const restoreAction = useRestoreLegalEntityAction();
+  const restoreFlow = useRestoreAsking({
+    resource: "legal-entities",
+    restore: (id) => restoreAction.mutateAsync(id),
+  });
 
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -154,12 +158,8 @@ export default function LegalEntityDetailsContainer({
   const current = values ?? mapEntity(entity);
   const isArchived = entity.archived;
 
-  const handleArchive = (strategy: AssignedUsersStrategy) => {
-    archiveAction.mutate({ id: entity.id, assignedUsersStrategy: strategy });
-  };
-
-  const handleRestore = () => {
-    restoreAction.mutate(entity.id);
+  const handleArchive = () => {
+    archiveAction.mutate({ id: entity.id });
   };
 
   const updateField = (key: keyof FormValues, value: string) => {
@@ -250,15 +250,17 @@ export default function LegalEntityDetailsContainer({
               <div className="flex flex-none items-center gap-3">
                 {isEditing ? (
                   <>
-                    <PermissionGate resource="ORG.LEGAL_ENTITY" action="EDIT">
-                      <Button type="button"
-                        variant="secondary"
-                        onClick={() => setIsArchiveOpen(true)}
-                        disabled={updateAction.isPending || archiveAction.isPending}
-                      >
-                        {tCommon("actions.archive")}
-                      </Button>
-                    </PermissionGate>
+                    {!isArchived && (
+                      <PermissionGate resource="ORG.LEGAL_ENTITY" action="EDIT">
+                        <Button type="button"
+                          variant="secondary"
+                          onClick={() => setIsArchiveOpen(true)}
+                          disabled={updateAction.isPending || archiveAction.isPending}
+                        >
+                          {tCommon("actions.archive")}
+                        </Button>
+                      </PermissionGate>
+                    )}
                     <PermissionGate resource="ORG.LEGAL_ENTITY" action="MANAGE">
                       <Button type="button"
                         variant="secondary"
@@ -282,7 +284,7 @@ export default function LegalEntityDetailsContainer({
                 ) : isArchived ? (
                   <>
                     <PermissionGate resource="ORG.LEGAL_ENTITY" action="EDIT">
-                      <Button type="button" onClick={handleRestore} disabled={restoreAction.isPending}>
+                      <Button type="button" onClick={() => void restoreFlow.start(entity)} disabled={restoreFlow.isPending}>
                         {tPlaces("unarchive")}
                       </Button>
                     </PermissionGate>
@@ -448,16 +450,25 @@ export default function LegalEntityDetailsContainer({
         impact={deleteImpact.data}
         impactLoading={deleteImpact.isLoading}
         impactError={deleteImpact.isError}
-        onConfirmAction={async () => {
-          try {
-            await deleteAction.mutateAsync({ id: entity.id });
-            setIsDeleteOpen(false);
-          } catch (error) {
-            showError(error);
-          }
+        errorMessage={deleteAction.data?.status === ActionStatus.ERROR ? deleteAction.data.errorMessage : null}
+        onConfirmAction={() =>
+          deleteAction.mutate(
+            { id: entity.id },
+            {
+              onSuccess: (result) => {
+                if (result.status === ActionStatus.SUCCESS) setIsDeleteOpen(false);
+              },
+              onError: showError,
+            },
+          )
+        }
+        onRequestCloseAction={() => {
+          setIsDeleteOpen(false);
+          deleteAction.reset();
         }}
-        onRequestCloseAction={() => setIsDeleteOpen(false)}
       />
+
+      {restoreFlow.dialog}
 
       <ArchiveLegalEntityModal
         isOpen={isArchiveOpen}

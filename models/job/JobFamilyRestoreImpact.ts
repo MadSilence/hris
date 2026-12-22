@@ -1,3 +1,5 @@
+import type { RestoreConsequences } from "@/models/archive";
+
 /** An archived position that may come back with the family being restored. */
 export type ArchivedJobOfFamily = {
   id: string;
@@ -9,6 +11,6 @@ export type ArchivedJobOfFamily = {
   archivedWithFamily: boolean;
 };
 
-export type JobFamilyRestoreImpact = {
+export type JobFamilyRestoreImpact = RestoreConsequences & {
   archivedJobs: ArchivedJobOfFamily[];
 };

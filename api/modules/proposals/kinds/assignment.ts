@@ -11,7 +11,7 @@ import { displayName } from "@/models/user/personName";
 import { phrase } from "@/models/proposals/proposalWords";
 import type { ProposalKind } from "./proposalKind";
 
-/** Roles are left out on purpose: granting access is not something a card is pressed for. */
+/** Roles have their own proposal, through the endpoints that ask who may give one. */
 export const ASSIGNMENT_TARGETS = [
   "team",
   "department",

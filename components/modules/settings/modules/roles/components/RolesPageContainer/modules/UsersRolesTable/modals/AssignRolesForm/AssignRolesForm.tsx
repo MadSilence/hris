@@ -6,7 +6,7 @@ import * as yup from "yup";
 import { useTranslations } from "next-intl";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
-import { Badge } from "@/components/desact/badge";
+import { UserStatusBadge } from "@/components/ui/StatusBadge";
 import {
   Tooltip,
   TooltipContent,
@@ -18,6 +18,9 @@ import { Checkbox } from "@/components/desact/checkbox";
 import { DialogCancel, DialogFooter } from "@/components/desact/dialog";
 
 import { Role } from "@/models/role/Role";
+import { whyNotByHand } from "@/models/role/roleTraits";
+import { LOCK_MESSAGE } from "@/components/modules/settings/modules/roles/utils/roleLockMessages";
+import { RoleKindBadge } from "@/components/modules/settings/modules/roles/components/RoleKindBadge";
 import { UsersSearchItemDTO } from "@/models/user/fields";
 import { useAccess } from "@/components/auth/useAccess";
 import { isSystemOwner } from "@/models/access";
@@ -59,11 +62,7 @@ function setKey(ids: string[]) {
   return [...new Set(ids)].sort().join("|");
 }
 
-function getInitials(
-  firstName?: string | null,
-  lastName?: string | null,
-  email?: string | null,
-) {
+function getInitials(firstName?: string | null, lastName?: string | null, email?: string | null) {
   const first = (firstName ?? "").trim();
   const last = (lastName ?? "").trim();
   const initials = `${first ? first[0] : ""}${last ? last[0] : ""}`;
@@ -113,8 +112,7 @@ export const AssignRolesForm: FC<AssignRolesFormProps> = ({
     [formik.values.roleIds, initialRoleIds],
   );
 
-  // The default role is always granted but is not a checkbox the admin ticks, so it has to be
-  // added explicitly or the preview would understate what the person ends up with.
+  // Everybody holds the default role, whatever the boxes say: the preview counts it for a person not yet loaded too.
   const effectiveRoleIds = useMemo(() => {
     const defaults = allRoles.filter((role) => role.isDefault).map((role) => role.id);
     return [...new Set([...formik.values.roleIds, ...defaults])];
@@ -170,10 +168,7 @@ export const AssignRolesForm: FC<AssignRolesFormProps> = ({
     await formik.submitForm();
   };
 
-  const fullName =
-    displayName(user ?? {}) ||
-    user?.email ||
-    t("roles.assign.fallbackUser");
+  const fullName = displayName(user ?? {}) || user?.email || t("roles.assign.fallbackUser");
 
   const initials = getInitials(user?.firstName, user?.lastName, user?.email);
 
@@ -182,24 +177,18 @@ export const AssignRolesForm: FC<AssignRolesFormProps> = ({
       <div className="mb-8 mt-4 flex items-center gap-4">
         <Avatar className="h-16 w-16 shrink-0">
           {user?.avatarUrl ? <AvatarImage src={user.avatarUrl} alt={fullName} /> : null}
-          <AvatarFallback name={fullName}>
-            {initials}
-          </AvatarFallback>
+          <AvatarFallback name={fullName}>{initials}</AvatarFallback>
         </Avatar>
 
         <div className="min-w-0">
           <h3 className="truncate font-semibold">{fullName}</h3>
 
-          {user?.email && (
-            <p className="truncate text-body text-tertiary">
-              {user.email}
-            </p>
-          )}
+          {user?.email && <p className="truncate text-body text-tertiary">{user.email}</p>}
 
           {user?.status && (
-            <Badge variant="neutral" className="mt-1">
-              {user.status}
-            </Badge>
+            <div className="mt-1">
+              <UserStatusBadge status={user.status} />
+            </div>
           )}
         </div>
       </div>
@@ -232,96 +221,63 @@ export const AssignRolesForm: FC<AssignRolesFormProps> = ({
         </TabsContent>
 
         <TabsContent value="roles" className="mt-4">
-      <TooltipProvider delayDuration={200}>
-        <div className="space-y-2">
-          {visibleRoles.length === 0 ? (
-            <div className="text-body text-tertiary">{t("roles.assign.noRoles")}</div>
-          ) : (
-            visibleRoles.map((role) => {
-              const checked = formik.values.roleIds.includes(role.id);
-              // Default is always on; System Owner can only be granted or revoked by an owner (an Admin
-              // assigns every other role). An archived role can be taken away but never put back, so
-              // the box locks again once it is clear. Manager follows the reporting line, so it shows
-              // whether the person holds it and nobody ticks it.
-              const locked =
-                role.isDefault
-                || role.isManager
-                || (role.systemOwner && !iAmOwner)
-                || (role.archived && !checked);
-              const lockMsg = role.isDefault
-                ? t("roles.assign.lockDefault")
-                : role.isManager
-                  ? t("roles.assign.lockManager")
-                : role.systemOwner && !iAmOwner
-                  ? t("roles.assign.lockOwner")
-                  : role.archived
-                    ? t("roles.assign.lockArchived")
-                    : null;
+          <TooltipProvider delayDuration={200}>
+            <div className="space-y-2">
+              {visibleRoles.length === 0 ? (
+                <div className="text-body text-tertiary">{t("roles.assign.noRoles")}</div>
+              ) : (
+                visibleRoles.map((role) => {
+                  const checked = formik.values.roleIds.includes(role.id);
+                  // An archived role locks again once it is clear: it is taken off, never put back.
+                  const notByHand = whyNotByHand(role, { readerIsOwner: iAmOwner, held: checked });
+                  const locked = notByHand !== null;
+                  const lockMsg = notByHand ? t(LOCK_MESSAGE[notByHand]) : null;
 
-              const rowClass = `flex items-center gap-3 rounded-control px-2 py-2 ${
-                locked ? "cursor-default" : "cursor-pointer hover:bg-subtle"
-              }`;
-              const row = (
-                <label
-                  className={rowClass}
- >
-                  <Checkbox
-                    checked={role.isDefault ? true : checked}
-                    onCheckedChange={() => {
-                      if (!locked) toggleRole(role.id);
-                    }}
-                    disabled={isLoading || locked}
-                  />
+                  const rowClass = `flex items-center gap-3 rounded-control px-2 py-2 ${
+                    locked ? "cursor-default" : "cursor-pointer hover:bg-subtle"
+                  }`;
+                  const row = (
+                    <label className={rowClass}>
+                      <Checkbox
+                        checked={role.isDefault ? true : checked}
+                        onCheckedChange={() => {
+                          if (!locked) toggleRole(role.id);
+                        }}
+                        disabled={isLoading || locked}
+                      />
 
-                  <div className="flex min-w-0 items-center gap-2">
-                    <div className="truncate text-body font-medium">{role.name}</div>
+                      <div className="flex min-w-0 items-center gap-2">
+                        <div className="truncate text-body font-medium">{role.name}</div>
 
-                    {role.systemOwner && (
-                      <Badge variant="neutral" className="shrink-0">{t("roles.table.system")}</Badge>
-                    )}
+                        <RoleKindBadge role={role} className="shrink-0" />
 
-                    {role.isDefault && (
-                      <Badge variant="neutral" className="shrink-0">{t("roles.table.default")}</Badge>
-                    )}
+                        {role.archived && <StatusBadge status="archived" className="shrink-0" />}
+                      </div>
+                    </label>
+                  );
 
-                    {(role.isAdmin || role.isManager) && (
-                      <Badge variant="neutral" className="shrink-0">{t("roles.table.mandatory")}</Badge>
-                    )}
-
-                    {role.archived && (
-                      <StatusBadge status="archived" className="shrink-0" />
-                    )}
-                  </div>
-                </label>
-              );
-
-              return (
-                <Fragment key={role.id}>
-                  {lockMsg ? (
-                    <Tooltip>
-                      <TooltipTrigger asChild>{row}</TooltipTrigger>
-                      <TooltipContent>{lockMsg}</TooltipContent>
-                    </Tooltip>
-                  ) : (
-                    row
-                  )}
-                </Fragment>
-              );
-            })
-          )}
-        </div>
-      </TooltipProvider>
+                  return (
+                    <Fragment key={role.id}>
+                      {lockMsg ? (
+                        <Tooltip>
+                          <TooltipTrigger asChild>{row}</TooltipTrigger>
+                          <TooltipContent>{lockMsg}</TooltipContent>
+                        </Tooltip>
+                      ) : (
+                        row
+                      )}
+                    </Fragment>
+                  );
+                })
+              )}
+            </div>
+          </TooltipProvider>
         </TabsContent>
       </Tabs>
 
       <DialogFooter className="mt-8">
         {hasChanges ? (
-          <Button
-            type="button"
-            variant="secondary"
-            disabled={isLoading}
-            onClick={handleReset}
- >
+          <Button type="button" variant="secondary" disabled={isLoading} onClick={handleReset}>
             {tCommon("actions.reset")}
           </Button>
         ) : (
@@ -330,15 +286,12 @@ export const AssignRolesForm: FC<AssignRolesFormProps> = ({
             variant="secondary"
             disabled={isLoading}
             onClick={onCancelAction}
- >
+          >
             {tCommon("actions.cancel")}
           </DialogCancel>
         )}
 
-        <Button
-          type="submit"
-          disabled={isLoading}
- >
+        <Button type="submit" disabled={isLoading}>
           {tCommon("actions.apply")}
         </Button>
       </DialogFooter>

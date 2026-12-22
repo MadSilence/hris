@@ -14,6 +14,11 @@ export class HrisApiUserRolesClient {
     await hrisApiClient.post<void>(`${this.USERS_BASE}/${userId}/roles/assign`, { roleId });
   }
 
+  /** Gives and takes together: a refusal of any role leaves the person's roles as they were. */
+  public async changeRoles(userId: string, give: string[], take: string[]): Promise<void> {
+    await hrisApiClient.post<void>(`${this.USERS_BASE}/${userId}/roles/change`, { give, take });
+  }
+
   public async removeRole(userId: string, roleId: string): Promise<void> {
     await hrisApiClient.delete<void>(`${this.USERS_BASE}/${userId}/roles/${roleId}`);
   }

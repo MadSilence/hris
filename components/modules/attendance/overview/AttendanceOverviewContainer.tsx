@@ -114,6 +114,10 @@ export const AttendanceOverviewContainer: React.FC = () => {
   };
   const payload = () => ({ tab: view.tab, q: view.query, filters: view.filters, group: view.group });
 
+  const deleteView = async (saved: SavedView) => {
+    if ((await viewMutations.remove.hold(saved)) && saved.id === view.view) pick(EVERYONE);
+  };
+
   // ── Remind ───────────────────────────────────────────────────────────────────────────────────────────────────────
   // Held on the server, not sent at once: the toast offers Undo until the server sends the reminders. Remind all is
   // held against the company, Remind against the person, so each press is one hold.
@@ -225,12 +229,7 @@ export const AttendanceOverviewContainer: React.FC = () => {
           },
         )}
         onRename={(saved, name) => viewMutations.update.mutate({ id: saved.id, name, payload: saved.payload }, { onError: showError })}
-        onDelete={(saved) => viewMutations.remove.mutate(saved.id, {
-          onSuccess: () => {
-            if (saved.id === view.view) pick(EVERYONE);
-          },
-          onError: showError,
-        })}
+        onDelete={(saved) => void deleteView(saved)}
         onReorder={(ids) => viewMutations.reorder.mutate(ids, { onError: showError })}
         busy={viewMutations.create.isPending || viewMutations.update.isPending || viewMutations.remove.isPending}
       />

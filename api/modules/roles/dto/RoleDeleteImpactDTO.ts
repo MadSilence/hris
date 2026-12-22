@@ -1,5 +1,7 @@
+import type { PausedRule } from "@/models/archive";
+
 /**
- * What deleting a role would cost. `peopleLosingLastRole` is the number that matters: those people
+ * What deleting or archiving a role would cost. Nobody is told afterwards, so the confirmation names them. `peopleLosingLastRole` is the number that matters: those people
  * would be left with the default role only, i.e. unable to work.
  */
 export type RoleDeleteImpactDTO = {
@@ -10,4 +12,13 @@ export type RoleDeleteImpactDTO = {
   assignmentRuleCount: number;
   /** Live flows whose steps give or take it; paused with the delete. */
   automations: string[];
+  /** The first holders by name; `peopleCount` is all of them. */
+  holders: string[];
+  /** Leave policies asking this role when nobody in their chain can answer. */
+  leavePolicies: string[];
+};
+
+export type RoleRestoreImpactDTO = {
+  roleName: string;
+  pausedRules: PausedRule[];
 };

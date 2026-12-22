@@ -41,7 +41,6 @@ import { AgentCard } from "./AgentCard";
 import type { LocalAgent } from "@/components/modules/assistant";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider";
 import { ChangeOwnerDialog } from "./dialogs/ChangeOwnerDialog";
-import { ListConfirmDialog } from "./dialogs/ListConfirmDialog";
 import {
   agentMatchesStatus,
   automationsHref,
@@ -367,18 +366,17 @@ export const AutomationsListContainer: React.FC<{
         </ul>
       )}
 
-      <ListConfirmDialog
-        open={confirm?.kind === "duplicate"}
+      <ConfirmActionModal
+        isOpen={confirm?.kind === "duplicate"}
         title={t("duplicate.title", { name: confirm?.automation.name ?? "" })}
+        description={t("duplicate.description")}
         confirmLabel={t("duplicate.confirm")}
         busyLabel={t("duplicate.busy")}
-        busy={duplicate.isPending}
-        error={confirmError}
-        onConfirm={() => confirm && void confirmDuplicate(confirm.automation)}
-        onCancel={close}
-      >
-        <p>{t("duplicate.description")}</p>
-      </ListConfirmDialog>
+        isLoading={duplicate.isPending}
+        errorMessage={confirmError}
+        onConfirmAction={() => (confirm ? confirmDuplicate(confirm.automation) : undefined)}
+        onCancelAction={close}
+      />
 
       <ConfirmActionModal
         isOpen={confirm?.kind === "archive"}
@@ -391,40 +389,23 @@ export const AutomationsListContainer: React.FC<{
         onCancelAction={close}
       />
 
-      <ListConfirmDialog
-        open={confirm?.kind === "delete"}
-        tone="destructive"
+      <ConfirmActionModal
+        isOpen={confirm?.kind === "delete"}
+        destructive
         title={t("delete.title", { name: confirm?.automation.name ?? "" })}
+        description={t("delete.description")}
         confirmLabel={t("delete.confirm", { kind: "FLOW" })}
         busyLabel={t("delete.busy")}
-        busy={remove.isPending}
-        error={confirmError}
-        onConfirm={() => confirm && void confirmDelete(confirm.automation)}
-        onCancel={close}
-      >
-        <p>{t("delete.description")}</p>
-      </ListConfirmDialog>
+        isLoading={remove.isPending}
+        errorMessage={confirmError}
+        onConfirmAction={() => (confirm ? confirmDelete(confirm.automation) : undefined)}
+        onCancelAction={close}
+      />
 
-      <ListConfirmDialog
-        open={confirm?.kind === "makeMeOwner"}
+      <ConfirmActionModal
+        isOpen={confirm?.kind === "makeMeOwner"}
         title={t("makeMeOwner.title", { name: confirm?.automation.name ?? "" })}
-        confirmLabel={t("makeMeOwner.confirm")}
-        busyLabel={t("makeMeOwner.busy")}
-        busy={takeOver.isPending}
-        error={confirmError}
-        onConfirm={() => confirm && void confirmTakeOver(confirm.automation)}
-        onCancel={close}
-        extra={
-          // A draft has never been on: it is finished in the editor first.
-          confirm?.automation.status === "DRAFT" ? undefined : (
-            <label className="flex items-center gap-2 text-body text-primary">
-              <Checkbox checked={turnOnNow} onCheckedChange={(checked) => setTurnOnNow(checked === true)} />
-              {t("makeMeOwner.turnOnNow")}
-            </label>
-          )
-        }
-      >
-        {confirm?.automation.status === "DRAFT" && confirm.automation.ownerGone ? (
+        description={confirm?.automation.status === "DRAFT" && confirm.automation.ownerGone ? (
           <p>{t("card.draftOwnerGone", { owner: confirm.automation.owner?.name ?? t("card.someone") })}</p>
         ) : confirm?.automation.pause?.reason === "OWNER_LEFT" || confirm?.automation.pause?.reason === "OWNER_LACKS_RIGHT" ? (
           <p>
@@ -433,8 +414,22 @@ export const AutomationsListContainer: React.FC<{
             })}
           </p>
         ) : null}
+        confirmLabel={t("makeMeOwner.confirm")}
+        busyLabel={t("makeMeOwner.busy")}
+        isLoading={takeOver.isPending}
+        errorMessage={confirmError}
+        onConfirmAction={() => (confirm ? confirmTakeOver(confirm.automation) : undefined)}
+        onCancelAction={close}
+      >
         <p>{t("makeMeOwner.fromYou")}</p>
-      </ListConfirmDialog>
+        {/* A draft has never been on: it is finished in the editor first. */}
+        {confirm?.automation.status !== "DRAFT" && (
+          <label className="flex items-center gap-2 text-body text-primary">
+            <Checkbox checked={turnOnNow} onCheckedChange={(checked) => setTurnOnNow(checked === true)} />
+            {t("makeMeOwner.turnOnNow")}
+          </label>
+        )}
+      </ConfirmActionModal>
 
       <ChangeOwnerDialog
         automation={confirm?.kind === "changeOwner" ? confirm.automation : null}

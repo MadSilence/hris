@@ -169,7 +169,14 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
   // An erased leaver's record takes no write, whatever the reader's role.
   const isErased = Boolean(owner?.erasedAt);
   const canEdit = !isErased && (isOwnSpace || hasEditPermission);
-  const canManage = !isErased && (isOwnSpace || hasManagePermission);
+  // In one's own space a file somebody else filed is not one's to delete, unless the role covers the whole company.
+  const editsCompany = useCanAccess("PEOPLE.DOCUMENTS", "EDIT", "COMPANY");
+  const managesCompany = useCanAccess("PEOPLE.DOCUMENTS", "MANAGE", "COMPANY");
+  const filedByReader = (document: DocumentDTO) => document.uploadedBy === currentUserId;
+  const canDelete = (document: DocumentDTO) =>
+    !isErased && (isOwnSpace ? editsCompany || filedByReader(document) : hasEditPermission);
+  const canPurge = (document: DocumentDTO) =>
+    !isErased && (isOwnSpace ? managesCompany || filedByReader(document) : hasManagePermission);
   const isDemo = useIsDemo();
   const ownerFirstName = owner?.firstName?.trim() || null;
   const router = useRouter();
@@ -197,7 +204,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
   const atRoot = breadcrumbs.length <= 1;
   // Blank is the person having nothing at all — every view empty, not just the one open. Then the toolbar goes and the
   // empty state carries the two actions. Something in the trash is not nothing: the toolbar is the only way to it.
-  const trash = useDocumentTrash(userId, canManage);
+  const trash = useDocumentTrash(userId, canEdit);
   const isBlank =
     atRoot && !isFiltered && !isLoading && !error && folders.length === 0 && viewCounts.ALL === 0 &&
     !(trash.data && trash.data.length > 0);
@@ -328,7 +335,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
   const toggleAllSelected = () =>
     setSelected((prev) => (visibleIds.every((id) => prev.has(id)) ? new Set() : new Set(visibleIds)));
 
-  const runBatch = async (operation: "delete" | "restore" | "star" | "move", extra?: { folderId?: string | null }) => {
+  const runBatch = async (operation: "delete" | "star" | "move", extra?: { folderId?: string | null }) => {
     const ids = selectedIds;
     const result = await batchDocumentsAction({ operation, ids, targetUserId: userId, starred: true, ...extra });
     if (result.status === ActionStatus.ERROR) {
@@ -511,7 +518,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
                 onCreateFolder={() => setCreateFolderOpen(true)}
                 canEdit={canEdit && !showTrash}
                 onRequest={hasEditPermission && !isOwnSpace && !showTrash ? () => setRequestState({ replacing: null }) : undefined}
-                onOpenTrash={canManage && !showTrash ? () => { clearSelection(); setShowTrash(true); } : undefined}
+                onOpenTrash={canEdit && !showTrash ? () => { clearSelection(); setShowTrash(true); } : undefined}
               />
             </div>
           )}
@@ -536,6 +543,8 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
               <PersonalDocumentsTrash
                 userId={userId}
                 search={search}
+                canRestore={canDelete}
+                canPurge={canPurge}
                 folderNames={new Map([...folderOptions.map((f) => [f.id, f.name] as const), ...folderNames])}
                 trail={
                   <PersonalDocumentsBreadcrumbs
@@ -597,7 +606,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
                     fileCounts={atRoot ? folderFileCounts : undefined}
                     onOpen={(folder) => { clearSelection(); setOpenedFolder(folder); openFolder(folder); }}
                     onRename={canEdit ? (folder) => setRenameFolderState(folder) : undefined}
-                    onDelete={canManage ? (folder) => setDeleteFolderState(folder) : undefined}
+                    onDelete={canEdit ? (folder) => setDeleteFolderState(folder) : undefined}
                     onUploadHere={canEdit ? (folder) => openUpload(folder.id) : undefined}
                     onDropFiles={canEdit ? (folder, files) => openUpload(folder.id, files) : undefined}
                     onDropDocuments={canEdit ? (folder, ids) => void moveByDrag(folder, ids) : undefined}
@@ -622,7 +631,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
                       { key: "download", label: tCommon("actions.download"), icon: Download01Icon, href: zipUrl },
                       ...(canEdit ? [{ key: "move", label: t("documents.table.moveTo"), icon: FolderTransferIcon, onClick: () => setBatchMoveOpen(true) }] : []),
                       { key: "star", label: t("documents.table.star"), icon: StarIcon, onClick: () => void runBatch("star").then((ok) => ok && clearSelection()) },
-                      ...(canManage ? [{ key: "delete", label: t("documents.table.moveToTrash"), icon: Delete02Icon, danger: true, onClick: () => void batchDelete() }] : []),
+                      ...(documents.filter((d) => selected.has(d.id)).every(canDelete) ? [{ key: "delete", label: t("documents.table.moveToTrash"), icon: Delete02Icon, danger: true, onClick: () => void batchDelete() }] : []),
                     ]}
                   />
                   </SelectionSlot>
@@ -672,7 +681,8 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
                   sort={sort}
                   onSortChange={setSort}
                   onToggleStar={toggleStar}
-                  onDelete={canManage ? (document) => void deleteWithUndo(document) : undefined}
+                  onDelete={(document) => void deleteWithUndo(document)}
+                  canDelete={canDelete}
                   onChangeVisibility={hasManagePermission ? (document, next) => void changeVisibility(document, next) : undefined}
                   personFirstName={isOwnSpace ? null : ownerFirstName}
                   onMove={canEdit ? (document) => setMoveDocumentState(document) : undefined}
@@ -769,6 +779,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
         folderName={deleteFolderState?.name}
         impact={folderImpact.data ?? null}
         isImpactLoading={folderImpact.isLoading}
+        isImpactError={folderImpact.isError}
         errorMessage={messageOf(deleteFolderError)}
         onRequestCloseAction={() => {
           setDeleteFolderState(null);
@@ -958,7 +969,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
           void toggleStar(previewState);
           setPreviewState({ ...previewState, isStarred: !previewState.isStarred });
         } : undefined}
-        onTrashAction={previewState && canManage ? () => {
+        onTrashAction={previewState && canDelete(previewState) ? () => {
           const doc = previewState;
           setPreviewState(null);
           void deleteWithUndo(doc);

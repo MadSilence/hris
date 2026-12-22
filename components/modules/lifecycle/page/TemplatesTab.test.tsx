@@ -8,6 +8,10 @@ import { templateMenu } from "./TemplateCard";
 import { templateSpan } from "./templateWords";
 
 const push = jest.fn();
+let mockImpact: { automations: string[]; planned: [] } | undefined;
+jest.mock("@/components/modules/archive/useArchiveImpact", () => ({
+  useArchiveImpact: () => ({ data: mockImpact, isLoading: false, isError: false }),
+}));
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: jest.fn() }) }));
 jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: () => true }));
 jest.mock("@/components/modules/lifecycle/hooks", () => ({ useInvalidateLifecycle: () => jest.fn() }));
@@ -47,6 +51,7 @@ beforeEach(() => {
   push.mockReset();
   duplicate.mockReset();
   archive.mockReset();
+  mockImpact = undefined;
   showSuccess.mockReset();
 });
 
@@ -83,13 +88,26 @@ describe("the template menu", () => {
     expect(archive).toHaveBeenCalledWith("used");
   });
 
-  it("opens the copy in the editor at once, with a toast", async () => {
+  it.each(["Archive", "Delete"])("%s names the flows it pauses", (action) => {
+    mockImpact = { automations: ["Start onboarding"], planned: [] };
+    render(<TemplatesTab templates={query([unused])} />);
+    fireEvent.click(within(openMenuOf("Engineer onboarding")).getByRole("menuitem", { name: action }));
+
+    expect(within(screen.getByRole("alertdialog")).getByText(/Start onboarding/)).toBeInTheDocument();
+  });
+
+  it("asks before duplicating, then opens the copy in the editor with a toast", async () => {
     duplicate.mockResolvedValue({ status: ActionStatus.SUCCESS, data: { id: "copy" } });
     render(<TemplatesTab templates={query([used])} />);
     await act(async () => {
       fireEvent.click(within(openMenuOf("Onboarding essentials")).getByRole("menuitem", { name: "Duplicate" }));
     });
+    expect(duplicate).not.toHaveBeenCalled();
+    await act(async () => {
+      fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Duplicate" }));
+    });
 
+    expect(duplicate).toHaveBeenCalledWith("used");
     expect(showSuccess).toHaveBeenCalledWith("Template duplicated");
     expect(push).toHaveBeenCalledWith("/processes/templates/copy");
   });

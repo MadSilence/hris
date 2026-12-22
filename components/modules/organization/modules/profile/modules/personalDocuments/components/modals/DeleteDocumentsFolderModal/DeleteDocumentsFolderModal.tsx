@@ -26,6 +26,8 @@ export interface DeleteDocumentsFolderModalProps {
   /** What is inside, counted by the server when the dialog opened. */
   impact?: DocumentFolderDeleteImpactDTO | null;
   isImpactLoading?: boolean;
+  /** What is inside could not be read: the choice is offered without counts. */
+  isImpactError?: boolean;
   /** Kept in the dialog rather than the console — a failed delete is otherwise silent. */
   errorMessage?: string | null;
   onRequestCloseAction: () => void;
@@ -60,6 +62,7 @@ export const DeleteDocumentsFolderModal: FC<DeleteDocumentsFolderModalProps> = (
   folderName,
   impact,
   isImpactLoading = false,
+  isImpactError = false,
   errorMessage,
   onRequestCloseAction,
   onConfirmAction,
@@ -94,13 +97,15 @@ export const DeleteDocumentsFolderModal: FC<DeleteDocumentsFolderModalProps> = (
           <AlertDialogDescription>
             {isImpactLoading
               ? t.rich("documents.deleteFolder.checking", { name, b: bold })
-              : contents
+              : isImpactError
+                ? t.rich("documents.deleteFolder.unchecked", { name, b: bold })
+                : contents
                 ? t.rich("documents.deleteFolder.holds", { name, contents, b: bold })
                 : t.rich("documents.deleteFolder.empty", { name, b: bold })}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        {contents && (
+        {(contents || isImpactError) && (
           <div className="space-y-2">
             <label className="flex cursor-pointer items-start gap-3 rounded-control border border-divider p-3 hover:bg-subtle">
               <input

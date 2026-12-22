@@ -21,6 +21,8 @@ export const useDocumentsFolderDeleteImpact = (userId: string, folderId: string 
   return useQuery<DocumentFolderDeleteImpactDTO>({
     queryKey: documentsFolderDeleteImpactKey(userId, folderId ?? "none"),
     enabled: Boolean(folderId),
+    staleTime: 0,
+    retry: 1,
     queryFn: () =>
       internalApiClient.get<DocumentFolderDeleteImpactDTO>(
         `/documents/users/${userId}/folders/${folderId}/delete-impact`

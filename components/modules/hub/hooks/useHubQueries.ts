@@ -211,6 +211,8 @@ export const useSectionDeleteImpact = (id: string | null) => {
     queryFn: () => internalApiClient.get<SectionDeleteImpact>(`/hub/manage/sections/${id}/delete-impact`),
     enabled: Boolean(id),
     staleTime: 0,
+    // One retry: a dialog waits on this answer.
+    retry: 1,
   });
 };
 

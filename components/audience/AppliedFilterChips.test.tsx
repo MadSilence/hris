@@ -4,7 +4,7 @@ import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 
 jest.mock("@/components/auth/useAccess", () => ({ useAccess: () => ({ access: { systemOwner: true } }) }));
 jest.mock("@/components/audience/hooks/useAudienceFieldOptions", () => ({
-  useAudienceFieldOptions: () => ({ options: [], isLoading: false, hasOptions: false }),
+  useAudienceFieldOptions: () => ({ options: [], known: [], isLoading: false, hasOptions: false }),
 }));
 jest.mock("@/components/hooks/useUser/useUser", () => ({ useUser: () => ({ data: undefined }) }));
 

@@ -2,19 +2,13 @@
 
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { hrisUserRolesService } from "@/api/modules/roles/services/hrisUserRolesService/hrisUserRolesService";
-import { toActionError } from "@/lib/errors/withActionError";
+import { type ActionResult, toActionError } from "@/lib/errors/withActionError";
 
 export const assignUserRolesAction = async (
   submission: AssignUserRolesActionInput
 ): Promise<AssignUserRolesActionOutput> => {
   try {
-    for (const roleId of submission.assignRoleIds) {
-      await hrisUserRolesService.assignRole(submission.userId, roleId);
-    }
-
-    for (const roleId of submission.removeRoleIds) {
-      await hrisUserRolesService.removeRole(submission.userId, roleId);
-    }
+    await hrisUserRolesService.changeRoles(submission.userId, submission.assignRoleIds, submission.removeRoleIds);
 
     return { status: ActionStatus.SUCCESS };
   } catch (error) {
@@ -28,7 +22,4 @@ export type AssignUserRolesActionInput = {
   removeRoleIds: string[];
 };
 
-export type AssignUserRolesActionOutput = {
-  status: ActionStatus;
-  errorMessage?: string;
-};
+export type AssignUserRolesActionOutput = ActionResult<never>;

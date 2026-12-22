@@ -2,7 +2,7 @@
 
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { hrisApiRolesService } from "@/api/modules/roles/services/hrisRolesService/hrisApiRolesService";
-import { toActionError } from "@/lib/errors/withActionError";
+import { type ActionResult, toActionError } from "@/lib/errors/withActionError";
 
 /**
  * Archive takes a role out of circulation without destroying its permissions. It is taken from
@@ -30,7 +30,4 @@ export type ArchiveRoleActionInput = {
   archived: boolean;
 };
 
-export type ArchiveRoleActionOutput = {
-  status: ActionStatus;
-  errorMessage?: string;
-};
+export type ArchiveRoleActionOutput = ActionResult<never>;

@@ -7,7 +7,7 @@ import { toActionError } from "@/lib/errors/withActionError";
 
 export const archiveDepartmentAction = async (
   id: string,
-  submission?: ArchiveDepartmentActionInput,
+  submission: ArchiveDepartmentActionInput,
 ): Promise<ArchiveDepartmentActionOutput> => {
   try {
     await hrisDepartmentsService.archive(id, submission);

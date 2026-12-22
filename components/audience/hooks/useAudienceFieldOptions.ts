@@ -18,7 +18,8 @@ const isReferenceSource = (source: AudienceValueSource): source is ReferenceValu
 
 /**
  * Normalises a field's value options to { id, label }. In a list of people Department, Team and Office come from
- * `/users/group-options` (as the list's Group reads them), other references through `useReferenceOptions`.
+ * `/users/group-options` (as the list's Group reads them), other references through `useReferenceOptions`. `known` also
+ * holds what is no longer offered, to name a value already chosen.
  */
 export function useAudienceFieldOptions(
   source: AudienceValueSource,
@@ -29,14 +30,14 @@ export function useAudienceFieldOptions(
   const inPeopleList = usePeopleListFilter();
   const referenceSource = isReferenceSource(source) ? source : undefined;
   const grouping = inPeopleList && referenceSource ? GROUP_OPTION_SOURCES[referenceSource] : undefined;
-  const { options: referenceOptions, isLoading, hasEndpoint } =
+  const { options: referenceOptions, known, isLoading, hasEndpoint } =
     useReferenceOptions(referenceSource, true, grouping);
 
   if (source === "attributeOptions") {
     // A filter is stored and matched by `id` (`opt:<uuid>`, or the stored code of an enum-like system field), never
     // by label: option text is editable, and matching on it would silently stop matching after a rename.
     const options = (attributeOptions ?? []).map((o) => ({ id: o.id, label: o.label ?? o.value }));
-    return { options, isLoading: false, hasOptions: true };
+    return { options, known: options, isLoading: false, hasOptions: true };
   }
 
   if (source === "catalog") {
@@ -45,12 +46,12 @@ export function useAudienceFieldOptions(
     const options = attributeType
       ? getCatalogOptions(attributeType, language).map((o) => ({ id: o.value, label: o.label }))
       : [];
-    return { options, isLoading: false, hasOptions: true };
+    return { options, known: options, isLoading: false, hasOptions: true };
   }
 
   if (!hasEndpoint) {
-    return { options: [] as AudienceOption[], isLoading: false, hasOptions: false };
+    return { options: [] as AudienceOption[], known: [] as AudienceOption[], isLoading: false, hasOptions: false };
   }
 
-  return { options: referenceOptions, isLoading, hasOptions: true };
+  return { options: referenceOptions, known, isLoading, hasOptions: true };
 }

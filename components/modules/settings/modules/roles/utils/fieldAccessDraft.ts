@@ -5,12 +5,13 @@ import type {
 import type { FieldDTO } from "@/models/user/fields";
 
 // Columns of the editor: on whose records the access applies.
-export const FIELD_SCOPES = ["SELF", "DIRECT_REPORTS", "COMPANY"] as const;
+export const FIELD_SCOPES = ["SELF", "DIRECT_REPORTS", "ALL_REPORTS", "COMPANY"] as const;
 export type FieldScope = (typeof FIELD_SCOPES)[number];
 /** Catalogue keys (`settings` namespace) of the column titles. */
 export const FIELD_SCOPE_LABEL_KEYS = {
   SELF: "roles.fieldAccess.scope.self",
   DIRECT_REPORTS: "roles.fieldAccess.scope.directReports",
+  ALL_REPORTS: "roles.fieldAccess.scope.allReports",
   COMPANY: "roles.fieldAccess.scope.company",
 } as const satisfies Record<FieldScope, string>;
 
@@ -27,36 +28,52 @@ export const FIELD_ACTION_LABEL_KEYS = {
 
 // Per field: the action level chosen at each scope.
 export type FieldAccessCell = Record<FieldScope, FieldActionLevel>;
-export const EMPTY_CELL: FieldAccessCell = { SELF: "NONE", DIRECT_REPORTS: "NONE", COMPANY: "NONE" };
+export const EMPTY_CELL: FieldAccessCell = { SELF: "NONE", DIRECT_REPORTS: "NONE", ALL_REPORTS: "NONE", COMPANY: "NONE" };
 
 export const ACTION_ORDER: Record<FieldActionLevel, number> = { NONE: 0, VIEW: 1, EDIT: 2, MANAGE: 3 };
 
-// Whole company ⊇ everyone (incl. self and reports), so its level is a floor for the narrower
-// scopes: if Whole company = View, Own/Direct reports are at least View; = Manage → at least
-// Manage. The reverse doesn't hold (Own = Manage leaves Whole company free, even None).
+// A wider scope's level is a floor for the narrower ones it contains: Whole company for all, Everybody
+// below for Direct reports. The reverse doesn't hold (Own = Manage leaves Whole company free, even None).
 export function enforceHierarchy(cell: FieldAccessCell): FieldAccessCell {
-  const floor = ACTION_ORDER[cell.COMPANY];
-  const bump = (level: FieldActionLevel): FieldActionLevel =>
-    ACTION_ORDER[level] < floor ? cell.COMPANY : level;
+  const atLeast = (level: FieldActionLevel, floor: FieldActionLevel): FieldActionLevel =>
+    ACTION_ORDER[level] < ACTION_ORDER[floor] ? floor : level;
+  const allReports = atLeast(cell.ALL_REPORTS, cell.COMPANY);
   return {
     COMPANY: cell.COMPANY,
-    DIRECT_REPORTS: bump(cell.DIRECT_REPORTS),
-    SELF: bump(cell.SELF),
+    ALL_REPORTS: allReports,
+    DIRECT_REPORTS: atLeast(cell.DIRECT_REPORTS, allReports),
+    SELF: atLeast(cell.SELF, cell.COMPANY),
   };
 }
 
 // Keyed by field id ("sys:first_name", "attr:<uuid>").
 export type FieldAccessDraft = Record<string, FieldAccessCell>;
 
-const emptyCell = (): FieldAccessCell => ({ SELF: "NONE", DIRECT_REPORTS: "NONE", COMPANY: "NONE" });
+const emptyCell = (): FieldAccessCell => ({ ...EMPTY_CELL });
+
+/** Scopes a row carries that the editor has no column for (a department, say, set by a template): kept as they are. */
+export type KeptScopes = Record<string, { view: string[]; edit: string[]; manage: string[] }>;
+
+const shown = (scope: string) => (FIELD_SCOPES as readonly string[]).includes(scope);
+
+export function keptFromRows(rows: RoleFieldAccessRowDTO[] | undefined): KeptScopes {
+  const kept: KeptScopes = {};
+  for (const row of rows ?? []) {
+    const view = (row.viewScopes ?? []).filter((scope) => !shown(scope));
+    const edit = (row.editScopes ?? []).filter((scope) => !shown(scope));
+    const manage = (row.manageScopes ?? []).filter((scope) => !shown(scope));
+    if (view.length || edit.length || manage.length) kept[row.fieldId] = { view, edit, manage };
+  }
+  return kept;
+}
 
 export function draftFromRows(rows: RoleFieldAccessRowDTO[] | undefined): FieldAccessDraft {
   const draft: FieldAccessDraft = {};
   for (const row of rows ?? []) {
     const cell = emptyCell();
-    for (const s of row.viewScopes ?? []) if (s in cell) cell[s as FieldScope] = "VIEW";
-    for (const s of row.editScopes ?? []) if (s in cell) cell[s as FieldScope] = "EDIT";
-    for (const s of row.manageScopes ?? []) if (s in cell) cell[s as FieldScope] = "MANAGE";
+    for (const scope of row.viewScopes ?? []) if (scope in cell) cell[scope as FieldScope] = "VIEW";
+    for (const scope of row.editScopes ?? []) if (scope in cell) cell[scope as FieldScope] = "EDIT";
+    for (const scope of row.manageScopes ?? []) if (scope in cell) cell[scope as FieldScope] = "MANAGE";
     draft[row.fieldId] = cell;
   }
   return draft;
@@ -67,6 +84,7 @@ export function draftFromRows(rows: RoleFieldAccessRowDTO[] | undefined): FieldA
 export function buildFieldAccessPayload(
   draft: FieldAccessDraft,
   fields: FieldDTO[] | undefined,
+  kept: KeptScopes = {},
 ): RoleFieldAccessRowDTO[] {
   const payload: RoleFieldAccessRowDTO[] = [];
   const seen = new Set<string>();
@@ -79,6 +97,12 @@ export function buildFieldAccessPayload(
     const viewScopes: string[] = [];
     const editScopes: string[] = [];
     const manageScopes: string[] = [];
+    const hidden = kept[field.id];
+    if (hidden) {
+      viewScopes.push(...hidden.view);
+      editScopes.push(...hidden.edit);
+      manageScopes.push(...hidden.manage);
+    }
     for (const scope of FIELD_SCOPES) {
       switch (cell[scope]) {
         case "VIEW": viewScopes.push(scope); break;
@@ -103,8 +127,9 @@ export function buildFieldAccessBody(
   draft: FieldAccessDraft,
   fields: FieldDTO[] | undefined,
   version: number | undefined,
+  kept: KeptScopes = {},
 ): UpdateRoleFieldAccessRequest {
-  return { fields: buildFieldAccessPayload(draft, fields), version };
+  return { fields: buildFieldAccessPayload(draft, fields, kept), version };
 }
 
 // One entry per changed (field, scope).
@@ -127,19 +152,19 @@ export function diffFieldAccess(
   for (const field of fields ?? []) {
     if (field.configurable === false) continue;
 
-    const b = before[field.id] ?? EMPTY_CELL;
-    const a = after[field.id] ?? EMPTY_CELL;
+    const was = before[field.id] ?? EMPTY_CELL;
+    const now = after[field.id] ?? EMPTY_CELL;
     const label = field.label ?? field.key;
 
     for (const scope of FIELD_SCOPES) {
-      if (b[scope] !== a[scope]) {
+      if (was[scope] !== now[scope]) {
         changes.push({
           key: `${field.id}:${scope}`,
           fieldId: field.id,
           fieldLabel: label,
           scope,
-          from: b[scope],
-          to: a[scope],
+          from: was[scope],
+          to: now[scope],
         });
       }
     }

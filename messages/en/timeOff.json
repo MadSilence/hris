@@ -256,6 +256,7 @@
       "title": "Archive \"{name}\"",
       "description": "An archived leave type cannot be used for new requests. Its waiting requests are canceled; approved time off stays. You can unarchive it at any time, but canceled requests don’t come back.",
       "touched": "It touches {count, plural, one {# person} other {# people}}",
+      "blocked": "{count, plural, one {This leave type still has an active policy. Archive it first, then the leave type.} other {This leave type still has active policies. Archive them first, then the leave type.}}",
       "nobody": "Nobody has leave of this type waiting or ahead.",
       "waiting": "{count, plural, one {# waiting request canceled} other {# waiting requests canceled}}",
       "kept": "{count, plural, one {# approved time off stays} other {# approved time offs stay}}",

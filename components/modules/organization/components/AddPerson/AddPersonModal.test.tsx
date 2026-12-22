@@ -7,6 +7,9 @@ import { createUserAction } from "@/components/modules/organization/components/A
 const push = jest.fn();
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 jest.mock("@/components/modules/organization/components/AddPerson/actions/createUserAction");
+jest.mock("@/components/hooks/useReferenceOptions/useReferenceOptions", () => ({
+  useReferenceOptions: () => ({ options: [{ id: "d1", label: "Sales" }], isLoading: false, hasEndpoint: true }),
+}));
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -28,11 +31,27 @@ describe("AddPersonModal", () => {
         lastName: "Lovelace",
         email: null,
         hireDate: null,
+        departmentId: null,
       }),
     );
     // A draft is in no list, so the reader is taken to the profile where Invite lives.
     await waitFor(() => expect(push).toHaveBeenCalledWith("/organization/people/u9/personal"));
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it("puts a refusal to add outside the creator's part of the company under Department", async () => {
+    (createUserAction as jest.Mock).mockResolvedValue({
+      status: ActionStatus.ERROR,
+      code: "U00059",
+      errorMessage: "Add them to a department you manage.",
+      fieldErrors: { departmentId: "Add them to a department you manage." },
+    });
+    render(<AddPersonModal open onCloseAction={jest.fn()} />);
+    fireEvent.change(screen.getByLabelText("First name"), { target: { value: "Ada" } });
+    fireEvent.change(screen.getByLabelText("Last name"), { target: { value: "Lovelace" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add" }));
+    expect(await screen.findByText("Add them to a department you manage.")).toBeInTheDocument();
+    expect(screen.getByText("Department")).toBeInTheDocument();
   });
 
   it("does not submit without a name", async () => {

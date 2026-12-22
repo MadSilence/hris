@@ -4,6 +4,7 @@ import { assignmentKind } from "./assignment";
 import { attendanceEntryKind } from "./attendanceEntry";
 import { profileUpdateKind } from "./profileUpdate";
 import { reportKind } from "./report";
+import { roleChangeKind } from "./roleChange";
 import { taskKind } from "./task";
 import { timeOffDecisionKind } from "./timeOffDecision";
 import { timeOffRequestKind } from "./timeOffRequest";
@@ -13,6 +14,7 @@ export { ASSIGNMENT_TARGETS, assignmentKind } from "./assignment";
 export { attendanceEntryKind } from "./attendanceEntry";
 export { profileUpdateKind } from "./profileUpdate";
 export { reportKind } from "./report";
+export { roleChangeKind } from "./roleChange";
 export { taskKind } from "./task";
 export { timeOffDecisionKind } from "./timeOffDecision";
 export { timeOffRequestKind } from "./timeOffRequest";
@@ -24,6 +26,7 @@ export const PROPOSAL_KINDS: readonly ProposalKind[] = [
   timeOffDecisionKind,
   profileUpdateKind,
   assignmentKind,
+  roleChangeKind,
   attendanceEntryKind,
   reportKind,
   taskKind,

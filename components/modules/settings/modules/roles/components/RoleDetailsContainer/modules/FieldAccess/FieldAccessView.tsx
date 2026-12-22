@@ -29,7 +29,7 @@ import type { TagColor } from "@/lib/theme/tags";
 import { Badge } from "@/components/desact/badge";
 
 // Field · Type · Own · Direct reports · Whole company — one template for header and rows.
-const GRID = "grid grid-cols-[2fr_repeat(4,minmax(0,1fr))] items-center gap-3";
+const GRID = "grid grid-cols-[2fr_repeat(5,minmax(0,1fr))] items-center gap-3";
 const ROW = `${GRID} min-h-[52px]`;
 
 const SYSTEM_GROUP_ID = "__system__";

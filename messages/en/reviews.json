@@ -450,13 +450,17 @@
       "actions": "Form actions",
       "unarchive": "Unarchive"
     },
+    "duplicateDialog": {
+      "title": "Duplicate “{name}”?",
+      "body": "The copy has the same questions. No review uses it yet."
+    },
     "archiveDialog": {
       "title": "Archive form",
-      "body": "<b>{name}</b> can no longer be chosen for a review cycle, and a flow that starts reviews with it stops until another form is chosen. You can unarchive it later."
+      "body": "<b>{name}</b> can no longer be chosen for a review cycle. You can unarchive it later."
     },
     "deleteDialog": {
       "title": "Delete form",
-      "body": "<b>{name}</b> and its questions are removed, and a flow that starts reviews with it stops until another form is chosen. This cannot be undone."
+      "body": "<b>{name}</b> and its questions are removed. This cannot be undone."
     }
   },
   "addForm": {
@@ -539,7 +543,7 @@
     },
     "addQuestion": "Add question",
     "addSection": "Add section",
-    "archiveBodyDirty": "<b>{name}</b> can no longer be chosen for a review cycle, and a flow that starts reviews with it stops until another form is chosen. Unsaved changes on this page are discarded. You can unarchive it later."
+    "archiveBodyDirty": "<b>{name}</b> can no longer be chosen for a review cycle. Unsaved changes on this page are discarded. You can unarchive it later."
   },
   "launch": {
     "title": "Launch cycle",

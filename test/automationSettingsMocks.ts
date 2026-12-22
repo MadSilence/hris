@@ -23,8 +23,10 @@ const noop = () => undefined;
 
 export const referenceOptions = {
   REFERENCE_ENDPOINTS: {},
+  withHeld: (options: unknown[]) => options,
   useReferenceOptions: (source: string | undefined) => ({
     options: (source && REFS[source]) || [],
+    known: (source && REFS[source]) || [],
     isLoading: false,
     hasEndpoint: true,
   }),
@@ -41,7 +43,7 @@ export const access = {
 
 export const audienceFieldOptions = {
   useAudienceFieldOptions: (source: string) =>
-    REFS[source] ? { options: REFS[source], isLoading: false, hasOptions: true } : { options: [], isLoading: false, hasOptions: false },
+    REFS[source] ? { options: REFS[source], known: REFS[source], isLoading: false, hasOptions: true } : { options: [], known: [], isLoading: false, hasOptions: false },
 };
 
 const PEOPLE: UserRefDTO[] = [

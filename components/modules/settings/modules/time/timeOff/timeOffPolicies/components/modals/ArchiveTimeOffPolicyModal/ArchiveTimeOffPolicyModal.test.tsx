@@ -27,6 +27,8 @@ describe("ArchiveTimeOffPolicyModal", () => {
         { userId: "b", personName: "Bob Lind", left: 0, waiting: 0, kept: 0 },
       ],
       notShown: 1,
+      automations: [],
+      plannedChangeOn: null,
     };
     open();
     expect(screen.getByText("It touches 3 people")).toBeInTheDocument();
@@ -38,8 +40,18 @@ describe("ArchiveTimeOffPolicyModal", () => {
   });
 
   it("says so when nobody is on it", () => {
-    mockData = { unit: TimeOffPolicyUnit.Days, people: [], notShown: 0 };
+    mockData = { unit: TimeOffPolicyUnit.Days, people: [], notShown: 0, automations: [], plannedChangeOn: null };
     open();
     expect(screen.getByText("Nobody is on this policy.")).toBeInTheDocument();
+  });
+
+  it("names the flows it pauses and the waiting change it cancels", () => {
+    mockData = {
+      unit: TimeOffPolicyUnit.Days, people: [], notShown: 0,
+      automations: ["Extra days at five years"], plannedChangeOn: "2027-02-01",
+    };
+    open();
+    expect(screen.getByText(/Extra days at five years/)).toBeInTheDocument();
+    expect(screen.getByText(/^The change of this policy planned for .*2027/)).toBeInTheDocument();
   });
 });

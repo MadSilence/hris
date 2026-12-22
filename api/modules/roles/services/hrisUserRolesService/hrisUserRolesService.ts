@@ -20,6 +20,11 @@ export class HrisUserRolesService {
     await hrisApiUserRolesClient.assignRole(userId, roleId);
   }
 
+  public async changeRoles(userId: string, give: string[], take: string[]): Promise<void> {
+    if (give.length === 0 && take.length === 0) return;
+    await hrisApiUserRolesClient.changeRoles(userId, give, take);
+  }
+
   public async removeRole(userId: string, roleId: string): Promise<void> {
     await hrisApiUserRolesClient.removeRole(userId, roleId);
   }

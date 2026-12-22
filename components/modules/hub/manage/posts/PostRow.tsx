@@ -19,6 +19,7 @@ import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { showUndoToast } from "@/lib/feedback/undoToast";
+import { messageForError } from "@/lib/errors/errorMessages";
 import { showError } from "@/lib/errors/errorToast";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import type { ManagePostRow } from "@/models/hub";
@@ -54,17 +55,21 @@ export const PostStatusPill: React.FC<{ post: Pick<ManagePostRow, "status" | "pu
   return <StatusBadge status="draft" label={t("manage.status.draft")} />;
 };
 
-/** The row menu's acts: immediate ones with an Undo toast; Duplicate and Delete confirm first. */
+/** The row menu's acts: immediate ones with an Undo toast; Duplicate and Delete confirm first, and throw a refusal for their dialog. */
 export const usePostActions = () => {
   const t = useTranslations("hub");
   const router = useRouter();
   const invalidate = useInvalidateHub();
 
+  const run = async <T,>(action: () => Promise<ActionResult<T>>): Promise<T> => {
+    const data = unwrapHub(await action());
+    void invalidate();
+    return data;
+  };
+
   const act = async <T,>(action: () => Promise<ActionResult<T>>): Promise<{ ok: true; data: T } | { ok: false }> => {
     try {
-      const data = unwrapHub(await action());
-      void invalidate();
-      return { ok: true, data };
+      return { ok: true, data: await run(action) };
     } catch (error) {
       showError(error);
       return { ok: false };
@@ -90,10 +95,10 @@ export const usePostActions = () => {
         () => (post.publishAt ? scheduleHubPostAction({ id: post.id, publishAt: post.publishAt }) : publishHubPostAction(post.id)),
       ),
     duplicate: async (post: ManagePostRow) => {
-      const created = await act(() => duplicateHubPostAction(post.id));
-      if (created.ok) router.push(`/hub/manage/posts?edit=${created.data.id}`);
+      const created = await run(() => duplicateHubPostAction(post.id));
+      router.push(`/hub/manage/posts?edit=${created.id}`);
     },
-    remove: (post: ManagePostRow) => act(() => deleteHubPostAction(post.id)),
+    remove: (post: ManagePostRow) => run(() => deleteHubPostAction(post.id)),
   };
 };
 
@@ -104,13 +109,25 @@ export const PostRowMenu: React.FC<{ post: ManagePostRow; onEdit: () => void }> 
   const canManage = useCanAccess("HUB.CONTENT", "MANAGE");
   const [confirm, setConfirm] = React.useState<"duplicate" | "delete" | null>(null);
   const [busy, setBusy] = React.useState(false);
+  const [refusal, setRefusal] = React.useState<string | null>(null);
+
+  const close = () => {
+    setConfirm(null);
+    setRefusal(null);
+  };
 
   const run = async () => {
     setBusy(true);
-    if (confirm === "duplicate") await actions.duplicate(post);
-    if (confirm === "delete") await actions.remove(post);
-    setBusy(false);
-    setConfirm(null);
+    setRefusal(null);
+    try {
+      if (confirm === "duplicate") await actions.duplicate(post);
+      if (confirm === "delete") await actions.remove(post);
+      close();
+    } catch (error) {
+      setRefusal(messageForError(error));
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -164,8 +181,9 @@ export const PostRowMenu: React.FC<{ post: ManagePostRow; onEdit: () => void }> 
         confirmLabel={confirm === "duplicate" ? t("manage.menu.duplicate") : t("manage.confirm.deletePost")}
         destructive={confirm === "delete"}
         isLoading={busy}
+        errorMessage={refusal}
         onConfirmAction={run}
-        onCancelAction={() => setConfirm(null)}
+        onCancelAction={close}
       />
       </span>
     </>

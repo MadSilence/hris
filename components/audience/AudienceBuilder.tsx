@@ -22,6 +22,7 @@ import {
   isNegativeOperator,
   isValuelessOperator,
 } from "@/components/audience/fieldCatalog";
+import { withHeld } from "@/components/hooks/useReferenceOptions";
 import { useAudienceFieldOptions } from "@/components/audience/hooks/useAudienceFieldOptions";
 import { carryOperand } from "@/components/audience/carryOperand";
 import {
@@ -316,7 +317,7 @@ const ValueCell: React.FC<{
   const t = useTranslations("access");
   const tCommon = useTranslations("common");
   const source = field.valueSource;
-  const { options: loaded, isLoading, hasOptions } = useAudienceFieldOptions(
+  const { options: loaded, known, isLoading, hasOptions } = useAudienceFieldOptions(
     source === "boolean" ? "freeText" : source,
     dto?.options ?? null,
     dto?.type ?? null,
@@ -327,7 +328,7 @@ const ValueCell: React.FC<{
     { id: "true", label: tCommon("values.yes") },
     { id: "false", label: tCommon("values.no") },
   ];
-  const options = source === "boolean" ? booleans : loaded;
+  const options = source === "boolean" ? booleans : withHeld(loaded, known, [row.value, ...row.values]);
 
   // People are searched, not enumerated — a company-wide dropdown of employees is unusable.
   if (source === "people") {

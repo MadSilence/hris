@@ -9,17 +9,15 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { ArchivedToggle } from "@/components/ui/ArchivedToggle";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { useCanAccess } from "@/components/auth/useAccess";
-import { ActionStatus } from "@/components/models/ActionStatus";
-import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
-import { showActionError, showSuccess } from "@/lib/errors/errorToast";
-import {
-  archiveTemplateAction,
-  deleteTemplateAction,
-  duplicateTemplateAction,
-  unarchiveTemplateAction,
-} from "@/components/modules/lifecycle/actions/lifecycleActions";
+import { useRestoreAsking } from "@/components/modules/archive";
+import { showSuccess } from "@/lib/errors/errorToast";
+import { unarchiveTemplateAction } from "@/components/modules/lifecycle/actions/lifecycleActions";
 import { useInvalidateLifecycle } from "@/components/modules/lifecycle/hooks";
-import { ConfirmDialog } from "@/components/modules/lifecycle/shared/ConfirmDialog";
+import {
+  ArchiveTemplateDialog,
+  DeleteTemplateDialog,
+  DuplicateTemplateDialog,
+} from "@/components/modules/lifecycle/shared/TemplateDialogs";
 import type { TemplateSummary } from "@/models/lifecycle";
 import { byType, PROCESS_TYPES } from "./ongoingModel";
 import { Column, Columns } from "./OngoingTab";
@@ -28,8 +26,8 @@ import { TemplateCard, templateEditorHref, type TemplateMenuItem } from "./Templ
 type Query = { data?: TemplateSummary[]; isLoading: boolean; error: unknown; refetch: () => unknown };
 
 /**
- * Lifecycle › Templates: the company's templates in two columns, searched, with the archived ones apart. Archive and
- * Delete ask first; Delete is offered only for a template no process ever used. Duplicate opens the copy at once.
+ * Lifecycle › Templates: the company's templates in two columns, searched, with the archived ones apart. Archive,
+ * Delete and Duplicate ask first; Delete is offered only for a template no process ever used.
  */
 export const TemplatesTab: React.FC<{ templates: Query }> = ({ templates }) => {
   const t = useTranslations("lifecycle");
@@ -42,7 +40,7 @@ export const TemplatesTab: React.FC<{ templates: Query }> = ({ templates }) => {
   };
   const [query, setQuery] = React.useState("");
   const [showArchived, setShowArchived] = React.useState(false);
-  const [confirm, setConfirm] = React.useState<{ kind: "archive" | "delete"; template: TemplateSummary } | null>(null);
+  const [confirm, setConfirm] = React.useState<{ kind: "archive" | "delete" | "duplicate"; template: TemplateSummary } | null>(null);
 
   const all = React.useMemo(() => templates.data ?? [], [templates.data]);
   const archivedCount = all.filter((tpl) => tpl.archivedAt).length;
@@ -52,34 +50,29 @@ export const TemplatesTab: React.FC<{ templates: Query }> = ({ templates }) => {
     .filter((tpl) => !q || tpl.name.toLowerCase().includes(q) || (tpl.description ?? "").toLowerCase().includes(q));
   const columns = byType(shown);
 
-  const settle = async (result: Promise<{ status: ActionStatus; errorMessage?: string }>): Promise<string | null> => {
-    const res = await result;
-    if (res.status !== ActionStatus.SUCCESS) return res.errorMessage ?? fallbackErrorMessage();
+  const confirmed = async () => {
     await invalidate();
-    return null;
+    setConfirm(null);
   };
 
-  const pick = async (item: TemplateMenuItem, template: TemplateSummary) => {
+  const restoreFlow = useRestoreAsking({
+    resource: "lifecycle/templates",
+    restore: async (id) => {
+      const result = await unarchiveTemplateAction(id);
+      await invalidate();
+      return result;
+    },
+  });
+
+  const pick = (item: TemplateMenuItem, template: TemplateSummary) => {
     switch (item) {
       case "edit":
         router.push(templateEditorHref(template.id));
         return;
-      case "duplicate": {
-        const res = await duplicateTemplateAction(template.id);
-        if (res.status !== ActionStatus.SUCCESS || !res.data) {
-          showActionError(res);
-          return;
-        }
-        await invalidate();
-        showSuccess(t("lifecyclePage.templateCard.duplicated"));
-        router.push(templateEditorHref(res.data.id));
+      case "unarchive":
+        void restoreFlow.start(template);
         return;
-      }
-      case "unarchive": {
-        const problem = await settle(unarchiveTemplateAction(template.id));
-        if (problem) showActionError({ errorMessage: problem });
-        return;
-      }
+      case "duplicate":
       case "archive":
       case "delete":
         setConfirm({ kind: item, template });
@@ -92,13 +85,18 @@ export const TemplatesTab: React.FC<{ templates: Query }> = ({ templates }) => {
     if (all.length === 0) {
       return <EmptyState scene="templates" title={t("lifecyclePage.templateCard.emptyTitle")} description={t("lifecyclePage.templateCard.emptyDescription")} />;
     }
-    if (shown.length === 0) return <NoResults title={tCommon("emptyState.nothingCalled", { query: query.trim() })} />;
+    if (shown.length === 0) {
+      // Without a search the list is empty because of the archive switch, and there is no word to quote.
+      return q
+        ? <NoResults title={tCommon("emptyState.nothingCalled", { query: query.trim() })} />
+        : <NoResults title={t(showArchived ? "lifecyclePage.templateCard.noneArchived" : "lifecyclePage.templateCard.allArchived")} hint="" />;
+    }
     return (
       <Columns>
         {PROCESS_TYPES.map((type) => (
           <Column key={type} type={type} count={columns[type].length}>
             {columns[type].map((tpl) => (
-              <TemplateCard key={tpl.id} template={tpl} can={can} onPick={(item, template) => void pick(item, template)} />
+              <TemplateCard key={tpl.id} template={tpl} can={can} onPick={pick} />
             ))}
           </Column>
         ))}
@@ -114,34 +112,29 @@ export const TemplatesTab: React.FC<{ templates: Query }> = ({ templates }) => {
       </div>
       {body}
 
-      <ConfirmDialog
+      {restoreFlow.dialog}
+      <DuplicateTemplateDialog
+        open={confirm?.kind === "duplicate"}
+        template={confirm?.template ?? null}
+        onCancelAction={() => setConfirm(null)}
+        onDoneAction={async (copyId) => {
+          await confirmed();
+          showSuccess(t("lifecyclePage.templateCard.duplicated"));
+          router.push(templateEditorHref(copyId));
+        }}
+      />
+      <ArchiveTemplateDialog
         open={confirm?.kind === "archive"}
-        title={t("lifecyclePage.templateCard.archiveTitle", { name: confirm?.template.name ?? "" })}
-        confirmLabel={tCommon("actions.archive")}
+        template={confirm?.template ?? null}
         onCancelAction={() => setConfirm(null)}
-        onConfirmAction={async () => {
-          const problem = confirm ? await settle(archiveTemplateAction(confirm.template.id)) : null;
-          if (!problem) setConfirm(null);
-          return problem;
-        }}
-      >
-        <p>{t("lifecyclePage.templateCard.archiveBody", { count: confirm?.template.ongoingCount ?? 0 })}</p>
-      </ConfirmDialog>
-
-      <ConfirmDialog
+        onDoneAction={confirmed}
+      />
+      <DeleteTemplateDialog
         open={confirm?.kind === "delete"}
-        title={t("lifecyclePage.templateCard.deleteTitle", { name: confirm?.template.name ?? "" })}
-        confirmLabel={tCommon("actions.delete")}
-        destructive
+        template={confirm?.template ?? null}
         onCancelAction={() => setConfirm(null)}
-        onConfirmAction={async () => {
-          const problem = confirm ? await settle(deleteTemplateAction(confirm.template.id)) : null;
-          if (!problem) setConfirm(null);
-          return problem;
-        }}
-      >
-        <p>{t("lifecyclePage.templateCard.deleteBody")}</p>
-      </ConfirmDialog>
+        onDoneAction={confirmed}
+      />
     </div>
   );
 };

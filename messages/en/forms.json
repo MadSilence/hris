@@ -61,6 +61,9 @@
     },
     "noResults": {
       "title": "No forms match “{query}”",
+      "category": "No forms in {category}",
+      "categoryArchived": "No archived forms in {category}",
+      "archived": "No archived forms",
       "description": "Try another word, or check the spelling."
     },
     "error": "We couldn’t load the forms",

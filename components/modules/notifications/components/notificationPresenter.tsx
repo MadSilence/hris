@@ -151,6 +151,10 @@ const HELD_KINDS = new Set([
   "ATTENDANCE_REMIND",
   "FORM_SEND",
   "FORM_REMIND",
+  "TIME_OFF_POLICY_ARCHIVE",
+  "PEOPLE_VIEW_DELETE",
+  "CALENDAR_VIEW_DELETE",
+  "ATTENDANCE_VIEW_DELETE",
 ]);
 
 /** Where a held answer that failed is mended: the request, the tasks, the page's place in the handbook. */
@@ -177,6 +181,15 @@ const heldTargetHref = (kind: string, targetId: string): string | null => {
       return `/forms/${targetId}`;
     case "FORM_REMIND":
       return `/forms/sent/${targetId}`;
+    case "TIME_OFF_POLICY_ARCHIVE":
+      // A policy's own page needs its leave type too, which the notice does not carry.
+      return "/settings/time/leave-type";
+    case "PEOPLE_VIEW_DELETE":
+      return "/organization/people";
+    case "CALENDAR_VIEW_DELETE":
+      return "/calendar";
+    case "ATTENDANCE_VIEW_DELETE":
+      return "/attendance";
     default:
       return null;
   }

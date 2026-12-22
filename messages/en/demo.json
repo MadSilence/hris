@@ -55,7 +55,8 @@
         "AUTOMATION": "Agents & flows"
       },
       "keepAll": "Keep all",
-      "deleteAll": "Delete all"
+      "deleteAll": "Delete all",
+      "rolesKeptNote": "Kept roles go live without their dated grants: anything scheduled to give or take a role is canceled, so set those again once you are live."
     },
     "goes": {
       "title": "Deleted whatever you choose",

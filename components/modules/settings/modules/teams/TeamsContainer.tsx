@@ -28,13 +28,6 @@ import { useTeamSummary } from "@/components/modules/settings/modules/teams/hook
 import { useTeamPeople } from "@/components/modules/settings/modules/teams/hooks/useTeamPeople/useTeamPeople";
 import { useTeamMembership } from "@/components/modules/settings/modules/teams/hooks/useTeamMembership/useTeamMembership";
 import { useTeamSearch } from "@/components/modules/settings/modules/teams/hooks/useTeamSearch/useTeamSearch";
-import { useActivateTeam } from "@/components/modules/settings/modules/teams/hooks/useActivateTeam/useActivateTeam";
-import { useTeamRestoreImpact } from "@/components/modules/settings/modules/teams/hooks/useTeamRestoreImpact/useTeamRestoreImpact";
-import {
-  RestoreWithChildrenModal,
-  useRestoreWithChildren,
-  type RestoreChild,
-} from "@/components/modules/settings/shared/RestoreWithChildrenModal";
 import { useMoveTeam } from "@/components/modules/settings/modules/teams/hooks/useMoveTeam/useMoveTeam";
 import {
   useMovePersonToTeam,
@@ -52,8 +45,7 @@ import { TeamUnassignedTab } from "@/components/modules/settings/modules/teams/c
 import { TeamPersonPanel } from "@/components/modules/settings/modules/teams/components/TeamPersonPanel/TeamPersonPanel";
 import { CreateTeamModal } from "@/components/modules/settings/modules/teams/components/modals/CreateTeamModal/CreateTeamModal";
 import { EditTeamModal } from "@/components/modules/settings/modules/teams/components/modals/EditTeamModal/EditTeamModal";
-import { DeleteTeamModal } from "@/components/modules/settings/modules/teams/components/modals/DeleteTeamModal/DeleteTeamModal";
-import { ArchiveTeamModal } from "@/components/modules/settings/modules/teams/components/modals/ArchiveTeamModal/ArchiveTeamModal";
+import { ArchiveUnitModal, DeleteUnitModal, RestoreUnit } from "@/components/modules/settings/shared/UnitDialogs";
 import { MoveTeamModal } from "@/components/modules/settings/modules/teams/components/modals/MoveTeamModal/MoveTeamModal";
 import { MovePersonModal } from "@/components/modules/settings/modules/teams/components/modals/MovePersonModal/MovePersonModal";
 import { DraggablePersonChip } from "@/components/modules/settings/modules/teams/components/TeamBlocksView/DraggablePersonChip";
@@ -193,23 +185,6 @@ export default function TeamsContainer() {
   const { data: summary, isLoading: summaryLoading } = useTeamSummary(includeArchived);
   const { data: people = [], isLoading: peopleLoading } = useTeamPeople(canSeePeople);
   const membership = useTeamMembership(people);
-  const activateDept = useActivateTeam();
-  const restoreImpact = useTeamRestoreImpact(restoreTarget?.id ?? null);
-  const restoreChildren = useMemo<RestoreChild[] | undefined>(
-    () => restoreImpact.data?.archivedUnits.map((unit) => ({ ...unit })),
-    [restoreImpact.data],
-  );
-  const restoreFlow = useRestoreWithChildren({
-    targetId: restoreTarget?.id ?? null,
-    impact: {
-      items: restoreChildren,
-      isFetching: restoreImpact.isFetching,
-      isError: restoreImpact.isError,
-      error: restoreImpact.error,
-    },
-    restore: (id, restoreUnitIds) => activateDept.mutateAsync({ id, restoreUnitIds }),
-    onFinished: () => setRestoreTarget(null),
-  });
   const moveTeam = useMoveTeam();
   const movePerson = useMovePersonToTeam();
 
@@ -828,11 +803,11 @@ export default function TeamsContainer() {
       )}
 
       {deleteTarget && (
-        <DeleteTeamModal
-          open
+        <DeleteUnitModal
+          kind="teams"
           onClose={() => setDeleteTarget(null)}
-          team={deleteTarget}
-          allTeams={allFlat}
+          unit={deleteTarget}
+          allUnits={allFlat}
           onDeleted={() => {
             if (selectedId === deleteTarget.id) setSelectedId(COMPANY_NODE_ID);
           }}
@@ -895,29 +870,24 @@ export default function TeamsContainer() {
       )}
 
       {archiveTarget && (
-        <ArchiveTeamModal
-          open
+        <ArchiveUnitModal
+          kind="teams"
           onClose={() => setArchiveTarget(null)}
-          team={archiveTarget}
-          allTeams={allFlat}
+          unit={archiveTarget}
+          allUnits={allFlat}
           onArchived={() => {
             if (selectedId === archiveTarget.id) setSelectedId(COMPANY_NODE_ID);
           }}
         />
       )}
 
-      {restoreTarget && restoreFlow.isDialogOpen && (
-        <RestoreWithChildrenModal
+      {restoreTarget && (
+        <RestoreUnit
           key={restoreTarget.id}
-          isOpen
-          title={t("container.unarchiveTitle")}
-          name={restoreTarget.name}
-          childKind="subTeams"
-          items={restoreFlow.items}
-          isLoading={restoreFlow.isPending}
-          errorMessage={restoreFlow.errorMessage}
-          onConfirmAction={(ids) => void restoreFlow.confirm(ids)}
-          onCancelAction={restoreFlow.cancel}
+          kind="teams"
+          unit={restoreTarget}
+          allUnits={allFlat}
+          onFinished={() => setRestoreTarget(null)}
         />
       )}
     </div>

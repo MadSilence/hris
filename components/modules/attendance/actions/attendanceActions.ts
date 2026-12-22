@@ -89,15 +89,6 @@ export async function reorderAttendanceViewsAction(ids: string[]): Promise<Actio
   }
 }
 
-export async function deleteAttendanceViewAction(id: string): Promise<ActionResult<null>> {
-  try {
-    await hrisApiAttendanceService.removeView(id);
-    return { status: ActionStatus.SUCCESS, data: null };
-  } catch (error) {
-    return toActionError(error, "deleteAttendanceViewAction");
-  }
-}
-
 export type SetLogsHoursInput = { userId: string; logsHours: boolean };
 
 /** Turns a person's Attendance off (their hours kept, hidden) or back on. */

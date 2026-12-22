@@ -17,17 +17,3 @@ export const ACCESS_SCOPES = [
 ] as const;
 
 export type AccessScope = (typeof ACCESS_SCOPES)[number];
-
-export const ACCESS_SCOPE_LABELS: Record<AccessScope, string> = {
-  SELF: "Own record",
-  DIRECT_REPORTS: "Direct reports",
-  ALL_REPORTS: "Everybody below",
-  COMPANY: "Whole company",
-  MY_DEPARTMENT: "My department",
-  MY_DEPARTMENT_SUBTREE: "My department and sub-departments",
-  MY_TEAM: "My team",
-  MY_TEAM_SUBTREE: "My team and sub-teams",
-  MY_OFFICE: "My office",
-  MY_LEGAL_ENTITY: "My legal entity",
-  CUSTOM: "Custom",
-};

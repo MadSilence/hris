@@ -23,10 +23,6 @@ class HrisApiPeopleViewsClient {
   public reorder(ids: string[]): Promise<PeopleView[]> {
     return hrisApiClient.post<PeopleView[]>(`${this.BASE_PATH}/reorder`, { ids });
   }
-
-  public remove(id: string): Promise<void> {
-    return hrisApiClient.post<void>(`${this.BASE_PATH}/${id}/delete`);
-  }
 }
 
 export const hrisApiPeopleViewsClient = new HrisApiPeopleViewsClient();

@@ -9,6 +9,10 @@ import {
 import type { PublicHolidayCalendar } from "@/models/publicHolidays/calendar";
 import { showError } from "@/lib/errors/errorToast";
 
+jest.mock("@/components/modules/archive/useArchiveImpact", () => ({
+  useArchiveImpact: () => ({ data: undefined, isLoading: false, isError: false }),
+  useRestoreImpact: () => ({ data: undefined, isLoading: false, isError: false }),
+}));
 jest.mock("next/navigation", () => ({
   useRouter: () => ({ push: jest.fn() }),
 }));

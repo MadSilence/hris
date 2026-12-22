@@ -10,7 +10,7 @@ export class HrisApiProposalsClient {
 
   claim = (id: string) => hrisApiClient.post<ProposalDTO>(`/proposals/${id}/claim`);
 
-  result = (id: string, outcome: Extract<ProposalStatus, "APPLIED" | "FAILED" | "STALE">, errorCode: string | null, result: unknown) =>
+  result = (id: string, outcome: Extract<ProposalStatus, "APPLIED" | "FAILED" | "STALE" | "PROPOSED">, errorCode: string | null, result: unknown) =>
     hrisApiClient.post<ProposalDTO>(`/proposals/${id}/result`, { outcome, errorCode, result: result ?? null });
 
   dismiss = (id: string) => hrisApiClient.post<ProposalDTO>(`/proposals/${id}/dismiss`);

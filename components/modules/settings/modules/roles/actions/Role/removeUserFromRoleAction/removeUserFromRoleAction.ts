@@ -2,7 +2,7 @@
 
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { hrisUserRolesService } from "@/api/modules/roles/services/hrisUserRolesService/hrisUserRolesService";
-import { toActionError } from "@/lib/errors/withActionError";
+import { type ActionResult, toActionError } from "@/lib/errors/withActionError";
 
 export const removeUserFromRoleAction = async (
   submission: RemoveUserFromRoleActionInput
@@ -20,7 +20,4 @@ export type RemoveUserFromRoleActionInput = {
   roleId: string;
 };
 
-export type RemoveUserFromRoleActionOutput = {
-  status: ActionStatus;
-  errorMessage?: string;
-};
+export type RemoveUserFromRoleActionOutput = ActionResult<never>;

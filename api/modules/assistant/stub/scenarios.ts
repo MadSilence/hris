@@ -299,6 +299,24 @@ export const SCENARIOS: readonly Scenario[] = [
     ),
   },
   {
+    name: "who-may",
+    matches: has("who may", "who can see", "who can approve", "кто может", "кто видит"),
+    play: readThenSay(
+      "who_may_access",
+      (t) => (/salar|зарплат/i.test(t.question) ? { field: "sys:salary", action: "VIEW" } : { area: "PEOPLE.TIME_OFF" }),
+      (c) => `${(parsed(c) as { roles?: unknown[] } | null)?.roles?.length ?? 0} roles grant it.`,
+    ),
+  },
+  {
+    name: "why-not",
+    matches: has("why can't", "why can’t", "why cannot", "почему я не"),
+    play: readThenSay(
+      "explain_person_access",
+      (t) => ({ personId: t.personId ?? "", area: "PEOPLE.TIME_OFF" }),
+      (c) => ((parsed(c) as { granted?: boolean } | null)?.granted ? "One of your roles grants it." : "None of your roles grants it."),
+    ),
+  },
+  {
     name: "awaiting-me",
     matches: has("approve", "waiting for me", "awaiting", "на согласовании"),
     play: readThenSay("list_requests_awaiting_me", () => ({}), (c) => `${countOf(c) ?? 0} requests are waiting for you.`),

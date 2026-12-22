@@ -3,7 +3,6 @@
     "addMember": "Add member",
     "adding": "Adding…",
     "allLevelsBelow": "all levels below",
-    "archiving": "Archiving…",
     "assignHint": "Assign people to see them here.",
     "blocks": "Blocks",
     "centerOnChart": "Center on chart",
@@ -277,7 +276,6 @@
     "postCode": "Post code",
     "notFound": "Not found",
     "unarchive": "Unarchive",
-    "archiving": "Archiving…",
     "archiveTitle": "Archive \"{name}\"?",
     "exportNamed": "Export {name}",
     "validation": {
@@ -324,14 +322,12 @@
       "exportIncluded": "Included: name, description, email, phone, address, assigned people, created by, created at."
     },
     "archive": {
-      "description": "Archived offices are hidden from the active list and can't be edited or assigned to, but you can unarchive them at any time.",
-      "assignedNote": "{count, plural, one {# person is} other {# people are}} assigned to this office. Archiving keeps them assigned; unarchiving brings everything back as it was."
+      "description": "Archived offices are hidden from the active list and can't be edited or assigned to, but you can unarchive them at any time. An office's holiday calendar does not come back with it; assign it again then.",
+      "assignedNote": "{count, plural, one {# person is} other {# people are}} assigned to this office and will stay assigned."
     },
     "delete": {
       "title": "Permanently delete \"{name}\" office?",
-      "body": "This office will be permanently removed from the system. This action cannot be undone.",
-      "bodyWithCount": "This office will be permanently removed from the system. This action cannot be undone. {count, plural, one {# person} other {# people}} currently assigned to this office will lose that assignment.",
-      "bodyAnyone": "This office will be permanently removed from the system. This action cannot be undone. Anyone currently assigned to this office will lose that assignment."
+      "body": "This office will be permanently removed from the system. This action cannot be undone."
     },
     "create": {
       "title": "Add office",
@@ -370,14 +366,12 @@
       "exportIncluded": "Included: name, description, registration number, tax ID, address, assigned people, created by, created at."
     },
     "archive": {
-      "description": "Archived legal entities are hidden from the active list and can't be edited or assigned to, but you can unarchive them at any time.",
-      "assignedNote": "{count, plural, one {# person is} other {# people are}} assigned to this legal entity. Archiving keeps them assigned; unarchiving brings everything back as it was."
+      "description": "Archived legal entities are hidden from the active list and can't be edited or assigned to, but you can unarchive them at any time. A legal entity's holiday calendar does not come back with it; assign it again then.",
+      "assignedNote": "{count, plural, one {# person is} other {# people are}} assigned to this legal entity and will stay assigned."
     },
     "delete": {
       "title": "Permanently delete \"{name}\" legal entity?",
-      "body": "This legal entity will be permanently removed from the system. This action cannot be undone.",
-      "bodyWithCount": "This legal entity will be permanently removed from the system. This action cannot be undone. {count, plural, one {# person} other {# people}} currently assigned to it will lose that assignment.",
-      "bodyAnyone": "This legal entity will be permanently removed from the system. This action cannot be undone. Anyone currently assigned to it will lose that assignment."
+      "body": "This legal entity will be permanently removed from the system. This action cannot be undone."
     },
     "create": {
       "description": "Add registration and address details for a company legal unit.",

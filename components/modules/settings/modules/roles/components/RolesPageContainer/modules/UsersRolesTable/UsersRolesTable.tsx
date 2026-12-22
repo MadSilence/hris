@@ -94,37 +94,37 @@ export default function UsersRolesTable({
 
             {!usersLoading &&
               hasUsers &&
-              userRows!.map((u) => {
+              userRows!.map((person) => {
                 const fullName =
-                  displayName(u) ||
-                  u.email ||
+                  displayName(person) ||
+                  person.email ||
                   t("roles.assigned.unnamed");
                 const rowClass = `border-divider ${canAssignRoles ? "cursor-pointer hover:bg-subtle" : ""}`;
                 return (
                   <TableRow
-                    key={u.id}
+                    key={person.id}
                     className={rowClass}
                     onClick={() => {
-                      if (canAssignRoles) setSelectedUser(u);
+                      if (canAssignRoles) setSelectedUser(person);
                     }}
                   >
                     <TableCell className="py-2 pl-4" {...stickyColumn("name")}>
                       <UserChip
-                        id={u.id}
+                        id={person.id}
                         name={fullName}
-                        avatarUrl={u.avatarUrl}
-                        firstName={u.firstName}
-                        lastName={u.lastName}
-                        email={u.email}
+                        avatarUrl={person.avatarUrl}
+                        firstName={person.firstName}
+                        lastName={person.lastName}
+                        email={person.email}
                       />
                     </TableCell>
 
-                    <TableCell className="truncate text-tertiary">{u.jobName}</TableCell>
+                    <TableCell className="truncate text-tertiary">{person.jobName}</TableCell>
 
                     <TableCell>
-                      {u.roles?.length ? (
+                      {person.roles?.length ? (
                         <div className="flex flex-wrap gap-1.5">
-                          {u.roles.map((r) => (
+                          {person.roles.map((r) => (
                             <Badge key={r.id} variant="neutral" className="font-normal">
                               {r.name}
                             </Badge>

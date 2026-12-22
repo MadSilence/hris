@@ -24,7 +24,7 @@ import { SearchableSelect, type SearchableOption } from "@/components/ui/Searcha
 import { Combobox } from "@/components/ui/Combobox";
 import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { UserPickerField } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
-import { useReferenceOptions } from "@/components/hooks/useReferenceOptions";
+import { useReferenceOptions, withHeld } from "@/components/hooks/useReferenceOptions";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { showSuccess } from "@/lib/errors/errorToast";
@@ -81,8 +81,8 @@ const ReferencePick: React.FC<{
   disabled?: boolean;
 }> = ({ id, source, held, value, onChange, disabled }) => {
   const tCommon = useTranslations("common");
-  const { options, isLoading } = useReferenceOptions(source);
-  const offered: SearchableOption[] = options.map((o) => ({ value: o.id, label: o.label }));
+  const { options, known, isLoading } = useReferenceOptions(source);
+  const offered: SearchableOption[] = withHeld(options, known, [value]).map((o) => ({ value: o.id, label: o.label }));
   if (held && !offered.some((o) => o.value === held.id)) offered.push({ value: held.id, label: held.name });
   return (
     <SearchableSelect

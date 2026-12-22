@@ -12,12 +12,8 @@ export const useArchiveDepartment = () => {
   const invalidate = useInvalidateDepartmentsQuery();
 
   return useMutation({
-    mutationFn: async ({ id, ...payload }: { id: string } & Partial<ArchiveDepartmentActionInput>) => {
-      const hasPayload = Object.keys(payload).length > 0;
-      const result = await archiveDepartmentAction(
-        id,
-        hasPayload ? (payload as ArchiveDepartmentActionInput) : undefined,
-      );
+    mutationFn: async ({ id, ...payload }: { id: string } & ArchiveDepartmentActionInput) => {
+      const result = await archiveDepartmentAction(id, payload);
       if (result.status === ActionStatus.ERROR) {
         throw new Error(result.errorMessage ?? t("errors.archive"));
       }

@@ -8,7 +8,7 @@ jest.mock("@/components/auth/useAccess", () => ({
 }));
 
 jest.mock("@/components/audience/hooks/useAudienceFieldOptions", () => ({
-  useAudienceFieldOptions: () => ({ options: [], isLoading: false, hasOptions: false }),
+  useAudienceFieldOptions: () => ({ options: [], known: [], isLoading: false, hasOptions: false }),
 }));
 
 beforeAll(() => {

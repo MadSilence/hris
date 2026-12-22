@@ -24,11 +24,8 @@ export default function RoleDetailsContainer({ roleId }: RoleDetailsContainerPro
   return (
     <RoleDetailsView
       roleId={roleId}
-      roleName={role?.name}
-      isDefaultRole={role?.isDefault ?? false}
-      isManagerRole={role?.isManager ?? false}
-      isSystemOwnerRole={role?.systemOwner ?? false}
-      isArchived={role?.archived ?? false}
+      role={role}
+      holderCount={role?.userCount}
       isLoading={isLoading}
     />
   );

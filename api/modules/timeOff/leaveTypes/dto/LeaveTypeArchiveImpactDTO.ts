@@ -3,6 +3,8 @@ export interface LeaveTypeArchiveImpactDTO {
   people: LeaveTypeArchiveImpactPerson[];
   /** People it touches whom the reader may not see. */
   notShown: number;
+  /** Its policies still in force, by name: the archive is refused while there are any. */
+  activePolicies: string[];
 }
 
 export interface LeaveTypeArchiveImpactPerson {

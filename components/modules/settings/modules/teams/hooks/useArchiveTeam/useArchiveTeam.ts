@@ -12,12 +12,8 @@ export const useArchiveTeam = () => {
   const invalidate = useInvalidateTeamsQuery();
 
   return useMutation({
-    mutationFn: async ({ id, ...payload }: { id: string } & Partial<ArchiveTeamActionInput>) => {
-      const hasPayload = Object.keys(payload).length > 0;
-      const result = await archiveTeamAction(
-        id,
-        hasPayload ? (payload as ArchiveTeamActionInput) : undefined,
-      );
+    mutationFn: async ({ id, ...payload }: { id: string } & ArchiveTeamActionInput) => {
+      const result = await archiveTeamAction(id, payload);
       if (result.status === ActionStatus.ERROR) {
         throw new Error(result.errorMessage ?? t("errors.archive"));
       }

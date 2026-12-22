@@ -12,7 +12,7 @@ import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { Label } from "@/components/desact/label";
 import { Input } from "@/components/desact/input";
 import { UserPickerField, type PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
-import { ConfirmDialog } from "@/components/modules/lifecycle/shared/ConfirmDialog";
+import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { assigneeKindText } from "@/components/modules/lifecycle/i18n";
 import { firstNameOf } from "@/components/modules/tasks/components/TaskPieces";
 import type { ProcessDeleteImpact, ProcessType, Ref } from "@/models/lifecycle";
@@ -138,9 +138,14 @@ export function FinishProcessDialog({ open, openCount, onClose, onConfirm }: {
 }) {
   const t = useTranslations("lifecycle");
   return (
-    <ConfirmDialog open={open} title={t("process.finish.title")} confirmLabel={t("process.finish.confirm")} onCancelAction={onClose} onConfirmAction={onConfirm}>
-      <p>{openCount > 0 ? t("process.finish.body", { count: openCount }) : t("process.finish.bodyNothingOpen")}</p>
-    </ConfirmDialog>
+    <ConfirmActionModal
+      isOpen={open}
+      title={t("process.finish.title")}
+      description={openCount > 0 ? t("process.finish.body", { count: openCount }) : t("process.finish.bodyNothingOpen")}
+      confirmLabel={t("process.finish.confirm")}
+      onCancelAction={onClose}
+      onRunAction={onConfirm}
+    />
   );
 }
 
@@ -152,17 +157,16 @@ export function CancelProcessDialog({ open, onClose, onConfirm }: {
 }) {
   const t = useTranslations("lifecycle");
   return (
-    <ConfirmDialog
-      open={open}
+    <ConfirmActionModal
+      isOpen={open}
       title={t("process.cancel.title")}
+      description={t("process.cancel.body")}
       confirmLabel={t("process.menu.cancel")}
       cancelLabel={t("process.cancel.keep")}
       destructive
       onCancelAction={onClose}
-      onConfirmAction={onConfirm}
-    >
-      <p>{t("process.cancel.body")}</p>
-    </ConfirmDialog>
+      onRunAction={onConfirm}
+    />
   );
 }
 
@@ -178,16 +182,10 @@ export function DeleteProcessDialog({ open, impact, impactFailed, name, onClose,
   const t = useTranslations("lifecycle");
   const tCommon = useTranslations("common");
   return (
-    <ConfirmDialog
-      open={open}
+    <ConfirmActionModal
+      isOpen={open}
       title={t("process.delete.title")}
-      confirmLabel={tCommon("actions.delete")}
-      destructive
-      confirmDisabled={!impact && !impactFailed}
-      onCancelAction={onClose}
-      onConfirmAction={onConfirm}
-    >
-      {impact ? (
+      description={impact ? (
         <div className="flex flex-col gap-3">
           <div className="flex flex-col gap-1">
             <p className="text-label font-medium text-secondary">{t("process.delete.willGo")}</p>
@@ -209,7 +207,12 @@ export function DeleteProcessDialog({ open, impact, impactFailed, name, onClose,
       ) : (
         <p>{t("processDetail.impactLoading")}</p>
       )}
-    </ConfirmDialog>
+      confirmLabel={tCommon("actions.delete")}
+      destructive
+      confirmDisabled={!impact && !impactFailed}
+      onCancelAction={onClose}
+      onRunAction={onConfirm}
+    />
   );
 }
 
@@ -222,9 +225,14 @@ export function CopyLinkDialog({ open, name, onClose, onConfirm }: {
 }) {
   const t = useTranslations("lifecycle");
   return (
-    <ConfirmDialog open={open} title={t("process.copyLink.title", { name })} confirmLabel={t("process.link.copy")} onCancelAction={onClose} onConfirmAction={onConfirm}>
-      <p>{t("process.copyLink.body", { name })}</p>
-    </ConfirmDialog>
+    <ConfirmActionModal
+      isOpen={open}
+      title={t("process.copyLink.title", { name })}
+      description={t("process.copyLink.body", { name })}
+      confirmLabel={t("process.link.copy")}
+      onCancelAction={onClose}
+      onRunAction={onConfirm}
+    />
   );
 }
 

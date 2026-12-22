@@ -24,13 +24,15 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { createUserAction } from "@/components/modules/organization/components/AddPerson/actions/createUserAction";
 import { FieldError } from "@/components/desact/field-error";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
+import { SearchableSelect } from "@/components/ui/SearchableSelect";
+import { useReferenceOptions } from "@/components/hooks/useReferenceOptions/useReferenceOptions";
 
 type Props = {
   open: boolean;
   onCloseAction: () => void;
 };
 
-type Values = { firstName: string; lastName: string; email: string; hireDate: string };
+type Values = { firstName: string; lastName: string; email: string; hireDate: string; departmentId: string | null };
 
 type OrganizationT = ReturnType<typeof useTranslations<"organization">>;
 
@@ -40,6 +42,7 @@ const buildSchema = (t: OrganizationT) =>
     lastName: Yup.string().trim().required(t("addPerson.validation.lastName")),
     email: Yup.string().trim().email(t("addPerson.validation.email")),
     hireDate: Yup.string(),
+    departmentId: Yup.string().nullable(),
   });
 
 /**
@@ -52,9 +55,10 @@ export function AddPersonModal({ open, onCloseAction }: Props) {
   const tCommon = useTranslations("common");
   const validationSchema = React.useMemo(() => buildSchema(t), [t]);
   const [error, setError] = useState<string | null>(null);
+  const departments = useReferenceOptions("departments", open);
 
   const formik = useFormik<Values>({
-    initialValues: { firstName: "", lastName: "", email: "", hireDate: "" },
+    initialValues: { firstName: "", lastName: "", email: "", hireDate: "", departmentId: null },
     validationSchema,
     onSubmit: async (values, helpers) => {
       setError(null);
@@ -63,9 +67,11 @@ export function AddPersonModal({ open, onCloseAction }: Props) {
         lastName: values.lastName.trim(),
         email: values.email.trim() || null,
         hireDate: values.hireDate || null,
+        departmentId: values.departmentId,
       });
       if (res.status !== ActionStatus.SUCCESS || !res.data) {
         if (res.fieldErrors?.email) helpers.setFieldError("email", res.fieldErrors.email);
+        else if (res.fieldErrors?.departmentId) helpers.setFieldError("departmentId", res.fieldErrors.departmentId);
         else setError(res.errorMessage ?? null);
         return;
       }
@@ -170,6 +176,19 @@ export function AddPersonModal({ open, onCloseAction }: Props) {
               disabled={busy}
               ariaLabel={t("addPerson.hireDate")}
             />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="person-department">{t("addPerson.department")}</Label>
+            <SearchableSelect
+              id="person-department"
+              options={departments.options.map((o) => ({ value: o.id, label: o.label }))}
+              value={formik.values.departmentId}
+              onChange={(v) => formik.setFieldValue("departmentId", v)}
+              placeholder={departments.isLoading ? tCommon("states.loading") : tCommon("values.notSet")}
+              disabled={busy || departments.isLoading}
+            />
+            {formik.errors.departmentId && <FieldError>{formik.errors.departmentId}</FieldError>}
           </div>
 
           <FormError message={error} />

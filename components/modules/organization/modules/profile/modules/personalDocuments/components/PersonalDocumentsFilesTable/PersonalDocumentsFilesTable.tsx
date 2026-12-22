@@ -59,6 +59,8 @@ type PersonalDocumentsFilesTableProps = {
   onToggleStar: (document: DocumentDTO) => Promise<void> | void;
   /** Handlers take the whole document — the confirm dialogs need its name, not just an id. */
   onDelete?: (document: DocumentDTO) => void;
+  /** Whether this file is the reader's to delete; every one is when absent. */
+  canDelete?: (document: DocumentDTO) => boolean;
   onMove?: (document: DocumentDTO) => void;
   onRename?: (document: DocumentDTO) => void;
   onPreview?: (document: DocumentDTO) => void;
@@ -168,6 +170,7 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
   onSortChange,
   onToggleStar,
   onDelete,
+  canDelete = () => true,
   onMove,
   onRename,
   onPreview,
@@ -416,7 +419,7 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
               (onRequestNew && (document.expiryState === "EXPIRING" || document.expiryState === "EXPIRED")) ||
               onMove ||
               onChangeVisibility ||
-              onDelete ? (
+              (onDelete && canDelete(document)) ? (
               // ⋯ on hover too, like Download and Star; on touch, and while its menu is open, it stays.
               <span className="inline-flex opacity-0 group-hover/row:opacity-100 focus-within:opacity-100 has-[[data-state=open]]:opacity-100 touch:opacity-100">
               <RowActionsMenu label={t("documents.table.actions")} className="min-w-[230px]" stopPropagation>
@@ -476,7 +479,7 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
                     </DropdownMenuSubContent>
                   </DropdownMenuSub>
                 ) : null}
-                {onDelete ? (
+                {onDelete && canDelete(document) ? (
                   <RowActionDestructive icon={<Icon icon={Delete02Icon} size="sm" />} onClick={() => onDelete(document)}>
                     {t("documents.table.moveToTrash")}
                   </RowActionDestructive>

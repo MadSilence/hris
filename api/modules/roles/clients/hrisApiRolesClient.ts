@@ -1,6 +1,6 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import { RoleDTO } from "@/api/modules/roles/dto/RoleDTO";
-import { RoleDeleteImpactDTO } from "@/api/modules/roles/dto/RoleDeleteImpactDTO";
+import { RoleDeleteImpactDTO, RoleRestoreImpactDTO } from "@/api/modules/roles/dto/RoleDeleteImpactDTO";
 import { RoleAccessPreviewDTO } from "@/api/modules/roles/dto/RoleAccessPreviewDTO";
 import { CreateRoleRequest } from "@/api/modules/roles/dto/CreateRoleRequest";
 import { CreateResponse, UpdateResponse } from "@/api/models/misc";
@@ -20,7 +20,7 @@ import {
 class HrisApiRolesClient {
   private readonly BASE_PATH: string = '/roles';
 
-  public async getRoles(includeArchived = false): Promise<RoleDTO[]> {
+  public async getRoles(includeArchived: boolean): Promise<RoleDTO[]> {
     const suffix = includeArchived ? "?includeArchived=true" : "";
     return hrisApiClient.get<RoleDTO[]>(`${this.BASE_PATH}${suffix}`);
   }
@@ -34,6 +34,10 @@ class HrisApiRolesClient {
 
   public async getRoleDeleteImpact(roleId: string): Promise<RoleDeleteImpactDTO> {
     return hrisApiClient.get<RoleDeleteImpactDTO>(`${this.BASE_PATH}/${roleId}/delete-impact`);
+  }
+
+  public async getRoleRestoreImpact(roleId: string): Promise<RoleRestoreImpactDTO> {
+    return hrisApiClient.get<RoleRestoreImpactDTO>(`${this.BASE_PATH}/${roleId}/restore-impact`);
   }
 
   public async archiveRole(id: string) {

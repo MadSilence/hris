@@ -18,15 +18,15 @@ import { DataTable, stickyColumn, TruncatedText } from "@/components/ui/DataTabl
 import { fittedFrame, useFittedTable,  } from "@/components/ui/FittedColumns";
 import { LEGAL_ENTITY_COLUMNS } from "./columns";
 import { ListToolbar } from "@/components/ui/ListToolbar";
+import { useRestoreAsking } from "@/components/modules/archive";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
 import { RowAction, RowActionsMenu } from "@/components/ui/RowActionsMenu";
-import { showActionError, showError } from "@/lib/errors/errorToast";
+import { showError } from "@/lib/errors/errorToast";
 import {
   useArchiveLegalEntityAction,
   useRestoreLegalEntityAction,
 } from "@/components/modules/settings/modules/legalEntity/hooks/useArchiveLegalEntityAction";
-import type { AssignedUsersStrategy } from "@/components/modules/settings/modules/legalEntity/actions/archiveLegalEntityAction";
 import { ArchiveLegalEntityModal } from "@/components/modules/settings/modules/legalEntity/components/modals/ArchiveLegalEntityModal";
 import {
   LegalEntitySettingsSkeleton
@@ -97,10 +97,10 @@ export const LegalEntityComponent: React.FC<Props> = ({
     createLegalEntityAction.mutate(payload);
   };
 
-  const handleArchive = (strategy: AssignedUsersStrategy) => {
+  const handleArchive = () => {
     if (!archiving) return;
     archiveAction.mutate(
-      { id: archiving.id, assignedUsersStrategy: strategy },
+      { id: archiving.id },
       {
         onSuccess: (result) => {
           if (result.status !== ActionStatus.ERROR) setArchiving(null);
@@ -109,13 +109,10 @@ export const LegalEntityComponent: React.FC<Props> = ({
     );
   };
 
-  const handleRestore = (entity: LegalEntity) => {
-    restoreAction.mutate(entity.id, {
-      onSuccess: (result) => {
-        if (result.status === ActionStatus.ERROR) showActionError(result);
-      },
-    });
-  };
+  const restoreFlow = useRestoreAsking({
+    resource: "legal-entities",
+    restore: (id) => restoreAction.mutateAsync(id),
+  });
 
   const handleExport = async ({ format }: ExportDataFormValues) => {
     try {
@@ -257,8 +254,8 @@ export const LegalEntityComponent: React.FC<Props> = ({
                         {e.archived ? (
                           <RowAction
                             icon={<Icon icon={ArchiveArrowUpIcon} size="sm" />}
-                            onClick={() => handleRestore(e)}
-                            disabled={restoreAction.isPending}
+                            onClick={() => void restoreFlow.start(e)}
+                            disabled={restoreFlow.isPending}
                           >
                             {tPlaces("unarchive")}
                           </RowAction>
@@ -296,6 +293,8 @@ export const LegalEntityComponent: React.FC<Props> = ({
           createLegalEntityAction.reset();
         }}
       />
+
+      {restoreFlow.dialog}
 
       {archiving && (
         <ArchiveLegalEntityModal

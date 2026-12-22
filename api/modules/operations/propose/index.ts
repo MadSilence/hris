@@ -4,6 +4,7 @@ export { draftAutomation } from "./draftAutomation";
 export { draftForm, formDraftOf, type FormDraftCard } from "./draftForm";
 export { draftTemplate, templateDraftOf, type TemplateDraftCard } from "./draftTemplate";
 export { proposeAssignment } from "./proposeAssignment";
+export { proposeRoleChange } from "./proposeRoleChange";
 export { proposeAttendanceEntry } from "./proposeAttendanceEntry";
 export { proposeProfileUpdate } from "./proposeProfileUpdate";
 export { proposeReport } from "./proposeReport";

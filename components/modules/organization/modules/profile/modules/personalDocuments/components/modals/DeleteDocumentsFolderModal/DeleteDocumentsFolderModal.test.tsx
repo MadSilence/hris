@@ -45,6 +45,14 @@ describe("DeleteDocumentsFolderModal", () => {
     expect(screen.queryByRole("radio")).not.toBeInTheDocument();
   });
 
+  it("does not call a folder empty when it could not be checked, and offers both ways", () => {
+    renderModal({ isImpactError: true });
+
+    expect(screen.queryByText(/is empty/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/could not be checked/i)).toBeInTheDocument();
+    expect(screen.getAllByRole("radio")).toHaveLength(2);
+  });
+
   it("names what is inside and offers the choice", () => {
     // A non-empty folder asks for a strategy, with the counts the server reported when the dialog opened.
     renderModal({

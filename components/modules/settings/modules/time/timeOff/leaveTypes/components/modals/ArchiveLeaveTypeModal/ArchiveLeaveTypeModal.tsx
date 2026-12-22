@@ -12,32 +12,49 @@ type Props = {
   /** The leave type to archive; null keeps the dialog closed. */
   leaveType: { id: string; name: string } | null;
   isLoading: boolean;
+  /** A refusal of the archive, shown inside the dialog, which stays open. */
+  errorMessage?: string | null;
   onConfirmAction: () => void | Promise<unknown>;
   onCancelAction: () => void;
 };
 
-/** Archive a leave type, after naming whose waiting requests it cancels and whose approved time off stays. */
-export const ArchiveLeaveTypeModal: FC<Props> = ({ leaveType, isLoading, onConfirmAction, onCancelAction }) => {
+/** Archive a leave type, after naming whose waiting requests it cancels and whose approved time off
+ * stays. While it has active policies there is nothing to confirm: they are named, and archived first. */
+export const ArchiveLeaveTypeModal: FC<Props> = ({ leaveType, isLoading, errorMessage, onConfirmAction, onCancelAction }) => {
   const t = useTranslations("timeOff");
   const tCommon = useTranslations("common");
+  const impact = useLeaveTypeArchiveImpact(leaveType?.id ?? null);
+  const activePolicies = impact.data?.activePolicies ?? [];
+  const isBlocked = activePolicies.length > 0;
   return (
     <ConfirmActionModal
       isOpen={leaveType !== null}
       title={t("leaveTypes.archive.title", { name: leaveType?.name ?? "" })}
-      description={t("leaveTypes.archive.description")}
+      description={isBlocked ? t("leaveTypes.archive.blocked", { count: activePolicies.length }) : t("leaveTypes.archive.description")}
       confirmLabel={tCommon("actions.archive")}
       isLoading={isLoading}
+      confirmDisabled={impact.isLoading}
+      confirmHidden={isBlocked}
+      errorMessage={errorMessage}
       onConfirmAction={onConfirmAction}
       onCancelAction={onCancelAction}
     >
-      {leaveType ? <Touched leaveTypeId={leaveType.id} /> : null}
+      {isBlocked ? (
+        <ul className="m-0 max-h-60 list-disc space-y-1 overflow-y-auto pl-5 text-body text-primary">
+          {activePolicies.map((name) => (
+            <li key={name}>{name}</li>
+          ))}
+        </ul>
+      ) : (
+        <Touched impact={impact} />
+      )}
     </ConfirmActionModal>
   );
 };
 
-const Touched: FC<{ leaveTypeId: string }> = ({ leaveTypeId }) => {
+const Touched: FC<{ impact: ReturnType<typeof useLeaveTypeArchiveImpact> }> = ({ impact }) => {
   const t = useTranslations("timeOff");
-  const { data, isLoading, error, refetch } = useLeaveTypeArchiveImpact(leaveTypeId);
+  const { data, isLoading, error, refetch } = impact;
 
   if (isLoading) return <Skeleton className="h-24 w-full" />;
   if (error || !data) {

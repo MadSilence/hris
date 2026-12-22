@@ -109,12 +109,6 @@ export class HrisApiTimeOffPoliciesClient {
     );
   }
 
-  public async archive(id: string): Promise<UpdateResponse> {
-    return hrisApiClient.post<UpdateResponse>(
-      `${this.BASE_PATH}/${id}/archive`
-    );
-  }
-
   /** The inverse of {@link archive}. Brings the policy back as a DRAFT, never straight to ACTIVE. */
   public async unarchive(id: string): Promise<UpdateResponse> {
     return hrisApiClient.post<UpdateResponse>(

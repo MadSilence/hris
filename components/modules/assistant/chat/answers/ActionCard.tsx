@@ -23,6 +23,7 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { cn } from "@/lib/cn";
 import { reportDraftHref } from "@/lib/reportDraftHandoff";
 import { applyProposalAction, dismissProposalAction } from "../../actions";
+import { withStepUpAction } from "@/components/modules/mfa/stepUp";
 import type { AnswerBlock, ChangeVerb } from "../../model/types";
 import { AnswerCard } from "./AnswerCard";
 import { formatTime } from "@/lib/date";
@@ -89,9 +90,11 @@ export const ActionCard: React.FC<{
       return;
     }
     setBusy(true);
+    const proposalId = block.proposalId;
     const result = dismiss
-      ? await dismissProposalAction(block.proposalId)
-      : await applyProposalAction(block.proposalId, block.edit?.kind === "comment" ? { comment } : {});
+      ? await dismissProposalAction(proposalId)
+      // A change that asks "confirm it is you" on its own screen asks it here too, then applies once more.
+      : await withStepUpAction(() => applyProposalAction(proposalId, block.edit?.kind === "comment" ? { comment } : {}));
     setBusy(false);
     if (result.status !== ActionStatus.SUCCESS) {
       onChange({ ...block, state: "failed", failure: result.errorMessage ?? undefined });

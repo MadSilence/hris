@@ -3,7 +3,7 @@
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { NewEntity } from "@/models/misc";
 import { hrisApiRolesService } from "@/api/modules/roles/services/hrisRolesService/hrisApiRolesService";
-import { toActionError } from "@/lib/errors/withActionError";
+import { type ActionResult, toActionError } from "@/lib/errors/withActionError";
 
 export const createRoleAction = async (
   submission: CreateRoleActionInput
@@ -28,8 +28,4 @@ export type CreateRoleActionInput = {
   description?: string;
 };
 
-export type CreateRoleActionOutput = {
-  status: ActionStatus;
-  data?: NewEntity;
-  errorMessage?: string;
-};
+export type CreateRoleActionOutput = ActionResult<NewEntity>;

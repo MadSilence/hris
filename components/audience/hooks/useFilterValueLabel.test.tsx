@@ -3,8 +3,8 @@ import { useFilterValueLabel } from "./useFilterValueLabel";
 import type { AudienceField } from "@/components/audience/fieldCatalog";
 import { partialMock } from "@/test/types";
 
-type Options = { options: { id: string; label: string }[]; isLoading: boolean; hasOptions: boolean };
-let optionsState: Options = { options: [], isLoading: false, hasOptions: false };
+type Options = { known: { id: string; label: string }[]; isLoading: boolean; hasOptions: boolean };
+let optionsState: Options = { known: [], isLoading: false, hasOptions: false };
 
 jest.mock("@/components/audience/hooks/useAudienceFieldOptions", () => ({
   useAudienceFieldOptions: () => optionsState,
@@ -16,14 +16,14 @@ const filter = { field: "sys:department", op: "in" as const, values: ["6cecf04d-
 
 describe("useFilterValueLabel", () => {
   it("never shows an id while the names are loading", () => {
-    optionsState = { options: [], isLoading: true, hasOptions: false };
+    optionsState = { known: [], isLoading: true, hasOptions: false };
     const { result } = renderHook(() => useFilterValueLabel(department, null, filter));
     expect(result.current).toBe("…");
   });
 
   it("shows the name once it has loaded", () => {
     optionsState = {
-      options: [{ id: "6cecf04d-a92c-49ee-b63e-c1b20784cb4d", label: "Engineering" }],
+      known: [{ id: "6cecf04d-a92c-49ee-b63e-c1b20784cb4d", label: "Engineering" }],
       isLoading: false,
       hasOptions: true,
     };

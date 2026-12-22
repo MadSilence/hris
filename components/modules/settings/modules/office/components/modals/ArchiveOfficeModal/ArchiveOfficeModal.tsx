@@ -4,9 +4,7 @@ import { useTranslations } from "next-intl";
 import React from "react";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { Office } from "@/models/office";
-import type { AssignedUsersStrategy } from "@/components/modules/settings/modules/office/actions/archiveOfficeAction";
-import { AssignmentRulesNotice } from "@/components/modules/settings/shared/AssignmentRulesNotice";
-import { useDetachedPeopleImpact } from "@/components/modules/settings/shared/DetachedPeopleNotice";
+import { ArchiveConsequencesNotice, useArchiveImpact } from "@/components/modules/archive";
 
 type Props = {
   isOpen: boolean;
@@ -14,7 +12,7 @@ type Props = {
   /** A refusal of the archive, shown inside the dialog, which stays open. */
   errorMessage?: string | null;
   office: Office;
-  onConfirmAction: (strategy: AssignedUsersStrategy) => void;
+  onConfirmAction: () => void;
   onRequestCloseAction: () => void;
 };
 
@@ -30,8 +28,7 @@ export const ArchiveOfficeModal: React.FC<Props> = ({
   const tPlaces = useTranslations("structure.places");
   const tCommon = useTranslations("common");
   const count = office?.assignedUsersCount ?? 0;
-  // Archiving pauses the flows acting on the office, as deleting does; the delete's impact names them.
-  const impact = useDetachedPeopleImpact("offices", office?.id ?? null, isOpen);
+  const impact = useArchiveImpact("offices", office?.id ?? null, isOpen);
 
   return (
     <ConfirmActionModal
@@ -40,8 +37,9 @@ export const ArchiveOfficeModal: React.FC<Props> = ({
       description={t("archive.description")}
       confirmLabel={tCommon("actions.archive")}
       isLoading={isLoading}
+      confirmDisabled={impact.isLoading}
       errorMessage={errorMessage}
-      onConfirmAction={() => onConfirmAction("KEEP")}
+      onConfirmAction={onConfirmAction}
       onCancelAction={onRequestCloseAction}
     >
       {count > 0 && (
@@ -49,7 +47,12 @@ export const ArchiveOfficeModal: React.FC<Props> = ({
           {t("archive.assignedNote", { count })}
         </p>
       )}
-      <AssignmentRulesNotice automations={impact.data?.automations} className="m-0 text-body text-tertiary" />
+      <ArchiveConsequencesNotice
+        automations={impact.data?.automations}
+        planned={impact.data?.planned}
+        isLoading={impact.isLoading}
+        isError={impact.isError}
+      />
     </ConfirmActionModal>
   );
 };

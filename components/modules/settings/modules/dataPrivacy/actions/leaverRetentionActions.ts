@@ -3,7 +3,7 @@
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 import { hrisLeaverRetentionService } from "@/api/modules/leaverRetention/services";
-import type { DeleteLeaversResult, RetentionSettings } from "@/models/leaverRetention";
+import type { EraseLeaversResult, RetentionSettings } from "@/models/leaverRetention";
 
 export async function setRetentionYearsAction(years: number): Promise<ActionResult<RetentionSettings>> {
   try {
@@ -21,11 +21,11 @@ export async function keepOneMoreYearAction(userId: string): Promise<ActionResul
   }
 }
 
-/** Deletes each ticked person on their own: one refused leaves the others deleted. */
-export async function deleteLeaversAction(userIds: string[]): Promise<ActionResult<DeleteLeaversResult>> {
+/** Erases each ticked person on their own: one refused leaves the others erased. */
+export async function eraseLeaversAction(userIds: string[]): Promise<ActionResult<EraseLeaversResult>> {
   try {
-    return { status: ActionStatus.SUCCESS, data: await hrisLeaverRetentionService.delete(userIds) };
+    return { status: ActionStatus.SUCCESS, data: await hrisLeaverRetentionService.erase(userIds) };
   } catch (error) {
-    return toActionError(error, "deleteLeaversAction");
+    return toActionError(error, "eraseLeaversAction");
   }
 }

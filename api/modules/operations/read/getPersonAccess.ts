@@ -1,0 +1,30 @@
+import { hrisApiRolesService } from "@/api/modules/roles/services/hrisRolesService/hrisApiRolesService";
+import { hrisUserRolesService } from "@/api/modules/roles/services/hrisUserRolesService/hrisUserRolesService";
+import type { Operation } from "../operation";
+
+type Args = { personId: string };
+
+/** What one person may see and do: their roles, and what those roles grant together. */
+export const getPersonAccess: Operation<Args> = {
+  name: "get_person_access",
+  description:
+    "Reads what a person may see and do: the roles they hold and what those roles grant together — each area and action with over whom, and each field they may view or edit. For whoever may manage people's roles.",
+  kind: "read",
+  doors: ["panel", "mcp"],
+  inputSchema: {
+    type: "object",
+    properties: { personId: { type: "string", format: "uuid" } },
+    required: ["personId"],
+    additionalProperties: false,
+  },
+  handler: async ({ personId }) => {
+    const roles = await hrisUserRolesService.getUserRoles(personId);
+    const preview = await hrisApiRolesService.previewRoleAccess(roles.map((r) => r.id));
+    return {
+      roles: roles.map((r) => ({ id: r.id, name: r.name })),
+      systemOwner: preview.systemOwner,
+      may: preview.permissions.map((p) => ({ area: p.label, action: p.action, over: p.scopes })),
+      fields: preview.fields.map((f) => ({ field: f.label, action: f.action, over: f.scopes })),
+    };
+  },
+};

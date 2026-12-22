@@ -1,3 +1,5 @@
+import type { UnitRestoreConsequences } from "@/models/archive";
+
 /** One archived sub-unit of the department about to be restored, as `GET /departments/{id}/restore-impact` lists it. */
 export interface ArchivedDepartmentUnitDTO {
   id: string;
@@ -11,6 +13,6 @@ export interface ArchivedDepartmentUnitDTO {
 }
 
 /** In tree order — parents before their children. */
-export interface DepartmentRestoreImpactDTO {
+export interface DepartmentRestoreImpactDTO extends UnitRestoreConsequences {
   archivedUnits: ArchivedDepartmentUnitDTO[];
 }

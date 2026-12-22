@@ -13,6 +13,7 @@ import { NotFoundError } from "@/components/clients/exceptions";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { useAppFrame } from "@/components/layout/AppFrame";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { useRestoreAsking } from "@/components/modules/archive";
 import { createFormAction, unarchiveFormAction, updateFormAction } from "@/components/modules/forms/actions";
 import { formsQueryKeys, useForm, useProfileFields } from "@/components/modules/forms/hooks";
 import { announceNewForm, formTint, PICK_FOR, takeFormDraft } from "@/components/modules/forms/shared";
@@ -137,17 +138,17 @@ export function FormEditorContainer({ formId: initialId }: { formId: string | nu
     setArchived(form.data.archivedAt !== null);
   }, [draft, form.data]);
 
-  const unarchive = async () => {
-    if (!idRef.current) return;
-    const res = await unarchiveFormAction(idRef.current);
-    if (res.status !== ActionStatus.SUCCESS) {
-      showActionError(res);
-      return;
-    }
-    setArchived(false);
-    void queryClient.invalidateQueries({ queryKey: formsQueryKeys.root });
-    toast.success(tForms("page.archive.unarchived"));
-  };
+  const restoreFlow = useRestoreAsking({
+    resource: "forms",
+    restore: async (id) => {
+      const res = await unarchiveFormAction(id);
+      if (res.status !== ActionStatus.SUCCESS) return res;
+      setArchived(false);
+      void queryClient.invalidateQueries({ queryKey: formsQueryKeys.root });
+      toast.success(tForms("page.archive.unarchived"));
+      return res;
+    },
+  });
 
   /**
    * Sends what is on screen and not yet on the server; true once the server holds it. One at a time: a save asked for
@@ -329,7 +330,9 @@ export function FormEditorContainer({ formId: initialId }: { formId: string | nu
         category={draft.category}
         archived={archived}
         onCategory={(category) => patch({ category })}
-        onUnarchive={() => void unarchive()}
+        onUnarchive={() => {
+          if (idRef.current) void restoreFlow.start({ id: idRef.current, name: draft.name });
+        }}
         saveState={saveState}
         canEdit={canEdit}
         busy={leaving}
@@ -402,6 +405,7 @@ export function FormEditorContainer({ formId: initialId }: { formId: string | nu
         {canEdit && questions.length > 0 && !full &&
           (adding ? <TypeGrid first={false} onPick={add} onClose={() => setAdding(false)} /> : <AddQuestionButton onClick={() => setAdding(true)} />)}
       </TintedPage>
+      {restoreFlow.dialog}
       {formId && (
         <SendFormDialog
           open={sendOpen}

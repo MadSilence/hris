@@ -14,6 +14,7 @@ import {
 } from "@/components/desact/alert-dialog";
 import { Office } from "@/models/office";
 import type { DetachedPeopleImpact } from "@/models/user/DetachedPeopleImpact";
+import { FormError } from "@/components/feedback/FormError";
 import { DetachedPeopleNotice } from "@/components/modules/settings/shared/DetachedPeopleNotice";
 import { AssignmentRulesNotice } from "@/components/modules/settings/shared/AssignmentRulesNotice";
 
@@ -23,10 +24,12 @@ type DeleteOfficeModalProps = {
   onConfirmAction: () => void;
   onRequestCloseAction: () => void;
   office: Office;
-  /** Who deleting detaches. Without it the dialog falls back to the count the office row carries. */
+  /** Who deleting detaches. */
   impact?: DetachedPeopleImpact;
   impactLoading?: boolean;
   impactError?: boolean;
+  /** A refusal of the delete, shown inside the dialog, which stays open. */
+  errorMessage?: string | null;
 };
 
 export const DeleteOfficeModal: React.FC<DeleteOfficeModalProps> = ({
@@ -38,10 +41,10 @@ export const DeleteOfficeModal: React.FC<DeleteOfficeModalProps> = ({
   impact,
   impactLoading,
   impactError,
+  errorMessage,
 }) => {
   const t = useTranslations("structure.offices");
   const tCommon = useTranslations("common");
-  const asked = impact !== undefined || impactLoading || impactError;
   return (
     <AlertDialog open={isOpen} onOpenChange={(open) => !open && !isLoading && onRequestCloseAction()}>
       <AlertDialogContent>
@@ -50,17 +53,12 @@ export const DeleteOfficeModal: React.FC<DeleteOfficeModalProps> = ({
             {t("delete.title", { name: office?.name ?? "" })}
           </AlertDialogTitle>
           <AlertDialogDescription>
-            {asked
-              ? t("delete.body")
-              : office?.assignedUsersCount
-                ? t("delete.bodyWithCount", { count: office.assignedUsersCount })
-                : t("delete.bodyAnyone")}
+            {t("delete.body")}
           </AlertDialogDescription>
-          {asked ? (
-            <DetachedPeopleNotice impact={impact} isLoading={impactLoading} isError={impactError} kind="office" />
-          ) : null}
-          <AssignmentRulesNotice count={impact?.assignmentRuleCount} automations={impact?.automations} />
+          <DetachedPeopleNotice impact={impact} isLoading={impactLoading} isError={impactError} kind="office" />
+          <AssignmentRulesNotice count={impact?.assignmentRuleCount} automations={impact?.automations} isError={impactError} />
         </AlertDialogHeader>
+        <FormError message={errorMessage} />
         <AlertDialogFooter>
           {/* No onClick on Cancel: AlertDialogCancel already closes the dialog, which fires
               onOpenChange — a handler here would call onRequestCloseAction twice. */}

@@ -202,6 +202,7 @@ function DeleteCategoryDialog({ category, others, onCloseAction }: {
     queryKey: ["DOCUMENT_CATEGORY_DELETE_IMPACT", category?.id],
     enabled: open,
     staleTime: 0,
+    retry: 1,
     queryFn: () => internalApiClient.get<DocumentCategoryDeleteImpactDTO>(`/documents/categories/${category?.id}/delete-impact`),
   });
 

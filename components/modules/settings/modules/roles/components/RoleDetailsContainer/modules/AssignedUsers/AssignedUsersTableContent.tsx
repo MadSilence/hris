@@ -73,35 +73,35 @@ export default function AssignedUsersTableContent({
 
           {!isLoading &&
             hasData &&
-            rows.map((u) => {
+            rows.map((person) => {
               const fullName =
-                displayName(u) || u.email || t("roles.assigned.unnamed");
+                displayName(person) || person.email || t("roles.assigned.unnamed");
 
               return (
-                <TableRow key={u.id} className="group border-divider hover:bg-subtle [&_td]:py-2">
+                <TableRow key={person.id} className="group border-divider hover:bg-subtle [&_td]:py-2">
                   <TableCell className="py-2 pl-4">
                     <UserChip
-                      id={u.id}
+                      id={person.id}
                       name={fullName}
-                      avatarUrl={u.avatarUrl}
-                      firstName={u.firstName}
-                      lastName={u.lastName}
-                      email={u.email}
+                      avatarUrl={person.avatarUrl}
+                      firstName={person.firstName}
+                      lastName={person.lastName}
+                      email={person.email}
                     />
                   </TableCell>
 
-                  <TableCell className="text-tertiary">{u.jobName}</TableCell>
+                  <TableCell className="text-tertiary">{person.jobName}</TableCell>
 
                   <TableCell>
-                    <UserStatusBadge status={u.status}/>
+                    <UserStatusBadge status={person.status}/>
                   </TableCell>
 
-                  <TableCell className="text-tertiary">{formatDate(u.assignedAt, formatDisplayDate)}</TableCell>
+                  <TableCell className="text-tertiary">{formatDate(person.assignedAt, formatDisplayDate)}</TableCell>
 
                   <TableCell className="text-tertiary">
                     {/* i18n-exempt: the backend's marker for an assignment nobody made by hand */}
-                    {u.assignedByName && u.assignedByName !== "System" ? (
-                      <UserChip name={u.assignedByName}/>
+                    {person.assignedByName && person.assignedByName !== "System" ? (
+                      <UserChip name={person.assignedByName}/>
                     ) : (
                       t("roles.assigned.system")
                     )}
@@ -125,7 +125,7 @@ export default function AssignedUsersTableContent({
                       ) : (
                         <RemoveAssignedUserDialog
                           userLabel={fullName}
-                          removingOwnOwnerRole={isSystemOwnerRole && u.id === currentUserId}
+                          removingOwnOwnerRole={isSystemOwnerRole && person.id === currentUserId}
                           trigger={
                             <Button type="button"
                               variant="ghost"
@@ -137,7 +137,7 @@ export default function AssignedUsersTableContent({
                               <Icon icon={Cancel01Icon} size="sm" />
                             </Button>
                           }
-                          onConfirm={() => onRemoveUser(u.id)}
+                          onConfirm={() => onRemoveUser(person.id)}
                         />
                       )}
                     </PermissionGate>

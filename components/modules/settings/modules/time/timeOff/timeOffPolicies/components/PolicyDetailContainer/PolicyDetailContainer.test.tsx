@@ -73,8 +73,11 @@ jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/ho
   usePlanTimeOffPolicyChange: () => ({ isPending: false, mutateAsync: mockPlan }),
   useRemoveTimeOffPolicyPlannedChange: () => ({ isPending: false, mutateAsync: mockRemovePlan }),
 }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useArchiveTimeOffPolicy", () => ({
-  useArchiveTimeOffPolicy: () => ({ isPending: false }),
+jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useHoldPolicyArchive", () => ({
+  useHoldPolicyArchive: () => ({ isPending: false, errorMessage: null }),
+}));
+jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicyArchiveImpact", () => ({
+  useTimeOffPolicyArchiveImpact: () => ({ data: undefined, isLoading: false, error: null, refetch: jest.fn() }),
 }));
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useDeleteTimeOffPolicy", () => ({
   useDeleteTimeOffPolicy: () => ({ isPending: false }),

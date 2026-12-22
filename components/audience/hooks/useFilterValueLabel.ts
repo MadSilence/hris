@@ -19,7 +19,7 @@ export const useFilterValueLabel = (field: AudienceField | null, dto: FieldDTO |
   const tCommon = useTranslations("common");
   const formatDate = useDateFormatter();
   const source = field?.valueSource ?? "freeText";
-  const { options, isLoading } = useAudienceFieldOptions(source === "boolean" ? "freeText" : source, dto?.options ?? null, dto?.type ?? null);
+  const { known, isLoading } = useAudienceFieldOptions(source === "boolean" ? "freeText" : source, dto?.options ?? null, dto?.type ?? null);
   const person = useUser(source === "people" ? (filter.value ?? "") : "");
 
   const label = (v: string): string => {
@@ -31,7 +31,7 @@ export const useFilterValueLabel = (field: AudienceField | null, dto: FieldDTO |
       return d ? displayName(d) : "";
     }
     // While the names load, show a placeholder rather than an id.
-    return options.find((o) => o.id === v)?.label ?? (isLoading ? "…" : v);
+    return known.find((o) => o.id === v)?.label ?? (isLoading ? "…" : v);
   };
 
   if (isMulti(filter.op)) return (filter.values ?? []).map(label).join(", ");

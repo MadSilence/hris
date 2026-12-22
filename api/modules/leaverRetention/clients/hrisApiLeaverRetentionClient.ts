@@ -1,5 +1,5 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
-import type { DeleteLeaversResult, DueList, RetentionSettings } from "@/models/leaverRetention";
+import type { EraseLeaversResult, DueList, RetentionSettings } from "@/models/leaverRetention";
 
 export class HrisApiLeaverRetentionClient {
   private readonly BASE_PATH = "/leaver-retention";
@@ -20,8 +20,8 @@ export class HrisApiLeaverRetentionClient {
     await hrisApiClient.post<void>(`${this.BASE_PATH}/due/${userId}/keep`);
   }
 
-  public async delete(userIds: string[]): Promise<DeleteLeaversResult> {
-    return hrisApiClient.post<DeleteLeaversResult>(`${this.BASE_PATH}/due/delete`, { userIds });
+  public async erase(userIds: string[]): Promise<EraseLeaversResult> {
+    return hrisApiClient.post<EraseLeaversResult>(`${this.BASE_PATH}/due/erase`, { userIds });
   }
 }
 

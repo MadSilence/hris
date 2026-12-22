@@ -17,7 +17,7 @@ import { SearchBox } from "@/components/ui/SearchBox";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { freeCopyName } from "@/lib/copyName";
 import { FORM_CATEGORIES, type FormCategory, type FormSummary } from "@/models/forms";
-import { showActionError } from "@/lib/errors/errorToast";
+import { ArchiveConsequencesNotice, useArchiveImpact, useRestoreAsking } from "@/components/modules/archive";
 import { archiveFormAction, deleteFormAction, duplicateFormAction, unarchiveFormAction } from "../actions";
 import { useArchivedForms, useForms, useInvalidateForms } from "../hooks";
 import { SendFormDialog } from "../send";
@@ -70,15 +70,24 @@ export function FormsPageContainer() {
   const allNames = useMemo(() => [...(active.data ?? []), ...(archive.data ?? [])].map((x) => x.name), [active.data, archive.data]);
   const copyName = (f: FormSummary) => freeCopyName(t("page.copyName", { name: f.name }), allNames);
 
-  const unarchive = async (form: FormSummary) => {
-    const res = await unarchiveFormAction(form.id);
-    if (res.status !== ActionStatus.SUCCESS) {
-      showActionError(res);
-      return;
-    }
-    await invalidate();
-    toast.success(t("page.archive.unarchived"));
-  };
+  const restoreFlow = useRestoreAsking({
+    resource: "forms",
+    restore: async (id) => {
+      const res = await unarchiveFormAction(id);
+      if (res.status !== ActionStatus.SUCCESS) return res;
+      await invalidate();
+      toast.success(t("page.archive.unarchived"));
+      return res;
+    },
+  });
+  const impact = useArchiveImpact("forms", confirm?.form.id ?? null, confirm !== null && confirm.kind !== "duplicate");
+  const consequences = (
+    <ArchiveConsequencesNotice
+      automations={impact.data?.automations}
+      isLoading={impact.isLoading}
+      isError={impact.isError}
+    />
+  );
 
   const closeConfirm = () => {
     setConfirm(null);
@@ -133,7 +142,7 @@ export function FormsPageContainer() {
       onSend={() => setSending(f)}
       onDuplicate={() => setConfirm({ kind: "duplicate", form: f })}
       onArchive={() => setConfirm({ kind: "archive", form: f })}
-      onUnarchive={() => void unarchive(f)}
+      onUnarchive={() => void restoreFlow.start(f)}
       onDelete={() => setConfirm({ kind: "delete", form: f })}
     />
   );
@@ -165,8 +174,16 @@ export function FormsPageContainer() {
           ))}
         </div>
       ) : nothingFound ? (
-        query.trim() || showArchived || category ? (
+        query.trim() ? (
           <NoResults title={t("page.noResults.title", { query: query.trim() })} hint={t("page.noResults.description")} />
+        ) : category ? (
+          <NoResults
+            scene="no-match-s"
+            title={t(showArchived ? "page.noResults.categoryArchived" : "page.noResults.category", { category: t(`category.${category}`) })}
+            hint=""
+          />
+        ) : showArchived ? (
+          <NoResults title={t("page.noResults.archived")} hint="" />
         ) : (
           <ListEmptyState
             scene="forms"
@@ -213,20 +230,26 @@ export function FormsPageContainer() {
         confirmLabel={t("page.delete.confirm")}
         destructive
         isLoading={busy}
+        confirmDisabled={impact.isLoading}
         errorMessage={refusal}
         onConfirmAction={confirmed}
         onCancelAction={closeConfirm}
-      />
+      >
+        {consequences}
+      </ConfirmActionModal>
       <ConfirmActionModal
         isOpen={confirm?.kind === "archive"}
         title={confirm ? t("page.archive.title", { name: confirm.form.name }) : ""}
         description={t("page.archive.description")}
         confirmLabel={t("page.archive.action")}
         isLoading={busy}
+        confirmDisabled={impact.isLoading}
         errorMessage={refusal}
         onConfirmAction={confirmed}
         onCancelAction={closeConfirm}
-      />
+      >
+        {consequences}
+      </ConfirmActionModal>
       <ConfirmActionModal
         isOpen={confirm?.kind === "duplicate"}
         title={confirm ? t("page.duplicate.title", { name: confirm.form.name }) : ""}
@@ -237,6 +260,7 @@ export function FormsPageContainer() {
         onConfirmAction={confirmed}
         onCancelAction={closeConfirm}
       />
+      {restoreFlow.dialog}
       <SendFormDialog
         open={sending !== null}
         onOpenChange={(open) => !open && setSending(null)}

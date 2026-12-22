@@ -12,48 +12,9 @@ export class DocumentsRoutes {
     return Response.json(data);
   }
 
-  public async createFolder(req: Request, userId: string) {
-    const body = await req.json().catch(() => ({}));
-    const data = await hrisDocumentsService.createFolder(userId, {
-      name: body.name,
-      parentId: body.parentId ?? null,
-    });
-    return Response.json(data);
-  }
-
-  public async renameFolder(req: Request, userId: string, folderId: string) {
-    const body = await req.json().catch(() => ({}));
-    const data = await hrisDocumentsService.renameFolder(userId, folderId, {
-      name: body.name,
-    });
-    return Response.json(data);
-  }
-
   public async getFolderDeleteImpact(_req: Request, userId: string, folderId: string) {
     const data = await hrisDocumentsService.getFolderDeleteImpact(userId, folderId);
     return Response.json(data);
-  }
-
-  public async deleteFolder(_req: Request, userId: string, folderId: string) {
-    // Contents move up rather than disappear — the choice belongs to the dialog, which goes through
-    // the server action; this passthrough keeps the outcome that loses nothing.
-    await hrisDocumentsService.deleteFolder(userId, folderId, "MOVE_TO_PARENT");
-    return new Response(null, { status: 204 });
-  }
-
-  public async starDocument(_req: Request, documentId: string) {
-    await hrisDocumentsService.starDocument(documentId);
-    return new Response(null, { status: 204 });
-  }
-
-  public async unstarDocument(_req: Request, documentId: string) {
-    await hrisDocumentsService.unstarDocument(documentId);
-    return new Response(null, { status: 204 });
-  }
-
-  public async deleteDocument(_req: Request, documentId: string) {
-    await hrisDocumentsService.deleteDocument(documentId);
-    return new Response(null, { status: 204 });
   }
 
   public async getCategories() {

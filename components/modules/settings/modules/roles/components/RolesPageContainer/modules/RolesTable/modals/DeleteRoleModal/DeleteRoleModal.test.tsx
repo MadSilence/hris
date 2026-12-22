@@ -112,9 +112,24 @@ describe("DeleteRoleModal", () => {
 
   it("says the role's assignment rules are removed with it", () => {
     renderModal({
-      impact: { roleName: "Admin", peopleCount: 2, peopleLosingLastRole: 0, assignmentRuleCount: 1, automations: [] },
+      impact: { roleName: "Admin", peopleCount: 2, peopleLosingLastRole: 0, assignmentRuleCount: 1, automations: [], holders: [], leavePolicies: [] },
     });
 
     expect(screen.getByText("1 assignment rule will be removed.")).toBeInTheDocument();
+  });
+});
+
+describe("DeleteRoleModal names everybody it reaches", () => {
+  it("lists the holders and the leave policies that will ask Admin instead", () => {
+    renderModal({
+      impact: {
+        roleName: "Payroll", peopleCount: 3, peopleLosingLastRole: 1, assignmentRuleCount: 0, automations: [],
+        holders: ["Ann Lee", "Bo Kim"], leavePolicies: ["Vacation"],
+      },
+    });
+
+    expect(screen.getByText("Who: Ann Lee, Bo Kim and 1 more.")).toBeInTheDocument();
+    expect(screen.getByText(/Leave policy Vacation asks this role.*Admin will be asked instead/)).toBeInTheDocument();
+    expect(screen.getByText(/Nobody is notified/)).toBeInTheDocument();
   });
 });

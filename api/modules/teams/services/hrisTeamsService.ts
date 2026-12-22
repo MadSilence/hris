@@ -53,7 +53,11 @@ export class HrisTeamsService {
 
   public async restoreImpact(id: string): Promise<TeamRestoreImpact> {
     const dto = await hrisApiTeamsClient.restoreImpact(id);
-    return { archivedUnits: dto.archivedUnits.map((unit) => ({ ...unit })) };
+    return {
+      archivedUnits: dto.archivedUnits.map((unit) => ({ ...unit })),
+      pausedRules: dto.pausedRules,
+      archivedParents: dto.archivedParents,
+    };
   }
 
   public async delete(id: string, body: DeleteTeamRequest): Promise<void> {

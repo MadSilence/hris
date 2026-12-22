@@ -1,0 +1,65 @@
+"use client";
+
+import { useMemo } from "react";
+import { useTranslations } from "next-intl";
+import {
+  RestoreWithChildrenModal,
+  useRestoreWithChildren,
+} from "@/components/modules/settings/shared/RestoreWithChildrenModal";
+import { branchIds, type UnitKind, type UnitNode } from "./unitKind";
+import { useRestoreUnit, useUnitRestoreImpact } from "./useUnitMutations";
+
+type Props = {
+  kind: UnitKind;
+  /** The unit whose Unarchive was pressed. */
+  unit: UnitNode;
+  /** The whole tree, flat: where it can go when its own parent is archived. */
+  allUnits: UnitNode[];
+  /** The restore is over, whichever way it went. */
+  onFinished: () => void;
+};
+
+/** Mounted when Unarchive is pressed: restores at once, or asks first when there is something to choose or to say. */
+export function RestoreUnit({ kind, unit, allUnits, onFinished }: Props) {
+  const t = useTranslations("structure");
+  const restoreUnit = useRestoreUnit(kind);
+  const impact = useUnitRestoreImpact(kind, unit.id);
+  const flow = useRestoreWithChildren({
+    targetId: unit.id,
+    impact: {
+      items: impact.data?.archivedUnits,
+      pausedRules: impact.data?.pausedRules,
+      archivedParents: impact.data?.archivedParents,
+      isFetching: impact.isFetching,
+      isError: impact.isError,
+      error: impact.error,
+    },
+    restore: (id, restoreUnitIds, placement) => restoreUnit.mutateAsync({ id, restoreUnitIds, placement }),
+    onFinished,
+  });
+
+  const parentOptions = useMemo(() => {
+    const own = branchIds(unit);
+    return allUnits
+      .filter((node) => node.status !== "ARCHIVED" && !own.has(node.id))
+      .map((node) => ({ id: node.id, name: node.name }));
+  }, [allUnits, unit]);
+
+  if (!flow.isDialogOpen) return null;
+  return (
+    <RestoreWithChildrenModal
+      isOpen
+      title={t(`${kind}.container.unarchiveTitle`)}
+      name={unit.name}
+      childKind={kind === "departments" ? "subDepartments" : "subTeams"}
+      items={flow.items}
+      pausedRules={flow.pausedRules}
+      archivedParents={flow.archivedParents}
+      parentOptions={parentOptions}
+      isLoading={flow.isPending}
+      errorMessage={flow.errorMessage}
+      onConfirmAction={(ids, placement) => void flow.confirm(ids, placement)}
+      onCancelAction={flow.cancel}
+    />
+  );
+}

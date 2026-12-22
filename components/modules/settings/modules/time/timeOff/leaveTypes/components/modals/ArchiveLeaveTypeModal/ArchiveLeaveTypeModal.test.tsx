@@ -20,6 +20,7 @@ describe("ArchiveLeaveTypeModal", () => {
         { userId: "b", personName: "Bob Lind", waiting: 0, kept: 1 },
       ],
       notShown: 1,
+      activePolicies: [],
     };
     open();
     expect(screen.getByText("It touches 3 people")).toBeInTheDocument();
@@ -29,8 +30,23 @@ describe("ArchiveLeaveTypeModal", () => {
   });
 
   it("says so when nobody has leave of the type waiting or ahead", () => {
-    mockData = { people: [], notShown: 0 };
+    mockData = { people: [], notShown: 0, activePolicies: [] };
     open();
     expect(screen.getByText("Nobody has leave of this type waiting or ahead.")).toBeInTheDocument();
+  });
+
+  it("names the active policies in the way and offers no Archive", () => {
+    mockData = { people: [], notShown: 0, activePolicies: ["Study, London", "Study, Berlin"] };
+    open();
+    expect(screen.getByText("Study, London")).toBeInTheDocument();
+    expect(screen.getByText("Study, Berlin")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Archive" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeInTheDocument();
+  });
+
+  it("offers Archive when no policy is in the way", () => {
+    mockData = { people: [], notShown: 0, activePolicies: [] };
+    open();
+    expect(screen.getByRole("button", { name: "Archive" })).toBeEnabled();
   });
 });

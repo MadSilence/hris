@@ -3,10 +3,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { internalApiClient } from "@/components/clients/apiClient";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { useHoldViewDelete } from "@/components/ui/SavedViews";
 import type { CalendarView, CalendarViewPayload } from "@/models/calendarView";
 import {
   createCalendarViewAction,
-  deleteCalendarViewAction,
   reorderCalendarViewsAction,
   updateCalendarViewAction,
   type CalendarViewActionResult,
@@ -46,10 +46,7 @@ export const useCalendarViewMutations = () => {
     onSuccess: invalidate,
   });
 
-  const remove = useMutation({
-    mutationFn: (id: string) => deleteCalendarViewAction(id).then(unwrap),
-    onSuccess: invalidate,
-  });
+  const remove = useHoldViewDelete("CALENDAR_VIEW_DELETE", CALENDAR_VIEWS_QK);
 
   /**
    * Drop saves the order at once. The row moves before the answer — a pill that jumps back while the request is out

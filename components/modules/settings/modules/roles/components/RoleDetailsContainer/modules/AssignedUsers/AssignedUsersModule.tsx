@@ -9,25 +9,22 @@ import {
 } from "@/components/modules/settings/modules/roles/hooks/Role/useRemoveUserFromRoleAction/useRemoveUserFromRoleAction";
 import { triggerExportDownload } from "@/components/modules/settings/shared/ExportDataModal";
 import AssignedUsersTable from "./AssignedUsersTable";
+import type { Role } from "@/models/role/Role";
 import type { UsersSearchItemDTO } from "@/models/user/fields";
 import { AccessDenied } from "@/components/auth/AccessDenied";
-import { showError } from "@/lib/errors/errorToast";
 import { ForbiddenError } from "@/components/clients/exceptions";
 
 export interface AssignedUsersModuleProps {
   roleId: string;
-  roleName?: string;
-  isDefaultRole?: boolean;
-  isManagerRole?: boolean;
-  isSystemOwnerRole?: boolean;
-  isArchived?: boolean;
+  role?: Role;
   isLoading?: boolean;
 }
 
-export default function AssignedUsersModule({ roleId, roleName, isDefaultRole = false, isManagerRole = false, isSystemOwnerRole = false, isArchived = false, isLoading = false }: AssignedUsersModuleProps) {
+export default function AssignedUsersModule({ roleId, role, isLoading = false }: AssignedUsersModuleProps) {
   const [query, setQuery] = useState("");
-  const debouncedQ = useDebouncedValue(query.trim(), 300);
-  const qForApi = debouncedQ.length >= 2 ? debouncedQ : null;
+  const settledQuery = useDebouncedValue(query.trim(), 300);
+  // The backend searches from two letters on; one letter lists everybody.
+  const search = settledQuery.length >= 2 ? settledQuery : null;
 
   const {
     items,
@@ -36,7 +33,7 @@ export default function AssignedUsersModule({ roleId, roleName, isDefaultRole = 
     hasNextPage,
     fetchNextPage,
     isFetchingNextPage,
-  } = useRoleUsers(roleId, qForApi);
+  } = useRoleUsers(roleId, search);
   const removeUser = useRemoveUserFromRoleAction();
   if (error instanceof ForbiddenError) return <AccessDenied/>;
   if (error) return <ErrorState error={error} compact />;
@@ -47,11 +44,7 @@ export default function AssignedUsersModule({ roleId, roleName, isDefaultRole = 
   return (
     <AssignedUsersTable
       roleId={roleId}
-      roleName={roleName}
-      isDefaultRole={isDefaultRole}
-      isManagerRole={isManagerRole}
-      isSystemOwnerRole={isSystemOwnerRole}
-      isArchived={isArchived}
+      role={role}
       rows={rows}
       isLoading={loading}
       hasMore={hasNextPage}
@@ -62,17 +55,8 @@ export default function AssignedUsersModule({ roleId, roleName, isDefaultRole = 
       onExport={({ format }) => {
         void triggerExportDownload(`/api/roles/${roleId}/users/export`, format);
       }}
-      /*
-       * `mutateAsync` rejects on an ERROR envelope (the last System Owner, an archived role), so catch it.
-       * The confirmation has closed by the time the answer arrives, hence a card rather than inline text.
-       */
-      onRemoveUser={async (userId) => {
-        try {
-          await removeUser.mutateAsync({ userId, roleId });
-        } catch (error) {
-          showError(error);
-        }
-      }}
+      // A refusal (the last System Owner) rejects into the confirmation, which shows it and stays open.
+      onRemoveUser={(userId) => removeUser.mutateAsync({ userId, roleId })}
     />
   );
 }

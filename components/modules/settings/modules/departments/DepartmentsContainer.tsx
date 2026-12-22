@@ -28,13 +28,6 @@ import { useDepartmentSummary } from "@/components/modules/settings/modules/depa
 import { useDepartmentPeople } from "@/components/modules/settings/modules/departments/hooks/useDepartmentPeople/useDepartmentPeople";
 import { useDepartmentMembership } from "@/components/modules/settings/modules/departments/hooks/useDepartmentMembership/useDepartmentMembership";
 import { useDepartmentSearch } from "@/components/modules/settings/modules/departments/hooks/useDepartmentSearch/useDepartmentSearch";
-import { useActivateDepartment } from "@/components/modules/settings/modules/departments/hooks/useActivateDepartment/useActivateDepartment";
-import { useDepartmentRestoreImpact } from "@/components/modules/settings/modules/departments/hooks/useDepartmentRestoreImpact/useDepartmentRestoreImpact";
-import {
-  RestoreWithChildrenModal,
-  useRestoreWithChildren,
-  type RestoreChild,
-} from "@/components/modules/settings/shared/RestoreWithChildrenModal";
 import { useMoveDepartment } from "@/components/modules/settings/modules/departments/hooks/useMoveDepartment/useMoveDepartment";
 import { useMovePersonToDepartment } from "@/components/modules/settings/modules/departments/hooks/useMovePersonToDepartment/useMovePersonToDepartment";
 import { CARD_H, COMPANY_NODE_ID } from "@/components/modules/settings/modules/departments/components/canvasConstants";
@@ -49,8 +42,7 @@ import { DepartmentUnassignedTab } from "@/components/modules/settings/modules/d
 import { DepartmentPersonPanel } from "@/components/modules/settings/modules/departments/components/DepartmentPersonPanel/DepartmentPersonPanel";
 import { CreateDepartmentModal } from "@/components/modules/settings/modules/departments/components/modals/CreateDepartmentModal/CreateDepartmentModal";
 import { EditDepartmentModal } from "@/components/modules/settings/modules/departments/components/modals/EditDepartmentModal/EditDepartmentModal";
-import { DeleteDepartmentModal } from "@/components/modules/settings/modules/departments/components/modals/DeleteDepartmentModal/DeleteDepartmentModal";
-import { ArchiveDepartmentModal } from "@/components/modules/settings/modules/departments/components/modals/ArchiveDepartmentModal/ArchiveDepartmentModal";
+import { ArchiveUnitModal, DeleteUnitModal, RestoreUnit } from "@/components/modules/settings/shared/UnitDialogs";
 import { MoveDepartmentModal } from "@/components/modules/settings/modules/departments/components/modals/MoveDepartmentModal/MoveDepartmentModal";
 import { MovePersonModal } from "@/components/modules/settings/modules/departments/components/modals/MovePersonModal/MovePersonModal";
 import { DraggablePersonChip } from "@/components/modules/settings/modules/departments/components/DepartmentBlocksView/DraggablePersonChip";
@@ -188,23 +180,6 @@ export default function DepartmentsContainer() {
   const { data: summary, isLoading: summaryLoading } = useDepartmentSummary(includeArchived);
   const { data: people = [], isLoading: peopleLoading } = useDepartmentPeople(canSeePeople);
   const membership = useDepartmentMembership(people);
-  const activateDept = useActivateDepartment();
-  const restoreImpact = useDepartmentRestoreImpact(restoreTarget?.id ?? null);
-  const restoreChildren = useMemo<RestoreChild[] | undefined>(
-    () => restoreImpact.data?.archivedUnits.map((unit) => ({ ...unit })),
-    [restoreImpact.data],
-  );
-  const restoreFlow = useRestoreWithChildren({
-    targetId: restoreTarget?.id ?? null,
-    impact: {
-      items: restoreChildren,
-      isFetching: restoreImpact.isFetching,
-      isError: restoreImpact.isError,
-      error: restoreImpact.error,
-    },
-    restore: (id, restoreUnitIds) => activateDept.mutateAsync({ id, restoreUnitIds }),
-    onFinished: () => setRestoreTarget(null),
-  });
   const moveDepartment = useMoveDepartment();
   const movePerson = useMovePersonToDepartment();
 
@@ -823,11 +798,11 @@ export default function DepartmentsContainer() {
       )}
 
       {deleteTarget && (
-        <DeleteDepartmentModal
-          open
+        <DeleteUnitModal
+          kind="departments"
           onClose={() => setDeleteTarget(null)}
-          department={deleteTarget}
-          allDepartments={allFlat}
+          unit={deleteTarget}
+          allUnits={allFlat}
           onDeleted={() => {
             if (selectedId === deleteTarget.id) setSelectedId(COMPANY_NODE_ID);
           }}
@@ -887,29 +862,24 @@ export default function DepartmentsContainer() {
       )}
 
       {archiveTarget && (
-        <ArchiveDepartmentModal
-          open
+        <ArchiveUnitModal
+          kind="departments"
           onClose={() => setArchiveTarget(null)}
-          department={archiveTarget}
-          allDepartments={allFlat}
+          unit={archiveTarget}
+          allUnits={allFlat}
           onArchived={() => {
             if (selectedId === archiveTarget.id) setSelectedId(COMPANY_NODE_ID);
           }}
         />
       )}
 
-      {restoreTarget && restoreFlow.isDialogOpen && (
-        <RestoreWithChildrenModal
+      {restoreTarget && (
+        <RestoreUnit
           key={restoreTarget.id}
-          isOpen
-          title={t("container.unarchiveTitle")}
-          name={restoreTarget.name}
-          childKind="subDepartments"
-          items={restoreFlow.items}
-          isLoading={restoreFlow.isPending}
-          errorMessage={restoreFlow.errorMessage}
-          onConfirmAction={(ids) => void restoreFlow.confirm(ids)}
-          onCancelAction={restoreFlow.cancel}
+          kind="departments"
+          unit={restoreTarget}
+          allUnits={allFlat}
+          onFinished={() => setRestoreTarget(null)}
         />
       )}
     </div>

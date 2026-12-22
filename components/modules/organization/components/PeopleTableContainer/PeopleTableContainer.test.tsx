@@ -65,6 +65,7 @@ const teamView: PeopleView = {
   },
 };
 const createView = jest.fn();
+const mockHoldDelete = jest.fn();
 const mutation = (mutate: jest.Mock = jest.fn()) => ({ mutate, isPending: false });
 jest.mock("@/components/modules/organization/components/PeopleViews/hooks/usePeopleViews", () => ({
   usePeopleViews: () => ({ data: [teamView] }),
@@ -72,7 +73,7 @@ jest.mock("@/components/modules/organization/components/PeopleViews/hooks/usePeo
   usePeopleViewMutations: () => ({
     create: mutation(createView),
     rename: mutation(),
-    remove: mutation(),
+    remove: { hold: mockHoldDelete, isPending: false },
     reorder: mutation(),
   }),
 }));
@@ -81,7 +82,7 @@ jest.mock("@/components/modules/organization/components/PeopleTable/PeopleGroupe
   PeopleGroupedRows: () => null,
 }));
 
-type ViewsDouble = { activeId: string | null; onPick: (id: string) => void; onSave: (name: string) => void };
+type ViewsDouble = { activeId: string | null; onPick: (id: string) => void; onSave: (name: string) => void; onDelete: (view: PeopleView) => void };
 type TopbarDouble = {
   onColumnsChangeAction: (next: { id: string; label: string; checked: boolean }[]) => void;
   grouping: string | null;
@@ -97,6 +98,7 @@ jest.mock("@/components/ui/SavedViews", () => ({
       <button type="button" onClick={() => props.onPick("v-design")}>open Design</button>
       <button type="button" onClick={() => props.onPick("everyone")}>open Everyone</button>
       <button type="button" onClick={() => props.onSave("Mine")}>save</button>
+      <button type="button" onClick={() => props.onDelete(teamView)}>delete Design</button>
     </div>
   ),
   ShareViewButton: ({ children }: { children: React.ReactNode }) => <div data-test="share">{children}</div>,
@@ -186,6 +188,17 @@ describe("PeopleTableContainer — views, grouping and the address", () => {
     expect(address().get("view")).toBe("v-design");
     expect(address().get("group")).toBe("TEAM");
     expect(address().get("sort")).toBe("first_name:desc");
+  });
+
+  it("goes back to Everyone once the open view's delete is held", async () => {
+    mockHoldDelete.mockResolvedValue(true);
+    await renderPage();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "open Design" }));
+    await user.click(screen.getByRole("button", { name: "delete Design" }));
+
+    expect(mockHoldDelete).toHaveBeenCalledWith(teamView);
+    expect(screen.getByTestId("active")).toHaveTextContent("everyone");
   });
 
   it("saves what is on screen, the grouping included, as a new view", async () => {

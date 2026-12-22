@@ -1,10 +1,8 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ActionStatus } from "@/components/models/ActionStatus";
+import { useQueryClient } from "@tanstack/react-query";
 import { assignUserRolesAction } from "@/components/modules/settings/modules/roles/actions/Role/assignUserRolesAction/assignUserRolesAction";
-import { useInvalidateRolesQuery } from "@/components/modules/settings/modules/roles/hooks/useRoles";
+import { useRoleMutation } from "@/components/modules/settings/modules/roles/hooks/Role/useRoleMutation";
 import { PEOPLE_SEARCH_QK } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearch";
-import { accessQueryKeys } from "@/components/auth/accessQueryKeys";
-import { withStepUpAction } from "@/components/modules/mfa/stepUp";
+import { useInvalidateAccessQuery } from "@/components/auth/useAccess";
 
 export type AssignUserRolesPayload = {
   userId: string;
@@ -12,30 +10,21 @@ export type AssignUserRolesPayload = {
   currentRoleIds: string[];
 };
 
+const asChange = ({ userId, roleIds, currentRoleIds }: AssignUserRolesPayload) => assignUserRolesAction({
+  userId,
+  assignRoleIds: roleIds.filter((id) => !currentRoleIds.includes(id)),
+  removeRoleIds: currentRoleIds.filter((id) => !roleIds.includes(id)),
+});
+
 export const useAssignUserRolesAction = () => {
   const queryClient = useQueryClient();
-  const revalidateRolesQuery = useInvalidateRolesQuery();
-
-  return useMutation({
-    mutationFn: async ({ userId, roleIds, currentRoleIds }: AssignUserRolesPayload) => {
-      // Appointing an administrator asks "confirm it is you" first, then replays.
-      const result = await withStepUpAction(() => assignUserRolesAction({
-        userId,
-        assignRoleIds: roleIds.filter((id) => !currentRoleIds.includes(id)),
-        removeRoleIds: currentRoleIds.filter((id) => !roleIds.includes(id)),
-      }));
-
-      if (result.status === ActionStatus.ERROR) {
-        throw new Error(result.errorMessage ?? "Failed to update assigned roles");
-      }
-
-      return result;
-    },
+  const invalidateOwnAccess = useInvalidateAccessQuery();
+  return useRoleMutation(asChange, {
+    stepUp: true,
     onSuccess: async () => {
-      revalidateRolesQuery();
       await queryClient.invalidateQueries({ queryKey: [PEOPLE_SEARCH_QK] });
-      // Assigning roles can change the acting user's own effective access.
-      await queryClient.invalidateQueries({ queryKey: accessQueryKeys.meAccess() });
+      // The reader may have changed their own roles; the stored copy of their access goes too.
+      await invalidateOwnAccess();
     },
   });
 };

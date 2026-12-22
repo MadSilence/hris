@@ -81,24 +81,10 @@ export default function AttributeGroupsContainer() {
   }, [createAttributeAction.data?.status]);
 
   useEffect(() => {
-    const status = deleteAttributeGroupAction.data?.status;
-    if (status === ActionStatus.SUCCESS || status === ActionStatus.ERROR) {
-      setDeleteGroup(null);
-    }
-  }, [deleteAttributeGroupAction.data?.status]);
-
-  useEffect(() => {
     if (renameAttributeGroupAction.data?.status === ActionStatus.SUCCESS) {
       setRenameGroup(null);
     }
   }, [renameAttributeGroupAction.data?.status]);
-
-  useEffect(() => {
-    const status = deleteAttributeAction.data?.status;
-    if (status === ActionStatus.SUCCESS || status === ActionStatus.ERROR) {
-      setAttributeToDelete(null);
-    }
-  }, [deleteAttributeAction.data?.status]);
 
   // The refusal of the open edit form, shown inside it.
   const [editAttributeError, setEditAttributeError] = useState<string | null>(null);
@@ -372,32 +358,50 @@ export default function AttributeGroupsContainer() {
       <DeleteGroupModal
         isOpen={!!deleteGroup}
         isLoading={deleteAttributeGroupAction.isPending}
-        onConfirmAction={async () => {
+        errorMessage={
+          deleteAttributeGroupAction.data?.status === ActionStatus.ERROR ? deleteAttributeGroupAction.data.errorMessage : null
+        }
+        onConfirmAction={() => {
           if (!deleteGroup) return;
-          try {
-            await deleteAttributeGroupAction.mutateAsync({ id: deleteGroup.id });
-            setDeleteGroup(null);
-          } catch (error) {
-            showError(error);
-          }
+          deleteAttributeGroupAction.mutate(
+            { id: deleteGroup.id },
+            {
+              onSuccess: (result) => {
+                if (result.status === ActionStatus.SUCCESS) setDeleteGroup(null);
+              },
+              onError: showError,
+            },
+          );
         }}
-        onRequestCloseAction={() => setDeleteGroup(null)}
+        onRequestCloseAction={() => {
+          deleteAttributeGroupAction.reset();
+          setDeleteGroup(null);
+        }}
         group={deleteGroup as AttributeGroup}
       />
 
       <DeleteAttributeModal
         isOpen={!!attributeToDelete}
         isLoading={deleteAttributeAction.isPending}
-        onConfirmAction={async () => {
+        errorMessage={
+          deleteAttributeAction.data?.status === ActionStatus.ERROR ? deleteAttributeAction.data.errorMessage : null
+        }
+        onConfirmAction={() => {
           if (!attributeToDelete) return;
-          try {
-            await deleteAttributeAction.mutateAsync({ id: attributeToDelete.id });
-            setAttributeToDelete(null);
-          } catch (error) {
-            showError(error);
-          }
+          deleteAttributeAction.mutate(
+            { id: attributeToDelete.id },
+            {
+              onSuccess: (result) => {
+                if (result.status === ActionStatus.SUCCESS) setAttributeToDelete(null);
+              },
+              onError: showError,
+            },
+          );
         }}
-        onRequestCloseAction={() => setAttributeToDelete(null)}
+        onRequestCloseAction={() => {
+          deleteAttributeAction.reset();
+          setAttributeToDelete(null);
+        }}
         attribute={attributeToDelete as Attribute}
       />
     </>

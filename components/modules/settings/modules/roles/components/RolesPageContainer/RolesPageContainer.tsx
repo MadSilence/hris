@@ -62,7 +62,7 @@ const RolesPageContainer: React.FC = () => {
     sortDir: "asc",
     selectedFields: null,
     filters: null,
-  });
+  }, view === "users");
 
   const router = useRouter();
   // The role templates the reader may apply. A failed read only leaves the switch off: the page does
@@ -93,7 +93,8 @@ const RolesPageContainer: React.FC = () => {
 
   // Below the hooks, and rendered rather than thrown: an error boundary would replace the page and drop the
   // message, so a 403 and a dead backend would read the same.
-  const failure = rolesError ?? peopleError;
+  // A people list the reader may not read closes the Users tab, not the roles.
+  const failure = rolesError ?? (view === "users" ? peopleError : null);
   if (failure instanceof ForbiddenError) return <AccessDenied/>;
   if (failure) return <ErrorState error={failure} title={t("roles.page.loadFailed")}/>;
 
@@ -121,7 +122,7 @@ const RolesPageContainer: React.FC = () => {
       onCreateRole={async (values) => {
         await createRole.mutateAsync({ name: values.name, description: values.description });
       }}
-      roleTemplates={(roleTemplates ?? []).map((t) => ({ id: t.key, name: t.title, description: t.summary }))}
+      roleTemplates={(roleTemplates ?? []).map((template) => ({ id: template.key, name: template.title, description: template.summary }))}
       // Starting from a template leads into its preview, never straight to a create: the preview is
       // where a name clash and the grants on sensitive fields are decided.
       onCreateRoleFromTemplate={({ templateId }) =>
@@ -158,9 +159,11 @@ const RolesPageContainer: React.FC = () => {
       deleteRoleErrorMessage={errorMessageOf(deleteRole.error)}
       assignRolesErrorMessage={errorMessageOf(assignUserRoles.error)}
       onClearErrors={() => {
+        createRole.reset();
         renameRole.reset();
         duplicateRole.reset();
         deleteRole.reset();
+        assignUserRoles.reset();
       }}
     />
   );

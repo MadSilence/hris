@@ -21,14 +21,15 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal/ConfirmCancelModal";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { useCanAccess } from "@/components/auth/useAccess";
-import { showActionError, showSuccess } from "@/lib/errors/errorToast";
+import { showSuccess } from "@/lib/errors/errorToast";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
-import { ConfirmDialog } from "@/components/modules/lifecycle/shared/ConfirmDialog";
+import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
+import { ArchiveConsequencesNotice, useArchiveImpact, useRestoreAsking } from "@/components/modules/archive";
+import { DuplicateReviewFormDialog } from "@/components/modules/reviews/forms/DuplicateReviewFormDialog";
 import {
   archiveReviewFormAction,
   deleteReviewFormAction,
-  duplicateReviewFormAction,
   saveReviewFormAction,
   unarchiveReviewFormAction,
 } from "@/components/modules/reviews/actions/reviewFormActions";
@@ -67,7 +68,24 @@ export function ReviewFormEditorContainer({ formId }: { formId: string }) {
   const [tab, setTab] = useState("questions");
   // An entry just added is empty by nature; it is called unfinished only once a save is tried.
   const [showProblems, setShowProblems] = useState(false);
-  const [confirm, setConfirm] = useState<"archive" | "delete" | null>(null);
+  const [confirm, setConfirm] = useState<"archive" | "delete" | "duplicate" | null>(null);
+
+  const impact = useArchiveImpact("reviews/forms", formId, confirm === "archive" || confirm === "delete");
+  const consequences = (
+    <ArchiveConsequencesNotice
+      automations={impact.data?.automations}
+      isLoading={impact.isLoading}
+      isError={impact.isError}
+    />
+  );
+  const restoreFlow = useRestoreAsking({
+    resource: "reviews/forms",
+    restore: async (id) => {
+      const res = await unarchiveReviewFormAction(id);
+      if (res.status === ActionStatus.SUCCESS) await invalidate();
+      return res;
+    },
+  });
 
   // The draft follows the server while nothing is typed — after a save, an archive, an unarchive, each of
   // which moves the version — and never while something is, which a background refetch would throw away.
@@ -147,26 +165,12 @@ export function ReviewFormEditorContainer({ formId }: { formId: string }) {
     }
   };
 
-  const runAction = async (result: Promise<{ status: ActionStatus; errorMessage?: string }>) => {
+  const runAction = async (result: Promise<{ status: ActionStatus; errorMessage?: string }>, onDone?: () => void) => {
     const res = await result;
     if (res.status !== ActionStatus.SUCCESS) return res.errorMessage ?? t("error.generic");
+    onDone?.();
     await invalidate();
     return null;
-  };
-
-  const duplicate = async () => {
-    const res = await duplicateReviewFormAction(formId);
-    if (res.status !== ActionStatus.SUCCESS || !res.data) {
-      showActionError(res);
-      return;
-    }
-    await invalidate();
-    router.push(`${FORMS_HREF}/${res.data.id}`);
-  };
-
-  const unarchive = async () => {
-    const problem = await runAction(unarchiveReviewFormAction(formId));
-    if (problem) showActionError({ errorMessage: problem });
   };
 
   let number = 0;
@@ -187,12 +191,12 @@ export function ReviewFormEditorContainer({ formId }: { formId: string }) {
             {(canEdit || canManage) && (
               <RowActionsMenu label={t("forms.row.actions")}>
                 {canEdit && (
-                  <RowAction icon={<Icon icon={Copy01Icon} size="sm" className="text-tertiary" />} onClick={() => void duplicate()}>
+                  <RowAction icon={<Icon icon={Copy01Icon} size="sm" className="text-tertiary" />} onClick={() => setConfirm("duplicate")}>
                     {tCommon("actions.duplicate")}
                   </RowAction>
                 )}
                 {canManage && (archived ? (
-                  <RowAction icon={<Icon icon={ArchiveArrowUpIcon} size="sm" className="text-tertiary" />} onClick={() => void unarchive()}>
+                  <RowAction icon={<Icon icon={ArchiveArrowUpIcon} size="sm" className="text-tertiary" />} onClick={() => void restoreFlow.start({ id: formId, name: draft.name })}>
                     {t("forms.row.unarchive")}
                   </RowAction>
                 ) : (
@@ -313,34 +317,48 @@ export function ReviewFormEditorContainer({ formId }: { formId: string }) {
           <FormPreview name={draft.name} description={draft.description} questions={draft.questions} />
         </TabsContent>
 
-      <ConfirmDialog
-        open={confirm === "archive"}
-        title={t("forms.archiveDialog.title")}
-        confirmLabel={tCommon("actions.archive")}
+      {restoreFlow.dialog}
+      <DuplicateReviewFormDialog
+        form={confirm === "duplicate" ? form.data : null}
         onCancelAction={() => setConfirm(null)}
-        onConfirmAction={async () => {
-          // Unsaved changes are dropped first, so the archived form is shown as it is saved.
-          if (baseline) setDraft(baseline);
-          const problem = await runAction(archiveReviewFormAction(formId));
+        onDoneAction={async (copyId) => {
+          await invalidate();
+          setConfirm(null);
+          router.push(`${FORMS_HREF}/${copyId}`);
+        }}
+      />
+
+      <ConfirmActionModal
+        isOpen={confirm === "archive"}
+        title={t("forms.archiveDialog.title")}
+        description={t.rich(dirty ? "editor.archiveBodyDirty" : "forms.archiveDialog.body", {
+            name: form.data.name,
+            b: (c) => <strong>{c}</strong>,
+          })}
+        confirmLabel={tCommon("actions.archive")}
+        confirmDisabled={impact.isLoading}
+        onCancelAction={() => setConfirm(null)}
+        onRunAction={async () => {
+          // Unsaved changes go only once it is archived, before the form is read again: a refusal keeps them.
+          const problem = await runAction(archiveReviewFormAction(formId), () => {
+            if (baseline) setDraft(baseline);
+          });
           if (!problem) setConfirm(null);
           return problem;
         }}
       >
-        <p>
-          {t.rich(dirty ? "editor.archiveBodyDirty" : "forms.archiveDialog.body", {
-            name: form.data.name,
-            b: (c) => <strong>{c}</strong>,
-          })}
-        </p>
-      </ConfirmDialog>
+        {consequences}
+      </ConfirmActionModal>
 
-      <ConfirmDialog
-        open={confirm === "delete"}
+      <ConfirmActionModal
+        isOpen={confirm === "delete"}
         title={t("forms.deleteDialog.title")}
+        description={t.rich("forms.deleteDialog.body", { name: form.data.name, b: (c) => <strong>{c}</strong> })}
         confirmLabel={tCommon("actions.delete")}
         destructive
+        confirmDisabled={impact.isLoading}
         onCancelAction={() => setConfirm(null)}
-        onConfirmAction={async () => {
+        onRunAction={async () => {
           const problem = await runAction(deleteReviewFormAction(formId));
           if (problem) return problem;
           setConfirm(null);
@@ -349,10 +367,8 @@ export function ReviewFormEditorContainer({ formId }: { formId: string }) {
           return null;
         }}
       >
-        <p>
-          {t.rich("forms.deleteDialog.body", { name: form.data.name, b: (c) => <strong>{c}</strong> })}
-        </p>
-      </ConfirmDialog>
+        {consequences}
+      </ConfirmActionModal>
 
       <ConfirmCancelModal
         isOpen={guard.pendingHref !== null}

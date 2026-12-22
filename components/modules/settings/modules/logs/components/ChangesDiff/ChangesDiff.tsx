@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { ArrowRight02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 
@@ -28,6 +29,21 @@ export const ChangesDiff: React.FC<{ changes: Record<string, unknown> }> = ({ ch
         );
       })}
     </dl>
+  );
+};
+
+/** The fields of a line about an erased person: their names stay, their values are gone. */
+export const ErasedValues: React.FC<{ fields: string[] }> = ({ fields }) => {
+  const t = useTranslations("settings.logs.detail");
+  return (
+    <div className="space-y-1 text-body">
+      {fields.length > 0 && (
+        <ul className="flex flex-wrap gap-x-4 gap-y-1 font-medium text-tertiary">
+          {fields.map((field) => <li key={field}>{humanise(field)}</li>)}
+        </ul>
+      )}
+      <p className="text-secondary">{t("valuesErased")}</p>
+    </div>
   );
 };
 

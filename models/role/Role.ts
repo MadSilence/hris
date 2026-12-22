@@ -9,10 +9,10 @@ export type Role = {
   isAdmin: boolean;
   // The mandatory Manager role: held by whoever has reports, given and taken by the reporting line, never by hand.
   isManager: boolean;
-  // Soft-disabled: keeps its assignments but grants nothing until restored.
+  // Hidden from new assignments; archiving took it from its holders, and restoring does not give it back.
   archived: boolean;
   archivedAt?: string | null;
-  // Users assigned; undefined when GET /roles omits it (rendered as "—").
+  // Holders; undefined when GET /roles omits it.
   userCount?: number;
   createdAt: string;
   updatedAt: string;

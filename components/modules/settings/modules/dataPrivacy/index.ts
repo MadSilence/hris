@@ -1,2 +1,2 @@
 export * from "./LeaverRetentionSettings";
-export * from "./DueForDeletion";
+export * from "./DueForErasure";

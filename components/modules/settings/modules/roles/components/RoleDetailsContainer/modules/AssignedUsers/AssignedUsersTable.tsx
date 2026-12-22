@@ -11,14 +11,15 @@ import AssignedUsersTableContent from "./AssignedUsersTableContent";
 import { AssignUsersModal } from "@/components/modules/settings/modules/roles/components/RoleDetailsContainer/modules/AssignedUsers/modals/AssignUsersModal/AssignUsersModal";
 import { ExportAssignedUsersModal } from "@/components/modules/settings/modules/roles/components/RoleDetailsContainer/modules/AssignedUsers/modals/ExportAssignedUsersModal";
 import { Banner } from "@/components/desact/alert";
+import type { Role } from "@/models/role/Role";
+import { whyNotByHand } from "@/models/role/roleTraits";
+import { LOCK_MESSAGE } from "@/components/modules/settings/modules/roles/utils/roleLockMessages";
+import { useAccess } from "@/components/auth/useAccess";
+import { isSystemOwner } from "@/models/access";
 
 export interface AssignedUsersTableProps {
   roleId: string;
-  roleName?: string;
-  isDefaultRole?: boolean;
-  isManagerRole?: boolean;
-  isSystemOwnerRole?: boolean;
-  isArchived?: boolean;
+  role?: Role;
   rows: UsersSearchItemDTO[] | undefined;
   isLoading?: boolean;
   hasMore?: boolean;
@@ -32,11 +33,7 @@ export interface AssignedUsersTableProps {
 
 export default function AssignedUsersTable({
   roleId,
-  roleName,
-  isDefaultRole = false,
-  isManagerRole = false,
-  isSystemOwnerRole = false,
-  isArchived = false,
+  role,
   rows = [],
   isLoading = false,
   hasMore = false,
@@ -48,6 +45,13 @@ export default function AssignedUsersTable({
   onRemoveUser,
 }: AssignedUsersTableProps) {
   const t = useTranslations("settings");
+  const readerIsOwner = isSystemOwner(useAccess().access);
+  const roleName = role?.name;
+  const isArchived = role?.archived ?? false;
+  // The same rule the assign dialog and the backend follow: giving asks it of a person who does not hold the role,
+  // taking of one who does.
+  const cannotGive = role ? whyNotByHand(role, { readerIsOwner, held: false }) : null;
+  const cannotTake = role ? whyNotByHand(role, { readerIsOwner, held: true }) : null;
   const [exportOpen, setExportOpen] = useState(false);
   const [assignOpen, setAssignOpen] = useState(false);
   /** Who held the role, by which rule or by hand, and when: the table's second view. */
@@ -68,13 +72,9 @@ export default function AssignedUsersTable({
           <AssignedUsersTableHeader
             query={query}
             onQueryChange={onQueryChange}
-            cannotAssignReason={
-              isArchived
-                ? t("roles.assigned.archivedCannotAssign")
-                : isManagerRole
-                  ? t("roles.assign.lockManager")
-                  : undefined
-            }
+            cannotAssignReason={cannotGive
+              ? t(cannotGive === "archived" ? "roles.assigned.archivedCannotAssign" : LOCK_MESSAGE[cannotGive])
+              : undefined}
             onAssignClick={() => setAssignOpen(true)}
             onExportClick={() => setExportOpen(true)}
             showHistory={showHistory}
@@ -93,9 +93,9 @@ export default function AssignedUsersTable({
               isLoadingMore={isLoadingMore}
               onLoadMore={onLoadMore}
               onRemoveUser={onRemoveUser}
-              disableRemove={isDefaultRole || isManagerRole}
-              disableRemoveReason={isManagerRole ? t("roles.assign.lockManager") : undefined}
-              isSystemOwnerRole={isSystemOwnerRole}
+              disableRemove={cannotTake !== null}
+              disableRemoveReason={cannotTake && cannotTake !== "default" ? t(LOCK_MESSAGE[cannotTake]) : undefined}
+              isSystemOwnerRole={role?.systemOwner ?? false}
               emptyText={
                 isArchived
                   ? t("roles.assigned.emptyArchived")

@@ -85,7 +85,9 @@ export class HrisApiTeamsClient {
     // No body at all when nothing is chosen: the backend reads that as "the team alone".
     return hrisApiClient.post<UpdateResponse>(
       `${this.BASE_PATH}/${id}/unarchive`,
-      body?.restoreUnitIds?.length ? { restoreUnitIds: body.restoreUnitIds } : undefined,
+      body?.restoreUnitIds?.length || body?.placement
+        ? { ...body, restoreUnitIds: body.restoreUnitIds ?? [] }
+        : undefined,
     );
   }
 

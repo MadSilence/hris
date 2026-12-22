@@ -14,6 +14,8 @@ export type ResourceDefinition = {
   messageKey: ResourceMessageKey;
   supportedActions: AccessAction[];
   supportedScopes: AccessScope[];
+  /** Held by the System Owner alone: no role may grant it, so the role editor does not offer it. */
+  ownerOnly?: true;
 };
 
 export type ResourceGroup = {
@@ -78,6 +80,7 @@ export const RESOURCE_GROUPS: ResourceGroup[] = [
         messageKey: "settingsBilling",
         supportedActions: ["MANAGE"],
         supportedScopes: COMPANY_ONLY,
+        ownerOnly: true,
       },
       {
         code: "SETTINGS.AUTOMATIONS",
@@ -380,6 +383,11 @@ export const RESOURCE_GROUPS: ResourceGroup[] = [
     ],
   },
 ];
+
+/** What a role can be given: every resource but the owner's own. */
+export const GRANTABLE_RESOURCE_GROUPS: ResourceGroup[] = RESOURCE_GROUPS
+  .map((group) => ({ ...group, resources: group.resources.filter((resource) => !resource.ownerOnly) }))
+  .filter((group) => group.resources.length > 0);
 
 export const RESOURCE_DEFINITIONS: Record<ResourceCode, ResourceDefinition> =
   Object.fromEntries(

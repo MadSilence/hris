@@ -53,10 +53,11 @@ describe("DeleteOfficeModal", () => {
     expect(screen.getByText(/this action cannot be undone/i)).toBeInTheDocument();
   });
 
-  it("warns how many people lose the assignment when the office has any", () => {
-    renderModal({ office: { ...mockOffice, assignedUsersCount: 3 } as Office });
+  it("says what could not be checked, and still lets the delete go on", () => {
+    renderModal({ impactError: true });
 
-    expect(screen.getByText(/3 people currently assigned/i)).toBeInTheDocument();
+    expect(screen.getByText("Which assignment rules and flows this affects could not be checked.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /delete/i })).toBeEnabled();
   });
 
   it("calls confirm action", () => {

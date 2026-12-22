@@ -1,5 +1,6 @@
 "use client";
 
+import { useHoldViewDelete } from "@/components/ui/SavedViews";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import type { ActionResult } from "@/lib/errors/withActionError";
@@ -10,7 +11,6 @@ import type {
 } from "@/models/attendance";
 import {
   createAttendanceViewAction,
-  deleteAttendanceViewAction,
   reorderAttendanceViewsAction,
   updateAttendanceViewAction,
   amendAttendanceAction,
@@ -79,10 +79,7 @@ export const useAttendanceViewMutations = () => {
     mutationFn: async (input) => unwrap(await updateAttendanceViewAction(input)),
     onSuccess: () => void invalidate(),
   });
-  const remove = useMutation<null, Error, string>({
-    mutationFn: async (id) => unwrap(await deleteAttendanceViewAction(id)),
-    onSuccess: () => void invalidate(),
-  });
+  const remove = useHoldViewDelete("ATTENDANCE_VIEW_DELETE", attendanceQueryKeys.views);
   const reorder = useMutation<AttendanceView[], Error, string[]>({
     mutationFn: async (ids) => unwrap(await reorderAttendanceViewsAction(ids)),
     onSuccess: (views) => queryClient.setQueryData(attendanceQueryKeys.views, views),

@@ -2,15 +2,28 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import RolesTable from "./RolesTable";
 import { partialMock } from "@/test/types";
 import { Role } from "@/models/role/Role";
+import type { PausedRule, PlannedMove } from "@/models/archive";
 
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }) }));
 jest.mock("@/components/modules/settings/modules/roles/hooks/useRoleDeleteImpact", () => ({
   useRoleDeleteImpact: () => ({ data: undefined, isLoading: false, error: null }),
 }));
-jest.mock("@/components/auth/PermissionGate", () => ({
-  PermissionGate: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+let mockImpact: { automations: string[]; planned: PlannedMove[] } | undefined;
+let mockPaused: PausedRule[] = [];
+jest.mock("@/components/modules/archive/useArchiveImpact", () => ({
+  useArchiveImpact: () => ({ data: mockImpact, isLoading: false, isError: false }),
+  useRestoreImpact: () => ({ data: { pausedRules: mockPaused }, isLoading: false, isError: false }),
 }));
-jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: () => true }));
+// The reader's rights on roles, per test: EDIT and MANAGE unless a test narrows them.
+let granted: string[] = ["EDIT", "MANAGE"];
+jest.mock("@/components/auth/useAccess", () => ({
+  useCanAccess: (_resource: string, action: string) => granted.includes(action),
+}));
+beforeEach(() => {
+  granted = ["EDIT", "MANAGE"];
+  mockImpact = undefined;
+  mockPaused = [];
+});
 // The dropdown renders its content inline here; what matters is the React tree.
 jest.mock("@/components/desact/dropdown-menu", () => ({
   DropdownMenu: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
@@ -51,6 +64,36 @@ describe("RolesTable archive", () => {
     fireEvent.click(screen.getByRole("button", { name: "Archive" }));
 
     expect(await screen.findByText("Archive refused")).toBeInTheDocument();
+  });
+});
+
+describe("RolesTable consequences", () => {
+  it("names what the archive pauses and what it cancels", () => {
+    mockImpact = {
+      automations: ["Give contractors a badge"],
+      planned: [{ userId: "u1", personName: "Anna Berg", date: "2027-02-01", kind: "START" }],
+    };
+    render(<RolesTable roleRows={[role]} rolesLoading={false} onArchiveRole={jest.fn()}/>);
+    fireEvent.click(screen.getByText("Archive"));
+
+    expect(screen.getByText(/Give contractors a badge/)).toBeInTheDocument();
+    expect(screen.getByText(/^Anna Berg: assignment starting on /)).toBeInTheDocument();
+  });
+
+  it("names the flows that stay paused after a restore", () => {
+    mockPaused = [{ id: "a1", name: "Give contractors a badge", wouldGive: null, firstPeople: [], broken: null }];
+    render(<RolesTable roleRows={[{ ...role, archived: true }]} rolesLoading={false} onArchiveRole={jest.fn()}/>);
+    fireEvent.click(screen.getByText("Unarchive"));
+
+    expect(screen.getByText(/Give contractors a badge/)).toBeInTheDocument();
+  });
+
+  it("offers Archive only on a live role and Unarchive only on an archived one", () => {
+    const { rerender } = render(<RolesTable roleRows={[role]} rolesLoading={false} onArchiveRole={jest.fn()}/>);
+    expect(screen.queryByText("Unarchive")).not.toBeInTheDocument();
+    rerender(<RolesTable roleRows={[{ ...role, archived: true }]} rolesLoading={false} onArchiveRole={jest.fn()}/>);
+    expect(screen.queryByText("Archive")).not.toBeInTheDocument();
+    expect(screen.getByText("Unarchive")).toBeInTheDocument();
   });
 });
 

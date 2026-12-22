@@ -141,6 +141,7 @@ export default function RolesPageView({
         {view === "roles" ? (
           <RolesTable
             roleRows={roleRows}
+            allRoles={allRoles}
             rolesLoading={rolesLoading}
             query={query}
             showArchived={showArchived}

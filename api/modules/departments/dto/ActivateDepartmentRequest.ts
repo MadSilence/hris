@@ -1,4 +1,4 @@
+import type { UnitPlacement } from "@/models/archive";
+
 /** Absent or empty `restoreUnitIds` restores the department alone. */
-export interface ActivateDepartmentRequest {
-  restoreUnitIds?: string[];
-}
+export type ActivateDepartmentRequest = { restoreUnitIds?: string[] } & Partial<UnitPlacement>;

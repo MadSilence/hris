@@ -15,6 +15,8 @@ import {
   AlertDialogTitle,
 } from "@/components/desact/alert-dialog";
 import { InlineAlert } from "@/components/desact/alert";
+import { ArchiveConsequencesNotice } from "@/components/modules/archive";
+import type { PlannedMove } from "@/models/archive";
 import { AssignmentRulesNotice } from "@/components/modules/settings/shared/AssignmentRulesNotice";
 
 export type CatalogImpactAction = "archive" | "delete";
@@ -36,16 +38,21 @@ type Props = {
   affectedJobs?: number;
   /** Assignment rules a delete removes; unknown until its impact has loaded. */
   assignmentRuleCount?: number;
-  /** Live flows a delete pauses, by name. */
+  /** Live flows it pauses, by name. */
   automations?: string[];
+  /** Planned changes an archive cancels. */
+  planned?: PlannedMove[];
+  /** What it takes is still being asked; the confirm button waits for it. */
+  isImpactLoading?: boolean;
+  isImpactError?: boolean;
   errorMessage?: string | null;
   onConfirmAction: () => void;
   onRequestCloseAction: () => void;
 };
 
 /**
- * Archiving and deleting both take the position away from everyone holding it, so the dialog leads with that
- * number: it is what re-creating the row afterwards cannot undo.
+ * Deleting takes the position away from everyone holding it, and re-creating the row does not give it back; archiving
+ * leaves it theirs. So the dialog leads with how many people hold it and which of the two happens to them.
  */
 export const CatalogImpactModal: FC<Props> = ({
   isOpen,
@@ -57,6 +64,9 @@ export const CatalogImpactModal: FC<Props> = ({
   affectedJobs,
   assignmentRuleCount,
   automations,
+  planned,
+  isImpactLoading = false,
+  isImpactError = false,
   errorMessage,
   onConfirmAction,
   onRequestCloseAction,
@@ -94,7 +104,7 @@ export const CatalogImpactModal: FC<Props> = ({
               <Icon icon={actionIcon} />
             </span>
             <div className="space-y-1">
-              <AlertDialogTitle className="capitalize">{title}</AlertDialogTitle>
+              <AlertDialogTitle>{title}</AlertDialogTitle>
               <AlertDialogDescription>{lead}</AlertDialogDescription>
             </div>
           </div>
@@ -123,7 +133,22 @@ export const CatalogImpactModal: FC<Props> = ({
                   <p>{t("impact.nobody")}</p>
                 )}
 
-                {isDelete && <AssignmentRulesNotice count={assignmentRuleCount} automations={automations} className="m-0" />}
+                {isDelete ? (
+                  <AssignmentRulesNotice
+                    count={assignmentRuleCount}
+                    automations={automations}
+                    isLoading={isImpactLoading}
+                    isError={isImpactError}
+                    className="m-0"
+                  />
+                ) : (
+                  <ArchiveConsequencesNotice
+                    automations={automations}
+                    planned={planned}
+                    isLoading={isImpactLoading}
+                    isError={isImpactError}
+                  />
+                )}
 
                 {isDelete && affectedPeople > 0 && <p>{t("impact.history")}</p>}
               </div>
@@ -141,7 +166,7 @@ export const CatalogImpactModal: FC<Props> = ({
           <AlertDialogCancel disabled={isLoading}>{tCommon("actions.cancel")}</AlertDialogCancel>
 
           <AlertDialogAction
-            disabled={isLoading}
+            disabled={isLoading || isImpactLoading}
             onClick={(e) => {
               // Confirming keeps the dialog open until the mutation settles, so a server-side
               // failure has somewhere to render.

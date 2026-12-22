@@ -6,6 +6,10 @@ export interface TimeOffPolicyArchiveImpactDTO {
   people: TimeOffPolicyArchiveImpactPerson[];
   /** People it touches whom the reader may not see. */
   notShown: number;
+  /** Live flows the archive pauses, by name. */
+  automations: string[];
+  /** The day of a waiting change of the policy, canceled by the archive; null when none waits. */
+  plannedChangeOn: string | null;
 }
 
 export interface TimeOffPolicyArchiveImpactPerson {

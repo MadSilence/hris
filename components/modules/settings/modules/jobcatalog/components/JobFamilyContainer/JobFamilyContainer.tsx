@@ -43,6 +43,7 @@ import {
   type RestoreChild,
 } from "@/components/modules/settings/shared/RestoreWithChildrenModal";
 import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
+import { useArchiveImpact, useRestoreAsking } from "@/components/modules/archive";
 import { useAssignmentRulesImpact } from "@/components/modules/settings/shared/AssignmentRulesNotice";
 
 /** What the family dialog is currently doing, and to which family. */
@@ -100,6 +101,12 @@ export default function JobFamilyContainer() {
     familyBeingDeleted !== null,
   );
   const deleteImpact = familyBeingDeleted ? familyDeleteImpact : jobDeleteImpact;
+  const beingArchived = impactDialog?.action === "archive" ? impactDialog : null;
+  const archiveImpact = useArchiveImpact(
+    beingArchived?.kind === "family" ? "job-family" : "jobs",
+    beingArchived ? (beingArchived.kind === "family" ? beingArchived.family.id : beingArchived.job.id) : null,
+  );
+  const impact = beingArchived ? archiveImpact : deleteImpact;
   const restoreChildren = useMemo<RestoreChild[] | undefined>(
     () =>
       restoreImpact.data?.archivedJobs.map((job) => ({
@@ -117,6 +124,7 @@ export default function JobFamilyContainer() {
     targetId: restoreTarget?.id ?? null,
     impact: {
       items: restoreChildren,
+      pausedRules: restoreImpact.data?.pausedRules,
       isFetching: restoreImpact.isFetching,
       isError: restoreImpact.isError,
       error: restoreImpact.error,
@@ -267,10 +275,10 @@ export default function JobFamilyContainer() {
     setRestoreTarget(family);
   };
 
-  const restoreJob = async (job: Job) => {
-    setErrorMessage(null);
-    await activateJob.mutateAsync({ id: job.id });
-  };
+  const jobRestore = useRestoreAsking({
+    resource: "jobs",
+    restore: (id) => activateJob.mutateAsync({ id }),
+  });
 
   if (error) {
     return (
@@ -318,7 +326,7 @@ export default function JobFamilyContainer() {
         onDuplicateJob={(job) => setJobDialog({ mode: "duplicate", job, family: null })}
         onAssignJob={setAssignJob}
         onArchiveJob={(job) => setImpactDialog({ action: "archive", kind: "job", job })}
-        onActivateJob={restoreJob}
+        onActivateJob={(job) => void jobRestore.start(job)}
         onDeleteJob={(job) => setImpactDialog({ action: "delete", kind: "job", job })}
         focusFamilyId={focusFamilyId}
         onFocusFamilyHandled={() => setFocusFamilyId(null)}
@@ -361,11 +369,16 @@ export default function JobFamilyContainer() {
           errorMessage={errorMessage}
           {...impactProps(impactDialog)}
           assignmentRuleCount={deleteImpact.data?.assignmentRuleCount}
-          automations={deleteImpact.data?.automations}
+          automations={impact.data?.automations}
+          planned={beingArchived ? archiveImpact.data?.planned : undefined}
+          isImpactLoading={impact.isLoading}
+          isImpactError={impact.isError}
           onConfirmAction={confirmImpact}
           onRequestCloseAction={closeDialogs}
         />
       )}
+
+      {jobRestore.dialog}
 
       {restoreTarget && restoreFlow.isDialogOpen && (
         <RestoreWithChildrenModal
@@ -375,6 +388,7 @@ export default function JobFamilyContainer() {
           name={restoreTarget.name}
           childKind="positions"
           items={restoreFlow.items}
+          pausedRules={restoreFlow.pausedRules}
           isLoading={restoreFlow.isPending}
           errorMessage={restoreFlow.errorMessage}
           onConfirmAction={(ids) => void restoreFlow.confirm(ids)}
@@ -429,7 +443,11 @@ const impactProps = (dialog: ImpactDialog) => {
       entityLabel: "job family" as const,
       entityName: dialog.family.name,
       affectedPeople: dialog.family.assignedUsersCount,
-      affectedJobs: dialog.family.jobs.length,
+      // Archiving takes only the positions still active; deleting takes every one of them.
+      affectedJobs:
+        dialog.action === "archive"
+          ? dialog.family.jobs.filter((job) => !job.archived).length
+          : dialog.family.jobs.length,
     };
   }
   return {

@@ -79,6 +79,7 @@ type ViewsDouble = {
   activeId: string | null;
   onPick: (id: string) => void;
   onSave: (name: string) => void;
+  onDelete: (view: CalendarView) => void;
   onReorder: (ids: string[]) => void;
 };
 type BoardDouble = { grouped?: ReactNode; overlay?: ReactNode; decisions: LeaveDecisions; users: { id: string }[] };
@@ -109,6 +110,9 @@ jest.mock("@/components/ui/SavedViews", () => ({
       ))}
       <button type="button" onClick={() => props.onSave("Mine")}>save</button>
       <button type="button" onClick={() => props.onReorder(["b", "a"])}>reorder</button>
+      {props.views.map((v) => (
+        <button type="button" key={v.id} onClick={() => props.onDelete(v)}>delete {v.name}</button>
+      ))}
     </div>
   ),
   ShareViewButton: () => null,
@@ -141,6 +145,7 @@ const view = (id: string, grouping?: unknown): CalendarView => ({
 
 const createView = jest.fn();
 const reorderViews = jest.fn();
+const holdDelete = jest.fn();
 
 const pending = (over: Partial<CompanyCalendarAbsence> = {}): CompanyCalendarAbsence => ({
   userId: "u1",
@@ -178,7 +183,7 @@ describe("CompanyCalendarBoardContainer", () => {
     (useCalendarViewMutations as jest.Mock).mockReturnValue({
       create: { mutate: createView, isPending: false },
       update: { mutate: jest.fn(), isPending: false },
-      remove: { mutate: jest.fn(), isPending: false },
+      remove: { hold: holdDelete, isPending: false },
       reorder: { mutate: reorderViews, isPending: false },
     });
     jest.mocked(holdWithUndo).mockReset().mockResolvedValue(true);
@@ -261,6 +266,24 @@ describe("CompanyCalendarBoardContainer", () => {
         mockAccess.current = null;
         mockTeams.current = [{ id: "t-design", name: "Design" }];
       }
+    });
+
+    it("goes back to Everyone when the open view is deleted, and stays put for another or a refusal", async () => {
+      render(<CompanyCalendarBoardContainer />);
+      fireEvent.click(screen.getByText("open Legacy"));
+
+      holdDelete.mockResolvedValueOnce(true);
+      await act(async () => { fireEvent.click(screen.getByText("delete Tampered")); });
+      expect(screen.getByTestId("active")).toHaveTextContent("Legacy");
+
+      holdDelete.mockResolvedValueOnce(false);
+      await act(async () => { fireEvent.click(screen.getByText("delete Legacy")); });
+      expect(screen.getByTestId("active")).toHaveTextContent("Legacy");
+
+      holdDelete.mockResolvedValueOnce(true);
+      await act(async () => { fireEvent.click(screen.getByText("delete Legacy")); });
+      expect(screen.getByTestId("active")).toHaveTextContent("everyone");
+      expect(holdDelete).toHaveBeenLastCalledWith(expect.objectContaining({ id: "Legacy" }));
     });
 
     it("saves a new order at once", () => {

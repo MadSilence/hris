@@ -6,6 +6,7 @@ import { Input } from "@/components/desact/input";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { UserPickerField } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
 import { useUser } from "@/components/hooks/useUser/useUser";
+import { withHeld } from "@/components/hooks/useReferenceOptions";
 import { useAudienceFieldOptions } from "@/components/audience/hooks/useAudienceFieldOptions";
 import { isValuelessOperator, type AudienceField, type AudienceOperator } from "@/components/audience/fieldCatalog";
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
@@ -38,12 +39,12 @@ export const ConditionValue: React.FC<{
   const t = useTranslations("automationsSettings");
   const booleans = useBooleanOptions();
   const source = field.valueSource;
-  const { options: loaded, isLoading, hasOptions } = useAudienceFieldOptions(
+  const { options: loaded, known, isLoading, hasOptions } = useAudienceFieldOptions(
     source === "boolean" ? "freeText" : source,
     dto?.options ?? null,
     dto?.type ?? null,
   );
-  const options = source === "boolean" ? booleans : loaded;
+  const options = source === "boolean" ? booleans : withHeld(loaded, known, [row.value, ...row.values]);
   const op = row.op as AudienceOperator;
   if (isValuelessOperator(op)) return null;
 
@@ -151,7 +152,7 @@ export const useFilterValueText = (field: AudienceField | null, dto: FieldDTO | 
   const formatDate = useDateFormatter();
   const booleans = useBooleanOptions();
   const source = field?.valueSource ?? "freeText";
-  const { options } = useAudienceFieldOptions(source === "boolean" ? "freeText" : source, dto?.options ?? null, dto?.type ?? null);
+  const { known } = useAudienceFieldOptions(source === "boolean" ? "freeText" : source, dto?.options ?? null, dto?.type ?? null);
   const person = useUser(source === "people" ? filter.value ?? "" : "");
   const label = (v: string): string => {
     if (source === "boolean") return booleans.find((o) => o.id === v)?.label ?? v;
@@ -160,7 +161,7 @@ export const useFilterValueText = (field: AudienceField | null, dto: FieldDTO | 
       const d = person.data;
       return d ? displayName(d) || t("conditions.aPerson") : t("conditions.aPerson");
     }
-    return options.find((o) => o.id === v)?.label ?? v;
+    return known.find((o) => o.id === v)?.label ?? v;
   };
   if (isMultiOp(filter.op)) return joinOr(t, (filter.values ?? []).map(label));
   if (isRangeOp(filter.op)) return t("conditions.range", { from: label(filter.value ?? ""), to: label(filter.valueTo ?? "") });

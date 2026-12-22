@@ -59,7 +59,11 @@ export class HrisDepartmentsService {
 
   public async restoreImpact(id: string): Promise<DepartmentRestoreImpact> {
     const dto = await hrisApiDepartmentsClient.restoreImpact(id);
-    return { archivedUnits: dto.archivedUnits.map((unit) => ({ ...unit })) };
+    return {
+      archivedUnits: dto.archivedUnits.map((unit) => ({ ...unit })),
+      pausedRules: dto.pausedRules,
+      archivedParents: dto.archivedParents,
+    };
   }
 
   public async delete(id: string, body: DeleteDepartmentRequest): Promise<void> {

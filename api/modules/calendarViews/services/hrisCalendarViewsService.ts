@@ -20,10 +20,6 @@ export class HrisCalendarViewsService {
   public reorder(ids: string[]): Promise<CalendarView[]> {
     return hrisApiCalendarViewsClient.reorder(ids);
   }
-
-  public remove(id: string): Promise<void> {
-    return hrisApiCalendarViewsClient.remove(id);
-  }
 }
 
 export const hrisCalendarViewsService = new HrisCalendarViewsService();

@@ -15,8 +15,8 @@ class HrisOfficeClient {
     return hrisApiClient.get<OfficeDTO[]>(`${this.BASE_PATH}?includeArchived=true`);
   }
 
-  public async archiveOffice(id: string, payload: { assignedUsersStrategy: "KEEP" }) {
-    return hrisApiClient.post<UpdateResponse>(`${this.BASE_PATH}/${id}/archive`, payload)
+  public async archiveOffice(id: string) {
+    return hrisApiClient.post<UpdateResponse>(`${this.BASE_PATH}/${id}/archive`)
   }
 
   public async restoreOffice(id: string) {

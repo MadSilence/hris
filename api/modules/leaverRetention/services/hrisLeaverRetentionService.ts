@@ -1,5 +1,5 @@
 import { hrisApiLeaverRetentionClient } from "@/api/modules/leaverRetention/clients";
-import type { DeleteLeaversResult, DueList, RetentionSettings } from "@/models/leaverRetention";
+import type { EraseLeaversResult, DueList, RetentionSettings } from "@/models/leaverRetention";
 
 export class HrisLeaverRetentionService {
   public settings(): Promise<RetentionSettings> {
@@ -18,8 +18,8 @@ export class HrisLeaverRetentionService {
     return hrisApiLeaverRetentionClient.keepOneMoreYear(userId);
   }
 
-  public delete(userIds: string[]): Promise<DeleteLeaversResult> {
-    return hrisApiLeaverRetentionClient.delete(userIds);
+  public erase(userIds: string[]): Promise<EraseLeaversResult> {
+    return hrisApiLeaverRetentionClient.erase(userIds);
   }
 }
 

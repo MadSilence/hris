@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Skeleton } from "@/components/desact/skeleton";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
+import { ArchiveConsequencesNotice } from "@/components/modules/archive";
 import { useDayAmount } from "@/models/timeOff/formatDayAmount";
 import { TimeOffPolicyUnit, type TimeOffPolicyArchiveImpactPerson } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { useTimeOffPolicyArchiveImpact } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicyArchiveImpact";
@@ -22,6 +23,7 @@ type Props = {
 export const ArchiveTimeOffPolicyModal: FC<Props> = ({ policy, isLoading, errorMessage, onConfirmAction, onCancelAction }) => {
   const t = useTranslations("timeOff");
   const tCommon = useTranslations("common");
+  const impact = useTimeOffPolicyArchiveImpact(policy?.id ?? null);
   return (
     <ConfirmActionModal
       isOpen={policy !== null}
@@ -29,19 +31,21 @@ export const ArchiveTimeOffPolicyModal: FC<Props> = ({ policy, isLoading, errorM
       description={t("policies.archive.description")}
       confirmLabel={tCommon("actions.archive")}
       isLoading={isLoading}
+      confirmDisabled={impact.isLoading}
       errorMessage={errorMessage}
       onConfirmAction={onConfirmAction}
       onCancelAction={onCancelAction}
     >
-      {policy ? <Touched policyId={policy.id} /> : null}
+      <Touched impact={impact} />
+      <ArchiveConsequencesNotice automations={impact.data?.automations} plannedChangeOn={impact.data?.plannedChangeOn} />
     </ConfirmActionModal>
   );
 };
 
-const Touched: FC<{ policyId: string }> = ({ policyId }) => {
+const Touched: FC<{ impact: ReturnType<typeof useTimeOffPolicyArchiveImpact> }> = ({ impact }) => {
   const t = useTranslations("timeOff");
   const { format } = useDayAmount();
-  const { data, isLoading, error, refetch } = useTimeOffPolicyArchiveImpact(policyId);
+  const { data, isLoading, error, refetch } = impact;
 
   if (isLoading) return <Skeleton className="h-24 w-full" />;
   if (error || !data) {

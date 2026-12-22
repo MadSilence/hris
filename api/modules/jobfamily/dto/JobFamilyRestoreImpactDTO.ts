@@ -1,3 +1,5 @@
+import type { RestoreConsequences } from "@/models/archive";
+
 /** One archived position of the family about to be restored, as `GET /job-families/{id}/restore-impact` lists it. */
 export type ArchivedJobOfFamilyDTO = {
   id: string;
@@ -9,6 +11,6 @@ export type ArchivedJobOfFamilyDTO = {
   archivedWithFamily: boolean;
 };
 
-export type JobFamilyRestoreImpactDTO = {
+export type JobFamilyRestoreImpactDTO = RestoreConsequences & {
   archivedJobs: ArchivedJobOfFamilyDTO[];
 };

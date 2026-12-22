@@ -401,13 +401,9 @@ export const CompanyCalendarBoardContainer: FC = () => {
       { id: view.id, name, payload: view.payload },
       { onError: showError },
     );
-  const deleteView = (view: CalendarView) =>
-    viewMutations.remove.mutate(view.id, {
-      onSuccess: () => {
-        if (view.id === activeView) applyView(BUILT_IN_VIEWS.everyone);
-      },
-      onError: showError,
-    });
+  const deleteView = async (view: CalendarView) => {
+    if ((await viewMutations.remove.hold(view)) && view.id === activeView) applyView(BUILT_IN_VIEWS.everyone);
+  };
   const reorderViews = (ids: string[]) => viewMutations.reorder.mutate(ids, { onError: showError });
 
   // Editing the filters by hand detaches from the view whose filters they were.
@@ -598,7 +594,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
             onPick={applyView}
             onSave={saveView}
             onRename={renameView}
-            onDelete={deleteView}
+            onDelete={(view) => void deleteView(view)}
             onReorder={reorderViews}
             busy={
               viewMutations.create.isPending ||

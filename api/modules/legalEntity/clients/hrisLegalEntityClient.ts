@@ -15,8 +15,8 @@ class HrisLegalEntityClient {
     return hrisApiClient.get<LegalEntityDTO[]>(`${this.BASE_PATH}?includeArchived=true`);
   }
 
-  public async archiveLegalEntity(id: string, payload: { assignedUsersStrategy: "KEEP" }) {
-    return hrisApiClient.post<UpdateResponse>(`${this.BASE_PATH}/${id}/archive`, payload)
+  public async archiveLegalEntity(id: string) {
+    return hrisApiClient.post<UpdateResponse>(`${this.BASE_PATH}/${id}/archive`)
   }
 
   public async restoreLegalEntity(id: string) {

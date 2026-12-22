@@ -16,24 +16,22 @@ import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
 import { ForbiddenError } from "@/components/clients/exceptions";
-import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal/ConfirmCancelModal";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
-import { showActionError, showSuccess } from "@/lib/errors/errorToast";
+import { showSuccess } from "@/lib/errors/errorToast";
 import { showUndoToast } from "@/lib/feedback/undoToast";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import {
-  archiveTemplateAction,
-  deleteTemplateAction,
-  duplicateTemplateAction,
   saveTemplateAction,
   unarchiveTemplateAction,
 } from "@/components/modules/lifecycle/actions/lifecycleActions";
 import { useInvalidateLifecycle, useLifecycleTemplate } from "@/components/modules/lifecycle/hooks";
+import { useRestoreAsking } from "@/components/modules/archive";
+import { ArchiveTemplateDialog, DeleteTemplateDialog, DuplicateTemplateDialog } from "@/components/modules/lifecycle/shared/TemplateDialogs";
 import type { Phase } from "@/components/modules/lifecycle/shared/phaseGrid";
 import { FormPlaceContext } from "@/components/modules/forms/shared";
 import { displayName } from "@/models/user/personName";
@@ -102,8 +100,8 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [adding, setAdding] = useState<{ laneId: string; phase: Phase } | null>(null);
   const [confirmArchive, setConfirmArchive] = useState(false);
+  const [confirmDuplicate, setConfirmDuplicate] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [confirmError, setConfirmError] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<SaveState>("saved");
   const [saveError, setSaveError] = useState<string | null>(null);
   const saving = useRef(false);
@@ -220,48 +218,14 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
     await invalidate();
   };
 
-  const duplicate = async () => {
-    const res = await duplicateTemplateAction(templateId);
-    if (res.status !== ActionStatus.SUCCESS || !res.data) {
-      showActionError(res);
-      return;
-    }
-    await invalidate();
-    showSuccess(t("templateEditor.duplicated"));
-    router.push(templateHref(res.data.id));
-  };
-
-  const archive = async () => {
-    setConfirmError(null);
-    const res = await archiveTemplateAction(templateId);
-    if (res.status !== ActionStatus.SUCCESS) {
-      setConfirmError(res.errorMessage ?? fallbackErrorMessage());
-      return;
-    }
-    setConfirmArchive(false);
-    await reload();
-  };
-
-  const unarchive = async () => {
-    const res = await unarchiveTemplateAction(templateId);
-    if (res.status !== ActionStatus.SUCCESS) {
-      showActionError(res);
-      return;
-    }
-    await reload();
-  };
-
-  const remove = async () => {
-    setConfirmError(null);
-    const res = await deleteTemplateAction(templateId);
-    if (res.status !== ActionStatus.SUCCESS) {
-      setConfirmError(res.errorMessage ?? fallbackErrorMessage());
-      return;
-    }
-    setConfirmDelete(false);
-    await invalidate();
-    router.push(TEMPLATES_HREF);
-  };
+  const restoreFlow = useRestoreAsking({
+    resource: "lifecycle/templates",
+    restore: async (id) => {
+      const result = await unarchiveTemplateAction(id);
+      if (result.status === ActionStatus.SUCCESS) await reload();
+      return result;
+    },
+  });
 
   const back = <BackLink parent={{ href: TEMPLATES_HREF, label: t("templateEditor.back") }} />;
 
@@ -312,18 +276,18 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
           {archived && <StatusBadge status="archived" />}
           {canManage && (
             <RowActionsMenu label={t("templateEditor.moreActions")} align="start">
-              <RowAction icon={<Icon icon={Copy01Icon} size="sm" className="text-tertiary" />} onClick={() => void duplicate()}>
+              <RowAction icon={<Icon icon={Copy01Icon} size="sm" className="text-tertiary" />} onClick={() => { setConfirmDuplicate(true); }}>
                 {tCommon("actions.duplicate")}
               </RowAction>
               {!archived && (
                 <RowAction icon={<Icon icon={Archive02Icon} size="sm" className="text-tertiary" />}
-                  onClick={() => { setConfirmError(null); setConfirmArchive(true); }}>
+                  onClick={() => { setConfirmArchive(true); }}>
                   {tCommon("actions.archive")}
                 </RowAction>
               )}
               {template.deletable && (
                 <RowActionDestructive icon={<Icon icon={Delete02Icon} size="sm" />}
-                  onClick={() => { setConfirmError(null); setConfirmDelete(true); }}>
+                  onClick={() => { setConfirmDelete(true); }}>
                   {tCommon("actions.delete")}
                 </RowActionDestructive>
               )}
@@ -333,7 +297,8 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
           {!readOnly && <DraftsMenu drafts={drafts} onOpenAction={setOpenKey} />}
           {!readOnly && <SaveStatus state={shownState} />}
           {archived && canManage && (
-            <Button type="button" variant="secondary" size="sm" className="gap-1.5" onClick={() => void unarchive()}>
+            <Button type="button" variant="secondary" size="sm" className="gap-1.5" disabled={restoreFlow.isPending}
+              onClick={() => void restoreFlow.start({ id: templateId, name: draft.name })}>
               <Icon icon={ArchiveArrowUpIcon} size="sm" />
               {t("templateEditor.unarchive")}
             </Button>
@@ -381,28 +346,37 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
         />
       </FormPlaceContext.Provider>
 
-      <ConfirmActionModal
-        isOpen={confirmArchive}
-        title={t("shared.archiveTemplate")}
-        confirmLabel={tCommon("actions.archive")}
-        errorMessage={confirmError}
-        description={t.rich(dirty ? "editor.archiveBodyDirty" : "shared.archiveTemplateBody", {
-          name: draft.name,
-          b: (chunks) => <strong>{chunks}</strong>,
-        })}
-        onCancelAction={() => setConfirmArchive(false)}
-        onConfirmAction={archive}
+      {restoreFlow.dialog}
+      <DuplicateTemplateDialog
+        open={confirmDuplicate}
+        template={{ id: templateId, name: draft.name }}
+        onCancelAction={() => setConfirmDuplicate(false)}
+        onDoneAction={async (copyId) => {
+          setConfirmDuplicate(false);
+          await invalidate();
+          showSuccess(t("templateEditor.duplicated"));
+          router.push(templateHref(copyId));
+        }}
       />
-
-      <ConfirmActionModal
-        isOpen={confirmDelete}
-        title={t("templateEditor.deleteTitle")}
-        confirmLabel={tCommon("actions.delete")}
-        destructive
-        errorMessage={confirmError}
-        description={t.rich("templateEditor.deleteBody", { name: draft.name, b: (chunks) => <strong>{chunks}</strong> })}
+      <ArchiveTemplateDialog
+        open={confirmArchive}
+        template={{ id: templateId, name: draft.name, ongoingCount: template?.ongoingCount }}
+        hasUnsavedChanges={dirty}
+        onCancelAction={() => setConfirmArchive(false)}
+        onDoneAction={async () => {
+          setConfirmArchive(false);
+          await reload();
+        }}
+      />
+      <DeleteTemplateDialog
+        open={confirmDelete}
+        template={{ id: templateId, name: draft.name, ongoingCount: 0 }}
         onCancelAction={() => setConfirmDelete(false)}
-        onConfirmAction={remove}
+        onDoneAction={async () => {
+          setConfirmDelete(false);
+          await invalidate();
+          router.push(TEMPLATES_HREF);
+        }}
       />
 
       <ConfirmCancelModal

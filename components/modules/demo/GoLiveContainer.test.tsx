@@ -53,6 +53,15 @@ describe("GoLiveContainer", () => {
     expect(screen.getByText("From the example")).toBeInTheDocument();
   });
 
+  it("says kept roles lose their dated grants, and only while a role is kept", () => {
+    preview.items.push({ kind: "ROLE", id: "r1", name: "Payroll", detail: null, keep: true, reason: "EDITED" });
+    render(<GoLiveContainer />);
+    expect(screen.getByText(/without their dated grants/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getAllByText("Delete all").at(-1)!);
+    expect(screen.queryByText(/without their dated grants/)).not.toBeInTheDocument();
+  });
+
   // A row's `usedBy` is named, so the owner can tell which rule would break.
   it("names the automation, view or report that uses a row", () => {
     preview.items[0] = {

@@ -13,7 +13,6 @@ jest.mock("@/api/modules/timeOff/timeOffPolicies/clients/", () => ({
     getById: jest.fn(),
     update: jest.fn(),
     activate: jest.fn(),
-    archive: jest.fn(),
     delete: jest.fn(),
   },
 }));
@@ -77,17 +76,6 @@ describe("HrisTimeOffPoliciesService", () => {
     const result = await hrisTimeOffPoliciesService.activate("policy-id", "NEXT_PERIOD");
 
     expect(hrisApiTimeOffPoliciesClient.activate).toHaveBeenCalledWith("policy-id", "NEXT_PERIOD");
-    expect(result).toEqual(response);
-  });
-
-  it("delegates archive to client", async () => {
-    const response = { id: "policy-id", version: 1 };
-
-    jest.mocked(hrisApiTimeOffPoliciesClient.archive).mockResolvedValue(response);
-
-    const result = await hrisTimeOffPoliciesService.archive("policy-id");
-
-    expect(hrisApiTimeOffPoliciesClient.archive).toHaveBeenCalledWith("policy-id");
     expect(result).toEqual(response);
   });
 

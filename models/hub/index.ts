@@ -221,7 +221,8 @@ export type SectionWrite = { name: string; icon: string | null; color: string | 
 
 export type ReorderRequest = { sectionId: string | null; ids: string[] };
 
-export type SectionDeleteImpact = { pages: number; mustReadPages: number; openRequests: number };
+/** `agreedPages` counts archived pages too: one of them leaves moving the pages as the only way to delete the section. */
+export type SectionDeleteImpact = { pages: number; mustReadPages: number; openRequests: number; agreedPages: number };
 
 export type SectionDeleteRequest = { movePagesTo: string | null; deletePages: boolean };
 

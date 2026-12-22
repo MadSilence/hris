@@ -1,26 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
-import { ActionStatus } from "@/components/models/ActionStatus";
-import {
-  deleteRoleAction,
-  DeleteRoleActionInput,
-} from "@/components/modules/settings/modules/roles/actions/Role/deleteRoleAction/deleteRoleAction";
-import { useInvalidateRolesQuery } from "@/components/modules/settings/modules/roles/hooks/useRoles";
+import { deleteRoleAction } from "@/components/modules/settings/modules/roles/actions/Role/deleteRoleAction/deleteRoleAction";
+import { useRoleMutation } from "@/components/modules/settings/modules/roles/hooks/Role/useRoleMutation";
 
-export const useDeleteRoleAction = () => {
-  const revalidateRolesQuery = useInvalidateRolesQuery();
-
-  return useMutation({
-    mutationFn: async (payload: DeleteRoleActionInput) => {
-      const result = await deleteRoleAction(payload);
-
-      if (result.status === ActionStatus.ERROR) {
-        throw new Error(result.errorMessage ?? "Failed to delete role");
-      }
-
-      return result;
-    },
-    onSuccess: () => {
-      revalidateRolesQuery();
-    },
-  });
-};
+export const useDeleteRoleAction = () => useRoleMutation(deleteRoleAction, { stepUp: true });

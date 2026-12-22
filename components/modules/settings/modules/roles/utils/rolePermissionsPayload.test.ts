@@ -8,9 +8,11 @@ import {
   isMissingViewAccess,
   normalizeScopes,
   RolePermissionsDraft,
+  RoleScopeFilters,
   SCOPE_CHOICES,
   scopesToChoice,
 } from "./rolePermissionsPayload";
+import type { Segment } from "@/models/segment/Segment";
 
 describe("normalizeScopes", () => {
   it("collapses everything to COMPANY when COMPANY is present", () => {
@@ -95,6 +97,24 @@ describe("buildRolePermissionsPayload", () => {
     expect(payload).toEqual([
       { resourceCode: "PEOPLE.PROFILE", action: "VIEW", scopes: ["COMPANY"] },
     ]);
+  });
+
+  it("sends conditions only beside CUSTOM, and never an empty condition set", () => {
+    const paris = { filters: [{ field: "sys:office", operator: "IS", value: "paris" }] } as unknown as Segment;
+    const filters: RoleScopeFilters = {
+      "PEOPLE.PROFILE": { VIEW: paris, EDIT: paris, MANAGE: { filters: [] } as unknown as Segment },
+    };
+    const draft: RolePermissionsDraft = {
+      "PEOPLE.PROFILE": { VIEW: ["CUSTOM"], EDIT: ["COMPANY"], MANAGE: ["CUSTOM"] },
+    };
+
+    const payload = buildRolePermissionsPayload(draft, filters);
+
+    expect(payload.find((row) => row.action === "VIEW")).toEqual(
+      { resourceCode: "PEOPLE.PROFILE", action: "VIEW", scopes: ["CUSTOM"], scopeFilters: paris },
+    );
+    expect(payload.find((row) => row.action === "EDIT")).not.toHaveProperty("scopeFilters");
+    expect(payload.find((row) => row.action === "MANAGE")).not.toHaveProperty("scopeFilters");
   });
 
   it("keeps rows for resources this build of the UI doesn't know about", () => {
@@ -188,6 +208,16 @@ describe("diffRolePermissions", () => {
       { resourceCode: "ORG.DEPARTMENT", resourceMessageKey: "orgDepartment", action: "EDIT", from: "COMPANY", to: "NONE" },
       { resourceCode: "ORG.TEAM", resourceMessageKey: "orgTeam", action: "MANAGE", from: "NONE", to: "COMPANY" },
     ]);
+  });
+
+  it("reports a custom scope whose conditions changed, though the choice stayed custom", () => {
+    const draft: RolePermissionsDraft = { "PEOPLE.PROFILE": { VIEW: ["CUSTOM"] } };
+    const before = { "PEOPLE.PROFILE": { VIEW: { filters: [{ field: "sys:office", operator: "eq", value: "a" }] } } };
+    const after = { "PEOPLE.PROFILE": { VIEW: { filters: [{ field: "sys:office", operator: "eq", value: "b" }] } } };
+    const changes = diffRolePermissions(draft, draft, before as never, after as never);
+    expect(changes).toHaveLength(1);
+    expect(changes[0]).toMatchObject({ resourceCode: "PEOPLE.PROFILE", action: "VIEW", from: "CUSTOM", to: "CUSTOM" });
+    expect(diffRolePermissions(draft, draft, before as never, before as never)).toEqual([]);
   });
 });
 

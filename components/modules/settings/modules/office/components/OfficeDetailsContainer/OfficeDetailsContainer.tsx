@@ -30,7 +30,6 @@ import {
   useArchiveOfficeAction,
   useRestoreOfficeAction,
 } from "@/components/modules/settings/modules/office/hooks/useArchiveOfficeAction";
-import type { AssignedUsersStrategy } from "@/components/modules/settings/modules/office/actions/archiveOfficeAction";
 import { DeleteOfficeModal } from "@/components/modules/settings/modules/office/components/modals/DeleteOfficeModal";
 import { ArchiveOfficeModal } from "@/components/modules/settings/modules/office/components/modals/ArchiveOfficeModal";
 import { OfficeSkeleton } from "@/components/modules/settings/modules/office/components/OfficeDetailsContainer/OfficeSkeleton";
@@ -48,6 +47,7 @@ import {
 import { AccessDenied } from "@/components/auth/AccessDenied";
 import { ForbiddenError } from "@/components/clients/exceptions";
 import { useDetachedPeopleImpact } from "@/components/modules/settings/shared/DetachedPeopleNotice";
+import { useRestoreAsking } from "@/components/modules/archive";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { reportError } from "@/lib/monitoring/reportError";
 
@@ -101,6 +101,10 @@ export default function OfficeDetailsContainer({ officeId }: Props) {
   const deleteAction = useDeleteOfficeAction();
   const archiveAction = useArchiveOfficeAction();
   const restoreAction = useRestoreOfficeAction();
+  const restoreFlow = useRestoreAsking({
+    resource: "offices",
+    restore: (id) => restoreAction.mutateAsync(id),
+  });
 
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -159,12 +163,8 @@ export default function OfficeDetailsContainer({ officeId }: Props) {
   const current = values ?? mapOffice(office);
   const isArchived = office.archived;
 
-  const handleArchive = (strategy: AssignedUsersStrategy) => {
-    archiveAction.mutate({ id: office.id, assignedUsersStrategy: strategy });
-  };
-
-  const handleRestore = () => {
-    restoreAction.mutate(office.id);
+  const handleArchive = () => {
+    archiveAction.mutate({ id: office.id });
   };
 
   const updateField = (key: TextField, value: string) => {
@@ -267,15 +267,17 @@ export default function OfficeDetailsContainer({ officeId }: Props) {
               <div className="flex flex-none items-center gap-3">
                 {isEditing ? (
                   <>
-                    <PermissionGate resource="ORG.OFFICE" action="EDIT">
-                      <Button type="button"
-                        variant="secondary"
-                        onClick={() => setIsArchiveOpen(true)}
-                        disabled={updateAction.isPending || archiveAction.isPending}
-                      >
-                        {tCommon("actions.archive")}
-                      </Button>
-                    </PermissionGate>
+                    {!isArchived && (
+                      <PermissionGate resource="ORG.OFFICE" action="EDIT">
+                        <Button type="button"
+                          variant="secondary"
+                          onClick={() => setIsArchiveOpen(true)}
+                          disabled={updateAction.isPending || archiveAction.isPending}
+                        >
+                          {tCommon("actions.archive")}
+                        </Button>
+                      </PermissionGate>
+                    )}
                     <PermissionGate resource="ORG.OFFICE" action="MANAGE">
                       <Button type="button"
                         variant="secondary"
@@ -299,7 +301,7 @@ export default function OfficeDetailsContainer({ officeId }: Props) {
                 ) : isArchived ? (
                   <>
                     <PermissionGate resource="ORG.OFFICE" action="EDIT">
-                      <Button type="button" onClick={handleRestore} disabled={restoreAction.isPending}>
+                      <Button type="button" onClick={() => void restoreFlow.start(office)} disabled={restoreFlow.isPending}>
                         {tPlaces("unarchive")}
                       </Button>
                     </PermissionGate>
@@ -489,16 +491,25 @@ export default function OfficeDetailsContainer({ officeId }: Props) {
         impact={deleteImpact.data}
         impactLoading={deleteImpact.isLoading}
         impactError={deleteImpact.isError}
-        onConfirmAction={async () => {
-          try {
-            await deleteAction.mutateAsync({ id: office.id });
-            setIsDeleteOpen(false);
-          } catch (error) {
-            showError(error);
-          }
+        errorMessage={deleteAction.data?.status === ActionStatus.ERROR ? deleteAction.data.errorMessage : null}
+        onConfirmAction={() =>
+          deleteAction.mutate(
+            { id: office.id },
+            {
+              onSuccess: (result) => {
+                if (result.status === ActionStatus.SUCCESS) setIsDeleteOpen(false);
+              },
+              onError: showError,
+            },
+          )
+        }
+        onRequestCloseAction={() => {
+          setIsDeleteOpen(false);
+          deleteAction.reset();
         }}
-        onRequestCloseAction={() => setIsDeleteOpen(false)}
       />
+
+      {restoreFlow.dialog}
 
       <ArchiveOfficeModal
         isOpen={isArchiveOpen}

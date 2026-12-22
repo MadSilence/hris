@@ -4,7 +4,6 @@ import { showError } from "@/lib/errors/errorToast";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
 
 import { TimeOffPoliciesSettingsComponent } from "../TimeOffPoliciesSettingsComponent";
 import { useLeaveType } from "@/components/modules/settings/modules/time/timeOff/leaveTypes/hooks/useLeaveType";
@@ -33,9 +32,9 @@ import { useSaveTimeOffPolicy } from "@/components/modules/settings/modules/time
 import { useDuplicateTimeOffPolicy } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useDuplicateTimeOffPolicy";
 import { useCreateTimeOffPolicy } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useCreateTimeOffPolicy";
 import { useActivateTimeOffPolicy } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useActivateTimeOffPolicy";
-import { useArchiveTimeOffPolicy } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useArchiveTimeOffPolicy";
+import { useHoldPolicyArchive } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useHoldPolicyArchive";
 import { useUnarchiveTimeOffPolicy } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useUnarchiveTimeOffPolicy";
-import { showUndoToast } from "@/lib/feedback/undoToast";
+import { useRestoreAsking } from "@/components/modules/archive";
 import { useDeleteTimeOffPolicy } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useDeleteTimeOffPolicy";
 
 import type { TimeOffPolicy } from "@/models/timeOff";
@@ -53,7 +52,6 @@ export default function TimeOffPoliciesSettingsContainer({
   title,
   backHref,
 }: Props = {}) {
-  const t = useTranslations("timeOff");
   const router = useRouter();
   const { data: policies, isLoading, error } = useTimeOffPolicies();
 
@@ -65,8 +63,12 @@ export default function TimeOffPoliciesSettingsContainer({
   const duplicateMutation = useDuplicateTimeOffPolicy();
   const saveMutation = useSaveTimeOffPolicy();
   const activateMutation = useActivateTimeOffPolicy();
-  const archiveMutation = useArchiveTimeOffPolicy();
+  const policyArchive = useHoldPolicyArchive();
   const unarchiveMutation = useUnarchiveTimeOffPolicy();
+  const policyRestore = useRestoreAsking({
+    resource: "time-off/policies",
+    restore: (id) => unarchiveMutation.mutateAsync({ id }),
+  });
   const [duplicating, setDuplicating] = useState<TimeOffPolicy | null>(null);
   const [duplicateError, setDuplicateError] = useState<string | null>(null);
   const [archiveTarget, setArchiveTarget] = useState<TimeOffPolicy | null>(null);
@@ -121,27 +123,10 @@ export default function TimeOffPoliciesSettingsContainer({
     activateMutation.mutateAsync({ id: policy.id }).catch(showError);
   };
 
-  const handleUnarchive = (policy: TimeOffPolicy) => {
-    unarchiveMutation.mutateAsync({ id: policy.id }).catch(showError);
-  };
-
-  /**
-   * Archive confirms, and also offers undo: the dialog answers "did you mean to", the undo "I was wrong".
-   * If that proves one step too many, drop the undo; the confirmation is the rule.
-   */
+  /** Archive confirms, and also offers undo: the dialog answers "did you mean to", the undo "I was wrong". */
   const confirmArchive = async () => {
     if (!archiveTarget) return;
-    const policy = archiveTarget;
-    try {
-      await archiveMutation.mutateAsync({ id: policy.id });
-      setArchiveTarget(null);
-      showUndoToast({
-        message: t("policies.archive.done", { name: policy.name }),
-        onUndo: () => unarchiveMutation.mutateAsync({ id: policy.id }),
-      });
-    } catch (error) {
-      showError(error);
-    }
+    if (await policyArchive.archive(archiveTarget)) setArchiveTarget(null);
   };
 
   const handleDelete = async () => {
@@ -149,14 +134,13 @@ export default function TimeOffPoliciesSettingsContainer({
     try {
       await deleteMutation.mutateAsync({ id: deletingPolicy.id });
       setDeletingPolicy(null);
-    } catch (error) {
-      // Only a draft can be deleted; the dialog stays up so the refusal has somewhere to be read.
-      showError(error);
+    } catch {
+      // Only a draft can be deleted; the refusal is read in the dialog, which stays open.
+      return;
     }
   };
 
   /** Copies the policy as a draft under a proposed name; a refusal (name taken) stays beside the field. */
-
   const handleDuplicate = (policy: TimeOffPolicy) => {
     setDuplicateError(null);
     setDuplicating(policy);
@@ -184,7 +168,7 @@ export default function TimeOffPoliciesSettingsContainer({
         onOpenAction={handleOpen}
         onActivateAction={handleActivate}
         onArchiveAction={setArchiveTarget}
-        onUnarchiveAction={handleUnarchive}
+        onUnarchiveAction={(policy) => void policyRestore.start(policy)}
         onDeleteAction={(policy) => setDeletingPolicy(policy)}
         onDuplicateAction={handleDuplicate}
       />
@@ -210,14 +194,24 @@ export default function TimeOffPoliciesSettingsContainer({
         isOpen={deletingPolicy !== null}
         isLoading={deleteMutation.isPending}
         policy={deletingPolicy}
+        errorMessage={deleteMutation.error ? messageForError(deleteMutation.error) : null}
         onConfirmAction={handleDelete}
-        onRequestCloseAction={() => setDeletingPolicy(null)}
+        onRequestCloseAction={() => {
+          setDeletingPolicy(null);
+          deleteMutation.reset();
+        }}
       />
+      {policyRestore.dialog}
+
       <ArchiveTimeOffPolicyModal
         policy={archiveTarget}
-        isLoading={archiveMutation.isPending}
+        isLoading={policyArchive.isPending}
+        errorMessage={policyArchive.errorMessage}
         onConfirmAction={confirmArchive}
-        onCancelAction={() => setArchiveTarget(null)}
+        onCancelAction={() => {
+          setArchiveTarget(null);
+          policyArchive.reset();
+        }}
       />
 
       <DuplicateTimeOffPolicyModal

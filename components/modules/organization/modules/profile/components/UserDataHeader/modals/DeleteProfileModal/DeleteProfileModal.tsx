@@ -24,19 +24,21 @@ type Props = {
   fullName: string;
   isBusy: boolean;
   error: string | null;
-  /** Null when the person is already terminated: the alternative is not offered twice. */
-  onTerminateInstead: (() => void) | null;
   onConfirm: () => void;
   onClose: () => void;
 };
 
+/** What also goes with the profile, each said only when there is any. */
+const DELETED_COUNTS = [
+  "reviews", "notes", "attendanceEntries", "formAnswers", "fieldValues", "hubAgreements", "privateReports",
+] as const;
+
 /**
- * Delete is not Terminate: Terminate ends the employment and keeps the history, Delete removes the profile with it. The
- * dialog states what goes, stays and moves (counts from the server), offers Terminate beside Delete, and says up front
- * when the delete will be refused (yourself, the last System Owner, a named approver).
+ * Delete removes the profile with its history. The dialog states what goes, stays and moves (counts from the server),
+ * and says up front when the delete will be refused (yourself, the last System Owner, a named approver).
  */
 export const DeleteProfileModal: FC<Props> = ({
-  isOpen, userId, fullName, isBusy, error, onTerminateInstead, onConfirm, onClose,
+  isOpen, userId, fullName, isBusy, error, onConfirm, onClose,
 }) => {
   const t = useTranslations("organization");
   const tCommon = useTranslations("common");
@@ -54,6 +56,8 @@ export const DeleteProfileModal: FC<Props> = ({
     impact?.timeOffRequests, impact?.balances, impact?.policyAssignments, impact?.assignmentRecords,
     impact?.jobHistoryEntries, impact?.documentsToTrash, impact?.processesDeleted, impact?.approvalsSignedForOthers,
     impact?.directReports, impact?.salaryChanges, impact?.payPeriods,
+    impact?.reviews, impact?.notes, impact?.attendanceEntries, impact?.formAnswers, impact?.fieldValues,
+    impact?.hubAgreements, impact?.privateReports,
   ].every((n) => !n);
 
   const refusal = impact?.refusal
@@ -67,12 +71,7 @@ export const DeleteProfileModal: FC<Props> = ({
           <AlertDialogTitle>{t("profile.header.deleteProfile")}</AlertDialogTitle>
           <AlertDialogDescription>
             {empty ? t("profile.delete.emptyDescription", { name: fullName }) : (
-              <>
-                {t.rich("profile.delete.description", { name: fullName, b: (chunks) => <strong>{chunks}</strong> })}
-                {onTerminateInstead
-                  ? <>{" "}{t("profile.delete.terminateHint")}</>
-                  : null}
-              </>
+              t.rich("profile.delete.description", { name: fullName, b: (chunks) => <strong>{chunks}</strong> })
             )}
           </AlertDialogDescription>
         </AlertDialogHeader>
@@ -97,6 +96,9 @@ export const DeleteProfileModal: FC<Props> = ({
               {(impact.salaryChanges ?? 0) > 0 || (impact.payPeriods ?? 0) > 0 ? (
                 <li>{t("profile.delete.salary", { changes: impact.salaryChanges ?? 0, periods: impact.payPeriods ?? 0 })}</li>
               ) : null}
+              {DELETED_COUNTS.filter((key) => impact[key] > 0).map((key) => (
+                <li key={key}>{t(`profile.delete.${key}`, { count: impact[key] })}</li>
+              ))}
             </ul>
             <p className="m-0 font-medium">{t("profile.delete.keptTitle")}</p>
             <ul className="m-0 list-disc space-y-0.5 pl-5 text-tertiary">
@@ -118,11 +120,6 @@ export const DeleteProfileModal: FC<Props> = ({
 
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isBusy}>{tCommon("actions.cancel")}</AlertDialogCancel>
-          {onTerminateInstead ? (
-            <Button type="button" variant="secondary" disabled={isBusy} onClick={onTerminateInstead}>
-              {t("profile.delete.terminateInstead")}
-            </Button>
-          ) : null}
           {/* Refused: the reason is on screen above, and Delete is hidden, not greyed. */}
           {!refusal && (
             <Button type="button"

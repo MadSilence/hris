@@ -1,0 +1,65 @@
+import * as React from "react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { ActionStatus } from "@/components/models/ActionStatus";
+import { duplicateReviewFormAction } from "@/components/modules/reviews/actions/reviewFormActions";
+import type { ReviewFormSummary } from "@/models/reviews";
+import { partialMock } from "@/test/types";
+import { ReviewFormsContainer } from "./ReviewFormsContainer";
+
+const push = jest.fn();
+jest.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: () => true }));
+jest.mock("@/components/auth/PermissionGate", () => ({ PermissionGate: () => null }));
+jest.mock("@/components/modules/reviews/actions/reviewFormActions");
+jest.mock("./AddReviewFormDialog", () => ({ AddReviewFormDialog: () => null }));
+let mockForms: ReviewFormSummary[] = [];
+jest.mock("@/components/modules/reviews/hooks", () => ({
+  useReviewForms: () => ({ data: mockForms, isLoading: false, error: null }),
+  useInvalidateReviewForms: () => jest.fn(),
+}));
+jest.mock("@/components/modules/archive/useArchiveImpact", () => ({
+  useArchiveImpact: () => ({ data: { automations: ["Start the yearly review"], planned: [] }, isLoading: false, isError: false }),
+}));
+jest.mock("@/components/ui/RowActionsMenu", () => {
+  const Item = ({ children, onClick }: { children: React.ReactNode; onClick: () => void }) => (
+    <button type="button" role="menuitem" onClick={onClick}>{children}</button>
+  );
+  return { RowActionsMenu: ({ children }: { children: React.ReactNode }) => <div>{children}</div>, RowAction: Item, RowActionDestructive: Item };
+});
+
+const form = (over: Partial<ReviewFormSummary> = {}) =>
+  partialMock<ReviewFormSummary>({ id: "f1", name: "Self review", questionCount: 5, updatedAt: "2026-12-01T09:00:00", archivedAt: null, ...over });
+const pick = (name: string) => fireEvent.click(screen.getByRole("menuitem", { name }));
+
+describe("ReviewFormsContainer", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockForms = [form()];
+  });
+
+  it("asks before duplicating, then opens the copy", async () => {
+    jest.mocked(duplicateReviewFormAction).mockResolvedValue({ status: ActionStatus.SUCCESS, data: partialMock({ id: "copy" }) });
+    render(<ReviewFormsContainer />);
+    pick("Duplicate");
+
+    const dialog = screen.getByRole("alertdialog");
+    expect(duplicateReviewFormAction).not.toHaveBeenCalled();
+    await act(async () => { fireEvent.click(within(dialog).getByRole("button", { name: "Duplicate" })); });
+
+    expect(duplicateReviewFormAction).toHaveBeenCalledWith("f1");
+    expect(push).toHaveBeenCalledWith("/reviews/forms/copy");
+  });
+
+  it.each(["Archive", "Delete"])("%s names the flows it pauses", (action) => {
+    render(<ReviewFormsContainer />);
+    pick(action);
+
+    expect(within(screen.getByRole("alertdialog")).getByText(/Start the yearly review/)).toBeInTheDocument();
+  });
+
+  it("offers Archive on a live form only", () => {
+    render(<ReviewFormsContainer />);
+    expect(screen.queryByRole("menuitem", { name: "Unarchive" })).not.toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: "Archive" })).toBeInTheDocument();
+  });
+});

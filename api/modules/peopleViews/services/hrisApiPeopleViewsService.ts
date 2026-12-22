@@ -20,10 +20,6 @@ class HrisApiPeopleViewsService {
   public reorder(ids: string[]): Promise<PeopleView[]> {
     return hrisApiPeopleViewsClient.reorder(ids);
   }
-
-  public remove(id: string): Promise<void> {
-    return hrisApiPeopleViewsClient.remove(id);
-  }
 }
 
 export const hrisApiPeopleViewsService = new HrisApiPeopleViewsService();

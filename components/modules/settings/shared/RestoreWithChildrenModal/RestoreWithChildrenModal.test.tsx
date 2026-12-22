@@ -1,5 +1,6 @@
 import * as React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
 import { RestoreWithChildrenModal } from "./RestoreWithChildrenModal";
 import type { RestoreChild } from "./restoreSelection";
@@ -49,6 +50,13 @@ describe("RestoreWithChildrenModal", () => {
     renderModal();
 
     expect(screen.getByText(/People the archive removed are not put back/)).toBeInTheDocument();
+  });
+
+  it("does not claim that people lost positions the archive left them", () => {
+    renderModal(tree, { childKind: "positions" });
+
+    expect(screen.queryByText(/not put back/)).not.toBeInTheDocument();
+    expect(screen.getByText(/People who hold these positions kept them/)).toBeInTheDocument();
   });
 
   it("checking a child checks its archived parent", () => {
@@ -125,5 +133,40 @@ describe("RestoreWithChildrenModal", () => {
 
     expect(onCancelAction).toHaveBeenCalled();
     expect(onConfirmAction).not.toHaveBeenCalled();
+  });
+
+  describe("with everything above it archived", () => {
+    const above = {
+      archivedParents: [{ id: "commercial", name: "Commercial" }, { id: "field", name: "Field" }],
+      parentOptions: [{ id: "ops", name: "Operations" }],
+    };
+    const confirm = () => fireEvent.click(screen.getByRole("button", { name: "Unarchive" }));
+
+    it("restores the units above it unless told otherwise, naming them", () => {
+      const { onConfirmAction } = renderModal([], above);
+      expect(screen.getByRole("radio", { name: "Restore the departments above it too: Commercial › Field" })).toBeChecked();
+      confirm();
+      expect(onConfirmAction).toHaveBeenCalledWith([], { placement: "RESTORE_PARENTS" });
+    });
+
+    it("moves it to the top level or under the chosen unit", async () => {
+      const user = userEvent.setup();
+      const { onConfirmAction } = renderModal([], above);
+      await user.click(screen.getByRole("radio", { name: "Move it to" }));
+      confirm();
+      expect(onConfirmAction).toHaveBeenLastCalledWith([], { placement: "MOVE", parentId: null });
+
+      await user.click(screen.getByRole("combobox", { name: "New parent department" }));
+      await user.click(await screen.findByRole("option", { name: "Operations" }));
+      confirm();
+      expect(onConfirmAction).toHaveBeenLastCalledWith([], { placement: "MOVE", parentId: "ops" });
+    });
+
+    it("asks nothing about placement when the parent is active", () => {
+      const { onConfirmAction } = renderModal();
+      expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+      confirm();
+      expect(onConfirmAction).toHaveBeenCalledWith(["inbound", "emea"]);
+    });
   });
 });

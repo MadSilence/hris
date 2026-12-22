@@ -8,18 +8,6 @@ export type UploadPersonalDocumentRequest = {
   categoryId?: string | null;
 };
 
-export type DeletePersonalDocumentRequest = {
-  documentId: string;
-};
-
-export type StarPersonalDocumentRequest = {
-  documentId: string;
-};
-
-export type UnstarPersonalDocumentRequest = {
-  documentId: string;
-};
-
 export class DocumentService {
   public async uploadPersonalDocument(
     payload: UploadPersonalDocumentRequest
@@ -41,26 +29,6 @@ export class DocumentService {
     });
 
     return res.json();
-  }
-
-  public async deletePersonalDocument(
-    payload: DeletePersonalDocumentRequest
-  ): Promise<void> {
-    await internalApiClient.post<void>(`/documents/${payload.documentId}/delete`);
-  }
-
-  public async starPersonalDocument(
-    payload: StarPersonalDocumentRequest
-  ): Promise<void> {
-    await internalApiClient.post<void>(`/documents/${payload.documentId}/star`);
-  }
-
-  public async unstarPersonalDocument(
-    payload: UnstarPersonalDocumentRequest
-  ): Promise<void> {
-    await internalApiClient.fetch(`/documents/${payload.documentId}/star`, {
-      method: "DELETE",
-    });
   }
 
   /**

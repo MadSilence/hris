@@ -91,6 +91,17 @@ export type PersonDeleteImpactDTO = {
   salaryChanges?: number;
   /** Closed pay periods stored for the person, which go too. */
   payPeriods?: number;
+  /** Reviews written about the person. */
+  reviews: number;
+  /** Notes about the person. */
+  notes: number;
+  attendanceEntries: number;
+  formAnswers: number;
+  /** Fields of the profile that hold a value. */
+  fieldValues: number;
+  hubAgreements: number;
+  /** Reports of theirs nobody else sees; a shared one stays. */
+  privateReports: number;
 };
 
 /** A new person needs a first and last name; everything else is optional and a draft is the result. */
@@ -99,6 +110,8 @@ export type CreateUserPayload = {
   lastName: string;
   email?: string | null;
   hireDate?: string | null;
+  /** Required by the server of somebody who manages only part of the company. */
+  departmentId?: string | null;
 };
 
 /** Invite now (no `sendOn`) or on a day; `email` fills a missing address or corrects it. */

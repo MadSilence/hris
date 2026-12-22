@@ -543,6 +543,10 @@ describe("approvals for somebody else", () => {
       ["HUB_REMIND", "The reminder about Send the laptop wasn't sent", "/hub/manage/pages/x1/agreed"],
       ["USER_MANAGER_CHANGE", "Send the laptop's new manager wasn't set", "/organization/chart?person=x1"],
       ["ATTENDANCE_REMIND", "The reminder to Send the laptop to log hours wasn't sent", "/attendance"],
+      ["TIME_OFF_POLICY_ARCHIVE", "Send the laptop wasn't archived", "/settings/time/leave-type"],
+      ["PEOPLE_VIEW_DELETE", "The People view Send the laptop wasn't deleted", "/organization/people"],
+      ["CALENDAR_VIEW_DELETE", "The calendar view Send the laptop wasn't deleted", "/calendar"],
+      ["ATTENDANCE_VIEW_DELETE", "The attendance view Send the laptop wasn't deleted", "/attendance"],
     ])("%s", (kind, title, href) => {
       const view = presentNotification(
         notification({ type: "HELD_ACTION_FAILED", params: { kind, targetId: "x1", targetName: "Send the laptop", failureCode: "nope" } }),

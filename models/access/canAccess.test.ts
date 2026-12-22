@@ -27,11 +27,6 @@ describe("canAccess", () => {
     expect(canAccess({ access: owner, resource: "PEOPLE.PROFILE", action: "VIEW", scope: "SELF" })).toBe(true);
   });
 
-  it("still recognises the legacy system-owner accessHash", () => {
-    const owner = makeAccess({}, "system-owner");
-    expect(canAccess({ access: owner, resource: "ROLES.ROLE", action: "MANAGE" })).toBe(true);
-  });
-
   it("denies a resource that is not in the permissions map (non-owner, empty map)", () => {
     const access = makeAccess({});
     expect(canAccess({ access, resource: "ROLES.ROLE", action: "VIEW" })).toBe(false);

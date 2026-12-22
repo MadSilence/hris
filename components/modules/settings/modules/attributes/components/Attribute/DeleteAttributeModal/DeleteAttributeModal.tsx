@@ -17,11 +17,14 @@ import {
 import { Attribute } from "@/models/attribute/Attribute";
 import { AttributeType } from "@/models/attribute";
 import { useAttributeDeleteImpact } from "@/components/modules/settings/modules/attributes/hooks/useDeleteImpact";
+import { FormError } from "@/components/feedback/FormError";
 import { messageForError } from "@/lib/errors/errorMessages";
 
 type DeleteAttributeModalProps = {
   isOpen: boolean;
   isLoading: boolean;
+  /** A refusal of the delete, shown inside the dialog, which stays open. */
+  errorMessage?: string | null;
   onConfirmAction: () => void;
   onRequestCloseAction: () => void;
   attribute: Attribute;
@@ -30,6 +33,7 @@ type DeleteAttributeModalProps = {
 export const DeleteAttributeModal: FC<DeleteAttributeModalProps> = ({
   isOpen,
   isLoading = false,
+  errorMessage,
   onConfirmAction,
   onRequestCloseAction,
   attribute,
@@ -118,6 +122,8 @@ export const DeleteAttributeModal: FC<DeleteAttributeModalProps> = ({
             </div>
           </div>
         </div>
+
+        <FormError message={errorMessage} />
 
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isLoading}>{tCommon("actions.cancel")}</AlertDialogCancel>

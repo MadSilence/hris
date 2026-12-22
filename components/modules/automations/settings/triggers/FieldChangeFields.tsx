@@ -6,7 +6,7 @@ import { Input } from "@/components/desact/input";
 import { RadioGroup, RadioGroupItem } from "@/components/desact/radio-group";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { UserPickerField } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
-import { useReferenceOptions } from "@/components/hooks/useReferenceOptions";
+import { useReferenceOptions, withHeld } from "@/components/hooks/useReferenceOptions";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import type { ReferenceValueSource } from "@/models/user/fields";
 import type { AutomationCatalog } from "@/models/automations";
@@ -146,7 +146,7 @@ const ChangeValue: React.FC<{
     return (
       <CompactPick
         size="md"
-        options={[{ value: "", label: any }, ...reference.options.map((o) => ({ value: o.id, label: o.label }))]}
+        options={[{ value: "", label: any }, ...withHeld(reference.options, reference.known, [value]).map((o) => ({ value: o.id, label: o.label }))]}
         value={value ?? ""}
         onChange={(v) => onChange(v || null)}
         placeholder={any}

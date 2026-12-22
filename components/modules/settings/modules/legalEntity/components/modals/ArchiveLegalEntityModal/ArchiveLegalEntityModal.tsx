@@ -3,8 +3,8 @@
 import { useTranslations } from "next-intl";
 import React from "react";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
+import { ArchiveConsequencesNotice, useArchiveImpact } from "@/components/modules/archive";
 import { LegalEntity } from "@/models/legalEntity";
-import type { AssignedUsersStrategy } from "@/components/modules/settings/modules/legalEntity/actions/archiveLegalEntityAction";
 
 type Props = {
   isOpen: boolean;
@@ -12,7 +12,7 @@ type Props = {
   /** A refusal of the archive, shown inside the dialog, which stays open. */
   errorMessage?: string | null;
   entity: LegalEntity;
-  onConfirmAction: (strategy: AssignedUsersStrategy) => void;
+  onConfirmAction: () => void;
   onRequestCloseAction: () => void;
 };
 
@@ -28,6 +28,7 @@ export const ArchiveLegalEntityModal: React.FC<Props> = ({
   const tPlaces = useTranslations("structure.places");
   const tCommon = useTranslations("common");
   const count = entity?.assignedUsersCount ?? 0;
+  const impact = useArchiveImpact("legal-entities", entity?.id ?? null, isOpen);
 
   return (
     <ConfirmActionModal
@@ -36,8 +37,9 @@ export const ArchiveLegalEntityModal: React.FC<Props> = ({
       description={t("archive.description")}
       confirmLabel={tCommon("actions.archive")}
       isLoading={isLoading}
+      confirmDisabled={impact.isLoading}
       errorMessage={errorMessage}
-      onConfirmAction={() => onConfirmAction("KEEP")}
+      onConfirmAction={onConfirmAction}
       onCancelAction={onRequestCloseAction}
     >
       {count > 0 && (
@@ -45,6 +47,12 @@ export const ArchiveLegalEntityModal: React.FC<Props> = ({
           {t("archive.assignedNote", { count })}
         </p>
       )}
+      <ArchiveConsequencesNotice
+        automations={impact.data?.automations}
+        planned={impact.data?.planned}
+        isLoading={impact.isLoading}
+        isError={impact.isError}
+      />
     </ConfirmActionModal>
   );
 };

@@ -33,7 +33,7 @@ import { explain } from "@/lib/feedback/explainToast";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useUserFields } from "@/components/modules/organization/hooks/useUserFields/useUserFields";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
-import { ConfirmDialog } from "@/components/modules/lifecycle/shared/ConfirmDialog";
+import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { deleteCycleAction, saveCycleAction } from "@/components/modules/reviews/actions/reviewCycleActions";
 import { useInvalidateReviews, useReviewForms } from "@/components/modules/reviews/hooks";
 import { CycleStatusBadge } from "@/components/modules/reviews/shared/ReviewBadges";
@@ -345,13 +345,17 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
           }} />
       )}
 
-      <ConfirmDialog
-        open={deleting}
+      <ConfirmActionModal
+        isOpen={deleting}
         title={isTemplate ? t("builder.deleteDialog.templateTitle") : t("builder.deleteDialog.cycleTitle")}
+        description={t.rich(isTemplate ? "builder.deleteDialog.templateBody" : "builder.deleteDialog.cycleBody", {
+            name: cycle?.name ?? "",
+            b: (c) => <strong>{c}</strong>,
+          })}
         confirmLabel={tCommon("actions.delete")}
         destructive
         onCancelAction={() => setDeleting(false)}
-        onConfirmAction={async () => {
+        onRunAction={async () => {
           if (!cycle) return null;
           const res = await deleteCycleAction(cycle.id);
           if (res.status !== ActionStatus.SUCCESS) return res.errorMessage ?? t("error.generic");
@@ -362,14 +366,7 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
           await invalidate();
           return null;
         }}
-      >
-        <p>
-          {t.rich(isTemplate ? "builder.deleteDialog.templateBody" : "builder.deleteDialog.cycleBody", {
-            name: cycle?.name ?? "",
-            b: (c) => <strong>{c}</strong>,
-          })}
-        </p>
-      </ConfirmDialog>
+      />
 
       <ConfirmCancelModal
         isOpen={guard.pendingHref !== null}

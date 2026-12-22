@@ -203,10 +203,6 @@
     "notificationCompanyNews": {
       "label": "Company news",
       "description": "May mute the company hub’s news: posts sent to them and who missed a page’s deadline."
-    },
-    "notificationSystem": {
-      "label": "System messages",
-      "description": "May mute system messages. Off by default: these are the ones people must not be able to silence."
     }
   },
   "audience": {

@@ -3,12 +3,12 @@
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { useHoldViewDelete } from "@/components/ui/SavedViews";
 import type { PeopleView, ViewPayload } from "@/models/peopleView";
 import type { FilterDTO } from "@/models/user/fields";
 import { PEOPLE_SEARCH_QK } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearch";
 import {
   createViewAction,
-  deleteViewAction,
   renameViewAction,
   reorderViewsAction,
   type ViewActionResult,
@@ -48,10 +48,7 @@ export const usePeopleViewMutations = () => {
     onSuccess: invalidate,
   });
 
-  const remove = useMutation({
-    mutationFn: (id: string) => deleteViewAction(id).then(unwrap),
-    onSuccess: invalidate,
-  });
+  const remove = useHoldViewDelete("PEOPLE_VIEW_DELETE", PEOPLE_VIEWS_QK);
 
   /**
    * Drop saves the order at once. The row moves before the answer — a pill that jumps back while the request is out

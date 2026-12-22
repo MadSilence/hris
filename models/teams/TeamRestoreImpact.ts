@@ -1,3 +1,5 @@
+import type { UnitRestoreConsequences } from "@/models/archive";
+
 /** An archived sub-unit that may come back with the team being restored. */
 export interface ArchivedTeamUnit {
   id: string;
@@ -11,6 +13,6 @@ export interface ArchivedTeamUnit {
 }
 
 /** In tree order — parents before their children. */
-export interface TeamRestoreImpact {
+export interface TeamRestoreImpact extends UnitRestoreConsequences {
   archivedUnits: ArchivedTeamUnit[];
 }

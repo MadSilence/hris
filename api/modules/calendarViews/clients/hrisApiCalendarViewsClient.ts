@@ -25,10 +25,6 @@ export class HrisApiCalendarViewsClient {
   public reorder(ids: string[]): Promise<CalendarView[]> {
     return hrisApiClient.post<CalendarView[]>(`${this.BASE_PATH}/reorder`, { ids });
   }
-
-  public remove(id: string): Promise<void> {
-    return hrisApiClient.post<void>(`${this.BASE_PATH}/${id}/delete`);
-  }
 }
 
 export const hrisApiCalendarViewsClient = new HrisApiCalendarViewsClient();

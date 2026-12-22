@@ -67,8 +67,11 @@ const writeOf = (
   audience: change.audience ?? section.audience,
 });
 
-/** Deleting a section: its impact, and what happens to its pages — moved to another section, or deleted with it. */
-const DeleteSectionDialog: React.FC<{
+/**
+ * Deleting a section: its impact, and what happens to its pages — moved to another section, or deleted with it. Pages
+ * somebody agreed to can only move.
+ */
+export const DeleteSectionDialog: React.FC<{
   section: TreeSection;
   others: TreeSection[];
   onClose: () => void;
@@ -81,6 +84,28 @@ const DeleteSectionDialog: React.FC<{
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const pages = impact.data?.pages ?? section.pages.length;
+  const agreed = impact.data?.agreedPages ?? 0;
+  const mustMove = agreed > 0;
+  const moving = mustMove || choice === "move";
+  const nowhere = moving && !target;
+  // An impact that failed may hide pages that have to move, so the choice stays on offer.
+  const canChoose = !mustMove && others.length > 0 && (pages > 0 || impact.isError);
+
+  const line = () => {
+    if (impact.isLoading) return t("manage.confirm.deleteSectionChecking");
+    if (mustMove) return t(nowhere ? "manage.confirm.deleteSectionNeedsAnother" : "manage.confirm.deleteSectionMustMove", { count: agreed });
+    if (moving) return t("manage.confirm.deleteSectionMoves");
+    if (pages === 0) return t("manage.confirm.deleteSectionNothingLive");
+    const withdrawn = impact.data?.openRequests ?? 0;
+    return withdrawn > 0
+      ? t("manage.confirm.deleteSectionLineRequests", { count: withdrawn })
+      : t("manage.confirm.deleteSectionLine");
+  };
+  const title = () => {
+    if (moving) return t("manage.confirm.deleteSectionMoveTitle", { section: section.name });
+    if (pages === 0) return t("manage.confirm.deleteSectionEmptyTitle", { section: section.name });
+    return t("manage.confirm.deleteSectionTitle", { section: section.name, count: pages });
+  };
 
   const run = async () => {
     setBusy(true);
@@ -90,7 +115,7 @@ const DeleteSectionDialog: React.FC<{
         await deleteHubSectionAction({
           id: section.id,
           request:
-            choice === "move" && target
+            moving && target
               ? { movePagesTo: target, deletePages: false }
               : { movePagesTo: null, deletePages: pages > 0 },
         }),
@@ -108,18 +133,22 @@ const DeleteSectionDialog: React.FC<{
       isOpen
       destructive
       isLoading={busy}
+      confirmDisabled={impact.isLoading || nowhere}
       errorMessage={error}
-      title={t("manage.confirm.deleteSectionTitle", { section: section.name, count: pages })}
-      description={
-        impact.data && impact.data.mustReadPages > 0
-          ? t("manage.confirm.deleteSectionLineAgreed", { count: impact.data.openRequests })
-          : t("manage.confirm.deleteSectionLine")
-      }
+      title={title()}
+      description={line()}
       confirmLabel={t("manage.menu.deleteSection")}
       onConfirmAction={run}
       onCancelAction={onClose}
     >
-      {pages > 0 && others.length > 0 && (
+      {impact.isError && <p className="m-0 text-body text-secondary">{t("manage.confirm.deleteSectionUnchecked")}</p>}
+      {mustMove && others.length > 0 && (
+        <div className="flex flex-col gap-2 text-body text-primary">
+          {t("manage.confirm.movePagesTo")}
+          <SectionSelect sections={others} value={target} onChange={setTarget} />
+        </div>
+      )}
+      {canChoose && (
         <RadioGroup
           value={choice}
           onValueChange={(v) => setChoice(v as "delete" | "move")}
@@ -134,22 +163,35 @@ const DeleteSectionDialog: React.FC<{
             {t("manage.confirm.movePagesTo")}
           </label>
           {choice === "move" && (
-            <Select value={target} onValueChange={setTarget}>
-              <SelectTrigger aria-label={t("manage.confirm.movePagesTo")} className="ml-6 w-auto">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {others.map((s) => (
-                  <SelectItem key={s.id} value={s.id}>
-                    {s.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <SectionSelect sections={others} value={target} onChange={setTarget} className="ml-6 w-auto" />
           )}
         </RadioGroup>
       )}
     </ConfirmActionModal>
+  );
+};
+
+/** The section the deleted one's pages go to. */
+const SectionSelect: React.FC<{
+  sections: TreeSection[];
+  value: string;
+  onChange: (id: string) => void;
+  className?: string;
+}> = ({ sections, value, onChange, className }) => {
+  const t = useTranslations("hub");
+  return (
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger aria-label={t("manage.confirm.movePagesTo")} className={className}>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {sections.map((s) => (
+          <SelectItem key={s.id} value={s.id}>
+            {s.name}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 };
 

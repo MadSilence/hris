@@ -17,7 +17,7 @@ import { useCanAccess } from "@/components/auth/useAccess";
 import { showActionError, showSuccess } from "@/lib/errors/errorToast";
 import { useDateFormatter } from "@/lib/date";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { ConfirmDialog } from "@/components/modules/lifecycle/shared/ConfirmDialog";
+import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import {
   closeCycleAction,
   nudgeReviewsAction,
@@ -248,13 +248,14 @@ export function CycleRunContainer({ cycleId }: { cycleId: string }) {
       <EditDatesDialog cycle={c} open={editingDates} onCloseAction={() => setEditingDates(false)}
         onDoneAction={async () => { setEditingDates(false); await refresh(); }} />
 
-      <ConfirmDialog
-        open={confirm?.kind === "close"}
+      <ConfirmActionModal
+        isOpen={confirm?.kind === "close"}
         title={t("run.closeCycle")}
+        description={t("run.closeBody", { count: live.length - submitted })}
         confirmLabel={t("run.closeCycle")}
         destructive
         onCancelAction={() => setConfirm(null)}
-        onConfirmAction={async () => {
+        onRunAction={async () => {
           const res = await closeCycleAction(c.id);
           if (res.status !== ActionStatus.SUCCESS) return res.errorMessage ?? t("error.generic");
           setConfirm(null);
@@ -262,18 +263,19 @@ export function CycleRunContainer({ cycleId }: { cycleId: string }) {
           router.refresh();
           return null;
         }}
-      >
-        <p>
-          {t("run.closeBody", { count: live.length - submitted })}
-        </p>
-      </ConfirmDialog>
+      />
 
-      <ConfirmDialog
-        open={confirm?.kind === "share"}
+      <ConfirmActionModal
+        isOpen={confirm?.kind === "share"}
         title={t("packet.shareOnBehalf")}
+        description={confirm?.kind === "share" && t("run.shareBody", {
+            subject: confirm.person.subject.name,
+            hasManager: confirm.person.manager ? "yes" : "no",
+            manager: confirm.person.manager?.name ?? "",
+          })}
         confirmLabel={t("packet.shareDialog.confirm")}
         onCancelAction={() => setConfirm(null)}
-        onConfirmAction={async () => {
+        onRunAction={async () => {
           if (confirm?.kind !== "share") return null;
           const res = await shareReviewAction(confirm.person.participantId);
           if (res.status !== ActionStatus.SUCCESS) return res.errorMessage ?? t("error.generic");
@@ -282,23 +284,16 @@ export function CycleRunContainer({ cycleId }: { cycleId: string }) {
           await refresh();
           return null;
         }}
-      >
-        <p>
-          {confirm?.kind === "share" && t("run.shareBody", {
-            subject: confirm.person.subject.name,
-            hasManager: confirm.person.manager ? "yes" : "no",
-            manager: confirm.person.manager?.name ?? "",
-          })}
-        </p>
-      </ConfirmDialog>
+      />
 
-      <ConfirmDialog
-        open={confirm?.kind === "remove"}
+      <ConfirmActionModal
+        isOpen={confirm?.kind === "remove"}
         title={t("run.removeFromCycle")}
+        description={confirm?.kind === "remove" && t("run.removeBody", { name: confirm.person.subject.name })}
         confirmLabel={tCommon("actions.remove")}
         destructive
         onCancelAction={() => setConfirm(null)}
-        onConfirmAction={async () => {
+        onRunAction={async () => {
           if (confirm?.kind !== "remove") return null;
           const res = await removeParticipantAction(confirm.person.participantId);
           if (res.status !== ActionStatus.SUCCESS) return res.errorMessage ?? t("error.generic");
@@ -306,11 +301,7 @@ export function CycleRunContainer({ cycleId }: { cycleId: string }) {
           await refresh();
           return null;
         }}
-      >
-        <p>
-          {confirm?.kind === "remove" && t("run.removeBody", { name: confirm.person.subject.name })}
-        </p>
-      </ConfirmDialog>
+      />
     </div>
   );
 }

@@ -83,10 +83,6 @@ export class HrisTimeOffPoliciesService {
     return hrisApiTimeOffPoliciesClient.unarchive(id);
   }
 
-  public async archive(id: string): Promise<UpdateResponse> {
-    return hrisApiTimeOffPoliciesClient.archive(id);
-  }
-
   public async delete(id: string): Promise<void> {
     return hrisApiTimeOffPoliciesClient.delete(id);
   }

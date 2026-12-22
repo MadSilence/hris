@@ -17,6 +17,7 @@ import { Alert02Icon, Delete02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { RoleDeleteImpactDTO } from "@/api/modules/roles/dto/RoleDeleteImpactDTO";
 import { messageForError } from "@/lib/errors/errorMessages";
+import { RoleImpactList } from "../RoleImpactList";
 
 export interface DeleteRoleModalProps {
   isOpen: boolean;
@@ -93,24 +94,7 @@ export const DeleteRoleModal: FC<DeleteRoleModalProps> = ({
                 </p>
               )}
 
-              {!isImpactLoading && impact && (
-                <ul className="space-y-1 text-body text-secondary">
-                  <li>{t.rich("roles.delete.holders", { count: impact.peopleCount, b })}</li>
-                  {/* The number that actually matters: these people cannot work tomorrow. */}
-                  <li>{t.rich("roles.delete.lastRole", { count: impact.peopleLosingLastRole, b })}</li>
-                  {impact.assignmentRuleCount > 0 && (
-                    <li>{t("shared.assignmentRules.removed", { count: impact.assignmentRuleCount })}</li>
-                  )}
-                  {(impact.automations?.length ?? 0) > 0 && (
-                    <li>
-                      {t("shared.assignmentRules.flowsPaused", {
-                        count: impact.automations.length,
-                        names: impact.automations.join(", "),
-                      })}
-                    </li>
-                  )}
-                </ul>
-              )}
+              {!isImpactLoading && impact && <RoleImpactList impact={impact} mode="delete" />}
             </div>
           </div>
         </div>

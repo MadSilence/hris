@@ -35,11 +35,8 @@ export class OfficeService {
     return hrisOfficeClient.deleteOffice(payload);
   }
 
-  public async archiveOffice(
-    id: string,
-    strategy: "KEEP"
-  ): Promise<UpdatedEntity> {
-    return hrisOfficeClient.archiveOffice(id, { assignedUsersStrategy: strategy });
+  public async archiveOffice(id: string): Promise<UpdatedEntity> {
+    return hrisOfficeClient.archiveOffice(id);
   }
 
   public async restoreOffice(id: string): Promise<UpdatedEntity> {

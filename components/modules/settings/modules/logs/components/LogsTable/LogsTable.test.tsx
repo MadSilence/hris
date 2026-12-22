@@ -1,4 +1,4 @@
-import { render, renderHook } from "@testing-library/react";
+import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import type { ActivityLogEntry } from "@/models/activityLog";
 import { exportFacts, failureSentence, LogsTable, useSourceLabel } from "./LogsTable";
 
@@ -34,6 +34,34 @@ describe("LogsTable people", () => {
       expect.objectContaining({ name: "Anna Smith", avatarUrl: "/uploads/anna.png" }),
       expect.objectContaining({ name: "Boris Ivanov", avatarUrl: "/uploads/boris.png" }),
     ]));
+  });
+});
+
+describe("a line about an erased person", () => {
+  const openRow = (metadata: Record<string, unknown>) => {
+    render(
+      <LogsTable
+        items={[entry({ metadata })]}
+        isLoading={false} isLoadingMore={false} hasMore={false} onLoadMore={() => {}} query=""
+      />,
+    );
+    fireEvent.click(screen.getByText("Updated a person"));
+  };
+
+  it("names the fields and says the values were erased, not that they were empty", () => {
+    openRow({ valuesErased: true, changes: { firstName: { old: null, new: null } }, values: { homeCity: null } });
+
+    expect(screen.getByText("First name")).toBeInTheDocument();
+    expect(screen.getByText("Home city")).toBeInTheDocument();
+    expect(screen.getByText("The values were erased with the person's data.")).toBeInTheDocument();
+    expect(screen.queryByText(/valuesErased/)).not.toBeInTheDocument();
+  });
+
+  it("leaves a cleared value of anybody else as it was", () => {
+    openRow({ changes: { firstName: { old: "Anna", new: null } } });
+
+    expect(screen.getByText("Anna")).toBeInTheDocument();
+    expect(screen.queryByText(/were erased/)).not.toBeInTheDocument();
   });
 });
 

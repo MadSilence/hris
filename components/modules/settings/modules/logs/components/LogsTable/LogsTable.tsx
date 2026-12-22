@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
-import { ChangesDiff } from "@/components/modules/settings/modules/logs/components/ChangesDiff/ChangesDiff";
+import { ChangesDiff, ErasedValues } from "@/components/modules/settings/modules/logs/components/ChangesDiff/ChangesDiff";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
 import {
   Table,
@@ -243,7 +243,8 @@ const RowDetail: React.FC<{ row: ActivityLogEntry }> = ({ row }) => {
   const metadata = (row.metadata ?? {}) as Record<string, unknown>;
   const changes = metadata.changes as Record<string, unknown> | undefined;
   const exported = exportFacts(metadata);
-  const shown = exported ? EXPORT_KEYS : [];
+  const erased = metadata.valuesErased === true ? erasedFields(metadata) : null;
+  const shown = [...(exported ? EXPORT_KEYS : []), ...(erased ? ERASED_KEYS : [])];
   const rest = Object.fromEntries(
     Object.entries(metadata).filter(([key]) => key !== "changes" && key !== "traceId" && !shown.includes(key)),
   );
@@ -251,7 +252,11 @@ const RowDetail: React.FC<{ row: ActivityLogEntry }> = ({ row }) => {
 
   return (
     <div className="space-y-4 py-2">
-      {changes && Object.keys(changes).length > 0 && <ChangesDiff changes={changes}/>}
+      {erased ? (
+        <ErasedValues fields={erased}/>
+      ) : (
+        changes && Object.keys(changes).length > 0 && <ChangesDiff changes={changes}/>
+      )}
 
       {failure && (
         <div className="text-body">
@@ -306,6 +311,17 @@ const RowDetail: React.FC<{ row: ActivityLogEntry }> = ({ row }) => {
     </div>
   );
 };
+
+/** The maps that keep a field's name with no value once the person is erased, and the mark that says so. */
+const ERASED_MAPS = ["changes", "values", "previous"];
+const ERASED_KEYS = [...ERASED_MAPS, "valuesErased"];
+
+const erasedFields = (metadata: Record<string, unknown>): string[] => [
+  ...new Set(ERASED_MAPS.flatMap((key) => {
+    const map = metadata[key];
+    return map && typeof map === "object" ? Object.keys(map) : [];
+  })),
+];
 
 /**
  * A failure said as a sentence, beside the JSON: the refusal's own words from the errors

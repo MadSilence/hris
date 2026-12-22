@@ -393,13 +393,9 @@ const PeopleTableContainer: React.FC = () => {
     );
   const renameView = (view: PeopleView, name: string) =>
     viewMutations.rename.mutate({ id: view.id, name }, { onError: showError });
-  const deleteView = (view: PeopleView) =>
-    viewMutations.remove.mutate(view.id, {
-      onSuccess: () => {
-        if (view.id === activeView) applyView(EVERYONE);
-      },
-      onError: showError,
-    });
+  const deleteView = async (view: PeopleView) => {
+    if ((await viewMutations.remove.hold(view)) && view.id === activeView) applyView(EVERYONE);
+  };
   const reorderViews = (ids: string[]) => viewMutations.reorder.mutate(ids, { onError: showError });
 
   const toggleGroup = useCallback((key: string) => {
@@ -606,7 +602,7 @@ const PeopleTableContainer: React.FC = () => {
           onPick={applyView}
           onSave={worksOnPeople ? saveView : undefined}
           onRename={renameView}
-          onDelete={deleteView}
+          onDelete={(view) => void deleteView(view)}
           onReorder={reorderViews}
           busy={viewMutations.create.isPending || viewMutations.remove.isPending || viewMutations.rename.isPending}
         />

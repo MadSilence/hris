@@ -64,7 +64,7 @@ export const JobLevelDeleteModal: FC<Props> = ({
             <Icon icon={Delete02Icon} />
           </span>
           <div className="space-y-1">
-            <AlertDialogTitle className="capitalize">{t(`delete.${entityLabel}.title`)}</AlertDialogTitle>
+            <AlertDialogTitle>{t(`delete.${entityLabel}.title`)}</AlertDialogTitle>
             <AlertDialogDescription>
               {t.rich(`delete.${entityLabel}.lead`, { name: entityName, b: strong })}
             </AlertDialogDescription>

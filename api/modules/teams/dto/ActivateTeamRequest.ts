@@ -1,4 +1,4 @@
+import type { UnitPlacement } from "@/models/archive";
+
 /** Absent or empty `restoreUnitIds` restores the team alone. */
-export interface ActivateTeamRequest {
-  restoreUnitIds?: string[];
-}
+export type ActivateTeamRequest = { restoreUnitIds?: string[] } & Partial<UnitPlacement>;

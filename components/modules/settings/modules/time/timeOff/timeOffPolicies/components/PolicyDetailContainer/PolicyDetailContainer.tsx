@@ -1,7 +1,6 @@
 "use client";
 
 import { Skeleton } from "@/components/desact/skeleton";
-import { messageForError } from "@/lib/errors/errorMessages";
 import { showError } from "@/lib/errors/errorToast";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { ErrorState } from "@/components/feedback/ErrorState";
@@ -48,7 +47,7 @@ import { useTimeOffPolicy } from "@/components/modules/settings/modules/time/tim
 import { useSaveTimeOffPolicy } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useSaveTimeOffPolicy";
 import { usePlanTimeOffPolicyChange, useTimeOffPolicyPlannedChange } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicyPlannedChange";
 import { useActivateTimeOffPolicy } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useActivateTimeOffPolicy";
-import { useArchiveTimeOffPolicy } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useArchiveTimeOffPolicy";
+import { useHoldPolicyArchive } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useHoldPolicyArchive";
 import { useDeleteTimeOffPolicy } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useDeleteTimeOffPolicy";
 import { useTimeOffPolicyRequestRules } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyRequestRules/hooks/useTimeOffPolicyRequestRules";
 import { useTimeOffPolicyEditRules } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyEditRules/hooks/useTimeOffPolicyEditRules";
@@ -108,7 +107,7 @@ export default function PolicyDetailContainer({ leaveTypeId, policyId }: Props) 
   const plannedQuery = useTimeOffPolicyPlannedChange(policyId);
   const planned = plannedQuery.data?.planned ?? null;
   const activateMutation = useActivateTimeOffPolicy();
-  const archiveMutation = useArchiveTimeOffPolicy();
+  const policyArchive = useHoldPolicyArchive();
   const deleteMutation = useDeleteTimeOffPolicy();
 
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -117,7 +116,6 @@ export default function PolicyDetailContainer({ leaveTypeId, policyId }: Props) 
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isActivateOpen, setIsActivateOpen] = useState(false);
   const [isArchiveOpen, setIsArchiveOpen] = useState(false);
-  const [archiveError, setArchiveError] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const editInitialValues = useMemo(() => {
@@ -216,13 +214,7 @@ export default function PolicyDetailContainer({ leaveTypeId, policyId }: Props) 
 
 
   const handleArchive = async () => {
-    if (!policy) return;
-    try {
-      await archiveMutation.mutateAsync({ id: policy.id });
-      setIsArchiveOpen(false);
-    } catch (error) {
-      setArchiveError(messageForError(error));
-    }
+    if (policy && (await policyArchive.archive(policy))) setIsArchiveOpen(false);
   };
 
   const handleDelete = async () => {
@@ -385,12 +377,12 @@ export default function PolicyDetailContainer({ leaveTypeId, policyId }: Props) 
 
       <ArchiveTimeOffPolicyModal
         policy={isArchiveOpen ? policy : null}
-        isLoading={archiveMutation.isPending}
-        errorMessage={archiveError}
+        isLoading={policyArchive.isPending}
+        errorMessage={policyArchive.errorMessage}
         onConfirmAction={handleArchive}
         onCancelAction={() => {
           setIsArchiveOpen(false);
-          setArchiveError(null);
+          policyArchive.reset();
         }}
       />
 

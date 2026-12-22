@@ -17,6 +17,12 @@ import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import {
+  ArchiveConsequencesNotice,
+  PausedRulesNotice,
+  useArchiveImpact,
+  useRestoreImpact,
+} from "@/components/modules/archive";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -59,6 +65,7 @@ import {
 } from "@/components/modules/settings/shared/ExportDataModal";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { showError } from "@/lib/errors/errorToast";
+import { AssignmentRulesNotice } from "@/components/modules/settings/shared/AssignmentRulesNotice";
 import { reportError } from "@/lib/monitoring/reportError";
 
 /** Calendar, Country / region, Days, Years, Status, ⋯. */
@@ -97,7 +104,6 @@ function formatCountryRegion(calendar: PublicHolidayCalendar) {
 export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoading }) => {
   const t = useTranslations("timeOff");
   const tCommon = useTranslations("common");
-  const tSettings = useTranslations("settings");
   const strong = (chunks: ReactNode) => <strong>{chunks}</strong>;
   const router = useRouter();
   const canDelete = useCanDeletePublicHolidayCalendars();
@@ -139,6 +145,8 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
   const duplicate = useDuplicatePublicHolidayCalendar();
   const archive = useArchivePublicHolidayCalendar();
   const restore = useRestorePublicHolidayCalendar();
+  const archiveImpact = useArchiveImpact("public-holiday/calendars", archiveTarget?.id ?? null);
+  const restoreImpact = useRestoreImpact("public-holiday/calendars", restoreTarget?.id ?? null);
   const remove = useDeletePublicHolidayCalendar();
   const activate = useActivatePublicHolidayCalendar();
   const deactivate = useDeactivatePublicHolidayCalendar();
@@ -214,7 +222,7 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
   };
 
   const confirmDelete = () => {
-    if (!deleteTarget || deleteImpact.isLoading) return;
+    if (!deleteTarget) return;
     remove.mutate({ id: deleteTarget.id }, { onSuccess: () => setDeleteTarget(null) });
   };
 
@@ -437,7 +445,10 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
         isLoading={duplicate.isPending}
         errorMessage={duplicate.error ? messageForError(duplicate.error) : null}
         onConfirmAction={confirmDuplicate}
-        onCancelAction={() => setDuplicateTarget(null)}
+        onCancelAction={() => {
+          setDuplicateTarget(null);
+          duplicate.reset();
+        }}
       >
         <div className="space-y-2">
           <RequiredLabel htmlFor="duplicate-calendar-name" required>{t("publicHolidays.list.duplicate.name")}</RequiredLabel>
@@ -457,10 +468,21 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
         description={t.rich("publicHolidays.list.archive.body", { b: strong })}
         confirmLabel={tCommon("actions.archive")}
         isLoading={archive.isPending}
+        confirmDisabled={archiveImpact.isLoading}
         errorMessage={archive.error ? messageForError(archive.error) : null}
         onConfirmAction={confirmArchive}
-        onCancelAction={() => setArchiveTarget(null)}
-      />
+        onCancelAction={() => {
+          setArchiveTarget(null);
+          archive.reset();
+        }}
+      >
+        <ArchiveConsequencesNotice
+          automations={archiveImpact.data?.automations}
+          planned={archiveImpact.data?.planned}
+          isLoading={archiveImpact.isLoading}
+          isError={archiveImpact.isError}
+        />
+      </ConfirmActionModal>
 
       <ConfirmActionModal
         isOpen={!!restoreTarget}
@@ -468,10 +490,20 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
         description={t.rich("publicHolidays.list.restore.body", { b: strong })}
         confirmLabel={t("publicHolidays.list.unarchive")}
         isLoading={restore.isPending}
+        confirmDisabled={restoreImpact.isLoading}
         errorMessage={restore.error ? messageForError(restore.error) : null}
         onConfirmAction={confirmRestore}
-        onCancelAction={() => setRestoreTarget(null)}
-      />
+        onCancelAction={() => {
+          setRestoreTarget(null);
+          restore.reset();
+        }}
+      >
+        <PausedRulesNotice
+          rules={restoreImpact.data?.pausedRules}
+          isLoading={restoreImpact.isLoading}
+          isError={restoreImpact.isError}
+        />
+      </ConfirmActionModal>
 
       <ConfirmActionModal
         isOpen={!!deactivateTarget}
@@ -481,7 +513,10 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
         isLoading={deactivate.isPending}
         errorMessage={deactivate.error ? messageForError(deactivate.error) : null}
         onConfirmAction={confirmDeactivate}
-        onCancelAction={() => setDeactivateTarget(null)}
+        onCancelAction={() => {
+          setDeactivateTarget(null);
+          deactivate.reset();
+        }}
       />
 
       <ConfirmActionModal
@@ -491,9 +526,13 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
         confirmLabel={tCommon("actions.delete")}
         destructive
         isLoading={remove.isPending}
+        confirmDisabled={deleteImpact.isLoading}
         errorMessage={remove.error ? messageForError(remove.error) : null}
         onConfirmAction={confirmDelete}
-        onCancelAction={() => setDeleteTarget(null)}
+        onCancelAction={() => {
+          setDeleteTarget(null);
+          remove.reset();
+        }}
       >
         <div className="text-body text-secondary">
           {deleteImpact.isLoading ? (
@@ -515,21 +554,13 @@ export const PublicHolidaysSettingsComponent: FC<Props> = ({ calendars, isLoadin
                   {t("publicHolidays.list.delete.links", { count: deleteImpact.data.feedLinks })}
                 </li>
               ) : null}
-              {deleteImpact.data.assignmentRuleCount > 0 ? (
-                <li>
-                  {tSettings("shared.assignmentRules.removed", { count: deleteImpact.data.assignmentRuleCount })}
-                </li>
-              ) : null}
-              {(deleteImpact.data.automations?.length ?? 0) > 0 ? (
-                <li>
-                  {tSettings("shared.assignmentRules.flowsPaused", {
-                    count: deleteImpact.data.automations.length,
-                    names: deleteImpact.data.automations.join(", "),
-                  })}
-                </li>
-              ) : null}
             </ul>
           ) : null}
+          <AssignmentRulesNotice
+            count={deleteImpact.data?.assignmentRuleCount}
+            automations={deleteImpact.data?.automations}
+            className="m-0 mt-1"
+          />
         </div>
       </ConfirmActionModal>
     </>

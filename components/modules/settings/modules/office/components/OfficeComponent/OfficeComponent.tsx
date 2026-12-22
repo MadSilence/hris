@@ -16,15 +16,15 @@ import { DataTable, stickyColumn, TruncatedText } from "@/components/ui/DataTabl
 import { fittedFrame, useFittedTable,  } from "@/components/ui/FittedColumns";
 import { OFFICE_COLUMNS } from "./columns";
 import { ListToolbar } from "@/components/ui/ListToolbar";
+import { useRestoreAsking } from "@/components/modules/archive";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
 import { RowAction, RowActionsMenu } from "@/components/ui/RowActionsMenu";
-import { showActionError, showError } from "@/lib/errors/errorToast";
+import { showError } from "@/lib/errors/errorToast";
 import {
   useArchiveOfficeAction,
   useRestoreOfficeAction,
 } from "@/components/modules/settings/modules/office/hooks/useArchiveOfficeAction";
-import type { AssignedUsersStrategy } from "@/components/modules/settings/modules/office/actions/archiveOfficeAction";
 import { ArchiveOfficeModal } from "@/components/modules/settings/modules/office/components/modals/ArchiveOfficeModal";
 import { CreateOfficeModal } from "@/components/modules/settings/modules/office/components/modals/CreateOfficeModal";
 import { CreateOfficeFormValues } from "../modals/CreateOfficeModal/CreateOfficeForm";
@@ -96,10 +96,10 @@ export const OfficeComponent: FC<Props> = ({
     createOfficeAction.mutate(payload);
   };
 
-  const handleArchive = (strategy: AssignedUsersStrategy) => {
+  const handleArchive = () => {
     if (!archiving) return;
     archiveAction.mutate(
-      { id: archiving.id, assignedUsersStrategy: strategy },
+      { id: archiving.id },
       {
         onSuccess: (result) => {
           if (result.status !== ActionStatus.ERROR) setArchiving(null);
@@ -108,13 +108,10 @@ export const OfficeComponent: FC<Props> = ({
     );
   };
 
-  const handleRestore = (office: Office) => {
-    restoreAction.mutate(office.id, {
-      onSuccess: (result) => {
-        if (result.status === ActionStatus.ERROR) showActionError(result);
-      },
-    });
-  };
+  const restoreFlow = useRestoreAsking({
+    resource: "offices",
+    restore: (id) => restoreAction.mutateAsync(id),
+  });
 
   const handleExport = async ({ format }: ExportDataFormValues) => {
     try {
@@ -255,8 +252,8 @@ export const OfficeComponent: FC<Props> = ({
                       {o.archived ? (
                         <RowAction
                           icon={<Icon icon={ArchiveArrowUpIcon} size="sm" />}
-                          onClick={() => handleRestore(o)}
-                          disabled={restoreAction.isPending}
+                          onClick={() => void restoreFlow.start(o)}
+                          disabled={restoreFlow.isPending}
                         >
                           {tPlaces("unarchive")}
                         </RowAction>
@@ -293,6 +290,8 @@ export const OfficeComponent: FC<Props> = ({
           createOfficeAction.reset();
         }}
       />
+
+      {restoreFlow.dialog}
 
       {archiving && (
         <ArchiveOfficeModal

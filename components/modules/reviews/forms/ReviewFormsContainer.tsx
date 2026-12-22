@@ -13,19 +13,19 @@ import { PermissionGate } from "@/components/auth/PermissionGate";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
-import { showActionError } from "@/lib/errors/errorToast";
+import { ArchiveConsequencesNotice, useArchiveImpact, useRestoreAsking } from "@/components/modules/archive";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useShortDates } from "@/lib/date";
-import { ConfirmDialog } from "@/components/modules/lifecycle/shared/ConfirmDialog";
+import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import {
   archiveReviewFormAction,
   deleteReviewFormAction,
-  duplicateReviewFormAction,
   unarchiveReviewFormAction,
 } from "@/components/modules/reviews/actions/reviewFormActions";
 import { useInvalidateReviewForms, useReviewForms } from "@/components/modules/reviews/hooks";
 import type { ReviewFormSummary } from "@/models/reviews";
 import { AddReviewFormDialog } from "./AddReviewFormDialog";
+import { DuplicateReviewFormDialog } from "./DuplicateReviewFormDialog";
 import { MentionText } from "./editor/MentionText";
 
 export const reviewFormHref = (id: string) => `/reviews/forms/${id}`;
@@ -42,7 +42,7 @@ export function ReviewFormsContainer() {
   const [query, setQuery] = useState("");
   const [showArchived, setShowArchived] = useState(false);
   const [adding, setAdding] = useState(false);
-  const [confirm, setConfirm] = useState<{ kind: "archive" | "delete"; form: ReviewFormSummary } | null>(null);
+  const [confirm, setConfirm] = useState<{ kind: "archive" | "delete" | "duplicate"; form: ReviewFormSummary } | null>(null);
 
   const { data, isLoading, error } = useReviewForms();
   const invalidate = useInvalidateReviewForms();
@@ -64,15 +64,22 @@ export function ReviewFormsContainer() {
 
   const open = (f: ReviewFormSummary) => router.push(reviewFormHref(f.id));
 
-  const duplicate = async (f: ReviewFormSummary) => {
-    const res = await duplicateReviewFormAction(f.id);
-    if (res.status !== ActionStatus.SUCCESS || !res.data) {
-      showActionError(res);
-      return;
-    }
-    await invalidate();
-    router.push(reviewFormHref(res.data.id));
-  };
+  const impact = useArchiveImpact("reviews/forms", confirm?.form.id ?? null, confirm !== null && confirm.kind !== "duplicate");
+  const consequences = (
+    <ArchiveConsequencesNotice
+      automations={impact.data?.automations}
+      isLoading={impact.isLoading}
+      isError={impact.isError}
+    />
+  );
+  const restoreFlow = useRestoreAsking({
+    resource: "reviews/forms",
+    restore: async (id) => {
+      const res = await unarchiveReviewFormAction(id);
+      if (res.status === ActionStatus.SUCCESS) await invalidate();
+      return res;
+    },
+  });
 
   return (
     <div className="space-y-4">
@@ -143,17 +150,14 @@ export function ReviewFormsContainer() {
                       </RowAction>
                     )}
                     {canEdit && (
-                      <RowAction icon={<Icon icon={Copy01Icon} size="sm" className="text-tertiary" />} onClick={() => void duplicate(f)}>
+                      <RowAction icon={<Icon icon={Copy01Icon} size="sm" className="text-tertiary" />} onClick={() => setConfirm({ kind: "duplicate", form: f })}>
                         {tCommon("actions.duplicate")}
                       </RowAction>
                     )}
                     {canManage && (f.archivedAt ? (
                       <RowAction
                         icon={<Icon icon={ArchiveArrowUpIcon} size="sm" className="text-tertiary" />}
-                        onClick={async () => {
-                          const problem = await run(unarchiveReviewFormAction(f.id));
-                          if (problem) showActionError({ errorMessage: problem });
-                        }}
+                        onClick={() => void restoreFlow.start(f)}
                       >
                         {t("forms.row.unarchive")}
                       </RowAction>
@@ -186,38 +190,49 @@ export function ReviewFormsContainer() {
         }}
       />
 
-      <ConfirmDialog
-        open={confirm?.kind === "archive"}
-        title={t("forms.archiveDialog.title")}
-        confirmLabel={tCommon("actions.archive")}
+      {restoreFlow.dialog}
+      <DuplicateReviewFormDialog
+        form={confirm?.kind === "duplicate" ? confirm.form : null}
         onCancelAction={() => setConfirm(null)}
-        onConfirmAction={async () => {
+        onDoneAction={async (copyId) => {
+          await invalidate();
+          setConfirm(null);
+          router.push(reviewFormHref(copyId));
+        }}
+      />
+
+      <ConfirmActionModal
+        isOpen={confirm?.kind === "archive"}
+        title={t("forms.archiveDialog.title")}
+        description={t.rich("forms.archiveDialog.body", { name: confirm?.form.name ?? "", b: (c) => <strong>{c}</strong> })}
+        confirmLabel={tCommon("actions.archive")}
+        confirmDisabled={impact.isLoading}
+        onCancelAction={() => setConfirm(null)}
+        onRunAction={async () => {
           const problem = confirm ? await run(archiveReviewFormAction(confirm.form.id)) : null;
           if (!problem) setConfirm(null);
           return problem;
         }}
       >
-        <p>
-          {t.rich("forms.archiveDialog.body", { name: confirm?.form.name ?? "", b: (c) => <strong>{c}</strong> })}
-        </p>
-      </ConfirmDialog>
+        {consequences}
+      </ConfirmActionModal>
 
-      <ConfirmDialog
-        open={confirm?.kind === "delete"}
+      <ConfirmActionModal
+        isOpen={confirm?.kind === "delete"}
         title={t("forms.deleteDialog.title")}
+        description={t.rich("forms.deleteDialog.body", { name: confirm?.form.name ?? "", b: (c) => <strong>{c}</strong> })}
         confirmLabel={tCommon("actions.delete")}
         destructive
+        confirmDisabled={impact.isLoading}
         onCancelAction={() => setConfirm(null)}
-        onConfirmAction={async () => {
+        onRunAction={async () => {
           const problem = confirm ? await run(deleteReviewFormAction(confirm.form.id)) : null;
           if (!problem) setConfirm(null);
           return problem;
         }}
       >
-        <p>
-          {t.rich("forms.deleteDialog.body", { name: confirm?.form.name ?? "", b: (c) => <strong>{c}</strong> })}
-        </p>
-      </ConfirmDialog>
+        {consequences}
+      </ConfirmActionModal>
     </div>
   );
 }

@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { CountryFlag } from "@/components/ui/CountryFlag";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { useReferenceOptions } from "@/components/hooks/useReferenceOptions";
+import { useReferenceOptions, withHeld } from "@/components/hooks/useReferenceOptions";
 import { usePublicHolidayCalendars } from "@/components/modules/settings/modules/time/publicHolidays/hooks/usePublicHolidayCalendars";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
 import { TimeOffPolicyStatus } from "@/api/modules/timeOff/timeOffPolicies/dto";
@@ -64,9 +64,10 @@ export const AssignFields: React.FC<StepPartProps> = ({ step, catalog, problems,
 
   const options: PickOption[] = calendar
     ? calendars.options
-    : [...reference.options].sort((a, b) => a.label.localeCompare(b.label)).map((o) => ({ value: o.id, label: o.label }));
+    : [...withHeld(reference.options, reference.known, [step.assignableId])].sort((a, b) => a.label.localeCompare(b.label)).map((o) => ({ value: o.id, label: o.label }));
   const value = step.relation ? `${RELATION}${step.relation}` : step.assignableId ?? null;
-  const gone = Boolean(step.assignableId) && !(calendar ? calendars.isLoading : reference.isLoading) && !options.some((o) => o.value === value);
+  const unread = calendar ? calendars.isLoading || calendars.isError : reference.isLoading || reference.isError;
+  const gone = Boolean(step.assignableId) && !unread && !options.some((o) => o.value === value);
 
   return (
     <FieldStack>

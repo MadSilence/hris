@@ -42,12 +42,3 @@ export async function reorderCalendarViewsAction(ids: string[]): Promise<Calenda
     return toActionError(error, "calendarViewActions");
   }
 }
-
-export async function deleteCalendarViewAction(id: string): Promise<CalendarViewActionResult<void>> {
-  try {
-    await hrisCalendarViewsService.remove(id);
-    return { status: ActionStatus.SUCCESS };
-  } catch (error) {
-    return toActionError(error, "calendarViewActions");
-  }
-}

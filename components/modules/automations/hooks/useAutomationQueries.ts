@@ -1,8 +1,8 @@
 "use client";
 
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
-import { ActionStatus } from "@/components/models/ActionStatus";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import { withStepUpAction } from "@/components/modules/mfa/stepUp";
 import type {
@@ -33,15 +33,7 @@ import {
 } from "@/components/modules/automations/actions/automationActions";
 import { assignmentProvenanceQueryKeys, automationQueryKeys } from "./automationQueryKeys";
 
-/** An ERROR envelope becomes a rejected promise — what react-query needs. The text is already the dictionary's. */
-export const unwrapAction = <T,>(result: ActionResult<T>): T => {
-  if (result.status === ActionStatus.ERROR) {
-    const error = new Error(result.errorMessage ?? "The request failed.") as Error & { code?: string };
-    error.code = result.code;
-    throw error;
-  }
-  return result.data as T;
-};
+export { unwrapAction } from "@/lib/errors/unwrapAction";
 
 /** The cards; `archived` is the archive alone. */
 export const useAutomations = (archived = false, enabled = true) => {

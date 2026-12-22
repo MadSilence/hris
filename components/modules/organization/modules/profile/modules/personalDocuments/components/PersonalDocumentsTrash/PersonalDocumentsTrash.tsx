@@ -25,6 +25,7 @@ import {
 import {
   useInvalidateDocumentsContentQuery,
 } from "@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/document/useDocumentsContent";
+import { DOCUMENTS_TRASH_QK } from "@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/document/documentTrashQueryKey";
 import { useShortDates } from "@/lib/date";
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/desact/table";
 import { RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
@@ -37,7 +38,7 @@ import { NodRing } from "@/components/desact/nod";
 import { FormError } from "@/components/feedback/FormError";
 import { DataTable, stickyColumn } from "@/components/ui/DataTable";
 
-const trashKey = (userId: string) => ["DOCUMENTS_TRASH", userId];
+const trashKey = (userId: string) => [DOCUMENTS_TRASH_QK, userId];
 
 /** The person's trashed documents; the container asks only to know whether there are any. */
 export const useDocumentTrash = (userId: string, enabled = true) => {
@@ -53,18 +54,21 @@ const messageOf = (error: unknown): string | null =>
   error instanceof Error ? error.message : null;
 
 /**
- * Deleted documents are kept — the stored file included — until someone purges them here. That is what makes "Delete"
- * recoverable and why purging is a separate, confirmed action.
+ * Deleted documents are kept — the stored file included — until someone purges them here or the retention period ends.
+ * That is what makes "Delete" recoverable and why purging is a separate, confirmed action.
  */
 export const PersonalDocumentsTrash: FC<{
   userId: string;
   /** The toolbar's search — the trash is searched like a folder. */
   search?: string;
+  /** Which of these files are the reader's to put back, and to erase. */
+  canRestore: (document: DocumentDTO) => boolean;
+  canPurge: (document: DocumentDTO) => boolean;
   /** "Documents › Trash", drawn here so the count can sit beside it. */
   trail?: React.ReactNode;
   /** Folder names by id, for "Was in". */
   folderNames?: Map<string, string>;
-}> = ({ userId, search = "", trail, folderNames }) => {
+}> = ({ userId, search = "", canRestore, canPurge, trail, folderNames }) => {
   const t = useTranslations("organization");
   const shortDates = useShortDates();
   const tCommon = useTranslations("common");
@@ -109,6 +113,7 @@ export const PersonalDocumentsTrash: FC<{
   const askAboutPicked = useAskAboutSelection("documents", picked.size);
   const [purgeMany, setPurgeMany] = useState(false);
   const [batchError, setBatchError] = useState<string | null>(null);
+  const [batchBusy, setBatchBusy] = useState(false);
   const clearPicked = useCallback(() => setPicked(new Set()), []);
   const togglePicked = (id: string) =>
     setPicked((prev) => {
@@ -117,9 +122,10 @@ export const PersonalDocumentsTrash: FC<{
       else next.add(id);
       return next;
     });
-  const batch = async (operation: "restore" | "purge") => {
-    const ids = [...picked];
-    const result = await batchDocumentsAction({ operation, ids });
+  // Only the rows on screen, which is what the bar and the dialog count: a pick the search has hidden stays out.
+  const batch = async (operation: "restore" | "purge", documents: DocumentDTO[]) => {
+    setBatchBusy(true);
+    const result = await batchDocumentsAction({ operation, ids: documents.map((d) => d.id) }).finally(() => setBatchBusy(false));
     if (result.status === ActionStatus.ERROR) {
       setBatchError(result.errorMessage ?? t("documents.table.batchFailed"));
       return false;
@@ -176,13 +182,20 @@ export const PersonalDocumentsTrash: FC<{
           onClear={clearPicked}
           onAskNoddo={askAboutPicked}
           actions={[
-            { key: "restore", label: tCommon("actions.restore"), icon: ArrowTurnBackwardIcon, onClick: () => void batch("restore") },
-            { key: "purge", label: t("documents.trash.deleteForever"), icon: Delete02Icon, danger: true, onClick: () => setPurgeMany(true) },
+            ...(pickedRows.every(canRestore)
+              ? [{ key: "restore", label: tCommon("actions.restore"), icon: ArrowTurnBackwardIcon, onClick: () => void batch("restore", pickedRows) }]
+              : []),
+            ...(pickedRows.every(canPurge)
+              ? [{
+                key: "purge", label: t("documents.trash.deleteForever"), icon: Delete02Icon, danger: true,
+                onClick: () => { setBatchError(null); setPurgeMany(true); },
+              }]
+              : []),
           ]}
         />
       )}
       {actionError && <FormError message={actionError} />}
-      {batchError && <FormError message={batchError} />}
+      {batchError && !purgeMany && <FormError message={batchError} />}
 
       {rows.length === 0 ? (
         <NoResults title={t("documents.container.noResultsTitle", { query: search.trim() })} hint={t("documents.container.noResultsHint")} />
@@ -242,27 +255,31 @@ export const PersonalDocumentsTrash: FC<{
                 <TableCell className="text-right">
                   {/* Restore on hover, and always to the keyboard; Delete forever in ⋯, confirmed. */}
                   <div className="flex items-center justify-end gap-1">
-                    <Button
-                      type="button"
-                      variant="link"
-                      size="sm"
-                      className="opacity-0 focus-visible:opacity-100 group-hover/row:opacity-100 touch:opacity-100"
-                      disabled={isBusy}
-                      onClick={() => restore.mutate(document.id)}
-                    >
-                      {tCommon("actions.restore")}
-                    </Button>
-                    <RowActionsMenu label={t("documents.table.actions")}>
-                      <RowActionDestructive
-                        icon={<Icon icon={Delete02Icon} size="sm" />}
-                        onClick={() => {
-                          purge.reset();
-                          setPendingPurge(document);
-                        }}
+                    {canRestore(document) && (
+                      <Button
+                        type="button"
+                        variant="link"
+                        size="sm"
+                        className="opacity-0 focus-visible:opacity-100 group-hover/row:opacity-100 touch:opacity-100"
+                        disabled={isBusy}
+                        onClick={() => restore.mutate(document.id)}
                       >
-                        {t("documents.trash.deleteForever")}
-                      </RowActionDestructive>
-                    </RowActionsMenu>
+                        {tCommon("actions.restore")}
+                      </Button>
+                    )}
+                    {canPurge(document) && (
+                      <RowActionsMenu label={t("documents.table.actions")}>
+                        <RowActionDestructive
+                          icon={<Icon icon={Delete02Icon} size="sm" />}
+                          onClick={() => {
+                            purge.reset();
+                            setPendingPurge(document);
+                          }}
+                        >
+                          {t("documents.trash.deleteForever")}
+                        </RowActionDestructive>
+                      </RowActionsMenu>
+                    )}
                   </div>
                 </TableCell>
               </TableRow>
@@ -275,10 +292,15 @@ export const PersonalDocumentsTrash: FC<{
       {/* Erasing is irreversible: a selection is confirmed like a single file. */}
       <PurgeDocumentModal
         isOpen={purgeMany}
+        isLoading={batchBusy}
+        errorMessage={batchError}
         documentName={t("documents.moveDocument.nDocuments", { count: pickedRows.length })}
-        onRequestCloseAction={() => setPurgeMany(false)}
+        onRequestCloseAction={() => {
+          setPurgeMany(false);
+          setBatchError(null);
+        }}
         onConfirmAction={() => {
-          void batch("purge").then((ok) => ok && setPurgeMany(false));
+          void batch("purge", pickedRows).then((ok) => ok && setPurgeMany(false));
         }}
       />
 

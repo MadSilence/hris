@@ -193,6 +193,7 @@
     "DUPLICATE": "It was skipped: they already have it.",
     "POLICY_DRAFT": "It was skipped: the policy is a draft.",
     "NO_HIRE_DATE": "It was skipped: the policy renews on the hire anniversary, and the person has no hire date.",
+    "OUT_OF_SCOPE": "It was skipped: the flow’s owner may not change this for this person by hand.",
     "OUTRANKED": "It was skipped: a more specific place gives this person their holiday calendar.",
     "MISSING_PLACEHOLDER": "It failed: a field it uses has no value for this person.",
     "STRUCTURAL": "It failed: something it uses is gone.",

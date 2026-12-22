@@ -16,11 +16,14 @@ import {
 } from "@/components/desact/alert-dialog";
 import { AttributeGroup } from "@/models/attribute/AttributeGroup";
 import { useGroupDeleteImpact } from "@/components/modules/settings/modules/attributes/hooks/useDeleteImpact";
+import { FormError } from "@/components/feedback/FormError";
 import { messageForError } from "@/lib/errors/errorMessages";
 
 type DeleteGroupModalProps = {
   isOpen: boolean;
   isLoading: boolean;
+  /** A refusal of the delete, shown inside the dialog, which stays open. */
+  errorMessage?: string | null;
   onConfirmAction: () => void;
   onRequestCloseAction: () => void;
   group: AttributeGroup;
@@ -29,6 +32,7 @@ type DeleteGroupModalProps = {
 export const DeleteGroupModal: FC<DeleteGroupModalProps> = ({
   isOpen,
   isLoading = false,
+  errorMessage,
   onConfirmAction,
   onRequestCloseAction,
   group,
@@ -107,10 +111,12 @@ export const DeleteGroupModal: FC<DeleteGroupModalProps> = ({
           </div>
         </div>
 
+        <FormError message={errorMessage} />
+
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isLoading}>{tCommon("actions.cancel")}</AlertDialogCancel>
 
-          {/* Disabled only while the question is still open \u2014 see `DeleteAttributeModal`. */}
+          {/* Disabled only while the impact is loading: an impact that cannot be read must not also block the delete. */}
           <AlertDialogAction
             disabled={isLoading || isImpactLoading}
             onClick={(event) => {

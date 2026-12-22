@@ -21,7 +21,7 @@ export const restoreDocumentAction = async (
     await hrisDocumentsService.restoreDocument(submission.documentId);
     return { status: ActionStatus.SUCCESS };
   } catch (error) {
-    return toActionError(error, "trashActions");
+    return toActionError(error, "restoreDocumentAction");
   }
 };
 
@@ -32,6 +32,6 @@ export const purgeDocumentAction = async (
     await hrisDocumentsService.purgeDocument(submission.documentId);
     return { status: ActionStatus.SUCCESS };
   } catch (error) {
-    return toActionError(error, "trashActions");
+    return toActionError(error, "purgeDocumentAction");
   }
 };

@@ -1,6 +1,7 @@
 "use client";
 
 import { showError } from "@/lib/errors/errorToast";
+import { messageForError } from "@/lib/errors/errorMessages";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -74,8 +75,9 @@ export default function LeaveTypesSettingsContainer() {
     try {
       await archiveMutation.mutateAsync({ id: archiveTarget.id });
       setArchiveTarget(null);
-    } catch (error) {
-      showError(error);
+    } catch {
+      // The refusal stays in the dialog, read from the mutation.
+      return;
     }
   };
 
@@ -117,8 +119,12 @@ export default function LeaveTypesSettingsContainer() {
       <ArchiveLeaveTypeModal
         leaveType={archiveTarget}
         isLoading={archiveMutation.isPending}
+        errorMessage={archiveMutation.error ? messageForError(archiveMutation.error) : null}
         onConfirmAction={confirmArchive}
-        onCancelAction={() => setArchiveTarget(null)}
+        onCancelAction={() => {
+          setArchiveTarget(null);
+          archiveMutation.reset();
+        }}
       />
     </>
   );
