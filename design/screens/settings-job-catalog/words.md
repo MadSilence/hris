@@ -1,0 +1,448 @@
+# Words — settings-job-catalog
+
+Every string on every frame, as drawn (sidebar left out). English, sentence case. Reuse word for word.
+
+## JR6-Start — 1 · The start: the company’s levels (Intern … C-level), or “We don’t use levels”
+- Settings
+- Job catalog
+- 1
+- Set your levels
+- Pick the steps your company uses, or add your own. You can change them later.
+- Intern
+- Junior
+- Mid
+- Senior
+- Lead
+- Head
+- C-level
+- Add your own
+- We don’t use levels
+- 2
+- Add families and roles
+- For example, Engineering with Frontend, Backend and DevOps.
+- Save levels
+
+## JR1-Matrix — 2 · Families fold and unfold; each role is a row, the company’s levels are the columns
+- Settings
+- Job catalog
+- Add family
+- Find a role
+- Edit levels
+- Role
+- Intern
+- Junior
+- Mid
+- Senior
+- Lead
+- Head
+- People
+- Engineering
+- 6 roles · 29 people
+- Frontend Engineer
+- 1
+- 2
+- 3
+- 0
+- 7
+- Backend Engineer
+- 6
+- 4
+- 12
+- Fullstack Engineer
+- DevOps Engineer
+- QA Engineer
+- Engineering Manager
+- Add a role
+- Design
+- 2 roles · 6 people
+- Product Designer
+- 5
+- Brand Designer
+- Customer Success
+- 2 roles · 5 people
+
+## JR7-NoLevels — 3 · A company without levels: families and roles only; “Add levels” if ever needed
+- Settings
+- Job catalog
+- Add family
+- Find a role
+- Add levels
+- Role
+- People
+- Engineering
+- 6 roles · 29 people
+- Frontend Engineer
+- 7
+- Backend Engineer
+- 12
+- Fullstack Engineer
+- 3
+- DevOps Engineer
+- 2
+- QA Engineer
+- Engineering Manager
+- Add a role
+- Design
+- 2 roles · 6 people
+- Product Designer
+- 5
+- Brand Designer
+- 1
+- Customer Success
+- 2 roles · 5 people
+
+## JR2-FastAdd — 4 · Adding many roles fast: type, Enter, type the next — a dot opens that level
+- Settings
+- Job catalog
+- Add family
+- Find a role
+- Edit levels
+- Role
+- Intern
+- Junior
+- Mid
+- Senior
+- Lead
+- Head
+- People
+- Engineering
+- 6 roles · 29 people
+- Frontend Engineer
+- 1
+- 2
+- 3
+- 0
+- 7
+- Backend Engineer
+- 6
+- 4
+- 12
+- Fullstack Engineer
+- DevOps Engineer
+- QA Engineer
+- Engineering Manager
+- Mobile Engineer
+- Data Engineer
+- Security Engineer
+- Press Enter to add the next role. Click a dot to open that level for the role.
+
+## JR3-Role — 5 · A role opened: levels and who is on each; Open in People shows them all
+- Settings
+- Job catalog
+- Backend Engineer
+- Add people
+- General
+- Name
+- Family
+- Engineering
+- Levels
+- Open in People
+- Junior
+- Backend Engineer, Junior
+- NM
+- 1 person
+- Mid
+- Backend Engineer, Mid
+- PW
+- RW
+- PS
+- JW
+- +2
+- 6 people
+- Senior
+- Backend Engineer, Senior
+- HC
+- SB
+- TH
+- FB
+- 4 people
+- Lead
+- Backend Engineer, Lead
+- AS
+- Add a level
+- All changes are saved.
+- Save
+
+## JR5-EditLevels — 6 · Edit levels: one ladder for the whole company; drag to reorder
+- Settings
+- Job catalog
+- Add family
+- Find a role
+- Edit levels
+- Role
+- Intern
+- Junior
+- Mid
+- Senior
+- Lead
+- Head
+- People
+- Engineering
+- 6 roles · 29 people
+- Frontend Engineer
+- 1
+- 2
+- 3
+- 0
+- 7
+- Backend Engineer
+- 6
+- 4
+- 12
+- Fullstack Engineer
+- DevOps Engineer
+- QA Engineer
+- Engineering Manager
+- Add a role
+- Design
+- 2 roles · 6 people
+- Product Designer
+- 5
+- Brand Designer
+- Customer Success
+- 2 roles · 5 people
+
+## JR8-AddFamily — 8 · Add family: a new family appears at the bottom, ready to name
+- Settings
+- Job catalog
+- Add family
+- Find a role
+- Edit levels
+- Role
+- Intern
+- Junior
+- Mid
+- Senior
+- Lead
+- Head
+- People
+- Engineering
+- 6 roles · 29 people
+- Design
+- 2 roles · 6 people
+- Customer Success
+- 2 roles · 5 people
+- Marketing
+- Name the family, press Enter, then add its roles.
+
+## JR9-Found — 9 · Search finds roles in every family
+- Settings
+- Job catalog
+- Add family
+- Engineer
+- Edit levels
+- Role
+- Intern
+- Junior
+- Mid
+- Senior
+- Lead
+- Head
+- People
+- Engineering
+- 6 roles · 29 people
+- Frontend
+- 1
+- 2
+- 3
+- 0
+- 7
+- Backend
+- 6
+- 4
+- 12
+- Fullstack
+- DevOps
+- QA
+- Engineering Manager
+- Customer Success
+- 1 role · 3 people
+- Support
+
+## JR10-NothingFound — 10 · Nothing found
+- Settings
+- Job catalog
+- Add family
+- Pilot
+- Edit levels
+- Nothing called “Pilot”
+- Try a different word.
+
+## JR11-Loading — 11 · Loading
+- Settings
+- Job catalog
+- Add family
+- Find a role
+- Edit levels
+- Role
+- Intern
+- Junior
+- Mid
+- Senior
+- Lead
+- Head
+- People
+
+## JR12-Error — 12 · Could not load
+- Settings
+- Job catalog
+- We couldn’t load these settings
+- Something went wrong on our side. Try again in a moment.
+- Try again
+
+## JR13-ViewOnly — 13 · Can see, can’t change — no Add family, Edit levels or Add a role
+- Settings
+- Job catalog
+- Find a role
+- Role
+- Intern
+- Junior
+- Mid
+- Senior
+- Lead
+- Head
+- People
+- Engineering
+- 6 roles · 29 people
+- Frontend Engineer
+- 1
+- 2
+- 3
+- 0
+- 7
+- Backend Engineer
+- 6
+- 4
+- 12
+- Fullstack Engineer
+- DevOps Engineer
+- QA Engineer
+- Engineering Manager
+- Design
+- 2 roles · 6 people
+- Product Designer
+- 5
+- Brand Designer
+- Customer Success
+- 2 roles · 5 people
+
+## JR14-AIPanel — 14 · With the AI panel
+- Settings
+- Job catalog
+- Add family
+- Find a role
+- Edit levels
+- Role
+- Intern
+- Junior
+- Mid
+- Senior
+- Lead
+- Head
+- People
+- Engineering
+- 6 roles · 29 people
+- Frontend Engineer
+- 1
+- 2
+- 3
+- 0
+- 7
+- Backend Engineer
+- 6
+- 4
+- 12
+- Fullstack Engineer
+- DevOps Engineer
+- QA Engineer
+- Engineering Manager
+- Add a role
+- Design
+- 2 roles · 6 people
+- Product Designer
+- 5
+- Brand Designer
+- Customer Success
+- 2 roles · 5 people
+- How many senior engineers do we have?
+- 6 people are Senior in Engineering: 1 Frontend, 4 Backend, 1 Fullstack.
+- Open Engineering
+- About: Job catalog
+- Ask, search or tell noddo what to do
+
+## JR15-RoleAddLevel — 15 · A role: Add a level offers only the company levels it doesn’t have yet
+- Settings
+- Job catalog
+- Backend Engineer
+- Add people
+- General
+- Name
+- Family
+- Engineering
+- Levels
+- Junior
+- Backend Engineer, Junior
+- NM
+- 1 person
+- Mid
+- Backend Engineer, Mid
+- PW
+- RW
+- PS
+- JW
+- +2
+- 6 people
+- Senior
+- Backend Engineer, Senior
+- HC
+- SB
+- TH
+- FB
+- 4 people
+- Lead
+- Backend Engineer, Lead
+- AS
+- Add a level
+- Intern
+- Head
+- All changes are saved.
+- Save
+
+## JR16-RemoveLevel — 16 · Removing a level that people are on
+- Settings
+- Job catalog
+- Add family
+- Find a role
+- Edit levels
+- Role
+- Intern
+- Junior
+- Mid
+- Senior
+- Lead
+- Head
+- People
+- Engineering
+- 6 roles · 29 people
+- Frontend Engineer
+- 1
+- 2
+- 3
+- 0
+- 7
+- Backend Engineer
+- 6
+- 4
+- 12
+- Fullstack Engineer
+- DevOps Engineer
+- QA Engineer
+- Engineering Manager
+- Add a role
+- Design
+- 2 roles · 6 people
+- Product Designer
+- 5
+- Brand Designer
+- Customer Success
+- 2 roles · 5 people

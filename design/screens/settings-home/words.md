@@ -1,0 +1,240 @@
+# Words — settings-home
+
+Every string on every frame, as drawn (sidebar left out). English, sentence case. Reuse word for word.
+
+## N01-Home — 1 · Settings — shared groups on top, features below
+- Settings
+- Find a setting
+- Company
+- Appearance
+- Offices and legal entities
+- Subscription
+- Organization
+- Departments
+- Teams
+- Job catalog
+- Profile fields
+- Security
+- Roles and access
+- Login and SSO
+- Data and privacy
+- Logs
+- Data
+- Import and export
+- Templates
+- Integrations
+- Soon
+- API
+- Calendar
+- Time off
+- Public holidays
+- Attendance
+- Working hours
+- Overtime
+- Salary
+- Pay periods
+- Documents
+- Categories
+- Company hub
+- Who can post
+- Must-read pages
+- Lifecycle
+- Process templates
+- What’s new
+- Lifecycle is here
+- · Wed, 16 Dec
+- 3 more
+
+## N02-Hover — 2 · Pointer over a setting
+- Settings
+- Find a setting
+- Company
+- Appearance
+- Offices and legal entities
+- Subscription
+- Organization
+- Departments
+- Teams
+- Job catalog
+- Profile fields
+- Security
+- Roles and access
+- Login and SSO
+- Data and privacy
+- Logs
+- Data
+- Import and export
+- Templates
+- Integrations
+- Soon
+- API
+- Calendar
+- Time off
+- Public holidays
+- Attendance
+- Working hours
+- Overtime
+- Salary
+- Pay periods
+- Documents
+- Categories
+- Company hub
+- Who can post
+- Must-read pages
+- Lifecycle
+- Process templates
+- What’s new
+- Lifecycle is here
+- · Wed, 16 Dec
+- 3 more
+
+## N03-WhatsNew — 3 · What’s new opened
+- Settings
+- Find a setting
+- Company
+- Appearance
+- Offices and legal entities
+- Subscription
+- Organization
+- Departments
+- Teams
+- Job catalog
+- Profile fields
+- Security
+- Roles and access
+- Login and SSO
+- Data and privacy
+- Logs
+- Data
+- Import and export
+- Templates
+- Integrations
+- Soon
+- API
+- Calendar
+- Time off
+- Public holidays
+- Attendance
+- Working hours
+- Overtime
+- Salary
+- Pay periods
+- Documents
+- Categories
+- Company hub
+- Who can post
+- Must-read pages
+- Lifecycle
+- Process templates
+- What’s new
+- Hide
+- Wed, 16 Dec
+- Lifecycle is here
+- Preboarding, onboarding and offboarding in one place, with ready templates.
+- Tue, 15 Dec
+- Forms
+- Send a form to anyone and watch the answers come in.
+- Fri, 11 Dec
+- Attendance by pay period
+- Everyone’s hours in one calm grid, and a Missing hours tab.
+- Thu, 10 Dec
+- Reports are here
+- Ready-made reports open with your real numbers.
+
+## N04-Search — 4 · Search — typed “work”
+- Settings
+- work
+- ing days
+- Work
+- Company › Company
+- ing hours
+- Attendance
+- authorization
+- Organization › Profile fields
+- What’s new
+- Lifecycle is here
+- · Wed, 16 Dec
+- 3 more
+
+## N05-NothingFound — 5 · Search found nothing
+- Settings
+- payrol
+- Nothing called “payrol”
+- Try a different word.
+- What’s new
+- Lifecycle is here
+- · Wed, 16 Dec
+- 3 more
+
+## N06-Loading — 6 · Loading
+- Settings
+
+## N07-Error — 7 · Could not load
+- We couldn’t load these settings
+- Something went wrong on our side. Try again in a moment.
+- Try again
+
+## N08-Limited — 8 · Someone who sees only some settings
+- Settings
+- Find a setting
+- Company
+- Appearance
+- Organization
+- Departments
+- Teams
+- Calendar
+- Time off
+- Public holidays
+- What’s new
+- Lifecycle is here
+- · Wed, 16 Dec
+- 3 more
+
+## N09-AIPanel — 9 · With the AI panel open
+- Settings
+- Find a setting
+- Company
+- Appearance
+- Offices and legal entities
+- Subscription
+- Organization
+- Departments
+- Teams
+- Job catalog
+- Profile fields
+- Security
+- Roles and access
+- Login and SSO
+- Data and privacy
+- Logs
+- Data
+- Import and export
+- Templates
+- Integrations
+- Soon
+- API
+- Calendar
+- Time off
+- Public holidays
+- Attendance
+- Working hours
+- Overtime
+- Salary
+- Pay periods
+- Documents
+- Categories
+- Company hub
+- Who can post
+- Must-read pages
+- Lifecycle
+- Process templates
+- What’s new
+- Lifecycle is here
+- · Wed, 16 Dec
+- 3 more
+- Working days
+- Where do I change our working days?
+- Working days are set on the Company page.
+- Open Company
+- About: Settings
+- Ask, search or tell noddo what to do

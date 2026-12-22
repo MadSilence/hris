@@ -1,0 +1,47 @@
+# settings-offices / O10-Loading
+
+Board frame: 10 · Loading
+
+Rendered at 1710×1112 (the board frame size). x/y in page pixels from the frame's top-left; the sidebar is left out. Colours as rgb + the token they resolve to. Pictures: screens/settings-offices/images/O10-Loading.png (1×), renders-2x/settings-offices/O10-Loading@2x.png.
+
+| # | element | text | x,y | w×h | font | colour | background | border | radius | padding | gap | shadow |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `main.ip > nav.trl > a` | Settings | 288,28 | 51×18 | Inter 13px/18px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 2 | `nav.trl > span.sep > svg` (icon: ArrowRightIcon) |  | 345,30 | 14×14 |  | rgb(107, 107, 112) (--text-tertiary) stroke 2 |  |  |  |  |  |  |
+| 3 | `main.ip > nav.trl > b` | Offices and legal entities | 365,28 | 154×18 | Inter 13px/18px 500 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 4 | `main.ip > div.ph1 > h1` | Offices and legal entities | 749,66 | 452×48 | Inter Tight 40px/48px 600 ls -1px | rgb(110, 22, 48) (--accent) |  |  |  |  |  |  |
+| 5 | `div.ph1 > div.act > span.ib.ex` |  | 1519,74 | 36×36 |  |  | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(218, 218, 223) (--border-field) | 10px |  |  |  |
+| 6 | `div.act > span.ib.ex > svg` (icon: Download04Icon) |  | 1528,83 | 18×18 |  | rgb(69, 69, 74) (--text-secondary) stroke 1.75 |  |  |  |  |  |  |
+| 7 | `div.ph1 > div.act > button.btn.pri` | Add office | 1563,74 | 99×36 | Inter 14px/20px 500 | rgb(255, 255, 255) (--text-inverse) | rgb(110, 22, 48) (--accent) | 1px solid rgba(0, 0, 0, 0) | 8px | 0px 14px | 8px |  |
+| 8 | `main.ip > div.tbs > span.on` | Offices | 830,134 | 123×36 | Inter 14px/20px 500 | rgb(110, 22, 48) (--accent) | color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) |  | 999px | 0px 16px | 8px |  |
+| 9 | `div.tbs > span.on > svg` (icon: LocationIcon) |  | 846,143 | 18×18 |  | rgb(110, 22, 48) (--accent) stroke 1.75 |  |  |  |  |  |  |
+| 10 | `div.tbs > span.on > i` | 3 | 928,142 | 9×20 | Inter 14px/20px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 11 | `main.ip > div.tbs > span` | Legal entities | 957,134 | 164×36 | Inter 14px/20px 500 | rgb(69, 69, 74) (--text-secondary) |  |  | 999px | 0px 16px | 8px |  |
+| 12 | `div.tbs > span > svg` (icon: BankIcon) |  | 973,143 | 18×18 |  | rgb(69, 69, 74) (--text-secondary) stroke 1.75 |  |  |  |  |  |  |
+| 13 | `div.tbs > span > i` | 3 | 1096,142 | 9×20 | Inter 14px/20px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 14 | `main.ip > div.iw > div.ish.lsh` |  | 425,190 | 1100×290 |  |  | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(234, 234, 236) (--border-divider) | 24px |  |  | rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px |
+| 15 | `div.iw > div.ish.lsh > div.srow` | Find an office | 426,191 | 1098×64 | Inter 16px/24px 400 | rgb(107, 107, 112) (--text-tertiary) |  | T 0 | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 0 |  | 0px 34px | 14px |  |
+| 16 | `div.ish.lsh > div.srow > svg` (icon: SearchIcon) |  | 460,213 | 20×20 |  | rgb(107, 107, 112) (--text-tertiary) stroke 1.75 |  |  |  |  |  |  |
+| 17 | `div.iw > div.ish.lsh > div.th` |  | 426,255 | 1098×44 |  |  |  | T 0 | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 0 |  | 0px 34px | 24px |  |
+| 18 | `div.ish.lsh > div.th > span` | Name | 460,269 | 251×16 | Inter 12px/16px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 19 | `div.ish.lsh > div.th > span` | Country | 735,269 | 193×16 | Inter 12px/16px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 20 | `div.ish.lsh > div.th > span` | Address | 952,269 | 386×16 | Inter 12px/16px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 21 | `div.ish.lsh > div.th > span` | People | 1362,269 | 80×16 | Inter 12px/16px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 22 | `div.iw > div.ish.lsh > div.tr` |  | 426,299 | 1098×60 |  |  |  | T 0 | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 0 |  | 0px 34px | 24px |  |
+| 23 | `div.ish.lsh > div.tr > i.sk` |  | 460,322 | 120×14 |  |  | rgb(243, 243, 245) (--surface-mist) |  | 8px |  |  |  |
+| 24 | `div.ish.lsh > div.tr > i.sk` |  | 735,322 | 80×14 |  |  | rgb(243, 243, 245) (--surface-mist) |  | 8px |  |  |  |
+| 25 | `div.ish.lsh > div.tr > i.sk` |  | 952,322 | 220×14 |  |  | rgb(243, 243, 245) (--surface-mist) |  | 8px |  |  |  |
+| 26 | `div.ish.lsh > div.tr > i.sk` |  | 1362,322 | 28×14 |  |  | rgb(243, 243, 245) (--surface-mist) |  | 8px |  |  |  |
+| 27 | `div.iw > div.ish.lsh > div.tr` |  | 426,359 | 1098×60 |  |  |  | T 0 | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 0 |  | 0px 34px | 24px |  |
+| 28 | `div.ish.lsh > div.tr > i.sk` |  | 460,382 | 110×14 |  |  | rgb(243, 243, 245) (--surface-mist) |  | 8px |  |  |  |
+| 29 | `div.ish.lsh > div.tr > i.sk` |  | 735,382 | 70×14 |  |  | rgb(243, 243, 245) (--surface-mist) |  | 8px |  |  |  |
+| 30 | `div.ish.lsh > div.tr > i.sk` |  | 952,382 | 200×14 |  |  | rgb(243, 243, 245) (--surface-mist) |  | 8px |  |  |  |
+| 31 | `div.ish.lsh > div.tr > i.sk` |  | 1362,382 | 28×14 |  |  | rgb(243, 243, 245) (--surface-mist) |  | 8px |  |  |  |
+| 32 | `div.ish.lsh > div.tr > i.sk` |  | 460,442 | 130×14 |  |  | rgb(243, 243, 245) (--surface-mist) |  | 8px |  |  |  |
+| 33 | `div.ish.lsh > div.tr > i.sk` |  | 735,442 | 60×14 |  |  | rgb(243, 243, 245) (--surface-mist) |  | 8px |  |  |  |
+| 34 | `div.ish.lsh > div.tr > i.sk` |  | 952,442 | 210×14 |  |  | rgb(243, 243, 245) (--surface-mist) |  | 8px |  |  |  |
+| 35 | `div.ish.lsh > div.tr > i.sk` |  | 1362,442 | 28×14 |  |  | rgb(243, 243, 245) (--surface-mist) |  | 8px |  |  |  |
+| 36 | `button.ap-ear` |  | 1680,516 | 30×80 |  |  | rgb(255, 255, 255) (--surface-page) | T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 1px solid rgb(234, 234, 236) (--border-divider) | 40px 0px 0px 40px |  |  | rgba(11, 11, 12, 0.06) -4px 0px 12px 0px |
+| 37 | `button.ap-ear > svg` (icon: custom) |  | 1687,547 | 18×18 |  | rgb(110, 22, 48) (--accent) stroke 1.75 |  |  |  |  |  |  |
+| 38 | `button.ap-sup` |  | 1642,1044 | 44×44 |  |  | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(234, 234, 236) (--border-divider) | 999px |  |  | rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px |
+| 39 | `button.ap-sup > svg` (icon: custom) |  | 1654,1056 | 20×20 |  | rgb(69, 69, 74) (--text-secondary) stroke 1.75 |  |  |  |  |  |  |

@@ -1,0 +1,254 @@
+# Words — org-chart
+
+Every string on every frame, as drawn (sidebar left out). English, sentence case. Reuse word for word.
+
+## OC1-DeptFind — 1 · Departments — Find my department
+- Organization
+- Add person
+- People
+- Org chart
+- LN
+- Find my department
+- Go to your department.
+- Departments
+- Acme
+- A
+- Company
+- 58 people
+- Corporate
+- Lena Novak
+- Department · 10 people
+- 2
+- Go-to-Market
+- Ella Carter
+- EC
+- Department · 21 people
+- 3
+- Technology
+- Felix Becker
+- FB
+- Department · 35 people
+- 4
+- 100%
+
+## OC2-DeptFound — 2 · Your department found and marked
+- Organization
+- Add person
+- People
+- Org chart
+- LN
+- Departments
+- Acme
+- A
+- Company
+- 58 people
+- Corporate
+- Lena Novak
+- Department · 10 people
+- Go-to-Market
+- Ella Carter
+- EC
+- Department · 21 people
+- 3
+- Technology
+- Felix Becker
+- FB
+- Department · 35 people
+- 4
+- Finance
+- Anna Schmidt
+- AS
+- Department · 6 people
+- People and Culture
+- Mia Fischer
+- MF
+- Department · 4 people
+- Yours
+- 100%
+
+## OC3-DeptEdit — 3 · Editing — Design dropped on Go-to-Market goes inside it
+- Organization
+- Add person
+- People
+- Org chart
+- LN
+- Departments
+- Editing departments
+- Drop a department on another one to put it inside.
+- Done
+- Acme
+- A
+- Company
+- 58 people
+- Corporate
+- Lena Novak
+- Department · 10 people
+- 2
+- Go-to-Market
+- Ella Carter
+- EC
+- Department · 21 people
+- 3
+- Technology
+- Felix Becker
+- FB
+- Department · 35 people
+- Design goes inside Go-to-Market
+- Engineering
+- Peter Wolf
+- PW
+- Department · 22 people
+- IT and Security
+- Jonas Weber
+- JW
+- Department · 2 people
+- Product Management
+- Anna Schmidt
+- AS
+- Department · 3 people
+- Design
+- Emma Brown
+- EB
+- Department · 4 people
+- Drop here to make it a top-level department
+- 100%
+
+## OC3b-DeptDropped — 6 · After the drop — Design now sits inside Go-to-Market
+- Organization
+- Add person
+- People
+- Org chart
+- LN
+- Departments
+- Editing departments
+- Drop a department on another one to put it inside.
+- Done
+- Acme
+- A
+- Company
+- 58 people
+- Corporate
+- Lena Novak
+- Department · 10 people
+- 2
+- Go-to-Market
+- Ella Carter
+- EC
+- Department · 25 people
+- Technology
+- Felix Becker
+- FB
+- Department · 31 people
+- 3
+- Customer Success
+- Noah Meyer
+- NM
+- Department · 6 people
+- Marketing
+- Mia Fischer
+- MF
+- Department · 7 people
+- Sales
+- Department · 8 people
+- Design
+- Emma Brown
+- EB
+- Department · 4 people
+- Design is now inside Go-to-Market
+- 100%
+
+## OT2-TeamHighlight — 2 · People view, a team picked — its people light up wherever they sit, the rest fades
+- Organization
+- Add person
+- People
+- Org chart
+- LN
+- Payments squad
+- Mia Fischer
+- MF
+- Chief Executive Officer
+- Corporate
+- Lena Novak
+- Chief Operating Officer
+- 4
+- Felix Becker
+- FB
+- Chief Technology Officer
+- Technology
+- Ella Carter
+- EC
+- Chief Revenue Officer
+- Go-to-Market
+- Peter Wolf
+- PW
+- Engineering Manager
+- Engineering
+- 8
+- Emma Brown
+- EB
+- Lead Product Designer
+- Design
+- Anna Schmidt
+- AS
+- Head of Product
+- Product
+- Noah Meyer
+- NM
+- Head of Customer Success
+- Customer Success
+- 5
+- SB
+- RW
+- · 6 people from 4 departments. Samira Bouzid and Ryo Watanabe are inside Peter Wolf’s branch.
+
+## OT2b-TeamPicker — 2 · “Show a team” opened — the button is not shown when the company has no teams
+- Organization
+- Add person
+- People
+- Org chart
+- LN
+- Show a team
+- Find a team
+- Payments squad
+- 6
+- Onboarding squad
+- 4
+- Spring launch
+- 7
+- Frontend guild
+- 9
+- First aid
+- 3
+- Support on duty
+- Mia Fischer
+- MF
+- Chief Executive Officer
+- Corporate
+- Lena Novak
+- Chief Operating Officer
+- Felix Becker
+- FB
+- Chief Technology Officer
+- Technology
+- Ella Carter
+- EC
+- Chief Revenue Officer
+- Go-to-Market
+- Peter Wolf
+- PW
+- Engineering Manager
+- Engineering
+- 8
+- Emma Brown
+- EB
+- Lead Product Designer
+- Design
+- Anna Schmidt
+- AS
+- Head of Product
+- Product
+- Noah Meyer
+- NM
+- Head of Customer Success
+- Customer Success
+- 5

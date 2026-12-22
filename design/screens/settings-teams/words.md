@@ -1,0 +1,315 @@
+# Words — settings-teams
+
+Every string on every frame, as drawn (sidebar left out). English, sentence case. Reuse word for word.
+
+## TA4-CountBeside — A4 · One line: name, up to four faces and +N, the count in a straight line, lead
+- Settings
+- Teams
+- Add team
+- Find a team or a person
+- Team
+- Members
+- Lead
+- Payments squad
+- SB
+- RW
+- PW
+- EB
+- +2
+- 6 people
+- Samira Bouzid
+- Onboarding squad
+- TH
+- EC
+- NM
+- MF
+- 4 people
+- Tuva Haugen
+- Spring launch
+- LN
+- FB
+- +3
+- 7 people
+- Ella Carter
+- Frontend guild
+- PS
+- JW
+- SH
+- +5
+- 9 people
+- First aid
+- AS
+- 3 people
+- Lena Novak
+- Support on duty
+- SM
+- HC
+- Noah Meyer
+
+## TE-TeamPage — E · A team’s page — General (name, lead), then Members with job title and department
+- Settings
+- Teams
+- Payments squad
+- Show in org chart
+- Add people
+- General
+- Name
+- Lead
+- Samira Bouzid
+- SB
+- Members
+- Open in People
+- Job title
+- Department
+- Engineering Manager
+- Engineering
+- Ryo Watanabe
+- RW
+- Backend Engineer
+- Peter Wolf
+- PW
+- Emma Brown
+- EB
+- Lead Product Designer
+- Design
+- Anna Schmidt
+- AS
+- Head of Product
+- Product
+- Noah Meyer
+- NM
+- Head of Customer Success
+- Customer Success
+- All changes are saved.
+- Save
+
+## TF1-AddTeam — Add team — name, lead, members; people can be in more than one team
+- Settings
+- Teams
+- Add team
+- Find a team or a person
+- Team
+- Members
+- Lead
+- Payments squad
+- SB
+- RW
+- PW
+- EB
+- +2
+- 6 people
+- Samira Bouzid
+- Onboarding squad
+- TH
+- EC
+- NM
+- MF
+- 4 people
+- Tuva Haugen
+- Spring launch
+- LN
+- FB
+- +3
+- 7 people
+- Ella Carter
+- Frontend guild
+- PS
+- JW
+- SH
+- +5
+- 9 people
+- First aid
+- AS
+- 3 people
+- Lena Novak
+- Support on duty
+- SM
+- HC
+- Noah Meyer
+
+## TF2-AddPeople — Add people to a team — people already in it are shown but can’t be picked
+- Settings
+- Teams
+- Payments squad
+- Add people
+- General
+- Name
+- Lead
+- Samira Bouzid
+- SB
+- Members
+- Open in People
+- Job title
+- Department
+- Engineering Manager
+- Engineering
+- Ryo Watanabe
+- RW
+- Backend Engineer
+- Peter Wolf
+- PW
+- Emma Brown
+- EB
+- Lead Product Designer
+- Design
+- Anna Schmidt
+- AS
+- Head of Product
+- Product
+- Noah Meyer
+- NM
+- Head of Customer Success
+- Customer Success
+- All changes are saved.
+- Save
+
+## TF3-SearchPerson — Search by a person — the teams they are in, their face first
+- Settings
+- Teams
+- Add team
+- Peter
+- Team
+- Members
+- Lead
+- Payments squad
+- PW
+- SB
+- RW
+- EB
+- +2
+- 6 people
+- Samira Bouzid
+- Frontend guild
+- TH
+- PS
+- JW
+- +5
+- 9 people
+- Tuva Haugen
+
+## TF4-NothingFound — Nothing found
+- Settings
+- Teams
+- Add team
+- Payroll
+- Nothing called “Payroll”
+- Try a different word, or a person’s name.
+
+## TF5-Empty — No teams yet — the table stays, Add team only inside it
+- Settings
+- Teams
+- Find a team or a person
+- Team
+- Members
+- Lead
+- No teams yet
+- Bring people from different departments together.
+- Add team
+
+## TF6-Loading — Loading
+- Settings
+- Teams
+- Add team
+- Find a team or a person
+- Team
+- Members
+- Lead
+
+## TF7-Error — Could not load
+- Settings
+- Teams
+- We couldn’t load these settings
+- Something went wrong on our side. Try again in a moment.
+- Try again
+
+## TF8-ViewOnly — Can see, can’t change — no Add team
+- Settings
+- Teams
+- Find a team or a person
+- Team
+- Members
+- Lead
+- Payments squad
+- SB
+- RW
+- PW
+- EB
+- +2
+- 6 people
+- Samira Bouzid
+- Onboarding squad
+- TH
+- EC
+- NM
+- MF
+- 4 people
+- Tuva Haugen
+- Spring launch
+- LN
+- FB
+- +3
+- 7 people
+- Ella Carter
+- Frontend guild
+- PS
+- JW
+- SH
+- +5
+- 9 people
+- First aid
+- AS
+- 3 people
+- Lena Novak
+- Support on duty
+- SM
+- HC
+- Noah Meyer
+
+## TF9-AIPanel — With the AI panel
+- Settings
+- Teams
+- Add team
+- Find a team or a person
+- Team
+- Members
+- Lead
+- Payments squad
+- SB
+- RW
+- PW
+- EB
+- +2
+- 6 people
+- Samira Bouzid
+- Onboarding squad
+- TH
+- EC
+- NM
+- MF
+- 4 people
+- Tuva Haugen
+- Spring launch
+- LN
+- FB
+- +3
+- 7 people
+- Ella Carter
+- Frontend guild
+- PS
+- JW
+- SH
+- +5
+- 9 people
+- First aid
+- AS
+- 3 people
+- Lena Novak
+- Support on duty
+- SM
+- HC
+- Noah Meyer
+- Which teams is Peter Wolf in?
+- Peter Wolf is in Payments squad and Frontend guild.
+- Open Payments squad
+- About: Teams
+- Ask, search or tell noddo what to do

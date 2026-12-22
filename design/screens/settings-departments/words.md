@@ -1,0 +1,656 @@
+# Words — settings-departments
+
+Every string on every frame, as drawn (sidebar left out). English, sentence case. Reuse word for word.
+
+## D1f-LinkHeaderIcon — 1 · View — org chart icon in the header, Edit in the search row
+- Settings
+- Departments
+- Open in org chart
+- Add department
+- Find a department
+- Edit
+- Department
+- Lead
+- People
+- Corporate
+- 2 inside
+- Lena Novak
+- LN
+- 10
+- Go-to-Market
+- 3 inside
+- Ella Carter
+- EC
+- 21
+- Technology
+- 4 inside
+- Felix Becker
+- FB
+- 35
+- Design
+- Emma Brown
+- EB
+- 4
+- Engineering
+- Peter Wolf
+- PW
+- 22
+- Backend
+- Ha-eun Choi
+- HC
+- 9
+- Core Platform
+- Sara Mansour
+- SM
+- Payments
+- 1 inside
+- Samira Bouzid
+- SB
+- 3
+- Payouts
+- Ryo Watanabe
+- RW
+- 2
+- Integrations
+- Putri Santoso
+- PS
+- Frontend
+- Tuva Haugen
+- TH
+- 6
+- Mobile
+- Stefan Huber
+- SH
+- IT and Security
+- Jonas Weber
+- JW
+- Product Management
+- Anna Schmidt
+- AS
+
+## D1e-Edit — 2 · Editing — handles appear; + on a row adds a department inside it
+- Settings
+- Departments
+- Add department
+- Editing departments
+- Drag a department into another one, or add one inside with +.
+- Done
+- Department
+- Lead
+- People
+- Corporate
+- 2 inside
+- Lena Novak
+- LN
+- 10
+- Go-to-Market
+- 3 inside
+- Ella Carter
+- EC
+- 21
+- Technology
+- 4 inside
+- Felix Becker
+- FB
+- 35
+- Design
+- Emma Brown
+- EB
+- 4
+- Engineering
+- Peter Wolf
+- PW
+- 22
+- Backend
+- Ha-eun Choi
+- HC
+- 9
+- Core Platform
+- Sara Mansour
+- SM
+- Payments
+- 1 inside
+- Samira Bouzid
+- SB
+- 3
+- Payouts
+- Ryo Watanabe
+- RW
+- 2
+- Add a department inside
+- Integrations
+- Putri Santoso
+- PS
+- Frontend
+- Tuva Haugen
+- TH
+- 6
+- Mobile
+- Stefan Huber
+- SH
+- IT and Security
+- Jonas Weber
+- JW
+- Product Management
+- Anna Schmidt
+- AS
+
+## D1b-Drag — 3 · Editing — dragging Payments under Frontend
+- Settings
+- Departments
+- Add department
+- Editing departments
+- Drag a department into another one, or add one inside with +.
+- Done
+- Department
+- Lead
+- People
+- Corporate
+- 2 inside
+- Lena Novak
+- LN
+- 10
+- Go-to-Market
+- 3 inside
+- Ella Carter
+- EC
+- 21
+- Technology
+- 4 inside
+- Felix Becker
+- FB
+- 35
+- Design
+- Emma Brown
+- EB
+- 4
+- Engineering
+- Peter Wolf
+- PW
+- 22
+- Backend
+- Ha-eun Choi
+- HC
+- 9
+- Core Platform
+- Sara Mansour
+- SM
+- Integrations
+- Putri Santoso
+- PS
+- 2
+- Frontend
+- Tuva Haugen
+- TH
+- 6
+- Payments
+- 1 inside
+- Samira Bouzid
+- SB
+- 3
+- Mobile
+- Stefan Huber
+- SH
+- IT and Security
+- Jonas Weber
+- JW
+- Product Management
+- Anna Schmidt
+- AS
+
+## D6-AddInside — 4 · Add department from + on Payouts — Payouts already picked in the tree
+- Settings
+- Departments
+- Add department
+- Editing departments
+- Drag a department into another one, or add one inside with +.
+- Done
+- Department
+- Lead
+- People
+- Corporate
+- 2 inside
+- Lena Novak
+- LN
+- 10
+- Go-to-Market
+- 3 inside
+- Ella Carter
+- EC
+- 21
+- Technology
+- 4 inside
+- Felix Becker
+- FB
+- 35
+- Design
+- Emma Brown
+- EB
+- 4
+- Engineering
+- Peter Wolf
+- PW
+- 22
+- Backend
+- Ha-eun Choi
+- HC
+- 9
+- Core Platform
+- Sara Mansour
+- SM
+- Payments
+- 1 inside
+- Samira Bouzid
+- SB
+- 3
+- Payouts
+- Ryo Watanabe
+- RW
+- 2
+- Integrations
+- Putri Santoso
+- PS
+- Frontend
+- Tuva Haugen
+- TH
+- 6
+- Mobile
+- Stefan Huber
+- SH
+- IT and Security
+- Jonas Weber
+- JW
+- Product Management
+- Anna Schmidt
+- AS
+
+## D6b-AddTop — 5 · Add department from the header — top level unless you pick a parent
+- Settings
+- Departments
+- Add department
+- Find a department
+- Edit
+- Department
+- Lead
+- People
+- Corporate
+- 2 inside
+- Lena Novak
+- LN
+- 10
+- Go-to-Market
+- 3 inside
+- Ella Carter
+- EC
+- 21
+- Technology
+- 4 inside
+- Felix Becker
+- FB
+- 35
+- Design
+- Emma Brown
+- EB
+- 4
+- Engineering
+- Peter Wolf
+- PW
+- 22
+- Backend
+- Ha-eun Choi
+- HC
+- 9
+- Core Platform
+- Sara Mansour
+- SM
+- Payments
+- 1 inside
+- Samira Bouzid
+- SB
+- 3
+- Payouts
+- Ryo Watanabe
+- RW
+- 2
+- Integrations
+- Putri Santoso
+- PS
+- Frontend
+- Tuva Haugen
+- TH
+- 6
+- Mobile
+- Stefan Huber
+- SH
+- IT and Security
+- Jonas Weber
+- JW
+- Product Management
+- Anna Schmidt
+- AS
+
+## D4-Page — 6 · Backend — details (name, lead, parent department) and the departments inside
+- Settings
+- Departments
+- Technology
+- Engineering
+- Backend
+- Add people
+- Details
+- People
+- 9
+- General
+- Name
+- Lead
+- Ha-eun Choi
+- HC
+- Parent department
+- Technology ›
+- Departments inside
+- Department
+- Core Platform
+- Sara Mansour
+- SM
+- 4
+- Payments
+- 1 inside
+- Samira Bouzid
+- SB
+- 3
+- Integrations
+- Putri Santoso
+- PS
+- 2
+- Add a department inside
+- All changes are saved.
+- Save
+
+## D4c-PagePeople — 7 · Backend — people
+- Settings
+- Departments
+- Technology
+- Engineering
+- Backend
+- Add people
+- Details
+- People
+- 9
+- Find a person
+- Open in People
+- Name
+- Job title
+- Department
+- Ha-eun Choi
+- HC
+- Head of Backend
+- Sara Mansour
+- SM
+- Staff Engineer
+- Core Platform
+- Peter Wolf
+- PW
+- Backend Engineer
+- Samira Bouzid
+- SB
+- Engineering Manager
+- Payments
+- Ryo Watanabe
+- RW
+- Payouts
+- Putri Santoso
+- PS
+- Integrations
+- Noah Meyer
+- NM
+- Emma Brown
+- EB
+- Jonas Weber
+- JW
+
+## D4d-PageParentOpen — 6b · Parent department opened — the tree floats over the page; Backend and what is inside it are not offered
+- Settings
+- Departments
+- Technology
+- Engineering
+- Backend
+- Add people
+- Details
+- People
+- 9
+- General
+- Name
+- Lead
+- Ha-eun Choi
+- HC
+- Parent department
+- Technology ›
+- Find a department
+- None, it’s a top-level department
+- Corporate
+- Go-to-Market
+- Design
+- Frontend
+- Mobile
+- IT and Security
+- Product Management
+- Departments inside
+- Department
+- Core Platform
+- Sara Mansour
+- SM
+- 4
+- Payments
+- 1 inside
+- Samira Bouzid
+- SB
+- 3
+- Integrations
+- Putri Santoso
+- PS
+- 2
+- Add a department inside
+- All changes are saved.
+- Save
+
+## D8b-Found — 8 · Search finds a deep department and opens the way to it
+- Settings
+- Departments
+- Add department
+- Pay
+- Edit
+- Department
+- Lead
+- People
+- Technology
+- 4 inside
+- Felix Becker
+- FB
+- 35
+- Engineering
+- 3 inside
+- Peter Wolf
+- PW
+- 22
+- Backend
+- Ha-eun Choi
+- HC
+- 9
+- ments
+- 1 inside
+- Samira Bouzid
+- SB
+- 3
+- outs
+- Ryo Watanabe
+- RW
+- 2
+
+## D8-NothingFound — 9 · Nothing found
+- Settings
+- Departments
+- Add department
+- Payroll
+- Edit
+- Nothing called “Payroll”
+- Try a different word.
+
+## D7-Empty — 10 · No departments yet — the table stays, Add department only inside it; header empty until the first one
+- Settings
+- Departments
+- Find a department
+- Department
+- Lead
+- People
+- No departments yet
+- Add the first one, then put others inside it.
+- Add department
+
+## D9-Loading — 11 · Loading
+- Settings
+- Departments
+- Add department
+- Find a department
+- Edit
+- Department
+- Lead
+- People
+
+## D10-Error — 12 · Could not load
+- Settings
+- Departments
+- We couldn’t load these settings
+- Something went wrong on our side. Try again in a moment.
+- Try again
+
+## D11-ViewOnly — 13 · Can see, can’t change — no Edit, no Add department
+- Settings
+- Departments
+- Find a department
+- Department
+- Lead
+- People
+- Corporate
+- 2 inside
+- Lena Novak
+- LN
+- 10
+- Go-to-Market
+- 3 inside
+- Ella Carter
+- EC
+- 21
+- Technology
+- 4 inside
+- Felix Becker
+- FB
+- 35
+- Design
+- Emma Brown
+- EB
+- 4
+- Engineering
+- Peter Wolf
+- PW
+- 22
+- Backend
+- Ha-eun Choi
+- HC
+- 9
+- Core Platform
+- Sara Mansour
+- SM
+- Payments
+- 1 inside
+- Samira Bouzid
+- SB
+- 3
+- Payouts
+- Ryo Watanabe
+- RW
+- 2
+- Integrations
+- Putri Santoso
+- PS
+- Frontend
+- Tuva Haugen
+- TH
+- 6
+- Mobile
+- Stefan Huber
+- SH
+- IT and Security
+- Jonas Weber
+- JW
+- Product Management
+- Anna Schmidt
+- AS
+
+## D12-AIPanel — 14 · With the AI panel
+- Settings
+- Departments
+- Add department
+- Find a department
+- Edit
+- Department
+- Lead
+- People
+- Corporate
+- 2 inside
+- Lena Novak
+- LN
+- 10
+- Go-to-Market
+- 3 inside
+- Ella Carter
+- EC
+- 21
+- Technology
+- 4 inside
+- Felix Becker
+- FB
+- 35
+- Design
+- Emma Brown
+- EB
+- 4
+- Engineering
+- Peter Wolf
+- PW
+- 22
+- Backend
+- Ha-eun Choi
+- HC
+- 9
+- Core Platform
+- Sara Mansour
+- SM
+- Payments
+- 1 inside
+- Samira Bouzid
+- SB
+- 3
+- Payouts
+- Ryo Watanabe
+- RW
+- 2
+- Integrations
+- Putri Santoso
+- PS
+- Frontend
+- Tuva Haugen
+- TH
+- 6
+- Mobile
+- Stefan Huber
+- SH
+- IT and Security
+- Jonas Weber
+- JW
+- Product Management
+- Anna Schmidt
+- AS
+- Who leads Payments?
+- Samira Bouzid leads Payments. It sits inside Backend and has 3 people.
+- Open Payments
+- About: Departments
+- Ask, search or tell noddo what to do

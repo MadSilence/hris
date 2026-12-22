@@ -1,0 +1,216 @@
+{
+ "title": "Settings · nothing found",
+ "els": [
+  {
+   "sel": "div.pm.in.vv > div.pc > h1.acc",
+   "x": 886,
+   "y": 96,
+   "w": 179,
+   "h": 56,
+   "text": "Settings",
+   "font": "Inter Tight 48px/56px 600",
+   "ls": "-1.44px",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "main > div.pm.in.vv > div.zsheet.ws.v",
+   "x": 385,
+   "y": 180,
+   "w": 1180,
+   "h": 636,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "1px solid rgb(234, 234, 236) (--border-divider)",
+   "radius": "24px",
+   "shadow": "rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px"
+  },
+  {
+   "sel": "div.pm.in.vv > div.zsheet.ws.v > div.psr.typed",
+   "x": 386,
+   "y": 181,
+   "w": 1178,
+   "h": 72,
+   "text": "payrol",
+   "font": "Inter 18px/26px 400",
+   "color": "rgb(11, 11, 12) (--text-primary)",
+   "border": "T 0 | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 0",
+   "padding": "0px 34px",
+   "gap": "14px"
+  },
+  {
+   "sel": "div.zsheet.ws.v > div.psr.typed > svg",
+   "x": 420,
+   "y": 206,
+   "w": 22,
+   "h": 22,
+   "icon": true,
+   "iconName": "SearchIcon",
+   "color": "rgb(107, 107, 112) (--text-tertiary)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "div.zsheet.ws.v > div.psr.typed > button",
+   "x": 1510,
+   "y": 207,
+   "w": 20,
+   "h": 20
+  },
+  {
+   "sel": "div.psr.typed > button > svg",
+   "x": 1510,
+   "y": 207,
+   "w": 20,
+   "h": 20,
+   "icon": true,
+   "iconName": "CancelIcon",
+   "color": "rgb(107, 107, 112) (--text-tertiary)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "div.fst > div.il > svg",
+   "x": 927,
+   "y": 471,
+   "w": 96,
+   "h": 60,
+   "icon": true,
+   "iconName": "custom",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "stroke": "7"
+  },
+  {
+   "sel": "div.fbody > div.fst > h2",
+   "x": 876,
+   "y": 547,
+   "w": 199,
+   "h": 26,
+   "text": "Nothing called “payrol”",
+   "font": "Inter Tight 18px/26px 600",
+   "ls": "-0.18px",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div.fbody > div.fst > p",
+   "x": 908,
+   "y": 577,
+   "w": 134,
+   "h": 20,
+   "text": "Try a different word.",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "main > div.pm.in.vv > div.ybar",
+   "x": 385,
+   "y": 836,
+   "w": 1180,
+   "h": 60,
+   "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+   "radius": "20px",
+   "padding": "0px 24px"
+  },
+  {
+   "sel": "div.ybar > div.ybh > i.yr",
+   "x": 409,
+   "y": 860,
+   "w": 12,
+   "h": 12,
+   "border": "3px solid rgb(110, 22, 48) (--accent)",
+   "radius": "50%"
+  },
+  {
+   "sel": "div.ybar > div.ybh > b",
+   "x": 435,
+   "y": 854,
+   "w": 90,
+   "h": 24,
+   "text": "What’s new",
+   "font": "Inter 16px/24px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div.ybar > div.ybh > span",
+   "x": 539,
+   "y": 855,
+   "w": 919,
+   "h": 22,
+   "text": "Lifecycle is here",
+   "font": "Inter 15px/22px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.ybh > span > i",
+   "x": 658,
+   "y": 856,
+   "w": 97,
+   "h": 19,
+   "text": "· Wed, 16 Dec",
+   "font": "Inter 15px/22px 400",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.ybar > div.ybh > a.ymore",
+   "x": 1472,
+   "y": 856,
+   "w": 69,
+   "h": 20,
+   "text": "3 more",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "gap": "6px"
+  },
+  {
+   "sel": "div.ybh > a.ymore > svg",
+   "x": 1525,
+   "y": 858,
+   "w": 16,
+   "h": 16,
+   "icon": true,
+   "iconName": "ArrowDownIcon",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "stroke": "2"
+  },
+  {
+   "sel": "button.ap-ear",
+   "x": 1680,
+   "y": 516,
+   "w": 30,
+   "h": 80,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 1px solid rgb(234, 234, 236) (--border-divider)",
+   "radius": "40px 0px 0px 40px",
+   "shadow": "rgba(11, 11, 12, 0.06) -4px 0px 12px 0px"
+  },
+  {
+   "sel": "button.ap-ear > svg",
+   "x": 1687,
+   "y": 547,
+   "w": 18,
+   "h": 18,
+   "icon": true,
+   "iconName": "custom",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "button.ap-sup",
+   "x": 1642,
+   "y": 1044,
+   "w": 44,
+   "h": 44,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "1px solid rgb(234, 234, 236) (--border-divider)",
+   "radius": "999px",
+   "shadow": "rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px"
+  },
+  {
+   "sel": "button.ap-sup > svg",
+   "x": 1654,
+   "y": 1056,
+   "w": 20,
+   "h": 20,
+   "icon": true,
+   "iconName": "custom",
+   "color": "rgb(69, 69, 74) (--text-secondary)",
+   "stroke": "1.75"
+  }
+ ]
+}

@@ -1,0 +1,333 @@
+# Words — settings-offices
+
+Every string on every frame, as drawn (sidebar left out). English, sentence case. Reuse word for word.
+
+## O01-Offices — 1 · Offices — the headquarters first, a house after its name, “Headquarters” on hover
+- Settings
+- Offices and legal entities
+- Add office
+- Offices
+- 3
+- Legal entities
+- Find an office
+- Name
+- Country
+- Address
+- People
+- Vilnius office
+- Headquarters
+- Lithuania
+- Gedimino pr. 20, 01103 Vilnius
+- 31
+- Tallinn office
+- Estonia
+- Narva mnt 5, 10117 Tallinn
+- 15
+- Warsaw office
+- Poland
+- ul. Prosta 51, 00-838 Warsaw
+- 12
+
+## O02-LegalEntities — 2 · Legal entities tab
+- Settings
+- Offices and legal entities
+- Add legal entity
+- Offices
+- 3
+- Legal entities
+- Find a legal entity
+- Name
+- Country
+- Registration number
+- Tax ID
+- People
+- Acme Europe B.V.
+- Netherlands
+- KVK-D4CE
+- EU-VAT-D4CEFA
+- 14
+- Acme Group Holdings
+- Germany
+- HRB-AH-D4CE
+- TAX-H-D4CEFA
+- 2
+- Acme Operations GmbH
+- HRB-AO-D4CE
+- TAX-O-D4CEFA
+- 42
+
+## O03-OfficePage — 3 · An office — no description, no Remote; Headquarters switch; holiday calendar
+- Settings
+- Offices and legal entities
+- Vilnius office
+- Assign people
+- Details
+- People
+- 31
+- General
+- Name
+- Office manager
+- Mia Fischer
+- MF
+- Headquarters
+- The headquarters comes first in every list of offices.
+- Address
+- Country
+- Lithuania
+- City
+- Vilnius
+- Post code
+- 01103
+- Street
+- Gedimino pr.
+- Building
+- 20
+- Contact
+- Email
+- vilnius@acme.com
+- Phone
+- +370 5 212 3456
+- Holiday calendar
+- Calendar
+- Everyone in this office gets it, unless they have a calendar of their own.
+- All changes are saved.
+- Save
+
+## O04-OfficePeople — 4 · An office — People who work there
+- Settings
+- Offices and legal entities
+- Vilnius office
+- Assign people
+- Details
+- People
+- 31
+- Find a person
+- Name
+- Job title
+- Legal entity
+- Anna Schmidt
+- AS
+- Head of Finance
+- Acme UAB
+- Peter Wolf
+- PW
+- Backend Engineer
+- Emma Brown
+- EB
+- Product Designer
+- Lukas Becker
+- LB
+- Account Executive
+- Mia Fischer
+- MF
+- People Partner
+- Jonas Weber
+- JW
+- Support Engineer
+- Sophie Klein
+- SK
+- Data Analyst
+
+## O05-AddOffice — 5 · Add office — without description and Remote
+- Settings
+- Offices and legal entities
+- Add office
+- Offices
+- 3
+- Legal entities
+- Find an office
+- Name
+- Country
+- Address
+- People
+- Vilnius office
+- Lithuania
+- Gedimino pr. 20, 01103 Vilnius
+- 31
+- Tallinn office
+- Estonia
+- Narva mnt 5, 10117 Tallinn
+- 15
+- Warsaw office
+- Poland
+- ul. Prosta 51, 00-838 Warsaw
+- 12
+- *
+- Email
+- Phone
+- Pick a country
+- City
+- Post code
+- Street
+- Building
+- Cancel
+
+## O06-LegalEntityPage — 6 · A legal entity — Details
+- Settings
+- Offices and legal entities
+- Acme UAB
+- Assign people
+- Details
+- People
+- 46
+- General
+- Name
+- Registration number
+- 305123456
+- Tax ID
+- LT100012345611
+- Registered on
+- 12 Mar 2019
+- Address
+- Country
+- Lithuania
+- City
+- Vilnius
+- Post code
+- 01103
+- Street
+- Gedimino pr.
+- Building
+- 20
+- Contract defaults
+- Default signer
+- Anna Schmidt
+- AS
+- Filled in on new contracts of Acme UAB. You can pick someone else on any contract.
+- Default template
+- Employment contract · Lithuania
+- Used for new contracts of Acme UAB. You can pick another one on any contract.
+- All changes are saved.
+- Save
+
+## O07-AddLegalEntity — 7 · Add legal entity
+- Settings
+- Offices and legal entities
+- Add legal entity
+- Offices
+- 3
+- Legal entities
+- Find a legal entity
+- Name
+- Country
+- Registration number
+- Tax ID
+- People
+- Acme Europe B.V.
+- Netherlands
+- KVK-D4CE
+- EU-VAT-D4CEFA
+- 14
+- Acme Group Holdings
+- Germany
+- HRB-AH-D4CE
+- TAX-H-D4CEFA
+- 2
+- Acme Operations GmbH
+- HRB-AO-D4CE
+- TAX-O-D4CEFA
+- 42
+- *
+- Registered on
+- Pick a date
+- Pick a country
+- City
+- Post code
+- Street
+- Building
+- Cancel
+
+## O08-NoOffices — 8 · No offices yet
+- Settings
+- Offices and legal entities
+- Add office
+- Offices
+- 0
+- Legal entities
+- 1
+- No offices yet
+- Add the places your people work from.
+
+## O09-NothingFound — 9 · Search found nothing
+- Settings
+- Offices and legal entities
+- Add office
+- Offices
+- 3
+- Legal entities
+- Riga
+- Nothing called “Riga”
+- Try a different word.
+
+## O10-Loading — 10 · Loading
+- Settings
+- Offices and legal entities
+- Add office
+- Offices
+- 3
+- Legal entities
+- Find an office
+- Name
+- Country
+- Address
+- People
+
+## O11-Error — 11 · Could not load
+- Settings
+- Offices and legal entities
+- We couldn’t load these settings
+- Something went wrong on our side. Try again in a moment.
+- Try again
+
+## O12-ViewOnly — 12 · Someone who can see an office but not change it
+- Settings
+- Offices and legal entities
+- Vilnius office
+- Headquarters
+- Details
+- People
+- 31
+- General
+- Name
+- Office manager
+- Mia Fischer
+- Address
+- Gedimino pr. 20, 01103 Vilnius, Lithuania
+- Contact
+- Email
+- vilnius@acme.com
+- Phone
+- +370 5 212 3456
+- Holiday calendar
+- Lithuania
+
+## O13-AIPanel — 13 · With the AI panel open
+- Settings
+- Offices and legal entities
+- Add office
+- Offices
+- 3
+- Legal entities
+- Find an office
+- Name
+- Country
+- Address
+- People
+- Vilnius office
+- Lithuania
+- Gedimino pr. 20, 01103 Vilnius
+- 31
+- Tallinn office
+- Estonia
+- Narva mnt 5, 10117 Tallinn
+- 15
+- Warsaw office
+- Poland
+- ul. Prosta 51, 00-838 Warsaw
+- 12
+- Headquarters
+- Which office is our headquarters?
+- Vilnius office is the headquarters.
+- Open Vilnius office
+- About: Offices and legal entities
+- Ask, search or tell noddo what to do

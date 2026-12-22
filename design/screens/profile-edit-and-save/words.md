@@ -1,0 +1,358 @@
+# Words — profile-edit-and-save
+
+Every string on every frame, as drawn (sidebar left out). English, sentence case. Reuse word for word.
+
+## QA02b-EditRect — Edit button: a rectangle (radius 14), same place on the right — used on every profile tab
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Personal
+- First name
+- Kate
+- Last name
+- Wilson
+- Date of birth
+- 14 Mar 1994
+- Personal email
+- kate.w@gmail.com
+- Mobile phone
+- +370 612 34 567
+- Home address
+- Gedimino pr. 9, apt. 14 01103 Vilnius Lithuania
+- Nationality
+- Lithuania
+- Work permit / visa
+- Valid
+- Visa expiry date
+- 30 Sep 2027
+- Right to work document
+- residence-permit.pdf
+- 1.2 MB
+- T-shirt size
+- Add
+- Dietary needs
+- Vegetarian
+- Hobbies
+- Climbing
+- Ceramics
+- Trail running
+- Emergency contacts
+- Tom Wilson
+- Partner
+- Phone
+- +370 612 98 765
+- Email
+- tom.wilson@gmail.com
+- Comment
+- Telegram @tomw · works nearby, can come in 15 minutes
+- Anna Wilson
+- Mother
+- +370 655 11 204
+- Call after 6 pm, speaks Lithuanian only
+- Employment
+- Payroll
+- Bank details
+- Qualifications
+- Account
+- Edit
+
+## QA04-Edit — 8 · Edit pressed: every field of every section opens at once, in the same places. Where Edit was — Cancel and Save. Empl
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Employment
+- Employee ID
+- EMP-0142
+- Job
+- *
+- Level
+- Senior
+- Department
+- Product
+- Design system
+- Office
+- Vilnius
+- Legal entity
+- Acme UAB
+- Start date
+- 12 Jun 2023
+- Employment type
+- Full-time
+- Contract end
+- Pick a date
+- Work schedule
+- Mon–Fri, 40 h a week
+- Status
+- Probation end
+- 12 Dec 2023
+- Probation status
+- Passed
+- Notice period
+- 30 days
+- Work email
+- kate.wilson@acme.com
+- Personal
+- First name
+- Kate
+- Last name
+- Wilson
+- Date of birth
+- 14 Mar 1994
+- Personal email
+- kate.w@gmail.com
+- Mobile phone
+- +370 612 34 567
+- Home address
+- Gedimino pr. 9, apt. 14
+- 01103
+- Lithuania
+- Nationality
+- Work permit / visa
+- Valid
+- Visa expiry date
+- 30 Sep 2027
+- Right to work document
+- residence-permit.pdf
+- 1.2 MB
+- T-shirt size
+- Pick a size
+- Dietary needs
+- Vegetarian
+- Hobbies
+- Climbing
+- Ceramics
+- Trail running
+- Emergency contacts
+- Payroll
+- Bank details
+- Qualifications
+- Account
+- Cancel
+- Save
+
+## QA05-Changed — 9 · Two fields changed (Job and Office): under each changed field a quiet line with the old value crossed out and Undo.
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Employment
+- Employee ID
+- EMP-0142
+- Job
+- *
+- Lead product designer
+- Was
+- Undo
+- Level
+- Lead
+- Department
+- Product
+- Design system
+- Office
+- Remote
+- Vilnius
+- Legal entity
+- Acme UAB
+- Start date
+- 12 Jun 2023
+- Employment type
+- Full-time
+- Contract end
+- Pick a date
+- Work schedule
+- Mon–Fri, 40 h a week
+- Status
+- Probation end
+- 12 Dec 2023
+- Probation status
+- Passed
+- Notice period
+- 30 days
+- Work email
+- kate.wilson@acme.com
+- Personal
+- First name
+- Kate
+- Last name
+- Wilson
+- Date of birth
+- 14 Mar 1994
+- Personal email
+- kate.w@gmail.com
+- Mobile phone
+- +370 612 34 567
+- Home address
+- Gedimino pr. 9, apt. 14
+- 01103
+- Lithuania
+- Nationality
+- Work permit / visa
+- Valid
+- Visa expiry date
+- 30 Sep 2027
+- Right to work document
+- residence-permit.pdf
+- 1.2 MB
+- T-shirt size
+- Pick a size
+- Dietary needs
+- Vegetarian
+- Hobbies
+- Climbing
+- Ceramics
+- Trail running
+- Emergency contacts
+- Payroll
+- Bank details
+- Qualifications
+- Account
+- Cancel
+- 2 changes
+- Save
+
+## QE1b-EditActions — 2 · Edit pressed (the page is scrolled to the end of the card): at the bottom of Employment two actions appear — Add new
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Employment
+- Since 12 Jun 2023
+- Employee ID
+- EMP-0142
+- Job
+- *
+- Level
+- Senior
+- Department
+- Product
+- Design system
+- Office
+- Vilnius
+- Legal entity
+- Acme UAB
+- Start date
+- 12 Jun 2023
+- Employment type
+- Full-time
+- Contract end
+- Pick a date
+- Work schedule
+- Mon–Fri, 40 h a week
+- Status
+- Probation end
+- 12 Dec 2023
+- Probation status
+- Passed
+- Notice period
+- 30 days
+- Work email
+- kate.wilson@acme.com
+- Add new employment
+- End employment
+- Personal
+- First name
+- Kate
+- Last name
+- Wilson
+- Date of birth
+- 14 Mar 1994
+- Personal email
+- kate.w@gmail.com
+- Mobile phone
+- +370 612 34 567
+- Home address
+- Gedimino pr. 9, apt. 14 01103 Vilnius Lithuania
+- Nationality
+- Lithuania
+- Work permit / visa
+- Valid
+- Visa expiry date
+- 30 Sep 2027
+- Right to work document
+- residence-permit.pdf
+- 1.2 MB
+- T-shirt size
+- Add
+- Dietary needs
+- Vegetarian
+- Hobbies
+- Climbing
+- Ceramics
+- Trail running
+- Emergency contacts
+- Payroll
+- Bank details
+- Qualifications
+- Account
+- Cancel
+- Save

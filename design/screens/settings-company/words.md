@@ -1,0 +1,245 @@
+# Words — settings-company
+
+Every string on every frame, as drawn (sidebar left out). English, sentence case. Reuse word for word.
+
+## C01-Company — 1 · Company — as it opens, nothing changed
+- Settings
+- Company
+- Company identity
+- Company name
+- Acme
+- Website
+- acme.com
+- Login address
+- acme.noddo.so
+- Copy
+- Language and time
+- Language
+- English
+- The language noddo speaks to everybody in the company: screens, emails and exports.
+- Timezone
+- (UTC+01:00) Berlin
+- Week starts on
+- Monday
+- Working days
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- Public holidays
+- Holiday calendar
+- Lithuania
+- Everyone gets these, unless their office or they have another calendar.
+- All changes are saved.
+- Save
+
+## C02-Changed — 2 · Something changed — Save changes appears
+- Settings
+- Company
+- Company identity
+- Company name
+- Acme Group
+- Website
+- acme.com
+- Login address
+- acme.noddo.so
+- Copy
+- Language and time
+- Language
+- English
+- The language noddo speaks to everybody in the company: screens, emails and exports.
+- Timezone
+- (UTC+01:00) Berlin
+- Week starts on
+- Monday
+- Working days
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- Public holidays
+- Holiday calendar
+- Lithuania
+- Everyone gets these, unless their office or they have another calendar.
+- You have unsaved changes.
+- Save
+
+## C03-Saving — 3 · Saving — the nodding ring in the button, no line beside it
+- Settings
+- Company
+- Company identity
+- Company name
+- Acme Group
+- Website
+- acme.com
+- Login address
+- acme.noddo.so
+- Copy
+- Language and time
+- Language
+- English
+- The language noddo speaks to everybody in the company: screens, emails and exports.
+- Timezone
+- (UTC+01:00) Berlin
+- Week starts on
+- Monday
+- Working days
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- Public holidays
+- Holiday calendar
+- Lithuania
+- Everyone gets these, unless their office or they have another calendar.
+- Saving…
+
+## C04-Saved — 4 · Saved
+- Settings
+- Company
+- Company identity
+- Company name
+- Acme Group
+- Website
+- acme.com
+- Login address
+- acme.noddo.so
+- Copy
+- Language and time
+- Language
+- English
+- The language noddo speaks to everybody in the company: screens, emails and exports.
+- Timezone
+- (UTC+01:00) Berlin
+- Week starts on
+- Monday
+- Working days
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- Public holidays
+- Holiday calendar
+- Lithuania
+- Everyone gets these, unless their office or they have another calendar.
+- Saved. Everyone at Acme sees it now.
+- Save
+
+## C05-Errors — 5 · Something is missing — company name, working days
+- Settings
+- Company
+- Company identity
+- Company name
+- A company name is required.
+- Website
+- acme.com
+- Login address
+- acme.noddo.so
+- Copy
+- Language and time
+- Language
+- English
+- The language noddo speaks to everybody in the company: screens, emails and exports.
+- Timezone
+- (UTC+01:00) Berlin
+- Week starts on
+- Monday
+- Working days
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- Select at least one working day.
+- Public holidays
+- Holiday calendar
+- Lithuania
+- Everyone gets these, unless their office or they have another calendar.
+- You have unsaved changes.
+- Save
+
+## C06-Loading — 6 · Loading
+- Settings
+- Company
+
+## C07-Error — 7 · Could not load
+- Settings
+- Company
+- We couldn’t load these settings
+- Something went wrong on our side. Try again in a moment.
+- Try again
+
+## C08-ViewOnly — 8 · Someone who can see the page but not change it
+- Settings
+- Company
+- Company identity
+- Company name
+- Acme
+- Website
+- Not added
+- Login address
+- acme.noddo.so
+- Language and time
+- Language
+- English
+- Timezone
+- (UTC+01:00) Berlin
+- Week starts on
+- Monday
+- Working days
+- Mon, Tue, Wed, Thu, Fri
+- Public holidays
+- Lithuania
+
+## C09-AIPanel — 9 · With the AI panel open
+- Settings
+- Company
+- Company identity
+- Company name
+- Acme
+- Website
+- acme.com
+- Login address
+- acme.noddo.so
+- Copy
+- Language and time
+- Language
+- English
+- The language noddo speaks to everybody in the company: screens, emails and exports.
+- Timezone
+- (UTC+01:00) Berlin
+- Week starts on
+- Monday
+- Working days
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- Public holidays
+- Holiday calendar
+- Lithuania
+- Everyone gets these, unless their office or they have another calendar.
+- All changes are saved.
+- Save
+- Where do I change our working days?
+- Working days are set on the Company page.
+- Open Company
+- About: Company
+- Ask, search or tell noddo what to do

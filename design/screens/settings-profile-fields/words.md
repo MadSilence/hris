@@ -1,0 +1,1981 @@
+# Words — settings-profile-fields
+
+Every string on every frame, as drawn (sidebar left out). English, sentence case. Reuse word for word.
+
+## SP7d-BlurLow — Save bar · Profile fields — a centred rectangle; the list blurs under its lower half
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Employment
+- Work email
+- *
+- Email
+- System
+- Employee ID
+- Text
+- Start date
+- Date
+- Employment type
+- Full-time
+- Part-time
+- Contractor
+- +2
+- Probation end
+- Contract end
+- Notice period
+- Number · days
+- Job
+- From Job catalog
+- Level
+- From the job
+- Department
+- From Departments
+- Team
+- From Teams
+- Manager
+- Person
+- Office
+- From Offices
+- Legal entity
+- From Legal entities
+- Work schedule
+- From Attendance settings
+- Holiday calendar
+- From Holiday calendars
+- Time off policies
+- From Time off
+- Add a field
+- Personal
+- First name
+- Last name
+- Preferred name
+- Pronouns
+- she/her
+- he/him
+- they/them
+- +1
+- Gender
+- Sensitive
+- Woman
+- Man
+- Non-binary
+- Date of birth
+- Date · year optional
+- Personal email
+- Mobile phone
+- Phone
+- Home address
+- Address
+- Nationality
+- Country
+- Work permit / visa
+- Not needed
+- Valid
+- Pending
+- Expired
+- Visa expiry date
+- T-shirt size
+- XS
+- S
+- M
+- L
+- XL
+- XXL
+- Dietary needs
+- Vegetarian
+- Vegan
+- Kosher
+- Halal
+- +3
+- Hobbies
+- Reading
+- Travel
+- Gaming
+- +5
+- Emergency contacts
+- Emergency contact is a group of fields: people add as many contacts as they need.
+- Name
+- Relationship
+- Partner
+- Parent
+- Friend
+- Comment
+- Long text
+- Add a field to the group
+- Payroll
+- Overtime eligible
+- From Salary settings
+- Overtime paid as
+- Money
+- Time off
+- Not paid
+- Overtime pay
+- Last salary review
+- Tax ID
+- Bank details
+- Account holder
+- Bank name
+- IBAN
+- SWIFT/BIC
+- Qualifications
+- Education
+- Institution · Degree · Field of study · Graduation year
+- Certificates
+- Name · Valid until
+- Training completed
+- Security basics
+- First aid
+- Data protection
+- Years of experience
+- Number
+- Public profile
+- About me
+- Based in
+- City or Nomad
+- Languages
+- Language · Level
+- LinkedIn
+- Link
+- Links
+- Skills
+- Figma
+- SQL
+- Recruiting
+- +17
+- The public profile has its own layout, so it takes no new fields. Click Skills to edit the company’s list of skills.
+- Account
+- Status
+- Joining
+- Active
+- Inactive
+- Roles
+- From Roles and access
+- Two-step login
+- Set by the person
+- Set by noddo and in Roles and access.
+- Cancel
+- 3 changes
+- Save
+
+## SP7e-End — Save bar · Profile fields — scrolled to the end: the bar sits under the card
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Employment
+- Work email
+- *
+- Email
+- System
+- Employee ID
+- Text
+- Start date
+- Date
+- Employment type
+- Full-time
+- Part-time
+- Contractor
+- +2
+- Probation end
+- Contract end
+- Notice period
+- Number · days
+- Job
+- From Job catalog
+- Level
+- From the job
+- Department
+- From Departments
+- Team
+- From Teams
+- Manager
+- Person
+- Office
+- From Offices
+- Legal entity
+- From Legal entities
+- Work schedule
+- From Attendance settings
+- Holiday calendar
+- From Holiday calendars
+- Time off policies
+- From Time off
+- Add a field
+- Personal
+- First name
+- Last name
+- Preferred name
+- Pronouns
+- she/her
+- he/him
+- they/them
+- +1
+- Gender
+- Sensitive
+- Woman
+- Man
+- Non-binary
+- Date of birth
+- Date · year optional
+- Personal email
+- Mobile phone
+- Phone
+- Home address
+- Address
+- Nationality
+- Country
+- Work permit / visa
+- Not needed
+- Valid
+- Pending
+- Expired
+- Visa expiry date
+- T-shirt size
+- XS
+- S
+- M
+- L
+- XL
+- XXL
+- Dietary needs
+- Vegetarian
+- Vegan
+- Kosher
+- Halal
+- +3
+- Hobbies
+- Reading
+- Travel
+- Gaming
+- +5
+- Emergency contacts
+- Emergency contact is a group of fields: people add as many contacts as they need.
+- Name
+- Relationship
+- Partner
+- Parent
+- Friend
+- Comment
+- Long text
+- Add a field to the group
+- Payroll
+- Overtime eligible
+- From Salary settings
+- Overtime paid as
+- Money
+- Time off
+- Not paid
+- Overtime pay
+- Last salary review
+- Tax ID
+- Bank details
+- Account holder
+- Bank name
+- IBAN
+- SWIFT/BIC
+- Qualifications
+- Education
+- Institution · Degree · Field of study · Graduation year
+- Certificates
+- Name · Valid until
+- Training completed
+- Security basics
+- First aid
+- Data protection
+- Years of experience
+- Number
+- Public profile
+- About me
+- Based in
+- City or Nomad
+- Languages
+- Language · Level
+- LinkedIn
+- Link
+- Links
+- Skills
+- Figma
+- SQL
+- Recruiting
+- +17
+- The public profile has its own layout, so it takes no new fields. Click Skills to edit the company’s list of skills.
+- Account
+- Status
+- Joining
+- Active
+- Inactive
+- Roles
+- From Roles and access
+- Two-step login
+- Set by the person
+- Set by noddo and in Roles and access.
+- Cancel
+- 3 changes
+- Save
+
+## PF1-AllSections — 1 · Every section with every field noddo ships, in profile order — the whole page
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Employment
+- Work email
+- *
+- Email
+- System
+- Employee ID
+- Text
+- Start date
+- Date
+- Employment type
+- Full-time
+- Part-time
+- Contractor
+- +2
+- Probation end
+- Contract end
+- Notice period
+- Number · days
+- Job
+- From Job catalog
+- Level
+- From the job
+- Department
+- From Departments
+- Team
+- From Teams
+- Manager
+- Person
+- Office
+- From Offices
+- Legal entity
+- From Legal entities
+- Work schedule
+- From Attendance settings
+- Holiday calendar
+- From Holiday calendars
+- Time off policies
+- From Time off
+- Add a field
+- Personal
+- First name
+- Last name
+- Preferred name
+- Pronouns
+- she/her
+- he/him
+- they/them
+- +1
+- Gender
+- Sensitive
+- Woman
+- Man
+- Non-binary
+- Date of birth
+- Date · year optional
+- Personal email
+- Mobile phone
+- Phone
+- Home address
+- Address
+- Nationality
+- Country
+- Work permit / visa
+- Not needed
+- Valid
+- Pending
+- Expired
+- Visa expiry date
+- T-shirt size
+- XS
+- S
+- M
+- L
+- XL
+- XXL
+- Dietary needs
+- Vegetarian
+- Vegan
+- Kosher
+- Halal
+- +3
+- Hobbies
+- Reading
+- Travel
+- Gaming
+- +5
+- Emergency contacts
+- Emergency contact is a group of fields: people add as many contacts as they need.
+- Name
+- Relationship
+- Partner
+- Parent
+- Friend
+- Comment
+- Long text
+- Add a field to the group
+- Payroll
+- Overtime eligible
+- From Salary settings
+- Overtime paid as
+- Money
+- Time off
+- Not paid
+- Overtime pay
+- Last salary review
+- Tax ID
+- Bank details
+- Account holder
+- Bank name
+- IBAN
+- SWIFT/BIC
+- Qualifications
+- Education
+- Institution · Degree · Field of study · Graduation year
+- Certificates
+- Name · Valid until
+- Training completed
+- Security basics
+- First aid
+- Data protection
+- Years of experience
+- Number
+- Public profile
+- About me
+- Based in
+- City or Nomad
+- Languages
+- Language · Level
+- LinkedIn
+- Link
+- Links
+- Skills
+- Figma
+- SQL
+- Recruiting
+- +17
+- The public profile has its own layout, so it takes no new fields. Click Skills to edit the company’s list of skills.
+- Account
+- Status
+- Joining
+- Active
+- Inactive
+- Roles
+- From Roles and access
+- Two-step login
+- Set by the person
+- Set by noddo and in Roles and access.
+- All changes are saved.
+- Save
+
+## PV2-AddInCard — 2 · Adding: type a name, Enter, next; the type is guessed from the name
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Employment
+- Job
+- *
+- Text
+- System
+- Department
+- Manager
+- Start date
+- Date
+- Notice period
+- Number
+- Laptop
+- MacBook Air
+- MacBook Pro
+- Windows
+- Desk number
+- Probation end
+- Press Enter to add it, then type the next one. The type is picked from the name.
+- Personal
+- First name
+- Last name
+- Date of birth
+- Personal email
+- Email
+- Mobile phone
+- Phone
+- Home address
+- Address
+- Nationality
+- Country
+- Work permit or visa
+- Valid
+- Expired
+- Not needed
+- Visa expiry date
+- Right to work document
+- File
+- T-shirt size
+- XS
+- S
+- M
+- L
+- XL
+- XXL
+- Dietary needs
+- Vegetarian
+- Vegan
+- Halal
+- +4
+- Hobbies
+- Climbing
+- Ceramics
+- +9
+- Add a field
+- Emergency contacts
+- Name
+- Relationship
+- Partner
+- Parent
+- Friend
+- +3
+- Comment
+- You have unsaved changes.
+- Save
+
+## PF2a-TypeGrid — 3 · Changing the type: every type at once, a compact grid
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Employment
+- Employee ID
+- *
+- Text
+- System
+- Start date
+- Date
+- Employment type
+- Full-time
+- Part-time
+- Contractor
+- +2
+- Probation end
+- Laptop returned
+- Long text
+- Number
+- Money
+- Select
+- Multi select
+- Checkbox
+- Email
+- Phone
+- Link
+- Address
+- Country
+- Language
+- Time zone
+- Currency
+- Person
+- Group of fields
+- Press Enter to add it, then type the next one. The type is picked from the name.
+- Contract end
+- Notice period
+- Job
+- From Job catalog
+- Level
+- From the job
+- Department
+- From Departments
+- Team
+- From Teams
+- Manager
+- Office
+- From Offices
+- Legal entity
+- From Legal entities
+- Holiday calendar
+- From Holiday calendars
+- Time off policies
+- From Time off
+- You have unsaved changes.
+- Save
+
+## PF3-EveryType — 4 · A section the company added, one field of every type: how each reads in the list
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Work setup
+- Badge number
+- Text
+- Notes for IT
+- Long text
+- Desk number
+- Number
+- Home office budget
+- Money
+- Laptop handed over
+- Date
+- Laptop
+- MacBook Air
+- MacBook Pro
+- Windows
+- Software access
+- Figma
+- Slack
+- Notion
+- +4
+- Company car
+- Checkbox
+- Backup email
+- Email
+- Work phone
+- Phone
+- Portfolio
+- Link
+- Delivery address
+- Address
+- Country of residence
+- Country
+- Work language
+- Language
+- Works in time zone
+- Time zone
+- Paid in
+- Currency
+- Buddy
+- Person
+- Equipment
+- Item · Serial number · Handed over
+- Add a field
+- All changes are saved.
+- Save
+
+## PT01-Text — Text — opened: what can be set
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Work setup
+- Badge number
+- Text
+- More settings
+- Sensitive
+- Only roles with access to sensitive fields see it
+- Unique
+- No two people can have the same value
+- Hint
+- Shown under the field when someone fills it in
+- Required
+- Notes for IT
+- Long text
+- Desk number
+- Number
+- Home office budget
+- Money
+- Laptop handed over
+- Date
+- Laptop
+- MacBook Air
+- MacBook Pro
+- Windows
+- Software access
+- Figma
+- Slack
+- Notion
+- +4
+- Company car
+- Checkbox
+- Backup email
+- Email
+- Add a field
+- You have unsaved changes.
+- Save
+
+## PT02-Longtext — Long text — opened: what can be set
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Work setup
+- Badge number
+- Text
+- Notes for IT
+- Long text
+- More settings
+- Sensitive
+- Only roles with access to sensitive fields see it
+- Hint
+- Shown under the field when someone fills it in
+- Required
+- Desk number
+- Number
+- Home office budget
+- Money
+- Laptop handed over
+- Date
+- Laptop
+- MacBook Air
+- MacBook Pro
+- Windows
+- Software access
+- Figma
+- Slack
+- Notion
+- +4
+- Company car
+- Checkbox
+- Backup email
+- Email
+- Add a field
+- You have unsaved changes.
+- Save
+
+## PT03-Number — Number — opened: what can be set
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Work setup
+- Badge number
+- Text
+- Notes for IT
+- Long text
+- Desk number
+- Number
+- Decimals
+- None
+- Unit after the number
+- days
+- More settings
+- Sensitive
+- Only roles with access to sensitive fields see it
+- Unique
+- No two people can have the same value
+- Hint
+- Shown under the field when someone fills it in
+- Required
+- Home office budget
+- Money
+- Laptop handed over
+- Date
+- Laptop
+- MacBook Air
+- MacBook Pro
+- Windows
+- Software access
+- Figma
+- Slack
+- Notion
+- +4
+- Company car
+- Checkbox
+- Backup email
+- Email
+- Add a field
+- You have unsaved changes.
+- Save
+
+## PT04-Money — Money — opened: what can be set
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Work setup
+- Notes for IT
+- Long text
+- Desk number
+- Number
+- Home office budget
+- Money
+- Currency
+- EUR · Euro
+- More settings
+- Sensitive
+- Only roles with access to sensitive fields see it
+- Hint
+- Shown under the field when someone fills it in
+- Required
+- Laptop handed over
+- Date
+- Laptop
+- MacBook Air
+- MacBook Pro
+- Windows
+- Software access
+- Figma
+- Slack
+- Notion
+- +4
+- Company car
+- Checkbox
+- Backup email
+- Email
+- Work phone
+- Phone
+- Add a field
+- You have unsaved changes.
+- Save
+
+## PT05-Date — Date — opened: what can be set
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Work setup
+- Desk number
+- Number
+- Home office budget
+- Money
+- Laptop handed over
+- Date
+- More settings
+- Hide the year
+- For birthdays and anniversaries
+- Sensitive
+- Only roles with access to sensitive fields see it
+- Hint
+- Shown under the field when someone fills it in
+- Required
+- Laptop
+- MacBook Air
+- MacBook Pro
+- Windows
+- Software access
+- Figma
+- Slack
+- Notion
+- +4
+- Company car
+- Checkbox
+- Backup email
+- Email
+- Work phone
+- Phone
+- Portfolio
+- Link
+- Add a field
+- You have unsaved changes.
+- Save
+
+## PT06-Select — Select — opened: what can be set
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Work setup
+- Home office budget
+- Money
+- Laptop handed over
+- Date
+- Laptop
+- Select
+- MacBook Air
+- MacBook Pro
+- Windows
+- Add an option
+- More settings
+- Sensitive
+- Only roles with access to sensitive fields see it
+- Hint
+- Shown under the field when someone fills it in
+- Required
+- Software access
+- Figma
+- Slack
+- Notion
+- +4
+- Company car
+- Checkbox
+- Backup email
+- Email
+- Work phone
+- Phone
+- Portfolio
+- Link
+- Delivery address
+- Address
+- Add a field
+- You have unsaved changes.
+- Save
+
+## PT07-Multiselect — Multi select — opened: what can be set
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Work setup
+- Laptop handed over
+- Date
+- Laptop
+- MacBook Air
+- MacBook Pro
+- Windows
+- Software access
+- Multi select
+- Figma
+- Slack
+- Notion
+- GitHub
+- Add an option
+- More settings
+- Pick at least
+- None
+- Pick at most
+- No limit
+- Sensitive
+- Only roles with access to sensitive fields see it
+- Hint
+- Shown under the field when someone fills it in
+- Required
+- Company car
+- Checkbox
+- Backup email
+- Email
+- Work phone
+- Phone
+- Portfolio
+- Link
+- Delivery address
+- Address
+- Country of residence
+- Country
+- Add a field
+- You have unsaved changes.
+- Save
+
+## PT08-Checkbox — Checkbox — opened: what can be set
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Work setup
+- Laptop
+- MacBook Air
+- MacBook Pro
+- Windows
+- Software access
+- Figma
+- Slack
+- Notion
+- +4
+- Company car
+- Checkbox
+- More settings
+- Sensitive
+- Only roles with access to sensitive fields see it
+- Hint
+- Shown under the field when someone fills it in
+- Required
+- Backup email
+- Email
+- Work phone
+- Phone
+- Portfolio
+- Link
+- Delivery address
+- Address
+- Country of residence
+- Country
+- Work language
+- Language
+- Add a field
+- You have unsaved changes.
+- Save
+
+## PT09-Email — Email — opened: what can be set
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Work setup
+- Software access
+- Figma
+- Slack
+- Notion
+- +4
+- Company car
+- Checkbox
+- Backup email
+- Email
+- More settings
+- Sensitive
+- Only roles with access to sensitive fields see it
+- Unique
+- No two people can have the same value
+- Hint
+- Shown under the field when someone fills it in
+- Required
+- Work phone
+- Phone
+- Portfolio
+- Link
+- Delivery address
+- Address
+- Country of residence
+- Country
+- Work language
+- Language
+- Works in time zone
+- Time zone
+- Add a field
+- You have unsaved changes.
+- Save
+
+## PT10-Phone — Phone — opened: what can be set
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Work setup
+- Company car
+- Checkbox
+- Backup email
+- Email
+- Work phone
+- Phone
+- More settings
+- Sensitive
+- Only roles with access to sensitive fields see it
+- Unique
+- No two people can have the same value
+- Hint
+- Shown under the field when someone fills it in
+- Required
+- Portfolio
+- Link
+- Delivery address
+- Address
+- Country of residence
+- Country
+- Work language
+- Language
+- Works in time zone
+- Time zone
+- Paid in
+- Currency
+- Add a field
+- You have unsaved changes.
+- Save
+
+## PT11-Link — Link — opened: what can be set
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Work setup
+- Backup email
+- Email
+- Work phone
+- Phone
+- Portfolio
+- Link
+- More settings
+- Sensitive
+- Only roles with access to sensitive fields see it
+- Unique
+- No two people can have the same value
+- Hint
+- Shown under the field when someone fills it in
+- Required
+- Delivery address
+- Address
+- Country of residence
+- Country
+- Work language
+- Language
+- Works in time zone
+- Time zone
+- Paid in
+- Currency
+- Buddy
+- Person
+- Add a field
+- You have unsaved changes.
+- Save
+
+## PT12-Address — Address — opened: what can be set
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Work setup
+- Work phone
+- Phone
+- Portfolio
+- Link
+- Delivery address
+- Address
+- More settings
+- Sensitive
+- Only roles with access to sensitive fields see it
+- Hint
+- Shown under the field when someone fills it in
+- Required
+- Country of residence
+- Country
+- Work language
+- Language
+- Works in time zone
+- Time zone
+- Paid in
+- Currency
+- Buddy
+- Person
+- Equipment
+- Item · Serial number · Handed over
+- Add a field
+- You have unsaved changes.
+- Save
+
+## PT13-Country — Country — opened: what can be set
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Work setup
+- Portfolio
+- Link
+- Delivery address
+- Address
+- Country of residence
+- Country
+- More settings
+- Sensitive
+- Only roles with access to sensitive fields see it
+- Hint
+- Shown under the field when someone fills it in
+- Required
+- Work language
+- Language
+- Works in time zone
+- Time zone
+- Paid in
+- Currency
+- Buddy
+- Person
+- Equipment
+- Item · Serial number · Handed over
+- Add a field
+- You have unsaved changes.
+- Save
+
+## PT14-Language — Language — opened: what can be set
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Work setup
+- Delivery address
+- Address
+- Country of residence
+- Country
+- Work language
+- Language
+- More settings
+- Sensitive
+- Only roles with access to sensitive fields see it
+- Hint
+- Shown under the field when someone fills it in
+- Required
+- Works in time zone
+- Time zone
+- Paid in
+- Currency
+- Buddy
+- Person
+- Equipment
+- Item · Serial number · Handed over
+- Add a field
+- You have unsaved changes.
+- Save
+
+## PT15-Timezone — Time zone — opened: what can be set
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Work setup
+- Country of residence
+- Country
+- Work language
+- Language
+- Works in time zone
+- Time zone
+- More settings
+- Sensitive
+- Only roles with access to sensitive fields see it
+- Hint
+- Shown under the field when someone fills it in
+- Required
+- Paid in
+- Currency
+- Buddy
+- Person
+- Equipment
+- Item · Serial number · Handed over
+- Add a field
+- You have unsaved changes.
+- Save
+
+## PT16-Currency — Currency — opened: what can be set
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Work setup
+- Work language
+- Language
+- Works in time zone
+- Time zone
+- Paid in
+- Currency
+- More settings
+- Sensitive
+- Only roles with access to sensitive fields see it
+- Hint
+- Shown under the field when someone fills it in
+- Required
+- Buddy
+- Person
+- Equipment
+- Item · Serial number · Handed over
+- Add a field
+- You have unsaved changes.
+- Save
+
+## PT17-Person — Person — opened: what can be set
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Work setup
+- Works in time zone
+- Time zone
+- Paid in
+- Currency
+- Buddy
+- Person
+- More settings
+- Sensitive
+- Only roles with access to sensitive fields see it
+- Hint
+- Shown under the field when someone fills it in
+- Required
+- Equipment
+- Item · Serial number · Handed over
+- Add a field
+- You have unsaved changes.
+- Save
+
+## PT18-Groupoffields — Group of fields — opened: what can be set
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Work setup
+- Paid in
+- Currency
+- Buddy
+- Person
+- Equipment
+- Group of fields
+- Fields in the group
+- People can fill it in more than once on a profile
+- Item
+- Text
+- Serial number
+- Handed over
+- Date
+- Add a field to the group
+- More settings
+- Sensitive
+- Only roles with access to sensitive fields see it
+- Hint
+- Shown under the field when someone fills it in
+- Required
+- Add a field
+- You have unsaved changes.
+- Save
+
+## PT00-JustOpened — A field just opened: name, type and Required; the rest folded under More settings
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Work setup
+- Badge number
+- Text
+- Notes for IT
+- Long text
+- Desk number
+- Number
+- More settings
+- Required
+- Home office budget
+- Money
+- Laptop handed over
+- Date
+- Laptop
+- MacBook Air
+- MacBook Pro
+- Windows
+- Software access
+- Figma
+- Slack
+- Notion
+- +4
+- Company car
+- Checkbox
+- Backup email
+- Email
+- Add a field
+- You have unsaved changes.
+- Save
+
+## PT06b-ColoursLight — Select · option colours A: light, the dot opens the palette
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Work setup
+- Home office budget
+- Money
+- Laptop handed over
+- Date
+- Laptop
+- Select
+- MacBook Air
+- MacBook Pro
+- Windows
+- Add an option
+- More settings
+- Required
+- Software access
+- Figma
+- Slack
+- Notion
+- +4
+- Company car
+- Checkbox
+- Backup email
+- Email
+- Work phone
+- Phone
+- Portfolio
+- Link
+- Delivery address
+- Address
+- Add a field
+- You have unsaved changes.
+- Save
+
+## PC-ListA — Colours A (light) in the Profile fields list
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Work setup
+- Badge number
+- Text
+- Notes for IT
+- Long text
+- Desk number
+- Number
+- Home office budget
+- Money
+- Laptop handed over
+- Date
+- Laptop
+- MacBook Air
+- MacBook Pro
+- Windows
+- Software access
+- Figma
+- Slack
+- Notion
+- +4
+- Company car
+- Checkbox
+- Backup email
+- Email
+- Work phone
+- Phone
+- Portfolio
+- Link
+- Delivery address
+- Address
+- Country of residence
+- Country
+- Work language
+- Language
+- Works in time zone
+- Time zone
+- Paid in
+- Currency
+- Buddy
+- Person
+- Equipment
+- Item · Serial number · Handed over
+- Add a field
+- All changes are saved.
+- Save
+
+## PC-ProfileA — Colours A (light) on a profile
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Personal
+- First name
+- Kate
+- Last name
+- Wilson
+- Date of birth
+- 14 Mar 1994
+- Personal email
+- kate.w@gmail.com
+- Mobile phone
+- +370 612 34 567
+- Home address
+- Gedimino pr. 9, apt. 14 01103 Vilnius Lithuania
+- Nationality
+- Lithuania
+- Work permit / visa
+- Valid
+- Visa expiry date
+- 30 Sep 2027
+- Right to work document
+- residence-permit.pdf
+- 1.2 MB
+- T-shirt size
+- M
+- Dietary needs
+- Vegetarian
+- Hobbies
+- Climbing
+- Ceramics
+- Trail running
+- Emergency contacts
+- Tom Wilson
+- Partner
+- Phone
+- +370 612 98 765
+- Email
+- tom.wilson@gmail.com
+- Comment
+- Telegram @tomw · works nearby, can come in 15 minutes
+- Anna Wilson
+- Mother
+- +370 655 11 204
+- Call after 6 pm, speaks Lithuanian only
+- Employment
+- Payroll
+- Bank details
+- Qualifications
+- Account
+- Edit
+
+## PS1-AddSection — 1 · Add section: a new section at the end, its name typed right there
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Qualifications
+- Education
+- Institution · Degree · Field of study · Graduation year
+- Certificates
+- Name · Valid until
+- Training completed
+- Security basics
+- First aid
+- Data protection
+- +2
+- Years of experience
+- Number
+- Add a field
+- Public profile
+- About me
+- Long text
+- System
+- Based in
+- City or Nomad
+- Languages
+- Language · Level
+- LinkedIn
+- Link
+- Links
+- Skills
+- Figma
+- SQL
+- Recruiting
+- +17
+- Equipment
+- Press Enter, then add its first field.
+- You have unsaved changes.
+- Save
+
+## PS2-SectionOpened — 2 · Editing a section: a click on its name lets you rename it, change its icon, make it sensitive or delete it
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Bank details
+- Sensitive
+- Only roles with access see it
+- Account holder
+- Text
+- Bank name
+- IBAN
+- SWIFT/BIC
+- Add a field
+- Qualifications
+- Education
+- Institution · Degree · Field of study · Graduation year
+- Certificates
+- Name · Valid until
+- Training completed
+- Security basics
+- First aid
+- Data protection
+- +2
+- Years of experience
+- Number
+- You have unsaved changes.
+- Save
+
+## PS3-SystemField — 3 · A built-in field opened: it can be moved and made required, nothing else
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Personal
+- First name
+- *
+- Text
+- System
+- Last name
+- Preferred name
+- Mobile phone
+- Phone
+- Built into noddo: it can be moved and made required, not renamed or deleted.
+- More settings
+- Required
+- Personal email
+- Email
+- Home address
+- Address
+- Nationality
+- Country
+- Work permit / visa
+- Not needed
+- Valid
+- Pending
+- Expired
+- Visa expiry date
+- Date
+- Add a field
+- You have unsaved changes.
+- Save
+
+## PS4-DeleteField — 4 · Deleting a field people have filled in
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Work setup
+- Badge number
+- Text
+- Notes for IT
+- Long text
+- Desk number
+- Number
+- Home office budget
+- Money
+- Laptop handed over
+- Date
+- Laptop
+- MacBook Air
+- MacBook Pro
+- Windows
+- Add a field
+- All changes are saved.
+- Save
+
+## PS5-DeleteSection — 5 · Deleting a section the company added
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Work setup
+- Badge number
+- Text
+- Notes for IT
+- Long text
+- Desk number
+- Number
+- Home office budget
+- Money
+- Laptop handed over
+- Date
+- Laptop
+- MacBook Air
+- MacBook Pro
+- Windows
+- Add a field
+- All changes are saved.
+- Save
+
+## PM1-Templates — 6 · Templates: ready sections, by category
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Employment
+- Employee ID
+- *
+- Text
+- System
+- Start date
+- Date
+- Employment type
+- Full-time
+- Part-time
+- Contractor
+- +2
+- Probation end
+- Contract end
+- Notice period
+- Number
+- Add a field
+- All changes are saved.
+- Save
+
+## PM1b-TemplatesFields — 6b · Templates: single fields — each picked field chooses its own section; all added at once
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Employment
+- Employee ID
+- *
+- Text
+- System
+- Start date
+- Date
+- Employment type
+- Full-time
+- Part-time
+- Contractor
+- +2
+- Probation end
+- Contract end
+- Notice period
+- Number
+- Add a field
+- All changes are saved.
+- Save
+
+## PM2-TemplateAdded — 7 · The section added at the end, its fields tinted until the toast goes
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Public profile
+- About me
+- Long text
+- System
+- Based in
+- City or Nomad
+- Languages
+- Language · Level
+- LinkedIn
+- Link
+- Links
+- Skills
+- Figma
+- SQL
+- Recruiting
+- +17
+- Add a field
+- Equipment
+- Laptop
+- MacBook Air
+- MacBook Pro
+- Windows
+- Serial number
+- Text
+- Handed over
+- Date
+- Returned
+- You have unsaved changes.
+- Save
+- Equipment added with 4 fields
+
+## PQ1-Found — 1 · Search: only the matching fields, in their sections
+- Settings
+- Profile fields
+- Templates
+- Add section
+- phone
+- Personal
+- Mobile
+- Phone
+- System
+- Work setup
+- Work
+- Emergency contacts
+- Name · Relationship · · Email
+
+## PQ2-NothingFound — 2 · Nothing found
+- Settings
+- Profile fields
+- Templates
+- Add section
+- passport
+- No field called “passport”
+- Try a different word, or add it from Templates.
+
+## PQ3-Loading — 3 · Loading
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+
+## PQ4-Error — 4 · Could not load
+- Settings
+- Profile fields
+- We couldn’t load these settings
+- Something went wrong on our side. Try again in a moment.
+- Try again
+
+## PQ5-ViewOnly — 5 · Can see, can’t change
+- Settings
+- Profile fields
+- Find a field
+- Employment
+- Employee ID
+- *
+- Text
+- System
+- Start date
+- Date
+- Employment type
+- Full-time
+- Part-time
+- Contractor
+- +2
+- Probation end
+- Contract end
+- Notice period
+- Number
+- Job
+- From Job catalog
+- Level
+- From the job
+- Department
+- From Departments
+- Team
+- From Teams
+- Personal
+- First name
+- Last name
+- Preferred name
+
+## PQ6-AIPanel — 6 · With the AI panel
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Employment
+- Employee ID
+- *
+- Text
+- System
+- Start date
+- Date
+- Employment type
+- Full-time
+- Part-time
+- +3
+- Probation end
+- Contract end
+- Notice period
+- Number
+- Add a field
+- Personal
+- First name
+- Last name
+- Preferred name
+- Pronouns
+- she/her
+- he/him
+- they/them
+- Gender
+- Woman
+- Man
+- Date of birth
+- Add a field for shoe size to Personal
+- Added Shoe size to Personal as a select, sizes EU 36 to 46.
+- Open Personal
+- About: Profile fields
+- Ask, search or tell noddo what to do
+
+## PH1-LockHidden — A · Sensitive = a lock; a hidden field stays in place, faded, “Hidden” at the end
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Employment
+- Work email
+- *
+- Email
+- System
+- Employee ID
+- Text
+- Start date
+- Date
+- Employment type
+- Full-time
+- Part-time
+- Contractor
+- +2
+- Probation end
+- Hidden
+- Contract end
+- Notice period
+- Number · days
+- Add a field
+- Personal
+- First name
+- Last name
+- Preferred name
+- Pronouns
+- she/her
+- he/him
+- they/them
+- +1
+- Gender
+- Woman
+- Man
+- Non-binary
+- Date of birth
+- Date · year optional
+- All changes are saved.
+- Save
+
+## PH4-HideSwitch — Hide · A, shown: an open eye — the field is on profiles; hovering says “Hide”
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Employment
+- Work email
+- *
+- Email
+- System
+- Employee ID
+- Text
+- Start date
+- Date
+- Employment type
+- Full-time
+- Part-time
+- Contractor
+- +2
+- Probation end
+- Built into noddo: it can be hidden, not deleted. Probation reminders stop while it’s hidden.
+- More settings
+- Required
+- Hide
+- Contract end
+- Notice period
+- Number · days
+- Add a field
+- You have unsaved changes.
+- Save
+
+## PH4c-Hidden — Hide · A, hidden: a crossed eye, pressed — the field is off profiles; hovering says “Show”
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Employment
+- Work email
+- *
+- Email
+- System
+- Employee ID
+- Text
+- Start date
+- Date
+- Employment type
+- Full-time
+- Part-time
+- Contractor
+- +2
+- Probation end
+- Hidden: it isn’t on profiles or forms, and probation reminders are off.
+- More settings
+- Required
+- Show
+- Contract end
+- Notice period
+- Number · days
+- Add a field
+- You have unsaved changes.
+- Save

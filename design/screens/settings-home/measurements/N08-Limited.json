@@ -1,0 +1,312 @@
+{
+ "title": "Settings · sees only some settings",
+ "els": [
+  {
+   "sel": "div.pm.in.vv > div.pc > h1.acc",
+   "x": 886,
+   "y": 96,
+   "w": 179,
+   "h": 56,
+   "text": "Settings",
+   "font": "Inter Tight 48px/56px 600",
+   "ls": "-1.44px",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "main > div.pm.in.vv > div.zsheet.ws.v",
+   "x": 608,
+   "y": 180,
+   "w": 734,
+   "h": 383,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "1px solid rgb(234, 234, 236) (--border-divider)",
+   "radius": "24px",
+   "shadow": "rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px"
+  },
+  {
+   "sel": "div.pm.in.vv > div.zsheet.ws.v > div.psr",
+   "x": 609,
+   "y": 181,
+   "w": 732,
+   "h": 72,
+   "text": "Find a setting",
+   "font": "Inter 18px/26px 400",
+   "color": "rgb(107, 107, 112) (--text-tertiary)",
+   "border": "T 0 | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 0",
+   "padding": "0px 34px",
+   "gap": "14px"
+  },
+  {
+   "sel": "div.zsheet.ws.v > div.psr > svg",
+   "x": 643,
+   "y": 206,
+   "w": 22,
+   "h": 22,
+   "icon": true,
+   "iconName": "SearchIcon",
+   "color": "rgb(107, 107, 112) (--text-tertiary)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "section.zcell > div.pch > svg",
+   "x": 643,
+   "y": 289,
+   "w": 22,
+   "h": 22,
+   "icon": true,
+   "iconName": "Building03Icon",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "section.zcell > div.pch > h2",
+   "x": 677,
+   "y": 287,
+   "w": 82,
+   "h": 26,
+   "text": "Company",
+   "font": "Inter Tight 18px/26px 600",
+   "ls": "-0.18px",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "section.zcell > div.zls > a.zl",
+   "x": 629,
+   "y": 325,
+   "w": 326,
+   "h": 42,
+   "text": "Company",
+   "font": "Inter 15px/22px 400",
+   "color": "rgb(11, 11, 12) (--text-primary)",
+   "radius": "12px",
+   "padding": "0px 14px"
+  },
+  {
+   "sel": "section.zcell > div.zls > a.zl",
+   "x": 629,
+   "y": 367,
+   "w": 326,
+   "h": 42,
+   "text": "Appearance",
+   "font": "Inter 15px/22px 400",
+   "color": "rgb(11, 11, 12) (--text-primary)",
+   "radius": "12px",
+   "padding": "0px 14px"
+  },
+  {
+   "sel": "section.zcell > div.pch > svg",
+   "x": 1010,
+   "y": 289,
+   "w": 22,
+   "h": 22,
+   "icon": true,
+   "iconName": "HierarchySquare02Icon",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "section.zcell > div.pch > h2",
+   "x": 1044,
+   "y": 287,
+   "w": 109,
+   "h": 26,
+   "text": "Organization",
+   "font": "Inter Tight 18px/26px 600",
+   "ls": "-0.18px",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "section.zcell > div.zls > a.zl",
+   "x": 996,
+   "y": 325,
+   "w": 325,
+   "h": 42,
+   "text": "Departments",
+   "font": "Inter 15px/22px 400",
+   "color": "rgb(11, 11, 12) (--text-primary)",
+   "radius": "12px",
+   "padding": "0px 14px"
+  },
+  {
+   "sel": "section.zcell > div.zls > a.zl",
+   "x": 996,
+   "y": 367,
+   "w": 325,
+   "h": 42,
+   "text": "Teams",
+   "font": "Inter 15px/22px 400",
+   "color": "rgb(11, 11, 12) (--text-primary)",
+   "radius": "12px",
+   "padding": "0px 14px"
+  },
+  {
+   "sel": "div.pm.in.vv > div.zsheet.ws.v > div.ft3",
+   "x": 609,
+   "y": 439,
+   "w": 732,
+   "h": 123,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "padding": "0px 0px 8px"
+  },
+  {
+   "sel": "section.zcell > div.pch > svg",
+   "x": 643,
+   "y": 457,
+   "w": 20,
+   "h": 20,
+   "icon": true,
+   "iconName": "Calendar03Icon",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "section.zcell > div.pch > h2",
+   "x": 673,
+   "y": 456,
+   "w": 66,
+   "h": 22,
+   "text": "Calendar",
+   "font": "Inter Tight 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "section.zcell > div.zls > a.zl",
+   "x": 629,
+   "y": 480,
+   "w": 692,
+   "h": 32,
+   "text": "Time off",
+   "font": "Inter 14px/22px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)",
+   "radius": "12px",
+   "padding": "0px 14px"
+  },
+  {
+   "sel": "section.zcell > div.zls > a.zl",
+   "x": 629,
+   "y": 512,
+   "w": 692,
+   "h": 32,
+   "text": "Public holidays",
+   "font": "Inter 14px/22px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)",
+   "radius": "12px",
+   "padding": "0px 14px"
+  },
+  {
+   "sel": "main > div.pm.in.vv > div.ybar",
+   "x": 608,
+   "y": 583,
+   "w": 734,
+   "h": 60,
+   "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+   "radius": "20px",
+   "padding": "0px 24px"
+  },
+  {
+   "sel": "div.ybar > div.ybh > i.yr",
+   "x": 632,
+   "y": 607,
+   "w": 12,
+   "h": 12,
+   "border": "3px solid rgb(110, 22, 48) (--accent)",
+   "radius": "50%"
+  },
+  {
+   "sel": "div.ybar > div.ybh > b",
+   "x": 658,
+   "y": 601,
+   "w": 90,
+   "h": 24,
+   "text": "What’s new",
+   "font": "Inter 16px/24px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div.ybar > div.ybh > span",
+   "x": 762,
+   "y": 602,
+   "w": 473,
+   "h": 22,
+   "text": "Lifecycle is here",
+   "font": "Inter 15px/22px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.ybh > span > i",
+   "x": 881,
+   "y": 603,
+   "w": 97,
+   "h": 19,
+   "text": "· Wed, 16 Dec",
+   "font": "Inter 15px/22px 400",
+   "color": "rgb(107, 107, 112) (--text-tertiary)"
+  },
+  {
+   "sel": "div.ybar > div.ybh > a.ymore",
+   "x": 1249,
+   "y": 603,
+   "w": 69,
+   "h": 20,
+   "text": "3 more",
+   "font": "Inter 14px/20px 500",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "gap": "6px"
+  },
+  {
+   "sel": "div.ybh > a.ymore > svg",
+   "x": 1302,
+   "y": 605,
+   "w": 16,
+   "h": 16,
+   "icon": true,
+   "iconName": "ArrowDownIcon",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "stroke": "2"
+  },
+  {
+   "sel": "button.ap-ear",
+   "x": 1680,
+   "y": 516,
+   "w": 30,
+   "h": 80,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 1px solid rgb(234, 234, 236) (--border-divider)",
+   "radius": "40px 0px 0px 40px",
+   "shadow": "rgba(11, 11, 12, 0.06) -4px 0px 12px 0px"
+  },
+  {
+   "sel": "button.ap-ear > svg",
+   "x": 1687,
+   "y": 547,
+   "w": 18,
+   "h": 18,
+   "icon": true,
+   "iconName": "custom",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "button.ap-sup",
+   "x": 1642,
+   "y": 1044,
+   "w": 44,
+   "h": 44,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "1px solid rgb(234, 234, 236) (--border-divider)",
+   "radius": "999px",
+   "shadow": "rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px"
+  },
+  {
+   "sel": "button.ap-sup > svg",
+   "x": 1654,
+   "y": 1056,
+   "w": 20,
+   "h": 20,
+   "icon": true,
+   "iconName": "custom",
+   "color": "rgb(69, 69, 74) (--text-secondary)",
+   "stroke": "1.75"
+  }
+ ]
+}

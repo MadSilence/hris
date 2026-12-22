@@ -4,6 +4,10 @@ Newest first, one or two lines per round: what was built and what is shared acro
 differently from its drawing is only in its spec's "Built"; the product-wide differences from SPEC are
 `rules/DESIGN_SYSTEM.md` § 7. The longer text of older entries is in git.
 
+**2026-12-22**
+- Your package of 22 Dec taken in: ten screens `ready` in `screens/`, its rules in `handoffs/2026-12-22-round/`. The org chart's new
+  frames are `org-chart-departments-and-teams`, beside the built `org-chart`. Tokens unchanged. Questions: Q-114 … Q-119.
+
 **2026-12-21**
 - Built: your package of 21 Dec — 21 of its screens `built`, `attendance-grouped` still `building` (no department on a
   row). Shared across the product: `PersonName` (every person opens their profile, the name alone takes the accent's
