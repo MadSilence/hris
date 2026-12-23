@@ -79,18 +79,14 @@ export const TeamPicker: React.FC<{
 
 const FACES = 6;
 
-/** Who the lit people are, and who of them a folded branch hides. */
+/** Who the lit people are. */
 export const TeamLine: React.FC<{
   team: OrgChartUnit;
   members: OrgChartUser[];
-  /** The hidden members, by the person whose branch is folded over them. */
-  folded: { under: OrgChartUser; people: OrgChartUser[] }[];
   className?: string;
-}> = ({ team, members, folded, className }) => {
+}> = ({ team, members, className }) => {
   const t = useTranslations("organization.orgChart.team");
   const departments = new Set(members.flatMap((one) => (one.department ? [one.department.id] : []))).size;
-  const hidden = folded.reduce((sum, one) => sum + one.people.length, 0);
-  const only = folded.length === 1 ? folded[0] : null;
 
   return (
     <div
@@ -117,18 +113,6 @@ export const TeamLine: React.FC<{
           departments,
           b: (chunks) => <b className="font-semibold">{chunks}</b>,
         })}
-        {hidden > 0 && " "}
-        {hidden > 0 &&
-          (only && hidden <= 2
-            ? t("insideNamed", {
-                count: hidden,
-                first: personName(only.people[0]),
-                second: hidden > 1 ? personName(only.people[1]) : "",
-                person: personName(only.under),
-              })
-            : only
-              ? t("insideOne", { count: hidden, person: personName(only.under) })
-              : t("insideMany", { count: hidden }))}
       </span>
     </div>
   );

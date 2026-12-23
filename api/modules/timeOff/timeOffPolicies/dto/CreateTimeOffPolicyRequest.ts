@@ -23,7 +23,6 @@ export interface CreateTimeOffPolicyRequest {
   paid: boolean;
   hiddenFromEmployees: boolean;
 
-  effectiveDate: string | null;
 
   countingMode: TimeOffPolicyCountingMode;
 

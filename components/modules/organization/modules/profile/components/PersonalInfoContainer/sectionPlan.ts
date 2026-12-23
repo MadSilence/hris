@@ -24,6 +24,7 @@ const SECTION_KEYS: Record<AttributeGroupKey, RecordSectionKey | null> = {
  * is the Payroll block — pay schedule and the overtime rows — drawn as one.
  */
 export type DerivedRowKey =
+  | "teamLead"
   | "workSchedule"
   | "holidayCalendar"
   | "timeOffPolicies"
@@ -52,6 +53,7 @@ export type RecordSectionSpec = {
 /** A worked-out value has no place of its own in the layout: it stands with the field it is about. */
 const WITH_FIELD: Record<string, { before?: DerivedRowKey[]; after?: DerivedRowKey[]; instead?: DerivedRowKey }> = {
   "derived:work_schedule": { instead: "workSchedule", after: ["holidayCalendar", "timeOffPolicies"] },
+  "sys:manager": { after: ["teamLead"] },
   "sys:probation_end": { after: ["probationStatus"] },
   "sys:role": { before: ["accountStatus"], after: ["loginMethod"] },
   "sys:two_step": { after: ["lastLogin"] },

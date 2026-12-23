@@ -25,7 +25,7 @@ const SENIOR = { id: "l3", name: "Senior", sortOrder: 2, assignedUsersCount: 0 }
 const engineering: JobFamily = {
   id: "f1", name: "Engineering", description: null, archived: false, assignedUsersCount: 6,
   jobs: [{
-    id: "b2", name: "Backend Engineer", code: null, description: null, archived: false,
+    id: "b2", name: "Backend Engineer", archived: false,
     familyId: "f1", familyName: "Engineering", level: MID, assignedUsersCount: 6,
   }],
 };
@@ -88,6 +88,18 @@ describe("the job catalog", () => {
     enter(screen.getByRole("textbox", { name: "Role name" }), "Backend Engineer");
     expect(await screen.findByText("This family already has it.")).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Role name" })).toHaveValue("Backend Engineer");
+  });
+
+  it("keeps what is archived in a window: a job by its family, a family with what it holds", async () => {
+    const clerk = { ...engineering.jobs[0], id: "c1", name: "Clerk", archived: true, archivedAt: "2025-11-03T10:00:00", archivedByName: null };
+    const closed: JobFamily = { ...engineering, id: "f2", name: "Closed", archived: true, archivedAt: "2025-11-04T10:00:00", archivedByName: "Lena Novak" };
+    show([{ ...engineering, jobs: [...engineering.jobs, clerk] }, closed], { levels: [MID], unused: false });
+    fireEvent.click(await screen.findByRole("button", { name: /Archived\s*2/ }));
+    const window = screen.getByRole("dialog", { name: "Archived jobs" });
+    expect(within(window).getByText("Engineering · archived 3 Nov 2025")).toBeInTheDocument();
+    expect(within(window).getByText("Job family, 1 job · archived 4 Nov 2025 by Lena Novak")).toBeInTheDocument();
+    fireEvent.keyDown(within(window).getByRole("button", { name: "Actions for Closed" }), { key: "Enter" });
+    expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Delete family"]);
   });
 
   it("starts with the levels, and goes on to the first family", async () => {

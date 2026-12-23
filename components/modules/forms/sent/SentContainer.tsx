@@ -11,13 +11,15 @@ import { SearchBox } from "@/components/ui/SearchBox";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { showUndoToast } from "@/lib/feedback/undoToast";
-import { showActionError } from "@/lib/errors/errorToast";
-import { useDisplayLocale, useShortDates } from "@/lib/date";
+import { showActionError, showSuccess } from "@/lib/errors/errorToast";
+import { messageForError } from "@/lib/errors/errorMessages";
+import { dateToISO, useDisplayLocale, useShortDates } from "@/lib/date";
 import type { SendingRow } from "@/models/forms";
-import { closeSendingAction, reopenSendingAction } from "../actions";
+import { closeSendingAction, moveSendingDueAction, reopenSendingAction } from "../actions";
 import { useInvalidateForms, useSendings } from "../hooks";
+import { DueDateDialog } from "./DueDateDialog";
 import { SentRow } from "./SentRow";
-import { filterSendings, groupByMonth, isOpen, statusOf, type SentFilter } from "./sentRows";
+import { filterSendings, groupByMonth, isOpen, needsNewDate, statusOf, type SentFilter } from "./sentRows";
 
 export const sendingHref = (id: string) => `/forms/sent/${id}`;
 
@@ -29,6 +31,7 @@ export function SentContainer() {
   const dates = useShortDates();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<SentFilter>("ALL");
+  const [dating, setDating] = useState<{ row: SendingRow; reopen: boolean } | null>(null);
 
   const { data, isLoading, error, refetch } = useSendings();
   const invalidate = useInvalidateForms();
@@ -79,6 +82,28 @@ export function SentContainer() {
         await invalidate();
       },
     });
+  };
+
+  const reopen = async (row: SendingRow) => {
+    if (needsNewDate(row, dateToISO(new Date()))) {
+      setDating({ row, reopen: true });
+      return;
+    }
+    const res = await reopenSendingAction(row.id);
+    if (res.status !== ActionStatus.SUCCESS) showActionError(res);
+    else showSuccess(t("sent.reopenedToast", { name: nameOf(row) }));
+    await invalidate();
+  };
+
+  const saveDate = async (dueOn: string): Promise<string | null> => {
+    if (!dating) return null;
+    const { row, reopen: reopening } = dating;
+    const res = await (reopening ? reopenSendingAction(row.id, dueOn) : moveSendingDueAction(row.id, dueOn));
+    if (res.status !== ActionStatus.SUCCESS) return res.errorMessage ?? messageForError(null);
+    setDating(null);
+    showSuccess(reopening ? t("sent.reopenedToast", { name: nameOf(row) }) : t("sent.dueMovedToast", { date: formatDate(dueOn, true) }));
+    await invalidate();
+    return null;
   };
 
   return (
@@ -133,12 +158,28 @@ export function SentContainer() {
                   canEdit={mayChange(row.sentBy)}
                   onOpen={() => router.push(sendingHref(row.id))}
                   onRemind={() => remind(row)}
+                  onMoveDue={() => setDating({ row, reopen: false })}
+                  onReopen={() => void reopen(row)}
                   onClose={() => void close(row)}
                 />
               ))}
             </ul>
           </section>
         ))
+      )}
+      {dating && (
+        <DueDateDialog
+          title={
+            dating.reopen
+              ? t("sent.dueDialog.reopenTitle", { name: nameOf(dating.row) })
+              : t(dating.row.dueOn ? "sent.menu.changeDue" : "sent.menu.setDue")
+          }
+          description={t(dating.reopen ? "sent.dueDialog.reopenLine" : "sent.dueDialog.line")}
+          submitLabel={dating.reopen ? t("sent.menu.reopen") : t("sent.dueDialog.save")}
+          initial={dating.reopen ? "" : dating.row.dueOn ?? ""}
+          onSubmit={saveDate}
+          onClose={() => setDating(null)}
+        />
       )}
     </div>
   );

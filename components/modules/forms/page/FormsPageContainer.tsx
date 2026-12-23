@@ -23,6 +23,7 @@ import { archiveFormAction, deleteFormAction, duplicateFormAction, unarchiveForm
 import { useArchivedForms, useForms, useInvalidateForms } from "../hooks";
 import { SendFormDialog } from "../send";
 import { FormCard } from "./FormCard";
+import { FormInUseDialog } from "./FormInUseDialog";
 import { archivedForms, groupForms } from "./groupForms";
 
 export const formEditorHref = (id: string) => `/forms/${id}`;
@@ -53,6 +54,7 @@ export function FormsPageContainer() {
   const [category, onCategory] = useCategoryChip();
   const [query, setQuery] = useState("");
   const [showArchived, setShowArchived] = useState(false);
+  const [inUse, setInUse] = useState<{ kind: "archive" | "delete"; form: FormSummary } | null>(null);
   const [confirm, setConfirm] = useState<{ kind: ConfirmKind; form: FormSummary } | null>(null);
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
@@ -142,9 +144,9 @@ export function FormsPageContainer() {
       onOpen={() => router.push(formEditorHref(f.id))}
       onSend={() => setSending(f)}
       onDuplicate={() => setConfirm({ kind: "duplicate", form: f })}
-      onArchive={() => setConfirm({ kind: "archive", form: f })}
+      onArchive={() => (f.usedBy ? setInUse({ kind: "archive", form: f }) : setConfirm({ kind: "archive", form: f }))}
       onUnarchive={() => void restoreFlow.start(f)}
-      onDelete={() => setConfirm({ kind: "delete", form: f })}
+      onDelete={() => (f.usedBy ? setInUse({ kind: "delete", form: f }) : setConfirm({ kind: "delete", form: f }))}
     />
   );
   const nothingFound = showArchived ? archivedShown.length === 0 : groups.length === 0;
@@ -261,6 +263,7 @@ export function FormsPageContainer() {
         onConfirmAction={confirmed}
         onCancelAction={closeConfirm}
       />
+      {inUse && <FormInUseDialog form={inUse.form} action={inUse.kind} onClose={() => setInUse(null)} />}
       {restoreFlow.dialog}
       <SendFormDialog
         open={sending !== null}

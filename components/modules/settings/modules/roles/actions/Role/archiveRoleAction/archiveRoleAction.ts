@@ -5,9 +5,8 @@ import { hrisApiRolesService } from "@/api/modules/roles/services/hrisRolesServi
 import { type ActionResult, toActionError } from "@/lib/errors/withActionError";
 
 /**
- * Archive takes a role out of circulation without destroying its permissions. It is taken from
- * everybody who held it and they are signed out so no stale token carries the
- * old rights; restoring brings the role back, not its holders.
+ * An archived role stays with its people and gives them nothing; restoring gives all of them its access again.
+ * Either way their access is recomputed, so no stale token carries the old answer.
  */
 export const archiveRoleAction = async (
   submission: ArchiveRoleActionInput

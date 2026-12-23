@@ -2,8 +2,6 @@ import { hrisApiTeamsClient } from "@/api/modules/teams/clients";
 import type {
   CreateTeamRequest,
   UpdateTeamRequest,
-  DeleteTeamRequest,
-  ArchiveTeamRequest,
   ActivateTeamRequest,
 } from "@/api/modules/teams/dto";
 import type { CreateResponse, UpdateResponse } from "@/api/models/misc";
@@ -30,8 +28,8 @@ export class HrisTeamsService {
     return hrisApiTeamsClient.update(id, body);
   }
 
-  public async archive(id: string, body?: ArchiveTeamRequest): Promise<UpdateResponse> {
-    return hrisApiTeamsClient.archive(id, body);
+  public async archive(id: string): Promise<UpdateResponse> {
+    return hrisApiTeamsClient.archive(id);
   }
 
   public async activate(id: string, body?: ActivateTeamRequest): Promise<UpdateResponse> {
@@ -47,8 +45,8 @@ export class HrisTeamsService {
     };
   }
 
-  public async delete(id: string, body: DeleteTeamRequest): Promise<void> {
-    return hrisApiTeamsClient.delete(id, body);
+  public async delete(id: string): Promise<void> {
+    return hrisApiTeamsClient.delete(id);
   }
 
   public async exportTree(

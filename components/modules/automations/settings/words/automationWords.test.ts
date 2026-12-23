@@ -7,7 +7,6 @@ import type { SettingsTranslator } from "../parts/problems";
 const names: NameBook = {
   role: (id) => (id === "r-hr" ? "Admin" : null),
   policy: (id) => (id === "p-vac" ? "Vacation" : null),
-  calendar: (id) => (id === "c-lt" ? "Lithuania" : null),
   form: (id) => (id === "f-prob" ? "Probation review" : null),
   sentForm: (id) => (id === "form-1" ? "First month check-in" : null),
   processTemplate: () => null,
@@ -101,10 +100,7 @@ describe("the words of an automation", () => {
     expect(words.stepTitle({ id: "s3", type: "WAIT_UNTIL", until: "FIELD_FILLED", field: "attr:a-contact" })).toBe("Emergency contact is filled");
   });
 
-  it("names an assignment by what changes with each person, and a split by its paths", () => {
-    expect(words.stepTitle({ id: "s1", type: "ASSIGN", assignableType: "PUBLIC_HOLIDAY_CALENDAR", relation: "OFFICE_CALENDAR" })).toBe(
-      "Their office’s calendar",
-    );
+  it("names a split by its paths", () => {
     const split: StepSpec = { id: "s2", type: "SPLIT", question: "Which office are they in?", paths: [{ id: "p1", name: "Warsaw", steps: [] }, { id: "p2", name: "Vilnius", steps: [] }] };
     expect(words.stepTitle(split)).toBe("Which office are they in?");
     expect(nb(words.stepSubtitle(split) ?? "")).toBe("3 paths");

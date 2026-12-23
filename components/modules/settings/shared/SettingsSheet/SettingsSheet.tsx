@@ -17,12 +17,14 @@ export const SettingsPage: React.FC<{
   mark?: React.ReactNode;
   /** After the title: its status. The name then takes a second line rather than being cut on the first. */
   after?: React.ReactNode;
+  /** Centred under the title: what it is for, that it is archived. */
+  under?: React.ReactNode;
   /** Beside the title's line, on the right: the page's create button. */
   action?: React.ReactNode;
   /** Under the title, `SettingsTabs`. */
   tabs?: React.ReactNode;
   children: React.ReactNode;
-}> = ({ title, steps, mark, after, action, tabs, children }) => (
+}> = ({ title, steps, mark, after, under, action, tabs, children }) => (
   <div className="flex min-h-(--page-fill-height) flex-col">
     {/* The trail sits 4 px above the page's margin line, the title 20 under it. */}
     <SettingsTrail steps={steps} current={title} className="-mt-1" />
@@ -34,6 +36,7 @@ export const SettingsPage: React.FC<{
       </div>
       {action && <div className="flex items-center justify-end gap-2">{action}</div>}
     </div>
+    {under && <div className="mt-1.5 flex flex-col items-center gap-2 text-center text-body text-secondary">{under}</div>}
     {tabs && <div className="mt-4 flex justify-center">{tabs}</div>}
     <div className={cn("flex flex-1 flex-col", tabs ? "mt-5" : "mt-7")}>{children}</div>
   </div>

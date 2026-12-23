@@ -12,7 +12,6 @@ export const ASSIGNABLE_TYPE_BY_BASE_PATH: Record<string, AssignableType> = {
   "/legal-entities": "LEGAL_ENTITY",
   "/offices": "OFFICE",
   "/jobs": "JOB",
-  "/public-holiday-calendars": "PUBLIC_HOLIDAY_CALENDAR",
 };
 
 export const assignableTypeOf = (basePath: string): AssignableType | undefined => ASSIGNABLE_TYPE_BY_BASE_PATH[basePath];

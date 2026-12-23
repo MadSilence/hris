@@ -11,7 +11,6 @@ import { FormError } from "@/components/feedback/FormError";
 import { useCompanySettings } from "@/components/modules/settings/modules/general/companyProfile/hooks/useCompanySettings";
 import { PolicyActionError } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/policyActionError";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
-import { allowsHalfDays } from "@/components/modules/timeOff/lib/dayParts";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal/ConfirmCancelModal";
 import { useDisplayLocale } from "@/lib/date";
 import { nextPolicyColor, toPolicyColor, type TagColor } from "@/lib/theme/tags";
@@ -24,6 +23,7 @@ import { SavePolicyDialog } from "./SavePolicyDialog";
 import {
   changedSteps,
   defaultPolicyWizardValues,
+  editStepsOf,
   inUnit,
   POLICY_STEPS,
   validatePolicyStep,
@@ -36,7 +36,6 @@ import {
 
 /** A working day until the company has set its own. */
 const DEFAULT_DAY_MINUTES = 480;
-const EDIT_STEPS = POLICY_STEPS.filter((step) => step !== "check");
 
 type Props = {
   /** `create` walks the steps to Check and turns the policy on or keeps a draft; `edit` opens any step and saves. */
@@ -55,8 +54,6 @@ type Props = {
   onCategory?: (id: string) => void;
   /** The body a save of these values would send: what the change list is asked about. */
   editedRequest?: (values: PolicyWizardValues) => SaveTimeOffPolicyRequest;
-  /** Waiting or approved requests with a half day: named when the edit switches half days off. */
-  halfDayRequests?: number;
   /** The policy is in use: saving asks first, and may be put off to a later day. */
   inUse?: boolean;
   /** The rules people have now, while the window opens on changes to them that are not live yet. */
@@ -92,7 +89,6 @@ export const PolicyWizardModal: FC<Props> = ({
   categoryName,
   onCategory,
   editedRequest,
-  halfDayRequests = 0,
   inUse = false,
   live,
   onKeepBackAction,
@@ -107,12 +103,13 @@ export const PolicyWizardModal: FC<Props> = ({
   const { data: policies } = useTimeOffPolicies();
   const companySettings = useCompanySettings();
   const editing = mode === "edit";
-  const steps: readonly WizardStepId[] = editing ? EDIT_STEPS : POLICY_STEPS;
 
   const others = useMemo(() => (policies ?? []).filter((one) => one.id !== policyId), [policies, policyId]);
+  const stored = policies?.find((one) => one.id === policyId);
   const [opened] = useState<PolicyWizardValues>(
     () => initialValues ?? { ...defaultPolicyWizardValues, color: nextPolicyColor(others.map((one) => one.color)), ...startValues },
   );
+  const steps: readonly WizardStepId[] = editing ? editStepsOf(opened) : POLICY_STEPS;
   const [values, setValues] = useState(opened);
   const [step, setStep] = useState<WizardStepId>(startStep ?? "name");
   const [reached, setReached] = useState(() => steps.indexOf(startStep ?? "name"));
@@ -227,8 +224,10 @@ export const PolicyWizardModal: FC<Props> = ({
   };
   const under: Partial<Record<WizardStepId, string>> = {
     ...(editing ? {} : { name: t("name.under") }),
-    ...(values.unlimitedQuota ? {} : { balance: t("balance.under", { unit: values.unit }) }),
+    ...(values.unlimitedQuota || values.forHolidays ? {} : { balance: t("balance.under", { unit: values.unit }) }),
   };
+
+  const cancel = <DialogCancel onClick={close} variant="secondary" disabled={busy}>{tCommon("actions.cancel")}</DialogCancel>;
 
   return (
     <>
@@ -253,16 +252,14 @@ export const PolicyWizardModal: FC<Props> = ({
                 <Icon icon={Cancel01Icon} size="sm" />
               </Button>
             </DialogClose>
-            <DialogTitle className="mt-8 text-window-question">{t(`${step}.question`)}</DialogTitle>
+            <DialogTitle className="mt-8 text-window-question">{step === "balance" && values.forHolidays ? t("balance.holidayQuestion") : t(`${step}.question`)}</DialogTitle>
             {under[step] ? <p className="mt-1 text-body text-tertiary">{under[step]}</p> : null}
           </div>
           <div ref={body} className="min-h-0 flex-1 overflow-y-auto px-7 pt-4 pb-2">{content[step]()}</div>
           <div className="shrink-0 px-7 pt-4 pb-6">
             {error && asking !== "save" ? <FormError className="mb-3" message={error} /> : null}
             <div className="flex items-center justify-between gap-2">
-              {editing || index === 0 ? (
-                <DialogCancel onClick={close} variant={editing ? "secondary" : "ghost"} disabled={busy}>{tCommon("actions.cancel")}</DialogCancel>
-              ) : (
+              {editing || index === 0 ? <span /> : (
                 <Button type="button" variant="ghost" disabled={busy} onClick={() => open(steps[index - 1])}>
                   <Icon icon={ArrowLeft01Icon} size="sm" />
                   {tCommon("actions.back")}
@@ -271,13 +268,17 @@ export const PolicyWizardModal: FC<Props> = ({
               {editing ? (
                 <div className="flex items-center gap-4">
                   {changed.length > 0 ? <span className="text-body text-tertiary">{t("changesCount", { count: changed.length })}</span> : null}
-                  {onKeepBackAction && touched.length > 0 && changed.length > 0 ? (
-                    <Button type="button" variant="secondary" disabled={busy} onClick={() => void send(() => onKeepBackAction(values))}>{t("saveDraft")}</Button>
-                  ) : null}
-                  <Button type="button" loading={busy && asking !== "save"} onClick={saveEdit}>{tCommon("actions.save")}</Button>
+                  <div className="flex gap-2">
+                    {onKeepBackAction && touched.length > 0 && changed.length > 0 ? (
+                      <Button type="button" variant="secondary" disabled={busy} onClick={() => void send(() => onKeepBackAction(values))}>{t("saveDraft")}</Button>
+                    ) : null}
+                    {cancel}
+                    <Button type="button" loading={busy && asking !== "save"} onClick={saveEdit}>{tCommon("actions.save")}</Button>
+                  </div>
                 </div>
               ) : (
                 <div className="flex flex-wrap items-center justify-end gap-2">
+                  {index === 0 ? cancel : null}
                   {step === "days" ? (
                     <Button
                       type="button"
@@ -316,7 +317,8 @@ export const PolicyWizardModal: FC<Props> = ({
           policyId={policyId}
           name={opened.name}
           edited={editedRequest(values)}
-          halfDayRequests={allowsHalfDays(opened.reqMinRequestUnit) && !allowsHalfDays(values.reqMinRequestUnit) ? halfDayRequests : 0}
+          color={opened.color}
+          was={stored ? stored.unlimitedQuota ? null : stored.yearlyQuota ?? 0 : null}
           planned={planned}
           saving={busy}
           error={error}

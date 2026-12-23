@@ -15,7 +15,7 @@ import { showSuccess } from "@/lib/errors/errorToast";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { cn } from "@/lib/cn";
 import { formatMinutes, WEEKDAY_FIELDS, type WeekdayHoursKey, type WorkSchedule, type WorkScheduleWriteRequest } from "@/models/attendance";
-import { AttendanceActionError, useAddWorkSchedule, useSetLogsHours } from "@/components/modules/attendance/hooks";
+import { AttendanceActionError, useAddWorkSchedule, useChangeWorkSchedule, useSetLogsHours } from "@/components/modules/attendance/hooks";
 import { parseDuration } from "@/components/modules/attendance/lib";
 
 /** The next schedule after a day, if one is set from a later date. */
@@ -27,6 +27,8 @@ type Props = {
   firstName: string;
   /** What the person works now — the window starts from it. */
   current: WorkSchedule | null;
+  /** A schedule that has not started, changed in place; null sets a new one. */
+  editing?: WorkSchedule | null;
   /** The sentence under the title: "Mon–Fri, 8:00 a day". */
   currentLine: string | null;
   /** The company's today: the default From is tomorrow. */
@@ -58,16 +60,18 @@ const nextDay = (iso: string): string => {
 };
 
 /**
- * Sets a person's new work schedule from a date: which days they work and how long. Never an edit — a new schedule from
- * a date replaces the old one from that date, and the hours already counted stay as they were.
+ * Sets a person's new work schedule from a date: which days they work and how long. What is in force is never edited —
+ * a new schedule replaces it from its date, and the hours already counted stay as they were. Only one that has not
+ * started is changed in place.
  */
-export const ChangeScheduleDialog: FC<Props> = ({ userId, firstName, current, currentLine, today, open, onOpenChange }) => {
+export const ChangeScheduleDialog: FC<Props> = ({ userId, firstName, current, editing = null, currentLine, today, open, onOpenChange }) => {
   const t = useTranslations("attendance");
   const tCommon = useTranslations("common");
   const add = useAddWorkSchedule();
+  const change = useChangeWorkSchedule();
   const setLogsHours = useSetLogsHours();
 
-  const start = current ?? { ...ZERO, mondayHours: 8, tuesdayHours: 8, wednesdayHours: 8, thursdayHours: 8, fridayHours: 8 };
+  const start = editing ?? current ?? { ...ZERO, mondayHours: 8, tuesdayHours: 8, wednesdayHours: 8, thursdayHours: 8, fridayHours: 8 };
   const [days, setDays] = useState<Set<WeekdayHoursKey>>(new Set());
   const [perDay, setPerDay] = useState(false);
   const [same, setSame] = useState("8:00");
@@ -87,12 +91,13 @@ export const ChangeScheduleDialog: FC<Props> = ({ userId, firstName, current, cu
     setPerDay(new Set(hours).size > 1);
     setSame(formatMinutes((hours[0] ?? 8) * 60));
     setEach(Object.fromEntries(WEEKDAY_FIELDS.map((f) => [f.key, formatMinutes((Number(start[f.key]) || hours[0] || 8) * 60)])) as Record<WeekdayHoursKey, string>);
-    setFrom(nextDay(today));
+    const startsOn = editing?.effectiveFrom ?? nextDay(today);
+    setFrom(startsOn);
     setTried(false);
     setError(null);
     setLogs(true);
     setOpened(shapeOf(picked, new Set(hours).size > 1, formatMinutes((hours[0] ?? 8) * 60),
-      Object.fromEntries(WEEKDAY_FIELDS.map((f) => [f.key, formatMinutes((Number(start[f.key]) || hours[0] || 8) * 60)])), nextDay(today), true));
+      Object.fromEntries(WEEKDAY_FIELDS.map((f) => [f.key, formatMinutes((Number(start[f.key]) || hours[0] || 8) * 60)])), startsOn, true));
     // The window starts from what is in force each time it opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -122,7 +127,8 @@ export const ChangeScheduleDialog: FC<Props> = ({ userId, firstName, current, cu
     // Turning hours off with the schedule as it was writes only the switch: a copy of the schedule would be noise.
     const unchanged = current !== null && WEEKDAY_FIELDS.every((field) => Number(current[field.key]) === body[field.key]);
     try {
-      if (logsHours || !unchanged) await add.mutateAsync({ userId, body });
+      if (editing) await change.mutateAsync({ userId, scheduleId: editing.id, body });
+      else if (logsHours || !unchanged) await add.mutateAsync({ userId, body });
       if (!logsHours) await setLogsHours.mutateAsync({ userId, logsHours: false });
       showSuccess(t(logsHours ? "changeSchedule.saved" : "changeSchedule.savedOff", { name: firstName }));
       onOpenChange(false);
@@ -133,7 +139,7 @@ export const ChangeScheduleDialog: FC<Props> = ({ userId, firstName, current, cu
 
   const dirty = opened !== "" && shapeOf(days, perDay, same, each, from, logsHours) !== opened;
   const leaveFormRef = useRef<HTMLDivElement>(null);
-  const busy = add.isPending || setLogsHours.isPending;
+  const busy = add.isPending || change.isPending || setLogsHours.isPending;
   const discard = useConfirmDiscard({
     dirty,
     busy,
@@ -222,12 +228,14 @@ export const ChangeScheduleDialog: FC<Props> = ({ userId, firstName, current, cu
             <FieldError>{tried && !from ? t("schedule.modal.fromRequired") : null}</FieldError>
           </div>
 
-          <div className="flex items-center justify-between gap-4 border-t border-divider pt-4">
-            <Label htmlFor="schedule-logs-hours" className="text-body text-primary">
-              {t("changeSchedule.logsHours", { name: firstName })}
-            </Label>
-            <Switch id="schedule-logs-hours" checked={logsHours} onCheckedChange={setLogs} />
-          </div>
+          {!editing && (
+            <div className="flex items-center justify-between gap-4 border-t border-divider pt-4">
+              <Label htmlFor="schedule-logs-hours" className="text-body text-primary">
+                {t("changeSchedule.logsHours", { name: firstName })}
+              </Label>
+              <Switch id="schedule-logs-hours" checked={logsHours} onCheckedChange={setLogs} />
+            </div>
+          )}
 
           <FormError message={error} />
           <DialogFooter>

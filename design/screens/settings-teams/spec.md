@@ -77,5 +77,5 @@ The sidebar in these frames is a stand-in: build with the product's real sidebar
 
 ## Built
 Not laid over the frames yet. Differences from the frames:
-- Archive, Delete, Export and the archived list are kept though not drawn (Q-114). A member's ✕ on the team page too.
+- Archive, Delete, Export and the archived list are drawn in `settings-archive-delete`. A member's ✕ on the team page too.
 - *Add people* no longer offers rules and dates.

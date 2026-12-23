@@ -40,14 +40,15 @@ const Window: FC<{ calendar: HolidayCalendar; onClose: () => void }> = ({ calend
   // The company's name can arrive after the window opened; what is typed is never replaced.
   const [typed, setTyped] = useState<string | null>(null);
   const name = typed ?? suggested;
-  const [move, setMove] = useState(true);
+  // A country's calendar cannot be edited, so its copy replaces it; a copy of an own one is usually for others.
+  const [move, setMove] = useState(calendar.official);
   const [tried, setTried] = useState(false);
   const copy = useHolidayMutation("copyHolidayCalendarAction");
   const refusal = readNameRefusal(copy.error, t("nameTaken"));
   const nameError = tried && !name.trim() ? t("nameRequired") : refusal.name;
 
   const { requestClose, confirmProps } = useConfirmDiscard({
-    dirty: (typed !== null && typed !== suggested) || !move,
+    dirty: (typed !== null && typed !== suggested) || move !== calendar.official,
     busy: copy.isPending,
     onClose,
     onSave: () => submitFormIn(box),

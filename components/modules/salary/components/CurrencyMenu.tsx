@@ -1,11 +1,10 @@
 "use client";
 
-import { useMemo, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode } from "react";
+import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowDown01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, Search01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
-import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
-import { SearchBox } from "@/components/ui/SearchBox";
+import { Popover, PopoverAnchor, PopoverContent } from "@/components/desact/popover";
 import { ScrollFade } from "@/components/ui/ScrollFade";
 import { useAllowedCurrencies } from "@/components/modules/currencies/hooks";
 import { useDisplayLocale } from "@/lib/date";
@@ -64,21 +63,21 @@ type Props = {
   value: string | null;
   onChange: (code: string) => void;
   /**
-   * The field the menu opens under, as wide as it — the money field, not the code alone. It is handed the
-   * code-and-chevron button to place inside itself.
+   * The field the menu opens under, as wide as it — the money field, not the code alone. It is handed what to place
+   * inside itself: the code with its chevron, or, while `searching`, the search in place of the whole content.
    */
-  renderField: (trigger: ReactNode) => ReactElement;
-  /** The code with its chevron, inside the field. */
-  trigger: ReactElement;
+  renderField: (inside: ReactNode, searching: boolean) => ReactElement;
+  /** The accessible name of the code with its chevron ("Currency"). */
+  triggerLabel: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 };
 
 /**
- * One menu for every money field: search on top, Euro and US dollar first, a hairline, the rest A–Z by code, the
+ * One menu for every money field: the open field is the search, then Euro and US dollar first, a hairline, the rest A–Z by code, the
  * current one ticked. **The Russian rouble is never offered** — the list is the backend's.
  */
-export function CurrencyMenu({ value, onChange, renderField, trigger, open, onOpenChange }: Props) {
+export function CurrencyMenu({ value, onChange, renderField, triggerLabel, open, onOpenChange }: Props) {
   const t = useTranslations("salary");
   const locale = useDisplayLocale();
   const { data } = useAllowedCurrencies();
@@ -86,9 +85,11 @@ export function CurrencyMenu({ value, onChange, renderField, trigger, open, onOp
   const codes = useMemo(() => (data ?? []).map((c) => c.code), [data]);
   const { first, rest } = useMemo(() => orderCurrencies(codes, locale, query), [codes, locale, query]);
   const contentRef = useRef<HTMLDivElement | null>(null);
+  const fieldRef = useRef<HTMLDivElement | null>(null);
   // The keyboard's place in the list while typing in the search: arrows move it, Enter picks it. A new search starts
   // again from the first match.
   const [active, setActive] = useState(0);
+  const listId = useId();
   const shown = useMemo(() => [...first, ...rest], [first, rest]);
 
   const pick = (code: string) => {
@@ -138,37 +139,69 @@ export function CurrencyMenu({ value, onChange, renderField, trigger, open, onOp
   return (
     <Popover
       open={open}
-      onOpenChange={(next) => {
-        if (next) {
-          setQuery("");
-          setActive(0);
-        }
-        onOpenChange(next);
-      }}
+      onOpenChange={onOpenChange}
     >
-      <PopoverAnchor asChild>{renderField(<PopoverTrigger asChild>{trigger}</PopoverTrigger>)}</PopoverAnchor>
+      <PopoverAnchor asChild ref={fieldRef}>
+        {open
+          ? renderField(
+              <>
+                <Icon icon={Search01Icon} size="sm" className="shrink-0 text-tertiary" />
+                <input
+                  autoFocus
+                  type="text"
+                  role="combobox"
+                  autoComplete="off"
+                  spellCheck={false}
+                  aria-expanded
+                  aria-controls={listId}
+                  aria-autocomplete="list"
+                  aria-label={t("currency.search")}
+                  placeholder={t("currency.search")}
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.currentTarget.value);
+                    setActive(0);
+                  }}
+                  onKeyDown={onSearchKey}
+                  className="h-full min-w-0 flex-1 bg-transparent text-primary outline-none placeholder:text-tertiary"
+                />
+              </>,
+              true,
+            )
+          : renderField(
+              <button
+                type="button"
+                aria-label={triggerLabel}
+                aria-haspopup="listbox"
+                aria-expanded={false}
+                onClick={() => {
+                  setQuery("");
+                  setActive(0);
+                  onOpenChange(true);
+                }}
+                className="flex h-full items-center outline-none focus-visible:underline"
+              >
+                <CurrencyCode code={value} />
+              </button>,
+              false,
+            )}
+      </PopoverAnchor>
       <PopoverContent
         ref={contentRef}
         align="start"
         sideOffset={4}
         className="flex w-(--radix-popper-anchor-width) min-w-65 flex-col gap-1 p-1.5"
-        onOpenAutoFocus={(e) => {
+        onOpenAutoFocus={(e) => e.preventDefault()}
+        onCloseAutoFocus={(e) => {
           e.preventDefault();
-          contentRef.current?.querySelector("input")?.focus();
+          fieldRef.current?.querySelector("button")?.focus();
+        }}
+        onInteractOutside={(e) => {
+          // The search sits in the field, outside the list.
+          if (e.target instanceof Node && fieldRef.current?.contains(e.target)) e.preventDefault();
         }}
       >
-        <div onKeyDown={onSearchKey}>
-          <SearchBox searchIn="currencies"
-            value={query}
-            onChange={(next) => {
-              setQuery(next);
-              setActive(0);
-            }}
-            fullWidth
-            aria-label={t("currency.search")}
-          />
-        </div>
-        <ScrollFade role="listbox" aria-label={t("currency.label")} className="flex max-h-64 flex-col gap-0.5">
+        <ScrollFade id={listId} role="listbox" aria-label={t("currency.label")} className="flex max-h-64 flex-col gap-0.5">
           {first.map(row)}
           {first.length > 0 && rest.length > 0 ? <span aria-hidden className="mx-1.5 my-1 h-px shrink-0 bg-divider" /> : null}
           {rest.map(row)}

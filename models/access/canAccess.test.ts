@@ -1,4 +1,4 @@
-import { canAccess, mayChangeSecuritySettings, mayChooseDelegateFor } from "./canAccess";
+import { canAccess, mayChooseDelegateFor } from "./canAccess";
 import { EffectiveAccess } from "./EffectiveAccess";
 
 function makeAccess(
@@ -82,21 +82,6 @@ describe("canAccess", () => {
   it("SELF grant does not satisfy a COMPANY request", () => {
     const access = makeAccess({ "PEOPLE.PROFILE": { VIEW: ["SELF"] } });
     expect(canAccess({ access, resource: "PEOPLE.PROFILE", action: "VIEW", scope: "COMPANY" })).toBe(false);
-  });
-});
-
-describe("mayChangeSecuritySettings", () => {
-  const manage = { "SETTINGS.GENERAL": { MANAGE: ["COMPANY" as const] } };
-
-  it("lets an owner, and an Admin holding SETTINGS.GENERAL MANAGE", () => {
-    expect(mayChangeSecuritySettings({ ...makeAccess({}), systemOwner: true })).toBe(true);
-    expect(mayChangeSecuritySettings({ ...makeAccess(manage), admin: true })).toBe(true);
-  });
-
-  it("refuses the flag alone, the right alone, and nobody", () => {
-    expect(mayChangeSecuritySettings({ ...makeAccess({}), admin: true })).toBe(false);
-    expect(mayChangeSecuritySettings(makeAccess(manage))).toBe(false);
-    expect(mayChangeSecuritySettings(null)).toBe(false);
   });
 });
 

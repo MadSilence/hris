@@ -7,3 +7,4 @@ export * from "./PageContainer";
 export * from "./AgreeBar";
 export * from "./useNewPage";
 export * from "./HubNewButton";
+export * from "./RemovedItems";

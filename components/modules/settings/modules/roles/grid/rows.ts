@@ -127,7 +127,6 @@ export const MUTE_KINDS: readonly { id: MuteKind; code: ResourceCode }[] = [
   { id: "policies", code: "NOTIFICATION.POLICIES" },
   { id: "documents", code: "NOTIFICATION.DOCUMENTS" },
   { id: "news", code: "NOTIFICATION.COMPANY_NEWS" },
-  { id: "system", code: "NOTIFICATION.SYSTEM" },
 ];
 
 export const GROUP_ICON: Record<GroupId, IconSvgElement> = {

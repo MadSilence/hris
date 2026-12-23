@@ -4,7 +4,6 @@ import type {
   SaveTimeOffPolicyRequest,
   TimeOffPolicyArchiveImpactDTO,
   TimeOffPolicyChangeImpactDTO,
-  TimeOffPolicyEditImpactDTO,
   TimeOffPolicyHistoryEntryDTO,
   TimeOffPolicyLastChangeDTO,
   TimeOffPolicyPlannedChangeDTO,
@@ -46,11 +45,6 @@ export class TimeOffPoliciesService {
   }
 
   /** What is already standing under the rules an edit would change. */
-  public async editImpact(id: string): Promise<TimeOffPolicyEditImpactDTO> {
-    return internalApiClient.get<TimeOffPolicyEditImpactDTO>(
-      `/time-off/policies/${id}/edit-impact`
-    );
-  }
 }
 
 export const timeOffPoliciesService = new TimeOffPoliciesService();

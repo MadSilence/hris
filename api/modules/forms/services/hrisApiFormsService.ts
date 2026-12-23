@@ -59,7 +59,8 @@ export class HrisApiFormsService {
     return { ...s, row: row(s.row) };
   };
   close = (id: string) => hrisApiFormsClient.close(id);
-  reopen = (id: string) => hrisApiFormsClient.reopen(id);
+  reopen = (id: string, dueOn: string | null) => hrisApiFormsClient.reopen(id, dueOn);
+  moveDue = (id: string, dueOn: string) => hrisApiFormsClient.moveDue(id, dueOn);
   remind = (id: string, userIds: string[] | null) => hrisApiFormsClient.remind(id, userIds);
   summary = async (id: string): Promise<AnswersSummary> => {
     const s = await hrisApiFormsClient.summary(id);

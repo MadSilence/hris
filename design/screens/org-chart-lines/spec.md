@@ -2,7 +2,7 @@
 status: built
 screen: org-chart-lines
 owner: Ulia
-updated: 2026-12-21
+updated: 2026-12-23
 package: Ulia's package of 21 Dec, not kept
 ---
 
@@ -25,5 +25,7 @@ None.
 
 ## Built
 - **Where to see it:** Organization › Org chart.
-- **Differs from the design:** The lines of people who manage nobody keep the old spine (`hris/design/QUESTIONS.md` Q-125).
+- **People who manage nobody** have the new curves too: the line leaves at the fold button in the same sweep, runs across to the
+  spine and turns down it, then into each card. Their column now starts 64 under the manager, like any other level.
+- **Differs from the design:** nothing.
 - **Images of the real screen:** none yet.

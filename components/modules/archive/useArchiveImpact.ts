@@ -1,15 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { internalApiClient } from "@/components/clients/apiClient";
-import type { ArchiveConsequences, RestoreConsequences, UnitArchiveConsequences } from "@/models/archive";
-
-export type ArchivableUnit = "departments" | "teams";
+import type { RoleRestoreImpactDTO } from "@/api/modules/roles/dto/RoleDeleteImpactDTO";
+import type { ArchiveConsequences } from "@/models/archive";
 
 /** The `/api` path of what is being archived. */
 export type ArchivableResource =
-  | "offices"
-  | "legal-entities"
-  | "job-roles"
-  | "job-family"
   | "roles"
   | "forms"
   | "reviews/forms"
@@ -31,10 +26,6 @@ const useImpact = <T,>(kind: "archive" | "restore", resource: string, id: string
 export const useArchiveImpact = (resource: ArchivableResource, id: string | null, enabled = true) =>
   useImpact<ArchiveConsequences>("archive", resource, id, enabled);
 
-/** The same for a department or a team, with its whole branch beside it. */
-export const useUnitArchiveImpact = (resource: ArchivableUnit, id: string | null, enabled = true) =>
-  useImpact<UnitArchiveConsequences>("archive", resource, id, enabled);
-
-/** What stays paused after a restore, for a dialog that asks either way. */
+/** Who gets the role back with a restore, and what stays paused after it. */
 export const useRestoreImpact = (resource: "roles", id: string | null) =>
-  useImpact<RestoreConsequences>("restore", resource, id, true);
+  useImpact<RoleRestoreImpactDTO>("restore", resource, id, true);

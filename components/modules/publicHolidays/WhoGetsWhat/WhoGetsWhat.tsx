@@ -268,7 +268,7 @@ const WayForm: FC<{ settings: HolidayWaySettings; way: HolidayWay }> = ({ settin
           }}
         />
       )}
-      {asking && <AskForAddressDialog open onOpenChange={setAsking} people={settings.withoutAddress} />}
+      {asking && <AskForAddressDialog open onOpenChange={setAsking} people={settings.withoutAddress} cannotAdd={settings.cannotAddAddress} />}
       <ConfirmCancelModal
         isOpen={guard.asking}
         onCancelAction={guard.stay}

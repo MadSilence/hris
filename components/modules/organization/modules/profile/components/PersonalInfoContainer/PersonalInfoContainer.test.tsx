@@ -71,6 +71,7 @@ jest.mock("@/components/modules/organization/modules/profile/hooks/useUserEmploy
   useCurrentEmployment: () => ({ data: undefined }),
   useUserEmployments: () => ({ data: [] }),
   useInvalidateEmployment: () => jest.fn(),
+  usePositionHistory: () => ({ data: undefined }),
 }));
 
 // Overtime is the salary module's read; a test that needs it sets `mockOvertime`.
@@ -678,6 +679,19 @@ describe("PersonalInfoContainer — Payroll and the values noddo works out", () 
     expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
   });
 
+  it("names the lead of each team, linked to their profile, and draws no row without one", () => {
+    const leads = [
+      { teamId: "t1", teamName: "Design", lead: { id: "p1", name: "Meryem Alaoui" } },
+      { teamId: "t2", teamName: "Growth", lead: { id: "p2", name: "Tomas Petrauskas" } },
+    ];
+    const { rerender } = render(<PersonalInfoContainer user={user({ fieldAccess: {}, teamLeads: leads })}/>);
+    expect(screen.getByText("Team lead")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Meryem Alaoui/ })).toHaveAttribute("href", expect.stringContaining("p1"));
+    expect(screen.getByText("Growth")).toBeInTheDocument();
+    rerender(<PersonalInfoContainer user={user({ fieldAccess: {}, teamLeads: [] })}/>);
+    expect(screen.queryByText("Team lead")).not.toBeInTheDocument();
+  });
+
   it("reads the work schedule and the probation status as noddo works them out", () => {
     render(
       <PersonalInfoContainer
@@ -690,6 +704,25 @@ describe("PersonalInfoContainer — Payroll and the values noddo works out", () 
     );
     expect(screen.getByText("Mon–Fri, 40 h a week")).toBeInTheDocument();
     expect(screen.getByText("Passed")).toBeInTheDocument();
+  });
+
+  it("says what an extended probation's end was", () => {
+    render(<PersonalInfoContainer user={user({ fieldAccess: {}, probationStatus: "EXTENDED", probationExtendedFrom: "2026-03-01" })}/>);
+    expect(screen.getByText("Extended")).toBeInTheDocument();
+    expect(screen.getByText("from 1 Mar 2026")).toBeInTheDocument();
+  });
+
+  it("offers the probation status in Edit to whoever may write its end date, and says a picked one stays", () => {
+    (useUserFields as jest.Mock).mockReturnValue({
+      data: [{ id: "sys:probation_end", key: "probation_end", label: "Probation end", type: AttributeType.DATE, isSystem: true, level: "EDIT" }],
+      isLoading: false,
+    });
+    const person = user({ fieldAccess: { "sys:probation_end": "EDIT" }, probationStatus: "FAILED", probationByHand: true });
+    render(<PersonalInfoContainer user={person}/>);
+    expect(screen.queryByText("Set by hand, so it stays")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    expect(screen.getByRole("combobox", { name: "Probation status" })).toHaveTextContent("Failed");
+    expect(screen.getByText("Set by hand, so it stays")).toBeInTheDocument();
   });
 });
 

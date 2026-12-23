@@ -1,0 +1,163 @@
+# Words — A menu item that can't be done — a window says why
+
+Every string in the frames, as drawn (sidebar left out). Sample data is example only; product copy is in `spec.md` › Words.
+
+## W1-CopyMenu
+
+- Forms
+- Add form
+- 31
+- Sent
+- 8
+- Search forms
+- All
+- Onboarding
+- Offboarding
+- Feedback
+- Requests
+- Events
+- Personal
+- 14
+- All 14 forms
+- Bank and tax details
+- 6 questions
+- Sent 31 times
+- Buddy introduction
+- 3 questions
+- Sent 20 times
+- Desk and office setup
+- 4 questions
+- Sent 18 times
+- First day lunch
+- 2 questions
+- Sent 26 times
+- First month check-in (copy)
+- 5 questions
+- Not sent yet
+- Send
+- Edit
+- Duplicate
+- Archive
+- Delete
+- First week check-in
+- Sent 28 times
+- Hardware choice
+- Sent 15 times
+- IT setup preferences
+- Sent 12 times
+- 3
+- Exit interview
+- 10 questions
+- Sent 6 times
+- Handover checklist
+- 8 questions
+- Return of equipment
+- 4
+- Manager feedback
+- 7 questions
+- Sent 40 times
+- Office move survey
+- Team pulse
+- Sent 142 times
+- Training feedback
+- Sent 22 times
+- 5
+- Access request
+- Sent 57 times
+- Equipment request
+- Gift for a colleague
+- Sent 9 times
+- Summer vacation plans
+- Sent 61 times
+- Travel request
+- Sent 14 times
+- 2
+- Holiday party
+- Sent 138 times
+- Summer team day
+- Change of address
+- Sent 11 times
+- Emergency contact
+- Sent 47 times
+- Name change
+- Sent 3 times
+
+## W2-InUseWindow
+
+- Forms
+- Add form
+- 31
+- Sent
+- 8
+- Search forms
+- All
+- Onboarding
+- Offboarding
+- Feedback
+- Requests
+- Events
+- Personal
+- 14
+- All 14 forms
+- Bank and tax details
+- 6 questions
+- Sent 31 times
+- Buddy introduction
+- 3 questions
+- Sent 20 times
+- Desk and office setup
+- 4 questions
+- Sent 18 times
+- First day lunch
+- 2 questions
+- Sent 26 times
+- First month check-in (copy)
+- 5 questions
+- Sent 24 times
+- First week check-in
+- Sent 28 times
+- Hardware choice
+- Sent 15 times
+- IT setup preferences
+- Sent 12 times
+- 3
+- Exit interview
+- 10 questions
+- Sent 6 times
+- Handover checklist
+- 8 questions
+- Return of equipment
+- 4
+- Manager feedback
+- 7 questions
+- Sent 40 times
+- Office move survey
+- Not sent yet
+- Team pulse
+- Sent 142 times
+- Training feedback
+- Sent 22 times
+- 5
+- Access request
+- Sent 57 times
+- Equipment request
+- Gift for a colleague
+- Sent 9 times
+- Summer vacation plans
+- Sent 61 times
+- Travel request
+- Sent 14 times
+- 2
+- Holiday party
+- Sent 138 times
+- Summer team day
+- Change of address
+- Sent 11 times
+- Emergency contact
+- Sent 47 times
+- Name change
+- Sent 3 times
+- This copy is in use
+- The New joiner onboarding flow sends “First month check-in (copy)”. Take it out of the flow first, then delete it.
+- Close
+- Open the flow

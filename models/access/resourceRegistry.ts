@@ -39,6 +39,7 @@ const PERSONAL_SCOPES: AccessScope[] = [
   "MY_DEPARTMENT",
   "MY_DEPARTMENT_SUBTREE",
   "MY_TEAM",
+  "LED_TEAMS",
   "MY_OFFICE",
   "MY_LEGAL_ENTITY",
   "CUSTOM",
@@ -352,12 +353,6 @@ export const RESOURCE_GROUPS: ResourceGroup[] = [
       {
         code: "NOTIFICATION.COMPANY_NEWS",
         messageKey: "notificationCompanyNews",
-        supportedActions: MANAGE_ONLY,
-        supportedScopes: COMPANY_ONLY,
-      },
-      {
-        code: "NOTIFICATION.SYSTEM",
-        messageKey: "notificationSystem",
         supportedActions: MANAGE_ONLY,
         supportedScopes: COMPANY_ONLY,
       },

@@ -1,12 +1,17 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import type { Handbook } from "@/models/hub";
+import userEvent from "@testing-library/user-event";
+import { partialMock } from "@/test/types";
+import type { Handbook, RemovedItem, RemovedItems } from "@/models/hub";
 import { HandbookContainer } from "./HandbookContainer";
 
 let canEdit = true;
 let book: Handbook;
+let removed: RemovedItems = { archived: [], trash: [] };
 const create = jest.fn();
 
 jest.mock("../hooks", () => ({
+  useRemovedItems: (enabled: boolean) => ({ data: enabled ? removed : undefined }),
+  useSectionDeleteImpact: () => ({ data: { pages: 1, agreedPages: 0, firstAgreedPage: null }, isLoading: false, isError: false }),
   useHandbook: () => ({ data: book, isLoading: false, isError: false, refetch: jest.fn() }),
   useInvalidateHub: () => jest.fn(),
   unwrapHub: <T,>(r: { data: T }) => r.data,
@@ -31,12 +36,14 @@ const section = (id: string, name: string, pages: Handbook["sections"][number]["
   pageCount: pages.length,
   toAgree: 0,
   pages,
+  canChange: canEdit,
 });
 
 describe("HandbookContainer", () => {
   beforeEach(() => {
     canEdit = true;
     create.mockClear();
+    removed = { archived: [], trash: [] };
     book = {
       pageCount: 2,
       sectionCount: 2,
@@ -101,5 +108,25 @@ describe("HandbookContainer", () => {
     const field = screen.getByRole("textbox", { name: "Section name" });
     expect(field).toHaveFocus();
     expect(field).toHaveValue("");
+  });
+
+  it("deletes a section from its card's menu", async () => {
+    render(<HandbookContainer />);
+    await userEvent.click(screen.getByRole("button", { name: "Actions for Travel" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Delete section" }));
+    expect(screen.getByRole("dialog", { name: "Delete Travel?" })).toBeInTheDocument();
+  });
+
+  it("links to the archive and the trash only when something is in them", () => {
+    const { unmount } = render(<HandbookContainer />);
+    expect(screen.queryByRole("button", { name: /Archived|Trash/ })).not.toBeInTheDocument();
+    unmount();
+
+    removed = { archived: [], trash: [partialMock<RemovedItem>({ id: "p9" }), partialMock<RemovedItem>({ id: "p8" })] };
+    book = { pageCount: 0, sectionCount: 0, sections: [] };
+    render(<HandbookContainer />);
+    // An emptied handbook still leads to what was deleted from it.
+    expect(screen.getByRole("button", { name: "Trash 2" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Archived/ })).not.toBeInTheDocument();
   });
 });

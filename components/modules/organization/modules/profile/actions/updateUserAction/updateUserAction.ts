@@ -62,6 +62,8 @@ export type UpdateUserActionInput = {
   hireDate?: string;
   /** `null` = clear. */
   probationEnd?: string | null;
+  /** A status picked by hand; `IN_PROGRESS` gives it back to the end date. */
+  probationStatus?: string;
   /** `null` = clear. */
   dateOfBirth?: string | null;
   /** `""` clears it. */

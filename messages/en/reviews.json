@@ -551,7 +551,7 @@
   },
   "launch": {
     "title": "Launch cycle",
-    "description": "Launching asks everybody below for their reviews and puts them in their Tasks. After launch the forms, the kinds of review, the scale and anonymity can no longer change; dates still can.",
+    "description": "Launching asks everybody below for their reviews and puts them in their Tasks. A review with a later opening day is asked for on that day. After launch the forms, the kinds of review, the scale and anonymity can no longer change; dates still can.",
     "fact": {
       "people": "People",
       "self": "Self reviews",
@@ -656,6 +656,7 @@
       "handOn": "Hand on"
     },
     "datesDialog": {
+      "isOpen": "Open",
       "done": "Dates saved",
       "description": "Open reviews take the new due date, and their reminders move with it."
     }

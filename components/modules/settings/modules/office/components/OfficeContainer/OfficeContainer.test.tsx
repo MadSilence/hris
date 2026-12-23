@@ -12,7 +12,7 @@ const office = (over: Partial<Office>): Office => ({
 const offices = [
   office({ id: "vno", name: "Vilnius office", headquarters: true, country: "LT", city: "Vilnius", street: "Gedimino pr.", building: "20", postCode: "01103", assignedUsersCount: 31 }),
   office({ id: "tll", name: "Tallinn office", country: "EE" }),
-  office({ id: "old", name: "Riga office", archived: true }),
+  office({ id: "old", name: "Riga office", archived: true, country: "LV", archivedAt: "2025-11-03T10:00:00", archivedByName: "Lena Novak" }),
 ];
 let answer: { data?: Office[]; error: unknown } = { data: offices, error: null };
 jest.mock("@/components/modules/settings/modules/office/hooks/useOffice", () => ({
@@ -21,6 +21,12 @@ jest.mock("@/components/modules/settings/modules/office/hooks/useOffice", () => 
 jest.mock("@/components/modules/settings/modules/legalEntity/hooks/useLegalEntity", () => ({
   useLegalEntity: () => ({ data: [] }),
 }));
+const mockRestore = jest.fn();
+jest.mock("@/components/modules/settings/modules/office/hooks/useArchiveOfficeAction", () => ({
+  useRestoreOfficeAction: () => ({ mutateAsync: mockRestore }),
+}));
+const mockImpact = jest.fn();
+jest.mock("@/components/clients/apiClient", () => ({ internalApiClient: { get: (path: string) => mockImpact(path) } }));
 const create = jest.fn();
 jest.mock("@/components/modules/settings/modules/office/hooks/useCreateOfficeAction", () => ({
   useCreateOfficeAction: () => ({ mutate: create, isPending: false }),
@@ -48,6 +54,28 @@ describe("Settings › Offices", () => {
     expect(screen.getByText("Gedimino pr. 20, 01103 Vilnius")).toBeInTheDocument();
     expect(screen.getByText("Lithuania")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Offices\s*2/ })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("opens the archived offices in a window, and brings one back from it", async () => {
+    mockImpact.mockResolvedValue({ pausedRules: [] });
+    mockRestore.mockResolvedValue({ status: ActionStatus.SUCCESS });
+    render(<OfficeContainer />);
+    fireEvent.click(screen.getByRole("button", { name: /Archived\s*1/ }));
+    const window = screen.getByRole("dialog", { name: "Archived offices" });
+    expect(within(window).getByText("Latvia · archived 3 Nov 2025 by Lena Novak")).toBeInTheDocument();
+    expect(within(window).getByRole("link", { name: "Riga office" })).toHaveAttribute("href", "/settings/general/offices/old");
+    await act(async () => void fireEvent.click(within(window).getByRole("button", { name: "Unarchive Riga office" })));
+    expect(mockRestore).toHaveBeenCalledWith("old");
+  });
+
+  it("shows who reads only what is archived, with nothing to press", () => {
+    mayEdit = false;
+    answer = { data: [offices[2]], error: null };
+    render(<OfficeContainer />);
+    expect(screen.getByText("Everything here is archived")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Archived\s*1/ }));
+    expect(screen.getByRole("link", { name: "Riga office" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Unarchive/ })).toBeNull();
   });
 
   it("finds an office by its country's name, and says when nothing is called that", () => {

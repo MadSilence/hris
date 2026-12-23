@@ -13,7 +13,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/desact/dialog";
-import { RadioGroup, RadioGroupItem } from "@/components/desact/radio-group";
 import {
   Select,
   SelectContent,
@@ -32,19 +31,19 @@ import type { HubAudience, TreePage, TreeSection } from "@/models/hub";
 import {
   createHubSectionAction,
   deleteHubPageAction,
-  deleteHubSectionAction,
   duplicateHubPageAction,
   moveHubPageAction,
   reorderHubPagesAction,
   reorderHubSectionsAction,
   updateHubSectionAction,
 } from "../../actions";
-import { unwrapHub, useInvalidateHub, usePageTree, useSectionDeleteImpact } from "../../hooks";
+import { unwrapHub, useInvalidateHub, usePageTree } from "../../hooks";
 import { HUB_COLORS, HubLoadError, HubState, LoadingBlock, SkeletonRows } from "../../shared";
 import { useNewPage } from "../../reader/useNewPage";
 import { AudienceDialog } from "../audience";
 import { IconColorPicker } from "../IconColorPicker";
 import { ManageFrame } from "../ManageFrame";
+import { DeleteSectionDialog } from "./DeleteSectionDialog";
 import { PageTree, type PageTreeHandlers } from "./PageTree";
 import { filterTree, nextFreeColor, type PageMove } from "./treeOps";
 
@@ -65,134 +64,6 @@ const writeOf = (
   color: change.color ?? section.color,
   audience: change.audience ?? section.audience,
 });
-
-/**
- * Deleting a section: its impact, and what happens to its pages — moved to another section, or deleted with it. Pages
- * somebody agreed to can only move.
- */
-export const DeleteSectionDialog: React.FC<{
-  section: TreeSection;
-  others: TreeSection[];
-  onClose: () => void;
-  onDone: () => void;
-}> = ({ section, others, onClose, onDone }) => {
-  const t = useTranslations("hub");
-  const impact = useSectionDeleteImpact(section.id);
-  const [choice, setChoice] = React.useState<"delete" | "move">("delete");
-  const [target, setTarget] = React.useState<string>(others[0]?.id ?? "");
-  const [busy, setBusy] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
-  const pages = impact.data?.pages ?? section.pages.length;
-  const agreed = impact.data?.agreedPages ?? 0;
-  const mustMove = agreed > 0;
-  const moving = mustMove || choice === "move";
-  const nowhere = moving && !target;
-  // An impact that failed may hide pages that have to move, so the choice stays on offer.
-  const canChoose = !mustMove && others.length > 0 && (pages > 0 || impact.isError);
-
-  const line = () => {
-    if (impact.isLoading) return t("manage.confirm.deleteSectionChecking");
-    if (mustMove) return t(nowhere ? "manage.confirm.deleteSectionNeedsAnother" : "manage.confirm.deleteSectionMustMove", { count: agreed });
-    if (moving) return t("manage.confirm.deleteSectionMoves");
-    if (pages === 0) return t("manage.confirm.deleteSectionNothingLive");
-    const withdrawn = impact.data?.openRequests ?? 0;
-    return withdrawn > 0
-      ? t("manage.confirm.deleteSectionLineRequests", { count: withdrawn })
-      : t("manage.confirm.deleteSectionLine");
-  };
-  const title = () => {
-    if (moving) return t("manage.confirm.deleteSectionMoveTitle", { section: section.name });
-    if (pages === 0) return t("manage.confirm.deleteSectionEmptyTitle", { section: section.name });
-    return t("manage.confirm.deleteSectionTitle", { section: section.name, count: pages });
-  };
-
-  const run = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      unwrapHub(
-        await deleteHubSectionAction({
-          id: section.id,
-          request:
-            moving && target
-              ? { movePagesTo: target, deletePages: false }
-              : { movePagesTo: null, deletePages: pages > 0 },
-        }),
-      );
-      onDone();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : null);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <ConfirmActionModal
-      isOpen
-      destructive
-      isLoading={busy}
-      confirmDisabled={impact.isLoading || nowhere}
-      errorMessage={error}
-      title={title()}
-      description={line()}
-      confirmLabel={t("manage.menu.deleteSection")}
-      onConfirmAction={run}
-      onCancelAction={onClose}
-    >
-      {impact.isError && <p className="m-0 text-body text-secondary">{t("manage.confirm.deleteSectionUnchecked")}</p>}
-      {mustMove && others.length > 0 && (
-        <div className="flex flex-col gap-2 text-body text-primary">
-          {t("manage.confirm.movePagesTo")}
-          <SectionSelect sections={others} value={target} onChange={setTarget} />
-        </div>
-      )}
-      {canChoose && (
-        <RadioGroup
-          value={choice}
-          onValueChange={(v) => setChoice(v as "delete" | "move")}
-          className="flex flex-col gap-3"
-        >
-          <label className="flex items-center gap-2 text-body text-primary">
-            <RadioGroupItem value="delete" />
-            {t("manage.confirm.deleteItsPages")}
-          </label>
-          <label className="flex items-center gap-2 text-body text-primary">
-            <RadioGroupItem value="move" />
-            {t("manage.confirm.movePagesTo")}
-          </label>
-          {choice === "move" && (
-            <SectionSelect sections={others} value={target} onChange={setTarget} className="ml-6 w-auto" />
-          )}
-        </RadioGroup>
-      )}
-    </ConfirmActionModal>
-  );
-};
-
-/** The section the deleted one's pages go to. */
-const SectionSelect: React.FC<{
-  sections: TreeSection[];
-  value: string;
-  onChange: (id: string) => void;
-  className?: string;
-}> = ({ sections, value, onChange, className }) => {
-  const t = useTranslations("hub");
-  return (
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger aria-label={t("manage.confirm.movePagesTo")} className={className}>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {sections.map((s) => (
-          <SelectItem key={s.id} value={s.id}>
-            {s.name}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  );
-};
 
 /** "Move to…": the page into another section, at its end. */
 const MoveToDialog: React.FC<{
@@ -554,11 +425,13 @@ export const PagesContainer: React.FC = () => {
           isOpen
           isLoading={busy}
           errorMessage={confirmError}
-          destructive={pending.kind === "deletePage"}
+          destructive={pending.kind === "deletePage" && !pending.page.everAgreed}
           title={
             pending.kind === "duplicate"
               ? t("manage.confirm.duplicateTitle", { title: pending.page.title })
-              : t("manage.confirm.deleteTitle", { title: pending.page.title })
+              : t(pending.page.everAgreed ? "manage.confirm.archiveTitle" : "manage.confirm.deleteTitle", {
+                  title: pending.page.title,
+                })
           }
           description={
             pending.kind === "duplicate" ? (
@@ -566,14 +439,14 @@ export const PagesContainer: React.FC = () => {
             ) : (
               <>
                 {t("manage.confirm.deleteLine")}{" "}
-                {pending.page.mustRead && t("manage.confirm.deleteKept")}
+                {t(pending.page.everAgreed ? "manage.confirm.archiveKept" : "manage.confirm.deleteTrash")}
               </>
             )
           }
           confirmLabel={
             pending.kind === "duplicate"
               ? t("manage.menu.duplicate")
-              : t("manage.confirm.deletePage")
+              : t(pending.page.everAgreed ? "manage.menu.archive" : "manage.confirm.deletePage")
           }
           onConfirmAction={confirmPage}
           onCancelAction={() => {

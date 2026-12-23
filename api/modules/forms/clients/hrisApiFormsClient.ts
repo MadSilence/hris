@@ -43,7 +43,9 @@ export class HrisApiFormsClient {
   sendings = () => hrisApiClient.get<SendingRow[]>("/forms/sendings");
   sending = (id: string) => hrisApiClient.get<Sending>(`/forms/sendings/${id}`);
   close = (id: string) => hrisApiClient.post<void>(`/forms/sendings/${id}/close`);
-  reopen = (id: string) => hrisApiClient.post<void>(`/forms/sendings/${id}/reopen`);
+  reopen = (id: string, dueOn: string | null) =>
+    hrisApiClient.post<void>(`/forms/sendings/${id}/reopen`, dueOn ? { dueOn } : undefined);
+  moveDue = (id: string, dueOn: string) => hrisApiClient.put<void>(`/forms/sendings/${id}/due`, { dueOn });
   remind = (id: string, userIds: string[] | null) =>
     hrisApiClient.post<RemindResult>(`/forms/sendings/${id}/remind`, userIds ? { userIds } : undefined);
   summary = (id: string) => hrisApiClient.get<AnswersSummary>(`/forms/sendings/${id}/summary`);

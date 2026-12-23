@@ -9,6 +9,8 @@ import { useAccess } from "@/components/auth/useAccess";
 import { canAccess } from "@/models/access";
 import { catalogGate, usePeopleListFilter } from "@/components/audience/peopleListFilter";
 import { buildAudienceFields, type AudienceField } from "@/components/audience/fieldCatalog";
+import { optionChip } from "@/components/audience/optionChip";
+import { FittedNames } from "@/components/ui/FittedNames";
 import { useFilterValueLabel } from "@/components/audience/hooks/useFilterValueLabel";
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import { cn } from "@/lib/cn";
@@ -34,6 +36,8 @@ export const AppliedFilterChip: React.FC<{
   const t = useTranslations("access");
   const value = useFilterValueLabel(field, dto, filter);
   const fieldLabel = field?.label ?? filter.field;
+  const ids = filter.values?.length ? filter.values : filter.value ? [filter.value] : [];
+  const chips = ids.map((id) => optionChip(dto, id));
   const plainIs = filter.op === "eq" || filter.op === "in";
   return (
     <span className={cn(chipClasses, "pr-2 pl-3")}>
@@ -42,7 +46,11 @@ export const AppliedFilterChip: React.FC<{
         {plainIs ? null : ` ${t(`audience.operatorWords.${filter.op}`)}`}
       </span>
       {icon}
-      {value ? <span className="max-w-48 truncate font-medium text-primary">{value}</span> : null}
+      {chips.length > 0 && chips.every(Boolean) ? (
+        <FittedNames labels={ids} chips={chips} className="max-w-48" />
+      ) : value ? (
+        <span className="max-w-48 truncate font-medium text-primary">{value}</span>
+      ) : null}
       {filter.op === "in_subtree" ? <span>{t("audience.filter.withSubUnits")}</span> : null}
       <button
         type="button"

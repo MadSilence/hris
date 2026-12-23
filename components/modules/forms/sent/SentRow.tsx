@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Clock01Icon, Notification03Icon, ViewIcon, Cancel01Icon, UserGroupIcon } from "@hugeicons/core-free-icons";
+import { ArrowReloadHorizontalIcon, Calendar03Icon, Clock01Icon, Notification03Icon, ViewIcon, Cancel01Icon, UserGroupIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Progress } from "@/components/desact/progress";
 import { PersonAvatar } from "@/components/modules/automations/shared/PersonAvatar";
@@ -27,6 +27,8 @@ export function SentRow({
   canEdit,
   onOpen,
   onRemind,
+  onMoveDue,
+  onReopen,
   onClose,
 }: {
   row: SendingRow;
@@ -37,6 +39,8 @@ export function SentRow({
   canEdit: boolean;
   onOpen: () => void;
   onRemind: () => void;
+  onMoveDue: () => void;
+  onReopen: () => void;
   onClose: () => void;
 }) {
   const t = useTranslations("forms");
@@ -116,8 +120,16 @@ export function SentRow({
               {t("sent.menu.remind", { count: row.remindable })}
             </RowAction>
           )}
+          {canEdit && !isOpen(row) && (
+            <RowAction icon={<Icon icon={ArrowReloadHorizontalIcon} size="sm" className="text-tertiary" />} onClick={onReopen}>
+              {t("sent.menu.reopen")}
+            </RowAction>
+          )}
           {canEdit && isOpen(row) && (
             <>
+              <RowAction icon={<Icon icon={Calendar03Icon} size="sm" className="text-tertiary" />} onClick={onMoveDue}>
+                {t(row.dueOn ? "sent.menu.changeDue" : "sent.menu.setDue")}
+              </RowAction>
               <RowActionSeparator />
               <RowActionDestructive icon={<Icon icon={Cancel01Icon} size="sm" />} onClick={onClose}>
                 {t("sent.menu.close")}

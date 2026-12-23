@@ -137,6 +137,17 @@ only knows "there are some" cannot obey the hide-when-empty rule, so asking for 
 list to be able to answer it. A list that holds its rows client-side counts locally; **a list that pages
 from the server needs its endpoint to return the archived count**.
 
+### In the Settings lists it is a window
+
+Departments, teams, offices, legal entities, the job catalog and access roles do not switch the list.
+`settings/shared/ArchivedItems` — "Archived {n}" at the end of the search row, absent at zero — opens a window
+**Archived {items}**: each row has the name (a link to its page), when it was archived and by whom, and **Unarchive**
+for those who may; the restore's own questions open over it. The page of an archived item says the same in a grey pill
+under the title (`ArchivedPill`), and **Unarchive** is its main action (`UnarchiveButton`); the ⋯ keeps what is left.
+
+**On these pages the ⋯ stands left of the main action, and its Archive and Delete name the thing**: "Archive
+department", "Delete role".
+
 ## 6. The add button
 
 **`+ Add <thing>`, always.** `Add Office`, `Add Role`, `Add Legal Entity`, `Add Policy`,
@@ -162,14 +173,13 @@ dialog's "Done" that only closes it — neither starts adding nor finishes a pie
 
 ## 7. Which actions confirm
 
-**These five always open a modal**, on every screen, without exception:
+**These four always open a modal**, on every screen, without exception:
 
 | | |
 |---|---|
 | **Archive** | reversible, but it removes the record from where people expect it |
 | **Delete** | |
-| **Unassign** | |
-| **Remove** | |
+| **Remove** | also taking a person off a team, an office or a job |
 | **Duplicate** | it creates something, and a copy made by accident is found much later |
 
 Everything else fires immediately: Activate, Unarchive, Rename (its own dialog is the edit form, not
@@ -210,6 +220,8 @@ the same rather than drawing its own.
   (`submitFormIn` for a `<form>`, or the form's submit function): the question closes, the form closes on success, and
   an invalid field or a refusal shows in the form where it always does — behind the question nobody would see it. So
   Save is never disabled for an invalid form; it takes the person to the field.
+- **A menu item is never disabled.** One that cannot be done now opens a window with one button: why it cannot, what to do
+  first, and the way there (`FormInUseDialog`).
 - **A page that leaves by a link** passes a save that answers whether it went through: the question stays open with
   Save busy, leaves on `true`, and goes back to the page on `false` (or a throw). The report editor's save is the one
   exception that keeps the question open on failure: its failure is a toast with Try again, which shows over it.
@@ -231,8 +243,8 @@ From the designers' home round.
 - **One primary per card at most.** Approve keeps its nod ring (`variant="approve"`).
 - **Undo in a toast instead of a confirm for an answer or a draft change that can be taken back** — approving,
   ticking a task done, adding, removing or resizing a widget while editing a page, Reset to default — the toast lasts
-  as long as the Undo works. **Confirm only to drop unsaved work.** This does not touch § 7: Archive, Delete, Unassign,
-  Remove and Duplicate **of a record** still confirm — a widget taken off a page being edited is not a record.
+  as long as the Undo works. **Confirm only to drop unsaved work.** This does not touch § 7: Archive, Delete, Remove
+  and Duplicate **of a record** still confirm — a widget taken off a page being edited is not a record.
 - **Two kinds of Undo, and no third** (DECISIONS.md § "Undo", U-1 – U-6):
   - **a reversal** — an act with an inverse that tells nobody (archive, turn on/off, trash, save, pin, delete a
     notification) is sent at once, and Undo calls the inverse;

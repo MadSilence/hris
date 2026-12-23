@@ -59,7 +59,7 @@ describe("attendance actions", () => {
       mondayHours: 8, tuesdayHours: 8, wednesdayHours: 8, thursdayHours: 8, fridayHours: 8,
       saturdayHours: 0, sundayHours: 0,
     };
-    jest.mocked(hrisApiAttendanceService.addWorkSchedule).mockResolvedValue({ id: "s-1", userId: "u-1", ...body });
+    jest.mocked(hrisApiAttendanceService.addWorkSchedule).mockResolvedValue({ id: "s-1", userId: "u-1", upcoming: false, ...body });
 
     const result = await addWorkScheduleAction({ userId: "u-1", body });
 

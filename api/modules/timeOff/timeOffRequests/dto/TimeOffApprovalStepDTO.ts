@@ -1,8 +1,8 @@
-/** How somebody came to sign a step: as its approver, as their delegate, or as the policy's fallback. */
+/** How somebody came to sign a step: as its approver, as their delegate, or as an administrator. */
 export type TimeOffApprovalVia = "DIRECT" | "DELEGATE" | "FALLBACK" | "OVERRIDE";
 
 /** Why a step was put to whom it was put to. */
-export type TimeOffStepAskedReason = "RESOLVED" | "FALLBACK" | "REASSIGNED" | "ESCALATED";
+export type TimeOffStepAskedReason = "RESOLVED" | "FALLBACK" | "REASSIGNED";
 
 /**
  * One step of a request's chain, as the decision page tells it: "Asked: Anna · Answered by Maria on
@@ -10,9 +10,11 @@ export type TimeOffStepAskedReason = "RESOLVED" | "FALLBACK" | "REASSIGNED" | "E
  */
 export interface TimeOffApprovalStepDTO {
   approvalOrder: number;
-  approverType: "MANAGER" | "MANAGERS_MANAGER" | "DEPARTMENT_LEAD" | "SPECIFIC_USER";
+  approverType: "MANAGER" | "MANAGERS_MANAGER" | "DEPARTMENT_LEAD" | "TEAM_LEAD" | "SPECIFIC_USER";
   askedUserId: string | null;
   askedUserName: string | null;
+  /** The other team leads the step was put to with them: any one of them answers. */
+  alsoAsked?: { userId: string; name: string | null }[];
   askedRoleName: string | null;
   askedReason: TimeOffStepAskedReason;
   reassignedToUserId: string | null;

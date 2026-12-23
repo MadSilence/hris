@@ -25,12 +25,6 @@ export const ACCENT_GRID: readonly AccentPreset[] = [
   "wine", "cherry", "tangerine", "sunflower", "basil", "indigo", "ocean", "mulberry", "black",
 ];
 
-/**
- * The presets `styles/noddo/tokens.css` has a `[data-accent]` block for. The others get their inputs derived here,
- * like a custom colour, beside their `data-accent` — `accent.test.ts` fails the day the package's list changes.
- */
-export const PACKAGE_PRESETS: ReadonlySet<AccentPreset> = new Set<AccentPreset>(["wine", "graphite"]);
-
 export const DEFAULT_ACCENT: AccentPreset = "wine";
 
 /** The name shown for each preset — a `common` catalogue key, translated where it renders. */
@@ -297,9 +291,8 @@ export type AccentAttributes = {
 };
 
 /**
- * The attributes that put an accent on an element: `data-accent` for a preset (with the derived custom properties
- * when the package has no block for it), the derived custom properties for a custom colour, and the tone. The element
- * must also carry `data-theme` (tokens.css re-declares the accent roles on every element with either attribute, so an
+ * The attributes that put an accent on an element: `data-accent` for a preset, the derived custom properties for a
+ * custom colour, and the tone. The element must also carry `data-theme` (tokens.css re-declares the accent roles on every element with either attribute, so an
  * island inside the page works too).
  */
 export const accentAttributes = (stored: string | null | undefined): AccentAttributes => {
@@ -309,9 +302,7 @@ export const accentAttributes = (stored: string | null | undefined): AccentAttri
   const withCharts = (properties: Record<string, string>): Pick<AccentAttributes, "style"> =>
     Object.keys(properties).length + Object.keys(charts).length === 0 ? {} : { style: { ...properties, ...charts } };
   if (accent.kind === "preset") {
-    return PACKAGE_PRESETS.has(accent.preset)
-      ? { "data-accent": accent.preset, ...tone, ...withCharts({}) }
-      : { "data-accent": accent.preset, ...tone, ...withCharts(deriveAccentInputs(ACCENT_PRESETS[accent.preset]).properties) };
+    return { "data-accent": accent.preset, ...tone, ...withCharts({}) };
   }
   return { ...tone, ...withCharts(deriveAccentInputs(accent.hex).properties) };
 };

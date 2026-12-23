@@ -58,7 +58,7 @@ describe("FormCard", () => {
     expect(screen.getByText(/questions? · Not sent yet/)).toBeInTheDocument();
   });
 
-  it("shows Archive and Delete of a copy in use disabled, and says why", async () => {
+  it("offers Archive and Delete of a copy in use, so pressing them can say why it stays", async () => {
     const user = userEvent.setup();
     const onArchive = jest.fn();
     const onDelete = jest.fn();
@@ -75,13 +75,10 @@ describe("FormCard", () => {
     await user.click(screen.getByRole("button", { name: "Actions for Welcome (copy)" }));
     const archive = await screen.findByRole("menuitem", { name: "Archive" });
     const remove = screen.getByRole("menuitem", { name: "Delete" });
-    expect(archive).toHaveAttribute("data-disabled");
-    expect(remove).toHaveAttribute("data-disabled");
-    expect(archive).toHaveAccessibleDescription(
-      "Used by New joiner, so it cannot be archived or deleted",
-    );
+    expect(archive).not.toHaveAttribute("data-disabled");
+    expect(remove).not.toHaveAttribute("data-disabled");
     await user.click(archive);
-    expect(onArchive).not.toHaveBeenCalled();
+    expect(onArchive).toHaveBeenCalled();
     expect(onDelete).not.toHaveBeenCalled();
   });
 

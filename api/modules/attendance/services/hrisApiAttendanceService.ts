@@ -132,6 +132,14 @@ export class HrisApiAttendanceService {
   public async addWorkSchedule(userId: string, body: WorkScheduleWriteRequest): Promise<WorkSchedule> {
     return hrisApiAttendanceClient.addWorkSchedule(userId, body);
   }
+
+  public async changeWorkSchedule(userId: string, scheduleId: string, body: WorkScheduleWriteRequest): Promise<WorkSchedule> {
+    return hrisApiAttendanceClient.changeWorkSchedule(userId, scheduleId, body);
+  }
+
+  public async cancelWorkSchedule(userId: string, scheduleId: string): Promise<void> {
+    await hrisApiAttendanceClient.cancelWorkSchedule(userId, scheduleId);
+  }
 }
 
 export const hrisApiAttendanceService = new HrisApiAttendanceService();

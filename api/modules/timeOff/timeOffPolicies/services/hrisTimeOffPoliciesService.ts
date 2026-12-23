@@ -4,7 +4,6 @@ import type {
   TimeOffGrantChoice,
   TimeOffPolicyArchiveImpactDTO,
   TimeOffPolicyChangeImpactDTO,
-  TimeOffPolicyEditImpactDTO,
   TimeOffPolicyHistoryEntryDTO,
   TimeOffPolicyLastChangeDTO,
   TimeOffPolicyPart,
@@ -54,10 +53,6 @@ export class HrisTimeOffPoliciesService {
     return hrisApiTimeOffPoliciesClient.exportPolicies(format);
   }
 
-  public async editImpact(id: string): Promise<TimeOffPolicyEditImpactDTO> {
-    return hrisApiTimeOffPoliciesClient.editImpact(id);
-  }
-
   public async history(id: string): Promise<TimeOffPolicyHistoryEntryDTO[]> {
     return hrisApiTimeOffPoliciesClient.history(id);
   }
@@ -92,6 +87,10 @@ export class HrisTimeOffPoliciesService {
 
   public async activate(id: string, resume?: TimeOffGrantChoice): Promise<UpdateResponse> {
     return hrisApiTimeOffPoliciesClient.activate(id, resume);
+  }
+
+  public async turnOff(id: string): Promise<UpdateResponse> {
+    return hrisApiTimeOffPoliciesClient.turnOff(id);
   }
 
   public async unarchive(id: string): Promise<UpdateResponse> {

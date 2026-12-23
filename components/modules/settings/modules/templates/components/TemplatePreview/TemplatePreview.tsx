@@ -150,7 +150,7 @@ export const TemplatePreview: React.FC<{ templateKey: string }> = ({ templateKey
             <Button asChild variant="secondary">
               <Link href={BACK} className="no-underline">{tCommon("actions.cancel")}</Link>
             </Button>
-            {/* With nothing to create there is no Apply — it says so in its place, never a grey button (NEVER-DISABLED). */}
+            {/* With nothing to create there is no Apply — it says so in its place, never a grey button. */}
             {data.counts.create === 0 ? (
               <span className="text-body font-medium text-secondary">{t("templates.preview.nothingToCreate")}</span>
             ) : (

@@ -106,25 +106,6 @@ export const teamColumn: PeopleColumn = {
   },
 };
 
-export const calendarColumn: PeopleColumn = {
-  key: "calendar",
-  headerKey: "calendar",
-  include: "calendar",
-  render: (u) => {
-    const calendars = orgRefsOf(u, "calendar");
-    if (!calendars.length) return null;
-    return (
-      <div className="flex flex-wrap gap-1">
-        {calendars.map((c) => (
-          <Badge key={c.id} variant="neutral" className="font-normal">
-            {c.name}
-          </Badge>
-        ))}
-      </div>
-    );
-  },
-};
-
 export type PeoplePickerProps = {
   fields: FieldDTO[] | undefined;
   isLoadingFields?: boolean;

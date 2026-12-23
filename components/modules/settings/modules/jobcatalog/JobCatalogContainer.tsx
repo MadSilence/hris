@@ -7,17 +7,20 @@ import { useAccess } from "@/components/auth/useAccess";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { EmptyState } from "@/components/feedback/EmptyState";
+import { useRestoreAsking } from "@/components/modules/archive";
+import { ArchivedItems } from "@/components/modules/settings/shared/ArchivedItems";
 import { ExportDataModal, triggerExportDownload } from "@/components/modules/settings/shared/ExportDataModal";
 import { SettingsList, SettingsLoadError, SettingsPage, SettingsSheetSkeleton } from "@/components/modules/settings/shared/SettingsSheet";
-import { ArchivedToggle } from "@/components/ui/ArchivedToggle";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { showError } from "@/lib/errors/errorToast";
 import { canAccess } from "@/models/access";
+import type { JobFamily } from "@/models/job";
 import { AddFamilyRow } from "./AddFamilyRow";
 import { AddRoleRow } from "./AddRoleRow";
-import { archivedCount, familyRows, levelsInUse, type RoleRow } from "./catalogRows";
+import { archivedInCatalog, familyRows, JOB_CATALOG_HREF, levelsInUse, type RoleRow } from "./catalogRows";
+import { FamilyActions, RestoreFamily } from "./FamilyActions";
 import { FamilyRow } from "./FamilyRow";
-import { useJobFamilies, useJobLevelLadder, useOpenJobRoleLevel } from "./hooks/useJobCatalog";
+import { useJobFamilies, useJobLevelLadder, useOpenJobRoleLevel, useRestoreJobRole } from "./hooks/useJobCatalog";
 import { LevelsDialog } from "./LevelsDialog";
 import { MatrixRow } from "./MatrixRow";
 import { StartLevels } from "./StartLevels";
@@ -31,6 +34,7 @@ const freshLast = (roles: RoleRow[], fresh: readonly string[]): RoleRow[] => [
 /** Settings › Job catalog: families, their roles and the levels each is open at. */
 export default function JobCatalogContainer() {
   const t = useTranslations("structure.jobCatalog");
+  const tShared = useTranslations("structure.shared.archived");
   const { access } = useAccess();
   const may = (resource: "JOBS.FAMILY" | "JOBS.TITLE" | "JOBS.LEVEL", action: "VIEW" | "EDIT" | "MANAGE") =>
     canAccess({ access, resource, action });
@@ -44,7 +48,9 @@ export default function JobCatalogContainer() {
   const ladder = useJobLevelLadder(seesLevels);
   const openLevel = useOpenJobRoleLevel();
   const [query, setQuery] = React.useState("");
-  const [archived, setArchived] = React.useState(false);
+  const restoreRole = useRestoreJobRole();
+  const restoring = useRestoreAsking({ resource: "job-roles", restore: (id) => restoreRole.mutateAsync(id) });
+  const [restoringFamily, setRestoringFamily] = React.useState<JobFamily | null>(null);
   const [folded, setFolded] = React.useState<ReadonlySet<string>>(new Set());
   const [addingFamily, setAddingFamily] = React.useState(false);
   const [addingTo, setAddingTo] = React.useState<string | null>(null);
@@ -65,7 +71,6 @@ export default function JobCatalogContainer() {
 
   const startFamily = () => {
     setQuery("");
-    setArchived(false);
     setAddingTo(null);
     setFolded(new Set(all.map((family) => family.id)));
     setAddingFamily(true);
@@ -87,9 +92,10 @@ export default function JobCatalogContainer() {
   }
 
   const words = query.trim();
-  const rows = familyRows(all, archived, words);
+  const rows = familyRows(all, words);
   const live = all.filter((family) => !family.archived);
-  const nothingYet = live.length === 0 && !archived && !addingFamily;
+  const gone = archivedInCatalog(all);
+  const nothingYet = live.length === 0 && !addingFamily;
   const add = editsFamilies && <Button type="button" glyph="add" onClick={startFamily}>{t("page.addFamily")}</Button>;
   const toggle = (id: string) => {
     const next = new Set(folded);
@@ -119,7 +125,28 @@ export default function JobCatalogContainer() {
         onQuery={setQuery}
         tools={
           <>
-            <ArchivedToggle count={archivedCount(all)} showingArchived={archived} onChange={setArchived} />
+            <ArchivedItems
+              title={t("archived.title")}
+              busy={restoring.isPending || restoringFamily !== null}
+              items={gone.map(({ family, role, roles, ...stamp }) =>
+                role
+                  ? {
+                      ...stamp,
+                      ...role,
+                      about: family.name,
+                      href: opensRoles ? `${JOB_CATALOG_HREF}/${role.id}` : undefined,
+                      onUnarchive: editsRoles ? () => void restoring.start(role) : undefined,
+                    }
+                  : {
+                      ...stamp,
+                      id: family.id,
+                      name: family.name,
+                      about: t("archived.family", { count: roles }),
+                      onUnarchive: editsFamilies ? () => setRestoringFamily(family) : undefined,
+                      more: <FamilyActions family={family} />,
+                    },
+              )}
+            />
             {editsLevels && (
               <Button type="button" size="sm" variant="secondary" onClick={() => setEditingLevels(true)}>
                 <Icon icon={Layers01Icon} size="sm" className="text-tertiary" />
@@ -138,7 +165,7 @@ export default function JobCatalogContainer() {
         empty={
           nothingYet && (
             <div className="border-t border-divider py-12">
-              <EmptyState scene="team-and-org" title={t("list.emptyTitle")} description={t("list.emptyText")} action={add} />
+              <EmptyState scene="team-and-org" title={gone.length > 0 ? tShared("emptyTitle") : t("list.emptyTitle")} description={gone.length > 0 ? tShared("emptyText") : t("list.emptyText")} action={add} />
             </div>
           )
         }
@@ -164,14 +191,14 @@ export default function JobCatalogContainer() {
                   fresh={adding && fresh.includes(role.id)}
                   linked={opensRoles}
                   onOpenLevel={
-                    editsRoles && !archived
+                    editsRoles
                       ? (levelId) => openLevel.mutate({ id: role.id, levelId }, { onError: showError })
                       : undefined
                   }
                   busyLevel={openLevel.isPending && openLevel.variables.id === role.id ? openLevel.variables.levelId : null}
                 />
               ))}
-              {open && editsRoles && !archived && words === "" && (
+              {open && editsRoles && words === "" && (
                 <AddRoleRow
                   family={family}
                   levels={levels}
@@ -195,6 +222,8 @@ export default function JobCatalogContainer() {
         )}
       </SettingsList>
 
+      {restoring.dialog}
+      {restoringFamily && <RestoreFamily family={restoringFamily} onFinished={() => setRestoringFamily(null)} />}
       {editingLevels && <LevelsDialog levels={levels} onClose={() => setEditingLevels(false)} />}
       <ExportDataModal
         isOpen={exporting}

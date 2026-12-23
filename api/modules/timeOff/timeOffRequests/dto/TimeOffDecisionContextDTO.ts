@@ -21,7 +21,7 @@ export interface TimeOffDecisionContextDTO {
   answeringOnBehalfOfName: string | null;
   /** The reader may decide over the chain (Approve Anyway), and the request is pending. */
   canDecideAnyway: boolean;
-  /** The chain step by step. Empty for the requester, who is not shown who approves their leave. */
+  /** The chain step by step. */
   steps: TimeOffApprovalStepDTO[];
   /** The request's leave type ("Paid Vacation"), never the policy's name. */
   leaveTypeName?: string | null;

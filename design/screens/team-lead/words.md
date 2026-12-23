@@ -1,0 +1,144 @@
+# Words — Team lead — built-in role and the row on the profile
+
+Every string in the frames, as drawn (sidebar left out). Sample data is example only; product copy is in `spec.md` › Words.
+
+## M1-AlsoReportsTo
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Employment
+- Since 12 Jun 2023
+- Employee ID
+- EMP-0142
+- Job
+- Level
+- Senior
+- Department
+- Product
+- Design system
+- Team lead
+- Peter White
+- PW
+- Anna Smith
+- AS
+- Office
+- Vilnius
+- Legal entity
+- Acme UAB
+- Start date
+- 12 Jun 2023
+- (3y 5m)
+- Employment type
+- Full-time
+- Contract end
+- Add
+- Work schedule
+- Mon–Fri, 40 h a week
+- Status
+- Probation end
+- 12 Dec 2023
+- Probation status
+- Passed
+- Notice period
+- 30 days
+- Work email
+- kate.wilson@acme.com
+- Personal
+- First name
+- Kate
+- Last name
+- Wilson
+- Date of birth
+- 14 Mar 1994
+- Personal email
+- kate.w@gmail.com
+- Mobile phone
+- +370 612 34 567
+- Home address
+- Gedimino pr. 9, apt. 14 01103 Vilnius Lithuania
+- Nationality
+- Lithuania
+- Work permit / visa
+- Valid
+- Visa expiry date
+- 30 Sep 2027
+- Right to work document
+- residence-permit.pdf
+- 1.2 MB
+- T-shirt size
+- Dietary needs
+- Vegetarian
+- Hobbies
+- Climbing
+- Ceramics
+- Trail running
+- Emergency contacts
+- Payroll
+- Bank details
+- Qualifications
+- Account
+- Edit
+
+## M2-TeamLeadRole
+
+- Settings
+- Roles and access
+- Add role
+- Roles
+- 5
+- Compare
+- People
+- 72
+- Find a role
+- Role
+- Who has it
+- System owner
+- System
+- Everything, including billing and who owns the account
+- UT
+- PW
+- 2
+- Admin
+- Required
+- Runs the company in noddo: people, settings, processes
+- AN
+- EB
+- LN
+- +1
+- 4
+- Manager
+- From reporting lines
+- Sees and approves for their direct reports
+- EN
+- FB
+- HC
+- +3
+- 6
+- Team lead
+- From teams
+- Sees and approves for the people in the teams they lead
+- 3
+- Default user
+- Default
+- What everyone gets: their own profile, time off, documents
+- +57
+- 60

@@ -34,7 +34,7 @@ Architecture:
 - app/ → routes (Next.js App Router)
 - components/
   - desact/ → the kit: buttons, fields, overlays, `Icon`, `NodRing`, `InlineAlert`/`Banner`, `FieldError`
-  - ui/ → the app's shared pieces on top of it (`StatusBadge`, `TagChip`, `FilterChip`, `Stepper`, `Canvas` —
+  - ui/ → the app's shared pieces on top of it (`StatusBadge`, `TagChip`, `FilterChip`, `StepRing`, `Canvas` —
     the org-structure screens' `CanvasLoading` / `CanvasMessage`…)
   - brand/, illustrations/ → the noddo wordmark and the ring illustrations
   - modules/ → domain modules (settings, organization, etc.) ← **follow this for new features**

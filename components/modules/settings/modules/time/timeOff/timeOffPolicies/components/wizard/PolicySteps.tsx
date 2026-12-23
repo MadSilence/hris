@@ -23,19 +23,18 @@ import { FieldError } from "@/components/desact/field-error";
 import { Input } from "@/components/desact/input";
 import { Textarea } from "@/components/desact/textarea";
 import { Icon } from "@/components/desact/icon";
-import { allowsHalfDays } from "@/components/modules/timeOff/lib/dayParts";
-import { DatePicker } from "@/components/ui/DatePicker";
 import { PolicyColorPicker } from "@/components/ui/PolicyColorPicker";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { Label } from "@/components/desact/label";
-import { useDisplayLocale } from "@/lib/date";
+import { useDisplayLanguage, useDisplayLocale } from "@/lib/date";
+import { countryName } from "@/models/attribute/managedCatalogs";
 import { cn } from "@/lib/cn";
 import type { TagColor } from "@/lib/theme/tags";
 import { useDaysExample } from "./useDaysExample";
 import { comesBitByBit, type PolicyRuleId, type PolicyWizardValues } from "./policyWizardTypes";
 import {
-  CalendarTile, CarryPicture, Choice, DayPicture, Group, IconTile, NumberBox, Pair, PictureCards, Row, RuleChips, Words, YesNo,
+  CalendarTile, CarryPicture, Choice, DayPicture, Group, IconTile, MonthsPicture, NumberBox, Pair, PictureCards, Row, RuleChips, Words, YesNo,
 } from "./parts";
 
 export type StepProps = {
@@ -125,17 +124,6 @@ export const NameStep: FC<StepProps & {
           onChange={(v) => patch({ hiddenFromEmployees: v === "away" })}
         />
       </div>
-      {values.effectiveDate ? (
-        <div className="flex flex-col gap-2">
-          <span className="text-label text-primary">{t("name.effectiveDate")}</span>
-          <DatePicker
-            value={values.effectiveDate}
-            onChange={(effectiveDate) => patch({ effectiveDate })}
-            ariaLabel={t("name.effectiveDate")}
-            className="max-w-56"
-          />
-        </div>
-      ) : null}
     </div>
   );
 };
@@ -410,7 +398,64 @@ const Rules: FC<{
 
 const LEFT = 7;
 
-export const BalanceStep: FC<RuleProps> = ({ values, patch, onAddRule, onRemoveRule }) => {
+/** Months offered for a time of the company's own, where the law does not ask for more. */
+const USUAL_MONTHS = 6;
+
+const HolidayDaysStep: FC<StepProps> = ({ values, patch }) => {
+  const t = useT();
+  const language = useDisplayLanguage();
+  const law = values.takeLaterLaw;
+  const country = law ? countryName(law.countryCode, language) : "";
+  const own = Number(values.takeLaterMonths) || Math.max(USUAL_MONTHS, law?.months ?? 0);
+  return (
+    <div className="flex flex-col gap-5">
+      <PictureCards
+        label={t("balance.holidayQuestion")}
+        value={values.takeLaterTerm}
+        onChange={(takeLaterTerm) =>
+          patch({ takeLaterTerm, ...(takeLaterTerm === "OWN" && values.takeLaterMonths === "" ? { takeLaterMonths: String(own) } : {}) })}
+        options={[
+          ...(law ? [{
+            value: "LAW" as const,
+            title: t("balance.asLaw"),
+            text: t("balance.asLawText"),
+            caption: t("balance.asLawCaption", { country, count: law.months }),
+            picture: <MonthsPicture count={law.months} />,
+          }] : []),
+          {
+            value: "OWN" as const,
+            title: t("balance.ownTime"),
+            text: law ? t("balance.ownTimeText") : t("balance.ownTimeNoLaw"),
+            caption: t("balance.ownTimeCaption", { count: own }),
+            picture: <MonthsPicture count={own} />,
+          },
+          {
+            value: "NO_LIMIT" as const,
+            title: t("balance.endless"),
+            text: t("balance.endlessText"),
+            caption: t("balance.endlessCaption"),
+            picture: <MonthsPicture />,
+          },
+        ]}
+      />
+      {values.takeLaterTerm === "OWN" ? (
+        <Row
+          label={t("balance.useWithin")}
+          fit
+          hint={law ? t("balance.lawAsks", { country, count: law.months }) : t("balance.lawUnknown")}
+        >
+          <NumberBox label={t("balance.useWithin")} value={values.takeLaterMonths} onChange={(takeLaterMonths) => patch({ takeLaterMonths })} />
+          <Words>{t("balance.afterHoliday", { count: Number(values.takeLaterMonths) || 0 })}</Words>
+        </Row>
+      ) : null}
+    </div>
+  );
+};
+
+export const BalanceStep: FC<RuleProps> = (props) =>
+  props.values.forHolidays ? <HolidayDaysStep {...props} /> : <UsualBalanceStep {...props} />;
+
+const UsualBalanceStep: FC<RuleProps> = ({ values, patch, onAddRule, onRemoveRule }) => {
   const t = useT();
   const short = useMonths("short");
   const { unit, rules } = values;
@@ -552,7 +597,6 @@ export const BalanceStep: FC<RuleProps> = ({ values, patch, onAddRule, onRemoveR
 export const RequestsStep: FC<RuleProps> = ({ values, patch, onAddRule, onRemoveRule }) => {
   const t = useT();
   const { unit, rules } = values;
-  const halves = allowsHalfDays(values.reqMinRequestUnit);
   const always = values.reqCertificateRequirementType === TimeOffCertificateRequirementType.Always;
   const off = (rule: PolicyRuleId) => () => onRemoveRule(rule);
   const row: Partial<Record<PolicyRuleId, ReactNode>> = {
@@ -615,13 +659,6 @@ export const RequestsStep: FC<RuleProps> = ({ values, patch, onAddRule, onRemove
         )}
       </Row>
     ),
-    yearMost: (
-      <Row label={t("requests.yearMost")} wide onRemove={off("yearMost")}>
-        <Words>{t("upTo")}</Words>
-        <NumberBox label={t("requests.yearMost")} value={values.reqMaxRequestDaysPerYear} onChange={(v) => patch({ reqMaxRequestDaysPerYear: v })} />
-        <Words>{t("requests.aYear", { unit, amount: Number(values.reqMaxRequestDaysPerYear) || 0 })}</Words>
-      </Row>
-    ),
   };
   const offered: { id: PolicyRuleId; label: string }[] = [
     { id: "advance", label: t("requests.advance") },
@@ -630,31 +667,24 @@ export const RequestsStep: FC<RuleProps> = ({ values, patch, onAddRule, onRemove
     { id: "longest", label: t("requests.longest") },
     { id: "gap", label: t("requests.gap") },
     { id: "note", label: t("requests.note") },
-    // Shown on a policy that already has it; not one of the chips a new one is offered.
-    ...(rules.includes("yearMost") ? [{ id: "yearMost" as const, label: t("requests.yearMost") }] : []),
   ];
 
   return (
     <div className="flex flex-col gap-5">
       <PictureCards
         label={t("requests.question")}
-        value={halves ? "half" : "whole"}
-        onChange={(v) =>
-          patch({
-            reqMinRequestUnit: v === "whole"
-              ? TimeOffRequestUnit.FullDay
-              : unit === TimeOffPolicyUnit.Hours ? TimeOffRequestUnit.Hours : TimeOffRequestUnit.HalfDay,
-          })}
+        value={values.reqMinRequestUnit}
+        onChange={(reqMinRequestUnit) => patch({ reqMinRequestUnit })}
         options={[
-          { value: "whole", title: t("requests.whole"), text: t("requests.wholeText"), caption: t("requests.wholeCaption"), picture: <DayPicture /> },
-          { value: "half", title: t("requests.half"), text: t("requests.halfText"), caption: t("requests.halfCaption"), picture: <DayPicture half /> },
+          { value: TimeOffRequestUnit.FullDay, title: t("requests.whole"), text: t("requests.wholeText"), caption: t("requests.wholeCaption"), picture: <DayPicture /> },
+          { value: TimeOffRequestUnit.HalfDay, title: t("requests.half"), text: t("requests.halfText"), caption: t("requests.halfCaption"), picture: <DayPicture part="half" /> },
+          ...(unit === TimeOffPolicyUnit.Hours
+            ? [{ value: TimeOffRequestUnit.Hours, title: t("requests.hours"), text: t("requests.hoursText"), caption: t("requests.hoursCaption"), picture: <DayPicture part="hours" /> }]
+            : []),
         ]}
       />
       <Rules none={t("requests.noRules")} offered={offered} added={rules} onAdd={onAddRule}>
         {offered.filter((one) => rules.includes(one.id)).map((one) => <div key={one.id}>{row[one.id]}</div>)}
-        {rules.includes("advance") || rules.includes("past") ? (
-          <p className="text-hint text-tertiary">{t("requests.advanceOrPast")}</p>
-        ) : null}
       </Rules>
     </div>
   );

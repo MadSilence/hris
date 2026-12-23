@@ -17,6 +17,8 @@ export type ComboboxOption = {
   keywords?: string;
   /** Drawn before the label: a flag, an icon. */
   icon?: React.ReactNode;
+  /** Drawn in place of the label, in the list and in the closed field: the value's own status chip or tag. */
+  chip?: React.ReactNode;
   /** A quiet note after the label, for what the choice implies. */
   hint?: string;
   /** Drawn after the label and its hint — a "Custom" tag. */
@@ -31,6 +33,8 @@ export type ComboboxOption = {
   dividerBefore?: boolean;
   /** "Not set", "Same as the company": kept under a hairline at the bottom of the list whatever is typed. */
   special?: boolean;
+  /** One of too many to scroll through: listed only once something is typed, or while it is the chosen one. */
+  searchOnly?: boolean;
 };
 
 /** Lower case, accents off: "Zürich" is found by "zur". */
@@ -218,16 +222,27 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
   const single = !props.multiple ? (chosenOptions[0] ?? null) : null;
   const chips = props.multiple === true && props.chips === true && chosenOptions.length > 0;
   // Several picks in a closed field: the names that fit, then "+N"; open, the field is the search again.
-  const fitted = props.multiple === true && !chips && !open && displayLabel == null && chosenOptions.length > 0;
+  // A pick with a chip of its own is drawn the same way.
+  const fitted =
+    !chips && !open && displayLabel == null && chosenOptions.length > 0 && (props.multiple === true || Boolean(single?.chip));
   const unpick = (value: string) => {
     if (props.multiple) props.onChange(props.value.filter((v) => v !== value));
   };
 
   const searchedOutside = onQueryChange !== undefined;
   const covered = listState != null;
+  const chosenKey = chosen.join("\n");
   const visible = React.useMemo(
-    () => (covered ? [] : options.filter((o) => !o.special && (searchedOutside || matches(o, query)))),
-    [options, query, covered, searchedOutside],
+    () =>
+      covered
+        ? []
+        : options.filter(
+            (o) =>
+              !o.special &&
+              (!o.searchOnly || query.trim() !== "" || chosenKey.split("\n").includes(o.value)) &&
+              (searchedOutside || matches(o, query)),
+          ),
+    [options, query, covered, searchedOutside, chosenKey],
   );
   const specials = React.useMemo(() => options.filter((o) => o.special), [options]);
   const choosable = [...visible, ...specials].filter((o) => !o.disabled);
@@ -343,9 +358,11 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
         )}
       >
         {o.icon}
-        <span className="truncate">
-          <HighlightedLabel text={o.label} query={query} />
-        </span>
+        {o.chip ?? (
+          <span className="truncate">
+            <HighlightedLabel text={o.label} query={query} />
+          </span>
+        )}
         {o.hint && <span className="ml-2 shrink-0 text-hint text-tertiary">{o.hint}</span>}
         {o.trailing}
         <Icon
@@ -411,7 +428,13 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
                 )}
               </span>
             ))}
-          {fitted && <FittedNames labels={chosenOptions.map((o) => o.label)} className="flex-1 text-primary" />}
+          {fitted && (
+            <FittedNames
+              labels={chosenOptions.map((o) => o.label)}
+              chips={chosenOptions.some((o) => o.chip) ? chosenOptions.map((o) => o.chip ?? o.label) : undefined}
+              className="flex-1 text-primary"
+            />
+          )}
           <input
             ref={inputRef}
             id={id}

@@ -1,0 +1,121 @@
+# time-off-footers / TT-35g-BusyAddErrors
+
+Board title: TT-35g-BusyAddErrors
+
+Rendered at 1710×1112 (the board frame). x/y are page pixels from the top-left of the frame; the sidebar is left out. Colours are shown as rgb and the token they resolve to. Picture: `renders-2x/time-off-footers/TT-35g-BusyAddErrors@2x.png` and `screens/time-off-footers/images/TT-35g-BusyAddErrors.png`.
+
+| # | element | text | x,y | w×h | font | colour | background | border | radius | padding | gap | shadow |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `main.ip > nav.trl > a` | Settings | 288,28 | 51×18 | Inter 13px/18px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 2 | `nav.trl > span.sep > svg` (icon: ArrowRightIcon) |  | 345,30 | 14×14 |  | rgb(107, 107, 112) (--text-tertiary) stroke 2 |  |  |  |  |  |  |
+| 3 | `main.ip > nav.trl > b` | Time off | 365,28 | 52×18 | Inter 13px/18px 500 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 4 | `main.ip > div.ph1 > h1` | Time off | 899,66 | 152×48 | Inter Tight 40px/48px 600 ls -1px | rgb(110, 22, 48) (--accent) |  |  |  |  |  |  |
+| 5 | `div.ph1 > div.act > button.btn.pri` | Add a busy time | 1498,74 | 164×36 | Inter 14px/20px 500 | rgb(255, 255, 255) (--text-inverse) | rgb(110, 22, 48) (--accent) | 1px solid rgba(0, 0, 0, 0) | 8px | 0px 14px | 8px |  |
+| 6 | `div.act > button.btn.pri > svg` (icon: AddIcon) |  | 1513,83 | 18×18 |  | rgb(255, 255, 255) (--text-inverse) stroke 1.75 |  |  |  |  |  |  |
+| 7 | `main.ip > div > div.seg` |  | 876,128 | 198×38 |  |  | rgb(243, 243, 245) (--surface-mist) |  | 999px | 4px | 2px |  |
+| 8 | `div > div.seg > span` | Policies | 880,132 | 84×30 | Inter 13px/18px 500 | rgb(69, 69, 74) (--text-secondary) |  |  | 999px | 0px 18px |  |  |
+| 9 | `div > div.seg > span.on` | Busy times | 966,132 | 104×30 | Inter 13px/18px 500 | rgb(11, 11, 12) (--text-primary) | rgb(255, 255, 255) (--surface-page) |  | 999px | 0px 18px |  | rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.06) 0px 2px 6px 0px |
+| 10 | `main.ip > div.iw > div.ish.lsh` |  | 515,188 | 920×248 |  |  | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(234, 234, 236) (--border-divider) | 24px | 14px 24px 8px |  | rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px |
+| 11 | `div.ish.lsh > div > span` | When | 544,209 | 190×16 | Inter 12px/16px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 12 | `div.ish.lsh > div > span` | Away at once | 750,209 | 220×16 | Inter 12px/16px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 13 | `div.ish.lsh > div > span` | Name | 986,209 | 364×16 | Inter 12px/16px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 14 | `div.iw > div.ish.lsh > div` |  | 540,235 | 870×64 |  |  |  | T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0 |  | 10px 4px | 16px |  |
+| 15 | `div > div > b` | 28 – 31 Dec | 544,247 | 190×22 | Inter 15px/22px 600 | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
+| 16 | `div > div > span` | every year | 544,271 | 60×15 | Inter 12px/16px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 17 | `div > div > span` |  | 750,252 | 32×32 |  |  | color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) |  | 50% |  |  |  |
+| 18 | `div > span > svg` (icon: SquareLock02Icon) |  | 758,260 | 16×16 |  | rgb(110, 22, 48) (--accent) stroke 2 |  |  |  |  |  |  |
+| 19 | `div > div > b` | Nobody | 792,247 | 57×22 | Inter 15px/22px 600 | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
+| 20 | `div > div > span` | everyone | 792,271 | 53×15 | Inter 12px/16px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 21 | `div.ish.lsh > div > span` | Year-end close | 986,258 | 262×20 | Inter 14px/20px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 22 | `div.ish.lsh > div > span` | Stops requests | 1264,257 | 102×22 | Inter 12px/16px 500 | rgb(161, 34, 21) (--status-declined-text) | rgb(253, 237, 235) (--status-declined-bg) |  | 6px | 0px 8px |  |  |
+| 23 | `div > span > svg` (icon: ArrowRightIcon) |  | 1382,259 | 18×18 |  | rgb(107, 107, 112) (--text-tertiary) stroke 1.75 |  |  |  |  |  |  |
+| 24 | `div.iw > div.ish.lsh > div` |  | 540,299 | 870×64 |  |  |  | T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0 |  | 10px 4px | 16px |  |
+| 25 | `div > div > b` | Always | 544,311 | 190×22 | Inter 15px/22px 600 | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
+| 26 | `div > div > span` | all year | 544,335 | 41×15 | Inter 12px/16px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 27 | `div > div > span` |  | 750,316 | 32×32 |  |  | color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) |  | 50% |  |  |  |
+| 28 | `div > span > svg` (icon: UserGroupIcon) |  | 758,324 | 16×16 |  | rgb(110, 22, 48) (--accent) stroke 2 |  |  |  |  |  |  |
+| 29 | `div > div > b` | Up to 2 people | 792,311 | 105×22 | Inter 15px/22px 600 | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
+| 30 | `div > div > span` | in each team | 792,335 | 73×15 | Inter 12px/16px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 31 | `div.ish.lsh > div > span` | Enough people in every team | 986,322 | 311×20 | Inter 14px/20px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 32 | `div.ish.lsh > div > span` | Warns | 1313,321 | 53×22 | Inter 12px/16px 500 | rgb(122, 72, 0) (--status-pending-text) | rgb(255, 243, 223) (--status-pending-bg) |  | 6px | 0px 8px |  |  |
+| 33 | `div > span > svg` (icon: ArrowRightIcon) |  | 1382,323 | 18×18 |  | rgb(107, 107, 112) (--text-tertiary) stroke 1.75 |  |  |  |  |  |  |
+| 34 | `div.iw > div.ish.lsh > div` |  | 540,363 | 870×64 |  |  |  | T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0 |  | 10px 4px | 16px |  |
+| 35 | `div > div > b` | 1 – 31 Dec | 544,375 | 190×22 | Inter 15px/22px 600 | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
+| 36 | `div > div > span` | every year | 544,399 | 60×15 | Inter 12px/16px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 37 | `div > div > span` |  | 750,380 | 32×32 |  |  | color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) |  | 50% |  |  |  |
+| 38 | `div > span > svg` (icon: UserGroupIcon) |  | 758,388 | 16×16 |  | rgb(110, 22, 48) (--accent) stroke 2 |  |  |  |  |  |  |
+| 39 | `div > div > b` | Up to 20% | 792,375 | 77×22 | Inter 15px/22px 600 | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
+| 40 | `div > div > span` | in Support | 792,399 | 59×15 | Inter 12px/16px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 41 | `div.ish.lsh > div > span` | Support in December | 986,386 | 262×20 | Inter 14px/20px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 42 | `div.ish.lsh > div > span` | Stops requests | 1264,385 | 102×22 | Inter 12px/16px 500 | rgb(161, 34, 21) (--status-declined-text) | rgb(253, 237, 235) (--status-declined-bg) |  | 6px | 0px 8px |  |  |
+| 43 | `div > span > svg` (icon: ArrowRightIcon) |  | 1382,387 | 18×18 |  | rgb(107, 107, 112) (--text-tertiary) stroke 1.75 |  |  |  |  |  |  |
+| 44 | `main.ip > div.iw > p.hn` | Busy times work for every time off policy. Sick leave is never stopped. | 515,450 | 920×16 | Inter 12px/16px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 45 | `div.ov` |  | 0,0 | 1710×1112 |  |  | rgba(20, 10, 15, 0.32) |  |  |  |  |  |
+| 46 | `div.dlg` |  | 515,133 | 680×847 |  |  | rgb(255, 255, 255) (--surface-page) |  | 20px |  |  | rgba(11, 11, 12, 0.14) 0px 8px 32px 0px |
+| 47 | `div.dlg > div.dh > h2.sh2` | Add a busy time | 543,157 | 604×30 | Inter Tight 22px/30px 600 ls -0.22px | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
+| 48 | `div.dh > span.x > svg` (icon: CancelIcon) |  | 1147,159 | 20×20 |  | rgb(107, 107, 112) (--text-tertiary) stroke 1.75 |  |  |  |  |  |  |
+| 49 | `div > div > span` | Name | 543,203 | 624×18 | Inter 13px/18px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 50 | `div > div > div.fld.err` |  | 543,227 | 624×36 |  |  | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(196, 43, 28) (--danger) | 8px | 0px 12px | 8px |  |
+| 51 | `div > div.fld.err > span` | e.g. Year-end close | 556,235 | 129×20 | Inter 14px/20px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 52 | `div > div > span` | Add a name | 543,269 | 624×16 | Inter 12px/16px 400 | rgb(196, 43, 28) (--danger) |  |  |  |  | 6px |  |
+| 53 | `div > span > svg` (icon: AlertCircleIcon) |  | 543,270 | 14×14 |  | rgb(196, 43, 28) (--danger) stroke 1.75 |  |  |  |  |  |  |
+| 54 | `div > div > b` | How many can be away? | 543,307 | 624×24 | Inter Tight 16px/24px 600 | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
+| 55 | `div > div > div` |  | 543,343 | 306×96 |  |  |  | 1px solid rgb(110, 22, 48) (--accent) | 14px | 16px | 12px | color(srgb 0.965882 0.945176 0.951294) 0px 0px 0px 3px |
+| 56 | `div > div > span` |  | 560,360 | 36×36 |  |  | color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) |  | 50% |  |  |  |
+| 57 | `div > span > svg` (icon: SquareLock02Icon) |  | 569,369 | 18×18 |  | rgb(110, 22, 48) (--accent) stroke 1.75 |  |  |  |  |  |  |
+| 58 | `div > div > b` | Nobody | 608,360 | 224×22 | Inter 15px/22px 600 | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
+| 59 | `div > div > span` | Close these days. No one in it can be away. | 608,384 | 209×36 | Inter 13px/18px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 60 | `div > div > div` |  | 861,343 | 306×96 |  |  |  | 1px solid rgb(234, 234, 236) (--border-divider) | 14px | 16px | 12px |  |
+| 61 | `div > div > span` |  | 878,360 | 36×36 |  |  | color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) |  | 50% |  |  |  |
+| 62 | `div > span > svg` (icon: UserGroupIcon) |  | 887,369 | 18×18 |  | rgb(110, 22, 48) (--accent) stroke 1.75 |  |  |  |  |  |  |
+| 63 | `div > div > b` | Only a few | 926,360 | 218×22 | Inter 15px/22px 600 | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
+| 64 | `div > div > span` | Set how many can be away at once | 926,384 | 218×16 | Inter 13px/18px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 65 | `div > div > b` | Who and when | 543,461 | 624×24 | Inter Tight 16px/24px 600 | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
+| 66 | `div > div > span` | Who it’s for | 543,509 | 170×20 | Inter 14px/20px 500 | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
+| 67 | `div > div > div.seg` |  | 729,501 | 347×36 |  |  | rgb(243, 243, 245) (--surface-mist) |  | 999px | 3px | 2px |  |
+| 68 | `div > div.seg > span.on` | Everyone | 732,504 | 86×30 | Inter 13px/18px 500 | rgb(11, 11, 12) (--text-primary) | rgb(255, 255, 255) (--surface-page) |  | 999px | 0px 14px |  | rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.06) 0px 2px 6px 0px |
+| 69 | `div > div.seg > span` | Some teams | 820,504 | 105×30 | Inter 13px/18px 500 | rgb(69, 69, 74) (--text-secondary) |  |  | 999px | 0px 14px |  |  |
+| 70 | `div > div.seg > span` | Some departments | 927,504 | 146×30 | Inter 13px/18px 500 | rgb(69, 69, 74) (--text-secondary) |  |  | 999px | 0px 14px |  |  |
+| 71 | `div > div > span` | When | 543,572 | 170×20 | Inter 14px/20px 500 | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
+| 72 | `div > div > div.fld.err` |  | 729,553 | 260×36 |  |  | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(196, 43, 28) (--danger) | 8px | 0px 12px | 8px |  |
+| 73 | `div > div.fld.err > svg` (icon: Calendar03Icon) |  | 742,563 | 16×16 |  | rgb(11, 11, 12) (--text-primary) stroke 2 |  |  |  |  |  |  |
+| 74 | `div > div.fld.err > span.grow` | Pick the days | 766,561 | 210×20 | Inter 14px/20px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 75 | `div > div > span` | Every year | 1001,561 | 97×20 | Inter 14px/20px 400 | rgb(11, 11, 12) (--text-primary) |  |  |  |  | 8px |  |
+| 76 | `div > span > span.cbx.on` |  | 1001,562 | 18×18 |  |  | rgb(110, 22, 48) (--accent) | 1px solid rgb(110, 22, 48) (--accent) | 5px |  |  |  |
+| 77 | `span > span.cbx.on > svg` (icon: Tick02Icon) |  | 1003,564 | 14×14 |  | rgb(255, 255, 255) (--text-inverse) stroke 2 |  |  |  |  |  |  |
+| 78 | `div > div > span` | Pick the days | 729,595 | 438×16 | Inter 12px/16px 400 | rgb(196, 43, 28) (--danger) |  |  |  |  | 6px |  |
+| 79 | `div > span > svg` (icon: AlertCircleIcon) |  | 729,596 | 14×14 |  | rgb(196, 43, 28) (--danger) stroke 1.75 |  |  |  |  |  |  |
+| 80 | `div.db > div > div` |  | 543,633 | 624×263 |  |  |  | T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0 |  | 20px 0px 0px | 16px |  |
+| 81 | `div > div > b` | What happens | 543,654 | 624×24 | Inter Tight 16px/24px 600 | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
+| 82 | `div > div > span` | Time off it covers | 543,694 | 170×22 | Inter 14px/20px 500 | rgb(11, 11, 12) (--text-primary) |  |  |  | 2px 0px 0px |  |  |
+| 83 | `div > div > span` | Vacation | 729,694 | 83×20 | Inter 14px/20px 400 | rgb(11, 11, 12) (--text-primary) |  |  |  |  | 8px |  |
+| 84 | `div > span > span.cbx.on` |  | 729,695 | 18×18 |  |  | rgb(110, 22, 48) (--accent) | 1px solid rgb(110, 22, 48) (--accent) | 5px |  |  |  |
+| 85 | `span > span.cbx.on > svg` (icon: Tick02Icon) |  | 731,697 | 14×14 |  | rgb(255, 255, 255) (--text-inverse) stroke 2 |  |  |  |  |  |  |
+| 86 | `div > div > span` | Parental | 830,694 | 80×20 | Inter 14px/20px 400 | rgb(11, 11, 12) (--text-primary) |  |  |  |  | 8px |  |
+| 87 | `div > span > span.cbx.on` |  | 830,695 | 18×18 |  |  | rgb(110, 22, 48) (--accent) | 1px solid rgb(110, 22, 48) (--accent) | 5px |  |  |  |
+| 88 | `span > span.cbx.on > svg` (icon: Tick02Icon) |  | 832,697 | 14×14 |  | rgb(255, 255, 255) (--text-inverse) stroke 2 |  |  |  |  |  |  |
+| 89 | `div > div > span` | Unpaid | 929,694 | 73×20 | Inter 14px/20px 400 | rgb(11, 11, 12) (--text-primary) |  |  |  |  | 8px |  |
+| 90 | `div > span > span.cbx.on` |  | 929,695 | 18×18 |  |  | rgb(110, 22, 48) (--accent) | 1px solid rgb(110, 22, 48) (--accent) | 5px |  |  |  |
+| 91 | `span > span.cbx.on > svg` (icon: Tick02Icon) |  | 931,697 | 14×14 |  | rgb(255, 255, 255) (--text-inverse) stroke 2 |  |  |  |  |  |  |
+| 92 | `div > div > span` | Other | 1020,694 | 63×20 | Inter 14px/20px 400 | rgb(11, 11, 12) (--text-primary) |  |  |  |  | 8px |  |
+| 93 | `div > span > span.cbx.on` |  | 1020,695 | 18×18 |  |  | rgb(110, 22, 48) (--accent) | 1px solid rgb(110, 22, 48) (--accent) | 5px |  |  |  |
+| 94 | `span > span.cbx.on > svg` (icon: Tick02Icon) |  | 1022,697 | 14×14 |  | rgb(255, 255, 255) (--text-inverse) stroke 2 |  |  |  |  |  |  |
+| 95 | `div > div > span` | Sick | 1101,694 | 54×20 | Inter 14px/20px 400 | rgb(11, 11, 12) (--text-primary) |  |  |  |  | 8px |  |
+| 96 | `div > span > span.cbx` |  | 1101,695 | 18×18 |  |  | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(180, 180, 186) (--border-strong) | 5px |  |  |  |
+| 97 | `div > div > span.hn` | Sick leave is never stopped | 729,720 | 438×16 | Inter 12px/16px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 98 | `div > div > span` | If someone asks anyway | 543,752 | 170×22 | Inter 14px/20px 500 | rgb(11, 11, 12) (--text-primary) |  |  |  | 2px 0px 0px |  |  |
+| 99 | `div > span > span` |  | 729,753 | 18×18 |  |  | rgb(255, 255, 255) (--surface-page) | 5px solid rgb(110, 22, 48) (--accent) | 50% |  |  |  |
+| 100 | `div > div > b` | Stop the request | 757,752 | 181×20 | Inter 14px/20px 500 | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
+| 101 | `div > div > span` | They can’t ask for these days | 757,774 | 181×16 | Inter 13px/18px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 102 | `div > span > span` |  | 729,805 | 18×18 |  |  | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(180, 180, 186) (--border-strong) | 50% |  |  |  |
+| 103 | `div > div > b` | Warn, let them ask | 757,804 | 291×20 | Inter 14px/20px 500 | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
+| 104 | `div > div > span` | Whoever approves sees a warning and decides | 757,826 | 291×16 | Inter 13px/18px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 105 | `div > div > span` | Note for people | 543,868 | 170×20 | Inter 14px/20px 500 | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
+| 106 | `div > div > div.fld` |  | 729,860 | 438×36 |  |  | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(180, 180, 186) (--border-strong) | 8px | 0px 12px | 8px |  |
+| 107 | `div > div.fld > span` | e.g. It’s our year-end close. Pick days before or after it. | 742,868 | 363×20 | Inter 14px/20px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 108 | `div.dlg > div.df > button.btn.sec` | Cancel | 1025,920 | 76×36 | Inter 14px/20px 500 | rgb(11, 11, 12) (--text-primary) | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(218, 218, 223) (--border-field) | 8px | 0px 14px | 8px |  |
+| 109 | `div.dlg > div.df > button.btn.pri` | Add | 1110,920 | 57×36 | Inter 14px/20px 500 | rgb(255, 255, 255) (--text-inverse) | rgb(110, 22, 48) (--accent) | 1px solid rgba(0, 0, 0, 0) | 8px | 0px 14px | 8px |  |
+| 110 | `button.ap-ear` |  | 1680,516 | 30×80 |  |  | rgb(255, 255, 255) (--surface-page) | T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 1px solid rgb(234, 234, 236) (--border-divider) | 40px 0px 0px 40px |  |  | rgba(11, 11, 12, 0.06) -4px 0px 12px 0px |
+| 111 | `button.ap-ear > svg` (icon: custom) |  | 1687,547 | 18×18 |  | rgb(110, 22, 48) (--accent) stroke 1.75 |  |  |  |  |  |  |
+| 112 | `button.ap-sup` |  | 1642,1044 | 44×44 |  |  | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(234, 234, 236) (--border-divider) | 999px |  |  | rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px |
+| 113 | `button.ap-sup > svg` (icon: custom) |  | 1654,1056 | 20×20 |  | rgb(69, 69, 74) (--text-secondary) stroke 1.75 |  |  |  |  |  |  |

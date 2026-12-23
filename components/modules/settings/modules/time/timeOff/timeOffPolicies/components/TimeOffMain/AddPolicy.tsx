@@ -193,6 +193,7 @@ const Copied: FC<{ policyId: string; policies: TimeOffPolicy[]; onReady: (start:
         name: freeCopyName(tCopy("copyName", { name: values.name }), policies.map((one) => one.name)),
         // It belongs to the policy that was already turned on, not to a copy nobody has yet.
         grantingModeLocked: false,
+        forHolidays: false,
       },
       approval: approval.data.configured ? { ...how, rules: rules?.map((rule) => ({ ...rule, id: null })) } : NEW_POLICY_APPROVAL,
     };

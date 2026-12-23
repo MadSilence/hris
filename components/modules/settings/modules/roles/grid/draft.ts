@@ -39,6 +39,14 @@ const asCondition = (row: RolePermissionDTO): Held => {
   };
 };
 
+/**
+ * The Team lead role's team is the teams the person leads, not the ones they are only in: its Team column stands for
+ * the one, everybody else's for the other. Swapped both ways, so the scope the column does not show is kept.
+ */
+const TEAM_SWAP: Partial<Record<AccessScope, AccessScope>> = { MY_TEAM: "LED_TEAMS", LED_TEAMS: "MY_TEAM" };
+export const swapTeams = (permissions: readonly RolePermissionDTO[]): RolePermissionDTO[] =>
+  permissions.map((row) => ({ ...row, scopes: row.scopes.map((scope) => TEAM_SWAP[scope] ?? scope) }));
+
 export const draftOf = (permissions: readonly RolePermissionDTO[]): AccessDraft =>
   Object.fromEntries(permissions.map((row) => [keyOf([row.resourceCode, row.action]), asCondition(row)]));
 

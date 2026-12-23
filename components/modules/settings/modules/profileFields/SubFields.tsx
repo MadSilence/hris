@@ -105,6 +105,7 @@ export const SubFieldRows: React.FC<SubFieldsProps & { find?: string; canEdit: b
   error,
 }) => {
   const t = useTranslations("settings.profileFields");
+  const tCommon = useTranslations("common");
   const { typeName } = useFieldLook();
   const [open, setOpen] = React.useState<string | null>(null);
   const change = (key: string, part: Partial<DraftSubField>) =>
@@ -113,7 +114,8 @@ export const SubFieldRows: React.FC<SubFieldsProps & { find?: string; canEdit: b
     name: field.name,
     icon: TYPE_ICONS[field.type],
     text: typeName(field.type),
-    pills: field.options.filter((option) => option.value.trim()).map((option) => ({ label: option.value, color: null })),
+    pills: [...field.options.map((option) => option.value).filter((word) => word.trim()), ...(field.ownWords ? [tCommon("values.other")] : [])]
+      .map((label) => ({ label, color: null })),
     many: false,
     sensitive: false,
   });
@@ -142,6 +144,7 @@ export const SubFieldRows: React.FC<SubFieldsProps & { find?: string; canEdit: b
         {field.type === AttributeType.SELECT && (
           <OptionsEditor colors={false} invalid={Boolean(error)} options={field.options} onChange={(options) => change(field.key, { options })} />
         )}
+        {field.ownWords && <span className="text-label font-normal text-tertiary">{t("notes.ownWords")}</span>}
       </OpenCard>
     ) : (
       <FieldRow

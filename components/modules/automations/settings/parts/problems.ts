@@ -6,6 +6,8 @@ export type SettingsTranslator = ReturnType<typeof useTranslations<"automationsS
 /** The backend's error codes the windows word differently (hris-api `AutomationBusinessError`). */
 const UNKNOWN_PLACEHOLDER = "AU00005";
 const TARGET_GONE = "AU00006";
+/** Who it runs for, a step's "Only if" and a split's paths. */
+const CONDITION_FIELDS: readonly string[] = ["conditions", "condition", "paths"];
 const UNSUPPORTED_TARGET = "AU00015";
 
 /** The first problem about one field: a step's own (`title`), or the trigger's (`trigger.days`). */
@@ -79,6 +81,7 @@ export const problemText = (
   if (problem.code === TARGET_GONE) {
     if (problem.field === "formId") return t("problems.formGone");
     if (problem.field === "policyId") return t("problems.policyGone");
+    if (CONDITION_FIELDS.includes(problem.field ?? "")) return t("problems.conditionGone");
     return t("problems.removed");
   }
   if (problem.code === UNKNOWN_PLACEHOLDER) return t("problems.unknownField", { fields: problem.message });

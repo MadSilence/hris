@@ -24,9 +24,10 @@ jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/ho
 }));
 jest.mock("./useDaysExample", () => ({ useDaysExample: () => null }));
 jest.mock("./ProbationPeople", () => ({ ProbationPeople: () => null }));
-jest.mock("./PolicyChangeList", () => ({
-  ...jest.requireActual<object>("./PolicyChangeList"),
-  PolicyChangeList: () => null,
+jest.mock("../../hooks/useTimeOffPolicyChangeImpact", () => ({
+  useTimeOffPolicyChangeImpact: () => ({
+    data: { completed: [], people: 3, peopleOnPolicy: 0, shortPeriods: 0, notShown: 0 }, isLoading: false, error: null, refetch: jest.fn(),
+  }),
 }));
 
 const open = (props: Partial<ComponentProps<typeof PolicyWizardModal>> = {}) => {
@@ -141,6 +142,42 @@ describe("PolicyWizardModal — a new policy", () => {
   });
 });
 
+describe("PolicyWizardModal — the days for holidays", () => {
+  const lieu = {
+    ...values, name: "Days in lieu", forHolidays: true, takeLaterTerm: "LAW" as const, takeLaterLaw: { countryCode: "LU", months: 3, others: false },
+  };
+
+  it("asks only what can be set, and takes no less than the law gives", async () => {
+    const { onSave } = open({ startStep: "balance", initialValues: lieu });
+    expect(screen.getAllByRole("listitem").map((one) => one.textContent)).toEqual(["Name", "Balance", "Requests", "Changes"]);
+    expect(screen.getByRole("dialog", { name: "How long can people use each day?" })).toHaveTextContent("Luxembourg: 3 months");
+
+    fireEvent.click(screen.getByRole("radio", { name: "Your own time" }));
+    const months = screen.getByRole("textbox", { name: "Use each day within" });
+    expect(months).toHaveValue("6");
+    expect(screen.getByText("Luxembourg’s law asks for at least 3 months. A day not used in time is gone.")).toBeInTheDocument();
+    fireEvent.change(months, { target: { value: "2" } });
+    press("Save");
+    expect(await screen.findByText("Enter how many months people have, from 3 to 60.")).toBeInTheDocument();
+    expect(onSave).not.toHaveBeenCalled();
+
+    fireEvent.change(months, { target: { value: "9" } });
+    press("Save");
+    await waitFor(() => expect(onSave).toHaveBeenCalled());
+    expect(buildUpdatePolicyRequest(onSave.mock.calls[0][0])).toMatchObject({ takeLaterTerm: "OWN", takeLaterMonths: 9 });
+  });
+
+  it("does not offer the law where it names no time", () => {
+    open({ startStep: "balance", initialValues: { ...lieu, takeLaterTerm: "NO_LIMIT", takeLaterLaw: null } });
+    expect(screen.queryByRole("radio", { name: "As the law says" })).toBeNull();
+    expect(screen.getByRole("radio", { name: "No limit" })).toBeChecked();
+  });
+
+  it("sends no such time for any other policy", () => {
+    expect(buildUpdatePolicyRequest(values)).not.toHaveProperty("takeLaterTerm");
+  });
+});
+
 describe("PolicyWizardModal — closing", () => {
   it("asks before it drops what was changed, and goes at once when nothing was", () => {
     const first = open();
@@ -171,16 +208,17 @@ describe("PolicyWizardModal — a policy in use", () => {
     const { onSave } = open({ inUse: true });
     press("Save");
     expect(onSave).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("radio", { name: "On a later date" }));
+    expect(screen.getByRole("dialog", { name: /^Save changes to Annual Leave\?$/ })).toHaveTextContent("3 people have this policy. Time off already booked stays as it is.");
+    fireEvent.click(screen.getByRole("radio", { name: "On a date" }));
     press("Save changes");
-    expect(await screen.findByText("Pick the date the change takes effect.")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("radio", { name: "When I save it" }));
+    expect(await screen.findByText("Pick the date the new rules start.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "Today" }));
     press("Save changes");
     await waitFor(() => expect(onSave).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ startsOn: null })));
   });
 
   it("opens a planned change on its day and its choices", async () => {
-    const choices = { quotaChange: "PRORATED" as const, renewalChange: "PRORATED" as const, recountRequestIds: ["r1"], approveRequestIds: [] };
+    const choices = { quotaChange: "PRORATED" as const, renewalChange: "PRORATED" as const, approveRequestIds: ["r1"] };
     const { onSave } = open({ inUse: true, planned: { startsOn: "2099-01-01", choices } });
     press("Save");
     press("Save changes");

@@ -56,7 +56,7 @@ describe("EditorHeader", () => {
 
   it("offers Discard on an active one with changes kept, and says they are not live yet", () => {
     header("ACTIVE", false, { changed: true, notLive: true });
-    expect(buttonNames()).toEqual(["Test run", "Discard", "Save changes"]);
+    expect(buttonNames()).toEqual(["Test run", "Discard", "Save"]);
     expect(screen.getByTestId("save-state")).toHaveTextContent("Changes not live yet · Saved");
   });
 
@@ -104,7 +104,7 @@ describe("EditorHeader", () => {
     expect(screen.queryByRole("radio", { checked: true })).not.toBeInTheDocument();
   });
 
-  it("shows Turn on on a paused one, and Save changes only once something is kept to save", () => {
+  it("shows Turn on on a paused one, and Save only once something is kept to save", () => {
     header("PAUSED");
     expect(buttonNames()).toEqual(["Test run", "Turn on"]);
   });

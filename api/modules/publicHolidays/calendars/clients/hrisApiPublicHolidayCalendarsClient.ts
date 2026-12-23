@@ -26,6 +26,7 @@ export type UpdateHolidayCalendarRequest = {
   name?: string;
   icon?: HolidayCalendarIcon;
   weekendRule?: WeekendRule;
+  /** 0 for ever. */
   version: number;
 };
 export type CalendarPlace = { countryCode: string; regionCode?: string | null };
@@ -56,6 +57,8 @@ export class HrisApiPublicHolidayCalendarsClient {
   public removal = (id: string) => hrisApiClient.get<CalendarRemoval>(`${this.BASE_PATH}/${id}/removal`);
 
   public holders = (id: string) => hrisApiClient.get<CalendarHolders>(`${this.BASE_PATH}/${id}/people`);
+
+  public ofOffice = (officeId: string) => hrisApiClient.get<CalendarChoice>(`${this.BASE_PATH}/offices/${officeId}`);
 
   public way = () => hrisApiClient.get<HolidayWaySettings>(`${this.BASE_PATH}/way`);
 

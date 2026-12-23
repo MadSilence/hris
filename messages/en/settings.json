@@ -72,7 +72,7 @@
   },
   "roles": {
     "assigned": {
-      "emptyArchived": "Nobody holds this archived role."
+      "emptyArchived": "Nobody has this archived role."
     },
     "removeUser": {
       "title": "Remove user from role",
@@ -113,7 +113,6 @@
     },
     "upsert": {
       "renameTitle": "Edit role",
-      "renameDescription": "Update the role name and description to keep your access model organized.",
       "duplicateTitle": "Duplicate role",
       "duplicateDescription": "Create a new role based on this one. You can edit permissions later.",
       "duplicateSubmit": "Create duplicate"
@@ -128,24 +127,24 @@
       "generic": "Users assigned to this role may lose access to systems and workflows.",
       "holders": "{count, plural, one {<b>#</b> person holds this role.} other {<b>#</b> people hold this role.}}",
       "lastRole": "<b>{count}</b> of them would be left with the default role only.",
-      "archiveInstead": "To take the role out of use without losing its permissions, archive it instead — it can be unarchived, though the people who held it lose it either way.",
+      "lastRoleArchive": "<b>{count}</b> of them will have only what the default role gives.",
+      "archiveInstead": "To take the role out of use without losing its permissions, archive it instead — its people keep it without its rights and get them back when it is unarchived.",
       "holderNames": "{count, plural, one {Who: {names} and # more.} other {Who: {names} and # more.}}",
       "holderNamesAll": "Who: {names}.",
-      "leavePolicies": "{count, plural, one {Leave policy {names} asks this role when nobody in its chain can answer; Admin will be asked instead.} other {Leave policies {names} ask this role when nobody in their chain can answer; Admin will be asked instead.}}",
       "nobodyTold": "Nobody is notified; the change is kept in the activity log."
     },
     "table": {
-      "emptyTitle": "No roles yet",
-      "archivedDescription": "Archived roles will appear here.",
       "copyName": "{name} (copy)",
       "archiveTitle": "Archive {name}?",
-      "archiveHeld": "{count, plural, one {It will be taken from # person, and scheduled assignments of it are canceled. Unarchiving brings the role back, not its holders.} other {It will be taken from # people, and scheduled assignments of it are canceled. Unarchiving brings the role back, not its holders.}}",
-      "archiveNobody": "Nobody holds it. Scheduled assignments of it are canceled, and it can be unarchived later.",
+      "archiveHeld": "{count, plural, one {# person loses this role and what it lets them do.} other {# people lose this role and what it lets them do.}} You can bring it back from Archived.",
+      "archiveNobody": "It leaves lists and pickers. You can bring it back from Archived.",
       "rowActions": "Role actions",
       "unarchive": "Unarchive",
-      "archiveUnchecked": "Who loses this role could not be checked.",
+      "archiveUnchecked": "Who loses access could not be checked.",
       "restoreTitle": "Unarchive {name}?",
-      "restoreBody": "The role comes back with its permissions and nobody holding it."
+      "restoreHeld": "{count, plural, one {# person gets the access of this role back at once.} other {# people get the access of this role back at once.}}",
+      "restoreNobody": "The role comes back with its permissions. Nobody has it.",
+      "restoreUnknown": "Everybody who still has this role gets its access back at once. How many people that is could not be checked."
     }
   },
   "shared": {
@@ -179,34 +178,17 @@
       "assignPeople": "Assign people",
       "user": "User",
       "loadMore": "Load more",
-      "unassignTitle": "Unassign person",
+      "unassignTitle": "Remove person",
       "unassignBody": "{name} will no longer be assigned here. They keep their account and everything else.",
       "unassignBodyUnnamed": "This person will no longer be assigned here. They keep their account and everything else.",
-      "unassign": "Unassign",
-      "unassignNamed": "Unassign {name}"
+      "unassign": "Remove",
+      "unassignNamed": "Remove {name}"
     },
     "assignmentRules": {
       "checking": "Checking which assignment rules and flows this affects…",
       "unchecked": "Which assignment rules and flows this affects could not be checked.",
       "removed": "{count, plural, one {# assignment rule will be removed.} other {# assignment rules will be removed.}}",
-      "flowsPaused": "{count, plural, one {This flow acts on it and will be paused: {names}.} other {These flows act on it and will be paused: {names}.}}"
-    },
-    "detachedPeople": {
-      "unnamed": "Unnamed person",
-      "names": "{names}.",
-      "namesMore": "{names} and {count} more.",
-      "office": {
-        "checking": "Checking who is assigned to this office…",
-        "unchecked": "Who is assigned to this office could not be checked. Anyone assigned to it will lose it.",
-        "nobody": "Nobody is assigned to this office.",
-        "loses": "{count, plural, one {# person loses this office and will have none until somebody assigns another:} other {# people lose this office and will have none until somebody assigns another:}}"
-      },
-      "legalEntity": {
-        "checking": "Checking who is assigned to this legal entity…",
-        "unchecked": "Who is assigned to this legal entity could not be checked. Anyone assigned to it will lose it.",
-        "nobody": "Nobody is assigned to this legal entity.",
-        "loses": "{count, plural, one {# person loses this legal entity and will have none until somebody assigns another:} other {# people lose this legal entity and will have none until somebody assigns another:}}"
-      }
+      "flowsPaused": "{count, plural, one {This flow uses it and will be paused: {names}.} other {These flows use it and will be paused: {names}.}}"
     },
     "exportOrgTree": {
       "failed": "Export failed. Please try again.",
@@ -254,9 +236,9 @@
         }
       },
       "peopleNote": "People the archive removed are not put back; assign them again where they belong.",
-      "peopleKept": "People who hold these positions kept them while they were archived.",
+      "peopleKept": "People who hold these jobs kept them while they were archived.",
       "description": {
-        "positions": "Choose which archived positions come back with {name}.",
+        "positions": "Choose which archived jobs come back with {name}.",
         "subDepartments": "Choose which archived sub-departments come back with {name}.",
         "subTeams": "Choose which archived sub-teams come back with {name}."
       }
@@ -282,6 +264,7 @@
       "object": "Group of fields",
       "address": "Address",
       "money": "Money",
+      "document": "Document",
       "reference": "Reference"
     }
   },
@@ -852,6 +835,9 @@
       },
       "whatGoes": "Name, contacts, documents, pay, leave, notes",
       "keepOneMoreYear": "Keep one more year",
+      "keptUntil": "Kept until {date}",
+      "undoKeep": "Undo keeping the files of {name}",
+      "undoKeepFailed": "Could not undo. Try again.",
       "keepFailed": "Could not keep the files. Try again.",
       "confirmTitle": "Erase {n, plural, one {# person} other {# people}}?",
       "confirmButton": "Erase",
@@ -887,6 +873,8 @@
     "hidden": "Hidden",
     "hide": "Hide",
     "show": "Show",
+    "hideSection": "Hide section",
+    "hideSectionHint": "Built into noddo: it can be hidden, not deleted",
     "required": "Required",
     "moreSettings": "More settings",
     "sensitive": "Sensitive",
@@ -911,13 +899,13 @@
     "fieldNumber": "Field {number}",
     "removeNamed": "Remove {name}",
     "noColor": "No color",
+    "documentHint": "People attach any file from their Documents, or upload a new one",
     "groupTitle": "Fields in the group",
     "groupHint": "People can fill it in more than once on a profile",
     "copyOf": "{name} copy",
     "nameIn": "{name} ({section})",
     "nameNumbered": "{name} {number}",
     "numberIn": "{type} · {unit}",
-    "ownWords": "Own words",
     "notFound": "No field called “{word}”",
     "notFoundHint": "Try a different word, or add it from Templates.",
     "fixFirst": "{count, plural, one {# field needs a look} other {# fields need a look}}",
@@ -989,6 +977,7 @@
       "hidden": "Hidden: it isn’t on profiles or forms.",
       "hiddenProbation": "Hidden: it isn’t on profiles or forms, and probation reminders are off.",
       "contacts": "Emergency contact is a group of fields: people add as many contacts as they need.",
+      "ownWords": "“Other” always comes last: it opens a text field and keeps the person’s own words.",
       "contactField": "Built into noddo: it can be moved and made required, not renamed or deleted.",
       "publicProfile": "The public profile has its own layout, so it takes no new fields. Click Skills to edit the company’s list of skills.",
       "skills": "Built into noddo: the list of skills is yours to change.",
@@ -1124,9 +1113,9 @@
       "options": {
         "contractType": "Permanent | Fixed term | Freelance",
         "healthInsurance": "Public | Private | Through a partner",
-        "pensionPlan": "Basic | Extended | None",
-        "dietaryNeeds": "Vegetarian | Vegan | Halal | Kosher | Gluten free | Lactose free",
-        "languageLevel": "Basic | Conversational | Fluent | Native"
+        "pensionPlan": "Basic | Extra | None",
+        "dietaryNeeds": "Vegetarian | Vegan | Kosher | Halal | Gluten free | Lactose free",
+        "languageLevel": "Elementary proficiency | Limited working proficiency | Professional working proficiency | Full professional proficiency | Native or bilingual proficiency"
       },
       "units": {
         "days": "days"

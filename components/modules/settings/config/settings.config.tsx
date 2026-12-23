@@ -88,7 +88,7 @@ export const settingsGroups: SettingsMenuGroup[] = [
     icon: SecurityCheckIcon,
     items: [
       { labelKey: "settingsMenu.items.rolesAccess", href: "/settings/people/roles", resources: ["ROLES.ROLE"] },
-      { labelKey: "settingsMenu.items.loginSso", href: "/settings/tech/login-and-sso", finds: ["settingsMenu.finds.singleSignOn", "settingsMenu.finds.twoStep"], resources: ["SETTINGS.GENERAL"] },
+      { labelKey: "settingsMenu.items.loginSso", href: "/settings/tech/login-and-sso", finds: ["settingsMenu.finds.singleSignOn", "settingsMenu.finds.twoStep"], grants: [{ resource: "SETTINGS.IDENTITY", action: "MANAGE" }] },
       { labelKey: "settingsMenu.items.dataPrivacy", href: "/settings/people/data-privacy", resources: ["SETTINGS.GENERAL"] },
       { labelKey: "settingsMenu.items.logs", href: "/settings/admin/logs", resources: ["SETTINGS.AUDIT_LOG"] },
     ],

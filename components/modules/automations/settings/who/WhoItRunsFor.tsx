@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { FilterIcon, UserGroupIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { RadioGroup, RadioGroupItem } from "@/components/desact/radio-group";
+import { FieldError } from "@/components/desact/field-error";
 import { Skeleton } from "@/components/desact/skeleton";
 import { hasConditions, withoutConditions } from "@/models/segment/Segment";
 import type { WhoItRunsForProps } from "../../contracts";
@@ -12,15 +13,17 @@ import { ConditionBuilder, useConditionFields } from "../conditions/ConditionBui
 import { ConditionSummaryList } from "../conditions/ConditionSummary";
 import { MatchCount } from "../conditions/MatchCount";
 import { Hint } from "../parts/parts";
+import { errorFor } from "../parts/problems";
 
 /**
  * Who it runs for: Everyone, or only some people (the condition builder) with the last check's count.
  * "Only some people" with no condition yet is kept here, not in the segment (an empty segment is everyone), until the
  * first condition is complete.
  */
-export const WhoItRunsFor: React.FC<WhoItRunsForProps> = ({ conditions, readOnly, check, onChange }) => {
+export const WhoItRunsFor: React.FC<WhoItRunsForProps> = ({ conditions, readOnly, check, problems = [], onChange }) => {
   const t = useTranslations("automationsSettings");
   const some = hasConditions(conditions);
+  const error = errorFor(t, problems, "conditions");
   const [mode, setMode] = React.useState<"EVERYONE" | "SOME">(some ? "SOME" : "EVERYONE");
   const { catalog, dtos } = useConditionFields();
 
@@ -74,6 +77,7 @@ export const WhoItRunsFor: React.FC<WhoItRunsForProps> = ({ conditions, readOnly
           onChange={(segment) => onChange(segment ?? withoutConditions(conditions))}
         />
       )}
+      {mode === "SOME" && error && <FieldError className="mt-0">{error}</FieldError>}
       {countBlock}
       <Hint>{t("who.newJoin")}</Hint>
     </div>

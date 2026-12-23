@@ -152,7 +152,7 @@ export const operatorLabel = (t: AccessTranslator, op: AudienceOperator): string
 function isFilterableField(field: FieldDTO): boolean {
   if (isReferenceField(field)) return true;
   // A custom PERSON attribute has no people-picker of its own; the filter would need a raw UUID.
-  if (field.type === "PERSON") return false;
+  if (field.type === "PERSON" || field.type === "DOCUMENT") return false;
   if (field.isSystem) return true;
   // LONG_TEXT lives in multiline_value and OBJECT is a repeatable record set — neither is read by the
   // segment engine's attr filter, so they're not filterable.

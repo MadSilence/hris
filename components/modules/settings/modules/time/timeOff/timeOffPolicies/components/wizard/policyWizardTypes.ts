@@ -1,3 +1,4 @@
+import type { HolidayDayLaw, HolidayDayTerm } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import type { TimeOffGrantChoice } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffGrantChoice";
 import type { useTranslations } from "next-intl";
 import { POLICY_COLORS, toPolicyColor, type TagColor } from "@/lib/theme/tags";
@@ -57,7 +58,7 @@ export type WizardTenureRule = {
 /** An optional setting: a chip until it is added, a row of its own after. */
 export type PolicyRuleId =
   | "balanceLimit" | "belowZero"
-  | "advance" | "past" | "shortest" | "longest" | "gap" | "note" | "yearMost"
+  | "advance" | "past" | "shortest" | "longest" | "gap" | "note"
   | "longService" | "headsUp" | "paidFirst";
 
 export type PolicyWizardValues = {
@@ -74,7 +75,6 @@ export type PolicyWizardValues = {
   unit: TimeOffPolicyUnit;
   paid: boolean;
   hiddenFromEmployees: boolean;
-  effectiveDate: string;
 
   // Entitlement & renewal
   unlimitedQuota: boolean;
@@ -91,6 +91,13 @@ export type PolicyWizardValues = {
   longServiceEveryYears: string;
   longServiceDays: string;
   longServiceMaxDays: string;
+  /** The policy that holds the days given for holidays; its days come from the calendars. */
+  forHolidays: boolean;
+  /** How long such a day can be used. */
+  takeLaterTerm: HolidayDayTerm;
+  takeLaterMonths: string;
+  /** Not a setting: what the law asks for at least. */
+  takeLaterLaw: HolidayDayLaw | null;
   /** The granting mode is settled: people already hold balances granted by it. */
   grantingModeLocked: boolean;
 
@@ -114,7 +121,6 @@ export type PolicyWizardValues = {
   reqMinDurationPerRequest: string;
   reqMaxDurationPerRequest: string;
   reqMinGapBetweenRequests: string;
-  reqMaxRequestDaysPerYear: string;
   reqAllowPastRequests: boolean;
   reqPastLimitDays: string;
   reqNoticeRequiredEnabled: boolean;
@@ -159,7 +165,7 @@ export type PolicyWizardValues = {
 
 const IN_UNIT = [
   "yearlyQuota", "carryoverLimit", "negativeCarryoverLimit", "maxNegativeBalance", "reqMinDurationPerRequest",
-  "reqMaxDurationPerRequest", "reqMaxRequestDaysPerYear", "reqCertificateRequiredFromDuration", "accrualAmount", "accrualCap",
+  "reqMaxDurationPerRequest", "reqCertificateRequiredFromDuration", "accrualAmount", "accrualCap",
   "longServiceDays", "longServiceMaxDays",
 ] as const satisfies readonly (keyof PolicyWizardValues)[];
 
@@ -193,7 +199,6 @@ export const defaultPolicyWizardValues: PolicyWizardValues = {
   unit: TimeOffPolicyUnit.Days,
   paid: true,
   hiddenFromEmployees: false,
-  effectiveDate: "",
 
   unlimitedQuota: false,
   yearlyQuota: "",
@@ -208,6 +213,10 @@ export const defaultPolicyWizardValues: PolicyWizardValues = {
   longServiceEveryYears: "",
   longServiceDays: "",
   longServiceMaxDays: "",
+  forHolidays: false,
+  takeLaterTerm: "NO_LIMIT",
+  takeLaterMonths: "",
+  takeLaterLaw: null,
   grantingModeLocked: false,
 
   carryoverType: TimeOffPolicyCarryoverType.None,
@@ -227,7 +236,6 @@ export const defaultPolicyWizardValues: PolicyWizardValues = {
   reqMinDurationPerRequest: "",
   reqMaxDurationPerRequest: "",
   reqMinGapBetweenRequests: "",
-  reqMaxRequestDaysPerYear: "",
   reqAllowPastRequests: false,
   reqPastLimitDays: "",
   reqNoticeRequiredEnabled: true,
@@ -272,9 +280,13 @@ export type WizardStepId = "name" | "days" | "balance" | "requests" | "changes" 
 /** The steps a policy is set up in, in order; a policy being edited has them all but the last. */
 export const POLICY_STEPS = ["name", "days", "balance", "requests", "changes", "timeAtWork", "check"] as const satisfies readonly WizardStepId[];
 
+/** The steps a policy that exists is changed in. The calendars give the days of the policy for holidays. */
+export const editStepsOf = (v: Pick<PolicyWizardValues, "forHolidays">): readonly Exclude<WizardStepId, "check">[] =>
+  v.forHolidays ? ["name", "balance", "requests", "changes"] : ["name", "days", "balance", "requests", "changes", "timeAtWork"];
+
 /** The settings each step holds. */
 const STEP_KEYS: Record<Exclude<WizardStepId, "check">, readonly (keyof PolicyWizardValues)[]> = {
-  name: ["name", "description", "color", "hiddenFromEmployees", "effectiveDate"],
+  name: ["name", "description", "color", "hiddenFromEmployees"],
   days: [
     "unit", "paid", "paidFirstDays", "countingMode", "unlimitedQuota", "yearlyQuota", "headsUpAfterDays", "period",
     "entitlementGrantingMode", "renewalType", "renewalFixedDay", "renewalFixedMonth", "accrualFrequency", "accrualTiming",
@@ -282,10 +294,11 @@ const STEP_KEYS: Record<Exclude<WizardStepId, "check">, readonly (keyof PolicyWi
   balance: [
     "carryoverType", "carryoverLimit", "carryoverExpiryType", "carryoverExpiryValue", "carryoverExpiryUnit", "accrualCap",
     "allowNegativeCarryover", "negativeCarryoverLimit", "allowNegativeBalance", "maxNegativeBalance", "negativeBalanceCappedByQuota",
+    "takeLaterTerm", "takeLaterMonths",
   ],
   requests: [
     "reqMinRequestUnit", "reqMinDurationPerRequest", "reqMaxDurationPerRequest", "reqMinGapBetweenRequests",
-    "reqMaxRequestDaysPerYear", "reqAllowPastRequests", "reqPastLimitDays", "reqNoticeRequiredEnabled", "reqDefaultNoticeDays",
+    "reqAllowPastRequests", "reqPastLimitDays", "reqNoticeRequiredEnabled", "reqDefaultNoticeDays",
     "reqCertificateRequirementType", "reqCertificateRequiredFromDuration",
   ],
   changes: [
@@ -329,7 +342,6 @@ const RULE_VALUES: Record<PolicyRuleId, { on: Partial<PolicyWizardValues>; off: 
     on: { reqCertificateRequirementType: TimeOffCertificateRequirementType.FromDuration, reqCertificateRequiredFromDuration: "3" },
     off: { reqCertificateRequirementType: TimeOffCertificateRequirementType.None, reqCertificateRequiredFromDuration: "" },
   },
-  yearMost: { on: { reqMaxRequestDaysPerYear: "" }, off: { reqMaxRequestDaysPerYear: "" } },
   headsUp: { on: { headsUpAfterDays: "20" }, off: { headsUpAfterDays: "" } },
   paidFirst: { on: { paidFirstDays: "14" }, off: { paidFirstDays: "" } },
   longService: {
@@ -338,13 +350,8 @@ const RULE_VALUES: Record<PolicyRuleId, { on: Partial<PolicyWizardValues>; off: 
   },
 };
 
-/** The two the server refuses together: a past day never keeps the notice. */
-const EXCLUDES: Partial<Record<PolicyRuleId, PolicyRuleId>> = { advance: "past", past: "advance" };
-
 export function withRule(values: PolicyWizardValues, rule: PolicyRuleId): PolicyWizardValues {
-  const other = EXCLUDES[rule];
-  const base = other && values.rules.includes(other) ? withoutRule(values, other) : values;
-  return { ...base, ...RULE_VALUES[rule].on, rules: [...base.rules.filter((one) => one !== rule), rule] };
+  return { ...values, ...RULE_VALUES[rule].on, rules: [...values.rules.filter((one) => one !== rule), rule] };
 }
 
 export function withoutRule(values: PolicyWizardValues, rule: PolicyRuleId): PolicyWizardValues {
@@ -362,7 +369,6 @@ function rulesOf(v: Omit<PolicyWizardValues, "rules">): PolicyRuleId[] {
     ["longest", v.reqMaxDurationPerRequest !== ""],
     ["gap", v.reqMinGapBetweenRequests !== ""],
     ["note", v.reqCertificateRequirementType !== TimeOffCertificateRequirementType.None],
-    ["yearMost", v.reqMaxRequestDaysPerYear !== ""],
     ["headsUp", v.headsUpAfterDays !== ""],
     ["paidFirst", v.paidFirstDays !== ""],
     ["longService", v.longServiceEveryYears !== "" || v.tenureRules.length > 0],
@@ -378,8 +384,10 @@ const RULE_NUMBER: Partial<Record<PolicyRuleId, keyof PolicyWizardValues>> = {
   shortest: "reqMinDurationPerRequest",
   longest: "reqMaxDurationPerRequest",
   gap: "reqMinGapBetweenRequests",
-  yearMost: "reqMaxRequestDaysPerYear",
 };
+
+/** The longest time of its own a company can give for using a day. */
+const MOST_MONTHS_TO_USE = 60;
 
 const isAmount = (text: string, least = 0) => {
   const n = toNumber(text);
@@ -420,6 +428,12 @@ export function validatePolicyStep(
       return null;
     }
     case "balance": {
+      if (v.forHolidays) {
+        const least = v.takeLaterLaw?.months ?? 1;
+        const months = toNumber(v.takeLaterMonths);
+        const fits = months !== null && Number.isInteger(months) && months >= least && months <= MOST_MONTHS_TO_USE;
+        return v.takeLaterTerm === "OWN" && !fits ? t("policyWizard.validation.takeLater", { least, most: MOST_MONTHS_TO_USE }) : null;
+      }
       if (v.unlimitedQuota) return null;
       if (v.carryoverType === TimeOffPolicyCarryoverType.Limited && !isAmount(v.carryoverLimit)) {
         return t("policyWizard.validation.carryoverLimit");
@@ -435,7 +449,7 @@ export function validatePolicyStep(
       return null;
     }
     case "requests": {
-      if (ruleMissing("advance", "past", "shortest", "longest", "gap", "yearMost")) return t("policyWizard.validation.rule");
+      if (ruleMissing("advance", "past", "shortest", "longest", "gap")) return t("policyWizard.validation.rule");
       if (
         v.reqCertificateRequirementType === TimeOffCertificateRequirementType.FromDuration &&
         !isAmount(v.reqCertificateRequiredFromDuration)
@@ -503,8 +517,6 @@ export function buildCreatePolicyRequest(
     paid: v.paid,
     hiddenFromEmployees: v.hiddenFromEmployees,
 
-    effectiveDate: v.effectiveDate || null,
-
     countingMode: v.countingMode,
 
     entitlementGrantingMode: v.entitlementGrantingMode,
@@ -549,7 +561,6 @@ export function buildRequestRulesRequest(
     minDurationPerRequest: toNumber(v.reqMinDurationPerRequest),
     maxDurationPerRequest: toNumber(v.reqMaxDurationPerRequest),
     minGapBetweenRequests: toNumber(v.reqMinGapBetweenRequests),
-    maximumRequestDaysPerYear: toNumber(v.reqMaxRequestDaysPerYear),
     allowPastRequests: v.reqAllowPastRequests,
     pastLimitDays: v.reqAllowPastRequests ? toNumber(v.reqPastLimitDays) : null,
     noticeRequiredEnabled: v.reqNoticeRequiredEnabled,
@@ -627,8 +638,6 @@ export function buildUpdatePolicyRequest(v: PolicyWizardValues): UpdateTimeOffPo
     paid: v.paid,
     hiddenFromEmployees: v.hiddenFromEmployees,
 
-    effectiveDate: v.effectiveDate || null,
-
     countingMode: v.countingMode,
 
     entitlementGrantingMode: v.entitlementGrantingMode,
@@ -660,6 +669,10 @@ export function buildUpdatePolicyRequest(v: PolicyWizardValues): UpdateTimeOffPo
     paidFirstDays: v.paid ? toNumber(v.paidFirstDays) : null,
     headsUpAfterDays: v.unlimitedQuota ? toNumber(v.headsUpAfterDays) : null,
     ...longServiceSteps(v),
+    ...(v.forHolidays && {
+      takeLaterTerm: v.takeLaterTerm,
+      takeLaterMonths: v.takeLaterTerm === "OWN" ? toNumber(v.takeLaterMonths) : null,
+    }),
   };
 }
 
@@ -689,7 +702,6 @@ export function policyToWizardValues(
     unit: policy.unit,
     paid: policy.paid,
     hiddenFromEmployees: policy.hiddenFromEmployees,
-    effectiveDate: policy.effectiveDate ?? "",
 
     // Entitlement & renewal
     unlimitedQuota: policy.unlimitedQuota,
@@ -707,7 +719,12 @@ export function policyToWizardValues(
     longServiceEveryYears: numToStr(policy.longServiceEveryYears),
     longServiceDays: numToStr(policy.longServiceDays),
     longServiceMaxDays: numToStr(policy.longServiceMaxDays),
-    grantingModeLocked: policy.status === TimeOffPolicyStatus.Active || policy.restored === true,
+    forHolidays: policy.forHolidays ?? false,
+    // A law that names no time any more limits nothing.
+    takeLaterTerm: policy.takeLaterTerm === "LAW" && !policy.takeLaterLaw ? "NO_LIMIT" : policy.takeLaterTerm ?? "NO_LIMIT",
+    takeLaterMonths: numToStr(policy.takeLaterMonths),
+    takeLaterLaw: policy.takeLaterLaw ?? null,
+    grantingModeLocked: policy.status !== TimeOffPolicyStatus.Draft || policy.restored === true,
 
     // Carryover & balance
     carryoverType: policy.carryoverType,
@@ -729,7 +746,6 @@ export function policyToWizardValues(
     reqMinDurationPerRequest: numToStr(requestRules?.minDurationPerRequest),
     reqMaxDurationPerRequest: numToStr(requestRules?.maxDurationPerRequest),
     reqMinGapBetweenRequests: numToStr(requestRules?.minGapBetweenRequests),
-    reqMaxRequestDaysPerYear: numToStr(requestRules?.maximumRequestDaysPerYear),
     reqAllowPastRequests: requestRules?.allowPastRequests ?? d.reqAllowPastRequests,
     reqPastLimitDays: numToStr(requestRules?.pastLimitDays),
     reqNoticeRequiredEnabled: requestRules?.noticeRequiredEnabled ?? d.reqNoticeRequiredEnabled,
@@ -781,6 +797,7 @@ export function plannedChangeToWizardValues(
       ...change.policy,
       color: change.policy.color ?? policy.color,
       firstPeriodGrant: change.policy.firstPeriodGrant ?? policy.firstPeriodGrant,
+      ...(change.policy.takeLaterTerm ? {} : { takeLaterTerm: policy.takeLaterTerm, takeLaterMonths: policy.takeLaterMonths }),
     },
     { ...requestRules, ...change.requestRules },
     { ...editRules, ...change.editRules },
@@ -795,6 +812,5 @@ export const NEW_POLICY_APPROVAL: UpdateTimeOffPolicyApprovalSettingsRequest = {
   approvalRequired: true,
   approvalMode: "SEQUENTIAL",
   requiredApprovalsCount: null,
-  fallbackRoleId: null,
   approvers: [{ approverType: TimeOffPolicyApproverType.Manager, approverUserId: null, approvalOrder: 1 }],
 };

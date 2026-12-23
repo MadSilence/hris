@@ -9,7 +9,7 @@ export class TeamMapper {
       description: dto.about,
       leadId: dto.leadUserId,
       memberCount: dto.membersCount,
-      archivedAt: null,
+      archivedAt: dto.archivedAt ?? null,
       lead: dto.lead ?? null,
     };
   }

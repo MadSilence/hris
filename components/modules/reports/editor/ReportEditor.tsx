@@ -496,7 +496,7 @@ const EditorBody: React.FC<{
             {/* The card hugs the report; the grey stage shows under a short one. */}
             <div className="scroll-thumb ml-5 min-w-0 flex-1 overflow-y-auto pb-1">
               <div className="flex flex-col rounded-card bg-card p-6 shadow-report">
-                <ReportSentence settings={settings} words={words} today={today} />
+                <ReportSentence settings={settings} base={base} words={words} today={today} />
                 <hr className="my-4 border-divider" />
                 {cannot ? (
                   <EmptyState

@@ -10,6 +10,7 @@ export interface Department {
   leadId: string | null;
   memberCount: number;
   archivedAt: string | null;
+  archivedByName?: string | null;
   /** The row version the edit dialog sends back, so a save over someone else's change is refused. */
   version?: number;
 }

@@ -45,7 +45,6 @@ export const TEMPLATE_KEYS = [
   "birthday",
   "document-expiry",
   "long-leave",
-  "calendar-by-office",
   "termination-hr",
   "last-day-equipment",
 ] as const;

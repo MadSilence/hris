@@ -6,8 +6,13 @@ import { levelsIn, MUTE_KINDS, type Column, type GridRow, type LevelId, type Pla
 
 const bold = (chunks: React.ReactNode) => <b className="font-semibold text-primary">{chunks}</b>;
 
+/** Whether the Team column stands for the teams the person leads: on the Team lead role. */
+export const LedTeams = React.createContext(false);
+
 /** The grid said in words: a box, a level, a change. */
-export const useGridWords = () => {
+export const useGridWords = (led?: boolean) => {
+  const inLed = React.useContext(LedTeams);
+  const ledTeams = led ?? inLed;
   const t = useTranslations("roles");
   return React.useMemo(() => {
     const level = (id: LevelId) => t(`levels.${id}`);
@@ -16,7 +21,7 @@ export const useGridWords = () => {
     const about = (row: RowId): string | undefined => (t.has(`rows.${row}.about` as never) ? t(`rows.${row}.about` as never) : undefined);
     const hint = (row: RowId, id: LevelId): string => t(`rows.${row}.levels.${id}.hint` as never);
     const change = (one: AccessChange): React.ReactNode => {
-      const who = (id: Who) => t(`review.who.${id}`);
+      const who = (id: Who) => t(`review.who.${id === "team" && ledTeams ? "ledTeams" : id}`);
       switch (one.kind) {
         case "level": {
           const key = `rows.${one.row}.levels.${one.level}.${one.gain ? "gain" : "loss"}${one.own ? "Own" : ""}`;
@@ -41,7 +46,8 @@ export const useGridWords = () => {
       about,
       hint,
       change,
-      whose: (column: Column) => t(`columns.${column}`),
+      whose: (column: Column) => t(`columns.${column === "team" && ledTeams ? "ledTeams" : column}`),
+      shortWhose: (column: Column) => t(`short.${column === "team" && ledTeams ? "ledTeams" : column}`),
       /** What a box says; nothing for no access. */
       box: (row: GridRow, column: PlainColumn, box: Box): string | undefined => {
         if (box.level === 0) return box.blocks ? t("grid.onlyBlocks") : undefined;
@@ -60,5 +66,5 @@ export const useGridWords = () => {
           .map((name, at) => (at === 0 ? name : name.toLocaleLowerCase()))
           .join(", "),
     };
-  }, [t]);
+  }, [t, ledTeams]);
 };

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { PermissionGate } from "@/components/auth/PermissionGate";
 import { Button } from "@/components/desact/button";
 import { FormError } from "@/components/feedback/FormError";
 import { messageForError } from "@/lib/errors/errorMessages";
@@ -71,9 +72,11 @@ export const ReportStep: React.FC<Props> = ({ anImport, onStartAnother }) => {
               <Link href="/organization/people">{t("report.openPeople")}</Link>
             </Button>
           )}
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/settings/admin/logs">{t("report.seeLogs")}</Link>
-          </Button>
+          <PermissionGate resource="SETTINGS.AUDIT_LOG" action="VIEW">
+            <Button asChild variant="ghost" size="sm">
+              <Link href="/settings/admin/logs">{t("report.seeLogs")}</Link>
+            </Button>
+          </PermissionGate>
         </div>
       </div>
 

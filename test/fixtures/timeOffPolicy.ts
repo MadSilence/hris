@@ -32,7 +32,6 @@ export const timeOffPolicyCreateRequest = (
   paid: true,
   hiddenFromEmployees: false,
 
-  effectiveDate: null,
 
   countingMode: TimeOffPolicyCountingMode.WorkingDays,
 

@@ -8,8 +8,6 @@ import { Input } from "@/components/desact/input";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { ArchiveLegalEntityModal } from "@/components/modules/settings/modules/legalEntity/components/modals/ArchiveLegalEntityModal";
-import { DeleteLegalEntityModal } from "@/components/modules/settings/modules/legalEntity/components/modals/DeleteLegalEntityModal";
 import { RegistrationFields } from "@/components/modules/settings/modules/legalEntity/components/RegistrationFields";
 import {
   useArchiveLegalEntityAction,
@@ -25,9 +23,7 @@ import {
   PlacePage,
   PLACES,
   usePlaceDraft,
-  type PlaceDialogProps,
 } from "@/components/modules/settings/modules/places";
-import { useDetachedPeopleImpact } from "@/components/modules/settings/shared/DetachedPeopleNotice";
 import {
   SettingsField,
   SettingsLoadError,
@@ -143,8 +139,6 @@ const LegalEntityDetails: React.FC<{ entity: LegalEntity }> = ({ entity }) => {
         archive={archive}
         restore={restore}
         remove={remove}
-        archiveDialog={(props) => <ArchiveLegalEntityModal {...props} entity={entity} />}
-        deleteDialog={(props) => <DeleteLegalEntity {...props} entity={entity} />}
       >
         <SettingsSheet>
           <SettingsSection icon={BankIcon} title={tPlaces("general")}>
@@ -243,18 +237,5 @@ const LegalEntityDetails: React.FC<{ entity: LegalEntity }> = ({ entity }) => {
         changedName={entity.name}
       />
     </>
-  );
-};
-
-const DeleteLegalEntity: React.FC<PlaceDialogProps & { entity: LegalEntity }> = ({ entity, ...props }) => {
-  const impact = useDetachedPeopleImpact("legal-entities", entity.id, props.isOpen);
-  return (
-    <DeleteLegalEntityModal
-      {...props}
-      entity={entity}
-      impact={impact.data}
-      impactLoading={impact.isLoading}
-      impactError={impact.isError}
-    />
   );
 };

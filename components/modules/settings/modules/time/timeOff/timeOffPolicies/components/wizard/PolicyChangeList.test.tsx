@@ -1,43 +1,27 @@
 import { useState } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
-import type { SaveTimeOffPolicyRequest, TimeOffPolicyChangeImpactDTO } from "@/api/modules/timeOff/timeOffPolicies/dto";
+import type { TimeOffPolicyChangeImpactDTO, UpdateTimeOffPolicyRequest } from "@/api/modules/timeOff/timeOffPolicies/dto";
+import { TimeOffPolicyPeriod } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffPolicyUnit";
-import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffRequestStatus";
 import { partialMock } from "@/test/types";
-import { NO_CHOICES, PolicyChangeList, type PolicyChangeChoices } from "./PolicyChangeList";
+import { NO_CHOICES, PolicyChangeList, type PolicyChangeChoices, type YearlyDays } from "./PolicyChangeList";
 
-let mockAnswer: { data?: TimeOffPolicyChangeImpactDTO; isLoading: boolean; error: unknown; refetch: () => void };
-jest.mock(
-  "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicyChangeImpact",
-  () => ({ useTimeOffPolicyChangeImpact: () => mockAnswer }),
-);
-
-type Item = TimeOffPolicyChangeImpactDTO["requests"][number];
+type Item = TimeOffPolicyChangeImpactDTO["completed"][number];
 const item = (id: string, over: Partial<Item> = {}): Item => ({
-  requestId: id,
-  userId: `u-${id}`,
-  personName: `Person ${id}`,
-  startDate: "2027-03-01",
-  endDate: "2027-03-07",
-  status: TimeOffRequestStatus.Pending,
-  underWay: false,
-  amountNow: 5,
-  amountThen: null,
-  wouldFinish: false,
-  ...over,
+  requestId: id, userId: `u-${id}`, personName: `Person ${id}`, startDate: "2027-03-01", endDate: "2027-03-07",
+  amount: 5, unit: TimeOffPolicyUnit.Days, ...over,
 });
 
-const answer = (over: Partial<TimeOffPolicyChangeImpactDTO>) => {
-  mockAnswer = { data: { requests: [], peopleOnPolicy: 0, shortPeriods: 0, notShown: 0, ...over }, isLoading: false, error: null, refetch: jest.fn() };
-};
-
 const onChange = jest.fn();
-const Host = () => {
+const Host = ({ impact, was, edited }: {
+  impact: Partial<TimeOffPolicyChangeImpactDTO>; was: YearlyDays; edited: Partial<UpdateTimeOffPolicyRequest>;
+}) => {
   const [choices, setChoices] = useState(NO_CHOICES);
   return (
     <PolicyChangeList
-      policyId="p1"
-      edited={partialMock<SaveTimeOffPolicyRequest>({ policy: partialMock<SaveTimeOffPolicyRequest["policy"]>({ unit: TimeOffPolicyUnit.Days }) })}
+      impact={{ completed: [], people: 3, peopleOnPolicy: 0, shortPeriods: 0, notShown: 0, ...impact }}
+      edited={partialMock<UpdateTimeOffPolicyRequest>({ unit: TimeOffPolicyUnit.Days, period: TimeOffPolicyPeriod.Year, yearlyQuota: 25, ...edited })}
+      was={was}
       choices={choices}
       onChange={(next) => {
         onChange(next);
@@ -46,67 +30,64 @@ const Host = () => {
     />
   );
 };
+const show = (impact: Partial<TimeOffPolicyChangeImpactDTO>, was: YearlyDays = 20, edited: Partial<UpdateTimeOffPolicyRequest> = {}) =>
+  render(<Host impact={impact} was={was} edited={edited} />);
 const last = (): PolicyChangeChoices => onChange.mock.calls.at(-1)?.[0] ?? NO_CHOICES;
 
 describe("PolicyChangeList", () => {
   beforeEach(() => onChange.mockClear());
 
-  it("leaves every request as it is until one is ticked, or all of them", () => {
-    answer({ requests: [item("a", { amountThen: 7 }), item("b", { amountThen: 7, underWay: true })] });
-    render(<Host />);
-    expect(screen.getByText("2 requests count differently under the new settings")).toBeInTheDocument();
-    expect(screen.getByText(/under way/)).toBeInTheDocument();
-    expect(last().recountRequestIds).toEqual([]);
-
-    fireEvent.click(screen.getByRole("checkbox", { name: /Person a/ }));
-    expect(last().recountRequestIds).toEqual(["a"]);
-    fireEvent.click(screen.getByRole("checkbox", { name: "Count all of them again" }));
-    expect(last().recountRequestIds).toEqual(["a", "b"]);
-    expect(last().approveRequestIds).toEqual([]);
+  it("asks nothing when nothing is left open", () => {
+    const { container } = show({});
+    expect(container).toBeEmptyDOMElement();
   });
 
-  it("offers the recount beside a change of unit, in the new unit", () => {
-    answer({ requests: [item("a", { amountNow: 2, amountThen: 4 })], conversion: { people: 1, requests: 1 } });
-    render(<Host />);
-    expect(screen.getByText(/Saving turns this policy into days/)).toBeInTheDocument();
-    expect(screen.getByText("2 → 4 days")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("checkbox", { name: /Person a/ }));
-    expect(last().recountRequestIds).toEqual(["a"]);
-  });
-
-  it("approves a finished request only when it is ticked", () => {
-    answer({ requests: [item("a", { wouldFinish: true }), item("b")], notShown: 2 });
-    render(<Host />);
-    expect(screen.getByText(/2 more requests belong to people you cannot see/)).toBeInTheDocument();
-    expect(screen.queryByRole("checkbox", { name: /Person b/ })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("checkbox", { name: /Person a/ }));
-    expect(last().approveRequestIds).toEqual(["a"]);
-  });
-
-  it("gives nothing for the running period on a new quota unless the administrator says so", () => {
-    answer({ peopleOnPolicy: 3 });
-    render(<Host />);
-    expect(last().quotaChange).toBe("NEXT_PERIOD");
-    fireEvent.click(screen.getByRole("radio", { name: "The share for the days still ahead" }));
+  it("asks when people get the days added, at the next renewal unless told otherwise", () => {
+    show({ peopleOnPolicy: 3 });
+    expect(screen.getByRole("radiogroup", { name: "Days go from 20 to 25 a year. When do people get the 5 more?" })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "When their year renews" })).toBeChecked();
+    expect(screen.getByText("Everyone gets 25 at the start of their next year")).toBeInTheDocument();
+    expect(screen.getByText("They get part of the 5 days for the months left this year")).toBeInTheDocument();
+    expect(screen.getByText("Everyone gets 5 more days today")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "Now, their share" }));
     expect(last().quotaChange).toBe("PRORATED");
   });
 
+  it("asks the same of fewer days, in what they lose", () => {
+    show({ peopleOnPolicy: 3 }, 26);
+    expect(screen.getByRole("radiogroup", { name: "Days go from 26 to 25 a year. When does it start for people?" })).toBeInTheDocument();
+    expect(screen.getByText("Everyone has 1 fewer day from today")).toBeInTheDocument();
+  });
+
+  it("speaks of hours, of the policy's own period, and of a limit where there was none", () => {
+    const { unmount } = show({ peopleOnPolicy: 1 }, 80, { unit: TimeOffPolicyUnit.Hours, period: TimeOffPolicyPeriod.Quarter, yearlyQuota: 90 });
+    expect(screen.getByRole("radiogroup", { name: "Hours go from 80 to 90 a quarter. When do people get the 10 more?" })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "When their quarter renews" })).toBeInTheDocument();
+    unmount();
+    show({ peopleOnPolicy: 1 }, null);
+    expect(screen.getByRole("radiogroup", { name: "People now get 25 a year. When does it start for them?" })).toBeInTheDocument();
+    expect(screen.getByText("Everyone gets 25 days today")).toBeInTheDocument();
+  });
+
+  it("says what a change of unit turns over", () => {
+    show({ conversion: { people: 1, requests: 1 } });
+    expect(screen.getByText(/Saving turns this policy into days/)).toBeInTheDocument();
+  });
+
   it("asks what a short period before the new renewal date gives, its share unless told otherwise", () => {
-    answer({ shortPeriods: 2 });
-    render(<Host />);
-    expect(screen.getByText(/leaves a shorter period before it for 2 people/)).toBeInTheDocument();
+    show({ shortPeriods: 2 });
+    expect(screen.getByRole("radiogroup", { name: /leaves a shorter period before it for 2 people/ })).toBeInTheDocument();
     expect(last().renewalChange).toBe("PRORATED");
     fireEvent.click(screen.getByRole("radio", { name: "The whole amount" }));
     expect(last().renewalChange).toBe("WHOLE_PERIOD");
   });
 
-  it("says so when nothing is touched, and when it could not be checked", () => {
-    answer({});
-    const { unmount } = render(<Host />);
-    expect(screen.getByText("No filed request is affected by these changes.")).toBeInTheDocument();
-    unmount();
-    mockAnswer = { data: undefined, isLoading: false, error: new Error("x"), refetch: jest.fn() };
-    render(<Host />);
-    expect(screen.getByText("We couldn’t check what this change touches")).toBeInTheDocument();
+  it("approves a finished request only when it is ticked", () => {
+    show({ completed: [item("a"), item("b")], notShown: 2 });
+    expect(screen.getByText(/2 more requests belong to people you cannot see/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("checkbox", { name: /Person a/ }));
+    expect(last().approveRequestIds).toEqual(["a"]);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Approve all of them" }));
+    expect(last().approveRequestIds).toEqual(["a", "b"]);
   });
 });

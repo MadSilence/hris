@@ -1,0 +1,303 @@
+# Words — Profile fields — the Document field type
+
+Every string in the frames, as drawn (sidebar left out). Sample data is example only; product copy is in `spec.md` › Words.
+
+## D1-TypeGrid
+
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Employment
+- Employee ID
+- *
+- Text
+- System
+- Start date
+- Date
+- Employment type
+- Full-time
+- Part-time
+- Contractor
+- +2
+- Probation end
+- Right to work document
+- Document
+- Long text
+- Number
+- Money
+- Select
+- Multi select
+- Checkbox
+- Email
+- Phone
+- Link
+- Address
+- Country
+- Language
+- Time zone
+- Currency
+- Person
+- Group of fields
+- Press Enter to add it, then type the next one. The type is picked from the name.
+- Contract end
+- Notice period
+- Job
+- From Job catalog
+- Level
+- From the job
+- Department
+- From Departments
+- Team
+- From Teams
+- Manager
+- Office
+- From Offices
+- Legal entity
+- From Legal entities
+- Holiday calendar
+- From Holiday calendars
+- Time off policies
+- From Time off
+- You have unsaved changes
+- Save
+
+## D2-FieldOpened
+
+- Settings
+- Profile fields
+- Templates
+- Add section
+- Find a field
+- Personal
+- First name
+- *
+- Text
+- System
+- Last name
+- Preferred name
+- Mobile phone
+- Phone
+- Personal email
+- Email
+- Home address
+- Address
+- Nationality
+- Country
+- Work permit / visa
+- Not needed
+- Valid
+- Pending
+- Expired
+- Visa expiry date
+- Date
+- Right to work document
+- Document
+- People attach any file from their Documents, or upload a new one
+- More settings
+- Required
+- Add a field
+- You have unsaved changes
+- Save
+
+## D3-ProfilePick
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Employment
+- Employee ID
+- EMP-0142
+- Job
+- *
+- Level
+- Senior
+- Department
+- Product
+- Design system
+- Office
+- Vilnius
+- Legal entity
+- Acme UAB
+- Start date
+- 12 Jun 2023
+- Employment type
+- Full-time
+- Contract end
+- Pick a date
+- Work schedule
+- Mon–Fri, 40 h a week
+- Status
+- Probation end
+- 12 Dec 2023
+- Probation status
+- Passed
+- Notice period
+- 30 days
+- Work email
+- kate.wilson@acme.com
+- Personal
+- First name
+- Kate
+- Last name
+- Wilson
+- Date of birth
+- 14 Mar 1994
+- Personal email
+- kate.w@gmail.com
+- Mobile phone
+- +370 612 34 567
+- Home address
+- Gedimino pr. 9, apt. 14
+- 01103
+- Lithuania
+- Nationality
+- Work permit / visa
+- Valid
+- Visa expiry date
+- 30 Sep 2027
+- Right to work document
+- Find a document
+- Kate’s Documents
+- IDs and permits
+- 3 files
+- Contracts
+- 4 files
+- Payslips
+- 18 files
+- cv-kate-wilson.pdf
+- Uploaded 12 Jun 2023 · 310 KB
+- Upload a new one
+- T-shirt size
+- Pick a size
+- Dietary needs
+- Vegetarian
+- Hobbies
+- Climbing
+- Ceramics
+- Trail running
+- Emergency contacts
+- Payroll
+- Bank details
+- Qualifications
+- Account
+- Cancel
+- Save
+
+## D4-ProfilePickFile
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Employment
+- Employee ID
+- EMP-0142
+- Job
+- *
+- Level
+- Senior
+- Department
+- Product
+- Design system
+- Office
+- Vilnius
+- Legal entity
+- Acme UAB
+- Start date
+- 12 Jun 2023
+- Employment type
+- Full-time
+- Contract end
+- Pick a date
+- Work schedule
+- Mon–Fri, 40 h a week
+- Status
+- Probation end
+- 12 Dec 2023
+- Probation status
+- Passed
+- Notice period
+- 30 days
+- Work email
+- kate.wilson@acme.com
+- Personal
+- First name
+- Kate
+- Last name
+- Wilson
+- Date of birth
+- 14 Mar 1994
+- Personal email
+- kate.w@gmail.com
+- Mobile phone
+- +370 612 34 567
+- Home address
+- Gedimino pr. 9, apt. 14
+- 01103
+- Lithuania
+- Nationality
+- Work permit / visa
+- Valid
+- Visa expiry date
+- 30 Sep 2027
+- Right to work document
+- residence-permit.pdf
+- IDs and permits
+- Uploaded 3 Mar 2025 · 1.2 MB
+- passport-scan.pdf
+- Uploaded 12 Jun 2023 · 840 KB
+- work-visa-2023.pdf
+- Uploaded 12 Jun 2023 · 2.1 MB
+- Upload a new one
+- T-shirt size
+- Pick a size
+- Dietary needs
+- Vegetarian
+- Hobbies
+- Climbing
+- Ceramics
+- Trail running
+- Emergency contacts
+- Payroll
+- Bank details
+- Qualifications
+- Account
+- Cancel
+- Save

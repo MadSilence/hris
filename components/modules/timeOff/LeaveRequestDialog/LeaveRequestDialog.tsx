@@ -63,7 +63,7 @@ const STATUS: Record<TimeOffRequestStatus, { tone: StatusTone; key: StatusKey }>
 
 const CHANGED_SETTINGS = [
   "countingMode", "minRequestUnit", "minDurationPerRequest", "maxDurationPerRequest",
-  "minGapBetweenRequests", "maximumRequestDaysPerYear", "allowPastRequests",
+  "minGapBetweenRequests", "allowPastRequests",
   "defaultNoticeDays", "certificateRequirementType",
 ] as const;
 type ChangedSetting = (typeof CHANGED_SETTINGS)[number];
@@ -134,8 +134,7 @@ type Props = {
 };
 
 /**
- * A time off request opened in full; the footer depends on the reader. The requester never sees who has not decided —
- * only a count. No request page: it opens over any page via `LeaveRequestHost` (`?leaveRequest={id}`).
+ * A time off request opened in full; the footer depends on the reader. No request page: it opens over any page via `LeaveRequestHost` (`?leaveRequest={id}`).
  */
 export const LeaveRequestDialog: React.FC<Props> = ({ requestId, onClose, onBack }) => (
   <Dialog open={requestId !== null} onOpenChange={(open) => { if (!open) onClose(); }}>
@@ -185,8 +184,7 @@ const LeaveRequestBody: React.FC<{
   const [declineOpen, setDeclineOpen] = React.useState(false);
   const [editOpen, setEditOpen] = React.useState(false);
 
-  // The step that declined names its approver to whoever reads the steps; anyone else (the requester, shown no
-  // steps) reads the person by id.
+  // A request declined over its chain has no declined step: the person is then read by id.
   const declined = context.data?.request.status === TimeOffRequestStatus.Rejected ? context.data : null;
   const declinedStepName = declined
     ? [...declined.steps].reverse().find((s) => s.state === "DECLINED")?.decidedByName ?? null
@@ -328,8 +326,20 @@ const LeaveRequestBody: React.FC<{
         title: t("full.waitingForYou"), sub: t("full.youApprove", { name: firstName ?? "" }) };
     }
     if (pending) {
-      // Nobody named to the requester — a count when several decide.
-      return { tone: "pending", face: <ClockFace />, title: t("full.waitingForApproval"), sub: approvedCount };
+      const ordered = chain?.ordered ?? true;
+      const now = steps.filter((s) => s.state === "NOW");
+      const waitingFor = [...new Set(now.map(askedOf).filter(Boolean))].join(", ");
+      const signedBy = [...new Set(steps.filter((s) => s.signed).map((s) => s.decidedByName).filter(Boolean))].join(", ");
+      const next = ordered ? steps.find((s) => s.state === "NOT_YET") : undefined;
+      const nextName = next ? askedOf(next) : null;
+      const several = steps.length > 1 && now.length > 0;
+      const sub = [
+        several && ordered ? t("full.stepOf", { step: steps.indexOf(now[0]) + 1, total: steps.length }) : several ? approvedCount : null,
+        several && signedBy ? t("full.someApproved", { name: signedBy }) : null,
+        several && nextName ? t("full.thenNext", { name: nextName }) : null,
+      ].filter(Boolean).join(" · ");
+      return { tone: "pending", face: <ClockFace />,
+        title: waitingFor ? t("full.waitingFor", { name: waitingFor }) : t("full.waitingForApproval"), sub: sub || null };
     }
     if (approved || (cancellationPending && !own)) {
       const at = request.approvedAt
@@ -674,19 +684,22 @@ const ApprovalSteps: React.FC<{
   const items: StepListStep[] = steps.map((step) => {
     const state: StepListState = step.state ? MARK[step.state] : step.signed ? "done" : "next";
     const asked = step.reassignedToUserId ?? step.askedUserId;
-    const mine = state === "now" && asked !== null && asked === me;
+    // Several team leads: until one of them answers the step is all of theirs.
+    const beside = step.reassignedToUserId || state === "done" || state === "declined" ? [] : step.alsoAsked ?? [];
+    const isMine = (id: string | null) => state === "now" && id !== null && id === me;
+    const mine = isMine(asked) || beside.some((one) => isMine(one.userId));
     const name = state === "done" || state === "declined"
       ? step.decidedByName ?? step.askedUserName
       : step.reassignedToName ?? step.askedUserName;
-    // The approver's job title when the server sends one; otherwise the fallback role, or "Manager".
+    // The approver's job title when the server sends one; otherwise the administrators' role, or "Manager".
     const role = step.approverJobTitle
       ? step.approverJobTitle
       : step.askedReason === "FALLBACK" && step.askedRoleName
         ? step.askedRoleName
-        : step.askedReason === "ESCALATED" ? t("full.steps.escalated")
         : step.approverType === "MANAGER" ? t("full.steps.manager")
         : step.approverType === "MANAGERS_MANAGER" ? t("full.steps.managersManager")
-        : step.approverType === "DEPARTMENT_LEAD" ? t("full.steps.departmentLead") : null;
+        : step.approverType === "DEPARTMENT_LEAD" ? t("full.steps.departmentLead")
+        : step.approverType === "TEAM_LEAD" ? t("full.steps.teamLead") : null;
     const when = step.decidedAt ? shortDates.date(step.decidedAt, { weekday: true }) : "";
     const [status, tone]: [string, StepListTone] =
       state === "done" ? [t("full.steps.approved", { date: when }), "approved"]
@@ -694,18 +707,21 @@ const ApprovalSteps: React.FC<{
           : state === "now" ? (mine ? [t("full.steps.waitingForYou"), "pending"] : [t("full.steps.waiting"), "neutral"])
             : state === "skipped" ? [t("full.steps.notNeeded"), "neutral"]
               : [awaitingYou && ordered ? t("full.steps.afterYou") : t("full.steps.waiting"), "neutral"];
-    const shownName = mine ? t("full.steps.you") : name ?? t("full.steps.nobody");
     return {
       key: String(step.approvalOrder),
       state,
       number: step.approvalOrder,
-      people: [{
-        key: String(step.approvalOrder),
-        avatar: <Face name={mine ? meName : name} url={mine ? meAvatar : null} className="size-6 text-hint" />,
-        name: shownName,
-        status: role ? t("full.steps.line", { role, status }) : status,
-        statusTone: tone,
-      }],
+      people: [{ userId: asked, name }, ...beside].map((one, index) => {
+        const you = isMine(one.userId);
+        const line = mine && !you ? t("full.steps.waiting") : status;
+        return {
+          key: `${step.approvalOrder}:${one.userId ?? index}`,
+          avatar: <Face name={you ? meName : one.name} url={you ? meAvatar : null} className="size-6 text-hint" />,
+          name: you ? t("full.steps.you") : one.name ?? t("full.steps.nobody"),
+          status: role ? t("full.steps.line", { role: beside.length > 0 ? t("full.steps.teamLead") : role, status: line }) : line,
+          statusTone: mine && !you ? "neutral" as const : tone,
+        };
+      }),
     };
   });
 
@@ -722,6 +738,10 @@ const ApprovalSteps: React.FC<{
 };
 
 /** In place of a face when nobody is named: a clock on the card. */
+/** Whom a step waits for: the person it was handed to, else whoever was asked, else the role that answers. */
+const askedOf = (step: TimeOffDecisionContext["steps"][number]): string | null =>
+  step.reassignedToName ?? step.askedUserName ?? step.askedRoleName;
+
 const ClockFace: React.FC = () => (
   <span className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-card text-status-pending-icon">
     <Icon icon={Clock01Icon} size="sm" />

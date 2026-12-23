@@ -1,3 +1,4 @@
+import type { HolidayDayTerm } from "./HolidayDayTerm";
 import { TimeOffPolicyPeriod } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffPolicyPeriod";
 import type { TimeOffGrantChoice } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffGrantChoice";
 import { TimeOffPolicyCarryoverExpiryUnit } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffPolicyCarryoverExpiryUnit";
@@ -20,7 +21,6 @@ export interface UpdateTimeOffPolicyRequest {
   paid: boolean;
   hiddenFromEmployees: boolean;
 
-  effectiveDate: string | null;
 
   countingMode: TimeOffPolicyCountingMode;
 
@@ -59,4 +59,7 @@ export interface UpdateTimeOffPolicyRequest {
   longServiceEveryYears: number | null;
   longServiceDays: number | null;
   longServiceMaxDays: number | null;
+  /** How long a day for a holiday can be used, on the policy that holds such days; left out, it stays as it is. */
+  takeLaterTerm?: HolidayDayTerm | null;
+  takeLaterMonths?: number | null;
 }

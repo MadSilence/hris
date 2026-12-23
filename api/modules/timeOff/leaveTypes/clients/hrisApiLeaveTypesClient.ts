@@ -46,8 +46,8 @@ export class HrisApiLeaveTypesClient {
     return hrisApiClient.post<UpdateResponse>(`${this.BASE_PATH}/${id}/unarchive`);
   }
 
-  public async archiveImpact(id: string): Promise<LeaveTypeArchiveImpactDTO> {
-    return hrisApiClient.get<LeaveTypeArchiveImpactDTO>(`${this.BASE_PATH}/${id}/archive-impact`);
+  public async archiveImpact(id: string, movingTo: string | null): Promise<LeaveTypeArchiveImpactDTO> {
+    return hrisApiClient.get<LeaveTypeArchiveImpactDTO>(`${this.BASE_PATH}/${id}/archive-impact${movingTo ? `?movingTo=${encodeURIComponent(movingTo)}` : ""}`);
   }
 
   public async archive(id: string): Promise<UpdateResponse> {

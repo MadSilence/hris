@@ -81,7 +81,9 @@ export const useEditorWords = (datasets: EditorDataset[]) => {
     measureName,
     fieldName,
     splitName,
-    inlineMeasure: (m: MeasureChoice) => (m.field ? measureName(m) : inline(measureName(m))),
+    // "People" as a name; in the sentence it would read "Show people for people whose…".
+    inlineMeasure: (m: MeasureChoice) =>
+      m.field ? measureName(m) : m.id === "headcount" ? t("sentence.headcount") : inline(measureName(m)),
     inlineSplit: (s: SplitChoice) => (s.kind === "FIELD" && !systemFieldKey(s.field) ? splitName(s) : inline(splitName(s))),
     whenInSentence,
     compareInSentence,

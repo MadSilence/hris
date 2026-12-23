@@ -67,7 +67,7 @@ describe("UpdateUserAvatarModal", () => {
 
     expect(screen.getByText("JS")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /upload photo/i })).toBeInTheDocument();
-    // No photo, nothing to remove: the card is not offered (NEVER-DISABLED).
+    // No photo, nothing to remove: the card is not offered.
     expect(screen.queryByRole("button", { name: /remove photo/i })).not.toBeInTheDocument();
   });
 
@@ -75,7 +75,7 @@ describe("UpdateUserAvatarModal", () => {
     const onConfirmAction = jest.fn();
     renderModal({ onConfirmAction });
 
-    const save = screen.getByRole("button", { name: /save changes/i });
+    const save = screen.getByRole("button", { name: /^save$/i });
     expect(save).toBeEnabled();
     fireEvent.click(save);
 
@@ -105,7 +105,7 @@ describe("UpdateUserAvatarModal", () => {
     expect(screen.getByText(/very-long-a/i)).toBeInTheDocument();
     expect(screen.getByText(/kb/i)).toBeInTheDocument();
 
-    expect(screen.getByRole("button", { name: /save changes/i })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /^save$/i })).toBeEnabled();
   });
 
   it("clears selected file", () => {
@@ -129,7 +129,7 @@ describe("UpdateUserAvatarModal", () => {
 
     expect(revokeObjectURLMock).toHaveBeenCalledWith("blob:avatar-preview");
     expect(screen.queryByText("avatar.png")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /save changes/i })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /^save$/i })).toBeEnabled();
   });
 
   it("calls onConfirmAction with upload submission", async () => {
@@ -151,7 +151,7 @@ describe("UpdateUserAvatarModal", () => {
       },
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /save changes/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^save$/i }));
 
     await waitFor(() => {
       expect(onConfirmAction).toHaveBeenCalledWith({

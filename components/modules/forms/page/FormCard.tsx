@@ -13,7 +13,6 @@ import { Icon } from "@/components/desact/icon";
 import {
   RowAction,
   RowActionDestructive,
-  RowActionHint,
   RowActionSeparator,
   RowActionsMenu,
 } from "@/components/ui/RowActionsMenu";
@@ -31,8 +30,7 @@ export type FormCardActions = {
 
 /**
  * A form on the Forms page: opens the editor; the ⋯ appears on hover and stays for keyboard focus. A form somebody
- * answered offers no Delete — only the archive keeps its answers readable — and somebody else's form takes a right of its own. A
- * flow's or a template's own copy shows Archive and Delete disabled while it is in use, and says why.
+ * answered offers no Delete — only the archive keeps its answers readable — and somebody else's form takes a right of its own.
  */
 export function FormCard({
   form,
@@ -44,8 +42,6 @@ export function FormCard({
   const tCommon = useTranslations("common");
   const name = useFormTitle()(form.name);
   const archived = form.archivedAt !== null;
-  const inUse = Boolean(form.usedBy) && !archived;
-  const hintId = `form-in-use-${form.id}`;
   const tile = (icon: typeof SentIcon) => <Icon icon={icon} size="sm" className="text-tertiary" />;
   return (
     <li
@@ -106,8 +102,6 @@ export function FormCard({
               <RowAction
                 icon={tile(Archive02Icon)}
                 onClick={on.onArchive}
-                disabled={inUse}
-                describedBy={inUse ? hintId : undefined}
               >
                 {t("page.archive.action")}
               </RowAction>
@@ -118,17 +112,10 @@ export function FormCard({
                 <RowActionDestructive
                   icon={<Icon icon={Delete02Icon} size="sm" />}
                   onClick={on.onDelete}
-                  disabled={inUse}
-                  describedBy={inUse ? hintId : undefined}
                 >
                   {tCommon("actions.delete")}
                 </RowActionDestructive>
               </>
-            )}
-            {canChange && inUse && (
-              <RowActionHint id={hintId}>
-                {t("page.card.inUse", { flow: form.usedBy ?? "" })}
-              </RowActionHint>
             )}
           </RowActionsMenu>
         </div>

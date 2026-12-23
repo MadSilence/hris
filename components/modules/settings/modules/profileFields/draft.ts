@@ -55,6 +55,8 @@ export type DraftSubField = {
   required: boolean;
   builtIn: boolean;
   options: DraftOption[];
+  /** A choice that also keeps the person's own words. */
+  ownWords?: boolean;
 };
 
 export type DraftSection = {
@@ -64,6 +66,7 @@ export type DraftSection = {
   name: string;
   icon: string | null;
   sensitive: boolean;
+  hidden: boolean;
   fields: DraftField[];
 };
 
@@ -72,6 +75,10 @@ export type Draft = { version: number; sections: DraftSection[] };
 /** Laid out by the product: their fields stay in place and no other comes in. */
 export const isFixedSection = (section: Pick<DraftSection, "systemKey">): boolean =>
   section.systemKey === "EMERGENCY" || section.systemKey === "PUBLIC_PROFILE" || section.systemKey === "ACCOUNT";
+
+/** One of noddo's own that the product does not stand on: hidden with its fields, never deleted. */
+export const canHideSection = (section: DraftSection): boolean =>
+  section.systemKey !== null && !isFixedSection(section) && section.fields.every((field) => !field.builtIn || field.canHide);
 
 let made = 0;
 /** A key for something that has no id yet. */
@@ -143,6 +150,7 @@ const subFieldOf = (field: ObjectFieldDef): DraftSubField => ({
   required: field.required ?? false,
   builtIn: field.builtIn ?? false,
   options: wordOptions(field.options, field.key),
+  ownWords: field.ownWords,
 });
 
 const attributeField = (attribute: Attribute): DraftField => ({
@@ -198,6 +206,7 @@ const sectionOf = (group: AttributeGroup): DraftSection => ({
   name: group.name,
   icon: group.icon ?? null,
   sensitive: group.sensitive ?? false,
+  hidden: group.hidden ?? false,
   fields: [
     ...group.attributes.map((attribute) => ({ order: attribute.sortOrder, field: attributeField(attribute) })),
     ...(group.systemFields ?? []).map((field) => ({ order: field.sortOrder, field: systemField(field) })),
@@ -269,6 +278,7 @@ export const requestOf = (draft: Draft, stored: Draft): ProfileFieldsRequest => 
       name: section.name.trim(),
       icon: section.icon,
       sensitive: section.sensitive,
+      hidden: section.hidden,
       fields: section.fields.map((field) => fieldRequest(field, field.block)),
     })),
     deletedSections: gone.flatMap((section) => section.id ?? []),
@@ -425,7 +435,7 @@ export const addSection = (draft: Draft, section: Partial<DraftSection> & { name
   ...draft,
   sections: [
     ...draft.sections,
-    { key: newKey(), id: null, systemKey: null, icon: null, sensitive: false, fields: [], ...section },
+    { key: newKey(), id: null, systemKey: null, icon: null, sensitive: false, hidden: false, fields: [], ...section },
   ],
 });
 
@@ -472,13 +482,13 @@ export const duplicateField = (draft: Draft, key: string, name: string): { draft
 /** A section dropped into: at its end, wherever its last block is. */
 export const sectionDropId = (sectionKey: string): string => `section:${sectionKey}`;
 
-/** `over` is a field's key or a section's {@link sectionDropId}. A section the product lays out gives and takes nothing. */
+/** `over` is a field's key or a section's {@link sectionDropId}. A section the product lays out, or a hidden one, gives and takes nothing. */
 export const moveField = (draft: Draft, key: string, over: string): Draft => {
   if (key === over) return draft;
   const from = draft.sections.find((section) => section.fields.some((field) => field.key === key));
   const to = draft.sections.find(
     (section) => sectionDropId(section.key) === over || section.fields.some((field) => field.key === over));
-  if (!from || !to || isFixedSection(from) || isFixedSection(to)) return draft;
+  if (!from || !to || isFixedSection(from) || isFixedSection(to) || from.hidden || to.hidden) return draft;
   const field = from.fields.find((one) => one.key === key)!;
   const target = to.fields.findIndex((one) => one.key === over);
   const block = (target < 0 ? to.fields.at(-1)?.block : to.fields[target].block) ?? 0;

@@ -34,6 +34,7 @@ export type {
   SectionWrite as SectionWriteDTO,
   ReorderRequest as ReorderRequestDTO,
   SectionDeleteImpact as SectionDeleteImpactDTO,
+  RemovedItems as RemovedItemsDTO,
   SectionDeleteRequest as SectionDeleteRequestDTO,
   TreePage as TreePageDTO,
   TreeSection as TreeSectionDTO,

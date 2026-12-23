@@ -1,0 +1,122 @@
+# Words — Time off — saving changes to a policy people have
+
+Every string in the frames, as drawn (sidebar left out). Sample data is example only; product copy is in `spec.md` › Words.
+
+## TT-41a-SaveDaysChanged
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- 34
+- 20
+- working days a year
+- Start date
+- their year starts
+- 5 days
+- carry over
+- Paid
+- time off
+- Days
+- People get  , . Their year starts on .
+- 20 working days
+- a year
+- bit by bit, every month
+- their start date
+- Change
+- Balance
+- move to the next period and . Their balance can go .
+- Up to 5 days
+- expire after 3 months
+- down to −5 days
+- Requests
+- They ask in ,
+- half days
+- at least 14 days ahead
+- Changes
+- They can change time off . their team’s time off.
+- while it’s waiting
+- Managers can change
+- Time at work
+- New people wait . Long service adds .
+- 3 months
+- 1 day a year, up to 5
+- Name and look
+- . Colleagues see .
+- Berry
+- Save changes to
+- Annual leave?
+- 34 people have this policy. Time off already booked stays as it is.
+- Days go from 20 to 25 a year. When do people get the 5 more?
+- When their year renews
+- Everyone gets 25 at the start of their next year
+- Now, their share
+- They get part of the 5 days for the months left this year
+- Now, all of them
+- Everyone gets 5 more days today
+- When do the new rules start?
+- Today
+- On a date
+- The policy keeps its rules until then
+- Cancel
+- Save changes
+
+## TT-41b-SaveOtherChanged
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- 34
+- 20
+- working days a year
+- Start date
+- their year starts
+- 5 days
+- carry over
+- Paid
+- time off
+- Days
+- People get  , . Their year starts on .
+- 20 working days
+- a year
+- bit by bit, every month
+- their start date
+- Change
+- Balance
+- move to the next period and . Their balance can go .
+- Up to 5 days
+- expire after 3 months
+- down to −5 days
+- Requests
+- They ask in ,
+- half days
+- at least 14 days ahead
+- Changes
+- They can change time off . their team’s time off.
+- while it’s waiting
+- Managers can change
+- Time at work
+- New people wait . Long service adds .
+- 3 months
+- 1 day a year, up to 5
+- Name and look
+- . Colleagues see .
+- Berry
+- Save changes to
+- Annual leave?
+- 34 people have this policy. Time off already booked stays as it is.
+- When do the new rules start?
+- Today
+- On a date
+- The policy keeps its rules until then
+- Cancel
+- Save changes

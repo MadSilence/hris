@@ -16,7 +16,7 @@ jest.mock("../hooks/useRolePermissions", () => ({
 jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn() }));
 
 const role = (part: Partial<Role>): Role => partialMock<Role>({
-  systemOwner: false, isDefault: false, isAdmin: false, isManager: false, archived: false, userCount: 2, givable: true, locked: null, ...part,
+  systemOwner: false, isDefault: false, isAdmin: false, isManager: false, isTeamLead: false, archived: false, userCount: 2, givable: true, locked: null, ...part,
 });
 const right = (resourceCode: string, action: string, scope: string) => partialMock<RolePermissionDTO>({
   resourceCode: resourceCode as RolePermissionDTO["resourceCode"], action: action as RolePermissionDTO["action"],

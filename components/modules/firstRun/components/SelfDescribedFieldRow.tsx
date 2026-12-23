@@ -17,7 +17,7 @@ const LABEL_KEYS = {
 
 /**
  * One of the system fields a person states about themselves, drawn as the profile's attribute row. The preferred name
- * is text; the pronouns are a code or the person's own words, `""` for not set; the birthday is an ISO date, `""` for not set.
+ * is text; the pronouns are a code, `""` for not set; the birthday is an ISO date, `""` for not set.
  */
 export const SelfDescribedFieldRow: React.FC<{
   field: SelfDescribedField;

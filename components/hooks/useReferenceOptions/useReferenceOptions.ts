@@ -61,6 +61,7 @@ export const useReferenceOptions = (
     known: rows.map(toOption),
     isLoading: query.isLoading,
     isError: query.isError,
+    isRead: query.isSuccess,
     hasEndpoint: Boolean(endpoint),
   };
 };

@@ -1,4 +1,5 @@
-import type { PersonDeleteImpactDTO } from "@/api/modules/users/clients/hrisApiUsersClient";
+import type { EffectiveAccess } from "@/models/access";
+import type { HandOverKind, PersonDeleteImpactDTO } from "@/api/modules/users/clients/hrisApiUsersClient";
 import { User } from "@/models/user/User";
 import {
   hrisApiUsersClient,
@@ -50,6 +51,10 @@ export class HrisApiUsersService {
     return hrisApiUsersClient.getUser(id);
   }
 
+  public async getOwnAccess(): Promise<EffectiveAccess> {
+    return hrisApiUsersClient.getOwnAccess();
+  }
+
   public async createUser(payload: CreateUserPayload): Promise<CreateResponse> {
     return hrisApiUsersClient.createUser(payload);
   }
@@ -87,8 +92,12 @@ export class HrisApiUsersService {
     return hrisApiUsersClient.terminate(id, payload);
   }
 
-  public async deleteUser(id: string): Promise<void> {
-    return hrisApiUsersClient.deleteUser(id);
+  public async deleteUser(id: string, approverStepsTo: string | null = null): Promise<void> {
+    return hrisApiUsersClient.deleteUser(id, approverStepsTo);
+  }
+
+  public async handOver(id: string, to: string, what: HandOverKind[]): Promise<void> {
+    return hrisApiUsersClient.handOver(id, to, what);
   }
 
   public async block(id: string, reason?: string | null): Promise<void> {

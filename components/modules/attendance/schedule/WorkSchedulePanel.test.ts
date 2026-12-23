@@ -15,6 +15,7 @@ const schedule = (id: string, effectiveFrom: string): WorkSchedule => ({
   fridayHours: 8,
   saturdayHours: 0,
   sundayHours: 0,
+  upcoming: false,
 });
 
 describe("scheduleInForce", () => {

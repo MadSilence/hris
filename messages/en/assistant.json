@@ -572,6 +572,7 @@
       "edit": "Edit",
       "comment": "Add a comment (optional)",
       "sentTo": "Request sent to {name}",
+      "notChanged": "Not changed: {names}. {reason}",
       "from": "From",
       "showAll": "Show all {count}"
     }
@@ -587,6 +588,7 @@
       "report": "Save the report “{name}”",
       "task": "Create the task “{title}”",
       "roleChange": "Change the roles of {count, plural, =1 {{name}} other {# people}}",
+      "handOver": "Give what {from} looks after to {to}",
       "holidayWay": "{from, select, NONE {Switch} EVERYONE {Switch from The same for everyone} BY_OFFICE {Switch from By office} BY_COUNTRY {Switch from By country} other {Switch from Custom mix}} to {to, select, EVERYONE {The same for everyone} BY_OFFICE {By office} BY_COUNTRY {By country} other {Custom mix}}",
       "holidayLines": "Change who gets which holiday calendar",
       "holidayPeople": "Change the holiday calendar of {count, plural, =1 {{hasName, select, yes {{name}} other {one person}}} other {# people}}"
@@ -606,6 +608,7 @@
       "all": "All",
       "about": "About",
       "assignee": "Who does it",
+      "handOver": "{kind, select, REQUESTS {{count, plural, one {# time off request waiting} other {# time off requests waiting}}} TASKS {{count, plural, one {# open task} other {# open tasks}}} POLICIES {Approvals in {count, plural, one {# time off policy} other {# time off policies}}} other {{count, plural, one {# onboarding or offboarding} other {# onboardings and offboardings}}}}",
       "due": "Due"
     },
     "value": {

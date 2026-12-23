@@ -9,6 +9,12 @@ const ref = (value: unknown) => {
 };
 const names = (value: unknown) => (Array.isArray(value) ? value.map((v) => (v as Ref)?.name ?? null) : null);
 
+/** An archived role stays with its person and gives nothing, which its name alone would not say. */
+const heldRoles = (value: unknown) =>
+  Array.isArray(value)
+    ? value.map((v) => ((v as { archived?: boolean }).archived ? `${(v as Ref)?.name} (archived, gives nothing)` : (v as Ref)?.name ?? null))
+    : null;
+
 /**
  * Where each system field lives on a person as the API sends them, and how a model reads it: the property that carries
  * it (whose absence means "withheld", `models/user/User.ts`), and the value with names beside ids.
@@ -37,7 +43,7 @@ const SYSTEM: Record<string, [property: string, read: (row: Row) => unknown]> = 
   legal_entity: ["legalEntity", (r) => ref(r.legalEntity)],
   manager: ["manager", (r) => ref(r.manager)],
   team: ["teams", (r) => names(r.teams)],
-  role: ["roles", (r) => names(r.roles)],
+  role: ["roles", (r) => heldRoles(r.roles)],
   calendar: ["calendars", (r) => names(r.calendars)],
   policy: ["policies", (r) => names(r.policies)],
   two_step: ["twoStep", (r) => r.twoStep],

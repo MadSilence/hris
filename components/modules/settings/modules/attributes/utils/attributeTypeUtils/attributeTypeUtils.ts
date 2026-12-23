@@ -20,6 +20,7 @@ const ATTRIBUTE_TYPE_LABEL_KEYS = {
   [AttributeType.OBJECT]: "attributes.types.object",
   [AttributeType.ADDRESS]: "attributes.types.address",
   [AttributeType.MONEY]: "attributes.types.money",
+  [AttributeType.DOCUMENT]: "attributes.types.document",
   [AttributeType.REFERENCE]: "attributes.types.reference",
 } as const satisfies Record<AttributeType, string>;
 

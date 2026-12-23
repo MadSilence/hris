@@ -5,7 +5,7 @@
 
 /** The tab a chat started on: the icon in every list of chats, and the Chat screen's grouping. */
 import type { DataBlock } from "./blocks";
-import type { ProposalChange, ProposalEdit, ProposalNote } from "@/api/modules/proposals/dto";
+import type { ProposalChange, ProposalEdit, ProposalNote, ProposalRefusal } from "@/api/modules/proposals/dto";
 import type { Words } from "@/models/proposals/proposalWords";
 import type { AutomationDefinition } from "@/models/automations";
 import type { FormDraftCard } from "@/api/modules/operations/propose/draftForm";
@@ -107,6 +107,8 @@ export type AnswerBlock =
       edit?: ProposalEdit;
       /** Once a request is sent: the approver it went to, when one is known. */
       sentTo?: string | null;
+      /** People left as they were by an applied change, by the code that says why. */
+      refused?: ProposalRefusal[];
       /** HH:mm, once a drafted report was opened in its editor — the card then only opens it again. */
       openedAt?: string;
     }

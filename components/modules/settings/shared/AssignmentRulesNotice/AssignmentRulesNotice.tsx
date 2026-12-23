@@ -33,13 +33,3 @@ export const AssignmentRulesNotice: React.FC<Props> = ({ count, automations, isL
     </>
   );
 };
-
-/** What a team's or department's delete takes: its own, or its whole branch when the sub-units go too. */
-export const branchImpact = (
-  impact: { assignmentRuleCount: number; automations: string[]; branch: { assignmentRuleCount: number; automations: string[] } | null } | undefined,
-  withSubUnits: boolean,
-) => {
-  if (!impact) return { count: undefined, automations: undefined };
-  const taken = withSubUnits && impact.branch ? impact.branch : impact;
-  return { count: taken.assignmentRuleCount, automations: taken.automations };
-};

@@ -41,7 +41,7 @@ describe("headerButtons", () => {
     expect(as("PAUSED")).toEqual(["testRun", "turnOn"]);
   });
 
-  it("offers Save changes on a live one only while something is kept beside its live version", () => {
+  it("offers Save on a live one only while something is kept beside its live version", () => {
     expect(as("ACTIVE")).not.toContain("saveChanges");
     expect(as("PAUSED")).not.toContain("saveChanges");
     const changed = (status: "ACTIVE" | "PAUSED") => headerButtons({ status, readMode: false, canManage: true, changed: true });

@@ -73,7 +73,7 @@ import { ScheduledChangesPanel } from "@/components/modules/organization/modules
 import { useProfileEditGuard } from "@/components/modules/organization/modules/profile/context/ProfileEditGuard";
 import { isProspectiveStatus } from "@/models/user/status";
 import { displayName, givenName } from "@/models/user/personName";
-import { formatPronouns } from "@/models/user/pronouns";
+import { pronounsBesideName } from "@/models/user/pronouns";
 import { TruncatedText } from "@/components/ui/DataTable";
 
 export type UserDataHeaderProps = {
@@ -125,7 +125,6 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   // Above the early return: hooks are counted per render.
   const canManageProfiles = useCanAccess("PEOPLE.PROFILE", "MANAGE");
   const { access } = useAccess();
-  const canImpersonate = useCanAccess("SETTINGS.IMPERSONATION", "MANAGE");
   // "Back" and the next leave are read under the board's gate; without it nothing is asked.
   const canSeeCalendar = useCanAccess("PEOPLE.CALENDAR", "VIEW");
   const { data: absences } = usePersonAbsenceSummary(userId, canSeeCalendar);
@@ -248,7 +247,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   // resort. An unnamed person is a data problem, not a permission one.
   const fullName =
     displayName(user) || user.email || t("profile.header.unnamed");
-  const pronouns = user.pronouns ? formatPronouns(tCommon, user.pronouns) : null;
+  const pronouns = pronounsBesideName(tCommon, user.pronouns);
   const isOwnProfile = currentUserId === user.id;
   const isArchived = (user.status ?? "").toUpperCase() === "ARCHIVED";
   /*
@@ -280,8 +279,10 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   // the own profile: blocking yourself is refused (U00010). Everything sign-in lives in Manage account; a draft
   // has no account to manage.
   const mayManageAccount = !isOwnProfile && menuStatus !== "draft" && rights.includes("BLOCK");
-  // Only somebody with a password to sign in with can be impersonated: an Active person whose account is open.
-  const mayImpersonate = !isOwnProfile && menuStatus === "active" && user.accountStatus === "ACTIVE" && canImpersonate;
+  // Only somebody with a password to sign in with can be impersonated: an Active person whose account is open. The
+  // server says whether every right of theirs is inside the reader's own.
+  const mayImpersonate = !isOwnProfile && menuStatus === "active" && user.accountStatus === "ACTIVE"
+    && (user.capabilities?.["SETTINGS.IMPERSONATION"] ?? []).includes("MANAGE");
   // Never on the own profile: one's own delegate is picked in My preferences.
   const mayChooseDelegate = !isOwnProfile && menuStatus === "active" &&
     mayChooseDelegateFor(access, user.capabilities?.["PEOPLE.TIME_OFF"] ?? []);
@@ -746,6 +747,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
       <DeleteProfileModal
         isOpen={isDeleteOpen}
         userId={user.id}
+        firstName={firstName}
         fullName={fullName}
         isBusy={isLifecycleBusy}
         error={lifecycleError}
@@ -753,11 +755,11 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
           setIsDeleteOpen(false);
           setLifecycleError(null);
         }}
-        onConfirm={async () => {
+        onConfirm={async (approverStepsTo) => {
           setIsLifecycleBusy(true);
           setLifecycleError(null);
           try {
-            const res = await deleteUserAction({ userId: user.id });
+            const res = await deleteUserAction({ userId: user.id, approverStepsTo });
             if (res.status === ActionStatus.SUCCESS) {
               setIsDeleteOpen(false);
               showSuccess(t("profile.delete.deleted", { name: fullName }));

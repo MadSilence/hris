@@ -1,3 +1,3 @@
-import { archiveImpactRoute } from "@/api/modules/archiveImpact/routes";
+import { placeArchiveImpactRoute } from "@/api/modules/placement/routes";
 
-export const GET = archiveImpactRoute("/teams");
+export const GET = placeArchiveImpactRoute("teams");

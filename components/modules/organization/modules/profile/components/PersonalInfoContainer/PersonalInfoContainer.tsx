@@ -70,6 +70,7 @@ import {
   SystemFieldText,
   SystemFieldValue,
   canEditSystemField,
+  PROBATION_STATUS,
   changedSystemFields,
   isSystemFieldEmpty,
   rebaseSystemDraft,
@@ -85,6 +86,7 @@ import { cn } from "@/lib/cn";
 import { FloatingSaveBar } from "@/components/ui/FloatingSaveBar";
 import { EditPill } from "./components/EditPills";
 import { ChangedFieldNote } from "./components/ChangedFieldNote";
+import { ProbationStatusSelect } from "./components/ProbationStatus";
 import { DerivedValue, derivedRowsOf, isDerivedEmpty, useDerivedLabel } from "./components/DerivedValue";
 import { HolidayCalendarRow, holidayChoiceOf, usePersonTimeOffPolicies } from "./components/HolidayCalendarRow";
 import { OvertimeRows } from "./components/OvertimeRows";
@@ -708,6 +710,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
         rawValue={draftValues[attribute.id]}
         onChange={onChange}
         invalid={Boolean(attributeErrors.get(attribute.id))}
+        owner={{ id: user.id, name: givenName(user) || user.firstName || "" }}
       />
     );
   };
@@ -843,6 +846,25 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
         : <RecordRow key={key} label={tHolidays("policies")} state="absent"/>;
     }
     const label = derivedLabel(key);
+    if (key === "probationStatus" && isEditing && systemDraft && canEditSystemField(user, PROBATION_STATUS)) {
+      const changed = changedSysFieldIds.has(PROBATION_STATUS);
+      return (
+        <RecordRow key={key} label={label} state="edit" fieldId={key}>
+          <ProbationStatusSelect
+            label={label}
+            value={systemDraft.probationStatus}
+            byHand={changed ? systemDraft.probationStatus !== "IN_PROGRESS" : Boolean(user.probationByHand)}
+            onChange={(probationStatus) => setSystemDraft((d) => (d ? { ...d, probationStatus } : d))}
+          />
+          {changed && (
+            <ChangedFieldNote
+              was={<DerivedValue user={user} rowKey={key}/>}
+              onUndo={() => setSystemDraft((d) => (d ? undoSystemField(user, d, PROBATION_STATUS) : d))}
+            />
+          )}
+        </RecordRow>
+      );
+    }
     if (isDerivedEmpty(user, key)) return <RecordRow key={key} label={label} state="absent"/>;
     return (
       <RecordRow key={key} label={label}>

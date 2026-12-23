@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/desact/input";
 import { Checkbox } from "@/components/desact/checkbox";
+import { optionChip } from "@/components/audience/optionChip";
 import { useAccess } from "@/components/auth/useAccess";
 import { UserPickerField } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
 import { useUser } from "@/components/hooks/useUser/useUser";
@@ -24,6 +25,7 @@ import {
 } from "@/components/audience/fieldCatalog";
 import { withHeld } from "@/components/hooks/useReferenceOptions";
 import { useAudienceFieldOptions, type AudienceOption } from "@/components/audience/hooks/useAudienceFieldOptions";
+import { useRelativeDateWords } from "@/components/audience/hooks/useRelativeDateWords";
 import { carryOperand } from "@/components/audience/carryOperand";
 import {
   AddConditionButton,
@@ -338,6 +340,7 @@ const ValueCell: React.FC<{
     dto?.options ?? null,
     dto?.type ?? null,
   );
+  const relative = useRelativeDateWords();
   const op = row.op as AudienceOperator;
   if (isValuelessOperator(op)) return null;
   const booleans = [
@@ -360,7 +363,7 @@ const ValueCell: React.FC<{
   if (hasOptions || source === "boolean") {
     const list = [
       ...extra.map((o) => ({ value: o.id, label: o.label })),
-      ...options.map((o, at) => ({ value: o.id, label: o.label, dividerBefore: at === 0 && extra.length > 0 })),
+      ...options.map((o, at) => ({ value: o.id, label: o.label, chip: optionChip(dto, o.id), dividerBefore: at === 0 && extra.length > 0 })),
     ];
     if (isMultiOp(op)) {
       return (
@@ -400,7 +403,16 @@ const ValueCell: React.FC<{
 
   // The one shared date field — a raw `<input type="date">` is the browser's control, not ours.
   if (source === "date") {
-    return <DatePicker className="h-7 w-full" value={row.value} onChange={(v) => onPatch({ value: v })} ariaLabel={t("audience.builder.value")} />;
+    const words = relative(row.value);
+    return (
+      <DatePicker
+        className="h-7 w-full"
+        value={words ? "" : row.value}
+        placeholder={words ?? undefined}
+        onChange={(v) => onPatch({ value: v })}
+        ariaLabel={t("audience.builder.value")}
+      />
+    );
   }
 
   return (
@@ -424,16 +436,20 @@ const SummaryValue: React.FC<{
   onPatch: (changes: Partial<Row>) => void;
 }> = ({ field, row, onPatch }) => {
   const t = useTranslations("access");
+  const relative = useRelativeDateWords();
   const op = row.op as AudienceOperator;
 
   if (isRangeOp(op) && field.valueSource === "date") {
+    const from = relative(row.value);
+    const to = relative(row.valueTo);
+    const words = from && to ? t("audience.relativeDate.range", { from, to }) : null;
     return (
       <DateRangePicker
         className="h-7 px-2 text-label"
-        value={row.value && row.valueTo ? { start: row.value, end: row.valueTo } : null}
+        value={!words && row.value && row.valueTo ? { start: row.value, end: row.valueTo } : null}
         onChange={(range) => onPatch({ value: range?.start ?? "", valueTo: range?.end ?? "" })}
         clearable={false}
-        placeholder={t("audience.builder.selectValue")}
+        placeholder={words ?? t("audience.builder.selectValue")}
         ariaLabel={t("audience.builder.value")}
       />
     );

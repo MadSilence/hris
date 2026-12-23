@@ -118,7 +118,7 @@ The sidebar in these frames is a stand-in: build with the product's real sidebar
 
 ## Built
 Not laid over the frames yet. Differences from the frames:
-- Built as Q-117 recommends: no File type; a default value, least and most, a pattern and a section's description leave
+- Built so: a file is the Document type (`document-field`); a default value, least and most, a pattern and a section's description leave
   the page; deleting a filled field happens with Save, and the window says so.
 - Sections are not reordered by hand, and the export has no button: neither is drawn.
 - *Document* in a template is a Link until there is a File type.

@@ -1,19 +1,25 @@
 import type { useTranslations } from "next-intl";
 import { translatorFor } from "@/test/nextIntl";
-import { formatPronouns, isPronouns, PRONOUNS, pronounSelect } from "./pronouns";
+import { formatPronouns, isPronouns, PRONOUNS, pronounsBesideName, pronounSelect } from "./pronouns";
 
 const tCommon = translatorFor("common") as unknown as ReturnType<typeof useTranslations<"common">>;
 const tNotes = translatorFor("notes") as unknown as (key: string, values: Record<string, string>) => string;
 
 describe("pronouns", () => {
   it("names every code the backend sends (FieldRegistry.PRONOUN_OPTIONS)", () => {
-    expect(PRONOUNS).toEqual(["SHE", "HE", "THEY"]);
-    expect(PRONOUNS.map((p) => formatPronouns(tCommon, p))).toEqual(["she/her", "he/him", "they/them"]);
+    expect(PRONOUNS).toEqual(["SHE", "HE", "THEY", "UNDISCLOSED", "OTHER"]);
+    expect(PRONOUNS.map((p) => formatPronouns(tCommon, p))).toEqual(["she/her", "he/him", "they/them", "Prefer not to say", "Other"]);
     expect(isPronouns("ZE")).toBe(false);
     expect(formatPronouns(tCommon, "ZE")).toBe("ZE");
   });
 
-  it("reads they and not set alike — “They’ll” when unset", () => {
+  it("writes only real pronouns beside a name", () => {
+    expect([...PRONOUNS, null].map((p) => pronounsBesideName(tCommon, p))).toEqual(["she/her", "he/him", "they/them", "", "", ""]);
+  });
+
+  it("reads they, no pronoun named and not set alike — “They’ll” when unset", () => {
+    expect(pronounSelect("UNDISCLOSED")).toBe("other");
+    expect(pronounSelect("OTHER")).toBe("other");
     expect(pronounSelect("SHE")).toBe("she");
     expect(pronounSelect("HE")).toBe("he");
     expect(pronounSelect("THEY")).toBe("other");

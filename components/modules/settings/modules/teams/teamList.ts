@@ -3,9 +3,11 @@ import { displayName, legalName } from "@/models/user/personName";
 
 export const TEAMS_HREF = "/settings/general/teams";
 
+/** Active people only, as the team's own count is: a joiner can be added before they start, and shows once they do. */
 export const membersByTeam = (people: TeamPerson[]): Map<string, TeamPerson[]> => {
   const out = new Map<string, TeamPerson[]>();
   for (const person of people) {
+    if (person.status !== "ACTIVE") continue;
     for (const id of person.teamIds) out.set(id, [...(out.get(id) ?? []), person]);
   }
   return out;

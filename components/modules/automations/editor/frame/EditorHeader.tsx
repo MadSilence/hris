@@ -158,7 +158,7 @@ export const EditorHeader: React.FC<{
   trigger: TriggerSpec | null;
   status: AutomationStatus;
   buttons: HeaderButton[];
-  /** A button busy while it sends; nothing here is otherwise disabled (NEVER-DISABLED). */
+  /** A button busy while it sends; nothing here is otherwise disabled. */
   busy?: Partial<Record<HeaderButton, boolean>>;
   canRename: boolean;
   /** "Saved", "Saving…", or a save that failed; null in read mode and before anything is saved. */

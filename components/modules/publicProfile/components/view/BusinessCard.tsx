@@ -23,7 +23,7 @@ import {
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { showError, showSuccess } from "@/lib/errors/errorToast";
 import { cn } from "@/lib/cn";
-import { formatPronouns } from "@/models/user/pronouns";
+import { pronounsBesideName } from "@/models/user/pronouns";
 import { linkHandle, linkSite, normalizeLink, shortenEmailMiddle, type LinkSite } from "../../lib";
 import { NamePill, type NameSound } from "./NamePill";
 
@@ -78,7 +78,7 @@ export const BusinessCard: React.FC<BusinessCardProps> = ({
 }) => {
   const t = useTranslations("publicProfile");
   const tCommon = useTranslations("common");
-  const pronounsText = pronouns ? formatPronouns(tCommon, pronouns) : "";
+  const pronounsText = pronounsBesideName(tCommon, pronouns);
   const jobLine = [jobTitle, teams.join(", ")].filter(Boolean).join(" · ");
   const shortEmail = email ? shortenEmailMiddle(email) : "";
 

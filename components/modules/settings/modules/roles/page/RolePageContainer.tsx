@@ -4,7 +4,7 @@ import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
-  Archive02Icon, ArchiveArrowUpIcon, Copy01Icon, Delete02Icon, PencilEdit02Icon, Shield02Icon, UserAccountIcon, UserMultipleIcon,
+  Archive02Icon, Copy01Icon, Delete02Icon, PencilEdit02Icon, Shield02Icon, UserAccountIcon, UserMultipleIcon,
 } from "@hugeicons/core-free-icons";
 import { AssignPeopleModal } from "@/components/audience/assignment/AssignPeopleModal";
 import { useCanAccess } from "@/components/auth/useAccess";
@@ -13,17 +13,18 @@ import { Icon } from "@/components/desact/icon";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
+import { ArchivedPill, UnarchiveButton } from "@/components/modules/settings/shared/ArchivedItems";
 import { SettingsLoadError, SettingsPage, SettingsTabs } from "@/components/modules/settings/shared/SettingsSheet";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { FloatingSaveBar } from "@/components/ui/FloatingSaveBar";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
-import { StatusBadge } from "@/components/ui/StatusBadge";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { showSuccess } from "@/lib/errors/errorToast";
 import type { Role } from "@/models/role/Role";
 import { mandatoryKind } from "@/models/role/roleTraits";
 import { FieldsGrid } from "../fields/FieldsGrid";
 import { AccessGrid } from "../grid/AccessGrid";
+import { LedTeams } from "../grid/useGridWords";
 import { GridSkeleton } from "../grid/GridSkeleton";
 import { ReviewDialog } from "../grid/ReviewDialog";
 import { useRoles } from "../hooks/useRoles";
@@ -62,7 +63,6 @@ export default function RolePageContainer({ roleId }: { roleId: string }) {
 
 const RolePage: React.FC<{ role: Role; roles: Role[]; steps: { label: string; href: string }[] }> = ({ role, roles, steps }) => {
   const t = useTranslations("roles");
-  const tCommon = useTranslations("common");
   const router = useRouter();
   const asked = useSearchParams()?.get("tab");
   const tab: Tab = TABS.find((one) => one === asked) ?? "permissions";
@@ -76,6 +76,8 @@ const RolePage: React.FC<{ role: Role; roles: Role[]; steps: { label: string; hr
   const [adding, setAdding] = React.useState<"people" | "rule" | null>(null);
 
   const canChange = rights.mayChange(role);
+  const canManage = useCanAccess("ROLES.ROLE", "MANAGE");
+  const about = mandatoryKind(role) === null ? role.description?.trim() : undefined;
   const note = role.archived ? t("locked.archived") : role.locked && rights.mayAdd ? t(`locked.${role.locked}`) : undefined;
   const current = tab === "permissions" ? access : tab === "field-access" ? fields : null;
   const review = reviewing === "access" ? access : reviewing === "fields" ? fields : null;
@@ -97,19 +99,19 @@ const RolePage: React.FC<{ role: Role; roles: Role[]; steps: { label: string; hr
       <SettingsPage
         title={role.name}
         steps={steps}
-        mark={role.archived && <StatusBadge status="archived" />}
+        under={(about || role.archived) && (
+          <>
+            {about && <p className="max-w-[720px] break-words">{about}</p>}
+            {role.archived && <ArchivedPill item={role} />}
+          </>
+        )}
         action={
           <>
-            {rights.mayAdd && (
-              <Button type="button" variant="secondary" onClick={() => setDialog({ kind: "duplicate", role })}>
-                <Icon icon={Copy01Icon} size="sm" />
-                {tCommon("actions.duplicate")}
-              </Button>
-            )}
+            <MoreActions role={role} onPick={(kind) => setDialog({ kind, role })} />
+            {role.archived && canManage && canChange && <UnarchiveButton onClick={() => setDialog({ kind: "restore", role })} />}
             {rights.mayGive(role) && (
               <Button type="button" onClick={() => setAdding("people")}>{t("add.button")}</Button>
             )}
-            <MoreActions role={role} onPick={(kind) => setDialog({ kind, role })} />
           </>
         }
         tabs={
@@ -131,15 +133,17 @@ const RolePage: React.FC<{ role: Role; roles: Role[]; steps: { label: string; hr
         ) : !current?.ready ? (
           <GridSkeleton columns={tab === "permissions" ? 6 : 3} className={tab === "permissions" ? "max-w-[1120px]" : "max-w-[800px]"} />
         ) : tab === "permissions" ? (
-          <AccessGrid
-            role={role.name}
-            draft={access.draft}
-            saved={access.saved}
-            base={access.base}
-            readOnly={!canChange}
-            note={note}
-            onChange={access.change}
-          />
+          <LedTeams.Provider value={role.isTeamLead}>
+            <AccessGrid
+              role={role.name}
+              draft={access.draft}
+              saved={access.saved}
+              base={access.base}
+              readOnly={!canChange}
+              note={note}
+              onChange={access.change}
+            />
+          </LedTeams.Provider>
         ) : (
           <FieldsGrid role={role.name} grid={fields} sections={sections} readOnly={!canChange} note={note} />
         )}
@@ -198,23 +202,24 @@ const RolePage: React.FC<{ role: Role; roles: Role[]; steps: { label: string; hr
   );
 };
 
-/** What is done to a role rarely. A role every company has is never renamed, archived or deleted. */
+/** What is done to a role rarely. A role every company has, or one the reader may not change, can only be copied. */
 const MoreActions: React.FC<{ role: Role; onPick: (kind: RoleDialog) => void }> = ({ role, onPick }) => {
-  const t = useTranslations("settings");
+  const t = useTranslations("roles.menu");
+  const tSettings = useTranslations("settings");
   const tCommon = useTranslations("common");
   const canManage = useCanAccess("ROLES.ROLE", "MANAGE");
-  const { mayChange } = useRoleRights();
-  if (mandatoryKind(role) !== null || !mayChange(role)) return null;
+  const { mayAdd, mayChange } = useRoleRights();
+  const own = mandatoryKind(role) === null && mayChange(role);
+  if (!mayAdd && !own) return null;
   return (
-    <RowActionsMenu label={t("roles.table.rowActions")}>
-      <RowAction icon={<Icon icon={PencilEdit02Icon} size="sm" />} onClick={() => onPick("rename")}>{tCommon("actions.rename")}</RowAction>
-      {canManage && (role.archived ? (
-        <RowAction icon={<Icon icon={ArchiveArrowUpIcon} size="sm" />} onClick={() => onPick("restore")}>{t("roles.table.unarchive")}</RowAction>
-      ) : (
-        <RowAction icon={<Icon icon={Archive02Icon} size="sm" />} onClick={() => onPick("archive")}>{tCommon("actions.archive")}</RowAction>
-      ))}
-      {canManage && (
-        <RowActionDestructive icon={<Icon icon={Delete02Icon} size="sm" />} onClick={() => onPick("delete")}>{tCommon("actions.delete")}</RowActionDestructive>
+    <RowActionsMenu label={tSettings("roles.table.rowActions")} trigger="secondary">
+      {own && <RowAction icon={<Icon icon={PencilEdit02Icon} size="sm" />} onClick={() => onPick("rename")}>{t("edit")}</RowAction>}
+      {mayAdd && <RowAction icon={<Icon icon={Copy01Icon} size="sm" />} onClick={() => onPick("duplicate")}>{tCommon("actions.duplicate")}</RowAction>}
+      {own && canManage && !role.archived && (
+        <RowAction icon={<Icon icon={Archive02Icon} size="sm" />} onClick={() => onPick("archive")}>{t("archive")}</RowAction>
+      )}
+      {own && canManage && (
+        <RowActionDestructive icon={<Icon icon={Delete02Icon} size="sm" />} onClick={() => onPick("delete")}>{t("delete")}</RowActionDestructive>
       )}
     </RowActionsMenu>
   );

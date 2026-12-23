@@ -90,6 +90,11 @@ export class HrisApiHubService {
     return { id };
   };
 
+  // ── managing: what was archived or deleted ──
+  removed = () => hrisApiHubClient.removed();
+  restorePage = (id: string, sectionId: string | null) => hrisApiHubClient.restorePage(id, sectionId);
+  restorePost = (id: string) => hrisApiHubClient.restorePost(id);
+
   // ── managing: the handbook ──
   pageTree = async () => {
     const dto = await hrisApiHubClient.pageTree();

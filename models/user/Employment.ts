@@ -75,6 +75,10 @@ export type CurrentEmployment = {
   earlier: number;
   /** Only for a reader who may plan one; null when there is none. */
   planned: PlannedEmployment | null;
+  /** Re-hired, and the first day has not come: it can still be canceled. */
+  rehireAhead: boolean;
+  /** The position changed since the person joined: there is a history to open. */
+  positionChanged: boolean;
 };
 
 /**

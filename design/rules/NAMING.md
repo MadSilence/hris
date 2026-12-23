@@ -42,6 +42,21 @@ Detail and reasoning in [`ACTIONS_AND_MENUS.md`](ACTIONS_AND_MENUS.md) § 6 — 
 that the product had `Create role` and `Add office` on two tabs of one page, and a flow where the
 reader pressed **Add office** and confirmed **Create**.
 
+### The other verbs
+
+One verb means one thing on every button, menu item and window title.
+
+| Verb | When |
+|---|---|
+| **Remove** | Someone or something comes off a thing and still exists: a person from a team, a widget from Home. Never `Unassign` |
+| **End {thing}** | It has an end date and its past stays: `End employment` |
+| **Delete** | It is gone for good |
+| **Cancel** | Leaves a window where something would have changed |
+| **Close** | Leaves a window where nothing changes |
+| **Save** | The button that saves. `Save changes to {name}?` is only a question's title |
+
+One button says `Save changes`: the time off policy's save window.
+
 ## 3. Two tab pairs need distinct names
 
 A tab group whose title does not change must name **both** destinations, or the second tab is

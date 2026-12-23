@@ -58,6 +58,12 @@ export function useCanvasView() {
     [setView, size],
   );
 
+  /** Multiplies the zoom, from the value the last event left rather than the one last drawn. */
+  const zoomBy = useCallback(
+    (factor: number, at?: { x: number; y: number }) => zoomTo(viewRef.current.k * factor, at),
+    [zoomTo],
+  );
+
   const zoomStep = useCallback(
     (direction: 1 | -1) => {
       const k = viewRef.current.k;
@@ -101,7 +107,7 @@ export function useCanvasView() {
   /** The part of the world on screen. */
   const visible: Box = { x: -view.x / view.k, y: -view.y / view.k, w: size.w / view.k, h: size.h / view.k };
 
-  return { ref, view, animated, size, visible, setView, zoomTo, zoomStep, fit, centre, panBy };
+  return { ref, view, animated, size, visible, setView, zoomTo, zoomBy, zoomStep, fit, centre, panBy };
 }
 
 export type CanvasViewApi = ReturnType<typeof useCanvasView>;

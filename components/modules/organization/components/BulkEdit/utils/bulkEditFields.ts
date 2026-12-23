@@ -100,7 +100,7 @@ export function buildEditableFields(
 
   for (const f of fields ?? []) {
     // System fields are handled above; references included.
-    if (f.isSystem || f.level !== "EDIT" || f.type === "PERSON") continue;
+    if (f.isSystem || f.level !== "EDIT" || f.type === "PERSON" || f.type === "DOCUMENT") continue;
     if (!(f.viewScopes ?? []).includes("COMPANY")) continue;
     out.push({
       key: f.id,

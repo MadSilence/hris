@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { useInvalidateTimeOffPoliciesQuery } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
 import { useInvalidateTimeOffPolicyApprovalSettingsQuery } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyApprovalSettings/hooks/useTimeOffPolicyApprovalSettings";
 import {
   updateTimeOffPolicyApprovalSettingsAction,
@@ -9,6 +10,7 @@ import {
 export const useUpdateTimeOffPolicyApprovalSettings = () => {
   const invalidateApprovalSettings =
     useInvalidateTimeOffPolicyApprovalSettingsQuery();
+  const invalidatePolicies = useInvalidateTimeOffPoliciesQuery();
 
   return useMutation({
     mutationFn: async (
@@ -26,6 +28,8 @@ export const useUpdateTimeOffPolicyApprovalSettings = () => {
     },
     onSuccess: (_, variables) => {
       invalidateApprovalSettings(variables.policyId);
+      // The next save sends the policy's version back.
+      invalidatePolicies();
     },
   });
 };

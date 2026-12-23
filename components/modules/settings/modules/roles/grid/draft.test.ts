@@ -85,7 +85,7 @@ describe("the access grid", () => {
   it("shows the System owner everything", () => {
     const full = fullDraft();
     for (const one of GRID_ROWS.filter(({ mute }) => !mute)) expect(boxOf(full, one, "company").level).toBe(one.levels.length);
-    expect(mutedIn(full)).toHaveLength(6);
+    expect(mutedIn(full)).toHaveLength(5);
   });
 });
 

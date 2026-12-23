@@ -1,0 +1,487 @@
+# Words — Settings — archive and delete offices, legal entities, departments, teams, jobs, roles
+
+Every string in the frames, as drawn (sidebar left out). Sample data is example only; product copy is in `spec.md` › Words.
+
+## Q114-A-MoreMenu
+
+- Settings
+- Departments
+- Technology
+- Engineering
+- Backend
+- Archive department
+- Delete department
+- Add people
+- Details
+- People
+- 9
+- General
+- Name
+- Lead
+- Ha-eun Choi
+- HC
+- Parent department
+- Technology ›
+- Departments inside
+- Department
+- Core Platform
+- Sara Mansour
+- SM
+- 4
+- Payments
+- 1 inside
+- Samira Bouzid
+- SB
+- 3
+- Integrations
+- Putri Santoso
+- PS
+- 2
+- Add a department inside
+- All changes are saved
+- Save
+
+## Q114-A1-Team
+
+- Settings
+- Teams
+- Payments squad
+- Show in org chart
+- Archive team
+- Delete team
+- Add people
+- General
+- Name
+- Lead
+- Samira Bouzid
+- SB
+- Members
+- Open in People
+- Job title
+- Department
+- Engineering Manager
+- Engineering
+- Ryo Watanabe
+- RW
+- Backend Engineer
+- Peter Wolf
+- PW
+- Emma Brown
+- EB
+- Lead Product Designer
+- Design
+- Anna Schmidt
+- AS
+- Head of Product
+- Product
+- Noah Meyer
+- NM
+- Head of Customer Success
+- Customer Success
+- All changes are saved
+- Save
+
+## Q114-A2-Office
+
+- Settings
+- Offices and legal entities
+- Vilnius office
+- Archive office
+- Delete office
+- Assign people
+- Details
+- People
+- 31
+- General
+- Name
+- Office manager
+- Mia Fischer
+- MF
+- Headquarters
+- The headquarters comes first in every list of offices
+- Address
+- Country
+- Lithuania
+- City
+- Vilnius
+- Post code
+- 01103
+- Street
+- Gedimino pr.
+- Building
+- 20
+- Contact
+- Email
+- vilnius@acme.com
+- Phone
+- +370 5 212 3456
+- Holiday calendar
+- Calendar
+- Everyone in this office gets it, unless they have a calendar of their own
+- All changes are saved
+- Save
+
+## Q114-A3-LegalEntity
+
+- Settings
+- Offices and legal entities
+- Acme UAB
+- Archive legal entity
+- Delete legal entity
+- Assign people
+- Details
+- People
+- 46
+- General
+- Name
+- Registration number
+- 305123456
+- Tax ID
+- LT100012345611
+- Registered on
+- 12 Mar 2019
+- Address
+- Country
+- Lithuania
+- City
+- Vilnius
+- Post code
+- 01103
+- Street
+- Gedimino pr.
+- Building
+- 20
+- Contract defaults
+- Default signer
+- Anna Schmidt
+- AS
+- Filled in on new contracts of Acme UAB. You can pick someone else on any contract.
+- Default template
+- Employment contract · Lithuania
+- Used for new contracts of Acme UAB. You can pick another one on any contract.
+- All changes are saved
+- Save
+
+## Q114-A4-Job
+
+- Settings
+- Job catalog
+- Backend Engineer
+- Archive job
+- Delete job
+- Add people
+- General
+- Name
+- Family
+- Engineering
+- Levels
+- Open in People
+- Junior
+- Backend Engineer, Junior
+- NM
+- 1 person
+- Mid
+- Backend Engineer, Mid
+- PW
+- RW
+- PS
+- JW
+- +2
+- 6 people
+- Senior
+- Backend Engineer, Senior
+- HC
+- SB
+- TH
+- FB
+- 4 people
+- Lead
+- Backend Engineer, Lead
+- AS
+- Add a level
+- All changes are saved
+- Save
+
+## Q114-A5-Role
+
+- Settings
+- Roles and access
+- Recruiter
+- Edit name and description
+- Duplicate
+- Archive role
+- Delete role
+- Add people
+- Hires people and runs interviews
+- Access
+- Profile fields
+- People
+- 6
+- Find something
+- What Recruiter can do
+- Everything
+- Own
+- Direct reports
+- Same team
+- Same department
+- Whole company
+- Other
+- Profiles
+- Changes
+- Sees
+- Documents
+- Notes
+- About a person, on their profile
+- Writes
+- Time off
+- Everyone requests their own
+- Requests
+- Requests · Vilnius
+- Company calendar
+- Who is away, public holidays
+- Attendance
+- Timesheets
+- Logs time
+- Processes
+- Onboarding and offboarding
+- Reports
+- What a report shows still follows access to people
+- Creates
+- Company settings
+- Company profile, appearance
+- Time off policies
+- 10 of 37 things. Everything else: no access.
+
+## Q114-A6-RoleEdit
+
+- Settings
+- Roles and access
+- Recruiter
+- Add people
+- Hires people and runs interviews
+- Access
+- Profile fields
+- People
+- 6
+- Find something
+- What Recruiter can do
+- Everything
+- Own
+- Direct reports
+- Same team
+- Same department
+- Whole company
+- Other
+- Profiles
+- Changes
+- Sees
+- Documents
+- Notes
+- About a person, on their profile
+- Writes
+- Time off
+- Everyone requests their own
+- Requests
+- Requests · Vilnius
+- Company calendar
+- Who is away, public holidays
+- Attendance
+- Timesheets
+- Logs time
+- Processes
+- Onboarding and offboarding
+- Reports
+- What a report shows still follows access to people
+- Creates
+- Company settings
+- Company profile, appearance
+- Time off policies
+- 10 of 37 things. Everything else: no access.
+- Edit role
+- Name
+- Description
+- Cancel
+- Save
+
+## Q114-A7-ArchiveConfirm
+
+- Settings
+- Departments
+- Technology
+- Engineering
+- Backend
+- Add people
+- Details
+- People
+- 9
+- General
+- Name
+- Lead
+- Ha-eun Choi
+- HC
+- Parent department
+- Technology ›
+- Departments inside
+- Department
+- Core Platform
+- Sara Mansour
+- SM
+- 4
+- Payments
+- 1 inside
+- Samira Bouzid
+- SB
+- 3
+- Integrations
+- Putri Santoso
+- PS
+- 2
+- Add a department inside
+- All changes are saved
+- Save
+- Archive Backend?
+- It leaves lists and pickers. Its 9 people keep it on their profile until you move them. You can bring it back from Archived.
+- Cancel
+- Archive
+
+## Q114-A8-CantDelete
+
+- Settings
+- Departments
+- Technology
+- Engineering
+- Backend
+- Add people
+- Details
+- People
+- 9
+- General
+- Name
+- Lead
+- Ha-eun Choi
+- HC
+- Parent department
+- Technology ›
+- Departments inside
+- Department
+- Core Platform
+- Sara Mansour
+- SM
+- 4
+- Payments
+- 1 inside
+- Samira Bouzid
+- SB
+- 3
+- Integrations
+- Putri Santoso
+- PS
+- 2
+- Add a department inside
+- All changes are saved
+- Save
+- Backend can’t be deleted yet
+- 9 people and 3 departments are in it. Move them first, or archive it instead.
+- Close
+- Archive instead
+
+## Q114-D-ArchivedLink
+
+- Settings
+- Offices and legal entities
+- Add office
+- Offices
+- 3
+- Legal entities
+- Find an office
+- Archived
+- 1
+- Name
+- Country
+- Address
+- People
+- Vilnius office
+- Headquarters
+- Lithuania
+- Gedimino pr. 20, 01103 Vilnius
+- 31
+- Tallinn office
+- Estonia
+- Narva mnt 5, 10117 Tallinn
+- 15
+- Warsaw office
+- Poland
+- ul. Prosta 51, 00-838 Warsaw
+- 12
+
+## Q114-E-ArchivedWindow
+
+- Settings
+- Offices and legal entities
+- Add office
+- Offices
+- 3
+- Legal entities
+- Find an office
+- Archived
+- 1
+- Name
+- Country
+- Address
+- People
+- Vilnius office
+- Headquarters
+- Lithuania
+- Gedimino pr. 20, 01103 Vilnius
+- 31
+- Tallinn office
+- Estonia
+- Narva mnt 5, 10117 Tallinn
+- 15
+- Warsaw office
+- Poland
+- ul. Prosta 51, 00-838 Warsaw
+- 12
+- Archived offices
+- They keep their people’s history. Bring one back to use it again.
+- Riga office
+- Latvia · archived 3 Nov by Lena Novak
+- Unarchive
+
+## Q114-A9-ArchivedPage
+
+- Settings
+- Departments
+- Technology
+- Engineering
+- Backend
+- Unarchive
+- Archived 12 Dec by Lena Novak
+- Details
+- People
+- 9
+- General
+- Name
+- Lead
+- Ha-eun Choi
+- HC
+- Parent department
+- Technology ›
+- Departments inside
+- Department
+- Core Platform
+- Sara Mansour
+- SM
+- 4
+- Payments
+- 1 inside
+- Samira Bouzid
+- SB
+- 3
+- Integrations
+- Putri Santoso
+- PS
+- 2
+- Add a department inside
+- All changes are saved
+- Save

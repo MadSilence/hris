@@ -15,6 +15,7 @@ import { useDepartmentTree } from "@/components/modules/settings/modules/departm
 import { useUpdateDepartment } from "@/components/modules/settings/modules/departments/hooks/useUpdateDepartment/useUpdateDepartment";
 import { DEPARTMENTS_QUERY_KEY } from "@/components/modules/settings/modules/departments/utils/departmentQueryKeys";
 import { usePlaceDraft } from "@/components/modules/settings/modules/places";
+import { ArchivedPill } from "@/components/modules/settings/shared/ArchivedItems";
 import {
   SettingsField,
   SettingsLoadError,
@@ -31,7 +32,6 @@ import {
 import { UnitActions } from "@/components/modules/settings/shared/UnitActions";
 import { UserPickerField, type PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
-import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useUrlState } from "@/components/utils/useUrlState";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { canAccess } from "@/models/access";
@@ -144,7 +144,7 @@ const DepartmentPage: React.FC<{
       <SettingsPage
         title={department.name}
         steps={steps}
-        mark={archived && <StatusBadge status="archived" />}
+        under={archived && <ArchivedPill item={department} />}
         tabs={
           <SettingsTabs
             label={department.name}

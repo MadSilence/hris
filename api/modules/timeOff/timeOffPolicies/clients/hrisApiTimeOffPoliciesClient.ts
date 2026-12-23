@@ -6,7 +6,6 @@ import type {
   TimeOffGrantChoice,
   TimeOffPolicyArchiveImpactDTO,
   TimeOffPolicyChangeImpactDTO,
-  TimeOffPolicyEditImpactDTO,
   TimeOffPolicyHistoryEntryDTO,
   TimeOffPolicyLastChangeDTO,
   TimeOffPolicyPart,
@@ -74,12 +73,6 @@ export class HrisApiTimeOffPoliciesClient {
     return hrisApiClient.fetch(`${this.BASE_PATH}/export?format=${format}`);
   }
 
-  public async editImpact(id: string): Promise<TimeOffPolicyEditImpactDTO> {
-    return hrisApiClient.get<TimeOffPolicyEditImpactDTO>(
-      `${this.BASE_PATH}/${id}/edit-impact`
-    );
-  }
-
   public async history(id: string): Promise<TimeOffPolicyHistoryEntryDTO[]> {
     return hrisApiClient.get<TimeOffPolicyHistoryEntryDTO[]>(`${this.BASE_PATH}/${id}/history`);
   }
@@ -122,6 +115,10 @@ export class HrisApiTimeOffPoliciesClient {
       `${this.BASE_PATH}/${id}/activate`,
       { resume: resume ?? null }
     );
+  }
+
+  public async turnOff(id: string): Promise<UpdateResponse> {
+    return hrisApiClient.post<UpdateResponse>(`${this.BASE_PATH}/${id}/turn-off`);
   }
 
   /** The inverse of {@link archive}. Brings the policy back as a DRAFT, never straight to ACTIVE. */

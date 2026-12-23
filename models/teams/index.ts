@@ -4,14 +4,4 @@ export type { TeamLead } from "./TeamLead";
 export type { TeamPerson } from "./TeamPerson";
 export type { CreateTeamPayload } from "./CreateTeamPayload";
 export type { UpdateTeamPayload } from "./UpdateTeamPayload";
-export type {
-  DeleteTeamPayload,
-  TeamChildrenStrategy,
-  TeamMembersStrategy,
-} from "./DeleteTeamPayload";
-export type {
-  ArchiveTeamPayload,
-  TeamArchiveChildrenStrategy,
-  TeamArchiveMembersStrategy,
-} from "./ArchiveTeamPayload";
 export type { ArchivedTeamUnit, TeamRestoreImpact } from "./TeamRestoreImpact";

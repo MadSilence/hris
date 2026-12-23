@@ -60,6 +60,7 @@ export type WhoItRunsForProps = {
   readOnly: boolean;
   /** The last check's count and people, for "48 people match · See who"; null while it loads. */
   check: AutomationCheck | null;
+  problems?: AutomationProblem[];
   onChange: (conditions: Segment) => void;
 };
 

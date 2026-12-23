@@ -88,6 +88,7 @@ export const FieldCard: React.FC<{
       {(own || editsOptions) && (
         <>
           {editsOptions && <OptionsEditor options={field.options} invalid={Boolean(error)} onChange={(options) => onChange({ options })} />}
+          {own && field.type === AttributeType.DOCUMENT && <p className="text-label font-normal text-tertiary">{t("documentHint")}</p>}
           {own && field.type === AttributeType.OBJECT && (
             <SubFieldsEditor fields={field.subFields} invalid={Boolean(error)} onChange={(subFields) => onChange({ subFields })} />
           )}

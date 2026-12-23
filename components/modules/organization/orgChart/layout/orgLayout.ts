@@ -2,8 +2,8 @@
  * Where every card of an org tree stands and how the lines run between them.
  *
  * Reports who manage somebody stand side by side under their manager; reports who manage nobody stand in one column
- * under them, hung off a spine. When a manager has both, the column closes the row. A line from a manager to their row
- * leaves the fold button in one soft sweep and turns down to its card with a rounded corner; a card right under its
+ * under them, hung off a spine. When a manager has both, the column closes the row. Every line leaves the fold button
+ * in one soft sweep and turns down to its card, or into the spine, with a rounded corner; a card right under its
  * manager gets a straight stem. No line has a sharp corner anywhere.
  */
 
@@ -45,7 +45,7 @@ type Sub = {
   rootX: number;
   placed: Placed[];
   /** Points in the subtree's own frame. */
-  lines: { from: string; to: string; points: [number, number][]; sweep?: boolean }[];
+  lines: { from: string; to: string; points: [number, number][] }[];
 };
 
 /** Drops repeated points and the middle of three in a line, so a turn is drawn only where the line turns. */
@@ -140,8 +140,11 @@ function layoutSubtree(node: LayoutTree, size: (id: string) => Size, collapsed: 
   const managers = kids.filter((k) => k.children.length > 0);
   const leaves = kids.filter((k) => k.children.length === 0);
 
+  const rowTop = own.h + LEVEL_GAP;
+  const fork = own.h + LEVEL_GAP / 2;
+
   if (managers.length === 0) {
-    const col = column(node.id, leaves, size, 0, own.h + CORNER * 2, [[SPINE_INDENT, own.h]]);
+    const col = column(node.id, leaves, size, 0, rowTop, [[own.w / 2, own.h], [own.w / 2, fork], [SPINE_INDENT, fork]]);
     return {
       width: Math.max(own.w, col.width),
       rootX: 0,
@@ -150,8 +153,6 @@ function layoutSubtree(node: LayoutTree, size: (id: string) => Size, collapsed: 
     };
   }
 
-  const rowTop = own.h + LEVEL_GAP;
-  const fork = own.h + LEVEL_GAP / 2;
   let cursor = 0;
   const subs: { sub: Sub; left: number }[] = [];
   for (const m of managers) {
@@ -180,13 +181,13 @@ function layoutSubtree(node: LayoutTree, size: (id: string) => Size, collapsed: 
     lines.push(...moved.lines);
     const child = moved.placed[0];
     const ccx = child.x + size(child.id).w / 2;
-    lines.push({ from: node.id, to: child.id, points: [[cx, own.h], [cx, fork], [ccx, fork], [ccx, rowTop]], sweep: true });
+    lines.push({ from: node.id, to: child.id, points: [[cx, own.h], [cx, fork], [ccx, fork], [ccx, rowTop]] });
   }
   if (leaves.length > 0) {
     const left = columnLeft + rowShift;
     const col = column(node.id, leaves, size, left, rowTop, [[cx, own.h], [cx, fork], [left + SPINE_INDENT, fork]]);
     placed.push(...col.placed);
-    lines.push(...col.lines.map((line) => ({ ...line, sweep: true })));
+    lines.push(...col.lines);
   }
 
   return { width: Math.max(own.w, rowWidth + rowShift * 2), rootX, placed, lines };
@@ -214,7 +215,7 @@ export function layoutForest({
   for (const tree of trees) {
     const sub = shift(layoutSubtree(tree, size, collapsed), cursor, 0);
     for (const p of sub.placed) boxes.set(p.id, { x: p.x, y: p.y, ...size(p.id) });
-    for (const l of sub.lines) connectors.push({ from: l.from, to: l.to, d: roundedPath(l.points, l.sweep ? SWEEP : CORNER) });
+    for (const l of sub.lines) connectors.push({ from: l.from, to: l.to, d: roundedPath(l.points, SWEEP) });
     cursor += sub.width + SIBLING_GAP;
   }
 

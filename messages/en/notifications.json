@@ -266,7 +266,7 @@
     },
     "automationPaused": {
       "title": "Flow paused",
-      "message": "{rule} is paused: {reason, select, OWNER_LEFT {its owner left the company} OWNER_LACKS_RIGHT {its owner can't manage agents and flows any more} TARGET_GONE {a step points to something that's gone} MANUAL {it was turned off by hand} other {it can't run}}."
+      "message": "{rule} is paused: {reason, select, OWNER_LEFT {its owner left the company} OWNER_LACKS_RIGHT {its owner can't manage agents and flows any more} TARGET_GONE {it points to something that's gone} MANUAL {it was turned off by hand} other {it can't run}}."
     },
     "automationWaitTimedOut": {
       "title": "Flow stopped waiting",

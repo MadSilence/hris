@@ -36,7 +36,7 @@ export type SingleTemplate = TemplateField & {
 };
 
 const { TEXT, LONG_TEXT, NUMBER, MONEY, DATE, SELECT, MULTI_SELECT, CHECKBOX, URL, COUNTRY, LANGUAGE, PERSON, OBJECT } = AttributeType;
-const SIZES = ["XS", "S", "M", "L", "XL", "XXL"];
+const SIZES = ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL"];
 const CHILD: TemplateField["subFields"] = [{ name: "name", type: TEXT, required: true }, { name: "dateOfBirth", type: DATE }];
 
 export const OPTION_COLORS: TagColor[] = ["ocean", "teal", "plum", "bronze", "indigo", "berry"];

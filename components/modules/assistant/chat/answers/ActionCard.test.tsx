@@ -62,6 +62,21 @@ describe("ActionCard — a report drafted in the chat", () => {
   });
 });
 
+describe("ActionCard — a change some people were refused", () => {
+  it("names whoever was left as they were, and why, on the applied card", async () => {
+    apply.mockReset();
+    apply.mockResolvedValue({ status: "SUCCESS", data: { status: "APPLIED", refused: [{ code: "U00064", names: ["Ann Lee", "Bob Lee"] }] } });
+    const onChange = jest.fn();
+    const draft = reportCard({ verb: "apply", edit: undefined });
+    const { rerender } = render(<ActionCard block={draft} createdAt={new Date().toISOString()} onChange={onChange} />);
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    await waitFor(() => expect(onChange).toHaveBeenCalled());
+    rerender(<ActionCard block={onChange.mock.calls[0][0]} createdAt={new Date().toISOString()} onChange={onChange} />);
+    expect(screen.getByText("Applied")).toBeInTheDocument();
+    expect(screen.getByText(/^Not changed: Ann Lee, Bob Lee\. You can’t log in as this person/)).toBeInTheDocument();
+  });
+});
+
 describe("ActionCard — people who get another calendar", () => {
   const people = (n: number) =>
     Array.from({ length: n }, (_, i) => ({ name: `Person ${i + 1}`, from: "Lithuania", to: "Georgia", person: { avatarUrl: null }, country: "GE" }));

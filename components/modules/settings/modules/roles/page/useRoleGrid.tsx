@@ -5,11 +5,12 @@ import { useUserFields } from "@/components/modules/organization/hooks/useUserFi
 import { useAttributeGroups } from "@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups";
 import { useRoleFieldAccess } from "@/components/modules/settings/modules/roles/hooks/useRoleFieldAccess";
 import { useRolePermissions } from "@/components/modules/settings/modules/roles/hooks/useRolePermissions";
+import type { RolePermissionDTO } from "@/api/modules/roles/dto/RolePermissionsDTO";
 import type { Role } from "@/models/role/Role";
 import type { FieldDTO } from "@/models/user/fields";
 import { countFieldChanges, fieldChanges, fieldSections, fullFieldDraft } from "../fields/fieldGrid";
 import { accessChanges } from "../grid/changes";
-import { countChanges, draftOf, fullDraft, permissionsOf, sameDraft, type AccessDraft } from "../grid/draft";
+import { countChanges, draftOf, fullDraft, permissionsOf, sameDraft, swapTeams, type AccessDraft } from "../grid/draft";
 import type { ReviewLine } from "../grid/ReviewDialog";
 import type { LevelId } from "../grid/rows";
 import { useGridWords } from "../grid/useGridWords";
@@ -38,17 +39,19 @@ export type RoleGrid<T> = {
   saveError: unknown;
 };
 
+const ownTeams = (role: Role, permissions: readonly RolePermissionDTO[]) => (role.isTeamLead ? swapTeams(permissions) : [...permissions]);
+
 /** @param everyone the Default user role */
 export const useRoleAccessGrid = (role: Role, everyone: Role | undefined): RoleGrid<AccessDraft> => {
-  const words = useGridWords();
+  const words = useGridWords(role.isTeamLead);
   const grants = useRolePermissions(role.id);
   const base = useRolePermissions(everyone?.id ?? "");
   const saved = React.useMemo(
-    () => (role.systemOwner ? fullDraft() : draftOf(grants.data?.permissions ?? [])),
-    [role.systemOwner, grants.data],
+    () => (role.systemOwner ? fullDraft() : draftOf(ownTeams(role, grants.data?.permissions ?? []))),
+    [role, grants.data],
   );
   const alone = role.isDefault || role.systemOwner || !everyone;
-  const all = React.useMemo(() => (alone ? NONE : draftOf(base.data?.permissions ?? [])), [alone, base.data]);
+  const all = React.useMemo(() => (alone ? NONE : draftOf(ownTeams(role, base.data?.permissions ?? []))), [alone, role, base.data]);
   const draft = useGrantsDraft(saved, grants.data?.version, sameDraft);
   return {
     saved: draft.saved,
@@ -66,7 +69,7 @@ export const useRoleAccessGrid = (role: Role, everyone: Role | undefined): RoleG
     change: draft.change,
     drop: draft.drop,
     save: async () => {
-      await grants.save({ permissions: permissionsOf(draft.value), version: draft.version });
+      await grants.save({ permissions: ownTeams(role, permissionsOf(draft.value)), version: draft.version });
       draft.drop();
     },
     saving: grants.saving,

@@ -5,6 +5,8 @@ export type JobFamily = {
   name: string;
   description: string | null;
   archived: boolean;
+  archivedAt?: string | null;
+  archivedByName?: string | null;
 
   jobs: Job[];
   /** Sum over the family's jobs. */

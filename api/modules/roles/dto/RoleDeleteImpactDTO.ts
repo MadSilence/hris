@@ -14,11 +14,13 @@ export type RoleDeleteImpactDTO = {
   automations: string[];
   /** The first holders by name; `peopleCount` is all of them. */
   holders: string[];
-  /** Leave policies asking this role when nobody in their chain can answer. */
-  leavePolicies: string[];
 };
 
 export type RoleRestoreImpactDTO = {
   roleName: string;
+  /** Everybody still holding it: they get its access back at once. */
+  peopleCount: number;
+  /** The first of them by name. */
+  holders: string[];
   pausedRules: PausedRule[];
 };

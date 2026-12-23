@@ -286,7 +286,7 @@ describe("AutomationEditor — changes kept on a live one", () => {
     expect(showUndoToast).toHaveBeenCalledWith(expect.objectContaining({ message: "Changes discarded" }));
   });
 
-  it("publishes the kept changes with Save changes", async () => {
+  it("publishes the kept changes with Save", async () => {
     const kept = { ...definition, steps: [{ ...definition.steps[0], skipped: true }] };
     jest.mocked(actions.saveAutomationAction).mockResolvedValue(
       ok({ automation: { ...active, versionNo: 2, definition: kept }, movedRuns: 0, keptRuns: 0 }),
@@ -296,7 +296,7 @@ describe("AutomationEditor — changes kept on a live one", () => {
     renderEditor({ automation: { ...active, pendingDefinition: kept }, draft, baseline: live, persisted: draft, editOnLoad: true });
     expect(screen.getByTestId("save-state")).toHaveTextContent("Changes not live yet · Saved");
 
-    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(actions.saveAutomationAction).toHaveBeenCalled());
     expect(jest.mocked(actions.saveAutomationAction).mock.calls[0][0].request.definition).toEqual(kept);
     await waitFor(() => expect(screen.getByRole("button", { name: "Turn off" })).toBeInTheDocument());
@@ -318,11 +318,11 @@ describe("AutomationEditor — the test run", () => {
 describe("AutomationEditor — read mode", () => {
   it("opens an active automation read only, with Edit, and switches to editing", () => {
     renderEditor({ automation: { ...automation, status: "ACTIVE" } });
-    expect(screen.queryByRole("button", { name: "Save changes" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Add a step" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Edit" }));
     // Nothing is kept beside the live version yet, so there is nothing to save.
-    expect(screen.queryByRole("button", { name: "Save changes" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Turn off" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add a step" })).toBeInTheDocument();
     expect(screen.getByText("This flow is on. Your changes go live for runs that start after you save them.")).toBeInTheDocument();

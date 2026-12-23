@@ -104,7 +104,7 @@ export const CommonFields: React.FC<Pick<StepPartProps, "definition" | "step" | 
         )}
       </Field>
 
-      <Field label={t("onlyIf.label")} labelId={ids.only}>
+      <Field label={t("onlyIf.label")} labelId={ids.only} error={errorFor(t, problems, "condition")}>
         {step.condition || adding ? (
           <ConditionBuilder
             value={step.condition ?? null}

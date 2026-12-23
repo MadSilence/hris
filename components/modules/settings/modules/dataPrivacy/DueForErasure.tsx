@@ -23,23 +23,25 @@ import { useDateFormatter } from "@/lib/date";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { hasMessageForCode, messageForCode } from "@/lib/errors/errorMessages";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import type { RefusedPerson } from "@/models/leaverRetention";
-import { eraseLeaversAction, keepOneMoreYearAction } from "./actions/leaverRetentionActions";
+import type { DuePerson, RefusedPerson } from "@/models/leaverRetention";
+import { eraseLeaversAction, keepOneMoreYearAction, undoKeepAction } from "./actions/leaverRetentionActions";
 import { useDueForErasure, useInvalidateLeaverRetention } from "./hooks/useLeaverRetention";
 
 const SKELETON_ROWS = 3;
 
 /**
  * The leavers whose files are past the company's years. Every row starts ticked; the red button erases the ticked
- * ones and is left out when none is. Each person is erased on their own, so one refusal leaves the rest done.
+ * ones and is left out when none is. Whoever is kept longer stays below, with the day and a way back. Each person is erased on their own, so one refusal leaves the rest done.
  */
 export const DueForErasure: React.FC = () => {
   const t = useTranslations("settings");
+  const tCommon = useTranslations("common");
   const formatDate = useDateFormatter();
   const due = useDueForErasure();
   const invalidate = useInvalidateLeaverRetention();
 
   const people = useMemo(() => due.data?.people ?? [], [due.data]);
+  const kept = due.data?.kept ?? [];
   const [unticked, setUnticked] = useState<Set<string>>(new Set());
   // The people the open dialog asks about: a refetch behind it must not change whom the confirmed erase takes.
   const [confirming, setConfirming] = useState<string[] | null>(null);
@@ -60,13 +62,13 @@ export const DueForErasure: React.FC = () => {
       return next;
     });
 
-  const keep = async (userId: string) => {
+  const keep = async (userId: string, undo = false) => {
     setKeeping(userId);
     setKeepError(null);
     try {
-      const result = await keepOneMoreYearAction(userId);
+      const result = await (undo ? undoKeepAction(userId) : keepOneMoreYearAction(userId));
       if (result.status !== ActionStatus.SUCCESS) {
-        setKeepError(result.errorMessage ?? t("dataPrivacy.due.keepFailed"));
+        setKeepError(result.errorMessage ?? t(undo ? "dataPrivacy.due.undoKeepFailed" : "dataPrivacy.due.keepFailed"));
         return;
       }
       await invalidate();
@@ -97,9 +99,24 @@ export const DueForErasure: React.FC = () => {
   const reasonOf = (person: RefusedPerson) =>
     hasMessageForCode(person.code ?? undefined) ? messageForCode(person.code ?? undefined) : t("dataPrivacy.due.refusedNoReason");
 
+  const who = (person: DuePerson) => (
+    <>
+      <TableCell>
+        <div className="flex items-center gap-3">
+          <PersonAvatar name={person.name} avatarUrl={person.avatarUrl} size={32} />
+          <div className="min-w-0">
+            <PersonName id={person.userId} name={person.name} className="block truncate text-body font-medium text-primary" />
+            {person.jobName && <div className="truncate text-hint text-tertiary">{person.jobName}</div>}
+          </div>
+        </div>
+      </TableCell>
+      <TableCell className="whitespace-nowrap">{formatDate(person.lastDay, { style: "medium" })}</TableCell>
+    </>
+  );
+
   const renderBody = () => {
     if (due.error) return <ErrorState error={due.error} onRetry={() => void due.refetch()} />;
-    if (!due.isLoading && people.length === 0) {
+    if (!due.isLoading && people.length === 0 && kept.length === 0) {
       return (
         <EmptyState
           scene="all-caught-up"
@@ -139,16 +156,7 @@ export const DueForErasure: React.FC = () => {
                     aria-label={person.name}
                   />
                 </TableCell>
-                <TableCell>
-                  <div className="flex items-center gap-3">
-                    <PersonAvatar name={person.name} avatarUrl={person.avatarUrl} size={32} />
-                    <div className="min-w-0">
-                      <PersonName id={person.userId} name={person.name} className="block truncate text-body font-medium text-primary" />
-                      {person.jobName && <div className="truncate text-hint text-tertiary">{person.jobName}</div>}
-                    </div>
-                  </div>
-                </TableCell>
-                <TableCell className="whitespace-nowrap">{formatDate(person.lastDay, { style: "medium" })}</TableCell>
+                {who(person)}
                 <TableCell className="text-secondary">{t("dataPrivacy.due.whatGoes")}</TableCell>
                 <TableCell className="text-right">
                   <Button
@@ -164,6 +172,28 @@ export const DueForErasure: React.FC = () => {
                 </TableCell>
               </TableRow>
             ))}
+          {kept.map((person) => (
+            <TableRow key={person.userId}>
+              <TableCell />
+              {who(person)}
+              <TableCell className="text-secondary">
+                {person.keptUntil && t("dataPrivacy.due.keptUntil", { date: formatDate(person.keptUntil, { style: "medium" }) })}
+              </TableCell>
+              <TableCell className="text-right">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  loading={keeping === person.userId}
+                  disabled={keeping !== null}
+                  aria-label={t("dataPrivacy.due.undoKeep", { name: person.name })}
+                  onClick={() => void keep(person.userId, true)}
+                >
+                  {tCommon("actions.undo")}
+                </Button>
+              </TableCell>
+            </TableRow>
+          ))}
         </TableBody>
       </Table>
     );

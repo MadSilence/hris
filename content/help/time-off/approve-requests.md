@@ -8,7 +8,9 @@ keywords: [approve, decline, reject, approval, leave request, manager, waiting o
 updated: 2026-12-23
 ---
 
-When someone's time off needs your answer, you are notified with **Time off approval requested**. Who approves is set on each leave policy: usually the person's manager, sometimes the manager's manager, the lead of their department or a named colleague, and sometimes several people. A policy can also have rules of its own for some people.
+When someone's time off needs your answer, you are notified with **Time off approval requested**. Who approves is set on each leave policy: usually the person's manager, sometimes the manager's manager, the lead of their department, the lead of a team they are in, or a named colleague, and sometimes several people. A policy can also have rules of its own for some people.
+
+A person in several teams has several team leads: all of them are asked and any one of them answers. Nobody approves their own time off, and where there is no lead to ask, the request goes to Admin.
 
 ## Where requests waiting for you appear
 

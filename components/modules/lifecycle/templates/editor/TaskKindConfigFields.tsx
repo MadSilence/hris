@@ -22,7 +22,7 @@ import { QuestionnaireFormField } from "./QuestionnaireFormField";
 import { useHandbook } from "@/components/modules/hub/hooks";
 
 /** Field types the joiner's link page cannot show — the backend refuses them there too. */
-const NOT_ON_LINK_PAGE = new Set(["PERSON", "REFERENCE", "OBJECT", "ADDRESS", "MONEY"]);
+const NOT_ON_LINK_PAGE = new Set(["PERSON", "REFERENCE", "OBJECT", "ADDRESS", "MONEY", "DOCUMENT"]);
 
 type Props = {
   idPrefix: string;

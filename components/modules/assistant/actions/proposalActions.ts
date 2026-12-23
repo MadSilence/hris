@@ -3,7 +3,7 @@
 // Every export is an explicit `async function`: Next refuses anything else in a "use server" file.
 
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { hrisApiProposalsService, type ApplyInput, type ProposalStatus } from "@/api/modules/proposals";
+import { hrisApiProposalsService, refusalsOf, type ApplyInput, type ProposalRefusal, type ProposalStatus } from "@/api/modules/proposals";
 import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 
 /**
@@ -13,7 +13,7 @@ import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 export async function applyProposalAction(
   id: string,
   input: ApplyInput = {},
-): Promise<ActionResult<{ status: ProposalStatus; sentTo: string | null; automationId: string | null }>> {
+): Promise<ActionResult<{ status: ProposalStatus; sentTo: string | null; automationId: string | null; refused: ProposalRefusal[] }>> {
   try {
     const proposal = await hrisApiProposalsService.apply(id, input);
     const result = proposal.result as { approverName?: unknown; automationId?: unknown } | null;
@@ -24,6 +24,7 @@ export async function applyProposalAction(
         sentTo: typeof result?.approverName === "string" ? result.approverName : null,
         // A drafted flow, created switched off: the draft card opens it in its editor.
         automationId: typeof result?.automationId === "string" ? result.automationId : null,
+        refused: refusalsOf(proposal.result),
       },
     };
   } catch (error) {

@@ -1,3 +1,4 @@
+import type { HolidayDayLaw, HolidayDayTerm } from "@/api/modules/timeOff/timeOffPolicies/dto/HolidayDayTerm";
 import type { TimeOffGrantChoice } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffGrantChoice";
 import type { TimeOffRequestUnit } from "@/api/modules/timeOff/timeOffPolicyRequestRules/dto/TimeOffRequestUnit";
 import type { LeaveTypeCategory } from "@/api/modules/timeOff/leaveTypes/dto";
@@ -27,7 +28,6 @@ export interface TimeOffPolicy {
   paid: boolean;
   hiddenFromEmployees: boolean;
 
-  effectiveDate: string | null;
 
   countingMode: TimeOffPolicyCountingMode;
 
@@ -69,6 +69,13 @@ export interface TimeOffPolicy {
   partsSetUp?: string[];
   /** How many people have it now; only on the list, for somebody who sees the policies' settings. */
   people?: number | null;
+  /** Holds the days given for holidays on a day off: noddo made it, and it can't be turned off or archived. */
+  forHolidays?: boolean;
+  takeLaterTerm?: HolidayDayTerm | null;
+  /** Months after the holiday, for a time of the company's own. */
+  takeLaterMonths?: number | null;
+  /** Null while no country of the company's calendars names a time. */
+  takeLaterLaw?: HolidayDayLaw | null;
   /** Back from the archive and not activated yet: activating asks what its people get for the period running. */
   restored?: boolean | null;
 

@@ -87,16 +87,14 @@ export const RowAction: React.FC<{
   icon: React.ReactNode;
   children: React.ReactNode;
   onClick: () => void;
+  /** While an action is being sent. An item that cannot be done stays pressable and opens a window saying why. */
   disabled?: boolean;
   title?: string;
-  /** The id of a {@link RowActionHint} saying why the item is disabled. */
-  describedBy?: string;
-}> = ({ icon, children, onClick, disabled, title, describedBy }) => (
+}> = ({ icon, children, onClick, disabled, title }) => (
   <DropdownMenuItem
     onClick={disabled ? undefined : onClick}
     disabled={disabled}
     title={title}
-    aria-describedby={describedBy}
     className={ITEM_CLASS}
   >
     {icon}
@@ -116,17 +114,15 @@ export const RowActionDestructive: React.FC<{
   onClick: () => void;
   disabled?: boolean;
   title?: string;
-  describedBy?: string;
-}> = ({ icon, children, onClick, disabled, title, describedBy }) => (
+}> = ({ icon, children, onClick, disabled, title }) => (
   <>
-    <DropdownMenuSeparator />
+    <DropdownMenuSeparator className="first:hidden" />
     <DropdownMenuItem
       variant="destructive"
       onClick={disabled ? undefined : onClick}
       disabled={disabled}
       title={title}
-      aria-describedby={describedBy}
-      className={ITEM_CLASS}
+        className={ITEM_CLASS}
     >
       {icon}
       {children}
@@ -136,16 +132,3 @@ export const RowActionDestructive: React.FC<{
 
 /** The hairline between two groups of ordinary items — the destructive group brings its own. */
 export const RowActionSeparator: React.FC = () => <DropdownMenuSeparator />;
-
-/**
- * Why the items above it are shown disabled. A line in the menu, not a tooltip: a disabled item takes no pointer, so
- * a tooltip on it would never open.
- */
-export const RowActionHint: React.FC<{ id: string; children: React.ReactNode }> = ({
-  id,
-  children,
-}) => (
-  <p id={id} className="max-w-64 px-2 py-1 text-hint whitespace-normal text-tertiary">
-    {children}
-  </p>
-);

@@ -17,10 +17,10 @@ const cycle = (patch: Partial<Cycle> = {}): Cycle => ({
   ownerUserId: null,
   ownerName: null,
   kinds: [
-    { kind: "SELF", formId: "f1", formName: "Self", formArchived: false, questionCount: 2, opensOn: "2026-01-31",
+    { kind: "SELF", formId: "f1", formName: "Self", formArchived: false, questionCount: 2, opensOn: "2026-01-31", opened: false,
       dueOn: "2026-02-14", anonymous: false, anonymityThreshold: null, peerMin: null, peerMax: null, reviewerCap: null,
       peerMode: null, nominationDueOn: null, approvalDueOn: null },
-    { kind: "PEER", formId: "f2", formName: "Peer", formArchived: false, questionCount: 2, opensOn: null,
+    { kind: "PEER", formId: "f2", formName: "Peer", formArchived: false, questionCount: 2, opensOn: null, opened: false,
       dueOn: "2026-02-28", anonymous: true, anonymityThreshold: 3, peerMin: 2, peerMax: 4, reviewerCap: 6,
       peerMode: "SUBJECT_NOMINATES", nominationDueOn: "2026-02-05", approvalDueOn: "2026-02-10" },
   ],

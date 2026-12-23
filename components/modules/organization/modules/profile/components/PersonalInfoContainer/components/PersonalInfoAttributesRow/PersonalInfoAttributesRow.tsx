@@ -9,6 +9,7 @@ import {
   sameOptionId,
   optionValueLabel,
   parseCheckboxValue,
+  parseDocumentValue,
   parsePersonValue,
 } from "@/models/attribute/attributeValue";
 import { rowLayout } from "./rowLayout";
@@ -24,6 +25,7 @@ import {
   SingleRecordView,
   SingleRecordEditor,
 } from "./ObjectAttributeField";
+import { DocumentPicker, DocumentValueLink } from "../DocumentField";
 import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
 
 import { HomeAddressFields, homeAddressOf, isHomeAddress } from "@/components/modules/homeAddress";
@@ -193,6 +195,11 @@ export function ViewValue({ attribute, rawValue }: { attribute: Attribute; rawVa
       return <span>{String(rawValue)}</span>;
     }
 
+    case AttributeType.DOCUMENT: {
+      const file = parseDocumentValue(rawValue);
+      return file ? <DocumentValueLink file={file} /> : <span className="text-tertiary">{tCommon("values.notSet")}</span>;
+    }
+
     case AttributeType.NUMBER: {
       const n = Number(rawValue);
       if (!Number.isFinite(n)) return <span>{String(rawValue)}</span>;
@@ -266,10 +273,13 @@ export function EditValue({
   rawValue,
   onChange,
   invalid = false,
+  owner,
 }: {
   attribute: Attribute;
   rawValue: unknown;
   onChange: (v: unknown) => void;
+  /** Whose profile it is; without one it is the reader's own. */
+  owner?: { id: string; name: string };
   /** The value is refused: the field takes the red border; the message under it is the row's. */
   invalid?: boolean;
 }) {
@@ -445,6 +455,9 @@ export function EditValue({
 
     case AttributeType.PERSON:
       return <PersonEditor rawValue={rawValue} onChange={onChange} placeholder={tOrg("profile.fields.pickPerson")}/>;
+
+    case AttributeType.DOCUMENT:
+      return <DocumentPicker rawValue={rawValue} onChange={onChange} owner={owner} label={attribute.name} clearable={!attribute.required} invalid={invalid} />;
 
     default:
       return (

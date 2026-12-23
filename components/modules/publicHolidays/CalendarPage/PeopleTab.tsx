@@ -54,7 +54,7 @@ export const PeopleTab: FC<{ calendar: HolidayCalendar }> = ({ calendar }) => {
 
   const from = ({ givenBy, place }: CalendarHolder) => {
     if (givenBy === null) return t("from.hand");
-    if (givenBy === "COUNTRY") return t("from.country");
+    if (givenBy === "COUNTRY") return place ?? t("from.country");
     return place ?? t("from.company");
   };
 

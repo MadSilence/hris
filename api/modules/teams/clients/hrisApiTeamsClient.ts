@@ -4,8 +4,6 @@ import type {
   TeamPersonDTO,
   CreateTeamRequest,
   UpdateTeamRequest,
-  DeleteTeamRequest,
-  ArchiveTeamRequest,
   ActivateTeamRequest,
   TeamRestoreImpactDTO,
 } from "@/api/modules/teams/dto";
@@ -48,11 +46,8 @@ export class HrisApiTeamsClient {
     return hrisApiClient.patch<UpdateResponse>(`${this.BASE_PATH}/${id}`, toBackendBody(body));
   }
 
-  public async archive(id: string, body?: ArchiveTeamRequest): Promise<UpdateResponse> {
-    return hrisApiClient.post<UpdateResponse>(
-      `${this.BASE_PATH}/${id}/archive`,
-      body as unknown as Record<string, unknown>,
-    );
+  public async archive(id: string): Promise<UpdateResponse> {
+    return hrisApiClient.post<UpdateResponse>(`${this.BASE_PATH}/${id}/archive`);
   }
 
   public async activate(id: string, body?: ActivateTeamRequest): Promise<UpdateResponse> {
@@ -70,11 +65,8 @@ export class HrisApiTeamsClient {
     return hrisApiClient.get<TeamRestoreImpactDTO>(`${this.BASE_PATH}/${id}/restore-impact`);
   }
 
-  public async delete(id: string, body: DeleteTeamRequest): Promise<void> {
-    return hrisApiClient.post<void>(
-      `${this.BASE_PATH}/${id}/delete`,
-      body as unknown as Record<string, unknown>
-    );
+  public async delete(id: string): Promise<void> {
+    return hrisApiClient.post<void>(`${this.BASE_PATH}/${id}/delete`);
   }
 
   public async exportTree(

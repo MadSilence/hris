@@ -6,6 +6,7 @@ import { Input } from "@/components/desact/input";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { UserPickerField } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
 import { useUser } from "@/components/hooks/useUser/useUser";
+import { optionChip } from "@/components/audience/optionChip";
 import { withHeld } from "@/components/hooks/useReferenceOptions";
 import { useAudienceFieldOptions } from "@/components/audience/hooks/useAudienceFieldOptions";
 import { isValuelessOperator, type AudienceField, type AudienceOperator } from "@/components/audience/fieldCatalog";
@@ -59,7 +60,7 @@ export const ConditionValue: React.FC<{
   }
 
   if (hasOptions || source === "boolean") {
-    const list = options.map((o) => ({ value: o.id, label: o.label }));
+    const list = options.map((o) => ({ value: o.id, label: o.label, chip: optionChip(dto, o.id) }));
     if (isMultiOp(op)) {
       return (
         <CompactMultiPick

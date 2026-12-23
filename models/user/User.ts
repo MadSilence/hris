@@ -18,7 +18,8 @@ export type User = {
   email?: string;
   firstName: string;
   lastName: string;
-  roles?: { id: string; name: string }[];
+  /** An archived one is still held and gives nothing. */
+  roles?: { id: string; name: string; archived?: boolean }[];
   status?: string;
   /**
    * The access axis — `DRAFT`, `INVITED`, `ACTIVE` or `BLOCKED`. Profile only: it decides which
@@ -51,6 +52,8 @@ export type User = {
   level?: { id: string; name: string } | null;
   department?: { id: string; name: string } | null;
   teams?: { id: string; name: string }[];
+  /** Who leads each of their active teams, themselves left out; sent with the teams. Profile only. */
+  teamLeads?: { teamId: string; teamName: string; lead: { id: string; name: string; avatarUrl?: string | null } }[] | null;
   office?: { id: string; name: string } | null;
   legalEntity?: { id: string; name: string } | null;
   calendars?: { id: string; name: string; year: number }[];
@@ -63,8 +66,12 @@ export type User = {
   hireDate?: string | null;
   employmentType?: string | null;
   probationEnd?: string | null;
-  /** `IN_PROGRESS` up to the probation end, `PASSED` after it; set by noddo, never typed. Profile only. */
-  probationStatus?: "IN_PROGRESS" | "PASSED" | null;
+  /** Follows the probation end until somebody picks one by hand. Profile only, like the two below. */
+  probationStatus?: "IN_PROGRESS" | "EXTENDED" | "PASSED" | "FAILED" | null;
+  /** Picked by hand, so the end date no longer moves it. */
+  probationByHand?: boolean | null;
+  /** While extended: the end date before it was moved later. */
+  probationExtendedFrom?: string | null;
   /** The hours expected today, from the person's schedule or the company's week. Profile only. */
   workSchedule?: WorkScheduleSummary | null;
   /** The day the salary in force began; absent for a reader who may not see this person's salary. Profile only. */

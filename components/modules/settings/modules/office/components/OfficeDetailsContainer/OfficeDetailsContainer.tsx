@@ -11,10 +11,8 @@ import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuar
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { CalendarField } from "@/components/modules/publicHolidays/CalendarField";
 import { CalendarMark } from "@/components/modules/publicHolidays/CalendarMark";
-import { useHolidayCalendars, useHolidayWay } from "@/components/modules/publicHolidays/data";
+import { useHolidayCalendars, useHolidayWay, useOfficeHolidayCalendar } from "@/components/modules/publicHolidays/data";
 import { HeadquartersMark } from "@/components/modules/settings/modules/office/components/HeadquartersMark";
-import { ArchiveOfficeModal } from "@/components/modules/settings/modules/office/components/modals/ArchiveOfficeModal";
-import { DeleteOfficeModal } from "@/components/modules/settings/modules/office/components/modals/DeleteOfficeModal";
 import {
   useArchiveOfficeAction,
   useRestoreOfficeAction,
@@ -29,7 +27,6 @@ import {
   PlacePage,
   PLACES,
   usePlaceDraft,
-  type PlaceDialogProps,
 } from "@/components/modules/settings/modules/places";
 import {
   SettingsField,
@@ -41,7 +38,6 @@ import {
   SettingsSheetSkeleton,
   SettingsValue,
 } from "@/components/modules/settings/shared/SettingsSheet";
-import { useDetachedPeopleImpact } from "@/components/modules/settings/shared/DetachedPeopleNotice";
 import { UserPickerField } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { useDisplayLanguage } from "@/lib/date";
@@ -83,18 +79,22 @@ export default function OfficeDetailsContainer({ officeId }: { officeId: string 
   const t = useTranslations("structure");
   const { access } = useAccess();
   const offices = useOffice();
-  // Who gets what is read by whoever may change it.
-  const seesCalendars = canAccess({ access, resource: "ORG.PUBLIC_HOLIDAY_CALENDAR", action: "EDIT" });
-  const way = useHolidayWay(seesCalendars);
+  const seesCalendars = canAccess({ access, resource: "ORG.PUBLIC_HOLIDAY_CALENDAR", action: "VIEW" });
+  // Who gets what is read by whoever may change it; anybody else reads this office's calendar alone.
+  const givesCalendars = canAccess({ access, resource: "ORG.PUBLIC_HOLIDAY_CALENDAR", action: "EDIT" });
+  const way = useHolidayWay(givesCalendars);
+  const given = useOfficeHolidayCalendar(officeId, seesCalendars && !givesCalendars);
   const calendars = useHolidayCalendars(seesCalendars);
 
-  const failed = [offices, way, calendars].find((query) => query.isError);
+  // The rights kept in the browser may be older than the server's: a read refused under them stops counting once they arrive.
+  const reads = [offices, ...(givesCalendars ? [way] : [given]), ...(seesCalendars ? [calendars] : [])];
+  const failed = reads.find((query) => query.isError);
   if (failed) {
     return (
       <SettingsLoadError
         error={failed.error}
         onRetry={() => {
-          for (const query of [offices, way, calendars]) if (query.isError) void query.refetch();
+          for (const query of reads) if (query.isError) void query.refetch();
         }}
       />
     );
@@ -108,7 +108,7 @@ export default function OfficeDetailsContainer({ officeId }: { officeId: string 
       </SettingsPage>
     );
   }
-  if (!office || (seesCalendars && (!way.data || !calendars.data))) {
+  if (!office || (seesCalendars && (!(way.data ?? given.data) || !calendars.data))) {
     return (
       <SettingsPage title={office?.name ?? ""} steps={steps}>
         <SettingsSheetSkeleton sections={[3, 3, 2, 1]} />
@@ -120,7 +120,8 @@ export default function OfficeDetailsContainer({ officeId }: { officeId: string 
       key={office.id}
       office={office}
       calendars={calendars.data ?? []}
-      calendar={!office.archived && way.data ? officeCalendar(way.data, office.id) : null}
+      calendar={office.archived ? null : way.data ? officeCalendar(way.data, office.id) : (given.data ?? null)}
+      canGiveCalendar={givesCalendars}
       calendarInUse={!way.data || isOfficeAsked(way.data, office.id)}
     />
   );
@@ -129,10 +130,11 @@ export default function OfficeDetailsContainer({ officeId }: { officeId: string 
 const OfficeDetails: React.FC<{
   office: Office;
   calendars: HolidayCalendar[];
-  /** Null for a reader who may not change calendars, and for an archived office: the section is left out. */
+  /** Null for a reader who may not see calendars, and for an archived office: the section is left out. */
   calendar: CalendarChoice | null;
+  canGiveCalendar: boolean;
   calendarInUse: boolean;
-}> = ({ office, calendars, calendar, calendarInUse }) => {
+}> = ({ office, calendars, calendar, canGiveCalendar, calendarInUse }) => {
   const t = useTranslations("structure.offices");
   const tPlaces = useTranslations("structure.places");
   const tCommon = useTranslations("common");
@@ -195,8 +197,7 @@ const OfficeDetails: React.FC<{
         archive={archive}
         restore={restore}
         remove={remove}
-        archiveDialog={(props) => <ArchiveOfficeModal {...props} office={office} />}
-        deleteDialog={(props) => <DeleteOffice {...props} office={office} />}
+        archiveNote={[office.headquarters && t("archive.headquarters"), t("archive.holidays")].filter(Boolean).join(" ")}
       >
         <SettingsSheet>
           <SettingsSection icon={Building03Icon} title={tPlaces("general")}>
@@ -287,7 +288,7 @@ const OfficeDetails: React.FC<{
 
           {values.calendar && (
             <SettingsSection icon={Calendar03Icon} title={t("holidays.title")}>
-              {canEdit ? (
+              {canEdit && canGiveCalendar ? (
                 <SettingsField label={t("holidays.calendar")} htmlFor={`${id}-calendar`} hint={t(calendarInUse ? "holidays.hint" : "holidays.hintNotInUse")}>
                   <CalendarField
                     id={`${id}-calendar`}
@@ -334,18 +335,5 @@ const OfficeDetails: React.FC<{
         changedName={office.name}
       />
     </>
-  );
-};
-
-const DeleteOffice: React.FC<PlaceDialogProps & { office: Office }> = ({ office, ...props }) => {
-  const impact = useDetachedPeopleImpact("offices", office.id, props.isOpen);
-  return (
-    <DeleteOfficeModal
-      {...props}
-      office={office}
-      impact={impact.data}
-      impactLoading={impact.isLoading}
-      impactError={impact.isError}
-    />
   );
 };

@@ -57,6 +57,7 @@ const TOPICS: Record<string, WorkingTopic> = {
   list_people_fields: "people",
   search_people: "people",
   get_person: "people",
+  get_person_duties: "people",
   list_org_units: "people",
   get_scheduled_changes: "people",
   list_scheduled_changes: "people",

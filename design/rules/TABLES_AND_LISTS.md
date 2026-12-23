@@ -43,7 +43,8 @@ filters and infinite scroll although filters otherwise live with people):
 | **A list a person maintains** — tens of records somebody curates | Roles, offices, leave types, leave policies, holiday calendars | None — a search box at most | **None**: everything is loaded, until a list really grows past a few hundred |
 
 A new screen picks its kind first; the kind answers the rest. A lists-of-people screen other than the
-People table (the calendar board, the Attendance overview) keeps the shared `FilterPopover`.
+People table (the calendar board, the Attendance overview) keeps the shared `FilterPopover`. **A value the product draws as a chip is that chip in the filter too** — in the open list, in the closed
+field and on the applied condition (`components/audience/optionChip`, a `Combobox` option's `chip`).
 
 - **Status chips carry counts**, All included ("All 312 · Failed 2"). In a list of runs the date sits grey under the
   status pill, and a row's own action ("See why") comes right after the status column.
@@ -110,6 +111,8 @@ The toggle's behaviour, its position and the rule about hiding it when nothing i
 Worth repeating here: it is a **switch between two views**, not an "also include". Choosing this
 means an archived list is a first-class screen and needs its own empty state ("Nothing archived"),
 which is the case § 3 would otherwise miss.
+
+The Settings lists of structure, places, jobs and roles open a window instead; the same § 5 says how.
 
 ## 5. Lists inside a card
 

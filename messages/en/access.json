@@ -17,8 +17,8 @@
       "description": "Impersonate other users for support purposes."
     },
     "settingsIdentity": {
-      "label": "Single sign-on",
-      "description": "Set up the identity provider, its provisioning tokens and the roles its groups grant."
+      "label": "Login and SSO",
+      "description": "Set how people log in: two-step login, how long a login lasts, single sign-on and provisioning."
     },
     "settingsAuditLog": {
       "label": "Logs",
@@ -187,13 +187,36 @@
     "notificationCompanyNews": {
       "label": "Company news",
       "description": "May mute the company hub’s news: posts sent to them and who missed a page’s deadline."
-    },
-    "notificationSystem": {
-      "label": "System messages",
-      "description": "May mute messages from noddo itself, such as a flow that stopped."
     }
   },
   "audience": {
+    "relativeDate": {
+      "anchor": {
+        "TODAY": "today",
+        "START_OF_THIS_MONTH": "the start of this month",
+        "START_OF_THIS_QUARTER": "the start of this quarter",
+        "START_OF_THIS_YEAR": "the start of this year",
+        "START_OF_LAST_MONTH": "the start of last month",
+        "START_OF_LAST_QUARTER": "the start of last quarter",
+        "START_OF_LAST_YEAR": "the start of last year",
+        "END_OF_LAST_MONTH": "the end of last month",
+        "END_OF_LAST_QUARTER": "the end of last quarter",
+        "END_OF_LAST_YEAR": "the end of last year",
+        "SAME_DATE_LAST_MONTH": "this day last month",
+        "SAME_DATE_LAST_QUARTER": "this day last quarter",
+        "SAME_DATE_LAST_YEAR": "this day last year"
+      },
+      "length": "{unit, select, D {{count, plural, one {# day} other {# days}}} W {{count, plural, one {# week} other {# weeks}}} M {{count, plural, one {# month} other {# months}}} other {{count, plural, one {# year} other {# years}}}}",
+      "today": {
+        "after": "{length} from now",
+        "before": "{length} ago"
+      },
+      "other": {
+        "after": "{length} after {anchor}",
+        "before": "{length} before {anchor}"
+      },
+      "range": "{from} – {to}"
+    },
     "operators": {
       "eq": "Is",
       "neq": "Is not",
@@ -276,8 +299,7 @@
         "office": "Current office",
         "legalEntity": "Current legal entity",
         "department": "Current department",
-        "team": "Current teams",
-        "calendar": "Holiday calendars"
+        "team": "Current teams"
       },
       "clearFilters": "Clear all filters",
       "selectAllMatching": "Select everyone who matches",
@@ -292,8 +314,8 @@
     },
     "assign": {
       "alreadyAssigned": "Already assigned",
-      "descriptionAdd": "This only adds the {kind, select, policy {policy} calendar {calendar} team {team} department {department} position {position} role {role} legalEntity {legal entity} office {office} other {item}} — nobody is removed.",
-      "descriptionReplace": "A person can belong to one {kind, select, policy {policy} calendar {calendar} team {team} department {department} position {position} role {role} legalEntity {legal entity} office {office} other {item}} only, so anyone who already has one leaves it — this is a move, not an addition.",
+      "descriptionAdd": "This only adds the {kind, select, policy {policy} team {team} department {department} position {position} role {role} legalEntity {legal entity} office {office} other {item}} — nobody is removed.",
+      "descriptionReplace": "A person can belong to one {kind, select, policy {policy} team {team} department {department} position {position} role {role} legalEntity {legal entity} office {office} other {item}} only, so anyone who already has one leaves it — this is a move, not an addition.",
       "title": "Add People to {name}",
       "effectiveFromRequired": "Effective from *",
       "effectiveFrom": "Effective from",
@@ -313,24 +335,24 @@
       "preview": {
         "willAssign": "{count, plural, one {# person} other {# people}} will be assigned.",
         "willAssignSkipped": "{count, plural, one {# person} other {# people}} will be assigned, {skipped} skipped.",
-        "conflicts": "{count, plural, one {# person already has} other {# people already have}} a {kind, select, policy {policy} calendar {calendar} team {team} department {department} position {position} role {role} legalEntity {legal entity} office {office} other {item}} from another live rule. That rule keeps it; this one does not overwrite it.",
+        "conflicts": "{count, plural, one {# person already has} other {# people already have}} a {kind, select, policy {policy} team {team} department {department} position {position} role {role} legalEntity {legal entity} office {office} other {item}} from another live rule. That rule keeps it; this one does not overwrite it.",
         "live": "This creates a live rule — everyone who matches now, and anyone who matches later. You can find it, change it or switch it off in Agents & flows.",
         "manual": "These people are assigned by hand, once. No rule takes a hand assignment away.",
         "nobodyToAssign": "Nobody here would be assigned — go back and pick people."
       },
       "liveResult": {
         "created": "Live rule “{name}” created.",
-        "added": "{count, plural, one {# person} other {# people}} added to the {kind, select, policy {policy} calendar {calendar} team {team} department {department} position {position} role {role} legalEntity {legal entity} office {office} other {item}} now. Anyone who matches later is added too.",
-        "addedWithLater": "{count, plural, one {# person} other {# people}} added to the {kind, select, policy {policy} calendar {calendar} team {team} department {department} position {position} role {role} legalEntity {legal entity} office {office} other {item}} now, {later} more on their own date. Anyone who matches later is added too.",
+        "added": "{count, plural, one {# person} other {# people}} added to the {kind, select, policy {policy} team {team} department {department} position {position} role {role} legalEntity {legal entity} office {office} other {item}} now. Anyone who matches later is added too.",
+        "addedWithLater": "{count, plural, one {# person} other {# people}} added to the {kind, select, policy {policy} team {team} department {department} position {position} role {role} legalEntity {legal entity} office {office} other {item}} now, {later} more on their own date. Anyone who matches later is added too.",
         "openRule": "Open the rule"
       },
       "result": {
-        "added": "{created} of {total, plural, one {# person} other {# people}} added to the {kind, select, policy {policy} calendar {calendar} team {team} department {department} position {position} role {role} legalEntity {legal entity} office {office} other {item}}.",
+        "added": "{created} of {total, plural, one {# person} other {# people}} added to the {kind, select, policy {policy} team {team} department {department} position {position} role {role} legalEntity {legal entity} office {office} other {item}}.",
         "nothingChanged": "Nothing changed.",
         "skipped": "{count, plural, one {# person was} other {# people were}} skipped.",
         "failed": "{count, plural, one {# person} other {# people}} could not be added."
       },
-      "titleKind": "Add People to {kind, select, policy {policy} calendar {calendar} team {team} department {department} position {position} role {role} legalEntity {legal entity} office {office} other {item}}",
+      "titleKind": "Add People to {kind, select, policy {policy} team {team} department {department} position {position} role {role} legalEntity {legal entity} office {office} other {item}}",
       "pickSomeone": "Pick at least one person."
     },
     "skips": {

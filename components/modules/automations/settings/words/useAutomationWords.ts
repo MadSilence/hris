@@ -31,7 +31,6 @@ const ASSIGNABLE_SOURCE: Record<string, ReferenceValueSource> = {
   LEGAL_ENTITY: "legalEntities",
   OFFICE: "offices",
   JOB: "jobs",
-  PUBLIC_HOLIDAY_CALENDAR: "calendars",
   TIME_OFF_POLICY: "policies",
 };
 
@@ -45,15 +44,17 @@ const EMPTY_CATALOG: AutomationCatalog = {
   placeholders: [],
   recipientKinds: [],
   roles: [],
-  relations: [],
   defaultLateWindowDays: 30,
   events: [],
   processTemplates: [],
   reviewForms: [],
 };
 
-/** Every reference catalogue the words may name, each read only when the reader may see it (cached, shared). */
-const useReferenceBook = (): Record<ReferenceValueSource, ReferenceOption[]> => {
+/**
+ * Every reference catalogue the words may name, each read only when the reader may see it (cached, shared). `read` says
+ * which were: only there does a missing record mean a deleted one.
+ */
+const useReferenceBook = (): { refs: Record<ReferenceValueSource, ReferenceOption[]>; read: (source: ReferenceValueSource) => boolean } => {
   const { access } = useAccess();
   const may = (s: ReferenceValueSource) => {
     const resource = REFERENCE_RESOURCE[s];
@@ -68,17 +69,21 @@ const useReferenceBook = (): Record<ReferenceValueSource, ReferenceOption[]> => 
   const calendars = useReferenceOptions("calendars", may("calendars"));
   const roles = useReferenceOptions("roles", may("roles"));
   const policies = useReferenceOptions("policies", may("policies"));
+  const all = { departments, teams, offices, legalEntities, jobs, levels, calendars, roles, policies };
   return {
-    departments: departments.known,
-    teams: teams.known,
-    offices: offices.known,
-    legalEntities: legalEntities.known,
-    jobs: jobs.known,
-    levels: levels.known,
-    calendars: calendars.known,
-    roles: roles.known,
-    policies: policies.known,
-    people: [],
+    refs: {
+      departments: departments.known,
+      teams: teams.known,
+      offices: offices.known,
+      legalEntities: legalEntities.known,
+      jobs: jobs.known,
+      levels: levels.known,
+      calendars: calendars.known,
+      roles: roles.known,
+      policies: policies.known,
+      people: [],
+    },
+    read: (source) => source !== "people" && Boolean(all[source].isRead),
   };
 };
 
@@ -130,7 +135,7 @@ export const useAutomationWords = (definition?: Pick<AutomationDefinition, "step
   const catalogQuery = useAutomationCatalog();
   const catalog = catalogQuery.data ?? EMPTY_CATALOG;
   const fields = useUserFields();
-  const refs = useReferenceBook();
+  const { refs, read } = useReferenceBook();
   const people = usePeopleNames(pickedPeople(definition));
   const formIds = sentForms(definition);
   const sent = useFormsById(formIds, formIds.length > 0);
@@ -144,7 +149,11 @@ export const useAutomationWords = (definition?: Pick<AutomationDefinition, "step
   const dtos: FieldDTO[] = fields.data ?? [];
   const valueLabel = (dto: FieldDTO | undefined, v: string): string => {
     if (!dto) return v;
-    if (isReferenceField(dto)) return nameIn(refs[dto.valueSource as ReferenceValueSource] ?? [], v) ?? v;
+    if (isReferenceField(dto)) {
+      const source = dto.valueSource as ReferenceValueSource;
+      if (source === "people") return t("words.aPerson");
+      return nameIn(refs[source] ?? [], v) ?? (read(source) ? t("conditions.deleted") : "…");
+    }
     if (dto.type === "DATE") return formatDate(v, { style: "medium" });
     if (isManagedCatalogType(dto.type)) return getCatalogOptions(dto.type, language).find((o) => o.value === v)?.label ?? v;
     const option = dto.options?.find((o) => o.id === v);
@@ -161,7 +170,6 @@ export const useAutomationWords = (definition?: Pick<AutomationDefinition, "step
   const names: NameBook = {
     role: (id) => catalog.roles.find((r) => r.id === id)?.name ?? nameIn(refs.roles, id),
     policy: (id) => nameIn(refs.policies, id),
-    calendar: (id) => nameIn(refs.calendars, id),
     form: (id) => catalog.reviewForms.find((f) => f.value === id)?.label ?? null,
     sentForm: (id) => sent.find((q) => q.data?.id === id)?.data?.name ?? null,
     processTemplate: (id) => catalog.processTemplates.find((p) => p.value === id)?.label ?? null,

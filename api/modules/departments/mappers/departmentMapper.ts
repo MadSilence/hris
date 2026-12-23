@@ -15,7 +15,7 @@ export class DepartmentMapper {
       description: dto.about ?? null,
       leadId: dto.leadUserId,
       memberCount: dto.membersCount,
-      archivedAt: dto.status === "ARCHIVED" ? "" : null,
+      archivedAt: null,
     };
   }
 
@@ -29,6 +29,7 @@ export class DepartmentMapper {
       // flat department is.
       ...dto,
       ...this.mapDTO(dto),
+      archivedAt: dto.archivedAt ?? null,
       lead: dto.lead
         ? {
             id: dto.lead.id,

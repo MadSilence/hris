@@ -1,5 +1,5 @@
 import { headWidthKey } from "@/components/ui/FittedColumns";
-import { columnTrack, gridMinWidth } from "./peopleColumns";
+import { columnTrack, gridMinWidth, gridTemplate } from "./peopleColumns";
 
 describe("peopleColumns", () => {
   it("never takes Name under 240", () => {
@@ -19,6 +19,12 @@ describe("peopleColumns", () => {
 
   it("scrolls sideways under the sum of the least widths", () => {
     const widths = new Map([[headWidthKey("sys:job"), 160]]);
-    expect(gridMinWidth(["sys:first_name", "sys:job"], widths)).toBe(40 + 240 + 160);
+    expect(gridMinWidth(["sys:first_name", "sys:job"], true, widths)).toBe(40 + 240 + 160);
+  });
+
+  it("keeps no place for the checkbox where nobody can be picked", () => {
+    const ids = ["sys:first_name", "sys:job"];
+    expect(gridTemplate(ids, true)).toBe(`40px ${gridTemplate(ids, false)}`);
+    expect(gridMinWidth(ids, false)).toBe(gridMinWidth(ids, true) - 40);
   });
 });

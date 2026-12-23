@@ -32,6 +32,8 @@ export type CompanySettingsDTO = {
   payCycle?: string;
   /** The day of the month a pay period starts on, 1–28. */
   payPeriodStartDay?: number;
+  /** The first pay period that starts on that day, while it is still ahead. Read only. */
+  payPeriodStartDayFrom?: string | null;
   /** Attendance as a whole; off, nobody's hours are counted and nothing of it shows. */
   attendanceEnabled?: boolean;
   /** 0 for a company whose settings row has not been written yet. */

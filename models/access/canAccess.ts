@@ -35,16 +35,6 @@ export function canAccess(params: {
 }
 
 /**
- * Settings → Login & SSO → Sign-in Security: a System Owner, or an Admin holding SETTINGS.GENERAL MANAGE —
- * the backend's `MfaPolicy.mayChangeSecuritySettings`, which still decides on save. The Admin flag alone never grants.
- */
-export function mayChangeSecuritySettings(access: EffectiveAccess | null | undefined): boolean {
-  if (!access) return false;
-  if (isSystemOwner(access)) return true;
-  return isAdmin(access) && canAccess({ access, resource: "SETTINGS.GENERAL", action: "MANAGE" });
-}
-
-/**
  * A delegate for another person: the owner, or an Admin who manages that person's leave — the server's answer on this
  * person, passed in. The Admin flag alone never grants, nor does the right without it; the backend decides on save.
  */

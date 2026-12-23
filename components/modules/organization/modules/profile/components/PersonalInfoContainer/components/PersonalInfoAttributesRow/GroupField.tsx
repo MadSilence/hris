@@ -16,6 +16,52 @@ import type { ObjectFieldDef } from "@/models/attribute/objectFields";
 
 const textOf = (value: unknown): string => (value == null ? "" : String(value));
 
+const OTHER = "__other__";
+
+/**
+ * A choice whose "Other" opens a text field. The words themselves are the value; until some are written, it is the word
+ * "Other", so the choice is not lost.
+ */
+const OwnWordsSelect: React.FC<{ words: string[]; label: string; text: string; onChange: (value: string | null) => void }> = ({
+  words,
+  label,
+  text,
+  onChange,
+}) => {
+  const tCommon = useTranslations("common");
+  // Words that match an option halfway ("Friend" of "Friend of the family") must not close the field.
+  const [writing, setWriting] = React.useState(false);
+  const other = tCommon("values.other");
+  const listed = words.filter((word) => word.toLowerCase() !== other.toLowerCase());
+  const own = writing || (text !== "" && !listed.includes(text));
+  return (
+    <div className="flex flex-col gap-2">
+      <SearchableSelect
+        aria-label={label}
+        options={[...listed.map((word) => ({ value: word, label: word })), { value: OTHER, label: other }]}
+        value={own ? OTHER : text || null}
+        onChange={(picked) => {
+          setWriting(picked === OTHER);
+          if (picked !== OTHER) onChange(picked);
+          else if (!own) onChange(other);
+        }}
+      />
+      {own && (
+        <Input
+          aria-label={tCommon("values.inOwnWords", { label })}
+          value={text === other ? "" : text}
+          maxLength={100}
+          autoFocus={writing}
+          onChange={(event) => {
+            setWriting(true);
+            onChange(event.currentTarget.value || other);
+          }}
+        />
+      )}
+    </div>
+  );
+};
+
 /** One field of a group's record, edited by its kind. */
 export const GroupFieldEditor: React.FC<{
   field: ObjectFieldDef;
@@ -33,6 +79,7 @@ export const GroupFieldEditor: React.FC<{
   switch (field.type) {
     case AttributeType.SELECT: {
       const words = field.options ?? [];
+      if (field.ownWords) return <OwnWordsSelect words={words} label={label} text={text} onChange={onChange} />;
       // A word taken off the list since stays what the record says until it is changed.
       const all = text && !words.includes(text) ? [text, ...words] : words;
       return (

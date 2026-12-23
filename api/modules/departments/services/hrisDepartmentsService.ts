@@ -3,8 +3,6 @@ import type {
   CreateDepartmentRequest,
   UpdateDepartmentRequest,
   MoveDepartmentRequest,
-  DeleteDepartmentRequest,
-  ArchiveDepartmentRequest,
   ActivateDepartmentRequest,
 } from "@/api/modules/departments/dto";
 import type { CreateResponse, UpdateResponse } from "@/api/models/misc";
@@ -39,8 +37,8 @@ export class HrisDepartmentsService {
     return hrisApiDepartmentsClient.move(id, body);
   }
 
-  public async archive(id: string, body?: ArchiveDepartmentRequest): Promise<UpdateResponse> {
-    return hrisApiDepartmentsClient.archive(id, body);
+  public async archive(id: string): Promise<UpdateResponse> {
+    return hrisApiDepartmentsClient.archive(id);
   }
 
   public async activate(id: string, body?: ActivateDepartmentRequest): Promise<UpdateResponse> {
@@ -56,8 +54,8 @@ export class HrisDepartmentsService {
     };
   }
 
-  public async delete(id: string, body: DeleteDepartmentRequest): Promise<void> {
-    return hrisApiDepartmentsClient.delete(id, body);
+  public async delete(id: string): Promise<void> {
+    return hrisApiDepartmentsClient.delete(id);
   }
 
   public async exportTree(

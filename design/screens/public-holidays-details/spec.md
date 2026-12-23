@@ -74,6 +74,5 @@ None.
 
 - **Where to see it:** Settings › Public holidays › a calendar › Details.
 - **Differs from the design:**
-  - The subscription link starts as "Get the link", is shown once, then offers "Create a new link": only its hash is kept.
   - Export is a section "In a file": no frame shows it.
 - **Images of the real screen:** none yet.

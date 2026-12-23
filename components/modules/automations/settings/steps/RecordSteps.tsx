@@ -4,11 +4,9 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { useReferenceOptions, withHeld } from "@/components/hooks/useReferenceOptions";
-import { CalendarMark } from "@/components/modules/publicHolidays/CalendarMark";
-import { useHolidayCalendars } from "@/components/modules/publicHolidays/data";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
 import { TimeOffPolicyStatus } from "@/api/modules/timeOff/timeOffPolicies/dto";
-import type { AssignableType, CalendarRelation } from "@/models/automations";
+import type { AssignableType } from "@/models/automations";
 import type { ReferenceValueSource } from "@/models/user/fields";
 import { CompactPick, type PickOption } from "../conditions/chrome";
 import { Field, FieldStack, MistNote } from "../parts/parts";
@@ -16,37 +14,13 @@ import { errorFor, type SettingsTranslator } from "../parts/problems";
 import type { StepPartProps } from "./stepPartProps";
 
 /** Where the things of each kind are read from — the reference catalogues every picker of the app uses. */
-export const ASSIGNABLE_SOURCE: Record<Exclude<AssignableType, "TIME_OFF_POLICY" | "PUBLIC_HOLIDAY_CALENDAR">, ReferenceValueSource> = {
+export const ASSIGNABLE_SOURCE: Record<Exclude<AssignableType, "TIME_OFF_POLICY">, ReferenceValueSource> = {
   ROLE: "roles",
   TEAM: "teams",
   DEPARTMENT: "departments",
   LEGAL_ENTITY: "legalEntities",
   OFFICE: "offices",
   JOB: "jobs",
-};
-
-const RELATION = "rel:";
-
-/**
- * Which calendar: the ones that change with each person first — their office's, their country's (the
- * catalogue's `relations`) — then the calendars A–Z, each with its mark.
- */
-const useCalendarOptions = (relations: CalendarRelation[]) => {
-  const t = useTranslations("automationsSettings");
-  const tA = useTranslations("automations");
-  const calendars = useHolidayCalendars();
-  const options: PickOption[] = [
-    ...relations.map((r) => ({ value: `${RELATION}${r}`, label: tA(`relation.${r}`), group: t("assign.changesWithPerson") })),
-    ...[...(calendars.data ?? [])]
-      .sort((a, b) => a.name.localeCompare(b.name))
-      .map((c) => ({
-        value: c.id,
-        label: c.name,
-        group: t("assign.calendarsAZ"),
-        icon: <CalendarMark calendar={c} />,
-      })),
-  ];
-  return { options, isLoading: calendars.isLoading, isError: calendars.isError, refetch: calendars.refetch };
 };
 
 /** Assign or unassign: the action, what kind of thing, and which. */
@@ -56,16 +30,14 @@ export const AssignFields: React.FC<StepPartProps> = ({ step, catalog, problems,
   const actionId = React.useId();
   const kinds = catalog.assignableTypes.filter((k) => k !== "TIME_OFF_POLICY");
   const kind = step.assignableType && step.assignableType !== "TIME_OFF_POLICY" ? step.assignableType : null;
-  const calendar = kind === "PUBLIC_HOLIDAY_CALENDAR";
-  const source = kind && kind !== "PUBLIC_HOLIDAY_CALENDAR" ? ASSIGNABLE_SOURCE[kind] : undefined;
+  const source = kind ? ASSIGNABLE_SOURCE[kind] : undefined;
   const reference = useReferenceOptions(source, Boolean(source));
-  const calendars = useCalendarOptions(calendar ? catalog.relations : []);
 
-  const options: PickOption[] = calendar
-    ? calendars.options
-    : [...withHeld(reference.options, reference.known, [step.assignableId])].sort((a, b) => a.label.localeCompare(b.label)).map((o) => ({ value: o.id, label: o.label }));
-  const value = step.relation ? `${RELATION}${step.relation}` : step.assignableId ?? null;
-  const unread = calendar ? calendars.isLoading || calendars.isError : reference.isLoading || reference.isError;
+  const options: PickOption[] = [...withHeld(reference.options, reference.known, [step.assignableId])]
+    .sort((a, b) => a.label.localeCompare(b.label))
+    .map((o) => ({ value: o.id, label: o.label }));
+  const value = step.assignableId ?? null;
+  const unread = reference.isLoading || reference.isError;
   const gone = Boolean(step.assignableId) && !unread && !options.some((o) => o.value === value);
 
   return (
@@ -87,7 +59,7 @@ export const AssignFields: React.FC<StepPartProps> = ({ step, catalog, problems,
           size="md"
           options={kinds.map((k) => ({ value: k, label: tA(`assignable.${k}`) }))}
           value={kind}
-          onChange={(v) => onStep({ assignableType: v as AssignableType, assignableId: null, relation: null })}
+          onChange={(v) => onStep({ assignableType: v as AssignableType, assignableId: null })}
           placeholder={t("assign.pickWhat")}
           emptyLabel={t("common.noResults")}
           ariaLabel={t("assign.what")}
@@ -99,21 +71,16 @@ export const AssignFields: React.FC<StepPartProps> = ({ step, catalog, problems,
             size="md"
             options={options}
             value={gone ? null : value}
-            onChange={(v) =>
-              v.startsWith(RELATION)
-                ? onStep({ relation: v.slice(RELATION.length) as CalendarRelation, assignableId: null })
-                : onStep({ assignableId: v, relation: null })
-            }
+            onChange={(v) => onStep({ assignableId: v })}
             placeholder={t("assign.pickWhich")}
-            emptyLabel={calendar ? t("assign.noCalendars") : t("common.noResults")}
+            emptyLabel={t("common.noResults")}
             ariaLabel={t("assign.which")}
-            loading={calendar ? calendars.isLoading : reference.isLoading}
-            failed={calendar && calendars.isError ? { onRetry: () => void calendars.refetch() } : null}
+            loading={reference.isLoading}
             invalid={gone || Boolean(errorFor(t, problems, "assignableId"))}
           />
         </Field>
       )}
-      <MistNote>{t(calendar ? "assign.noteCalendar" : "assign.note")}</MistNote>
+      <MistNote>{t("assign.note")}</MistNote>
     </FieldStack>
   );
 };

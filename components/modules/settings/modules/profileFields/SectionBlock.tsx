@@ -6,8 +6,9 @@ import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { Calendar03Icon, Money03Icon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
 import { SortableRow, type SortableApi } from "@/components/utils/SortableRow";
+import { cn } from "@/lib/cn";
 import { AddField, type Typing } from "./AddField";
-import { isFixedSection, sectionDropId, type DraftField, type DraftSection, type Problem } from "./draft";
+import { canHideSection, isFixedSection, sectionDropId, type DraftField, type DraftSection, type Problem } from "./draft";
 import { FieldCard } from "./FieldCard";
 import { useFieldLook, type FieldLook } from "./fieldKinds";
 import { FieldRow } from "./FieldRow";
@@ -77,7 +78,8 @@ export const SectionBlock: React.FC<SectionBlockProps> = ({
   const { look } = useFieldLook();
   const payroll = usePayrollLooks();
   const fixed = isFixedSection(section);
-  const drop = useDroppable({ id: sectionDropId(section.key), disabled: fixed || Boolean(find) || !canEdit });
+  const still = fixed || section.hidden;
+  const drop = useDroppable({ id: sectionDropId(section.key), disabled: still || Boolean(find) || !canEdit });
 
   const contacts = section.systemKey === "EMERGENCY" ? section.fields.find((field) => field.systemKey === "EMERGENCY_CONTACTS") : undefined;
   const shown = section.fields.filter((field) => {
@@ -88,7 +90,7 @@ export const SectionBlock: React.FC<SectionBlockProps> = ({
   const staticRows = section.systemKey === "PAYROLL" ? payroll.filter((one) => !find || contains([one.name], find)) : [];
   const isNewEmpty = editing && !section.id && section.fields.length === 0;
 
-  const canOpen = (field: DraftField) => canEdit && (!fixed || field.systemKey === "SKILLS");
+  const canOpen = (field: DraftField) => canEdit && !section.hidden && (!fixed || field.systemKey === "SKILLS");
   const row = (field: DraftField, sortable?: SortableApi) =>
     openField === field.key ? (
       <FieldCard
@@ -133,21 +135,25 @@ export const SectionBlock: React.FC<SectionBlockProps> = ({
         onEdit={() => onEditSection(true)}
         onChange={onChangeSection}
         onDone={section.fields.length === 0 ? onNamed : () => onEditSection(false)}
+        onHide={canHideSection(section) ? (hidden) => {
+          onChangeSection({ hidden });
+          if (hidden) onEditSection(false);
+        } : undefined}
         onDelete={section.systemKey === null && (!section.id || canDelete) ? onDeleteSection : undefined}
       />
-      <div className="flex min-w-0 flex-col">
+      <div className={cn("flex min-w-0 flex-col", section.hidden && "opacity-50")}>
         {staticRows.map((one) => <FieldRow key={one.name} look={one} system find={find} />)}
         {staticRows.length > 0 && shown.length > 0 && <div aria-hidden className="my-1.5 h-px bg-divider" />}
         {contacts && (
           <SubFieldRows
             fields={contacts.subFields}
             find={find}
-            canEdit={canEdit}
+            canEdit={canEdit && !section.hidden}
             error={problems.has(contacts.key) ? t(`problems.${problems.get(contacts.key)!}`) : null}
             onChange={(subFields) => onChangeField(contacts.key, { subFields })}
           />
         )}
-        {fixed || find || !canEdit ? (
+        {still || find || !canEdit ? (
           shown.map((field, index) => <React.Fragment key={field.key}>{divider(index)}{row(field)}</React.Fragment>)
         ) : (
           <SortableContext items={shown.map((field) => field.key)} strategy={verticalListSortingStrategy}>
@@ -162,7 +168,7 @@ export const SectionBlock: React.FC<SectionBlockProps> = ({
         {contacts && !find && <Note>{t("notes.contacts")}</Note>}
         {section.systemKey === "PUBLIC_PROFILE" && canEdit && !find && <Note>{t("notes.publicProfile")}</Note>}
         {section.systemKey === "ACCOUNT" && !find && <Note>{t("notes.account")}</Note>}
-        {!fixed && !find && canEdit && !isNewEmpty && (
+        {!still && !find && canEdit && !isNewEmpty && (
           <AddField section={section.key} typing={typing} onTyping={onTyping} onAdd={onAdd} />
         )}
       </div>

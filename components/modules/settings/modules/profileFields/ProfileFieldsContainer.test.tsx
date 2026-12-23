@@ -98,6 +98,31 @@ describe("Profile fields", () => {
     await waitFor(() => expect(sent().sections[0].fields[1]).toMatchObject({ id: "sys:probation_end", hidden: true }));
   });
 
+  it("hides a built-in section in place and shows it again from the same button", async () => {
+    mockPage.sections.push(partialMock<AttributeGroup>({
+      id: "bank", name: "Bank details", systemKey: "BANK_DETAILS", sortOrder: 4, attributes: [attribute("iban", "IBAN", { isSystem: true })],
+    }));
+    render(<ProfileFieldsContainer />);
+    const bank = within(section("Bank details"));
+    fireEvent.click(bank.getByRole("button", { name: "Edit Bank details" }));
+    expect(bank.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
+    fireEvent.click(bank.getByRole("button", { name: "Hide section" }));
+    expect(bank.getByText("IBAN")).toBeInTheDocument();
+    expect(bank.queryByRole("button", { name: "Add a field" })).not.toBeInTheDocument();
+    fireEvent.click(bank.getByRole("button", { name: "Hidden" }));
+    expect(screen.getByText("All changes are saved.")).toBeInTheDocument();
+    fireEvent.click(bank.getByRole("button", { name: "Edit Bank details" }));
+    fireEvent.click(bank.getByRole("button", { name: "Hide section" }));
+    save();
+    await waitFor(() => expect(sent().sections[3]).toMatchObject({ id: "bank", hidden: true }));
+  });
+
+  it("does not offer to hide a section with a field the product stands on", () => {
+    render(<ProfileFieldsContainer />);
+    fireEvent.click(screen.getByRole("button", { name: "Edit Employment" }));
+    expect(screen.queryByRole("button", { name: "Hide section" })).not.toBeInTheDocument();
+  });
+
   it("asks before a saved field goes, and sends it as deleted", async () => {
     render(<ProfileFieldsContainer />);
     fireEvent.click(screen.getByRole("button", { name: "Open Laptop" }));

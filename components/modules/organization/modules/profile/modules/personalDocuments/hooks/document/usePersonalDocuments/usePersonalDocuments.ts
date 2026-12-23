@@ -6,11 +6,9 @@ import type {
   DocumentFolderDeleteStrategy,
   DocumentFolderContentDTO,
   DocumentFolderDTO,
-  DocumentVisibility,
 } from "@/api/modules/documents/dto";
 import type { BreadcrumbItem } from "@/components/modules/organization/modules/profile/modules/personalDocuments/types/personalDocuments.types";
 import { useDocumentsContent } from "../useDocumentsContent/useDocumentsContent";
-import { useUploadPersonalDocument } from "../useUploadPersonalDocument/useUploadPersonalDocument";
 import { useDeletePersonalDocument } from "../useDeletePersonalDocument/useDeletePersonalDocument";
 import { useMoveDocument } from "../useMoveDocument/useMoveDocument";
 import { useRenameDocument } from "../useRenameDocument/useRenameDocument";
@@ -111,7 +109,6 @@ export function usePersonalDocuments({ userId }: UsePersonalDocumentsParams) {
   const createFolderMutation = useCreateDocumentsFolder();
   const updateFolderMutation = useUpdateDocumentsFolder();
   const deleteFolderMutation = useDeleteDocumentsFolder();
-  const uploadDocumentMutation = useUploadPersonalDocument();
   const deleteDocumentMutation = useDeletePersonalDocument();
   const moveDocumentMutation = useMoveDocument();
   const renameDocumentMutation = useRenameDocument();
@@ -197,33 +194,6 @@ export function usePersonalDocuments({ userId }: UsePersonalDocumentsParams) {
     [deleteFolderMutation, userId]
   );
 
-  /**
-   * One upload at a time: the backend writes each file to storage and its row in one transaction, and does not take a
-   * burst of concurrent multipart requests well. The first failure stops the batch and surfaces.
-   */
-  const uploadFiles = React.useCallback(
-    async (
-      files: File[],
-      folderId?: string | null,
-      categoryId?: string | null,
-      visibility?: DocumentVisibility | null,
-      expiresOn?: string | null,
-    ) => {
-      const target = folderId === undefined ? currentFolderId : folderId;
-
-      for (const file of files) {
-        await uploadDocumentMutation.mutateAsync({
-          userId,
-          file,
-          folderId: target,
-          categoryId: categoryId ?? null,
-          visibility: visibility ?? null,
-          expiresOn: expiresOn ?? null,
-        });
-      }
-    },
-    [currentFolderId, uploadDocumentMutation, userId]
-  );
 
   const deleteDocument = React.useCallback(
     (documentId: string) =>
@@ -281,7 +251,6 @@ export function usePersonalDocuments({ userId }: UsePersonalDocumentsParams) {
     createFolder,
     renameFolder,
     deleteFolder,
-    uploadFiles,
     deleteDocument,
     moveDocument,
     renameDocument,
@@ -290,7 +259,6 @@ export function usePersonalDocuments({ userId }: UsePersonalDocumentsParams) {
     isCreatingFolder: createFolderMutation.isPending,
     isRenamingFolder: updateFolderMutation.isPending,
     isDeletingFolder: deleteFolderMutation.isPending,
-    isUploadingFile: uploadDocumentMutation.isPending,
     isDeletingDocument: deleteDocumentMutation.isPending,
     isMovingDocument: moveDocumentMutation.isPending,
     isRenamingDocument: renameDocumentMutation.isPending,
@@ -298,7 +266,6 @@ export function usePersonalDocuments({ userId }: UsePersonalDocumentsParams) {
     createFolderError: createFolderMutation.error,
     renameFolderError: updateFolderMutation.error,
     deleteFolderError: deleteFolderMutation.error,
-    uploadFileError: uploadDocumentMutation.error,
     deleteDocumentError: deleteDocumentMutation.error,
     moveDocumentError: moveDocumentMutation.error,
     renameDocumentError: renameDocumentMutation.error,
@@ -306,7 +273,6 @@ export function usePersonalDocuments({ userId }: UsePersonalDocumentsParams) {
     resetCreateFolder: createFolderMutation.reset,
     resetRenameFolder: updateFolderMutation.reset,
     resetDeleteFolder: deleteFolderMutation.reset,
-    resetUploadFile: uploadDocumentMutation.reset,
     resetDeleteDocument: deleteDocumentMutation.reset,
     resetMoveDocument: moveDocumentMutation.reset,
     resetRenameDocument: renameDocumentMutation.reset,

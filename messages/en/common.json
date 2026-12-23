@@ -76,6 +76,8 @@
     "todayLower": "today",
     "unknown": "Unknown",
     "notSet": "Not set",
+    "other": "Other",
+    "inOwnWords": "{label}, in your own words",
     "entries": "{count, plural, one {# entry} other {# entries}}"
   },
   "saveBar": {
@@ -157,11 +159,6 @@
     "collapse": "Collapse navigation",
     "expand": "Expand navigation",
     "toggle": "Toggle navigation"
-  },
-  "stepper": {
-    "progress": "Progress",
-    "stepDone": "{label}, done",
-    "stepOf": "Step {current} of {total} · {label}"
   },
   "datePicker": {
     "today": "Today",
@@ -324,12 +321,11 @@
   },
   "archiveImpact": {
     "checking": "Checking which flows and planned changes this affects…",
-    "unchecked": "Which flows and planned changes this affects could not be checked. Flows that act on it will be paused.",
+    "unchecked": "Which flows and planned changes this affects could not be checked. Flows that use it will be paused.",
     "canceled": "{count, plural, one {This planned change is canceled:} other {These planned changes are canceled:}}",
     "policyChange": "The change of this policy planned for {date}",
     "move": {
       "START": "{name}: assignment starting on {date}",
-      "END": "{name}: assignment ending on {date}",
       "EMPLOYMENT": "{name}: move planned for {date}. Everything else planned for that day stays."
     },
     "restoreTitle": "Unarchive {name}?",
@@ -386,16 +382,15 @@
     "she": "she/her",
     "he": "he/him",
     "they": "they/them",
-    "writeOwn": "Write your own",
-    "ownLabel": "Your pronouns",
-    "ownPlaceholder": "e.g. ze/zir"
+    "undisclosed": "Prefer not to say",
+    "other": "Other"
   },
   "gender": {
     "woman": "Woman",
     "man": "Man",
     "nonBinary": "Non-binary",
-    "other": "Another gender",
     "undisclosed": "Prefer not to say",
+    "other": "Other",
     "notStated": "Not stated"
   },
   "savedViews": {

@@ -8,7 +8,12 @@ import { cn } from "@/lib/cn";
  * Several picked values in one field: **as many names as fit, then "+N"** ("Design, Sales +1"). Names drop from the
  * end until they fit; one name still too long is cut with … and keeps its "+N".
  */
-export const FittedNames: React.FC<{ labels: string[]; className?: string }> = ({ labels, className }) => {
+export const FittedNames: React.FC<{
+  labels: string[];
+  /** Drawn in place of the names, one per label: status chips or tags. */
+  chips?: React.ReactNode[];
+  className?: string;
+}> = ({ labels, chips, className }) => {
   const t = useTranslations("common");
   const namesRef = React.useRef<HTMLSpanElement>(null);
   const boxRef = React.useRef<HTMLSpanElement>(null);
@@ -40,8 +45,10 @@ export const FittedNames: React.FC<{ labels: string[]; className?: string }> = (
   const rest = labels.length - count;
   return (
     <span ref={boxRef} className={cn("flex min-w-0 items-center gap-1 whitespace-nowrap", className)}>
-      <span ref={namesRef} className="min-w-0 truncate">
-        {labels.slice(0, count).join(", ")}
+      <span ref={namesRef} className={cn("min-w-0", chips ? "flex items-center gap-1 overflow-hidden" : "truncate")}>
+        {chips
+          ? chips.slice(0, count).map((chip, i) => <React.Fragment key={labels[i]}>{chip}</React.Fragment>)
+          : labels.slice(0, count).join(", ")}
       </span>
       {rest > 0 ? <span className="shrink-0 text-tertiary">{t("values.moreCount", { count: rest })}</span> : null}
     </span>

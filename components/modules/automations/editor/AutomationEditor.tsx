@@ -350,7 +350,7 @@ export const AutomationEditor: React.FC<{
     setMenuOpen(false);
   }, []);
   const toggleTool = (next: BlockTool) => {
-    // An automation never saved has no runs: the button says so rather than greying out (NEVER-DISABLED).
+    // An automation never saved has no runs: the button says so rather than greying out.
     if (next === "runs" && !id) {
       explain(t("toasts.noRunsYet"));
       return;
@@ -587,10 +587,16 @@ export const AutomationEditor: React.FC<{
   // Leaving by a link or closing the tab while something is still to be sent: it is sent first, then the link goes.
   const guard = useUnsavedChangesGuard(canAutosave && (pendingSteps.length > 0 || autosaving));
 
+  /** What is wrong with no step: with who it runs for, or with the trigger. */
+  const showStart = (found: AutomationCheck["problems"]) => {
+    selectTrigger();
+    if (found.find((p) => !p.stepId)?.field === "conditions") setTool("who");
+  };
+
   const showProblems = (found: AutomationCheck["problems"], purpose: "turnOn" | "save") => {
     setProblemsFor(purpose);
     const first = problemsByStep(definition, found).keys().next().value;
-    if (first === null) selectTrigger();
+    if (first === null) showStart(found);
     else if (first) selectStep(first);
   };
 
@@ -788,7 +794,7 @@ export const AutomationEditor: React.FC<{
   };
 
   const onHeaderButton = (button: HeaderButton) => {
-    // Nothing to test or turn on until something starts it: the button says so and opens the list (NEVER-DISABLED).
+    // Nothing to test or turn on until something starts it: the button says so and opens the list.
     if ((button === "testRun" || button === "turnOn") && !definition.trigger) {
       explain(t("needs.trigger"));
       openTriggerList();
@@ -957,7 +963,7 @@ export const AutomationEditor: React.FC<{
     const current =
       selection?.kind === "trigger" ? null : selection?.kind === "step" ? selection.id : undefined;
     const next = nextProblem(problemOrder, current);
-    if (next === null) selectTrigger();
+    if (next === null) showStart(problems);
     else if (next) selectStep(next);
   };
 
@@ -1028,6 +1034,7 @@ export const AutomationEditor: React.FC<{
               conditions={shown.conditions}
               readOnly={readMode}
               check={check}
+              problems={problems.filter((p) => !p.stepId)}
               onChange={(conditions) => setDefinition((d) => ({ ...d, conditions }))}
             />
           </ToolWindowFrame>

@@ -9,7 +9,7 @@ jest.mock("../hooks/Role/useAssignUserRolesAction/useAssignUserRolesAction", () 
   useAssignUserRolesAction: () => ({ mutateAsync: mockSave, isPending: false, error: null }),
 }));
 const mockRole = (part: Partial<Role>): Role => partialMock<Role>({
-  systemOwner: false, isDefault: false, isAdmin: false, isManager: false, archived: false, givable: true, ...part,
+  systemOwner: false, isDefault: false, isAdmin: false, isManager: false, isTeamLead: false, archived: false, givable: true, ...part,
 });
 jest.mock("../hooks/useRoles", () => ({
   useRoles: () => ({

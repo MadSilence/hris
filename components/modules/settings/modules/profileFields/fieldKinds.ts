@@ -1,6 +1,6 @@
 import {
   Briefcase01Icon, Building03Icon, Building05Icon, Calendar03Icon, Call02Icon, CheckListIcon, CheckmarkSquare02Icon,
-  CircleArrowDown01Icon, Clock01Icon, DollarCircleIcon, Globe02Icon, HashtagIcon, HierarchySquare02Icon, Layers01Icon, Link01Icon,
+  CircleArrowDown01Icon, Clock01Icon, DollarCircleIcon, File02Icon, Globe02Icon, HashtagIcon, HierarchySquare02Icon, Layers01Icon, Link01Icon,
   Location01Icon, Mail01Icon, Money03Icon, Sun03Icon, TextAlignLeftIcon, TextFontIcon, TimeZoneIcon, TranslateIcon, User03Icon,
   UserGroupIcon, UserShield01Icon,
 } from "@hugeicons/core-free-icons";
@@ -32,6 +32,7 @@ export const TYPE_ICONS: Record<AttributeType, IconSvgElement> = {
   [AttributeType.TIMEZONE]: TimeZoneIcon,
   [AttributeType.CURRENCY]: DollarCircleIcon,
   [AttributeType.PERSON]: User03Icon,
+  [AttributeType.DOCUMENT]: File02Icon,
   [AttributeType.OBJECT]: Layers01Icon,
   [AttributeType.REFERENCE]: Link01Icon,
 };
@@ -43,7 +44,8 @@ export const FIELD_TYPES: AttributeType[] = [
   AttributeType.MULTI_SELECT, AttributeType.CHECKBOX, AttributeType.EMAIL,
   AttributeType.PHONE, AttributeType.URL, AttributeType.ADDRESS,
   AttributeType.COUNTRY, AttributeType.LANGUAGE, AttributeType.TIMEZONE,
-  AttributeType.CURRENCY, AttributeType.PERSON, AttributeType.OBJECT,
+  AttributeType.CURRENCY, AttributeType.PERSON, AttributeType.DOCUMENT,
+  AttributeType.OBJECT,
 ];
 
 type NameKey =
@@ -115,7 +117,7 @@ export const useFieldLook = () => {
     switch (kind) {
       case "employmentType": return EMPLOYMENT_TYPES.map((type) => plain(tCommon(type.labelKey)));
       case "gender": return GENDERS.map((one) => plain(tCommon(GENDER_KEYS[one])));
-      case "pronouns": return [...PRONOUNS.map((one) => plain(tCommon(PRONOUN_KEYS[one]))), plain(t("ownWords"))];
+      case "pronouns": return PRONOUNS.map((one) => plain(tCommon(PRONOUN_KEYS[one])));
       case "status": return [t("statuses.joining"), t("statuses.active"), t("statuses.inactive")].map(plain);
     }
   };

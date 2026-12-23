@@ -117,7 +117,12 @@ const OwnDetails: FC<{ draft: DetailsDraft }> = ({ draft }) => {
           hint={
             <>
               <span>{t("daysOffHint")}</span>
-              <span>{t("recountHint")}</span>
+              {values.weekendRule === "MANUAL_COMPENSATION" ? (
+                <>
+                  <span>{t("inLieuHint")}</span>
+                  <span>{t("inLieuAsk")}</span>
+                </>
+              ) : <span>{t("recountHint")}</span>}
             </>
           }
         >

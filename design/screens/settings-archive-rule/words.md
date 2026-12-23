@@ -1,0 +1,222 @@
+# Words — Settings — archive is delete with a way back
+
+Every string in the frames, as drawn (sidebar left out). Sample data is example only; product copy is in `spec.md` › Words.
+
+## Q114-A7-ArchiveConfirm
+
+- Settings
+- Departments
+- Technology
+- Engineering
+- Backend
+- Add people
+- Details
+- People
+- 9
+- General
+- Name
+- Lead
+- Ha-eun Choi
+- HC
+- Parent department
+- Technology ›
+- Departments inside
+- Department
+- Core Platform
+- Sara Mansour
+- SM
+- 4
+- Payments
+- 1 inside
+- Samira Bouzid
+- SB
+- 3
+- Integrations
+- Putri Santoso
+- PS
+- 2
+- Add a department inside
+- All changes are saved
+- Save
+- Backend can’t be archived yet
+- 9 people and 3 departments are in it. Move them to another department first.
+- Close
+- Move people
+
+## Q114-A8-CantDelete
+
+- Settings
+- Departments
+- Technology
+- Engineering
+- Backend
+- Add people
+- Details
+- People
+- 9
+- General
+- Name
+- Lead
+- Ha-eun Choi
+- HC
+- Parent department
+- Technology ›
+- Departments inside
+- Department
+- Core Platform
+- Sara Mansour
+- SM
+- 4
+- Payments
+- 1 inside
+- Samira Bouzid
+- SB
+- 3
+- Integrations
+- Putri Santoso
+- PS
+- 2
+- Add a department inside
+- All changes are saved
+- Save
+- Backend can’t be deleted yet
+- 9 people and 3 departments are in it. Move them to another department first.
+- Close
+- Move people
+
+## Q114-A7b-MovePeople
+
+- Settings
+- Departments
+- Technology
+- Engineering
+- Backend
+- Add people
+- Details
+- People
+- 9
+- General
+- Name
+- Lead
+- Ha-eun Choi
+- HC
+- Parent department
+- Technology ›
+- Departments inside
+- Department
+- Core Platform
+- Sara Mansour
+- SM
+- 4
+- Payments
+- 1 inside
+- Samira Bouzid
+- SB
+- 3
+- Integrations
+- Putri Santoso
+- PS
+- 2
+- Add a department inside
+- All changes are saved
+- Save
+- Move 9 people out of Backend
+- Then Backend is empty and you can archive it.
+- Move them to
+- Find a department
+- Platform
+- Data
+- Its 3 departments move with their people
+- Cancel
+- Move
+
+## Q114-A7c-ArchiveEmpty
+
+- Settings
+- Departments
+- Technology
+- Engineering
+- Backend
+- Add people
+- Details
+- People
+- 9
+- General
+- Name
+- Lead
+- Ha-eun Choi
+- HC
+- Parent department
+- Technology ›
+- Departments inside
+- Department
+- Core Platform
+- Sara Mansour
+- SM
+- 4
+- Payments
+- 1 inside
+- Samira Bouzid
+- SB
+- 3
+- Integrations
+- Putri Santoso
+- PS
+- 2
+- Add a department inside
+- All changes are saved
+- Save
+- Archive Backend?
+- It leaves lists and pickers. You can bring it back from Archived.
+- Cancel
+- Archive
+
+## Q114-A10-ArchiveRole
+
+- Settings
+- Roles and access
+- Recruiter
+- Add people
+- Hires people and runs interviews
+- Access
+- Profile fields
+- People
+- 6
+- Find something
+- What Recruiter can do
+- Everything
+- Own
+- Direct reports
+- Same team
+- Same department
+- Whole company
+- Other
+- Profiles
+- Changes
+- Sees
+- Documents
+- Notes
+- About a person, on their profile
+- Writes
+- Time off
+- Everyone requests their own
+- Requests
+- Requests · Vilnius
+- Company calendar
+- Who is away, public holidays
+- Attendance
+- Timesheets
+- Logs time
+- Processes
+- Onboarding and offboarding
+- Reports
+- What a report shows still follows access to people
+- Creates
+- Company settings
+- Company profile, appearance
+- Time off policies
+- 10 of 37 things. Everything else: no access.
+- Archive Recruiter?
+- 6 people lose this role and what it lets them do. You can bring it back from Archived.
+- Cancel
+- Archive

@@ -1,14 +1,17 @@
 "use client";
 
-import { FC } from "react";
-import { PolicyInTitle } from "../../PolicyInTitle";
+import { type FC, type ReactNode, useState } from "react";
+import { Calendar03Icon, Cancel01Icon, Clock01Icon, UserRemove01Icon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/desact/button";
+import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { ArchiveConsequencesNotice } from "@/components/modules/archive";
 import { useDayAmount } from "@/models/timeOff/formatDayAmount";
 import { TimeOffPolicyUnit, type TimeOffPolicyArchiveImpactPerson } from "@/api/modules/timeOff/timeOffPolicies/dto";
+import { PolicyInTitle } from "../../PolicyInTitle";
 import { useTimeOffPolicyArchiveImpact } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicyArchiveImpact";
 
 type Props = {
@@ -20,7 +23,7 @@ type Props = {
   onCancelAction: () => void;
 };
 
-/** Archive a policy, after saying whom it touches, what each of them loses and what stays. */
+/** Archive a policy, after saying how many it touches and what stays; who they are and what each loses opens below. */
 export const ArchiveTimeOffPolicyModal: FC<Props> = ({ policy, isLoading, errorMessage, onConfirmAction, onCancelAction }) => {
   const t = useTranslations("timeOff");
   const tCommon = useTranslations("common");
@@ -46,10 +49,20 @@ export const ArchiveTimeOffPolicyModal: FC<Props> = ({ policy, isLoading, errorM
   );
 };
 
+const Line: FC<{ icon: IconSvgElement; children: ReactNode }> = ({ icon, children }) => (
+  <li className="flex items-start gap-3 text-body text-secondary">
+    <Icon icon={icon} size="sm" className="mt-px shrink-0 text-tertiary" />
+    <span>{children}</span>
+  </li>
+);
+
+const strong = (chunks: ReactNode) => <b className="font-medium text-primary">{chunks}</b>;
+
 const Touched: FC<{ impact: ReturnType<typeof useTimeOffPolicyArchiveImpact> }> = ({ impact }) => {
   const t = useTranslations("timeOff");
   const { format } = useDayAmount();
   const { data, isLoading, error, refetch } = impact;
+  const [shown, setShown] = useState(false);
 
   if (isLoading) return <Skeleton className="h-24 w-full" />;
   if (error || !data) {
@@ -68,8 +81,20 @@ const Touched: FC<{ impact: ReturnType<typeof useTimeOffPolicyArchiveImpact> }> 
 
   return (
     <div>
-      <p className="text-body font-medium text-primary">{t("policies.archive.touched", { count })}</p>
-      {data.people.length > 0 ? (
+      <ul className="space-y-3">
+        <Line icon={UserRemove01Icon}>
+          {t.rich("policies.archive.people", { count, b: strong })}{" "}
+          <Button type="button" variant="link" className="h-auto p-0 align-baseline" aria-expanded={shown} onClick={() => setShown(!shown)}>
+            {shown ? t("policies.archive.hideWho") : t("policies.archive.seeWho")}
+          </Button>
+        </Line>
+        {data.waiting > 0 ? (
+          <Line icon={Cancel01Icon}>{t.rich("policies.archive.requests", { count: data.waiting, b: strong })}</Line>
+        ) : null}
+        <Line icon={Calendar03Icon}>{t("policies.archive.later")}</Line>
+        <Line icon={Clock01Icon}>{t("policies.archive.taken")}</Line>
+      </ul>
+      {shown && data.people.length > 0 ? (
         <ul className="mt-2 max-h-60 divide-y divide-divider overflow-y-auto rounded-card border border-divider">
           {data.people.map((p) => (
             <li key={p.userId} className="px-4 py-2">
@@ -81,7 +106,7 @@ const Touched: FC<{ impact: ReturnType<typeof useTimeOffPolicyArchiveImpact> }> 
           ))}
         </ul>
       ) : null}
-      {data.notShown > 0 ? (
+      {shown && data.notShown > 0 ? (
         <p className="mt-2 text-hint text-tertiary">{t("policies.archive.notShown", { count: data.notShown })}</p>
       ) : null}
     </div>

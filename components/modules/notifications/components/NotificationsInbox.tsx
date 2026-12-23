@@ -302,7 +302,7 @@ export const NotificationsInbox: FC = () => {
           )}
         </div>
         <div className="flex items-center gap-2">
-          {/* With nothing unread there is nothing to mark: hidden, not greyed (NEVER-DISABLED) — the line says "caught up". */}
+          {/* With nothing unread there is nothing to mark: hidden, not greyed — the line says "caught up". */}
           {counts.unread > 0 && (
             <Button type="button"
               variant="secondary"

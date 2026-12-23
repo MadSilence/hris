@@ -56,8 +56,12 @@
       "sent": "{count, plural, =0 {Not sent yet} one {Sent once} other {Sent # times}}",
       "meta": "{questions} · {sent}",
       "usedBy": "Used by {flow}",
-      "inUse": "Used by {flow}, so it cannot be archived or deleted",
       "menu": "Actions for {name}"
+    },
+    "inUse": {
+      "title": "This copy is in use",
+      "description": "{place, select, TEMPLATE {The {name} template} other {The {name} flow}} sends “{copy}”. {place, select, TEMPLATE {Take it out of the template first} other {Take it out of the flow first}}, then {action, select, archive {archive} other {delete}} it.",
+      "open": "{place, select, TEMPLATE {Open the template} other {Open the flow}}"
     },
     "noResults": {
       "title": "No forms match “{query}”",
@@ -109,12 +113,23 @@
       "seeAnswers": "See answers",
       "remind": "{count, plural, one {Remind # person} other {Remind # people}}",
       "close": "Close now",
-      "reopen": "Reopen"
+      "reopen": "Reopen",
+      "changeDue": "Change due date",
+      "setDue": "Set due date"
     },
     "remindedMany": "{count, plural, one {Reminder sent to # person} other {Reminders sent to # people}}",
     "remindedOne": "Reminder sent to {name}",
     "closedToast": "{name} closed",
     "reopenedToast": "{name} reopened",
+    "dueMovedToast": "Due date moved to {date}",
+    "dueDialog": {
+      "label": "Due date",
+      "required": "Pick a due date.",
+      "line": "The form closes itself at the end of this day. Whoever has not answered yet gets the new date.",
+      "save": "Save date",
+      "reopenTitle": "Reopen {name}",
+      "reopenLine": "Its due date has passed, so pick a new one. Whoever has not answered yet is asked again."
+    },
     "empty": {
       "title": "No forms sent yet",
       "description": "When you send a form, it shows up here with its answers."

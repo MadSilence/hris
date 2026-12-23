@@ -2,24 +2,26 @@
 
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
+import { CalendarRemove01Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
+import { Icon } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/desact/table";
 import { EmptyState } from "@/components/feedback/EmptyState";
+import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { useDateFormatter } from "@/lib/date";
 import { formatMinutes, WEEKDAY_FIELDS, type WorkSchedule, type WorkScheduleWriteRequest } from "@/models/attendance";
-import { AttendanceActionError, useAddWorkSchedule, useWorkSchedules } from "@/components/modules/attendance/hooks";
+import { AttendanceActionError, useAddWorkSchedule, useChangeWorkSchedule, useWorkSchedules } from "@/components/modules/attendance/hooks";
 import { AddWorkScheduleModal } from "./AddWorkScheduleModal";
+import { CancelScheduleModal } from "./CancelScheduleModal";
 
 type Props = {
   userId: string;
-  /** The company's today (`yyyy-MM-dd`), to say which schedule is in force. Falls back to none marked. */
-  today?: string;
-  /** Server-answered: may the caller add a schedule for this person. */
+  /** Server-answered: may the caller add a schedule for this person, and change or cancel one that has not started. */
   canEdit: boolean;
 };
 
@@ -32,19 +34,26 @@ export const scheduleInForce = (schedules: WorkSchedule[], today?: string): Work
 const weeklyHours = (schedule: WorkSchedule) =>
   WEEKDAY_FIELDS.reduce((sum, field) => sum + Number(schedule[field.key] ?? 0), 0);
 
-/** A person's working week over time: read-only history plus "add a schedule from a date". No schedule means the company week. */
-export const WorkSchedulePanel: React.FC<Props> = ({ userId, today, canEdit }) => {
+/**
+ * A person's working week over time: history that is only read, and what has not started yet, which is changed and
+ * canceled. No schedule means the company week.
+ */
+export const WorkSchedulePanel: React.FC<Props> = ({ userId, canEdit }) => {
   const formatDisplayDate = useDateFormatter();
   const t = useTranslations("attendance");
   const tCommon = useTranslations("common");
   const { data: schedules, isLoading, error, refetch } = useWorkSchedules(userId);
   const addSchedule = useAddWorkSchedule();
+  const changeSchedule = useChangeWorkSchedule();
   const [adding, setAdding] = useState(false);
+  const [changing, setChanging] = useState<WorkSchedule | null>(null);
+  const [canceling, setCanceling] = useState<WorkSchedule | null>(null);
 
   const submit = async (body: WorkScheduleWriteRequest): Promise<string | null> => {
     try {
-      await addSchedule.mutateAsync({ userId, body });
-      showSuccess(t("schedule.added"));
+      if (changing) await changeSchedule.mutateAsync({ userId, scheduleId: changing.id, body });
+      else await addSchedule.mutateAsync({ userId, body });
+      showSuccess(t(changing ? "schedule.changed" : "schedule.added"));
       return null;
     } catch (caught) {
       return caught instanceof AttendanceActionError
@@ -53,7 +62,8 @@ export const WorkSchedulePanel: React.FC<Props> = ({ userId, today, canEdit }) =
     }
   };
 
-  const current = scheduleInForce(schedules ?? [], today);
+  const current = (schedules ?? []).find((schedule) => !schedule.upcoming) ?? null;
+  const showMenus = canEdit && (schedules ?? []).some((schedule) => schedule.upcoming);
 
   return (
     <section className="space-y-3" aria-labelledby="work-schedule-heading">
@@ -88,6 +98,7 @@ export const WorkSchedulePanel: React.FC<Props> = ({ userId, today, canEdit }) =
                 <TableHead>{t("schedule.effectiveFrom")}</TableHead>
                 {WEEKDAY_FIELDS.map((field) => <TableHead key={field.key}>{tCommon(field.labelKey)}</TableHead>)}
                 <TableHead>{t("schedule.weeklyHours")}</TableHead>
+                {showMenus && <TableHead className="w-10" aria-label={tCommon("actions.moreActions")}/>}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -109,6 +120,20 @@ export const WorkSchedulePanel: React.FC<Props> = ({ userId, today, canEdit }) =
                       <TableCell key={field.key} className="tabular-nums">{formatMinutes(Number(schedule[field.key]) * 60)}</TableCell>
                     ))}
                     <TableCell className="tabular-nums">{formatMinutes(weeklyHours(schedule) * 60)}</TableCell>
+                    {showMenus && (
+                      <TableCell>
+                        {schedule.upcoming && (
+                          <RowActionsMenu label={t("schedule.actions", { date: formatDisplayDate(schedule.effectiveFrom, { style: "medium" }) })}>
+                            <RowAction icon={<Icon icon={PencilEdit02Icon} size="sm" className="text-tertiary"/>} onClick={() => setChanging(schedule)}>
+                              {t("schedule.change")}
+                            </RowAction>
+                            <RowActionDestructive icon={<Icon icon={CalendarRemove01Icon} size="sm"/>} onClick={() => setCanceling(schedule)}>
+                              {t("schedule.cancel")}
+                            </RowActionDestructive>
+                          </RowActionsMenu>
+                        )}
+                      </TableCell>
+                    )}
                   </TableRow>
                 ))}
             </TableBody>
@@ -118,11 +143,18 @@ export const WorkSchedulePanel: React.FC<Props> = ({ userId, today, canEdit }) =
 
       {canEdit && (
         <AddWorkScheduleModal
-          isOpen={adding}
+          isOpen={adding || changing !== null}
           current={current}
-          onCloseAction={() => setAdding(false)}
+          editing={changing}
+          onCloseAction={() => {
+            setAdding(false);
+            setChanging(null);
+          }}
           onSubmitAction={submit}
         />
+      )}
+      {canEdit && (
+        <CancelScheduleModal userId={userId} schedule={canceling} onClose={() => setCanceling(null)}/>
       )}
     </section>
   );

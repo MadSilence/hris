@@ -82,6 +82,6 @@ The sidebar in these frames is a stand-in: build with the product's real sidebar
 
 ## Built
 Not laid over the frames yet. Differences from the frames:
-- Archive, Delete, Export, history and the archived list are kept though not drawn: ⋯ on the page and on the list (Q-114).
+- Archive, Delete, Export, history and the archived list are drawn in `settings-archive-delete`: ⋯ on the page and on the list.
 - The count of people who will inherit another calendar is not shown before Save.
 - A legal entity's default signer and contract template are stored; nothing offers them on a new contract by itself yet.

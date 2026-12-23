@@ -2,51 +2,77 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { EmptyState } from "@/components/feedback/EmptyState";
+import { useCanAccess } from "@/components/auth/useAccess";
+import { ArchivedItems } from "@/components/modules/settings/shared/ArchivedItems";
 import { PersonFace } from "@/components/modules/settings/shared/PersonLine";
 import { SettingsCell, SettingsList, SettingsRow } from "@/components/modules/settings/shared/SettingsSheet";
-import { ArchivedToggle } from "@/components/ui/ArchivedToggle";
 import { cn } from "@/lib/cn";
 import type { Role } from "@/models/role/Role";
 import { RoleKindBadge } from "./RoleKindBadge";
 import { useRoleFaces } from "../hooks/useRoleFaces";
+import { RoleActionDialog } from "../page/RoleActionDialog";
 import { roleHref } from "../page/RolePageContainer";
+import { useRoleRights } from "../page/useRoleRights";
 import { rolesInOrder } from "../utils/roleOrder";
 import { useRoleAbout } from "../utils/useRoleAbout";
 
 /** Every role: what it is for and who has it. */
 export const RolesList: React.FC<{ roles: Role[] }> = ({ roles }) => {
   const t = useTranslations("roles.list");
-  const tSettings = useTranslations("settings");
+  const tArchived = useTranslations("roles.archived");
+  const canManage = useCanAccess("ROLES.ROLE", "MANAGE");
+  const { mayChange } = useRoleRights();
   const about = useRoleAbout();
   const [query, setQuery] = React.useState("");
-  const [archived, setArchived] = React.useState(false);
+  const [restoring, setRestoring] = React.useState<Role | null>(null);
   const word = query.trim().toLocaleLowerCase();
-  const listed = rolesInOrder(roles.filter((role) => role.archived === archived));
+  const listed = rolesInOrder(roles.filter((role) => !role.archived));
   const shown = listed.filter((role) => [role.name, about(role) ?? ""].some((text) => text.toLocaleLowerCase().includes(word)));
   return (
-    <SettingsList
-      find={t("find")}
-      query={query}
-      onQuery={setQuery}
-      tools={<ArchivedToggle count={roles.filter((role) => role.archived).length} showingArchived={archived} onChange={setArchived} />}
-      columns={[
-        { label: t("role"), width: "minmax(0,2fr)" },
-        { label: t("who"), width: "minmax(0,1fr)" },
-        { label: t("people"), width: "80px" },
-      ]}
-      nothingFound={word !== "" && shown.length === 0}
-      empty={!word && shown.length === 0 && (
-        <EmptyState compact scene="policies" title={tSettings("roles.table.emptyTitle")} description={tSettings("roles.table.archivedDescription")} />
+    <>
+      <SettingsList
+        find={t("find")}
+        query={query}
+        onQuery={setQuery}
+        tools={
+          <ArchivedItems
+            title={tArchived("title")}
+            text={(restorable) => tArchived("text", { restorable: String(restorable) })}
+            items={roles.filter((role) => role.archived).map((role) => ({
+              id: role.id,
+              name: role.name,
+              archivedAt: role.archivedAt,
+              archivedByName: role.archivedByName,
+              href: roleHref(role.id),
+              onUnarchive: canManage && mayChange(role) ? () => setRestoring(role) : undefined,
+            }))}
+          />
+        }
+        columns={[
+          { label: t("role"), width: "minmax(0,2fr)" },
+          { label: t("who"), width: "minmax(0,1fr)" },
+          { label: t("people"), width: "80px" },
+        ]}
+        nothingFound={word !== "" && shown.length === 0}
+      >
+        {shown.map((role) => (
+          <SettingsRow key={role.id} href={roleHref(role.id)} title={role.name} mark={<RoleKindBadge role={role} />} about={about(role)}>
+            <SettingsCell><Faces role={role} /></SettingsCell>
+            <SettingsCell quiet>{role.userCount}</SettingsCell>
+          </SettingsRow>
+        ))}
+      </SettingsList>
+      {restoring && (
+        <RoleActionDialog
+          kind="restore"
+          role={restoring}
+          allRoles={roles}
+          onClose={() => setRestoring(null)}
+          onDuplicated={() => undefined}
+          onDeleted={() => undefined}
+        />
       )}
-    >
-      {shown.map((role) => (
-        <SettingsRow key={role.id} href={roleHref(role.id)} title={role.name} mark={<RoleKindBadge role={role} />} about={about(role)}>
-          <SettingsCell><Faces role={role} /></SettingsCell>
-          <SettingsCell quiet>{role.userCount}</SettingsCell>
-        </SettingsRow>
-      ))}
-    </SettingsList>
+    </>
   );
 };
 

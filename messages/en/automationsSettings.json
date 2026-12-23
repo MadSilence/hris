@@ -175,6 +175,7 @@
     "yes": "Yes",
     "no": "No",
     "aPerson": "A person",
+    "deleted": "something deleted",
     "none": "No conditions",
     "range": "{from} to {to}",
     "orList": "{head} or {last}",
@@ -357,16 +358,12 @@
   "assign": {
     "action": "Action",
     "assign": "Assign",
-    "unassign": "Unassign",
+    "unassign": "Remove",
     "what": "What",
     "pickWhat": "Pick what",
     "which": "Which",
     "pickWhich": "Pick one",
-    "changesWithPerson": "Changes with each person",
-    "calendarsAZ": "Calendars A–Z",
-    "noCalendars": "No calendars match",
-    "note": "If they already have it, the step is skipped. Only what this flow assigned can be taken back by it.",
-    "noteCalendar": "If they already have this calendar, the step is skipped. Only what this flow assigned can be taken back by it."
+    "note": "If they already have it, the step is skipped. Only what this flow assigned can be taken back by it."
   },
   "policy": {
     "label": "Policy",
@@ -426,8 +423,9 @@
   "problems": {
     "generic": "Check this field.",
     "removed": "What this pointed to is gone. Pick another.",
+    "conditionGone": "Everything a condition here names was deleted. Change it or take it out.",
     "formGone": "This form is archived or deleted. Pick another, or unarchive it.",
-    "policyGone": "This policy is a draft, archived or deleted. Pick another, or make this one active.",
+    "policyGone": "This policy is off, a draft, archived or deleted. Pick another, or turn this one on.",
     "unknownField": "This uses a field that doesn’t exist: {fields}.",
     "unsupported": "A flow can’t do this. Pick something else.",
     "assignee": {

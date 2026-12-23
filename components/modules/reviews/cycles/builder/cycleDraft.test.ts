@@ -21,7 +21,7 @@ const cycle = (patch: Partial<Cycle> = {}): Cycle => ({
   ownerUserId: null,
   ownerName: null,
   kinds: [
-    { kind: "PEER", formId: "f2", formName: "Peer", formArchived: false, questionCount: 2, opensOn: null, dueOn: "2026-11-20",
+    { kind: "PEER", formId: "f2", formName: "Peer", formArchived: false, questionCount: 2, opensOn: null, opened: false, dueOn: "2026-11-20",
       anonymous: false, anonymityThreshold: 4, peerMin: 1, peerMax: 3, reviewerCap: 4, peerMode: "ADMIN_SELECTS",
       nominationDueOn: null, approvalDueOn: null },
   ],

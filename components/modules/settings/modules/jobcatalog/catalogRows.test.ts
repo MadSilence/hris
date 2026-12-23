@@ -1,11 +1,11 @@
 import type { Job, JobFamily } from "@/models/job";
-import { archivedCount, familyRows, levelsInUse } from "./catalogRows";
+import { archivedInCatalog, familyRows, levelsInUse } from "./catalogRows";
 
 const MID = { id: "l2", name: "Mid", sortOrder: 2 };
 const SENIOR = { id: "l3", name: "Senior", sortOrder: 3 };
 
 const job = (id: string, name: string, rest: Partial<Job> = {}): Job => ({
-  id, name, code: null, description: null, archived: false, familyId: "f1", familyName: "Engineering",
+  id, name, archived: false, familyId: "f1", familyName: "Engineering",
   level: null, assignedUsersCount: 0, ...rest,
 });
 const family = (id: string, jobs: Job[], archived = false): JobFamily => ({
@@ -24,7 +24,7 @@ describe("familyRows", () => {
   const all = [engineering, design, closed];
 
   it("makes one row of a role's positions and counts everybody in it, with a level or without", () => {
-    const [first, second] = familyRows(all, false);
+    const [first, second] = familyRows(all);
     expect(first.roles).toHaveLength(1);
     expect(first.roles[0].people).toBe(11);
     expect([...first.roles[0].byLevel]).toEqual([["l2", 6], ["l3", 4]]);
@@ -32,17 +32,19 @@ describe("familyRows", () => {
   });
 
   it("searches roles in every family and leaves out the families without one", () => {
-    expect(familyRows(all, false, " back ").map((row) => row.family.id)).toEqual(["Engineering"]);
-    expect(familyRows(all, false, "pilot")).toEqual([]);
+    expect(familyRows(all, " back ").map((row) => row.family.id)).toEqual(["Engineering"]);
+    expect(familyRows(all, "pilot")).toEqual([]);
   });
 
-  it("shows only what is archived in the archived view", () => {
-    const rows = familyRows(all, true);
-    expect(rows.map((row) => [row.family.id, row.roles.map((role) => role.name)])).toEqual([
-      ["Engineering", ["QA Engineer"]],
-      ["Closed", ["Clerk"]],
+  it("lists a family archived whole once, and a job archived on its own with whoever took its last position", () => {
+    const gone = (id: string, archivedAt: string, archivedByName: string | null) =>
+      job(id, "QA Engineer", { archived: true, archivedAt, archivedByName });
+    const live = family("Engineering", [gone("q1", "2026-11-03T10:00:00", "Lena Novak"), gone("q2", "2026-12-01T10:00:00", "Ann Lee")]);
+    expect(archivedInCatalog([live, closed]).map(({ role, family: of, roles, archivedByName }) => [role?.name, of.name, roles, archivedByName])).toEqual([
+      ["QA Engineer", "Engineering", 1, "Ann Lee"],
+      [undefined, "Closed", 1, undefined],
     ]);
-    expect(archivedCount(all)).toBe(2);
+    expect(archivedInCatalog([design])).toEqual([]);
   });
 
   it("reads the levels off the positions, lowest first", () => {

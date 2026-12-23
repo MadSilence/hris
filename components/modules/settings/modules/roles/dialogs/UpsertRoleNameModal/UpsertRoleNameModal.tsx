@@ -2,6 +2,7 @@
 
 import { FC, useState, useRef } from "react";
 import { useTranslations } from "next-intl";
+import { cn } from "@/lib/cn";
 import { FormError } from "@/components/feedback/FormError";
 import { ConfirmCancelModal, useConfirmDiscard, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, } from "@/components/desact/dialog";
@@ -27,8 +28,8 @@ export interface UpsertRoleNameModalProps {
 const copyByMode = (t: ReturnType<typeof useTranslations<"settings">>, tCommon: ReturnType<typeof useTranslations<"common">>) => ({
   rename: {
     title: t("roles.upsert.renameTitle"),
-    description: t("roles.upsert.renameDescription"),
-    submitText: tCommon("actions.saveChanges"),
+    description: undefined,
+    submitText: tCommon("actions.save"),
   },
   duplicate: {
     title: t("roles.upsert.duplicateTitle"),
@@ -65,13 +66,11 @@ export const UpsertRoleNameModal: FC<UpsertRoleNameModalProps> = ({
           if (!open) requestClose();
         }}
       >
-        <DialogContent ref={leaveFormRef} hideClose className="sm:max-w-xl">
+        <DialogContent ref={leaveFormRef} hideClose className={cn("sm:max-w-xl", mode === "rename" && "sm:max-w-[480px]")} {...(!content.description && { "aria-describedby": undefined })}>
           <DialogHeader>
             <DialogTitle>{content.title}</DialogTitle>
 
-            <DialogDescription>
-              {content.description}
-            </DialogDescription>
+            {content.description && <DialogDescription>{content.description}</DialogDescription>}
           </DialogHeader>
 
           {errorMessage && (

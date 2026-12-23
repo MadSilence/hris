@@ -1,5 +1,6 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import { RoleDTO } from "@/api/modules/roles/dto/RoleDTO";
+import type { RoleStart } from "@/models/role/RoleStart";
 import { UsersSearchResponseDTO } from "@/models/user/fields";
 import { resolveBackendAssetUrl } from "@/api/modules/users/mappers/userMapper/resolveBackendAssetUrl";
 
@@ -21,6 +22,20 @@ export class HrisApiUserRolesClient {
 
   public async removeRole(userId: string, roleId: string): Promise<void> {
     await hrisApiClient.delete<void>(`${this.USERS_BASE}/${userId}/roles/${roleId}`);
+  }
+
+  /** Who gets the role on a later day, the nearest first. */
+  public async getRoleStarts(roleId: string): Promise<RoleStart[]> {
+    const starts = await hrisApiClient.get<RoleStart[]>(`/roles/${roleId}/starts`);
+    return starts.map((start) => ({ ...start, avatarUrl: resolveBackendAssetUrl(start.avatarUrl) ?? null }));
+  }
+
+  public async moveRoleStart(roleId: string, userId: string, from: string): Promise<void> {
+    await hrisApiClient.put<void>(`/roles/${roleId}/starts/${userId}`, { from });
+  }
+
+  public async cancelRoleStart(roleId: string, userId: string): Promise<void> {
+    await hrisApiClient.delete<void>(`/roles/${roleId}/starts/${userId}`);
   }
 
   public async getRoleUsers(

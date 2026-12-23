@@ -9,6 +9,7 @@ import {
   ArrowRight01Icon,
   ArrowUp01Icon,
   Calendar03Icon,
+  Clock01Icon,
   Logout03Icon,
   UserAdd01Icon,
 } from "@hugeicons/core-free-icons";
@@ -17,10 +18,11 @@ import { Button } from "@/components/desact/button";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { showSuccess } from "@/lib/errors/errorToast";
+import { messageForError } from "@/lib/errors/errorMessages";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { SectionCard } from "@/components/modules/organization/modules/profile/components/PersonalInfoContainer/components/SectionCard";
-import { setInactiveAction } from "@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions";
+import { cancelRehireAction, setInactiveAction } from "@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions";
 import {
   useCurrentEmployment,
   useInvalidateEmployment,
@@ -32,6 +34,7 @@ import { EmploymentWindow, type EmploymentWindowMode } from "./EmploymentWindow"
 import { EndEmploymentWindow, type EndValues } from "./EndEmploymentWindow";
 import { EndBlock } from "./EndBlock";
 import { EarlierWindow } from "./EarlierWindow";
+import { PositionHistoryWindow } from "./PositionHistoryWindow";
 import { employmentTitleOf, useEmploymentWords } from "./employmentWords";
 
 /** What the person's employment is now, for the card and the header alike. */
@@ -83,10 +86,13 @@ export const EmploymentSection = React.forwardRef<
   const [openEarlier, setOpenEarlier] = useState<Employment | null>(null);
   const [windowMode, setWindowMode] = useState<EmploymentWindowMode | null>(null);
   const [isEnding, setIsEnding] = useState(false);
+  const [isShowingHistory, setIsShowingHistory] = useState(false);
   const [isSettingInactive, setIsSettingInactive] = useState(false);
   /** Inactive is an archive: asked first, as from the header's menu. */
   const [isAskingInactive, setIsAskingInactive] = useState(false);
   const [inactiveError, setInactiveError] = useState<string | null>(null);
+
+  const [isCancelingRehire, setIsCancelingRehire] = useState(false);
 
   const isArchived = (user.status ?? "").toUpperCase() === "ARCHIVED";
   const mayManage = currentUserId !== user.id && (user.capabilities?.["PEOPLE.PROFILE"] ?? []).includes("MANAGE");
@@ -95,9 +101,24 @@ export const EmploymentSection = React.forwardRef<
   const since = current.data?.startedOn ?? user.hireDate ?? null;
   const lastDay = user.terminationDate?.slice(0, 10) ?? null;
 
-  const headerRight = since ? (
-    <span className="shrink-0 text-body text-secondary">
-      {(ended || ending) && lastDay ? words.span(since, lastDay) : t("profile.employment.since", { date: words.date(since) })}
+  const hasHistory = current.data?.positionChanged === true;
+  const headerRight = since || hasHistory ? (
+    <span className="flex shrink-0 items-center gap-4 text-body text-secondary">
+      {since && (
+        <span>
+          {(ended || ending) && lastDay ? words.span(since, lastDay) : t("profile.employment.since", { date: words.date(since) })}
+        </span>
+      )}
+      {hasHistory && !isEditing && (
+        <button
+          type="button"
+          onClick={() => setIsShowingHistory(true)}
+          className="inline-flex items-center gap-1.5 font-medium text-accent-text hover:underline"
+        >
+          <Icon icon={Clock01Icon} size="sm"/>
+          {t("profile.positionHistory.link")}
+        </button>
+      )}
     </span>
   ) : null;
 
@@ -211,6 +232,23 @@ export const EmploymentSection = React.forwardRef<
           </div>
         ) : (
           <>
+            {current.data?.rehireAhead && since && (
+              <div className="mt-1.5 mb-3 flex items-center gap-3 rounded-record-strip border border-divider px-4 py-3 text-body text-primary">
+                <Icon icon={UserAdd01Icon} className="size-[18px] shrink-0 text-secondary"/>
+                <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                  {t("profile.employment.rehireStarts", { name: firstName, date: words.date(since) })}
+                </span>
+                {mayManage && (
+                  <button
+                    type="button"
+                    onClick={() => setIsCancelingRehire(true)}
+                    className="shrink-0 font-medium text-accent-text hover:underline"
+                  >
+                    {t("profile.employment.cancelRehire")}
+                  </button>
+                )}
+              </div>
+            )}
             {planned && (
               <div className="mt-1.5 mb-3 flex items-center gap-3 rounded-record-strip border border-divider px-4 py-3 text-body text-primary">
                 <Icon icon={Calendar03Icon} className="size-[18px] shrink-0 text-secondary"/>
@@ -272,6 +310,30 @@ export const EmploymentSection = React.forwardRef<
           onSavedAction={onWindowSaved}
         />
       )}
+      <ConfirmActionModal
+        isOpen={isCancelingRehire}
+        title={t("profile.employment.cancelRehireTitle", { name: firstName })}
+        description={t("profile.employment.cancelRehireLine", { name: firstName })}
+        confirmLabel={t("profile.employment.cancelRehire")}
+        cancelLabel={t("profile.employment.keepRehire")}
+        destructive
+        onCancelAction={() => setIsCancelingRehire(false)}
+        onRunAction={async () => {
+          const result = await cancelRehireAction({ userId: user.id });
+          if (result.status !== ActionStatus.SUCCESS) return result.errorMessage ?? messageForError(null);
+          setIsCancelingRehire(false);
+          showSuccess(t("profile.employment.toast.rehireCanceled"));
+          onWindowSaved();
+          await invalidateEmployment(user.id);
+          return null;
+        }}
+      />
+      <PositionHistoryWindow
+        open={isShowingHistory}
+        userId={user.id}
+        firstName={firstName}
+        onCloseAction={() => setIsShowingHistory(false)}
+      />
       <EarlierWindow employment={openEarlier} onCloseAction={() => setOpenEarlier(null)}/>
       <ConfirmActionModal
         isOpen={isAskingInactive}

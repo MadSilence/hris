@@ -1,6 +1,7 @@
 import { hrisApiUserRolesClient } from "@/api/modules/roles/clients/hrisApiUserRolesClient";
 import { roleMapper } from "@/api/modules/roles/mappers/roleMapper";
 import { Role } from "@/models/role/Role";
+import type { RoleStart } from "@/models/role/RoleStart";
 import { UsersSearchResponseDTO } from "@/models/user/fields";
 
 export class HrisUserRolesService {
@@ -14,6 +15,18 @@ export class HrisUserRolesService {
     params: { q?: string | null; cursor?: string | null; limit?: number },
   ): Promise<UsersSearchResponseDTO> {
     return hrisApiUserRolesClient.getRoleUsers(roleId, params);
+  }
+
+  public async getRoleStarts(roleId: string): Promise<RoleStart[]> {
+    return hrisApiUserRolesClient.getRoleStarts(roleId);
+  }
+
+  public async moveRoleStart(roleId: string, userId: string, from: string): Promise<void> {
+    await hrisApiUserRolesClient.moveRoleStart(roleId, userId, from);
+  }
+
+  public async cancelRoleStart(roleId: string, userId: string): Promise<void> {
+    await hrisApiUserRolesClient.cancelRoleStart(roleId, userId);
   }
 
   public async assignRole(userId: string, roleId: string): Promise<void> {

@@ -74,5 +74,13 @@ export type ProposalEdit =
   /** `conversationId`: the chat it was drafted in, which the editor's noddo AI goes on with. */
   | { kind: "report"; name: string; definition: ReportDefinition; conversationId?: string | null };
 
+/** People an applied proposal left as they were, by the code that says why: `result.refused`. */
+export type ProposalRefusal = { code: string; names: string[] };
+
+export const refusalsOf = (result: unknown): ProposalRefusal[] => {
+  const refused = (result as { refused?: unknown } | null)?.refused;
+  return Array.isArray(refused) ? (refused as ProposalRefusal[]) : [];
+};
+
 /** What the person adds at Apply, beside the stored arguments. */
 export type ApplyInput = { comment?: string };

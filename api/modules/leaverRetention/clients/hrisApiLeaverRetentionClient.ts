@@ -20,6 +20,10 @@ export class HrisApiLeaverRetentionClient {
     await hrisApiClient.post<void>(`${this.BASE_PATH}/due/${userId}/keep`);
   }
 
+  public async undoKeep(userId: string): Promise<void> {
+    await hrisApiClient.post<void>(`${this.BASE_PATH}/due/${userId}/keep/undo`);
+  }
+
   public async erase(userIds: string[]): Promise<EraseLeaversResult> {
     return hrisApiClient.post<EraseLeaversResult>(`${this.BASE_PATH}/due/erase`, { userIds });
   }

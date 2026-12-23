@@ -45,6 +45,10 @@ export const useHolidayDeleteImpact = (id: string, holidayId: string | null) =>
     enabled: holidayId !== null,
   });
 
+/** The calendar an office gives, for a reader who may look at calendars and not change them. */
+export const useOfficeHolidayCalendar = (officeId: string, enabled: boolean) =>
+  useQuery({ queryKey: holidayKeys.ofOffice(officeId), queryFn: () => service.ofOffice(officeId), enabled });
+
 export const useHolidayWay = (enabled = true) =>
   useQuery({ queryKey: holidayKeys.way(), queryFn: service.way, enabled });
 

@@ -12,9 +12,12 @@ export type Role = {
   isAdmin: boolean;
   // The mandatory Manager role: held by whoever has reports, given and taken by the reporting line, never by hand.
   isManager: boolean;
+  // The mandatory Team lead role: held by whoever is the lead of an active team, never by hand.
+  isTeamLead: boolean;
   // Hidden from new assignments; archiving took it from its holders, and restoring does not give it back.
   archived: boolean;
   archivedAt?: string | null;
+  archivedByName?: string | null;
   // Holders; undefined when GET /roles omits it.
   userCount?: number;
   createdAt: string;

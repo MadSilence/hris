@@ -22,8 +22,7 @@ jest.mock("../usePolicyValues", () => ({
 }));
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyApprovalSettings/hooks/useTimeOffPolicyApprovalSettings", () => ({
   useTimeOffPolicyApprovalSettings: () => ({ data: {
-    configured: true, approvalRequired: true, approvalMode: "ALL", requiredApprovalsCount: null, fallbackRoleId: null, fallbackRoleName: null,
-    approvers: [{ id: "s1", approverType: TimeOffPolicyApproverType.DepartmentLead, approverUserId: null, approvalOrder: 1 }],
+    configured: true, approvalRequired: true, approvalMode: "ALL", requiredApprovalsCount: null,    approvers: [{ id: "s1", approverType: TimeOffPolicyApproverType.DepartmentLead, approverUserId: null, approvalOrder: 1 }],
     rules: [],
   } }),
 }));

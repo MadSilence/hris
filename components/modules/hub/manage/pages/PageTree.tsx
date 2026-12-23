@@ -32,6 +32,7 @@ import {
   ArrowDown01Icon,
   ArrowRight01Icon,
   Copy01Icon,
+  Archive02Icon,
   Delete02Icon,
   DragDropVerticalIcon,
   PencilEdit02Icon,
@@ -240,7 +241,15 @@ const PageRow: React.FC<{
                 {t("manage.menu.unpublish")}
               </RowAction>
             )}
-            {page.canChange && (
+            {page.canChange && page.everAgreed && (
+              <RowAction
+                icon={<Icon icon={Archive02Icon} size="sm" />}
+                onClick={() => handlers.onDeletePage(page)}
+              >
+                {t("manage.menu.archive")}
+              </RowAction>
+            )}
+            {page.canChange && !page.everAgreed && (
               <RowActionDestructive
                 icon={<Icon icon={Delete02Icon} size="sm" />}
                 onClick={() => handlers.onDeletePage(page)}

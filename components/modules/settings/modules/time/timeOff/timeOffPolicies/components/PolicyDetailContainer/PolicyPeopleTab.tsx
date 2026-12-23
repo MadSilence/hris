@@ -20,7 +20,7 @@ import { SettingsCell, SettingsList, SettingsRow, SettingsSheet } from "@/compon
 import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
 import { SelectionBar } from "@/components/ui/SelectionBar";
 import { useDateFormatter, useShortDates } from "@/lib/date";
-import { AssignGrantField, AssignMoveField } from "../GrantChoiceField";
+import { AssignGrantField, grantToSend, AssignMoveField } from "../GrantChoiceField";
 import { AdjustBalancesDialog } from "./AdjustBalancesDialog";
 import { PolicyAssignmentWarning } from "./PolicyAssignmentWarning";
 import { RemovePeopleDialog } from "./RemovePeopleDialog";
@@ -65,7 +65,7 @@ export const PolicyPeopleTab: FC<{ policy: TimeOffPolicy; isArchived: boolean }>
       : used === null ? null : t("used", { count: used, unit: policy.unit });
     return (
       <>
-        {left === null ? t("noLimit") : t("amount", { count: left, unit: policy.unit })}
+        {policy.unlimitedQuota ? t("noLimit") : left === null ? "—" : t("amount", { count: left, unit: policy.unit })}
         {aside ? <span className="text-tertiary"> · {aside}</span> : null}
       </>
     );
@@ -197,12 +197,12 @@ export const PolicyPeopleTab: FC<{ policy: TimeOffPolicy; isArchived: boolean }>
         invalidateKeys={[getTimeOffPolicyAssignmentsQueryKey(policy.id)]}
         renderSelectionWarning={(userIds, effectiveFrom) => (
           <>
-            <AssignGrantField policyId={policy.id} userIds={userIds} effectiveFrom={effectiveFrom} value={grant} onChange={setGrant} />
+            <AssignGrantField policyId={policy.id} userIds={userIds} effectiveFrom={effectiveFrom} value={grant} move={move} onChange={setGrant} />
             <AssignMoveField policyId={policy.id} userIds={userIds} effectiveFrom={effectiveFrom} value={move} onChange={setMove} />
             <PolicyAssignmentWarning policyId={policy.id} userIds={userIds} effectiveFrom={effectiveFrom} />
           </>
         )}
-        requestExtras={{ firstPeriodGrant: grant, moveLeftover: move }}
+        requestExtras={{ firstPeriodGrant: grantToSend(grant, move), moveLeftover: move }}
         currentHolderIds={active.map((one) => one.userId)}
       />
       {removing ? (

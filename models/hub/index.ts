@@ -66,6 +66,8 @@ export type HandbookSection = {
   pageCount: number;
   toAgree: number;
   pages: HandbookPageRow[];
+  /** The reader made it, or manages the handbook. */
+  canChange: boolean;
 };
 
 export type Handbook = { pageCount: number; sectionCount: number; sections: HandbookSection[] };
@@ -225,8 +227,25 @@ export type SectionWrite = { name: string; icon: string | null; color: string | 
 
 export type ReorderRequest = { sectionId: string | null; ids: string[] };
 
-/** `agreedPages` counts archived pages too: one of them leaves moving the pages as the only way to delete the section. */
-export type SectionDeleteImpact = { pages: number; mustReadPages: number; openRequests: number; agreedPages: number };
+/** `agreedPages` are the ones people agreed to: deleted with the section, they are archived. */
+export type SectionDeleteImpact = { pages: number; agreedPages: number; firstAgreedPage: string | null };
+
+/** An archived page, or a page or post in the trash. */
+export type RemovedItem = {
+  id: string;
+  type: SavedType;
+  title: string;
+  sectionName: string | null;
+  /** Its section was deleted: bringing the page back asks for another. */
+  sectionGone: boolean;
+  removedAt: string;
+  removedByName: string | null;
+  agreed: number;
+  /** The trash's; an archived page has none. */
+  daysLeft: number | null;
+};
+
+export type RemovedItems = { archived: RemovedItem[]; trash: RemovedItem[] };
 
 export type SectionDeleteRequest = { movePagesTo: string | null; deletePages: boolean };
 
@@ -245,6 +264,8 @@ export type TreePage = {
   updatedAt: string | null;
   /** The reader made it or answers for it, or manages the handbook. */
   canChange: boolean;
+  /** Somebody agreed to some version of it: it is archived, never deleted. */
+  everAgreed: boolean;
 };
 
 export type TreeSection = {

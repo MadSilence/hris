@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { internalApiClient } from "@/components/clients/apiClient";
 import type { AssignmentRulesDeleteImpact } from "@/models/assignment/AssignmentRulesDeleteImpact";
 
-export type AssignmentRulesImpactPath = "teams" | "departments" | "job-roles" | "job-family" | "time-off/policies";
+export type AssignmentRulesImpactPath = "time-off/policies";
 
 /** What deleting the object takes from the assignment engine. Asked only while the dialog is open, and fresh. */
 export const useAssignmentRulesImpact = (resourcePath: AssignmentRulesImpactPath, id: string | null, enabled: boolean) =>

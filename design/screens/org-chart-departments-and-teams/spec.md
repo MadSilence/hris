@@ -60,5 +60,5 @@ The sidebar in these frames is a stand-in: build with the product's real sidebar
 
 ## Built
 Not laid over the frames yet. Differences from the frames:
-- The line under several folded branches holding members of the shown team says how many people are inside, in our words.
+- The line under a shown team says only its name, its people and their departments; nothing about folded branches.
 - The team page opens the chart with the team shown (`?team=`).

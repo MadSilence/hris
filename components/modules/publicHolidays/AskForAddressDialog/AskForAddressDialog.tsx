@@ -15,13 +15,19 @@ import type { HolidayPerson } from "@/models/publicHolidays/holidayCalendars";
 export type AskForAddressDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Everybody without an address. */
   people: HolidayPerson[];
+  /** Who of them may not edit their own address: a task would be one they cannot do. */
+  cannotAdd: string[];
 };
 
 /** Asks people without a home address to add one. */
-export const AskForAddressDialog: FC<AskForAddressDialogProps> = ({ open, onOpenChange, people }) => {
+export const AskForAddressDialog: FC<AskForAddressDialogProps> = ({ open, onOpenChange, people: everybody, cannotAdd }) => {
   const t = useTranslations("holidays.ask");
+  const tCommon = useTranslations("common");
   const ask = useHolidayMutation("askForAddressAction");
+  const people = everybody.filter((person) => !cannotAdd.includes(person.id));
+  const left = everybody.length - people.length;
 
   const change = (next: boolean) => {
     if (ask.isPending) return;
@@ -42,10 +48,12 @@ export const AskForAddressDialog: FC<AskForAddressDialogProps> = ({ open, onOpen
     <Dialog open={open} onOpenChange={change}>
       <DialogContent frame="simple">
         <DialogHeader className="gap-3">
-          <DialogTitle>{t("title", { n: people.length })}</DialogTitle>
-          <DialogDescription>{t("text")}</DialogDescription>
+          <DialogTitle>{people.length > 0 ? t("title", { n: people.length }) : t("nobodyTitle")}</DialogTitle>
+          <DialogDescription>
+            {people.length > 0 && t("text")} {left > 0 && t("left", { n: left })}
+          </DialogDescription>
         </DialogHeader>
-        <ScrollFade className="mt-4 max-h-[50vh]">
+        {people.length > 0 && <ScrollFade className="mt-4 max-h-[50vh]">
           <ul className="divide-y divide-divider">
             {people.map((person) => (
               <li key={person.id} className="flex min-h-[52px] items-center gap-3 py-1.5">
@@ -57,13 +65,17 @@ export const AskForAddressDialog: FC<AskForAddressDialogProps> = ({ open, onOpen
               </li>
             ))}
           </ul>
-        </ScrollFade>
+        </ScrollFade>}
         {ask.error && <FieldError className="mt-4">{messageForError(ask.error)}</FieldError>}
         <DialogFooter className="mt-5">
-          <DialogCancel onClick={() => change(false)} disabled={ask.isPending} />
-          <Button type="button" onClick={send} loading={ask.isPending} disabled={people.length === 0}>
-            {t("confirm", { n: people.length })}
-          </Button>
+          {people.length > 0 ? (
+            <>
+              <DialogCancel onClick={() => change(false)} disabled={ask.isPending} />
+              <Button type="button" onClick={send} loading={ask.isPending}>{t("confirm", { n: people.length })}</Button>
+            </>
+          ) : (
+            <Button type="button" onClick={() => change(false)}>{tCommon("actions.close")}</Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

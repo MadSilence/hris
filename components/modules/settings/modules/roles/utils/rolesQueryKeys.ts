@@ -6,6 +6,7 @@ export const rolesQueryKeys = {
   roleFieldAccess: (roleId: string) => [ROLES_QUERY_KEY, "field-access", roleId] as const,
   roleUsers: (roleId: string, q: string | null) =>
     [ROLES_QUERY_KEY, "users", roleId, q ?? ""] as const,
+  roleStarts: (roleId: string) => [ROLES_QUERY_KEY, "starts", roleId] as const,
   roleDeleteImpact: (roleId: string) => [ROLES_QUERY_KEY, "delete-impact", roleId] as const,
   roleRestoreImpact: (roleId: string) => [ROLES_QUERY_KEY, "restore-impact", roleId] as const,
 };

@@ -7,6 +7,8 @@ export type OptionDTO = {
   // Display text when it differs from `value` — enum-like system fields store a code
   // ("FULL_TIME") but read as "Full-time". Absent for attribute options.
   label?: string | null;
+  /** The tag colour the company gave an attribute option. */
+  color?: string | null;
 };
 
 export type FieldDTO = {
@@ -131,6 +133,8 @@ export type DraftVisibility = "EXCLUDE" | "INCLUDE" | "ONLY";
 export type UserRoleDTO = {
   id: string;
   name: string;
+  /** Held, and giving nothing until the role is restored. */
+  archived?: boolean;
 }
 
 // Lightweight reference to an org entity — id + name only.

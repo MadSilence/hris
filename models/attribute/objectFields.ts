@@ -41,6 +41,8 @@ export type ObjectFieldDef = {
   builtIn?: boolean;
   /** SELECT: the words to choose from; the word itself is stored. */
   options?: string[];
+  /** SELECT: "Other" stands after the options and keeps whatever the person writes. */
+  ownWords?: boolean;
 };
 
 /** One record of an object value = a map of sub-field key → value. */
@@ -96,6 +98,7 @@ export function parseObjectFields(json: string | null | undefined): ObjectFieldD
         ...(f.required === true && { required: true }),
         ...(f.builtIn === true && { builtIn: true }),
         ...(Array.isArray(f.options) && { options: f.options.map(String) }),
+        ...(f.ownWords === true && { ownWords: true }),
       }))
       .sort((a, b) => a.sortOrder - b.sortOrder);
   } catch {

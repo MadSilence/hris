@@ -7,8 +7,8 @@ export class LeaveTypesService {
     return internalApiClient.get<LeaveType[]>("/time-off/leave-types");
   }
 
-  public async archiveImpact(id: string): Promise<LeaveTypeArchiveImpactDTO> {
-    return internalApiClient.get<LeaveTypeArchiveImpactDTO>(`/time-off/leave-types/${id}/archive-impact`);
+  public async archiveImpact(id: string, movingTo: string | null): Promise<LeaveTypeArchiveImpactDTO> {
+    return internalApiClient.get<LeaveTypeArchiveImpactDTO>(`/time-off/leave-types/${id}/archive-impact${movingTo ? `?movingTo=${encodeURIComponent(movingTo)}` : ""}`);
   }
 
   public async getById(id: string): Promise<LeaveType> {

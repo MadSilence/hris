@@ -4,26 +4,27 @@ import SettingsPageHeader from "@/components/layout/SettingsPageHeader/SettingsP
 import { PageDescription } from "@/components/ui/PageDescription/PageDescription";
 import { SecuritySettingsForm } from "@/components/modules/mfa/components";
 import { IdentitySettings } from "@/components/modules/identity/components";
-import { useCanAccess } from "@/components/auth/useAccess";
+import { PageGate } from "@/components/auth/PageGate";
 import { useTranslations } from "next-intl";
 
 /**
- * Login & SSO: sign-in security — two-step sign-in, remembered devices, the idle timeout
- * — and, behind `SETTINGS.IDENTITY`, single sign-on and provisioning.
+ * Login & SSO: sign-in security — two-step sign-in, remembered devices, the idle timeout — single sign-on and
+ * provisioning, all behind one right of its own.
  */
 export default function LoginSsoSettingsPage() {
   const t = useTranslations("settings");
   const tNav = useTranslations("navigation");
-  const canIdentity = useCanAccess("SETTINGS.IDENTITY", "MANAGE");
   return (
-    <div className="flex flex-col gap-6">
-      <SettingsPageHeader title={tNav("settingsMenu.items.loginSso")} backHref="/settings" />
-      <PageDescription>{t("loginSso.description")}</PageDescription>
-      <section className="space-y-4">
-        <h2 className="text-section-title text-primary">{t("loginSso.signInSecurity")}</h2>
-        <SecuritySettingsForm />
-      </section>
-      {canIdentity && <IdentitySettings />}
-    </div>
+    <PageGate resource="SETTINGS.IDENTITY" action="MANAGE">
+      <div className="flex flex-col gap-6">
+        <SettingsPageHeader title={tNav("settingsMenu.items.loginSso")} backHref="/settings" />
+        <PageDescription>{t("loginSso.description")}</PageDescription>
+        <section className="space-y-4">
+          <h2 className="text-section-title text-primary">{t("loginSso.signInSecurity")}</h2>
+          <SecuritySettingsForm />
+        </section>
+        <IdentitySettings />
+      </div>
+    </PageGate>
   );
 }

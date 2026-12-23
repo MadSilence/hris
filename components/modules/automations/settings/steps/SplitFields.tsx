@@ -57,7 +57,7 @@ export const SplitFields: React.FC<StepPartProps> = ({ step, problems, onStep })
           aria-invalid={Boolean(errorFor(t, problems, "question")) || undefined}
         />
       </Field>
-      <Field label={t("split.paths")} labelId={pathsId}>
+      <Field label={t("split.paths")} labelId={pathsId} error={pathsError && paths.every(hasCondition) ? pathsError : null}>
         <div className="flex flex-col gap-3" role="group" aria-labelledby={pathsId}>
           {paths.map((path, i) => {
             const missing = Boolean(pathsError) && !hasCondition(path);

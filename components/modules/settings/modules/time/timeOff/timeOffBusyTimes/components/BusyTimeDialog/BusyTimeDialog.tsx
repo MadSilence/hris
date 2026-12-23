@@ -322,7 +322,7 @@ export const BusyTimeDialog: FC<Props> = ({ busyTime, initial, onClose }) => {
             </div>
 
             <FormError message={save.error?.message ?? null} className="mt-4" />
-            <div className="mt-6 flex justify-between gap-2">
+            <div className="mt-6 flex justify-end gap-2">
               <DialogCancel disabled={save.isPending} onClick={close} />
               <Button type="submit" loading={save.isPending}>{tCommon(busyTime ? "actions.save" : "actions.add")}</Button>
             </div>

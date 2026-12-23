@@ -12,7 +12,7 @@ import { useDisplayLanguage, useDisplayLocale, useShortDates } from "@/lib/date"
 import { cn } from "@/lib/cn";
 import { AttributeType } from "@/models/attribute/AttributeType";
 import { catalogLabel } from "@/models/attribute/managedCatalogs";
-import { optionValueLabel, parseCheckboxValue } from "@/models/attribute/attributeValue";
+import { optionValueLabel, parseCheckboxValue, parseDocumentValue } from "@/models/attribute/attributeValue";
 import { objectValueSummary } from "@/models/attribute/objectValueSummary";
 import type { PersonRefDTO, RefDTO, UsersSearchItemDTO } from "@/models/user/fields";
 import { formatEmploymentType } from "@/models/user/employmentType";
@@ -233,6 +233,8 @@ export const AttributeValue: React.FC<{ value: unknown; type: string; label: str
   switch (type) {
     case "PERSON":
       return <PersonValue value={asPersonRef(val)} raw={val} />;
+    case "DOCUMENT":
+      return <Text value={parseDocumentValue(val)?.name} />;
     case "TEXT":
     case "EMAIL":
     case "URL":

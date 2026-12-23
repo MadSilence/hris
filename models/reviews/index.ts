@@ -234,6 +234,8 @@ export type CycleKind = {
   formArchived: boolean;
   questionCount: number;
   opensOn: string | null;
+  /** Its reviewers have been asked: false before launch, and until `opensOn` after it. */
+  opened: boolean;
   dueOn: string | null;
   anonymous: boolean;
   anonymityThreshold: number | null;

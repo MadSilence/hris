@@ -5,27 +5,77 @@
     "details": "Details",
     "lead": "Lead",
     "limited": "Only the people your access covers are listed.",
-    "members": "Members",
     "nameRequired": "Name is required",
     "people": "People",
-    "promoteToParent": "Promote to parent level",
-    "promoteToParentNamed": "Promote to parent level ({parent})",
-    "unarchive": "Unarchive"
+    "unarchive": "Unarchive",
+    "ending": {
+      "checking": "Checking who is in it…",
+      "cantArchive": "{name} can’t be archived yet",
+      "cantDelete": "{name} can’t be deleted yet",
+      "inside": {
+        "departments": "{departments, plural, =0 {{people, plural, one {# person is} other {# people are}}} one {{people, plural, =0 {1 department is} one {# person and 1 department are} other {# people and 1 department are}}} other {{people, plural, =0 {{departments} departments are} one {# person and {departments} departments are} other {# people and {departments} departments are}}}} in it. Move them to another department first.",
+        "teams": "{people, plural, one {# person is} other {# people are}} in it. Move them to another team first.",
+        "offices": "{people, plural, one {# person is} other {# people are}} in it. Move them to another office first.",
+        "legal-entities": "{people, plural, one {# person is} other {# people are}} in it. Move them to another legal entity first.",
+        "job-roles": "{people, plural, one {# person has} other {# people have}} this job. Move them to another job first.",
+        "job-family": "{people, plural, one {# person has} other {# people have}} a job in it. Move them to another job first."
+      },
+      "movePeople": "Move people",
+      "moveTitle": "{people, plural, =0 {Move {departments, plural, one {# department} other {# departments}} out of {name}} one {Move # person out of {name}} other {Move # people out of {name}}}",
+      "thenArchive": "Then {name} is empty and you can archive it.",
+      "thenDelete": "Then {name} is empty and you can delete it.",
+      "moveTo": "Move them to",
+      "find": {
+        "departments": "Find a department",
+        "teams": "Find a team",
+        "offices": "Find an office",
+        "legal-entities": "Find a legal entity",
+        "job-roles": "Find a job",
+        "job-family": "Find a job"
+      },
+      "pick": {
+        "departments": "Pick a department",
+        "teams": "Pick a team",
+        "offices": "Pick an office",
+        "legal-entities": "Pick a legal entity",
+        "job-roles": "Pick a job",
+        "job-family": "Pick a job"
+      },
+      "none": {
+        "departments": "Leave them without a department",
+        "teams": "Take them out of this team",
+        "offices": "Leave them without an office",
+        "legal-entities": "Leave them without a legal entity",
+        "job-roles": "Leave them without a job",
+        "job-family": "Leave them without a job"
+      },
+      "targetsUnread": "The list could not be loaded. Close this window and try again.",
+      "departmentsFollow": "{count, plural, one {Its # department moves with its people} other {Its # departments move with their people}}",
+      "departmentsRise": "{count, plural, one {Its # department keeps its people and moves to the top level} other {Its # departments keep their people and move to the top level}}",
+      "levelsKept": "Everyone keeps their level, or takes the nearest one the job has",
+      "move": "Move",
+      "moving": "Moving…",
+      "archiveTitle": "Archive {name}?",
+      "archiveText": "{jobs, plural, =0 {It leaves} one {It and its # job leave} other {It and its # jobs leave}} lists and pickers. You can bring it back from Archived.",
+      "deleteTitle": "Delete {name}?",
+      "deleteText": "{jobs, plural, =0 {It is} one {It and its # job are} other {It and its # jobs are}} deleted for good. This can’t be undone.",
+      "deleteJobText": "It is deleted at every level. This can’t be undone.",
+      "inactiveLose": "{count, plural, one {# inactive person loses} other {# inactive people lose}} it from their profile."
+    },
+    "archived": {
+      "text": "{restorable, select, true {They keep their people’s history. Bring one back to use it again.} other {They keep their people’s history.}}",
+      "on": "{place, select, after {{about} · archived {date}} other {Archived {date}}}",
+      "by": "{place, select, after {{about} · archived {date} by {name}} other {Archived {date} by {name}}}",
+      "undated": "Archived",
+      "unarchiveNamed": "Unarchive {name}",
+      "emptyTitle": "Everything here is archived",
+      "emptyText": "Open Archived to bring something back, or add a new one."
+    }
   },
   "teams": {
     "page": {
       "title": "Teams",
       "notFound": "This team is not here"
-    },
-    "archive": {
-      "title": "Archive “{name}”",
-      "intro": "Archiving hides this team from active views. Its members leave it and keep everything else.",
-      "unassignMembers": "Unassign users from this team"
-    },
-    "delete": {
-      "title": "Delete “{name}”",
-      "intro": "This action cannot be undone. The members keep their accounts and everything else.",
-      "unassign": "Unassign (remove from team)"
     },
     "create": {
       "title": "Add team",
@@ -70,7 +120,12 @@
       "nothingHint": "Try a different word, or a person’s name.",
       "emptyTitle": "No teams yet",
       "emptyDescription": "Bring people from different departments together."
-    }
+    },
+    "menu": {
+      "archive": "Archive team",
+      "delete": "Delete team"
+    },
+    "archivedTitle": "Archived teams"
   },
   "departments": {
     "page": {
@@ -78,25 +133,7 @@
       "notFound": "This department is not here"
     },
     "labels": {
-      "subUnits": "Sub-departments",
-      "subMembers": "Members of Sub-departments",
-      "promoteSubMembers": "Promote all sub-department users to parent level ({parent})",
       "parent": "Parent department"
-    },
-    "archive": {
-      "title": "Archive “{name}”",
-      "intro": "Archiving hides this department from active views. Choose how to handle its sub-departments and members.",
-      "archiveAllSub": "Archive all sub-departments",
-      "promoteAllSub": "Promote all sub-departments to parent level",
-      "unassignMembers": "Unassign users from this department",
-      "unassignSubMembers": "Unassign users from all sub-departments"
-    },
-    "delete": {
-      "title": "Delete “{name}”",
-      "intro": "This action cannot be undone. Choose how to handle existing children and members.",
-      "deleteAllSub": "Delete all sub-departments",
-      "unassign": "Unassign (remove from department)",
-      "unassignSub": "Unassign from all sub-departments"
     },
     "create": {
       "title": "Add department",
@@ -144,7 +181,12 @@
       "moved": "{name} is now inside {parent}",
       "emptyTitle": "No departments yet",
       "emptyDescription": "Add the first one, then put others inside it."
-    }
+    },
+    "menu": {
+      "archive": "Archive department",
+      "delete": "Delete department"
+    },
+    "archivedTitle": "Archived departments"
   },
   "places": {
     "general": "General",
@@ -155,8 +197,6 @@
     "building": "Building",
     "postCode": "Post code",
     "notFound": "Not found",
-    "unarchive": "Unarchive",
-    "archiveTitle": "Archive \"{name}\"?",
     "exportNamed": "Export {name}",
     "title": "Offices and legal entities",
     "details": "Details",
@@ -192,12 +232,8 @@
       "find": "Find an office"
     },
     "archive": {
-      "description": "Archived offices are hidden from the active list and can't be edited or assigned to, but you can unarchive them at any time. An office's holiday calendar does not come back with it; assign it again then.",
-      "assignedNote": "{count, plural, one {# person is} other {# people are}} assigned to this office and will stay assigned."
-    },
-    "delete": {
-      "title": "Permanently delete \"{name}\" office?",
-      "body": "This office will be permanently removed from the system. This action cannot be undone."
+      "holidays": "Its holiday calendar does not come back with it; assign it again then.",
+      "headquarters": "It is the headquarters now, and will not be once archived."
     },
     "create": {
       "nameRequired": "Please enter an office name."
@@ -211,7 +247,12 @@
       "calendar": "Calendar",
       "hint": "Everyone in this office gets it, unless they have a calendar of their own.",
       "hintNotInUse": "Your company does not give holidays by office now. This is used if you switch to By office."
-    }
+    },
+    "menu": {
+      "archive": "Archive office",
+      "delete": "Delete office"
+    },
+    "archivedTitle": "Archived offices"
   },
   "legalEntities": {
     "page": {
@@ -234,14 +275,6 @@
       "exportIncluded": "Included: name, registration number, tax ID, registration date, address, assigned people, created by, created at.",
       "find": "Find a legal entity"
     },
-    "archive": {
-      "description": "Archived legal entities are hidden from the active list and can't be edited or assigned to, but you can unarchive them at any time.",
-      "assignedNote": "{count, plural, one {# person is} other {# people are}} assigned to this legal entity and will stay assigned."
-    },
-    "delete": {
-      "title": "Permanently delete \"{name}\" legal entity?",
-      "body": "This legal entity will be permanently removed from the system. This action cannot be undone."
-    },
     "validation": {
       "nameRequired": "Please enter a legal entity name."
     },
@@ -256,7 +289,12 @@
       "templatePlaceholder": "Pick a template",
       "findTemplate": "Find a template",
       "templateHint": "Used for new contracts of {name}. You can pick another one on any contract."
-    }
+    },
+    "menu": {
+      "archive": "Archive legal entity",
+      "delete": "Delete legal entity"
+    },
+    "archivedTitle": "Archived legal entities"
   },
   "jobCatalog": {
     "page": {
@@ -306,8 +344,7 @@
       "onLevel": "{level}: {count, plural, one {# person} other {# people}}",
       "pickLevel": "Open {level} for the new role",
       "emptyTitle": "No families yet",
-      "emptyText": "A family holds roles that belong together, such as Engineering.",
-      "emptyArchived": "No archived roles"
+      "emptyText": "A family holds roles that belong together, such as Engineering."
     },
     "family": {
       "actions": "Actions for {name}",
@@ -342,7 +379,6 @@
       "openInPeople": "Open in People",
       "addLevel": "Add a level",
       "noLevel": "No level",
-      "noLevelHint": "People in the role without a level",
       "notSaved": "Not saved yet",
       "position": "{role}, {level}",
       "removeLevel": "Remove {level}",
@@ -353,26 +389,15 @@
       "description": "Export every job family with its roles.",
       "included": "Includes family, name, code, level, status, assigned people and description."
     },
-    "impact": {
-      "job": {
-        "archiveTitle": "Archive role",
-        "deleteTitle": "Delete role",
-        "archiveLead": "<b>{name}</b> will be archived at every level. It stays in the catalog and can no longer be given to anyone.",
-        "deleteLead": "<b>{name}</b> will be deleted at every level. This action cannot be undone."
-      },
-      "family": {
-        "archiveTitle": "Archive job family",
-        "deleteTitle": "Delete job family",
-        "archiveLead": "Job family <b>{name}</b> will be archived. It stays in the catalog and can no longer be given to anyone.",
-        "deleteLead": "Job family <b>{name}</b> will be deleted. This action cannot be undone."
-      },
-      "warning": "Warning",
-      "jobsDeleted": "<b>{count, plural, one {# role} other {# roles}}</b> in this family will be deleted too.",
-      "jobsArchived": "<b>{count, plural, one {# role} other {# roles}}</b> in this family will be archived too.",
-      "peopleLose": "<b>{count, plural, one {# person} other {# people}}</b> will lose their position. Their profile will show no job until you assign a new one.",
-      "peopleKeep": "<b>{count, plural, one {# person holds} other {# people hold}}</b> this position and {count, plural, one {keeps} other {keep}} it; it is only no longer offered to anyone new.",
-      "nobody": "Nobody currently holds this position.",
-      "history": "The change is recorded in each person's job history."
+    "menu": {
+      "archiveJob": "Archive job",
+      "deleteJob": "Delete job",
+      "archiveFamily": "Archive family",
+      "deleteFamily": "Delete family"
+    },
+    "archived": {
+      "title": "Archived jobs",
+      "family": "Job family, {count, plural, one {# job} other {# jobs}}"
     }
   }
 }

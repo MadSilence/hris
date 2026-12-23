@@ -56,7 +56,7 @@ describe("RestoreWithChildrenModal", () => {
     renderModal(tree, { childKind: "positions" });
 
     expect(screen.queryByText(/not put back/)).not.toBeInTheDocument();
-    expect(screen.getByText(/People who hold these positions kept them/)).toBeInTheDocument();
+    expect(screen.getByText(/People who hold these jobs kept them/)).toBeInTheDocument();
   });
 
   it("checking a child checks its archived parent", () => {

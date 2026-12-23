@@ -179,12 +179,28 @@ export const CarryPicture: FC<{ left: number; moved: number; picked: boolean; mo
 );
 
 /** A day as a bar, the part that is asked for filled. */
-export const DayPicture: FC<{ half?: boolean }> = ({ half }) => (
+export const DayPicture: FC<{ part?: "half" | "hours" }> = ({ part }) => (
   <span aria-hidden className="flex h-11 w-[120px] gap-1 rounded-(--radius-canvas-tool) bg-card p-1.5 shadow-popover">
-    <span className="flex-1 rounded-control bg-accent" />
-    {half ? <span className="flex-1 rounded-control bg-mist" /> : null}
+    <span className={cn("rounded-control bg-accent", part === "hours" ? "w-1/4" : "flex-1")} />
+    {part ? <span className="flex-1 rounded-control bg-mist" /> : null}
   </span>
 );
+
+const MONTHS_SHOWN = 8;
+
+/** Months in a row, the ones a day can be used in filled; without `count` they run out of the picture. */
+export const MonthsPicture: FC<{ count?: number }> = ({ count }) =>
+  count === undefined ? (
+    <span aria-hidden className="flex h-11 w-[150px] gap-1 rounded-l-(--radius-canvas-tool) bg-card py-1.5 pl-1.5">
+      {Array.from({ length: MONTHS_SHOWN - 1 }, (_, i) => <span key={i} className="flex-1 rounded-control bg-accent" />)}
+    </span>
+  ) : (
+    <span aria-hidden className="flex h-11 w-[150px] gap-1 rounded-(--radius-canvas-tool) bg-card p-1.5 shadow-popover">
+      {Array.from({ length: MONTHS_SHOWN }, (_, i) => (
+        <span key={i} className={cn("flex-1 rounded-control", i < count ? "bg-accent" : "bg-mist")} />
+      ))}
+    </span>
+  );
 
 /** The heading of a group of rows, a line above it. */
 export const Group: FC<{ title: string; first?: boolean; children: ReactNode }> = ({ title, first, children }) => (
@@ -199,21 +215,22 @@ export const Pair: FC<{ children: ReactNode }> = ({ children }) => (
   <div className="grid gap-x-8 gap-y-2.5 lg:grid-cols-2">{children}</div>
 );
 
-/** A setting: its name on the left, its controls after it. `wide` gives the name the room of a question. */
+/** A setting: its name on the left, its controls after it. `wide` gives the name the room of a question, `fit` keeps it on one line. */
 export const Row: FC<{
   label: string;
   wide?: boolean;
+  fit?: boolean;
   hint?: ReactNode;
   /** An added rule: takes it off again. */
   onRemove?: () => void;
   children: ReactNode;
-}> = ({ label, wide, hint, onRemove, children }) => {
+}> = ({ label, wide, fit, hint, onRemove, children }) => {
   const t = useTranslations("timeOff.policyWizard");
   const id = useId();
   return (
     <div role="group" aria-labelledby={id} className={cn("relative", onRemove && "pr-10")}>
       <div className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-2">
-        <span id={id} className={cn("shrink-0 text-body text-secondary", wide ? "w-[230px]" : "w-[132px]")}>{label}</span>
+        <span id={id} className={cn("shrink-0 text-body text-secondary", wide ? "w-[230px]" : fit ? "min-w-[132px] whitespace-nowrap" : "w-[132px]")}>{label}</span>
         <div className="flex min-w-0 flex-wrap items-center gap-2">{children}</div>
       </div>
       {hint ? <p className={cn("mt-1 text-hint text-tertiary", wide && "sm:pl-[242px]")}>{hint}</p> : null}

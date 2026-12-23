@@ -12,6 +12,9 @@ jest.mock("@/models/access", () => ({
 }));
 jest.mock("./hooks/useDepartmentTree/useDepartmentTree", () => ({ useDepartmentTree: () => ({ data: mockTree, isError: false }) }));
 jest.mock("./hooks/useMoveDepartment/useMoveDepartment", () => ({ useMoveDepartment: () => ({ mutate: mockMove }) }));
+jest.mock("@/components/modules/settings/shared/UnitDialogs", () => ({
+  RestoreUnit: ({ unit }: { unit: { name: string } }) => <div>restoring {unit.name}</div>,
+}));
 jest.mock("./AddDepartmentDialog", () => ({
   AddDepartmentDialog: ({ parentId }: { parentId: string | null }) => <div>adding inside {parentId ?? "nothing"}</div>,
 }));
@@ -32,6 +35,16 @@ describe("Settings › Departments", () => {
     expect(screen.getByRole("link", { name: "Engineering" })).toHaveAttribute("href", "/settings/general/departments/e");
     fireEvent.click(screen.getByRole("button", { name: "Unfold Engineering" }));
     expect(names()).toContain("Backend");
+  });
+
+  it("keeps archived departments in their own window, which says their people left", () => {
+    render(<DepartmentsContainer />);
+    expect(names().join()).not.toContain("Old");
+    fireEvent.click(screen.getByRole("button", { name: /Archived\s*1/ }));
+    const window = screen.getByRole("dialog", { name: "Archived departments" });
+    expect(within(window).getByText(/^They keep their people’s history\./)).toBeInTheDocument();
+    fireEvent.click(within(window).getByRole("button", { name: "Unarchive Old" }));
+    expect(screen.getByText("restoring Old")).toBeInTheDocument();
   });
 
   it("turns names into plain text while editing, and adds inside the row's department", () => {

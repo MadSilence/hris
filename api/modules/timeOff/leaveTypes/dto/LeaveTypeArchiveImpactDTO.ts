@@ -5,6 +5,10 @@ export interface LeaveTypeArchiveImpactDTO {
   notShown: number;
   /** Its policies still in force, by name: the archive is refused while there are any. */
   activePolicies: string[];
+  /** Who would hold two policies of one category once these move to the one asked about. */
+  twoPolicies: { userId: string; personName: string | null; policies: string[] }[];
+  /** More of them, whom the reader may not see. */
+  twoNotShown: number;
 }
 
 export interface LeaveTypeArchiveImpactPerson {

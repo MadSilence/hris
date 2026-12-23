@@ -1,7 +1,6 @@
 import type { useTranslations } from "next-intl";
 import type {
   AutomationDefinition,
-  CalendarRelation,
   EventCondition,
   RecipientSpec,
   StepSpec,
@@ -29,7 +28,6 @@ export type AutomationsTranslator = ReturnType<typeof useTranslations<"automatio
 export type NameBook = {
   role: (id: string | null | undefined) => string | null;
   policy: (id: string | null | undefined) => string | null;
-  calendar: (id: string | null | undefined) => string | null;
   form: (id: string | null | undefined) => string | null;
   /** A Send a form step's form. */
   sentForm?: (id: string | null | undefined) => string | null;
@@ -379,9 +377,7 @@ export const automationWords = (d: WordsDeps) => {
   const stepKind = (step: StepSpec): string => tA(`stepType.${step.type}`);
 
   const which = (step: StepSpec): string | null => {
-    if (step.relation) return lowerFirst(tA(`relation.${step.relation as CalendarRelation}`));
     if (!step.assignableId) return null;
-    if (step.assignableType === "PUBLIC_HOLIDAY_CALENDAR") return names.calendar(step.assignableId);
     return names.assignable(step.assignableType, step.assignableId);
   };
 

@@ -15,7 +15,13 @@ jest.mock("../../hooks/useUpdateLeaveType", () => ({ useUpdateLeaveType: () => (
 jest.mock("../../hooks/useRestoreLeaveType", () => ({ useRestoreLeaveType: () => ({ mutate: jest.fn(), isPending: false }) }));
 jest.mock("../../hooks/useArchiveLeaveType", () => ({ useArchiveLeaveType: () => ({ mutateAsync: mockArchive, isPending: false, error: null }) }));
 jest.mock("../../hooks/useLeaveTypeArchiveImpact", () => ({
-  useLeaveTypeArchiveImpact: () => ({ data: { people: [], notShown: 0, activePolicies: [] }, isLoading: false, error: null }),
+  useLeaveTypeArchiveImpact: (_id: string, movingTo: string | null) => ({
+    data: {
+      people: [], notShown: 0, activePolicies: [], twoNotShown: 0,
+      twoPolicies: movingTo ? [{ userId: "a", personName: "Ada Lovelace", policies: ["Old", "New"] }] : [],
+    },
+    isLoading: false, error: null,
+  }),
 }));
 jest.mock("../../hooks/useLeaveTypeListChanges", () => ({
   useReorderLeaveTypes: () => ({ mutate: jest.fn() }),
@@ -37,6 +43,7 @@ const types = [
 ];
 const policies = [
   partialMock<TimeOffPolicy>({ id: "p1", name: "Study leave", leaveTypeId: "Training", status: TimeOffPolicyStatus.Active, people: 14 }),
+  partialMock<TimeOffPolicy>({ id: "p3", name: "Exam days", leaveTypeId: "Training", status: TimeOffPolicyStatus.Off, people: 6 }),
   partialMock<TimeOffPolicy>({ id: "p2", name: "Old", leaveTypeId: "Jury duty", status: TimeOffPolicyStatus.Archived }),
 ];
 const open = () => render(<CategoriesDialog types={types} policies={policies} onClose={jest.fn()} />);
@@ -102,6 +109,12 @@ describe("CategoriesDialog", () => {
     const dialog = screen.getByRole("dialog", { name: "Archive Training?" });
     expect(within(dialog).getByText("Study leave")).toBeInTheDocument();
     expect(within(dialog).getByText("14 people")).toBeInTheDocument();
+    expect(within(dialog).getByText("Exam days")).toBeInTheDocument();
+    expect(within(dialog).getByText("Off")).toBeInTheDocument();
+    expect(within(dialog).getByText(/^1 person already has a policy in Other\. After the move they’ll have two there\./)).toBeInTheDocument();
+    expect(within(dialog).queryByText("Old · New")).toBeNull();
+    fireEvent.click(within(dialog).getByRole("button", { name: "See who" }));
+    expect(within(dialog).getByText("Old · New")).toBeInTheDocument();
     fireEvent.click(within(dialog).getByRole("button", { name: "Move and archive" }));
     await waitFor(() => expect(mockMove).toHaveBeenCalledWith({ id: "Training", targetId: "Other" }));
     expect(mockArchive).not.toHaveBeenCalled();

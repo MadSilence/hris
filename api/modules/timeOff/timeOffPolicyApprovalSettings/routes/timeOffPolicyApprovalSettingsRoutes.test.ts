@@ -43,8 +43,6 @@ describe("TimeOffPolicyApprovalSettingsRoutes", () => {
     approvalRequired: true,
     approvalMode: "ALL" as const,
     requiredApprovalsCount: null,
-    fallbackRoleId: null,
-    fallbackRoleName: null,
     approvers: [
       {
         id: "approver-id",

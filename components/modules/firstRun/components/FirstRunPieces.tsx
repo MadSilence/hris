@@ -14,8 +14,8 @@ import { NodRing } from "@/components/desact/nod";
  */
 
 /**
- * "Step 1 of 2 · Your company" over two (or three) short bars — accent for done and current, grey ahead. Not the ring
- * Stepper: the wordmark and the orbit already carry rings.
+ * "Step 1 of 2 · Your company" over two (or three) short bars — accent for done and current, grey ahead. Bars, not
+ * rings: the wordmark and the orbit already carry rings.
  */
 export function StepBars({ current, total, name }: { current: number; total: number; name: string }) {
   const t = useTranslations("firstRun");

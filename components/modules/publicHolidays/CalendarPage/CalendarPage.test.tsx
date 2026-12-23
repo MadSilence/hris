@@ -107,7 +107,7 @@ describe("the Holidays tab", () => {
     store.years[2026] = [aHoliday({ calendarYear: 2026, holidayDate: "2026-06-24", endDate: "2026-06-24" })];
     open();
     press("Previous year");
-    expect(screen.getByRole("note")).toHaveTextContent("2026 has ended, so its holidays can’t be changed.");
+    expect(screen.getByRole("note")).toHaveTextContent("2026 has ended, so its days off can’t be changed.");
     expect(screen.queryByRole("button", { name: "Add holidays" })).not.toBeInTheDocument();
     press(/^Midsummer/);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -281,6 +281,14 @@ describe("the Details tab", () => {
     expect(sent).toHaveBeenCalledWith("updateHolidayCalendarAction", [
       "cal", { name: "Night shift", icon: "STAR", weekendRule: "NONE", version: 3 },
     ]);
+  });
+
+  it("says where a day for a lost holiday goes, and asks nothing about how long it lasts", () => {
+    store.calendar = aCalendar({ weekendRule: "MANUAL_COMPENSATION" });
+    open();
+    expect(screen.getByText("Each such holiday adds 1 day to their Days in lieu balance.")).toBeInTheDocument();
+    expect(screen.queryByText("Time off from today on is counted again after a change.")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("combobox")).toHaveLength(1);
   });
 
   it("gives a country's calendar nothing to save", () => {

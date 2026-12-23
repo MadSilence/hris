@@ -23,6 +23,7 @@ import type {
   PostCard,
   PostPage,
   PostStatusFilter,
+  RemovedItems,
   SavedItem,
   SectionDeleteImpact,
   WhoAgreed,
@@ -43,6 +44,7 @@ export const hubQueryKeys = {
   managePosts: (status: PostStatusFilter, q: string) => ["HUB", "MANAGE", "POSTS", status, q] as const,
   postEdit: (id: string) => ["HUB", "MANAGE", "POST", id] as const,
   tree: ["HUB", "MANAGE", "TREE"] as const,
+  removed: ["HUB", "MANAGE", "REMOVED"] as const,
   pageEdit: (id: string) => ["HUB", "MANAGE", "PAGE", id] as const,
   whoAgreed: (id: string, tab: AgreementTab) => ["HUB", "MANAGE", "AGREED", id, tab] as const,
   sectionImpact: (id: string) => ["HUB", "MANAGE", "SECTION_IMPACT", id] as const,
@@ -178,9 +180,19 @@ export const usePostEdit = (id: string | null) => {
   });
 };
 
-export const usePageTree = () => {
+export const usePageTree = (enabled = true) => {
   const { internalApiClient } = useAppDataContext();
-  return useQuery<PageTree>({ queryKey: hubQueryKeys.tree, queryFn: () => internalApiClient.get<PageTree>("/hub/manage/pages") });
+  return useQuery<PageTree>({ queryKey: hubQueryKeys.tree, queryFn: () => internalApiClient.get<PageTree>("/hub/manage/pages"), enabled });
+};
+
+/** Archived pages and the trash; only an author has any. */
+export const useRemovedItems = (enabled: boolean) => {
+  const { internalApiClient } = useAppDataContext();
+  return useQuery<RemovedItems>({
+    queryKey: hubQueryKeys.removed,
+    queryFn: () => internalApiClient.get<RemovedItems>("/hub/manage/removed"),
+    enabled,
+  });
 };
 
 /** The editor reads the page once; autosave writes the cache rather than reading it again. */

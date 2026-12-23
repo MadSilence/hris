@@ -23,7 +23,20 @@
       "pickCountry": "Pick a country",
       "pickCurrency": "Pick a currency",
       "pickPerson": "Pick a person",
-      "pickAny": "Pick any"
+      "pickAny": "Pick any",
+      "document": {
+        "pick": "Pick a document",
+        "find": "Find a document",
+        "ofPerson": "{name}’s Documents",
+        "own": "Your Documents",
+        "files": "{count, plural, one {# file} other {# files}}",
+        "uploaded": "Uploaded {date} · {size}",
+        "upload": "Upload a new one",
+        "none": "No documents yet",
+        "noneFound": "No documents found",
+        "clear": "Remove the document",
+        "backToFolders": "Back to folders"
+      }
     },
     "validation": {
       "cannotClear": "This field cannot be cleared.",
@@ -148,6 +161,11 @@
       "reportsMove": "{count, plural, one {# direct report moves} other {# direct reports move}} to {manager}.",
       "reportsLeft": "{count, plural, one {# direct report is} other {# direct reports are}} left without a manager.",
       "emptyDescription": "This deletes {name}. It can't be undone.",
+      "stepsTitle": "{name} approves time off for others",
+      "stepsTo": "Who takes these steps",
+      "stepsIn": "{waiting, plural, =0 {A step in {policies}} one {A step in {policies} · # request is waiting} other {A step in {policies} · # requests are waiting}}",
+      "stepsPick": "Pick who takes these steps.",
+      "stepsSelf": "Pick somebody else: this is the person you are deleting.",
       "deleted": "{name} deleted"
     },
     "invite": {
@@ -364,6 +382,7 @@
         "add": "Add certificate"
       },
       "derived": {
+        "teamLead": "Team lead",
         "workSchedule": "Work schedule",
         "probationStatus": "Probation status",
         "lastSalaryReview": "Last salary review",
@@ -373,8 +392,12 @@
       },
       "workSchedule": "{days}, {hours} h a week",
       "probation": {
-        "passed": "Passed",
-        "inProgress": "In progress"
+        "PASSED": "Passed",
+        "IN_PROGRESS": "In progress",
+        "EXTENDED": "Extended",
+        "FAILED": "Failed",
+        "from": "from {date}",
+        "byHand": "Set by hand, so it stays"
       },
       "loginMethods": {
         "PASSWORD": "Password",
@@ -384,6 +407,42 @@
       },
       "lastLoginToday": "Today, {time}",
       "lastLoginOn": "{date}, {time}"
+    },
+    "positionHistory": {
+      "link": "History",
+      "title": "{name}’s position history",
+      "since": "{job} since {date}",
+      "sinceFor": "{job} since {date} ({duration})",
+      "onBy": "{date} · by {name}",
+      "to": "to",
+      "none": "None",
+      "deleted": "Deleted",
+      "started": "Started",
+      "loading": "Loading the history",
+      "errorTitle": "We couldn’t load the history",
+      "errorText": "Nothing is lost. Try again in a moment.",
+      "retry": "Try again",
+      "kinds": {
+        "PROMOTION": "Promotion",
+        "NEW_JOB": "New job",
+        "JOB_REMOVED": "No job",
+        "NEW_LEVEL": "New level",
+        "NEW_TEAM": "Moved to another team",
+        "JOINED_TEAM": "Joined a team",
+        "LEFT_TEAM": "Left a team",
+        "NEW_DEPARTMENT": "Moved to another department",
+        "JOINED_DEPARTMENT": "Joined a department",
+        "LEFT_DEPARTMENT": "Left a department",
+        "NEW_MANAGER": "New manager",
+        "MANAGER_REMOVED": "No manager"
+      },
+      "fields": {
+        "JOB": "Job",
+        "LEVEL": "Level",
+        "DEPARTMENT": "Department",
+        "TEAM": "Team",
+        "MANAGER": "Manager"
+      }
     },
     "employment": {
       "findReason": "Find a reason",
@@ -480,6 +539,11 @@
       "removeLastDayTitle": "Remove the last day?",
       "removeLastDayLine": "{name}’s employment goes on.",
       "endedTitle": "No current employment",
+      "rehireStarts": "{name} is re-hired from {date}",
+      "cancelRehire": "Cancel re-hire",
+      "cancelRehireTitle": "Cancel the re-hire of {name}?",
+      "cancelRehireLine": "Their record goes back to how it was, with the last day and the employment that ended. An onboarding started for them is canceled.",
+      "keepRehire": "Keep it",
       "endedLine": "{name}’s last day was {date}.",
       "setInactive": "Set to inactive",
       "rehire": "Re-hire",
@@ -490,6 +554,7 @@
         "endsOn": "Employment ends on {date}",
         "lastDayRemoved": "Last day removed",
         "rehired": "{name} is re-hired",
+        "rehireCanceled": "Re-hire canceled",
         "inactive": "{name} is inactive"
       }
     },
@@ -954,10 +1019,7 @@
       "show": "Show a team",
       "find": "Find a team",
       "clear": "Stop showing the team",
-      "line": "<b>{team}</b> · {people, plural, one {# person} other {# people}} from {departments, plural, one {# department} other {# departments}}.",
-      "insideNamed": "{count, plural, one {{first} is inside {person}’s branch.} other {{first} and {second} are inside {person}’s branch.}}",
-      "insideOne": "{count, plural, one {# person is} other {# people are}} inside {person}’s branch.",
-      "insideMany": "{count, plural, one {# person is} other {# people are}} inside folded branches."
+      "line": "<b>{team}</b> · {people, plural, one {# person} other {# people}} from {departments, plural, one {# department} other {# departments}}"
     }
   },
   "page": {

@@ -117,5 +117,5 @@ None in `QUESTIONS.md`. What the product must get for this screen is in `../../T
 
 ## Built
 - **Where to see it:** Settings › Time off › Add policy, and *Change* on a policy’s Rules. Code: `timeOffPolicies/components/wizard/`.
-- **Differs from the design:** no *Describe it to noddo* and no templates. Requests has whole and half days, no hours card (Q-128). *Ask in advance* and *Past days* take each other’s place. Approval is not a step: it is on the policy’s page. Saving a policy people have still offers the choices about days, filed requests and a later day.
+- **Differs from the design:** no *Describe it to noddo* and no templates. Requests has whole and half days, no hours card yet (drawn in `requests-in-hours`). *Ask in advance* and *Past days* take each other’s place. Approval is not a step: it is on the policy’s page. Saving a policy people have still offers the choices about days, filed requests and a later day.
 - **Images of the real screen:** none yet.

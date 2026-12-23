@@ -99,6 +99,15 @@ export async function rehireAction(submission: { userId: string } & RehirePayloa
   }
 }
 
+/** Until the re-hire's first day: the person is again the leaver they were. */
+export async function cancelRehireAction(submission: { userId: string }): Promise<ActionResult<void>> {
+  try {
+    return { status: ActionStatus.SUCCESS, data: await hrisEmploymentsService.cancelRehire(submission.userId) };
+  } catch (error) {
+    return toActionError(error, "cancelRehireAction");
+  }
+}
+
 export type LifecycleActionOutput = {
   status: ActionStatus;
   errorMessage?: string;
@@ -131,10 +140,10 @@ export const changeUserStatusAction = async (
 };
 
 export const deleteUserAction = async (
-  submission: { userId: string }
+  submission: { userId: string; approverStepsTo: string | null }
 ): Promise<LifecycleActionOutput> => {
   try {
-    await hrisApiUsersService.deleteUser(submission.userId);
+    await hrisApiUsersService.deleteUser(submission.userId, submission.approverStepsTo);
     return { status: ActionStatus.SUCCESS };
   } catch (error) {
     return toActionError(error, "userLifecycleActions");

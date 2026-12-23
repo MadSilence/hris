@@ -6,9 +6,12 @@ import { BankIcon, Download01Icon, Location01Icon } from "@hugeicons/core-free-i
 import { useAccess } from "@/components/auth/useAccess";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
+import { EmptyState } from "@/components/feedback/EmptyState";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
+import { useRestoreAsking } from "@/components/modules/archive";
 import { useLegalEntity } from "@/components/modules/settings/modules/legalEntity/hooks/useLegalEntity";
 import { useOffice } from "@/components/modules/settings/modules/office/hooks/useOffice";
+import { ArchivedItems } from "@/components/modules/settings/shared/ArchivedItems";
 import { ExportDataModal, triggerExportDownload } from "@/components/modules/settings/shared/ExportDataModal";
 import {
   SettingsList,
@@ -18,11 +21,11 @@ import {
   SettingsTabs,
   type SettingsColumn,
 } from "@/components/modules/settings/shared/SettingsSheet";
-import { ArchivedToggle } from "@/components/ui/ArchivedToggle";
-import { StatusBadge } from "@/components/ui/StatusBadge";
+import { useDisplayLanguage } from "@/lib/date";
 import { showError } from "@/lib/errors/errorToast";
 import { reportError } from "@/lib/monitoring/reportError";
 import { canAccess } from "@/models/access";
+import { countryName } from "@/models/attribute/managedCatalogs";
 import type { Place } from "@/models/place";
 import { maySee, PLACES, type PlaceKind } from "./places";
 
@@ -39,12 +42,13 @@ type Props<T extends Place> = {
   /** What the search looks through, besides the name. */
   searched: (row: T) => (string | null | undefined)[];
   onAdd: () => void;
+  restore: { mutateAsync: (id: string) => Promise<unknown> };
   children?: React.ReactNode;
 };
 
 /** Settings › Offices and legal entities: one of the two lists, with the other a tab away. */
 export function PlacesList<T extends Place>({
-  kind, rows, error, onRetry, columns, cells, mark, searched, onAdd, children,
+  kind, rows, error, onRetry, columns, cells, mark, searched, onAdd, restore, children,
 }: Props<T>) {
   const t = useTranslations("structure");
   const { access } = useAccess();
@@ -53,8 +57,9 @@ export function PlacesList<T extends Place>({
   const offices = useOffice(maySee(access, "offices"));
   const entities = useLegalEntity(maySee(access, "legalEntities"));
   const [query, setQuery] = React.useState("");
-  const [archived, setArchived] = React.useState(false);
   const [exporting, setExporting] = React.useState(false);
+  const language = useDisplayLanguage();
+  const restoring = useRestoreAsking({ resource: place.api, restore: (id) => restore.mutateAsync(id) });
 
   if (error) return <SettingsLoadError error={error} onRetry={onRetry} />;
 
@@ -66,12 +71,12 @@ export function PlacesList<T extends Place>({
     .filter((tab) => maySee(access, tab.id as PlaceKind))
     .map((tab) => ({ ...tab, href: PLACES[tab.id as PlaceKind].href }));
 
-  const shown = (rows ?? []).filter((row) => row.archived === archived);
+  const shown = (rows ?? []).filter((row) => !row.archived);
   const words = query.trim().toLowerCase();
   const found = shown.filter((row) =>
     [row.name, ...searched(row)].some((value) => value?.toLowerCase().includes(words)),
   );
-  const archivedCount = (rows ?? []).filter((row) => row.archived).length;
+  const gone = (rows ?? []).filter((row) => row.archived);
   const add = canEdit && (
     <Button type="button" glyph="add" onClick={onAdd}>{t(`${kind}.list.add`)}</Button>
   );
@@ -104,17 +109,38 @@ export function PlacesList<T extends Place>({
           find={t(`${kind}.list.find`)}
           query={query}
           onQuery={setQuery}
-          tools={<ArchivedToggle count={archivedCount} showingArchived={archived} onChange={setArchived} />}
+          tools={
+            <ArchivedItems
+              title={t(`${kind}.archivedTitle`)}
+              busy={restoring.isPending}
+              items={gone.map((row) => ({
+                id: row.id,
+                name: row.name,
+                about: row.country && countryName(row.country, language),
+                archivedAt: row.archivedAt,
+                archivedByName: row.archivedByName,
+                href: `${place.href}/${row.id}`,
+                onUnarchive: canEdit ? () => void restoring.start(row) : undefined,
+              }))}
+            />
+          }
           columns={columns}
           loading={rows === undefined}
           nothingFound={words !== "" && found.length === 0}
+          empty={
+            rows !== undefined && shown.length === 0 && (
+              <div className="border-t border-divider py-12">
+                <EmptyState scene="office" title={t("shared.archived.emptyTitle")} description={t("shared.archived.emptyText")} />
+              </div>
+            )
+          }
         >
           {found.map((row) => (
             <SettingsRow
               key={row.id}
               href={`${place.href}/${row.id}`}
               title={row.name}
-              mark={row.archived ? <StatusBadge status="archived" /> : mark?.(row)}
+              mark={mark?.(row)}
             >
               {cells(row)}
             </SettingsRow>
@@ -139,6 +165,7 @@ export function PlacesList<T extends Place>({
           }
         }}
       />
+      {restoring.dialog}
       {children}
     </SettingsPage>
   );

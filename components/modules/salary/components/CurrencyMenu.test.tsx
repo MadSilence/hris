@@ -29,8 +29,8 @@ const Harness = ({ onChange }: { onChange: (code: string) => void }) => {
       onChange={onChange}
       open={open}
       onOpenChange={setOpen}
-      renderField={(trigger) => <div>{trigger}</div>}
-      trigger={<button type="button">EUR</button>}
+      renderField={(inside) => <div>{inside}</div>}
+      triggerLabel="Currency"
     />
   );
 };
@@ -40,7 +40,7 @@ describe("CurrencyMenu", () => {
   it("picks the only match on Enter", () => {
     const onChange = jest.fn();
     render(<Harness onChange={onChange} />);
-    const search = screen.getByRole("textbox");
+    const search = screen.getByRole("combobox");
     fireEvent.change(search, { target: { value: "gbp" } });
     fireEvent.keyDown(search, { key: "Enter" });
     expect(onChange).toHaveBeenCalledWith("GBP");
@@ -49,7 +49,7 @@ describe("CurrencyMenu", () => {
   it("moves through the list with the arrows and picks on Enter", () => {
     const onChange = jest.fn();
     render(<Harness onChange={onChange} />);
-    const search = screen.getByRole("textbox");
+    const search = screen.getByRole("combobox");
     fireEvent.keyDown(search, { key: "ArrowDown" });
     fireEvent.keyDown(search, { key: "Enter" });
     expect(onChange).toHaveBeenCalledWith("USD");

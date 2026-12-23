@@ -21,6 +21,15 @@ export async function keepOneMoreYearAction(userId: string): Promise<ActionResul
   }
 }
 
+/** Takes "Keep one more year" back: they are due again now. */
+export async function undoKeepAction(userId: string): Promise<ActionResult<void>> {
+  try {
+    return { status: ActionStatus.SUCCESS, data: await hrisLeaverRetentionService.undoKeep(userId) };
+  } catch (error) {
+    return toActionError(error, "undoKeepAction");
+  }
+}
+
 /** Erases each ticked person on their own: one refused leaves the others erased. */
 export async function eraseLeaversAction(userIds: string[]): Promise<ActionResult<EraseLeaversResult>> {
   try {

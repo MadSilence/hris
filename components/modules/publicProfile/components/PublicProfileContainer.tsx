@@ -6,7 +6,6 @@ import { useSWRConfig } from "swr";
 import { useQueryClient } from "@tanstack/react-query";
 import { Globe02Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
-import { Input } from "@/components/desact/input";
 import { Switch } from "@/components/desact/switch";
 import { Textarea } from "@/components/desact/textarea";
 import { ErrorState } from "@/components/feedback/ErrorState";
@@ -20,7 +19,7 @@ import { useCurrentUser } from "@/components/providers/CurrentUserProvider/Curre
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { showSuccess } from "@/lib/errors/errorToast";
 import type { ActionResult } from "@/lib/errors/withActionError";
-import { formatPronouns, isPronouns, PRONOUNS, PRONOUN_KEYS, PRONOUNS_OWN_MAX } from "@/models/user/pronouns";
+import { PronounsField } from "@/components/ui/PronounsField";
 import type { PublicProfilePart } from "@/models/publicProfile";
 import { deleteNameRecordingAction, updatePublicProfileAction, uploadNameRecordingAction } from "../actions";
 import { publicProfileQueryKeys, usePublicProfile, useSkillsFieldId } from "../hooks";
@@ -294,8 +293,6 @@ export const PublicProfileContainer: React.FC<{ userId: string }> = ({ userId })
     </div>
   );
 
-  const pronounsText = draft ? (isPronouns(draft.pronouns) ? formatPronouns(tCommon, draft.pronouns) : draft.pronouns) : "";
-
   const editRight = draft && (
     <div className="record-fields flex flex-col gap-5">
       {editable.has("about") && (
@@ -319,23 +316,13 @@ export const PublicProfileContainer: React.FC<{ userId: string }> = ({ userId })
           />
         </div>
       )}
-      <div className="grid grid-cols-[140px_183px_minmax(0,229px)] items-start gap-4 @max-[1320px]/page:grid-cols-2">
+      <div className="grid grid-cols-[168px_183px_minmax(0,229px)] items-start gap-4 @max-[1320px]/page:grid-cols-2">
         {editable.has("pronouns") && (
           <div className="flex flex-col gap-1.5">
             <label htmlFor="pp-pronouns" className={fieldLabel}>
               {t("edit.pronouns")}
             </label>
-            <Input
-              id="pp-pronouns"
-              value={pronounsText}
-              maxLength={PRONOUNS_OWN_MAX}
-              placeholder={t("edit.pronounsPlaceholder")}
-              onChange={(e) => {
-                const text = e.target.value;
-                const code = PRONOUNS.find((p) => tCommon(PRONOUN_KEYS[p]) === text.trim());
-                patch({ pronouns: code ?? text });
-              }}
-            />
+            <PronounsField id="pp-pronouns" value={draft.pronouns} onChange={(pronouns) => patch({ pronouns })} />
           </div>
         )}
         {editable.has("basedIn") && (

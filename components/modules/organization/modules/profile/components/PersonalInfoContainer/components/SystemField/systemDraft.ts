@@ -34,9 +34,14 @@ export const FIELDS_WITH_AN_EDITOR = new Set([
   "sys:employment_type",
 ]);
 
+/** The probation status is no field of its own: it is written, and granted, with the end date. */
+export const PROBATION_STATUS = "probationStatus";
+
 /** Editable here = this form has an editor for it *and* the server says the caller may write it. */
 export const canEditSystemField = (user: User, fieldId: string): boolean =>
-  FIELDS_WITH_AN_EDITOR.has(fieldId) && user.fieldAccess?.[fieldId] === "EDIT";
+  fieldId === PROBATION_STATUS
+    ? canEditSystemField(user, "sys:probation_end")
+    : FIELDS_WITH_AN_EDITOR.has(fieldId) && user.fieldAccess?.[fieldId] === "EDIT";
 
 export type SystemDraft = {
   firstName: string;
@@ -44,6 +49,8 @@ export type SystemDraft = {
   email: string;
   hireDate: string;
   probationEnd: string;
+  /** The status as it stands; only a different one picked is sent. */
+  probationStatus: string;
   /** Empty = open-ended; cleared on the wire by naming it in `clear`. */
   contractEnd: string;
   dateOfBirth: string;
@@ -72,6 +79,7 @@ export const systemDraftOf = (user: User): SystemDraft => ({
   email: user.email ?? "",
   hireDate: toDateInput(user.hireDate),
   probationEnd: toDateInput(user.probationEnd),
+  probationStatus: user.probationStatus ?? "",
   contractEnd: toDateInput(user.contractEnd),
   dateOfBirth: toDateInput(user.dateOfBirth),
   preferredName: user.preferredName ?? "",
@@ -120,6 +128,10 @@ const FIELD_WRITERS: Record<
   "sys:probation_end": {
     changed: (d, i) => d.probationEnd !== i.probationEnd,
     write: (d) => ({ probationEnd: d.probationEnd || null }),
+  },
+  [PROBATION_STATUS]: {
+    changed: (d, i) => d.probationStatus !== i.probationStatus,
+    write: (d) => ({ probationStatus: d.probationStatus }),
   },
   "sys:contract_end": {
     changed: (d, i) => d.contractEnd !== i.contractEnd,
@@ -207,6 +219,7 @@ const DRAFT_KEY: Record<string, keyof SystemDraft> = {
   "sys:email": "email",
   "sys:hire_date": "hireDate",
   "sys:probation_end": "probationEnd",
+  [PROBATION_STATUS]: "probationStatus",
   "sys:contract_end": "contractEnd",
   "sys:date_of_birth": "dateOfBirth",
   "sys:preferred_name": "preferredName",

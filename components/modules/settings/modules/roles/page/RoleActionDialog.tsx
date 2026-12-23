@@ -96,7 +96,7 @@ const DeleteRole: React.FC<Props> = ({ role, onClose, onDeleted }) => {
   );
 };
 
-/** Archiving takes the role from everybody who has it and pauses the flows that give it: said before it is done. */
+/** Its people keep an archived role and lose what it gave; the flows that give it pause: said before it is done. */
 const ArchiveRole: React.FC<Props> = ({ role, onClose }) => {
   const t = useTranslations("settings");
   const tCommon = useTranslations("common");
@@ -135,16 +135,21 @@ const ArchiveRole: React.FC<Props> = ({ role, onClose }) => {
   );
 };
 
-/** Nobody gets the role back with it, and a paused flow stays paused: the dialog names what each would give. */
+/** Everybody still holding the role gets its access back at once, so they are named; a paused flow stays paused. */
 const RestoreRole: React.FC<Props> = ({ role, onClose }) => {
   const t = useTranslations("settings");
   const archive = useArchiveRoleAction();
   const impact = useRestoreImpact("roles", role.id);
+  const count = impact.data?.peopleCount ?? role.userCount ?? 0;
+  const holders = impact.data?.holders ?? [];
+  const unnamed = count - holders.length;
   return (
     <ConfirmActionModal
       isOpen
       title={t("roles.table.restoreTitle", { name: role.name })}
-      description={t("roles.table.restoreBody")}
+      description={
+        impact.isError ? t("roles.table.restoreUnknown") : count > 0 ? t("roles.table.restoreHeld", { count }) : t("roles.table.restoreNobody")
+      }
       confirmLabel={t("roles.table.unarchive")}
       isLoading={archive.isPending}
       confirmDisabled={impact.isLoading}
@@ -159,6 +164,13 @@ const RestoreRole: React.FC<Props> = ({ role, onClose }) => {
       }}
       onCancelAction={onClose}
     >
+      {holders.length > 0 && (
+        <p className="m-0 text-body text-secondary">
+          {unnamed > 0
+            ? t("roles.delete.holderNames", { names: holders.join(", "), count: unnamed })
+            : t("roles.delete.holderNamesAll", { names: holders.join(", ") })}
+        </p>
+      )}
       <PausedRulesNotice rules={impact.data?.pausedRules} isLoading={impact.isLoading} isError={impact.isError} />
     </ConfirmActionModal>
   );

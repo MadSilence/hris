@@ -24,6 +24,7 @@ const RELATED = [
   TimeOffPolicyApproverType.Manager,
   TimeOffPolicyApproverType.ManagersManager,
   TimeOffPolicyApproverType.DepartmentLead,
+  TimeOffPolicyApproverType.TeamLead,
 ] as const;
 
 /** Whether somebody approves, who, and how several of them decide. */

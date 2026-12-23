@@ -58,6 +58,8 @@ export type FormSummary = {
   updatedAt: string;
   /** A flow's or a template's own copy: the name of what uses it. Null for any other form. */
   usedBy?: string | null;
+  /** Where it is used: `AUTOMATION:<id>` or `TEMPLATE:<id>`. */
+  usedByRef?: string | null;
   createdBy?: string | null;
 };
 
@@ -194,6 +196,8 @@ export type FillForm = {
   answeredAt: string | null;
   answers: Answers;
   maxFileMb: number;
+  /** Nobody is told who answered. */
+  anonymous?: boolean;
 };
 
 /** What a form's personal link opens: the form, or only its address in the app once the person has an account. */

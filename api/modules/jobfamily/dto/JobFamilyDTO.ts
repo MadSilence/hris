@@ -5,6 +5,8 @@ export type JobFamilyDTO = {
   name: string;
   description: string | null;
   archived: boolean;
+  archivedAt?: string | null;
+  archivedByName?: string | null;
 
   jobs: JobDTO[];
   /** Sum over the family's jobs — what the archive/delete dialogs warn about. */

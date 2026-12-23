@@ -15,11 +15,12 @@ jest.mock("@/api/modules/users/services/hrisUsersService", () => ({
   hrisApiUsersService: { getUser: (...a: unknown[]) => getUser(...a) },
 }));
 
+import { ApiError } from "@/components/clients/exceptions";
 import { roleChangeKind } from "./roleChange";
 import { summaryInEnglish } from "../english";
 
 const role = (id: string, name: string, over: Record<string, boolean> = {}) => ({
-  id, name, systemOwner: false, isDefault: false, isAdmin: false, isManager: false, archived: false, ...over,
+  id, name, systemOwner: false, isDefault: false, isAdmin: false, isManager: false, isTeamLead: false, archived: false, ...over,
 });
 const payroll = role("payroll", "Payroll");
 const contractor = role("contractor", "Contractor");
@@ -64,6 +65,25 @@ describe("propose_role_change", () => {
   it("applies each person's change as one step, leaving out what the structure gives", async () => {
     await roleChangeKind.apply({ personIds: ["ann"], give: ["payroll", "admin", "manager"], take: ["contractor"] });
     expect(changeRoles.mock.calls).toEqual([["ann", ["payroll", "admin"], ["contractor"]]]);
+  });
+
+  it("goes on past a person who is refused, and names them with the reason", async () => {
+    changeRoles.mockImplementation(async (id: string) => {
+      if (id === "ann") throw new ApiError("No", { status: 403, code: "R00020" });
+    });
+    const result = await roleChangeKind.apply({ personIds: ["ann", "bob"], give: ["payroll"] });
+    expect(changeRoles.mock.calls.map(([id]) => id)).toEqual(["ann", "bob"]);
+    expect(result).toEqual({ refused: [{ code: "R00020", names: ["Ann Lee"] }] });
+  });
+
+  it("fails whole when nobody was changed, and when it must first be confirmed", async () => {
+    changeRoles.mockRejectedValue(new ApiError("No", { status: 403, code: "R00020" }));
+    await expect(roleChangeKind.apply({ personIds: ["ann", "bob"], give: ["payroll"] })).rejects.toThrow("No");
+    changeRoles.mockReset();
+    changeRoles.mockRejectedValue(new ApiError("Confirm it is you", { status: 403, code: "AUTH00009" }));
+    await expect(roleChangeKind.apply({ personIds: ["ann", "bob"], give: ["admin"] })).rejects.toThrow("Confirm");
+    expect(changeRoles).toHaveBeenCalledTimes(1);
+    changeRoles.mockReset();
   });
 
   it("gives no archived role on Apply, as the card said", async () => {

@@ -33,7 +33,6 @@ export const getAutomationCatalog: Operation = {
       assignableTypes: c.assignableTypes,
       recipientKinds: c.recipientKinds,
       roles: c.roles.map((r) => ({ id: r.id, name: r.name })),
-      calendarRelations: c.relations,
       processTemplates: options(c.processTemplates),
       reviewForms: options(c.reviewForms),
       placeholders: c.placeholders,

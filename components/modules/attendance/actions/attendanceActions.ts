@@ -19,6 +19,8 @@ export type LogAttendanceInput = { userId: string; body: AttendanceEntryWriteReq
 export type AmendAttendanceInput = { userId: string; entryId: string; body: AttendanceEntryUpdateRequest };
 export type RemoveAttendanceInput = { userId: string; entryId: string };
 export type AddWorkScheduleInput = { userId: string; body: WorkScheduleWriteRequest };
+export type ChangeWorkScheduleInput = AddWorkScheduleInput & { scheduleId: string };
+export type CancelWorkScheduleInput = { userId: string; scheduleId: string };
 
 /** Logs the same span on every picked day — written or refused as a whole. */
 export async function logAttendanceAction(input: LogAttendanceInput): Promise<ActionResult<AttendanceEntry[]>> {
@@ -49,7 +51,7 @@ export async function removeAttendanceAction(input: RemoveAttendanceInput): Prom
   }
 }
 
-/** Adds a schedule from a date. There is no update and no delete: a correction is a new row. */
+/** Adds a schedule from a date. Once it has started it is history: a correction is a new row. */
 export async function addWorkScheduleAction(input: AddWorkScheduleInput): Promise<ActionResult<WorkSchedule>> {
   try {
     return {
@@ -58,6 +60,26 @@ export async function addWorkScheduleAction(input: AddWorkScheduleInput): Promis
     };
   } catch (error) {
     return toActionError(error, "addWorkScheduleAction");
+  }
+}
+
+export async function changeWorkScheduleAction(input: ChangeWorkScheduleInput): Promise<ActionResult<WorkSchedule>> {
+  try {
+    return {
+      status: ActionStatus.SUCCESS,
+      data: await hrisApiAttendanceService.changeWorkSchedule(input.userId, input.scheduleId, input.body),
+    };
+  } catch (error) {
+    return toActionError(error, "changeWorkScheduleAction");
+  }
+}
+
+export async function cancelWorkScheduleAction(input: CancelWorkScheduleInput): Promise<ActionResult<null>> {
+  try {
+    await hrisApiAttendanceService.cancelWorkSchedule(input.userId, input.scheduleId);
+    return { status: ActionStatus.SUCCESS, data: null };
+  } catch (error) {
+    return toActionError(error, "cancelWorkScheduleAction");
   }
 }
 

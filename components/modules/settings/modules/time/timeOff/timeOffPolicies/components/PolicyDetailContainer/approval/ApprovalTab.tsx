@@ -3,36 +3,49 @@
 import { useMemo, useState, type FC, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Cancel01Icon, GitBranchIcon, PlusSignIcon, UserGroupIcon, UserIcon } from "@hugeicons/core-free-icons";
+import type { SaveTimeOffPolicyRequest, TimeOffPolicyChangeImpactDTO } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import type { TimeOffPolicyApprovalSettings } from "@/models/timeOff";
 import { Button } from "@/components/desact/button";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { ErrorState } from "@/components/feedback/ErrorState";
-import { useRoles } from "@/components/modules/settings/modules/roles/hooks/useRoles";
 import { useTimeOffPolicyApprovalSettings } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyApprovalSettings/hooks/useTimeOffPolicyApprovalSettings";
 import { useUpdateTimeOffPolicyApprovalSettings } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyApprovalSettings/hooks/useUpdateTimeOffPolicyApprovalSettings";
-import { SettingsField, SettingsSaveRow, SettingsSheet, SettingsSheetSkeleton } from "@/components/modules/settings/shared/SettingsSheet";
-import { SearchableSelect } from "@/components/ui/SearchableSelect";
+import { SettingsSaveRow, SettingsSheet, SettingsSheetSkeleton } from "@/components/modules/settings/shared/SettingsSheet";
 import { TimeOffPolicyApproverType } from "@/api/modules/timeOff/timeOffPolicyApprovalSettings/dto";
 import { messageForError } from "@/lib/errors/errorMessages";
+import { useSaveTimeOffPolicy } from "../../../hooks/useSaveTimeOffPolicy";
+import { timeOffPoliciesService } from "../../../services/timeOffPoliciesService";
 import { ApprovalRuleDialog } from "./ApprovalRuleDialog";
 import { draftOf, problemOf, requestOf, type ApprovalDraft, type HowDraft, type RuleDraft } from "./approvalDraft";
+import { FinishWaitingDialog } from "./FinishWaitingDialog";
 import { Approver, HowFields } from "./HowFields";
 import { useApprovalWords, usePeopleById } from "./useApprovalWords";
 
-const NO_FALLBACK = "none";
-
-/** Who approves requests of this policy: for everyone, and its own way for some people. */
-export const ApprovalTab: FC<{ policyId: string; canEdit: boolean }> = ({ policyId, canEdit }) => {
-  const { data, error, refetch, dataUpdatedAt } = useTimeOffPolicyApprovalSettings({ policyId });
-  if (error && !data) return <ErrorState error={error} onRetry={() => void refetch()} />;
-  if (!data) return <SettingsSheetSkeleton sections={[2, 2]} />;
-  // Read again after a save: the new rules come back with ids of their own.
-  return <Sheet key={dataUpdatedAt} policyId={policyId} settings={data} canEdit={canEdit} />;
+type Props = {
+  policyId: string;
+  name: string;
+  color: string;
+  /** The policy as it is saved; null until read. */
+  rules: SaveTimeOffPolicyRequest | null;
+  canEdit: boolean;
 };
 
-const Sheet: FC<{ policyId: string; settings: TimeOffPolicyApprovalSettings; canEdit: boolean }> = ({ policyId, settings, canEdit }) => {
+/** Who approves requests of this policy: for everyone, and its own way for some people. */
+export const ApprovalTab: FC<Props> = (props) => {
+  const { policyId, rules, canEdit } = props;
+  const { data, error, refetch, dataUpdatedAt } = useTimeOffPolicyApprovalSettings({ policyId });
+  if (error && !data) return <ErrorState error={error} onRetry={() => void refetch()} />;
+  if (!data || (canEdit && !rules)) return <SettingsSheetSkeleton sections={[2, 2]} />;
+  // Read again after a save: the new rules come back with ids of their own.
+  return <Sheet key={dataUpdatedAt} {...props} settings={data} />;
+};
+
+const Sheet: FC<Props & { settings: TimeOffPolicyApprovalSettings }> = ({ policyId, name, color, rules, settings, canEdit }) => {
   const t = useTranslations("timeOff.approval");
   const update = useUpdateTimeOffPolicyApprovalSettings();
+  const saveWhole = useSaveTimeOffPolicy();
+  const [checking, setChecking] = useState(false);
+  const [finished, setFinished] = useState<TimeOffPolicyChangeImpactDTO | null>(null);
   const saved = useMemo(() => draftOf(settings), [settings]);
   const [draft, setDraft] = useState<ApprovalDraft>(saved);
   const [error, setError] = useState<string | null>(null);
@@ -53,8 +66,26 @@ const Sheet: FC<{ policyId: string; settings: TimeOffPolicyApprovalSettings; can
       setError(t(`problems.${problem}`));
       return;
     }
+    if (!rules) return;
+    setError(null);
+    setChecking(true);
     try {
-      await update.mutateAsync({ policyId, ...requestOf(draft) });
+      // A shorter chain can leave a waiting request with nobody left to approve it.
+      const impact = await timeOffPoliciesService.changeImpact(policyId, { ...rules, approval: requestOf(draft) });
+      if (impact.completed.length > 0 || impact.notShown > 0) setFinished(impact);
+      else await update.mutateAsync({ policyId, ...requestOf(draft) });
+    } catch (failure) {
+      setError(messageForError(failure));
+    } finally {
+      setChecking(false);
+    }
+  };
+  const saveAndApprove = async (approveRequestIds: string[]) => {
+    if (!rules) return;
+    setError(null);
+    try {
+      await saveWhole.mutateAsync({ id: policyId, ...rules, approval: requestOf(draft), approveRequestIds });
+      setFinished(null);
     } catch (failure) {
       setError(messageForError(failure));
     }
@@ -72,16 +103,7 @@ const Sheet: FC<{ policyId: string; settings: TimeOffPolicyApprovalSettings; can
     <SettingsSheet className="max-w-[1000px]">
       <Part icon={UserGroupIcon} title={t("everyone")}>
         {canEdit ? (
-          <>
-            <HowFields value={draft.how} onChange={(how) => patch({ how })} people={people} />
-            {needsFallback(draft) ? (
-              <FallbackField
-                roleId={draft.fallbackRoleId}
-                roleName={settings.fallbackRoleName}
-                onChange={(fallbackRoleId) => patch({ fallbackRoleId })}
-              />
-            ) : null}
-          </>
+          <HowFields value={draft.how} onChange={(how) => patch({ how })} people={people} />
         ) : (
           <HowText how={draft.how} people={people} />
         )}
@@ -135,15 +157,24 @@ const Sheet: FC<{ policyId: string; settings: TimeOffPolicyApprovalSettings; can
         ) : null}
         {draft.rules.length > 1 ? <p className="mt-2 text-hint text-tertiary">{t("overlap")}</p> : null}
       </Part>
-      {canEdit ? <SettingsSaveRow dirty={dirty} saving={update.isPending} error={error} onSave={() => void save()} /> : null}
+      {canEdit ? <SettingsSaveRow dirty={dirty} saving={checking || update.isPending} error={finished ? null : error} onSave={() => void save()} /> : null}
+      {finished ? (
+        <FinishWaitingDialog
+          name={name}
+          color={color}
+          impact={finished}
+          saving={saveWhole.isPending}
+          error={error}
+          onSave={(ids) => void saveAndApprove(ids)}
+          onClose={() => { setFinished(null); setError(null); }}
+        />
+      ) : null}
       {editing ? (
         <ApprovalRuleDialog rule={editing === "new" ? null : editing} onSave={keepRule} onClose={() => setEditing(null)} />
       ) : null}
     </SettingsSheet>
   );
 };
-
-const needsFallback = (draft: ApprovalDraft) => draft.how.required || draft.rules.some((rule) => rule.how.required);
 
 const Part: FC<{ icon: IconSvgElement; title: string; children: ReactNode }> = ({ icon, title, children }) => (
   <section aria-label={title} className="grid gap-x-8 gap-y-4 border-t border-divider px-8 py-7 first:border-t-0 @min-[860px]/page:grid-cols-[200px_minmax(0,1fr)]">
@@ -185,30 +216,5 @@ const HowText: FC<{ how: HowDraft; people: ReturnType<typeof usePeopleById> }> =
         })}
       </ol>
     </>
-  );
-};
-
-/** The role whose people decide what nobody else can. The list of roles needs its own right; the chosen one always shows. */
-const FallbackField: FC<{ roleId: string | null; roleName: string | null; onChange: (roleId: string | null) => void }> = ({
-  roleId,
-  roleName,
-  onChange,
-}) => {
-  const t = useTranslations("timeOff.approval.fallback");
-  const { data: roles } = useRoles();
-  const live = (roles ?? []).filter((role) => !role.archived && !role.systemOwner);
-  const known = roleId && !live.some((role) => role.id === roleId) ? [{ id: roleId, name: roleName ?? t("chosen") }] : [];
-  return (
-    <div className="mt-4 border-t border-divider pt-4">
-      <SettingsField label={t("label")} htmlFor="approval-fallback" hint={roleId ? t("hint") : t("noneHint")}>
-        <SearchableSelect
-          id="approval-fallback"
-          options={[...[...known, ...live].map((role) => ({ value: role.id, label: role.name })), { value: NO_FALLBACK, label: t("none") }]}
-          value={roleId ?? NO_FALLBACK}
-          onChange={(next) => next && onChange(next === NO_FALLBACK ? null : next)}
-          clearable={false}
-        />
-      </SettingsField>
-    </div>
   );
 };

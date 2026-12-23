@@ -19,6 +19,9 @@ export type JobRole = {
   familyId: string | null;
   familyName: string | null;
   archived: boolean;
+  /** Set once every position is archived: the last of them to go. */
+  archivedAt?: string | null;
+  archivedByName?: string | null;
   people: number;
   /** Lowest level first, the one without a level before them. */
   positions: JobRolePosition[];

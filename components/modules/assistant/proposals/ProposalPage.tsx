@@ -2,13 +2,14 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import type { ProposalDTO, ProposalEdit } from "@/api/modules/proposals/dto";
+import { refusalsOf, type ProposalDTO, type ProposalEdit } from "@/api/modules/proposals/dto";
 import { messageForCode } from "@/lib/errors/errorMessages";
 import { ActionCard } from "../chat/answers";
 import type { AnswerBlock } from "../model/types";
 import { proposalBlock } from "../seam/noddoAssistant";
 
 export type ProposalView = Pick<ProposalDTO, "id" | "origin" | "clientName" | "operation" | "preview" | "status" | "errorCode" | "createdAt"> & {
+  result?: unknown;
   decision?: "APPROVE" | "REJECT";
 };
 
@@ -25,7 +26,7 @@ const blockOf = (proposal: ProposalView, edit: ProposalEdit | null, stale: strin
   });
   switch (proposal.status) {
     case "APPLIED":
-      return { ...block, state: "applied" };
+      return { ...block, state: "applied", refused: refusalsOf(proposal.result) };
     case "DISMISSED":
       return { ...block, state: "dismissed" };
     case "STALE":

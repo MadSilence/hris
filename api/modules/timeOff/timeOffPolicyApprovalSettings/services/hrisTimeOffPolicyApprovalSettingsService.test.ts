@@ -19,8 +19,6 @@ describe("HrisTimeOffPolicyApprovalSettingsService", () => {
     approvalRequired: true,
     approvalMode: "ALL" as const,
     requiredApprovalsCount: null,
-    fallbackRoleId: null,
-    fallbackRoleName: null,
     approvers: [
       {
         id: "approver-id",
@@ -60,7 +58,6 @@ describe("HrisTimeOffPolicyApprovalSettingsService", () => {
       approvalRequired: true,
       approvalMode: "ALL" as const,
       requiredApprovalsCount: null,
-      fallbackRoleId: null,
       approvers: [
         {
           approverType: TimeOffPolicyApproverType.SpecificUser,

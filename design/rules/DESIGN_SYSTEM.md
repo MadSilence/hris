@@ -61,9 +61,8 @@ an island in the draft colour inside a page in the saved one.
 
 A company picks one of nine presets — Wine, Cherry, Tangerine, Sunflower, Basil, Indigo, Ocean, Mulberry, Black —
 or a custom HEX (`company_appearance.accent`: a preset's name, `graphite`, kept as a value off the grid, or
-`#rrggbb`). A light colour writes Graphite on its fill, decided by contrast. The presets the package does not carry
-are derived like a custom colour (the designers ship them in a later package version). A
-red workspace (`isRedAccent`) puts `data-accent-tone="red"` beside the accent, and the confirm dialog's destructive
+`#rrggbb`). A light colour writes Graphite on its fill, decided by contrast. The package carries every
+preset. A red workspace (`isRedAccent`) puts `data-accent-tone="red"` beside the accent, and the confirm dialog's destructive
 button becomes a red outline. The root layout reads it on the server and puts `data-accent` — or, for a custom colour, the
 derived inputs in `style` — on `<html>`, so the first frame is already in the company's colour. A
 custom colour is made readable the way the package's `accent.js` does it; `accent.ts` is that code in
@@ -108,7 +107,7 @@ A rule that is not a component drifts, so these are the only ways to draw what t
 | The state of a page | `Banner` — neutral Mist, never yellow or red | an amber strip |
 | Waiting | `NodRing` (or `Loader`), `Skeleton` with shimmer, a button's `loading` | a spinner, three dots, "Loading…" text |
 | Empty, error, 404/403/500 | `EmptyState`, `ErrorState`, `ErrorPage` — each with an illustration | an icon in a circle |
-| Wizard progress | `Stepper` / `StepRing` | "Step 1 of 2" text alone |
+| Wizard progress | `StepRing` in a side rail | "Step 1 of 2" text alone |
 | A list of steps a person goes through (who approves, who signs) | the step rule below | done told apart by colour alone |
 | A date, a range of dates | `DatePicker`, `DateRangePicker` (`components/ui/DatePicker`, on `desact/calendar`) — FORMS_AND_FIELDS.md § 8 | `<input type="date">`, a hand-built calendar popover |
 | Picking one option from a menu | `ChoiceMenu` (`desact/choice-menu`) — ACTIONS_AND_MENUS.md § 10 | a check column on the left, a radio dot |

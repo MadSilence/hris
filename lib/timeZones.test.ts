@@ -1,4 +1,10 @@
-import { offsetOf, timeZoneChoices } from "@/lib/timeZones";
+import { currentZoneName, offsetOf, timeZoneChoices, timeZoneLabel } from "@/lib/timeZones";
+
+const listed = (keep?: string) => timeZoneChoices(keep).filter((c) => !c.searchOnly);
+const found = (typed: string) =>
+  timeZoneChoices()
+    .filter((c) => `${c.label} ${c.keywords}`.toLowerCase().includes(typed))
+    .map((c) => c.zone);
 
 describe("timeZoneChoices", () => {
   it("writes a zone as its city, then the offset", () => {
@@ -15,7 +21,23 @@ describe("timeZoneChoices", () => {
 
   it("is short enough to read", () => {
     // The whole point: `Intl.supportedValuesOf("timeZone")` answers with about four hundred.
-    expect(timeZoneChoices().length).toBeLessThan(60);
+    expect(listed().length).toBeLessThan(60);
+  });
+
+  it("finds every zone once something is typed", () => {
+    expect(found("vilnius")).toEqual(["Europe/Vilnius"]);
+    const all = new Set(timeZoneChoices().map((c) => c.zone));
+    expect(Intl.supportedValuesOf("timeZone").map(currentZoneName).filter((zone) => !all.has(zone))).toEqual([]);
+  });
+
+  it("lists a renamed city once, under today's name, and finds it by the old one", () => {
+    expect(found("calcutta")).toEqual(["Asia/Kolkata"]);
+    expect(found("kiev")).toEqual(["Europe/Kyiv"]);
+    expect(timeZoneChoices().some((c) => c.zone === "Europe/Kiev")).toBe(false);
+  });
+
+  it("names a zone the way its option does", () => {
+    expect(timeZoneLabel("Europe/Vilnius")).toBe(timeZoneChoices().find((c) => c.zone === "Europe/Vilnius")?.label);
   });
 
   it("runs west to east", () => {
@@ -26,16 +48,12 @@ describe("timeZoneChoices", () => {
 
   it("never loses a zone the person already has", () => {
     // A setting that quietly drops the value it is showing is worse than one that offers too much.
-    const kept = timeZoneChoices("Asia/Almaty");
-
-    expect(kept.some((c) => c.zone === "Asia/Almaty")).toBe(true);
-    expect(timeZoneChoices().some((c) => c.zone === "Asia/Almaty")).toBe(false);
+    expect(listed("Asia/Almaty").some((c) => c.zone === "Asia/Almaty")).toBe(true);
+    expect(listed().some((c) => c.zone === "Asia/Almaty")).toBe(false);
   });
 
   it("does not list a zone twice when the stored one is already offered", () => {
-    const listed = timeZoneChoices("Europe/Warsaw").filter((c) => c.zone === "Europe/Warsaw");
-
-    expect(listed).toHaveLength(1);
+    expect(timeZoneChoices("Europe/Warsaw").filter((c) => c.zone === "Europe/Warsaw")).toHaveLength(1);
   });
 
   it("finds a zone by city, by region and by offset", () => {

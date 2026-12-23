@@ -29,6 +29,8 @@ export type AttributeGroup = {
   /** A name of `SECTION_ICONS`; null for the section's own. */
   icon?: string | null;
   sensitive?: boolean;
+  /** Off every profile with all its fields; only Settings › Profile fields reads such a section. */
+  hidden?: boolean;
   systemFields?: ProfileSystemField[];
   attributes: Attribute[];
 }

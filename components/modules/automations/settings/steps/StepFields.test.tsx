@@ -146,22 +146,19 @@ describe("StepFields", () => {
     expect(screen.getByRole("combobox", { name: "Tell" })).toBeInTheDocument();
   });
 
-  it("Assign or unassign: the action, what, and a calendar that changes with each person", () => {
+  it("Assign or remove: the action, what and which; a holiday calendar is not offered", () => {
     const seen = renderStep({ id: "s1", type: "ASSIGN", assignableType: null, assignableId: null });
-    fireEvent.click(screen.getByRole("radio", { name: "Unassign" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Remove" }));
     expect(seen.step.type).toBe("UNASSIGN");
     const what = screen.getByLabelText("What");
     expect(within(what).queryByRole("option", { name: "Time-off policy" })).not.toBeInTheDocument();
-    fireEvent.change(what, { target: { value: "PUBLIC_HOLIDAY_CALENDAR" } });
-    expect(seen.step).toMatchObject({ assignableType: "PUBLIC_HOLIDAY_CALENDAR", assignableId: null, relation: null });
+    expect(within(what).queryByRole("option", { name: "Holiday calendar" })).not.toBeInTheDocument();
+    fireEvent.change(what, { target: { value: "OFFICE" } });
+    expect(seen.step).toMatchObject({ assignableType: "OFFICE", assignableId: null });
     const which = screen.getByLabelText("Which");
-    const names = within(which).getAllByRole("option").map((o) => o.textContent);
-    expect(names.slice(1, 3)).toEqual(["Their office’s calendar", "Their country’s calendar"]);
-    expect(names.slice(3)).toEqual(["Lithuania", "Poland"]);
-    fireEvent.change(which, { target: { value: "rel:COUNTRY_CALENDAR" } });
-    expect(seen.step).toMatchObject({ relation: "COUNTRY_CALENDAR", assignableId: null });
-    fireEvent.change(which, { target: { value: "c-pl" } });
-    expect(seen.step).toMatchObject({ relation: null, assignableId: "c-pl" });
+    const first = within(which).getAllByRole("option")[1] as HTMLOptionElement;
+    fireEvent.change(which, { target: { value: first.value } });
+    expect(seen.step).toMatchObject({ assignableType: "OFFICE", assignableId: first.value });
   });
 
   it("Grant a time-off policy: active policies A–Z, no draft, no group that changes with each person", () => {

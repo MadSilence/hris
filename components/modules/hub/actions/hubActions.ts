@@ -126,6 +126,13 @@ export async function unpublishHubPageAction(id: string): Promise<ActionResult<v
 export async function deleteHubPageAction(id: string): Promise<ActionResult<void>> {
   return run("deleteHubPageAction", () => hrisApiHubService.deletePage(id));
 }
+/** Out of the trash or the archive; `sectionId` only for a page whose section was deleted. */
+export async function restoreHubPageAction(input: { id: string; sectionId: string | null }): Promise<ActionResult<void>> {
+  return run("restoreHubPageAction", () => hrisApiHubService.restorePage(input.id, input.sectionId));
+}
+export async function restoreHubPostAction(id: string): Promise<ActionResult<void>> {
+  return run("restoreHubPostAction", () => hrisApiHubService.restorePost(id));
+}
 export async function remindHubPageAction(input: { id: string; userIds: string[] }): Promise<ActionResult<Reminded>> {
   return run("remindHubPageAction", () => hrisApiHubService.remind(input.id, input.userIds));
 }

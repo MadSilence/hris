@@ -24,7 +24,7 @@ import {
   useWorkSchedules,
 } from "@/components/modules/attendance/hooks";
 import { minutesOfDay, withoutEntries, workingDaysIn } from "@/components/modules/attendance/lib";
-import { ChangeScheduleDialog, scheduleAfter, scheduleInForce } from "@/components/modules/attendance/schedule";
+import { CancelScheduleModal, ChangeScheduleDialog, scheduleAfter, scheduleInForce } from "@/components/modules/attendance/schedule";
 import { AttendanceStrip } from "./AttendanceStrip";
 import { LoggedDays } from "./LoggedDays";
 import {
@@ -184,6 +184,8 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
   const [note, setNote] = useState("");
   const [error, setError] = useState<FormRefusal>(null);
   const [scheduleOpen, setScheduleOpen] = useState(false);
+  const [changingNext, setChangingNext] = useState(false);
+  const [cancelingNext, setCancelingNext] = useState(false);
   // Picked days that already hold time: kept (the write lands on the empty ones) unless the reader says replace.
   const [replace, setReplace] = useState(false);
   const [holding, setHolding] = useState(false);
@@ -535,7 +537,11 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
         missingDays={totals?.missingDays ?? 0}
         overtimeMinutes={totals?.overtimeMinutes ?? 0}
         schedule={inForce ? describeSchedule(inForce, locale, t) : scheduleLine(days, locale, t)}
-        nextSchedule={next ? { from: next.effectiveFrom, line: describeSchedule(next, locale, t) } : null}
+        nextSchedule={next ? {
+          from: next.effectiveFrom,
+          line: describeSchedule(next, locale, t),
+          ...(canChangeSchedule ? { onChange: () => { setChangingNext(true); setScheduleOpen(true); }, onCancel: () => setCancelingNext(true) } : {}),
+        } : null}
         // Stepping to another period keeps the last one on screen until it arrives; its totals would read as the new one's.
         loading={log.isLoading || log.isPlaceholderData || period.isPlaceholderData}
         onLog={() => today && openForm([today])}
@@ -563,7 +569,7 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
         <div className="flex shrink-0 flex-col gap-2 xl:w-85">
           {card}
           {canChangeSchedule && face.kind === "summary" && (
-            <Button type="button" variant="ghost" size="sm" className="self-start text-accent-text" onClick={() => setScheduleOpen(true)}>
+            <Button type="button" variant="ghost" size="sm" className="self-start text-accent-text" onClick={() => { setChangingNext(false); setScheduleOpen(true); }}>
               <Icon icon={PencilEdit02Icon} size="sm" />
               {t("tab.summary.changeSchedule")}
             </Button>
@@ -611,11 +617,15 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
           userId={userId}
           firstName={log.data?.person.preferredName || log.data?.person.firstName || ""}
           current={inForce}
+          editing={changingNext ? next : null}
           currentLine={inForce ? describeSchedule(inForce, locale, t) : scheduleLine(days, locale, t)}
           today={today}
           open={scheduleOpen}
           onOpenChange={setScheduleOpen}
         />
+      )}
+      {canChangeSchedule && (
+        <CancelScheduleModal userId={userId} schedule={cancelingNext ? next : null} onClose={() => setCancelingNext(false)} />
       )}
     </div>
   );

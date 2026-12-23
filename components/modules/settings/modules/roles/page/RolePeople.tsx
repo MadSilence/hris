@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Cancel01Icon, Download01Icon } from "@hugeicons/core-free-icons";
+import { Calendar03Icon, Cancel01Icon, Download01Icon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
 import { AssignmentHistoryList, HistoryToggle } from "@/components/audience/assignment/history/AssignmentHistory";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
@@ -13,16 +13,20 @@ import { useDebouncedValue } from "@/components/modules/organization/modules/pro
 import { triggerExportDownload } from "@/components/modules/settings/shared/ExportDataModal";
 import { SettingsCell, SettingsList, SettingsRow } from "@/components/modules/settings/shared/SettingsSheet";
 import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
+import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { useDateFormatter } from "@/lib/date";
 import type { Role } from "@/models/role/Role";
+import type { RoleStart } from "@/models/role/RoleStart";
 import { displayName } from "@/models/user/personName";
 import { ExportAssignedUsersModal } from "../dialogs/ExportAssignedUsersModal";
 import RemoveAssignedUserDialog from "../dialogs/RemoveAssignedUserDialog";
 import { useRemoveUserFromRoleAction } from "../hooks/Role/useRemoveUserFromRoleAction/useRemoveUserFromRoleAction";
+import { useRoleStarts } from "../hooks/useRoleStarts";
 import { useRoleUsers } from "../hooks/useRoleUsers";
+import { CancelRoleStartDialog, MoveRoleStartDialog } from "./RoleStartDialogs";
 import { useRoleRights } from "./useRoleRights";
 
-/** Who has the role, and since when. */
+/** Who has the role and since when, then who gets it on a later day. */
 export const RolePeople: React.FC<{ role: Role }> = ({ role }) => {
   const t = useTranslations("roles.people");
   const tCommon = useTranslations("common");
@@ -37,9 +41,14 @@ export const RolePeople: React.FC<{ role: Role }> = ({ role }) => {
   const remove = useRemoveUserFromRoleAction();
   const [history, setHistory] = React.useState(false);
   const [exporting, setExporting] = React.useState(false);
+  const later = useRoleStarts(role.id);
+  const [moving, setMoving] = React.useState<RoleStart | null>(null);
+  const [canceling, setCanceling] = React.useState<RoleStart | null>(null);
 
-  if (people.error) return <ErrorState error={people.error} onRetry={() => void people.refetch()} />;
-  const nobody = Boolean(people.data) && people.items.length === 0;
+  const failed = people.error ?? later.error;
+  if (failed) return <ErrorState error={failed} onRetry={() => { void people.refetch(); void later.refetch(); }} />;
+  const starts = (later.data ?? []).filter((start) => word === null || start.name.toLowerCase().includes(word.toLowerCase()));
+  const nobody = Boolean(people.data) && Boolean(later.data) && people.items.length === 0 && starts.length === 0;
   return (
     <>
       <SettingsList
@@ -108,7 +117,33 @@ export const RolePeople: React.FC<{ role: Role }> = ({ role }) => {
             </SettingsRow>
           );
         })}
+        {!people.hasNextPage && starts.map((start) => (
+          <SettingsRow
+            key={`later-${start.userId}`}
+            end={start.mayChange && (
+              <RowActionsMenu label={t("starts.actions", { name: start.name })}>
+                <RowAction icon={<Icon icon={Calendar03Icon} size="sm" className="text-tertiary" />} onClick={() => setMoving(start)}>
+                  {t("starts.change")}
+                </RowAction>
+                <RowActionDestructive icon={<Icon icon={Cancel01Icon} size="sm" />} onClick={() => setCanceling(start)}>
+                  {t("starts.cancel")}
+                </RowActionDestructive>
+              </RowActionsMenu>
+            )}
+          >
+            <SettingsCell>
+              <UserChip id={start.userId} name={start.name} avatarUrl={start.avatarUrl} />
+            </SettingsCell>
+            <SettingsCell>{start.jobName ?? <span className="text-tertiary">{tCommon("values.none")}</span>}</SettingsCell>
+            <SettingsCell quiet>
+              {t("from", { date: formatDate(start.from, { style: "medium" }) })}
+              {start.until && <span className="block">{t("until", { date: formatDate(start.until, { style: "medium" }) })}</span>}
+            </SettingsCell>
+          </SettingsRow>
+        ))}
       </SettingsList>
+      {moving && <MoveRoleStartDialog role={role} start={moving} onClose={() => setMoving(null)} />}
+      {canceling && <CancelRoleStartDialog role={role} start={canceling} onClose={() => setCanceling(null)} />}
       <ExportAssignedUsersModal
         isOpen={exporting}
         isLoading={false}

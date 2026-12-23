@@ -386,7 +386,7 @@ describe("approvals for somebody else", () => {
     it.each([
       ["OWNER_LEFT", "Berlin calendar is paused: its owner left the company."],
       ["OWNER_LACKS_RIGHT", "Berlin calendar is paused: its owner can't manage agents and flows any more."],
-      ["TARGET_GONE", "Berlin calendar is paused: a step points to something that's gone."],
+      ["TARGET_GONE", "Berlin calendar is paused: it points to something that's gone."],
       ["MANUAL", "Berlin calendar is paused: it was turned off by hand."],
       ["SOMETHING_NEW", "Berlin calendar is paused: it can't run."],
     ])("says why an automation is paused (%s)", (reason, sentence) => {

@@ -3,20 +3,23 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Archive02Icon, ArchiveArrowUpIcon, Delete02Icon, Download01Icon } from "@hugeicons/core-free-icons";
+import { Archive02Icon, Delete02Icon, Download01Icon } from "@hugeicons/core-free-icons";
 import { AssignPeopleModal } from "@/components/audience/assignment/AssignPeopleModal";
 import { assignedUsersQueryKey } from "@/components/audience/assignment/hooks/useAssignedUsers";
 import { useAccess } from "@/components/auth/useAccess";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
+import { useReferenceOptions } from "@/components/hooks/useReferenceOptions";
 import { useUrlState } from "@/components/utils/useUrlState";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useRestoreAsking } from "@/components/modules/archive";
+import { ArchivedPill, UnarchiveButton } from "@/components/modules/settings/shared/ArchivedItems";
+import { EndPlace } from "@/components/modules/settings/shared/EndPlace";
 import { ExportDataModal, triggerExportDownload } from "@/components/modules/settings/shared/ExportDataModal";
 import { SettingsPage, SettingsTabs } from "@/components/modules/settings/shared/SettingsSheet";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
-import { StatusBadge } from "@/components/ui/StatusBadge";
 import { showError } from "@/lib/errors/errorToast";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 import { reportError } from "@/lib/monitoring/reportError";
 import { canAccess } from "@/models/access";
 import type { Place } from "@/models/place";
@@ -24,38 +27,24 @@ import { PlacePeople } from "./PlacePeople";
 import { PLACES, type PlaceKind } from "./places";
 
 type Outcome = { status: ActionStatus; errorMessage?: string };
-type Sending<V> = {
-  mutate: (value: V, options: { onSuccess: (result: Outcome) => void; onError: (error: unknown) => void }) => void;
-  isPending: boolean;
-  data?: Outcome;
-  reset: () => void;
-};
-export type PlaceDialogProps = {
-  isOpen: boolean;
-  isLoading: boolean;
-  errorMessage: string | null;
-  onConfirmAction: () => void;
-  onRequestCloseAction: () => void;
-};
+type Sending = { mutateAsync: (value: { id: string }) => Promise<Outcome> };
 
 type Props = {
   kind: PlaceKind;
   place: Place;
   mark?: React.ReactNode;
-  archive: Sending<{ id: string }>;
+  archive: Sending;
   restore: { mutateAsync: (id: string) => Promise<Outcome> };
-  remove: Sending<{ id: string }>;
-  archiveDialog: (props: PlaceDialogProps) => React.ReactNode;
-  deleteDialog: (props: PlaceDialogProps) => React.ReactNode;
+  remove: Sending;
+  /** What else its archive takes. */
+  archiveNote?: string;
   /** The Details tab. */
   children: React.ReactNode;
 };
 
-const refusal = (result?: Outcome) => (result?.status === ActionStatus.ERROR ? (result.errorMessage ?? null) : null);
-
 /** One office or legal entity: its details, its people, and what can be done with the whole of it. */
 export const PlacePage: React.FC<Props> = ({
-  kind, place, mark, archive, restore, remove, archiveDialog, deleteDialog, children,
+  kind, place, mark, archive, restore, remove, archiveNote, children,
 }) => {
   const t = useTranslations("structure");
   const tCommon = useTranslations("common");
@@ -69,27 +58,14 @@ export const PlacePage: React.FC<Props> = ({
   const [open, setOpen] = React.useState<"assign" | "archive" | "delete" | "export" | null>(null);
   const restoring = useRestoreAsking({ resource: api, restore: (id) => restore.mutateAsync(id) });
   const page = `${href}/${place.id}`;
-
-  const dialog = (name: "archive" | "delete", sending: Sending<{ id: string }>, done: () => void): PlaceDialogProps => ({
-    isOpen: open === name,
-    isLoading: sending.isPending,
-    errorMessage: refusal(sending.data),
-    onConfirmAction: () =>
-      sending.mutate(
-        { id: place.id },
-        { onSuccess: (result) => { if (result.status === ActionStatus.SUCCESS) done(); }, onError: showError },
-      ),
-    onRequestCloseAction: () => {
-      setOpen(null);
-      sending.reset();
-    },
-  });
+  const others = useReferenceOptions(kind, open === "archive" || open === "delete");
 
   return (
     <SettingsPage
       title={place.name}
       steps={[{ label: t("places.title"), href }]}
-      mark={place.archived ? <StatusBadge status="archived" /> : mark}
+      mark={!place.archived && mark}
+      under={place.archived && <ArchivedPill item={place} />}
       tabs={
         <SettingsTabs
           label={place.name}
@@ -109,26 +85,19 @@ export const PlacePage: React.FC<Props> = ({
                   {tCommon("actions.export")}
                 </RowAction>
               )}
-              {canEdit && (place.archived ? (
-                <RowAction
-                  icon={<Icon icon={ArchiveArrowUpIcon} size="sm" />}
-                  onClick={() => void restoring.start(place)}
-                  disabled={restoring.isPending}
-                >
-                  {t("places.unarchive")}
-                </RowAction>
-              ) : (
+              {canEdit && !place.archived && (
                 <RowAction icon={<Icon icon={Archive02Icon} size="sm" />} onClick={() => setOpen("archive")}>
-                  {tCommon("actions.archive")}
+                  {t(`${kind}.menu.archive`)}
                 </RowAction>
-              ))}
+              )}
               {canDelete && (
                 <RowActionDestructive icon={<Icon icon={Delete02Icon} size="sm" />} onClick={() => setOpen("delete")}>
-                  {tCommon("actions.delete")}
+                  {t(`${kind}.menu.delete`)}
                 </RowActionDestructive>
               )}
             </RowActionsMenu>
           )}
+          {canEdit && place.archived && <UnarchiveButton busy={restoring.isPending} onClick={() => void restoring.start(place)} />}
           {canEdit && !place.archived && (
             <Button type="button" onClick={() => setOpen("assign")}>{t("places.assignPeople")}</Button>
           )}
@@ -147,8 +116,27 @@ export const PlacePage: React.FC<Props> = ({
         semantics="replace"
         invalidateKeys={[assignedUsersQueryKey(`/${api}`, place.id)]}
       />
-      {archiveDialog(dialog("archive", archive, () => setOpen(null)))}
-      {deleteDialog(dialog("delete", remove, () => router.push(href)))}
+      {(open === "archive" || open === "delete") && (
+        <EndPlace
+          kind={api}
+          id={place.id}
+          name={place.name}
+          ending={open}
+          targets={{
+            options: others.options.filter((one) => one.id !== place.id).map((one) => ({ value: one.id, label: one.label })),
+            isLoading: others.isLoading,
+            isError: others.isError,
+          }}
+          canMove={canEdit}
+          archiveNote={archiveNote}
+          onEndAction={async () => {
+            unwrapAction(await (open === "archive" ? archive : remove).mutateAsync({ id: place.id }));
+            if (open === "archive") setOpen(null);
+            else router.push(href);
+          }}
+          onCloseAction={() => setOpen(null)}
+        />
+      )}
       {restoring.dialog}
       <ExportDataModal
         isOpen={open === "export"}

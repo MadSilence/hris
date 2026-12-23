@@ -43,6 +43,6 @@ In Settings, open [Login & SSO](/settings/tech/login-and-sso). Under **Login sec
 - **Remember a device for**: how many days a browser may skip the code, or never. System Owners are always asked.
 - **Log out after being unused for**: how long an idle login lasts. However active, a session ends after 30 days.
 
-Only System Owners, and Admins who manage settings, can change these. You will be asked to confirm it is you first.
+Only System Owners, and people whose role includes **Login and SSO**, see this page and can change these. You will be asked to confirm it is you first.
 
 Related: [Roles and access](/help/roles-and-permissions), [Preferences](/help/preferences).

@@ -31,13 +31,14 @@ import { useCreateTimeOffRequest } from "@/components/modules/settings/modules/t
 import { useTimeOffRequestDuration } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffRequestDuration";
 import { useTimeOffRequestsByUser } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffRequestsByUser";
 import { useTimeOffApproverPreview } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffApproverPreview";
-import { TimeOffPolicyCountingMode, TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto";
+import { TimeOffPolicyCountingMode, TimeOffPolicyStatus, TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { asTimeOffDayPart, TimeOffDayPart, TimeOffOverlapChoice, TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { LeaveTypeCategory } from "@/api/modules/timeOff/leaveTypes/dto";
 import type { EmployeeTimeOffBalance, TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
 import { useUserPublicHolidays } from "@/components/modules/calendar/hooks/useUserPublicHolidays";
 import { expandSpanToDays, nonWorkingDayTest } from "@/components/modules/calendar/lib/dateRange";
 import { LeaveBalanceRow, SplitBalanceRow } from "@/components/modules/timeOff/LeaveBalanceRow";
+import { AlsoOff } from "@/components/modules/timeOff/AlsoOff";
 import { BusyDaysNote } from "@/components/modules/timeOff/BusyDaysNote";
 import { busySpells } from "@/components/modules/timeOff/lib/busyDays";
 import { useTimeOffBusyDays } from "@/components/modules/settings/modules/time/timeOff/timeOffBusyTimes/hooks/useTimeOffBusyTimes";
@@ -77,6 +78,8 @@ type Props = {
   onSentAction?: (approverName: string | null) => void;
   onCloseAction: () => void;
 };
+
+const TAKES_NO_REQUESTS: readonly (string | undefined)[] = [TimeOffPolicyStatus.Off, TimeOffPolicyStatus.Archived];
 
 const HOLDS_DAYS: readonly string[] = [
   TimeOffRequestStatus.Pending, TimeOffRequestStatus.Approved, TimeOffRequestStatus.CancellationPending,
@@ -121,11 +124,13 @@ export const RequestTimeOffModal: FC<Props> = ({
     [holidayRows],
   );
 
-  // Only the periods a request could fall into — one row per assignment, the earliest period not yet over; a
+  // Only policies that take requests, and the periods one could fall into — one row per assignment, the earliest period not yet over; a
   // VACATION policy first, and so picked by default.
   const selectable = useMemo(() => {
     const today = dateToISO(new Date());
-    const open = balances.filter((b) => !b.periodEnd || b.periodEnd >= today);
+    const open = balances.filter((b) =>
+      (!b.periodEnd || b.periodEnd >= today)
+      && (b.assignmentId === editing?.assignmentId || !TAKES_NO_REQUESTS.includes(policyMap.get(b.policyId)?.status)));
     const byAssignment = new Map<string, EmployeeTimeOffBalance>();
     for (const b of [...open].sort((a, c) => a.periodStart.localeCompare(c.periodStart))) {
       if (!byAssignment.has(b.assignmentId)) byAssignment.set(b.assignmentId, b);
@@ -133,7 +138,7 @@ export const RequestTimeOffModal: FC<Props> = ({
     const isVacation = (b: EmployeeTimeOffBalance) =>
       policyMap.get(b.policyId)?.leaveTypeCategory === LeaveTypeCategory.Vacation ? 0 : 1;
     return [...byAssignment.values()].sort((a, c) => isVacation(a) - isVacation(c));
-  }, [balances, policyMap]);
+  }, [balances, policyMap, editing?.assignmentId]);
 
   // Types the person has several policies of: the name alone does not tell which balance is meant.
   const severalOfType = useMemo(() => {
@@ -315,7 +320,7 @@ export const RequestTimeOffModal: FC<Props> = ({
 
   const { data: approvers } = useTimeOffApproverPreview(assignmentId || undefined);
   const firstApprover = approvers?.deciders[0];
-  const moreApprovers = Math.max((approvers?.deciders.length ?? 0) - 1, 0);
+  const [firstStep, ...laterSteps] = approvers?.steps ?? [];
 
   const pickDay = (iso: string) => {
     setFieldErrors((f) => ({ ...f, dates: undefined }));
@@ -617,6 +622,9 @@ export const RequestTimeOffModal: FC<Props> = ({
                 approverName={firstApprover?.name.split(" ")[0]}
               />
             ))}
+            {picked && startDate && !stopped ? (
+              <AlsoOff userId={userId} startDate={startDate} endDate={pickedEnd} forOther={Boolean(forName)} />
+            ) : null}
             {booked.length > 0 && !stopped ? (
               <div className="mt-3 flex flex-col gap-3">
                 <BookedDays
@@ -712,17 +720,20 @@ export const RequestTimeOffModal: FC<Props> = ({
             )}
 
             <div className="mt-6 flex items-center justify-end gap-2">
-              {/* Who decides: the first, and "+N"; no line when nobody resolves. */}
-              {firstApprover && !coverageWarning && (!mayRequestApprovals || requestApprovals) && (
+              {/* Everybody it goes to, step by step; no line when nobody resolves. */}
+              {firstStep && !coverageWarning && (!mayRequestApprovals || requestApprovals) && (
                 <p className="mr-auto flex min-w-0 items-center gap-2 text-label font-normal text-secondary">
                   <Avatar className="size-5">
-                    {firstApprover.avatarUrl ? <AvatarImage src={firstApprover.avatarUrl} alt="" /> : null}
-                    <AvatarFallback name={firstApprover.name}>{firstApprover.name.slice(0, 1)}</AvatarFallback>
+                    {firstStep.avatarUrl ? <AvatarImage src={firstStep.avatarUrl} alt="" /> : null}
+                    <AvatarFallback name={firstStep.name}>{firstStep.name.slice(0, 1)}</AvatarFallback>
                   </Avatar>
-                  <span className="truncate">
-                    {t.rich(moreApprovers > 0 ? "request.goesToMore" : "request.goesTo", {
-                      name: firstApprover.name,
-                      count: moreApprovers,
+                  <span className="line-clamp-2">
+                    {t.rich("request.goesTo", {
+                      more: laterSteps.length,
+                      ordered: approvers?.ordered ? "yes" : "no",
+                      name: firstStep.name,
+                      second: laterSteps[0]?.name ?? "",
+                      rest: laterSteps.slice(1).map((one) => one.name).join(", "),
                       b: (chunks) => <span className="font-medium text-primary">{chunks}</span>,
                     })}
                   </span>

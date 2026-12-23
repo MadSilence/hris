@@ -60,12 +60,6 @@ export const getTimeOffPolicyTenureRulesQueryKey = (policyId: string) => [
   "tenureRules",
 ];
 
-export const getTimeOffPolicyEditImpactQueryKey = (policyId: string) => [
-  TIME_OFF_QUERY_KEY,
-  "policies",
-  policyId,
-  "editImpact",
-];
 
 export const getTimeOffPolicyHistoryQueryKey = (policyId: string) => [
   TIME_OFF_QUERY_KEY,
@@ -95,11 +89,12 @@ export const getTimeOffPolicyArchiveImpactQueryKey = (policyId: string) => [
   "archiveImpact",
 ];
 
-export const getLeaveTypeArchiveImpactQueryKey = (leaveTypeId: string) => [
+export const getLeaveTypeArchiveImpactQueryKey = (leaveTypeId: string, movingTo: string | null) => [
   TIME_OFF_QUERY_KEY,
   "leaveTypes",
   leaveTypeId,
   "archiveImpact",
+  movingTo,
 ];
 
 export const getTimeOffPolicyPlannedChangeQueryKey = (policyId: string) => [

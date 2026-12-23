@@ -81,9 +81,7 @@
       "submitted": "Your request was submitted.",
       "warning": "This policy warns when too many people are away at once, and {count, plural, one {one of your days is} other {# of your days are}} already at that limit: {days}. Nothing is blocked — your approver can see the same thing."
     },
-    "gotIt": "Got it",
-    "goesTo": "Goes to {name}",
-    "goesToMore": "Goes to {name} +{count}"
+    "gotIt": "Got it"
   },
   "boardRequest": {
     "loadFailed": "Time off for {name} could not be loaded.",

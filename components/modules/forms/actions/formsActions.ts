@@ -52,8 +52,13 @@ export async function closeSendingAction(id: string): Promise<ActionResult<void>
   return run("closeSendingAction", () => hrisApiFormsService.close(id));
 }
 
-export async function reopenSendingAction(id: string): Promise<ActionResult<void>> {
-  return run("reopenSendingAction", () => hrisApiFormsService.reopen(id));
+/** @param dueOn the day it closes itself from now on; none keeps the one it had, which must not have passed */
+export async function reopenSendingAction(id: string, dueOn: string | null = null): Promise<ActionResult<void>> {
+  return run("reopenSendingAction", () => hrisApiFormsService.reopen(id, dueOn));
+}
+
+export async function moveSendingDueAction(id: string, dueOn: string): Promise<ActionResult<void>> {
+  return run("moveSendingDueAction", () => hrisApiFormsService.moveDue(id, dueOn));
 }
 
 /** Answers given on a form's personal link. Nobody is signed in: the backend reads the token on every call. */

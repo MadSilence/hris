@@ -18,6 +18,8 @@ export enum AttributeType {
   OBJECT = "OBJECT",
   ADDRESS = "ADDRESS",
   MONEY = "MONEY",
+  /** One file of the person's own Documents: written as its id, read as `{ id, name, sizeBytes }`. */
+  DOCUMENT = "DOCUMENT",
   /**
    * A pointer to another entity (office, department, job, person…). System fields only — see
    * ATTRIBUTE_TYPES_CREATABLE: a custom attribute cannot be a REFERENCE.

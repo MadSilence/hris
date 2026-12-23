@@ -36,6 +36,8 @@ type Props = {
   isOpen: boolean;
   /** The schedule in force today, used as the starting point — a change is usually one day, not seven. */
   current: WorkSchedule | null;
+  /** A schedule that has not started, changed in place; null adds a new one. */
+  editing?: WorkSchedule | null;
   onCloseAction: () => void;
   /** Resolves to an error message to keep the dialog open with, or `null` when saved. */
   onSubmitAction: (body: WorkScheduleWriteRequest) => Promise<string | null>;
@@ -55,8 +57,8 @@ const buildSchema = (t: ReturnType<typeof useTranslations<"attendance">>) => {
   });
 };
 
-const initialValues = (current: WorkSchedule | null): FormValues => {
-  const base = { effectiveFrom: "" } as FormValues;
+const initialValues = (current: WorkSchedule | null, from: string): FormValues => {
+  const base = { effectiveFrom: from } as FormValues;
   for (const field of WEEKDAY_FIELDS) {
     const fallback = ["saturdayHours", "sundayHours"].includes(field.key) ? "0:00" : "8:00";
     base[field.key] = current ? formatMinutes(Number(current[field.key]) * 60) : fallback;
@@ -65,10 +67,10 @@ const initialValues = (current: WorkSchedule | null): FormValues => {
 };
 
 /**
- * Adds a work schedule from a date. Deliberately no edit and no delete: changing the row in force would silently
- * re-price leave already counted under it — a correction is a new schedule from the right date.
+ * Adds a work schedule from a date, or changes one that has not started. The row in force is never edited: that would
+ * silently re-price leave already counted under it — a correction is a new schedule from the right date.
  */
-export const AddWorkScheduleModal: React.FC<Props> = ({ isOpen, current, onCloseAction, onSubmitAction }) => {
+export const AddWorkScheduleModal: React.FC<Props> = ({ isOpen, current, editing = null, onCloseAction, onSubmitAction }) => {
   const t = useTranslations("attendance");
   const tCommon = useTranslations("common");
   const schema = useMemo(() => buildSchema(t), [t]);
@@ -77,7 +79,7 @@ export const AddWorkScheduleModal: React.FC<Props> = ({ isOpen, current, onClose
   const [confirmCancel, setConfirmCancel] = useState(false);
 
   const formik = useFormik<FormValues>({
-    initialValues: initialValues(current),
+    initialValues: initialValues(editing ?? current, editing?.effectiveFrom ?? ""),
     enableReinitialize: true,
     validationSchema: schema,
     validateOnChange: false,
@@ -112,7 +114,7 @@ export const AddWorkScheduleModal: React.FC<Props> = ({ isOpen, current, onClose
       <Dialog open={isOpen} onOpenChange={(open) => { if (!open) requestClose(); }}>
         <DialogContent ref={leaveFormRef} hideClose className="sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle>{t("schedule.add")}</DialogTitle>
+            <DialogTitle>{t(editing ? "schedule.modal.changeTitle" : "schedule.add")}</DialogTitle>
             <DialogDescription>{t("schedule.modal.description")}</DialogDescription>
           </DialogHeader>
 
@@ -168,7 +170,7 @@ export const AddWorkScheduleModal: React.FC<Props> = ({ isOpen, current, onClose
               </DialogCancel>
               <Button type="submit" disabled={formik.isSubmitting}
  >
-                {tCommon("actions.add")}
+                {tCommon(editing ? "actions.save" : "actions.add")}
               </Button>
             </DialogFooter>
           </form>

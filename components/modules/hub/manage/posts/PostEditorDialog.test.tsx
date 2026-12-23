@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { emptyPostDraft, validatePost, validateSchedule } from "./postDraft";
+import { emptyPostDraft, publishAtOf, scheduleStart, validatePost, validateSchedule } from "./postDraft";
 import { PostForm } from "./PostEditorDialog";
 import { saveHubPostAction } from "../../actions";
 import { Dialog, DialogContent } from "@/components/desact/dialog";
@@ -54,6 +54,12 @@ describe("New post", () => {
     expect(screen.queryByText(/0 people/)).not.toBeInTheDocument();
   });
 
+  it("the schedule button says the time in the field, whatever the reader's zone", () => {
+    renderForm();
+    fireEvent.click(screen.getByRole("button", { name: "Schedule" }));
+    expect(screen.getByRole("button", { name: /^Schedule for .*, 0?9:00$/ })).toBeInTheDocument();
+  });
+
   it("says how many people see it with no filter", () => {
     renderForm();
     expect(screen.getByText(/12 people/)).toBeInTheDocument();
@@ -98,6 +104,13 @@ describe("the post's rules", () => {
   it("a title is the one required field", () => {
     expect(validatePost({ ...emptyPostDraft(), title: "  " })).toEqual({ title: "required" });
     expect(validatePost({ ...emptyPostDraft(), title: "Hi" })).toEqual({});
+  });
+
+  it("a scheduled post opens on the time it has; a new one, or one whose time has passed, on tomorrow at nine", () => {
+    const now = new Date("2026-11-12T10:00:00");
+    expect(scheduleStart(publishAtOf("2026-11-20", "14:30"), now)).toEqual({ date: "2026-11-20", time: "14:30" });
+    expect(scheduleStart(publishAtOf("2026-11-01", "14:30"), now)).toEqual({ date: "2026-11-13", time: "09:00" });
+    expect(scheduleStart(null, now)).toEqual({ date: "2026-11-13", time: "09:00" });
   });
 
   it("a schedule needs a date and time in the future", () => {

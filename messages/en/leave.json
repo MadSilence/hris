@@ -51,8 +51,7 @@
     "note": "Note",
     "notePlaceholder": "Anything your manager should know",
     "pickDays": "Pick the days on the calendar",
-    "goesTo": "Goes to <b>{name}</b>",
-    "goesToMore": "Goes to <b>{name}</b> +{count}",
+    "goesTo": "{ordered, select, yes {{more, plural, =0 {Goes to <b>{name}</b>} =1 {Goes to <b>{name}</b>, then <b>{second}</b>} other {Goes to <b>{name}</b>, then <b>{second}</b>, then <b>{rest}</b>}}} other {{more, plural, =0 {Goes to <b>{name}</b>} =1 {Goes to <b>{name}</b> and <b>{second}</b>} other {Goes to <b>{name}</b>, <b>{second}</b>, <b>{rest}</b>}}}}",
     "submit": "{unit, select, hours {{count, plural, one {Request {amount} hour} other {Request {amount} hours}}} other {{count, plural, one {Request {amount} day} other {Request {amount} days}}}}",
     "sending": "Sending…",
     "sentTo": "Request sent to {name}",
@@ -73,6 +72,13 @@
       "full": "{inGroup, select, yes {{count, plural, one {# person from {group} is} other {# people from {group} are}} already off on {dates}.} other {{count, plural, one {# person is} other {# people are}} already off on {dates}.}}",
       "pickOther": "{name}. Pick days before or after it.",
       "canAsk": "{known, select, yes {You can still ask. {name} will see it.} other {You can still ask.}}"
+    },
+    "alsoOff": {
+      "title": "Also off on these days",
+      "team": "Team",
+      "department": "Department",
+      "manager": "{whose, select, your {Your manager} other {Their manager}}",
+      "nobodyInTeam": "Nobody in the team is off"
     },
     "booked": {
       "key": "Booked",
@@ -104,6 +110,10 @@
     "requested": "Requested {date}",
     "backOn": "Back {date}",
     "waitingForApproval": "Waiting for approval",
+    "waitingFor": "Waiting for {name}",
+    "stepOf": "Step {step} of {total}",
+    "someApproved": "{name} approved",
+    "thenNext": "then {name}",
     "waitingForYou": "Waiting for you",
     "youApprove": "You approve {name}’s time off",
     "approvedBy": "Approved by {name}",
@@ -140,6 +150,7 @@
       "manager": "Manager",
       "managersManager": "Manager’s manager",
       "departmentLead": "Department lead",
+      "teamLead": "Team lead",
       "approved": "Approved {date}",
       "declined": "Declined {date}",
       "waitingForYou": "Waiting for you",
@@ -148,8 +159,7 @@
       "notNeeded": "Not needed",
       "line": "{role} · {status}",
       "you": "You",
-      "nobody": "Nobody",
-      "escalated": "Manages time off"
+      "nobody": "Nobody"
     },
     "waitingOn": "{name} hasn’t answered yet. You can decide instead.",
     "waitingOnPlain": "The approver hasn’t answered yet. You can decide instead.",
@@ -176,7 +186,6 @@
       "minDurationPerRequest": "the shortest request",
       "maxDurationPerRequest": "the longest request",
       "minGapBetweenRequests": "the gap between requests",
-      "maximumRequestDaysPerYear": "days per year",
       "allowPastRequests": "requests in the past",
       "defaultNoticeDays": "the notice period",
       "certificateRequirementType": "the certificate"
@@ -226,12 +235,16 @@
     "reasons": {
       "YEARLY_ALLOWANCE": "Yearly allowance",
       "ACCRUED": "Accrued",
+      "AFTER_LAST_DAY": "Given after the last working day, taken back",
+      "LEAVING_SHARE": "Days after the last working day",
       "TENURE_BONUS": "Bonus for years of service",
       "QUOTA_CHANGED": "Quota changed",
       "SCHEDULE_CHANGED": "Working schedule changed",
       "CARRIED_OVER": "Carried over",
       "OPENING_ADJUSTMENT": "Opening balance",
       "OVERTIME_TIME_OFF": "Overtime taken as time off",
+      "HOLIDAY_ON_DAY_OFF": "A public holiday fell on a day off",
+      "HOLIDAY_DAY_EXPIRED": "A day for a public holiday was not taken in time",
       "EDIT_DATES_REVERSED": "The request was edited, and its previous dates were given back.",
       "EDIT_DATES_CHARGED": "The request was edited, and its new dates were charged.",
       "RECOUNT_REVERSED": "The leave was counted again, and the earlier charge was given back.",

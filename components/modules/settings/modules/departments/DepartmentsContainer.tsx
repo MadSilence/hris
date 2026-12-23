@@ -22,19 +22,17 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/too
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { useDepartmentTree } from "@/components/modules/settings/modules/departments/hooks/useDepartmentTree/useDepartmentTree";
 import { useMoveDepartment } from "@/components/modules/settings/modules/departments/hooks/useMoveDepartment/useMoveDepartment";
+import { ArchivedItems } from "@/components/modules/settings/shared/ArchivedItems";
 import { ExportOrgTreeModal } from "@/components/modules/settings/shared/ExportOrgTreeModal";
-import { PersonLine } from "@/components/modules/settings/shared/PersonLine";
 import {
-  SettingsCell,
   SettingsList,
   SettingsLoadError,
   SettingsPage,
-  SettingsRow,
 } from "@/components/modules/settings/shared/SettingsSheet";
-import { ArchivedToggle } from "@/components/ui/ArchivedToggle";
-import { StatusBadge } from "@/components/ui/StatusBadge";
+import { RestoreUnit } from "@/components/modules/settings/shared/UnitDialogs";
 import { showError, showSuccess } from "@/lib/errors/errorToast";
 import { canAccess } from "@/models/access";
+import type { DepartmentTreeNode } from "@/models/departments";
 import { AddDepartmentDialog } from "./AddDepartmentDialog";
 import {
   canGoInside,
@@ -53,6 +51,7 @@ const underPointer: CollisionDetection = (args) =>
 /** Settings › Departments: the nested list, and the edit mode that rearranges it. */
 export default function DepartmentsContainer() {
   const t = useTranslations("structure.departments");
+  const tShared = useTranslations("structure.shared");
   const tCommon = useTranslations("common");
   const { access } = useAccess();
   const canEdit = canAccess({ access, resource: "ORG.DEPARTMENT", action: "EDIT" });
@@ -62,7 +61,7 @@ export default function DepartmentsContainer() {
   const columns = useDepartmentColumns();
   const [query, setQuery] = React.useState("");
   const [folds, setFolds] = React.useState<ReadonlySet<string> | null>(null);
-  const [archived, setArchived] = React.useState(false);
+  const [restoring, setRestoring] = React.useState<DepartmentTreeNode | null>(null);
   const [editing, setEditing] = React.useState(false);
   const [adding, setAdding] = React.useState<{ parentId: string | null } | null>(null);
   const [exporting, setExporting] = React.useState(false);
@@ -89,8 +88,7 @@ export default function DepartmentsContainer() {
   const words = query.trim();
   const rows = treeRows(live, open, editing ? "" : words);
   const gone = all.filter((one) => one.status === "ARCHIVED");
-  const goneShown = gone.filter((one) => one.name.toLowerCase().includes(words.toLowerCase()));
-  const nothingYet = tree.data !== undefined && live.length === 0 && !archived;
+  const nothingYet = tree.data !== undefined && live.length === 0;
   const nameOf = (id: string) => all.find((one) => one.id === id)?.name ?? "";
 
   const drop = (id: string, parentId: string) => {
@@ -169,8 +167,20 @@ export default function DepartmentsContainer() {
           }
           tools={
             <>
-              <ArchivedToggle count={gone.length} showingArchived={archived} onChange={setArchived} />
-              {canEdit && !archived && live.length > 0 && (
+              <ArchivedItems
+                title={t("archivedTitle")}
+                text={(restorable) => tShared("archived.text", { restorable: String(restorable) })}
+                busy={restoring !== null}
+                items={gone.map((one) => ({
+                  id: one.id,
+                  name: one.name,
+                  archivedAt: one.archivedAt,
+                  archivedByName: one.archivedByName,
+                  href: `${DEPARTMENTS_HREF}/${one.id}`,
+                  onUnarchive: canEdit ? () => setRestoring(one) : undefined,
+                }))}
+              />
+              {canEdit && live.length > 0 && (
                 <Button type="button" size="sm" variant="secondary" onClick={() => { setQuery(""); setEditing(true); }}>
                   <Icon icon={PencilEdit02Icon} size="sm" />
                   {tCommon("actions.edit")}
@@ -180,38 +190,31 @@ export default function DepartmentsContainer() {
           }
           columns={columns}
           loading={tree.data === undefined}
-          nothingFound={!nothingYet && words !== "" && (archived ? goneShown.length === 0 : rows.length === 0)}
+          nothingFound={!nothingYet && words !== "" && rows.length === 0}
           empty={
             nothingYet && (
               <div className="border-t border-divider py-12">
-                <EmptyState scene="team-and-org" title={t("list.emptyTitle")} description={t("list.emptyDescription")} action={add} />
+                <EmptyState scene="team-and-org" title={gone.length > 0 ? tShared("archived.emptyTitle") : t("list.emptyTitle")} description={gone.length > 0 ? tShared("archived.emptyText") : t("list.emptyDescription")} action={add} />
               </div>
             )
           }
         >
-          {archived
-            ? goneShown.map((one) => (
-                <SettingsRow key={one.id} href={`${DEPARTMENTS_HREF}/${one.id}`} title={one.name} mark={<StatusBadge status="archived" />}>
-                  <SettingsCell>{one.lead && <PersonLine person={one.lead} />}</SettingsCell>
-                  <SettingsCell>{one.memberCount}</SettingsCell>
-                </SettingsRow>
-              ))
-            : rows.map((row) => (
-                <DepartmentRow
-                  key={row.node.id}
-                  row={row}
-                  onToggle={toggle}
-                  query={editing ? "" : words}
-                  editing={
-                    editing
-                      ? {
-                          onAddInside: (parentId) => setAdding({ parentId }),
-                          allowed: dragged && dragged !== row.node.id ? canGoInside(live, dragged, row.node.id) : null,
-                        }
-                      : undefined
-                  }
-                />
-              ))}
+          {rows.map((row) => (
+            <DepartmentRow
+              key={row.node.id}
+              row={row}
+              onToggle={toggle}
+              query={editing ? "" : words}
+              editing={
+                editing
+                  ? {
+                      onAddInside: (parentId) => setAdding({ parentId }),
+                      allowed: dragged && dragged !== row.node.id ? canGoInside(live, dragged, row.node.id) : null,
+                    }
+                  : undefined
+              }
+            />
+          ))}
         </SettingsList>
         <DragOverlay dropAnimation={null}>
           {dragged && (
@@ -223,6 +226,7 @@ export default function DepartmentsContainer() {
         </DragOverlay>
       </DndContext>
 
+      {restoring && <RestoreUnit kind="departments" unit={restoring} allUnits={all} onFinished={() => setRestoring(null)} />}
       {adding && (
         <AddDepartmentDialog
           tree={live}

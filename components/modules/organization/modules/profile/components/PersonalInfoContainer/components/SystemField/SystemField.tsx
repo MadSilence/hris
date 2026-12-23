@@ -324,7 +324,7 @@ const ReferenceSelect: React.FC<{
  * Several values of one field — teams, roles — as the outlined tags of a record. Taller than a line of text, so they
  * reach past it on both sides and the row keeps the height of every other.
  */
-export const RecordTags: React.FC<{ values: { id: string; name: string }[] }> = ({ values }) => (
+export const RecordTags: React.FC<{ values: { id: string; name: string; note?: string }[] }> = ({ values }) => (
   <span className="-my-0.5 flex flex-wrap gap-1.5">
     {values.map((v) => (
       <span
@@ -332,6 +332,7 @@ export const RecordTags: React.FC<{ values: { id: string; name: string }[] }> = 
         className="inline-flex min-h-[26px] items-center rounded-pill border border-field bg-card px-2.5 text-label text-primary [overflow-wrap:anywhere]"
       >
         {v.name}
+        {v.note && <span className="ml-1.5 text-tertiary">{v.note}</span>}
       </span>
     ))}
   </span>
@@ -348,7 +349,7 @@ const RolesCell: React.FC<{ user: User }> = ({ user }) => {
 
   return (
     <span className="flex flex-wrap items-center gap-2">
-      <RecordTags values={user.roles ?? []}/>
+      <RecordTags values={(user.roles ?? []).map((role) => ({ ...role, note: role.archived ? tCommon("status.archived") : undefined }))}/>
 
       <PermissionGate resource="PEOPLE.PROFILE" action="MANAGE">
         <Button type="button" variant="ghost" size="sm" onClick={() => setIsOpen(true)}>

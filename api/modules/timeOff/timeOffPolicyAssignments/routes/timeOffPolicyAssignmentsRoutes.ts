@@ -17,7 +17,8 @@ export class TimeOffPolicyAssignmentsRoutes {
 
     const data = await hrisTimeOffPolicyAssignmentsService.impact(
       policyId,
-      Array.isArray(body.userIds) ? body.userIds : []
+      Array.isArray(body.userIds) ? body.userIds : [],
+      typeof body.effectiveFrom === "string" ? body.effectiveFrom : null
     );
 
     return Response.json(data);

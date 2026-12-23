@@ -45,10 +45,10 @@ const renderModal = (props: Partial<React.ComponentProps<typeof AssignPeopleModa
       <AssignPeopleModal
         isOpen
         onCloseAction={jest.fn()}
-        basePath="/public-holiday-calendars"
-        assignableId="cal-de"
-        assignableName="Germany 2026"
-        kind="calendar"
+        basePath="/teams"
+        assignableId="team-de"
+        assignableName="German speakers"
+        kind="team"
         semantics="add"
         {...props}
       />
@@ -59,7 +59,7 @@ beforeEach(() => {
   (assignmentPreviewAction as jest.Mock).mockResolvedValue({
     status: ActionStatus.SUCCESS,
     data: {
-      assignableType: "PUBLIC_HOLIDAY_CALENDAR", assignableId: "cal-de", targetType: "USER",
+      assignableType: "TEAM", assignableId: "team-de", targetType: "USER",
       toCreate: [{ userId: "u1", email: "anna@example.com" }],
       toSkip: [],
       summary: { total: 3, created: 1, skipped: 2, failed: 0 },
@@ -72,11 +72,11 @@ beforeEach(() => {
   });
   (previewLiveRuleAction as jest.Mock).mockResolvedValue({
     status: ActionStatus.SUCCESS,
-    data: { matching: 40, willAssign: 35, skippedByReason: { DUPLICATE: 3, RULE_CONFLICT: 2 }, items: [], conflicts: [{ person: { id: "p9", name: "Zoe" }, assignableType: "PUBLIC_HOLIDAY_CALENDAR", value: "x", otherRule: null, otherValue: null }] },
+    data: { matching: 40, willAssign: 35, skippedByReason: { DUPLICATE: 3, RULE_CONFLICT: 2 }, items: [], conflicts: [{ person: { id: "p9", name: "Zoe" }, assignableType: "TEAM", value: "x", otherRule: null, otherValue: null }] },
   });
   (createLiveRuleAction as jest.Mock).mockResolvedValue({
     status: ActionStatus.SUCCESS,
-    data: { ruleId: "rule-9", ruleName: "Assign Germany 2026", willAssign: 35, skippedByReason: { DUPLICATE: 3 }, appliedNow: 35 },
+    data: { ruleId: "rule-9", ruleName: "Assign German speakers", willAssign: 35, skippedByReason: { DUPLICATE: 3 }, appliedNow: 35 },
   });
 });
 
@@ -95,8 +95,8 @@ describe("AssignPeopleModal — picked people", () => {
     expect(assignmentApplyAction).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("button", { name: "Add 1 person" }));
-    await screen.findByText("1 of 1 person added to the calendar.");
-    expect(assignmentApplyAction).toHaveBeenCalledWith("/public-holiday-calendars", "cal-de", expect.objectContaining({ targetPayload: { userIds: ["u1"] } }));
+    await screen.findByText("1 of 1 person added to the team.");
+    expect(assignmentApplyAction).toHaveBeenCalledWith("/teams", "team-de", expect.objectContaining({ targetPayload: { userIds: ["u1"] } }));
     expect(createLiveRuleAction).not.toHaveBeenCalled();
   });
 
@@ -125,19 +125,19 @@ describe("AssignPeopleModal — everyone who matches", () => {
     const preview = await screen.findByTestId("assignment-preview");
     expect(preview).toHaveTextContent("35 people will be assigned, 5 skipped.");
     expect(preview).toHaveTextContent("2 people — another rule sets this for them");
-    expect(preview).toHaveTextContent("1 person already has a calendar from another live rule");
+    expect(preview).toHaveTextContent("1 person already has a team from another live rule");
     expect(preview).toHaveTextContent("This creates a live rule — everyone who matches now, and anyone who matches later.");
 
     // The rule's segment is the reader's filters only — a "not assigned yet" filter would make
     // everybody the rule assigns stop matching at once.
     expect(previewLiveRuleAction).toHaveBeenCalledWith({
-      assignableType: "PUBLIC_HOLIDAY_CALENDAR",
-      assignableId: "cal-de",
+      assignableType: "TEAM",
+      assignableId: "team-de",
       segment: expect.objectContaining({ filters: [{ field: "sys:office", op: "eq", value: "berlin" }] }),
     });
 
     fireEvent.click(screen.getByRole("button", { name: "Create live rule" }));
-    await screen.findByText("Live rule “Assign Germany 2026” created.");
+    await screen.findByText("Live rule “Assign German speakers” created.");
     expect(createLiveRuleAction).toHaveBeenCalled();
     expect(assignmentApplyAction).not.toHaveBeenCalled();
     expect(screen.getByRole("link", { name: "Open the rule" })).toHaveAttribute("href", "/automations/rule-9");

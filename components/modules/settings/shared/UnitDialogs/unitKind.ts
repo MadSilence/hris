@@ -1,7 +1,5 @@
-import type { ArchivableUnit } from "@/components/modules/archive";
-
 /** Which tree a dialog acts on: it picks the words, the paths and the mutation. */
-export type UnitKind = ArchivableUnit;
+export type UnitKind = "departments" | "teams";
 
 /** What the dialogs read of a department or a team. */
 export interface UnitNode {
@@ -9,7 +7,6 @@ export interface UnitNode {
   name: string;
   parentId?: string | null;
   status: string;
-  memberCount: number;
   children?: UnitNode[] | null;
 }
 

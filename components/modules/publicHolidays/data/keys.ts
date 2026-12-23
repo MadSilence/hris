@@ -13,6 +13,7 @@ export const holidayKeys = {
   holders: (id: string) => under("calendars", id, "people"),
   choices: () => under("choices"),
   way: () => under("way"),
+  ofOffice: (officeId: string) => under("office", officeId),
   wayPreview: (body: SaveHolidayWay | null) => impact("way", body),
   companyDaysOff: (year?: number) => under("companyDaysOff", ...(year ? [year] : [])),
   person: (userId: string) => under("person", userId),

@@ -4,7 +4,6 @@ import path from "path";
 import {
   ACCENT_GRID,
   ACCENT_PRESETS,
-  PACKAGE_PRESETS,
   accentAttributes,
   applyAccent,
   CHART_SLOT_FLOOR,
@@ -37,12 +36,7 @@ const presetInputs = (preset: AccentPreset): Record<string, string> | null => {
 };
 
 describe("the workspace accent", () => {
-  it("knows which presets the designers' package carries", () => {
-    const carried = (Object.keys(ACCENT_PRESETS) as AccentPreset[]).filter((preset) => presetInputs(preset) !== null);
-    expect(carried.sort()).toEqual([...PACKAGE_PRESETS].sort());
-  });
-
-  it.each([...PACKAGE_PRESETS])("derives what tokens.css carries for %s", (preset) => {
+  it.each(Object.keys(ACCENT_PRESETS) as AccentPreset[])("derives what tokens.css carries for %s", (preset) => {
     expect(deriveAccentInputs(ACCENT_PRESETS[preset]).properties).toEqual(presetInputs(preset));
   });
 
@@ -84,11 +78,10 @@ describe("the workspace accent", () => {
     expect(resolveAccent("denim")).toEqual({ kind: "preset", preset: "wine" });
   });
 
-  it("puts a preset on data-accent, with the derived inputs while the package lacks it, and a custom colour into the inputs", () => {
+  it("puts a preset on data-accent alone, and a custom colour into the inputs", () => {
     expect(accentAttributes("wine")).toEqual({ "data-accent": "wine" });
-    const basil = accentAttributes("basil");
-    expect(basil["data-accent"]).toBe("basil");
-    expect(basil.style?.["--accent-base"]).toBe("#2E7D32");
+    expect(accentAttributes("basil")["data-accent"]).toBe("basil");
+    expect(accentAttributes("basil").style?.["--accent-base"]).toBeUndefined();
     expect(accentAttributes("#123456").style?.["--accent-base"]).toBe("#123456");
   });
 

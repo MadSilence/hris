@@ -146,9 +146,8 @@ export const CompanyProfileSettingsComponent: React.FC<Props> = ({
     }
   };
 
-  // A company already on a zone outside the list keeps it: narrowing the menu must not rewrite saved data.
   const zones = React.useMemo(
-    () => timeZoneChoices(settings.timezone).map(({ zone, label, keywords }) => ({ value: zone, label, keywords })),
+    () => timeZoneChoices(settings.timezone).map(({ zone, label, keywords, searchOnly }) => ({ value: zone, label, keywords, searchOnly })),
     [settings.timezone],
   );
   const languages = languagesOffered(language).map((code) => ({ value: code, label: LANGUAGE_NAMES[code] }));

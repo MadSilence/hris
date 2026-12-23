@@ -61,6 +61,7 @@ const SCOPE_WORDS: Record<AccessScope, string> = {
   MY_DEPARTMENT: "their department",
   MY_DEPARTMENT_SUBTREE: "their department and those under it",
   MY_TEAM: "their team",
+  LED_TEAMS: "the people of the teams they lead",
   MY_OFFICE: "their office",
   MY_LEGAL_ENTITY: "their legal entity",
   CUSTOM: "the people its conditions name",

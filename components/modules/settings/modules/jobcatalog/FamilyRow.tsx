@@ -4,7 +4,6 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { ArrowDown01Icon, ArrowRight01Icon, Folder01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
-import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { JobFamily } from "@/models/job";
 import { FamilyActions } from "./FamilyActions";
 
@@ -37,7 +36,6 @@ export const FamilyRow: React.FC<{
           <span className="truncate text-profile-heading font-semibold text-primary">{family.name}</span>
         </button>
         <span className="shrink-0 text-label font-normal text-secondary">{summary}</span>
-        {family.archived && <StatusBadge status="archived" />}
       </span>
       <span role="cell"><FamilyActions family={family} /></span>
     </div>

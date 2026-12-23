@@ -71,7 +71,10 @@ export const CompanyRequestsDialog: FC<{
             onChange={setStatus}
             options={[
               { value: ANY, label: t("all.anyStatus") },
-              ...Object.values(TimeOffRequestStatus).map((s) => ({ value: s, label: statusOf(s).label })),
+              ...Object.values(TimeOffRequestStatus).map((s) => {
+                  const { tone, label } = statusOf(s);
+                  return { value: s, label, chip: <StatusBadge status={tone} label={label} size="sm" /> };
+                }),
             ]}
           />
         </div>

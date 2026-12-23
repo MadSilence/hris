@@ -19,6 +19,8 @@ export type PickOption = {
   group?: string;
   custom?: boolean;
   icon?: React.ReactNode;
+  /** The value's own status chip or tag, in place of the label. */
+  chip?: React.ReactNode;
   hint?: string;
   /** A hairline before it, in a list that is not searched. */
   separatorBefore?: boolean;
@@ -92,6 +94,7 @@ export const CompactPick: React.FC<{
           label: o.label,
           group: o.group,
           icon: o.icon,
+          chip: o.chip,
           hint: o.hint,
           trailing: o.custom ? <CustomTag /> : undefined,
         }))}
@@ -139,7 +142,7 @@ export const CompactPick: React.FC<{
 
 /** Several values from a list, inside a condition card: the picked ones named on the trigger. */
 export const CompactMultiPick: React.FC<{
-  options: { value: string; label: string }[];
+  options: { value: string; label: string; chip?: React.ReactNode }[];
   values: string[];
   onChange: (values: string[]) => void;
   placeholder: string;

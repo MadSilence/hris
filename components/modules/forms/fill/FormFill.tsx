@@ -18,7 +18,7 @@ import { QuestionField } from "./QuestionField";
 
 /** What a form needs to be drawn: a sent form (`FillForm`) is one; a form being previewed is made into one. */
 export type FillContent = Pick<FillForm, "name" | "description" | "look" | "questions"> &
-  Partial<Pick<FillForm, "answers" | "closedAt" | "answeredAt">> & {
+  Partial<Pick<FillForm, "answers" | "closedAt" | "answeredAt" | "anonymous">> & {
     /** The upload limit, checked before a file is sent; unknown in a preview, where nothing is sent. */
     maxFileMb?: number | null;
   };
@@ -325,6 +325,7 @@ export function FormFill({
 
 function HeaderCard({ form, headerImageUrl }: { form: FillContent; headerImageUrl: (fileId: string) => string | null }) {
   const t = useTranslations("forms");
+  const tFill = useTranslations("formsFill");
   const { look } = form;
   const image = look.header === "IMAGE" && look.headerFileId ? headerImageUrl(look.headerFileId) : null;
   const band = look.header !== "NONE";
@@ -340,6 +341,7 @@ function HeaderCard({ form, headerImageUrl }: { form: FillContent; headerImageUr
       <div className={cn("flex flex-col gap-1 px-4 pb-6 sm:px-7", band ? "" : "pt-7")}>
         <FormIconTile colour={look.colour} icon={look.icon} size="lg" className={cn("mb-3", band && "-mt-8")} />
         <h2 className="text-form-title break-words text-primary">{form.name.trim() || t("untitled")}</h2>
+        {form.anonymous && <p className="text-body text-secondary">{tFill("anonymous")}</p>}
         {form.description && <p className="text-body break-words whitespace-pre-line text-secondary">{form.description}</p>}
       </div>
     </div>

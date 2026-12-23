@@ -180,7 +180,7 @@ const useTestRun = (automationId: string | null, definition: AutomationDefinitio
   });
 
   const start = () => {
-    // Pressed with no case to try it on, it says so rather than greying out (NEVER-DISABLED).
+    // Pressed with no case to try it on, it says so rather than greying out.
     if (!chosen) {
       explain(t("test.pickCase"));
       return;

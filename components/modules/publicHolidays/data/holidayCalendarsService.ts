@@ -1,6 +1,7 @@
 import { internalApiClient } from "@/components/clients/apiClient";
 import type { PublicHoliday } from "@/models/publicHolidays/holiday";
 import type {
+  CalendarChoice,
   CalendarChoices,
   CalendarHolders,
   CalendarRemoval,
@@ -26,6 +27,7 @@ class HolidayCalendarsService {
     internalApiClient.get<PublicHoliday[]>(`${BASE}/calendars/${id}/holidays${year ? `?year=${year}` : ""}`);
   public holidayDeleteImpact = (id: string, holidayId: string) =>
     internalApiClient.get<LeaveImpact>(`${BASE}/calendars/${id}/holidays/${holidayId}/delete-impact`);
+  public ofOffice = (officeId: string) => internalApiClient.get<CalendarChoice>(`${BASE}/offices/${officeId}`);
   public way = () => internalApiClient.get<HolidayWaySettings>(`${BASE}/way`);
   public previewWay = (body: SaveHolidayWay) =>
     internalApiClient.post<HolidayWayPreview>(`${BASE}/way/preview`, body as unknown as Record<string, unknown>);

@@ -37,8 +37,8 @@
     "SEND_SURVEY": "Send a survey",
     "NOTIFY": "Send a notification",
     "SEND_EMAIL": "Send an email",
-    "ASSIGN": "Assign or unassign",
-    "UNASSIGN": "Assign or unassign",
+    "ASSIGN": "Assign or remove",
+    "UNASSIGN": "Assign or remove",
     "GRANT_TIME_OFF_POLICY": "Grant a time-off policy",
     "WAIT_UNTIL": "Wait until",
     "SPLIT": "Split by a condition",
@@ -113,12 +113,7 @@
     "DEPARTMENT": "Department",
     "LEGAL_ENTITY": "Legal entity",
     "OFFICE": "Office",
-    "JOB": "Job title",
-    "PUBLIC_HOLIDAY_CALENDAR": "Holiday calendar"
-  },
-  "relation": {
-    "OFFICE_CALENDAR": "Their office’s calendar",
-    "COUNTRY_CALENDAR": "Their country’s calendar"
+    "JOB": "Job title"
   },
   "placeholder": {
     "firstName": "First name",
@@ -164,7 +159,7 @@
     "OWNER_LEFT": "{name} left the company, so it can’t run.",
     "OWNER_LACKS_RIGHT": "{name} can’t manage agents and flows any more, so it can’t run.",
     "OWNER_LACKS_RIGHT_YOU": "You can’t manage agents and flows any more, so it’s paused. Ask someone who manages them to take it over, or get the right back.",
-    "TARGET_GONE": "A step points to something that’s gone, so it can’t run.",
+    "TARGET_GONE": "It points to something that’s gone, so it can’t run.",
     "MANUAL": "Turned off by {name} on {date}.",
     "makeMeOwner": "Make me the owner",
     "fixStep": "Fix the step",
@@ -185,7 +180,6 @@
     "NO_RECIPIENT": "It was skipped: there was nobody to send it to.",
     "NO_ONBOARDING_MANAGER": "It was skipped: the person has no onboarding manager.",
     "NO_ASSIGNEE": "We couldn’t create the task: there is nobody to give it to.",
-    "NO_TARGET": "It was skipped: this person has no such calendar.",
     "NOT_ASSIGNED": "It was skipped: this flow had not given it, so it can’t take it back.",
     "HAND_OVERRIDE": "It was skipped: it was set by hand to something else.",
     "RULE_CONFLICT": "It was skipped: another flow sets this.",

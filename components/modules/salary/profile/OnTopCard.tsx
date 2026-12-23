@@ -13,6 +13,7 @@ import {
 import { ScrollFade } from "@/components/ui/ScrollFade";
 import { TruncatedText } from "@/components/ui/DataTable";
 import { cn } from "@/lib/cn";
+import { dateToISO } from "@/lib/date";
 import type { Money, SalaryExtraDTO } from "@/models/salary";
 import { useMoney } from "../hideAmounts";
 import { useSalaryDate } from "../lib/useSalaryDate";
@@ -26,6 +27,10 @@ export const extraValue = (extra: SalaryExtraDTO): { money: Money | null; per: "
   if (extra.lastPaid) return { money: { amount: extra.lastPaid.amount, currency: extra.lastPaid.currency }, per: "lastYear" };
   return { money: extra.yearly, per: "YEAR" };
 };
+
+/** The day a repeating extra starts being paid, while it is ahead; a one-off says its date already. */
+export const startsOn = (extra: SalaryExtraDTO, today: string): string | null =>
+  extra.frequency !== "ONCE" && extra.from.slice(0, 10) > today ? extra.from : null;
 
 /**
  * On top of salary: a card inside the panel — the title, the count, the yearly total per currency and **Add**; one row
@@ -74,6 +79,7 @@ export function OnTopCard({
       <ScrollFade className="mt-1.5 max-h-50">
         {extras.map((extra) => {
           const value = extraValue(extra);
+          const from = startsOn(extra, dateToISO(new Date()));
           return (
             <div key={extra.id} className="group/extra flex h-10 items-center gap-2.5 border-t border-divider">
               <span className="flex size-6 shrink-0 items-center justify-center rounded-control bg-subtle text-secondary">
@@ -85,6 +91,7 @@ export function OnTopCard({
                 {money(value.money)}{" "}
                 <span className="text-label font-normal text-tertiary">
                   {value.per === "ONCE" ? t("onTop.onceOn", { date: formatDate(extra.from) }) : t(`per.${value.per}`)}
+                  {from ? ` · ${t("onTop.from", { date: formatDate(from) })}` : null}
                 </span>
               </span>
               {canEdit ? (

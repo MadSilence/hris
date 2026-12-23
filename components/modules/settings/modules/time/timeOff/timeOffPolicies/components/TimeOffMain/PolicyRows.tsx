@@ -14,13 +14,14 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { partsToISO, useDateFormatter, useShortDates } from "@/lib/date";
 import { useDayAmount } from "@/models/timeOff/formatDayAmount";
 import { cn } from "@/lib/cn";
+import { OffPill } from "../OffPill";
 
-const ROW = "grid min-w-[760px] grid-cols-[minmax(0,1fr)_150px_80px_110px_24px] items-center gap-5 border-t border-divider px-[30px] py-[18px] first:border-t-0";
+const ROW = "grid min-w-[760px] grid-cols-[minmax(0,1fr)_170px_80px_110px_24px] items-center gap-5 border-t border-divider px-[30px] py-[18px] first:border-t-0";
 
-const Figure: FC<{ value: ReactNode; label: ReactNode }> = ({ value, label }) => (
+const Figure: FC<{ value: ReactNode; label: ReactNode; wrap?: boolean }> = ({ value, label, wrap }) => (
   <span className="flex min-w-0 flex-col">
     <span className="truncate text-card-title font-semibold text-primary">{value}</span>
-    <span className="truncate text-hint text-tertiary">{label}</span>
+    <span className={cn("text-hint text-tertiary", !wrap && "truncate")}>{label}</span>
   </span>
 );
 
@@ -32,6 +33,10 @@ export const PolicyRows: FC<{ policies: TimeOffPolicy[] }> = ({ policies }) => {
   const formatDate = useDateFormatter();
 
   const renews = (policy: TimeOffPolicy) => {
+    if (policy.forHolidays) {
+      const months = policy.takeLaterTerm === "LAW" ? policy.takeLaterLaw?.months : policy.takeLaterTerm === "OWN" ? policy.takeLaterMonths : null;
+      return <Figure value={months ? t("months", { count: months }) : t("noLimit")} label={t("toUse")} />;
+    }
     if (policy.status === TimeOffPolicyStatus.Archived) {
       return <Figure value={t("ended")} label={policy.archivedAt ? formatDate(policy.archivedAt, { style: "medium" }) : ""} />;
     }
@@ -51,17 +56,23 @@ export const PolicyRows: FC<{ policies: TimeOffPolicy[] }> = ({ policies }) => {
         {policies.map((policy) => (
           <li key={policy.id} className={cn(ROW, "relative hover:bg-accent-subtle")}>
             <span className="flex min-w-0 items-center gap-3">
-              <PolicyMarker color={policy.color} />
+              <PolicyMarker color={policy.status === TimeOffPolicyStatus.Off ? null : policy.color} />
               <Link
                 href={`/settings/time/leave-type/${policy.leaveTypeId}/policies/${policy.id}`}
                 title={policy.name}
-                className="truncate text-record font-semibold text-primary no-underline outline-none after:absolute after:inset-0 focus-visible:after:shadow-focus"
+                className={cn(
+                  "truncate text-record font-semibold no-underline outline-none after:absolute after:inset-0 focus-visible:after:shadow-focus",
+                  policy.status === TimeOffPolicyStatus.Off ? "text-secondary" : "text-primary",
+                )}
               >
                 {policy.name}
               </Link>
               {policy.status === TimeOffPolicyStatus.Draft ? <StatusBadge status="draft" /> : null}
+              {policy.status === TimeOffPolicyStatus.Off ? <OffPill /> : null}
             </span>
-            {policy.unlimitedQuota ? (
+            {policy.forHolidays ? (
+              <Figure value={t("oneDay")} label={t("perHoliday")} wrap />
+            ) : policy.unlimitedQuota ? (
               <Figure value={t("noLimit")} label={t("whenNeeded")} />
             ) : (
               <Figure

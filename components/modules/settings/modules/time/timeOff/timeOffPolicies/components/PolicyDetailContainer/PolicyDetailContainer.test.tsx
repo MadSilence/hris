@@ -14,6 +14,7 @@ const mockRefetch = jest.fn();
 const mockSave = jest.fn();
 const mockPlan = jest.fn();
 const mockActivate = jest.fn();
+const mockTurnOff = jest.fn();
 const mockDelete = jest.fn();
 const mockDuplicate = jest.fn();
 const mockRemovePlan = jest.fn();
@@ -42,7 +43,7 @@ jest.mock("./PolicyHistoryDialog", () => ({ PolicyHistoryDialog: () => <p>histor
 jest.mock("../../actions/setPolicyPartsSetUpAction", () => ({ setPolicyPartsSetUpAction: (input: unknown) => mockParts(input) }));
 jest.mock("../wizard", () => ({
   ...jest.requireActual<object>("../wizard/policyWizardTypes"),
-  NO_CHOICES: { quotaChange: "NEXT_PERIOD", renewalChange: "PRORATED", recountRequestIds: [], approveRequestIds: [] },
+  NO_CHOICES: { quotaChange: "NEXT_PERIOD", renewalChange: "PRORATED", approveRequestIds: [] },
   PolicyWizardModal: ({ mode, startStep, initialValues, planned, onSaveAction, onKeepBackAction }: {
     mode: string;
     startStep: string;
@@ -69,7 +70,7 @@ jest.mock("../../hooks/useTimeOffPolicies", () => ({
   useInvalidateTimeOffPoliciesQuery: () => jest.fn(),
 }));
 jest.mock("../../hooks/useTimeOffPolicyLastChange", () => ({ useTimeOffPolicyLastChange: () => ({ data: mockLastChange }) }));
-jest.mock("../../hooks/useTimeOffPolicyEditImpact", () => ({ useTimeOffPolicyEditImpact: () => ({ data: undefined }) }));
+jest.mock("../../hooks/useTurnOffTimeOffPolicy", () => ({ useTurnOffTimeOffPolicy: () => ({ isPending: false, mutateAsync: mockTurnOff }) }));
 jest.mock("../../hooks/useTimeOffPolicyPlannedChange", () => ({
   useTimeOffPolicyPlannedChange: () => mockRead("planned", { planned: mockPlanned }),
   usePlanTimeOffPolicyChange: () => ({ isPending: false, mutateAsync: mockPlan }),
@@ -113,7 +114,7 @@ beforeEach(() => {
   mockDown = null;
   mockPlanned = null;
   mockLastChange = null;
-  for (const one of [mockSave, mockPlan, mockActivate, mockDelete, mockRemovePlan]) one.mockResolvedValue({});
+  for (const one of [mockSave, mockPlan, mockActivate, mockTurnOff, mockDelete, mockRemovePlan]) one.mockResolvedValue({});
   mockDuplicate.mockResolvedValue({ data: { id: "p2" } });
   mockParts.mockResolvedValue({ status: "SUCCESS" });
   policy({ status: TimeOffPolicyStatus.Active });
@@ -129,6 +130,12 @@ describe("PolicyDetailContainer — the rules", () => {
     press("save now");
     await waitFor(() => expect(mockSave).toHaveBeenCalledWith(expect.objectContaining({ id: "p1", approval: undefined })));
     expect(mockParts).not.toHaveBeenCalled();
+  });
+
+  it("says at the top that only the first days are paid", () => {
+    policy({ status: TimeOffPolicyStatus.Active, paid: true, paidFirstDays: 3 });
+    page();
+    expect(screen.getByText("First 3 days paid")).toBeInTheDocument();
   });
 
   it("says who changed it last, with the way to what changed for those who manage it", () => {
@@ -159,6 +166,33 @@ describe("PolicyDetailContainer — the rules", () => {
     page("people");
     expect(screen.getByText("people tab")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "People 1" })).toHaveAttribute("aria-current", "page");
+  });
+});
+
+describe("PolicyDetailContainer — the days for holidays", () => {
+  const law = { countryCode: "LU", months: 3, others: false };
+
+  it("can be copied, not turned off or archived, and leaves its days to the calendars", () => {
+    policy({ name: "Days in lieu", forHolidays: true, takeLaterTerm: "LAW", takeLaterLaw: law });
+    page();
+    expect(screen.getByText("Made by noddo for holidays that fall on a day off")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Balance" })).toHaveTextContent(
+      "Each day can be used for 3 months, as Luxembourg’s law says. A day not used in time is gone.",
+    );
+    expect(screen.queryByRole("region", { name: "Time at work" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Change: Days" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Turn off" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Archive" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Duplicate" })).toBeInTheDocument();
+    press("Change: Balance");
+    expect(screen.getByText("window edit on balance, planned undefined")).toBeInTheDocument();
+  });
+
+  it("says so when a day never runs out", () => {
+    policy({ name: "Days in lieu", forHolidays: true, takeLaterTerm: "NO_LIMIT" });
+    page();
+    expect(screen.getByRole("region", { name: "Balance" })).toHaveTextContent("Each day can be used at any time. Days never run out.");
+    expect(screen.getByText("No limit")).toBeInTheDocument();
   });
 });
 
@@ -222,7 +256,7 @@ describe("PolicyDetailContainer — the header", () => {
     expect(screen.queryByText(/Archived on/)).toBeNull();
   });
 
-  it.each([TimeOffPolicyStatus.Draft, TimeOffPolicyStatus.Active, TimeOffPolicyStatus.Archived])(
+  it.each([TimeOffPolicyStatus.Draft, TimeOffPolicyStatus.Active, TimeOffPolicyStatus.Off, TimeOffPolicyStatus.Archived])(
     "gives a reader nothing that writes on a %s one",
     (status) => {
       policy({ status });
@@ -231,6 +265,29 @@ describe("PolicyDetailContainer — the header", () => {
       expect(screen.queryByRole("button")).toBeNull();
     },
   );
+});
+
+describe("PolicyDetailContainer — turning off", () => {
+  it("asks, saying who is touched and what stays, then turns it off", async () => {
+    page();
+    press("Turn off");
+    const question = screen.getByRole("alertdialog", { name: /^Turn off Annual leave ?\?$/ });
+    expect(question).toHaveTextContent("1 person can’t ask for new Annual leave and gets no new days while it’s off. Days they have and time off they asked for stay.");
+    expect(mockTurnOff).not.toHaveBeenCalled();
+    fireEvent.click(within(question).getByRole("button", { name: "Turn off" }));
+    await waitFor(() => expect(mockTurnOff).toHaveBeenCalledWith("p1"));
+  });
+
+  it("offers one that is off to be turned on, its rules still open to change", async () => {
+    policy({ status: TimeOffPolicyStatus.Off });
+    page();
+    expect(screen.getByText("Off")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Turn off" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Change: Requests" })).toBeInTheDocument();
+    press("Turn on");
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Turn on" }));
+    await waitFor(() => expect(mockActivate).toHaveBeenCalledWith({ id: "p1" }));
+  });
 });
 
 describe("PolicyDetailContainer — changes kept back", () => {

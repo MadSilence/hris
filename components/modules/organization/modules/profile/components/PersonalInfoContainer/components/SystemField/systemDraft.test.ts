@@ -28,6 +28,13 @@ const person = (over: Partial<User> = {}): User =>
   } as Partial<User>);
 
 describe("systemDraft", () => {
+  it("sends a picked probation status under the end date's grant", () => {
+    const user = person({ probationStatus: "IN_PROGRESS", fieldAccess: { "sys:probation_end": "EDIT" } });
+    const failed = { ...systemDraftOf(user), probationStatus: "FAILED" };
+    expect(systemPatchOf(user, failed)).toEqual({ probationStatus: "FAILED" });
+    expect(systemPatchOf({ ...user, fieldAccess: { "sys:probation_end": "VIEW" } }, failed)).toEqual({});
+  });
+
   it("reports nothing for an untouched draft", () => {
     const user = person();
     expect(changedSystemFields(user, systemDraftOf(user))).toEqual([]);

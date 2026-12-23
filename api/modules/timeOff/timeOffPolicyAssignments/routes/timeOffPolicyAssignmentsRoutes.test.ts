@@ -1,70 +1,21 @@
-import { partialMock } from "@/test/types";
-class MockResponse {
-  public status: number;
+/** @jest-environment node */
+import { timeOffPolicyAssignmentsRoutes } from "./timeOffPolicyAssignmentsRoutes";
 
-  constructor(
-    private body: unknown,
-    public init?: ResponseInit
-  ) {
-    this.status = init?.status ?? 200;
-  }
-
-  async json() {
-    return this.body;
-  }
-
-  static json(body: unknown, init?: ResponseInit) {
-    return new MockResponse(body, init);
-  }
-}
-
-Object.defineProperty(globalThis, "Response", {
-  value: MockResponse,
-  writable: true,
-});
-
-import { timeOffPolicyAssignmentsRoutes } from "@/api/modules/timeOff/timeOffPolicyAssignments/routes";
-import { hrisTimeOffPolicyAssignmentsService } from "@/api/modules/timeOff/timeOffPolicyAssignments/services";
-import { TimeOffPolicyAssignmentStatus } from "@/api/modules/timeOff/timeOffPolicyAssignments/dto";
-
-jest.mock("@/api/modules/timeOff/timeOffPolicyAssignments/services", () => ({
-  hrisTimeOffPolicyAssignmentsService: {
-    listByPolicyId: jest.fn(),
-  },
+const mockImpact = jest.fn();
+jest.mock("@/api/modules/timeOff/timeOffPolicyAssignments/services/hrisTimeOffPolicyAssignmentsService", () => ({
+  hrisTimeOffPolicyAssignmentsService: { impact: (...args: unknown[]) => mockImpact(...args) },
 }));
 
-describe("TimeOffPolicyAssignmentsRoutes", () => {
-  const assignment = {
-    id: "assignment-id",
-    policyId: "policy-id",
-    userId: "user-id",
-    status: TimeOffPolicyAssignmentStatus.Active,
-    effectiveFrom: "2026-01-01",
-    effectiveTo: null,
-    endedAt: null,
-    endedBy: null,
-    createdAt: "2026-01-01T10:00:00",
-    updatedAt: "2026-01-01T10:00:00",
-  };
+const ask = (body: object) =>
+  timeOffPolicyAssignmentsRoutes.impact(
+    new Request("http://acme.localhost/api", { method: "POST", body: JSON.stringify(body) }),
+    "policy-1",
+  );
 
-  beforeEach(() => {
-    jest.clearAllMocks();
-  });
-
-  it("lists assignments by policy id", async () => {
-    jest
-      .mocked(hrisTimeOffPolicyAssignmentsService.listByPolicyId)
-      .mockResolvedValue(partialMock([assignment]));
-
-    const res = await timeOffPolicyAssignmentsRoutes.listByPolicyId(
-      {} as Request,
-      "policy-id"
-    );
-    const result = await res.json();
-
-    expect(
-      hrisTimeOffPolicyAssignmentsService.listByPolicyId
-    ).toHaveBeenCalledWith("policy-id");
-    expect(result).toEqual([assignment]);
-  });
+it("passes the first day on: without it nobody is asked what a running period gives", async () => {
+  mockImpact.mockResolvedValue({});
+  await ask({ userIds: ["u1"], effectiveFrom: "2026-10-01" });
+  expect(mockImpact).toHaveBeenLastCalledWith("policy-1", ["u1"], "2026-10-01");
+  await ask({ userIds: ["u1"], effectiveFrom: null });
+  expect(mockImpact).toHaveBeenLastCalledWith("policy-1", ["u1"], null);
 });

@@ -5,7 +5,8 @@ import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersServi
 import type { Role } from "@/models/role/Role";
 import { displayName } from "@/models/user/personName";
 import { phrase, type Words } from "@/models/proposals/proposalWords";
-import type { ProposalChange } from "../dto";
+import { ApiError } from "@/components/clients/exceptions";
+import type { ProposalChange, ProposalRefusal } from "../dto";
 import type { ProposalKind } from "./proposalKind";
 
 /** Roles given and taken for one person or many: a swap is one of each. */
@@ -17,14 +18,17 @@ const notByHand = (role: Role) => whyNotByHand(role, { readerIsOwner: false, hel
 type Person = { id: string; name: string; held: Role[] } | { id: string; name: string; refused: true };
 
 const personOf = async (id: string): Promise<Person> => {
-  try {
-    const [user, held] = await Promise.all([hrisApiUsersService.getUser(id), hrisUserRolesService.getUserRoles(id)]);
-    return { id, name: displayName(user) || user.email || id, held };
-  } catch {
-    // A person whose roles the reader may not see is one whose roles they may not change.
-    return { id, name: id, refused: true };
-  }
+  const [name, held] = await Promise.all([nameOf(id), hrisUserRolesService.getUserRoles(id).catch(() => null)]);
+  // A person whose roles the reader may not see is one whose roles they may not change.
+  return held ? { id, name, held } : { id, name, refused: true };
 };
+
+const nameOf = async (id: string): Promise<string> => {
+  const user = await hrisApiUsersService.getUser(id).catch(() => null);
+  return (user && (displayName(user) || user.email)) || id;
+};
+
+const STEP_UP_REQUIRED = "AUTH00009";
 
 const names = (roles: Role[]): Words => roles.map((role) => role.name).sort().join(", ") || phrase("value.noRoles");
 
@@ -87,13 +91,42 @@ export const roleChangeKind: ProposalKind<RoleChangeArgs> = {
       const role = roles.get(id);
       return !!role && !notByHand(role);
     };
-    // Each person's change is one step: "confirm it is you" or a refusal leaves that person as they were.
+    const failures: { personId: string; error: unknown }[] = [];
+    const steps: { personId: string; give: string[]; take: string[] }[] = [];
     for (const personId of args.personIds) {
-      const held = new Set((await hrisUserRolesService.getUserRoles(personId)).map((role) => role.id));
-      await hrisUserRolesService.changeRoles(personId,
-        (args.give ?? []).filter((id) => givable(id) && !held.has(id)),
-        (args.take ?? []).filter((id) => takable(id) && held.has(id)));
+      try {
+        const held = new Set((await hrisUserRolesService.getUserRoles(personId)).map((role) => role.id));
+        steps.push({
+          personId,
+          give: (args.give ?? []).filter((id) => givable(id) && !held.has(id)),
+          take: (args.take ?? []).filter((id) => takable(id) && held.has(id)),
+        });
+      } catch (error) {
+        failures.push({ personId, error });
+      }
     }
-    return null;
+    // Admin changes first, then whoever changes most, so "confirm it is you" is asked before anybody is changed.
+    const size = (step: { give: string[]; take: string[] }) =>
+      step.give.length + step.take.length + ([...step.give, ...step.take].some((id) => roles.get(id)?.isAdmin) ? 100 : 0);
+    let changed = 0;
+    for (const step of steps.filter((s) => size(s) > 0).sort((a, b) => size(b) - size(a))) {
+      try {
+        // Each person's change is one step: a refusal leaves that person as they were, and the rest go on.
+        await hrisUserRolesService.changeRoles(step.personId, step.give, step.take);
+        changed += 1;
+      } catch (error) {
+        if (changed === 0 && error instanceof ApiError && error.code === STEP_UP_REQUIRED) throw error;
+        failures.push({ personId: step.personId, error });
+      }
+    }
+    if (failures.length === 0) return null;
+    // Nobody changed: that is the whole proposal refused, not a proposal applied.
+    if (changed === 0) throw failures[0].error;
+    const refused = new Map<string, string[]>();
+    for (const { personId, error } of failures) {
+      const code = error instanceof ApiError && error.code ? error.code : "E00500";
+      refused.set(code, [...(refused.get(code) ?? []), await nameOf(personId)]);
+    }
+    return { refused: [...refused].map(([code, names]): ProposalRefusal => ({ code, names })) };
   },
 };

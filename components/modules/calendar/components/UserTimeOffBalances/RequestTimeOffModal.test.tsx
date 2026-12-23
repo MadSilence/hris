@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { partialMock } from "@/test/types";
 import type { EmployeeTimeOffBalance, TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
-import { TimeOffPolicyCountingMode, TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto";
+import { TimeOffPolicyCountingMode, TimeOffPolicyStatus, TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { TimeOffDayPart, TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { TimeOffRequestUnit } from "@/api/modules/timeOff/timeOffPolicyRequestRules/dto";
 import { useTimeOffRequestDuration } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffRequestDuration";
@@ -31,6 +31,7 @@ jest.mock("@/components/modules/calendar/hooks/useUserPublicHolidays", () => ({
 jest.mock("@/components/providers/CompanyDataProvider/CompanyDataProvider", () => ({
   useCompanyData: () => ({ company: undefined }),
 }));
+jest.mock("@/components/modules/timeOff/AlsoOff", () => ({ AlsoOff: () => null }));
 let mockBusyDays: TimeOffBusyDayDTO[] = [];
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffBusyTimes/hooks/useTimeOffBusyTimes", () => ({
   useTimeOffBusyDays: () => ({ data: mockBusyDays }),
@@ -85,6 +86,15 @@ describe("RequestTimeOffModal", () => {
     expect(screen.getByText("20 days left")).toBeInTheDocument();
     expect(screen.getByText("4 days left")).toBeInTheDocument();
     expect(screen.getByRole("combobox")).toHaveValue("");
+  });
+
+  it("does not offer a policy that is off or archived", () => {
+    duration.mockReturnValue(partialMock<ReturnType<typeof useTimeOffRequestDuration>>({ data: undefined }));
+    const policies = new Map(([["p1", TimeOffPolicyStatus.Off], ["p2", TimeOffPolicyStatus.Active], ["p3", TimeOffPolicyStatus.Archived]] as const).map(
+      ([id, status]) => [id, partialMock<TimeOffPolicy>({ id, status, name: `Leave ${id}`, unlimitedQuota: false })] as const));
+    open({ policyMap: policies, balances: ["p1", "p2", "p3"].map((policyId) => ({ ...balance, id: policyId, assignmentId: policyId, policyId })) });
+    fireEvent.click(screen.getByRole("combobox"));
+    expect(screen.getAllByRole("option").map((one) => one.textContent)).toEqual(["Leave p2"]);
   });
 
   it("shows the count as loading until the server answers — no calendar-day estimate", () => {

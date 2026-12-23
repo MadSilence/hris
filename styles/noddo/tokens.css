@@ -130,47 +130,50 @@
   --accent-fill-dark: #925064; --accent-on-dark: #FFFFFF; --accent-text-dark: #B28491; --sidebar-dark-bg: #25171E;
 }
 
-/* 10 workspace themes. Only contrast-dependent values are precomputed; the rest is derived below with color-mix(). */
+/* 9 workspace presets (Wine is the default) + Graphite, off the grid, for text on a light accent. Final list of 13 Nov 2026, same values as lib/theme/accent.ts deriveAccentInputs(). Only contrast-dependent values are precomputed; the rest is derived below with color-mix(). */
 [data-accent="wine"] {
   --accent-base: #6E1630; --accent-on-light: #FFFFFF; --accent-text-light: #6E1630;
   --accent-fill-dark: #925064; --accent-on-dark: #FFFFFF; --accent-text-dark: #B28491; --sidebar-dark-bg: #25171E;
 }
-[data-accent="brick"] {
-  --accent-base: #C2413B; --accent-on-light: #FFFFFF; --accent-text-light: #B63D37;
-  --accent-fill-dark: #C2413B; --accent-on-dark: #FFFFFF; --accent-text-dark: #D37672; --sidebar-dark-bg: #321E1F;
+[data-accent="cherry"] {
+  --accent-base: #BE123C; --accent-on-light: #FFFFFF; --accent-text-light: #BE123C;
+  --accent-fill-dark: #C11E46; --accent-on-dark: #FFFFFF; --accent-text-dark: #D66A84; --sidebar-dark-bg: #32161F;
 }
-[data-accent="terracotta"] {
-  --accent-base: #C25423; --accent-on-light: #FFFFFF; --accent-text-light: #AD4B1F;
-  --accent-fill-dark: #C25423; --accent-on-dark: #FFFFFF; --accent-text-dark: #D17F5A; --sidebar-dark-bg: #32211B;
+[data-accent="tangerine"] {
+  --accent-base: #C7501E; --accent-on-light: #FFFFFF; --accent-text-light: #B1471B;
+  --accent-fill-dark: #C7501E; --accent-on-dark: #FFFFFF; --accent-text-dark: #D57C56; --sidebar-dark-bg: #33201B;
 }
-[data-accent="sun"] {  /* AA exception: white semibold on fill = 3:1 */
-  --accent-base: #C48A08; --accent-on-light: #FFFFFF; --accent-text-light: #8C6000;
-  --accent-fill-dark: #C48A08; --accent-on-dark: #0B0B0C; --accent-text-dark: #C9951E; --sidebar-dark-bg: #332917;
+[data-accent="sunflower"] {
+  --accent-base: #F5C518; --accent-on-light: #2A2A2E; --accent-text-light: #896E0D;
+  --accent-fill-dark: #F5C518; --accent-on-dark: #2A2A2E; --accent-text-dark: #F5C518; --sidebar-dark-bg: #3B331A;
 }
-[data-accent="forest"] {
-  --accent-base: #2E8055; --accent-on-light: #FFFFFF; --accent-text-light: #2A764E;
-  --accent-fill-dark: #2E8055; --accent-on-dark: #FFFFFF; --accent-text-dark: #62A080; --sidebar-dark-bg: #1B2823;
+[data-accent="basil"] {
+  --accent-base: #2E7D32; --accent-on-light: #FFFFFF; --accent-text-light: #2C7730;
+  --accent-fill-dark: #2E7D32; --accent-on-dark: #FFFFFF; --accent-text-dark: #649F67; --sidebar-dark-bg: #1B271E;
 }
-[data-accent="teal"] {
-  --accent-base: #12807A; --accent-on-light: #FFFFFF; --accent-text-light: #10746F;
-  --accent-fill-dark: #12807A; --accent-on-dark: #FFFFFF; --accent-text-dark: #4DA09B; --sidebar-dark-bg: #162829;
+[data-accent="indigo"] {
+  --accent-base: #4338CA; --accent-on-light: #FFFFFF; --accent-text-light: #4338CA;
+  --accent-fill-dark: #5B52D1; --accent-on-dark: #FFFFFF; --accent-text-dark: #8C86DF; --sidebar-dark-bg: #1E1C36;
 }
-[data-accent="denim"] {
-  --accent-base: #2F63C4; --accent-on-light: #FFFFFF; --accent-text-light: #2F63C4;
-  --accent-fill-dark: #2F63C4; --accent-on-dark: #FFFFFF; --accent-text-dark: #6B90D5; --sidebar-dark-bg: #1B2335;
+[data-accent="ocean"] {
+  --accent-base: #0369A1; --accent-on-light: #FFFFFF; --accent-text-light: #0369A1;
+  --accent-fill-dark: #0369A1; --accent-on-dark: #FFFFFF; --accent-text-dark: #5198BE; --sidebar-dark-bg: #142430;
 }
-[data-accent="iris"] {
-  --accent-base: #6A4FC7; --accent-on-light: #FFFFFF; --accent-text-light: #6A4FC7;
-  --accent-fill-dark: #6A4FC7; --accent-on-dark: #FFFFFF; --accent-text-dark: #9784D8; --sidebar-dark-bg: #242036;
+[data-accent="mulberry"] {
+  --accent-base: #5B2A6E; --accent-on-light: #FFFFFF; --accent-text-light: #5B2A6E;
+  --accent-fill-dark: #7C558B; --accent-on-dark: #FFFFFF; --accent-text-dark: #A286AC; --sidebar-dark-bg: #221A27;
 }
-[data-accent="raspberry"] {
-  --accent-base: #C23D74; --accent-on-light: #FFFFFF; --accent-text-light: #B4396C;
-  --accent-fill-dark: #C23D74; --accent-on-dark: #FFFFFF; --accent-text-dark: #D3739B; --sidebar-dark-bg: #321D28;
+[data-accent="black"] {
+  --accent-base: #0B0B0C; --accent-on-light: #FFFFFF; --accent-text-light: #0B0B0C;
+  --accent-fill-dark: #656566; --accent-on-dark: #FFFFFF; --accent-text-dark: #919192; --sidebar-dark-bg: #151518;
 }
-[data-accent="graphite"] {
+[data-accent="graphite"] {  /* off the grid: text on a light accent */
   --accent-base: #2A2A2E; --accent-on-light: #FFFFFF; --accent-text-light: #2A2A2E;
   --accent-fill-dark: #646466; --accent-on-dark: #FFFFFF; --accent-text-dark: #909092; --sidebar-dark-bg: #1A1A1D;
 }
+/* The quiet text on the Home band (date, Edit home line): Rose on Wine; on any other accent the accent mixed into what sits on it. */
+:root, [data-theme], [data-accent] { --band-tint: color-mix(in oklch, var(--accent) 32%, var(--on-accent)); }
+[data-accent="wine"] { --band-tint: var(--rose); }
 
 /* Accent roles (light). Re-declared on every element that carries data-theme or data-accent so color-mix() resolves against that element's accent. */
 :root, [data-theme], [data-accent] {

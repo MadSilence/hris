@@ -24,7 +24,14 @@ type Props = {
 
 /** A box of the access grid and the menu that opens under it. */
 export const AccessBox: React.FC<Props> = (props) =>
-  props.row.mute ? <MuteBox {...props} /> : <LevelBox {...props} />;
+  props.row.mute ? <MuteBox {...props} />
+    : props.row.ownerOnly && effectiveIn(props.draft, props.base, props.row, props.column).level === 0 ? <OwnersOwn />
+    : <LevelBox {...props} />;
+
+/** Said, not offered: no role can be given it. */
+const OwnersOwn: React.FC = () => (
+  <span className="flex min-h-8 items-center text-hint text-tertiary">{useTranslations("roles")("grid.ownerOnly")}</span>
+);
 
 const LevelBox: React.FC<Props> = ({ row, column, draft, saved, base, readOnly, onChange, heading, name, text }) => {
   const t = useTranslations("roles");
@@ -61,7 +68,7 @@ const LevelBox: React.FC<Props> = ({ row, column, draft, saved, base, readOnly, 
               : everyoneIn(base, row, column).level === floor.level ? t("grid.everyoneHas") : t("grid.companyHas"),
           }]),
   ];
-  const fixed = readOnly || row.ownerOnly || (options.length < 2 && offered.length === 0);
+  const fixed = readOnly || (options.length < 2 && offered.length === 0);
   const drawn = (
     <GridBox
       name={name ?? t("grid.box", { row: words.label(row.id), whose: words.whose(column), level: says ?? t("levels.none") })}
@@ -71,7 +78,7 @@ const LevelBox: React.FC<Props> = ({ row, column, draft, saved, base, readOnly, 
       fixed={fixed}
     />
   );
-  if (fixed) return row.ownerOnly && !readOnly ? <span title={t("grid.ownerOnly")}>{drawn}</span> : drawn;
+  if (fixed) return drawn;
   return (
     <BoxMenu
       heading={heading}

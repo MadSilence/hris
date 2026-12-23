@@ -15,16 +15,17 @@ Everything a person can do in noddo comes from the roles they have. If somebody 
 Four roles always exist and cannot be renamed, archived or deleted:
 
 - **System owner** can do everything. That cannot be changed, and the last owner cannot be removed. Only a System owner can give or take this role. Billing and going live stay the owner's alone: no other role can be given them.
-- **Admin** runs the company day to day. You can change what it allows.
+- **Admin** runs the company day to day. You can change what it allows. It does not open [Logs](/help/logs) unless a System owner gives it that right.
 - **Default user** is for everyone and cannot be taken off a person. What it allows, every employee can do.
 - **Manager** is for everyone who has people reporting to them, and nobody else. noddo gives it with the first report and takes it with the last; you cannot give or take it by hand, but you can change what it allows.
+- **Team lead** is for everyone who is the lead of an active team, and nobody else. It comes with leading a team and goes when they stop; you cannot give or take it by hand, but you can change what it allows. It reaches the people in the teams they lead.
 
 ## What you may change
 
 Nobody gives more than they have:
 
 - You can change a role, and give or take it, only if it allows nothing you cannot do yourself.
-- You cannot change a role you have. Ask someone else who manages roles. Default user and Manager are the exceptions, since almost everyone has them.
+- You cannot change a role you have. Ask someone else who manages roles. Default user, Manager and Team lead are the exceptions, since almost everyone has them.
 
 Where a role is closed to you, its page says why.
 
@@ -47,7 +48,7 @@ Grey boxes are what everyone already has through Default user. **What the role c
 
 ## Profile fields
 
-The **Profile fields** tab decides which fields on a profile the role sees and changes, and whose. A field the role cannot see is left out everywhere: on profiles, in lists and in exports. First and last name are always visible. Fields marked **Sensitive** are given to nobody automatically, and showing one beyond a person's own profile asks you to confirm it is you.
+The **Profile fields** tab decides which fields on a profile the role sees and changes, and whose. A field the role cannot see is left out everywhere: on profiles, in lists and in exports. First and last name are always visible. A new field marked **Sensitive** goes to Admin only, and showing one beyond a person's own profile asks you to confirm it is you.
 
 ## Comparing roles
 
@@ -60,14 +61,14 @@ The **Compare** tab puts up to four roles beside each other. Drag them into the 
 
 You can give a role to the people you manage profiles for, and only to them. A flow that gives a role reaches whoever comes to match it, so it needs someone who manages the whole company; and no flow does more than its author may do by hand.
 
-You can also ask the assistant: "give Maria the Payroll role", "who may see salaries?", "why can't Tom see time off?". It answers from the roles and shows any change as a card you apply yourself.
+You can also ask the assistant: "give Maria the Payroll role", "who may see salaries?", "why can't Tom see time off?". It answers from the roles and shows any change as a card you apply yourself. Anybody may ask it why they cannot see something themselves; only a System owner or an Admin is told about somebody else.
 
 ## Archiving, restoring and deleting a role
 
-Before you archive or delete a role, the confirmation lists everyone who will lose it, the flows that give it and the leave policies that ask it. Nobody is notified.
+Before you archive or delete a role, the confirmation lists everyone who has it, the flows that give it and the leave policies that ask it. Nobody is notified.
 
-- **Archiving** takes the role from everyone, keeps what it allows, and pauses the flows that give it. A leave policy that asked this role when nobody in its chain could answer asks Admin from then on.
-- **Restoring** brings the role back with nobody having it. Its flows stay paused: the confirmation shows, for each, who it would give the role to today, or why it cannot be turned on yet. Turn each one on yourself when it is right.
-- **Deleting** works like archiving, and cannot be undone.
+- **Archiving** leaves the role with its people but it stops giving them anything. Their profiles show it as archived. Nobody new can get it, starts planned for later are canceled, and the flows that give it are paused. A leave policy that asked this role when nobody in its chain could answer asks Admin from then on.
+- **Restoring** gives everyone who still has the role its access back at once: the confirmation says how many people that is. You can restore a role only if it allows nothing you cannot do yourself. Its flows stay paused: the confirmation shows, for each, who it would give the role to today, or why it cannot be turned on yet. Turn each one on yourself when it is right.
+- **Deleting** takes the role from everyone, and cannot be undone.
 
 Related: [Custom attributes](/help/custom-attributes), [Logs](/help/logs).

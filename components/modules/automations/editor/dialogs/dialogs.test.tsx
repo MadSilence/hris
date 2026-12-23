@@ -58,7 +58,7 @@ describe("TurnOnDialog", () => {
     fireEvent.click(screen.getByRole("radio", { name: /^Also run it now for 6\swaiting requests$/ }));
     expect(screen.getByText("240 messages")).toBeInTheDocument();
     const confirm = screen.getByRole("button", { name: "Turn on" });
-    // Never disabled (NEVER-DISABLED): pressed too early it says why, and sends nothing.
+    // Never disabled: pressed too early it says why, and sends nothing.
     expect(confirm).toBeEnabled();
     fireEvent.click(confirm);
     expect(screen.getByText("Tick the box to send them")).toBeInTheDocument();
@@ -83,10 +83,10 @@ describe("RunsGoingDialog", () => {
     const onSave = jest.fn();
     render(<RunsGoingDialog open name="Probation review" runsGoing={3} saving={false} error={null} onCancel={jest.fn()} onSave={onSave} />);
     expect(screen.getByText("3 runs are still going. What should happen to them?")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(onSave).toHaveBeenLastCalledWith("KEEP");
     fireEvent.click(screen.getByRole("radio", { name: "Move them to the changes" }));
-    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(onSave).toHaveBeenLastCalledWith("MOVE");
   });
 });

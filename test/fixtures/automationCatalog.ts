@@ -21,14 +21,13 @@ export const automationCatalogFixture = (): AutomationCatalog => ({
   ],
   actions: ["CREATE_TASK", "REQUEST_APPROVAL", "START_REVIEW", "SIGN_DOCUMENT", "SEND_SURVEY", "NOTIFY", "SEND_EMAIL", "ASSIGN",
     "UNASSIGN", "GRANT_TIME_OFF_POLICY", "WAIT_UNTIL", "SPLIT"],
-  assignableTypes: ["ROLE", "TEAM", "DEPARTMENT", "OFFICE", "PUBLIC_HOLIDAY_CALENDAR", "TIME_OFF_POLICY"],
+  assignableTypes: ["ROLE", "TEAM", "DEPARTMENT", "OFFICE", "TIME_OFF_POLICY"],
   placeholders: [...AUTOMATION_PLACEHOLDERS],
   recipientKinds: ["PERSON", "MANAGER", "MANAGERS_MANAGER", "DEPARTMENT_HEAD", "ONBOARDING_MANAGER", "ROLE", "USER"],
   roles: [
     { id: "r-mkt", name: "Marketing lead" },
     { id: "r-hr", name: "Admin" },
   ],
-  relations: ["OFFICE_CALENDAR", "COUNTRY_CALENDAR"],
   defaultLateWindowDays: 30,
   events: [
     ...(["TIME_OFF_REQUESTED", "TIME_OFF_APPROVED", "TIME_OFF_REJECTED", "TIME_OFF_CANCELLED"] as const).map((value) => ({

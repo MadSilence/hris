@@ -3,10 +3,9 @@ import { JobLevel } from "@/models/job/JobLevel";
 export type Job = {
   id: string;
   name: string;
-  /** Optional company-wide identifier. */
-  code: string | null;
-  description: string | null;
   archived: boolean;
+  archivedAt?: string | null;
+  archivedByName?: string | null;
 
   familyId: string | null;
   familyName: string | null;

@@ -6,6 +6,8 @@ export type JobDTO = {
   code: string | null;
   description: string | null;
   archived: boolean;
+  archivedAt?: string | null;
+  archivedByName?: string | null;
 
   /** Flattened by the backend so a job read on its own still knows its family. */
   familyId: string | null;

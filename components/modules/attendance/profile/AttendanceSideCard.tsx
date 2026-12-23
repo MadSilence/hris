@@ -2,12 +2,13 @@
 
 import { useState, type FC, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { AddIcon, Cancel01Icon, Copy01Icon } from "@hugeicons/core-free-icons";
+import { AddIcon, CalendarRemove01Icon, Cancel01Icon, Copy01Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Label } from "@/components/desact/label";
 import { Textarea } from "@/components/desact/textarea";
 import { FormError } from "@/components/feedback/FormError";
+import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { OptionalMark } from "@/components/ui/RequiredLabel";
 import { cn } from "@/lib/cn";
 import { useShortDates, useTimeFormatter } from "@/lib/date";
@@ -132,7 +133,7 @@ export const SummaryFace: FC<{
   overtimeMinutes: number;
   schedule: string | null;
   /** A schedule set from a later date: "From 15 Dec · Mon–Thu · 6:00 a day". */
-  nextSchedule?: { from: string; line: string | null } | null;
+  nextSchedule?: { from: string; line: string | null; onChange?: () => void; onCancel?: () => void } | null;
   loading: boolean;
   onLog: () => void;
 }> = ({ canLog, loggedMinutes, expectedMinutes, missingDays, overtimeMinutes, schedule, nextSchedule, loading, onLog }) => {
@@ -181,8 +182,18 @@ export const SummaryFace: FC<{
           <span className="text-hint font-medium text-tertiary">{t("tab.summary.schedule")}</span>
           <span className="text-body font-medium text-primary">{schedule}</span>
           {nextSchedule?.line && (
-            <span className="text-label font-normal text-secondary">
+            <span className="flex items-center justify-between gap-2 text-label font-normal text-secondary">
               {t("tab.summary.nextSchedule", { date: dates.date(nextSchedule.from), schedule: nextSchedule.line })}
+              {nextSchedule.onChange && nextSchedule.onCancel && (
+                <RowActionsMenu label={t("schedule.actions", { date: dates.date(nextSchedule.from) })}>
+                  <RowAction icon={<Icon icon={PencilEdit02Icon} size="sm" className="text-tertiary" />} onClick={nextSchedule.onChange}>
+                    {t("schedule.change")}
+                  </RowAction>
+                  <RowActionDestructive icon={<Icon icon={CalendarRemove01Icon} size="sm" />} onClick={nextSchedule.onCancel}>
+                    {t("schedule.cancel")}
+                  </RowActionDestructive>
+                </RowActionsMenu>
+              )}
             </span>
           )}
         </div>

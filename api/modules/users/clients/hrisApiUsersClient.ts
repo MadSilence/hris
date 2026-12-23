@@ -1,3 +1,4 @@
+import type { EffectiveAccess } from "@/models/access";
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import { UserDTO, type GroupOptionDTO, type PeopleGroupingParam } from "@/api/modules/users/dto";
 import { GetUsersArgs, UsersSearchArgs } from "@/api/modules/users/services/hrisUsersService";
@@ -46,14 +47,15 @@ export type LeaverDecisionsDTO = {
     startDate: string;
     endDate: string;
     status: string;
-    /** Who takes it unchosen: the policy's fallback role; null when the policy has none. */
-    fallbackRoleName: string | null;
   }[];
   tasks: { taskId: string; title: string; subject: Ref | null; defaultAssignee: Ref | null }[];
-  policies: { policyId: string; policyName: string | null; approvalOrder: number; fallbackRoleName: string | null }[];
+  policies: { policyId: string; policyName: string | null; approvalOrder: number }[];
   /** Running onboardings and offboardings the leaver manages; unchosen, they go to the leaver's own manager. */
   processes?: { processId: string; type: string | null; subject: Ref | null; defaultManager: Ref | null }[];
 };
+
+/** The kinds of what a person looks after that can be given to somebody else. */
+export type HandOverKind = "REQUESTS" | "TASKS" | "POLICIES" | "PROCESSES";
 
 /** What terminating will change — shown in the confirmation before anything happens. */
 export type TerminationImpactDTO = {
@@ -74,9 +76,12 @@ export type TerminationImpactDTO = {
 /** What deleting a profile takes with it, and the refusal waiting for it if there is one. */
 export type PersonDeleteImpactDTO = {
   name: string;
-  /** Null when Delete may go ahead; otherwise the code that will refuse it (U00022, U00023, U00024). */
+  /** Null when Delete may go ahead; otherwise the code that will refuse it (U00022, U00023). */
   refusal: string | null;
+  /** Time off policies naming them as approver: Delete then asks who takes those steps. */
   approverInPolicies: string[];
+  /** Unanswered requests with a step of theirs still to sign; they go with the steps. */
+  approverRequestsWaiting: number;
   timeOffRequests: number;
   balances: number;
   policyAssignments: number;
@@ -136,6 +141,8 @@ export type UpdateUserPayload = {
   email?: string;
   hireDate?: string;
   probationEnd?: string;
+  /** `IN_PROGRESS` gives the status back to the end date. */
+  probationStatus?: string;
   dateOfBirth?: string;
   /** An empty string clears it — "goes by their first name". */
   preferredName?: string;
@@ -203,9 +210,9 @@ export class HrisApiUsersClient {
     return userMapper.mapUserDTOtoUser(dto);
   }
 
-  public async getCurrentUser(): Promise<User> {
-    const dto = await hrisApiClient.get<UserDTO>(`${this.BASE_PATH}/me`);
-    return userMapper.mapUserDTOtoUser(dto);
+  /** What the caller may see and do, as the server works it out. */
+  public async getOwnAccess(): Promise<EffectiveAccess> {
+    return hrisApiClient.get<EffectiveAccess>("/me/access");
   }
 
   public async createUser(payload: CreateUserPayload): Promise<CreateResponse> {
@@ -247,8 +254,13 @@ export class HrisApiUsersClient {
     await hrisApiClient.post<void>(`${this.BASE_PATH}/${id}/terminate`, { ...payload });
   }
 
-  public async deleteUser(id: string): Promise<void> {
-    await hrisApiClient.post<void>(`${this.BASE_PATH}/${id}/delete`);
+  /** `approverStepsTo` takes the approval steps that name the person; needed only when a policy does. */
+  public async deleteUser(id: string, approverStepsTo: string | null): Promise<void> {
+    await hrisApiClient.post<void>(`${this.BASE_PATH}/${id}/delete`, { approverStepsTo });
+  }
+
+  public async handOver(id: string, to: string, what: HandOverKind[]): Promise<void> {
+    await hrisApiClient.post<void>(`${this.BASE_PATH}/${id}/hand-over`, { to, what });
   }
 
   /** Ends the person's ability to sign in. `PEOPLE.PROFILE` BLOCK, not MANAGE. */

@@ -14,11 +14,13 @@ describe("layoutForest", () => {
     });
 
     expect(boxes.get("alice")).toEqual({ x: 0, y: 0, w: 240, h: 120 });
-    expect(boxes.get("a1")).toMatchObject({ x: 44, y: 152 });
-    expect(boxes.get("a2")).toMatchObject({ x: 44, y: 284 });
-    expect(boxes.get("a3")).toMatchObject({ x: 44, y: 416 });
-    // The spine runs 22 in from the manager's edge and turns into each card's left middle.
-    expect(connectors.find((c) => c.to === "a1")?.d).toBe("M22 120 L22 196 Q22 212 38 212 L44 212");
+    expect(boxes.get("a1")).toMatchObject({ x: 44, y: 184 });
+    expect(boxes.get("a2")).toMatchObject({ x: 44, y: 316 });
+    expect(boxes.get("a3")).toMatchObject({ x: 44, y: 448 });
+    // Out of the fold button in the same sweep as a row of managers, then down the spine and into the card's left middle.
+    expect(connectors.find((c) => c.to === "a1")?.d).toBe(
+      "M120 120 Q120 152 88 152 L38 152 Q22 152 22 168 L22 228 Q22 244 38 244 L44 244",
+    );
   });
 
   it("stands managers side by side and closes the row with a column of the rest", () => {

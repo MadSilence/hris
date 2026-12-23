@@ -70,7 +70,7 @@ describe("CalendarsTab", () => {
 
   it("starts a company without offices with its own country", () => {
     show([]);
-    expect(screen.getByText(/Start with your company’s country/)).toBeInTheDocument();
+    expect(screen.getByText(/No calendars yet, so nobody has public holidays/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Add all/ })).toBeNull();
   });
 

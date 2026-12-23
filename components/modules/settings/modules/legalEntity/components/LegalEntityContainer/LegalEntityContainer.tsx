@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { AddLegalEntityDialog } from "@/components/modules/settings/modules/legalEntity/components/modals/AddLegalEntityDialog";
+import { useRestoreLegalEntityAction } from "@/components/modules/settings/modules/legalEntity/hooks/useArchiveLegalEntityAction";
 import { useLegalEntity } from "@/components/modules/settings/modules/legalEntity/hooks/useLegalEntity";
 import { addressLine, PLACES, PlacesList } from "@/components/modules/settings/modules/places";
 import { SettingsCell } from "@/components/modules/settings/shared/SettingsSheet";
@@ -19,12 +20,14 @@ export default function LegalEntityContainer() {
   const language = useDisplayLanguage();
   const router = useRouter();
   const { data, error, refetch } = useLegalEntity();
+  const restore = useRestoreLegalEntityAction();
   const [adding, setAdding] = React.useState(false);
 
   return (
     <PlacesList
       kind="legalEntities"
       rows={data}
+      restore={restore}
       error={error}
       onRetry={() => void refetch()}
       columns={[

@@ -98,6 +98,14 @@ export class HrisApiAttendanceClient {
   public async addWorkSchedule(userId: string, body: WorkScheduleWriteRequest): Promise<WorkSchedule> {
     return hrisApiClient.post<WorkSchedule>(`/users/${userId}/work-schedules`, body as unknown as Record<string, unknown>);
   }
+
+  public async changeWorkSchedule(userId: string, scheduleId: string, body: WorkScheduleWriteRequest): Promise<WorkSchedule> {
+    return hrisApiClient.put<WorkSchedule>(`/users/${userId}/work-schedules/${scheduleId}`, body);
+  }
+
+  public async cancelWorkSchedule(userId: string, scheduleId: string): Promise<void> {
+    await hrisApiClient.delete<void>(`/users/${userId}/work-schedules/${scheduleId}`);
+  }
 }
 
 export const hrisApiAttendanceClient = new HrisApiAttendanceClient();

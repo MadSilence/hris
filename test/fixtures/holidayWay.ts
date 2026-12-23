@@ -49,6 +49,7 @@ export const SETTINGS: HolidayWaySettings = {
     { ...row, kind: "COUNTRY", ref: "LT", name: "Lithuania", people: 2, choice: { kind: "CALENDAR", calendarId: "acme" } },
   ],
   withoutAddress: [{ id: "p9", name: "Tom Baker", avatarUrl: null, jobName: "Account executive" }],
+  cannotAddAddress: [],
   mix: [
     { ...row, kind: "OFFICE", ref: "o1", name: "Vilnius office", people: 3, choice: { kind: "CALENDAR", calendarId: "lt" } },
     { ...row, kind: "TEAM", ref: "t1", name: "Support team", people: 2, choice: { kind: "NO_HOLIDAYS" } },

@@ -108,7 +108,7 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
   const readOnly = !(cycle ? mayRun(cycle.ownerUserId) : edits);
   const dirty = !sameCycleDraft(draft, baseline);
   const guard = useUnsavedChangesGuard(dirty && !readOnly);
-  // Launch and the copies work on what is saved: with changes unsaved they say so when pressed (NEVER-DISABLED).
+  // Launch and the copies work on what is saved: with changes unsaved they say so when pressed.
   const whenSaved = (go: () => void) => () => (dirty ? explain(t(isTemplate ? "builder.saveTemplateFirst" : "builder.saveDraftFirst")) : go());
   const problems = useMemo(() => draftProblems(draft, t), [draft, t]);
   const liveForms = (forms.data ?? []).filter((f) => !f.archivedAt);

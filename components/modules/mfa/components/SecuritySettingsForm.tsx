@@ -17,9 +17,6 @@ import { SECURITY_COVERAGE_QK, SECURITY_SETTINGS_QK, useSecuritySettings } from 
 import { TwoStepCoverageList } from "./TwoStepCoverageList";
 import { updateSecuritySettingsAction } from "@/components/modules/mfa/actions";
 import { withStepUpAction } from "@/components/modules/mfa/stepUp";
-import { useAccess } from "@/components/auth/useAccess";
-import { mayChangeSecuritySettings } from "@/models/access";
-import { explain } from "@/lib/feedback/explainToast";
 
 const REQUIREMENT = {
   NOBODY: "mfa.security.requirement.nobody",
@@ -41,17 +38,13 @@ const UNIT_KEY = { hours: "time.hours", days: "time.days", minutes: "time.minute
 
 /**
  * Settings → Login & SSO → Sign-in Security: who must use two-step sign-in, how long a device is remembered, and how
- * long a session may go unused. Changed by a System Owner, or an Admin with SETTINGS.GENERAL MANAGE, after "confirm it
- * is you"; every owner is told. For anybody else nothing is greyed: a field or Save pressed says who may change it, and
- * the server still decides on save (AUTH00020). The screen says how many people a stricter level covers before saving.
+ * long a session may go unused. Changed after "confirm it is you"; every owner is told. The screen says how many people
+ * a stricter level covers before saving.
  */
 export const SecuritySettingsForm: React.FC = () => {
   const t = useTranslations("auth");
   const tCommon = useTranslations("common");
   const settings = useSecuritySettings();
-  const { access } = useAccess();
-  const mayChange = mayChangeSecuritySettings(access);
-  const whoMay = () => explain(t("mfa.security.ownersAndAdminsOnly"));
   const queryClient = useQueryClient();
   const [draft, setDraft] = React.useState<Partial<SecuritySettingsDTO>>({});
   const [busy, setBusy] = React.useState(false);
@@ -63,10 +56,6 @@ export const SecuritySettingsForm: React.FC = () => {
   const dirty = Object.keys(draft).length > 0;
 
   const save = async () => {
-    if (!mayChange) {
-      whoMay();
-      return;
-    }
     // Nothing changed: nothing to send (and no step-up to ask for).
     if (!dirty) return;
     setBusy(true);
@@ -105,7 +94,6 @@ export const SecuritySettingsForm: React.FC = () => {
             onChange={(v) => v && setDraft((d) => ({ ...d, mfaRequired: v as MfaRequirement }))}
             findLabel={t("mfa.security.findGroup")}
             clearable={false}
-            onLocked={mayChange ? undefined : whoMay}
           />
           <p className="text-hint text-tertiary">
             {t("mfa.security.privilegedHint", { count: s.privilegedCount })}
@@ -125,7 +113,6 @@ export const SecuritySettingsForm: React.FC = () => {
             onChange={(v) => v && setDraft((d) => ({ ...d, mfaRememberDays: Number(v) }))}
             findLabel={t("mfa.security.findDuration")}
             clearable={false}
-            onLocked={mayChange ? undefined : whoMay}
           />
           <p className="text-hint text-tertiary">{t("mfa.security.ownersAlwaysAsked")}</p>
         </div>
@@ -139,7 +126,6 @@ export const SecuritySettingsForm: React.FC = () => {
             onChange={(v) => v && setDraft((d) => ({ ...d, sessionIdleMinutes: Number(v) }))}
             findLabel={t("mfa.security.findDuration")}
             clearable={false}
-            onLocked={mayChange ? undefined : whoMay}
           />
           <p className="text-hint text-tertiary">{t("mfa.security.absoluteLimit")}</p>
         </div>

@@ -14,6 +14,7 @@ export type Place = PlaceAddress & {
   isSystem: boolean;
   archived: boolean;
   archivedAt?: string | null;
+  archivedByName?: string | null;
   assignedUsersCount?: number;
   /** The row version the form sends back, so a save over someone else's change is refused. */
   version?: number;

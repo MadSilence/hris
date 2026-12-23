@@ -3,15 +3,15 @@ import type { useTranslations } from "next-intl";
 type CommonT = ReturnType<typeof useTranslations<"common">>;
 
 /** `sys:gender` — sensitive, HR-only by default. Not stated is `null`, never a code of its own. */
-export const GENDERS = ["WOMAN", "MAN", "NON_BINARY", "OTHER", "UNDISCLOSED"] as const;
+export const GENDERS = ["WOMAN", "MAN", "NON_BINARY", "UNDISCLOSED", "OTHER"] as const;
 export type Gender = (typeof GENDERS)[number];
 
 export const GENDER_KEYS = {
   WOMAN: "gender.woman",
   MAN: "gender.man",
   NON_BINARY: "gender.nonBinary",
-  OTHER: "gender.other",
   UNDISCLOSED: "gender.undisclosed",
+  OTHER: "gender.other",
 } as const satisfies Record<Gender, string>;
 
 export const isGender = (value: string | null | undefined): value is Gender =>

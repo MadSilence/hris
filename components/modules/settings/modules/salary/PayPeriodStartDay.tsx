@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
 import { useCanAccess } from "@/components/auth/useAccess";
+import { useDateFormatter } from "@/lib/date";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { messageForError } from "@/lib/errors/errorMessages";
 import {
@@ -21,6 +22,7 @@ import { useInvalidateAttendance } from "@/components/modules/attendance/hooks";
 export const PayPeriodStartDay: React.FC = () => {
   const t = useTranslations("salary");
   const tCommon = useTranslations("common");
+  const formatDate = useDateFormatter();
   const settings = useCompanySettings();
   const update = useUpdateCompanySettings();
   const invalidateAttendance = useInvalidateAttendance();
@@ -31,6 +33,7 @@ export const PayPeriodStartDay: React.FC = () => {
   if (settings.error) return <ErrorState error={settings.error} compact onRetry={() => void settings.refetch()} />;
 
   const stored = settings.data?.payPeriodStartDay ?? 1;
+  const from = settings.data?.payPeriodStartDayFrom ?? null;
   const value = draft ?? String(stored);
 
   const save = async () => {
@@ -97,6 +100,11 @@ export const PayPeriodStartDay: React.FC = () => {
         </form>
       )}
       <p className="text-hint text-tertiary">{t("settings.payPeriodStartHint")}</p>
+      {from && (
+        <p className="text-body text-primary">
+          {t("settings.payPeriodStartFrom", { day: stored, date: formatDate(from, { style: "medium" }) })}
+        </p>
+      )}
       <FormError message={error} />
     </section>
   );

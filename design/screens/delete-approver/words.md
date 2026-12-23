@@ -1,0 +1,97 @@
+# Words — Delete a person who approves time off
+
+Every string in the frames, as drawn (sidebar left out). Sample data is example only; product copy is in `spec.md` › Words.
+
+## O14-5-DeleteApprover
+
+- RJ
+- Rūta Jonaitė
+- Off until Fri, 20 Nov
+- Product designer
+- MA
+- Manager
+- Meryem Alaoui
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- November 2026
+- Today
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- 26
+- 27
+- 28
+- 29
+- 30
+- 31
+- 1
+- 2
+- All Souls' Day
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 15
+- 16
+- 17
+- 18
+- 19
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- Sick leave
+- Annual leave
+- · 5 days
+- Request time off
+- Balances
+- days left
+- Personal day
+- day taken
+- Upcoming
+- Mon–Fri, 16–20 Nov
+- Annual leave · 5 days
+- Approved
+- Mon 30 Nov – Fri 4 Dec
+- Pending
+- All requests
+- Assign policy
+- Delete Meryem Alaoui?
+- This deletes and their history, and cannot be undone
+- Meryem approves time off for others
+- A step in Annual leave and Sick leave · 3 requests are waiting
+- Who takes these steps
+- AS
+- Anna Smith
+- Deleted with the profile: 4 leave requests, 2 balances and their history, 12 notes about them
+- Kept: 9 approvals they signed in other people’s requests, with their name
+- Cancel
+- Delete

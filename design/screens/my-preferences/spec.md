@@ -302,18 +302,18 @@ Built 2026-12-18 at `/preferences`, walked, and laid over the frames at 1710, 14
 - **"Remove password" is kept** beside "Change password" while another way to log in exists — it is built and no frame
   shows where it goes (Q-110).
 - **Time zone** is the field the welcome already uses: a searchable list written as offsets with the city names found
-  by typing; the closed field reads "(UTC+01:00) Berlin", not "Vilnius, UTC+02:00" (Q-109).
+  by typing; the closed field reads "(UTC+01:00) Berlin", not "Vilnius, UTC+02:00".
 - **Date format changes numeric dates.** A date written with a month name ("16 Dec") stays in words in the chosen
   order; picking "16 Dec 2026" makes the numeric cells words too.
 - **"Add my team’s time off"** adds the approved time off of everybody in the person's teams, as "Name — time off".
 - **Daily email** defaults to 8:00 (the frame shows 9:00); the hour is written in the person's own time format.
 - **Delegate picker** is the product's person picker; "· line manager" is shown on the chosen value, not in the list,
-  and the list does not say who is on leave (Q-109).
+  and the list does not say who is on leave.
 - **Sessions** show a phone, a laptop (macOS) or a computer, read off the browser; an outside AI client gets AiMagic.
 - **Two-step login** windows keep their built look (they were built before this package); only the row changed.
 - **Single sign-on** failure is a card with "Try again"; the row's logo is drawn for Okta, Google and Microsoft.
 - **Apple Calendar steps** were not in `words.md`: "In Calendar, open File and pick “New Calendar Subscription”",
-  "Paste the link and press “Subscribe”" (Q-109).
+  "Paste the link and press “Subscribe”".
 - **The calendar link** is the product's existing one: `…/api/calendar-feeds/ics/<long secret>.ics`, with no name in
   it — a link with a name and a five-character secret could be guessed.
 - **1440 with the AI panel**: the sheet goes to one column by its own width, not by the window's.

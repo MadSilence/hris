@@ -15,10 +15,10 @@ import { RemoveLevelDialog } from "./RemoveLevelDialog";
 
 const FACES = 4;
 
-/** Everybody in the role at any level, but those who have left. */
-const rolePeopleHref = (role: JobRole): string =>
+/** Everybody on these positions, but those who have left. */
+const peopleHref = (positions: JobRolePosition[]): string =>
   `/organization/people?${new URLSearchParams({
-    f: JSON.stringify([{ field: "sys:job", op: "in", values: role.positions.map((position) => position.id) }]),
+    f: JSON.stringify([{ field: "sys:job", op: "in", values: positions.map((position) => position.id) }]),
   }).toString()}`;
 
 const Faces: React.FC<{ position: JobRolePosition }> = ({ position }) => {
@@ -64,6 +64,12 @@ export const RoleLevels: React.FC<{
     setRemoving(null);
   };
 
+  const people = (position: JobRolePosition) => (
+    <>
+      <Faces position={position} />
+      {tList("peopleCount", { count: position.people })}
+    </>
+  );
   const row = (key: string, name: string, hint: string, position: JobRolePosition | undefined, level?: JobLevel) => (
     <li key={key} className="group grid min-h-[60px] grid-cols-[minmax(0,300px)_minmax(0,1fr)_32px] items-center gap-4 border-t border-divider px-[34px] first:border-t-0">
       <span className="min-w-0">
@@ -71,10 +77,16 @@ export const RoleLevels: React.FC<{
         <span className="block truncate text-hint font-normal text-secondary">{hint}</span>
       </span>
       {position ? (
-        <span className="flex items-center gap-4 text-body font-medium text-primary">
-          <Faces position={position} />
-          {tList("peopleCount", { count: position.people })}
-        </span>
+        seesPeople && position.people > 0 ? (
+          <Link
+            href={peopleHref([position])}
+            className="flex items-center gap-4 justify-self-start rounded-control text-body font-medium text-primary no-underline outline-none transition-colors duration-(--duration-hover) hover:text-accent-text focus-visible:shadow-focus"
+          >
+            {people(position)}
+          </Link>
+        ) : (
+          <span className="flex items-center gap-4 text-body font-medium text-primary">{people(position)}</span>
+        )
       ) : (
         <span className="text-label font-normal text-tertiary">{t("notSaved")}</span>
       )}
@@ -100,7 +112,7 @@ export const RoleLevels: React.FC<{
       action={
         seesPeople && role.people > 0 && (
           <Button asChild variant="secondary" size="sm">
-            <Link href={rolePeopleHref(role)}>
+            <Link href={peopleHref(role.positions)}>
               <Icon icon={UserGroupIcon} size="sm" className="text-accent-text" />
               {t("openInPeople")}
             </Link>
@@ -109,8 +121,9 @@ export const RoleLevels: React.FC<{
       }
     >
       <ul className="pb-1">
-        {without && (without.people > 0 || role.positions.length === 1) && (open.length === 0 || without.people > 0) &&
-          row(without.id, ladder.length > 0 ? t("noLevel") : role.name, ladder.length > 0 ? t("noLevelHint") : (role.familyName ?? ""), without)}
+        {/* A company without levels has this one row for the whole role, filled or not. */}
+        {without && (without.people > 0 || ladder.length === 0) &&
+          row(without.id, ladder.length > 0 ? t("noLevel") : role.name, ladder.length > 0 ? role.name : (role.familyName ?? ""), without)}
         {open.map((level) =>
           row(level.id, level.name, t("position", { role: role.name, level: level.name }), at(level.id), level))}
       </ul>

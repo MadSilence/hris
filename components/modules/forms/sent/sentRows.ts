@@ -22,6 +22,9 @@ export const statusOf = (row: SendingRow, today: Date): SendingStatus => {
 
 export const isOpen = (row: SendingRow) => !row.closedAt;
 
+/** Reopening keeps the due date it had; one that has passed would close the form again, so a new one is asked for. */
+export const needsNewDate = (row: SendingRow, today: string) => row.dueOn !== null && row.dueOn < today;
+
 /** Rows by the month they went out in, newest first; the key is `YYYY-MM` of the reader's own clock. */
 export const groupByMonth = (rows: SendingRow[]): { month: string; rows: SendingRow[] }[] => {
   const sorted = [...rows].sort((a, b) => b.sentAt.localeCompare(a.sentAt));

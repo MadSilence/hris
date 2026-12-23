@@ -21,7 +21,7 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { useUserFields } from "@/components/modules/organization/hooks/useUserFields";
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import { FormError } from "@/components/feedback/FormError";
-import { dateToISO } from "@/lib/date";
+import { dateToISO, useTimeFormatter } from "@/lib/date";
 import type { AudienceResolved, HubAudience } from "@/models/hub";
 import { saveHubPostAction } from "../../actions";
 import { PostEditor } from "../../document";
@@ -34,6 +34,7 @@ import {
   emptyPostDraft,
   isPostDirty,
   publishAtOf,
+  scheduleStart,
   toPostWrite,
   validatePost,
   validateSchedule,
@@ -130,20 +131,21 @@ const AudienceField: React.FC<{ draft: PostDraft; onOpen: () => void; onChange: 
 };
 
 /** Schedule: a date and a time, and "Schedule for {d Mon}, {HH:mm}". */
-const SchedulePopover: React.FC<{ busy: boolean; onSchedule: (publishAt: string, when: { date: string; time: string }) => void; disabled?: boolean }> = ({
+const SchedulePopover: React.FC<{ busy: boolean; publishAt: string | null; onSchedule: (publishAt: string, when: { date: string; time: string }) => void; disabled?: boolean }> = ({
   busy,
+  publishAt,
   onSchedule,
   disabled,
 }) => {
   const t = useTranslations("hub");
   const dates = useHubDates();
+  const formatTime = useTimeFormatter();
   const [open, setOpen] = React.useState(false);
-  const tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  const [date, setDate] = React.useState(dateToISO(tomorrow));
-  const [time, setTime] = React.useState("09:00");
+  const [start] = React.useState(() => scheduleStart(publishAt));
+  const [date, setDate] = React.useState(start.date);
+  const [time, setTime] = React.useState(start.time);
   const [error, setError] = React.useState<string | null>(null);
-  const label = date && time ? t("post.scheduleFor", { date: dates.short(date), time: dates.time(`${date}T${time}:00`) }) : t("post.schedule");
+  const label = date && time ? t("post.scheduleFor", { date: dates.short(date), time: formatTime.ofDay(time) }) : t("post.schedule");
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -152,9 +154,9 @@ const SchedulePopover: React.FC<{ busy: boolean; onSchedule: (publishAt: string,
           {t("post.schedule")}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="flex w-72 flex-col gap-3 p-3">
+      <PopoverContent align="end" className="flex w-80 flex-col gap-3 p-3">
         <div className="flex gap-2">
-          <label className="flex flex-1 flex-col gap-1 text-label text-secondary">
+          <label className="flex min-w-0 flex-1 flex-col gap-1 text-label text-secondary">
             {t("post.date")}
             <DatePicker value={date} onChange={setDate} min={dateToISO(new Date())} ariaLabel={t("post.date")} />
           </label>
@@ -174,7 +176,7 @@ const SchedulePopover: React.FC<{ busy: boolean; onSchedule: (publishAt: string,
               return;
             }
             setError(null);
-            onSchedule(publishAtOf(date, time), { date: dates.short(date), time: dates.time(`${date}T${time}:00`) });
+            onSchedule(publishAtOf(date, time), { date: dates.short(date), time: formatTime.ofDay(time) });
             setOpen(false);
           }}
         >
@@ -225,6 +227,7 @@ export const PostEditorDialog: React.FC<{ open: boolean; onOpenChange: (open: bo
               postId={postId}
               initial={edit.data ? draftFromEdit(edit.data) : emptyPostDraft()}
               status={edit.data?.status ?? null}
+              publishAt={edit.data?.publishAt ?? null}
               pinnedElsewhereTitle={edit.data?.pinnedElsewhereTitle ?? pinnedNow}
               onClose={() => onOpenChange(false)}
               registerClose={(close) => {
@@ -243,11 +246,13 @@ export const PostForm: React.FC<{
   postId: string | null;
   initial: PostDraft;
   status: "DRAFT" | "SCHEDULED" | "PUBLISHED" | null;
+  /** When a scheduled post goes out: Schedule opens on it. */
+  publishAt?: string | null;
   pinnedElsewhereTitle: string | null;
   onClose: () => void;
   /** Hands the dialog this form's own close, which asks first when something is written. */
   registerClose?: (close: () => void) => void;
-}> = ({ postId, initial, status, pinnedElsewhereTitle, onClose, registerClose }) => {
+}> = ({ postId, initial, status, publishAt = null, pinnedElsewhereTitle, onClose, registerClose }) => {
   const t = useTranslations("hub");
   const router = useRouter();
   const invalidate = useInvalidateHub();
@@ -377,6 +382,7 @@ export const PostForm: React.FC<{
               <span className="flex gap-2">
                 <SchedulePopover
                   busy={busy === "SCHEDULE"}
+                  publishAt={publishAt}
                   disabled={busy !== null}
                   onSchedule={(publishAt, when) => void submit("SCHEDULE", publishAt, when)}
                 />

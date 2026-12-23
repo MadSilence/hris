@@ -36,7 +36,7 @@ Pick a category and press **Add policy**. Start from scratch or from a copy of a
 ## The policy's page
 
 - **Rules** lists every part in words; press **Change** beside one to edit it. Under the list you see who changed the policy last and what they changed.
-- **Approval** says who approves: the manager, the manager's manager, the department's lead or people you name, and how several of them decide. **Add a rule** for people who are approved in another way.
+- **Approval** says who approves: the manager, the manager's manager, the department's lead, the lead of any team the person is in, or people you name, and how several of them decide. **Add a rule** for people who are approved in another way.
 - **People** lists who has it.
 
 ## Changing a policy people have

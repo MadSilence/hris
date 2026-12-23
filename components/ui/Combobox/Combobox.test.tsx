@@ -42,6 +42,20 @@ describe("Combobox", () => {
     expect(rows[0].querySelector(".font-semibold")).toHaveTextContent("Fr");
   });
 
+  it("keeps a search-only option out of the list until something is typed, unless it is the chosen one", () => {
+    const many = [...options, { value: "va", label: "Vatican City", searchOnly: true }, { value: "sm", label: "San Marino", searchOnly: true }];
+    const { rerender } = render(<Combobox aria-label="Country" options={many} value={null} onChange={jest.fn()} />);
+    fireEvent.click(field());
+    expect(screen.getAllByRole("option")).toHaveLength(3);
+    fireEvent.change(field(), { target: { value: "vat" } });
+    expect(screen.getAllByRole("option")).toHaveLength(1);
+    expect(screen.getByRole("option")).toHaveTextContent("Vatican City");
+
+    fireEvent.change(field(), { target: { value: "" } });
+    rerender(<Combobox aria-label="Country" options={many} value="va" onChange={jest.fn()} />);
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Germany", "France", "Finland", "Vatican City"]);
+  });
+
   it("says Nothing found when nothing matches", () => {
     render(<Harness />);
     fireEvent.change(field(), { target: { value: "zzz" } });

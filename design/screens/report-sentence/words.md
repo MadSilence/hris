@@ -1,0 +1,270 @@
+# Words — Report editor — the sentence
+
+Every string in the frames, as drawn (sidebar left out). Sample data is example only; product copy is in `spec.md` › Words.
+
+## U12a-ListSentence
+
+- Reports
+- New report
+- Overview
+- Mine
+- 4
+- Shared with me
+- 2
+- Search reports
+- Headcount
+- 180
+- +22 vs a year ago
+- Hires / leavers · Q4
+- 14
+- / 8
+- 5 left voluntarily
+- Turnover · 12 months
+- 4.4%
+- −1.2 pt
+- Absence rate · 30 days
+- 2.1%
+- +0.3 pt
+- Today, 9 Dec
+- Pinned
+- People
+- Hiring
+- Leaving
+- Time off
+- Attendance
+- Lifecycle
+- Pay
+- The reports you keep on top. Pin any report from its menu.
+- Headcount by month
+- We grew 14% this year · last 12 months
+- Live
+- a year earlier
+- Shared with the People team
+- Board pack · Q3
+- Headcount by legal entity
+- 30 Sep 2026
+- 174
+- people on 30 Sep 2026
+- 180 today
+- Acme Sp. z o.o.
+- 112
+- Acme UAB
+- 62
+- 4 views
+- Public link · ends 12 Dec
+- Who works here today, and how the company is built.
+- All 12 reports
+- Headcount by department
+- A third of us are engineers · today
+- Engineering
+- 64
+- Sales
+- 38
+- Customer success
+- 24
+- Operations
+- 21
+- Finance
+- Other · 3
+- 19
+- People by tenure
+- Half of us joined in the last two years · today
+- People by age
+- Most of us are between 25 and 34 · today
+- Who joins, and whether they stay.
+- All 6 reports
+- Hires and leavers by month
+- October was the busiest month · last 12 months
+- joined
+- left
+- New hires still here after a year
+- Nine in ten new hires stayed · hired in 2025
+- 91%
+- are still here
+- 43 of 47 people
+- Hired Jan 2025
+- Hired Dec 2025
+- Hires by department
+- Engineering hired the most · this year
+- 47
+- 12
+- 9
+- 7
+- Early leavers
+- 2 new hires left within 90 days · last 12 months
+- of 47 people hired
+- 4% of new hires
+- 1
+- Who is in Engineering
+- Save report
+- Settings
+- What to count
+- A list of people
+- Only some people
+- Department
+- is
+- Add a condition
+- When
+- One day
+- A period
+- Today
+- List , .
+- people whose department is Engineering
+- today
+- Name
+- Job title
+- Start date
+- Anna Smith
+- AS
+- Backend engineer
+- 3 Feb 2021
+- Peter Brown
+- PB
+- Engineering manager
+- 14 Jul 2019
+- Emma Brown
+- EB
+- QA engineer
+- 2 May 2024
+- James Wilson
+- JW
+- Frontend engineer
+- 9 Jan 2023
+- Olivia King
+- OK
+- DevOps engineer
+- 21 Aug 2022
+- Liam Moore
+- LM
+- Data engineer
+- 1 Mar 2025
+- 64 people
+
+## U12b-ConditionNamed
+
+- Reports
+- New report
+- Overview
+- Mine
+- 4
+- Shared with me
+- 2
+- Search reports
+- Headcount
+- 180
+- +22 vs a year ago
+- Hires / leavers · Q4
+- 14
+- / 8
+- 5 left voluntarily
+- Turnover · 12 months
+- 4.4%
+- −1.2 pt
+- Absence rate · 30 days
+- 2.1%
+- +0.3 pt
+- Today, 9 Dec
+- Pinned
+- People
+- Hiring
+- Leaving
+- Time off
+- Attendance
+- Lifecycle
+- Pay
+- The reports you keep on top. Pin any report from its menu.
+- Headcount by month
+- We grew 14% this year · last 12 months
+- Live
+- a year earlier
+- Shared with the People team
+- Board pack · Q3
+- Headcount by legal entity
+- 30 Sep 2026
+- 174
+- people on 30 Sep 2026
+- 180 today
+- Acme Sp. z o.o.
+- 112
+- Acme UAB
+- 62
+- 4 views
+- Public link · ends 12 Dec
+- Who works here today, and how the company is built.
+- All 12 reports
+- Headcount by department
+- A third of us are engineers · today
+- Engineering
+- 64
+- Sales
+- 38
+- Customer success
+- 24
+- Operations
+- 21
+- Finance
+- Other · 3
+- 19
+- People by tenure
+- Half of us joined in the last two years · today
+- People by age
+- Most of us are between 25 and 34 · today
+- Who joins, and whether they stay.
+- All 6 reports
+- Hires and leavers by month
+- October was the busiest month · last 12 months
+- joined
+- left
+- New hires still here after a year
+- Nine in ten new hires stayed · hired in 2025
+- 91%
+- are still here
+- 43 of 47 people
+- Hired Jan 2025
+- Hired Dec 2025
+- Hires by department
+- Engineering hired the most · this year
+- 47
+- 12
+- 9
+- 7
+- Early leavers
+- 2 new hires left within 90 days · last 12 months
+- of 47 people hired
+- 4% of new hires
+- 1
+- Headcount by office, end of 2025
+- Save report
+- Settings
+- What to count
+- Split by
+- Office
+- Only some people
+- Department
+- is
+- Add a condition
+- When
+- One day
+- A period
+- End of last year · 31 Dec 2025
+- Chart
+- Bars
+- Columns
+- Donut
+- Number
+- Only the charts that fit these numbers.
+- Show by for , .
+- headcount
+- office
+- people whose department is Sales
+- as of 31 Dec 2025
+- Vilnius
+- Warsaw
+- Remote
+- 8
+- Tallinn
+- Share
+- 37%
+- 32%
+- 21%
+- 11%

@@ -49,7 +49,7 @@ jest.mock("./AddRolePeopleDialog", () => ({ AddRolePeopleDialog: () => null }));
 jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn() }));
 
 const role = (part: Partial<Role>): Role => partialMock<Role>({
-  systemOwner: false, isDefault: false, isAdmin: false, isManager: false, archived: false, userCount: 2, givable: true, locked: null, ...part,
+  systemOwner: false, isDefault: false, isAdmin: false, isManager: false, isTeamLead: false, archived: false, userCount: 2, givable: true, locked: null, ...part,
 });
 const right = (resourceCode: string, action: string, scope: string) => partialMock<RolePermissionDTO>({
   resourceCode: resourceCode as RolePermissionDTO["resourceCode"], action: action as RolePermissionDTO["action"],
@@ -67,6 +67,10 @@ beforeEach(() => {
 
 const open = (roleId: string) =>
   render(<QueryClientProvider client={new QueryClient()}><RolePageContainer roleId={roleId} /></QueryClientProvider>);
+const menuItems = () => {
+  fireEvent.keyDown(screen.getByRole("button", { name: "Role actions" }), { key: "Enter" });
+  return screen.getAllByRole("menuitem").map((item) => item.textContent);
+};
 const box = (name: string | RegExp) => screen.getByRole("button", { name });
 const pick = (name: string | RegExp, item: RegExp, as: "menuitemradio" | "menuitemcheckbox" = "menuitemradio") => {
   fireEvent.keyDown(box(name), { key: "Enter" });
@@ -100,6 +104,24 @@ it("saves a changed box through the review, the lower levels with it", async () 
   await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
 });
 
+it("reads the Team lead role's team as the teams they lead, and saves it so", async () => {
+  mockRoles = [role({ id: "lead", name: "Team lead", isTeamLead: true }), role({ id: "all", name: "Default user", isDefault: true })];
+  mockGrants = { lead: [right("PEOPLE.NOTES", "VIEW", "LED_TEAMS"), right("PEOPLE.TIME_OFF", "VIEW", "MY_TEAM")], all: [] };
+  open("lead");
+  expect(screen.getByText("Teams they lead")).toBeInTheDocument();
+  pick("Notes, Teams they lead: Sees", /^Writes/);
+  fireEvent.click(box("Save"));
+  const review = screen.getByRole("dialog");
+  expect(within(review).getByText("the people in the teams they lead")).toBeInTheDocument();
+  fireEvent.click(within(review).getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(mockSaveAccess).toHaveBeenCalled());
+  const { permissions } = mockSaveAccess.mock.calls[0][0] as { permissions: RolePermissionDTO[] };
+  expect(permissions.map((one) => [one.resourceCode, one.action, one.scopes])).toEqual(expect.arrayContaining([
+    ["PEOPLE.NOTES", "EDIT", ["LED_TEAMS"]],
+    ["PEOPLE.TIME_OFF", "VIEW", ["MY_TEAM"]],
+  ]));
+});
+
 it("drops the save bar once a box is back to what it was", () => {
   open("hr");
   pick("Notes, Direct reports: Sees", /^No access/);
@@ -121,13 +143,35 @@ it("says why the reader's own role cannot be changed, and opens no box", () => {
   open("hr");
   expect(screen.getByText(/You have this role, so you can’t change it/)).toBeInTheDocument();
   expect(screen.getByRole("img", { name: "Notes, Direct reports: Sees" })).toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: "Role actions" })).not.toBeInTheDocument();
+  expect(menuItems()).toEqual(["Duplicate"]);
+});
+
+it("does everything rare from one menu, and says under the title what the role is for", () => {
+  mockRoles = [role({ id: "hr", name: "HR", description: "Hires people and runs interviews" }), mockRoles[1]];
+  open("hr");
+  expect(screen.getByText("Hires people and runs interviews")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Duplicate" })).not.toBeInTheDocument();
+  expect(menuItems()).toEqual(["Edit name and description", "Duplicate", "Archive role", "Delete role"]);
+});
+
+it("offers only a copy of a role every company has", () => {
+  open("all");
+  expect(menuItems()).toEqual(["Duplicate"]);
+});
+
+it("says who archived a role, and leads with bringing it back", () => {
+  mockRoles = [role({ id: "hr", name: "HR", archived: true, archivedAt: "2025-12-12T10:00:00", archivedByName: "Lena Novak" }), mockRoles[1]];
+  open("hr");
+  expect(screen.getByText("Archived 12 Dec 2025 by Lena Novak")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Add people" })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Unarchive" }));
+  expect(screen.getByText("dialog restore")).toBeInTheDocument();
 });
 
 it("leaves out what a viewer cannot do", () => {
   mockActions = ["VIEW"];
   open("hr");
-  expect(screen.queryByRole("button", { name: "Duplicate" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Role actions" })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Add people" })).not.toBeInTheDocument();
 });
 

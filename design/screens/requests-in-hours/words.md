@@ -1,0 +1,63 @@
+# Words — Policy wizard › Requests — Hours
+
+Every string in the frames, as drawn (sidebar left out). Sample data is example only; product copy is in `spec.md` › Words.
+
+## TT-43a-RequestsHours
+
+- Settings
+- Time off
+- Add policy
+- Vacation
+- 3
+- Sick
+- Parental
+- 2
+- Unpaid
+- 1
+- Annual leave
+- 20
+- working days a year
+- 34
+- people
+- 1 Jan
+- renews
+- Annual leave · Germany
+- 30
+- 12
+- Study leave
+- Draft
+- 5
+- —
+- 1 Sep
+- Archived 1
+- Name
+- Days
+- Balance
+- Requests
+- Changes
+- Time at work
+- Check
+- How do people ask for time off?
+- Mon, whole day
+- Whole days
+- The smallest part they can ask for
+- Mon, first half
+- Half days
+- First or second half too
+- Mon, 2 hours
+- Hours
+- A few hours of a day too
+- Rules
+- Ask in advance
+- At least
+- 14
+- days before the first day off
+- Add a rule
+- Past days
+- Shortest request
+- Longest request
+- Break between requests
+- Doctor’s note
+- Back
+- Save as draft
+- Next

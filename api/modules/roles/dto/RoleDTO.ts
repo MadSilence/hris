@@ -10,8 +10,10 @@ export type RoleDTO = {
   isAdmin: boolean;
   /** The mandatory Manager role: held by whoever has reports, given and taken by the reporting line only. */
   isManager: boolean;
+  isTeamLead: boolean;
   archived: boolean;
   archivedAt?: string | null;
+  archivedByName?: string | null;
   userCount?: number;
   createdAt: string;
   updatedAt: string;

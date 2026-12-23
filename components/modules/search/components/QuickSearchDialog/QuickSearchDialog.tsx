@@ -149,7 +149,7 @@ export const QuickSearchDialog: React.FC<Props> = ({ open, onOpenChange, appPage
       <CommandGroup key={group.kind} heading={t(SEARCH_KIND_LABELS[group.kind])}>
         {group.items.map((item) => {
           const href = searchItemHref(group.kind, item, { skillsFieldId });
-          // A hit with nowhere to open is not listed greyed out: it is not listed (NEVER-DISABLED).
+          // A hit with nowhere to open is left out rather than listed greyed out.
           if (!href) return null;
           return (
             <CommandItem

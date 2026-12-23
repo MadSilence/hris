@@ -29,6 +29,13 @@ describe("CopyCalendarDialog", () => {
     expect(push).toHaveBeenCalledWith("/settings/time/public-holidays/copy");
   });
 
+  it("leaves people on the company's own calendar unless asked", async () => {
+    render(<CopyCalendarDialog calendar={{ ...official, official: false }} onClose={jest.fn()} />);
+    expect(screen.getByRole("switch")).not.toBeChecked();
+    await submit();
+    expect(copy.mock.calls[0][0][1].moveEveryone).toBe(false);
+  });
+
   it("leaves people where they are when asked to, and stays open when refused", async () => {
     const onClose = jest.fn();
     copy.mockRejectedValue(new Error("no"));

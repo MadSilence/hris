@@ -82,6 +82,13 @@ describe("read mode", () => {
 });
 
 describe("WhoItRunsFor", () => {
+  it("says under the conditions that everything one of them names was deleted", () => {
+    const conditions: Segment = { filters: [{ field: "sys:office", op: "eq", value: "o-gone" }], excludeUserIds: [] };
+    const gone = { stepId: null, field: "conditions", code: "AU00006", message: "" };
+    render(<WhoItRunsFor conditions={conditions} readOnly={false} check={check(0)} problems={[gone]} onChange={jest.fn()} />);
+    expect(screen.getByText("Everything a condition here names was deleted. Change it or take it out.")).toBeInTheDocument();
+  });
+
   it("Everyone clears the conditions; Only some people opens the builder with its field list", () => {
     const onChange = jest.fn();
     const conditions: Segment = { filters: [{ field: "sys:office", op: "eq", value: "o-vil" }], excludeUserIds: ["u-x"] };

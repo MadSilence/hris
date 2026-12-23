@@ -36,7 +36,7 @@ jest.mock("@/components/audience/assignment/history/AssignmentHistory", () => ({
   AssignmentHistoryList: () => null,
   HistoryToggle: () => null,
 }));
-jest.mock("../GrantChoiceField", () => ({ AssignGrantField: () => null, AssignMoveField: () => null }));
+jest.mock("../GrantChoiceField", () => ({ AssignGrantField: () => null, AssignMoveField: () => null, grantToSend: () => null }));
 jest.mock("./PolicyAssignmentWarning", () => ({ PolicyAssignmentWarning: () => null }));
 jest.mock("@/components/audience/assignment/AssignPeopleModal", () => ({
   AssignPeopleModal: ({ isOpen }: { isOpen: boolean }) => {
@@ -77,6 +77,13 @@ describe("PolicyPeopleTab", () => {
     expect(row("Dan Ray")).toHaveTextContent("Ended");
   });
 
+  it("shows no days, not \"No limit\", before the policy starts for somebody", () => {
+    mockPeople = [person("Eve Late", { effectiveFrom: "2999-01-01", balance: { left: null, used: null, waitsUntil: null } })];
+    render(tab);
+    expect(row("Eve Late")).toHaveTextContent("—");
+    expect(row("Eve Late")).not.toHaveTextContent("No limit");
+  });
+
   it("finds by name", () => {
     render(tab);
     fireEvent.change(screen.getByRole("textbox", { name: "Find a person" }), { target: { value: "ben" } });
@@ -93,6 +100,30 @@ describe("PolicyPeopleTab", () => {
     fireEvent.click(within(question).getByRole("button", { name: "Remove" }));
     await waitFor(() => expect(mockEnd).toHaveBeenCalledWith(expect.objectContaining({ assignmentId: "a-Anna Bell", policyId: "p1" })));
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+  });
+
+  it("removes somebody it has not started for at once, without a last day", async () => {
+    mockPeople = [person("Eve Late", { effectiveFrom: "2999-01-01" })];
+    render(tab);
+    fireEvent.click(screen.getByRole("button", { name: "Remove Eve Late from this policy" }));
+    const question = screen.getByRole("alertdialog");
+    expect(question).toHaveTextContent("Annual leave has not started for this person");
+    expect(question).not.toHaveTextContent("Last day");
+    fireEvent.click(within(question).getByRole("button", { name: "Remove" }));
+    await waitFor(() => expect(mockEnd).toHaveBeenCalledWith({ assignmentId: "a-Eve Late", policyId: "p1", effectiveTo: null }));
+  });
+
+  it("removes a mixed pick by its own rule each: a last day for whom it runs, at once for the rest", async () => {
+    mockPeople = [person("Anna Bell"), person("Eve Late", { effectiveFrom: "2999-01-01" })];
+    render(tab);
+    for (const name of ["Anna Bell", "Eve Late"]) fireEvent.click(screen.getByRole("checkbox", { name: `Select ${name}` }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+    const question = screen.getByRole("alertdialog");
+    expect(question).toHaveTextContent("1 person it has not started for is removed at once");
+    fireEvent.click(within(question).getByRole("button", { name: "Remove" }));
+    await waitFor(() => expect(mockEnd).toHaveBeenCalledTimes(2));
+    expect(mockEnd).toHaveBeenCalledWith({ assignmentId: "a-Eve Late", policyId: "p1", effectiveTo: null });
+    expect(mockEnd).toHaveBeenCalledWith({ assignmentId: "a-Anna Bell", policyId: "p1", effectiveTo: expect.stringMatching(/^\d{4}-/) });
   });
 
   it("keeps asking about the ones a run could not remove", async () => {

@@ -81,6 +81,25 @@ describe("a role's page", () => {
     expect(screen.getByText("assign b2 Backend Engineer, Mid")).toBeInTheDocument();
   });
 
+  it("puts people without a level first, under the job's name, and opens the people of a row", async () => {
+    show({ ...role, people: 3, positions: [position("b0", null, 1), ...role.positions] });
+    const rows = (await screen.findByText("No level")).closest("ul")!;
+    expect(Array.from(rows.querySelectorAll("li"), (row) => row.textContent)).toEqual([
+      "No levelBackend Engineer1 person", "MidBackend Engineer, Mid2 people", "SeniorBackend Engineer, Senior0 people",
+    ]);
+    const filterOf = (name: string) =>
+      new URL(screen.getByRole("link", { name }).getAttribute("href")!, "http://x").searchParams.get("f");
+    expect(filterOf("1 person")).toBe(JSON.stringify([{ field: "sys:job", op: "in", values: ["b0"] }]));
+    expect(filterOf("2 people")).toBe(JSON.stringify([{ field: "sys:job", op: "in", values: ["b2"] }]));
+    expect(screen.queryByRole("link", { name: "0 people" })).not.toBeInTheDocument();
+  });
+
+  it("has no such row while nobody is without a level", async () => {
+    show({ ...role, people: 0, positions: [position("b0", null)] });
+    expect(await screen.findByText("Levels")).toBeInTheDocument();
+    expect(screen.queryByText("No level")).not.toBeInTheDocument();
+  });
+
   it("shows a reader the values and no actions", async () => {
     mockMay.mockImplementation(({ action }: { action: string }) => action === "VIEW");
     show();

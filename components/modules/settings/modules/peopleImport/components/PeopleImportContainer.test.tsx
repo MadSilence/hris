@@ -17,6 +17,7 @@ let rows: PeopleImportRowDTO[] = [];
 let kinds: PeopleImportKind[] = ["ORG_STRUCTURE", "PEOPLE_CREATE", "LEAVE_BALANCES"];
 const edit = idle();
 
+jest.mock("@/components/auth/PermissionGate", () => ({ PermissionGate: () => null }));
 jest.mock("@/components/modules/settings/modules/peopleImport/hooks", () => ({
   useCurrentPeopleImport: () => ({ ...current, refetch: jest.fn() }),
   usePeopleImportRows: () => ({ data: rows, isLoading: false, error: null, refetch: jest.fn() }),

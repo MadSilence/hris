@@ -1,0 +1,660 @@
+# Words — Time off windows — Cancel and the main action together on the right
+
+Every string in the frames, as drawn (sidebar left out). Sample data is example only; product copy is in `spec.md` › Words.
+
+## TB-00-Name
+
+- Settings
+- Time off
+- Add policy
+- Vacation
+- 3
+- Sick
+- Parental
+- 2
+- Unpaid
+- 1
+- Annual leave
+- 20
+- working days a year
+- 34
+- people
+- 1 Jan
+- renews
+- Annual leave · Germany
+- 30
+- 12
+- Study leave
+- Draft
+- 5
+- —
+- 1 Sep
+- Archived 1
+- Name
+- Days
+- Balance
+- Requests
+- Changes
+- Time at work
+- Check
+- What’s this policy called?
+- You can save it as a draft from the next step on
+- Category
+- Color
+- Description
+- For people in Lithuania, by the Labour Code
+- Only admins see it
+- Colleagues see
+- Away
+- Cancel
+- Next
+
+## TT-05b-ChangeEdited
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- 34
+- 20
+- working days a year
+- Start date
+- their year starts
+- 5 days
+- carry over
+- Paid
+- time off
+- Days
+- People get  , . Their year starts on .
+- 20 working days
+- a year
+- bit by bit, every month
+- their start date
+- Change
+- Balance
+- move to the next period and . Their balance can go .
+- Up to 5 days
+- expire after 3 months
+- down to −5 days
+- Requests
+- They ask in ,
+- half days
+- at least 14 days ahead
+- Changes
+- They can change time off . their team’s time off.
+- while it’s waiting
+- Managers can change
+- Time at work
+- New people wait . Long service adds .
+- 3 months
+- 1 day a year, up to 5
+- Name and look
+- . Colleagues see .
+- Berry
+- Name
+- How do people get their days?
+- +20
+- 20 days a year
+- A set number of days
+- Counted, with a balance
+- Nothing is counted
+- No limit
+- People take what they need
+- How many days
+- every
+- Year
+- Half year
+- Quarter
+- Month
+- Once
+- Anna joined on 12 March, so she gets 1.67 days on the 12th of each month
+- When days come
+- Their year starts
+- On a date
+- On their start date
+- They get days
+- All at once
+- Bit by bit
+- Added every
+- Week
+- Added on
+- First day
+- Last day
+- Counting and pay
+- Count in
+- Hours
+- Which days count
+- Working days
+- Calendar days
+- Is it paid?
+- Unpaid
+- 2 changes
+- Cancel
+- Save
+
+## TT-25a-EditSaveDraft
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- 34
+- 20
+- working days a year
+- Start date
+- their year starts
+- 5 days
+- carry over
+- Paid
+- time off
+- Days
+- People get  , . Their year starts on .
+- 20 working days
+- a year
+- bit by bit, every month
+- their start date
+- Change
+- Balance
+- move to the next period and . Their balance can go .
+- Up to 5 days
+- expire after 3 months
+- down to −5 days
+- Requests
+- They ask in ,
+- half days
+- at least 14 days ahead
+- Changes
+- They can change time off . their team’s time off.
+- while it’s waiting
+- Managers can change
+- Time at work
+- New people wait . Long service adds .
+- 3 months
+- 1 day a year, up to 5
+- Name and look
+- . Colleagues see .
+- Berry
+- Name
+- How do people get their days?
+- +20
+- 20 days a year
+- A set number of days
+- Counted, with a balance
+- Nothing is counted
+- No limit
+- People take what they need
+- How many days
+- every
+- Year
+- Half year
+- Quarter
+- Month
+- Once
+- Anna joined on 12 March, so she gets 1.67 days on the 12th of each month
+- When days come
+- Their year starts
+- On a date
+- On their start date
+- They get days
+- All at once
+- Bit by bit
+- Added every
+- Week
+- Added on
+- First day
+- Last day
+- Counting and pay
+- Count in
+- Hours
+- Which days count
+- Working days
+- Calendar days
+- Is it paid?
+- Unpaid
+- 2 changes
+- Save as draft
+- Cancel
+- Save
+
+## TT-28c-BusyAddNobody
+
+- Settings
+- Time off
+- Add a busy time
+- Policies
+- Busy times
+- When
+- Away at once
+- Name
+- 28 – 31 Dec
+- every year
+- Nobody
+- everyone
+- Year-end close
+- Stops requests
+- Always
+- all year
+- Up to 2 people
+- in each team
+- Enough people in every team
+- Warns
+- 1 – 31 Dec
+- Up to 20%
+- in Support
+- Support in December
+- Busy times work for every time off policy. Sick leave is never stopped.
+- How many can be away?
+- Close these days. No one in it can be away.
+- Only a few
+- Set how many can be away at once
+- Who and when
+- Who it’s for
+- Everyone
+- Some teams
+- Some departments
+- 28 Dec – 31 Dec
+- Every year
+- What happens
+- Time off it covers
+- Vacation
+- Parental
+- Unpaid
+- Other
+- Sick
+- Sick leave is never stopped
+- If someone asks anyway
+- Stop the request
+- They can’t ask for these days
+- Warn, let them ask
+- Whoever approves sees a warning and decides
+- Note for people
+- It’s our year-end close. Pick days before or after it.
+- Cancel
+- Add
+
+## TT-28d-BusyAddFew
+
+- Settings
+- Time off
+- Add a busy time
+- Policies
+- Busy times
+- When
+- Away at once
+- Name
+- 28 – 31 Dec
+- every year
+- Nobody
+- everyone
+- Year-end close
+- Stops requests
+- Always
+- all year
+- Up to 2 people
+- in each team
+- Enough people in every team
+- Warns
+- 1 – 31 Dec
+- Up to 20%
+- in Support
+- Support in December
+- Busy times work for every time off policy. Sick leave is never stopped.
+- How many can be away?
+- Close these days. No one in it can be away.
+- Only a few
+- Set how many can be away at once
+- Up to
+- 2
+- people
+- % of them
+- away at once
+- Who and when
+- Who it’s for
+- Everyone
+- Some teams
+- Some departments
+- Design
+- Support
+- Sales
+- Add a team
+- Counted in each team on its own
+- On some dates
+- What happens
+- Time off it covers
+- Vacation
+- Parental
+- Unpaid
+- Other
+- Sick
+- Sick leave is never stopped
+- If someone asks anyway
+- Stop the request
+- They can’t ask for these days
+- Warn, let them ask
+- Whoever approves sees a warning and decides
+- Note for people
+- e.g. We need enough people in every team.
+- Cancel
+- Add
+
+## TT-28i-BusyAddFewDates
+
+- Settings
+- Time off
+- Add a busy time
+- Policies
+- Busy times
+- When
+- Away at once
+- Name
+- 28 – 31 Dec
+- every year
+- Nobody
+- everyone
+- Year-end close
+- Stops requests
+- Always
+- all year
+- Up to 2 people
+- in each team
+- Enough people in every team
+- Warns
+- 1 – 31 Dec
+- Up to 20%
+- in Support
+- Support in December
+- Busy times work for every time off policy. Sick leave is never stopped.
+- How many can be away?
+- Close these days. No one in it can be away.
+- Only a few
+- Set how many can be away at once
+- Up to
+- 2
+- people
+- % of them
+- away at once
+- Who and when
+- Who it’s for
+- Everyone
+- Some teams
+- Some departments
+- Design
+- Support
+- Sales
+- Add a team
+- Counted in each team on its own
+- On some dates
+- 1 Dec – 31 Dec
+- Every year
+- What happens
+- Time off it covers
+- Vacation
+- Parental
+- Unpaid
+- Other
+- Sick
+- Sick leave is never stopped
+- If someone asks anyway
+- Stop the request
+- They can’t ask for these days
+- Warn, let them ask
+- Whoever approves sees a warning and decides
+- Note for people
+- e.g. December is busy for Support.
+- Cancel
+- Add
+
+## TT-35a-BusyEdit
+
+- Settings
+- Time off
+- Add a busy time
+- Policies
+- Busy times
+- When
+- Away at once
+- Name
+- 28 – 31 Dec
+- every year
+- Nobody
+- everyone
+- Year-end close
+- Stops requests
+- Always
+- all year
+- Up to 2 people
+- in each team
+- Enough people in every team
+- Warns
+- 1 – 31 Dec
+- Up to 20%
+- in Support
+- Support in December
+- Busy times work for every time off policy. Sick leave is never stopped.
+- Edit busy time
+- How many can be away?
+- Close these days. No one in it can be away.
+- Only a few
+- Set how many can be away at once
+- Who and when
+- Who it’s for
+- Everyone
+- Some teams
+- Some departments
+- 28 Dec – 31 Dec
+- Every year
+- What happens
+- Time off it covers
+- Vacation
+- Parental
+- Unpaid
+- Other
+- Sick
+- Sick leave is never stopped
+- If someone asks anyway
+- Stop the request
+- They can’t ask for these days
+- Warn, let them ask
+- Whoever approves sees a warning and decides
+- Note for people
+- It’s our year-end close. Pick days before or after it.
+- Cancel
+- Save
+
+## TT-35g-BusyAddErrors
+
+- Settings
+- Time off
+- Add a busy time
+- Policies
+- Busy times
+- When
+- Away at once
+- Name
+- 28 – 31 Dec
+- every year
+- Nobody
+- everyone
+- Year-end close
+- Stops requests
+- Always
+- all year
+- Up to 2 people
+- in each team
+- Enough people in every team
+- Warns
+- 1 – 31 Dec
+- Up to 20%
+- in Support
+- Support in December
+- Busy times work for every time off policy. Sick leave is never stopped.
+- e.g. Year-end close
+- Add a name
+- How many can be away?
+- Close these days. No one in it can be away.
+- Only a few
+- Set how many can be away at once
+- Who and when
+- Who it’s for
+- Everyone
+- Some teams
+- Some departments
+- Pick the days
+- Every year
+- What happens
+- Time off it covers
+- Vacation
+- Parental
+- Unpaid
+- Other
+- Sick
+- Sick leave is never stopped
+- If someone asks anyway
+- Stop the request
+- They can’t ask for these days
+- Warn, let them ask
+- Whoever approves sees a warning and decides
+- Note for people
+- e.g. It’s our year-end close. Pick days before or after it.
+- Cancel
+- Add
+
+## TT-38a-Air13BusyFew-Scaled
+
+- Settings
+- Time off
+- Add a busy time
+- Policies
+- Busy times
+- When
+- Away at once
+- Name
+- 28 – 31 Dec
+- every year
+- Nobody
+- everyone
+- Year-end close
+- Stops requests
+- Always
+- all year
+- Up to 2 people
+- in each team
+- Enough people in every team
+- Warns
+- 1 – 31 Dec
+- Up to 20%
+- in Support
+- Support in December
+- Busy times work for every time off policy. Sick leave is never stopped.
+- How many can be away?
+- Close these days. No one in it can be away.
+- Only a few
+- Set how many can be away at once
+- Up to
+- 2
+- people
+- % of them
+- away at once
+- Who and when
+- Who it’s for
+- Everyone
+- Some teams
+- Some departments
+- Design
+- Support
+- Sales
+- Add a team
+- Counted in each team on its own
+- On some dates
+- What happens
+- Time off it covers
+- Vacation
+- Parental
+- Unpaid
+- Other
+- Sick
+- Sick leave is never stopped
+- If someone asks anyway
+- Stop the request
+- They can’t ask for these days
+- Warn, let them ask
+- Whoever approves sees a warning and decides
+- Note for people
+- e.g. We need enough people in every team.
+- Cancel
+- Add
+
+## TT-38b-Air13BusyFewDates-Scaled
+
+- Settings
+- Time off
+- Add a busy time
+- Policies
+- Busy times
+- When
+- Away at once
+- Name
+- 28 – 31 Dec
+- every year
+- Nobody
+- everyone
+- Year-end close
+- Stops requests
+- Always
+- all year
+- Up to 2 people
+- in each team
+- Enough people in every team
+- Warns
+- 1 – 31 Dec
+- Up to 20%
+- in Support
+- Support in December
+- Busy times work for every time off policy. Sick leave is never stopped.
+- How many can be away?
+- Close these days. No one in it can be away.
+- Only a few
+- Set how many can be away at once
+- Up to
+- 2
+- people
+- % of them
+- away at once
+- Who and when
+- Who it’s for
+- Everyone
+- Some teams
+- Some departments
+- Design
+- Support
+- Sales
+- Add a team
+- Counted in each team on its own
+- On some dates
+- 1 Dec – 31 Dec
+- Every year
+- What happens
+- Time off it covers
+- Vacation
+- Parental
+- Unpaid
+- Other
+- Sick
+- Sick leave is never stopped
+- If someone asks anyway
+- Stop the request
+- They can’t ask for these days
+- Warn, let them ask
+- Whoever approves sees a warning and decides
+- Note for people
+- e.g. December is busy for Support.
+- Cancel
+- Add

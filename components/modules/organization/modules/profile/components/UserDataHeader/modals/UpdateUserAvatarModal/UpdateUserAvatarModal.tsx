@@ -256,7 +256,7 @@ export const UpdateUserAvatarModal: FC<UpdateUserAvatarModalProps> = ({
                 </span>
               </Button>
 
-              {/* No photo, nothing to remove: the card is not offered (NEVER-DISABLED). */}
+              {/* No photo, nothing to remove: the card is not offered. */}
               {hasCurrentAvatar && (
               <Button
                 type="button"
@@ -301,7 +301,7 @@ export const UpdateUserAvatarModal: FC<UpdateUserAvatarModalProps> = ({
                 disabled={isLoading} loading={isLoading} loadingLabel={tCommon("actions.saving")}
                 onClick={handleUploadConfirm}
               >
-                {tCommon("actions.saveChanges")}
+                {tCommon("actions.save")}
               </Button>
             </DialogFooter>
           </div>

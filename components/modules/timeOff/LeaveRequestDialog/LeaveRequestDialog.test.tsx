@@ -119,18 +119,39 @@ beforeEach(() => {
 const open = () => render(<LeaveRequestDialog requestId="r1" onClose={jest.fn()} />);
 
 describe("LeaveRequestDialog — the request in full", () => {
-  it("gives the requester's waiting request Cancel request and Edit dates, and a count without names", () => {
+  it("gives the requester's waiting request Cancel request and Edit dates, and says whom it waits for by name", () => {
     mockMe = "ruta";
-    mockContext = context({ chain: { mode: "SEQUENTIAL", ordered: true, total: 3, required: 3, approved: 1, approvedByNames: [] } });
+    mockContext = context({
+      chain: { mode: "SEQUENTIAL", ordered: true, total: 3, required: 3, approved: 1, approvedByNames: [] },
+      steps: [
+        step({ approvalOrder: 1, askedUserName: "Meryem Alaoui", signed: true, decidedByName: "Meryem Alaoui", state: "DONE" }),
+        step({ approvalOrder: 2, askedUserName: "Anna Smith", state: "NOW" }),
+        step({ approvalOrder: 3, askedUserName: "Peter Brown", state: "NOT_YET" }),
+      ],
+    });
     open();
-    expect(screen.getByText("Waiting for approval")).toBeInTheDocument();
-    expect(screen.getByText("1 of 3 approved")).toBeInTheDocument();
+    expect(screen.getByText("Waiting for Anna Smith")).toBeInTheDocument();
+    expect(screen.getByText("Step 2 of 3 · Meryem Alaoui approved · then Peter Brown")).toBeInTheDocument();
     expect(screen.getByText("−5 working days")).toBeInTheDocument();
     expect(screen.getByText("13")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Cancel request" }));
     expect(screen.getByTestId("cancel-confirm")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Edit dates" }));
     expect(screen.getByTestId("edit-dates")).toBeInTheDocument();
+  });
+
+  it("names everybody asked at once, with a count, when the steps go in any order", () => {
+    mockMe = "ruta";
+    mockContext = context({
+      chain: { mode: "ALL", ordered: false, total: 2, required: 2, approved: 0, approvedByNames: [] },
+      steps: [
+        step({ approvalOrder: 1, askedUserName: "Anna Smith", state: "NOW" }),
+        step({ approvalOrder: 2, askedUserName: "Tom Bell", reassignedToName: "Peter Brown", state: "NOW" }),
+      ],
+    });
+    open();
+    expect(screen.getByText("Waiting for Anna Smith, Peter Brown")).toBeInTheDocument();
+    expect(screen.getByText("0 of 2 approved")).toBeInTheDocument();
   });
 
   it("marks a request nobody answered by its first day Overdue for those who answer, not for its owner", () => {
@@ -317,6 +338,22 @@ describe("LeaveRequestDialog — the request in full", () => {
     expect(within(list).getByText("After you")).toBeInTheDocument();
     expect(within(list).getByText(/^Manager · Approved/)).toBeInTheDocument();
     expect(screen.queryByText("Waiting for approval")).not.toBeInTheDocument();
+  });
+
+  it("puts a step to every lead of the person's teams, the reader as You", () => {
+    mockContext = context({
+      awaitingYou: true,
+      chain: { mode: "SEQUENTIAL", ordered: true, total: 2, required: 2, approved: 0, approvedByNames: [] },
+      steps: [
+        step({ approvalOrder: 1, approverType: "TEAM_LEAD", askedUserId: "m", askedUserName: "Meryem Alaoui", approverJobTitle: "Designer",
+          alsoAsked: [{ userId: "me", name: "Lena Novak" }], state: "NOW" }),
+        step({ approvalOrder: 2, askedUserId: "t", askedUserName: "Tomas Petrauskas", state: "NOT_YET" }),
+      ],
+    });
+    open();
+    expect(screen.getByText("Meryem Alaoui")).toBeInTheDocument();
+    expect(screen.getByText("Team lead · Waiting")).toBeInTheDocument();
+    expect(screen.getByText("Team lead · Waiting for you")).toBeInTheDocument();
   });
 
   it("counts an any-N chain without an \"of\": \"1 approved\"", () => {

@@ -12,9 +12,9 @@ import {
 } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { TimeOffCertificateRequirementType } from "@/api/modules/timeOff/timeOffPolicyRequestRules/dto";
 import { TimeOffEligibilityReference } from "@/api/modules/timeOff/timeOffPolicyEligibility/dto";
-import { allowsHalfDays } from "@/components/modules/timeOff/lib/dayParts";
-import { useDisplayLocale } from "@/lib/date";
+import { useDisplayLanguage, useDisplayLocale } from "@/lib/date";
 import { TAG_COLOR_LABELS } from "@/lib/theme/tags";
+import { countryName } from "@/models/attribute/managedCatalogs";
 import { ownChangesOf } from "./PolicySteps";
 import { comesBitByBit, type PolicyWizardValues, type WizardStepId } from "./policyWizardTypes";
 
@@ -31,6 +31,7 @@ export function usePolicySentences(
   const t = useTranslations("timeOff.policySentences");
   const tCommon = useTranslations("common");
   const locale = useDisplayLocale();
+  const language = useDisplayLanguage();
   const { unit } = v;
   const num = (text: string) => Number(text) || 0;
   const amount = (text: string) => t("amount", { amount: num(text), unit });
@@ -41,7 +42,8 @@ export function usePolicySentences(
 
   const days: ReactNode[] = [];
   const d = chip("days");
-  if (v.unlimitedQuota) {
+  if (v.forHolidays) days.push(t.rich("days.holidays", d));
+  else if (v.unlimitedQuota) {
     days.push(t.rich("days.noLimit", { ...d, counting: v.countingMode }));
     if (v.headsUpAfterDays.trim()) days.push(t.rich("days.headsUp", { ...d, amount: num(v.headsUpAfterDays) }));
   } else {
@@ -68,7 +70,14 @@ export function usePolicySentences(
 
   const balance: ReactNode[] = [];
   const b = chip("balance");
-  if (!v.unlimitedQuota) {
+  if (v.forHolidays) {
+    const law = v.takeLaterTerm === "LAW" ? v.takeLaterLaw : null;
+    if (law) {
+      balance.push(t.rich("balance.holidayLaw", { ...b, count: law.months, country: countryName(law.countryCode, language) }));
+      if (law.others) balance.push(t("balance.holidayOthers"));
+    } else if (v.takeLaterTerm === "OWN") balance.push(t.rich("balance.holidayOwn", { ...b, count: num(v.takeLaterMonths) }));
+    else balance.push(t.rich("balance.holidayEndless", b));
+  } else if (!v.unlimitedQuota) {
     if (!once) {
       const expiry = v.carryoverExpiryType !== TimeOffPolicyCarryoverExpiryType.AfterPeriod
         ? null
@@ -96,20 +105,21 @@ export function usePolicySentences(
 
   const requests: ReactNode[] = [];
   const r = chip("requests");
-  const part = allowsHalfDays(v.reqMinRequestUnit) ? "HALF" : "WHOLE";
+  const part = v.reqMinRequestUnit;
   requests.push(
-    added("advance")
-      ? t.rich("requests.partAndAhead", { ...r, part, amount: num(v.reqDefaultNoticeDays) })
-      : added("past")
-        ? t.rich("requests.partAndBack", { ...r, part, amount: num(v.reqPastLimitDays) })
-        : t.rich("requests.part", { ...r, part }),
+    t.rich("requests.part", {
+      ...r,
+      part,
+      when: added("advance") && added("past") ? "BOTH" : added("advance") ? "AHEAD" : added("past") ? "BACK" : "ANY",
+      ahead: num(v.reqDefaultNoticeDays),
+      back: num(v.reqPastLimitDays),
+    }),
   );
   if (added("shortest") && added("longest")) {
     requests.push(t.rich("requests.between", { ...r, least: num(v.reqMinDurationPerRequest), most: amount(v.reqMaxDurationPerRequest) }));
   } else if (added("shortest")) requests.push(t.rich("requests.atLeast", { ...r, amount: amount(v.reqMinDurationPerRequest) }));
   else if (added("longest")) requests.push(t.rich("requests.atMost", { ...r, amount: amount(v.reqMaxDurationPerRequest) }));
   if (added("gap")) requests.push(t.rich("requests.gap", { ...r, amount: num(v.reqMinGapBetweenRequests) }));
-  if (added("yearMost")) requests.push(t.rich("requests.yearMost", { ...r, amount: amount(v.reqMaxRequestDaysPerYear) }));
   if (v.reqCertificateRequirementType === TimeOffCertificateRequirementType.Always) requests.push(t.rich("requests.note", r));
   if (v.reqCertificateRequirementType === TimeOffCertificateRequirementType.FromDuration) {
     requests.push(t.rich("requests.noteFrom", { ...r, unit, amount: num(v.reqCertificateRequiredFromDuration) }));
@@ -156,7 +166,7 @@ export function usePolicySentences(
       seen: v.hiddenFromEmployees ? t("name.away") : v.name,
     }),
   ];
-  return { name, days, balance, requests, changes, timeAtWork };
+  return { name, days, balance, requests, changes, timeAtWork: v.forHolidays ? [] : timeAtWork };
 }
 
 /** Sentences one after another, a space between. */

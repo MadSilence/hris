@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/desact/button";
 import { Checkbox } from "@/components/desact/checkbox";
+import { AutomationStatusBadge } from "@/components/modules/automations/shared";
 import { ChoiceMenu } from "@/components/desact/choice-menu";
 import { Icon } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
@@ -457,18 +458,17 @@ export const AutomationsListContainer: React.FC<{
 /** Status beside the kind chips: one status at a time, the chip naming it while it filters. */
 const StatusMenu: React.FC<{ value: StatusFilter; onChange: (status: StatusFilter) => void }> = ({ value, onChange }) => {
   const t = useTranslations("automationsList");
-  const tShared = useTranslations("automations");
-  const labelOf = (status: StatusFilter) => (status === "ALL" ? t("toolbar.anyStatus") : tShared(`status.${status}`));
+  const drawn = (status: StatusFilter) => (status === "ALL" ? t("toolbar.anyStatus") : <AutomationStatusBadge status={status} size="sm" />);
   return (
     <ChoiceMenu
       label={t("toolbar.status")}
-      options={STATUS_FILTERS.map((status) => ({ value: status, label: labelOf(status) }))}
+      options={STATUS_FILTERS.map((status) => ({ value: status, label: drawn(status) }))}
       value={value}
       onChange={onChange}
       className="w-auto min-w-48"
       trigger={
         <FilterChip withArrow selected={value !== "ALL"}>
-          {value === "ALL" ? t("toolbar.status") : labelOf(value)}
+          {value === "ALL" ? t("toolbar.status") : drawn(value)}
         </FilterChip>
       }
     />

@@ -137,7 +137,7 @@ export function LaunchDialog({ cycleId, open, onCloseAction, onLaunchedAction }:
         <FormError message={error} />
         <DialogFooter>
           <DialogCancel onClick={onCloseAction} disabled={busy}>{tCommon("actions.cancel")}</DialogCancel>
-          {/* With a blocker there is no Launch — the alert above says what stops it (NEVER-DISABLED); while the check
+          {/* With a blocker there is no Launch — the alert above says what stops it; while the check
               loads, it waits. */}
           {!(p && p.blockers.length > 0) && (
             <Button type="button" onClick={() => void launch()} disabled={busy || preview.isLoading}>

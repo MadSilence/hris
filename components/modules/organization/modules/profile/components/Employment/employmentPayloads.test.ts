@@ -134,9 +134,9 @@ describe("the handover", () => {
   it("counts requests by whose they are and leaves out what is empty", () => {
     const decisions = partialMock<LeaverDecisionsDTO>({
       requests: [
-        { requestId: "r1", requester: { id: "a", name: "A" }, startDate: "", endDate: "", status: "", fallbackRoleName: null },
-        { requestId: "r2", requester: { id: "a", name: "A" }, startDate: "", endDate: "", status: "", fallbackRoleName: null },
-        { requestId: "r3", requester: { id: "b", name: "B" }, startDate: "", endDate: "", status: "", fallbackRoleName: null },
+        { requestId: "r1", requester: { id: "a", name: "A" }, startDate: "", endDate: "", status: "", },
+        { requestId: "r2", requester: { id: "a", name: "A" }, startDate: "", endDate: "", status: "", },
+        { requestId: "r3", requester: { id: "b", name: "B" }, startDate: "", endDate: "", status: "", },
       ] as LeaverDecisionsDTO["requests"],
       tasks: [],
       policies: [],

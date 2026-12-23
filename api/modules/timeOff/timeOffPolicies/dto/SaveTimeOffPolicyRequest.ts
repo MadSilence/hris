@@ -22,8 +22,6 @@ export interface SaveTimeOffPolicyRequest {
   quotaChange?: TimeOffGrantChoice;
   /** A moved renewal date: what the short period before it gives. Absent is its share. */
   renewalChange?: TimeOffGrantChoice;
-  /** Filed requests to count again by the new settings; the others keep theirs. */
-  recountRequestIds?: string[];
   /** Waiting requests the new chain leaves complete, to approve with this save. */
   approveRequestIds?: string[];
   /** Saved now in place of the change planned for a later day; without it such a save is refused. */

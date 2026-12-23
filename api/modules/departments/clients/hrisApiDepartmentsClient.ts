@@ -5,8 +5,6 @@ import type {
   CreateDepartmentRequest,
   UpdateDepartmentRequest,
   MoveDepartmentRequest,
-  DeleteDepartmentRequest,
-  ArchiveDepartmentRequest,
   ActivateDepartmentRequest,
   DepartmentRestoreImpactDTO,
 } from "@/api/modules/departments/dto";
@@ -61,11 +59,8 @@ export class HrisApiDepartmentsClient {
     );
   }
 
-  public async archive(id: string, body?: ArchiveDepartmentRequest): Promise<UpdateResponse> {
-    return hrisApiClient.post<UpdateResponse>(
-      `${this.BASE_PATH}/${id}/archive`,
-      body as unknown as Record<string, unknown>,
-    );
+  public async archive(id: string): Promise<UpdateResponse> {
+    return hrisApiClient.post<UpdateResponse>(`${this.BASE_PATH}/${id}/archive`);
   }
 
   public async activate(id: string, body?: ActivateDepartmentRequest): Promise<UpdateResponse> {
@@ -83,11 +78,8 @@ export class HrisApiDepartmentsClient {
     return hrisApiClient.get<DepartmentRestoreImpactDTO>(`${this.BASE_PATH}/${id}/restore-impact`);
   }
 
-  public async delete(id: string, body: DeleteDepartmentRequest): Promise<void> {
-    return hrisApiClient.post<void>(
-      `${this.BASE_PATH}/${id}/delete`,
-      body as unknown as Record<string, unknown>
-    );
+  public async delete(id: string): Promise<void> {
+    return hrisApiClient.post<void>(`${this.BASE_PATH}/${id}/delete`);
   }
 
   public async exportTree(

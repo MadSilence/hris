@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import type { TimeOffAssignmentFirstPeriodDTO } from "@/api/modules/timeOff/timeOffPolicyAssignments/dto";
-import { AssignGrantField } from "./AssignGrantField";
+import { AssignGrantField, grantToSend } from "./AssignGrantField";
 
 let mockFirst: TimeOffAssignmentFirstPeriodDTO | null = null;
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffAssignmentImpact", () => ({
@@ -20,7 +20,7 @@ const first: TimeOffAssignmentFirstPeriodDTO = {
   ],
 };
 const field = (props: Partial<React.ComponentProps<typeof AssignGrantField>> = {}) =>
-  render(<AssignGrantField policyId="p" userIds={["u"]} effectiveFrom="2026-07-02" value={null} onChange={jest.fn()} {...props} />);
+  render(<AssignGrantField policyId="p" userIds={["u"]} effectiveFrom="2026-07-02" value={null} move={null} onChange={jest.fn()} {...props} />);
 
 describe("AssignGrantField", () => {
   it("says what each choice comes to, starting from the policy's own setting", () => {
@@ -33,6 +33,17 @@ describe("AssignGrantField", () => {
     expect(screen.getByRole("radio", { name: /Nothing/ })).toHaveAccessibleDescription(/^0 now, the whole amount on .*2027/);
     fireEvent.click(screen.getByRole("radio", { name: /The whole amount/ }));
     expect(onChange).toHaveBeenCalledWith("WHOLE_PERIOD");
+  });
+
+  it("starts from the share for people who are moved off another policy", () => {
+    mockFirst = { ...first, policyChoice: "WHOLE_PERIOD" };
+    const { rerender } = field({ move: "NEW_POLICY" });
+    expect(screen.getByRole("radio", { name: /The share/ })).toBeChecked();
+    rerender(<AssignGrantField policyId="p" userIds={["u"]} effectiveFrom="2026-07-02" value={null} move={null} onChange={jest.fn()} />);
+    expect(screen.getByRole("radio", { name: /The whole amount/ })).toBeChecked();
+    expect(grantToSend("WHOLE_PERIOD", "NEW_POLICY")).toBe("WHOLE_PERIOD");
+    expect(grantToSend(null, "OLD_POLICY")).toBe("PRORATED");
+    expect(grantToSend(null, null)).toBeNull();
   });
 
   it("gives a range when people would get different amounts", () => {

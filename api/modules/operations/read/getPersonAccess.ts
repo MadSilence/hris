@@ -19,7 +19,8 @@ export const getPersonAccess: Operation<Args> = {
     additionalProperties: false,
   },
   handler: async ({ personId }) => {
-    const roles = await hrisUserRolesService.getUserRoles(personId);
+    // An archived role stays with its person and gives nothing.
+    const roles = (await hrisUserRolesService.getUserRoles(personId)).filter((r) => !r.archived);
     const preview = await hrisApiRolesService.previewRoleAccess(roles.map((r) => r.id));
     return {
       roles: roles.map((r) => ({ id: r.id, name: r.name })),

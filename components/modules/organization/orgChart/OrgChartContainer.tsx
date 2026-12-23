@@ -109,7 +109,8 @@ import {
   unitPeopleHref,
   type ChartBy,
 } from "@/components/modules/organization/orgChart/utils/chartView";
-import { foldedAway, waysToTeam } from "@/components/modules/organization/orgChart/utils/teamOnChart";
+import { waysToTeam } from "@/components/modules/organization/orgChart/utils/teamOnChart";
+import { wheelZoomFactor } from "@/components/modules/organization/orgChart/utils/wheelZoom";
 import { openingView } from "@/components/modules/organization/orgChart/utils/openingView";
 import {
   PersonCard,
@@ -305,21 +306,15 @@ export default function OrgChartContainer() {
   const teamId = searchParams.get(CHART_TEAM_PARAM);
   const team = (chartBy === "people" && teams.find((one) => one.id === teamId)) || null;
   const lit = useMemo(() => (team ? new Set(team.people) : null), [team]);
-  const teamLine = useMemo(() => {
-    if (!lit) return null;
-    const people = (ids: Iterable<string>) =>
-      [...ids]
+  const teamMembers = useMemo(
+    () =>
+      lit &&
+      [...lit]
         .map((id) => forest.byId.get(id))
         .filter((u): u is OrgChartUser => Boolean(u))
-        .sort((a, b) => personName(a).localeCompare(personName(b)));
-    return {
-      members: people(lit),
-      folded: [...foldedAway(trees, lit, collapsed)].flatMap(([id, ids]) => {
-        const under = forest.byId.get(id);
-        return under ? [{ under, people: people(ids) }] : [];
-      }),
-    };
-  }, [lit, forest, trees, collapsed]);
+        .sort((a, b) => personName(a).localeCompare(personName(b))),
+    [lit, forest],
+  );
 
   const pickedId = picked?.id ?? null;
   const size = useCallback(
@@ -565,20 +560,32 @@ export default function OrgChartContainer() {
   // The wheel must be able to refuse the page's own scroll, which React's passive listener cannot.
   useEffect(() => {
     if (!canvasEl) return;
+    let controlHeld = false;
+    const onControl = (e: KeyboardEvent) => {
+      if (e.key === "Control") controlHeld = e.type === "keydown";
+    };
+    const letGo = () => {
+      controlHeld = false;
+    };
     const onWheel = (e: WheelEvent) => {
       if ((e.target as HTMLElement).closest("[data-canvas-scroll]")) return;
       e.preventDefault();
       const v = viewRef.current;
       const r = canvasEl.getBoundingClientRect();
-      if (e.ctrlKey || e.metaKey)
-        v.zoomTo(v.view.k * Math.exp(-e.deltaY * 0.0025), {
-          x: e.clientX - r.left,
-          y: e.clientY - r.top,
-        });
+      const factor = wheelZoomFactor(e, controlHeld);
+      if (factor !== null) v.zoomBy(factor, { x: e.clientX - r.left, y: e.clientY - r.top });
       else v.panBy(-e.deltaX, -e.deltaY);
     };
     canvasEl.addEventListener("wheel", onWheel, { passive: false });
-    return () => canvasEl.removeEventListener("wheel", onWheel);
+    window.addEventListener("keydown", onControl);
+    window.addEventListener("keyup", onControl);
+    window.addEventListener("blur", letGo);
+    return () => {
+      canvasEl.removeEventListener("wheel", onWheel);
+      window.removeEventListener("keydown", onControl);
+      window.removeEventListener("keyup", onControl);
+      window.removeEventListener("blur", letGo);
+    };
   }, [canvasEl]);
 
   const press = useRef<{
@@ -1179,11 +1186,10 @@ export default function OrgChartContainer() {
               />
             ) : null}
 
-            {team && teamLine ? (
+            {team && teamMembers ? (
               <TeamLine
                 team={team}
-                members={teamLine.members}
-                folded={teamLine.folded}
+                members={teamMembers}
                 className="absolute bottom-6 left-1/2 z-10 -translate-x-1/2"
               />
             ) : null}

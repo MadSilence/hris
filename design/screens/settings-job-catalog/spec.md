@@ -86,5 +86,5 @@ The sidebar in these frames is a stand-in: build with the product's real sidebar
 ## Built
 Not laid over the frames yet. Differences from the frames:
 - A position's code and description have no place on the screens; they stay in the export. Duplicating a family is gone.
-- Archive, Delete, rename and the archived list are kept though not drawn (Q-114).
+- Archive, Delete, rename and the archived list are drawn in `settings-archive-delete`.
 - The role page has a *No level* row while somebody holds the role without one.

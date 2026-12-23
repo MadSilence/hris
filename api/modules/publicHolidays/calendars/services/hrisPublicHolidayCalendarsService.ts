@@ -17,6 +17,7 @@ export class HrisPublicHolidayCalendarsService {
   public update = (id: string, body: UpdateHolidayCalendarRequest) => client.update(id, body);
   public removal = (id: string) => client.removal(id);
   public holders = (id: string) => client.holders(id);
+  public ofOffice = (officeId: string) => client.ofOffice(officeId);
   public way = () => client.way();
   public previewWay = (body: SaveHolidayWay) => client.previewWay(body);
   public saveWay = (body: SaveHolidayWay) => client.saveWay(body);

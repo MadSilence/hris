@@ -1,28 +1,26 @@
+/** When something was archived and by whom; the name is absent when the person was erased. */
+export interface ArchivedStamp {
+  archivedAt?: string | null;
+  archivedByName?: string | null;
+}
+
 /**
- * A dated change an archive cancels. `START` and `END` are a dated assignment and its dated end; `EMPLOYMENT` is a
- * planned employment that moves the person here, of which only the move is canceled.
+ * A dated change an archive cancels. `START` is a dated assignment; `EMPLOYMENT` is a planned employment that moves the
+ * person here, of which only the move is canceled.
  */
 export interface PlannedMove {
   userId: string;
   personName: string;
   date: string;
-  kind: "START" | "END" | "EMPLOYMENT";
+  kind: "START" | "EMPLOYMENT";
 }
 
 /** What an archive takes besides the object itself. */
-export interface ArchiveEffects {
+export interface ArchiveConsequences {
+  name: string;
   /** Live flows it pauses, by name. */
   automations: string[];
   planned: PlannedMove[];
-}
-
-export interface ArchiveConsequences extends ArchiveEffects {
-  name: string;
-}
-
-export interface UnitArchiveConsequences extends ArchiveConsequences {
-  /** The unit and everything below it; null when nothing is. */
-  branch: ArchiveEffects | null;
 }
 
 /** A paused flow that acts on what is being restored: it stays paused, and this is what turning it on would do. */

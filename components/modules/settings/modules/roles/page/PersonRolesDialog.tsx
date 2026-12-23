@@ -54,7 +54,7 @@ export const PersonRolesDialog: React.FC<{ person: RolesPerson; onClose: () => v
   };
   const mayFlip = (role: Role) => (held.includes(role.id) ? rights.mayTake(role) || (role.archived && rights.mayGivePeople) : rights.mayGive(role));
   const why = (role: Role) =>
-    role.isDefault ? t("everyone") : role.isManager ? t("byReports") : mayFlip(role) ? undefined : t(held.includes(role.id) ? "cannotTake" : "tooHigh");
+    role.isDefault ? t("everyone") : role.isManager ? t("byReports") : role.isTeamLead ? t("byTeams") : mayFlip(role) ? undefined : t(held.includes(role.id) ? "cannotTake" : "tooHigh");
 
   return (
     <>

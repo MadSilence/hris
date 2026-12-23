@@ -269,9 +269,11 @@ export type WorkSchedule = {
   fridayHours: number;
   saturdayHours: number;
   sundayHours: number;
+  /** Not started yet by the company's today: it can still be changed or canceled. */
+  upcoming: boolean;
 };
 
-export type WorkScheduleWriteRequest = Omit<WorkSchedule, "id" | "userId">;
+export type WorkScheduleWriteRequest = Omit<WorkSchedule, "id" | "userId" | "upcoming">;
 
 /** `labelKey` is a `common` catalogue key (`t(field.labelKey)` with `useTranslations("common")`). */
 export const WEEKDAY_FIELDS = [

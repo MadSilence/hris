@@ -83,6 +83,6 @@ The sidebar in these frames is a stand-in: build with the product's real sidebar
 
 ## Built
 Not laid over the frames yet. Differences from the frames:
-- Archive, Delete, Export and the archived list are kept though not drawn (Q-114).
+- Archive, Delete, Export and the archived list are drawn in `settings-archive-delete`.
 - Nobody is taken out of a department from its page: a person is moved to another one.
 - *Add people* no longer offers rules and dates; a rule is made in Agents & flows.

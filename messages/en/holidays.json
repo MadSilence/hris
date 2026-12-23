@@ -32,7 +32,7 @@
     "addAll": "Add all {count}",
     "addOne": "Add {name}",
     "companyCountry": "Your company’s country",
-    "startWithCountry": "No calendars yet, so nobody has public holidays. Start with your company’s country."
+    "startWithCountry": "No calendars yet, so nobody has public holidays."
   },
   "add": {
     "title": "Add calendars",
@@ -116,7 +116,7 @@
       },
       "BY_COUNTRY": {
         "title": "By country",
-        "text": "Everyone gets the calendar of the country they live in."
+        "text": "Everyone gets the calendar of the country they live in. Some countries, like Germany, also need a region."
       },
       "MIX": {
         "title": "Custom mix",
@@ -173,6 +173,8 @@
   },
   "ask": {
     "title": "{n, plural, one {Ask # person for their home address?} other {Ask # people for their home address?}}",
+    "nobodyTitle": "Nobody can be asked",
+    "left": "{n, plural, one {# person is not asked: their role does not let them edit their address.} other {# people are not asked: their roles do not let them edit their address.}}",
     "text": "Each gets a task in noddo and an email. The calendar changes as soon as the address is there.",
     "confirm": "{n, plural, one {Ask # person} other {Ask # people}}",
     "asked": "{n, plural, one {Asked # person for their home address} other {Asked # people for their home address}}"
@@ -232,7 +234,7 @@
       "empty": "No holidays yet. Click a day in the calendar or press Add holidays.",
       "emptyYear": "No holidays in {year} yet.",
       "copyFrom": "Copy from {year}",
-      "ended": "{year} has ended, so its holidays can’t be changed.",
+      "ended": "{year} has ended, so its days off can’t be changed.",
       "notAnnounced": "The holidays of {year} are not announced yet. noddo adds them as soon as they are.",
       "none": "There are no holidays of {year} here."
     },
@@ -354,20 +356,15 @@
     },
     "ruleOnly": "Only for a holiday on a {weekday}",
     "daysOffHint": "Days off are the days your company does not work.",
+    "inLieuHint": "Each such holiday adds 1 day to their Days in lieu balance.",
+    "inLieuAsk": "They ask for it like any other time off.",
     "recountHint": "Time off from today on is counted again after a change.",
     "lawHint": "This follows the law of {country}, so it can’t be changed here.",
     "copyHint": "To change the holidays, make a copy to edit.",
     "app": "In a calendar app",
     "link": "Link to subscribe",
     "linkHint": "Paste it into Google Calendar, Outlook or Apple Calendar to see these holidays there.",
-    "getLink": "Get the link",
     "copy": "Copy",
-    "linkOnce": "Copy it now: for security, the link is shown only once.",
-    "linkExists": "You made a link to this calendar on {date}. For security it cannot be shown again.",
-    "linkExistsUndated": "You already have a link to this calendar. For security it cannot be shown again.",
-    "newLink": "Create a new link",
-    "newLinkTitle": "Create a new link?",
-    "newLinkText": "The old link stops working, and calendars that use it stop updating.",
     "copied": "Link copied",
     "copyFailed": "Could not copy. Select the link and copy it by hand.",
     "file": "In a file",

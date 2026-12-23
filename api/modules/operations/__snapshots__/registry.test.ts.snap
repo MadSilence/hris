@@ -396,7 +396,6 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
             "NOTIFICATION.DOCUMENTS",
             "NOTIFICATION.ORG_CHANGES",
             "NOTIFICATION.POLICIES",
-            "NOTIFICATION.SYSTEM",
             "ORG.DEPARTMENT",
             "ORG.LEGAL_ENTITY",
             "ORG.OFFICE",
@@ -443,7 +442,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "who_may_access",
   },
   {
-    "description": "Explains why a person may or may not see or do one thing — an area (area) or a people field (field): which of their roles grant it and over whom, or that none does and which roles would. Over whom is a relation (their own record, their reports, their department): to say whether it reaches one colleague, read both people with get_person. Say a level the way Roles and access shows it: VIEW is Sees; EDIT is Changes (Writes for notes, news and the handbook, Requests for time off, Logs time for attendance, Starts for processes, Runs for reviews, Sends for forms, Creates for reports); MANAGE is Manages. Of documents, notes, forms, reviews, processes, reports, news and handbook pages, EDIT changes only what the person made themselves and MANAGE anybody's.",
+    "description": "Explains why a person may or may not see or do one thing — an area (area) or a people field (field). Leave personId out for the person asking, who gets a short answer about themselves. About somebody else only a System Owner or an Admin is answered: which of their roles grant it and over whom, or that none does and which roles would. Over whom is a relation (their own record, their reports, their department): to say whether it reaches one colleague, read both people with get_person. Say a level the way Roles and access shows it: VIEW is Sees; EDIT is Changes (Writes for notes, news and the handbook, Requests for time off, Logs time for attendance, Starts for processes, Runs for reviews, Sends for forms, Creates for reports); MANAGE is Manages. Of documents, notes, forms, reviews, processes, reports, news and handbook pages, EDIT changes only what the person made themselves and MANAGE anybody's.",
     "doors": [
       "panel",
       "mcp",
@@ -477,7 +476,6 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
             "NOTIFICATION.DOCUMENTS",
             "NOTIFICATION.ORG_CHANGES",
             "NOTIFICATION.POLICIES",
-            "NOTIFICATION.SYSTEM",
             "ORG.DEPARTMENT",
             "ORG.LEGAL_ENTITY",
             "ORG.OFFICE",
@@ -522,13 +520,32 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
           "type": "string",
         },
       },
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "explain_person_access",
+  },
+  {
+    "description": "Finds what depends on one person: time off requests waiting for their decision, their open tasks, the time off policies naming them as approver, the onboardings and offboardings they run, and how many people report to them. Use it before somebody leaves, changes job or is deleted. To give it to somebody else, use propose_hand_over; direct reports get a new manager with propose_profile_update.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "personId": {
+          "format": "uuid",
+          "type": "string",
+        },
+      },
       "required": [
         "personId",
       ],
       "type": "object",
     },
     "kind": "read",
-    "name": "explain_person_access",
+    "name": "get_person_duties",
   },
   {
     "description": "Lists the changes already scheduled for a person, each with the day it takes effect.",
@@ -1729,6 +1746,48 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     },
     "kind": "propose",
     "name": "propose_role_change",
+  },
+  {
+    "description": "Proposes giving what depends on one person to another — time off requests waiting for them, open tasks, approval steps in time off policies, onboardings and offboardings they run — and shows it as a card. Nothing changes until the person presses Apply; the first person goes on working. Read get_person_duties first. Leave what out for all of it. personIds from search_people.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "personId": {
+          "description": "Whose work it is now.",
+          "format": "uuid",
+          "type": "string",
+        },
+        "toPersonId": {
+          "description": "Who takes it.",
+          "format": "uuid",
+          "type": "string",
+        },
+        "what": {
+          "items": {
+            "enum": [
+              "REQUESTS",
+              "TASKS",
+              "POLICIES",
+              "PROCESSES",
+            ],
+            "type": "string",
+          },
+          "maxItems": 4,
+          "type": "array",
+        },
+      },
+      "required": [
+        "personId",
+        "toPersonId",
+      ],
+      "type": "object",
+    },
+    "kind": "propose",
+    "name": "propose_hand_over",
   },
   {
     "description": "Proposes logging a span of the reader's own worked time on one day, and shows it as a card with what that day already holds. Nothing is logged until the person presses Apply. personId is the reader's own id.",

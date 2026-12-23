@@ -7,7 +7,8 @@ import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { Skeleton } from "@/components/desact/skeleton";
-import { PlusSignIcon } from "@hugeicons/core-free-icons";
+import { Delete02Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
+import { RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { showError } from "@/lib/errors/errorToast";
 import { cn } from "@/lib/cn";
@@ -15,7 +16,7 @@ import { useCanAccess } from "@/components/auth";
 import type { HandbookSection } from "@/models/hub";
 import { createHubSectionAction } from "../actions";
 import { unwrapHub, useHandbook, useInvalidateHub } from "../hooks";
-import { nextFreeColor } from "../manage/pages";
+import { DeleteSectionDialog, nextFreeColor } from "../manage/pages";
 import {
   HUB_COLORS,
   HubSearchBox,
@@ -29,6 +30,7 @@ import {
   TruncatedTitle,
   useCompanyName,
 } from "../shared";
+import { RemovedItems } from "./RemovedItems";
 import { useNewPage } from "./useNewPage";
 import BackLink from "@/components/layout/BackLink";
 
@@ -43,7 +45,8 @@ const SectionCardView: React.FC<{
   section: HandbookSection;
   manage: boolean;
   onNewPage: (sectionId: string) => void;
-}> = ({ section, manage, onNewPage }) => {
+  onDelete: (section: HandbookSection) => void;
+}> = ({ section, manage, onNewPage, onDelete }) => {
   const t = useTranslations("hub");
   const [open, setOpen] = React.useState(false);
   const pages = orderSectionPages(section.pages);
@@ -54,7 +57,20 @@ const SectionCardView: React.FC<{
       id={`section-${section.id}`}
       className="flex scroll-mt-6 flex-col gap-1 rounded-panel bg-subtle p-4"
     >
-      <SectionHead icon={hubIcon(section.icon)} color={section.color} dot={waits}>
+      <SectionHead
+        icon={hubIcon(section.icon)}
+        color={section.color}
+        dot={waits}
+        menu={
+          section.canChange && (
+            <RowActionsMenu label={t("manage.pageMenu", { title: section.name })}>
+              <RowActionDestructive icon={<Icon icon={Delete02Icon} size="sm" />} onClick={() => onDelete(section)}>
+                {t("manage.menu.deleteSection")}
+              </RowActionDestructive>
+            </RowActionsMenu>
+          )
+        }
+      >
         <h2 className="line-clamp-2 text-card-title text-primary">{section.name}</h2>
         <span className="text-hint text-tertiary">
           {pages.length === 0 && manage
@@ -114,11 +130,13 @@ const SectionHead: React.FC<{
   icon: Parameters<typeof IconTile>[0]["icon"];
   color: string | null;
   dot?: boolean;
+  menu?: React.ReactNode;
   children: React.ReactNode;
-}> = ({ icon, color, dot, children }) => (
+}> = ({ icon, color, dot, menu, children }) => (
   <div className="flex items-center gap-3 border-b border-divider pb-3">
     <IconTile icon={icon} color={color} size={36} dot={dot} />
     <div className="flex min-w-0 flex-1 flex-col gap-0.5">{children}</div>
+    {menu}
   </div>
 );
 
@@ -236,7 +254,10 @@ export const HandbookContainer: React.FC = () => {
   const company = useCompanyName();
   const handbook = useHandbook();
   const canEdit = useCanAccess("HUB.HANDBOOK", "EDIT");
+  const canPost = useCanAccess("HUB.NEWS", "EDIT");
+  const invalidate = useInvalidateHub();
   const [making, setMaking] = React.useState(false);
+  const [deleting, setDeleting] = React.useState<HandbookSection | null>(null);
   const newPage = useNewPage(() => setMaking(true));
   const data = handbook.data;
 
@@ -289,14 +310,18 @@ export const HandbookContainer: React.FC = () => {
           </div>
         )}
       </div>
-      {!empty && (
-        <HubSearchBox
-          compact
-          className="mt-6 max-w-[400px]"
-          placeholder={t("search.handbookPlaceholder")}
-          pagesOnly
-        />
-      )}
+      {/* An empty handbook keeps the links: what emptied it may be what is in the trash. */}
+      <div className="mt-6 flex items-center gap-4 empty:hidden">
+        {!empty && (
+          <HubSearchBox
+            compact
+            className="max-w-[400px] flex-1"
+            placeholder={t("search.handbookPlaceholder")}
+            pagesOnly
+          />
+        )}
+        <RemovedItems enabled={canEdit || canPost} />
+      </div>
       <div className={cn("flex flex-1 flex-col", empty ? "mt-10" : "mt-6")}>
         {handbook.isLoading ? (
           <LoadingBlock
@@ -343,6 +368,7 @@ export const HandbookContainer: React.FC = () => {
                 section={section}
                 manage={canEdit}
                 onNewPage={(sectionId) => void newPage.create(sectionId)}
+                onDelete={setDeleting}
               />
             ))}
             {canEdit && (
@@ -357,6 +383,17 @@ export const HandbookContainer: React.FC = () => {
           </div>
         )}
       </div>
+      {deleting && data && (
+        <DeleteSectionDialog
+          section={deleting}
+          others={data.sections.filter((s) => s.id !== deleting.id)}
+          onClose={() => setDeleting(null)}
+          onDone={() => {
+            setDeleting(null);
+            void invalidate();
+          }}
+        />
+      )}
     </HubPage>
   );
 };

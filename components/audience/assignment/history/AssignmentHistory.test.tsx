@@ -28,13 +28,13 @@ describe("AssignmentHistoryList", () => {
       isLoading: false,
       error: null,
     });
-    render(<AssignmentHistoryList assignableType="PUBLIC_HOLIDAY_CALENDAR" assignableId="cal-de" />);
+    render(<AssignmentHistoryList assignableType="TEAM" assignableId="team-de" />);
 
     const rows = screen.getAllByRole("listitem");
     expect(rows[0]).toHaveTextContent("Bob Meyer · Removed by hand · Ada Admin");
     expect(rows[1]).toHaveTextContent("Bob Meyer · Assigned by rule Berlin office");
     expect(screen.getByRole("link", { name: "Berlin office" })).toHaveAttribute("href", "/automations/r1");
-    expect(useAssignmentHistory).toHaveBeenCalledWith("PUBLIC_HOLIDAY_CALENDAR", "cal-de");
+    expect(useAssignmentHistory).toHaveBeenCalledWith("TEAM", "team-de");
   });
 
   it("has an empty state of its own", () => {

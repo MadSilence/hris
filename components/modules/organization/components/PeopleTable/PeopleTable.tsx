@@ -26,7 +26,7 @@ import {
 
 /**
  * Whether people can be picked here. Picking leads only to editing many at once, so a reader who may edit nobody sees
- * the plain list; the checkbox's track stays so the columns line up the same either way.
+ * the plain list: Name is then the first cell of every row, with no empty place before it.
  */
 export const PeopleSelectableContext = React.createContext(true);
 
@@ -117,8 +117,8 @@ export const PeopleGrid: React.FC<{
 
   const metaById = useMemo(() => new Map((fieldsMeta ?? []).map((f) => [f.id, f])), [fieldsMeta]);
   const ids = visibleColumns.map((c) => c.id);
-  const widths = useMeasuredColumns(ownRef, [{ id: "", fixed: CHECK_TRACK.css }, ...ids.map((id) => ({ id }))], measureKey, children);
-  const template = gridTemplate(ids, loading ? undefined : widths);
+  const widths = useMeasuredColumns(ownRef, [...(selectable ? [{ id: "", fixed: CHECK_TRACK.css }] : []), ...ids.map((id) => ({ id }))], measureKey, children);
+  const template = gridTemplate(ids, selectable, loading ? undefined : widths);
   // Name and the checkbox are held only while Name is the first column, which is where it belongs.
   const nameFirst = ids[0] === NAME_COLUMN;
 
@@ -136,19 +136,19 @@ export const PeopleGrid: React.FC<{
     >
       <div
         className="flex min-h-full flex-col"
-        style={{ minWidth: `calc(${gridMinWidth(ids, loading ? undefined : widths)}px + 2 * var(--edge))` }}
+        style={{ minWidth: `calc(${gridMinWidth(ids, selectable, loading ? undefined : widths)}px + 2 * var(--edge))` }}
       >
         <div role="row" data-grid-row="head" style={{ gridTemplateColumns: COLUMNS }}>
-          <span role="columnheader" className="flex items-center justify-center" data-sticky={nameFirst ? "check" : undefined}>
-            {selectable && (
+          {selectable && (
+            <span role="columnheader" className="flex items-center justify-center" data-sticky={nameFirst ? "check" : undefined}>
               <Checkbox
                 checked={headerChecked}
                 onCheckedChange={(checked) => onToggleAll?.(checked === true)}
                 aria-label={t("table.selectAll")}
                 disabled={headerDisabled}
               />
-            )}
-          </span>
+            </span>
+          )}
           {visibleColumns.map((column) => {
             const sortKey = sortKeyForColumn(column.id, metaById.get(column.id));
             const active = !!sort && !!sortKey && sort.fieldId === sortKey;
@@ -221,15 +221,15 @@ export const PeopleRow = React.forwardRef<
         router.push(profileHref(row.id));
       }}
     >
-      <span role="cell" className="flex items-center justify-center" data-sticky={nameFirst ? "check" : undefined}>
-        {selectable && (
+      {selectable && (
+        <span role="cell" className="flex items-center justify-center" data-sticky={nameFirst ? "check" : undefined}>
           <Checkbox
             checked={checked}
             onCheckedChange={(v) => onToggle?.(row.id, v === true)}
             aria-label={t("table.selectRow")}
           />
-        )}
-      </span>
+        </span>
+      )}
       {visibleColumns.map((column) => (
         <span
           key={column.id}
@@ -255,9 +255,11 @@ export const PeopleSkeletonRow: React.FC<{ visibleColumns: PeopleColumn[]; index
   const selectable = React.useContext(PeopleSelectableContext);
   return (
     <div data-grid-row="body" aria-hidden style={{ gridTemplateColumns: COLUMNS }}>
-      <span className="flex items-center justify-center">
-        {selectable && <span className="block size-4 rounded-glyph border-[1.5px] border-strong bg-card" />}
-      </span>
+      {selectable && (
+        <span className="flex items-center justify-center">
+          <span className="block size-4 rounded-glyph border-[1.5px] border-strong bg-card" />
+        </span>
+      )}
       {ids.map((id, col) => (
         <span key={id} className="flex items-center gap-2.5 px-3">
           {id === NAME_COLUMN || id === "sys:manager" ? (

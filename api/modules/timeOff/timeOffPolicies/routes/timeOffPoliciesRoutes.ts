@@ -23,11 +23,6 @@ export class TimeOffPoliciesRoutes {
     });
   }
 
-  public async editImpact(_req: Request, id: string) {
-    const data = await hrisTimeOffPoliciesService.editImpact(id);
-    return Response.json(data);
-  }
-
   public async history(_req: Request, id: string) {
     return Response.json(await hrisTimeOffPoliciesService.history(id));
   }

@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { CurrencyCode, CurrencyMenu } from "./CurrencyMenu";
+import { CurrencyMenu } from "./CurrencyMenu";
 
 /**
  * An amount and its currency in one field: the code with its chevron on the left — the currency
@@ -28,7 +28,7 @@ export function MoneyInput({
   currencyLabel: string;
 }) {
   const [open, setOpen] = useState(false);
-  const field = (trigger: ReactNode) => (
+  const field = (inside: ReactNode, searching = false) => (
     <div
       className={cn(
         "flex h-9 w-full items-center gap-2.5 rounded-control border border-strong bg-card px-3 text-body",
@@ -37,16 +37,18 @@ export function MoneyInput({
         invalid && "border-danger hover:border-danger",
       )}
     >
-      {trigger}
-      <input
-        id={id}
-        inputMode="decimal"
-        autoComplete="off"
-        value={amount}
-        aria-invalid={invalid || undefined}
-        onChange={(e) => onAmountChange(e.currentTarget.value)}
-        className="h-full min-w-0 flex-1 bg-transparent text-primary tabular-nums outline-none"
-      />
+      {inside}
+      {searching ? null : (
+        <input
+          id={id}
+          inputMode="decimal"
+          autoComplete="off"
+          value={amount}
+          aria-invalid={invalid || undefined}
+          onChange={(e) => onAmountChange(e.currentTarget.value)}
+          className="h-full min-w-0 flex-1 bg-transparent text-primary tabular-nums outline-none"
+        />
+      )}
     </div>
   );
   if (!onCurrencyChange) {
@@ -62,11 +64,7 @@ export function MoneyInput({
       onChange={onCurrencyChange}
       open={open}
       onOpenChange={setOpen}
-      trigger={
-        <button type="button" aria-label={currencyLabel} className="flex h-full items-center outline-none focus-visible:underline">
-          <CurrencyCode code={currency} />
-        </button>
-      }
+      triggerLabel={currencyLabel}
       renderField={field}
     />
   );

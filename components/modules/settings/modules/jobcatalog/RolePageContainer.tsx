@@ -10,6 +10,7 @@ import { Input } from "@/components/desact/input";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import { usePlaceDraft } from "@/components/modules/settings/modules/places";
+import { ArchivedPill } from "@/components/modules/settings/shared/ArchivedItems";
 import {
   SettingsField,
   SettingsLoadError,
@@ -22,7 +23,6 @@ import {
 } from "@/components/modules/settings/shared/SettingsSheet";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
-import { StatusBadge } from "@/components/ui/StatusBadge";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { canAccess } from "@/models/access";
 import type { JobFamily, JobLevel, JobRole } from "@/models/job";
@@ -128,7 +128,7 @@ const RolePage: React.FC<{
       <SettingsPage
         title={role.name}
         steps={steps}
-        mark={role.archived && <StatusBadge status="archived" />}
+        under={role.archived && <ArchivedPill item={role} />}
         action={
           <>
             <RoleActions role={role} />

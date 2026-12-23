@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { ArrowDown01Icon, Delete02Icon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, Delete02Icon, ViewIcon, ViewOffIcon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/desact/button";
 import { FieldError } from "@/components/desact/field-error";
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
@@ -66,18 +67,20 @@ export const SectionHeading: React.FC<{
   /** Enter in the name. */
   onDone: () => void;
   onDelete?: () => void;
-}> = ({ id, section, editing, canEdit, problem, onEdit, onChange, onDone, onDelete }) => {
+  /** Only for a section that can be hidden. */
+  onHide?: (hidden: boolean) => void;
+}> = ({ id, section, editing, canEdit, problem, onEdit, onChange, onDone, onDelete, onHide }) => {
   const t = useTranslations("settings.profileFields");
   const tCommon = useTranslations("common");
   const switchId = React.useId();
   if (!editing) {
     const title = <span className="min-w-0 truncate" title={section.name}>{section.name || t("newSection")}</span>;
     return (
-      <div className="flex min-w-0 flex-col gap-2">
-        <div className="flex h-10 min-w-0 items-center gap-3">
+      <div className={cn("flex min-w-0 flex-col gap-2", section.hidden && "justify-between")}>
+        <div className={cn("flex h-10 min-w-0 items-center gap-3", section.hidden && "opacity-50")}>
           <span className={CIRCLE}><Icon icon={sectionIcon(section.icon, section.systemKey)} size="md" /></span>
           <h2 id={id} className="flex min-w-0 items-center gap-1.5 text-section-title text-primary">
-            {canEdit && !isFixedSection(section) ? (
+            {canEdit && !isFixedSection(section) && !section.hidden ? (
               <button
                 type="button"
                 onClick={onEdit}
@@ -91,6 +94,14 @@ export const SectionHeading: React.FC<{
           </h2>
         </div>
         {problem && <FieldError className="mt-0 pl-[52px]">{t(`problems.${problem}`)}</FieldError>}
+        {section.hidden && (canEdit && onHide ? (
+          <div>
+            <Button type="button" variant="secondary" size="sm" aria-pressed onClick={() => onHide(false)} className="border-accent-ring bg-accent-subtle text-accent-text">
+              <Icon icon={ViewOffIcon} size="sm" />
+              {t("hidden")}
+            </Button>
+          </div>
+        ) : <span className="text-label font-normal text-tertiary">{t("hidden")}</span>)}
       </div>
     );
   }
@@ -132,6 +143,15 @@ export const SectionHeading: React.FC<{
           )}
         </div>
       </div>
+      {onHide && (
+        <div className="flex flex-col items-start gap-3">
+          <Button type="button" variant="secondary" size="sm" onClick={() => onHide(true)}>
+            <Icon icon={ViewIcon} size="sm" />
+            {t("hideSection")}
+          </Button>
+          <p className="text-hint text-tertiary">{t("hideSectionHint")}</p>
+        </div>
+      )}
       {onDelete && <div><FootAction icon={Delete02Icon} label={tCommon("actions.delete")} onClick={onDelete} /></div>}
     </div>
   );

@@ -1,86 +1,67 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import type { SectionDeleteImpact, TreeSection } from "@/models/hub";
-import { partialMock } from "@/test/types";
+import type { SectionDeleteImpact } from "@/models/hub";
 import { deleteHubSectionAction } from "../../actions";
-import { DeleteSectionDialog } from "./PagesContainer";
+import { DeleteSectionDialog } from "./DeleteSectionDialog";
 
 let mockImpact: { data?: SectionDeleteImpact; isLoading: boolean; isError: boolean };
-jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }) }));
 jest.mock("../../actions", () => ({ deleteHubSectionAction: jest.fn() }));
 jest.mock("../../hooks", () => ({
   unwrapHub: jest.requireActual("../../hooks/useHubMutation").unwrapHub,
   useSectionDeleteImpact: () => mockImpact,
 }));
-jest.mock("./PageTree", () => ({ PageTree: () => null }));
-jest.mock("../audience", () => ({ AudienceDialog: () => null }));
-jest.mock("../ManageFrame", () => ({ ManageFrame: () => null }));
-jest.mock("../IconColorPicker", () => ({ IconColorPicker: () => null }));
-jest.mock("../../reader/useNewPage", () => ({ useNewPage: () => ({}) }));
 
-const section = (id: string, name: string, pages = 0) =>
-  partialMock<TreeSection>({ id, name, pages: Array.from({ length: pages }, () => ({})) as TreeSection["pages"] });
 const answered = (over: Partial<SectionDeleteImpact>) => {
-  mockImpact = { data: { pages: 0, mustReadPages: 0, openRequests: 0, agreedPages: 0, ...over }, isLoading: false, isError: false };
+  mockImpact = { data: { pages: 0, agreedPages: 0, firstAgreedPage: null, ...over }, isLoading: false, isError: false };
 };
+const office = { id: "s2", name: "Office" };
 const onDone = jest.fn();
-const open = (others: TreeSection[], pages = 0) =>
-  render(<DeleteSectionDialog section={section("s1", "Travel", pages)} others={others} onClose={jest.fn()} onDone={onDone} />);
-const confirm = () => screen.getByRole("button", { name: "Delete section" });
+const open = (others = [office]) =>
+  render(<DeleteSectionDialog section={{ id: "s1", name: "Travel" }} others={others} onClose={jest.fn()} onDone={onDone} />);
 
 describe("DeleteSectionDialog", () => {
-  it("offers only a move when somebody agreed to a page, an archived one alone included", async () => {
-    answered({ pages: 0, agreedPages: 1 });
+  beforeEach(() => {
+    jest.clearAllMocks();
     (deleteHubSectionAction as jest.Mock).mockResolvedValue({ status: ActionStatus.SUCCESS });
-    open([section("s2", "Office")]);
+  });
 
-    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Delete “Travel” and move its pages?" })).toBeInTheDocument();
-    expect(screen.getByText(/People have agreed to 1 page of this section/)).toBeInTheDocument();
+  it("deletes the section with its pages, and names the page that is archived instead", async () => {
+    answered({ pages: 3, agreedPages: 1, firstAgreedPage: "Days off" });
+    open();
+    expect(screen.getByRole("dialog", { name: "Delete Travel?" })).toBeInTheDocument();
+    expect(screen.getByText("It has 3 pages. One of them, Days off, has agreements, so it goes to Archived.")).toBeInTheDocument();
 
-    await userEvent.click(confirm());
+    await userEvent.click(screen.getByRole("button", { name: "Delete section" }));
+    expect(deleteHubSectionAction).toHaveBeenCalledWith({ id: "s1", request: { movePagesTo: null, deletePages: true } });
+    expect(onDone).toHaveBeenCalled();
+  });
+
+  it("moves the pages to the section picked", async () => {
+    answered({ pages: 2 });
+    open();
+    await userEvent.click(screen.getByRole("radio", { name: "Keep the pages, move them to another section" }));
+    await userEvent.click(screen.getByRole("button", { name: "Move pages and delete" }));
     expect(deleteHubSectionAction).toHaveBeenCalledWith({ id: "s1", request: { movePagesTo: "s2", deletePages: false } });
   });
 
-  it("says another section is needed when there is none to move the pages to", () => {
-    answered({ pages: 2, agreedPages: 2 });
-    open([], 2);
-
-    expect(screen.getByText(/there is no other section/)).toBeInTheDocument();
-    expect(confirm()).toBeDisabled();
-  });
-
-  it("waits for the check, and says when it failed", () => {
-    mockImpact = { data: undefined, isLoading: true, isError: false };
-    const { unmount } = open([section("s2", "Office")], 1);
-    expect(confirm()).toBeDisabled();
-    unmount();
-
-    mockImpact = { data: undefined, isLoading: false, isError: true };
-    open([section("s2", "Office")], 1);
-    expect(screen.getByText("What goes with this section could not be checked.")).toBeInTheDocument();
-    expect(confirm()).toBeEnabled();
-  });
-
-  it("matches the title to the choice", async () => {
+  it("offers no move where there is nowhere to move to, or nothing to move", () => {
     answered({ pages: 2 });
-    open([section("s2", "Office")], 2);
-    expect(screen.getByRole("heading", { name: "Delete “Travel” and its 2 pages?" })).toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole("radio", { name: "Move its pages to another section" }));
-    expect(screen.getByRole("heading", { name: "Delete “Travel” and move its pages?" })).toBeInTheDocument();
-    expect(screen.queryByText(/Readers lose these pages/)).not.toBeInTheDocument();
+    const { unmount } = open([]);
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+    unmount();
+    answered({ pages: 0 });
+    open();
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+    expect(screen.getByText("It has no pages.")).toBeInTheDocument();
   });
 
   it("stays open with the reason when the delete is refused", async () => {
     answered({ pages: 1 });
-    (deleteHubSectionAction as jest.Mock).mockResolvedValue({ status: ActionStatus.ERROR, errorMessage: "Move its pages first." });
-    open([section("s2", "Office")], 1);
-
-    await userEvent.click(confirm());
-
-    expect(await screen.findByText("Move its pages first.")).toBeInTheDocument();
+    (deleteHubSectionAction as jest.Mock).mockResolvedValue({ status: ActionStatus.ERROR, errorMessage: "Somebody changed it." });
+    open();
+    await userEvent.click(screen.getByRole("button", { name: "Delete section" }));
+    expect(await screen.findByText("Somebody changed it.")).toBeInTheDocument();
     expect(onDone).not.toHaveBeenCalled();
   });
 });

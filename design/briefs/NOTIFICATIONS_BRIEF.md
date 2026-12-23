@@ -17,7 +17,7 @@ How to read it — as the other briefs:
 - **> Note for the designer** — a call left to you. Answer it in the screen's spec.
 
 Every word quoted below is the product's current English text. Use it, or propose better words in the spec; the code
-translates them (English and Russian today).
+translates them (English today).
 
 **The screens this brief asks for:**
 
@@ -127,7 +127,7 @@ list is read again, so the outcome appears.
 - **A read line is kept 12 months; a starred or an unread one until the person deletes it.** So *Earlier* reaches back
   a year at most for what was read.
 - **Delete stays, with an *Undo* toast** — as every other row deletion in the product: the line goes at once and is
-  deleted when the toast ends. No archive.
+  deleted when the toast ends. The inbox gets an Archive (Ulia, 23 Dec): to draw, not built.
 - **A task, a signature, a review step carries its state in the row** — while open, *Mark done* on a to-do or an
   acknowledgement and *Approve* · *Decline* on an automation's approval; once done, an outcome in place of the
   buttons: *Done*, *Signed*, *Declined*, *No longer needed*, *Given to somebody else*, *Closed*.
@@ -530,7 +530,7 @@ A *Coming soon* page. Behind it, everything in § 5 is a catalogue in code.
 ## 10 · Not now — do not draw
 
 - A bell or a popover in the header (decided: not until the header is redesigned);
-- snooze, do-not-disturb, tags or folders, archive, grouping several lines into one in the inbox;
+- snooze, do-not-disturb, tags or folders, grouping several lines into one in the inbox;
 - messages or mentions between people;
 - push to a phone (there is no mobile app);
 - Slack and Teams — not decided yet; leave room for a third channel column, do not draw it;

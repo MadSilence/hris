@@ -9,6 +9,7 @@ import { Icon } from "@/components/desact/icon";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { useTeamPeople } from "@/components/modules/settings/modules/teams/hooks/useTeamPeople/useTeamPeople";
 import { useTeams } from "@/components/modules/settings/modules/teams/hooks/useTeams/useTeams";
+import { ArchivedItems } from "@/components/modules/settings/shared/ArchivedItems";
 import { ExportOrgTreeModal } from "@/components/modules/settings/shared/ExportOrgTreeModal";
 import { PersonFace, PersonLine } from "@/components/modules/settings/shared/PersonLine";
 import {
@@ -18,11 +19,10 @@ import {
   SettingsPage,
   SettingsRow,
 } from "@/components/modules/settings/shared/SettingsSheet";
-import { ArchivedToggle } from "@/components/ui/ArchivedToggle";
-import { StatusBadge } from "@/components/ui/StatusBadge";
+import { RestoreUnit } from "@/components/modules/settings/shared/UnitDialogs";
 import { cn } from "@/lib/cn";
 import { canAccess } from "@/models/access";
-import type { TeamPerson } from "@/models/teams";
+import type { Team, TeamPerson } from "@/models/teams";
 import { AddTeamDialog } from "./AddTeamDialog";
 import { findTeams, membersByTeam, TEAMS_HREF } from "./teamList";
 
@@ -52,13 +52,14 @@ const Faces: React.FC<{ people: TeamPerson[]; found: ReadonlySet<string>; count:
 /** Settings › Teams: one line per team. */
 export default function TeamsContainer() {
   const t = useTranslations("structure.teams");
+  const tShared = useTranslations("structure.shared");
   const { access } = useAccess();
   const canEdit = canAccess({ access, resource: "ORG.TEAM", action: "EDIT" });
   const seesPeople = canAccess({ access, resource: "PEOPLE.PROFILE", action: "VIEW" });
   const teams = useTeams();
   const people = useTeamPeople(seesPeople);
   const [query, setQuery] = React.useState("");
-  const [archived, setArchived] = React.useState(false);
+  const [restoring, setRestoring] = React.useState<Team | null>(null);
   const [adding, setAdding] = React.useState(false);
   const [exporting, setExporting] = React.useState(false);
   const members = React.useMemo(() => membersByTeam(people.data ?? []), [people.data]);
@@ -68,8 +69,8 @@ export default function TeamsContainer() {
   const all = teams.data ?? [];
   const live = all.filter((one) => one.status !== "ARCHIVED");
   const gone = all.filter((one) => one.status === "ARCHIVED");
-  const found = findTeams(archived ? gone : live, members, query);
-  const nothingYet = teams.data !== undefined && live.length === 0 && !archived;
+  const found = findTeams(live, members, query);
+  const nothingYet = teams.data !== undefined && live.length === 0;
   const add = canEdit && <Button type="button" glyph="add" onClick={() => setAdding(true)}>{t("create.title")}</Button>;
 
   return (
@@ -92,7 +93,21 @@ export default function TeamsContainer() {
         find={t("list.find")}
         query={query}
         onQuery={setQuery}
-        tools={<ArchivedToggle count={gone.length} showingArchived={archived} onChange={setArchived} />}
+        tools={
+          <ArchivedItems
+            title={t("archivedTitle")}
+            text={(restorable) => tShared("archived.text", { restorable: String(restorable) })}
+            busy={restoring !== null}
+            items={gone.map((team) => ({
+              id: team.id,
+              name: team.name,
+              archivedAt: team.archivedAt,
+              archivedByName: team.archivedByName,
+              href: `${TEAMS_HREF}/${team.id}`,
+              onUnarchive: canEdit ? () => setRestoring(team) : undefined,
+            }))}
+          />
+        }
         columns={[
           { label: t("list.team"), width: "minmax(0,1.2fr)" },
           { label: t("list.members"), width: "minmax(0,1fr)" },
@@ -104,18 +119,13 @@ export default function TeamsContainer() {
         empty={
           nothingYet && (
             <div className="border-t border-divider py-12">
-              <EmptyState scene="team-and-org" title={t("list.emptyTitle")} description={t("list.emptyDescription")} action={add} />
+              <EmptyState scene="team-and-org" title={gone.length > 0 ? tShared("archived.emptyTitle") : t("list.emptyTitle")} description={gone.length > 0 ? tShared("archived.emptyText") : t("list.emptyDescription")} action={add} />
             </div>
           )
         }
       >
         {found.map(({ team, people: matched }) => (
-          <SettingsRow
-            key={team.id}
-            href={`${TEAMS_HREF}/${team.id}`}
-            title={team.name}
-            mark={team.status === "ARCHIVED" && <StatusBadge status="archived" />}
-          >
+          <SettingsRow key={team.id} href={`${TEAMS_HREF}/${team.id}`} title={team.name}>
             <SettingsCell>
               <span className="flex items-center gap-3">
                 <span className="w-28 shrink-0">
@@ -128,6 +138,7 @@ export default function TeamsContainer() {
           </SettingsRow>
         ))}
       </SettingsList>
+      {restoring && <RestoreUnit kind="teams" unit={restoring} allUnits={all} onFinished={() => setRestoring(null)} />}
       {adding && <AddTeamDialog onClose={() => setAdding(false)} />}
       <ExportOrgTreeModal
         isOpen={exporting}

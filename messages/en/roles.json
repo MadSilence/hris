@@ -17,13 +17,23 @@
     "people": "People",
     "add": "Add role",
     "download": "Export roles",
-    "kind": {"systemOwner": "System", "admin": "Required", "default": "Default"},
+    "kind": {"systemOwner": "System", "admin": "Required", "manager": "From reporting lines", "teamLead": "From teams", "default": "Default"},
     "more": "+{count}"
+  },
+  "menu": {
+    "edit": "Edit name and description",
+    "archive": "Archive role",
+    "delete": "Delete role"
+  },
+  "archived": {
+    "title": "Archived roles",
+    "text": "{restorable, select, true {Their people keep them without the access. Bring one back and they have it again.} other {Their people keep them without the access.}}"
   },
   "about": {
     "systemOwner": "Everything, including billing and who owns the account",
     "admin": "Runs the company in noddo: people, settings, processes",
     "manager": "Sees and approves for their direct reports",
+    "teamLead": "Sees and approves for the people in the teams they lead",
     "default": "What everyone gets: their own profile, time off, documents"
   },
   "levels": {
@@ -45,6 +55,7 @@
     "own": "Own",
     "reports": "Direct reports",
     "team": "Same team",
+    "ledTeams": "Teams they lead",
     "department": "Same department",
     "company": "Whole company",
     "other": "Other"
@@ -53,6 +64,7 @@
     "own": "Own",
     "reports": "Direct reports",
     "team": "Team",
+    "ledTeams": "Led teams",
     "department": "Department",
     "company": "Company",
     "other": "Other"
@@ -592,13 +604,13 @@
       }
     },
     "sso": {
-      "label": "Single sign-on",
-      "about": "Identity provider, tokens, group roles",
+      "label": "Login and SSO",
+      "about": "Ways to log in, two-step login, SSO",
       "levels": {
         "manages": {
-          "hint": "Identity provider, tokens, group roles",
-          "gain": "Manage single sign-on",
-          "loss": "No longer manage single sign-on"
+          "hint": "Ways to log in, two-step login, SSO",
+          "gain": "Manage login and SSO",
+          "loss": "No longer manage login and SSO"
         }
       }
     },
@@ -657,7 +669,7 @@
     "kinds": {
       "approvals": {
         "label": "Approvals",
-        "about": "Off by default: a muted approver holds up requests"
+        "about": "News about requests. What waits for their decision always arrives"
       },
       "orgChanges": {
         "label": "Org changes",
@@ -673,10 +685,6 @@
       "news": {
         "label": "Company news",
         "about": "Posts sent to them, missed deadlines"
-      },
-      "system": {
-        "label": "System messages",
-        "about": "Off by default: these must not be silenced"
       }
     },
     "gain": "Turn off notifications: <b>{kind}</b>",
@@ -706,7 +714,7 @@
     "withBelow": "{level} + below",
     "everyoneHas": "Everyone has this",
     "companyHas": "Whole company already gives this",
-    "ownerOnly": "Only a System owner has this. No role can be given it.",
+    "ownerOnly": "Only the System owner",
     "conditions": "{levels} · {count}",
     "someone": "{level} · {names}"
   },
@@ -714,7 +722,7 @@
     "SYSTEM_OWNER": "The System owner can do everything. That can’t be changed.",
     "HELD_BY_YOU": "You have this role, so you can’t change it. Ask someone else who manages roles.",
     "BEYOND_YOURS": "This role can do more than you, so you can’t change it.",
-    "archived": "This role is archived: nobody has it and it can’t be given."
+    "archived": "This role is archived. It gives its people nothing and can’t be given until it is unarchived."
   },
   "other": {
     "title": "{row}: other people",
@@ -750,6 +758,7 @@
       "reportsBelow": "everyone below them",
       "below": "their reports’ reports",
       "team": "their team",
+      "ledTeams": "the people in the teams they lead",
       "department": "their department",
       "departmentSub": "their department and its sub-departments",
       "sub": "the sub-departments of their department",
@@ -791,6 +800,23 @@
     "job": "Job",
     "since": "Since",
     "until": "Until {date}",
+    "from": "From {date}",
+    "starts": {
+      "actions": "Actions for {name}",
+      "change": "Change date",
+      "changeTitle": "Change the first day",
+      "changeLine": "{name} gets {role} on this day.",
+      "firstDay": "First day",
+      "firstDayRequired": "Pick the first day.",
+      "save": "Save date",
+      "moved": "{name} gets the role on {date}",
+      "cancel": "Cancel",
+      "cancelTitle": "Cancel giving {role} to {name}?",
+      "cancelLine": "They were to get it on {date}.",
+      "cancelConfirm": "Don’t give the role",
+      "keep": "Keep it",
+      "canceled": "The role will not be given"
+    },
     "defaultOnly": "Default user only",
     "empty": "Nobody has this role yet",
     "emptyText": "Add people to give it to them.",
@@ -803,6 +829,7 @@
     "title": "{name}’s roles",
     "everyone": "Everyone has it",
     "byReports": "Comes with having reports",
+    "byTeams": "Comes with leading a team",
     "tooHigh": "You can’t give this one",
     "cannotTake": "You can’t take this one",
     "none": "No roles"

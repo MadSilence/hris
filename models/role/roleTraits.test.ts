@@ -1,13 +1,14 @@
 import { mandatoryKind, whyNotByHand } from "./roleTraits";
 
-const role = (over: Partial<Record<"systemOwner" | "isDefault" | "isAdmin" | "isManager" | "archived", boolean>> = {}) => ({
-  systemOwner: false, isDefault: false, isAdmin: false, isManager: false, archived: false, ...over,
+const role = (over: Partial<Record<"systemOwner" | "isDefault" | "isAdmin" | "isManager" | "isTeamLead" | "archived", boolean>> = {}) => ({
+  systemOwner: false, isDefault: false, isAdmin: false, isManager: false, isTeamLead: false, archived: false, ...over,
 });
 
 describe("whyNotByHand", () => {
   it("never lets anybody tick the default role or Manager", () => {
     expect(whyNotByHand(role({ isDefault: true }), { readerIsOwner: true, held: true })).toBe("default");
     expect(whyNotByHand(role({ isManager: true }), { readerIsOwner: true, held: false })).toBe("manager");
+    expect(whyNotByHand(role({ isTeamLead: true }), { readerIsOwner: true, held: false })).toBe("teamLead");
   });
 
   it("leaves System Owner to an owner", () => {
@@ -31,6 +32,7 @@ describe("mandatoryKind", () => {
     expect(mandatoryKind(role({ systemOwner: true }))).toBe("systemOwner");
     expect(mandatoryKind(role({ isAdmin: true }))).toBe("admin");
     expect(mandatoryKind(role({ isManager: true }))).toBe("manager");
+    expect(mandatoryKind(role({ isTeamLead: true }))).toBe("teamLead");
     expect(mandatoryKind(role({ isDefault: true }))).toBe("default");
     expect(mandatoryKind(role())).toBeNull();
   });

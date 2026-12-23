@@ -5,6 +5,21 @@ differently from its drawing is only in its spec's "Built"; the product-wide dif
 `rules/DESIGN_SYSTEM.md` § 7. The longer text of older entries is in git.
 
 **2026-12-23**
+- Built: `policy-off`, `time-off-save-changes`, `requests-in-hours`, `approver-names`, `category-archive-two-policies`, `delete-approver`,
+  `days-in-lieu` and `time-off-fixes`.
+- Built: `settings-archive-rule`. Shared across the product: `EndPlace`, the archive, delete and *Move people* windows of everything people belong to.
+- Built: `report-sentence`. Shared across the product: *Remove* instead of *Unassign*, and *Save* instead of *Save changes* on
+  buttons (`rules/NAMING.md` § 2).
+- Your answers of 23 Dec taken in: nine folders of new screens and `time-off-fixes`, in `screens/`; the texts in `handoffs/2026-12-23-answers/`.
+- Built: `position-history`, `document-field`, `hide-built-in-section`, `probation-status`, `hub-delete-section` and
+  `hub-archived-trash`. Shared across the product: the field type Document.
+- Your tokens of 23 Dec are in: every preset comes from the package now. Built: `time-off-also-off`, `time-off-footers`,
+  `menu-item-why-window`. Shared across the product: a filter's value is drawn as its chip, a menu item that cannot be done
+  opens a window saying why, and the currency field is its own search.
+- Built: `settings-archive-delete`. Shared by the Settings lists: `ArchivedItems` (the "Archived {n}" window), `ArchivedPill` and `UnarchiveButton`; every
+  archived item now says when and by whom.
+- Built: `team-lead` and `role-no-level`. Shared across the product: the built-in role Team lead, the approver "Team lead" in
+  time off policies, and a job's level rows that open their people.
 - Built: your Public holidays package of 22 Dec, fifteen screens, and the task window's Due line. Shared across the product: `CalendarField` (the one
   holiday calendar field), `HolidayYear` (the year grid), and a date field that takes one day in one click. Questions: Q-130.
 - Built: your Time off package of 22 Dec, nine screens of ten; countries and the law, templates and *Turn off* wait for the owners. Shared

@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { AddOfficeDialog } from "@/components/modules/settings/modules/office/components/modals/AddOfficeDialog";
 import { HeadquartersMark } from "@/components/modules/settings/modules/office/components/HeadquartersMark";
+import { useRestoreOfficeAction } from "@/components/modules/settings/modules/office/hooks/useArchiveOfficeAction";
 import { useOffice } from "@/components/modules/settings/modules/office/hooks/useOffice";
 import { addressLine, PLACES, PlacesList } from "@/components/modules/settings/modules/places";
 import { SettingsCell } from "@/components/modules/settings/shared/SettingsSheet";
@@ -19,12 +20,14 @@ export default function OfficeContainer() {
   const language = useDisplayLanguage();
   const router = useRouter();
   const { data, error, refetch } = useOffice();
+  const restore = useRestoreOfficeAction();
   const [adding, setAdding] = React.useState(false);
 
   return (
     <PlacesList
       kind="offices"
       rows={data}
+      restore={restore}
       error={error}
       onRetry={() => void refetch()}
       columns={[

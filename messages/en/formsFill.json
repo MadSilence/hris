@@ -1,6 +1,7 @@
 {
   "due": "Due {date}",
   "back": "Back",
+  "anonymous": "Your answers are anonymous. Nobody sees who wrote them.",
   "yourAnswer": "Your answer",
   "number": "Number",
   "datePlaceholder": "Day, month, year",

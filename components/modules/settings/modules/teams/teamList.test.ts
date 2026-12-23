@@ -2,8 +2,8 @@ import type { Team, TeamPerson } from "@/models/teams";
 import { findTeams, membersByTeam } from "./teamList";
 
 const team = (id: string, name: string) => ({ id, name }) as Team;
-const person = (id: string, firstName: string, teamIds: string[], preferredName: string | null = null) =>
-  ({ id, firstName, lastName: "Berg", preferredName, email: "", teamIds }) as unknown as TeamPerson;
+const person = (id: string, firstName: string, teamIds: string[], preferredName: string | null = null, status = "ACTIVE") =>
+  ({ id, status, firstName, lastName: "Berg", preferredName, email: "", teamIds }) as unknown as TeamPerson;
 
 describe("finding a team", () => {
   const teams = [team("p", "Payments squad"), team("f", "First aid")];
@@ -17,6 +17,12 @@ describe("finding a team", () => {
     const found = findTeams(teams, members, " samira ");
     expect(found.map((one) => one.team.id)).toEqual(["p", "f"]);
     expect([...found[0].people]).toEqual(["1"]);
+  });
+
+  it("leaves out whoever has not started or has left, as the team's count does", () => {
+    const all = membersByTeam([person("1", "Samira", ["p"]), person("2", "Leo", ["p"], null, "ARCHIVED"), person("3", "Ana", ["p"], null, "PROSPECTIVE")]);
+    expect(all.get("p")?.map((one) => one.id)).toEqual(["1"]);
+    expect(findTeams(teams, all, "leo")).toEqual([]);
   });
 
   it("knows a person by either name", () => {

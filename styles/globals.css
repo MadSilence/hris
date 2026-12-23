@@ -995,12 +995,6 @@
 @utility on-band-tint {
   color: var(--band-tint);
 }
-:root {
-  --band-tint: color-mix(in oklch, var(--accent) 32%, var(--on-accent));
-}
-[data-accent="wine"] {
-  --band-tint: var(--rose);
-}
 /* This week's confetti: the accent, a second accent and a light tint of it — never grey. Wine
    draws them as #8E1F5C and Rose; another preset takes the same roles from its own accent. */
 :root {
@@ -1174,6 +1168,8 @@
 .people-grid [data-sticky] { position: sticky; z-index: 1; }
 .people-grid [data-sticky="check"] { left: calc(var(--edge) - 12px); }
 .people-grid [data-sticky="name"] { left: calc(var(--edge) + 28px); }
+/* No checkbox before it: the reader cannot pick people. */
+.people-grid [data-sticky="name"]:first-child { left: calc(var(--edge) - 12px); }
 .people-grid[data-scrolled-x] [data-grid-row="head"] > [data-sticky],
 .people-grid[data-scrolled-x] [data-grid-row="body"] > [data-sticky] { background: var(--surface-page); }
 .people-grid[data-scrolled-x] [data-grid-row="body"]:hover > [data-sticky] { background: var(--surface-subtle); }
@@ -1584,8 +1580,7 @@
 .auth-welcome span { color: color-mix(in srgb, var(--accent) 45%, #FFFFFF); }
 [data-accent="wine"] .auth-welcome span { color: var(--rose); }
 
-/* First run. The two-bar stepper (deliberately not the ring
-   Stepper), the choice card, the stops slider, the progress list, the photo's drop zone, and the
+/* First run. The two-bar stepper, the choice card, the stops slider, the progress list, the photo's drop zone, and the
    welcome's white frame with the company's logo on top and two rows of rings along the bottom. */
 .fr-bars { display: flex; flex-direction: column; gap: 10px; }
 .fr-bars-track { display: flex; gap: 6px; }

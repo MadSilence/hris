@@ -20,7 +20,9 @@ export interface TimeOffOverlapDTO {
   status: TimeOffRequestStatus;
   /** The subject's manager — "your manager" in "Also off". */
   manager?: boolean;
-  /** A team the colleague shares with the subject; null for the manager outside it. */
+  /** On one of the subject's teams. */
+  teammate?: boolean;
+  /** The team they share with the subject, else a team of their own. */
   teamName?: string | null;
   /** How many people the subject's teams hold besides them — the same on every row. */
   teamSize?: number;

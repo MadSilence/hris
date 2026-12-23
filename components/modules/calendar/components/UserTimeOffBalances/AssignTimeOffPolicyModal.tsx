@@ -16,7 +16,7 @@ import { FormError } from "@/components/feedback/FormError";
 import { Illustration } from "@/components/illustrations";
 import { useLeaveTypes } from "@/components/modules/settings/modules/time/timeOff/leaveTypes/hooks/useLeaveTypes";
 import { useInvalidateEmployeeTimeOffBalancesQuery } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
-import { AssignGrantField, AssignMoveField } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/components/GrantChoiceField";
+import { AssignGrantField, AssignMoveField, grantToSend } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/components/GrantChoiceField";
 import { useCreateTimeOffPolicyAssignment } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useCreateTimeOffPolicyAssignment";
 import { useTimeOffAssignmentImpact } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffAssignmentImpact";
 import { unitOf } from "@/components/modules/timeOff/lib/leaveWords";
@@ -87,7 +87,7 @@ export const AssignTimeOffPolicyModal: FC<Props> = ({ userId, firstName, pronoun
     if (!policyId) return;
     setRefusal(null);
     try {
-      await create.mutateAsync({ policyId, userId, effectiveFrom, effectiveTo: null, firstPeriodGrant: grant, moveLeftover: move });
+      await create.mutateAsync({ policyId, userId, effectiveFrom, effectiveTo: null, firstPeriodGrant: grantToSend(grant, move), moveLeftover: move });
       invalidateBalances();
       showSuccess(t("done"));
       onCloseAction();
@@ -164,11 +164,11 @@ export const AssignTimeOffPolicyModal: FC<Props> = ({ userId, firstName, pronoun
                 </div>
               </div>
               <div className="mt-4 flex flex-col gap-4 empty:hidden">
-                <AssignGrantField policyId={policyId} userIds={userIds} effectiveFrom={effectiveFrom} value={grant} onChange={setGrant} />
+                <AssignGrantField policyId={policyId} userIds={userIds} effectiveFrom={effectiveFrom} value={grant} move={move} onChange={setGrant} />
                 <AssignMoveField policyId={policyId} userIds={userIds} effectiveFrom={effectiveFrom} value={move} onChange={setMove} />
               </div>
               {refusal ? <FormError className="mt-4" message={refusal} /> : null}
-              <div className="mt-5 flex justify-between gap-2">
+              <div className="mt-5 flex justify-end gap-2">
                 <DialogCancel onClick={discard.requestClose} disabled={create.isPending}>{tCommon("actions.cancel")}</DialogCancel>
                 <Button type="submit" loading={create.isPending}>{t("submit")}</Button>
               </div>

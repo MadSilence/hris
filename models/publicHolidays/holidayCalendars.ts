@@ -57,6 +57,7 @@ export interface HolidayCalendar {
   /** The rule holds only for a holiday on this weekday. */
   weekendOnly: string | null;
   weekendNote: string | null;
+  /** How many months a day given for a holiday on a day off can be taken; `null` for ever. */
   version: number;
 }
 
@@ -90,7 +91,7 @@ export type CalendarHolder = {
   person: HolidayPerson;
   /** `null` when it was picked by hand. */
   givenBy: HolidayGivenBy | null;
-  /** `null` for a country: where somebody lives is theirs to show. */
+  /** `null` for a country the reader may not know: where somebody lives is in their home address. */
   place: string | null;
   since: string | null;
 };
@@ -117,6 +118,8 @@ export type HolidayWaySettings = {
   withoutOffice: number;
   countries: HolidayWayRow[];
   withoutAddress: HolidayPerson[];
+  /** Those of `withoutAddress` who may not edit their own address, so are not asked for it. */
+  cannotAddAddress: string[];
   mix: HolidayWayRow[];
   everyoneElse: number;
   /** What the mix gives whoever no line of it reaches. */

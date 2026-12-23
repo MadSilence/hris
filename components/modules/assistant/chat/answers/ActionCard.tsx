@@ -24,6 +24,7 @@ import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { cn } from "@/lib/cn";
+import { messageForCode } from "@/lib/errors/errorMessages";
 import { reportDraftHref } from "@/lib/reportDraftHandoff";
 import { applyProposalAction, dismissProposalAction } from "../../actions";
 import { withStepUpAction } from "@/components/modules/mfa/stepUp";
@@ -112,7 +113,8 @@ export const ActionCard: React.FC<{
     if (status === "APPLIED") {
       // The page beside the chat may show what was just changed.
       void queries?.invalidateQueries();
-      onChange({ ...block, state: "applied", appliedAt: hhmm(), sentTo });
+      const refused = result.data && "refused" in result.data && Array.isArray(result.data.refused) ? result.data.refused : [];
+      onChange({ ...block, state: "applied", appliedAt: hhmm(), sentTo, ...(refused.length > 0 ? { refused } : {}) });
     }
     else if (status === "DISMISSED") onChange({ ...block, state: "dismissed" });
     else onChange({ ...block, state: "failed", failure: tDraft("stale") });
@@ -148,12 +150,24 @@ export const ActionCard: React.FC<{
           : block.title
           ? `${t(`done.${verb}`)} · ${say(block.title)}`
           : t(`done.${verb}`);
-    return (
+    const line = (
       <p className="flex items-center gap-2 text-body">
         <Icon icon={CheckmarkCircle02Icon} size="md" className="shrink-0 text-success" />
         <span className="font-medium text-primary">{done}</span>
         {block.appliedAt && <span className="text-tertiary">· {block.appliedAt}</span>}
       </p>
+    );
+    if (!block.refused?.length) return line;
+    return (
+      <div className="flex flex-col gap-1.5">
+        {line}
+        {block.refused.map(({ code, names }) => (
+          <p key={code} className="flex items-start gap-2 text-label font-normal text-status-pending-text">
+            <Icon icon={Alert02Icon} size="sm" className="mt-px shrink-0" />
+            {t("notChanged", { names: names.join(", "), reason: messageForCode(code) })}
+          </p>
+        ))}
+      </div>
     );
   }
   if (block.state === "dismissed") return <p className="text-body text-secondary">{t("dismissed")}</p>;

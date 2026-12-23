@@ -57,6 +57,7 @@
     "title": "On top of salary",
     "add": "Add",
     "onceOn": "once on {date}",
+    "from": "from {date}",
     "actions": "Actions for {name}",
     "edit": "Edit",
     "remove": "Remove",
@@ -220,7 +221,7 @@
   },
   "currency": {
     "label": "Currency",
-    "search": "Search currencies",
+    "search": "Find a currency",
     "nothingFound": "No currency called “{query}”"
   },
   "changes": {
@@ -303,6 +304,7 @@
     "description": "How the company's pay periods run.",
     "payPeriodStart": "Pay period starts on day",
     "payPeriodStartHint": "A pay period runs from this day of the month to the day before it in the next month.",
+    "payPeriodStartFrom": "Day {day} takes effect on {date}",
     "payPeriodStartInvalid": "Enter a day from 1 to 28.",
     "saved": "Pay period start saved"
   }

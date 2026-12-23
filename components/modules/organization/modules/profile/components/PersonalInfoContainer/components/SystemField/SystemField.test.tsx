@@ -5,7 +5,7 @@ import type { FieldDTO } from "@/models/user/fields";
 import type { ScheduledChange } from "@/models/user/ScheduledChange";
 import { formatDisplayDate } from "@/lib/date";
 import { partialMock } from "@/test/types";
-import { SystemFieldEditor, SystemFieldValue } from "./SystemField";
+import { SystemFieldEditor, SystemFieldText, SystemFieldValue } from "./SystemField";
 import { systemDraftOf } from "./systemDraft";
 
 jest.mock("@/components/ui/SearchableSelect", () => jest.requireActual("@/test/searchableSelectMock"));
@@ -97,4 +97,14 @@ describe("SystemField — editing a position that was archived", () => {
     expect(picker).toHaveValue("generalist");
     expect(screen.getByRole("option", { name: "HR Generalist" })).toBeInTheDocument();
   });
+});
+
+jest.mock("@/components/auth/PermissionGate", () => ({ PermissionGate: () => null }));
+
+it("marks a role that is archived, since it is still theirs and gives nothing", () => {
+  const roles = [{ id: "a", name: "Payroll", archived: false }, { id: "b", name: "Auditor", archived: true }];
+  render(<SystemFieldText user={{ ...user, roles }} field={partialMock<FieldDTO>({ id: "sys:role", label: "Roles" })} />);
+  expect(screen.getByText("Payroll")).toBeInTheDocument();
+  expect(screen.getAllByText("Archived")).toHaveLength(1);
+  expect(screen.getByText("Archived").parentElement).toHaveTextContent("Auditor");
 });

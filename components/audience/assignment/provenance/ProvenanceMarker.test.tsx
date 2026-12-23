@@ -73,19 +73,6 @@ describe("ProvenanceMarker", () => {
     expect(showSuccess).toHaveBeenCalledWith("Returned to the rule “Sales sit in Berlin”");
   });
 
-  it("draws nothing on the holiday calendar — where it comes from is the field's own to say", () => {
-    renderMarker({
-      fieldId: "sys:calendar",
-      provenance: [
-        { ...fromRule, assignableType: "PUBLIC_HOLIDAY_CALENDAR", assignableId: "cal-de", assignableName: "Germany 2026" },
-        { ...handOverride, assignableType: "PUBLIC_HOLIDAY_CALENDAR", assignableId: "cal-ie", assignableName: "Ireland 2026" },
-      ],
-    });
-
-    expect(screen.queryByTestId("provenance-sys:calendar")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Return to rule" })).not.toBeInTheDocument();
-  });
-
   it("shows a refusal on the card", async () => {
     (returnToRuleAction as jest.Mock).mockResolvedValue({ status: ActionStatus.ERROR, errorMessage: "No enabled automation sets this for this person, so there is no rule to return to." });
     renderMarker({ fieldId: "sys:office" });

@@ -31,8 +31,8 @@ export class HrisLeaveTypesService {
     return hrisApiLeaveTypesClient.restore(id);
   }
 
-  public async archiveImpact(id: string): Promise<LeaveTypeArchiveImpactDTO> {
-    return hrisApiLeaveTypesClient.archiveImpact(id);
+  public async archiveImpact(id: string, movingTo: string | null): Promise<LeaveTypeArchiveImpactDTO> {
+    return hrisApiLeaveTypesClient.archiveImpact(id, movingTo);
   }
 
   public async archive(id: string): Promise<UpdateResponse> {

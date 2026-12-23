@@ -37,6 +37,7 @@ export type ProfileFieldsSectionRequest = {
   name: string;
   icon: string | null;
   sensitive: boolean;
+  hidden: boolean;
   fields: ProfileFieldsFieldRequest[];
 };
 

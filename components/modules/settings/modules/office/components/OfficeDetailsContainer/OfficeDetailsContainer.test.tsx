@@ -23,8 +23,10 @@ jest.mock("@/components/modules/settings/modules/office/hooks/useDeleteOfficeAct
 const row = (over: Partial<HolidayWayRow> = {}) =>
   partialMock<HolidayWayRow>({ kind: "OFFICE", ref: "vno", choice: { kind: "CALENDAR", calendarId: "lt" }, decided: true, ...over });
 let way: HolidayWaySettings;
+let mockWayRefused = false;
 jest.mock("@/components/modules/publicHolidays/data", () => ({
-  useHolidayWay: (enabled: boolean) => ({ data: enabled ? way : undefined, isError: false }),
+  useHolidayWay: (enabled: boolean) => ({ data: enabled ? way : undefined, isError: mockWayRefused }),
+  useOfficeHolidayCalendar: (_id: string, enabled: boolean) => ({ data: enabled ? { kind: "CALENDAR", calendarId: "lt" } : undefined, isError: false }),
   useHolidayCalendars: (enabled: boolean) => ({ data: enabled ? [{ id: "lt", name: "Lithuania" }] : undefined, isError: false }),
 }));
 // The field's own list is its test.
@@ -46,10 +48,12 @@ jest.mock("@/components/modules/settings/shared/UserPickerField/UserPickerField"
   ),
 }));
 let mayEdit = true;
+let mayGive = true;
 jest.mock("@/components/auth/useAccess", () => ({ useAccess: () => ({ access: {} }) }));
 jest.mock("@/models/access", () => ({
   ...jest.requireActual("@/models/access"),
-  canAccess: ({ action }: { action: string }) => action === "VIEW" || mayEdit,
+  canAccess: ({ action, resource }: { action: string; resource: string }) =>
+    action === "VIEW" || (mayEdit && (mayGive || resource !== "ORG.PUBLIC_HOLIDAY_CALENDAR")),
 }));
 
 const save = () => act(async () => void fireEvent.click(screen.getByRole("button", { name: "Save" })));
@@ -58,6 +62,8 @@ describe("Settings › an office", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mayEdit = true;
+    mayGive = true;
+    mockWayRefused = false;
     way = partialMock<HolidayWaySettings>({ way: "BY_OFFICE", offices: [row()], mix: [] });
     office = {
       id: "vno", name: "Vilnius office", isSystem: false, archived: false, headquarters: false, version: 3,
@@ -135,6 +141,29 @@ describe("Settings › an office", () => {
     await save();
     expect(update.mutateAsync).not.toHaveBeenCalled();
     expect(screen.getByText("Please enter an office name.")).toBeInTheDocument();
+  });
+
+  it("shows the calendar as text to whoever edits offices and may only look at calendars", async () => {
+    mayGive = false;
+    render(<OfficeDetailsContainer officeId="vno" />);
+    expect(screen.getByText("Lithuania")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Calendar")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("City"), { target: { value: "Kaunas" } });
+    await save();
+    expect(update.mutateAsync.mock.calls[0][0]).not.toHaveProperty("holidayCalendar");
+  });
+
+  it("does not fail over a read the person no longer makes, only over one they do", () => {
+    mockWayRefused = true;
+    mayGive = false;
+    const { unmount } = render(<OfficeDetailsContainer officeId="vno" />);
+    expect(screen.getByText("Lithuania")).toBeInTheDocument();
+    unmount();
+
+    mayGive = true;
+    render(<OfficeDetailsContainer officeId="vno" />);
+    expect(screen.queryByText("Lithuania")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument();
   });
 
   it("gives a reader values, not fields", () => {

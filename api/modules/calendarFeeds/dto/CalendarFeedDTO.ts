@@ -8,8 +8,8 @@ export type CalendarFeedDTO = {
   kind: CalendarFeedKind;
   calendarId: string | null;
   /**
-   * Relative to the API host; the absolute URL is assembled where it is shown. Only the hash of the secret is kept,
-   * so this is filled only in the answer that made the link and null everywhere else.
+   * Relative to the API host; the absolute URL is assembled where it is shown. It is filled in the
+   * answer that made the link, and in every answer to an ask for a holiday calendar's; in a list it is null.
    */
   path: string | null;
   createdAt: string | null;

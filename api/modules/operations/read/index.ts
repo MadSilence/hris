@@ -6,6 +6,7 @@ export { listPublicHolidays } from "./listPublicHolidays";
 export { listReportFields } from "./listReportFields";
 export { REPORT_PROPERTIES, runReport } from "./runReport";
 export { getPerson } from "./getPerson";
+export { getPersonDuties } from "./getPersonDuties";
 export { getScheduledChanges } from "./getScheduledChanges";
 export { listScheduledChanges } from "./listScheduledChanges";
 export { getTeamStaffing } from "./getTeamStaffing";

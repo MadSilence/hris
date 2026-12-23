@@ -30,7 +30,7 @@ export type RuleDraft = {
   how: HowDraft;
 };
 
-export type ApprovalDraft = { how: HowDraft; fallbackRoleId: string | null; rules: RuleDraft[] };
+export type ApprovalDraft = { how: HowDraft; rules: RuleDraft[] };
 
 type StoredHow = Pick<TimeOffPolicyApprovalSettings, "approvalRequired" | "approvalMode" | "requiredApprovalsCount" | "approvers">;
 
@@ -53,7 +53,6 @@ export const newHow = (): HowDraft => ({
 export const draftOf = (settings: TimeOffPolicyApprovalSettings): ApprovalDraft => ({
   // Never set up: an administrator decides, which reads as "someone approves" with nobody named yet.
   how: settings.configured ? howOf(settings) : { ...newHow(), approvers: [] },
-  fallbackRoleId: settings.fallbackRoleId,
   rules: (settings.rules ?? []).map((rule) => ({
     key: rule.id,
     id: rule.id,
@@ -88,8 +87,6 @@ const howRequest = (how: HowDraft) => {
 
 export const requestOf = (draft: ApprovalDraft): UpdateTimeOffPolicyApprovalSettingsRequest => ({
   ...howRequest(draft.how),
-  fallbackRoleId: draft.fallbackRoleId,
-  noFallbackRole: draft.fallbackRoleId === null,
   rules: draft.rules.map((rule): UpdateTimeOffApprovalRuleRequest => ({
     id: rule.id,
     name: rule.name.trim(),

@@ -26,7 +26,6 @@ import {
   departmentColumn,
   teamColumn,
   rolesColumn,
-  calendarColumn,
   type PeopleColumn,
 } from "@/components/audience/PeoplePicker";
 import { useUserFields } from "@/components/modules/organization/hooks/useUserFields/useUserFields";
@@ -47,7 +46,6 @@ const MANUAL_CAP = 300;
 /** The kinds of target people are assigned to here; each has its own phrasing in `audience.assign.*`. */
 export type AssignTargetKind =
   | "policy"
-  | "calendar"
   | "team"
   | "department"
   | "position"
@@ -108,7 +106,6 @@ const DOMAIN_CONFIG: Record<string, { column?: PeopleColumn; excludeField: strin
   "/roles": { column: rolesColumn, excludeField: "sys:role" },
   "/teams": { column: teamColumn, excludeField: "sys:team" },
   "/departments": { column: departmentColumn, excludeField: "sys:department" },
-  "/public-holiday-calendars": { column: calendarColumn, excludeField: "sys:calendar" },
   "/time-off/policies": { excludeField: "sys:policy" },
 };
 

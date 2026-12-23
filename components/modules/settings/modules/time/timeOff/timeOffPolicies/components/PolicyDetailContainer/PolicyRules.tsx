@@ -39,7 +39,8 @@ export const PolicyRules: FC<{
   onChange?: (part: SentencePart) => void;
   /** Whether the reader may open what changed. */
   canSeeHistory: boolean;
-}> = ({ policyId, name, color, values, notLive, notSetUp, onChange, canSeeHistory }) => {
+  people: number;
+}> = ({ policyId, name, color, values, notLive, notSetUp, onChange, canSeeHistory, people }) => {
   const t = useTranslations("timeOff.policyPage");
   const tSteps = useTranslations("timeOff.policyWizard.steps");
   const sentences = usePolicySentences(notLive?.values ?? values, (_part, words) => (
@@ -47,7 +48,8 @@ export const PolicyRules: FC<{
   ));
   return (
     <div className="mx-auto flex w-full max-w-[1000px] flex-col gap-4">
-      <Figures values={values} />
+      <Figures values={values} people={people} />
+      {values.forHolidays ? <p className="-my-1 text-body text-secondary">{t("forHolidays")}</p> : null}
       <SettingsSheet className="max-w-none overflow-hidden">
         {ROWS.filter(({ part }) => sentences[part].length > 0).map(({ part, icon }) => {
           const title = part === "name" ? t("nameAndLook") : tSteps(part);
@@ -72,7 +74,7 @@ export const PolicyRules: FC<{
                   <div className="mt-1"><Sentences of={sentences[part]} /></div>
                 )}
               </div>
-              {onChange ? (
+              {onChange && !(values.forHolidays && part === "days") ? (
                 <button
                   type="button"
                   onClick={() => onChange(part)}
@@ -91,15 +93,31 @@ export const PolicyRules: FC<{
   );
 };
 
-const Figures: FC<{ values: PolicyWizardValues }> = ({ values: v }) => {
+/** Null while a day never runs out. */
+const monthsToUse = (v: PolicyWizardValues): number | null =>
+  v.takeLaterTerm === "LAW" ? v.takeLaterLaw?.months ?? null : v.takeLaterTerm === "OWN" ? Number(v.takeLaterMonths) || null : null;
+
+const Figures: FC<{ values: PolicyWizardValues; people: number }> = ({ values: v, people }) => {
   const t = useTranslations("timeOff.policyPage.figures");
   const locale = useDisplayLocale();
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
-  const paid = { value: v.paid ? t("paid") : t("unpaid"), label: t("timeOff") };
+  const paidDays = v.paid ? Number(v.paidFirstDays) || 0 : 0;
+  const paid = {
+    value: paidDays > 0 ? t("paidFirst", { count: paidDays }) : v.paid ? t("paid") : t("unpaid"),
+    label: t("timeOff"),
+  };
   const quota = Number(v.yearlyQuota) || 0;
   const carried = Number(v.carryoverLimit) || 0;
   const once = v.renewalType === TimeOffPolicyRenewalType.Manual;
-  const figures: { value: string; label: string; endless?: boolean }[] = v.unlimitedQuota
+  const months = monthsToUse(v);
+  const figures: { value: string; label: string; endless?: boolean }[] = v.forHolidays
+    ? [
+        { value: t("days", { count: 1 }), label: t("perHoliday") },
+        { value: months ? t("months", { count: months }) : t("noLimit"), label: t("toUse"), endless: !months },
+        { value: number.format(people), label: t("people", { count: people }) },
+        paid,
+      ]
+    : v.unlimitedQuota
     ? [
         { value: t("noLimit"), label: t("daysOff"), endless: true },
         paid,

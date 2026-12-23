@@ -77,3 +77,16 @@ export function parsePersonValue(raw: unknown): PersonValue | null {
   }
   return null;
 }
+
+/** A DOCUMENT value as it is read: the file, without what only its own row says. */
+export type DocumentValue = { id: string; name: string; sizeBytes: number | null };
+
+export function parseDocumentValue(raw: unknown): DocumentValue | null {
+  if (raw && typeof raw === "object") {
+    const o = raw as Partial<DocumentValue>;
+    if (typeof o.id === "string" && typeof o.name === "string") {
+      return { id: o.id, name: o.name, sizeBytes: typeof o.sizeBytes === "number" ? o.sizeBytes : null };
+    }
+  }
+  return null;
+}

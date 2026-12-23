@@ -27,10 +27,11 @@ export const jobCatalogQueryKeys = {
 };
 
 /** Families with their positions, archived ones included. */
-export const useJobFamilies = () =>
+export const useJobFamilies = (enabled = true) =>
   useQuery({
     queryKey: jobCatalogQueryKeys.families,
     queryFn: () => internalApiClient.get<JobFamily[]>("/job-family"),
+    enabled,
   });
 
 export const useJobLevelLadder = (enabled = true) =>
@@ -90,16 +91,18 @@ export const useDeleteJobFamily = () => useCatalogMutation(deleteJobFamilyAction
 export const useSaveJobLevels = () => useCatalogMutation(saveJobLevelsAction);
 export const useCreateJobRole = () => useCatalogMutation(createJobRoleAction);
 export const useOpenJobRoleLevel = () => useCatalogMutation(openJobRoleLevelAction);
+/** From the list, where no role's page is open. */
+export const useRestoreJobRole = () => useCatalogMutation(activateJobRoleAction);
 export const useDeleteJobRole = () => useCatalogMutation(deleteJobRoleAction);
 
-/** On the role's own page, which reads it again. */
+/** On the role's own page, which reads it again. The page may be open under the id of any of the role's positions. */
 const useRolePageMutation = (id: string, action: (id: string) => Promise<ActionResult<void>>) => {
   const client = useQueryClient();
   const invalidate = useInvalidateCatalog();
   return useMutation({
     mutationFn: async () => unwrapAction(await action(id)),
     onSuccess: async () => {
-      await Promise.all([client.invalidateQueries({ queryKey: jobCatalogQueryKeys.role(id) }), invalidate()]);
+      await Promise.all([client.invalidateQueries({ queryKey: jobCatalogQueryKeys.roles }), invalidate()]);
     },
   });
 };

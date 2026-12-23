@@ -8,6 +8,7 @@ export class PublicHolidayCalendarsRoutes {
   public choices = async () => Response.json(await service.choices());
   public removal = async (id: string) => Response.json(await service.removal(id));
   public holders = async (id: string) => Response.json(await service.holders(id));
+  public ofOffice = async (officeId: string) => Response.json(await service.ofOffice(officeId));
   public way = async () => Response.json(await service.way());
   /** Writes nothing: a read that needs a body. */
   public previewWay = async (req: Request) =>

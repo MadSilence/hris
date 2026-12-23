@@ -2,15 +2,14 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Archive02Icon, ArchiveArrowUpIcon, Delete02Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
+import { Archive02Icon, Delete02Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import { useAccess } from "@/components/auth/useAccess";
 import { Button } from "@/components/desact/button";
 import { Dialog, DialogCancel, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { FormError } from "@/components/feedback/FormError";
-import { useArchiveImpact } from "@/components/modules/archive";
-import { useAssignmentRulesImpact } from "@/components/modules/settings/shared/AssignmentRulesNotice";
+import { EndPlace } from "@/components/modules/settings/shared/EndPlace";
 import {
   RestoreWithChildrenModal,
   useRestoreWithChildren,
@@ -22,7 +21,6 @@ import { messageForError } from "@/lib/errors/errorMessages";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { canAccess } from "@/models/access";
 import type { JobFamily, JobFamilyRestoreImpact } from "@/models/job";
-import { CatalogImpactModal } from "./components/CatalogImpactModal";
 import {
   useActivateJobFamily,
   useArchiveJobFamily,
@@ -30,6 +28,7 @@ import {
   useJobFamilyRestoreImpact,
   useRenameJobFamily,
 } from "./hooks/useJobCatalog";
+import { useJobMoveTargets } from "./useJobMoveTargets";
 
 const roleCount = (jobs: { name: string }[]) => new Set(jobs.map((job) => job.name.toLowerCase())).size;
 
@@ -59,44 +58,37 @@ const rolesToRestore = (jobs: JobFamilyRestoreImpact["archivedJobs"]) => {
   return [...roles.values()];
 };
 
-/** What can be done with a family as a whole. */
+/** What can be done with a family as a whole. Bringing an archived one back is its row's own button. */
 export const FamilyActions: React.FC<{ family: JobFamily }> = ({ family }) => {
-  const t = useTranslations("structure.jobCatalog.family");
-  const tShared = useTranslations("structure.shared");
-  const tCommon = useTranslations("common");
+  const t = useTranslations("structure.jobCatalog");
   const { access } = useAccess();
-  const canEdit = canAccess({ access, resource: "JOBS.FAMILY", action: "EDIT" });
+  const canEdit = canAccess({ access, resource: "JOBS.FAMILY", action: "EDIT" }) && !family.archived;
   const canDelete = canAccess({ access, resource: "JOBS.FAMILY", action: "MANAGE" });
-  const [open, setOpen] = React.useState<"rename" | "archive" | "restore" | "delete" | null>(null);
+  const [open, setOpen] = React.useState<"rename" | "archive" | "delete" | null>(null);
   const close = () => setOpen(null);
   if (!canEdit && !canDelete) return null;
 
   return (
     <>
-      <RowActionsMenu label={t("actions", { name: family.name })}>
-        {canEdit && !family.archived && (
+      <RowActionsMenu label={t("family.actions", { name: family.name })}>
+        {canEdit && (
           <RowAction icon={<Icon icon={PencilEdit02Icon} size="sm" />} onClick={() => setOpen("rename")}>
-            {t("rename")}
+            {t("family.rename")}
           </RowAction>
         )}
-        {canEdit && (family.archived ? (
-          <RowAction icon={<Icon icon={ArchiveArrowUpIcon} size="sm" />} onClick={() => setOpen("restore")}>
-            {tShared("unarchive")}
-          </RowAction>
-        ) : (
+        {canEdit && (
           <RowAction icon={<Icon icon={Archive02Icon} size="sm" />} onClick={() => setOpen("archive")}>
-            {tCommon("actions.archive")}
+            {t("menu.archiveFamily")}
           </RowAction>
-        ))}
+        )}
         {canDelete && (
           <RowActionDestructive icon={<Icon icon={Delete02Icon} size="sm" />} onClick={() => setOpen("delete")}>
-            {tCommon("actions.delete")}
+            {t("menu.deleteFamily")}
           </RowActionDestructive>
         )}
       </RowActionsMenu>
       {open === "rename" && <RenameFamily family={family} onClose={close} />}
-      {(open === "archive" || open === "delete") && <EndFamily family={family} action={open} onClose={close} />}
-      {open === "restore" && <RestoreFamily family={family} onFinished={close} />}
+      {(open === "archive" || open === "delete") && <EndFamily family={family} ending={open} canMove={canEdit} onClose={close} />}
     </>
   );
 };
@@ -153,36 +145,33 @@ const RenameFamily: React.FC<{ family: JobFamily; onClose: () => void }> = ({ fa
   );
 };
 
-const EndFamily: React.FC<{ family: JobFamily; action: "archive" | "delete"; onClose: () => void }> = ({ family, action, onClose }) => {
-  const archiving = action === "archive";
+const EndFamily: React.FC<{ family: JobFamily; ending: "archive" | "delete"; canMove: boolean; onClose: () => void }> = ({
+  family, ending, canMove, onClose,
+}) => {
   const archive = useArchiveJobFamily();
   const remove = useDeleteJobFamily();
-  const run = archiving ? archive : remove;
-  const archiveImpact = useArchiveImpact("job-family", family.id, archiving);
-  const deleteImpact = useAssignmentRulesImpact("job-family", family.id, !archiving);
-  const impact = archiving ? archiveImpact : deleteImpact;
+  const targets = useJobMoveTargets({ familyId: family.id });
+  const archiving = ending === "archive";
   return (
-    <CatalogImpactModal
-      isOpen
-      isLoading={run.isPending}
-      action={action}
-      entityLabel="job family"
-      entityName={family.name}
-      affectedPeople={family.assignedUsersCount}
-      affectedJobs={roleCount(archiving ? family.jobs.filter((job) => !job.archived) : family.jobs)}
-      assignmentRuleCount={deleteImpact.data?.assignmentRuleCount}
-      automations={impact.data?.automations}
-      planned={archiveImpact.data?.planned}
-      isImpactLoading={impact.isLoading}
-      isImpactError={impact.isError}
-      errorMessage={run.error ? messageForError(run.error) : null}
-      onConfirmAction={() => run.mutate(family.id, { onSuccess: onClose })}
-      onRequestCloseAction={onClose}
+    <EndPlace
+      kind="job-family"
+      id={family.id}
+      name={family.name}
+      ending={ending}
+      targets={targets}
+      canMove={canMove}
+      jobs={roleCount(archiving ? family.jobs.filter((job) => !job.archived) : family.jobs)}
+      onEndAction={async () => {
+        await (archiving ? archive : remove).mutateAsync(family.id);
+        onClose();
+      }}
+      onCloseAction={onClose}
     />
   );
 };
 
-const RestoreFamily: React.FC<{ family: JobFamily; onFinished: () => void }> = ({ family, onFinished }) => {
+/** Mounted when Unarchive is pressed: restores at once, or asks which of its jobs come back too. */
+export const RestoreFamily: React.FC<{ family: JobFamily; onFinished: () => void }> = ({ family, onFinished }) => {
   const t = useTranslations("structure.jobCatalog.family");
   const impact = useJobFamilyRestoreImpact(family.id);
   const activate = useActivateJobFamily();

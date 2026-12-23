@@ -30,14 +30,14 @@ export function useAudienceFieldOptions(
   const inPeopleList = usePeopleListFilter();
   const referenceSource = isReferenceSource(source) ? source : undefined;
   const grouping = inPeopleList && referenceSource ? GROUP_OPTION_SOURCES[referenceSource] : undefined;
-  const { options: referenceOptions, known, isLoading, hasEndpoint } =
+  const { options: referenceOptions, known, isLoading, isRead, hasEndpoint } =
     useReferenceOptions(referenceSource, true, grouping);
 
   if (source === "attributeOptions") {
     // A filter is stored and matched by `id` (`opt:<uuid>`, or the stored code of an enum-like system field), never
     // by label: option text is editable, and matching on it would silently stop matching after a rename.
     const options = (attributeOptions ?? []).map((o) => ({ id: o.id, label: o.label ?? o.value }));
-    return { options, known: options, isLoading: false, hasOptions: true };
+    return { options, known: options, isLoading: false, isRead: true, hasOptions: true };
   }
 
   if (source === "catalog") {
@@ -46,12 +46,12 @@ export function useAudienceFieldOptions(
     const options = attributeType
       ? getCatalogOptions(attributeType, language).map((o) => ({ id: o.value, label: o.label }))
       : [];
-    return { options, known: options, isLoading: false, hasOptions: true };
+    return { options, known: options, isLoading: false, isRead: true, hasOptions: true };
   }
 
   if (!hasEndpoint) {
-    return { options: [] as AudienceOption[], known: [] as AudienceOption[], isLoading: false, hasOptions: false };
+    return { options: [] as AudienceOption[], known: [] as AudienceOption[], isLoading: false, isRead: false, hasOptions: false };
   }
 
-  return { options: referenceOptions, known, isLoading, hasOptions: true };
+  return { options: referenceOptions, known, isLoading, isRead, hasOptions: true };
 }

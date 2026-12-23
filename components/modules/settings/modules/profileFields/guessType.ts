@@ -4,6 +4,7 @@ import { AttributeType } from "@/models/attribute";
 const HINTS: [RegExp, AttributeType][] = [
   [/\be-?mail\b/, AttributeType.EMAIL],
   [/\b(phone|mobile|telephone|whatsapp)\b/, AttributeType.PHONE],
+  [/\b(document|file|attachment|scan)\b/, AttributeType.DOCUMENT],
   [/\baddress\b/, AttributeType.ADDRESS],
   [/\b(linkedin|github|website|url|link|portfolio|profile page)\b/, AttributeType.URL],
   [/\btime ?zone\b/, AttributeType.TIMEZONE],

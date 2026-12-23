@@ -69,6 +69,19 @@ describe("TimeOffMain", () => {
     expect(screen.getByRole("listitem")).toHaveTextContent("No limittaken when needed");
   });
 
+  it("says how long a day for a holiday can be used, and that it comes with each holiday", () => {
+    mockPolicies = [
+      policy("Days in lieu", "Vacation", {
+        forHolidays: true, takeLaterTerm: "LAW", takeLaterLaw: { countryCode: "LU", months: 3, others: false }, yearlyQuota: 0,
+      }),
+      policy("Holiday days", "Vacation", { forHolidays: true, takeLaterTerm: "NO_LIMIT", yearlyQuota: 0 }),
+    ];
+    render(<TimeOffMain />);
+    const [law, endless] = screen.getAllByRole("listitem").slice(-2);
+    expect(law).toHaveTextContent("1 dayfor each holiday on a day off34people3 monthsto use each day");
+    expect(endless).toHaveTextContent("No limitto use each day");
+  });
+
   it("switches to the archived policies of the category and back", () => {
     render(<TimeOffMain />);
     fireEvent.click(screen.getByRole("button", { name: "Archived 1" }));

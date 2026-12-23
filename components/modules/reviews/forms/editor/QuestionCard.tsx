@@ -184,7 +184,7 @@ export function QuestionCard({
   );
 }
 
-/** `hidden` keeps its place: the first question has no Move up, the last no Move down — not greyed (NEVER-DISABLED). */
+/** `hidden` keeps its place: the first question has no Move up, the last no Move down — not greyed. */
 function IconButton({ label, hidden, onClick, children }: {
   label: string;
   hidden?: boolean;

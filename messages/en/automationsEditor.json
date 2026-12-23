@@ -6,7 +6,7 @@
     "discard": "Discard",
     "turnOn": "Turn on",
     "turnOff": "Turn off",
-    "saveChanges": "Save changes",
+    "saveChanges": "Save",
     "edit": "Edit",
     "icon": "Icon",
     "iconNames": {
@@ -258,7 +258,7 @@
     "move": "Move them to the changes",
     "moveHint": "Their next steps follow the new version.",
     "cancel": "Cancel",
-    "save": "Save changes",
+    "save": "Save",
     "failed": "We couldn’t save your changes. Try again."
   },
   "toasts": {
@@ -295,6 +295,6 @@
   "volumeDialog": {
     "title": "Save changes to {name}?",
     "description": "Each time it runs it sends <b>{count, plural, one {# message} other {# messages}}</b>. Save the changes anyway?",
-    "confirm": "Save changes"
+    "confirm": "Save"
   }
 }

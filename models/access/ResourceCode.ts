@@ -46,7 +46,6 @@ export const RESOURCE_CODES = [
   "NOTIFICATION.POLICIES",
   "NOTIFICATION.DOCUMENTS",
   "NOTIFICATION.COMPANY_NEWS",
-  "NOTIFICATION.SYSTEM",
 ] as const;
 
 export type ResourceCode = (typeof RESOURCE_CODES)[number];

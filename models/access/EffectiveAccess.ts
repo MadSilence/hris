@@ -15,7 +15,7 @@ export type FieldAccessGrant = "VIEW" | "EDIT";
 export type EffectiveAccess = {
   systemOwner: boolean;
   // Holds the company's mandatory Admin role. Grants nothing by itself — a screen pairs it with a
-  // permission, as the backend does (`MfaPolicy`): see `mayChangeSecuritySettings`.
+  // permission, as the backend does (`MfaPolicy`): see `mayChooseDelegateFor`.
   admin: boolean;
   // Somebody reports to the reader — the same people who hold Manager. Offers "my people" views; grants nothing.
   hasReports?: boolean;

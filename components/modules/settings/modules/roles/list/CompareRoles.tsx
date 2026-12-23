@@ -26,7 +26,7 @@ import { GridSkeleton } from "../grid/GridSkeleton";
 import { ReviewDialog } from "../grid/ReviewDialog";
 import { effectiveIn, mutedIn, otherOf, type AccessDraft } from "../grid/draft";
 import { columnsOf, GRID_ROWS, GROUP_ICON, GROUPS, type GridRow, type GroupId, type PlainColumn } from "../grid/rows";
-import { useGridWords } from "../grid/useGridWords";
+import { LedTeams, useGridWords } from "../grid/useGridWords";
 import { useRoleAccessGrid, type RoleGrid } from "../page/useRoleGrid";
 import { useRoleRights } from "../page/useRoleRights";
 import { rolesInOrder } from "../utils/roleOrder";
@@ -230,7 +230,9 @@ const Compared: React.FC<{ compared: Role[]; offered: Role[]; grids: Shown; onPi
                     <GridLine key={row.id} label={words.label(row.id)} first={at === 0}>
                       {compared.map((role) => (
                         <GridCell key={role.id}>
-                          <Cell row={row} role={role} grid={grids[role.id]} readOnly={!rights.mayChange(role)} />
+                          <LedTeams.Provider value={role.isTeamLead}>
+                            <Cell row={row} role={role} grid={grids[role.id]} readOnly={!rights.mayChange(role)} />
+                          </LedTeams.Provider>
                         </GridCell>
                       ))}
                     </GridLine>
@@ -287,7 +289,7 @@ const Cell: React.FC<{ row: GridRow; role: Role; grid: RoleGrid<AccessDraft>; re
   const text = row.mute
     ? undefined
     : level && box.level > 0
-      ? row.people ? t("compare.cell", { whose: t(`short.${column}`), level: level.toLocaleLowerCase() }) : level
+      ? row.people ? t("compare.cell", { whose: words.shortWhose(column), level: level.toLocaleLowerCase() }) : level
       : other ? t("compare.cell", { whose: t("short.other"), level: other.toLocaleLowerCase() }) : level;
   return (
     <AccessBox

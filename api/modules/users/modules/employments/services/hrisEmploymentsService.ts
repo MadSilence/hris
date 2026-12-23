@@ -1,5 +1,6 @@
 import { hrisApiEmploymentsClient } from "@/api/modules/users/modules/employments/clients";
 import type { CurrentEmployment, Employment, EmploymentPayload, RehirePayload } from "@/models/user/Employment";
+import type { PositionHistory } from "@/models/user/PositionHistory";
 
 export class HrisEmploymentsService {
   public async listByUserId(userId: string): Promise<Employment[]> {
@@ -8,6 +9,10 @@ export class HrisEmploymentsService {
 
   public async current(userId: string): Promise<CurrentEmployment> {
     return hrisApiEmploymentsClient.current(userId);
+  }
+
+  public async positionHistory(userId: string): Promise<PositionHistory> {
+    return hrisApiEmploymentsClient.positionHistory(userId);
   }
 
   public async add(userId: string, payload: EmploymentPayload): Promise<CurrentEmployment> {
@@ -24,6 +29,10 @@ export class HrisEmploymentsService {
 
   public async rehire(userId: string, payload: RehirePayload): Promise<void> {
     return hrisApiEmploymentsClient.rehire(userId, payload);
+  }
+
+  public async cancelRehire(userId: string): Promise<void> {
+    return hrisApiEmploymentsClient.cancelRehire(userId);
   }
 }
 

@@ -75,7 +75,7 @@ describe("UpsertRoleNameModal", () => {
     expect(mockForm).toHaveBeenCalledWith(
       expect.objectContaining({
         initialName: "Admins",
-        submitText: "Save changes",
+        submitText: "Save",
         // A description can only be edited here — that is the whole point of the mode.
         showDescription: true,
       }),
@@ -117,7 +117,7 @@ describe("UpsertRoleNameModal", () => {
 
     fireEvent.click(
       screen.getByRole("button", {
-        name: /save changes/i,
+        name: "Save",
       }),
     );
 

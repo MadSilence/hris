@@ -163,9 +163,14 @@
     },
     "archive": {
       "title": "Archive <policy>{name}</policy>?",
-      "description": "An archived policy stops being offered. Waiting requests on it are canceled; approved time off stays. It can be unarchived at any time: it comes back as a draft, and canceled requests don’t come back.",
+      "description": "You can bring it back from Archived",
       "done": "{name} archived",
-      "touched": "It touches {count, plural, one {# person} other {# people}}",
+      "people": "<b>{count, plural, one {# person} other {# people}}</b> {count, plural, one {loses} other {lose}} it from today",
+      "requests": "<b>{count, plural, one {# request} other {# requests}}</b> waiting for approval {count, plural, one {is} other {are}} canceled",
+      "later": "Time off approved for later stays as it is",
+      "taken": "Time off they already took stays in their history",
+      "seeWho": "See who",
+      "hideWho": "Hide",
       "nobody": "Nobody is on this policy.",
       "nothingLost": "Nothing to lose",
       "waiting": "{count, plural, one {# waiting request canceled} other {# waiting requests canceled}}",
@@ -215,11 +220,9 @@
       "discard": "Discard"
     },
     "save": {
-      "title": "Save changes to {name}?",
-      "text": "The new rules count from the day you choose. Time off already booked stays as it is, unless you say otherwise here."
-    },
-    "impact": {
-      "halfDays": "{count, plural, one {# request with a half day stands} other {# requests with a half day stand}} as filed — switching half days off does not change them."
+      "title": "Save changes to <policy>{name}?</policy>",
+      "people": "{count, plural, =0 {Nobody has this policy yet.} one {# person has this policy.} other {# people have this policy.}} Time off already booked stays as it is.",
+      "booked": "Time off already booked stays as it is."
     },
     "validation": {
       "name": "Please enter a policy name (at least 2 characters).",
@@ -233,7 +236,8 @@
       "shortestOverLongest": "The shortest request can’t be longer than the longest one.",
       "waitingPeriod": "Say how long new people wait.",
       "tenureValues": "Fill in the years and the days of every line.",
-      "tenureDistinct": "Two lines have the same number of years."
+      "tenureDistinct": "Two lines have the same number of years.",
+      "takeLater": "Enter how many months people have, from {least} to {most}."
     },
     "name": {
       "question": "What’s this policy called?",
@@ -248,8 +252,7 @@
       "descriptionHint": "Only admins see it",
       "seen": "Colleagues see",
       "seenName": "Its name",
-      "seenAway": "Away",
-      "effectiveDate": "In effect from"
+      "seenAway": "Away"
     },
     "days": {
       "question": "How do people get their days?",
@@ -343,7 +346,22 @@
       "downTo": "Down to",
       "belowAtEnd": "Below zero when the period ends?",
       "reset": "Reset to 0",
-      "move": "Move to next period"
+      "move": "Move to next period",
+      "holidayQuestion": "How long can people use each day?",
+      "asLaw": "As the law says",
+      "asLawText": "Changes when the law does",
+      "asLawCaption": "{country}: {count, plural, one {# month} other {# months}}",
+      "ownTime": "Your own time",
+      "ownTimeText": "More than the law, never less",
+      "ownTimeNoLaw": "As many months as you give",
+      "ownTimeCaption": "{count, plural, one {# month} other {# months}}",
+      "endless": "No limit",
+      "endlessText": "Days never run out",
+      "endlessCaption": "Kept until taken",
+      "useWithin": "Use each day within",
+      "afterHoliday": "{count, plural, one {month} other {months}} after the holiday",
+      "lawAsks": "{country}’s law asks for at least {count, plural, one {# month} other {# months}}. A day not used in time is gone.",
+      "lawUnknown": "Check what the law asks for in your country. A day not used in time is gone."
     },
     "requests": {
       "question": "How do people ask for time off?",
@@ -351,14 +369,16 @@
       "wholeText": "The smallest part they can ask for",
       "wholeCaption": "Mon, whole day",
       "half": "Half days",
-      "halfText": "Mornings or afternoons too",
+      "halfText": "First or second half too",
       "halfCaption": "Mon, first half",
+      "hours": "Hours",
+      "hoursText": "A few hours of a day too",
+      "hoursCaption": "Mon, 2 hours",
       "noRules": "No rules. People can ask for any days, at any time.",
       "advance": "Ask in advance",
       "daysBefore": "{amount, plural, one {day} other {days}} before the first day off",
       "past": "Past days",
       "daysBack": "{amount, plural, one {day} other {days}} back",
-      "advanceOrPast": "“Ask in advance” and “Past days” can’t go together: adding one removes the other",
       "shortest": "Shortest request",
       "longest": "Longest request",
       "inARow": "{unit, select, HOURS {{amount, plural, one {hour} other {hours}}} other {{amount, plural, one {day} other {days}}}} in a row",
@@ -368,9 +388,7 @@
       "noteAlways": "Always",
       "noteLonger": "For longer requests",
       "noteFrom": "{unit, select, HOURS {From hour} other {From day}}",
-      "noteHint": "{unit, select, HOURS {Requests of {amount, plural, one {# hour} other {# hours}} or more need one} other {On day {amount} of their time off, noddo asks them to upload it. Shorter time off needs none.}}",
-      "yearMost": "Most in a year",
-      "aYear": "{unit, select, HOURS {{amount, plural, one {hour} other {hours}}} other {{amount, plural, one {day} other {days}}}} a year"
+      "noteHint": "{unit, select, HOURS {Requests of {amount, plural, one {# hour} other {# hours}} or more need one} other {On day {amount} of their time off, noddo asks them to upload it. Shorter time off needs none.}}"
     },
     "changes": {
       "question": "Can booked time off be changed?",
@@ -437,26 +455,33 @@
       "changeIn": "Change in {step}"
     },
     "startsOn": {
-      "label": "When the change takes effect",
-      "now": "When I save it",
-      "later": "On a later date",
-      "date": "Date the change takes effect",
-      "hint": "The policy works as it does now until that day. The requests below are checked again on that day.",
-      "required": "Pick the date the change takes effect."
+      "label": "When do the new rules start?",
+      "today": "Today",
+      "later": "On a date",
+      "date": "Date the new rules start",
+      "hint": "The policy keeps its rules until then",
+      "required": "Pick the date the new rules start."
     },
     "changesList": {
       "title": "What this change touches",
-      "none": "No filed request is affected by these changes.",
       "loadError": "We couldn’t check what this change touches",
-      "quota": "The quota changes for {count, plural, one {# person} other {# people}}. For the period already running they get",
-      "renewal": "The new renewal date leaves a shorter period before it for {count, plural, one {# person} other {# people}}. For that period they get",
-      "recount": "{count, plural, one {# request counts} other {# requests count}} differently under the new settings",
-      "recountHint": "Tick the ones to count again. The rest keep the way of counting they were filed under. Days already taken never change.",
-      "recountAll": "Count all of them again",
+      "quota": {
+        "question": "{change, select, FROM_NO_LIMIT {People now get {now} {period, select, HALF_YEAR {a half-year} QUARTER {a quarter} MONTH {a month} other {a year}}. When does it start for them?} FEWER {{unit, select, HOURS {Hours} other {Days}} go from {old} to {now} {period, select, HALF_YEAR {a half-year} QUARTER {a quarter} MONTH {a month} other {a year}}. When does it start for people?} other {{unit, select, HOURS {Hours} other {Days}} go from {old} to {now} {period, select, HALF_YEAR {a half-year} QUARTER {a quarter} MONTH {a month} other {a year}}. When do people get the {difference} more?}}",
+        "NEXT_PERIOD": "When their {period, select, HALF_YEAR {half-year} QUARTER {quarter} MONTH {month} other {year}} renews",
+        "NEXT_PERIOD_HINT": "Everyone gets {now} at the start of their next {period, select, HALF_YEAR {half-year} QUARTER {quarter} MONTH {month} other {year}}",
+        "PRORATED": "Now, their share",
+        "PRORATED_HINT": "{change, select, FEWER {They lose part of the {difference} {unit, select, HOURS {{count, plural, one {hour} other {hours}}} other {{count, plural, one {day} other {days}}}} for the time left this {period, select, HALF_YEAR {half-year} QUARTER {quarter} MONTH {month} other {year}}} other {They get part of the {difference} {unit, select, HOURS {{count, plural, one {hour} other {hours}}} other {{count, plural, one {day} other {days}}}} for the {period, select, MONTH {days} other {months}} left this {period, select, HALF_YEAR {half-year} QUARTER {quarter} MONTH {month} other {year}}}}",
+        "WHOLE_PERIOD": "Now, all of them",
+        "WHOLE_PERIOD_HINT": "{change, select, FEWER {Everyone has {difference} fewer {unit, select, HOURS {{count, plural, one {hour} other {hours}}} other {{count, plural, one {day} other {days}}}} from today} FROM_NO_LIMIT {Everyone gets {difference} {unit, select, HOURS {{count, plural, one {hour} other {hours}}} other {{count, plural, one {day} other {days}}}} today} other {Everyone gets {difference} more {unit, select, HOURS {{count, plural, one {hour} other {hours}}} other {{count, plural, one {day} other {days}}}} today}}"
+      },
+      "renewal": {
+        "question": "The new renewal date leaves a shorter period before it for {count, plural, one {# person} other {# people}}. What do they get for it?",
+        "PRORATED": "Their share",
+        "WHOLE_PERIOD": "The whole amount",
+        "NEXT_PERIOD": "Nothing until the next period"
+      },
       "conversion": "Saving turns this policy into {unit, select, HOURS {hours} other {days}}: the balances of {people, plural, one {# person} other {# people}} and {requests, plural, one {# request} other {# requests}}, each by that person’s own working schedule.",
-      "amount": "{before} → {after} {unit, select, HOURS {hours} other {days}}",
       "days": "{unit, select, HOURS {{count, plural, one {{amount} hour} other {{amount} hours}}} other {{count, plural, one {{amount} day} other {{amount} days}}}}",
-      "underWay": "under way",
       "finish": "{count, plural, one {# waiting request needs} other {# waiting requests need}} nobody else’s approval under the new chain",
       "finishHint": "Tick the ones to approve when you save. The rest keep waiting.",
       "finishAll": "Approve all of them",
@@ -486,6 +511,10 @@
     "renews": "renews",
     "byHand": "By hand",
     "renewed": "renewed",
+    "oneDay": "1 day",
+    "perHoliday": "for each holiday on a day off",
+    "months": "{count, plural, one {# month} other {# months}}",
+    "toUse": "to use each day",
     "ended": "Ended",
     "archived": "Archived {count, number}",
     "emptyTitle": "No policies in {name} yet",
@@ -539,7 +568,7 @@
     "archive": {
       "title": "Archive {name}?",
       "text": "Its tab disappears. Time off people already took stays in their history. You can bring it back from Archived.",
-      "moveText": "{count, plural, one {This policy in {name} is on. Move it to another category, and {name} goes to Archived.} other {These # policies in {name} are on. Move them to another category, and {name} goes to Archived.}}",
+      "moveText": "{count, plural, one {This policy in {name} is {on, select, yes {on} other {still in use}}. Move it to another category, and {name} goes to Archived.} other {These # policies in {name} are {on, select, yes {on} other {still in use}}. Move them to another category, and {name} goes to Archived.}}",
       "moveTo": "Move them to",
       "move": "Move and archive",
       "people": "{count, plural, one {# person} other {# people}}",
@@ -548,6 +577,10 @@
       "kept": "{count, plural, one {# approved time off stays} other {# approved time offs stay}}",
       "notShown": "{count, plural, one {# more person you cannot see is touched too.} other {# more people you cannot see are touched too.}}",
       "loadError": "We couldn’t check whom this touches",
+      "two": "{count, plural, one {# person already has} other {# people already have}} a policy in {name}. After the move they’ll have two there.",
+      "seeWho": "See who",
+      "hideWho": "Hide",
+      "twoNotShown": "{count, plural, one {# more person you cannot see would too.} other {# more people you cannot see would too.}}",
       "somebody": "Somebody"
     }
   },
@@ -564,6 +597,7 @@
       "headsUp": "Admins hear <v>after {amount, plural, one {# day} other {# days}} a year</v>.",
       "calendar": "Counted over <v>calendar days</v>.",
       "unpaid": "It’s <v>unpaid</v>.",
+      "holidays": "People get <v>1 day</v> for each public holiday that falls on their day off. Their holiday calendar decides which days.",
       "paidFirst": "The first <v>{amount, plural, one {# day is} other {# days are}} paid</v>."
     },
     "balance": {
@@ -577,17 +611,18 @@
       "belowYear": "Their balance can go <v>{unit, select, HOURS {down to a year’s hours} other {down to a year’s days}}</v>.",
       "belowFree": "Their balance can go <v>below zero with no limit</v>.",
       "belowEnd": "Below zero at the end of the period, it <v>{end, select, MOVE {moves to the next period} other {goes back to 0}}</v>.",
-      "notBelow": "Their balance <v>can’t go below zero</v>."
+      "notBelow": "Their balance <v>can’t go below zero</v>.",
+      "holidayLaw": "Each day can be used for <v>{count, plural, one {# month} other {# months}}</v>, as {country}’s law says. A day not used in time is gone.",
+      "holidayOthers": "Days from your other calendars never run out.",
+      "holidayOwn": "Each day can be used for <v>{count, plural, one {# month} other {# months}}</v>. A day not used in time is gone.",
+      "holidayEndless": "Each day can be used <v>at any time</v>. Days never run out."
     },
     "requests": {
-      "part": "They ask in <v>{part, select, HALF {half days} other {whole days}}</v>.",
-      "partAndAhead": "They ask in <v>{part, select, HALF {half days} other {whole days}}</v>, <v>at least {amount, plural, one {# day} other {# days}} ahead</v>.",
-      "partAndBack": "They ask in <v>{part, select, HALF {half days} other {whole days}}</v>, <v>up to {amount, plural, one {# day} other {# days}} back</v>.",
+      "part": "They ask in <v>{part, select, HOURS {hours} HALF_DAY {half days} other {whole days}}</v>{when, select, AHEAD {, <v>at least {ahead, plural, one {# day} other {# days}} ahead</v>} BACK {, <v>up to {back, plural, one {# day} other {# days}} back</v>} BOTH {, <v>at least {ahead, plural, one {# day} other {# days}} ahead</v> or <v>up to {back, plural, one {# day} other {# days}} back</v>} other {}}.",
       "between": "A request is <v>{least} to {most}</v>.",
       "atLeast": "A request is <v>at least {amount}</v>.",
       "atMost": "A request is <v>up to {amount}</v>.",
       "gap": "Requests are <v>{amount, plural, one {# day} other {# days}} apart</v>.",
-      "yearMost": "They can take <v>up to {amount} a year</v>.",
       "note": "They always need a <v>doctor’s note</v>.",
       "noteFrom": "They need a <v>{unit, select, HOURS {doctor’s note from {amount, plural, one {# hour} other {# hours}}} other {doctor’s note from day {amount}}}</v>."
     },
@@ -630,6 +665,7 @@
     "timeOff": "Time off",
     "loadingTitle": "Policy",
     "on": "On",
+    "off": "Off",
     "tabs": {
       "label": "Policy",
       "rules": "Rules",
@@ -638,6 +674,7 @@
     },
     "nameAndLook": "Name and look",
     "notSetUp": "Not set up yet",
+    "forHolidays": "Made by noddo for holidays that fall on a day off",
     "change": "Change",
     "changePart": "Change: {part}",
     "unarchive": "Unarchive",
@@ -650,6 +687,11 @@
       "title": "Turn on <policy>{name}</policy>?",
       "text": "{count, plural, =0 {Nobody has it yet. People you add can ask for {name} right away.} one {# person gets it from today and can ask for {name} right away.} other {# people get it from today and can ask for {name} right away.}}",
       "confirm": "Turn on"
+    },
+    "turnOff": {
+      "title": "Turn off <policy>{name}</policy>?",
+      "text": "{count, plural, =0 {Nobody has it yet. While it’s off, people you add can’t ask for {name} and get no days.} one {# person can’t ask for new {name} and gets no new days while it’s off. Days they have and time off they asked for stay.} other {# people can’t ask for new {name} and get no new days while it’s off. Days they have and time off they asked for stay.}}",
+      "confirm": "Turn off"
     },
     "delete": {
       "title": "Delete <policy>{name}</policy>?",
@@ -673,11 +715,16 @@
       "days": "{count, plural, one {# day} other {# days}}",
       "hours": "{count, plural, one {# hour} other {# hours}}",
       "paid": "Paid",
+      "paidFirst": "First {count, plural, one {# day} other {# days}} paid",
       "unpaid": "Unpaid",
       "timeOff": "time off",
       "noLimit": "No limit",
       "daysOff": "days off",
-      "thenAdminsHear": "a year, then admins hear"
+      "thenAdminsHear": "a year, then admins hear",
+      "perHoliday": "for each holiday on a day off",
+      "months": "{count, plural, one {# month} other {# months}}",
+      "toUse": "to use each day",
+      "people": "{count, plural, one {person} other {people}}"
     },
     "history": {
       "last": "Last changed on {date}{hasPerson, select, yes { by {person}} other {}}",
@@ -706,6 +753,7 @@
       "TIME_OFF_POLICY_CREATED": "Created",
       "TIME_OFF_POLICY_DUPLICATED": "Made as a copy",
       "TIME_OFF_POLICY_ACTIVATED": "Turned on",
+      "TIME_OFF_POLICY_TURNED_OFF": "Turned off",
       "TIME_OFF_POLICY_ARCHIVED": "Archived",
       "TIME_OFF_POLICY_UNARCHIVED": "Unarchived",
       "TIME_OFF_POLICY_CHANGE_PLANNED": "Change planned for later",
@@ -739,7 +787,6 @@
       "minDurationPerRequest": "At least {count, number}",
       "maxDurationPerRequest": "Up to {count, number}",
       "minGapBetweenRequests": "{count, plural, one {# day} other {# days}} apart",
-      "maximumRequestDaysPerYear": "Up to {count, number} a year",
       "pastLimitDays": "Up to {count, plural, one {# day} other {# days}} back",
       "defaultNoticeDays": "At least {count, plural, one {# day} other {# days}} ahead",
       "certificateRequiredFromDuration": "Doctor’s note from {count, number}",
@@ -749,9 +796,11 @@
       "longServiceMaxDays": "Long service up to {count, number}",
       "requiredApprovalsCount": "{count, plural, one {# approval} other {# approvals}} needed",
       "renewalFixedDay": "Starts on day {count, number}",
-      "renewalFixedMonth": "Starts in month {count, number}"
+      "renewalFixedMonth": "Starts in month {count, number}",
+      "takeLaterMonths": "{count, plural, one {# month} other {# months}} to use a day"
     },
     "chosen": {
+      "takeLaterTerm": "{value, select, LAW {A day is used as the law says} OWN {A day is used within your own time} other {Days never run out}}",
       "hiddenFromEmployees": "{value, select, true {Colleagues see “Away”} other {Colleagues see its name}}",
       "unit": "{value, select, HOURS {Hours} other {Days}}",
       "paid": "{value, select, true {Paid} other {Unpaid}}",
@@ -814,6 +863,8 @@
     "remove": {
       "title": "{count, plural, one {Remove {name} from {policy}?} other {Remove # people from {policy}?}}",
       "text": "They keep the time off already asked for. After the last day, they can’t ask for new {policy}.",
+      "notStarted": "{policy} has not started for {count, plural, one {this person} other {these people}}, so nothing was counted. Time off asked for under it is canceled.",
+      "someAhead": "{count, plural, one {# person it has not started for is removed at once} other {# people it has not started for are removed at once}}",
       "lastDay": "Last day",
       "confirm": "Remove"
     },
@@ -853,12 +904,14 @@
     "who": {
       "MANAGER": "Their manager",
       "MANAGERS_MANAGER": "Their manager’s manager",
-      "DEPARTMENT_LEAD": "Department lead"
+      "DEPARTMENT_LEAD": "Department lead",
+      "TEAM_LEAD": "Team lead"
     },
     "about": {
       "MANAGER": "Each person’s own",
       "MANAGERS_MANAGER": "One level up",
-      "DEPARTMENT_LEAD": "The lead of their department"
+      "DEPARTMENT_LEAD": "The lead of their department",
+      "TEAM_LEAD": "The lead of any team they’re in"
     },
     "unnamed": "Someone",
     "nobodyYet": "Nobody picked yet",
@@ -905,13 +958,6 @@
       "hide": "Hide",
       "more": "Show more",
       "save": "Save rule"
-    },
-    "fallback": {
-      "label": "Fallback approver",
-      "hint": "Decides when nobody above can: they left, or are away with nobody standing in.",
-      "none": "No fallback",
-      "noneHint": "A request nobody above can decide stays waiting.",
-      "chosen": "The chosen role"
     }
   }
 }

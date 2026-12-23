@@ -2,14 +2,15 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Tick02Icon } from "@hugeicons/core-free-icons";
 import { StatusBadge, type StatusTone } from "@/components/ui/StatusBadge";
 import { dateToISO, parseMoment, useDateFormatter, useDisplayLocale, useTimeFormatter } from "@/lib/date";
 import { formatAccountStatus } from "@/models/user/status";
 import type { User } from "@/models/user/User";
 import { shortDayName, weeklyHours, workingDaysText } from "@/components/modules/organization/modules/profile/lib/workSchedule";
+import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
 import { RecordTags } from "../SystemField";
 import type { DerivedRowKey } from "../../sectionPlan";
+import { ProbationPill } from "../ProbationStatus";
 
 /** The rows this file draws; the others read their own data and the container draws them. */
 type PlainRowKey = Exclude<DerivedRowKey, "overtime" | "holidayCalendar" | "timeOffPolicies">;
@@ -17,6 +18,7 @@ type PlainRowKey = Exclude<DerivedRowKey, "overtime" | "holidayCalendar" | "time
 /** The worked-out rows the person's record itself carries for this reader. */
 export const derivedRowsOf = (user: User): DerivedRowKey[] => {
   const rows: DerivedRowKey[] = [];
+  if (user.teamLeads?.length) rows.push("teamLead");
   if (user.workSchedule) rows.push("workSchedule");
   if (user.probationStatus) rows.push("probationStatus");
   if (user.lastSalaryReview) rows.push("lastSalaryReview");
@@ -57,6 +59,17 @@ export const DerivedValue: React.FC<{ user: User; rowKey: PlainRowKey }> = ({ us
   const locale = useDisplayLocale();
 
   switch (rowKey) {
+    case "teamLead":
+      return (
+        <span className="-my-[5px] flex flex-col">
+          {(user.teamLeads ?? []).map(({ teamId, teamName, lead }) => (
+            <span key={teamId} className="flex min-w-0 flex-wrap items-center gap-x-1.5">
+              <UserChip id={lead.id} name={lead.name} avatarUrl={lead.avatarUrl}/>
+              <span className="font-normal text-secondary [overflow-wrap:anywhere]">{teamName}</span>
+            </span>
+          ))}
+        </span>
+      );
     case "workSchedule": {
       const schedule = user.workSchedule;
       if (!schedule) return null;
@@ -70,9 +83,16 @@ export const DerivedValue: React.FC<{ user: User; rowKey: PlainRowKey }> = ({ us
       );
     }
     case "probationStatus":
-      return user.probationStatus === "PASSED"
-        ? <StatusBadge status="approved" icon={Tick02Icon} label={t("profile.record.probation.passed")}/>
-        : <StatusBadge status="in-progress" label={t("profile.record.probation.inProgress")}/>;
+      return user.probationStatus ? (
+        <span className="flex flex-wrap items-center gap-2">
+          <ProbationPill status={user.probationStatus}/>
+          {user.probationStatus === "EXTENDED" && user.probationExtendedFrom && (
+            <span className="font-normal text-secondary">
+              {t("profile.record.probation.from", { date: formatDate(user.probationExtendedFrom, { style: "medium" }) })}
+            </span>
+          )}
+        </span>
+      ) : null;
     case "lastSalaryReview":
       return <>{formatDate(user.lastSalaryReview, { style: "medium" })}</>;
     case "accountStatus": {

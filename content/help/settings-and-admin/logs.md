@@ -10,7 +10,7 @@ updated: 2026-12-10
 
 The audit log records everything that happens in your company: every change people make, sign-ins, refused attempts, exports, and the work flows and background jobs do. Find it in Settings under **Admin**, then [Logs](/settings/admin/logs).
 
-Only people whose role includes the Logs right can open it. Anyone who can open it sees every entry in full, so give this right carefully.
+Only System owners can open it, and people whose role includes the Logs right. No role has that right to begin with, Admin included: a System owner gives it. Anyone who can open it sees every entry in full, so give this right carefully.
 
 ## Reading the list
 

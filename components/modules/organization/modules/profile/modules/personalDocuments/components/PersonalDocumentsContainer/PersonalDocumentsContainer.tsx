@@ -77,7 +77,7 @@ import { useHiddenColumns } from "@/components/hooks/useHiddenColumns";
 import { DOCUMENT_COLUMNS, DOCUMENT_COLUMNS_HIDDEN_BY_DEFAULT } from "../PersonalDocumentsFilesTable/PersonalDocumentsFilesTable";
 import type { DocumentsView } from "../../hooks/document/usePersonalDocuments/usePersonalDocuments";
 import { FolderLookDialog } from "../modals/FolderLookDialog";
-import { uploadFileKey, type UploadDocumentFormValues, type UploadFileStatus } from "../modals/UploadDocumentForm";
+import { useUploadEach } from "../../hooks/document/useUploadEach";
 import { EmptyState, NoResults } from "@/components/feedback/EmptyState";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { useIsDemo } from "@/components/modules/demo";
@@ -131,14 +131,12 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
     createFolder,
     renameFolder,
     deleteFolder,
-    uploadFiles,
     deleteDocument,
     moveDocument,
     renameDocument,
 
     isRenamingFolder,
     isDeletingFolder,
-    isUploadingFile,
     isMovingDocument,
     isRenamingDocument,
 
@@ -151,7 +149,6 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
     resetCreateFolder,
     resetRenameFolder,
     resetDeleteFolder,
-    resetUploadFile,
     resetMoveDocument,
     resetRenameDocument,
   } = usePersonalDocuments({ userId });
@@ -215,65 +212,14 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
   const [uploadFolderId, setUploadFolderId] = useState<string | null | undefined>(undefined);
   // What was dropped before the window opened, each file's progress, and a key that gives each opening a fresh form.
   const [droppedFiles, setDroppedFiles] = useState<File[]>([]);
-  const [uploadStatuses, setUploadStatuses] = useState<Record<string, UploadFileStatus>>({});
   const [uploadRound, setUploadRound] = useState(0);
-  const [uploading, setUploading] = useState(false);
-  // A folder typed in the upload's Folder field, once made: a retry of the files that failed goes into it again.
-  const [uploadNewFolder, setUploadNewFolder] = useState<{ name: string; id: string } | null>(null);
-  const [uploadError, setUploadError] = useState<string | null>(null);
+  const uploads = useUploadEach({ userId, parentFolderId: currentFolderId, onDone: () => setAddDocumentOpen(false) });
   const openUpload = (folderId: string | null | undefined, files: File[] = []) => {
-    setUploadNewFolder(null);
-    setUploadError(null);
+    uploads.reset();
     setUploadFolderId(folderId);
     setDroppedFiles(files);
-    setUploadStatuses({});
     setUploadRound((n) => n + 1);
     setAddDocumentOpen(true);
-  };
-  /** One file after another, each with its own outcome: a refused one stays in the list with why; the rest go in. */
-  const uploadEach = async (values: UploadDocumentFormValues) => {
-    const todo = values.files.filter((f) => uploadStatuses[uploadFileKey(f)]?.state !== "done");
-    setUploading(true);
-    setUploadError(null);
-    let folderId = values.folderId;
-    if (values.newFolderName) {
-      if (uploadNewFolder?.name === values.newFolderName) {
-        folderId = uploadNewFolder.id;
-      } else {
-        try {
-          const made = (await createFolder(values.newFolderName)) as { data?: { id?: string } } | undefined;
-          folderId = made?.data?.id;
-          if (folderId) setUploadNewFolder({ name: values.newFolderName, id: folderId });
-          resetCreateFolder();
-        } catch (e) {
-          setUploading(false);
-          setUploadError(messageOf(e) ?? messageForError(e) ?? "");
-          resetCreateFolder();
-          return;
-        }
-      }
-    }
-    setUploadStatuses((prev) => ({ ...prev, ...Object.fromEntries(todo.map((f) => [uploadFileKey(f), { state: "waiting" as const }])) }));
-    let failed = 0;
-    for (const file of todo) {
-      const key = uploadFileKey(file);
-      setUploadStatuses((prev) => ({ ...prev, [key]: { state: "uploading" } }));
-      try {
-        await uploadFiles([file], folderId ?? null, values.categoryId ?? null, values.visibility, values.expiresOn ?? null);
-        setUploadStatuses((prev) => ({ ...prev, [key]: { state: "done" } }));
-      } catch (e) {
-        failed++;
-        setUploadStatuses((prev) => ({ ...prev, [key]: { state: "failed", message: messageForError(e) ?? "" } }));
-      }
-    }
-    setUploading(false);
-    resetUploadFile();
-    if (failed === 0) {
-      setAddDocumentOpen(false);
-      showSuccess(todo.length === 1
-        ? tSigning("requests.uploadedToast", { name: todo[0].name })
-        : t("documents.upload.filesUploaded", { count: todo.length }));
-    }
   };
 
   const [showTrash, setShowTrash] = useState(false);
@@ -797,20 +743,17 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
       <UploadDocumentModal
         key={uploadRound}
         isOpen={addDocumentOpen}
-        isLoading={uploading || isUploadingFile}
+        isLoading={uploads.uploading}
         initialFiles={droppedFiles}
-        statuses={uploadStatuses}
-        folders={folderOptions.filter((f) => f.id !== uploadNewFolder?.id)}
+        statuses={uploads.statuses}
+        folders={folderOptions.filter((f) => f.id !== uploads.newFolder?.id)}
         categories={categories?.filter((c) => c.isActive)}
         personFirstName={isOwnSpace ? null : ownerFirstName}
         personName={isOwnSpace ? null : ownerName}
         defaultFolderId={(uploadFolderId === undefined ? currentFolderId : uploadFolderId) ?? undefined}
-        errorMessage={uploadError}
-        onCancelAction={() => {
-          setAddDocumentOpen(false);
-          resetUploadFile();
-        }}
-        onConfirmAction={(values) => void uploadEach(values)}
+        errorMessage={uploads.error}
+        onCancelAction={() => setAddDocumentOpen(false)}
+        onConfirmAction={(values) => void uploads.upload(values)}
       />
 
       {/* The same dialog moves a selection: "Move 3 documents to another folder". */}

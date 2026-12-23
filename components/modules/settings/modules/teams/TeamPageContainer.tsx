@@ -14,6 +14,7 @@ import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuar
 import { usePlaceDraft } from "@/components/modules/settings/modules/places";
 import { useTeams } from "@/components/modules/settings/modules/teams/hooks/useTeams/useTeams";
 import { useUpdateTeam } from "@/components/modules/settings/modules/teams/hooks/useUpdateTeam/useUpdateTeam";
+import { ArchivedPill } from "@/components/modules/settings/shared/ArchivedItems";
 import {
   SettingsField,
   SettingsLoadError,
@@ -27,7 +28,6 @@ import {
 import { UnitActions } from "@/components/modules/settings/shared/UnitActions";
 import { UserPickerField, type PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
-import { StatusBadge } from "@/components/ui/StatusBadge";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { canAccess } from "@/models/access";
 import type { Team } from "@/models/teams";
@@ -103,7 +103,7 @@ const TeamPage: React.FC<{ team: Team; all: Team[]; steps: { label: string; href
       <SettingsPage
         title={team.name}
         steps={steps}
-        mark={archived && <StatusBadge status="archived" />}
+        under={archived && <ArchivedPill item={team} />}
         action={
           <>
             <UnitActions

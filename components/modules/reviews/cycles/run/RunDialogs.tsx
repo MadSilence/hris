@@ -243,11 +243,15 @@ export function EditDatesDialog({ cycle, open, onCloseAction, onDoneAction }: {
             return (
             <div key={k.kind} className="grid grid-cols-[1fr_1fr_1fr] items-end gap-2">
               <span className="pb-2 text-body font-medium text-primary">{t(REVIEW_KIND_KEYS[k.kind])}</span>
-              <div className="space-y-1">
-                <RequiredLabel htmlFor={opensId}>{t("builder.kind.opensOn")}</RequiredLabel>
-                <DatePicker id={opensId} value={dates[k.kind]?.opensOn ?? ""} clearable
-                  onChange={(v) => setDates({ ...dates, [k.kind]: { ...dates[k.kind], opensOn: v } })} />
-              </div>
+              {k.opened ? (
+                <span className="pb-2 text-body text-tertiary">{t("run.datesDialog.isOpen")}</span>
+              ) : (
+                <div className="space-y-1">
+                  <RequiredLabel htmlFor={opensId}>{t("builder.kind.opensOn")}</RequiredLabel>
+                  <DatePicker id={opensId} value={dates[k.kind]?.opensOn ?? ""} clearable
+                    onChange={(v) => setDates({ ...dates, [k.kind]: { ...dates[k.kind], opensOn: v } })} />
+                </div>
+              )}
               <div className="space-y-1">
                 <RequiredLabel htmlFor={dueId} required>{t("builder.kind.dueOn")}</RequiredLabel>
                 <DatePicker clearable={false} id={dueId} value={dates[k.kind]?.dueOn ?? ""}

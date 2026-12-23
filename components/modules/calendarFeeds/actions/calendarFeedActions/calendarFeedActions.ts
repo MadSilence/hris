@@ -7,7 +7,7 @@ import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 
 export type CalendarFeedActionInput = { kind: CalendarFeedKind; calendarId?: string | null };
 
-/** Makes the link on first ask; an existing one comes back without its URL, which is kept only as a hash. */
+/** Makes the link on first ask. A holiday calendar's comes back with its URL every time, a person's own only when made. */
 export async function issueCalendarFeedAction(input: CalendarFeedActionInput): Promise<ActionResult<CalendarFeedDTO>> {
   try {
     return { status: ActionStatus.SUCCESS, data: await hrisCalendarFeedsService.issue(input.kind, input.calendarId) };

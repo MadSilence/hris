@@ -83,14 +83,14 @@ export function columnTrack(id: string, widths?: ReadonlyMap<string, number>): T
   return fittedTrack({ cap: columnCap(id), least: leastOf(id, widths), guess }, widths?.get(id));
 }
 
-/** The grid's columns for these visible columns, the checkbox first; `widths` are the measured ones by column id. */
-export function gridTemplate(ids: string[], widths?: ReadonlyMap<string, number>): string {
-  return [CHECK_TRACK.css, ...ids.map((id) => columnTrack(id, widths).css)].join(" ");
+/** The grid's columns for these visible columns, the checkbox first where people can be picked; `widths` are the measured ones by column id. */
+export function gridTemplate(ids: string[], selectable: boolean, widths?: ReadonlyMap<string, number>): string {
+  return [...(selectable ? [CHECK_TRACK.css] : []), ...ids.map((id) => columnTrack(id, widths).css)].join(" ");
 }
 
 /** The least width of the columns — under it the table scrolls sideways with the checkbox and Name held. */
-export function gridMinWidth(ids: string[], widths?: ReadonlyMap<string, number>): number {
-  return CHECK_TRACK.min + ids.reduce((sum, id) => sum + columnTrack(id, widths).min, 0);
+export function gridMinWidth(ids: string[], selectable: boolean, widths?: ReadonlyMap<string, number>): number {
+  return (selectable ? CHECK_TRACK.min : 0) + ids.reduce((sum, id) => sum + columnTrack(id, widths).min, 0);
 }
 
 /** The icon before a column title: the system columns as drawn; the rest by their kind. */

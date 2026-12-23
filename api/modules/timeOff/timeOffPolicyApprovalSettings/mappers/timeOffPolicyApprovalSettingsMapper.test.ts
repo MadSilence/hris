@@ -11,8 +11,6 @@ describe("TimeOffPolicyApprovalSettingsMapper", () => {
     approvalRequired: true,
     approvalMode: "ALL" as const,
     requiredApprovalsCount: null,
-    fallbackRoleId: null,
-    fallbackRoleName: null,
     rules: [],
     approvers: [
       {
@@ -41,8 +39,6 @@ describe("TimeOffPolicyApprovalSettingsMapper", () => {
       approvalRequired: true,
       approvalMode: "ALL" as const,
       requiredApprovalsCount: null,
-      fallbackRoleId: null,
-    fallbackRoleName: null,
       approvers: [
         {
           id: "approver-id",

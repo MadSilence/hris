@@ -1,6 +1,6 @@
 /**
- * The time zones a person is offered: a short sample, one or two per offset; a zone already stored on the person is
- * always kept. The value is a real zone, never a bare offset — a fixed offset ignores daylight saving.
+ * The time zones a person is offered: a short sample, one or two per offset, and every other zone once they type. The
+ * value is a real zone, never a bare offset — a fixed offset ignores daylight saving.
  */
 
 /** One representative zone per offset, roughly west to east, chosen for population. */
@@ -53,6 +53,37 @@ const OFFERED_ZONES = [
   "Pacific/Fiji",
 ] as const;
 
+/** Browsers list some zones by a name their city no longer goes by; the value is today's, the old one still finds it. */
+const RENAMED: Record<string, string> = {
+  "Africa/Asmera": "Africa/Asmara",
+  "America/Buenos_Aires": "America/Argentina/Buenos_Aires",
+  "America/Catamarca": "America/Argentina/Catamarca",
+  "America/Coral_Harbour": "America/Atikokan",
+  "America/Cordoba": "America/Argentina/Cordoba",
+  "America/Godthab": "America/Nuuk",
+  "America/Indianapolis": "America/Indiana/Indianapolis",
+  "America/Jujuy": "America/Argentina/Jujuy",
+  "America/Louisville": "America/Kentucky/Louisville",
+  "America/Mendoza": "America/Argentina/Mendoza",
+  "Asia/Calcutta": "Asia/Kolkata",
+  "Asia/Katmandu": "Asia/Kathmandu",
+  "Asia/Rangoon": "Asia/Yangon",
+  "Asia/Saigon": "Asia/Ho_Chi_Minh",
+  "Atlantic/Faeroe": "Atlantic/Faroe",
+  "Europe/Kiev": "Europe/Kyiv",
+  "Pacific/Enderbury": "Pacific/Kanton",
+  "Pacific/Ponape": "Pacific/Pohnpei",
+  "Pacific/Truk": "Pacific/Chuuk",
+};
+const OLD_NAME = new Map(Object.entries(RENAMED).map(([old, name]) => [name, old]));
+
+/** The zone under today's name. */
+export const currentZoneName = (zone: string): string => RENAMED[zone] ?? zone;
+
+/** Every zone the browser knows; none on one too old to say, which leaves the short sample. */
+const everyZone = (): string[] =>
+  typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone").map(currentZoneName) : [];
+
 export type TimeZoneChoice = {
   /** A real IANA zone — what gets stored, so daylight saving keeps working. */
   zone: string;
@@ -62,6 +93,8 @@ export type TimeZoneChoice = {
   offsetMinutes: number;
   /** What a search should match beyond the label: the region, and the offset without punctuation. */
   keywords: string;
+  /** Not in the short sample: listed only once something is typed. */
+  searchOnly: boolean;
 };
 
 /** `+01:00` as the zone stands **today** — so a zone on summer time reads as its summer offset. */
@@ -93,30 +126,35 @@ const cityOf = (zone: string): string => {
   return (parts[parts.length - 1] ?? zone).replace(/_/g, " ");
 };
 
-const regionOf = (zone: string): string => (zone.includes("/") ? zone.split("/")[0] ?? "" : "");
+const labelOf = (zone: string, offset: string) => (zone === "UTC" ? "UTC" : `${cityOf(zone)}, UTC${offset}`);
 
-const toChoice = (zone: string): TimeZoneChoice => {
+/** One zone as the field shows it closed. */
+export const timeZoneLabel = (zone: string): string => labelOf(zone, offsetOf(zone).text);
+
+const toChoice = (zone: string, searchOnly: boolean): TimeZoneChoice => {
   const offset = offsetOf(zone);
+  const old = OLD_NAME.get(zone);
   return {
     zone,
-    label: zone === "UTC" ? "UTC" : `${cityOf(zone)}, UTC${offset.text}`,
+    searchOnly,
+    label: labelOf(zone, offset.text),
     offsetMinutes: offset.minutes,
     // "+01", "0100" and the region all find it, as well as the city in the label.
-    keywords: `${regionOf(zone)} ${zone} UTC${offset.text} GMT${offset.text} ${offset.text.replace(":", "")}`,
+    keywords: `${zone} ${zone.replace(/_/g, " ")} ${old ? cityOf(old) : ""} UTC${offset.text} GMT${offset.text} ${offset.text.replace(":", "")}`,
   };
 };
 
 /**
- * The offered zones, ordered west to east.
+ * Every zone, west to east; those outside the short sample are marked `searchOnly`.
  *
- * @param keep a zone the person already has. Added when it is not one of the offered ones, because a
- *             setting must never silently lose the value it is showing.
+ * @param keep a zone the person already has. Listed with the sample, and added when the browser does not know it,
+ *             because a setting must never silently lose the value it is showing.
  */
 export const timeZoneChoices = (keep?: string | null): TimeZoneChoice[] => {
-  const zones = [...OFFERED_ZONES] as string[];
-  if (keep && !zones.includes(keep)) zones.push(keep);
+  const listed = new Set<string>(OFFERED_ZONES);
+  if (keep) listed.add(keep);
 
-  return zones
-    .map(toChoice)
+  return [...new Set([...listed, ...everyZone()])]
+    .map((zone) => toChoice(zone, !listed.has(zone)))
     .sort((a, b) => a.offsetMinutes - b.offsetMinutes || a.label.localeCompare(b.label));
 };

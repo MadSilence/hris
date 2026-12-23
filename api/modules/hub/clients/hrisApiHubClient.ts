@@ -20,6 +20,7 @@ import type {
   PageEditDTO,
   PagePropsWriteDTO,
   PageTreeDTO,
+  RemovedItemsDTO,
   PostDTO,
   PostEditDTO,
   PostPageDTO,
@@ -82,6 +83,12 @@ export class HrisApiHubClient {
   unpinPost = (id: string) => hrisApiClient.post<void>(`/hub/manage/posts/${id}/unpin`);
   duplicatePost = (id: string) => hrisApiClient.post<CreatedDTO>(`/hub/manage/posts/${id}/duplicate`);
   deletePost = (id: string) => hrisApiClient.post<void>(`/hub/manage/posts/${id}/delete`);
+
+  // ── managing: what was archived or deleted ──
+  removed = () => hrisApiClient.get<RemovedItemsDTO>("/hub/manage/removed");
+  restorePage = (id: string, sectionId: string | null) =>
+    hrisApiClient.post<void>(`/hub/manage/pages/${id}/restore`, body({ sectionId }));
+  restorePost = (id: string) => hrisApiClient.post<void>(`/hub/manage/posts/${id}/restore`);
 
   // ── managing: sections ──
   pageTree = () => hrisApiClient.get<PageTreeDTO>("/hub/manage/pages");

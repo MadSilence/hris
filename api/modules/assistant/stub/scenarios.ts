@@ -312,8 +312,12 @@ export const SCENARIOS: readonly Scenario[] = [
     matches: has("why can't", "why can’t", "why cannot", "почему я не"),
     play: readThenSay(
       "explain_person_access",
-      (t) => ({ personId: t.personId ?? "", area: "PEOPLE.TIME_OFF" }),
-      (c) => ((parsed(c) as { granted?: boolean } | null)?.granted ? "One of your roles grants it." : "None of your roles grants it."),
+      (t) => ({ ...(/why can.?t i\b|why cannot i\b|почему я/i.test(t.question) ? {} : { personId: "11111111-1111-4111-8111-111111111111" }), area: "PEOPLE.TIME_OFF" }),
+      (c) => {
+        const answer = parsed(c) as { granted?: boolean; error?: unknown } | null;
+        if (answer?.error) return "Only a System Owner or an Admin is told that about somebody else.";
+        return answer?.granted ? "One of your roles grants it." : "None of your roles grants it.";
+      },
     ),
   },
   {
