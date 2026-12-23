@@ -152,10 +152,6 @@
       "label": "Public holiday calendars",
       "description": "Public holiday calendars."
     },
-    "orgPublicHolidayTemplate": {
-      "label": "Public holiday templates",
-      "description": "Public holiday calendar templates."
-    },
     "jobsFamily": {
       "label": "Job families",
       "description": "Job family catalog."

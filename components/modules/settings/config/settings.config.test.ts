@@ -51,7 +51,6 @@ describe("the Public holidays entry", () => {
 
   it.each<[string, Grants]>([
     ["a calendar reader", { "ORG.PUBLIC_HOLIDAY_CALENDAR": { VIEW: ["COMPANY"] } }],
-    ["a template reader", { "ORG.PUBLIC_HOLIDAY_TEMPLATE": { VIEW: ["COMPANY"] } }],
   ])("is not offered to %s", (_who, permissions) => {
     expect(canSeeSettingsItem(reader(permissions), holidaysItem)).toBe(false);
   });

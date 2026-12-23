@@ -9,6 +9,8 @@ export interface UserPublicHoliday {
   /** The nominal date, when the day was moved off it. Null when it was not. */
   nominalDate: string | null;
   dayPart: PublicHolidayDayPart;
-  calendarId: string;
+  /** `null` for a company day off, which everybody has. */
+  calendarId: string | null;
   calendarName: string | null;
+  companyDay: boolean;
 }

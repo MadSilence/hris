@@ -343,11 +343,11 @@ is deactivated or archived.
 
 | | Question | Options | Recommended |
 |---|---|---|---|
-| **Q1** | Regions show as codes ("BY (DE-BY)"). Also in the owners' list, `NEED_TO_DISCUSS.md` § 111 | (a) keep codes; (b) a short list of names kept in code for the countries we sell to; (c) names from another source | (b), once a customer outside Germany asks |
-| **Q2** | Leave entered later for a date before a calendar was deleted is priced against the calendar the person is on now. Also in the owners' list, § 111 | (a) as built — Archive keeps the history; (b) keep a deleted calendar's days for history | (a) |
+| **Q1** | Regions show as codes ("BY (DE-BY)"). | (a) keep codes; (b) a short list of names kept in code for the countries we sell to; (c) names from another source | (b), once a customer outside Germany asks |
+| **Q2** | Leave entered later for a date before a calendar was deleted is priced against the calendar the person is on now. | (a) as built — Archive keeps the history; (b) keep a deleted calendar's days for history | (a) |
 | **Q3** | Outside the calendar page, a substituted day shows only its observed date ("Boxing Day" on Monday 28 Dec, nothing about Saturday) | (a) as built; (b) a quiet "moved from Sat 26 Dec" where a person sees the day | Yours to draw |
 | **Q4** | Drift questions live only in the notification card | (a) as built; (b) also a banner on the calendar page while one is open | (b) — whoever opens the calendar sees why it is waiting |
 | **Q5** | The binding is a field on the office, the legal entity and the top of this page; the calendar page does not show where it is bound | (a) as built; (b) the calendar page lists the places that give it out | Yours to draw |
 
 The owners also have open: whether the seeded *Manager* role should see calendars, so managers can read the holidays
-report (`NEED_TO_DISCUSS.md` § 111).
+report.

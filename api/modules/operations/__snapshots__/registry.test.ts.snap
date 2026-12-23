@@ -401,7 +401,6 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
             "ORG.LEGAL_ENTITY",
             "ORG.OFFICE",
             "ORG.PUBLIC_HOLIDAY_CALENDAR",
-            "ORG.PUBLIC_HOLIDAY_TEMPLATE",
             "ORG.TEAM",
             "PEOPLE.ATTENDANCE",
             "PEOPLE.ATTENDANCE_FOR_OTHERS",
@@ -483,7 +482,6 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
             "ORG.LEGAL_ENTITY",
             "ORG.OFFICE",
             "ORG.PUBLIC_HOLIDAY_CALENDAR",
-            "ORG.PUBLIC_HOLIDAY_TEMPLATE",
             "ORG.TEAM",
             "PEOPLE.ATTENDANCE",
             "PEOPLE.ATTENDANCE_FOR_OTHERS",
@@ -720,7 +718,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "list_my_tasks",
   },
   {
-    "description": "Lists the public holidays of a year: of one holiday calendar, of the calendar a person follows, or of every active calendar when neither is given.",
+    "description": "Lists the public holidays of a year: of one holiday calendar, of the calendar a person follows, or of every calendar the company has when neither is given. A person's days include the company's own days off, marked companyDay, which belong to no calendar.",
     "doors": [
       "panel",
       "mcp",
@@ -1477,7 +1475,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "propose_profile_update",
   },
   {
-    "description": "Proposes putting hand-picked people into a team, department, office, legal entity, job, holiday calendar or time-off policy, and shows it as a card with who is assigned and who is skipped and why. Nothing changes until the person presses Apply. targetId from list_org_units (holiday calendars from list_public_holidays, policies from list_time_off_policies); personIds from search_people. Roles are propose_role_change.",
+    "description": "Proposes putting hand-picked people into a team, department, office, legal entity, job, holiday calendar or time-off policy, and shows it as a card with who is assigned and who is skipped and why. Nothing changes until the person presses Apply. targetId from list_org_units (holiday calendars from list_public_holidays, policies from list_time_off_policies); personIds from search_people. Roles are propose_role_change; how the whole company gets holiday calendars is propose_holiday_calendars.",
     "doors": [
       "panel",
       "mcp",
@@ -1524,6 +1522,169 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     },
     "kind": "propose",
     "name": "propose_assignment",
+  },
+  {
+    "description": "Proposes how the company gives out public holiday calendars, or another calendar for some people, and shows it as a card with everyone whose calendar changes. Nothing changes until the person presses Apply. The way: EVERYONE gives all the company's calendar, BY_OFFICE each office's, BY_COUNTRY that of the country in a person's home address, MIX goes line by line, the upper line first. Leave the way out to keep it. personIds from search_people; what is given to them stays until someone changes it.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "companyCalendar": {
+          "additionalProperties": false,
+          "description": "The company's calendar, when it changes too.",
+          "properties": {
+            "calendarId": {
+              "description": "With CALENDAR: one of the company's calendars, from list_public_holidays.",
+              "format": "uuid",
+              "type": "string",
+            },
+            "countryCode": {
+              "description": "With COUNTRY: the country's ISO code. Its calendar is added when the company has none.",
+              "maxLength": 2,
+              "type": "string",
+            },
+            "kind": {
+              "enum": [
+                "CALENDAR",
+                "COUNTRY",
+              ],
+              "type": "string",
+            },
+            "regionCode": {
+              "description": "With COUNTRY: the region's code, such as DE-BY, for its own holidays too.",
+              "maxLength": 16,
+              "type": "string",
+            },
+          },
+          "required": [
+            "kind",
+          ],
+          "type": "object",
+        },
+        "lines": {
+          "description": "For BY_OFFICE and BY_COUNTRY, only the rows that change; for MIX, the whole list, top first.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "choice": {
+                "additionalProperties": false,
+                "description": "What the line gives.",
+                "properties": {
+                  "calendarId": {
+                    "description": "With CALENDAR: one of the company's calendars, from list_public_holidays.",
+                    "format": "uuid",
+                    "type": "string",
+                  },
+                  "countryCode": {
+                    "description": "With COUNTRY: the country's ISO code. Its calendar is added when the company has none.",
+                    "maxLength": 2,
+                    "type": "string",
+                  },
+                  "kind": {
+                    "enum": [
+                      "CALENDAR",
+                      "COUNTRY",
+                      "COMPANY_CALENDAR",
+                      "COUNTRY_THEY_LIVE_IN",
+                      "NO_HOLIDAYS",
+                    ],
+                    "type": "string",
+                  },
+                  "regionCode": {
+                    "description": "With COUNTRY: the region's code, such as DE-BY, for its own holidays too.",
+                    "maxLength": 16,
+                    "type": "string",
+                  },
+                },
+                "required": [
+                  "kind",
+                ],
+                "type": "object",
+              },
+              "kind": {
+                "enum": [
+                  "OFFICE",
+                  "TEAM",
+                  "COUNTRY",
+                  "EMPLOYMENT_TYPE",
+                ],
+                "type": "string",
+              },
+              "ref": {
+                "description": "The office's or team's id from list_org_units, the country's ISO code, or the employment type.",
+                "maxLength": 64,
+                "type": "string",
+              },
+            },
+            "required": [
+              "kind",
+              "ref",
+              "choice",
+            ],
+            "type": "object",
+          },
+          "maxItems": 100,
+          "type": "array",
+        },
+        "personChoice": {
+          "additionalProperties": false,
+          "description": "What personIds get; USUAL gives back the calendar they get automatically.",
+          "properties": {
+            "calendarId": {
+              "description": "With CALENDAR: one of the company's calendars, from list_public_holidays.",
+              "format": "uuid",
+              "type": "string",
+            },
+            "countryCode": {
+              "description": "With COUNTRY: the country's ISO code. Its calendar is added when the company has none.",
+              "maxLength": 2,
+              "type": "string",
+            },
+            "kind": {
+              "enum": [
+                "CALENDAR",
+                "COUNTRY",
+                "NO_HOLIDAYS",
+                "USUAL",
+              ],
+              "type": "string",
+            },
+            "regionCode": {
+              "description": "With COUNTRY: the region's code, such as DE-BY, for its own holidays too.",
+              "maxLength": 16,
+              "type": "string",
+            },
+          },
+          "required": [
+            "kind",
+          ],
+          "type": "object",
+        },
+        "personIds": {
+          "items": {
+            "format": "uuid",
+            "type": "string",
+          },
+          "maxItems": 25,
+          "type": "array",
+        },
+        "way": {
+          "enum": [
+            "EVERYONE",
+            "BY_OFFICE",
+            "BY_COUNTRY",
+            "MIX",
+          ],
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+    "kind": "propose",
+    "name": "propose_holiday_calendars",
   },
   {
     "description": "Proposes giving and taking roles for one person or several — give, take, or both to swap one role for another — and shows it as a card with each person's roles before and after. Nothing changes until the person presses Apply; giving or taking Admin asks them to confirm it is them. Manager, System Owner and the default role are never given by hand. roleIds from get_role's list; personIds from search_people.",

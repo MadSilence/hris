@@ -13,6 +13,8 @@ import { useUserFields } from "@/components/modules/organization/hooks/useUserFi
 import { partialMock } from "@/test/types";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { dateToISO } from "@/lib/date";
+import type { CalendarFieldProps } from "@/components/modules/publicHolidays/CalendarField";
+import type { PersonHolidayCalendar } from "@/models/publicHolidays/holidayCalendars";
 import type { PersonOvertime } from "@/models/salary";
 import { cancelPlannedOvertimeAction, updatePersonOvertimeAction } from "@/components/modules/salary/actions/salaryActions";
 
@@ -34,7 +36,31 @@ jest.mock("@/components/modules/automations/hooks", () => ({
 }));
 jest.mock("@/components/auth/useAccess", () => ({
   ...jest.requireActual("@/components/auth/useAccess"),
-  useCanAccess: () => false,
+  useCanAccess: (resource: string, action: string) => mockGranted.includes(`${resource}:${action}`),
+}));
+let mockGranted: string[] = [];
+let mockHolidayCalendar: PersonHolidayCalendar | undefined;
+const mockSetHolidayCalendar = jest.fn();
+jest.mock("@/components/modules/publicHolidays/data", () => ({
+  usePersonHolidayCalendar: () => ({ data: mockHolidayCalendar }),
+  useHolidayMutation: () => ({ mutateAsync: mockSetHolidayCalendar }),
+}));
+jest.mock("@/components/modules/publicHolidays/CalendarMark", () => ({ CalendarMark: () => null }));
+// The field's own list is its test; here it only offers what the row adds, and one country.
+jest.mock("@/components/modules/publicHolidays/CalendarField", () => ({
+  CalendarField: ({ extra = [], onChange }: CalendarFieldProps) => (
+    <>
+      {extra.map((one) => <button type="button" key={one.kind} onClick={() => onChange({ kind: one.kind })}>{one.label}</button>)}
+      <button type="button" onClick={() => onChange({ kind: "COUNTRY", countryCode: "PL", regionCode: null })}>Poland</button>
+    </>
+  ),
+}));
+jest.mock(
+  "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser",
+  () => ({ useEmployeeTimeOffBalancesByUser: () => ({ data: undefined }) }),
+);
+jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies", () => ({
+  useTimeOffPolicies: () => ({ data: undefined }),
 }));
 jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn() }));
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({
@@ -121,6 +147,9 @@ const mockGroups = (groups: AttributeGroup[], isLoading = false) => {
 beforeEach(() => {
   jest.clearAllMocks();
   mockOvertime = undefined;
+  mockGranted = [];
+  mockHolidayCalendar = undefined;
+  mockSetHolidayCalendar.mockResolvedValue(undefined);
   (useUserFields as jest.Mock).mockReturnValue({ data: [], isLoading: false });
   (updateUserAction as jest.Mock).mockResolvedValue({ status: ActionStatus.SUCCESS });
 });
@@ -664,3 +693,66 @@ describe("PersonalInfoContainer — Payroll and the values noddo works out", () 
   });
 });
 
+describe("PersonalInfoContainer — the holiday calendar", () => {
+  const fromOffice: PersonHolidayCalendar = {
+    calendar: { id: "lt", name: "Lithuania", icon: null, countryCode: "LT", regionCode: null },
+    noHolidays: false,
+    byHand: false,
+    usual: { id: "lt", name: "Lithuania", icon: null, countryCode: "LT", regionCode: null },
+    usualGivenBy: "OFFICE",
+    usualPlace: "Vilnius",
+  };
+  const edit = () => {
+    mockGroups([]);
+    render(<PersonalInfoContainer user={user({})}/>);
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+  };
+  const save = () => fireEvent.click(screen.getByRole("button", { name: /Save/ }));
+  beforeEach(() => {
+    mockGranted = ["ORG.PUBLIC_HOLIDAY_CALENDAR:EDIT"];
+    mockHolidayCalendar = fromOffice;
+  });
+
+  it("is only read without the right to change calendars", () => {
+    mockGranted = [];
+    mockGroups([]);
+    render(<PersonalInfoContainer user={user({})}/>);
+    expect(screen.getByText("Holiday calendar")).toBeInTheDocument();
+    expect(screen.getByText("Lithuania")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
+  });
+
+  it("saves the picked calendar on its own, without a profile write", async () => {
+    edit();
+    fireEvent.click(screen.getByRole("button", { name: "Poland" }));
+    save();
+    await waitFor(() => expect(mockSetHolidayCalendar).toHaveBeenCalledWith(["u1", { kind: "COUNTRY", countryCode: "PL" }]));
+    await waitFor(() => expect(showSuccess).toHaveBeenCalled());
+    expect(updateUserAction).not.toHaveBeenCalled();
+  });
+
+  it("writes nothing when the pick is back where it was", async () => {
+    edit();
+    fireEvent.click(screen.getByRole("button", { name: "Poland" }));
+    fireEvent.click(screen.getByRole("button", { name: "Same as the Vilnius office" }));
+    save();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Edit" })).toBeInTheDocument());
+    expect(mockSetHolidayCalendar).not.toHaveBeenCalled();
+  });
+
+  it("keeps the pick and says why when the server refuses it", async () => {
+    mockSetHolidayCalendar.mockRejectedValue(new Error("This calendar is gone"));
+    edit();
+    fireEvent.click(screen.getByRole("button", { name: "No public holidays" }));
+    save();
+    expect(await screen.findByText("This calendar is gone")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
+    expect(updateUserAction).not.toHaveBeenCalled();
+  });
+
+  it("does not say which country a calendar given by country comes from", () => {
+    mockHolidayCalendar = { ...fromOffice, byHand: true, usualGivenBy: "COUNTRY", usualPlace: null };
+    edit();
+    expect(screen.getByRole("button", { name: "Their usual calendar" })).toBeInTheDocument();
+  });
+});

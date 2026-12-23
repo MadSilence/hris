@@ -40,6 +40,14 @@ describe("planRecordSections", () => {
     expect(planRecordSections([], [group("Employment", "EMPLOYMENT", 1, [])], ["probationStatus", "workSchedule"])).toEqual([]);
   });
 
+  it("keeps the holiday calendar and the policies after the work schedule, or at the end of Employment where it is hidden", () => {
+    const keys = ["workSchedule", "holidayCalendar", "timeOffPolicies"] as const;
+    const [beside] = planRecordSections([], [group("Employment", "EMPLOYMENT", 1, [attribute("Badge", 2)], [place("derived:work_schedule", 1)])], [...keys]);
+    expect(names(beside)).toEqual([["derived:workSchedule", "derived:holidayCalendar", "derived:timeOffPolicies", "Badge"]]);
+    const [closing] = planRecordSections([], [group("Employment", "EMPLOYMENT", 1, [attribute("Badge", 2)])], [...keys]);
+    expect(names(closing)).toEqual([["Badge"], ["derived:holidayCalendar", "derived:timeOffPolicies"]]);
+  });
+
   it("opens Payroll with the overtime block and the last salary review", () => {
     const [payroll] = planRecordSections([], [group("Payroll", "PAYROLL", 1, [attribute("Tax ID", 1)])], ["lastSalaryReview", "overtime"]);
     expect(names(payroll)).toEqual([["derived:overtime", "derived:lastSalaryReview"], ["Tax ID"]]);

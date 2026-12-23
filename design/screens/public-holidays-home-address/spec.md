@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: public-holidays-home-address
 owner: Ulia
 updated: 2026-12-22
@@ -73,8 +73,10 @@ None.
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
 
-- **Where to see it:**
-- **Differs from the design:** what, and why.
-- **Images of the real screen:**
+- **Where to see it:** The task window, a person's profile, and an onboarding template's fill-in-fields task.
+- **Differs from the design:**
+  - Emergency contact is not filled in the window: a task that asks for it too opens the profile.
+  - The fields stay the kit's 36 high, one under another where the window is narrow.
+  - The joiner's link page does not show the address; the task waits for the first sign-in.
+- **Images of the real screen:** none yet.

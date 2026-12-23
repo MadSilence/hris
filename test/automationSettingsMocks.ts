@@ -3,9 +3,10 @@
  * `jest.fn()`: `resetMocks` would empty a `jest.fn` before each test.
  */
 import type { UserRefDTO } from "@/models/segment/Segment";
-import type { PublicHolidayCalendar } from "@/models/publicHolidays/calendar";
+import type { HolidayCalendar } from "@/models/publicHolidays/holidayCalendars";
 import type { TimeOffPolicy } from "@/models/timeOff/TimeOffPolicy";
 import { automationCatalogFixture, userFieldsFixture } from "@/test/fixtures/automationCatalog";
+import { partialMock } from "@/test/types";
 
 const REFS: Record<string, { id: string; label: string }[]> = {
   offices: [
@@ -73,24 +74,11 @@ export const userPicker = {
   UserPickerField: () => null,
 };
 
-const calendar = (id: string, name: string, sourceCountryCode: string): PublicHolidayCalendar => ({
-  id,
-  name,
-  status: "ACTIVE" as PublicHolidayCalendar["status"],
-  sourceType: "MANUAL" as PublicHolidayCalendar["sourceType"],
-  sourceExternalId: null,
-  sourceCountryCode,
-  sourceRegionCode: null,
-  weekendSubstitution: "NONE" as PublicHolidayCalendar["weekendSubstitution"],
-  autoFillEnabled: false,
-  archivedAt: null,
-  archivedBy: null,
-  holidayCount: 0,
-  years: [],
-});
+const calendar = (id: string, name: string, countryCode: string): HolidayCalendar =>
+  partialMock<HolidayCalendar>({ id, name, countryCode, icon: null, official: true });
 
 export const holidayCalendars = {
-  usePublicHolidayCalendars: () => ({
+  useHolidayCalendars: () => ({
     data: [calendar("c-pl", "Poland", "PL"), calendar("c-lt", "Lithuania", "LT")],
     isLoading: false,
     isError: false,

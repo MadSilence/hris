@@ -47,4 +47,33 @@ describe("DateRangePicker", () => {
     render(<DateRangePicker value={{ start: "2027-01-11", end: "2027-01-22" }} onChange={jest.fn()} ariaLabel="Period" />);
     expect(screen.getByRole("textbox", { name: "Period" })).toHaveValue("11 Jan – 22 Jan 2027");
   });
+
+  it("opens an empty field on the January of the year it is given", () => {
+    const year = new Date().getFullYear() + 1;
+    render(<DateRangePicker value={null} onChange={jest.fn()} openOnYear={year} ariaLabel="Period" />);
+    fireEvent.click(screen.getByRole("textbox", { name: "Period" }));
+    expect(screen.getByRole("grid", { name: `January ${year}` })).toBeInTheDocument();
+  });
+
+  it("writes one day as one date", () => {
+    render(<DateRangePicker value={{ start: "2027-06-24", end: "2027-06-24" }} onChange={jest.fn()} ariaLabel="Period" />);
+    expect(screen.getByRole("textbox", { name: "Period" })).toHaveValue("24 Jun 2027");
+  });
+
+  it("takes one typed date only where one day is an answer", () => {
+    const [one, span] = [jest.fn(), jest.fn()];
+    render(
+      <>
+        <DateRangePicker singleDay value={null} onChange={one} ariaLabel="Date" />
+        <DateRangePicker value={null} onChange={span} ariaLabel="Period" />
+      </>,
+    );
+    for (const name of ["Date", "Period"]) {
+      const field = screen.getByRole("textbox", { name });
+      fireEvent.change(field, { target: { value: "24 Jun 2027" } });
+      fireEvent.keyDown(field, { key: "Enter" });
+    }
+    expect(one).toHaveBeenCalledWith({ start: "2027-06-24", end: "2027-06-24" });
+    expect(span).not.toHaveBeenCalled();
+  });
 });

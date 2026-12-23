@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: public-holidays-custom-calendar
 owner: Ulia
 updated: 2026-12-22
@@ -63,8 +63,9 @@ None.
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
 
-- **Where to see it:**
-- **Differs from the design:** what, and why.
-- **Images of the real screen:**
+- **Where to see it:** Settings › Public holidays › an own calendar.
+- **Differs from the design:**
+  - Delete a holiday is the shared confirmation, narrower than the drawn 560.
+  - The "becomes a working day" line is left out when the holiday falls only on days the company does not work.
+- **Images of the real screen:** none yet.

@@ -49,8 +49,6 @@ const REGISTERED_TYPES = [
   "ORG_UNIT_ASSIGNED",
   "ORG_UNIT_UNASSIGNED",
   "POSITION_CHANGED",
-  "PUBLIC_HOLIDAY_CALENDAR_SOURCE_DRIFT",
-  "PUBLIC_HOLIDAY_CALENDAR_SOURCE_FAILING",
   "LIFECYCLE_PROCESS_STEP_FAILED",
   "LIFECYCLE_TASKS_ASSIGNED",
   "LIFECYCLE_TASK_DUE",
@@ -104,6 +102,7 @@ const REGISTERED_TYPES = [
   "PERSON_NOTE_TASK_ASSIGNED",
   "TASK_ASSIGNED",
   "TASK_DUE_MOVED",
+  "HOME_ADDRESS_ASKED",
 ];
 
 describe("presentNotification", () => {
@@ -223,6 +222,17 @@ describe("presentNotification", () => {
     });
   });
 
+  describe("HOME_ADDRESS_ASKED", () => {
+    it("says whose holidays the person has meanwhile, when that is known", () => {
+      const message = (params: Record<string, string>) =>
+        presentNotification(notification({ type: "HOME_ADDRESS_ASKED", params: { companyName: "Acme", ...params } })).message;
+      expect(message({ holidaysOf: "Lithuania" })).toBe(
+        "Acme gives public holidays by the country people live in. Your address is missing, so for now you have the holidays of Lithuania.",
+      );
+      expect(message({})).toBe("Acme gives public holidays by the country people live in. Your address is missing.");
+    });
+  });
+
   describe("LIFECYCLE_TASKS_ASSIGNED", () => {
     it("counts the recipient's tasks and links to the task list", () => {
       const view = presentNotification(
@@ -279,99 +289,6 @@ describe("an approval request leads to the request itself", () => {
   it("falls back to the person's time off when the notification carries no request", () => {
     const p = presentNotification(notification({ type: "TIMEOFF_APPROVAL_REQUESTED", params: { requesterId: "u-1" } }));
     expect(p.href).toBe("/organization/people/u-1/time-off");
-  });
-});
-
-describe("a holiday drift", () => {
-  const drift = (status: string | null, open: boolean) =>
-    presentNotification(
-      notification({
-        type: "PUBLIC_HOLIDAY_CALENDAR_SOURCE_DRIFT",
-        params: { calendarName: "Germany", year: 2027, added: 1 },
-        source: status === null ? null : { type: "PUBLIC_HOLIDAY_DRIFT", id: "d1", status, open, details: null },
-      }),
-    ).message;
-
-  it("waits for someone to apply it while it is open", () => {
-    expect(drift("OPEN", true)).toMatch(/Nothing changes until someone applies it\.$/);
-  });
-
-  // Every calendar manager holds a copy; one Apply closes them all.
-  it("says it was applied once somebody applied it", () => {
-    expect(drift("APPLIED", false)).toMatch(/It has been applied\.$/);
-  });
-
-  it("says nothing changed once it was dismissed", () => {
-    expect(drift("DISMISSED", false)).toMatch(/dismissed; nothing changed\.$/);
-  });
-});
-
-describe("a holiday source that stopped answering", () => {
-  const failing = (params: Record<string, unknown>) =>
-    presentNotification(
-      notification({
-        type: "PUBLIC_HOLIDAY_CALENDAR_SOURCE_FAILING",
-        targetType: "PUBLIC_HOLIDAY_CALENDAR",
-        targetId: "c1",
-        params: { calendarId: "c1", calendarName: "Germany", ...params },
-      }),
-    );
-
-  it("counts the monthly updates it missed and links to the calendar", () => {
-    const p = failing({ failedSweeps: 3 });
-    expect(p.message).toMatch(/^The holiday source has not answered the last 3 monthly updates of Germany\./);
-    expect(p.href).toBe("/settings/time/public-holidays/c1");
-  });
-
-  it("says which year is still empty in December", () => {
-    expect(failing({ failedSweeps: 1, emptyYear: "2027" }).message).toBe(
-      "The holiday source has not answered the last monthly update of Germany. 2027 of Germany is still empty — load it, or add the days by hand.",
-    );
-  });
-
-  it("asks only for the empty year when no update was missed", () => {
-    expect(failing({ failedSweeps: 0, emptyYear: "2027" }).message).toBe(
-      "2027 of Germany is still empty. Load it, or add the days by hand.",
-    );
-  });
-});
-
-describe("a holiday conflict — the source changed days the company edited", () => {
-  const conflict = (status: string) =>
-    presentNotification(
-      notification({
-        type: "PUBLIC_HOLIDAY_CALENDAR_SOURCE_DRIFT",
-        params: { calendarName: "Germany", year: 2027, changed: 1, conflict: true },
-        source: { type: "PUBLIC_HOLIDAY_DRIFT", id: "d1", status, open: status === "OPEN", details: null },
-      }),
-    );
-
-  it("asks about the edited days and blocks nothing while open", () => {
-    const p = conflict("OPEN");
-    expect(p.title).toBe("Your holiday edits differ from the source");
-    expect(p.message).toMatch(/changed days you edited: 1 changed\./);
-    expect(p.message).toMatch(/Your version stays in force until someone takes the source's\.$/);
-  });
-
-  it("follows the answer: kept, or taken", () => {
-    expect(conflict("DISMISSED").message).toMatch(/Your version was kept\.$/);
-    expect(conflict("APPLIED").message).toMatch(/The source's version was taken\.$/);
-  });
-
-  // The card's buttons read the drift's details too; a title that asked the ordinary question would contradict them.
-  it("asks the conflict's question when only the drift's details say it is one", () => {
-    const p = presentNotification(
-      notification({
-        type: "PUBLIC_HOLIDAY_CALENDAR_SOURCE_DRIFT",
-        targetType: "PUBLIC_HOLIDAY_CALENDAR",
-        targetId: "c1",
-        params: { calendarName: "Germany", year: 2027, changed: 1 },
-        source: { type: "PUBLIC_HOLIDAY_DRIFT", id: "d1", status: "OPEN", open: true, details: { kind: "CONFLICT" } },
-      }),
-    );
-
-    expect(p.title).toBe("Your holiday edits differ from the source");
-    expect(p.href).toBe("/settings/time/public-holidays/c1");
   });
 });
 

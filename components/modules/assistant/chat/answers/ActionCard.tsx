@@ -4,17 +4,20 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
+import { QueryClientContext } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import {
   AiMagicIcon,
   Alert02Icon,
   ArrowRight02Icon,
+  CalendarAdd01Icon,
   Cancel01Icon,
   CheckmarkCircle02Icon,
   Clock01Icon,
   PencilEdit02Icon,
   Sent02Icon,
   Tick02Icon,
+  UserIcon,
 } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
@@ -26,6 +29,7 @@ import { applyProposalAction, dismissProposalAction } from "../../actions";
 import { withStepUpAction } from "@/components/modules/mfa/stepUp";
 import type { AnswerBlock, ChangeVerb } from "../../model/types";
 import { AnswerCard } from "./AnswerCard";
+import { PeopleChanges } from "./PeopleChanges";
 import { formatTime } from "@/lib/date";
 import { useProposalWords } from "./useProposalWords";
 
@@ -48,6 +52,8 @@ const MAIN_ICON: Record<ChangeVerb, Parameters<typeof Icon>[0]["icon"]> = {
   save: Tick02Icon,
   apply: Tick02Icon,
 };
+
+const NOTE_ICON = { people: UserIcon, calendar: CalendarAdd01Icon } as const;
 
 const useExpired = (createdAt: string, live: boolean) => {
   const deadline = Date.parse(createdAt) + DRAFT_LIFE_MS;
@@ -81,6 +87,7 @@ export const ActionCard: React.FC<{
   const [comment, setComment] = React.useState(block.edit?.kind === "comment" ? block.edit.text : "");
   const verb: ChangeVerb = block.verb ?? "apply";
   const router = useRouter();
+  const queries = React.useContext(QueryClientContext);
   const report = block.edit?.kind === "report" ? block.edit : null;
   const expired = useExpired(createdAt, block.state === "draft" || block.state === "failed");
 
@@ -102,7 +109,11 @@ export const ActionCard: React.FC<{
     }
     const status = result.data?.status;
     const sentTo = result.data && "sentTo" in result.data && typeof result.data.sentTo === "string" ? result.data.sentTo : null;
-    if (status === "APPLIED") onChange({ ...block, state: "applied", appliedAt: hhmm(), sentTo });
+    if (status === "APPLIED") {
+      // The page beside the chat may show what was just changed.
+      void queries?.invalidateQueries();
+      onChange({ ...block, state: "applied", appliedAt: hhmm(), sentTo });
+    }
     else if (status === "DISMISSED") onChange({ ...block, state: "dismissed" });
     else onChange({ ...block, state: "failed", failure: tDraft("stale") });
   };
@@ -132,7 +143,9 @@ export const ActionCard: React.FC<{
     const done =
       verb === "send" && block.sentTo
         ? t("sentTo", { name: block.sentTo })
-        : block.title
+        : block.done
+          ? say(block.done)
+          : block.title
           ? `${t(`done.${verb}`)} · ${say(block.title)}`
           : t(`done.${verb}`);
     return (
@@ -158,6 +171,7 @@ export const ActionCard: React.FC<{
     );
   }
 
+  const isPeople = block.changes.some((change) => change.person);
   const mainSecondary = verb === "decline";
   return (
     <div className="flex w-full flex-col gap-2.5">
@@ -167,8 +181,9 @@ export const ActionCard: React.FC<{
           {t(`label.${verb}`)}
         </span>
         {block.title && <p className="mt-3.5 text-card-title text-primary">{say(block.title)}</p>}
-        <dl className="mt-2.5 flex flex-col">
-          {block.changes.map((change, i) => (
+        {isPeople && <PeopleChanges changes={block.changes} />}
+        {(!isPeople || block.from) && <dl className="mt-2.5 flex flex-col">
+          {!isPeople && block.changes.map((change, i) => (
             <div key={i} className="flex min-h-8.5 items-center gap-3 text-label font-normal">
               <dt className="w-26 shrink-0 text-tertiary">{say(change.name)}</dt>
               <dd className="flex min-w-0 flex-wrap items-center gap-1.5 text-primary">
@@ -190,7 +205,13 @@ export const ActionCard: React.FC<{
               <dd className="text-primary">{say(block.from)}</dd>
             </div>
           )}
-        </dl>
+        </dl>}
+        {(block.notes ?? []).map((note, i) => (
+          <p key={i} className="mt-2.5 flex items-start gap-2 text-label font-normal text-secondary">
+            <Icon icon={NOTE_ICON[note.about]} size="sm" className="mt-px shrink-0" />
+            {say(note.text)}
+          </p>
+        ))}
         {(block.warnings ?? []).map((warning, i) => (
           <p key={i} className="mt-2.5 flex items-start gap-2 text-label font-normal text-status-pending-text">
             <Icon icon={Alert02Icon} size="sm" className="mt-px shrink-0" />

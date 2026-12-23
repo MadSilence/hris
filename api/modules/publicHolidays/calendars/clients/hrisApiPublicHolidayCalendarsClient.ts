@@ -1,117 +1,83 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
-import type { PublicHolidayCalendarDeleteImpact } from "@/models/publicHolidays/calendar";
+import type { CreateResponse } from "@/api/models/misc";
 import type {
-  CreatePublicHolidayCalendarRequest,
-  PublicHolidayCalendarDTO,
-  UpdatePublicHolidayCalendarRequest,
-  UpdatePublicHolidayCalendarResponse,
-  PublicHolidayCalendarVersion,
-} from "@/api/modules/publicHolidays/calendars/dto";
-import { publicHolidayCalendarMapper } from "@/api/modules/publicHolidays/calendars/mappers";
-import { CreateResponse } from "@/api/models/misc";
-import { PublicHolidayCalendar } from "@/models/publicHolidays/calendar";
-import type {
-  PublicHolidayDriftApplyResult,
-  PublicHolidayYearFillResult,
-} from "@/api/modules/publicHolidays/calendars/dto";
+  CalendarChoice,
+  CalendarChoices,
+  CalendarHolders,
+  CalendarRemoval,
+  HolidayCalendar,
+  HolidayCalendarIcon,
+  HolidayWayPreview,
+  HolidayWaySettings,
+  PersonHolidayCalendar,
+  SaveHolidayWay,
+  WeekendRule,
+} from "@/models/publicHolidays/holidayCalendars";
+
+export type CreateHolidayCalendarRequest = {
+  name: string;
+  icon: HolidayCalendarIcon | null;
+  /** `null` starts empty. */
+  startFrom: CalendarChoice | null;
+};
+export type CopyHolidayCalendarRequest = { name: string; moveEveryone: boolean };
+/** A field left out keeps its value. */
+export type UpdateHolidayCalendarRequest = {
+  name?: string;
+  icon?: HolidayCalendarIcon;
+  weekendRule?: WeekendRule;
+  version: number;
+};
+export type CalendarPlace = { countryCode: string; regionCode?: string | null };
+
+type Body = Record<string, unknown>;
 
 export class HrisApiPublicHolidayCalendarsClient {
   private readonly BASE_PATH = "/public-holiday-calendars";
 
-  public async create(
-    body: CreatePublicHolidayCalendarRequest
-  ): Promise<CreateResponse> {
-    return hrisApiClient.post<CreateResponse>(
-      `${this.BASE_PATH}/create`,
-      body as unknown as Record<string, unknown>
-    );
-  }
+  public list = () => hrisApiClient.get<HolidayCalendar[]>(this.BASE_PATH);
 
-  public async list(): Promise<PublicHolidayCalendar[]> {
-    const dtos = await hrisApiClient.get<PublicHolidayCalendarDTO[]>(
-      this.BASE_PATH
-    );
+  public getById = (id: string) => hrisApiClient.get<HolidayCalendar>(`${this.BASE_PATH}/${id}`);
 
-    return publicHolidayCalendarMapper.mapPublicHolidayCalendarDTOs(dtos);
-  }
+  public choices = () => hrisApiClient.get<CalendarChoices>(`${this.BASE_PATH}/choices`);
 
-  public async getById(id: string): Promise<PublicHolidayCalendar> {
-    const dto = await hrisApiClient.get<PublicHolidayCalendarDTO>(
-      `${this.BASE_PATH}/${id}`
-    );
+  public addCountries = (places: CalendarPlace[]) =>
+    hrisApiClient.post<string[]>(`${this.BASE_PATH}/countries`, { places });
 
-    return publicHolidayCalendarMapper.mapPublicHolidayCalendarDTO(dto);
-  }
+  public create = (body: CreateHolidayCalendarRequest) =>
+    hrisApiClient.post<CreateResponse>(this.BASE_PATH, body as unknown as Body);
 
-  public async update(
-    id: string,
-    body: UpdatePublicHolidayCalendarRequest
-  ): Promise<UpdatePublicHolidayCalendarResponse> {
-    return hrisApiClient.patch<
-      UpdatePublicHolidayCalendarResponse,
-      UpdatePublicHolidayCalendarRequest
-    >(`${this.BASE_PATH}/${id}`, body);
-  }
+  public copy = (id: string, body: CopyHolidayCalendarRequest) =>
+    hrisApiClient.post<CreateResponse>(`${this.BASE_PATH}/${id}/copy`, body as unknown as Body);
 
-  public async activate(id: string, version: number | undefined): Promise<PublicHolidayCalendarVersion> {
-    return hrisApiClient.post<PublicHolidayCalendarVersion>(`${this.BASE_PATH}/${id}/activate`, { version });
-  }
+  public update = (id: string, body: UpdateHolidayCalendarRequest) =>
+    hrisApiClient.patch<void, UpdateHolidayCalendarRequest>(`${this.BASE_PATH}/${id}`, body);
 
-  public async deactivate(id: string, version: number | undefined): Promise<PublicHolidayCalendarVersion> {
-    return hrisApiClient.post<PublicHolidayCalendarVersion>(`${this.BASE_PATH}/${id}/deactivate`, { version });
-  }
+  public removal = (id: string) => hrisApiClient.get<CalendarRemoval>(`${this.BASE_PATH}/${id}/removal`);
 
-  public async archive(id: string, version: number | undefined): Promise<PublicHolidayCalendarVersion> {
-    return hrisApiClient.post<PublicHolidayCalendarVersion>(`${this.BASE_PATH}/${id}/archive`, { version });
-  }
+  public holders = (id: string) => hrisApiClient.get<CalendarHolders>(`${this.BASE_PATH}/${id}/people`);
 
-  public async restore(id: string, version: number | undefined): Promise<PublicHolidayCalendarVersion> {
-    return hrisApiClient.post<PublicHolidayCalendarVersion>(`${this.BASE_PATH}/${id}/unarchive`, { version });
-  }
+  public way = () => hrisApiClient.get<HolidayWaySettings>(`${this.BASE_PATH}/way`);
 
-  /** Opens a year that has ended for one correction, today only; the next save closes it again. */
-  public async reopenYear(id: string, year: number, version: number | undefined): Promise<PublicHolidayCalendarVersion> {
-    return hrisApiClient.post<PublicHolidayCalendarVersion>(`${this.BASE_PATH}/${id}/years/${year}/reopen`, { version });
-  }
+  public previewWay = (body: SaveHolidayWay) =>
+    hrisApiClient.post<HolidayWayPreview>(`${this.BASE_PATH}/way/preview`, body as unknown as Body);
 
-  public async getDeleteImpact(id: string): Promise<PublicHolidayCalendarDeleteImpact> {
-    return hrisApiClient.get<PublicHolidayCalendarDeleteImpact>(`${this.BASE_PATH}/${id}/delete-impact`);
-  }
+  public saveWay = (body: SaveHolidayWay) => hrisApiClient.put<void, SaveHolidayWay>(`${this.BASE_PATH}/way`, body);
 
-  public async delete(id: string, version: number | undefined): Promise<void> {
-    return hrisApiClient.post<void>(`${this.BASE_PATH}/${id}/delete`, { version });
-  }
+  public askForAddress = (personIds: string[]) =>
+    hrisApiClient.post<void>(`${this.BASE_PATH}/ask-for-address`, { personIds });
 
-  public async duplicate(id: string, name?: string): Promise<CreateResponse> {
-    return hrisApiClient.post<CreateResponse>(
-      `${this.BASE_PATH}/${id}/duplicate`,
-      { name: name ?? null } as unknown as Record<string, unknown>
-    );
-  }
+  public ofPerson = (userId: string) =>
+    hrisApiClient.get<PersonHolidayCalendar>(`/users/${userId}/holiday-calendar`);
 
-  /** Materialises one year from the calendar's provider. */
-  public async fillYear(id: string, year: number, version: number | undefined): Promise<PublicHolidayYearFillResult> {
-    return hrisApiClient.post<PublicHolidayYearFillResult>(`${this.BASE_PATH}/${id}/years/${year}/fill`, { version });
-  }
+  public setPerson = (userId: string, choice: CalendarChoice) =>
+    hrisApiClient.put<void, CalendarChoice>(`/users/${userId}/holiday-calendar`, choice);
 
-  /** Writes what the provider reported into the year, and re-prices the leave under the moved days. */
-  public async applyDrift(driftId: string, version: number | undefined): Promise<PublicHolidayDriftApplyResult> {
-    return hrisApiClient.post<PublicHolidayDriftApplyResult>(`/public-holiday-drifts/${driftId}/apply`, { version });
-  }
+  public exportCalendars = (format: "csv" | "xlsx"): Promise<Response> =>
+    hrisApiClient.fetch(`${this.BASE_PATH}/export?format=${format}`);
 
-  /** Declines it; the same difference is not announced again. */
-  public async dismissDrift(driftId: string, version: number | undefined): Promise<void> {
-    return hrisApiClient.post<void>(`/public-holiday-drifts/${driftId}/dismiss`, { version });
-  }
-
-  public async exportCalendars(format: "csv" | "xlsx"): Promise<Response> {
-    return hrisApiClient.fetch(`${this.BASE_PATH}/export?format=${format}`);
-  }
-
-  public async exportCalendar(id: string, format: "csv" | "xlsx"): Promise<Response> {
-    return hrisApiClient.fetch(`${this.BASE_PATH}/${id}/export?format=${format}`);
-  }
+  public exportCalendar = (id: string, format: "csv" | "xlsx"): Promise<Response> =>
+    hrisApiClient.fetch(`${this.BASE_PATH}/${id}/export?format=${format}`);
 }
 
-export const hrisApiPublicHolidayCalendarsClient =
-  new HrisApiPublicHolidayCalendarsClient();
+export const hrisApiPublicHolidayCalendarsClient = new HrisApiPublicHolidayCalendarsClient();

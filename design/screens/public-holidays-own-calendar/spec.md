@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: public-holidays-own-calendar
 owner: Ulia
 updated: 2026-12-22
@@ -67,8 +67,8 @@ None.
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
 
-- **Where to see it:**
-- **Differs from the design:** what, and why.
-- **Images of the real screen:**
+- **Where to see it:** Settings › Public holidays › Make your own calendar.
+- **Differs from the design:**
+  - The window asks before closing with something filled in.
+- **Images of the real screen:** none yet.

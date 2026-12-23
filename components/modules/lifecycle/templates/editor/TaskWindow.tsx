@@ -262,6 +262,7 @@ function TaskWindowBody({ item, items, type, readOnly, onChangeAction, onDeleteA
           kind={item.kind}
           onLinkPage={onLinkPage(type, item)}
           attributeIds={item.attributeIds}
+          lockedAttributeIds={item.lockedAttributeIds}
           categoryId={item.categoryId}
           materials={item.materials}
           formId={item.formId}

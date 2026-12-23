@@ -4,7 +4,7 @@ import { act, renderHook } from "@testing-library/react";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { archiveOfficeAction } from "@/components/modules/settings/modules/office/actions/archiveOfficeAction";
 import { OFFICES_QUERY_KEY } from "@/components/modules/settings/modules/office/hooks/useOffice";
-import { getHolidayCalendarBindingQueryKey } from "@/components/modules/settings/modules/time/publicHolidays/utils";
+import { holidayKeys } from "@/components/modules/publicHolidays/data";
 import { useArchiveOfficeAction } from "./useArchiveOfficeAction";
 
 jest.mock("@/components/modules/settings/modules/office/actions/archiveOfficeAction", () => ({
@@ -14,12 +14,12 @@ jest.mock("@/components/modules/settings/modules/office/actions/archiveOfficeAct
 jest.mock("@/components/providers/AppDataProvider", () => ({ useAppDataContext: () => ({ internalApiClient: {} }) }));
 
 describe("useArchiveOfficeAction", () => {
-  it("has the office's holiday calendar read again with the list: the archive ended it", async () => {
+  it("has who gets which calendar read again with the list: the archive ended the office's line", async () => {
     (archiveOfficeAction as jest.Mock).mockResolvedValue({ status: ActionStatus.SUCCESS });
     const client = new QueryClient();
-    const calendar = getHolidayCalendarBindingQueryKey("OFFICE", "x1");
+    const calendar = holidayKeys.way();
     client.setQueryData([OFFICES_QUERY_KEY], []);
-    client.setQueryData(calendar, { calendarId: "c1" });
+    client.setQueryData(calendar, { way: "BY_OFFICE" });
     const wrapper = ({ children }: { children: ReactNode }) => (
       <QueryClientProvider client={client}>{children}</QueryClientProvider>
     );

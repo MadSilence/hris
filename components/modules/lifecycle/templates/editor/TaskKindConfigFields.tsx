@@ -1,6 +1,12 @@
 "use client";
 
+import * as React from "react";
 import { useTranslations } from "next-intl";
+import { Cancel01Icon, SquareLock02Icon } from "@hugeicons/core-free-icons";
+import { Button } from "@/components/desact/button";
+import { Icon } from "@/components/desact/icon";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { Checkbox } from "@/components/desact/checkbox";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { useAttributeGroups } from "@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups";
@@ -24,6 +30,8 @@ type Props = {
   /** The joiner does this task on their link page, before day one. */
   onLinkPage?: boolean;
   attributeIds: string[];
+  /** FILL_FIELDS: the fields that cannot be taken off. */
+  lockedAttributeIds?: string[];
   categoryId: string | null;
   materials: Material[];
   /** QUESTIONNAIRE: the form. */
@@ -62,37 +70,25 @@ export function TaskKindConfigFields(props: Props) {
   );
 }
 
-function KindFields({ idPrefix, kind, onLinkPage, attributeIds, categoryId, materials, templateId, disabled, onChange }: Props) {
+function KindFields({ idPrefix, kind, onLinkPage, attributeIds, lockedAttributeIds = [], categoryId, materials, templateId, disabled, onChange }: Props) {
   const t = useTranslations("lifecycle");
   // The attribute list is read through its sections: there is no flat `/attributes` list.
   const { data: groups } = useAttributeGroups();
   const { data: allCategories } = useDocumentCategories();
   // A category deleted with "keep" is picked by nobody again — but one already chosen stays readable.
   const categories = allCategories?.filter((c) => c.isActive || c.id === categoryId);
-  const attributes = (groups ?? []).flatMap((g) => g.attributes ?? [])
-    .filter((a) => !onLinkPage || !NOT_ON_LINK_PAGE.has(String(a.type)));
+  const attributes = (groups ?? []).flatMap((g) => g.attributes ?? []);
 
   if (kind === "FILL_FIELDS") {
     return (
-      <div className="space-y-1.5">
-        <RequiredLabel required>{t("kindConfig.fields")}</RequiredLabel>
-        <div className="max-h-48 overflow-y-auto">
-          {attributes.length === 0 && <p className="text-hint text-tertiary">{t("kindConfig.noFields")}</p>}
-          {attributes.map((a) => (
-            <label key={a.id} className="flex items-center gap-2 py-0.5 text-body">
-              <Checkbox
-                checked={attributeIds.includes(a.id)}
-                disabled={disabled}
-                onCheckedChange={(checked) => onChange({
-                  attributeIds: checked ? [...attributeIds, a.id] : attributeIds.filter((id) => id !== a.id),
-                })}
-              />
-              {a.name}
-            </label>
-          ))}
-        </div>
-        <p className="text-hint text-tertiary">{t("kindConfig.fieldsHint")}</p>
-      </div>
+      <AskedFields
+        fields={attributes}
+        offered={attributes.filter((a) => !onLinkPage || !NOT_ON_LINK_PAGE.has(String(a.type)))}
+        chosenIds={attributeIds}
+        lockedIds={lockedAttributeIds}
+        disabled={disabled}
+        onChange={(ids) => onChange({ attributeIds: ids })}
+      />
     );
   }
 
@@ -150,6 +146,85 @@ function KindFields({ idPrefix, kind, onLinkPage, attributeIds, categoryId, mate
   }
 
   return null;
+}
+
+type Field = { id: string; name: string };
+
+/** The fields a task asks for, as chips; one the company cannot do without wears a lock in place of its cross. */
+function AskedFields({ fields, offered, chosenIds, lockedIds, disabled, onChange }: {
+  /** Every field, so that a chosen one is named even where it can no longer be offered. */
+  fields: Field[];
+  offered: Field[];
+  chosenIds: string[];
+  lockedIds: string[];
+  disabled?: boolean;
+  onChange: (ids: string[]) => void;
+}) {
+  const t = useTranslations("lifecycle");
+  const [picking, setPicking] = React.useState(false);
+  const byId = new Map(fields.map((f) => [f.id, f]));
+  const chosen = chosenIds.flatMap((id) => byId.get(id) ?? []);
+  const free = offered.filter((f) => !chosenIds.includes(f.id));
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-[132px_1fr] items-start gap-3">
+        <span className="pt-1.5 text-label font-medium text-secondary">{t("kindConfig.fields")}</span>
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          {chosen.map((field) => (
+            <span key={field.id} className="inline-flex h-7 items-center gap-1 rounded-pill bg-mist pr-1 pl-2.5 text-label text-primary">
+              {field.name}
+              {lockedIds.includes(field.id) ? (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <span tabIndex={0} role="img" aria-label={t("kindConfig.lockedField", { name: field.name })}
+                      className="grid size-5 place-items-center rounded-pill text-tertiary outline-none focus-visible:shadow-focus">
+                      <Icon icon={SquareLock02Icon} size="sm" className="size-3.5" />
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent>{t("kindConfig.fieldLocked")}</TooltipContent>
+                </Tooltip>
+              ) : !disabled && (
+                <button type="button" aria-label={t("kindConfig.removeField", { name: field.name })}
+                  onClick={() => onChange(chosenIds.filter((id) => id !== field.id))}
+                  className="grid size-5 place-items-center rounded-pill text-tertiary hover:bg-subtle hover:text-primary">
+                  <Icon icon={Cancel01Icon} size="sm" className="size-3" />
+                </button>
+              )}
+            </span>
+          ))}
+          {!disabled && (
+            <Popover open={picking} onOpenChange={setPicking}>
+              <PopoverTrigger asChild>
+                <Button type="button" variant="ghost" size="sm" glyph="add" className="text-accent-text">
+                  {t("kindConfig.addField")}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="start" className="w-80 p-1">
+                {free.length === 0 ? (
+                  <p className="px-2.5 py-2 text-hint text-tertiary">
+                    {offered.length === 0 ? t("kindConfig.noFields") : t("kindConfig.allFieldsAdded")}
+                  </p>
+                ) : (
+                  <ul className="max-h-64 overflow-y-auto">
+                    {free.map((field) => (
+                      <li key={field.id}>
+                        <button type="button"
+                          onClick={() => { onChange([...chosenIds, field.id]); setPicking(false); }}
+                          className="w-full rounded-control px-2.5 py-1.5 text-left text-body text-primary hover:bg-subtle">
+                          {field.name}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </PopoverContent>
+            </Popover>
+          )}
+        </div>
+      </div>
+      <p className="text-hint text-tertiary">{t("kindConfig.fieldsHint")}</p>
+    </div>
+  );
 }
 
 /**

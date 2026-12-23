@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: public-holidays-first-opening
 owner: Ulia
 updated: 2026-12-22
@@ -19,7 +19,7 @@ Settings › Public holidays, instead of the tabs, until a way is picked. Until 
 - The page title, then one card with the question **"Which holidays do your people get?"** and the line "Pick once. New people get theirs the same way."
 - Four picture cards in a row (one is picked): **The same for everyone** — "One calendar for the whole company: a country's or your own." · **By office** — "Everyone gets the calendar of their office." · **By country** — "Everyone gets the calendar of the country they live in." · **Custom mix** — "Mix offices, teams, countries and your own calendars, line by line."
 - Under the cards a strip that depends on the pick:
-  - **By country** (1B): the flags of the countries people live in, "{n} calendars · From home addresses", button **Add {n} calendars**.
+  - **By country** (1B): the flags of the countries people live in, "{n} calendars · From home addresses", button **Add {n} calendars**. Nobody has a home address: "Nobody has a home address yet · Until they add one, people have {calendar}", button **Continue** (words of the build).
   - **The same for everyone** (1B-2): "Everyone gets" + the calendar field (the product-wide calendar list, see `public-holidays-who-gets-what` § The calendar list) + "{n} holidays in {year} · Next: {date}" + **Give to everyone**. Typing filters the list; a country with regions opens them right in the list (1B-2a).
   - **Custom mix** (1B-3): "Set it up line by line — Starts with your {n} offices. Change any line, or add your own", button **Set up the mix** → Who gets what with Custom mix picked.
   - **By office** (48): the flags of the offices' countries, "{n} calendars · From your offices", button **Add {n} calendars**.
@@ -73,8 +73,9 @@ None.
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
 
-- **Where to see it:**
-- **Differs from the design:** what, and why.
-- **Images of the real screen:**
+- **Where to see it:** Settings › Public holidays, until the company has picked a way.
+- **Differs from the design:**
+  - "Next: {date}" shows only for calendars the company already has; the others have no next date yet.
+  - "Set up the mix" saves the proposed office lines at once: the page asks until a way is stored.
+- **Images of the real screen:** none yet.

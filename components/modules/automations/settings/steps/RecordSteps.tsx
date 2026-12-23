@@ -2,10 +2,10 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { CountryFlag } from "@/components/ui/CountryFlag";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { useReferenceOptions, withHeld } from "@/components/hooks/useReferenceOptions";
-import { usePublicHolidayCalendars } from "@/components/modules/settings/modules/time/publicHolidays/hooks/usePublicHolidayCalendars";
+import { CalendarMark } from "@/components/modules/publicHolidays/CalendarMark";
+import { useHolidayCalendars } from "@/components/modules/publicHolidays/data";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
 import { TimeOffPolicyStatus } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import type { AssignableType, CalendarRelation } from "@/models/automations";
@@ -28,23 +28,22 @@ export const ASSIGNABLE_SOURCE: Record<Exclude<AssignableType, "TIME_OFF_POLICY"
 const RELATION = "rel:";
 
 /**
- * Which calendar: the ones that change with each person first — their office's, country's, legal entity's
- * (the catalogue's `relations`) — then the calendars A–Z, each country with its flag.
+ * Which calendar: the ones that change with each person first — their office's, their country's (the
+ * catalogue's `relations`) — then the calendars A–Z, each with its mark.
  */
 const useCalendarOptions = (relations: CalendarRelation[]) => {
   const t = useTranslations("automationsSettings");
   const tA = useTranslations("automations");
-  const calendars = usePublicHolidayCalendars();
+  const calendars = useHolidayCalendars();
   const options: PickOption[] = [
     ...relations.map((r) => ({ value: `${RELATION}${r}`, label: tA(`relation.${r}`), group: t("assign.changesWithPerson") })),
     ...[...(calendars.data ?? [])]
-      .filter((c) => !c.archivedAt)
       .sort((a, b) => a.name.localeCompare(b.name))
       .map((c) => ({
         value: c.id,
         label: c.name,
         group: t("assign.calendarsAZ"),
-        icon: c.sourceCountryCode ? <CountryFlag countryCode={c.sourceCountryCode} className="h-3.5 w-5" /> : undefined,
+        icon: <CalendarMark calendar={c} />,
       })),
   ];
   return { options, isLoading: calendars.isLoading, isError: calendars.isError, refetch: calendars.refetch };

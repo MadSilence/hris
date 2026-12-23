@@ -215,8 +215,6 @@ now, the only one (`(claude)/technical_documentation/I18N.md`):
   silently resolve to nothing.
 - **Binary upload/download is a server action + BFF service** — no route handler for avatars or the
   company logo. Document up/download is the exception and keeps its route handler: it streams.
-- **Public holidays are written a whole year at a time** (`replacePublicHolidayYearAction`) —
-  `(claude)/technical_documentation/PUBLIC_HOLIDAYS.md`.
 - **Shared helpers live in `lib/`.** `lib/date.ts` (`dateToISO` / `isoToDate` / `partsToISO` — all
   local-time, never `toISOString()`), `lib/formatBytes.ts`, `models/timeOff/formatDayAmount.ts`.
   Check there before writing another one-line formatter.

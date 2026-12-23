@@ -15,7 +15,7 @@ jest.mock("@/components/audience/hooks/useAudienceFieldOptions", () => jest.requ
 jest.mock("@/components/audience/hooks/useSegmentResolve", () => jest.requireActual("@/test/automationSettingsMocks").segmentResolve);
 jest.mock("@/components/hooks/useUser/useUser", () => jest.requireActual("@/test/automationSettingsMocks").user);
 jest.mock("@/components/modules/settings/shared/UserPickerField/UserPickerField", () => jest.requireActual("@/test/automationSettingsMocks").userPicker);
-jest.mock("@/components/modules/settings/modules/time/publicHolidays/hooks/usePublicHolidayCalendars", () =>
+jest.mock("@/components/modules/publicHolidays/data", () =>
   jest.requireActual("@/test/automationSettingsMocks").holidayCalendars);
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies", () =>
   jest.requireActual("@/test/automationSettingsMocks").timeOffPolicies);

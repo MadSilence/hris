@@ -3,7 +3,7 @@ import { ApiError } from "@/components/clients/exceptions";
 import { messageForCode } from "@/lib/errors/errorMessages";
 import type { AgentDraft, AnswerBlock, FormDraft, TemplateDraft, AttachedFile, ChangeVerb, ChatContext, ChatMessage } from "../model/types";
 import type { DataBlock } from "../model/blocks";
-import type { ProposalEdit } from "@/api/modules/proposals/dto";
+import type { ProposalChange, ProposalEdit, ProposalNote } from "@/api/modules/proposals/dto";
 import type { AutomationDefinition } from "@/models/automations";
 import { asWords } from "@/models/proposals/proposalWords";
 
@@ -72,6 +72,7 @@ const TOPICS: Record<string, WorkingTopic> = {
   list_time_off_policies: "timeOff",
   list_my_tasks: "tasks",
   list_public_holidays: "holidays",
+  propose_holiday_calendars: "holidays",
   list_report_fields: "reports",
   run_report: "reports",
   explain_change: "reports",
@@ -119,9 +120,11 @@ export type ProposalEventIn = {
   flow?: { name: string; definition: AutomationDefinition };
 };
 
+type ChangeIn = { name?: unknown; from?: unknown; to?: unknown } & Pick<ProposalChange, "person" | "country">;
+
 /** A proposal's card: the rows a propose tool described, drawn as a change to apply. */
 export const proposalBlock = (p: ProposalEventIn): Extract<AnswerBlock, { kind: "change" }> => {
-  const s = (p.summary ?? {}) as { title?: unknown; changes?: { name?: unknown; from?: unknown; to?: unknown }[]; from?: unknown; warnings?: unknown };
+  const s = (p.summary ?? {}) as { title?: unknown; changes?: ChangeIn[]; from?: unknown; warnings?: unknown; notes?: unknown; done?: unknown };
   return {
     kind: "change",
     id: p.id,
@@ -132,9 +135,13 @@ export const proposalBlock = (p: ProposalEventIn): Extract<AnswerBlock, { kind: 
       name: asWords(c.name) ?? "",
       from: asWords(c.from) ?? "",
       to: asWords(c.to) ?? "",
+      ...(c.person ? { person: c.person } : {}),
+      ...(c.country ? { country: c.country } : {}),
     })),
     title: asWords(s.title),
     warnings: Array.isArray(s.warnings) ? s.warnings.flatMap((w) => asWords(w) ?? []) : [],
+    ...(Array.isArray(s.notes) && s.notes.length > 0 ? { notes: s.notes as ProposalNote[] } : {}),
+    ...(asWords(s.done) ? { done: asWords(s.done) } : {}),
     verb: verbOf(p.tool, p.decision),
     ...(p.edit ? { edit: p.edit } : {}),
   };

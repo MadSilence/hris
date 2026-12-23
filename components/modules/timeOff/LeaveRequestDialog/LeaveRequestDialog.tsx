@@ -169,7 +169,7 @@ const LeaveRequestBody: React.FC<{
   const isNonWorking = React.useMemo(() => nonWorkingDayTest(company?.workingDays), [company?.workingDays]);
   const requesterId = context.data?.request.userId ?? "";
   const { data: holidayRows, error: holidaysError } = useUserPublicHolidays({ userId: requesterId });
-  const tTimeOff = useTranslations("timeOff");
+  const tHolidays = useTranslations("holidays.person");
   const holidays = React.useMemo(
     () => new Set((holidayRows ?? []).flatMap((h) => expandSpanToDays(h.holidayDate, h.endDate))),
     [holidayRows],
@@ -494,7 +494,7 @@ const LeaveRequestBody: React.FC<{
       <div className="mt-4">
         <LeaveDays range={range} holidays={holidays} isNonWorking={isNonWorking} />
         {holidaysError ? (
-          <InlineAlert tone="declined" className="mt-2">{tTimeOff("publicHolidays.holidaysFailed")}</InlineAlert>
+          <InlineAlert tone="declined" className="mt-2">{tHolidays("notMarked")}</InlineAlert>
         ) : null}
       </div>
 

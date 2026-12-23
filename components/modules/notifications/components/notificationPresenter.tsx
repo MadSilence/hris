@@ -2,7 +2,7 @@ import { postHref } from "@/lib/navigation/postLink";
 import type { useTranslations } from "next-intl";
 import { formatShortDate, formatShortRange, formatTimeOfDay } from "@/lib/date";
 import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
-import { Alert02Icon, Briefcase01Icon, Clock01Icon, CalendarLock01Icon, CancelCircleIcon, CheckListIcon, CheckmarkCircle02Icon, FileTextIcon, FlashIcon, Task01Icon, Notification01Icon, ShieldCheckIcon, SquareLock02Icon, TaskDone01Icon, UserGroupIcon } from "@hugeicons/core-free-icons";
+import { Alert02Icon, Briefcase01Icon, Clock01Icon, CalendarLock01Icon, CancelCircleIcon, CheckListIcon, CheckmarkCircle02Icon, FileTextIcon, FlashIcon, Location01Icon, Task01Icon, Notification01Icon, ShieldCheckIcon, SquareLock02Icon, TaskDone01Icon, UserGroupIcon } from "@hugeicons/core-free-icons";
 import type { Notification } from "@/models/notifications";
 import { requestOnHome } from "@/components/modules/timeOff/lib/requestLink";
 import { hasMessageForCode, messageForCode } from "@/lib/errors/errorMessages";
@@ -11,7 +11,6 @@ import type { IconSvgElement } from "@/components/desact/icon";
 import { leaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import { asHourOfDay, asTimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
 import { pronounSelect } from "@/models/user/pronouns";
-import { driftCalendarId, isConflictDrift } from "./holidayDriftWords";
 
 /** The `notifications` translator, handed to the pure helpers that build a notification's sentence. */
 export type NotificationsTranslator = ReturnType<typeof useTranslations<"notifications">>;
@@ -417,81 +416,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         }),
         icon: CalendarLock01Icon,
         href: n.targetType === "TIME_OFF_REQUEST" ? theRequest(n, p, p.userId) : ownTimeOff(p.userId),
-      };
-    }
-    case "PUBLIC_HOLIDAY_CALENDAR_SOURCE_DRIFT": {
-      const calendarId = driftCalendarId(n);
-      const counts = (
-        [
-          [p.added, "added"],
-          [p.changed, "changed"],
-          [p.removed, "removed"],
-        ] as const
-      )
-        .filter(([count]) => Number(count) > 0)
-        .map(([count, what]) => t(`presenter.driftCount.${what}`, { count: str(count) }))
-        .join(", ");
-      const year = { hasYear: has(p.year), year: str(p.year), hasCounts: has(counts), counts };
-      const status = n.source?.status;
-      // A conflict: the provider changed days the company overrode. It blocks nothing — the company's
-      // version stays in force until somebody takes the source's.
-      if (isConflictDrift(n)) {
-        const conflictOutcome =
-          status === "APPLIED"
-            ? t("presenter.holidayConflict.applied")
-            : status === "DISMISSED"
-              ? t("presenter.holidayConflict.dismissed")
-              : status === "SUPERSEDED"
-                ? t("presenter.holidayConflict.superseded")
-                : t("presenter.holidayConflict.open");
-        return {
-          title: t("presenter.holidayConflict.title"),
-          message: t("presenter.holidayConflict.message", {
-            calendar: str(p.calendarName) || t("fallback.aHolidayCalendar"),
-            ...year,
-            outcome: conflictOutcome,
-          }),
-          icon: Alert02Icon,
-          href: calendarId ? `/settings/time/public-holidays/${calendarId}` : null,
-        };
-      }
-      // The last sentence follows the drift as it is now, not as it was when the card was sent: every
-      // calendar manager holds a copy and one person's Apply closes them all.
-      const outcome =
-        status === "APPLIED"
-          ? t("presenter.holidayDrift.applied")
-          : status === "DISMISSED"
-            ? t("presenter.holidayDrift.dismissed")
-            : status === "SUPERSEDED"
-              ? t("presenter.holidayDrift.superseded")
-              : t("presenter.holidayDrift.open");
-      return {
-        title: t("presenter.holidayDrift.title"),
-        message: t("presenter.holidayDrift.message", {
-          calendar: str(p.calendarName) || t("fallback.AHolidayCalendar"),
-          ...year,
-          outcome,
-        }),
-        icon: Alert02Icon,
-        href: calendarId ? `/settings/time/public-holidays/${calendarId}` : null,
-      };
-    }
-    case "PUBLIC_HOLIDAY_CALENDAR_SOURCE_FAILING": {
-      // Nothing to answer: the source is retried on its own, and an empty year is the reader's to fill.
-      const calendarId = str(p.calendarId);
-      const calendar = str(p.calendarName) || t("fallback.aHolidayCalendar");
-      const failedSweeps = Number(p.failedSweeps) || 0;
-      const emptyYear = str(p.emptyYear);
-      return {
-        title: t("presenter.holidaySourceFailing.title"),
-        message:
-          failedSweeps > 0 && emptyYear
-            ? t("presenter.holidaySourceFailing.failingAndEmpty", { calendar, count: failedSweeps, year: emptyYear })
-            : emptyYear
-              ? t("presenter.holidaySourceFailing.empty", { calendar, year: emptyYear })
-              : t("presenter.holidaySourceFailing.failing", { calendar, count: failedSweeps }),
-        icon: Alert02Icon,
-        href: calendarId ? `/settings/time/public-holidays/${calendarId}` : null,
       };
     }
     case "ROLE_ASSIGNMENT_CREATED":
@@ -1219,6 +1143,17 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         kind: t("presenter.hoursReminded.kind"),
       };
     }
+    case "HOME_ADDRESS_ASKED":
+      return {
+        title: t("presenter.homeAddressAsked.title"),
+        message: t("presenter.homeAddressAsked.message", {
+          company: str(p.companyName) || t("fallback.yourCompany"),
+          hasHolidays: has(p.holidaysOf),
+          holidays: str(p.holidaysOf),
+        }),
+        icon: Location01Icon,
+        href: "/tasks",
+      };
     case "TASK_ASSIGNED":
       return {
         title: t("presenter.taskAssigned.title"),

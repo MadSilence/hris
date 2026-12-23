@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: public-holidays-country-calendar
 owner: Ulia
 updated: 2026-12-22
@@ -73,8 +73,9 @@ None.
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
 
-- **Where to see it:**
-- **Differs from the design:** what, and why.
-- **Images of the real screen:**
+- **Where to see it:** Settings › Public holidays › a country's calendar.
+- **Differs from the design:**
+  - Calendar / List is the shared segmented control.
+  - A half day has a mark of its own, a circle with its lower half tinted, and a line in the legend: no frame draws one.
+- **Images of the real screen:** none yet.

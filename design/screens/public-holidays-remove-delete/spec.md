@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: public-holidays-remove-delete
 owner: Ulia
 updated: 2026-12-22
@@ -70,8 +70,8 @@ None.
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
 
-- **Where to see it:**
-- **Differs from the design:** what, and why.
-- **Images of the real screen:**
+- **Where to see it:** Settings › Public holidays › a calendar › Details.
+- **Differs from the design:**
+  - "get the company's calendar, {name}" shows only when everybody has the same one; otherwise "their usual calendar".
+- **Images of the real screen:** none yet.

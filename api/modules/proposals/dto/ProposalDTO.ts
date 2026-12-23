@@ -19,18 +19,29 @@ export type ProposalDTO = {
   link: string;
 };
 
-/** One row of a card: who or what, from what, to what. */
-export type ProposalChange = { name: Words; from: Words; to: Words };
+/**
+ * One row of a card: who or what, from what, to what. `person` makes it a person's row, with their picture; `country`
+ * puts that country's flag before the new value.
+ */
+export type ProposalChange = { name: Words; from: Words; to: Words; person?: { avatarUrl: string | null }; country?: string };
+
+/** What else the change does, with nothing wrong about it: a warning is its own list. */
+export type ProposalNote = { about: "people" | "calendar"; text: Words };
 
 /**
  * What the card shows and what applying re-checks. `fingerprint` is the state the preview was computed from; when it
  * differs at Apply, the world moved and the proposal is stale.
  */
 export type ProposalPreview = {
+  /** How many people it touches, said to the model: a long list it counts itself comes out wrong. */
+  people?: number;
   title: Words;
   changes: ProposalChange[];
   from?: Words;
   warnings?: Words[];
+  notes?: ProposalNote[];
+  /** The line the card becomes once applied; without it, the title says what was applied. */
+  done?: Words;
   /**
    * Set when the person may not apply it at all. Never stored or drawn: the model reads it as the tool's refusal, in
    * English, and says it in the person's words.

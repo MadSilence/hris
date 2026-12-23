@@ -27,8 +27,6 @@
     "holidays": {
       "title": "Public holidays",
       "calendar": "Holiday calendar",
-      "placeholder": "Select a calendar",
-      "find": "Find a calendar",
       "hint": "Everyone gets these, unless their office or they have another calendar."
     },
     "days": {
@@ -376,7 +374,7 @@
         "PeopleImportPurgeScheduler": "the import clean-up",
         "PersonHistoryScheduler": "the history snapshot",
         "PersonNotesTrash": "the notes trash",
-        "PublicHolidayAutoFillScheduler": "the holiday calendar update",
+        "CountryHolidaysScheduler": "the holiday calendar update",
         "ReviewReleaseScheduler": "the review release",
         "ScheduledChangeScheduler": "the scheduler",
         "SessionCleanupScheduler": "the session clean-up",
@@ -430,6 +428,7 @@
         "familyId": "Job family",
         "groupId": "Level group",
         "calendarId": "Holiday calendar",
+        "previousCalendarId": "Holiday calendar (before)",
         "leadId": "Lead",
         "managerIdFrom": "Manager (before)",
         "managerIdTo": "Manager (after)",

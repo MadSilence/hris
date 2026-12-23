@@ -4,6 +4,12 @@ Newest first, one or two lines per round: what was built and what is shared acro
 differently from its drawing is only in its spec's "Built"; the product-wide differences from SPEC are
 `rules/DESIGN_SYSTEM.md` § 7. The longer text of older entries is in git.
 
+**2026-12-23**
+- Built: your Public holidays package of 22 Dec, fifteen screens, and the task window's Due line. Shared across the product: `CalendarField` (the one
+  holiday calendar field), `HolidayYear` (the year grid), and a date field that takes one day in one click. Questions: Q-130.
+- Your Time off package of 22 Dec taken in: ten screens `ready` in `screens/time-off-*`, its rules in `handoffs/2026-12-22-time-off/`.
+  Tokens unchanged. Not started: it follows Public holidays. Questions: Q-128, Q-129.
+
 **2026-12-22**
 - Built: your ten screens of 22 Dec, walked by the code side. Shared across the product: `FloatingSaveBar` (the white bar with the number of
   changes), `SettingsTrail` (the whole path, Settings only), every dropdown field its own search, noddo AI usable over a dialog.

@@ -36,9 +36,8 @@ export type UserSettingsDTO = {
   showBirthdayOnHome: boolean;
   /** Whether the year goes with it; off unless switched on. */
   showBirthYear?: boolean;
-  /** What the personal calendar link carries beside the person's own time off. */
+  /** Whether the personal calendar link carries the team's time off too. */
   calendarTeam?: boolean;
-  calendarHolidays?: boolean;
   /** Whether the daily email goes at all; on unless switched off. */
   dailyEmail?: boolean;
   /** The hour (0-23, own time zone) of the daily email digest; 8 unless chosen. */
@@ -77,7 +76,6 @@ export type UpdateUserSettingsRequest = {
   showBirthdayOnHome?: boolean;
   showBirthYear?: boolean;
   calendarTeam?: boolean;
-  calendarHolidays?: boolean;
   dailyEmail?: boolean;
   /** An empty string follows the company again. */
   dateFormat?: PersonalDateFormat | "";

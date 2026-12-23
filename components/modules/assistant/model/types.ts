@@ -5,7 +5,7 @@
 
 /** The tab a chat started on: the icon in every list of chats, and the Chat screen's grouping. */
 import type { DataBlock } from "./blocks";
-import type { ProposalEdit } from "@/api/modules/proposals/dto";
+import type { ProposalChange, ProposalEdit, ProposalNote } from "@/api/modules/proposals/dto";
 import type { Words } from "@/models/proposals/proposalWords";
 import type { AutomationDefinition } from "@/models/automations";
 import type { FormDraftCard } from "@/api/modules/operations/propose/draftForm";
@@ -47,7 +47,7 @@ export type DraftChannel = "inbox" | "email";
 
 /** A change drafted for a few rows: who, from what, to what. */
 /** A row of a change card. A proposal's rows are keys the reader's catalogue words; a drafted one's are text. */
-export type DraftChange = { name: Words; from: Words; to: Words };
+export type DraftChange = ProposalChange;
 
 /** What an agent drafted in the chat watches and says — the rows of its card. */
 export type AgentDraft = {
@@ -96,6 +96,9 @@ export type AnswerBlock =
       /** The card's own title and warnings, as the proposal described them. */
       title?: Words;
       warnings?: Words[];
+      notes?: ProposalNote[];
+      /** The line the card becomes once applied. */
+      done?: Words;
       /** What the main button does: send a request, decide one, save a report, or apply a change. */
       verb?: ChangeVerb;
       /** HH:mm, once applied. */

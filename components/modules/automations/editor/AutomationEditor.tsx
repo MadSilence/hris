@@ -6,7 +6,7 @@ import { hasConditions } from "@/models/segment/Segment";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Layers01Icon, ShieldCheckIcon } from "@hugeicons/core-free-icons";
+import { Layers01Icon } from "@hugeicons/core-free-icons";
 import { useScrollFade } from "@/components/ui/ScrollFade";
 import { Button } from "@/components/desact/button";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
@@ -200,7 +200,6 @@ export const AutomationEditor: React.FC<{
   const [editing, setEditing] = React.useState(Boolean(initial.editOnLoad));
   const id = automation?.id ?? null;
   const status = automation?.status ?? "DRAFT";
-  const system = automation?.origin === "SYSTEM";
   const definition = draft.definition;
   const words = useAutomationWords(definition);
   const setDefinition = React.useCallback(
@@ -249,7 +248,7 @@ export const AutomationEditor: React.FC<{
 
   /** Read mode of the automation itself; looking at an old version is read only on top of it. */
   const readModeOwn =
-    !canManage || system || status === "ARCHIVED" || (opensReadOnly(status) && !editing);
+    !canManage || status === "ARCHIVED" || (opensReadOnly(status) && !editing);
   const readMode = readModeOwn || version !== null;
   const shown = version?.definition ?? definition;
 
@@ -495,7 +494,7 @@ export const AutomationEditor: React.FC<{
   };
 
   // ── saving by itself ─────────────────────────────────────────────────────────────────────
-  const canAutosave = canManage && !system && !readModeOwn && version === null;
+  const canAutosave = canManage && !readModeOwn && version === null;
   const pendingSteps = autosaveSteps({
     status,
     saved: Boolean(automation),
@@ -950,7 +949,7 @@ export const AutomationEditor: React.FC<{
   const fitKey = `${tool ?? ""}|${testOpen}|${testExpanded}|${rightOpen}|${version?.versionNo ?? ""}|${topHeight}`;
 
   // ── the header ───────────────────────────────────────────────────────────────────────────
-  const buttons = headerButtons({ status, readMode: readModeOwn, canManage, system, changed: definitionChanged });
+  const buttons = headerButtons({ status, readMode: readModeOwn, canManage, changed: definitionChanged });
 
   // ── the banner ──────────────────────────────────────────────────────────────────────────
   const problemOrder = React.useMemo(() => [...byStep.keys()], [byStep]);
@@ -1264,7 +1263,6 @@ export const AutomationEditor: React.FC<{
             ref={topRef}
             className="pointer-events-auto flex w-full max-w-[720px] flex-col gap-3"
           >
-            {system && <CanvasBanner icon={ShieldCheckIcon}>{t("banners.system")}</CanvasBanner>}
             {version && (
               <CanvasBanner
                 icon={Layers01Icon}

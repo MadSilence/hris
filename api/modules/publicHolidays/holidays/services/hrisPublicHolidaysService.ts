@@ -1,35 +1,15 @@
-import { hrisApiPublicHolidaysClient } from "@/api/modules/publicHolidays/holidays/clients";
-import type {
-  PublicHolidayOverrideRevertResultDTO,
-  ReplaceYearHolidaysRequest,
-} from "@/api/modules/publicHolidays/holidays/dto";
-import { PublicHoliday, PublicHolidayOverride } from "@/models/publicHolidays/holiday";
+import { hrisApiPublicHolidaysClient as client } from "@/api/modules/publicHolidays/holidays/clients/hrisApiPublicHolidaysClient";
+import type { HolidayInput } from "@/models/publicHolidays/holidayCalendars";
 
-/**
- * Holiday days are read as a list and written a whole year at a time — deliberately no per-day writes. Overrides (the
- * company's edits of the provider's days) are read beside the days and reverted one at a time; they are made by
- * saving the year, never here.
- */
 export class HrisPublicHolidaysService {
-  public async list(calendarId: string, year?: number): Promise<PublicHoliday[]> {
-    return hrisApiPublicHolidaysClient.list(calendarId, year);
-  }
-
-  public async replaceYear(
-    calendarId: string,
-    year: number,
-    body: ReplaceYearHolidaysRequest
-  ): Promise<PublicHoliday[]> {
-    return hrisApiPublicHolidaysClient.replaceYear(calendarId, year, body);
-  }
-
-  public async listOverrides(calendarId: string, year?: number): Promise<PublicHolidayOverride[]> {
-    return hrisApiPublicHolidaysClient.listOverrides(calendarId, year);
-  }
-
-  public async revertOverride(overrideId: string, version: number | undefined): Promise<PublicHolidayOverrideRevertResultDTO> {
-    return hrisApiPublicHolidaysClient.revertOverride(overrideId, version);
-  }
+  public list = (calendarId: string, year?: number) => client.list(calendarId, year);
+  public add = (calendarId: string, holidays: HolidayInput[]) => client.add(calendarId, holidays);
+  public update = (calendarId: string, holidayId: string, body: HolidayInput & { version: number }) =>
+    client.update(calendarId, holidayId, body);
+  public deleteImpact = (calendarId: string, holidayId: string) => client.deleteImpact(calendarId, holidayId);
+  public delete = (calendarId: string, holidayId: string, version: number) =>
+    client.delete(calendarId, holidayId, version);
+  public copyLastYear = (calendarId: string, year: number) => client.copyLastYear(calendarId, year);
 }
 
 export const hrisPublicHolidaysService = new HrisPublicHolidaysService();

@@ -1,54 +1,69 @@
 ---
 slug: public-holidays
 title: Public holidays and holiday calendars
-summary: Create holiday calendars from a country template, edit their days, decide who gets which calendar, and keep them up to date.
+summary: Add the calendars of your countries or make your own, choose who gets which one, and add days off for the whole company.
 audience: [admin]
-routes: ["/settings/time/public-holidays", "/settings/time/public-holidays/new", "/settings/time/public-holidays/*"]
-keywords: [public holidays, holiday calendar, bank holidays, template, region, half day, subscribe]
-updated: 2026-12-21
+routes: ["/settings/time/public-holidays", "/settings/time/public-holidays/*"]
+keywords: [public holidays, holiday calendar, bank holidays, company day off, region, half day, subscribe]
+updated: 2026-12-22
 ---
 
-Public holidays shorten leave requests and lower the hours expected in attendance. They live in holiday calendars under **Settings**, **Public holidays**, open to whoever may edit holiday calendars; deleting a whole calendar takes the right to manage them.
+Public holidays shorten leave requests and lower the hours expected in attendance. They live in holiday calendars under **Settings**, **Public holidays**, open to whoever may edit holiday calendars. Removing or deleting a calendar takes the right to manage them.
 
-## Create a calendar
+The page has two tabs: **Calendars** holds the calendars themselves, and **Who gets what** decides who has which one. Each person has one calendar, or none.
 
-Press **Add calendar** and choose:
+## Add a calendar
 
-- **From template** — pick a country and, optionally, a **Region** to add the days that apply only there. You preview the holidays before creating the calendar.
-- **Manually** — name the calendar and add every day yourself.
+Press **Add calendar** and pick one or more countries; the countries where your people live come first. Where holidays depend on the region, open the country and pick the regions you need, or **National holidays only**.
 
-A calendar covers many years. Calendars made from a template fill next year's days automatically. On a calendar's page, **Load {year}** fetches a year from the template, and you can add a year's days by hand.
+A country's calendar is official: noddo keeps it up to date and fills the next years by itself, so its days can't be edited. When a country changes its holidays, leave over the changed days is counted again.
 
-## Edit the days
+To change holidays, use a calendar of your own:
 
-Open a calendar and start editing on the **Holidays** tab. Each day has a date, an optional end date for holidays that last several days, a name, and a length — **Full day** or **Half day**. A half-day holiday is the afternoon off; leave over it is charged half a day.
+- **Make a copy to edit** on a country's calendar. You can move everyone from the original to the copy.
+- **Make your own calendar** at the bottom of **Add calendar**. Give it a name and an icon, and start empty or from a country's holidays.
 
-If you change or remove a day that came from the template, it is marked **Edited**, and removed days are listed under **Removed provider days**. **Revert to provider** puts the template's version back.
+## Edit your own calendar
 
-A year that has ended is closed to changes: days already worked were counted with its holidays. To correct a mistake, open the year and press **Reopen to correct**. It stays open for one save, or until the end of the day.
+On your calendar's **Holidays** tab, press **Add holidays**, or click a day in the year. A holiday has a name, one or several dates, and a length: **Full day** or **Half day**. A half day off is always the afternoon. In an empty year, **Copy from** the year before brings last year's holidays over.
 
-**Holiday on a Non-working Day** decides what happens when a holiday falls on a weekend: no substitution, move it to the next, previous or nearest working day, or owe a day and choose the date by hand.
+A year that has ended can't be changed: its days were already counted.
 
-When the template's holidays change for a year that already has days, the change is applied by itself and leave over the changed days is recalculated. Two changes wait for an administrator instead, who gets a notification: a change to a day you had edited (**Take theirs** or **Keep ours**), and an answer that drops most of the year (**Apply changes** or **Dismiss**).
+On the **Details** tab you choose what happens when a holiday falls on a day off: nothing moves, the next, previous or nearest working day is off, or people get a day to take later. For a country's calendar this follows the law and is only shown.
 
-If the template's source stops answering, the days already in the calendar stay as they are. After two monthly updates in a row fail, whoever may edit holiday calendars is told once; in December they are also told when next year is still empty, so it can be loaded or typed by hand.
+## Choose who gets which calendar
 
-## Who gets which calendar
+On **Who gets what**, pick one way for the whole company:
 
-Each person gets one calendar, chosen in this order:
+- **The same for everyone** gives everybody the company's calendar. You can also change it in **Settings**, **Company**.
+- **By office** gives everyone the calendar of their office. You can also set it on the office's own page, see [Offices and legal entities](/help/offices-and-legal-entities).
+- **By country** gives everyone the calendar of the country in their home address and adds missing calendars by itself. People without an address have the company's calendar until they fill it in; **Ask them** sends each a task and an email.
+- **Custom mix** lets you combine offices, teams, countries and employment types, line by line. Someone who fits two lines gets the upper one.
 
-1. A calendar assigned to them directly, from a calendar's **Assigned people** tab.
-2. Their office's calendar.
-3. The company default, set at the top of the **Public holidays** page.
+When you switch to another way, noddo first shows how many people get another calendar. The change applies from today; leave before today keeps its price. New people get their calendar the same way.
 
-Set an office's calendar on its page under **Holiday calendar** — see [Offices and legal entities](/help/offices-and-legal-entities). The dialog previews who is affected. A change applies from today; leave before today keeps its price.
+## Give one person another calendar
 
-## Activate, archive and delete
+Someone picked by hand keeps that calendar until somebody changes it, whatever way the company uses. You can pick it in any of these places:
 
-From a calendar's row menu on the **Public holidays** page you can **Deactivate** it (it stops counting for everyone, but people stay assigned) or **Activate** it again, **Duplicate** it, **Archive** it, or **Delete** it. **Unarchive** brings an archived calendar back as inactive, so nothing changes until you activate it. Deleting is permanent; the dialog first shows how many people, days and subscription links are affected. Its people move, from today, to the next calendar that applies to them — their office's or the company default — and their leave from today on is recalculated with it; leave before today keeps its price. An office or company default that gave out the deleted calendar is left with none, so set it again if its people should get another one.
+- **Picked by hand** on **Who gets what**.
+- **Add people** or **Change calendar** on a calendar's **People** tab.
+- **Holiday calendar** under **Employment** on the person's profile, while editing.
+
+There you can also choose **No public holidays**, or go back to the calendar the person gets automatically.
+
+On a profile's **Time off** tab, the line under the month says whose holidays are shown. Press it to see the whole year.
+
+## Company days off
+
+**Company days off** are days when nobody works, such as a summer Friday. Everyone gets them, on top of any calendar, including people with no public holidays. A day off can last several days, be a half day, and repeat every year.
+
+## Remove or delete a calendar
+
+A country's calendar is **removed**: the country stays in the list, so you can add it back at any time. Your own calendar is **deleted** together with its holidays. The dialog first says how many people get which calendar instead, and their leave from today on is counted again. The company's calendar can't be removed until you pick another one on **Who gets what**.
 
 ## Subscribe and export
 
-**Subscribe in your calendar app** gives a link for your own calendar app. The link is shown only once, when it is made — copy it then. If you lose it or it leaks, **Create a new link**; the old one stops working. You can also export calendars.
+A calendar's **Details** tab gives a link for Google Calendar, Outlook or Apple Calendar. The link is shown only once, when it is made, so copy it then. If you lose it or it leaks, **Create a new link**; the old one stops working. The same tab downloads the calendar's holidays as a file.
 
 See where holidays show up in [Company calendar](/help/company-calendar) and [Accrual and balances](/help/accrual-and-balances).

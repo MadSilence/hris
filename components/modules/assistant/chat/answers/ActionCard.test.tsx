@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { AnswerBlock } from "../../model/types";
 import { readReportDraft } from "@/lib/reportDraftHandoff";
 import { ActionCard } from "./ActionCard";
@@ -58,5 +59,39 @@ describe("ActionCard — a report drafted in the chat", () => {
     fireEvent.click(screen.getByRole("button", { name: /Open again/ }));
     expect(dismiss).not.toHaveBeenCalled();
     expect(push).toHaveBeenCalledWith("/reports?draft=p1");
+  });
+});
+
+describe("ActionCard — people who get another calendar", () => {
+  const people = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({ name: `Person ${i + 1}`, from: "Lithuania", to: "Georgia", person: { avatarUrl: null }, country: "GE" }));
+  const block = (patch: Partial<ChangeBlock> = {}) =>
+    reportCard({ verb: "apply", edit: undefined, changes: people(7), done: { key: "done.holidayWay", values: { to: "BY_COUNTRY" } }, ...patch });
+
+  it("shows the first five, then everybody", () => {
+    render(<ActionCard block={block()} createdAt={new Date().toISOString()} onChange={jest.fn()} />);
+    expect(screen.getAllByRole("listitem")).toHaveLength(5);
+    fireEvent.click(screen.getByRole("button", { name: "Show all 7" }));
+    expect(screen.getAllByRole("listitem")).toHaveLength(7);
+    expect(screen.queryByRole("button", { name: /Show all/ })).toBeNull();
+  });
+
+  it("says what was switched once applied, and has the pages beside it read again", async () => {
+    apply.mockReset();
+    apply.mockResolvedValue({ status: "SUCCESS", data: { status: "APPLIED" } });
+    const queries = new QueryClient();
+    const refetch = jest.spyOn(queries, "invalidateQueries");
+    const onChange = jest.fn();
+    const card = (b: ChangeBlock) => (
+      <QueryClientProvider client={queries}>
+        <ActionCard block={b} createdAt={new Date().toISOString()} onChange={onChange} />
+      </QueryClientProvider>
+    );
+    const { rerender } = render(card(block()));
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    await waitFor(() => expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ state: "applied" })));
+    expect(refetch).toHaveBeenCalled();
+    rerender(card(block({ state: "applied", appliedAt: "14:32" })));
+    expect(screen.getByText("Switched to By country")).toBeInTheDocument();
   });
 });

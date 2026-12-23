@@ -3,7 +3,7 @@
 Only open questions. When one is answered, delete it and write the answer where it lives (the
 screen's spec, the package, or the owner's rules). The format is in `HANDOFF.md` § "Questions".
 
-> **For Ulia.** Checked on 2026-12-22 against your packages, the specs and the code. Nothing here stops the work: each
+> **For Ulia.** Checked on 2026-12-22 against your packages, the specs and the code. Only Q-128 holds up a part of a build; each
 > question has a recommended answer, and what could be built is built that way. "Q-117.3 as recommended" is a full answer.
 >
 > 1. Needs your answer · 2. Please fix in the frames · 3. Your questions, answered · 4. Look at it live · 5. Still to draw
@@ -117,7 +117,52 @@ is a quiet line under the item. Recommended: as built. Confirm the look or draw 
 
 ---
 
+## Q-130 — Public holidays: what the frames leave open · public-holidays-*, company-days-off, profile-holiday-calendar · from code · 2026-12-23
+Each is built as recommended.
+1. **Switch saves at once** in the window that shows who changes. Or it only changes the page, and Save writes it? Recommended: at once, since the
+   window says "from today".
+2. **An office's field when calendars do not go by office.** Its hint, "Everyone in this office gets it", is then untrue. Recommended: keep the
+   field, and say "Used when calendars go by office".
+3. **The half-day mark and Export** are drawn nowhere: a circle with its lower half tinted; a section "In a file" in Details. Right?
+4. **Deleting a company day off** asks first and has no Undo. Enough?
+5. **noddo's card for By country** does not say that a country's regions still have to be picked. Recommended: one line on the card.
+6. **Words that are ours,** for your eye: "Their usual calendar" · "Pick a calendar" · "Nobody gets another calendar" · "No calendars now, so nobody
+   has public holidays." · "Asked {n} people for their home address" · "The change is for {year} and every year after it. Past years stay." ·
+   "{year} has ended, so its days off can't be changed."
+**Blocks:** nothing
+
+## Q-128 — Time off: what the frames leave open · time-off-* · from code · 2026-12-23
+Three larger ones are with both owners and may change your words: what archiving does to approved leave (TT-22c), what
+*Turn off* stops (TT-03f), what the administrator chooses on Save (TT-05c).
+1. **Time off counted in hours** is in *Count in*, but the Requests step has only whole and half days. Today people can ask for part
+   of a day by the clock. Recommended: a third card, Hours, shown when the policy is counted in hours.
+2. **A policy that is off**: which chip does it carry, and where is it in the list? Recommended: a grey "Off", in its category.
+3. **"From day 3" and "the first 3 days"**: calendar or working days? Recommended: as the policy counts.
+4. **Somebody who stops matching a rule** loses the policy: the rule always takes it back, days used stay in the history. `TASKS`
+   D4 says they keep it. Recommended: as built, and the window "Everyone who matches" says so.
+5. **Sick leave over other time off**: it always takes the days over. And another kind over a vacation, a wedding for example?
+   Recommended: the person chooses, as today.
+6. **The order of the categories**: by hand in the Categories window, "most used first" in the main page's spec. Recommended: by hand.
+7. **Archiving Sick, Vacation, Parental or Unpaid**: the frame has the button, the spec says the four always exist. Recommended:
+   they can be renamed and archived, not deleted.
+8. **A country with no paid leave in its law**: the United States has no federal one. What is in its set?
+
+**Blocks:** 1 — the Requests step in hours; 2 — *Turn off*
+
 # 2. Please fix in the frames
+
+## Q-129 — Time off: frames that disagree · time-off-* · from code · 2026-12-23
+We build the version named here unless you say otherwise.
+1. **Busy times has two lists**: TT-26i in two blocks ("Blocks requests", "Add a limit"), TT-28a as one. We build TT-28a.
+2. **TF-02b** says "You can change anything after"; a country's policy is read only (TF-02c). The line should go.
+3. **TT-08** says "Mornings or afternoons too"; the product says first and second half.
+4. **TT-05c**, "Save changes to Annual leave?", has no colour dot, though every title that names a policy carries one.
+5. **The Categories window**: the spec says 560 wide and "Categories", the frame is 640 and "Time off categories". We build the frame.
+6. **The main page's frames** (TR-02 and on) have neither the Policies / Busy times switch nor the Categories button; TT-26h has. We
+   build TT-26h's header everywhere.
+7. **TT-37d**: the spec names two tabs, the frame three, with People. We build three.
+
+**Blocks:** nothing
 
 ## Q-61 — `--band-tint` and the presets in the package · system · from code · 2026-11-19
 You accepted both for the next package version. `tokens.css` still has neither `--band-tint` nor seven of the nine presets, so

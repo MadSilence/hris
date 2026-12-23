@@ -26,6 +26,7 @@ import {
 } from "./ObjectAttributeField";
 import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
 
+import { HomeAddressFields, homeAddressOf, isHomeAddress } from "@/components/modules/homeAddress";
 import { Input } from "@/components/desact/input";
 import { DecimalInput } from "@/components/ui/DecimalInput";
 import { Textarea } from "@/components/desact/textarea";
@@ -357,6 +358,9 @@ export function EditValue({
 
     case AttributeType.ADDRESS:
     case AttributeType.MONEY:
+      if (isHomeAddress(attribute)) {
+        return <HomeAddressFields value={homeAddressOf(rawValue)} onChange={(address) => onChange([address])} />;
+      }
       return (
         <SingleRecordEditor
           fields={getObjectSchema(t)}

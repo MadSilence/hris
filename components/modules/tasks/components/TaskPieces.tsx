@@ -9,6 +9,7 @@ import {
   FlashIcon,
   Home03Icon,
   HourglassIcon,
+  Location01Icon,
   LockKeyIcon,
   Logout03Icon,
   Note01Icon,
@@ -49,13 +50,14 @@ export const SOURCE_ICON: Record<TaskSource, IconSvgElement> = {
   RETENTION: LockKeyIcon,
   SET_INACTIVE: UserRemove01Icon,
   OVERTIME_CREDIT: Clock01Icon,
+  HOME_ADDRESS: Location01Icon,
 };
 
-/** Where a task comes from in words; null for a hand-made task. */
+/** Where a task comes from in words; null where the title says it all: a hand-made task, the home address. */
 export const useSourceLabel = () => {
   const t = useTranslations("tasks");
   return (source: TaskSource | undefined): string | null =>
-    !source || source === "MANUAL" ? null : t(`source.${source}`);
+    !source || source === "MANUAL" || source === "HOME_ADDRESS" ? null : t(`source.${source}`);
 };
 
 /** A task closed in one tick, with nothing to fill, attach or answer; any other opens its window. */

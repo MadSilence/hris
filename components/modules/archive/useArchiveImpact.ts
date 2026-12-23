@@ -10,7 +10,6 @@ export type ArchivableResource =
   | "legal-entities"
   | "job-roles"
   | "job-family"
-  | "public-holiday/calendars"
   | "roles"
   | "forms"
   | "reviews/forms"
@@ -37,5 +36,5 @@ export const useUnitArchiveImpact = (resource: ArchivableUnit, id: string | null
   useImpact<UnitArchiveConsequences>("archive", resource, id, enabled);
 
 /** What stays paused after a restore, for a dialog that asks either way. */
-export const useRestoreImpact = (resource: "roles" | "public-holiday/calendars", id: string | null) =>
+export const useRestoreImpact = (resource: "roles", id: string | null) =>
   useImpact<RestoreConsequences>("restore", resource, id, true);

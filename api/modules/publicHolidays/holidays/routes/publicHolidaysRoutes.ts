@@ -1,23 +1,13 @@
-import { hrisPublicHolidaysService } from "@/api/modules/publicHolidays/holidays/services";
-
-const yearOf = (req: Request): number | undefined => {
-  const year = new URL(req.url).searchParams.get("year");
-  return year ? Number(year) : undefined;
-};
+import { hrisPublicHolidaysService as service } from "@/api/modules/publicHolidays/holidays/services";
 
 export class PublicHolidaysRoutes {
-  public async list(req: Request, calendarId: string) {
-    const data = await hrisPublicHolidaysService.list(calendarId, yearOf(req));
+  public list = async (req: Request, calendarId: string) => {
+    const year = new URL(req.url).searchParams.get("year");
+    return Response.json(await service.list(calendarId, year ? Number(year) : undefined));
+  };
 
-    return Response.json(data);
-  }
-
-  /** The company's overrides of the provider's days, read beside the days on the calendar screen. */
-  public async listOverrides(req: Request, calendarId: string) {
-    const data = await hrisPublicHolidaysService.listOverrides(calendarId, yearOf(req));
-
-    return Response.json(data);
-  }
+  public deleteImpact = async (calendarId: string, holidayId: string) =>
+    Response.json(await service.deleteImpact(calendarId, holidayId));
 }
 
 export const publicHolidaysRoutes = new PublicHolidaysRoutes();

@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: public-holidays-calendar-people
 owner: Ulia
 updated: 2026-12-22
@@ -68,8 +68,9 @@ None.
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
 
-- **Where to see it:**
-- **Differs from the design:** what, and why.
-- **Images of the real screen:**
+- **Where to see it:** Settings › Public holidays › a calendar › People.
+- **Differs from the design:**
+  - "Gets it from" says "Country they live in", never which: the address is the person's to show.
+  - The way back to the automatic calendar reads "The calendar they get automatically", for the same reason.
+- **Images of the real screen:** none yet.

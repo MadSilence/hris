@@ -272,6 +272,27 @@ const formSheet = (accent) => {
     </g></svg>`;
 };
 
+/**
+ * The picture of the email asking for a home address: a white sheet rising from the band, on it a pin in a soft circle
+ * of the accent and two grey lines. No words, so one image serves every language.
+ */
+const PIN =
+  '<path d="M13.6177 21.367C13.1841 21.773 12.6044 22 12.0011 22C11.3978 22 10.8182 21.773 10.3845 21.367C6.41302 17.626 1.09076 13.4469 3.68627 7.37966C5.08963 4.09916 8.45834 2 12.0011 2C15.5439 2 18.9126 4.09916 20.316 7.37966C22.9082 13.4393 17.599 17.6389 13.6177 21.367Z"/><path d="M15.5 11C15.5 12.933 13.933 14.5 12 14.5C10.067 14.5 8.5 12.933 8.5 11C8.5 9.067 10.067 7.5 12 7.5C13.933 7.5 15.5 9.067 15.5 11Z"/>';
+const address = (accent) => {
+  const w = DAYS_W + DAYS_PAD * 2;
+  const h = DAYS_H + DAYS_PAD;
+  const x = DAYS_PAD;
+  const y = DAYS_PAD;
+  const cx = x + DAYS_W / 2;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
+    <defs><filter id="card" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="12"/><feOffset dy="8"/><feComponentTransfer><feFuncA type="linear" slope="0.22"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <path filter="url(#card)" d="M${x} ${y + 12}a12 12 0 0 1 12 -12h${DAYS_W - 24}a12 12 0 0 1 12 12v${DAYS_H}h-${DAYS_W}z" fill="${WHITE}"/>
+    <circle cx="${cx}" cy="${y + 58}" r="30" fill="${mix(WHITE, accent, 0.13)}"/>
+    <g transform="translate(${cx - 14} ${y + 44}) scale(${28 / 24})" stroke="${accentText(accent)}" ${STROKE}>${PIN}</g>
+    <rect x="${cx - 95}" y="${y + 100}" width="190" height="10" rx="5" fill="${DIVIDER}"/>
+    <rect x="${cx - 60}" y="${y + 122}" width="120" height="10" rx="5" fill="${DIVIDER}"/></svg>`;
+};
+
 rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, 'rings'), { recursive: true });
 mkdirSync(join(out, 'icons'), { recursive: true });
@@ -323,5 +344,11 @@ for (const [key, accent] of Object.entries(PRESETS)) {
   await png(`paper/form-${key}.png`, formSheet(accent), FORM_W + FORM_PAD * 2, FORM_H + FORM_PAD);
 }
 await png('paper/form-neutral.png', formSheet(GRAPHITE), FORM_W + FORM_PAD * 2, FORM_H + FORM_PAD);
+
+// The home address asked for: the pin in each preset's accent, a neutral one for a company's own HEX.
+for (const [key, accent] of Object.entries(PRESETS)) {
+  await png(`paper/address-${key}.png`, address(accent), DAYS_W + DAYS_PAD * 2, DAYS_H + DAYS_PAD);
+}
+await png('paper/address-neutral.png', address(GRAPHITE), DAYS_W + DAYS_PAD * 2, DAYS_H + DAYS_PAD);
 
 console.log(`Wrote ${out}`);

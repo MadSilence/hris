@@ -792,6 +792,10 @@
     "amount": "Amount",
     "currency": "Currency"
   },
+  "homeAddress": {
+    "street": "Street and house",
+    "countryHint": "Your public holidays follow this country."
+  },
   "addPerson": {
     "title": "Add person",
     "description": "A name is enough. The person is added as a draft and invited when you decide to.",

@@ -99,7 +99,7 @@ export const GRID_ROWS: readonly GridRow[] = [
   company("offices", "company", two("ORG.OFFICE")),
   company("legalEntities", "company", two("ORG.LEGAL_ENTITY")),
   company("holidays", "company", [
-    level("sees", ...on("VIEW", "ORG.PUBLIC_HOLIDAY_CALENDAR", "ORG.PUBLIC_HOLIDAY_TEMPLATE")),
+    level("sees", ...on("VIEW", "ORG.PUBLIC_HOLIDAY_CALENDAR")),
     level("manages", ["ORG.PUBLIC_HOLIDAY_CALENDAR", "EDIT"], ["ORG.PUBLIC_HOLIDAY_CALENDAR", "MANAGE"]),
   ]),
   company("jobs", "company", two("JOBS.FAMILY", "JOBS.LEVEL", "JOBS.TITLE")),

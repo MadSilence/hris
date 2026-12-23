@@ -1,6 +1,7 @@
 import type { useTranslations } from "next-intl";
 import { displayLocale } from "@/lib/date";
 import { AttributeType } from "@/models/attribute/AttributeType";
+import { catalogLabel } from "@/models/attribute/managedCatalogs";
 import { getObjectSchema, type ObjectRecord } from "@/models/attribute/objectFields";
 
 function records(value: unknown): ObjectRecord[] {
@@ -52,7 +53,9 @@ export function objectValueSummary(
   const keys = schema.length > 0 ? schema.map((f) => f.key) : Object.keys(rows[0]);
   const line = (r: ObjectRecord) => keys.map((k) => text(r[k])).filter(Boolean).join(", ");
 
-  if (type === AttributeType.ADDRESS) return line(rows[0]);
+  if (type === AttributeType.ADDRESS) {
+    return line({ ...rows[0], country: catalogLabel(AttributeType.COUNTRY, text(rows[0].country), locale) });
+  }
   if (rows.length > 1) return t("values.entries", { count: rows.length });
   return line(rows[0]);
 }

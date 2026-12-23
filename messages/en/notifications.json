@@ -69,52 +69,6 @@
       "closed": "Closed"
     }
   },
-  "drift": {
-    "outcomes": {
-      "applied": "Applied",
-      "dismissed": "Dismissed",
-      "superseded": "Replaced by a newer check of the source",
-      "conflictApplied": "The source's version was taken",
-      "conflictDismissed": "Your version was kept"
-    },
-    "requestStatus": {
-      "PENDING": "pending",
-      "APPROVED": "approved",
-      "CANCELLATION_PENDING": "cancellation asked"
-    },
-    "change": {
-      "added": "New: {name}, {span}",
-      "removed": "No longer a holiday: {name}, {span}",
-      "moved": "Moved: {name}, {from} → {to}",
-      "renamed": "Renamed: {previous} → {name}",
-      "changed": "Changed: {name}, {from} → {to}"
-    },
-    "conflict": {
-      "line": "The source now says {theirs}; yours says {ours}.",
-      "day": "{name}, {span}",
-      "noHoliday": "no holiday",
-      "removedByYou": "no holiday (you removed it)",
-      "staysInForce": "Your version stays in force until someone takes the source's."
-    },
-    "result": {
-      "applied": "{count, plural, one {# change} other {# changes}} applied",
-      "recalculated": "{count, plural, one {# leave request} other {# leave requests}} recalculated",
-      "skipped": "{count, plural, one {# change} other {# changes}} skipped because the day was edited or is taken",
-      "sentence": "{parts}.",
-      "released": "{count, plural, one {# request} other {# requests}} now fall entirely on holidays and were canceled, the days given back"
-    },
-    "noLeave": "No leave touches the changed days.",
-    "leaveConflict": "{count, plural, one {# leave request touches} other {# leave requests touch}} these days and would be recalculated if you take the source's version:",
-    "leaveOrdinary": "{count, plural, one {# leave request touches} other {# leave requests touch}} the changed days and will be recalculated:",
-    "moreChanges": "and {count, plural, one {# more change} other {# more changes}}",
-    "observers": "{count, plural, one {# person observes} other {# people observe}} this calendar. {leaveLine}",
-    "someone": "Someone",
-    "hiddenRequests": "and {count, plural, one {# request} other {# requests}} by people whose leave you cannot see",
-    "keepOurs": "Keep ours",
-    "takeTheirs": "Take theirs",
-    "applyChanges": "Apply changes",
-    "dismiss": "Dismiss"
-  },
   "fallback": {
     "anEmployee": "An employee",
     "aColleague": "A colleague",
@@ -128,8 +82,6 @@
     "aTask": "a task",
     "aLeavePolicy": "a leave policy",
     "ALeavePolicy": "A leave policy",
-    "aHolidayCalendar": "a holiday calendar",
-    "AHolidayCalendar": "A holiday calendar",
     "automation": "Flow",
     "anAutomation": "A flow",
     "automationMessage": "A flow sent you a message.",
@@ -140,17 +92,13 @@
     "aReviewer": "A reviewer",
     "oneOfYourPeople": "One of your people",
     "anApp": "an app",
-    "aForm": "a form"
+    "aForm": "a form",
+    "yourCompany": "Your company"
   },
   "presenter": {
     "withReason": "{message} Reason: {reason}",
     "anAmount": "an amount",
     "signedDays": "{sign}{unit, select, HOURS {{count, plural, one {{amount} hour} other {{amount} hours}}} other {{count, plural, one {{amount} day} other {{amount} days}}}}",
-    "driftCount": {
-      "added": "{count} added",
-      "changed": "{count} changed",
-      "removed": "{count} removed"
-    },
     "approvalRequested": {
       "title": "Time off approval requested",
       "message": "{requester} requested {unit, select, HOURS {{count, plural, one {{amount} hour} other {{amount} hours}}} other {{count, plural, one {{amount} day} other {{amount} days}}}} · {dates}{forSomeone, select, yes { · for {onBehalfOf}} other {}}"
@@ -205,28 +153,6 @@
     "requestRepriced": {
       "title": "Time off re-priced",
       "message": "{forDecider, select, yes {{requester}’s request {dates}} other {Your {hasPolicy, select, yes {{policy} request} other {time off}} {dates}}} was counted again and now costs {unit, select, HOURS {{count, plural, one {{amount} hour} other {{amount} hours}}} other {{count, plural, one {{amount} day} other {{amount} days}}}}{hasPrevious, select, yes { instead of {unit, select, HOURS {{previousCount, plural, one {{previous} hour} other {{previous} hours}}} other {{previousCount, plural, one {{previous} day} other {{previous} days}}}}} other {}}.{wentNegative, select, yes { The balance is below zero now.} other {}}"
-    },
-    "holidayConflict": {
-      "title": "Your holiday edits differ from the source",
-      "message": "The source of {calendar}{hasYear, select, yes { ({year})} other {}} changed {hasCounts, select, yes {days you edited: {counts}} other {days you edited}}. {outcome}",
-      "applied": "The source's version was taken.",
-      "dismissed": "Your version was kept.",
-      "superseded": "A newer check replaced it.",
-      "open": "Your version stays in force until someone takes the source's."
-    },
-    "holidaySourceFailing": {
-      "title": "Holiday source not answering",
-      "failing": "The holiday source has not answered {count, plural, one {the last monthly update} other {the last # monthly updates}} of {calendar}. The days already in it stay as they are.",
-      "empty": "{year} of {calendar} is still empty. Load it, or add the days by hand.",
-      "failingAndEmpty": "The holiday source has not answered {count, plural, one {the last monthly update} other {the last # monthly updates}} of {calendar}. {year} of {calendar} is still empty — load it, or add the days by hand."
-    },
-    "holidayDrift": {
-      "title": "Holidays changed at the source",
-      "message": "{calendar}{hasYear, select, yes { ({year})} other {}} differs from its source{hasCounts, select, yes {: {counts}} other {}}. {outcome}",
-      "applied": "It has been applied.",
-      "dismissed": "It was dismissed; nothing changed.",
-      "superseded": "A newer check replaced it.",
-      "open": "Nothing changes until someone applies it."
     },
     "roleAssigned": {
       "title": "Role assigned",
@@ -467,6 +393,10 @@
     "noteMention": {
       "title": "You were mentioned",
       "message": "{author} mentioned you in a note about {person}."
+    },
+    "homeAddressAsked": {
+      "title": "Add your home address",
+      "message": "{company} gives public holidays by the country people live in. Your address is missing{hasHolidays, select, yes {, so for now you have the holidays of {holidays}} other {}}."
     },
     "taskAssigned": {
       "title": "A task for you",

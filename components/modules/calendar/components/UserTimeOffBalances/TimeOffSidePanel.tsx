@@ -107,11 +107,11 @@ const BalanceRow: FC<{ standing: PolicyStanding; onOpen: () => void }> = ({ stan
     <button
       type="button"
       onClick={onOpen}
-      className="flex w-full items-center gap-2 border-divider py-3 text-left transition-colors duration-(--duration-hover) hover:bg-subtle [&+&]:border-t"
+      className="flex w-full items-center gap-2 border-divider py-3 text-left transition-colors @min-[700px]/page:py-2 @min-[1300px]/page:py-3 duration-(--duration-hover) hover:bg-subtle [&+&]:border-t"
     >
       <PolicyMarker color={standing.color} />
       <CutName name={standing.name} />
-      <span className="flex shrink-0 flex-col items-end">
+      <span className="flex shrink-0 flex-col items-end @min-[700px]/page:flex-row @min-[700px]/page:items-baseline @min-[700px]/page:gap-1.5 @min-[1300px]/page:flex-col @min-[1300px]/page:items-end @min-[1300px]/page:gap-0">
         <span className="font-heading text-leave-balance tabular-nums text-primary">{formatDayAmount(value)}</span>
         <span className="text-hint text-tertiary">
           {standing.unlimited ? t("taken", { unit, count: value }) : t("left", { unit, count: value })}

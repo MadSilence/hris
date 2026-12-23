@@ -1,13 +1,21 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 
-import {
-  PublicHolidayCalendarStatus,
-  type PublicHolidayCalendarDTO,
-} from "@/api/modules/publicHolidays/calendars/dto";
+import type { CalendarFieldProps } from "@/components/modules/publicHolidays/CalendarField";
+import type { HolidayCalendar } from "@/models/publicHolidays/holidayCalendars";
 import type { Company } from "@/models/company/Company";
 import type { CompanySettings } from "@/models/company/CompanySettings";
 import { partialMock } from "@/test/types";
 import { CompanyProfileSettingsComponent } from "./CompanyProfileSettingsComponent";
+
+// The field's own list is its test.
+jest.mock("@/components/modules/publicHolidays/CalendarField", () => ({
+  CalendarField: ({ id, value, onChange }: CalendarFieldProps) => (
+    <button type="button" id={id} role="combobox" aria-expanded={false} aria-controls="list" onClick={() => onChange({ kind: "COUNTRY", countryCode: "PL", regionCode: null })}>
+      {JSON.stringify(value)}
+    </button>
+  ),
+}));
+jest.mock("@/components/modules/publicHolidays/CalendarMark", () => ({ CalendarMark: () => null }));
 
 const company: Company = {
   id: "company-1",
@@ -27,8 +35,8 @@ const settings: CompanySettings = {
   version: 9,
 };
 
-const calendar = (id: string, name: string, status = PublicHolidayCalendarStatus.Active) =>
-  partialMock<PublicHolidayCalendarDTO>({ id, name, status, sourceCountryCode: "LT" });
+const calendar = (id: string, name: string, companyDefault = false) =>
+  partialMock<HolidayCalendar>({ id, name, companyDefault, countryCode: "LT" });
 
 type Props = React.ComponentProps<typeof CompanyProfileSettingsComponent>;
 
@@ -36,8 +44,7 @@ const renderPage = (overrides: Partial<Props> = {}) => {
   const props: Props = {
     company,
     settings,
-    calendars: [calendar("lt", "Lithuania"), calendar("pl", "Poland")],
-    defaultCalendar: { id: "lt", name: "Lithuania" },
+    calendars: [calendar("lt", "Lithuania", true), calendar("pl", "Poland")],
     canEdit: true,
     canEditCalendar: true,
     onSave: jest.fn(async () => ({ company: { ...company, version: 5 }, settings: { ...settings, version: 10 } })),
@@ -50,10 +57,7 @@ const renderPage = (overrides: Partial<Props> = {}) => {
 
 const save = () => act(async () => void fireEvent.click(screen.getByRole("button", { name: "Save" })));
 const nameInput = () => screen.getByLabelText("Company name");
-const pick = (label: string, option: string) => {
-  fireEvent.focus(screen.getByLabelText(label));
-  fireEvent.click(screen.getByRole("option", { name: option }));
-};
+const pickPoland = () => fireEvent.click(screen.getByLabelText("Holiday calendar"));
 
 describe("Settings › Company", () => {
   it("always offers Save, and says whether anything waits for it", async () => {
@@ -79,7 +83,7 @@ describe("Settings › Company", () => {
     const { props } = renderPage();
     fireEvent.click(screen.getByRole("button", { name: "Sun" }));
     fireEvent.click(screen.getByRole("button", { name: "Mon" }));
-    pick("Holiday calendar", "Poland");
+    pickPoland();
     await save();
 
     expect(props.onSave).toHaveBeenCalledWith({
@@ -87,14 +91,23 @@ describe("Settings › Company", () => {
         workingDays: ["TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SUNDAY"],
         version: 9,
       }),
-      holidayCalendar: { calendarId: "pl" },
+      holidayCalendar: { kind: "COUNTRY", countryCode: "PL" },
     });
   });
 
   it("says everything is saved, though the calendar's read still answers with the old one", async () => {
     renderPage();
-    pick("Holiday calendar", "Poland");
+    pickPoland();
     await save();
+    expect(screen.getByRole("status")).toHaveTextContent("All changes are saved.");
+  });
+
+  it("follows a calendar the save has added once the read answers, with nothing left to save", async () => {
+    const { props, rerender } = renderPage();
+    pickPoland();
+    await save();
+    rerender(<CompanyProfileSettingsComponent {...props} calendars={[calendar("lt", "Lithuania"), calendar("pl", "Poland", true)]} />);
+    expect(screen.getByLabelText("Holiday calendar")).toHaveTextContent('{"kind":"CALENDAR","calendarId":"pl"}');
     expect(screen.getByRole("status")).toHaveTextContent("All changes are saved.");
   });
 
@@ -141,7 +154,7 @@ describe("Settings › Company", () => {
     expect(screen.getByText("Lithuania")).toBeInTheDocument();
     unmount();
 
-    renderPage({ calendars: null, defaultCalendar: null });
+    renderPage({ calendars: null });
     expect(screen.queryByText("Public holidays")).not.toBeInTheDocument();
   });
 });

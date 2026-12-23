@@ -32,8 +32,8 @@ const check = (over: Partial<AutomationCheck>): AutomationCheck => ({
 });
 
 describe("headerButtons", () => {
-  const as = (status: "DRAFT" | "ACTIVE" | "PAUSED" | "ARCHIVED", readMode = false, over: { canManage?: boolean; system?: boolean } = {}) =>
-    headerButtons({ status, readMode, canManage: over.canManage ?? true, system: over.system ?? false });
+  const as = (status: "DRAFT" | "ACTIVE" | "PAUSED" | "ARCHIVED", readMode = false, over: { canManage?: boolean } = {}) =>
+    headerButtons({ status, readMode, canManage: over.canManage ?? true });
 
   it("gives each status its own buttons after Test run", () => {
     expect(as("DRAFT")).toEqual(["testRun", "turnOn"]);
@@ -44,22 +44,21 @@ describe("headerButtons", () => {
   it("offers Save changes on a live one only while something is kept beside its live version", () => {
     expect(as("ACTIVE")).not.toContain("saveChanges");
     expect(as("PAUSED")).not.toContain("saveChanges");
-    const changed = (status: "ACTIVE" | "PAUSED") => headerButtons({ status, readMode: false, canManage: true, system: false, changed: true });
+    const changed = (status: "ACTIVE" | "PAUSED") => headerButtons({ status, readMode: false, canManage: true, changed: true });
     expect(changed("ACTIVE")).toContain("saveChanges");
     expect(changed("PAUSED")).toContain("saveChanges");
   });
 
   it("offers Discard in place of Turn off while a live one has changes kept", () => {
-    const changed = (status: "ACTIVE" | "PAUSED") => headerButtons({ status, readMode: false, canManage: true, system: false, changed: true });
+    const changed = (status: "ACTIVE" | "PAUSED") => headerButtons({ status, readMode: false, canManage: true, changed: true });
     expect(changed("ACTIVE")).toEqual(["testRun", "discard", "saveChanges"]);
     expect(changed("PAUSED")).toEqual(["testRun", "discard", "turnOn", "saveChanges"]);
   });
 
-  it("shows Edit alone in read mode, and nothing on an archived, a system or a viewer's automation", () => {
+  it("shows Edit alone in read mode, and nothing on an archived or a viewer's automation", () => {
     expect(as("ACTIVE", true)).toEqual(["testRun", "edit"]);
     expect(as("PAUSED", true)).toEqual(["testRun", "edit"]);
     expect(as("ARCHIVED", true)).toEqual([]);
-    expect(as("ACTIVE", true, { system: true })).toEqual([]);
     expect(as("ACTIVE", true, { canManage: false })).toEqual([]);
   });
 });

@@ -201,7 +201,6 @@
   "banners": {
     "live": "This flow is on. Your changes go live for runs that start after you save them.",
     "paused": "This flow is paused. Your changes go live for runs that start after it is turned on again.",
-    "system": "noddo keeps this flow. You can see it, not change it.",
     "version": "You’re looking at v{number} from {date}.",
     "backToCurrent": "Back to the current version",
     "needsDetails": "{count, plural, one {# step needs details before you can turn this on.} other {# steps need details before you can turn this on.}}",

@@ -48,6 +48,10 @@ import {
   type OvertimeProblem,
 } from "@/models/salary";
 import { useInvalidateSalary, usePersonOvertime } from "@/components/modules/salary/hooks";
+import { useCanAccess } from "@/components/auth/useAccess";
+import { useHolidayMutation, usePersonHolidayCalendar } from "@/components/modules/publicHolidays/data";
+import { sameChoice } from "@/models/publicHolidays/calendarChoice";
+import type { CalendarChoice } from "@/models/publicHolidays/holidayCalendars";
 import { cancelPlannedOvertimeAction, updatePersonOvertimeAction } from "@/components/modules/salary/actions/salaryActions";
 import {
   EditValue,
@@ -82,6 +86,7 @@ import { FloatingSaveBar } from "@/components/ui/FloatingSaveBar";
 import { EditPill } from "./components/EditPills";
 import { ChangedFieldNote } from "./components/ChangedFieldNote";
 import { DerivedValue, derivedRowsOf, isDerivedEmpty, useDerivedLabel } from "./components/DerivedValue";
+import { HolidayCalendarRow, holidayChoiceOf, usePersonTimeOffPolicies } from "./components/HolidayCalendarRow";
 import { OvertimeRows } from "./components/OvertimeRows";
 import {
   EmergencyContactsEditor,
@@ -156,6 +161,7 @@ const OVERTIME_FIELDS: OvertimeField[] = ["payKind", "payValue", "timeOffRatio",
 export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ user }) => {
   const t = useTranslations("organization");
   const tCommon = useTranslations("common");
+  const tHolidays = useTranslations("holidays.person");
   const groupsQuery = useAttributeGroups();
   const catalogueQuery = useUserFields();
   // The same query the header reads, so one request: a field that will change shows `→ new from <date>`.
@@ -188,6 +194,8 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
   const [overtimeDraft, setOvertimeDraft] = useState<OvertimeDraft | null>(null);
   const [overtimeFrom, setOvertimeFrom] = useState(() => dateToISO(new Date()));
   const [overtimeServerErrors, setOvertimeServerErrors] = useState<Partial<Record<OvertimeField, string>>>({});
+  /** The holiday calendar as picked; null outside Edit or for a reader who may not change calendars. */
+  const [holidayDraft, setHolidayDraft] = useState<CalendarChoice | null>(null);
   /** Refusals of the last save tied to one built-in field, by the field's id. */
   const [systemServerErrors, setSystemServerErrors] = useState<Record<string, string>>({});
   /** The field an "Add" asked for, focused once Edit has drawn it. */
@@ -211,6 +219,13 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
   const overtimeQuery = usePersonOvertime(user?.id ?? "", Boolean(user) && mayReadPay);
   const overtime = overtimeQuery.data;
   const invalidateSalary = useInvalidateSalary(user?.id ?? "");
+
+  // A reader the server refuses gets no row: whose holidays somebody has is not everyone's to see.
+  const holidayCalendar = usePersonHolidayCalendar(user?.id ?? "", Boolean(user)).data;
+  const mayEditHolidays = useCanAccess("ORG.PUBLIC_HOLIDAY_CALENDAR", "EDIT");
+  const saveHolidayCalendar = useHolidayMutation("setPersonHolidayCalendarAction");
+  const mayReadTimeOff = isSelf || (user?.capabilities?.["PEOPLE.TIME_OFF"] ?? []).includes("VIEW");
+  const timeOffPolicies = usePersonTimeOffPolicies(mayReadTimeOff ? (user?.id ?? "") : "");
   // The card's own windows save beside an open Edit. Their new record becomes its baseline, version included —
   // otherwise Save would put the old job and dates back. A colleague's change is not rebased: that save is refused.
   const ownSaveRef = useRef(false);
@@ -294,8 +309,13 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
   );
 
   const derivedRows = useMemo<DerivedRowKey[]>(
-    () => (user ? [...derivedRowsOf(user), ...(overtime ? ["overtime" as const] : [])] : []),
-    [user, overtime],
+    () => (user ? [
+      ...derivedRowsOf(user),
+      ...(overtime ? ["overtime" as const] : []),
+      ...(holidayCalendar ? ["holidayCalendar" as const] : []),
+      ...(timeOffPolicies ? ["timeOffPolicies" as const] : []),
+    ] : []),
+    [user, overtime, holidayCalendar, timeOffPolicies],
   );
   const sections = useMemo(
     () => planRecordSections(systemFields, visibleGroups, derivedRows),
@@ -325,7 +345,9 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
 
   const changedEnd = endDraft && endRecord ? changedEndFields(endRecord, endDraft) : [];
   const isOvertimeChanged = overtimeChanged(overtimeDraft, overtime);
-  const changeCount = changedAttrIds.size + changedSysFieldIds.size + changedEnd.length + (isOvertimeChanged ? 1 : 0);
+  const isHolidayChanged = Boolean(holidayDraft && holidayCalendar && !sameChoice(holidayDraft, holidayChoiceOf(holidayCalendar)));
+  const changeCount = changedAttrIds.size + changedSysFieldIds.size + changedEnd.length
+    + (isOvertimeChanged ? 1 : 0) + (isHolidayChanged ? 1 : 0);
 
   // `required` means "cannot be cleared", the rule the server applies — a field that arrived empty holds nothing up.
   const attributeErrors = useMemo(() => {
@@ -374,6 +396,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     || systemFields.some((f) => canEditSystemField(user!, f.id))
     || (mayManageEmployment && isEnding)
     || (mayEditPay && Boolean(overtime))
+    || (mayEditHolidays && Boolean(holidayCalendar))
   );
 
   // Two ways to lose a draft: leaving the app (beforeunload) and switching profile tabs, which the
@@ -422,6 +445,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     setOvertimeDraft(mayEditPay && overtime ? overtimeDraftOf(overtime.effective) : null);
     setOvertimeFrom(dateToISO(new Date()));
     setOvertimeServerErrors({});
+    setHolidayDraft(mayEditHolidays && holidayCalendar ? holidayChoiceOf(holidayCalendar) : null);
     setSystemServerErrors({});
     setIsEditing(true);
     setFocusFieldId(focusOn ?? null);
@@ -437,6 +461,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     setEndServerError(null);
     setOvertimeDraft(null);
     setOvertimeServerErrors({});
+    setHolidayDraft(null);
     setSystemServerErrors({});
   };
 
@@ -474,7 +499,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     const system = systemPatchOf(user, systemDraft);
     const patches = Object.keys(attributes).length > 0 || Object.keys(system).length > 0;
 
-    if (!patches && changedEnd.length === 0 && !isOvertimeChanged) {
+    if (!patches && changedEnd.length === 0 && !isOvertimeChanged && !isHolidayChanged) {
       leaveEditing(initialValues);
       return true;
     }
@@ -494,7 +519,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
           return false;
         }
         await invalidateEmployment(user.id);
-        if (!patches && !isOvertimeChanged) {
+        if (!patches && !isOvertimeChanged && !isHolidayChanged) {
           leaveEditing(initialValues);
           showSuccess(t("profile.record.saved"));
           return true;
@@ -518,6 +543,20 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
           return false;
         }
         await invalidateSalary();
+        if (!patches && !isHolidayChanged) {
+          leaveEditing(initialValues);
+          showSuccess(t("profile.record.saved"));
+          return true;
+        }
+      }
+      // The holiday calendar is its own write too, before the profile's for the same reason.
+      if (holidayDraft && isHolidayChanged) {
+        try {
+          await saveHolidayCalendar.mutateAsync([user.id, holidayDraft]);
+        } catch (error) {
+          setSaveError(error instanceof Error ? error.message : fallbackErrorMessage());
+          return false;
+        }
         if (!patches) {
           leaveEditing(initialValues);
           showSuccess(t("profile.record.saved"));
@@ -785,6 +824,23 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
           onCancelPlanned={mayEditPay ? () => void cancelPlannedOvertime() : undefined}
         />
       );
+    }
+    if (key === "holidayCalendar") {
+      if (!holidayCalendar) return null;
+      return (
+        <HolidayCalendarRow
+          key={key}
+          current={holidayCalendar}
+          draft={isEditing ? holidayDraft : null}
+          disabled={isSaving}
+          onDraftChange={setHolidayDraft}
+        />
+      );
+    }
+    if (key === "timeOffPolicies") {
+      return timeOffPolicies?.length
+        ? <RecordRow key={key} label={tHolidays("policies")}><RecordTags values={timeOffPolicies}/></RecordRow>
+        : <RecordRow key={key} label={tHolidays("policies")} state="absent"/>;
     }
     const label = derivedLabel(key);
     if (isDerivedEmpty(user, key)) return <RecordRow key={key} label={label} state="absent"/>;

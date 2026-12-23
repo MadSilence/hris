@@ -55,24 +55,21 @@ export type HeaderButton = "testRun" | "discard" | "turnOn" | "turnOff" | "saveC
 /**
  * The header's buttons on the right: Test run, then by status. A draft saves by itself, so it has no save button; a
  * live one offers Save changes only while changes are kept beside it, and then Discard instead of Turn off. Read mode
- * shows Edit alone after Test run; a viewer sees none, and Edit is not offered on an archived or a system automation.
+ * shows Edit alone after Test run; a viewer sees none, and Edit is not offered on an archived automation.
  */
 export const headerButtons = ({
   status,
   readMode,
   canManage,
-  system,
   changed = false,
 }: {
   status: AutomationStatus;
   readMode: boolean;
   canManage: boolean;
-  system: boolean;
   /** A live one's definition differs from its current version. */
   changed?: boolean;
 }): HeaderButton[] => {
   if (!canManage) return [];
-  if (system) return [];
   if (readMode) return status === "ARCHIVED" ? [] : ["testRun", "edit"];
   switch (status) {
     case "DRAFT":
@@ -122,7 +119,7 @@ export const autosaveSteps = ({
   return ["keepChanges"];
 };
 
-/** Active, Paused and Archived open read only; so does anything for a viewer and a system automation. */
+/** Active, Paused and Archived open read only; so does anything for a viewer. */
 export const opensReadOnly = (status: AutomationStatus): boolean => status !== "DRAFT";
 
 // ── turning on ────────────────────────────────────────────────────────────────────────────────

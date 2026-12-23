@@ -24,10 +24,14 @@ import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leave
 
 /** Leave the calendar draws: approved as a fill, waiting as a dashed edge. */
 const SHOWN = new Set<string>([TimeOffRequestStatus.Approved, TimeOffRequestStatus.Pending, TimeOffRequestStatus.CancellationPending]);
-/** Two lanes of pills under the day's number; a third request turns the second lane into "+N more". */
+/** Two lanes under the day's number, a holiday's name taking the first; a third thing turns the second into "+N more". */
 const LANES = 2;
-const PILL_TOP = 46;
-const LANE_STEP = 30;
+/** The height of a row and of its bars: a low window gets thinner ones, so a day still fits two things. */
+const LANE_SIZES = cn(
+  "[--bar:26px] [--lane-step:30px] [--lane-top:43px]",
+  "@min-[700px]/page:[@media(max-height:999px)]:[--bar:21px] @min-[700px]/page:[@media(max-height:999px)]:[--lane-step:23px] @min-[700px]/page:[@media(max-height:999px)]:[--lane-top:28px]",
+);
+const laneTop = (lane: number) => `calc(var(--lane-top) + ${lane} * var(--lane-step))`;
 
 type Segment = {
   key: string;
@@ -50,12 +54,13 @@ type Segment = {
   halves: { from: number; to: number };
 };
 
-/** One week row's pills: clipped to the row, packed into lanes, the second lane cut around days with more than two. */
+/** One week row's pills: clipped to the row, packed into lanes under the holidays, the second lane cut around crowded days. */
 export const layoutWeek = (
   week: MonthCell[],
   requests: TimeOffRequest[],
   first: boolean,
   last: boolean,
+  holidays: ReadonlySet<string> = new Set(),
 ): { segments: Segment[]; more: { col: number; count: number }[] } => {
   const from = week[0].iso;
   const to = week[6].iso;
@@ -76,18 +81,17 @@ export const layoutWeek = (
     }));
 
   // Packed by half days: a morning and an afternoon on one day share a lane.
-  const laneEnds: number[] = [];
+  const lanes: boolean[][] = [week.flatMap((c) => [holidays.has(c.iso), holidays.has(c.iso)])];
   const laid = raw.map((s) => {
-    let lane = laneEnds.findIndex((end) => end <= s.halves.from);
-    if (lane === -1) {
-      lane = laneEnds.length;
-      laneEnds.push(s.halves.to);
-    } else laneEnds[lane] = s.halves.to;
+    const { from: start, to: end } = s.halves;
+    let lane = lanes.findIndex((taken) => !taken.slice(start, end).some(Boolean));
+    if (lane === -1) lane = lanes.push(Array.from({ length: 14 }, () => false)) - 1;
+    lanes[lane].fill(true, start, end);
     return { ...s, lane };
   });
 
-  const perDay = Array.from({ length: 7 }, (_, col) => laid.filter((s) => s.startCol <= col && s.endCol >= col).length);
-  const overflow = perDay.map((n) => n > LANES);
+  const onDay = week.map((_, col) => laid.filter((s) => s.startCol <= col && s.endCol >= col));
+  const overflow = onDay.map((day) => day.some((s) => s.lane >= LANES));
 
   const segments: Segment[] = [];
   for (const s of laid) {
@@ -119,7 +123,9 @@ export const layoutWeek = (
       }
     }
   }
-  const more = perDay.flatMap((count, col) => (overflow[col] ? [{ col, count: count - 1 }] : []));
+  const more = onDay.flatMap((day, col) =>
+    overflow[col] ? [{ col, count: day.filter((s) => s.lane >= LANES - 1).length }] : [],
+  );
   return { segments, more };
 };
 
@@ -132,7 +138,7 @@ const rangeOfPick = ({ anchor, hover }: Pick): DayRange =>
 type Props = {
   requests: TimeOffRequest[];
   policyMap: Map<string, TimeOffPolicy>;
-  /** The person's office holidays by day, with their names. */
+  /** The person's holidays and company days off by day, with their names. */
   holidays: Map<string, string[]>;
   isNonWorking: (d: Date) => boolean;
   /** Ids of the requests waiting on the reader. */
@@ -140,6 +146,8 @@ type Props = {
   /** Picking days by click or drag; absent when the person has no policy to request on. */
   onPick?: (start: string, end: string) => void;
   onOpenRequest: (requestId: string, options?: { decline?: boolean }) => void;
+  /** Stays under the weeks, however many the month has. */
+  footer?: ReactNode;
 };
 
 /**
@@ -147,7 +155,7 @@ type Props = {
  * colour with no tooltip; a click opens the card under it. Clicking a day or dragging across several opens the request
  * window with those days; from the keyboard, the arrows move between days and Enter or Space starts and ends the pick.
  */
-export const TimeOffMonth: FC<Props> = ({ requests, policyMap, holidays, isNonWorking, awaitingIds, onPick, onOpenRequest }) => {
+export const TimeOffMonth: FC<Props> = ({ requests, policyMap, holidays, isNonWorking, awaitingIds, onPick, onOpenRequest, footer }) => {
   const t = useTranslations("leave");
   const tCalendar = useTranslations("calendar");
   const tCommon = useTranslations("common");
@@ -268,17 +276,17 @@ export const TimeOffMonth: FC<Props> = ({ requests, policyMap, holidays, isNonWo
         ))}
       </div>
 
-      {/* On a wide page the weeks share the height left — 5 or 6 alike — never under two lanes of pills. */}
+      {/* Beside the card the weeks give up height before they scroll, but never so much that two bars do not fit. */}
       <div
         ref={gridRef}
         {...(onPick ? { role: "grid", "aria-label": monthTitle } : {})}
-        className="border border-divider @min-[700px]/page:flex @min-[700px]/page:min-h-0 @min-[700px]/page:flex-1 @min-[700px]/page:flex-col @min-[700px]/page:overflow-y-auto"
+        className={cn("flex flex-col border border-divider @min-[700px]/page:min-h-0 @min-[700px]/page:overflow-y-auto", LANE_SIZES)}
       >
         {weeks.map((week, w) => {
-          const { segments, more } = layoutWeek(week, shown, w === 0, w === weeks.length - 1);
+          const { segments, more } = layoutWeek(week, shown, w === 0, w === weeks.length - 1, holidaySet);
           const weekBand = band ? bandIn(week, band) : null;
           return (
-            <div key={week[0].iso} role={onPick ? "row" : undefined} className="relative grid h-28 grid-cols-7 @min-[700px]/page:h-auto @min-[700px]/page:min-h-26 @min-[700px]/page:flex-1 @min-[700px]/page:basis-0">
+            <div key={week[0].iso} role={onPick ? "row" : undefined} className="relative grid h-26 min-h-26 grid-cols-7 @min-[700px]/page:[@media(max-height:999px)]:min-h-[78px]">
               {week.map((c, col) => {
                 const names = holidays.get(c.iso);
                 const off = isNonWorking(isoToDate(c.iso));
@@ -309,7 +317,7 @@ export const TimeOffMonth: FC<Props> = ({ requests, policyMap, holidays, isNonWo
                         }
                       : {})}
                     className={cn(
-                      "flex min-w-0 flex-col gap-1 px-2.5 py-2",
+                      "flex min-w-0 flex-col gap-[11px] px-2.5 py-2 @min-[700px]/page:[@media(max-height:999px)]:gap-px @min-[700px]/page:[@media(max-height:999px)]:py-[3px]",
                       col < 6 && "border-r border-divider",
                       w < weeks.length - 1 && "border-b border-divider",
                       names ? "bg-accent/9" : off ? "bg-subtle" : "",
@@ -318,7 +326,7 @@ export const TimeOffMonth: FC<Props> = ({ requests, policyMap, holidays, isNonWo
                   >
                     <span
                       className={cn(
-                        "relative z-10 inline-flex size-6 items-center justify-center rounded-pill text-label tabular-nums",
+                        "relative z-10 inline-flex size-6 shrink-0 items-center justify-center rounded-pill text-label tabular-nums",
                         isToday
                           ? "bg-accent font-semibold text-on-accent"
                           : bandEnd
@@ -329,7 +337,9 @@ export const TimeOffMonth: FC<Props> = ({ requests, policyMap, holidays, isNonWo
                       {c.day}
                     </span>
                     {names ? (
-                      <span className="truncate pl-1 text-hint font-medium text-accent-text">{names.join(", ")}</span>
+                      <span className="flex h-(--bar) shrink-0 items-center pl-1 text-hint font-medium text-accent-text">
+                        <span className="truncate">{names.join(", ")}</span>
+                      </span>
                     ) : null}
                   </div>
                 );
@@ -357,13 +367,13 @@ export const TimeOffMonth: FC<Props> = ({ requests, policyMap, holidays, isNonWo
                         type="button"
                         onPointerDown={(e) => e.stopPropagation()}
                         className={cn(
-                          "absolute z-20 flex h-[26px] items-center gap-1.5 overflow-hidden px-2.5 text-left text-hint whitespace-nowrap",
+                          "absolute z-20 flex h-(--bar) items-center gap-1.5 overflow-hidden px-2.5 text-left text-hint whitespace-nowrap",
                           waiting ? leave.pending : leave.approved,
                           s.fromLeft ? "border-l-0" : "rounded-l-pill",
                           s.toRight ? "border-r-0" : "rounded-r-pill",
                         )}
                         style={{
-                          top: PILL_TOP + s.lane * LANE_STEP,
+                          top: laneTop(s.lane),
                           left: `calc(${s.halves.from / 2} * 100% / 7 + ${s.fromLeft ? 0 : 6}px)`,
                           width: `calc(${(s.halves.to - s.halves.from) / 2} * 100% / 7 - ${(s.fromLeft ? 0 : 6) + (s.toRight ? 0 : 6)}px)`,
                           ...(fade
@@ -407,6 +417,7 @@ export const TimeOffMonth: FC<Props> = ({ requests, policyMap, holidays, isNonWo
           );
         })}
       </div>
+      {footer}
     </div>
   );
 };
@@ -442,9 +453,9 @@ const MoreOnDay: FC<{
         <button
           type="button"
           onPointerDown={(e) => e.stopPropagation()}
-          className="absolute z-20 flex h-7 items-center rounded-pill bg-mist px-2.5 text-hint font-medium text-secondary hover:bg-divider"
+          className="absolute z-20 flex h-(--bar) items-center rounded-pill bg-mist px-2.5 text-hint font-medium text-secondary hover:bg-divider"
           style={{
-            top: PILL_TOP + (LANES - 1) * LANE_STEP - 1,
+            top: laneTop(LANES - 1),
             left: `calc(${col} * 100% / 7 + 6px)`,
             width: `calc(100% / 7 - 12px)`,
           }}

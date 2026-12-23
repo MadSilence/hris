@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: public-holidays-other-places
 owner: Ulia
 updated: 2026-12-22
@@ -61,8 +61,9 @@ None.
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
 
-- **Where to see it:**
-- **Differs from the design:** what, and why.
-- **Images of the real screen:**
+- **Where to see it:** Settings › Company, an office's page, noddo's card.
+- **Differs from the design:**
+  - noddo's card keeps up to 100 people and counts the rest.
+  - While the way asks no office, the hint under the office's field says so: "Your company does not give holidays by office now. This is used if you switch to By office."
+- **Images of the real screen:** none yet.

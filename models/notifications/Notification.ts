@@ -4,8 +4,8 @@ export interface NotificationSourceProjection {
   status: string | null;
   open: boolean;
   /**
-   * Read live with the status, for a question that has to show more than a status — a holiday drift
-   * lists what changed and whose leave it touches. Null for sources that need nothing more.
+   * Read live with the status, for a question that has to show more than a status. Null for sources that need
+   * nothing more.
    */
   details: Record<string, unknown> | null;
 }

@@ -1,57 +1,31 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
-import type {
-  PublicHolidayDTO,
-  PublicHolidayOverrideDTO,
-  PublicHolidayOverrideRevertResultDTO,
-  ReplaceYearHolidaysRequest,
-} from "@/api/modules/publicHolidays/holidays/dto";
-import { publicHolidayMapper } from "@/api/modules/publicHolidays/holidays/mappers";
-import { PublicHoliday, PublicHolidayOverride } from "@/models/publicHolidays/holiday";
+import type { PublicHoliday } from "@/models/publicHolidays/holiday";
+import type { HolidayInput, LeaveImpact } from "@/models/publicHolidays/holidayCalendars";
 
 export class HrisApiPublicHolidaysClient {
-  public async list(calendarId: string, year?: number): Promise<PublicHoliday[]> {
-    const query = year ? `?year=${year}` : "";
+  private readonly path = (calendarId: string) => `/public-holiday-calendars/${calendarId}`;
 
-    const dtos = await hrisApiClient.get<PublicHolidayDTO[]>(
-      `/public-holiday-calendars/${calendarId}/holidays${query}`
+  public list = (calendarId: string, year?: number) =>
+    hrisApiClient.get<PublicHoliday[]>(`${this.path(calendarId)}/holidays${year ? `?year=${year}` : ""}`);
+
+  public add = (calendarId: string, holidays: HolidayInput[]) =>
+    hrisApiClient.post<void>(`${this.path(calendarId)}/holidays`, { holidays });
+
+  public update = (calendarId: string, holidayId: string, body: HolidayInput & { version: number }) =>
+    hrisApiClient.patch<void, HolidayInput & { version: number }>(
+      `${this.path(calendarId)}/holidays/${holidayId}`,
+      body,
     );
 
-    return publicHolidayMapper.mapPublicHolidayDTOs(dtos);
-  }
+  public deleteImpact = (calendarId: string, holidayId: string) =>
+    hrisApiClient.get<LeaveImpact>(`${this.path(calendarId)}/holidays/${holidayId}/delete-impact`);
 
-  /** Writes a whole year in one call — the server diffs it against what is stored. */
-  public async replaceYear(
-    calendarId: string,
-    year: number,
-    body: ReplaceYearHolidaysRequest
-  ): Promise<PublicHoliday[]> {
-    const dtos = await hrisApiClient.put<PublicHolidayDTO[], ReplaceYearHolidaysRequest>(
-      `/public-holiday-calendars/${calendarId}/years/${year}/holidays`,
-      body
-    );
+  public delete = (calendarId: string, holidayId: string, version: number) =>
+    hrisApiClient.post<void>(`${this.path(calendarId)}/holidays/${holidayId}/delete`, { version });
 
-    return publicHolidayMapper.mapPublicHolidayDTOs(dtos);
-  }
-
-  /** The company's overrides of the provider's days — of one year, or of all of them. */
-  public async listOverrides(calendarId: string, year?: number): Promise<PublicHolidayOverride[]> {
-    const query = year ? `?year=${year}` : "";
-
-    const dtos = await hrisApiClient.get<PublicHolidayOverrideDTO[]>(
-      `/public-holiday-calendars/${calendarId}/overrides${query}`
-    );
-
-    return publicHolidayMapper.mapPublicHolidayOverrideDTOs(dtos);
-  }
-
-  /** "Revert to Provider": the day becomes the provider's version again; leave under it is re-priced. */
-  public async revertOverride(overrideId: string, version: number | undefined): Promise<PublicHolidayOverrideRevertResultDTO> {
-    return hrisApiClient.post<PublicHolidayOverrideRevertResultDTO>(
-      `/public-holiday-overrides/${overrideId}/revert`,
-      { version }
-    );
-  }
+  /** Fills an empty year with the names and dates of the year before. */
+  public copyLastYear = (calendarId: string, year: number) =>
+    hrisApiClient.post<void>(`${this.path(calendarId)}/years/${year}/copy-last`);
 }
 
-export const hrisApiPublicHolidaysClient =
-  new HrisApiPublicHolidaysClient();
+export const hrisApiPublicHolidaysClient = new HrisApiPublicHolidaysClient();

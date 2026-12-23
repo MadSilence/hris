@@ -42,6 +42,8 @@ export type DraftItem = {
   waitsFor: string[];
   /** A named person who cannot do it for anybody — read from the saved template, not worked out here. */
   accessProblem?: AccessProblem | null;
+  /** Fields the task has to ask for, as the server says: they cannot be taken off it. */
+  lockedAttributeIds?: string[];
 };
 
 export type TemplateDraft = {
@@ -74,6 +76,7 @@ export const draftFromTemplate = (template: Template): TemplateDraft => ({
     formId: i.config?.formId ?? null,
     templateId: i.config?.templateId ?? null,
     accessProblem: i.accessProblem ?? null,
+    lockedAttributeIds: i.lockedAttributeIds ?? [],
     waitsFor: (i.waitsFor ?? []).filter((id) => template.items.some((other) => other.id === id)),
   })),
 });

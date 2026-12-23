@@ -36,6 +36,7 @@ const PROPOSE = [
   "propose_time_off_decision",
   "propose_profile_update",
   "propose_assignment",
+  "propose_holiday_calendars",
   "propose_role_change",
   "propose_attendance_entry",
   "propose_report",

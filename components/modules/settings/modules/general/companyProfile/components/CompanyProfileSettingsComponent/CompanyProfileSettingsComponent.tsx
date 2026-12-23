@@ -7,8 +7,9 @@ import type {
   CompanyGeneralDTO,
   UpdateCompanyGeneralRequest,
 } from "@/api/modules/company/dto/CompanyDTO";
-import { PublicHolidayCalendarStatus, type PublicHolidayCalendarDTO } from "@/api/modules/publicHolidays/calendars/dto";
 import { Input } from "@/components/desact/input";
+import { CalendarField } from "@/components/modules/publicHolidays/CalendarField";
+import { CalendarMark } from "@/components/modules/publicHolidays/CalendarMark";
 import {
   SettingsField,
   SettingsPage,
@@ -18,7 +19,6 @@ import {
   SettingsValue,
 } from "@/components/modules/settings/shared/SettingsSheet";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
-import { CountryFlag } from "@/components/ui/CountryFlag";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { LANGUAGE_NAMES, languagesOffered } from "@/i18n/locales";
 import { companyHost, companyOrigin } from "@/lib/companyAddress";
@@ -26,13 +26,14 @@ import { timeZoneChoices } from "@/lib/timeZones";
 import { cn } from "@/lib/cn";
 import type { Company } from "@/models/company/Company";
 import type { CompanySettings } from "@/models/company/CompanySettings";
+import { sameChoice, tidyChoice } from "@/models/publicHolidays/calendarChoice";
+import type { CalendarChoice, HolidayCalendar } from "@/models/publicHolidays/holidayCalendars";
 
 type Props = {
   company: Company;
   settings: CompanySettings;
   /** Null for a reader who may not see calendars: the section is left out. */
-  calendars: PublicHolidayCalendarDTO[] | null;
-  defaultCalendar: { id: string | null; name: string | null } | null;
+  calendars: HolidayCalendar[] | null;
   canEdit: boolean;
   canEditCalendar: boolean;
   /** Rejects when refused; the refusal comes back as `error`. */
@@ -53,16 +54,14 @@ const DAYS = [
 
 const sameDays = (a: string[], b: string[]) => [...a].sort().join() === [...b].sort().join();
 
-const Flag: React.FC<{ code: string | null }> = ({ code }) => (
-  <CountryFlag countryCode={code} className="size-[18px] rounded-pill" />
-);
+const choiceOf = (calendar: HolidayCalendar | undefined): CalendarChoice | null =>
+  calendar ? { kind: "CALENDAR", calendarId: calendar.id } : null;
 
 /** Settings › Company: who the company is, how it keeps time and its default holidays, kept by one Save. */
 export const CompanyProfileSettingsComponent: React.FC<Props> = ({
   company,
   settings,
   calendars,
-  defaultCalendar,
   canEdit,
   canEditCalendar,
   onSave,
@@ -76,11 +75,19 @@ export const CompanyProfileSettingsComponent: React.FC<Props> = ({
   const [language, setLanguage] = React.useState(settings.language);
   const [weekStartDay, setWeekStartDay] = React.useState(settings.weekStartDay);
   const [workingDays, setWorkingDays] = React.useState(settings.workingDays);
-  const [calendarId, setCalendarId] = React.useState(defaultCalendar?.id ?? null);
+  const companyCalendar = calendars?.find((one) => one.companyDefault);
+  const storedCalendarId = companyCalendar?.id;
+  const [calendar, setCalendar] = React.useState(() => choiceOf(companyCalendar));
   // Held here as well: right after a save the read still answers with the old calendar.
-  const [savedCalendarId, setSavedCalendarId] = React.useState(defaultCalendar?.id ?? null);
-  const storedCalendarId = defaultCalendar?.id ?? null;
-  React.useEffect(() => setSavedCalendarId(storedCalendarId), [storedCalendarId]);
+  const [savedCalendar, setSavedCalendar] = React.useState(() => choiceOf(companyCalendar));
+  const savedCalendarRef = React.useRef(savedCalendar);
+  savedCalendarRef.current = savedCalendar;
+  React.useEffect(() => {
+    // A calendar the save has just added has its id only now; what the person is picking meanwhile stays.
+    const stored: CalendarChoice | null = storedCalendarId ? { kind: "CALENDAR", calendarId: storedCalendarId } : null;
+    setCalendar((now) => (sameChoice(now, savedCalendarRef.current) ? stored : now));
+    setSavedCalendar(stored);
+  }, [storedCalendarId]);
   const [tried, setTried] = React.useState(false);
 
   const profileDirty = name.trim() !== company.name || website.trim() !== (company.website ?? "");
@@ -89,7 +96,7 @@ export const CompanyProfileSettingsComponent: React.FC<Props> = ({
     weekStartDay !== settings.weekStartDay ||
     language !== settings.language ||
     !sameDays(workingDays, settings.workingDays);
-  const calendarDirty = calendarId !== savedCalendarId;
+  const calendarDirty = !sameChoice(calendar, savedCalendar);
   const dirty = profileDirty || settingsDirty || calendarDirty;
 
   /*
@@ -126,13 +133,13 @@ export const CompanyProfileSettingsComponent: React.FC<Props> = ({
             version: settingsVersion,
           },
         }),
-        ...(calendarDirty && { holidayCalendar: { calendarId } }),
+        ...(calendarDirty && calendar && { holidayCalendar: calendar }),
       });
       setName(saved.company.name);
       setWebsite(saved.company.website ?? "");
       setProfileVersion(saved.company.version);
       setSettingsVersion(saved.settings.version);
-      setSavedCalendarId(calendarId);
+      setSavedCalendar(calendar);
       setTried(false);
     } catch {
       // The refusal is `error`, in the save row.
@@ -146,12 +153,8 @@ export const CompanyProfileSettingsComponent: React.FC<Props> = ({
   );
   const languages = languagesOffered(language).map((code) => ({ value: code, label: LANGUAGE_NAMES[code] }));
   const weekDays = DAYS.map((day) => ({ value: day.value, label: t(day.long) }));
-  const calendarOptions = (calendars ?? [])
-    .filter((calendar) => calendar.status !== PublicHolidayCalendarStatus.Archived || calendar.id === calendarId)
-    .map((calendar) => ({ value: calendar.id, label: calendar.name, icon: <Flag code={calendar.sourceCountryCode} /> }));
   const labelOf = (options: { value: string; label: string }[], value: string | null) =>
     options.find((option) => option.value === value)?.label;
-  const calendarName = labelOf(calendarOptions, calendarId) ?? defaultCalendar?.name;
 
   return (
     <SettingsPage title={t("title")}>
@@ -253,13 +256,11 @@ export const CompanyProfileSettingsComponent: React.FC<Props> = ({
           <SettingsSection icon={Calendar03Icon} title={t("holidays.title")}>
             {canEdit && canEditCalendar ? (
               <SettingsField label={t("holidays.calendar")} htmlFor="company-calendar" hint={t("holidays.hint")}>
-                <SearchableSelect
+                <CalendarField
                   id="company-calendar"
-                  options={calendarOptions}
-                  value={calendarId}
-                  onChange={setCalendarId}
-                  placeholder={t("holidays.placeholder")}
-                  findLabel={t("holidays.find")}
+                  value={calendar}
+                  onChange={(choice) => setCalendar(tidyChoice(choice))}
+                  fallbackLabel={companyCalendar?.name}
                   disabled={saving}
                 />
               </SettingsField>
@@ -267,10 +268,10 @@ export const CompanyProfileSettingsComponent: React.FC<Props> = ({
               <SettingsValue
                 label={t("holidays.calendar")}
                 value={
-                  calendarName && (
+                  companyCalendar && (
                     <span className="flex items-center gap-2">
-                      {calendarOptions.find((option) => option.value === calendarId)?.icon}
-                      {calendarName}
+                      <CalendarMark calendar={companyCalendar} size={20} />
+                      {companyCalendar.name}
                     </span>
                   )
                 }

@@ -15,7 +15,6 @@ import { useDecideCancellation } from "@/components/modules/settings/modules/tim
 import { useInvalidateNotifications } from "@/components/modules/notifications/hooks/useNotifications";
 import { useMarkNotificationRead } from "@/components/modules/notifications/hooks/useNotificationMutations";
 import { showError } from "@/lib/errors/errorToast";
-import { PublicHolidayDriftActions } from "@/components/modules/notifications/components/PublicHolidayDriftActions";
 import { TASK_SOURCE_TYPES, TaskSourceActions } from "@/components/modules/notifications/components/TaskSourceActions";
 import { DeclineLeaveDialog } from "@/components/modules/timeOff/DeclineLeaveDialog";
 
@@ -57,7 +56,6 @@ const CANCELLATION_OUTCOMES: Record<string, Outcome> = {
 };
 
 const ACTIONABLE_TYPES = new Set(["TIMEOFF_APPROVAL_REQUESTED", "TIMEOFF_REQUEST_UNANSWERED", "TIMEOFF_CANCELLATION_REQUESTED"]);
-const PUBLIC_HOLIDAY_DRIFT_TYPE = "PUBLIC_HOLIDAY_CALENDAR_SOURCE_DRIFT";
 
 /**
  * The type-specific controls of an actionable notification, gated by the live source status; once the source is no
@@ -72,11 +70,6 @@ export const NotificationActions: FC<{ notification: Notification }> = ({ notifi
   const decideCancellation = useDecideCancellation();
 
   const [declining, setDeclining] = useState(false);
-
-  // A holiday drift asks a different question of a different domain; it has its own controls.
-  if (notification.type === PUBLIC_HOLIDAY_DRIFT_TYPE) {
-    return <PublicHolidayDriftActions notification={notification} />;
-  }
 
   // A task, a signing, a review step: the line goes quiet when done, and one-click answers are given in place.
   if (notification.source && TASK_SOURCE_TYPES.has(notification.source.type)) {

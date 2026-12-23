@@ -103,7 +103,8 @@
     "answersNotSent": "The answers could not be sent.",
     "commentsCount": "Comments ({count})",
     "pickFile": "Choose a file first.",
-    "fillSomething": "Fill in at least one field."
+    "fillSomething": "Fill in at least one field.",
+    "pickCountry": "Pick a country"
   },
   "pages": {
     "processesTitle": "Lifecycle"
@@ -284,6 +285,11 @@
     "fields": "Fields",
     "noFields": "There are no fields to ask for.",
     "fieldsHint": "Closes by itself when every field has a value.",
+    "addField": "Add field",
+    "removeField": "Remove {name}",
+    "allFieldsAdded": "Every field is already asked for.",
+    "fieldLocked": "Needed for public holidays by country",
+    "lockedField": "{name}: needed for public holidays by country",
     "documentHint": "Closes when a file is uploaded through this task. A file the person already had does not count.",
     "requiresFile": "Requires a file",
     "category": "Category of the file",

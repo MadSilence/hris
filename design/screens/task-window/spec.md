@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: task-window
 owner: Ulia
 updated: 2026-12-22
@@ -65,8 +65,8 @@ None.
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
 
-- **Where to see it:**
-- **Differs from the design:** what, and why.
-- **Images of the real screen:**
+- **Where to see it:** Everywhere a task opens.
+- **Differs from the design:**
+  - A task about the reader themself reads "Who does it", as the spec's text says; some frames show "About {person}".
+- **Images of the real screen:** none yet.

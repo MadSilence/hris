@@ -3,15 +3,13 @@
  * rules. Mirrors hris-api `features/automations/dto/AutomationDTOs` and `features/automations/model/*`.
  */
 import type { Segment } from "@/models/segment/Segment";
-import type { HolidayCalendarBindingRef } from "@/models/publicHolidays/binding";
 
 // ── vocabulary ────────────────────────────────────────────────────────────────────────────────
 
 /** DRAFT: never turned on. PAUSED: turned off by hand, or by the system (see `AutomationPause`). */
 export type AutomationStatus = "DRAFT" | "ACTIVE" | "PAUSED" | "ARCHIVED";
 export type AutomationPauseReason = "MANUAL" | "OWNER_LEFT" | "OWNER_LACKS_RIGHT" | "TARGET_GONE";
-/** SYSTEM: a holiday calendar binding's — read only, changed through the place's Holiday Calendar field. */
-export type AutomationOrigin = "BUILDER" | "ASSIGNMENT" | "SYSTEM";
+export type AutomationOrigin = "BUILDER" | "ASSIGNMENT";
 export type AutomationTriggerType =
   | "PERSON_HIRED"
   | "TERMINATION_SCHEDULED"
@@ -247,7 +245,6 @@ export type AutomationSummary = {
   updatedAt: string | null;
   archivedAt: string | null;
   archivedBy: PersonRef | null;
-  binding?: HolidayCalendarBindingRef | null;
   /** Its owner has left, is blocked or deleted: somebody has to make it theirs. */
   ownerGone?: boolean;
 };
@@ -273,7 +270,6 @@ export type Automation = {
   archivedAt: string | null;
   runs: number;
   runsGoing: number;
-  binding?: HolidayCalendarBindingRef | null;
 };
 
 export type AutomationVersion = {

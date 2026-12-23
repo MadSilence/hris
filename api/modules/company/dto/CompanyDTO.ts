@@ -1,3 +1,5 @@
+import type { CalendarChoice } from "@/models/publicHolidays/holidayCalendars";
+
 export type CompanyDTO = {
   id: string;
   name: string;
@@ -40,8 +42,8 @@ export type CompanySettingsDTO = {
 export type UpdateCompanyGeneralRequest = {
   company?: UpdateCompanyRequest;
   settings?: UpdateCompanySettingsRequest;
-  /** Needs the right to change calendars. `null` inside: the company has no default calendar. */
-  holidayCalendar?: { calendarId: string | null };
+  /** Needs the right to change calendars. */
+  holidayCalendar?: CalendarChoice;
 };
 
 export type CompanyGeneralDTO = { company: CompanyDTO; settings: CompanySettingsDTO };

@@ -45,6 +45,7 @@ import assistant from "./assistant.json";
 import reports from "./reports.json";
 import reportEditor from "./reportEditor.json";
 import joiner from "./joiner.json";
+import holidays from "./holidays.json";
 import preferences from "./preferences.json";
 
 const en = {
@@ -89,6 +90,7 @@ const en = {
   reports,
   reportEditor,
   joiner,
+  holidays,
   preferences,
 };
 

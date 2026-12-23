@@ -24,6 +24,10 @@ type Props = {
   placeholder?: string;
   /** The longest range that may be picked, in days, both ends counted. */
   maxDays?: number;
+  /** One day is an answer: the first click already gives it, a second one makes it a span. */
+  singleDay?: boolean;
+  /** The year an empty field opens on, at its January; this month unless given, or when it is this year. */
+  openOnYear?: number;
   clearable?: boolean;
   invalid?: boolean;
   ariaLabel?: string;
@@ -32,10 +36,11 @@ type Props = {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** "11 Jan – 22 Jan 2027", "28 Dec 2026 – 8 Jan 2027": the year once when both ends share it. */
+/** "11 Jan – 22 Jan 2027", "28 Dec 2026 – 8 Jan 2027": the year once when both ends share it, one date for one day. */
 export const useRangeLabel = () => {
   const format = useDateFormatter();
   return (range: IsoRange) => {
+    if (range.start === range.end) return format(range.start, { style: "medium" });
     const sameYear = range.start.slice(0, 4) === range.end.slice(0, 4);
     return `${format(range.start, { style: "medium", hideYear: sameYear })} – ${format(range.end, { style: "medium" })}`;
   };
@@ -53,6 +58,8 @@ export const DateRangePicker: FC<Props> = ({
   disabled = false,
   placeholder,
   maxDays,
+  singleDay = false,
+  openOnYear,
   clearable = true,
   invalid = false,
   ariaLabel,
@@ -96,6 +103,7 @@ export const DateRangePicker: FC<Props> = ({
     if (typed.trim() === "" && clearable) commit(null);
     else if (typedRange?.to && !tooLong(typedRange.from, typedRange.to))
       commit({ start: dateToISO(typedRange.from), end: dateToISO(typedRange.to) });
+    else if (singleDay && typedRange) commit({ start: dateToISO(typedRange.from), end: dateToISO(typedRange.from) });
     else setTyped(null);
   };
 
@@ -103,6 +111,7 @@ export const DateRangePicker: FC<Props> = ({
     if (!draft) {
       setTyped(null);
       setDraft(day);
+      if (singleDay) onChange({ start: dateToISO(day), end: dateToISO(day) });
       return;
     }
     const [start, end] = day < draft ? [day, draft] : [draft, day];
@@ -115,7 +124,7 @@ export const DateRangePicker: FC<Props> = ({
     ? (day: Date) => Math.abs(Math.round((day.getTime() - draft.getTime()) / DAY_MS)) > maxDays - 1
     : undefined;
 
-  const fieldText = typed ?? (draft ? `${format(draft, { style: "medium" })} – ` : value ? label(value) : "");
+  const fieldText = typed ?? (draft ? `${format(draft, { style: "medium" })}${singleDay ? "" : " – "}` : value ? label(value) : "");
 
   return (
     <Popover
@@ -213,7 +222,7 @@ export const DateRangePicker: FC<Props> = ({
         <Calendar
           mode="range"
           selected={shown}
-          defaultMonth={shown?.from}
+          defaultMonth={shown?.from ?? (openOnYear && openOnYear !== new Date().getFullYear() ? new Date(openOnYear, 0, 1) : undefined)}
           onSelect={pick}
           isDisabled={isDisabled}
           onToday={() => {

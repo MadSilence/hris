@@ -11,7 +11,10 @@ import { shortDayName, weeklyHours, workingDaysText } from "@/components/modules
 import { RecordTags } from "../SystemField";
 import type { DerivedRowKey } from "../../sectionPlan";
 
-/** The worked-out rows the person's record carries for this reader; the overtime block is the container's. */
+/** The rows this file draws; the others read their own data and the container draws them. */
+type PlainRowKey = Exclude<DerivedRowKey, "overtime" | "holidayCalendar" | "timeOffPolicies">;
+
+/** The worked-out rows the person's record itself carries for this reader. */
 export const derivedRowsOf = (user: User): DerivedRowKey[] => {
   const rows: DerivedRowKey[] = [];
   if (user.workSchedule) rows.push("workSchedule");
@@ -32,7 +35,7 @@ const ACCOUNT_TONES: Record<string, StatusTone> = {
 /** The row's label. */
 export const useDerivedLabel = () => {
   const t = useTranslations("organization");
-  return (key: Exclude<DerivedRowKey, "overtime">) => t(`profile.record.derived.${key}`);
+  return (key: PlainRowKey) => t(`profile.record.derived.${key}`);
 };
 
 /** Does the row hold nothing to show? Then a reader sees the pale name, an editor too: noddo fills these, not people. */
@@ -46,7 +49,7 @@ export const isDerivedEmpty = (user: User, key: DerivedRowKey): boolean => {
 };
 
 /** A value noddo works out about the person: always plain text or a chip, never a field — in Edit too. */
-export const DerivedValue: React.FC<{ user: User; rowKey: Exclude<DerivedRowKey, "overtime"> }> = ({ user, rowKey }) => {
+export const DerivedValue: React.FC<{ user: User; rowKey: PlainRowKey }> = ({ user, rowKey }) => {
   const t = useTranslations("organization");
   const tCommon = useTranslations("common");
   const formatDate = useDateFormatter();

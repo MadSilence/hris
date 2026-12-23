@@ -75,7 +75,7 @@ const ResultCard: React.FC<{
 );
 
 /**
- * What a typed task asks for or produced, read from the task: the document out for signature, where an upload goes,
+ * What a typed task asks for or produced, read from the task: the document out for signature, the uploaded file,
  * the fields saved to the profile, the form and its answers.
  */
 export const TaskResult: React.FC<{ task: Task; viewerOwns: boolean }> = ({ task, viewerOwns }) => {
@@ -98,33 +98,20 @@ export const TaskResult: React.FC<{ task: Task; viewerOwns: boolean }> = ({ task
       />
     );
   }
-  if ((task.kind === "DOCUMENT" || task.kind === "TODO") && (task.category || produced?.file)) {
-    const file = produced?.file;
+  if ((task.kind === "DOCUMENT" || task.kind === "TODO") && produced?.file) {
+    const file = produced.file;
     return (
-      <>
-        {task.category && (
-          <dl className="mt-6 grid grid-cols-[132px_minmax(0,1fr)] items-center">
-            <dt className="text-body text-tertiary">{t("facts.goesTo")}</dt>
-            <dd className="flex items-center gap-2 text-task-body text-primary">
-              <Icon icon={File01Icon} size="sm" className="text-tertiary" />
-              {t("window.documentsPath", { category: task.category.name ?? "" })}
-            </dd>
-          </dl>
-        )}
-        {file && (
-          <ResultCard
-            icon={File01Icon}
-            title={file.name}
-            line={
-              file.uploadedAt
-                ? t("window.uploadedLine", { size: formatBytes(file.sizeBytes), date: dates.due(file.uploadedAt) })
-                : formatBytes(file.sizeBytes)
-            }
-            href={`/organization/people/${subject.id}/documents`}
-            openLabel={t("window.openFile")}
-          />
-        )}
-      </>
+      <ResultCard
+        icon={File01Icon}
+        title={file.name}
+        line={
+          file.uploadedAt
+            ? t("window.uploadedLine", { size: formatBytes(file.sizeBytes), date: dates.due(file.uploadedAt) })
+            : formatBytes(file.sizeBytes)
+        }
+        href={`/organization/people/${subject.id}/documents`}
+        openLabel={t("window.openFile")}
+      />
     );
   }
   if (task.kind === "FILL_FIELDS" && task.status === "DONE" && (task.fields ?? []).length > 0) {

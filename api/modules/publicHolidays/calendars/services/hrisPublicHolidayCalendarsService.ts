@@ -1,89 +1,30 @@
-import { hrisApiPublicHolidayCalendarsClient } from "@/api/modules/publicHolidays/calendars/clients";
-import type { PublicHolidayCalendarDeleteImpact } from "@/models/publicHolidays/calendar";
-import type {
-  CreatePublicHolidayCalendarRequest,
-  PublicHolidayDriftApplyResult,
-  UpdatePublicHolidayCalendarRequest,
-  UpdatePublicHolidayCalendarResponse,
-  PublicHolidayCalendarVersion,
-} from "@/api/modules/publicHolidays/calendars/dto";
-import { PublicHolidayCalendar } from "@/models/publicHolidays/calendar";
-import { CreateResponse } from "@/api/models/misc";
+import {
+  hrisApiPublicHolidayCalendarsClient as client,
+  type CalendarPlace,
+  type CopyHolidayCalendarRequest,
+  type CreateHolidayCalendarRequest,
+  type UpdateHolidayCalendarRequest,
+} from "@/api/modules/publicHolidays/calendars/clients/hrisApiPublicHolidayCalendarsClient";
+import type { CalendarChoice, SaveHolidayWay } from "@/models/publicHolidays/holidayCalendars";
 
 export class HrisPublicHolidayCalendarsService {
-  public async create(
-    body: CreatePublicHolidayCalendarRequest
-  ): Promise<CreateResponse> {
-    return hrisApiPublicHolidayCalendarsClient.create(body);
-  }
-
-  public async list(): Promise<PublicHolidayCalendar[]> {
-    return hrisApiPublicHolidayCalendarsClient.list();
-  }
-
-  public async getById(id: string): Promise<PublicHolidayCalendar> {
-    return hrisApiPublicHolidayCalendarsClient.getById(id);
-  }
-
-  public async getDeleteImpact(id: string): Promise<PublicHolidayCalendarDeleteImpact> {
-    return hrisApiPublicHolidayCalendarsClient.getDeleteImpact(id);
-  }
-
-  public async update(
-    id: string,
-    body: UpdatePublicHolidayCalendarRequest
-  ): Promise<UpdatePublicHolidayCalendarResponse> {
-    return hrisApiPublicHolidayCalendarsClient.update(id, body);
-  }
-
-  public async activate(id: string, version: number | undefined): Promise<PublicHolidayCalendarVersion> {
-    return hrisApiPublicHolidayCalendarsClient.activate(id, version);
-  }
-
-  public async deactivate(id: string, version: number | undefined): Promise<PublicHolidayCalendarVersion> {
-    return hrisApiPublicHolidayCalendarsClient.deactivate(id, version);
-  }
-
-  public async archive(id: string, version: number | undefined): Promise<PublicHolidayCalendarVersion> {
-    return hrisApiPublicHolidayCalendarsClient.archive(id, version);
-  }
-
-  public async reopenYear(id: string, year: number, version: number | undefined): Promise<PublicHolidayCalendarVersion> {
-    return hrisApiPublicHolidayCalendarsClient.reopenYear(id, year, version);
-  }
-
-  public async fillYear(id: string, year: number, version: number | undefined) {
-    return hrisApiPublicHolidayCalendarsClient.fillYear(id, year, version);
-  }
-
-  public async applyDrift(driftId: string, version: number | undefined): Promise<PublicHolidayDriftApplyResult> {
-    return hrisApiPublicHolidayCalendarsClient.applyDrift(driftId, version);
-  }
-
-  public async dismissDrift(driftId: string, version: number | undefined): Promise<void> {
-    return hrisApiPublicHolidayCalendarsClient.dismissDrift(driftId, version);
-  }
-
-  public async restore(id: string, version: number | undefined): Promise<PublicHolidayCalendarVersion> {
-    return hrisApiPublicHolidayCalendarsClient.restore(id, version);
-  }
-
-  public async delete(id: string, version: number | undefined): Promise<void> {
-    return hrisApiPublicHolidayCalendarsClient.delete(id, version);
-  }
-
-  public async duplicate(id: string, name?: string): Promise<CreateResponse> {
-    return hrisApiPublicHolidayCalendarsClient.duplicate(id, name);
-  }
-
-  public async exportCalendars(format: "csv" | "xlsx"): Promise<Response> {
-    return hrisApiPublicHolidayCalendarsClient.exportCalendars(format);
-  }
-
-  public async exportCalendar(id: string, format: "csv" | "xlsx"): Promise<Response> {
-    return hrisApiPublicHolidayCalendarsClient.exportCalendar(id, format);
-  }
+  public list = () => client.list();
+  public getById = (id: string) => client.getById(id);
+  public choices = () => client.choices();
+  public addCountries = (places: CalendarPlace[]) => client.addCountries(places);
+  public create = (body: CreateHolidayCalendarRequest) => client.create(body);
+  public copy = (id: string, body: CopyHolidayCalendarRequest) => client.copy(id, body);
+  public update = (id: string, body: UpdateHolidayCalendarRequest) => client.update(id, body);
+  public removal = (id: string) => client.removal(id);
+  public holders = (id: string) => client.holders(id);
+  public way = () => client.way();
+  public previewWay = (body: SaveHolidayWay) => client.previewWay(body);
+  public saveWay = (body: SaveHolidayWay) => client.saveWay(body);
+  public askForAddress = (personIds: string[]) => client.askForAddress(personIds);
+  public ofPerson = (userId: string) => client.ofPerson(userId);
+  public setPerson = (userId: string, choice: CalendarChoice) => client.setPerson(userId, choice);
+  public exportCalendars = (format: "csv" | "xlsx") => client.exportCalendars(format);
+  public exportCalendar = (id: string, format: "csv" | "xlsx") => client.exportCalendar(id, format);
 }
 
-export const hrisPublicHolidayCalendarsService =
-  new HrisPublicHolidayCalendarsService();
+export const hrisPublicHolidayCalendarsService = new HrisPublicHolidayCalendarsService();

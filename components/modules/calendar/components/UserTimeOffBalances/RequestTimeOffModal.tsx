@@ -106,6 +106,7 @@ export const RequestTimeOffModal: FC<Props> = ({
   const sending = createMutation.isPending || editMutation.isPending;
   const shortDates = useShortDates();
   const tTimeOff = useTranslations("timeOff");
+  const tHolidays = useTranslations("holidays.person");
   const spanText = useLeaveSpanText();
   const { company } = useCompanyData();
   const isNonWorking = useMemo(() => nonWorkingDayTest(company?.workingDays), [company?.workingDays]);
@@ -519,7 +520,7 @@ export const RequestTimeOffModal: FC<Props> = ({
                     </Button>
                   }
                 >
-                  {tTimeOff("publicHolidays.holidaysFailed")}
+                  {tHolidays("notMarked")}
                 </InlineAlert>
               ) : null}
               {bookedKey.approved || bookedKey.pending ? (

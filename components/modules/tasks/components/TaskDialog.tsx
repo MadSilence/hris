@@ -21,7 +21,7 @@ import { documentService } from "@/components/modules/organization/modules/profi
 import { updateUserAttributesAction } from "@/components/modules/organization/modules/profile/actions/updateUserAttributesAction";
 import { decideAutomationApprovalAction } from "@/components/modules/automations/actions/automationActions";
 import { FilePickButton } from "@/components/modules/lifecycle/shared/FilePickButton";
-import { TaskFieldInput, canFillInPlace } from "@/components/modules/lifecycle/tasks/TaskFieldInput";
+import { TaskFieldInput, canFillInPlace, homeAddressFirst, lacksCountry } from "@/components/modules/lifecycle/tasks/TaskFieldInput";
 import { TaskMaterials } from "@/components/modules/lifecycle/tasks/TaskMaterials";
 import { openFile } from "@/components/modules/lifecycle/tasks/TaskList";
 import { daysBetween, isLate } from "../lib/buckets";
@@ -38,7 +38,7 @@ export type TaskWindowCan = { moveDue: boolean; reassign: boolean; cancel: boole
 type Props = {
   task: Task | null;
   today: string;
-  /** The reader: "About" for their own task, "Who does it" for anybody else's. */
+  /** The reader: on their own task the person is read-only, and a signing opens to sign. */
   viewerId: string | null | undefined;
   onClose: () => void;
   /** Done: held with Undo; resolves false when refused, which the window then says in its own red line. */
@@ -129,7 +129,7 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({
 
   if (mineToDo) {
     if (task.kind === "FILL_FIELDS") {
-      const fields = (task.fields ?? []).filter((f) => !f.filled);
+      const fields = homeAddressFirst((task.fields ?? []).filter((f) => !f.filled));
       if (!canFillInPlace(task.fields ?? [])) {
         primary = (
           <Button asChild>
@@ -146,8 +146,10 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({
                   value={values[f.id]}
                   onChange={(v) => setValues((all) => ({ ...all, [f.id]: v }))}
                   disabled={working}
+                  grouped={fields.length > 1}
+                  error={tried && lacksCountry(f, values[f.id]) ? t("window.pickCountry") : null}
                 />
-                <FieldError>{tried && f.isRequired && isEmpty(values[f.id]) ? t("window.fillThis") : null}</FieldError>
+                <FieldError>{tried && !lacksCountry(f, values[f.id]) && f.isRequired && isEmpty(values[f.id]) ? t("window.fillThis") : null}</FieldError>
               </div>
             ))}
           </div>
@@ -159,7 +161,7 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({
             loading={working}
             onClick={() => {
               setTried(true);
-              if (fields.some((f) => f.isRequired && isEmpty(values[f.id])) || Object.keys(values).length === 0) return;
+              if (fields.some((f) => lacksCountry(f, values[f.id]) || (f.isRequired && isEmpty(values[f.id]))) || Object.keys(values).length === 0) return;
               void run(async () => {
                 const res = await updateUserAttributesAction({ userId: task.subject.id, values });
                 if (res.status !== ActionStatus.SUCCESS) {
@@ -264,7 +266,7 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({
     : resultPill(task);
 
   const dueValue = (
-    <span className="text-task-body font-medium text-primary">{task.dueDate ? dates.due(task.dueDate) : t("comingUp.noDate")}</span>
+    <span className="font-medium text-primary">{task.dueDate ? dates.due(task.dueDate) : t("comingUp.noDate")}</span>
   );
 
   // The same label for everyone; on the reader's own task it is read-only, since nobody hands their own task on here.
@@ -273,45 +275,57 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({
   // Inside the reassign menu's button the name stays plain: a link cannot sit in a button.
   const whoValueOf = (linked: boolean) => (
     <span className="flex min-w-0 items-center gap-2">
-      <PersonAvatar name={whoPerson?.name ?? ""} avatarUrl={whoPerson?.avatarUrl ?? null} size={22} />
+      <PersonAvatar name={whoPerson?.name ?? ""} avatarUrl={whoPerson?.avatarUrl ?? null} size={22} className="shrink-0" />
       <PersonName
         id={whoPerson?.id}
         linked={linked}
-        className={cn("truncate text-task-body font-medium", left && !own ? "text-tertiary" : "text-primary")}
+        className={cn("min-w-0 font-medium break-words", left && !own ? "text-tertiary" : "text-primary")}
       >
         {whoPerson?.name ?? tLifecycle("shared.nobody")}
       </PersonName>
     </span>
   );
 
+  const title = (
+    <DialogTitle className={cn("min-w-0 font-heading text-task-title break-words", waiting ? "text-tertiary" : "text-primary")}>
+      {task.title}
+    </DialogTitle>
+  );
+  const close = (
+    <DialogClose className="grid size-8 shrink-0 place-items-center rounded-control text-tertiary hover:bg-mist hover:text-primary">
+      <Icon icon={Cancel01Icon} />
+      <span className="sr-only">{tCommon("actions.close")}</span>
+    </DialogClose>
+  );
+  const goesTo = task.kind === "DOCUMENT" || task.kind === "TODO" ? task.category : null;
+
   return (
     <>
-      <div className="flex h-8 items-center justify-between gap-3">
-        <span className="flex min-w-0 items-center gap-1.5 text-body font-medium text-secondary">
-          {source && (
-            <>
+      {source ? (
+        <>
+          <div className="flex h-8 items-center justify-between gap-3">
+            <span className="flex min-w-0 items-center gap-1.5 text-body font-medium text-secondary">
               <Icon icon={sourceIcon} size="sm" className="shrink-0" />
               <span className="truncate">{source}</span>
-            </>
-          )}
-        </span>
-        <DialogClose className="grid size-8 shrink-0 place-items-center rounded-control text-tertiary hover:bg-mist hover:text-primary">
-          <Icon icon={Cancel01Icon} />
-          <span className="sr-only">{tCommon("actions.close")}</span>
-        </DialogClose>
-      </div>
-
-      <DialogTitle className={cn("mt-5 font-heading text-task-title", waiting ? "text-tertiary" : "text-primary")}>
-        {task.title}
-      </DialogTitle>
+            </span>
+            {close}
+          </div>
+          <div className="mt-2.5">{title}</div>
+        </>
+      ) : (
+        <div className="flex items-start justify-between gap-3">
+          {title}
+          {close}
+        </div>
+      )}
       {task.description && (
         <DialogDescription className="mt-2 text-task-body whitespace-pre-wrap text-secondary">{task.description}</DialogDescription>
       )}
 
-      <dl className="mt-8 grid grid-cols-[132px_minmax(0,1fr)] items-center gap-y-6">
-        <dt className="text-body text-tertiary">{t("facts.due")}</dt>
-        <dd className="flex min-w-0 flex-col gap-1">
-          <span className="flex flex-wrap items-center gap-3">
+      <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-body leading-6 text-tertiary">
+        <span className="flex flex-wrap items-center gap-x-1.5">
+          <span>{t("facts.due")}</span>
+          <span className="flex flex-wrap items-center gap-x-3">
             {mayMove && onMoveDue ? (
               <MoveDueMenu
                 today={today}
@@ -328,24 +342,19 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({
             ) : dueValue}
             {pill && <ResultPill tone={pill.tone}>{pill.text}</ResultPill>}
           </span>
-          {task.dueMovedFrom && (
-            <span className="text-hint text-tertiary">
-              {t("window.movedFrom", { date: dates.due(task.dueMovedFrom), name: task.assignee?.name ?? "" })}
-            </span>
-          )}
-        </dd>
-
-        <dt className="text-body text-tertiary">{whoLabel}</dt>
-        <dd className="flex min-w-0 flex-col gap-1">
-          <span className="flex flex-wrap items-center gap-3">
+        </span>
+        <span aria-hidden>·</span>
+        <span className="flex max-w-full min-w-0 items-center gap-1.5">
+          <span className="shrink-0">{whoLabel}</span>
+          <span className="flex min-w-0 items-center gap-3">
             {mayReassign && onReassign && !own ? (
               <PersonMenu
                 selectedId={task.assignee?.id}
                 onPick={(person) => void run(async () => onReassign(task, person))}
                 trigger={
-                  <button type="button" className="flex min-w-0 items-center gap-1.5 rounded-control outline-none focus-visible:shadow-focus" aria-label={t("window.changeWho")}>
+                  <button type="button" className="flex min-w-0 items-center gap-1.5 rounded-control text-left outline-none focus-visible:shadow-focus" aria-label={t("window.changeWho")}>
                     {whoValueOf(false)}
-                    <Icon icon={ArrowDown01Icon} size="sm" className="text-tertiary" />
+                    <Icon icon={ArrowDown01Icon} size="sm" className="shrink-0 text-tertiary" />
                   </button>
                 }
               />
@@ -354,11 +363,22 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({
               <ResultPill tone="neutral">{leftOn ? t("window.left", { date: dates.due(leftOn) }) : t("window.leftUndated")}</ResultPill>
             )}
           </span>
-          {left && !own && live && (
-            <span className="text-hint text-status-pending-text">{t("window.leftPick", { name: firstNameOf(task.assignee) })}</span>
-          )}
-        </dd>
-      </dl>
+        </span>
+        {goesTo && (
+          <span className="flex basis-full items-center gap-1.5">
+            <span className="shrink-0">{t("facts.goesTo")}</span>
+            <span className="min-w-0 font-medium break-words text-primary">{t("window.documentsPath", { category: goesTo.name ?? "" })}</span>
+          </span>
+        )}
+        {task.dueMovedFrom && (
+          <span className="basis-full text-hint">
+            {t("window.movedFrom", { date: dates.due(task.dueMovedFrom), name: task.assignee?.name ?? "" })}
+          </span>
+        )}
+        {left && !own && live && (
+          <span className="basis-full text-hint text-status-pending-text">{t("window.leftPick", { name: firstNameOf(task.assignee) })}</span>
+        )}
+      </div>
 
       <TaskResult task={task} viewerOwns={own} />
       {(task.materials ?? []).length > 0 && (

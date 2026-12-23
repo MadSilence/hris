@@ -209,7 +209,8 @@
     "holidays": {
       "title": "Holiday calendar",
       "calendar": "Calendar",
-      "hint": "Everyone in this office gets it, unless they have a calendar of their own."
+      "hint": "Everyone in this office gets it, unless they have a calendar of their own.",
+      "hintNotInUse": "Your company does not give holidays by office now. This is used if you switch to By office."
     }
   },
   "legalEntities": {

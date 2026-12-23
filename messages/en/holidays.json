@@ -1,0 +1,468 @@
+{
+  "page": {
+    "title": "Public holidays",
+    "calendars": "Calendars",
+    "who": "Who gets what",
+    "add": "Add calendar",
+    "export": "Export calendars",
+    "exportDescription": "Export all holiday calendars with their day counts and creation details.",
+    "exportIncluded": "Included: name, country, region, days this year, created by, created at."
+  },
+  "calendars": {
+    "list": "Holiday calendars",
+    "find": "Find a calendar",
+    "companyDefault": "Company default",
+    "new": "New",
+    "holidaysIn": "{count, plural, one {holiday} other {holidays}} in {year}",
+    "people": "{count, plural, one {person} other {people}}",
+    "nextHoliday": "next holiday",
+    "addedWhenJoined": "Added when {name} joined",
+    "everyone": "Everyone",
+    "offices": "{count, plural, one {{names} office} other {{names} offices}}",
+    "withoutOffice": "{first, select, yes {Everyone} other {everyone}} without an office",
+    "withoutAddress": "{first, select, yes {Everyone} other {everyone}} without a home address",
+    "everyoneElse": "{first, select, yes {Everyone} other {everyone}} else",
+    "liveIn": "{first, select, yes {People} other {people}} who live in {name}",
+    "pickedByPerson": "Picked person by person",
+    "pickedToo": "{count, plural, one {# person} other {# people}} picked by hand",
+    "nobody": "Nobody has it yet",
+    "firstDay": "noddo added the holidays of {country}, your company’s country. Have people in other countries? Add their calendars too.",
+    "allRemoved": "No calendars now, so nobody has public holidays. These fit your company and offices.",
+    "noneFit": "No calendars now, so nobody has public holidays.",
+    "addAll": "Add all {count}",
+    "addOne": "Add {name}",
+    "companyCountry": "Your company’s country",
+    "startWithCountry": "No calendars yet, so nobody has public holidays. Start with your company’s country."
+  },
+  "add": {
+    "title": "Add calendars",
+    "find": "Find a country",
+    "whereLive": "Where your people live",
+    "allCountries": "All countries",
+    "holidays": "{count, plural, one {# holiday} other {# holidays}}",
+    "peopleAndHolidays": "{people, plural, one {# person} other {# people}} · {holidays, plural, one {# holiday} other {# holidays}}",
+    "holidaysAndRegional": "{count, plural, one {# holiday} other {# holidays}} + regional",
+    "regions": "{count, plural, one {# region} other {# regions}}",
+    "added": "Added",
+    "national": "National holidays only",
+    "regionsOf": "Regions of {country}",
+    "makeOwn": "Make your own calendar",
+    "submit": "{count, plural, =0 {Add calendar} one {Add calendar} other {Add # calendars}}",
+    "sourceDown": "We couldn’t load the holidays of {country}. Try again, or make this calendar by hand."
+  },
+  "own": {
+    "title": "Make your own calendar",
+    "name": "Name",
+    "icon": "Icon",
+    "startFrom": "Start from",
+    "nameRequired": "Enter a name",
+    "nameTaken": "You already have a calendar with this name",
+    "icons": {
+      "CALENDAR": "Calendar",
+      "STAR": "Star",
+      "GLOBE": "Globe",
+      "SUN": "Sun",
+      "FLAG": "Flag",
+      "GIFT": "Gift",
+      "PLANE": "Plane",
+      "BRIEFCASE": "Briefcase",
+      "BUILDING": "Building",
+      "PEOPLE": "People"
+    },
+    "empty": "An empty calendar",
+    "yours": "Your calendars",
+    "allCountries": "All countries",
+    "place": "{country} · {region}",
+    "find": "Find a country",
+    "startHint": "Start empty, or take a country’s holidays and change them.",
+    "loadFailed": "We couldn’t load the list. You can still start empty.",
+    "submit": "Make calendar",
+    "copyTitle": "Make a copy of {name}",
+    "copyOfficial": "In a copy you can add, change and delete holidays. It no longer follows the official list.",
+    "copyOwn": "In a copy you can add, change and delete holidays.",
+    "copyName": "{name} · {company}",
+    "copyOfOwnName": "{name} (copy)",
+    "copyMove": "Move everyone from {name} to the copy",
+    "copyMoveHint": "{count, plural, =0 {Nobody has it now.} one {# person. Otherwise nobody has it yet.} other {# people. Otherwise nobody has it yet.}}",
+    "copySubmit": "Make a copy"
+  },
+  "firstOpening": {
+    "title": "Which holidays do your people get?",
+    "text": "Pick once. New people get theirs the same way.",
+    "calendars": "{n, plural, =0 {No calendars yet} one {# calendar} other {# calendars}}",
+    "fromAddresses": "From home addresses",
+    "noAddresses": "Nobody has a home address yet",
+    "noAddressesText": "Until they add one, people have {calendar}",
+    "fromOffices": "From your offices",
+    "add": "{n, plural, =0 {Continue} one {Add calendar} other {Add # calendars}}",
+    "everyoneGets": "Everyone gets",
+    "holidays": "{n, plural, one {# holiday} other {# holidays}} in {year}",
+    "next": "Next: {date}",
+    "give": "Give to everyone",
+    "mixTitle": "Set it up line by line",
+    "mixText": "{n, plural, =0 {Add your own lines} one {Starts with your # office. Change any line, or add your own} other {Starts with your # offices. Change any line, or add your own}}",
+    "setUp": "Set up the mix"
+  },
+  "way": {
+    "cards": {
+      "label": "How people get their calendar",
+      "EVERYONE": {
+        "title": "The same for everyone",
+        "text": "One calendar for the whole company: a country’s or your own."
+      },
+      "BY_OFFICE": {
+        "title": "By office",
+        "text": "Everyone gets the calendar of their office."
+      },
+      "BY_COUNTRY": {
+        "title": "By country",
+        "text": "Everyone gets the calendar of the country they live in."
+      },
+      "MIX": {
+        "title": "Custom mix",
+        "text": "Mix offices, teams, countries and your own calendars, line by line."
+      }
+    },
+    "newPeople": "New people get their calendar the same way.",
+    "people": "{n, plural, one {# person} other {# people}}",
+    "calendarOf": "Calendar for {name}",
+    "everyone": {
+      "title": "Everyone",
+      "all": "All people",
+      "hint": "Your own calendar or any country’s."
+    },
+    "offices": {
+      "title": "Offices",
+      "without": "People without an office"
+    },
+    "countries": {
+      "title": "Countries",
+      "noAddress": "No home address yet",
+      "ask": "Ask them",
+      "regionHint": "Holidays there depend on the region",
+      "hint": "noddo takes the country from the home address and adds its calendar. New people are asked for the address when they join."
+    },
+    "mix": {
+      "title": "Your mix",
+      "add": "Add a line",
+      "rest": "Everyone else",
+      "remove": "Remove {name}",
+      "hint": "Someone who fits two lines gets the upper one. Drag a line to change the order.",
+      "kinds": {
+        "OFFICE": "Office",
+        "TEAM": "Team",
+        "COUNTRY": "Country",
+        "EMPLOYMENT_TYPE": "Employment type"
+      }
+    },
+    "picked": {
+      "title": "Picked by hand",
+      "add": "Add a person",
+      "hint": "For those who need a different calendar. It stays until someone changes it."
+    },
+    "pickCalendar": "Pick a calendar",
+    "switch": {
+      "title": "Switch to {way}?",
+      "confirm": "Switch",
+      "changing": "{n, plural, =0 {<b>Nobody</b> gets another calendar} one {<b># person</b> gets another calendar from today} other {<b># people</b> get another calendar from today}}",
+      "added": "{n, plural, one {<b># calendar</b> is added: {names}} other {<b># calendars</b> are added: {names}}}",
+      "byHand": "{n, plural, one {<b># person</b> picked by hand keeps theirs} other {<b># people</b> picked by hand keep theirs}}",
+      "noAddress": "{n, plural, one {<b># person</b> has no home address yet and gets {calendar}} other {<b># people</b> have no home address yet and get {calendar}}}",
+      "noAddressNoCalendar": "{n, plural, one {<b># person</b> has no home address yet and gets no public holidays} other {<b># people</b> have no home address yet and get no public holidays}}"
+    }
+  },
+  "ask": {
+    "title": "{n, plural, one {Ask # person for their home address?} other {Ask # people for their home address?}}",
+    "text": "Each gets a task in noddo and an email. The calendar changes as soon as the address is there.",
+    "confirm": "{n, plural, one {Ask # person} other {Ask # people}}",
+    "asked": "{n, plural, one {Asked # person for their home address} other {Asked # people for their home address}}"
+  },
+  "field": {
+    "yourCalendars": "Your calendars",
+    "companyCountry": "Your company’s country",
+    "allCountries": "All countries",
+    "regions": "Regions",
+    "nationalOnly": "National holidays only",
+    "region": "{country} · {region}",
+    "makeOwn": "Make your own calendar",
+    "pickRegion": "Pick a region",
+    "companyCalendar": "Company’s calendar",
+    "countryTheyLiveIn": "Country they live in",
+    "noHolidays": "No public holidays",
+    "usual": "Their usual calendar",
+    "loadError": "We couldn’t load the calendars"
+  },
+  "calendar": {
+    "list": "Public holidays",
+    "official": "Official",
+    "custom": "Custom",
+    "copyToEdit": "Make a copy to edit",
+    "duplicate": "Duplicate",
+    "addHolidays": "Add holidays",
+    "tabs": {
+      "label": "Parts of the calendar",
+      "holidays": "Holidays",
+      "people": "People",
+      "details": "Details"
+    },
+    "notFound": "There is no such calendar",
+    "notFoundText": "It may have been removed or deleted."
+  },
+  "holidays": {
+    "view": {
+      "label": "How to show the year",
+      "calendar": "Calendar",
+      "list": "List"
+    },
+    "totals": {
+      "label": "The year in numbers",
+      "holidays": "{count, plural, one {holiday in {year}} other {holidays in {year}}}",
+      "days": "{count, plural, one {holiday day in {year}} other {holiday days in {year}}}",
+      "working": "{count, plural, one {on a working day} other {on working days}}",
+      "weekends": "{count, plural, one {on a weekend} other {on weekends}}",
+      "next": "next holiday, {name}"
+    },
+    "list": {
+      "date": "Date",
+      "holiday": "Holiday",
+      "day": "Day",
+      "length": "Length"
+    },
+    "notes": {
+      "empty": "No holidays yet. Click a day in the calendar or press Add holidays.",
+      "emptyYear": "No holidays in {year} yet.",
+      "copyFrom": "Copy from {year}",
+      "ended": "{year} has ended, so its holidays can’t be changed.",
+      "notAnnounced": "The holidays of {year} are not announced yet. noddo adds them as soon as they are.",
+      "none": "There are no holidays of {year} here."
+    },
+    "form": {
+      "addTitle": "Add holidays",
+      "editTitle": "Edit holiday",
+      "name": "Name",
+      "date": "Date",
+      "length": "Length",
+      "full": "Full day",
+      "half": "Half day",
+      "pickDate": "Pick a date",
+      "another": "Add another",
+      "removeLine": "Remove this line",
+      "severalHint": "For several days in a row, pick the first and the last one.",
+      "halfHint": "A half day off is always the afternoon.",
+      "add": "{count, plural, =0 {Add holidays} one {Add # holiday} other {Add # holidays}}",
+      "nameRequired": "Enter a name",
+      "dateRequired": "Pick a date"
+    },
+    "edit": "Edit {name}",
+    "delete": "Delete {name}",
+    "remove": {
+      "title": "Delete {name}?",
+      "working": "{count, plural, one {<b>{date}</b> becomes a working day} other {<b>{date}</b> become working days}}",
+      "people": "{count, plural, one {<b># person</b> loses} other {<b># people</b> lose}} {days, plural, one {this day off} other {these days off}}",
+      "nobody": "<b>Nobody</b> has this calendar yet",
+      "leave": "{count, plural, one {<b># person</b> has} other {<b># people</b> have}} time off {span, plural, one {that day} other {on these days}}",
+      "leaveCounted": "{count, plural, one {<b># person</b> has} other {<b># people</b> have}} time off {span, plural, one {that day} other {on these days}}. It takes {days, plural, one {# more day} other {# more days}} from their balance",
+      "loadError": "We can’t tell yet what this changes"
+    }
+  },
+  "people": {
+    "find": "Find a person",
+    "add": "Add people",
+    "columns": {
+      "person": "Person",
+      "from": "Gets it from",
+      "since": "Since"
+    },
+    "from": {
+      "hand": "Picked by hand",
+      "country": "Country they live in",
+      "company": "The company’s calendar"
+    },
+    "pick": "Select {name}",
+    "pickAll": "Select everyone",
+    "selected": "{count} selected",
+    "selectAll": "Select all {count}",
+    "clear": "Clear the selection",
+    "change": "Change calendar",
+    "changeFor": "Change calendar for {name}",
+    "removeFrom": "Remove from {calendar}",
+    "removeNamed": "Remove {name} from {calendar}",
+    "hidden": "{count, plural, one {# more person has it. Your access does not cover them.} other {# more people have it. Your access does not cover them.}}",
+    "empty": "Nobody has this calendar yet",
+    "emptyHidden": "Nobody you can see has this calendar",
+    "emptyText": "Add people here, or give the calendar to a place in Who gets what.",
+    "count": "{count, plural, one {# person} other {# people}}",
+    "changeWindow": {
+      "title": "Change calendar for {who}",
+      "field": "New calendar",
+      "pick": "Pick a calendar",
+      "handHint": "From today. Picked by hand, so it stays until someone changes it.",
+      "usual": "The calendar they get automatically",
+      "usualHint": "From today. {name} gets a calendar automatically again.",
+      "usualHintMany": "From today. They get a calendar automatically again.",
+      "confirm": "Change calendar",
+      "done": "Calendar changed for {who}"
+    },
+    "removeWindow": {
+      "title": "Remove {who} from {calendar}?",
+      "none": "<b>No public holidays</b> from today",
+      "company": "<b>Company days off</b> stay, everyone has them",
+      "stays": "<b>It stays this way</b> until someone picks a calendar for {name}",
+      "staysMany": "<b>It stays this way</b> until someone picks a calendar for them",
+      "done": "{name} has no public holidays now",
+      "doneMany": "{count, plural, one {# person has no public holidays now} other {# people have no public holidays now}}"
+    },
+    "addWindow": {
+      "title": "Add people to {calendar}",
+      "picked": "{count} picked",
+      "has": "Has {calendar}",
+      "hasNone": "No public holidays",
+      "hint": "They switch to {calendar} today. It stays until someone changes it.",
+      "confirm": "{count, plural, =0 {Add people} one {Add # person} other {Add # people}}",
+      "nobody": "Everyone has this calendar already",
+      "nobodyFound": "No people match",
+      "done": "{count, plural, one {# person added to {calendar}} other {# people added to {calendar}}}"
+    }
+  },
+  "details": {
+    "calendar": "Calendar",
+    "name": "Name",
+    "nameRequired": "Enter a name",
+    "icon": "Icon",
+    "icons": {
+      "CALENDAR": "Calendar",
+      "STAR": "Star",
+      "GLOBE": "Globe",
+      "SUN": "Sun",
+      "FLAG": "Flag",
+      "GIFT": "Gift",
+      "PLANE": "Plane",
+      "BRIEFCASE": "Briefcase",
+      "BUILDING": "Building",
+      "PEOPLE": "People"
+    },
+    "holidays": "Holidays",
+    "kept": "Official, kept up to date by noddo",
+    "weekend": "A holiday on a weekend",
+    "weekendField": "When a holiday falls on a day off",
+    "rules": {
+      "NONE": "Nothing moves, the holiday is lost",
+      "NEXT_WORKING_DAY": "The next working day is off",
+      "PREVIOUS_WORKING_DAY": "The previous working day is off",
+      "NEAREST_WORKING_DAY": "The nearest working day is off",
+      "MANUAL_COMPENSATION": "People get a day to take later"
+    },
+    "ruleOnly": "Only for a holiday on a {weekday}",
+    "daysOffHint": "Days off are the days your company does not work.",
+    "recountHint": "Time off from today on is counted again after a change.",
+    "lawHint": "This follows the law of {country}, so it can’t be changed here.",
+    "copyHint": "To change the holidays, make a copy to edit.",
+    "app": "In a calendar app",
+    "link": "Link to subscribe",
+    "linkHint": "Paste it into Google Calendar, Outlook or Apple Calendar to see these holidays there.",
+    "getLink": "Get the link",
+    "copy": "Copy",
+    "linkOnce": "Copy it now: for security, the link is shown only once.",
+    "linkExists": "You made a link to this calendar on {date}. For security it cannot be shown again.",
+    "linkExistsUndated": "You already have a link to this calendar. For security it cannot be shown again.",
+    "newLink": "Create a new link",
+    "newLinkTitle": "Create a new link?",
+    "newLinkText": "The old link stops working, and calendars that use it stop updating.",
+    "copied": "Link copied",
+    "copyFailed": "Could not copy. Select the link and copy it by hand.",
+    "file": "In a file",
+    "fileText": "Download the holidays of this calendar.",
+    "exportTitle": "Export {name}",
+    "exportText": "Choose the format of the file.",
+    "exportIncluded": "Every holiday of this calendar: its name, dates and length.",
+    "delete": "Delete calendar",
+    "deleteText": "{count, plural, =0 {Nobody has this calendar.} one {Its # person gets their usual calendar again.} other {Its # people get their usual calendar again.}}",
+    "remove": "Remove calendar",
+    "removeText": "{country} stays in the list of countries. Add it back any time."
+  },
+  "remove": {
+    "removeTitle": "Remove {name}?",
+    "deleteTitle": "Delete {name}?",
+    "toCompany": "<b>{count, plural, one {# person} other {# people}}</b> {count, plural, one {gets} other {get}} the company’s calendar, {calendar}, from today",
+    "toUsual": "<b>{count, plural, one {# person} other {# people}}</b> {count, plural, one {gets} other {get}} their usual calendar again from today",
+    "holidaysDeleted": "<b>{count, plural, one {# holiday} other {# holidays}}</b> {count, plural, one {is} other {are}} deleted",
+    "recounted": "Time off from today on is counted again",
+    "staysListed": "<b>{name}</b> stays in the list of countries",
+    "isCompanys": "This is your company’s calendar. To remove it, pick another one in Who gets what first.",
+    "countryInUse": "People live in {name}, so this calendar stays.",
+    "removed": "{name} removed",
+    "deleted": "{name} deleted"
+  },
+  "companyDays": {
+    "title": "Company days off",
+    "emptyLine": "Days when nobody works, in every country. Add them once, for everyone.",
+    "filledLine": "Everyone, on top of any calendar",
+    "about": "Everyone gets these days, on top of any calendar",
+    "add": "Add day off",
+    "daysIn": "{count, plural, one {day} other {days}} in {year}",
+    "daysOffIn": "{count, plural, one {day off} other {days off}} in {year}",
+    "onWorkingDays": "on working days",
+    "onWeekends": "on weekends",
+    "next": "next day off",
+    "nextNamed": "next day off, {name}",
+    "view": "View",
+    "calendar": "Calendar",
+    "list": "List",
+    "yearEnded": "{year} has ended, so its days off can’t be changed.",
+    "noneInYear": "No company days off in {year} yet.",
+    "date": "Date",
+    "length": "Length",
+    "fullDay": "Full day",
+    "halfDay": "Half day",
+    "addTitle": "Add a company day off",
+    "editTitle": "Edit company day off",
+    "name": "Name",
+    "nameRequired": "Enter a name",
+    "dateRequired": "Pick a date",
+    "pickDate": "Pick a date",
+    "dateHint": "For several days in a row, pick the first and the last one.",
+    "halfHint": "A half day off is always the afternoon.",
+    "repeat": "Repeat every year",
+    "repeatEditHint": "The change is for {year} and every year after it. Past years stay.",
+    "getIt": "<b>{count, plural, one {# person} other {# people}}</b> {count, plural, one {gets} other {get}} it on top of their own calendar",
+    "haveLeave": "<b>{count, plural, one {# person} other {# people}}</b> {count, plural, one {has} other {have}} time off then. These days go back to their balance",
+    "deleteTitle": "Delete {name}?",
+    "becomesWorking": "<b>{date}</b> {count, plural, one {becomes a working day} other {become working days}}",
+    "loseIt": "<b>{count, plural, one {# person} other {# people}}</b> {count, plural, one {loses} other {lose}} {days, plural, one {this day off} other {these days off}}",
+    "takesLeave": "<b>{count, plural, one {# person} other {# people}}</b> {count, plural, one {has} other {have}} time off then. It takes {days, plural, one {# more day} other {# more days}} from their balance",
+    "stopsRepeating": "It stops repeating",
+    "deleted": "{name} deleted"
+  },
+  "year": {
+    "previous": "Previous year",
+    "next": "Next year",
+    "legend": {
+      "dayOff": "Day off",
+      "onWeekend": "Falls on a weekend",
+      "halfDay": "Half day",
+      "companyDay": "Company day off"
+    },
+    "length": {
+      "full": "Full day",
+      "half": "Half day",
+      "days": "{count, plural, one {# day} other {# days}}"
+    },
+    "movedFrom": "Moved from {date}"
+  },
+  "person": {
+    "calendar": "Holiday calendar",
+    "policies": "Time off policies",
+    "companyCalendar": "Company’s calendar",
+    "noHolidays": "No public holidays",
+    "holidaysOf": "Holidays of {calendar}",
+    "companyDaysOff": "Company days off",
+    "holidayCount": "{count, plural, one {# holiday} other {# holidays}}, {working} on working days",
+    "dayOffCount": "{count, plural, one {# day off} other {# days off}}, {working} on working days",
+    "usualOffice": "Same as the {office} office",
+    "usualOfficeNamed": "Same as the {office}",
+    "usualTeam": "Same as the {team} team",
+    "usualCompany": "Same as the company",
+    "usual": "Their usual calendar",
+    "notMarked": "Public holidays could not be loaded, so they are not marked on these days."
+  }
+}

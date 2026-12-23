@@ -1,7 +1,9 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { PublicHolidayCalendarStatus } from "@/api/modules/publicHolidays/calendars/dto";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import type { CalendarFieldProps } from "@/components/modules/publicHolidays/CalendarField";
 import type { Office } from "@/models/office";
+import type { HolidayWayRow, HolidayWaySettings } from "@/models/publicHolidays/holidayCalendars";
+import { partialMock } from "@/test/types";
 import OfficeDetailsContainer from "./OfficeDetailsContainer";
 
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }) }));
@@ -18,18 +20,22 @@ jest.mock("@/components/modules/settings/modules/office/hooks/useArchiveOfficeAc
   useRestoreOfficeAction: () => sending,
 }));
 jest.mock("@/components/modules/settings/modules/office/hooks/useDeleteOfficeAction", () => ({ useDeleteOfficeAction: () => sending }));
-jest.mock("@/components/modules/settings/modules/time/publicHolidays/hooks/useHolidayCalendarBinding", () => ({
-  useHolidayCalendarBinding: () => ({ data: { calendarId: "lt", calendarName: "Lithuania" }, isError: false }),
+const row = (over: Partial<HolidayWayRow> = {}) =>
+  partialMock<HolidayWayRow>({ kind: "OFFICE", ref: "vno", choice: { kind: "CALENDAR", calendarId: "lt" }, decided: true, ...over });
+let way: HolidayWaySettings;
+jest.mock("@/components/modules/publicHolidays/data", () => ({
+  useHolidayWay: (enabled: boolean) => ({ data: enabled ? way : undefined, isError: false }),
+  useHolidayCalendars: (enabled: boolean) => ({ data: enabled ? [{ id: "lt", name: "Lithuania" }] : undefined, isError: false }),
 }));
-jest.mock("@/components/modules/settings/modules/time/publicHolidays/hooks/usePublicHolidayCalendars", () => ({
-  usePublicHolidayCalendars: () => ({
-    data: [
-      { id: "lt", name: "Lithuania", status: PublicHolidayCalendarStatus.Active, sourceCountryCode: "LT" },
-      { id: "pl", name: "Poland", status: PublicHolidayCalendarStatus.Active, sourceCountryCode: "PL" },
-    ],
-    isError: false,
-  }),
+// The field's own list is its test.
+jest.mock("@/components/modules/publicHolidays/CalendarField", () => ({
+  CalendarField: ({ id, value, onChange }: CalendarFieldProps) => (
+    <button type="button" id={id} role="combobox" aria-expanded={false} aria-controls="list" onClick={() => onChange({ kind: "COUNTRY", countryCode: "PL", regionCode: null })}>
+      {JSON.stringify(value)}
+    </button>
+  ),
 }));
+jest.mock("@/components/modules/publicHolidays/CalendarMark", () => ({ CalendarMark: () => null }));
 // The page around the details — its tabs, people and menu — reads through react-query and has its own test.
 jest.mock("@/components/modules/settings/modules/places/PlacePage", () => ({
   PlacePage: ({ mark, children }: { mark: React.ReactNode; children: React.ReactNode }) => <>{mark}{children}</>,
@@ -52,6 +58,7 @@ describe("Settings › an office", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mayEdit = true;
+    way = partialMock<HolidayWaySettings>({ way: "BY_OFFICE", offices: [row()], mix: [] });
     office = {
       id: "vno", name: "Vilnius office", isSystem: false, archived: false, headquarters: false, version: 3,
       managerUserId: "mia", manager: { id: "mia", firstName: "Mia", lastName: "Fischer" },
@@ -75,10 +82,32 @@ describe("Settings › an office", () => {
 
   it("sends a new calendar with the rest", async () => {
     render(<OfficeDetailsContainer officeId="vno" />);
-    fireEvent.focus(screen.getByLabelText("Calendar"));
-    fireEvent.click(screen.getByRole("option", { name: "Poland" }));
+    fireEvent.click(screen.getByLabelText("Calendar"));
     await save();
-    expect(update.mutateAsync).toHaveBeenCalledWith(expect.objectContaining({ holidayCalendar: { calendarId: "pl" } }));
+    expect(update.mutateAsync).toHaveBeenCalledWith(expect.objectContaining({ holidayCalendar: { kind: "COUNTRY", countryCode: "PL" } }));
+  });
+
+  it("shows the mix's line while the company is on the mix, and the company's calendar while a row is only proposed", () => {
+    const field = () => screen.getByLabelText("Calendar");
+    way = { ...way, way: "MIX", mix: [row({ choice: { kind: "NO_HOLIDAYS" } })] };
+    const { unmount } = render(<OfficeDetailsContainer officeId="vno" />);
+    expect(field()).toHaveTextContent('{"kind":"NO_HOLIDAYS"}');
+    unmount();
+
+    way = { ...way, way: "EVERYONE", mix: [], offices: [row({ decided: false })] };
+    render(<OfficeDetailsContainer officeId="vno" />);
+    expect(field()).toHaveTextContent('{"kind":"COMPANY_CALENDAR"}');
+  });
+
+  it("says the calendar is not used while people get holidays another way", () => {
+    way = { ...way, way: "BY_COUNTRY" };
+    const { unmount } = render(<OfficeDetailsContainer officeId="vno" />);
+    expect(screen.getByText(/does not give holidays by office now/)).toBeInTheDocument();
+    unmount();
+
+    way = { ...way, way: "BY_OFFICE" };
+    render(<OfficeDetailsContainer officeId="vno" />);
+    expect(screen.getByText(/Everyone in this office gets it/)).toBeInTheDocument();
   });
 
   it("holds the version it was opened with when a colleague saves in between", async () => {

@@ -34,6 +34,21 @@ describe("layoutWeek — the profile month's pills", () => {
   });
 });
 
+describe("layoutWeek — a holiday takes the first lane of its day", () => {
+  const holiday = new Set(["2026-11-11"]);
+
+  it("moves a leave across it to the second lane, and leaves the other days' first lane free", () => {
+    const { segments, more } = layoutWeek(week, [request("a", "2026-11-09", "2026-11-13"), request("b", "2026-11-14", "2026-11-14")], false, false, holiday);
+    expect(segments.map((s) => [s.request.id, s.lane])).toEqual([["a", 1], ["b", 0]]);
+    expect(more).toEqual([]);
+  });
+
+  it("counts every leave of the day behind \"+N more\" once two meet on it", () => {
+    const { more } = layoutWeek(week, [request("a", "2026-11-11", "2026-11-11"), request("b", "2026-11-11", "2026-11-11")], false, false, holiday);
+    expect(more).toEqual([{ col: 2, count: 2 }]);
+  });
+});
+
 describe("layoutWeek — half days", () => {
   const half = (id: string, startDate: string, endDate: string, startPart: TimeOffDayPart, endPart: TimeOffDayPart) =>
     partialMock<TimeOffRequest>({ id, startDate, endDate, startPart, endPart, status: TimeOffRequestStatus.Approved, policyId: "p" });

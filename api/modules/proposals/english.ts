@@ -25,14 +25,18 @@ export const inEnglish = (words: Words | null | undefined): string => say(words,
 
 export type ProposalSummary = {
   title: string;
+  people?: number;
   changes: { name: string; from: string; to: string }[];
   from?: string;
   warnings: string[];
+  notes?: string[];
 };
 
 export const summaryInEnglish = (preview: ProposalPreview): ProposalSummary => ({
   title: inEnglish(preview.title),
+  ...(preview.people === undefined ? {} : { people: preview.people }),
   changes: preview.changes.map((c) => ({ name: inEnglish(c.name), from: inEnglish(c.from), to: inEnglish(c.to) })),
   ...(preview.from ? { from: inEnglish(preview.from) } : {}),
   warnings: (preview.warnings ?? []).map(inEnglish),
+  ...(preview.notes?.length ? { notes: preview.notes.map((note) => inEnglish(note.text)) } : {}),
 });

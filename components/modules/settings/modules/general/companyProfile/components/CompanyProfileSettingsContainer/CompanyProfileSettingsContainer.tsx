@@ -8,8 +8,7 @@ import {
   useCompanySettings,
   useUpdateCompanyGeneral,
 } from "@/components/modules/settings/modules/general/companyProfile/hooks/useCompanySettings";
-import { useHolidayCalendarBinding } from "@/components/modules/settings/modules/time/publicHolidays/hooks/useHolidayCalendarBinding";
-import { usePublicHolidayCalendars } from "@/components/modules/settings/modules/time/publicHolidays/hooks/usePublicHolidayCalendars";
+import { useHolidayCalendars } from "@/components/modules/publicHolidays/data";
 import { SettingsLoadError, SettingsPage, SettingsSheetSkeleton } from "@/components/modules/settings/shared/SettingsSheet";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import type { UpdateCompanyGeneralRequest } from "@/api/modules/company/dto/CompanyDTO";
@@ -21,24 +20,23 @@ export default function CompanyProfileSettingsContainer() {
   const { company, isLoading: companyLoading, refreshCompany } = useCompanyData();
   const settings = useCompanySettings();
   const seesCalendars = canAccess({ access, resource: "ORG.PUBLIC_HOLIDAY_CALENDAR", action: "VIEW" });
-  const binding = useHolidayCalendarBinding("COMPANY_DEFAULT", null, seesCalendars);
-  const calendars = usePublicHolidayCalendars({ enabled: seesCalendars });
+  const calendars = useHolidayCalendars(seesCalendars);
   const update = useUpdateCompanyGeneral();
   const router = useRouter();
 
-  const failed = [settings, binding, calendars].find((query) => query.isError);
+  const failed = [settings, calendars].find((query) => query.isError);
   if (failed) {
     return (
       <SettingsLoadError
         error={failed.error}
         onRetry={() => {
-          for (const query of [settings, binding, calendars]) if (query.isError) void query.refetch();
+          for (const query of [settings, calendars]) if (query.isError) void query.refetch();
         }}
       />
     );
   }
 
-  const waiting = companyLoading || !company || !settings.data || (seesCalendars && (!binding.data || !calendars.data));
+  const waiting = companyLoading || !company || !settings.data || (seesCalendars && !calendars.data);
   if (waiting) {
     return (
       <SettingsPage title={t("company.title")}>
@@ -61,7 +59,6 @@ export default function CompanyProfileSettingsContainer() {
       company={company}
       settings={settings.data}
       calendars={seesCalendars ? (calendars.data ?? []) : null}
-      defaultCalendar={binding.data ? { id: binding.data.calendarId, name: binding.data.calendarName } : null}
       canEdit={canAccess({ access, resource: "SETTINGS.GENERAL", action: "EDIT" })}
       canEditCalendar={canAccess({ access, resource: "ORG.PUBLIC_HOLIDAY_CALENDAR", action: "EDIT" })}
       onSave={save}

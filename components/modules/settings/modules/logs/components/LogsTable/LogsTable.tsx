@@ -354,6 +354,7 @@ const MENTION_LABELS = {
   familyId: "mentions.familyId",
   groupId: "mentions.groupId",
   calendarId: "mentions.calendarId",
+  previousCalendarId: "mentions.previousCalendarId",
   leadId: "mentions.leadId",
   managerIdFrom: "mentions.managerIdFrom",
   managerIdTo: "mentions.managerIdTo",

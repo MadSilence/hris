@@ -33,7 +33,7 @@ const AppLabel: React.FC<{ app: App; children: React.ReactNode }> = ({ app, chil
 /**
  * The person's own time off as a link their calendar app subscribes to. The link is the whole credential — anyone
  * holding it reads what is in it — and only its hash is kept: it is shown once, when it is made, and a new one ends
- * the old. Two switches decide what else the link carries.
+ * the old. It always carries the person's public holidays; a switch adds their team's time off.
  */
 export const CalendarPart: React.FC<{ settings: UserSettingsDTO }> = ({ settings }) => {
   const t = useTranslations("preferences");
@@ -86,13 +86,6 @@ export const CalendarPart: React.FC<{ settings: UserSettingsDTO }> = ({ settings
           id="pref-calendar-team"
           checked={settings.calendarTeam ?? true}
           onCheckedChange={(on) => void save({ calendarTeam: on }, { calendarTeam: on }, "calendar")}
-        />
-      </PreferenceRow>
-      <PreferenceRow dense htmlFor="pref-calendar-holidays" label={t("calendar.holidays")}>
-        <Switch
-          id="pref-calendar-holidays"
-          checked={settings.calendarHolidays ?? true}
-          onCheckedChange={(on) => void save({ calendarHolidays: on }, { calendarHolidays: on }, "calendar")}
         />
       </PreferenceRow>
 

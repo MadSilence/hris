@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: company-days-off
 owner: Ulia
 updated: 2026-12-22
@@ -68,8 +68,10 @@ None.
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
 
-- **Where to see it:**
-- **Differs from the design:** what, and why.
-- **Images of the real screen:**
+- **Where to see it:** Settings › Public holidays › Company days off.
+- **Differs from the design:**
+  - The name column of the list is headed "Holiday": it is the calendars' list.
+  - Deleting asks first and has no Undo.
+  - A break over New Year is listed in the year it starts in.
+- **Images of the real screen:** none yet.

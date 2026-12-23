@@ -1,15 +1,14 @@
 import { hrisPublicHolidayCalendarsService } from "@/api/modules/publicHolidays/calendars/services";
 import { hrisPublicHolidaysService } from "@/api/modules/publicHolidays/holidays/services";
 import { hrisUserPublicHolidaysService } from "@/api/modules/publicHolidays/userHolidays/services";
-import { PublicHolidayCalendarStatus } from "@/api/modules/publicHolidays/calendars/dto";
-import type { PublicHolidayCalendar } from "@/models/publicHolidays/calendar";
+import type { HolidayCalendar } from "@/models/publicHolidays/holidayCalendars";
 import type { PublicHoliday } from "@/models/publicHolidays/holiday";
 import { cut, NOT_VISIBLE, type Operation } from "../operation";
 
 type Args = { year: number; calendarId?: string; personId?: string };
 
 /** Reading the calendars is a right of its own; a reader without it still reads the days, with the name withheld. */
-const calendarList = async (): Promise<PublicHolidayCalendar[] | null> => {
+const calendarList = async (): Promise<HolidayCalendar[] | null> => {
   try {
     return await hrisPublicHolidayCalendarsService.list();
   } catch {
@@ -29,11 +28,11 @@ const dayView = (h: PublicHoliday, calendarName: string) => ({
   calendarName,
 });
 
-/** The holidays of a year: one calendar's, one person's, or every calendar in use. */
+/** The holidays of a year: one calendar's, one person's, or every calendar the company has. */
 export const listPublicHolidays: Operation<Args> = {
   name: "list_public_holidays",
   description:
-    "Lists the public holidays of a year: of one holiday calendar, of the calendar a person follows, or of every active calendar when neither is given.",
+    "Lists the public holidays of a year: of one holiday calendar, of the calendar a person follows, or of every calendar the company has when neither is given. A person's days include the company's own days off, marked companyDay, which belong to no calendar.",
   kind: "read",
   doors: ["panel", "mcp"],
   inputSchema: {
@@ -60,7 +59,8 @@ export const listPublicHolidays: Operation<Args> = {
           nominalDate: d.nominalDate,
           dayPart: d.dayPart,
           calendarId: d.calendarId,
-          calendarName: d.calendarName ?? NOT_VISIBLE,
+          calendarName: d.companyDay ? null : (d.calendarName ?? NOT_VISIBLE),
+          companyDay: d.companyDay,
         })),
       );
     }
@@ -72,11 +72,10 @@ export const listPublicHolidays: Operation<Args> = {
     }
     // Without a calendar the list of calendars is the answer's frame, so its refusal is the answer.
     const all = calendars ?? (await hrisPublicHolidayCalendarsService.list());
-    const active = all.filter((c) => c.status === PublicHolidayCalendarStatus.Active);
-    const perCalendar = await Promise.all(active.map((c) => hrisPublicHolidaysService.list(c.id, year)));
+    const perCalendar = await Promise.all(all.map((c) => hrisPublicHolidaysService.list(c.id, year)));
     const days = perCalendar.flat().sort((a, b) => (a.observedDate ?? a.holidayDate).localeCompare(b.observedDate ?? b.holidayDate));
     return {
-      calendars: active.map((c) => ({ id: c.id, name: c.name })),
+      calendars: all.map((c) => ({ id: c.id, name: c.name })),
       holidays: cut(days.map((h) => dayView(h, nameOf(h.calendarId)))),
     };
   },

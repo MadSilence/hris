@@ -572,7 +572,8 @@
       "edit": "Edit",
       "comment": "Add a comment (optional)",
       "sentTo": "Request sent to {name}",
-      "from": "From"
+      "from": "From",
+      "showAll": "Show all {count}"
     }
   },
   "proposal": {
@@ -585,7 +586,10 @@
       "attendanceEntry": "Log {duration} of work on {date}",
       "report": "Save the report “{name}”",
       "task": "Create the task “{title}”",
-      "roleChange": "Change the roles of {count, plural, =1 {{name}} other {# people}}"
+      "roleChange": "Change the roles of {count, plural, =1 {{name}} other {# people}}",
+      "holidayWay": "{from, select, NONE {Switch} EVERYONE {Switch from The same for everyone} BY_OFFICE {Switch from By office} BY_COUNTRY {Switch from By country} other {Switch from Custom mix}} to {to, select, EVERYONE {The same for everyone} BY_OFFICE {By office} BY_COUNTRY {By country} other {Custom mix}}",
+      "holidayLines": "Change who gets which holiday calendar",
+      "holidayPeople": "Change the holiday calendar of {count, plural, =1 {{hasName, select, yes {{name}} other {one person}}} other {# people}}"
     },
     "row": {
       "dates": "Dates",
@@ -613,7 +617,8 @@
       "noun": "{noun, select, team {The team} department {The department} office {The office} legal_entity {The legal entity} job {The job} holiday_calendar {The holiday calendar} other {The time-off policy}}",
       "trigger": "{trigger, select, PERSON_HIRED {A person is hired} TERMINATION_SCHEDULED {A leave is scheduled} LAST_WORKING_DAY_ARRIVES {A last working day arrives} DATE_OFFSET {A date comes round} JOINS_SEGMENT {A person joins a group} FIELD_CHANGED {A field changes} EVENT {Something happens} SCHEDULE {On a schedule} other {None}}",
       "you": "You",
-      "noRoles": "No roles"
+      "noRoles": "No roles",
+      "noHolidays": "No public holidays"
     },
     "warning": {
       "belowZero": "This takes the balance below zero.",
@@ -628,7 +633,17 @@
       "roleNotByHand": "{role} is not given or taken by hand: Manager follows the reporting line, System Owner is the owner's, the default role is everybody's.",
       "roleArchived": "{role} is archived and grants nothing: it is not given.",
       "roleConfirm": "Giving or taking Admin asks you to confirm it is you.",
-      "roleOutOfReach": "{name} is skipped: you may not change their roles."
+      "roleOutOfReach": "{name} is skipped: you may not change their roles.",
+      "noHomeAddress": "{count, plural, one {# person has} other {# people have}} no home address yet and {count, plural, one {gets} other {get}} {hasCalendar, select, yes {{calendar}} other {no public holidays}}"
+    },
+    "note": {
+      "calendarsAdded": "Adds {count, plural, one {# calendar} other {# calendars}}: {names}",
+      "pickedByHand": "{count, plural, one {# person picked by hand keeps theirs} other {# people picked by hand keep theirs}}",
+      "morePeople": "And {count, plural, one {# more person} other {# more people}}",
+      "nobodyMoves": "Nobody gets another calendar"
+    },
+    "done": {
+      "holidayWay": "Switched to {to, select, EVERYONE {The same for everyone} BY_OFFICE {By office} BY_COUNTRY {By country} other {Custom mix}}"
     }
   },
   "proposalPage": {

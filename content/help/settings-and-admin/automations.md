@@ -5,7 +5,7 @@ summary: Build flows that act by themselves when something happens to a person, 
 audience: [admin]
 routes: ["/automations", "/automations/new", "/automations/*"]
 keywords: [automations, flows, workflows, rules, live rules, triggers, agents and flows]
-updated: 2026-12-12
+updated: 2026-12-22
 ---
 
 A flow runs by itself: when something happens to a person, it sends a message, creates a task, asks for an approval or changes a record. Open **Agents & flows** in the sidebar, if your role allows it.
@@ -36,6 +36,6 @@ The **Activity** tab lists every run, with filters for **Needs attention**, **Wa
 
 ## Live rules
 
-When you assign people "by filter" — to a role, team, office, policy or calendar — noddo creates a live rule: everyone who matches now, and anyone who matches later, is assigned. People who stop matching lose only what the rule gave them, and a value set by hand always wins. Live rules are listed here too, where you can change or switch them off. The rules giving each office its holiday calendar are kept by noddo and are read-only.
+When you assign people "by filter" — to a role, team, office, policy or calendar — noddo creates a live rule: everyone who matches now, and anyone who matches later, is assigned. People who stop matching lose only what the rule gave them, and a value set by hand always wins. Live rules are listed here too, where you can change or switch them off.
 
 Related: [Scheduled changes](/help/scheduled-changes), [Notifications](/help/notifications).

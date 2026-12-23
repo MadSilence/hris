@@ -15,9 +15,6 @@ describe("the ⋯ menu per status", () => {
     expect(menuFor(summary({ status: "DRAFT", runs: 2 }))).toEqual(["edit", "duplicate", "changeOwner", "archive"]);
   });
 
-  it("offers a holiday calendar's binding its history alone", () => {
-    expect(menuFor(summary({ origin: "SYSTEM" }))).toEqual(["runHistory"]);
-  });
 });
 
 describe("the paused card's one button", () => {

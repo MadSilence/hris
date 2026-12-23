@@ -1,24 +1,20 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import {
   archiveOfficeAction,
   restoreOfficeAction,
   type ArchiveOfficeActionInput,
 } from "@/components/modules/settings/modules/office/actions/archiveOfficeAction";
+import { useInvalidateHolidays } from "@/components/modules/publicHolidays/data";
 import { useInvalidateOfficeQuery } from "@/components/modules/settings/modules/office/hooks/useOffice";
-import { getHolidayCalendarBindingQueryKey } from "@/components/modules/settings/modules/time/publicHolidays/utils";
 
 export const useArchiveOfficeAction = () => {
-  const queryClient = useQueryClient();
   const invalidate = useInvalidateOfficeQuery();
+  const invalidateHolidays = useInvalidateHolidays();
 
   return useMutation({
     mutationFn: (payload: ArchiveOfficeActionInput) => archiveOfficeAction(payload),
-    // The archive ends the office's holiday calendar, and its page stays open.
-    onSuccess: (_result, { id }) =>
-      Promise.all([
-        invalidate(),
-        queryClient.invalidateQueries({ queryKey: getHolidayCalendarBindingQueryKey("OFFICE", id) }),
-      ]),
+    // The archive takes the office's line out of who gets what, and its people have another calendar.
+    onSuccess: () => Promise.all([invalidate(), invalidateHolidays()]),
   });
 };
 

@@ -19,6 +19,8 @@ export const cardOf = (preview: ProposalPreview) => ({
   changes: preview.changes,
   ...(preview.from ? { from: preview.from } : {}),
   warnings: preview.warnings ?? [],
+  ...(preview.notes?.length ? { notes: preview.notes } : {}),
+  ...(preview.done ? { done: preview.done } : {}),
 });
 
 /**

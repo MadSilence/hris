@@ -32,7 +32,7 @@ import { SigningPill } from "@/components/modules/signing/components/SigningPane
 import { TaskMaterials, saveBlob } from "./TaskMaterials";
 import { TaskComments } from "./TaskComments";
 import { explain } from "@/lib/feedback/explainToast";
-import { TaskFieldInput, canFillInPlace } from "./TaskFieldInput";
+import { TaskFieldInput, canFillInPlace, homeAddressFirst, lacksCountry } from "./TaskFieldInput";
 import { FilePickButton } from "@/components/modules/lifecycle/shared/FilePickButton";
 
 
@@ -409,7 +409,8 @@ function TaskBody({ task, mine, canComplete, busy, preview, onCompleteAction, on
   }
 
   if (task.kind === "FILL_FIELDS") {
-    const fields = task.fields ?? [];
+    const fields = homeAddressFirst(task.fields ?? []);
+    const noCountry = fields.some((f) => lacksCountry(f, values[f.id]));
     if (!canFillInPlace(fields)) {
       return (
         <Button size="sm" variant="secondary" className="mt-3" asChild>
@@ -425,13 +426,15 @@ function TaskBody({ task, mine, canComplete, busy, preview, onCompleteAction, on
             value={values[f.id]}
             onChange={(v) => setValues((all) => ({ ...all, [f.id]: v }))}
             disabled={disabled}
+            grouped={fields.length > 1}
+            error={tried && lacksCountry(f, values[f.id]) ? t("shared.pickCountry") : null}
           />
         ))}
-        <FieldError>{tried && Object.keys(values).length === 0 ? t("shared.fillSomething") : null}</FieldError>
+        <FieldError>{tried && !noCountry && Object.keys(values).length === 0 ? t("shared.fillSomething") : null}</FieldError>
         <Button type="button" size="sm" variant="secondary" disabled={disabled}
           onClick={() => {
             setTried(true);
-            if (Object.keys(values).length === 0 || previewed()) return;
+            if (noCountry || Object.keys(values).length === 0 || previewed()) return;
             void run(async () => {
               const res = await updateUserAttributesAction({ userId: task.subject.id, values });
               if (res.status !== ActionStatus.SUCCESS) {

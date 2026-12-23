@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: public-holidays-add-calendars
 owner: Ulia
 updated: 2026-12-22
@@ -64,8 +64,10 @@ None.
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
 
-- **Where to see it:**
-- **Differs from the design:** what, and why.
-- **Images of the real screen:**
+- **Where to see it:** Settings › Public holidays › Add calendar, and every calendar field.
+- **Differs from the design:**
+  - The company's own country stands only under "Your company's country", not again in the full list.
+  - While typing, the group headings go; a country found by its region is a grey heading over the regions.
+  - When the source does not answer, the red line names the country only if one was ticked.
+- **Images of the real screen:** none yet.

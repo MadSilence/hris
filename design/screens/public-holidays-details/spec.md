@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: public-holidays-details
 owner: Ulia
 updated: 2026-12-22
@@ -71,8 +71,9 @@ None.
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
 
-- **Where to see it:**
-- **Differs from the design:** what, and why.
-- **Images of the real screen:**
+- **Where to see it:** Settings › Public holidays › a calendar › Details.
+- **Differs from the design:**
+  - The subscription link starts as "Get the link", is shown once, then offers "Create a new link": only its hash is kept.
+  - Export is a section "In a file": no frame shows it.
+- **Images of the real screen:** none yet.

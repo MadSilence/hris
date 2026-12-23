@@ -286,12 +286,6 @@ export const RESOURCE_GROUPS: ResourceGroup[] = [
         supportedActions: ALL_ACTIONS,
         supportedScopes: COMPANY_ONLY,
       },
-      {
-        code: "ORG.PUBLIC_HOLIDAY_TEMPLATE",
-        messageKey: "orgPublicHolidayTemplate",
-        supportedActions: ["VIEW"],
-        supportedScopes: COMPANY_ONLY,
-      },
     ],
   },
   {

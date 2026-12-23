@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: public-holidays-calendars
 owner: Ulia
 updated: 2026-12-22
@@ -83,8 +83,9 @@ None.
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
 
-- **Where to see it:**
-- **Differs from the design:** what, and why.
-- **Images of the real screen:**
+- **Where to see it:** Settings › Public holidays › Calendars.
+- **Differs from the design:**
+  - The row's name is 15/22 semibold: the system has no 16/24 role.
+  - The note about the calendar noddo added shows while the company's own country is its only calendar and nobody else works there yet.
+- **Images of the real screen:** none yet.

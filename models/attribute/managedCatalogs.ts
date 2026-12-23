@@ -164,7 +164,14 @@ export const countryCodeOf = (name: string): string | null => {
 };
 let codesByName: Map<string, string> | undefined;
 
+/** The code of a country written either way it is stored: as a code (a home address) or as its English name. */
+export const countryCode = (stored: string): string | null => {
+  const value = stored.trim();
+  return COUNTRY_CODES.includes(value) ? value : countryCodeOf(value);
+};
+
 export function catalogLabel(type: AttributeType, value: string, language?: string): string {
   if (type !== AttributeType.COUNTRY && type !== AttributeType.LANGUAGE) return value;
+  if (type === AttributeType.COUNTRY && COUNTRY_CODES.includes(value)) return countryName(value, language);
   return getCatalogOptions(type, language).find((o) => o.value === value)?.label ?? value;
 }

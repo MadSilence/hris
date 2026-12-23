@@ -1,7 +1,6 @@
 import { ForbiddenError } from "@/components/clients/exceptions";
-import { PublicHolidayCalendarStatus } from "@/api/modules/publicHolidays/calendars/dto";
 import { PublicHolidayDayPart, PublicHolidayType } from "@/api/modules/publicHolidays/holidays/dto";
-import type { PublicHolidayCalendar } from "@/models/publicHolidays/calendar";
+import type { HolidayCalendar } from "@/models/publicHolidays/holidayCalendars";
 import type { PublicHoliday } from "@/models/publicHolidays/holiday";
 import type { UserPublicHoliday } from "@/models/publicHolidays/userHoliday";
 import { partialMock } from "@/test/types";
@@ -24,11 +23,9 @@ import { runOperation } from "../registry";
 
 const PL = "11111111-1111-4111-8111-111111111111";
 const DE = "22222222-2222-4222-8222-222222222222";
-const OLD = "33333333-3333-4333-8333-333333333333";
 const PERSON = "44444444-4444-4444-8444-444444444444";
 
-const calendar = (id: string, name: string, status = PublicHolidayCalendarStatus.Active) =>
-  partialMock<PublicHolidayCalendar>({ id, name, status });
+const calendar = (id: string, name: string) => partialMock<HolidayCalendar>({ id, name });
 
 const holiday = (calendarId: string, name: string, holidayDate: string, observedDate: string | null = null) =>
   partialMock<PublicHoliday>({
@@ -50,8 +47,8 @@ describe("list_public_holidays", () => {
     listByUserId.mockReset();
   });
 
-  it("reads every active calendar of the year when none is named, each day with its calendar's name", async () => {
-    listCalendars.mockResolvedValue([calendar(PL, "Poland"), calendar(DE, "Germany"), calendar(OLD, "Old", PublicHolidayCalendarStatus.Archived)]);
+  it("reads every calendar of the year when none is named, each day with its calendar's name", async () => {
+    listCalendars.mockResolvedValue([calendar(PL, "Poland"), calendar(DE, "Germany")]);
     listHolidays.mockImplementation(async (id: string) =>
       id === PL ? [holiday(PL, "Constitution Day", "2026-05-03", "2026-05-04")] : [holiday(DE, "Labour Day", "2026-05-01")],
     );
@@ -94,6 +91,17 @@ describe("list_public_holidays", () => {
         dayPart: PublicHolidayDayPart.FullDay,
         calendarId: DE,
         calendarName: null,
+        companyDay: false,
+      }),
+      partialMock<UserPublicHoliday>({
+        name: "Company day",
+        holidayDate: "2026-12-24",
+        endDate: "2026-12-24",
+        nominalDate: null,
+        dayPart: PublicHolidayDayPart.FullDay,
+        calendarId: null,
+        calendarName: null,
+        companyDay: true,
       }),
     ]);
     const result = (await runOperation("mcp", "list_public_holidays", { year: 2026, personId: PERSON })) as {
@@ -101,6 +109,7 @@ describe("list_public_holidays", () => {
     };
     expect(listByUserId).toHaveBeenCalledWith(PERSON, 2026);
     expect(result.items[0]).toMatchObject({ calendarId: DE, calendarName: NOT_VISIBLE });
+    expect(result.items[1]).toMatchObject({ companyDay: true, calendarName: null });
   });
 
   it("answers a refusal of the calendars, when they frame the answer, as a result", async () => {

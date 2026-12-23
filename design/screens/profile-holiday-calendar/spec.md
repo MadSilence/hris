@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: profile-holiday-calendar
 owner: Ulia
 updated: 2026-12-22
@@ -62,8 +62,9 @@ None.
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
 
-- **Where to see it:**
-- **Differs from the design:** what, and why.
-- **Images of the real screen:**
+- **Where to see it:** A person's profile › Employment and Time off.
+- **Differs from the design:**
+  - The closed field says where the calendar comes from ("Same as the Vilnius office") when nobody picked it by hand; frame 26 shows only its name.
+  - Time off policies are read-only there.
+- **Images of the real screen:** none yet.

@@ -25,6 +25,8 @@ const SECTION_KEYS: Record<AttributeGroupKey, RecordSectionKey | null> = {
  */
 export type DerivedRowKey =
   | "workSchedule"
+  | "holidayCalendar"
+  | "timeOffPolicies"
   | "probationStatus"
   | "overtime"
   | "lastSalaryReview"
@@ -49,11 +51,14 @@ export type RecordSectionSpec = {
 
 /** A worked-out value has no place of its own in the layout: it stands with the field it is about. */
 const WITH_FIELD: Record<string, { before?: DerivedRowKey[]; after?: DerivedRowKey[]; instead?: DerivedRowKey }> = {
-  "derived:work_schedule": { instead: "workSchedule" },
+  "derived:work_schedule": { instead: "workSchedule", after: ["holidayCalendar", "timeOffPolicies"] },
   "sys:probation_end": { after: ["probationStatus"] },
   "sys:role": { before: ["accountStatus"], after: ["loginMethod"] },
   "sys:two_step": { after: ["lastLogin"] },
 };
+
+/** Rows people look for even where the company hides the field they stand by: then they close Employment. */
+const ALWAYS_SHOWN: DerivedRowKey[] = ["holidayCalendar", "timeOffPolicies"];
 
 /** Set in the salary settings, so they are not fields of the section; they open it. */
 const PAYROLL_FIRST: DerivedRowKey[] = ["overtime", "lastSalaryReview"];
@@ -115,6 +120,10 @@ export const planRecordSections = (
       groups: blocks.filter((rows) => rows.length > 0),
     }];
   });
+
+  const drawn = new Set(sections.flatMap((s) => s.groups.flat()).flatMap((row) => (row.kind === "derived" ? [row.key] : [])));
+  const left = derivedRows(ALWAYS_SHOWN.filter((key) => !drawn.has(key)));
+  if (left.length > 0) sections.find((section) => section.key === "employment")?.groups.push(left);
 
   // A field the layout does not name yet still shows, at the end of Employment.
   const unplaced = [...fields.values()].map((field): RecordRowSpec => ({ kind: "system", field }));

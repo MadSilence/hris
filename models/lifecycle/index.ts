@@ -1,5 +1,6 @@
 /** Onboarding and offboarding — templates, processes and tasks. */
 import type { FillForm, PersonAnswers } from "@/models/forms";
+import type { AttributeKey } from "@/models/attribute/systemKeys";
 
 export type ProcessType = "ONBOARDING" | "OFFBOARDING";
 /**
@@ -66,7 +67,8 @@ export type TaskSource =
   | "AUTOMATION"
   | "RETENTION"
   | "SET_INACTIVE"
-  | "OVERTIME_CREDIT";
+  | "OVERTIME_CREDIT"
+  | "HOME_ADDRESS";
 
 /**
  * A file (uploaded to `/lifecycle/files`), a link, or a handbook page HR attaches to a task for whoever does it. A page
@@ -155,6 +157,8 @@ export type TemplateItem = {
   draft?: boolean;
   /** On a draft, the first thing it lacks. */
   draftReason?: DraftReason | null;
+  /** Fields the task has to ask for: they cannot be taken off it. */
+  lockedAttributeIds?: string[];
 };
 
 /** What an unfinished template task lacks — the first thing missing. */
@@ -234,6 +238,11 @@ export type Task = {
     filled: boolean;
     isRequired: boolean;
     options: { id: string; label: string }[];
+    systemKey?: AttributeKey | null;
+    /** The home address as it stands, for the person it is about; null for anybody else. */
+    value?: Record<string, string> | null;
+    /** On the home address: the person's public holidays follow its country. */
+    countryGivesHolidays?: boolean;
   }[] | null;
   category: Ref | null;
   completedAt: string | null;

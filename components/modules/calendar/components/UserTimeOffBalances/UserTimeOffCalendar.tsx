@@ -28,6 +28,7 @@ import { RequestTimeOffModal } from "./RequestTimeOffModal";
 import { AssignTimeOffPolicyModal } from "./AssignTimeOffPolicyModal";
 import { TimeOffSidePanel } from "./TimeOffSidePanel";
 import { TimeOffMonth } from "./TimeOffMonth";
+import { PersonHolidays } from "./PersonHolidays";
 import { ScrollFade } from "@/components/ui/ScrollFade";
 import { BalanceHistoryDialog } from "./BalanceHistoryDialog";
 import { AllRequestsDialog } from "./AllRequestsDialog";
@@ -106,17 +107,17 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
   return (
     <>
       {/* One working view: on a wide page the tab fits the window and never scrolls — the card
-          scrolls inside, with the fade, and the month's weeks share the height that is left. On a narrower page the
+          scrolls inside, with the fade, and the month's weeks give up height for the line under them. On a narrower page the
           side column narrows; where the month would then be too narrow to read, the two stack and the tab scrolls. */}
       <div
         className={cn(
           "grid grid-cols-1 items-start gap-8",
-          "@min-[700px]/page:h-full @min-[700px]/page:grid-cols-[324px_minmax(0,1fr)] @min-[700px]/page:items-stretch @min-[700px]/page:gap-5",
-          "@min-[1000px]/page:grid-cols-[340px_minmax(0,1fr)] @min-[1000px]/page:gap-8",
+          "@min-[700px]/page:h-full @min-[700px]/page:grid-cols-[288px_minmax(0,1fr)] @min-[700px]/page:items-stretch @min-[700px]/page:gap-5",
+          "@min-[1300px]/page:grid-cols-[340px_minmax(0,1fr)] @min-[1300px]/page:gap-6",
         )}
       >
         <ScrollFade className="flex flex-col gap-5 @min-[700px]/page:min-h-0">
-          <div className="flex flex-col gap-3.5 rounded-card border border-divider bg-card p-5">
+          <div className="flex flex-col gap-3.5 rounded-card border border-divider bg-card p-5 @min-[700px]/page:gap-2.5 @min-[700px]/page:p-4 @min-[1300px]/page:gap-3.5 @min-[1300px]/page:p-5">
             {!loadingCard && !balancesQuery.error && !hasBalances ? (
               <NoPolicy erased={Boolean(person?.erasedAt)} firstName={firstName} own={own} onAssign={() => setAssignOpen(true)} />
             ) : (
@@ -178,6 +179,7 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
             awaitingIds={awaitingIds}
             onPick={canRequest ? (start, end) => setRequest({ open: true, start, end }) : undefined}
             onOpenRequest={(id, options) => (options?.decline ? setDeclining(id) : setOpened({ id }))}
+            footer={<PersonHolidays userId={userId} />}
           />
         )}
       </div>

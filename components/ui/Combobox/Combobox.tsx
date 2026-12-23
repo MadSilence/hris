@@ -125,6 +125,8 @@ type ComboboxBaseProps = {
   displayLabel?: string | null;
   /** The caller does the searching (people, on the server): the options are listed as they come. */
   onQueryChange?: (query: string) => void;
+  /** With nothing chosen, the option a long list opens on, one row below the top. */
+  startAt?: string;
   /** The reader may not change the value: the field reads as it is, never opens, and a press calls this to say why. */
   onLocked?: () => void;
   defaultOpen?: boolean;
@@ -175,6 +177,7 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
     footer,
     displayLabel,
     onQueryChange,
+    startAt,
     onLocked,
     defaultOpen = false,
     open: openFromOutside,
@@ -191,7 +194,8 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
   const [active, setActive] = React.useState(-1);
   const inputRef = React.useRef<HTMLInputElement>(null);
   const anchorRef = React.useRef<HTMLDivElement>(null);
-  const listRef = React.useRef<HTMLDivElement>(null);
+  // State, not a ref: the popover puts the list on the page after the opening render, and the scroll waits for it.
+  const [list, setList] = React.useState<HTMLDivElement | null>(null);
   const listId = React.useId();
 
   // Opened from outside (a filter's "Add a condition"), the field takes the focus, or the keys go nowhere.
@@ -234,7 +238,9 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
   // choice that does not match what is typed is never highlighted by itself, so Enter cannot pick it by accident.
   React.useEffect(() => {
     if (!open) return;
-    const at = query ? -1 : choosable.findIndex((o) => isChosen(o.value));
+    const listed = (value: (o: ComboboxOption) => boolean) => (query ? -1 : choosable.findIndex(value));
+    const picked = listed((o) => isChosen(o.value));
+    const at = picked >= 0 ? picked : listed((o) => o.value === startAt);
     setActive(at >= 0 ? at : choosable.findIndex((o) => !o.special || (query !== "" && matches(o, query))));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on opening, on a new query and on its results
   }, [open, query, firstFound]);
@@ -243,11 +249,14 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
   const optionId = (value: string) => `${listId}-${value}`;
 
   React.useEffect(() => {
-    if (!open || !activeOption) return;
-    const row = listRef.current?.querySelector<HTMLElement>(`[id="${CSS.escape(optionId(activeOption.value))}"]`);
+    if (!open || !list || !activeOption) return;
+    const row = list.querySelector<HTMLElement>(`[id="${CSS.escape(optionId(activeOption.value))}"]`);
     row?.scrollIntoView?.({ block: "nearest" });
+    if (row && !query && !chosen.length && activeOption.value === startAt) {
+      list.scrollTop = row.offsetTop - list.offsetTop - row.offsetHeight;
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the row follows the highlight
-  }, [open, activeOption?.value]);
+  }, [open, list, activeOption?.value]);
 
   const pick = (option: ComboboxOption) => {
     if (option.disabled) return;
@@ -435,7 +444,7 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
             }}
             onBlur={(e) => {
               const next = e.relatedTarget as Node | null;
-              if (open && !(next && listRef.current?.contains(next))) setOpen(false);
+              if (open && !(next && list?.contains(next))) setOpen(false);
             }}
             onKeyDown={onKeyDown}
             className={cn(
@@ -459,7 +468,7 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
         }}
       >
         <div
-          ref={listRef}
+          ref={setList}
           id={listId}
           role="listbox"
           aria-label={ariaLabel}

@@ -6,6 +6,7 @@ export { draftTemplate, templateDraftOf, type TemplateDraftCard } from "./draftT
 export { proposeAssignment } from "./proposeAssignment";
 export { proposeRoleChange } from "./proposeRoleChange";
 export { proposeAttendanceEntry } from "./proposeAttendanceEntry";
+export { proposeHolidayCalendars } from "./proposeHolidayCalendars";
 export { proposeProfileUpdate } from "./proposeProfileUpdate";
 export { proposeReport } from "./proposeReport";
 export { proposeTimeOffDecision } from "./proposeTimeOffDecision";

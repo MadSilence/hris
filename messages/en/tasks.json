@@ -98,6 +98,7 @@
     "failed": "We couldn’t mark it done. Nothing is lost — try again.",
     "sign": "Open to sign",
     "fillThis": "Fill this in",
+    "pickCountry": "Pick a country",
     "late": "{count, plural, one {# day late} other {# days late}}",
     "changeWho": "Change who does it",
     "left": "Left {date}",

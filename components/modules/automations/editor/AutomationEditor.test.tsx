@@ -336,12 +336,6 @@ describe("AutomationEditor — read mode", () => {
       screen.getByText("This flow is paused. Your changes go live for runs that start after it is turned on again."),
     ).toBeInTheDocument();
   });
-
-  it("keeps a system automation read only, with its banner and no Edit", () => {
-    renderEditor({ automation: { ...automation, status: "ACTIVE", origin: "SYSTEM" } });
-    expect(screen.getByText("noddo keeps this flow. You can see it, not change it.")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
-  });
 });
 
 describe("AutomationEditor — Split by a condition", () => {

@@ -36,6 +36,7 @@ jest.mock("./RequestTimeOffModal", () => ({ RequestTimeOffModal: () => <div>requ
 jest.mock("./AssignTimeOffPolicyModal", () => ({ AssignTimeOffPolicyModal: () => null }));
 jest.mock("./BalanceHistoryDialog", () => ({ BalanceHistoryDialog: () => null }));
 jest.mock("./AllRequestsDialog", () => ({ AllRequestsDialog: () => null }));
+jest.mock("./PersonHolidays", () => ({ PersonHolidays: () => null }));
 jest.mock("./TimeOffSidePanel", () => ({ TimeOffSidePanel: () => null }));
 jest.mock("./TimeOffMonth", () => ({
   TimeOffMonth: (props: { onPick?: unknown }) => {

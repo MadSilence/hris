@@ -20,7 +20,9 @@ export type HeldActionKind =
   | "TIME_OFF_POLICY_ARCHIVE"
   | "PEOPLE_VIEW_DELETE"
   | "CALENDAR_VIEW_DELETE"
-  | "ATTENDANCE_VIEW_DELETE";
+  | "ATTENDANCE_VIEW_DELETE"
+  | "HOLIDAY_CALENDAR_REMOVE"
+  | "HOLIDAY_CALENDAR_PICK";
 
 /**
  * `POST /held-actions`. `targetId` is the id the direct endpoint takes in its path; `payload` is exactly the body it

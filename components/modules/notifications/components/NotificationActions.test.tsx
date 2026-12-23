@@ -59,9 +59,6 @@ jest.mock("@/components/modules/notifications/hooks/useNotificationMutations", (
 jest.mock("@/lib/errors/errorToast", () => ({
   showError: (...args: unknown[]) => showError(...args),
 }));
-jest.mock("@/components/modules/notifications/components/PublicHolidayDriftActions", () => ({
-  PublicHolidayDriftActions: () => <div>drift actions</div>,
-}));
 jest.mock("@/components/modules/notifications/components/TaskSourceActions", () => ({
   ...jest.requireActual("@/components/modules/notifications/components/TaskSourceActions"),
   TaskSourceActions: () => <div>task actions</div>,
@@ -109,13 +106,6 @@ beforeEach(() => {
 });
 
 describe("NotificationActions — which controls a line gets", () => {
-  it("hands a holiday drift to its own controls", () => {
-    render(<NotificationActions notification={notification({ type: "PUBLIC_HOLIDAY_CALENDAR_SOURCE_DRIFT" })} />);
-
-    expect(screen.getByText("drift actions")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Approve" })).not.toBeInTheDocument();
-  });
-
   it("hands a task source to the task controls", () => {
     render(
       <NotificationActions

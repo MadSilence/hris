@@ -1,6 +1,7 @@
 import * as React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { TaskDialog } from "./TaskDialog";
+import { updateUserAttributesAction } from "@/components/modules/organization/modules/profile/actions/updateUserAttributesAction";
 import { aTask } from "@/test/fixtures/lifecycleProcess";
 import type { Task, TaskResult } from "@/models/lifecycle";
 
@@ -70,6 +71,35 @@ describe("TaskDialog", () => {
     expect(screen.queryByRole("button", { name: "Change who does it" })).not.toBeInTheDocument();
   });
 
+  it("reads the facts as one line under the title, the pill right after the date", () => {
+    open(aTask({ dueDate: "2999-01-03" }), { can: { moveDue: false, reassign: false, cancel: false } });
+    const line = screen.getByText("Due").parentElement?.parentElement;
+    expect(line).toHaveTextContent(/^Due.*3 Jan.*2 days late·Who does it.*Peter Clark$/);
+    const title = screen.getByRole("heading", { name: "Order a laptop" });
+    expect(title.compareDocumentPosition(line as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it("names where an upload goes on a line of its own, without a second dot", () => {
+    open(aTask({ kind: "DOCUMENT", category: { id: "c1", name: "Personal" } }), { can: { moveDue: false, reassign: false, cancel: false } });
+    const fact = screen.getByText("Goes to").parentElement;
+    expect(fact).toHaveTextContent("Goes toDocuments › Personal");
+    expect(fact).toHaveClass("basis-full");
+    expect(screen.getAllByText("·")).toHaveLength(1);
+  });
+
+  it("gives the title the first line, beside the close button, when the task comes from nowhere", () => {
+    open(aTask({ processId: null, processType: null, source: "MANUAL" }));
+    const close = screen.getByRole("button", { name: "Close" });
+    expect(screen.getByRole("heading", { name: "Order a laptop" }).parentElement).toBe(close.parentElement);
+  });
+
+  it("keeps the label above the title when the task has one", () => {
+    open(aTask());
+    const close = screen.getByRole("button", { name: "Close" });
+    expect(close.parentElement).toHaveTextContent("Onboarding");
+    expect(close.parentElement).not.toContainElement(screen.getByRole("heading", { name: "Order a laptop" }));
+  });
+
   it("changes nothing for a reader without the capabilities", () => {
     open(aTask(), { can: { moveDue: false, reassign: false, cancel: false } });
     expect(screen.queryByRole("button", { name: "Move the due date" })).not.toBeInTheDocument();
@@ -136,6 +166,56 @@ describe("TaskDialog", () => {
     }));
     expect(screen.getByText("Personal email")).toBeInTheDocument();
     expect(screen.getByText("anna.miller@example.com")).toBeInTheDocument();
+  });
+
+  describe("the home address", () => {
+    const address = {
+      id: "home", name: "Home address", type: "ADDRESS", filled: false, isRequired: false, options: [],
+      systemKey: "HOME_ADDRESS" as const, value: { city: "Vilnius", line2: "Flat 4" }, countryGivesHolidays: true,
+    };
+    const phone = { id: "phone", name: "Phone", type: "PHONE", filled: false, isRequired: false, options: [] };
+    const asked = (over: Partial<Task> = {}) => aTask({
+      kind: "FILL_FIELDS", title: "Add your home address", canComplete: true, processId: null, processType: null,
+      source: "HOME_ADDRESS", fields: [address], ...over,
+    });
+    const save = updateUserAttributesAction as jest.Mock;
+
+    beforeEach(() => save.mockReset().mockResolvedValue({ status: "SUCCESS" }));
+
+    it("is asked with nothing above the title, and is not saved without a country", () => {
+      open(asked());
+      expect(screen.queryByText("Onboarding")).not.toBeInTheDocument();
+      expect(screen.getByLabelText("City")).toHaveValue("Vilnius");
+      fireEvent.click(screen.getByRole("button", { name: "Save and mark done" }));
+      expect(screen.getByRole("alert")).toHaveTextContent("Pick a country");
+      expect(save).not.toHaveBeenCalled();
+    });
+
+    it("saves the whole address, the parts given before included", async () => {
+      const handlers = open(asked());
+      const country = screen.getByLabelText("Country");
+      fireEvent.focus(country);
+      fireEvent.click(country);
+      fireEvent.change(country, { target: { value: "Lithuania" } });
+      fireEvent.click(screen.getByRole("option", { name: "Lithuania" }));
+      fireEvent.click(screen.getByRole("button", { name: "Save and mark done" }));
+      await waitFor(() => expect(handlers.onClose).toHaveBeenCalled());
+      expect(save).toHaveBeenCalledWith({
+        userId: "anna", values: { home: [{ city: "Vilnius", line2: "Flat 4", country: "LT" }] },
+      });
+    });
+
+    it("leads the other fields as a group of its own", () => {
+      open(asked({ fields: [phone, address] }));
+      const group = screen.getByRole("group", { name: "Home address" });
+      expect(group.compareDocumentPosition(screen.getByLabelText(/^Phone/))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+
+    it("sends whoever cannot read the address to the profile", () => {
+      open(asked({ fields: [{ ...address, value: null }] }));
+      expect(screen.getByRole("link", { name: /profile/i })).toBeInTheDocument();
+      expect(screen.queryByLabelText("Country")).not.toBeInTheDocument();
+    });
   });
 
   it("quotes the first answers of a questionnaire", () => {

@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: public-holidays-who-gets-what
 owner: Ulia
 updated: 2026-12-22
@@ -84,8 +84,10 @@ None.
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
 
-- **Where to see it:**
-- **Differs from the design:** what, and why.
-- **Images of the real screen:**
+- **Where to see it:** Settings › Public holidays › Who gets what.
+- **Differs from the design:**
+  - "Switch" saves at once, since its window says "from today".
+  - "People without an office" and "No home address yet" are hidden when nobody is there.
+  - The windows have Cancel and no ✕, the product's rule.
+- **Images of the real screen:** none yet.

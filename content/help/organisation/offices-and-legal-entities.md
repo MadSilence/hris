@@ -1,11 +1,11 @@
 ---
 slug: offices-and-legal-entities
 title: Offices and legal entities
-summary: Record where people work and which company employs them, assign people, and set the holiday calendar each place gives its people.
+summary: Record where people work and which company employs them, assign people, and set the holiday calendar an office gives its people.
 audience: [admin]
 routes: ["/settings/general/offices", "/settings/general/offices/*", "/settings/general/legal-entities", "/settings/general/legal-entities/*"]
 keywords: [office, location, remote, legal entity, employer, registration number, tax ID, address]
-updated: 2026-12-10
+updated: 2026-12-22
 ---
 
 Under **Settings**, **Legal entities & offices** you keep two lists:
@@ -29,14 +29,14 @@ Open an office or legal entity to see its details. From there you can:
 
 - **Edit** its details.
 - See and manage everyone assigned to it on **Assigned users**, and assign more people.
-- For an office, set its **Holiday calendar**. Everyone who works there gets that calendar's public holidays, unless they have a calendar of their own. An office's calendar comes before the company default. Before you confirm, the dialog shows how many people the change affects. More in [Public holidays](/help/public-holidays).
+- For an office, set its **Holiday calendar**. The people who work there get it while your company gives calendars **By office**, or while a line of its **Custom mix** names the office. Someone whose calendar was picked by hand keeps theirs. More in [Public holidays](/help/public-holidays).
 - Export it, with its details and assigned people.
 
 You can also export the whole list of offices or legal entities.
 
 ## Archive or delete
 
-**Archive** hides an office or legal entity from the active list. It can no longer be edited or assigned to anyone new, but the people already assigned stay assigned, and unarchiving brings everything back as it was. An archived office no longer gives its people a holiday calendar: they fall back to the company default, and the calendar setting is empty after you unarchive, so set it again.
+**Archive** hides an office or legal entity from the active list. It can no longer be edited or assigned to anyone new, but the people already assigned stay assigned, and unarchiving brings everything back as it was. An archived office no longer gives its people a holiday calendar, and its calendar does not come back when you unarchive it, so set it again then.
 
 **Delete** removes it permanently and cannot be undone. The dialog tells you how many people will lose that assignment first.
 

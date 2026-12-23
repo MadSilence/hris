@@ -56,12 +56,8 @@ export type MenuItem =
   | "delete"
   | "unarchive";
 
-/**
- * The ⋯ menu shows only what applies; a draft that ran is archived, not deleted. A `SYSTEM` holiday-calendar binding
- * offers its history alone.
- */
+/** The ⋯ menu shows only what applies; a draft that ran is archived, not deleted. */
 export const menuFor = (automation: AutomationSummary): MenuItem[] => {
-  if (automation.origin === "SYSTEM") return ["runHistory"];
   switch (automation.status) {
     case "ACTIVE":
       return ["edit", "duplicate", "turnOff", "runHistory", "changeOwner", "archive"];
