@@ -1,0 +1,2608 @@
+# Words — time-off-policy-page
+
+Every string on each frame, as drawn (sample names, dates and numbers are sample data). English, sentence case. Toasts have no period; a line of one sentence has no period; field errors never have one.
+
+## TT-03-PolicyX — 9 · Policy page: figures + each setting as a sentence, Change on the row
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- working days a year
+- Start date
+- their year starts
+- 5 days
+- carry over
+- Paid
+- time off
+- Days
+- People get  , . Their year starts on .
+- 20 working days
+- a year
+- bit by bit, every month
+- their start date
+- Change
+- Balance
+- move to the next period and . Their balance can go .
+- Up to 5 days
+- expire after 3 months
+- down to −5 days
+- Requests
+- They ask in ,
+- half days
+- at least 14 days ahead
+- Changes
+- They can change time off . their team’s time off.
+- while it’s waiting
+- Managers can change
+- Time at work
+- New people wait . Long service adds .
+- 3 months
+- 1 day a year, up to 5
+- Name and look
+- . Colleagues see .
+- Berry
+
+## TT-03d-PolicyMenu — 9c · Turn off outside, ⋯ has Duplicate and Archive
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Duplicate
+- Turn off
+- Rules
+- Approval
+- People
+- working days a year
+- Start date
+- their year starts
+- 5 days
+- carry over
+- Paid
+- time off
+- Days
+- People get  , . Their year starts on .
+- 20 working days
+- a year
+- bit by bit, every month
+- their start date
+- Change
+- Balance
+- move to the next period and . Their balance can go .
+- Up to 5 days
+- expire after 3 months
+- down to −5 days
+- Requests
+- They ask in ,
+- half days
+- at least 14 days ahead
+- Changes
+- They can change time off . their team’s time off.
+- while it’s waiting
+- Managers can change
+- Time at work
+- New people wait . Long service adds .
+- 3 months
+- 1 day a year, up to 5
+- Name and look
+- . Colleagues see .
+- Berry
+
+## TT-03f-TurnOff — 9d · Turn off asks first
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- working days a year
+- Start date
+- their year starts
+- 5 days
+- carry over
+- Paid
+- time off
+- Days
+- People get  , . Their year starts on .
+- 20 working days
+- a year
+- bit by bit, every month
+- their start date
+- Change
+- Balance
+- move to the next period and . Their balance can go .
+- Up to 5 days
+- expire after 3 months
+- down to −5 days
+- Requests
+- They ask in ,
+- half days
+- at least 14 days ahead
+- Changes
+- They can change time off . their team’s time off.
+- while it’s waiting
+- Managers can change
+- Time at work
+- New people wait . Long service adds .
+- 3 months
+- 1 day a year, up to 5
+- Name and look
+- . Colleagues see .
+- Berry
+- Annual leave?
+- 34 people can’t ask for new Annual leave. Time off they already asked for stays.
+- Cancel
+
+## TT-03b-PolicyXOther — 10 · Policy page: a draft with no limit
+
+- Settings
+- Time off
+- Sick leave
+- Draft
+- Turn on
+- Rules
+- Approval
+- People
+- No limit
+- days off
+- Paid
+- time off
+- 30 days
+- a year, then admins hear
+- Days
+- People take , . Admins hear when someone passes .
+- as many days as they need
+- paid
+- 30 days a year
+- Change
+- Requests
+- They ask in . A doctor’s note is needed .
+- whole days
+- from day 3
+- Changes
+- They can change time off
+- while it’s waiting
+- Time at work
+- New people can use it
+- right away
+- Name and look
+- . Colleagues see .
+- Teal
+
+## TT-03e-TurnOn — 10a · Turn on asks first
+
+- Settings
+- Time off
+- Sick leave
+- Draft
+- Turn on
+- Rules
+- Approval
+- People
+- No limit
+- days off
+- Paid
+- time off
+- 30 days
+- a year, then admins hear
+- Days
+- People take , . Admins hear when someone passes .
+- as many days as they need
+- paid
+- 30 days a year
+- Change
+- Requests
+- They ask in . A doctor’s note is needed .
+- whole days
+- from day 3
+- Changes
+- They can change time off
+- while it’s waiting
+- Time at work
+- New people can use it
+- right away
+- Name and look
+- . Colleagues see .
+- Teal
+- Sick leave?
+- 34 people get it from today and can ask for Sick leave right away
+- Cancel
+
+## TT-25c-RowHover — E3 · The whole row is clickable (hover); Change stays
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- working days a year
+- Start date
+- their year starts
+- 5 days
+- carry over
+- Paid
+- time off
+- Days
+- People get  , . Their year starts on .
+- 20 working days
+- a year
+- bit by bit, every month
+- their start date
+- Change
+- Balance
+- move to the next period and . Their balance can go .
+- Up to 5 days
+- expire after 3 months
+- down to −5 days
+- Requests
+- They ask in ,
+- half days
+- at least 14 days ahead
+- Changes
+- They can change time off . their team’s time off.
+- while it’s waiting
+- Managers can change
+- Time at work
+- New people wait . Long service adds .
+- 3 months
+- 1 day a year, up to 5
+- Name and look
+- . Colleagues see .
+- Berry
+
+## TT-05-ChangeWindow — 11 · Change opens the policy on that step; steps above switch freely; Cancel / Save
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- working days a year
+- Start date
+- their year starts
+- 5 days
+- carry over
+- Paid
+- time off
+- Days
+- People get  , . Their year starts on .
+- 20 working days
+- a year
+- bit by bit, every month
+- their start date
+- Change
+- Balance
+- move to the next period and . Their balance can go .
+- Up to 5 days
+- expire after 3 months
+- down to −5 days
+- Requests
+- They ask in ,
+- half days
+- at least 14 days ahead
+- Changes
+- They can change time off . their team’s time off.
+- while it’s waiting
+- Managers can change
+- Time at work
+- New people wait . Long service adds .
+- 3 months
+- 1 day a year, up to 5
+- Name and look
+- . Colleagues see .
+- Berry
+- Name
+- How do people get their days?
+- 20 days a year
+- A set number of days
+- Counted, with a balance
+- Nothing is counted
+- No limit
+- People take what they need
+- How many days
+- every
+- Year
+- Half year
+- Quarter
+- Month
+- Once
+- Anna joined on 12 March, so she gets 1.67 days on the 12th of each month
+- When days come
+- Their year starts
+- On a date
+- On their start date
+- They get days
+- All at once
+- Bit by bit
+- Added every
+- Week
+- Added on
+- First day
+- Last day
+- Counting and pay
+- Count in
+- Hours
+- Which days count
+- Working days
+- Calendar days
+- Is it paid?
+- Unpaid
+- Cancel
+- Save
+
+## TT-05b-ChangeEdited — 11b · Changed on two steps: a dot on each, the count by Save
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- working days a year
+- Start date
+- their year starts
+- 5 days
+- carry over
+- Paid
+- time off
+- Days
+- People get  , . Their year starts on .
+- 20 working days
+- a year
+- bit by bit, every month
+- their start date
+- Change
+- Balance
+- move to the next period and . Their balance can go .
+- Up to 5 days
+- expire after 3 months
+- down to −5 days
+- Requests
+- They ask in ,
+- half days
+- at least 14 days ahead
+- Changes
+- They can change time off . their team’s time off.
+- while it’s waiting
+- Managers can change
+- Time at work
+- New people wait . Long service adds .
+- 3 months
+- 1 day a year, up to 5
+- Name and look
+- . Colleagues see .
+- Berry
+- Name
+- How do people get their days?
+- 20 days a year
+- A set number of days
+- Counted, with a balance
+- Nothing is counted
+- No limit
+- People take what they need
+- How many days
+- every
+- Year
+- Half year
+- Quarter
+- Month
+- Once
+- Anna joined on 12 March, so she gets 1.67 days on the 12th of each month
+- When days come
+- Their year starts
+- On a date
+- On their start date
+- They get days
+- All at once
+- Bit by bit
+- Added every
+- Week
+- Added on
+- First day
+- Last day
+- Counting and pay
+- Count in
+- Hours
+- Which days count
+- Working days
+- Calendar days
+- Is it paid?
+- Unpaid
+- Cancel
+- 2 changes
+- Save
+
+## TT-05c-SaveImpact — 11c · Save asks first when people have the policy
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- working days a year
+- Start date
+- their year starts
+- 5 days
+- carry over
+- Paid
+- time off
+- Days
+- People get  , . Their year starts on .
+- 20 working days
+- a year
+- bit by bit, every month
+- their start date
+- Change
+- Balance
+- move to the next period and . Their balance can go .
+- Up to 5 days
+- expire after 3 months
+- down to −5 days
+- Requests
+- They ask in ,
+- half days
+- at least 14 days ahead
+- Changes
+- They can change time off . their team’s time off.
+- while it’s waiting
+- Managers can change
+- Time at work
+- New people wait . Long service adds .
+- 3 months
+- 1 day a year, up to 5
+- Name and look
+- . Colleagues see .
+- Berry
+- Save changes to Annual leave?
+- 34 people have this policy. The new rules count from today. Time off already booked stays as it is.
+- Cancel
+- Save changes
+
+## TT-05d-Discard — 11d · Closing with changes asks first
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- working days a year
+- Start date
+- their year starts
+- 5 days
+- carry over
+- Paid
+- time off
+- Days
+- People get  , . Their year starts on .
+- 20 working days
+- a year
+- bit by bit, every month
+- their start date
+- Change
+- Balance
+- move to the next period and . Their balance can go .
+- Up to 5 days
+- expire after 3 months
+- down to −5 days
+- Requests
+- They ask in ,
+- half days
+- at least 14 days ahead
+- Changes
+- They can change time off . their team’s time off.
+- while it’s waiting
+- Managers can change
+- Time at work
+- New people wait . Long service adds .
+- 3 months
+- 1 day a year, up to 5
+- Name and look
+- . Colleagues see .
+- Berry
+- Discard 2 changes?
+- You changed Days and Balance. If you close now, those changes are lost.
+- Keep editing
+- Discard
+
+## TT-25a-EditSaveDraft — E1 · Editing a policy that is on: Save as draft
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- working days a year
+- Start date
+- their year starts
+- 5 days
+- carry over
+- Paid
+- time off
+- Days
+- People get  , . Their year starts on .
+- 20 working days
+- a year
+- bit by bit, every month
+- their start date
+- Change
+- Balance
+- move to the next period and . Their balance can go .
+- Up to 5 days
+- expire after 3 months
+- down to −5 days
+- Requests
+- They ask in ,
+- half days
+- at least 14 days ahead
+- Changes
+- They can change time off . their team’s time off.
+- while it’s waiting
+- Managers can change
+- Time at work
+- New people wait . Long service adds .
+- 3 months
+- 1 day a year, up to 5
+- Name and look
+- . Colleagues see .
+- Berry
+- Name
+- How do people get their days?
+- 20 days a year
+- A set number of days
+- Counted, with a balance
+- Nothing is counted
+- No limit
+- People take what they need
+- How many days
+- every
+- Year
+- Half year
+- Quarter
+- Month
+- Once
+- Anna joined on 12 March, so she gets 1.67 days on the 12th of each month
+- When days come
+- Their year starts
+- On a date
+- On their start date
+- They get days
+- All at once
+- Bit by bit
+- Added every
+- Week
+- Added on
+- First day
+- Last day
+- Counting and pay
+- Count in
+- Hours
+- Which days count
+- Working days
+- Calendar days
+- Is it paid?
+- Unpaid
+- Cancel
+- 2 changes
+- Save as draft
+- Save
+
+## TT-25b-PendingChanges — E2 · Back on the policy: changes not live yet, changed steps marked
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- · Days, Balance. People still get the rules they have now.
+- 2 changes not live yet
+- Discard
+- Review and save
+- working days a year
+- Start date
+- their year starts
+- 5 days
+- carry over
+- Paid
+- time off
+- Days
+- Changed · not live yet
+- People get  , . Their year starts on .
+- 25 working days
+- a year
+- bit by bit, every month
+- their start date
+- Change
+- Balance
+- move to the next period and . Their balance can go .
+- Up to 10 days
+- expire after 3 months
+- down to −5 days
+- Requests
+- They ask in ,
+- half days
+- at least 14 days ahead
+- Changes
+- They can change time off . their team’s time off.
+- while it’s waiting
+- Managers can change
+- Time at work
+- New people wait . Long service adds .
+- 3 months
+- 1 day a year, up to 5
+- Name and look
+- . Colleagues see .
+- Berry
+
+## TT-22c-ArchivePolicy — M2 · Archive a policy asks first
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- working days a year
+- Start date
+- their year starts
+- 5 days
+- carry over
+- Paid
+- time off
+- Days
+- People get  , . Their year starts on .
+- 20 working days
+- a year
+- bit by bit, every month
+- their start date
+- Change
+- Balance
+- move to the next period and . Their balance can go .
+- Up to 5 days
+- expire after 3 months
+- down to −5 days
+- Requests
+- They ask in ,
+- half days
+- at least 14 days ahead
+- Changes
+- They can change time off . their team’s time off.
+- while it’s waiting
+- Managers can change
+- Time at work
+- New people wait . Long service adds .
+- 3 months
+- 1 day a year, up to 5
+- Name and look
+- . Colleagues see .
+- Berry
+- Archive
+- Annual leave?
+- lose it from today
+- 34 people
+- waiting for approval are canceled
+- 2 requests
+- Time off booked after today is canceled
+- Time off they already took stays in their history
+- You can bring it back from Archived
+- Cancel
+
+## TT-22d-PolicyArchived — M3 · An archived policy: read only, Unarchive
+
+- Settings
+- Time off
+- Annual leave
+- Archived
+- Unarchive
+- Rules
+- Approval
+- People
+- Archived on 22 Dec 2026 by Ulia T. Nobody can ask for it. Unarchived, it comes back as a draft.
+- working days a year
+- Start date
+- their year starts
+- 5 days
+- carry over
+- Paid
+- time off
+- Days
+- People get  , . Their year starts on .
+- 20 working days
+- a year
+- bit by bit, every month
+- their start date
+- Balance
+- move to the next period and . Their balance can go .
+- Up to 5 days
+- expire after 3 months
+- down to −5 days
+- Requests
+- They ask in ,
+- half days
+- at least 14 days ahead
+- Changes
+- They can change time off . their team’s time off.
+- while it’s waiting
+- Managers can change
+- Time at work
+- New people wait . Long service adds .
+- 3 months
+- 1 day a year, up to 5
+- Name and look
+- . Colleagues see .
+- Berry
+
+## TT-22e-DeleteDraft — M4 · Delete a draft asks first
+
+- Settings
+- Time off
+- Sick leave
+- Draft
+- Turn on
+- Rules
+- Approval
+- People
+- No limit
+- days off
+- Paid
+- time off
+- 30 days
+- a year, then admins hear
+- Days
+- People take , . Admins hear when someone passes .
+- as many days as they need
+- paid
+- 30 days a year
+- Change
+- Requests
+- They ask in . A doctor’s note is needed .
+- whole days
+- from day 3
+- Changes
+- They can change time off
+- while it’s waiting
+- Time at work
+- New people can use it
+- right away
+- Name and look
+- . Colleagues see .
+- Teal
+- Delete
+- Sick leave?
+- This draft is deleted for good. Nobody has had it yet.
+- Cancel
+- Delete draft
+
+## TT-22f-Duplicate — M5 · Duplicate: name the copy
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- working days a year
+- Start date
+- their year starts
+- 5 days
+- carry over
+- Paid
+- time off
+- Days
+- People get  , . Their year starts on .
+- 20 working days
+- a year
+- bit by bit, every month
+- their start date
+- Change
+- Balance
+- move to the next period and . Their balance can go .
+- Up to 5 days
+- expire after 3 months
+- down to −5 days
+- Requests
+- They ask in ,
+- half days
+- at least 14 days ahead
+- Changes
+- They can change time off . their team’s time off.
+- while it’s waiting
+- Managers can change
+- Time at work
+- New people wait . Long service adds .
+- 3 months
+- 1 day a year, up to 5
+- Name and look
+- . Colleagues see .
+- Berry
+- Duplicate
+- Name
+- Annual leave copy
+- The copy is a draft with the same rules and approval. People and balances stay with Annual leave.
+- Cancel
+
+## TT-22g-DuplicateDone — M5b · The copy opens as a draft
+
+- Settings
+- Time off
+- Annual leave copy
+- Draft
+- Turn on
+- Rules
+- Approval
+- People
+- working days a year
+- Start date
+- their year starts
+- 5 days
+- carry over
+- Paid
+- time off
+- Days
+- People get  , . Their year starts on .
+- 20 working days
+- a year
+- bit by bit, every month
+- their start date
+- Change
+- Balance
+- move to the next period and . Their balance can go .
+- Up to 5 days
+- expire after 3 months
+- down to −5 days
+- Requests
+- They ask in ,
+- half days
+- at least 14 days ahead
+- Changes
+- They can change time off . their team’s time off.
+- while it’s waiting
+- Managers can change
+- Time at work
+- New people wait . Long service adds .
+- 3 months
+- 1 day a year, up to 5
+- Name and look
+- . Colleagues see .
+- Berry
+- Annual leave
+- Copy made
+
+## TT-12-PolicyApproval — 10b · Approval tab: one rule for everyone
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- For everyone
+- Someone says yes
+- Someone approves
+- Their manager or people you pick
+- No one needs to
+- Auto-approved
+- Their manager is told
+- Their manager
+- Each person’s own
+- Add a person
+- For some people
+- Everyone uses the rule above
+- Add a rule
+- All changes are saved
+
+## TT-12d-PolicyApprovalAuto — 10b2 · Approval tab: auto-approved for everyone
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- For everyone
+- Someone says yes
+- Someone approves
+- Their manager or people you pick
+- No one needs to
+- Auto-approved
+- Their manager is told
+- Time off is booked right away. Their manager gets a note.
+- For some people
+- Everyone uses the rule above
+- Add a rule
+- You have unsaved changes
+- Save
+
+## TT-12e-PolicyApprovalMany — 10b3 · Approval tab: for everyone, three people one after another
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- For everyone
+- Someone says yes
+- Someone approves
+- Their manager or people you pick
+- No one needs to
+- Auto-approved
+- Their manager is told
+- How they approve
+- One after another
+- All of them, any order
+- Some of them
+- Their manager
+- Each person’s own
+- Lena Novak
+- Finance
+- Peter Brown
+- Operations
+- Add a person
+- Drag to change the order
+- For some people
+- Everyone uses the rule above
+- Add a rule
+- You have unsaved changes
+- Save
+
+## TT-12b-PolicyApprovalGroups — 10c · Approval tab: rules for some people — a row opens its rule
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- For everyone
+- Someone says yes
+- Someone approves
+- Their manager or people you pick
+- No one needs to
+- Auto-approved
+- Their manager is told
+- Their manager
+- Each person’s own
+- Add a person
+- For some people
+- Emma Brown, Mia Wilson
+- Lena Novak
+- Engineering in Vilnius
+- Their manager, then Peter Brown
+- Sales
+- Add a rule
+- Someone in two rules: picked people come first, then the older rule.
+- You have unsaved changes
+- Save
+
+## TT-12c-PolicyApprovalOpen — 10d · A rule, step 1: who it’s for — everyone who matches
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- For everyone
+- Someone says yes
+- Someone approves
+- Their manager or people you pick
+- No one needs to
+- Auto-approved
+- Their manager is told
+- Their manager
+- Each person’s own
+- Add a person
+- For some people
+- Emma Brown, Mia Wilson
+- Lena Novak
+- Engineering in Vilnius
+- Their manager, then Peter Brown
+- Sales
+- Add a rule
+- Someone in two rules: picked people come first, then the older rule.
+- You have unsaved changes
+- Save
+- Who it’s for
+- How they approve
+- Who is this rule for?
+- Rule name
+- People in this rule
+- Everyone who matches
+- Pick people
+- Department
+- is
+- Engineering
+- and
+- Office
+- Vilnius
+- Add a condition
+- 9 people
+- See who
+- Cancel
+- Next
+
+## TT-12f-RuleWhoPick — 10d-b · A rule, step 1: who it’s for — pick people
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- For everyone
+- Someone says yes
+- Someone approves
+- Their manager or people you pick
+- No one needs to
+- Auto-approved
+- Their manager is told
+- Their manager
+- Each person’s own
+- Add a person
+- For some people
+- Emma Brown, Mia Wilson
+- Lena Novak
+- Engineering in Vilnius
+- Their manager, then Peter Brown
+- Sales
+- Add a rule
+- Someone in two rules: picked people come first, then the older rule.
+- You have unsaved changes
+- Save
+- Who it’s for
+- How they approve
+- Who is this rule for?
+- Rule name
+- People in this rule
+- Everyone who matches
+- Pick people
+- Find a person
+- Filter
+- 2 picked
+- EB
+- Emma Brown
+- Head of Customer Success · Support
+- FB
+- Felix Becker
+- Backend developer · Engineering
+- MW
+- Mia Wilson
+- Director of Engineering · Engineering
+- NC
+- Noah Clark
+- Finance manager · Finance
+- Cancel
+- Next
+
+## TT-12g-RuleHow — 10d-c · A rule, step 2: how they approve
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- For everyone
+- Someone says yes
+- Someone approves
+- Their manager or people you pick
+- No one needs to
+- Auto-approved
+- Their manager is told
+- Their manager
+- Each person’s own
+- Add a person
+- For some people
+- Emma Brown, Mia Wilson
+- Lena Novak
+- Engineering in Vilnius
+- Their manager, then Peter Brown
+- Sales
+- Add a rule
+- Someone in two rules: picked people come first, then the older rule.
+- You have unsaved changes
+- Save
+- Who it’s for
+- How they approve
+- How do they approve?
+- One after another
+- All of them, any order
+- Some of them
+- Peter Brown
+- Head of engineering
+- Drag to change the order
+- Back
+- Cancel
+- Save rule
+
+## TT-12i-AddApproverDown — 10d-d · Add a person: a menu opens down from the button, over the window edge; nothing moves
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- For everyone
+- Someone says yes
+- Someone approves
+- Their manager or people you pick
+- No one needs to
+- Auto-approved
+- Their manager is told
+- Their manager
+- Each person’s own
+- Add a person
+- For some people
+- Emma Brown, Mia Wilson
+- Lena Novak
+- Engineering in Vilnius
+- Their manager, then Peter Brown
+- Sales
+- Add a rule
+- Someone in two rules: picked people come first, then the older rule.
+- You have unsaved changes
+- Save
+- Who it’s for
+- How they approve
+- How do they approve?
+- One after another
+- All of them, any order
+- Some of them
+- Peter Brown
+- Head of engineering
+- Drag to change the order
+- Find a person
+- Based on the person
+- Their manager’s manager
+- One level up
+- Department lead
+- The lead of their department
+- AB
+- Anna Bell
+- Designer
+- LN
+- People partner
+- Back
+- Cancel
+- Save rule
+
+## TT-16-PolicyPeople — 10e · People tab: as every people list in Settings; Add people in the search row; × removes one
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- Find a person
+- Add people
+- Person
+- Since
+- Days left
+- AB
+- Anna Bell
+- 3 Mar 2025
+- · 4 used
+- 12 days
+- EB
+- Emma Brown
+- 14 Jul 2025
+- · 2 used
+- 15 days
+- Remove from this policy
+- JK
+- James Kim
+- 1 Jan 2024
+- · 20 used
+- 0 days
+- LN
+- Lena Novak
+- 10 Feb 2023
+- · 0 used
+- 20 days
+- MS
+- Mia Stone
+- 2 Dec 2026
+- · waits until 2 Mar
+- 1.5 days
+- OL
+- Oliver Lee
+- 5 May 2025
+- · 14 used
+- 6 days
+- PB
+- Peter Brown
+- · 11.5 used
+- 8.5 days
+
+## TT-16e-PersonMenu — 10f · Tick people → Adjust balance or Remove for all of them
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- 3 selected
+- Select all 34
+- Adjust balance
+- Remove
+- Person
+- Since
+- Days left
+- AB
+- Anna Bell
+- 3 Mar 2025
+- · 4 used
+- 12 days
+- EB
+- Emma Brown
+- 14 Jul 2025
+- · 2 used
+- 15 days
+- JK
+- James Kim
+- 1 Jan 2024
+- · 20 used
+- 0 days
+- LN
+- Lena Novak
+- 10 Feb 2023
+- · 0 used
+- 20 days
+- MS
+- Mia Stone
+- 2 Dec 2026
+- · waits until 2 Mar
+- 1.5 days
+- OL
+- Oliver Lee
+- 5 May 2025
+- · 14 used
+- 6 days
+- PB
+- Peter Brown
+- · 11.5 used
+- 8.5 days
+
+## TT-22a-AdjustMany — M1 · Adjust balance for ticked people
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- 3 selected
+- Select all 34
+- Adjust balance
+- Remove
+- Person
+- Since
+- Days left
+- AB
+- Anna Bell
+- 3 Mar 2025
+- · 4 used
+- 12 days
+- EB
+- Emma Brown
+- 14 Jul 2025
+- · 2 used
+- 15 days
+- JK
+- James Kim
+- 1 Jan 2024
+- · 20 used
+- 0 days
+- LN
+- Lena Novak
+- 10 Feb 2023
+- · 0 used
+- 20 days
+- MS
+- Mia Stone
+- 2 Dec 2026
+- · waits until 2 Mar
+- 1.5 days
+- OL
+- Oliver Lee
+- 5 May 2025
+- · 14 used
+- 6 days
+- PB
+- Peter Brown
+- · 11.5 used
+- 8.5 days
+- Adjust
+- Annual leave balance
+- Days
+- Reason
+- Team offsite day
+- Date
+- 22 Dec 2026
+- 3 people
+- Now
+- After
+- 16 days
+- 2.5 days
+- 9.5 days
+- Each person’s history gets a line with this reason
+- Cancel
+- Save
+
+## TT-22b-AdjustManyDone — M1b · Balances adjusted
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- 3 selected
+- Select all 34
+- Adjust balance
+- Remove
+- Person
+- Since
+- Days left
+- AB
+- Anna Bell
+- 3 Mar 2025
+- · 4 used
+- 12 days
+- EB
+- Emma Brown
+- 14 Jul 2025
+- · 2 used
+- 15 days
+- JK
+- James Kim
+- 1 Jan 2024
+- · 20 used
+- 0 days
+- LN
+- Lena Novak
+- 10 Feb 2023
+- · 0 used
+- 20 days
+- MS
+- Mia Stone
+- 2 Dec 2026
+- · waits until 2 Mar
+- 1.5 days
+- OL
+- Oliver Lee
+- 5 May 2025
+- · 14 used
+- 6 days
+- PB
+- Peter Brown
+- · 11.5 used
+- 8.5 days
+- Balances adjusted for 3 people
+
+## TT-16d-RemovePerson — 10g · × on Anna: remove her, from a last day
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- Find a person
+- Add people
+- Person
+- Since
+- Days left
+- AB
+- Anna Bell
+- 3 Mar 2025
+- · 4 used
+- 12 days
+- EB
+- Emma Brown
+- 14 Jul 2025
+- · 2 used
+- 15 days
+- JK
+- James Kim
+- 1 Jan 2024
+- · 20 used
+- 0 days
+- LN
+- Lena Novak
+- 10 Feb 2023
+- · 0 used
+- 20 days
+- MS
+- Mia Stone
+- 2 Dec 2026
+- · waits until 2 Mar
+- 1.5 days
+- OL
+- Oliver Lee
+- 5 May 2025
+- · 14 used
+- 6 days
+- PB
+- Peter Brown
+- · 11.5 used
+- 8.5 days
+- Remove Anna Bell from Annual leave?
+- Anna keeps the time off she has already asked for. After the last day, she can’t ask for new Annual leave.
+- Last day
+- 31 Dec 2026
+- Cancel
+- Remove
+
+## TT-16c-PeopleEmpty — 10i · People tab: no one yet (a draft)
+
+- Settings
+- Time off
+- Annual leave
+- Draft
+- Turn on
+- Rules
+- Approval
+- People
+- No one has this policy yet
+- Add people or teams. Their days start counting from the date you pick.
+- Add people
+
+## TT-16b-AddPeople — 10h · Add people: pick people by hand
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- Find a person
+- Add people
+- Person
+- Since
+- Days left
+- AB
+- Anna Bell
+- 3 Mar 2025
+- · 4 used
+- 12 days
+- EB
+- Emma Brown
+- 14 Jul 2025
+- · 2 used
+- 15 days
+- JK
+- James Kim
+- 1 Jan 2024
+- · 20 used
+- 0 days
+- LN
+- Lena Novak
+- 10 Feb 2023
+- · 0 used
+- 20 days
+- MS
+- Mia Stone
+- 2 Dec 2026
+- · waits until 2 Mar
+- 1.5 days
+- OL
+- Oliver Lee
+- 5 May 2025
+- · 14 used
+- 6 days
+- PB
+- Peter Brown
+- · 11.5 used
+- 8.5 days
+- Add people to Annual leave
+- Pick people
+- Everyone who matches
+- Filter
+- 3 picked
+- FB
+- Felix Becker
+- Backend developer · Engineering
+- HC
+- Ha-eun Choi
+- Product designer · Design
+- IA
+- Ida Andersen
+- Data analyst · Data
+- NG
+- Noah Green
+- Support specialist · Support
+- Already has it
+- SB
+- Samira Bouzid
+- Sales manager · Sales
+- They get it from
+- Today, 22 Dec 2026
+- Cancel
+- Add 3 people
+
+## TT-16h-AddFilterOpen — 10h-a · Add people: Filter opens the product filter
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- Find a person
+- Add people
+- Person
+- Since
+- Days left
+- AB
+- Anna Bell
+- 3 Mar 2025
+- · 4 used
+- 12 days
+- EB
+- Emma Brown
+- 14 Jul 2025
+- · 2 used
+- 15 days
+- JK
+- James Kim
+- 1 Jan 2024
+- · 20 used
+- 0 days
+- LN
+- Lena Novak
+- 10 Feb 2023
+- · 0 used
+- 20 days
+- MS
+- Mia Stone
+- 2 Dec 2026
+- · waits until 2 Mar
+- 1.5 days
+- OL
+- Oliver Lee
+- 5 May 2025
+- · 14 used
+- 6 days
+- PB
+- Peter Brown
+- · 11.5 used
+- 8.5 days
+- Add people to Annual leave
+- Pick people
+- Everyone who matches
+- Filter
+- Office
+- is
+- Vilnius
+- and
+- Team
+- Design
+- Add a condition
+- Reset
+- Apply
+- 3 picked
+- FB
+- Felix Becker
+- Backend developer · Engineering
+- HC
+- Ha-eun Choi
+- Product designer · Design
+- IA
+- Ida Andersen
+- Data analyst · Data
+- NG
+- Noah Green
+- Support specialist · Support
+- Already has it
+- SB
+- Samira Bouzid
+- Sales manager · Sales
+- They get it from
+- Today, 22 Dec 2026
+- Cancel
+- Add 3 people
+
+## TT-16i-AddFiltered — 10h-b · Add people: filtered — chips, Pick all
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- Find a person
+- Add people
+- Person
+- Since
+- Days left
+- AB
+- Anna Bell
+- 3 Mar 2025
+- · 4 used
+- 12 days
+- EB
+- Emma Brown
+- 14 Jul 2025
+- · 2 used
+- 15 days
+- JK
+- James Kim
+- 1 Jan 2024
+- · 20 used
+- 0 days
+- LN
+- Lena Novak
+- 10 Feb 2023
+- · 0 used
+- 20 days
+- MS
+- Mia Stone
+- 2 Dec 2026
+- · waits until 2 Mar
+- 1.5 days
+- OL
+- Oliver Lee
+- 5 May 2025
+- · 14 used
+- 6 days
+- PB
+- Peter Brown
+- · 11.5 used
+- 8.5 days
+- Add people to Annual leave
+- Pick people
+- Everyone who matches
+- Filter
+- Office
+- Vilnius
+- Team
+- Design
+- Clear all
+- 4 people
+- Pick all 4
+- AV
+- Aino Virtanen
+- Product designer · Design
+- GK
+- Gabija Kairė
+- UX researcher · Design
+- LM
+- Lukas Mažeika
+- RJ
+- Rūta Jonaitė
+- Design lead · Design
+- They get it from
+- Today, 22 Dec 2026
+- Cancel
+
+## TT-16g-AddMatch — 10h3 · Everyone who matches — a rule that keeps working
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- Find a person
+- Add people
+- Person
+- Since
+- Days left
+- AB
+- Anna Bell
+- 3 Mar 2025
+- · 4 used
+- 12 days
+- EB
+- Emma Brown
+- 14 Jul 2025
+- · 2 used
+- 15 days
+- JK
+- James Kim
+- 1 Jan 2024
+- · 20 used
+- 0 days
+- LN
+- Lena Novak
+- 10 Feb 2023
+- · 0 used
+- 20 days
+- MS
+- Mia Stone
+- 2 Dec 2026
+- · waits until 2 Mar
+- 1.5 days
+- OL
+- Oliver Lee
+- 5 May 2025
+- · 14 used
+- 6 days
+- PB
+- Peter Brown
+- · 11.5 used
+- 8.5 days
+- Add people to Annual leave
+- Pick people
+- Everyone who matches
+- This keeps working after you save
+- Everyone who matches gets Annual leave now. Anyone who matches later — a new hire, someone who moves to Vilnius — gets it by themselves.
+- Office
+- is
+- Vilnius
+- and
+- Employment type
+- Full time
+- Add a condition
+- 12 people
+- See who
+- They get it from
+- Today, 22 Dec 2026
+- Cancel
+- Add 12 people
+
+## TT-16j-AddMatchMany — 10h3-b · Everyone who matches — many conditions
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- Find a person
+- Add people
+- Person
+- Since
+- Days left
+- AB
+- Anna Bell
+- 3 Mar 2025
+- · 4 used
+- 12 days
+- EB
+- Emma Brown
+- 14 Jul 2025
+- · 2 used
+- 15 days
+- JK
+- James Kim
+- 1 Jan 2024
+- · 20 used
+- 0 days
+- LN
+- Lena Novak
+- 10 Feb 2023
+- · 0 used
+- 20 days
+- MS
+- Mia Stone
+- 2 Dec 2026
+- · waits until 2 Mar
+- 1.5 days
+- OL
+- Oliver Lee
+- 5 May 2025
+- · 14 used
+- 6 days
+- PB
+- Peter Brown
+- · 11.5 used
+- 8.5 days
+- Add people to Annual leave
+- Pick people
+- Everyone who matches
+- This keeps working after you save
+- Everyone who matches gets Annual leave now. Anyone who matches later — a new hire, someone who moves to Vilnius — gets it by themselves.
+- Office
+- is
+- Vilnius, Riga
+- and
+- Employment type
+- Full time
+- Department
+- is not
+- Sales
+- Start date
+- is before
+- 1 Jan 2026
+- Add a condition
+- 7 people
+- See who
+- They get it from
+- Today, 22 Dec 2026
+- Cancel
+- Add 7 people
+
+## TT-16k-AddMatchSeeWho — 10h3-c · See who: the people it reaches, with a search
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- Find a person
+- Add people
+- Person
+- Since
+- Days left
+- AB
+- Anna Bell
+- 3 Mar 2025
+- · 4 used
+- 12 days
+- EB
+- Emma Brown
+- 14 Jul 2025
+- · 2 used
+- 15 days
+- JK
+- James Kim
+- 1 Jan 2024
+- · 20 used
+- 0 days
+- LN
+- Lena Novak
+- 10 Feb 2023
+- · 0 used
+- 20 days
+- MS
+- Mia Stone
+- 2 Dec 2026
+- · waits until 2 Mar
+- 1.5 days
+- OL
+- Oliver Lee
+- 5 May 2025
+- · 14 used
+- 6 days
+- PB
+- Peter Brown
+- · 11.5 used
+- 8.5 days
+- Add people to Annual leave
+- Pick people
+- Everyone who matches
+- This keeps working after you save
+- Everyone who matches gets Annual leave now. Anyone who matches later — a new hire, someone who moves to Vilnius — gets it by themselves.
+- Office
+- is
+- Vilnius
+- and
+- Employment type
+- Full time
+- Add a condition
+- 12 people
+- See who
+- Designer
+- Product designer
+- Backend developer
+- People partner
+- Support specialist
+- They get it from
+- Today, 22 Dec 2026
+- Cancel
+- Add 12 people
+
+## TT-17a-PolicyLoading — S1 · Loading: real header and tabs, skeleton figures and rows
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+
+## TT-17b-PolicyError — S2 · Couldn’t load: only the message
+
+- Settings
+- Time off
+- Annual leave
+- We couldn’t load this policy
+- Nothing is lost. Try again in a moment.
+- Try again
+
+## TT-17c-PolicyViewOnly — S3 · Can see, can’t change
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Rules
+- Approval
+- People
+- working days a year
+- Start date
+- their year starts
+- 5 days
+- carry over
+- Paid
+- time off
+- Days
+- People get  , . Their year starts on .
+- 20 working days
+- a year
+- bit by bit, every month
+- their start date
+- Balance
+- move to the next period and . Their balance can go .
+- Up to 5 days
+- expire after 3 months
+- down to −5 days
+- Requests
+- They ask in ,
+- half days
+- at least 14 days ahead
+- Changes
+- They can change time off . their team’s time off.
+- while it’s waiting
+- Managers can change
+- Time at work
+- New people wait . Long service adds .
+- 3 months
+- 1 day a year, up to 5
+- Name and look
+- . Colleagues see .
+- Berry
+
+## TT-17d-PolicyLongName — S4 · A long name: two lines, then …; dot before the first word, On after the last; actions centred on the name
+
+- Settings
+- Time off
+- Annual leave
+- Annual leave for full-time people in the Vilnius and Riga offices
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- working days a year
+- Start date
+- their year starts
+- 5 days
+- carry over
+- Paid
+- time off
+- Days
+- People get  , . Their year starts on .
+- 20 working days
+- a year
+- bit by bit, every month
+- their start date
+- Change
+- Balance
+- move to the next period and . Their balance can go .
+- Up to 5 days
+- expire after 3 months
+- down to −5 days
+- Requests
+- They ask in ,
+- half days
+- at least 14 days ahead
+- Changes
+- They can change time off . their team’s time off.
+- while it’s waiting
+- Managers can change
+- Time at work
+- New people wait . Long service adds .
+- 3 months
+- 1 day a year, up to 5
+- Name and look
+- . Colleagues see .
+- Berry
+
+## TT-17e-PolicyWithAI — S5 · With noddo AI open
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- working days a year
+- Start date
+- their year starts
+- 5 days
+- carry over
+- Paid
+- time off
+- Days
+- People get  , . Their year starts on .
+- 20 working days
+- a year
+- bit by bit, every month
+- their start date
+- Change
+- Balance
+- move to the next period and . Their balance can go .
+- Up to 5 days
+- expire after 3 months
+- down to −5 days
+- Requests
+- They ask in ,
+- half days
+- at least 14 days ahead
+- Changes
+- They can change time off . their team’s time off.
+- while it’s waiting
+- Managers can change
+- Time at work
+- New people wait . Long service adds .
+- 3 months
+- 1 day a year, up to 5
+- Name and look
+- . Colleagues see .
+- Berry
+- Who has Annual leave but hasn’t taken any days this year?
+- with Annual leave haven’t taken any days in 2026
+- Two people
+- Lena Novak has 20 days left, Peter Brown has 18
+- About: Annual leave
+- Ask, search or tell noddo what to do
+
+## TT-18a-PeopleLoading — S6 · People tab loading
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- Find a person
+- Add people
+- Person
+- Since
+- Days left
+
+## TT-18b-PeopleNoResults — S7 · People tab: search found nothing
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- Zoe
+- Add people
+- No one called “Zoe”
+- Try a different word
+
+## TT-18c-PeopleViewOnly — S8 · People tab, can see, can’t change
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Rules
+- Approval
+- People
+- Find a person
+- Person
+- Since
+- Days left
+- AB
+- Anna Bell
+- 3 Mar 2025
+- · 4 used
+- 12 days
+- EB
+- Emma Brown
+- 14 Jul 2025
+- · 2 used
+- 15 days
+- JK
+- James Kim
+- 1 Jan 2024
+- · 20 used
+- 0 days
+- LN
+- Lena Novak
+- 10 Feb 2023
+- · 0 used
+- 20 days
+- MS
+- Mia Stone
+- 2 Dec 2026
+- · waits until 2 Mar
+- 1.5 days
+- OL
+- Oliver Lee
+- 5 May 2025
+- · 14 used
+- 6 days
+- PB
+- Peter Brown
+- · 11.5 used
+- 8.5 days
+
+## TT-18d-ApprovalViewOnly — S9 · Approval tab, can see, can’t change: the rules as text
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Rules
+- Approval
+- People
+- For everyone
+- Someone approves: , then , one after another.
+- their manager
+- Peter Brown
+- For some people
+- Emma Brown, Mia Wilson
+- Lena Novak
+- Engineering in Vilnius
+- Their manager, then Peter Brown
+- Sales
+- Auto-approved
+
+## TT-21a-ApprovalLoading — S13 · Approval tab loading
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- For everyone
+- For some people
+
+## TT-21d-PeopleWithAI — S16 · People tab with noddo AI
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- Find a person
+- Add people
+- Person
+- Since
+- Days left
+- AB
+- Anna Bell
+- 3 Mar 2025
+- · 4 used
+- 12 days
+- EB
+- Emma Brown
+- 14 Jul 2025
+- · 2 used
+- 15 days
+- Remove from this policy
+- JK
+- James Kim
+- 1 Jan 2024
+- · 20 used
+- 0 days
+- LN
+- Lena Novak
+- 10 Feb 2023
+- · 0 used
+- 20 days
+- MS
+- Mia Stone
+- 2 Dec 2026
+- · waits until 2 Mar
+- 1.5 days
+- OL
+- Oliver Lee
+- 5 May 2025
+- · 14 used
+- 6 days
+- PB
+- Peter Brown
+- · 11.5 used
+- 8.5 days
+- Who has fewer than 5 days left?
+- have fewer than 5 days left: James Kim (0) and Mia Stone (1.5).
+- Two people
+- About: People on Annual leave
+- Ask, search or tell noddo what to do
+
+## TT-39a-PolicyLastChanged — H1 · Under the rules: who changed it last and when, with “See what changed”
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- working days a year
+- Start date
+- their year starts
+- 5 days
+- carry over
+- Paid
+- time off
+- Days
+- People get  , . Their year starts on .
+- 20 working days
+- a year
+- bit by bit, every month
+- their start date
+- Change
+- Balance
+- move to the next period and . Their balance can go .
+- Up to 5 days
+- expire after 3 months
+- down to −5 days
+- Requests
+- They ask in ,
+- half days
+- at least 14 days ahead
+- Changes
+- They can change time off . their team’s time off.
+- while it’s waiting
+- Managers can change
+- Time at work
+- New people wait . Long service adds .
+- 3 months
+- 1 day a year, up to 5
+- Name and look
+- . Colleagues see .
+- Berry
+- Last changed on 18 Dec by Lena Novak ·
+- See what changed
+
+## TT-39b-WhatChanged — H2 · “See what changed”: every change, newest first, who and when
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- working days a year
+- Start date
+- their year starts
+- 5 days
+- carry over
+- Paid
+- time off
+- Days
+- People get  , . Their year starts on .
+- 20 working days
+- a year
+- bit by bit, every month
+- their start date
+- Change
+- Balance
+- move to the next period and . Their balance can go .
+- Up to 5 days
+- expire after 3 months
+- down to −5 days
+- Requests
+- They ask in ,
+- half days
+- at least 14 days ahead
+- Changes
+- They can change time off . their team’s time off.
+- while it’s waiting
+- Managers can change
+- Time at work
+- New people wait . Long service adds .
+- 3 months
+- 1 day a year, up to 5
+- Name and look
+- . Colleagues see .
+- Berry
+- Last changed on 18 Dec by Lena Novak ·
+- See what changed
+- What changed in
+- LN
+- Lena Novak
+- 18 Dec
+- Up to 3 days
+- expire after 6 months
+- PH
+- Peter Hall
+- 2 Nov
+- at least 7 days ahead
+- 14 Sep
+- Policy
+- Turned on
+
+## TT-39c-WhatChangedMany — H3 · A long history scrolls inside the window
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- working days a year
+- Start date
+- their year starts
+- 5 days
+- carry over
+- Paid
+- time off
+- Days
+- People get  , . Their year starts on .
+- 20 working days
+- a year
+- bit by bit, every month
+- their start date
+- Change
+- Balance
+- move to the next period and . Their balance can go .
+- Up to 5 days
+- expire after 3 months
+- down to −5 days
+- Requests
+- They ask in ,
+- half days
+- at least 14 days ahead
+- Changes
+- They can change time off . their team’s time off.
+- while it’s waiting
+- Managers can change
+- Time at work
+- New people wait . Long service adds .
+- 3 months
+- 1 day a year, up to 5
+- Name and look
+- . Colleagues see .
+- Berry
+- Last changed on 18 Dec by Lena Novak ·
+- See what changed
+- What changed in
+- LN
+- Lena Novak
+- 18 Dec
+- Up to 3 days
+- expire after 6 months
+- PH
+- Peter Hall
+- 2 Nov
+- at least 7 days ahead
+- 20 Oct
+- 1 month
+- 3 Oct
+- Only admins can change
+- 1 Oct
+- Sky
+- 22 Sep
+- whole days
+- 16 Sep
+- all at once
+- 14 Sep
+- Policy
+- Turned on
+
+## TT-39d-WhatChangedLoading — H4 · Loading
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- working days a year
+- Start date
+- their year starts
+- 5 days
+- carry over
+- Paid
+- time off
+- Days
+- People get  , . Their year starts on .
+- 20 working days
+- a year
+- bit by bit, every month
+- their start date
+- Change
+- Balance
+- move to the next period and . Their balance can go .
+- Up to 5 days
+- expire after 3 months
+- down to −5 days
+- Requests
+- They ask in ,
+- half days
+- at least 14 days ahead
+- Changes
+- They can change time off . their team’s time off.
+- while it’s waiting
+- Managers can change
+- Time at work
+- New people wait . Long service adds .
+- 3 months
+- 1 day a year, up to 5
+- Name and look
+- . Colleagues see .
+- Berry
+- Last changed on 18 Dec by Lena Novak ·
+- See what changed
+- What changed in
+
+## TT-39e-WhatChangedError — H5 · Couldn’t load
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- working days a year
+- Start date
+- their year starts
+- 5 days
+- carry over
+- Paid
+- time off
+- Days
+- People get  , . Their year starts on .
+- 20 working days
+- a year
+- bit by bit, every month
+- their start date
+- Change
+- Balance
+- move to the next period and . Their balance can go .
+- Up to 5 days
+- expire after 3 months
+- down to −5 days
+- Requests
+- They ask in ,
+- half days
+- at least 14 days ahead
+- Changes
+- They can change time off . their team’s time off.
+- while it’s waiting
+- Managers can change
+- Time at work
+- New people wait . Long service adds .
+- 3 months
+- 1 day a year, up to 5
+- Name and look
+- . Colleagues see .
+- Berry
+- Last changed on 18 Dec by Lena Novak ·
+- See what changed
+- What changed in
+- We couldn’t load the changes
+- Nothing is lost. Try again in a moment.
+- Try again
+
+## TT-39f-LastChangedViewOnly — H6 · Can see, can’t change: the line without the link
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Rules
+- Approval
+- People
+- working days a year
+- Start date
+- their year starts
+- 5 days
+- carry over
+- Paid
+- time off
+- Days
+- People get  , . Their year starts on .
+- 20 working days
+- a year
+- bit by bit, every month
+- their start date
+- Balance
+- move to the next period and . Their balance can go .
+- Up to 5 days
+- expire after 3 months
+- down to −5 days
+- Requests
+- They ask in ,
+- half days
+- at least 14 days ahead
+- Changes
+- They can change time off . their team’s time off.
+- while it’s waiting
+- Managers can change
+- Time at work
+- New people wait . Long service adds .
+- 3 months
+- 1 day a year, up to 5
+- Name and look
+- . Colleagues see .
+- Berry
+- Last changed on 18 Dec by Lena Novak

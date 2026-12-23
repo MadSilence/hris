@@ -1,0 +1,463 @@
+# Words — time-off-doctors-note
+
+Every string on each frame, as drawn (sample names, dates and numbers are sample data). English, sentence case. Toasts have no period; a line of one sentence has no period; field errors never have one.
+
+## TT-29a-NoteAsk — 1 · Asking for sick leave: a note will be needed from day 3
+
+- RJ
+- Rūta Jonaitė
+- Off until Fri, 20 Nov
+- Product designer
+- MA
+- Manager
+- Meryem Alaoui
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- November 2026
+- Today
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- All Souls’ Day
+- Sick leave
+- Annual leave
+- · 5 days
+- Request time off
+- Balances
+- days left
+- Personal day
+- day taken
+- Upcoming
+- Mon–Fri, 16–20 Nov
+- Annual leave · 5 days
+- Approved
+- Mon 30 Nov – Fri 4 Dec
+- Pending
+- All requests
+- Assign policy
+- December 2026
+- 5 days
+- sick days taken this year
+- On Wed 9 Dec we’ll ask you to upload it.
+- You’ll need a doctor’s note from day 3.
+- Note
+- Optional
+- Anything your manager should know
+- Goes to
+- Cancel
+- Request 5 days
+
+## TT-29g-NoteRequestHome — 2a · Day 3: the usual “Do” card on Home (it is a normal task, so it is in Tasks too)
+
+- My profile
+- UT
+- Tuesday, 10 November
+- Good afternoon, Ulia
+- Ask, search or tell noddo what to do
+- Request time off
+- Waiting on you
+- Inbox
+- 1 of 3
+- Doctor’s note
+- for your Sick leave · to upload
+- Today
+- Due Fri, 4 Dec
+- From day 3 of sick leave a doctor’s note is needed
+- Skip
+- Upload
+- Time off
+- My time off
+- vacation days
+- Personal
+- days left
+- Sick leave
+- No limit
+- 21–23 Dec
+- Pending
+- Who’s out
+- My team
+- Everyone
+- Calendar
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Rūta · vacation
+- RJ
+- Lena · vacation
+- LN
+- Tomas
+- TP
+- Marius · parental leave, back 4 Jan
+- MV
+- Next time off
+- Dec
+- days to vacation
+- This week
+- MK
+- Marta’s birthday is today
+- Later this week
+- · 5 years
+- 12 Nov
+- AS
+- Ana
+- · joins
+- 13 Nov
+- JK
+- Jonas
+- · birthday
+- 14 Nov
+- To sign
+- All documents
+- pending
+- Next due Fri 13 Nov
+- My tasks
+- See all
+- Set up Ana’s laptop
+- Onboarding · Ana Silva
+- Collect Eglė’s badge
+- Offboarding · Eglė M.
+- Overdue
+- Book the welcome lunch
+- Review Q4 goals
+- Reviews
+- 4 open · 1 overdue · 6 done this week
+- Processes
+- All
+- Ana Silva
+- Onboarding
+- 4/12
+- EM
+- Eglė Mockutė
+- Offboarding · 1 overdue
+- 5/9
+- KB
+- Karolis Budrys
+- Preboarding · starts 16 Nov
+- 2/8
+- Automations
+- runs this week
+- 1 failed today
+- Time off approval: the approver has left.
+- Fix it
+- Next
+- Probation reminder · Mon 09:00
+- Edit home
+
+## TT-29f-NoteRequestDocs — 2b · Their Documents tab: the usual request box; a dot on the tab while something waits
+
+- RJ
+- Rūta Jonaitė
+- Off until Fri, 4 Dec
+- Product designer
+- MA
+- Manager
+- Meryem Alaoui
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Search
+- Trash
+- Add
+- Upload: Doctor’s note
+- For your Sick leave · 30 Nov – 4 Dec
+- Due 4 Dec
+- From day 3 of sick leave a doctor’s note is needed. Please upload it.
+- Upload
+- Folders
+- Contracts
+- 4 files
+- Identity
+- 3 files
+- Payslips
+- 28 files
+- Name
+- Category
+- Expires
+- Uploaded
+- Passport.pdf
+- 26 Nov 2026
+- 3 Feb 2024
+- Residence permit.pdf
+- 2 Nov 2026
+- 11 Nov 2024
+- Employment contract.pdf
+- 14 Jul 2024
+- Driving licence.jpg
+- 14 Mar 2031
+- First aid certificate.pdf
+- Certificates
+- 8 Sep 2027
+- 9 Sep 2025
+
+## TT-29h-NoteRequestTimeOff — 2c · The same request box on their Time off tab
+
+- RJ
+- Rūta Jonaitė
+- Off until Fri, 4 Dec
+- Product designer
+- MA
+- Manager
+- Meryem Alaoui
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Upload: Doctor’s note
+- For your Sick leave · 30 Nov – 4 Dec
+- Due 4 Dec
+- From day 3 of sick leave a doctor’s note is needed. Please upload it.
+- Upload
+- November 2026
+- Today
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- All Souls’ Day
+- Sick leave
+- Annual leave
+- · 5 days
+- Request time off
+- Balances
+- days left
+- Personal day
+- days taken
+- Upcoming
+- Mon 30 Nov – Fri 4 Dec
+- Sick leave · 5 days
+- Approved
+- All requests
+
+## TT-29b-NotePerson — 2d · Opening the sick leave: the same request inside it
+
+- RJ
+- Rūta Jonaitė
+- Off until Fri, 20 Nov
+- Product designer
+- MA
+- Manager
+- Meryem Alaoui
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- November 2026
+- Today
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- All Souls’ Day
+- Sick leave
+- Annual leave
+- · 5 days
+- Request time off
+- Balances
+- sick days this year
+- Personal day
+- day taken
+- Upcoming
+- Mon–Fri, 16–20 Nov
+- Annual leave · 5 days
+- Approved
+- Mon 30 Nov – Fri 4 Dec
+- Pending
+- All requests
+- Assign policy
+- Requested Thu 19 Nov
+- Back Mon 7 Dec
+- Approved by Meryem Alaoui
+- Thu 19 Nov, 14:40
+- Needed from day 3 of your sick leave.
+- Upload your doctor’s note
+- Upload
+- 5 days
+- Flu, staying home
+- Close
+
+## TT-29c-NoteManager — 3 · The manager / admin: not uploaded yet
+
+- RJ
+- Rūta Jonaitė
+- Off until Fri, 20 Nov
+- Product designer
+- MA
+- Manager
+- Meryem Alaoui
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- November 2026
+- Today
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- All Souls’ Day
+- Sick leave
+- Annual leave
+- · 5 days
+- Request time off
+- Balances
+- sick days this year
+- Personal day
+- day taken
+- Upcoming
+- Mon–Fri, 16–20 Nov
+- Annual leave · 5 days
+- Approved
+- Mon 30 Nov – Fri 4 Dec
+- Pending
+- All requests
+- Assign policy
+- Requested Thu 19 Nov
+- Back Mon 7 Dec
+- Approved by Meryem Alaoui
+- Thu 19 Nov, 14:40
+- Not uploaded yet. We asked Rūta on Wed 2 Dec.
+- Doctor’s note
+- Waiting
+- 5 days
+- Flu, staying home
+- Close
+
+## TT-29d-NoteUploaded — 4 · Uploaded: the file, also in Documents
+
+- RJ
+- Rūta Jonaitė
+- Off until Fri, 20 Nov
+- Product designer
+- MA
+- Manager
+- Meryem Alaoui
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- November 2026
+- Today
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- All Souls’ Day
+- Sick leave
+- Annual leave
+- · 5 days
+- Request time off
+- Balances
+- sick days this year
+- Personal day
+- day taken
+- Upcoming
+- Mon–Fri, 16–20 Nov
+- Annual leave · 5 days
+- Approved
+- Mon 30 Nov – Fri 4 Dec
+- Pending
+- All requests
+- Assign policy
+- Requested Thu 19 Nov
+- Back Mon 7 Dec
+- Approved by Meryem Alaoui
+- Thu 19 Nov, 14:40
+- Uploaded Thu 3 Dec · also in Rūta’s Documents
+- Doctor’s note.pdf
+- Uploaded
+- 5 days
+- Flu, staying home
+- Close

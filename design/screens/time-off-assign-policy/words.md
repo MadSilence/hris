@@ -1,0 +1,276 @@
+# Words — time-off-assign-policy
+
+Every string on each frame, as drawn (sample names, dates and numbers are sample data). English, sentence case. Toasts have no period; a line of one sentence has no period; field errors never have one.
+
+## TT-29e-AssignPolicy — 5 · + Assign policy on someone with no policy
+
+- RJ
+- Rūta Jonaitė
+- Off until Fri, 20 Nov
+- Product designer
+- MA
+- Manager
+- Meryem Alaoui
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- November 2026
+- Today
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- All Souls’ Day
+- No time off policy yet
+- Assign one so Rūta can request time off and see her balance
+- Assign policy
+- Assign a policy to Rūta
+- Annual leave
+- 20 working days a year
+- Vacation
+- Annual leave · Germany
+- 30 working days a year
+- Sick leave
+- No limit · doctor’s note from day 3
+- Sick
+- Parental leave
+- Up to 3 years, unpaid
+- Parental
+- She gets it from
+- Today, 22 Dec 2026
+- Cancel
+- Assign
+
+## TT-36a-AssignNothingPicked — AS1 · Assign pressed with nothing picked: only the line under the list
+
+- RJ
+- Rūta Jonaitė
+- Off until Fri, 20 Nov
+- Product designer
+- MA
+- Manager
+- Meryem Alaoui
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- November 2026
+- Today
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- All Souls’ Day
+- No time off policy yet
+- Assign one so Rūta can request time off and see her balance
+- Assign policy
+- Assign a policy to Rūta
+- Annual leave
+- 20 working days a year
+- Vacation
+- Annual leave · Germany
+- 30 working days a year
+- Sick leave
+- No limit · doctor’s note from day 3
+- Sick
+- Parental leave
+- Up to 3 years, unpaid
+- Parental
+- Pick a policy
+- She gets it from
+- Today, 22 Dec 2026
+- Cancel
+- Assign
+
+## TT-36b-AssignMany — AS2 · Many policies: a search on top, sorted by category, the list scrolls
+
+- RJ
+- Rūta Jonaitė
+- Off until Fri, 20 Nov
+- Product designer
+- MA
+- Manager
+- Meryem Alaoui
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- November 2026
+- Today
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- All Souls’ Day
+- No time off policy yet
+- Assign one so Rūta can request time off and see her balance
+- Assign policy
+- Assign a policy to Rūta
+- Find a policy
+- Vacation
+- Annual leave
+- 20 working days a year
+- Annual leave · Germany
+- 30 working days a year
+- Annual leave · Moldova
+- 28 calendar days a year
+- Extra days for long service
+- Up to 5 more days
+- Sick
+- Sick leave
+- No limit · doctor’s note from day 3
+- Care for a sick child
+- 14 calendar days a year
+- Parental
+- Parental leave
+- Up to 3 years, unpaid
+- She gets it from
+- Today, 22 Dec 2026
+- Cancel
+- Assign
+
+## TT-36c-AssignEmpty — AS3 · No policy is on yet, with the time off picture
+
+- RJ
+- Rūta Jonaitė
+- Off until Fri, 20 Nov
+- Product designer
+- MA
+- Manager
+- Meryem Alaoui
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- November 2026
+- Today
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- All Souls’ Day
+- No time off policy yet
+- Assign one so Rūta can request time off and see her balance
+- Assign policy
+- Assign a policy to Rūta
+- No policies to assign yet
+- Turn a policy on in Settings, then assign it here
+- Open Time off settings
+- Close
+
+## TT-36d-AssignError — AS4 · Couldn’t assign
+
+- RJ
+- Rūta Jonaitė
+- Off until Fri, 20 Nov
+- Product designer
+- MA
+- Manager
+- Meryem Alaoui
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- November 2026
+- Today
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- All Souls’ Day
+- No time off policy yet
+- Assign one so Rūta can request time off and see her balance
+- Assign policy
+- Assign a policy to Rūta
+- Annual leave
+- 20 working days a year
+- Vacation
+- Annual leave · Germany
+- 30 working days a year
+- Sick leave
+- No limit · doctor’s note from day 3
+- Sick
+- Parental leave
+- Up to 3 years, unpaid
+- Parental
+- She gets it from
+- Today, 22 Dec 2026
+- We couldn’t assign the policy. Nothing changed — try again.
+- Cancel
+- Assign
