@@ -1,0 +1,148 @@
+import { useEffect } from "react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto";
+import { TimeOffPolicyAssignmentStatus } from "@/api/modules/timeOff/timeOffPolicyAssignments/dto/TimeOffPolicyAssignmentStatus";
+import type { TimeOffPolicy, TimeOffPolicyAssignment } from "@/models/timeOff";
+import { partialMock } from "@/test/types";
+import { PolicyPeopleTab } from "./PolicyPeopleTab";
+
+let mockPeople: TimeOffPolicyAssignment[] = [];
+let mockRights: string[] = [];
+const mockMounts = { count: 0 };
+const mockEnd = jest.fn();
+const mockAdjust = jest.fn();
+
+jest.mock("@/components/auth/useAccess", () => ({
+  useCanAccess: (resource: string, action: string) => mockRights.includes(`${resource} ${action}`),
+}));
+jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn() }));
+jest.mock(
+  "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffPolicyAssignments",
+  () => ({ useTimeOffPolicyAssignments: () => ({ data: mockPeople, isLoading: false, error: null }) }),
+);
+jest.mock(
+  "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useEndTimeOffPolicyAssignment",
+  () => ({ useEndTimeOffPolicyAssignment: () => ({ mutateAsync: mockEnd }) }),
+);
+jest.mock(
+  "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useAdjustPolicyBalances",
+  () => ({ useAdjustPolicyBalances: () => ({ mutateAsync: mockAdjust, isPending: false }) }),
+);
+jest.mock("@/components/modules/settings/shared/UserChip/UserChip", () => ({
+  __esModule: true,
+  default: ({ name }: { name: string }) => <span>{name}</span>,
+}));
+jest.mock("@/components/audience/assignment/history/AssignmentHistory", () => ({
+  AssignmentHistoryList: () => null,
+  HistoryToggle: () => null,
+}));
+jest.mock("../GrantChoiceField", () => ({ AssignGrantField: () => null, AssignMoveField: () => null }));
+jest.mock("./PolicyAssignmentWarning", () => ({ PolicyAssignmentWarning: () => null }));
+jest.mock("@/components/audience/assignment/AssignPeopleModal", () => ({
+  AssignPeopleModal: ({ isOpen }: { isOpen: boolean }) => {
+    useEffect(() => { mockMounts.count += 1; }, []);
+    return isOpen ? <div>assign window</div> : null;
+  },
+}));
+
+const person = (name: string, over: Partial<TimeOffPolicyAssignment> = {}) =>
+  partialMock<TimeOffPolicyAssignment>({
+    id: `a-${name}`, userId: `u-${name}`, person: { id: `u-${name}`, name }, status: TimeOffPolicyAssignmentStatus.Active,
+    effectiveFrom: "2026-11-01", effectiveTo: null, balance: { left: 12, used: 4, waitsUntil: null }, ...over,
+  });
+const policy = partialMock<TimeOffPolicy>({ id: "p1", name: "Annual leave", color: "berry", unit: TimeOffPolicyUnit.Days, unlimitedQuota: false });
+const tab = <PolicyPeopleTab policy={policy} isArchived={false} />;
+const row = (name: string) => screen.getByText(name).closest<HTMLElement>("[role=row]")!;
+
+beforeEach(() => {
+  mockRights = ["PEOPLE.TIME_OFF_POLICIES EDIT", "PEOPLE.TIME_OFF MANAGE"];
+  mockPeople = [
+    person("Anna Bell"),
+    person("Ben Cole", { balance: { left: 0, used: 0, waitsUntil: "2027-03-02" } }),
+    person("Cara Dunn", { balance: null }),
+    person("Dan Ray", { status: TimeOffPolicyAssignmentStatus.Ended, effectiveTo: "2026-12-01" }),
+  ];
+  mockEnd.mockReset().mockResolvedValue(undefined);
+  mockAdjust.mockReset().mockResolvedValue({ adjusted: 2, skippedUserIds: [] });
+});
+
+describe("PolicyPeopleTab", () => {
+  it("says what each person has, until when somebody waits, and nothing where the reader may not see it", () => {
+    render(tab);
+    expect(row("Anna Bell")).toHaveTextContent("1 Nov 202612 days · 4 used");
+    expect(row("Ben Cole")).toHaveTextContent(/waits until 2 Mar/);
+    expect(row("Cara Dunn")).toHaveTextContent("—");
+    expect(screen.queryByText("Dan Ray")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Show 1 ended" }));
+    expect(row("Dan Ray")).toHaveTextContent("Ended");
+  });
+
+  it("finds by name", () => {
+    render(tab);
+    fireEvent.change(screen.getByRole("textbox", { name: "Find a person" }), { target: { value: "ben" } });
+    expect(screen.queryByText("Anna Bell")).toBeNull();
+    fireEvent.change(screen.getByRole("textbox", { name: "Find a person" }), { target: { value: "Zoe" } });
+    expect(screen.getByText("Nothing called “Zoe”")).toBeInTheDocument();
+  });
+
+  it("removes one person after asking, from a last day", async () => {
+    render(tab);
+    fireEvent.click(screen.getByRole("button", { name: "Remove Anna Bell from this policy" }));
+    const question = screen.getByRole("alertdialog");
+    expect(question).toHaveTextContent("Remove Anna Bell from Annual leave?");
+    fireEvent.click(within(question).getByRole("button", { name: "Remove" }));
+    await waitFor(() => expect(mockEnd).toHaveBeenCalledWith(expect.objectContaining({ assignmentId: "a-Anna Bell", policyId: "p1" })));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+  });
+
+  it("keeps asking about the ones a run could not remove", async () => {
+    mockEnd.mockResolvedValueOnce(undefined).mockRejectedValue(new Error("Not today."));
+    render(tab);
+    for (const name of ["Anna Bell", "Ben Cole"]) fireEvent.click(screen.getByRole("checkbox", { name: `Select ${name}` }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+    const question = screen.getByRole("alertdialog");
+    expect(question).toHaveTextContent("Remove 2 people from Annual leave?");
+    fireEvent.click(within(question).getByRole("button", { name: "Remove" }));
+    await waitFor(() => expect(question).toHaveTextContent("Remove Ben Cole from Annual leave?"));
+    fireEvent.click(within(question).getByRole("button", { name: "Remove" }));
+    await waitFor(() => expect(mockEnd).toHaveBeenCalledTimes(3));
+    expect(mockEnd).toHaveBeenLastCalledWith(expect.objectContaining({ assignmentId: "a-Ben Cole" }));
+  });
+
+  it("adjusts the ticked people's balances with a reason, showing what each comes to", async () => {
+    render(tab);
+    for (const name of ["Anna Bell", "Ben Cole"]) fireEvent.click(screen.getByRole("checkbox", { name: `Select ${name}` }));
+    fireEvent.click(screen.getByRole("button", { name: "Adjust balance" }));
+    const window = screen.getByRole("dialog");
+    fireEvent.click(within(window).getByRole("radio", { name: "−" }));
+    fireEvent.change(within(window).getByRole("textbox", { name: "Days" }), { target: { value: "2" } });
+    expect(within(window).getByText("Anna Bell").closest("tr")).toHaveTextContent("Anna Bell12 days10 days");
+    fireEvent.click(within(window).getByRole("button", { name: "Save" }));
+    expect(mockAdjust).not.toHaveBeenCalled();
+    fireEvent.change(within(window).getByRole("textbox", { name: "Reason" }), { target: { value: "Office closed" } });
+    fireEvent.click(within(window).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(mockAdjust).toHaveBeenCalledWith(expect.objectContaining({
+      policyId: "p1", userIds: ["u-Anna Bell", "u-Ben Cole"], adjustmentAmount: -2, reason: "Office closed",
+    })));
+  });
+
+  it("gives a reader nothing to tick, add or remove", () => {
+    mockRights = [];
+    render(tab);
+    expect(screen.getByText("Anna Bell")).toBeInTheDocument();
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Add people|^Remove/ })).toBeNull();
+  });
+
+  it("keeps the open window mounted when the first person turns the empty page into the list", () => {
+    mockPeople = [];
+    mockMounts.count = 0;
+    const { rerender } = render(tab);
+    expect(screen.getByText("No one has this policy yet")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Add people" }));
+    mockPeople = [person("Anna Bell")];
+    rerender(<PolicyPeopleTab policy={policy} isArchived={false} />);
+    expect(screen.getByText("assign window")).toBeInTheDocument();
+    expect(mockMounts.count).toBe(1);
+  });
+});

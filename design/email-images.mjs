@@ -4,7 +4,7 @@
 //
 //   node design/email-images.mjs
 //
-// Writes public/email/ from scratch; never edit a file there by hand. The backend's names for these files are in
+// Writes the folders of public/email/ from scratch; never edit a file there by hand. The backend's names for these files are in
 // hris-api `EmailImages` — a renamed file here is a broken image there. The presets are `AccentPreset`'s; a preset
 // added there needs a line here. A company's own HEX has its ring rows drawn by the web app when a mail app asks
 // (lib/theme/emailRings.ts, the same geometry and tints — change both together); its icons and paper are neutral.
@@ -293,7 +293,44 @@ const address = (accent) => {
     <rect x="${cx - 60}" y="${y + 122}" width="120" height="10" rx="5" fill="${DIVIDER}"/></svg>`;
 };
 
-rmSync(out, { recursive: true, force: true });
+/**
+ * The picture of an answer about time off: a calendar leaf standing free in the band with one sign on it — a check in
+ * the accent, a grey cross, or a place for a file. No words or numbers. On a light band the leaf has a hairline.
+ */
+const LEAF_W = 164;
+const LEAF_H = 136;
+const LEAF_PAD = 40;
+const LEAF_TOP = 20;
+const LEAF_FOOT = 24;
+const FILE_IMPORT =
+  '<path d="M20 15.0057V10.6606C20 9.84276 20 9.43383 19.8478 9.06613C19.6955 8.69843 19.4065 8.40927 18.8284 7.83096L14.0919 3.09236C13.593 2.59325 13.3436 2.3437 13.0345 2.19583C12.9702 2.16508 12.9044 2.13778 12.8372 2.11406C12.5141 2 12.1614 2 11.4558 2C8.21082 2 6.58831 2 5.48933 2.88646C5.26731 3.06554 5.06508 3.26787 4.88607 3.48998C4 4.58943 4 6.21265 4 9.45908V14.0052C4 17.7781 4 19.6645 5.17157 20.8366C6.11466 21.7801 7.52043 21.9641 10 22M13 2.50022V3.00043C13 5.83009 13 7.24492 13.8787 8.12398C14.7574 9.00304 16.1716 9.00304 19 9.00304H19.5"/><path d="M15 22C14.3932 21.4102 12 19.8403 12 19C12 18.1597 14.3932 16.5898 15 16M13 19H20"/>';
+const leaf = (accent, light, sign) => {
+  const w = LEAF_W + LEAF_PAD * 2;
+  const h = LEAF_TOP + LEAF_H + LEAF_FOOT;
+  const x = LEAF_PAD;
+  const y = LEAF_TOP;
+  const ring = (rx) => `<rect x="${x + rx}" y="${y - 8}" width="8" height="22" rx="4" fill="${mix(WHITE, accent, 0.3)}"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
+    <defs><filter id="leaf" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="14"/><feOffset dy="10"/><feComponentTransfer><feFuncA type="linear" slope="${light ? 0.1 : 0.28}"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <rect filter="url(#leaf)" x="${x}" y="${y}" width="${LEAF_W}" height="${LEAF_H}" rx="23" fill="${WHITE}"/>
+    <path d="M${x} ${y + 30}v-7a23 23 0 0 1 23 -23h${LEAF_W - 46}a23 23 0 0 1 23 23v7z" fill="${mix(WHITE, accent, 0.16)}"/>
+    ${light ? `<rect x="${x + 0.5}" y="${y + 0.5}" width="${LEAF_W - 1}" height="${LEAF_H - 1}" rx="22.5" fill="none" stroke="${GRAY_200}"/>` : ''}
+    ${ring(37)}${ring(119)}
+    <g transform="translate(${x + LEAF_W / 2} ${y + 30 + (LEAF_H - 30) / 2})">${sign(accent)}</g></svg>`;
+};
+const signIcon = (paths, size, color, width) =>
+  `<g transform="translate(${-size / 2} ${-size / 2}) scale(${size / 24})" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" fill="none">${paths}</g>`;
+const LEAVES = {
+  'leave-approved': (accent) =>
+    `<circle r="32" fill="${accent}"/>${signIcon(TICK, 32, contrast(accent, WHITE) >= 4.5 ? WHITE : GRAPHITE, 2.4)}`,
+  'leave-declined': () =>
+    `<circle r="32" fill="${MIST}"/>${signIcon('<path d="M19 19L5 5"/><path d="M19 5L5 19"/>', 30, SECONDARY, 2.4)}`,
+  'doctors-note': () =>
+    `<rect x="-31.25" y="-31.25" width="62.5" height="62.5" rx="17.25" fill="${PENDING_BG}" stroke="#B27300" stroke-width="1.5" stroke-dasharray="4.5 3"/>${signIcon(FILE_IMPORT, 30, PENDING_TEXT, 1.75)}`,
+};
+
+// Only what is drawn here: the folder also holds a wordmark the web app shows itself.
+for (const drawn of ['rings', 'icons', 'paper']) rmSync(join(out, drawn), { recursive: true, force: true });
 mkdirSync(join(out, 'rings'), { recursive: true });
 mkdirSync(join(out, 'icons'), { recursive: true });
 mkdirSync(join(out, 'paper'), { recursive: true });
@@ -350,5 +387,14 @@ for (const [key, accent] of Object.entries(PRESETS)) {
   await png(`paper/address-${key}.png`, address(accent), DAYS_W + DAYS_PAD * 2, DAYS_H + DAYS_PAD);
 }
 await png('paper/address-neutral.png', address(GRAPHITE), DAYS_W + DAYS_PAD * 2, DAYS_H + DAYS_PAD);
+
+// The answers about time off, in each preset and a neutral one for a company's own HEX, each for a light band too.
+for (const [name, sign] of Object.entries(LEAVES)) {
+  for (const [key, accent] of [...Object.entries(PRESETS), ['neutral', GRAPHITE]]) {
+    for (const light of [false, true]) {
+      await png(`paper/${name}-${key}${light ? '-light' : ''}.png`, leaf(accent, light, sign), LEAF_W + LEAF_PAD * 2, LEAF_TOP + LEAF_H + LEAF_FOOT);
+    }
+  }
+}
 
 console.log(`Wrote ${out}`);

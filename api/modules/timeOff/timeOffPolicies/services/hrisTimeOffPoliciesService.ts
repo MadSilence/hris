@@ -5,6 +5,9 @@ import type {
   TimeOffPolicyArchiveImpactDTO,
   TimeOffPolicyChangeImpactDTO,
   TimeOffPolicyEditImpactDTO,
+  TimeOffPolicyHistoryEntryDTO,
+  TimeOffPolicyLastChangeDTO,
+  TimeOffPolicyPart,
   TimeOffPolicyPlannedChangeDTO,
   UpdateTimeOffPolicyRequest,
 } from "@/api/modules/timeOff/timeOffPolicies/dto";
@@ -55,6 +58,18 @@ export class HrisTimeOffPoliciesService {
     return hrisApiTimeOffPoliciesClient.editImpact(id);
   }
 
+  public async history(id: string): Promise<TimeOffPolicyHistoryEntryDTO[]> {
+    return hrisApiTimeOffPoliciesClient.history(id);
+  }
+
+  public async lastChange(id: string): Promise<TimeOffPolicyLastChangeDTO> {
+    return hrisApiTimeOffPoliciesClient.lastChange(id);
+  }
+
+  public async setPartsSetUp(id: string, parts: TimeOffPolicyPart[]): Promise<void> {
+    return hrisApiTimeOffPoliciesClient.setPartsSetUp(id, parts);
+  }
+
   public async archiveImpact(id: string): Promise<TimeOffPolicyArchiveImpactDTO> {
     return hrisApiTimeOffPoliciesClient.archiveImpact(id);
   }
@@ -67,7 +82,7 @@ export class HrisTimeOffPoliciesService {
     return hrisApiTimeOffPoliciesClient.plannedChange(id);
   }
 
-  public async planChange(id: string, startsOn: string, change: SaveTimeOffPolicyRequest): Promise<TimeOffPolicyPlannedChangeDTO> {
+  public async planChange(id: string, startsOn: string | null, change: SaveTimeOffPolicyRequest): Promise<TimeOffPolicyPlannedChangeDTO> {
     return hrisApiTimeOffPoliciesClient.planChange(id, startsOn, change);
   }
 

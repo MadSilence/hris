@@ -8,6 +8,8 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/desact/tabs";
 import {
   useProfileEditGuard,
 } from "@/components/modules/organization/modules/profile/context/ProfileEditGuard";
+import { useMyTasks } from "@/components/modules/lifecycle/hooks/useLifecycleQueries";
+import { isDocumentRequest } from "@/components/modules/signing/components/RequestBox";
 import type { ResourceCode } from "@/models/access";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider";
 
@@ -73,6 +75,9 @@ export function ProfileTabsNav({ userId, capabilities, managerId }: Props) {
     (capabilities?.[resource] ?? []).includes("VIEW");
 
   const personOrManager = Boolean(viewer?.id) && (viewer?.id === userId || viewer?.id === managerId);
+  // The same list the Documents tab reads: a request there for the reader to answer.
+  const myTasks = useMyTasks(false);
+  const documentAsked = (myTasks.data ?? []).some((task) => isDocumentRequest(task) && task.subject.id === userId);
   const isSelf = Boolean(viewer?.id) && viewer?.id === userId;
   const visibleTabs = TABS.filter((tab) =>
     !tab.resource || canSeeTab(tab.resource) || (tab.personAndManager && personOrManager) || (tab.self && isSelf));
@@ -109,6 +114,9 @@ export function ProfileTabsNav({ userId, capabilities, managerId }: Props) {
                 onClick={(e) => guardLink(e, href)}
               >
                 {t(`profile.tabs.${tab.labelKey}`)}
+                {tab.id === "documents" && documentAsked && (
+                  <span role="img" aria-label={t("profile.tabs.documentAsked")} className="ml-1.5 size-1.5 rounded-pill bg-accent" />
+                )}
               </Link>
             </TabsTrigger>
           );

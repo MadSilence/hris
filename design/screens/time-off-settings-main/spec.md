@@ -1,8 +1,8 @@
 ---
-status: ready
+status: built
 screen: time-off-settings-main
 owner: Ulia
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Settings › Time off — the main page
@@ -99,8 +99,6 @@ None in `QUESTIONS.md`. What the product must get for this screen is in `../../T
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
-
-- **Where to see it:**
-- **Differs from the design:**
-- **Images of the real screen:**
+- **Where to see it:** Settings › Time off. Code: `components/modules/settings/modules/time/timeOff/timeOffPolicies/components/TimeOffMain/`.
+- **Differs from the design:** no countries and no law: policies are listed by category only, and the start window has *From scratch* and *Copy* — the country sets and noddo’s templates wait for the owners. A policy that is off is not drawn: it cannot be turned off yet. The header is TT-26h’s everywhere. Export stays as a small icon.
+- **Images of the real screen:** none yet.

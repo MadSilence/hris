@@ -258,6 +258,8 @@ export type Task = {
   envelopeId?: string | null;
   /** A document request (no process): who asked — the box says "Asked by …". */
   requestedBy?: Ref | null;
+  /** A doctor's note: the time off it is for. */
+  timeOff?: { requestId: string; policyName: string; policyColor: string | null; startDate: string; endDate: string } | null;
   /** Where it comes from. Sent on every task; optional only for the older fixtures. */
   source?: TaskSource;
   /** The reader may do it now — its assignee, or MANAGE over its person. */

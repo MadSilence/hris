@@ -1,3 +1,4 @@
+import type { TimeOffApprovalMode, TimeOffApprovalRuleDTO } from "@/api/modules/timeOff/timeOffPolicyApprovalSettings/dto";
 import type { TimeOffPolicyApprover } from "./TimeOffPolicyApprover";
 
 export interface TimeOffPolicyApprovalSettings {
@@ -6,7 +7,7 @@ export interface TimeOffPolicyApprovalSettings {
   configured: boolean;
   approvalRequired: boolean;
   /** How a set of approvers decides. */
-  approvalMode: "SEQUENTIAL" | "ALL" | "N_OF_M";
+  approvalMode: TimeOffApprovalMode;
   /** Only for N_OF_M. */
   requiredApprovalsCount: number | null;
   /**
@@ -16,4 +17,6 @@ export interface TimeOffPolicyApprovalSettings {
   fallbackRoleId: string | null;
   fallbackRoleName: string | null;
   approvers: TimeOffPolicyApprover[];
+  /** The oldest first. */
+  rules: TimeOffApprovalRuleDTO[];
 }

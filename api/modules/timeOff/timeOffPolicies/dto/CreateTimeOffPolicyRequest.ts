@@ -1,3 +1,4 @@
+import { TimeOffPolicyPeriod } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffPolicyPeriod";
 import type { TimeOffGrantChoice } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffGrantChoice";
 import { TimeOffPolicyStatus } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffPolicyStatus";
 import { TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffPolicyUnit";
@@ -25,10 +26,8 @@ export interface CreateTimeOffPolicyRequest {
   effectiveDate: string | null;
 
   countingMode: TimeOffPolicyCountingMode;
-  includePublicHolidays: boolean;
 
   entitlementGrantingMode: TimeOffPolicyEntitlementMode;
-  allowRequestsInAdvanceOfAccrual: boolean;
 
   yearlyQuota: number | null;
   unlimitedQuota: boolean;
@@ -52,4 +51,15 @@ export interface CreateTimeOffPolicyRequest {
   negativeBalanceCappedByQuota: boolean;
   /** What somebody who joins part-way through a period gets for it. */
   firstPeriodGrant?: TimeOffGrantChoice;
+
+  /** How often a full entitlement is given: `yearlyQuota` is what one of these gives. */
+  period: TimeOffPolicyPeriod;
+  /** Paid for this many days of a period, then unpaid; null while all of it is. */
+  paidFirstDays: number | null;
+  /** Without a yearly limit: how many days somebody takes before a heads-up is written. */
+  headsUpAfterDays: number | null;
+  /** Every so many years at the company gives so many more days, up to a most; null without it. */
+  longServiceEveryYears: number | null;
+  longServiceDays: number | null;
+  longServiceMaxDays: number | null;
 }

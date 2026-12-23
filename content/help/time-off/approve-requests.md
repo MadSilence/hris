@@ -5,10 +5,10 @@ summary: Find the time off requests waiting for you, approve or decline them, an
 audience: [manager, admin]
 routes: ["/inbox", "/dashboard"]
 keywords: [approve, decline, reject, approval, leave request, manager, waiting on you, cancellation]
-updated: 2026-12-11
+updated: 2026-12-23
 ---
 
-When someone's time off needs your answer, you are notified with **Time off approval requested**. Who approves is set on each leave policy: usually the person's manager, sometimes a named colleague, and sometimes several people.
+When someone's time off needs your answer, you are notified with **Time off approval requested**. Who approves is set on each leave policy: usually the person's manager, sometimes the manager's manager, the lead of their department or a named colleague, and sometimes several people. A policy can also have rules of its own for some people.
 
 ## Where requests waiting for you appear
 
@@ -18,7 +18,7 @@ When someone's time off needs your answer, you are notified with **Time off appr
 
 ## Decide
 
-Open the request to see the dates, how many days it costs, the person's note and how many days they will have left. Then:
+Open the request to see the dates, how many days it costs, the person's note, whether a doctor's note was asked for and has come, and how many days they will have left. Then:
 
 - **Approve**: the days are taken from the person's balance once the last approval needed is in.
 - **Decline**: add a **Comment** if you like. The person sees it.

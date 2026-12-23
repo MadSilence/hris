@@ -1,8 +1,8 @@
 ---
-status: ready
+status: built
 screen: time-off-emails
 owner: Ulia
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Time off emails — approved, not approved, doctor’s note
@@ -66,8 +66,6 @@ None in `QUESTIONS.md`. What the product must get for this screen is in `../../T
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
-
-- **Where to see it:**
-- **Differs from the design:**
-- **Images of the real screen:**
+- **Where to see it:** sent on approval, on decline and for the doctor’s note.
+- **Differs from the design:** None known.
+- **Images of the real screen:** none yet.

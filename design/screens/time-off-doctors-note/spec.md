@@ -1,8 +1,8 @@
 ---
-status: ready
+status: built
 screen: time-off-doctors-note
 owner: Ulia
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Doctor’s note — asked on day N through the usual document request
@@ -69,8 +69,6 @@ None in `QUESTIONS.md`. What the product must get for this screen is in `../../T
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
-
-- **Where to see it:**
-- **Differs from the design:**
-- **Images of the real screen:**
+- **Where to see it:** the Request time off window, the time off opened, the person’s Documents and Time off tabs, Home.
+- **Differs from the design:** the daily email’s second-day words are ours. Whoever may not open the person’s documents sees that the note has come, not the file.
+- **Images of the real screen:** none yet.

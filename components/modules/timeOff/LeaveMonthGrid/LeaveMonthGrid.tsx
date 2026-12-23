@@ -84,6 +84,8 @@ type MonthProps = {
    * run across them.
    */
   lockBooked?: boolean;
+  /** Days a busy time holds, with the hover's words: struck out and not picked, or only marked with a dot. */
+  held?: ReadonlyMap<string, { stops: boolean; tip: string }>;
   /** Public holidays as a pale accent circle rather than a day off. */
   markHolidays?: boolean;
   /** Without the card's border and padding — the month stands in a half of a window. */
@@ -144,6 +146,7 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
   isNonWorking,
   booked,
   lockBooked = false,
+  held,
   markHolidays = false,
   frameless = false,
   onStep,
@@ -221,7 +224,9 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
               // A public holiday is a day off, drawn as the weekend is.
               const off = isNonWorking(date) || holiday;
               // A blank neighbour's day still carries the band, so a range from the month before comes in from the edge.
-              const band = inRange(c.iso, range);
+              const hold = blank ? undefined : held?.get(c.iso);
+              const stopped = Boolean(hold?.stops);
+              const band = inRange(c.iso, range) && !stopped;
               const isStart = band && !blank && c.iso === range?.start;
               const isEnd = band && !blank && (c.iso === range?.end || isStart) && !(preview && c.iso === range?.end);
               const previewEnd = band && !blank && preview && c.iso === range?.end;
@@ -231,7 +236,7 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
               const half = isEnd ? endHalf(c.iso, range) : null;
               const taken = blank ? undefined : booked?.find((b) => inRange(c.iso, b));
               const locked = lockBooked && taken !== undefined && bookedWhole(c.iso, taken);
-              const Day = onDayClick && !blank && !locked ? "button" : "span";
+              const Day = onDayClick && !blank && !locked && !stopped ? "button" : "span";
               const leave = locked && taken ? LEAVE_CLASSES[toTagColor(taken.color)] : null;
               const marked = markHolidays && holiday && !isNonWorking(date);
               return (
@@ -269,7 +274,7 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
                       )}
                     />
                   ) : null}
-                  {blank ? null : withTip(locked ? taken?.tip : undefined, holidayName, (
+                  {blank ? null : withTip(locked ? taken?.tip : undefined, hold?.tip ?? holidayName, (
                     <Day
                       {...(Day === "button"
                         ? {
@@ -279,6 +284,7 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
                             tabIndex: c.iso === tabStop ? 0 : -1,
                             "aria-label": labelOfDay(c.iso, [
                               ...(holidayName ? [holidayName] : []),
+                              ...(hold ? [hold.tip] : []),
                               ...(taken ? [t("month.booked")] : []),
                             ]),
                             "aria-current": today ? ("date" as const) : undefined,
@@ -291,7 +297,13 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
                               onMouseEnter: onDayHover ? () => onDayHover(c.iso) : undefined,
                               "aria-label": labelOfDay(c.iso, [...(holidayName ? [holidayName] : []), t("month.booked")]),
                             }
+                          : stopped
+                            ? {
+                                onMouseEnter: onDayHover ? () => onDayHover(c.iso) : undefined,
+                                "aria-label": labelOfDay(c.iso, [hold!.tip]),
+                              }
                           : {})}
+                      data-held={hold ? (stopped ? "stopped" : "warned") : undefined}
                       data-day={c.iso}
                       data-booked-day={locked ? (taken?.pending ? "pending" : "approved") : undefined}
                       data-today={today || undefined}
@@ -308,6 +320,8 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
                             ? "bg-accent-subtle text-primary ring-[1.5px] ring-accent ring-inset"
                           : leave
                             ? cn("font-medium", taken?.pending ? leave.pending : leave.approved)
+                          : stopped
+                            ? "cursor-default font-normal text-tertiary line-through"
                           : today
                             ? "bg-accent-muted font-semibold text-accent-text"
                           : marked
@@ -330,6 +344,9 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
                         />
                       ) : null}
                       <span className="relative">{c.day}</span>
+                      {hold && !stopped ? (
+                        <span aria-hidden className="absolute bottom-1 size-1 rounded-pill bg-status-pending-icon" />
+                      ) : null}
                     </Day>
                   ))}
                 </div>

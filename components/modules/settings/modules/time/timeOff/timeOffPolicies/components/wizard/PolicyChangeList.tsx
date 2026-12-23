@@ -47,23 +47,22 @@ export const PolicyChangeList: FC<{
 
   if (isLoading) return <Skeleton className="mt-4 h-24 w-full" />;
   if (error || !data) {
-    return <ErrorState compact error={error} title={t("policyWizard.changes.loadError")} onRetry={() => void refetch()} />;
+    return <ErrorState compact error={error} title={t("policyWizard.changesList.loadError")} onRetry={() => void refetch()} />;
   }
 
   const recounted = data.requests.filter((r) => r.amountThen !== null);
   const finished = data.requests.filter((r) => r.wouldFinish);
-  const blocked = data.requests.filter((r) => r.blockedDays.length > 0);
   if (data.requests.length === 0 && data.peopleOnPolicy === 0 && data.shortPeriods === 0 && data.notShown === 0 && !data.conversion) {
-    return <p className="mt-4 text-hint text-tertiary">{t("policyWizard.changes.none")}</p>;
+    return <p className="mt-4 text-hint text-tertiary">{t("policyWizard.changesList.none")}</p>;
   }
 
   return (
-    <section className="mt-6 space-y-5" aria-label={t("policyWizard.changes.title")}>
-      <p className="text-body font-medium text-primary">{t("policyWizard.changes.title")}</p>
+    <section className="mt-6 space-y-5" aria-label={t("policyWizard.changesList.title")}>
+      <p className="text-body font-medium text-primary">{t("policyWizard.changesList.title")}</p>
 
       {data.conversion ? (
         <InlineAlert tone="pending">
-          {t("policyWizard.changes.conversion", {
+          {t("policyWizard.changesList.conversion", {
             unit: edited.policy.unit, people: data.conversion.people, requests: data.conversion.requests,
           })}
         </InlineAlert>
@@ -71,7 +70,7 @@ export const PolicyChangeList: FC<{
 
       {data.peopleOnPolicy > 0 ? (
         <GrantChoiceField
-          label={t("policyWizard.changes.quota", { count: data.peopleOnPolicy })}
+          label={t("policyWizard.changesList.quota", { count: data.peopleOnPolicy })}
           value={choices.quotaChange}
           onChange={(quotaChange) => onChange({ ...choices, quotaChange })}
         />
@@ -79,49 +78,40 @@ export const PolicyChangeList: FC<{
 
       {data.shortPeriods > 0 ? (
         <GrantChoiceField
-          label={t("policyWizard.changes.renewal", { count: data.shortPeriods })}
+          label={t("policyWizard.changesList.renewal", { count: data.shortPeriods })}
           value={choices.renewalChange}
           onChange={(renewalChange) => onChange({ ...choices, renewalChange })}
         />
       ) : null}
 
       <Pick
-        title={t("policyWizard.changes.recount", { count: recounted.length })}
-        hint={t("policyWizard.changes.recountHint")}
-        all={t("policyWizard.changes.recountAll")}
+        title={t("policyWizard.changesList.recount", { count: recounted.length })}
+        hint={t("policyWizard.changesList.recountHint")}
+        all={t("policyWizard.changesList.recountAll")}
         items={recounted}
         picked={choices.recountRequestIds}
         onPick={(recountRequestIds) => onChange({ ...choices, recountRequestIds })}
         detail={(r) => (
           <>
-            {t("policyWizard.changes.amount", { unit: edited.policy.unit, before: format(r.amountNow), after: format(r.amountThen ?? 0) })}
-            {r.underWay ? ` · ${t("policyWizard.changes.underWay")}` : ""}
+            {t("policyWizard.changesList.amount", { unit: edited.policy.unit, before: format(r.amountNow), after: format(r.amountThen ?? 0) })}
+            {r.underWay ? ` · ${t("policyWizard.changesList.underWay")}` : ""}
           </>
         )}
       />
 
       <Pick
-        title={t("policyWizard.changes.finish", { count: finished.length })}
-        hint={t("policyWizard.changes.finishHint")}
-        all={t("policyWizard.changes.finishAll")}
+        title={t("policyWizard.changesList.finish", { count: finished.length })}
+        hint={t("policyWizard.changesList.finishHint")}
+        all={t("policyWizard.changesList.finishAll")}
         items={finished}
         picked={choices.approveRequestIds}
         onPick={(approveRequestIds) => onChange({ ...choices, approveRequestIds })}
-        detail={(r) => t("policyWizard.changes.days", { unit: edited.policy.unit, count: r.amountNow, amount: format(r.amountNow) })}
+        detail={(r) => t("policyWizard.changesList.days", { unit: edited.policy.unit, count: r.amountNow, amount: format(r.amountNow) })}
       />
 
-      {blocked.length > 0 ? (
-        <InlineAlert tone="pending">
-          <p className="font-medium">{t("policyWizard.changes.blocked", { count: blocked.length })}</p>
-          <p className="mt-1 text-hint">{t("policyWizard.changes.blockedHint")}</p>
-          <ul className="mt-2 space-y-1">
-            {blocked.map((r) => <li key={r.requestId}><Who item={r} /></li>)}
-          </ul>
-        </InlineAlert>
-      ) : null}
 
       {data.notShown > 0 ? (
-        <p className="text-hint text-tertiary">{t("policyWizard.changes.notShown", { count: data.notShown })}</p>
+        <p className="text-hint text-tertiary">{t("policyWizard.changesList.notShown", { count: data.notShown })}</p>
       ) : null}
     </section>
   );
@@ -132,12 +122,12 @@ const Who: FC<{ item: TimeOffPolicyChangeImpactItem }> = ({ item }) => {
   const dates = useShortDates();
   return (
     <span className="min-w-0 text-body text-primary">
-      {item.personName || t("policyWizard.changes.somebody")}
+      {item.personName || t("policyWizard.changesList.somebody")}
       <span className="text-secondary">
         {" · "}
         {item.startDate === item.endDate
           ? dates.date(item.startDate)
-          : t("policyWizard.changes.dates", { from: dates.date(item.startDate), to: dates.date(item.endDate) })}
+          : t("policyWizard.changesList.dates", { from: dates.date(item.startDate), to: dates.date(item.endDate) })}
       </span>
     </span>
   );

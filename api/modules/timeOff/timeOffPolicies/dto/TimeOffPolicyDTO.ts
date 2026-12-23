@@ -1,3 +1,4 @@
+import { TimeOffPolicyPeriod } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffPolicyPeriod";
 import type { TimeOffGrantChoice } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffGrantChoice";
 import type { TimeOffRequestUnit } from "@/api/modules/timeOff/timeOffPolicyRequestRules/dto/TimeOffRequestUnit";
 import type { LeaveTypeCategory } from "@/api/modules/timeOff/leaveTypes/dto";
@@ -27,10 +28,8 @@ export interface TimeOffPolicyDTO {
   effectiveDate: string | null;
 
   countingMode: TimeOffPolicyCountingMode;
-  includePublicHolidays: boolean;
 
   entitlementGrantingMode: TimeOffPolicyEntitlementMode;
-  allowRequestsInAdvanceOfAccrual: boolean;
 
   yearlyQuota: number | null;
   unlimitedQuota: boolean;
@@ -53,6 +52,21 @@ export interface TimeOffPolicyDTO {
   maxNegativeBalance: number | null;
   negativeBalanceCappedByQuota: boolean;
   firstPeriodGrant?: TimeOffGrantChoice | null;
+
+  /** How often a full entitlement is given: `yearlyQuota` is what one of these gives. */
+  period: TimeOffPolicyPeriod;
+  /** Paid for this many days of a period, then unpaid; null while all of it is. */
+  paidFirstDays: number | null;
+  /** Without a yearly limit: how many days somebody takes before a heads-up is written. */
+  headsUpAfterDays: number | null;
+  /** Every so many years at the company gives so many more days, up to a most; null without it. */
+  longServiceEveryYears: number | null;
+  longServiceDays: number | null;
+  longServiceMaxDays: number | null;
+  /** The parts of a draft somebody has been through: where its setup goes on from. */
+  partsSetUp?: string[];
+  /** How many people have it now; only on the list, for somebody who sees the policies' settings. */
+  people?: number | null;
   /** Back from the archive and not activated yet: activating asks what its people get for the period running. */
   restored?: boolean | null;
 

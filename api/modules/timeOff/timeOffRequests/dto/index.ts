@@ -1,4 +1,5 @@
 export * from "./TimeOffRequestStatus";
+export * from "./TimeOffNoteDTO";
 export * from "./TimeOffRequestDTO";
 export * from "./TimeOffRequestPageDTO";
 export * from "./CreateTimeOffRequestRequest";

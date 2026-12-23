@@ -250,8 +250,9 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
 
       {assignOpen && (
         <AssignTimeOffPolicyModal
-          isOpen={assignOpen}
           userId={userId}
+          firstName={firstName}
+          pronouns={person?.pronouns}
           policies={policies ?? []}
           balances={balances ?? []}
           onCloseAction={() => setAssignOpen(false)}

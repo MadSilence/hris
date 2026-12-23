@@ -28,6 +28,14 @@ export class TimeOffPoliciesRoutes {
     return Response.json(data);
   }
 
+  public async history(_req: Request, id: string) {
+    return Response.json(await hrisTimeOffPoliciesService.history(id));
+  }
+
+  public async lastChange(_req: Request, id: string) {
+    return Response.json(await hrisTimeOffPoliciesService.lastChange(id));
+  }
+
   public async archiveImpact(_req: Request, id: string) {
     return Response.json(await hrisTimeOffPoliciesService.archiveImpact(id));
   }

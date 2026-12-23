@@ -19,8 +19,14 @@ export type TimeOffRequestDurationDTO = {
   noBalance?: boolean;
   /** When the first day precedes the policy's first day for this person, that day — the refusal names it. */
   appliesFrom?: string | null;
-  /** A request of this length asks for a certificate. */
-  certificateRequired?: boolean;
+  /** The day the person will be asked to upload a doctor's note, and the day of the leave it is needed from. */
+  noteAskedOn?: string | null;
+  noteFromDay?: number | null;
+  /** Leave of another type gives its days up to this one, and there is nothing to choose. */
+  alwaysTakesOver?: boolean;
+  /** Pay stops part-way: the first day without it and how many days are paid; null unless the reader may know. */
+  unpaidFrom?: string | null;
+  paidFirstDays?: number | null;
   /** Time off the person already has on the picked days; empty unless the call says what to do with it. */
   booked?: TimeOffBookedDaysDTO[];
   /** What would be filed once the booked days that stay are out, a request each. */

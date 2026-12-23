@@ -1,0 +1,100 @@
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { partialMock } from "@/test/types";
+import type { LeaveType, TimeOffPolicy } from "@/models/timeOff";
+import { LeaveTypeCategory, LeaveTypeIcon, LeaveTypeStatus } from "@/api/modules/timeOff/leaveTypes/dto";
+import {
+  TimeOffPolicyCountingMode,
+  TimeOffPolicyPeriod,
+  TimeOffPolicyRenewalType,
+  TimeOffPolicyStatus,
+  TimeOffPolicyUnit,
+} from "@/api/modules/timeOff/timeOffPolicies/dto";
+import { TimeOffMain } from "./TimeOffMain";
+
+let mockTypes: LeaveType[] | undefined;
+let mockPolicies: TimeOffPolicy[] | undefined;
+let mockActions: string[] = [];
+jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: (_: string, action: string) => mockActions.includes(action) }));
+jest.mock("@/components/modules/settings/modules/time/timeOff/leaveTypes/hooks/useLeaveTypes", () => ({
+  useLeaveTypes: () => ({ data: mockTypes, error: null }),
+}));
+jest.mock("../../hooks/useTimeOffPolicies", () => ({ useTimeOffPolicies: () => ({ data: mockPolicies, error: null }) }));
+jest.mock("@/components/modules/settings/modules/time/timeOff/leaveTypes/components/CategoriesDialog", () => ({
+  CategoriesDialog: () => <p>categories window</p>,
+}));
+jest.mock("./AddPolicy", () => ({ AddPolicy: ({ category }: { category: LeaveType }) => <p>{`new in ${category.name}`}</p> }));
+
+const type = (id: string, position: number, extra: Partial<LeaveType> = {}) =>
+  partialMock<LeaveType>({
+    id, name: id, position, icon: LeaveTypeIcon.Beach, status: LeaveTypeStatus.Active, category: LeaveTypeCategory.Other, ...extra,
+  });
+const policy = (id: string, leaveTypeId: string, extra: Partial<TimeOffPolicy> = {}) =>
+  partialMock<TimeOffPolicy>({
+    id, name: id, leaveTypeId, color: "rose", status: TimeOffPolicyStatus.Active, unit: TimeOffPolicyUnit.Days,
+    countingMode: TimeOffPolicyCountingMode.WorkingDays, period: TimeOffPolicyPeriod.Year, yearlyQuota: 20, unlimitedQuota: false,
+    renewalType: TimeOffPolicyRenewalType.YearlyFixedDate, renewalFixedDay: 1, renewalFixedMonth: 9, people: 34, ...extra,
+  });
+
+describe("TimeOffMain", () => {
+  beforeEach(() => {
+    mockActions = ["VIEW", "EDIT", "MANAGE"];
+    mockTypes = [type("Sick", 1), type("Vacation", 0), type("Old", 2, { status: LeaveTypeStatus.Archived })];
+    mockPolicies = [
+      policy("Annual leave", "Vacation"),
+      policy("Study leave", "Vacation", { status: TimeOffPolicyStatus.Draft, people: 0, renewalType: TimeOffPolicyRenewalType.Anniversary }),
+      policy("Summer days", "Vacation", { status: TimeOffPolicyStatus.Archived, archivedAt: "2025-08-31T10:00:00Z", people: 0 }),
+      policy("Sick leave", "Sick", { unlimitedQuota: true, yearlyQuota: null }),
+    ];
+  });
+
+  it("opens on the first category in the order set for them, archived ones left out", () => {
+    render(<TimeOffMain />);
+    const tabs = within(screen.getByRole("navigation", { name: "Categories" })).getAllByRole("link");
+    expect(tabs.map((one) => one.textContent)).toEqual(["Vacation2", "Sick1"]);
+    expect(tabs[0]).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Annual leave" })).toHaveAttribute(
+      "href", "/settings/time/leave-type/Vacation/policies/Annual leave",
+    );
+  });
+
+  it("says each policy's amount, people and renewal", () => {
+    render(<TimeOffMain />);
+    const [annual, study] = within(screen.getByRole("list", { name: "Policies" })).getAllByRole("listitem");
+    expect(annual).toHaveTextContent("20working days a year34people1 Seprenews");
+    expect(study).toHaveTextContent("Draft20working days a year—nobody yetStart datetheir year starts");
+  });
+
+  it("shows a policy without a limit as taken when needed", () => {
+    render(<TimeOffMain category="Sick" />);
+    expect(screen.getByRole("listitem")).toHaveTextContent("No limittaken when needed");
+  });
+
+  it("switches to the archived policies of the category and back", () => {
+    render(<TimeOffMain />);
+    fireEvent.click(screen.getByRole("button", { name: "Archived 1" }));
+    expect(screen.getByRole("listitem")).toHaveTextContent("Summer days");
+    fireEvent.click(screen.getByRole("button", { pressed: true }));
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  });
+
+  it("adds a policy in the category on show", () => {
+    render(<TimeOffMain category="Sick" />);
+    fireEvent.click(screen.getByRole("button", { name: "Add policy" }));
+    expect(screen.getByText("new in Sick")).toBeInTheDocument();
+  });
+
+  it("leaves a view-only reader the list and nothing that writes", () => {
+    mockActions = ["VIEW"];
+    mockPolicies = [];
+    render(<TimeOffMain />);
+    expect(screen.getByText("No policies in Vacation yet")).toBeInTheDocument();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("puts the categories that do not fit under More", () => {
+    mockTypes = Array.from({ length: 8 }, (_, i) => type(`C${i}`, i));
+    render(<TimeOffMain />);
+    expect(within(screen.getByRole("navigation", { name: "Categories" })).getAllByRole("link")).toHaveLength(5);
+    expect(screen.getByRole("button", { name: "More 3" })).toBeInTheDocument();
+  });
+});

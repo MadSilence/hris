@@ -313,6 +313,7 @@
     "needWho": "Pick who should upload it.",
     "box": {
       "askedBy": "Asked by {name}",
+      "forTimeOff": "For your {policy} · {dates}",
       "due": "Due {date}",
       "upload": "Upload"
     },

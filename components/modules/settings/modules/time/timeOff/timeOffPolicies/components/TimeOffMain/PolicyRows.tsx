@@ -1,0 +1,106 @@
+"use client";
+
+import type { FC, ReactNode } from "react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import type { TimeOffPolicy } from "@/models/timeOff";
+import { TimeOffPolicyRenewalType, TimeOffPolicyStatus } from "@/api/modules/timeOff/timeOffPolicies/dto";
+import { Icon } from "@/components/desact/icon";
+import { unitOf } from "@/components/modules/timeOff/lib/leaveWords";
+import { SettingsSheet } from "@/components/modules/settings/shared/SettingsSheet";
+import { PolicyMarker } from "@/components/ui/PolicyMarker";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { partsToISO, useDateFormatter, useShortDates } from "@/lib/date";
+import { useDayAmount } from "@/models/timeOff/formatDayAmount";
+import { cn } from "@/lib/cn";
+
+const ROW = "grid min-w-[760px] grid-cols-[minmax(0,1fr)_150px_80px_110px_24px] items-center gap-5 border-t border-divider px-[30px] py-[18px] first:border-t-0";
+
+const Figure: FC<{ value: ReactNode; label: ReactNode }> = ({ value, label }) => (
+  <span className="flex min-w-0 flex-col">
+    <span className="truncate text-card-title font-semibold text-primary">{value}</span>
+    <span className="truncate text-hint text-tertiary">{label}</span>
+  </span>
+);
+
+/** The policies of one category; the whole row opens the policy. */
+export const PolicyRows: FC<{ policies: TimeOffPolicy[] }> = ({ policies }) => {
+  const t = useTranslations("timeOff.main");
+  const { format } = useDayAmount();
+  const shortDates = useShortDates();
+  const formatDate = useDateFormatter();
+
+  const renews = (policy: TimeOffPolicy) => {
+    if (policy.status === TimeOffPolicyStatus.Archived) {
+      return <Figure value={t("ended")} label={policy.archivedAt ? formatDate(policy.archivedAt, { style: "medium" }) : ""} />;
+    }
+    if (policy.unlimitedQuota) return <span />;
+    if (policy.renewalType === TimeOffPolicyRenewalType.Anniversary) {
+      return <Figure value={t("startDate")} label={t("yearStarts")} />;
+    }
+    if (policy.renewalType === TimeOffPolicyRenewalType.Manual) return <Figure value={t("byHand")} label={t("renewed")} />;
+    // A leap year, so that 29 February is a date.
+    const day = partsToISO(2024, (policy.renewalFixedMonth ?? 1) - 1, policy.renewalFixedDay ?? 1);
+    return <Figure value={shortDates.date(day, { hideYear: true })} label={t("renews")} />;
+  };
+
+  return (
+    <SettingsSheet className="max-w-[1000px] overflow-x-auto overflow-y-hidden">
+      <ul aria-label={t("list")}>
+        {policies.map((policy) => (
+          <li key={policy.id} className={cn(ROW, "relative hover:bg-accent-subtle")}>
+            <span className="flex min-w-0 items-center gap-3">
+              <PolicyMarker color={policy.color} />
+              <Link
+                href={`/settings/time/leave-type/${policy.leaveTypeId}/policies/${policy.id}`}
+                title={policy.name}
+                className="truncate text-record font-semibold text-primary no-underline outline-none after:absolute after:inset-0 focus-visible:after:shadow-focus"
+              >
+                {policy.name}
+              </Link>
+              {policy.status === TimeOffPolicyStatus.Draft ? <StatusBadge status="draft" /> : null}
+            </span>
+            {policy.unlimitedQuota ? (
+              <Figure value={t("noLimit")} label={t("whenNeeded")} />
+            ) : (
+              <Figure
+                value={format(policy.yearlyQuota ?? 0)}
+                label={t("amountUnit", { unit: unitOf(policy), count: policy.yearlyQuota ?? 0, period: policy.period })}
+              />
+            )}
+            <Figure
+              value={policy.people ? policy.people : "—"}
+              label={policy.people || policy.status === TimeOffPolicyStatus.Archived
+                ? t("people", { count: policy.people ?? 0 }) : t("nobody")}
+            />
+            {renews(policy)}
+            <Icon icon={ArrowRight01Icon} size="sm" className="justify-self-end text-tertiary" />
+          </li>
+        ))}
+      </ul>
+    </SettingsSheet>
+  );
+};
+
+export const PolicyRowsSkeleton: FC = () => {
+  const t = useTranslations("common");
+  return (
+    <SettingsSheet role="status" aria-label={t("states.loadingShort")} className="max-w-[1000px] overflow-hidden">
+      {[0, 1, 2].map((row) => (
+        <div key={row} className={ROW}>
+          <span className="flex items-center gap-3">
+            <span className="shimmer size-4 rounded-pill bg-mist" />
+            <span className="shimmer h-5 w-40 rounded-control bg-mist" />
+          </span>
+          {["w-24", "w-12", "w-16"].map((width) => (
+            <span key={width} className="flex h-10 flex-col justify-center gap-1.5">
+              <span className="shimmer h-5 w-10 rounded-control bg-mist" />
+              <span className={cn("shimmer h-3 rounded-control bg-mist", width)} />
+            </span>
+          ))}
+        </div>
+      ))}
+    </SettingsSheet>
+  );
+};

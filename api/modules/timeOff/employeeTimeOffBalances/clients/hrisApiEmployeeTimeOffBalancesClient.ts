@@ -4,6 +4,8 @@ import type {
   EmployeeTimeOffBalanceTransactionDTO,
   CreateEmployeeTimeOffBalanceRequest,
   AdjustEmployeeTimeOffBalanceRequest,
+  AdjustPolicyBalancesRequest,
+  AdjustPolicyBalancesResponse,
 } from "@/api/modules/timeOff/employeeTimeOffBalances/dto";
 import { employeeTimeOffBalanceMapper } from "@/api/modules/timeOff/employeeTimeOffBalances/mappers";
 import { CreateResponse, UpdateResponse } from "@/api/models/misc";
@@ -46,6 +48,13 @@ export class HrisApiEmployeeTimeOffBalancesClient {
   ): Promise<UpdateResponse> {
     return hrisApiClient.post<UpdateResponse>(
       `${this.BALANCES_PATH}/${id}/adjust`,
+      body as unknown as Record<string, unknown>
+    );
+  }
+
+  public async adjustForPolicy(policyId: string, body: AdjustPolicyBalancesRequest): Promise<AdjustPolicyBalancesResponse> {
+    return hrisApiClient.post<AdjustPolicyBalancesResponse>(
+      `/time-off/policies/${policyId}/balances/adjust`,
       body as unknown as Record<string, unknown>
     );
   }

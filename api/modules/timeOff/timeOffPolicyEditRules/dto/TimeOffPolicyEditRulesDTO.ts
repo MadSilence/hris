@@ -5,5 +5,6 @@ export interface TimeOffPolicyEditRulesDTO {
   allowEditApprovedRequests: boolean;
   allowEditDuringActiveLeave: boolean;
   editRequiresReapproval: boolean;
+  cancelRequiresApproval: boolean;
   managerCanEditTeamRequests: boolean;
 }

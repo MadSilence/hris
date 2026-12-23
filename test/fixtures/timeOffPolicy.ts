@@ -5,6 +5,7 @@ import {
   TimeOffPolicyCountingMode,
   TimeOffPolicyDTO,
   TimeOffPolicyEntitlementMode,
+  TimeOffPolicyPeriod,
   TimeOffPolicyRenewalType,
   TimeOffPolicyStatus,
   TimeOffPolicyUnit,
@@ -34,10 +35,8 @@ export const timeOffPolicyCreateRequest = (
   effectiveDate: null,
 
   countingMode: TimeOffPolicyCountingMode.WorkingDays,
-  includePublicHolidays: false,
 
   entitlementGrantingMode: TimeOffPolicyEntitlementMode.Upfront,
-  allowRequestsInAdvanceOfAccrual: false,
 
   yearlyQuota: 20,
   unlimitedQuota: false,
@@ -45,6 +44,13 @@ export const timeOffPolicyCreateRequest = (
   renewalType: TimeOffPolicyRenewalType.YearlyFixedDate,
   renewalFixedDay: 1,
   renewalFixedMonth: 1,
+
+  period: TimeOffPolicyPeriod.Year,
+  paidFirstDays: null,
+  headsUpAfterDays: null,
+  longServiceEveryYears: null,
+  longServiceDays: null,
+  longServiceMaxDays: null,
 
   carryoverType: TimeOffPolicyCarryoverType.None,
   carryoverLimit: null,

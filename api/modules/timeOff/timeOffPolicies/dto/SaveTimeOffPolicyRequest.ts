@@ -4,7 +4,6 @@ import type { UpdateTimeOffPolicyRequestRulesRequest } from "@/api/modules/timeO
 import type { UpdateTimeOffPolicyEditRulesRequest } from "@/api/modules/timeOff/timeOffPolicyEditRules/dto";
 import type { UpdateTimeOffPolicyEligibilityRequest } from "@/api/modules/timeOff/timeOffPolicyEligibility/dto";
 import type { UpdateTimeOffPolicyAccrualRequest } from "@/api/modules/timeOff/timeOffPolicyAccrual/dto";
-import type { UpdateTimeOffPolicyRestrictionsRequest } from "@/api/modules/timeOff/timeOffPolicyRestrictions/dto";
 import type { UpdateTimeOffPolicyTenureRulesRequest } from "@/api/modules/timeOff/timeOffPolicyTenureRules/dto";
 import type { UpdateTimeOffPolicyApprovalSettingsRequest } from "@/api/modules/timeOff/timeOffPolicyApprovalSettings/dto";
 
@@ -15,8 +14,6 @@ export interface SaveTimeOffPolicyRequest {
   editRules?: UpdateTimeOffPolicyEditRulesRequest;
   eligibility?: UpdateTimeOffPolicyEligibilityRequest;
   accrual?: UpdateTimeOffPolicyAccrualRequest;
-  /** Blackouts and coverage caps together. */
-  restrictions?: UpdateTimeOffPolicyRestrictionsRequest;
   tenureRules?: UpdateTimeOffPolicyTenureRulesRequest;
   approval?: UpdateTimeOffPolicyApprovalSettingsRequest;
   /** The policy's version the editor was opened with; a stale one is refused with E00409. */

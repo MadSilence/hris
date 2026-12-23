@@ -38,6 +38,18 @@ export class HrisLeaveTypesService {
   public async archive(id: string): Promise<UpdateResponse> {
     return hrisApiLeaveTypesClient.archive(id);
   }
+
+  public async moveAndArchive(id: string, targetId: string): Promise<UpdateResponse> {
+    return hrisApiLeaveTypesClient.moveAndArchive(id, targetId);
+  }
+
+  public async reorder(ids: string[]): Promise<void> {
+    await hrisApiLeaveTypesClient.reorder(ids);
+  }
+
+  public async delete(id: string): Promise<void> {
+    await hrisApiLeaveTypesClient.delete(id);
+  }
 }
 
 export const hrisLeaveTypesService = new HrisLeaveTypesService();

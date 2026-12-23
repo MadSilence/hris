@@ -32,7 +32,7 @@ type SelfRunning = {
 
 type Props = {
   isOpen: boolean;
-  title: string;
+  title: React.ReactNode;
   /** The question, in sentences: anything with a field in it goes to `children`. */
   description: React.ReactNode;
   /** The verb on the button: "Archive", "Delete", "Unassign", "Remove", "Duplicate". */

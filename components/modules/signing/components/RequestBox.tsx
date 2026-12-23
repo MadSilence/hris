@@ -22,6 +22,7 @@ import type { Task } from "@/models/lifecycle";
 import { uploadForRequestAction } from "../actions";
 import { FileTypeTile } from "./DocumentPieces";
 import { OptionalMark } from "@/components/ui/RequiredLabel";
+import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { MiddleTruncate } from "@/components/ui/MiddleTruncate";
 
 /** A request for a document: an open DOCUMENT task outside any process. */
@@ -68,9 +69,18 @@ export function RequestBoxes({
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <p className="text-card-title text-primary">{t("section.upload", { what: task.title })}</p>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-hint text-secondary">
+              {task.timeOff && (
+                <span className="inline-flex items-center gap-1.5">
+                  <PolicyMarker color={task.timeOff.policyColor} size="sm" />
+                  {t("requests.box.forTimeOff", {
+                    policy: task.timeOff.policyName,
+                    dates: shortDates.range(task.timeOff.startDate, task.timeOff.endDate, { hideYear: true }),
+                  })}
+                </span>
+              )}
               {task.requestedBy?.name && (
                 <span className="inline-flex items-center gap-1.5">
-                  <PersonAvatar name={task.requestedBy.name} size={20} className="size-4" />
+                  <PersonAvatar name={task.requestedBy.name} avatarUrl={task.requestedBy.avatarUrl} size={20} className="size-4" />
                   <PersonName id={task.requestedBy.id}>{t("requests.box.askedBy", { name: task.requestedBy.name })}</PersonName>
                 </span>
               )}

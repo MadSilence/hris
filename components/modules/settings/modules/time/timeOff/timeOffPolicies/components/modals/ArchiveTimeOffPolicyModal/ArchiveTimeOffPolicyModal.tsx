@@ -1,6 +1,7 @@
 "use client";
 
 import { FC } from "react";
+import { PolicyInTitle } from "../../PolicyInTitle";
 import { useTranslations } from "next-intl";
 import { Skeleton } from "@/components/desact/skeleton";
 import { ErrorState } from "@/components/feedback/ErrorState";
@@ -12,7 +13,7 @@ import { useTimeOffPolicyArchiveImpact } from "@/components/modules/settings/mod
 
 type Props = {
   /** The policy to archive; null keeps the dialog closed. */
-  policy: { id: string; name: string } | null;
+  policy: { id: string; name: string; color: string } | null;
   isLoading: boolean;
   errorMessage?: string | null;
   onConfirmAction: () => void | Promise<unknown>;
@@ -27,7 +28,10 @@ export const ArchiveTimeOffPolicyModal: FC<Props> = ({ policy, isLoading, errorM
   return (
     <ConfirmActionModal
       isOpen={policy !== null}
-      title={t("policies.archive.title", { name: policy?.name ?? "" })}
+      title={t.rich("policies.archive.title", {
+        name: policy?.name ?? "",
+        policy: (chunks) => <PolicyInTitle color={policy?.color ?? ""}>{chunks}</PolicyInTitle>,
+      })}
       description={t("policies.archive.description")}
       confirmLabel={tCommon("actions.archive")}
       isLoading={isLoading}
@@ -69,7 +73,7 @@ const Touched: FC<{ impact: ReturnType<typeof useTimeOffPolicyArchiveImpact> }> 
         <ul className="mt-2 max-h-60 divide-y divide-divider overflow-y-auto rounded-card border border-divider">
           {data.people.map((p) => (
             <li key={p.userId} className="px-4 py-2">
-              <p className="text-body text-primary">{p.personName || t("policyWizard.changes.somebody")}</p>
+              <p className="text-body text-primary">{p.personName || t("policyWizard.changesList.somebody")}</p>
               <p className="text-hint text-secondary">
                 {lost(p).join(" · ") || t("policies.archive.nothingLost")}
               </p>

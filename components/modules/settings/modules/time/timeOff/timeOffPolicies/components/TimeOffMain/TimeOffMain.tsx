@@ -1,0 +1,167 @@
+"use client";
+
+import { useMemo, useState, type FC } from "react";
+import { useTranslations } from "next-intl";
+import { Archive02Icon, Download01Icon, Settings01Icon } from "@hugeicons/core-free-icons";
+import { AccessDenied } from "@/components/auth/AccessDenied";
+import { useCanAccess } from "@/components/auth/useAccess";
+import { ForbiddenError } from "@/components/clients/exceptions";
+import { Button } from "@/components/desact/button";
+import { Icon } from "@/components/desact/icon";
+import { EmptyState } from "@/components/feedback/EmptyState";
+import { ErrorState } from "@/components/feedback/ErrorState";
+import { ArchivedToggle } from "@/components/ui/ArchivedToggle";
+import { SettingsPage, SettingsSheet } from "@/components/modules/settings/shared/SettingsSheet";
+import { ExportDataModal } from "@/components/modules/settings/shared/ExportDataModal";
+import { triggerExportDownload } from "@/components/modules/settings/shared/ExportDataModal/triggerExportDownload";
+import { LeaveTypeCategory, LeaveTypeStatus } from "@/api/modules/timeOff/leaveTypes/dto";
+import { TimeOffPolicyStatus } from "@/api/modules/timeOff/timeOffPolicies/dto";
+import { CategoriesDialog } from "@/components/modules/settings/modules/time/timeOff/leaveTypes/components/CategoriesDialog";
+import { useLeaveTypes } from "@/components/modules/settings/modules/time/timeOff/leaveTypes/hooks/useLeaveTypes";
+import { TimeOffSwitch } from "@/components/modules/settings/modules/time/timeOff/timeOffBusyTimes/components/TimeOffSwitch";
+import { useTimeOffPolicies } from "../../hooks/useTimeOffPolicies";
+import { AddPolicy } from "./AddPolicy";
+import { CategoryTabs } from "./CategoryTabs";
+import { PolicyRows, PolicyRowsSkeleton } from "./PolicyRows";
+
+/** Settings › Time off: the policies by category. `category` comes from the address. */
+export const TimeOffMain: FC<{ category?: string }> = ({ category }) => {
+  const t = useTranslations("timeOff.main");
+  const types = useLeaveTypes();
+  const policies = useTimeOffPolicies();
+  const canManage = useCanAccess("PEOPLE.TIME_OFF_POLICIES", "MANAGE");
+  const canExport = useCanAccess("PEOPLE.TIME_OFF_POLICIES", "EDIT");
+  const [archivedOf, setArchivedOf] = useState<string | null>(null);
+  const [managing, setManaging] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+
+  const active = useMemo(
+    () => (types.data ?? []).filter((one) => one.status !== LeaveTypeStatus.Archived).sort((a, b) => a.position - b.position),
+    [types.data],
+  );
+  const current = active.find((one) => one.id === category) ?? active[0];
+  const error = types.data ? policies.data ? null : policies.error : types.error;
+
+  if (error instanceof ForbiddenError) return <AccessDenied />;
+  if (error) {
+    return (
+      <SettingsPage title={t("title")}>
+        <ErrorState
+          error={error}
+          title={t("errorTitle")}
+          message={t("errorText")}
+          onRetry={() => { void types.refetch(); void policies.refetch(); }}
+        />
+      </SettingsPage>
+    );
+  }
+
+  const loading = !types.data || !policies.data;
+  const mine = (policies.data ?? []).filter((one) => one.leaveTypeId === current?.id);
+  const archived = mine.filter((one) => one.status === TimeOffPolicyStatus.Archived);
+  const showingArchived = archivedOf !== null && archivedOf === current?.id && archived.length > 0;
+  const shown = showingArchived ? archived : mine.filter((one) => one.status !== TimeOffPolicyStatus.Archived);
+  const countOf = (id: string) =>
+    (policies.data ?? []).filter((one) => one.leaveTypeId === id && one.status !== TimeOffPolicyStatus.Archived).length;
+  const unpaid = current?.category === LeaveTypeCategory.Unpaid;
+
+  return (
+    <SettingsPage
+      title={t("title")}
+      tabs={<TimeOffSwitch current="policies" />}
+      action={
+        <>
+          {canExport && !loading ? (
+            <Button type="button" variant="secondary" size="icon" aria-label={t("export")} onClick={() => setExporting(true)}>
+              <Icon icon={Download01Icon} size="sm" />
+            </Button>
+          ) : null}
+          {canManage ? (
+            <>
+              <Button type="button" variant="secondary" disabled={loading} onClick={() => setManaging(true)}>
+                <Icon icon={Settings01Icon} size="sm" />
+                {t("categories")}
+              </Button>
+              <Button type="button" glyph="add" disabled={!current || loading} onClick={() => setAdding(true)}>
+                {t("add")}
+              </Button>
+            </>
+          ) : null}
+        </>
+      }
+    >
+      <div className="mx-auto mb-5 flex min-h-9 w-full max-w-[1000px] flex-wrap items-center justify-center gap-3">
+        {loading ? (
+          <div className="flex gap-2">
+            {[0, 1, 2, 3].map((tab) => <span key={tab} className="shimmer h-9 w-28 rounded-pill bg-mist" />)}
+          </div>
+        ) : current ? (
+          <CategoryTabs types={active} current={current.id} countOf={countOf} />
+        ) : null}
+        {showingArchived ? (
+          <span className="ml-auto">
+            <ArchivedToggle count={archived.length} showingArchived onChange={() => setArchivedOf(null)} />
+          </span>
+        ) : null}
+      </div>
+      {loading ? (
+        <PolicyRowsSkeleton />
+      ) : shown.length > 0 ? (
+        <PolicyRows policies={shown} />
+      ) : (
+        <SettingsSheet className="max-w-[1000px]">
+          <EmptyState
+            compact
+            scene="time-off"
+            className="py-16"
+            title={unpaid ? t("emptyUnpaidTitle") : t("emptyTitle", { name: current?.name ?? "" })}
+            description={t(unpaid ? "emptyUnpaidText" : "emptyText")}
+            onCreate={canManage && current ? () => setAdding(true) : undefined}
+            createLabel={t("add")}
+          />
+        </SettingsSheet>
+      )}
+      {!loading && !showingArchived && archived.length > 0 && current ? (
+        <button
+          type="button"
+          onClick={() => setArchivedOf(current.id)}
+          className="mx-auto mt-4 inline-flex h-7 items-center gap-1.5 rounded-control px-2 text-label text-secondary outline-none hover:text-primary focus-visible:shadow-focus"
+        >
+          <Icon icon={Archive02Icon} size="sm" />
+          {t("archived", { count: archived.length })}
+        </button>
+      ) : null}
+
+      {managing && types.data ? (
+        <CategoriesDialog types={types.data} policies={policies.data ?? []} onClose={() => setManaging(false)} />
+      ) : null}
+      {adding && current ? (
+        <AddPolicy
+          category={current}
+          categories={(types.data ?? []).filter((one) => one.status !== LeaveTypeStatus.Archived)}
+          policies={(policies.data ?? []).filter((one) => one.status !== TimeOffPolicyStatus.Archived)}
+          onClose={() => setAdding(false)}
+        />
+      ) : null}
+      <ExportDataModal
+        isOpen={exporting}
+        title={t("exportTitle")}
+        description={t("exportText")}
+        includedText={t("exportIncluded")}
+        errorMessage={exportError}
+        onCancelAction={() => { setExporting(false); setExportError(null); }}
+        onConfirmAction={async ({ format }) => {
+          setExportError(null);
+          try {
+            await triggerExportDownload("/api/time-off/policies/export", format);
+            setExporting(false);
+          } catch (failure) {
+            setExportError(failure instanceof Error ? failure.message : t("exportFailed"));
+          }
+        }}
+      />
+    </SettingsPage>
+  );
+};

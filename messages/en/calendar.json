@@ -110,26 +110,24 @@
     "failed": "Failed to adjust the balance."
   },
   "balances": {
-    "fallbackName": "Time off",
-    "unlimited": "Unlimited"
+    "fallbackName": "Time off"
   },
   "assign": {
-    "quotaPerYear": "{amount} {unit} / year",
-    "quotaPerYearFullWeek": "{amount} {unit} / year for a full working week",
-    "pickPolicy": "Pick a policy to assign.",
-    "failed": "Failed to assign the policy.",
-    "title": "Assign a time-off policy",
-    "description": "The opening balance is granted right away.",
-    "noPolicies": "No time-off policies exist yet.",
-    "allAssigned": "This person is already on every active policy.",
-    "policy": "Policy",
-    "selectPolicy": "Select a policy",
+    "title": "{own, select, yes {Assign yourself a policy} other {Assign a policy to {name}}}",
+    "policies": "Policies",
+    "find": "Find a policy",
+    "line": "{limit, select, none {No limit} other {{amount} {what}}}{paid, select, no { · unpaid} other {}}",
+    "already": "Already has it",
+    "pickPolicy": "Pick a policy",
+    "from": "{who, select, you {You get it from} she {She gets it from} he {He gets it from} other {They get it from}}",
     "noHireDate": "This policy renews on the hire anniversary and this person has no hire date, so the balance would never renew. Set a hire date first — the assignment will be refused until then.",
     "noApprover": "This policy's approval chain has nobody to sign for this person — it asks for a manager, and none is set. The assignment will work; their requests will be refused until somebody can approve them.",
-    "effectiveFrom": "Effective from",
-    "yearlyEntitlement": "Yearly entitlement",
-    "assigning": "Assigning…",
-    "submit": "Assign policy"
+    "failed": "We couldn’t assign the policy. Nothing changed — try again.",
+    "done": "Policy assigned",
+    "submit": "Assign",
+    "noneTitle": "No policies to assign yet",
+    "noneText": "Turn a policy on in Settings, then assign it here",
+    "openSettings": "Open Time off settings"
   },
   "requests": {
     "errors": {

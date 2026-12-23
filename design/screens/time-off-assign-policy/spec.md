@@ -1,8 +1,8 @@
 ---
-status: ready
+status: built
 screen: time-off-assign-policy
 owner: Ulia
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Assign a policy from the profile
@@ -70,8 +70,6 @@ None in `QUESTIONS.md`. What the product must get for this screen is in `../../T
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
-
-- **Where to see it:**
-- **Differs from the design:**
-- **Images of the real screen:**
+- **Where to see it:** Profile › Time off › Assign policy.
+- **Differs from the design:** the line under a policy does not name the doctor’s note; the date has no "Today" before it; search and categories appear above six policies; the warnings (nobody to approve, no start date) and the choice to keep or move an existing policy stay.
+- **Images of the real screen:** none yet.

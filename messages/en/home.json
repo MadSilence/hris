@@ -219,6 +219,8 @@
     },
     "fillInForm": "Fill in a form",
     "formQuestions": "{count, plural, one {# question} other {# questions}}",
+    "noteFor": "for your {policy} · to upload",
+    "upload": "Upload",
     "formDue": "Due {date}",
     "open": "Open"
   },

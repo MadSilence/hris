@@ -6,6 +6,7 @@ import type {
 } from "@/api/modules/timeOff/timeOffPolicyAssignments/dto";
 import { CreateResponse, UpdateResponse } from "@/api/models/misc";
 import type { TimeOffPolicyAssignment } from "@/models/timeOff";
+import type { PersonRefDTO } from "@/models/user/fields";
 
 export class HrisTimeOffPolicyAssignmentsService {
   public async listByPolicyId(
@@ -19,6 +20,10 @@ export class HrisTimeOffPolicyAssignmentsService {
     body: CreateTimeOffPolicyAssignmentRequest
   ): Promise<CreateResponse> {
     return hrisApiTimeOffPolicyAssignmentsClient.create(policyId, body);
+  }
+
+  public async withoutProbationEnd(policyId: string): Promise<PersonRefDTO[]> {
+    return hrisApiTimeOffPolicyAssignmentsClient.withoutProbationEnd(policyId);
   }
 
   public async impact(

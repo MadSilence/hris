@@ -1,43 +1,50 @@
 ---
 slug: leave-types-and-policies
-title: Leave types and policies
-summary: Set up the kinds of leave your company offers and the policies that hold the rules - quota, renewal, counting, requests and approvals.
+title: Categories, policies and busy times
+summary: Set up the kinds of time off your company offers, the policies that hold the rules, and the times when not everybody can be away.
 audience: [admin]
 routes: ["/settings/time/leave-type", "/settings/time/leave-type/*/policies", "/settings/time/leave-type/*/policies/*"]
-keywords: [leave type, policy, vacation policy, sick leave, quota, approval chain, settings, time off setup]
-updated: 2026-12-10
+keywords: [leave type, category, policy, vacation policy, sick leave, quota, approval chain, settings, time off setup, busy times, blackout]
+updated: 2026-12-23
 ---
 
 Time off is set up in three layers:
 
-- A **leave type** says what the leave is: Vacation, Sick, Parental and so on.
-- A **policy** inside a type holds the rules: how much, how it is earned, how it is counted and who approves.
-- An **assignment** gives a policy to people. See [Give a policy to people](/help/assign-policies).
+- A **category** says what the leave is: Vacation, Sick, Parental and so on.
+- A **policy** inside a category holds the rules: how much, how it is earned, how it is counted and who approves.
+- **People** get a policy. See [Give a policy to people](/help/assign-policies).
 
-One type can hold several policies; a person can have only one active policy of each type. An administrator manages them under **Settings**, **Time & time-off**, **Time off**, or at [Leave types](/settings/time/leave-type).
+You manage them under **Settings**, [Time off](/settings/time/leave-type).
 
-## Leave types
+## Categories
 
-Press **Add leave type** and give it a **Name**, an optional **Description** and a **Category** (Vacation, Sick, Parental, Unpaid or Other), which is used for icons and reports. Archiving a type stops it from being used for new requests; existing requests keep it, and you can unarchive it any time.
+Press **Categories** to add, rename, reorder or archive them, and to pick an icon. A category with policies that are on asks where those policies should move before it is archived. One that was never used can be deleted.
 
 ## Policies
 
-Open a leave type to see its policies, then press **Add policy**. The policy window walks through these steps, and you can jump to any of them:
+Pick a category and press **Add policy**. Start from scratch or from a copy of a policy you have. The window asks one question at a time:
 
-- **Basics**: name, unit, effective date, whether the leave is paid, and whether it is **Private**, so colleagues see only "Time off" instead of the type.
-- **Entitlement**: the **Yearly quota** or an unlimited quota, whether it is granted **Upfront** or **Accrued**, and when the balance renews.
-- **Accrual**, **Carryover & balance** and **Tenure rewards**: how days are earned, what is carried into the next period, whether balances may go negative, and extra days for years of service. See [Accrual, balances and adjustments](/help/accrual-and-balances).
-- **Counting**: calendar days or working days, and whether public holidays inside a request use up balance.
-- **Requests**: minimum and maximum length, half days, overlapping requests, notice, and requests in the past.
-- **Approvals**: whether approval is needed, the **Approval chain** (the employee's manager or a specific person per step), how they decide (in order, all in any order, or any number of them), and the **Fallback approver** role for steps nobody else can decide.
-- **Eligibility**: a waiting period, counted from the hire date, before new joiners can take this leave.
-- **Restrictions**: dates when nobody may be away, and caps on how many people of the same team, department or company may be away at once. Each can refuse those days or only warn.
-- **Editing**: who may change requests, and whether a change goes back for approval.
+- **Name**: the name, the color, and what colleagues see: the name, or only that the person is away.
+- **Days**: how many, how often, all at once or bit by bit, and whether they are paid, fully or only for the first days of each time off.
+- **Balance**: what moves to the next period, when it expires, and whether a balance may go below zero. See [Accrual, balances and adjustments](/help/accrual-and-balances).
+- **Requests**: whole or half days, and rules you add: notice, the shortest and longest request, a doctor's note.
+- **Changes**: who may change or cancel time off, and whether it is approved again.
+- **Time at work**: a wait for new people and extra days for long service.
 
-Finish with **Save as draft** or **Save & activate**. A draft is offered to nobody until you press **Activate**. A policy that requires approval but names nobody cannot be activated.
+**Check** shows everything in sentences. Press **Turn on**, or **Save as draft** and come back later: the policy's page opens the window where you stopped. A draft is offered to nobody.
 
-## Changing a policy later
+## The policy's page
 
-Edits apply to new requests. Before saving, the window tells you how many existing absences were counted under the current rules; those are not recalculated.
+- **Rules** lists every part in words; press **Change** beside one to edit it. Under the list you see who changed the policy last and what they changed.
+- **Approval** says who approves: the manager, the manager's manager, the department's lead or people you name, and how several of them decide. **Add a rule** for people who are approved in another way.
+- **People** lists who has it.
 
-From the list you can also **Duplicate** a policy (the copy starts as a draft), **Archive** it (it stops being offered and comes back as a draft if unarchived), or **Delete** it, which works only for a draft with nobody assigned.
+## Changing a policy people have
+
+Before saving, the window tells you what the change does to people and to requests already made, and lets you save it for a later day. **Save as draft** keeps the changes back: people have the old rules until you press **Review and save**.
+
+You can also **Duplicate** a policy, **Archive** it (requests that wait are canceled, approved time off stays, and it comes back as a draft if unarchived), or delete a draft.
+
+## Busy times
+
+On the **Busy times** tab you name days when nobody, or only some people, may be away: for everybody, or counted in each team or department you pick. Choose the categories it holds, and whether it stops requests or only warns. Sick leave is never held.

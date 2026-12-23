@@ -16,8 +16,10 @@ import { FormError } from "@/components/feedback/FormError";
 import { InlineAlert } from "@/components/desact/alert";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { StatusBadge, type StatusTone } from "@/components/ui/StatusBadge";
+import { LeaveNote } from "./LeaveNote";
 import { StepList, type StepListState, type StepListStep, type StepListTone } from "@/components/ui/StepList";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
+import { PayLine } from "@/components/modules/timeOff/PayLine";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import { cn } from "@/lib/cn";
 import { dateToISO, useShortDates, useTimeFormatter } from "@/lib/date";
@@ -60,7 +62,7 @@ const STATUS: Record<TimeOffRequestStatus, { tone: StatusTone; key: StatusKey }>
 };
 
 const CHANGED_SETTINGS = [
-  "countingMode", "includePublicHolidays", "minRequestUnit", "minDurationPerRequest", "maxDurationPerRequest",
+  "countingMode", "minRequestUnit", "minDurationPerRequest", "maxDurationPerRequest",
   "minGapBetweenRequests", "maximumRequestDaysPerYear", "allowPastRequests",
   "defaultNoticeDays", "certificateRequirementType",
 ] as const;
@@ -192,6 +194,7 @@ const LeaveRequestBody: React.FC<{
   const rejecterId = declined && !declinedStepName && declined.request.rejectedBy !== me ? declined.request.rejectedBy ?? "" : "";
   const { data: rejecter } = useUser(rejecterId);
   const { data: requester } = useUser(requesterId);
+  const { data: approver } = useUser(context.data?.request.approvedBy ?? "");
   // The approver an administrator would decide instead of; the step carries only the whole name.
   const waitingStep = context.data?.canDecideAnyway ? context.data.steps.find((s) => s.state === "NOW") : undefined;
   const { data: waitingApprover } = useUser(waitingStep?.reassignedToUserId ?? waitingStep?.askedUserId ?? "");
@@ -332,7 +335,7 @@ const LeaveRequestBody: React.FC<{
       const at = request.approvedAt
         ? t("full.at", { date: shortDates.date(request.approvedAt, { weekday: true }), time: time(request.approvedAt) })
         : null;
-      return { tone: "approved", face: approvedNames && !approvedNames.includes(",") ? <Face name={approvedNames} className="size-9" /> : null,
+      return { tone: "approved", face: approvedNames && !approvedNames.includes(",") ? <Face name={approvedNames} url={approver?.avatarUrl} className="size-9" /> : null,
         title: approvedNames ? t("full.approvedBy", { name: approvedNames }) : t("full.approved"), sub: at };
     }
     if (request.status === TimeOffRequestStatus.Rejected) {
@@ -531,10 +534,17 @@ const LeaveRequestBody: React.FC<{
         />
       ) : null}
 
-      {data.certificateRequired && counted ? (
-        <InlineAlert tone="pending" className="mt-3">
-          {own ? t("full.certificateYours") : t("full.certificate", { name: firstName ?? "" })}
-        </InlineAlert>
+      {data.note ? (
+        <LeaveNote
+          note={data.note}
+          userId={request.userId}
+          own={own}
+          firstName={firstName ?? ""}
+          policyName={policy?.name ?? tCalendar("balances.fallbackName")}
+        />
+      ) : null}
+      {data.unpaidFrom ? (
+        <PayLine className="mt-2" unpaidFrom={data.unpaidFrom} startDate={request.startDate} />
       ) : null}
 
       {changedSettings.length > 0 ? (
@@ -674,7 +684,9 @@ const ApprovalSteps: React.FC<{
       : step.askedReason === "FALLBACK" && step.askedRoleName
         ? step.askedRoleName
         : step.askedReason === "ESCALATED" ? t("full.steps.escalated")
-        : step.approverType === "MANAGER" ? t("full.steps.manager") : null;
+        : step.approverType === "MANAGER" ? t("full.steps.manager")
+        : step.approverType === "MANAGERS_MANAGER" ? t("full.steps.managersManager")
+        : step.approverType === "DEPARTMENT_LEAD" ? t("full.steps.departmentLead") : null;
     const when = step.decidedAt ? shortDates.date(step.decidedAt, { weekday: true }) : "";
     const [status, tone]: [string, StepListTone] =
       state === "done" ? [t("full.steps.approved", { date: when }), "approved"]

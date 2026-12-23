@@ -479,6 +479,11 @@
   --text-page-title-lg--letter-spacing: -0.02em;
   --text-page-title-lg--font-weight: 600;
   /* A simple window's title. */
+  /* The one big question of a step in a set-up window. */
+  --text-window-question: 26px;
+  --text-window-question--line-height: 34px;
+  --text-window-question--letter-spacing: -0.01em;
+  --text-window-question--font-weight: 600;
   --text-dialog-title: 22px;
   --text-dialog-title--line-height: 30px;
   --text-dialog-title--letter-spacing: -0.015em;

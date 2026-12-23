@@ -1,8 +1,8 @@
 ---
-status: ready
+status: built
 screen: time-off-busy-times
 owner: Ulia
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Busy times — days nobody can take off and how many can be away
@@ -92,8 +92,6 @@ None in `QUESTIONS.md`. What the product must get for this screen is in `../../T
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
-
-- **Where to see it:**
-- **Differs from the design:**
-- **Images of the real screen:**
+- **Where to see it:** Settings › Time off › Busy times; closed days in the Request time off window.
+- **Differs from the design:** one list (TT-28a). A department is counted without its sub-departments. The words of the warning in the request window are ours.
+- **Images of the real screen:** none yet.

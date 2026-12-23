@@ -1,8 +1,9 @@
 import type { SaveTimeOffPolicyRequest } from "./SaveTimeOffPolicyRequest";
 
-/** A whole edited policy waiting for its day. */
+/** A whole edited policy that is not live yet. */
 export interface TimeOffPolicyPlannedChange {
-  startsOn: string;
+  /** Null for one kept back until somebody saves it. */
+  startsOn: string | null;
   /** Null when whoever planned it is no longer in the company. */
   plannedByName: string | null;
   change: SaveTimeOffPolicyRequest;

@@ -1,12 +1,18 @@
-import { render, screen, waitFor } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { partialMock } from "@/test/types";
-import type { TimeOffPolicy } from "@/models/timeOff";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { TimeOffPolicyStatus } from "@/api/modules/timeOff/timeOffPolicies/dto";
+import { timeOffPolicyDto } from "@/test/fixtures/timeOffPolicy";
+import { partialMock } from "@/test/types";
+import type { EmployeeTimeOffBalance } from "@/models/timeOff";
 import { AssignTimeOffPolicyModal } from "./AssignTimeOffPolicyModal";
 
 const mockCreate = jest.fn();
 let mockImpact: unknown;
+let mockMaySeeSettings = true;
+jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn() }));
+jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: () => mockMaySeeSettings }));
+jest.mock("@/components/modules/settings/modules/time/timeOff/leaveTypes/hooks/useLeaveTypes", () => ({
+  useLeaveTypes: () => ({ data: [{ id: "vac", name: "Vacation" }, { id: "sick", name: "Sick" }] }),
+}));
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useCreateTimeOffPolicyAssignment", () => ({
   useCreateTimeOffPolicyAssignment: () => ({ mutateAsync: mockCreate, isPending: false }),
 }));
@@ -17,72 +23,90 @@ jest.mock(
   "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser",
   () => ({ useInvalidateEmployeeTimeOffBalancesQuery: () => jest.fn() }),
 );
-// A plain input, so Enter is the browser's own: the real field opens its list on it.
-jest.mock("@/components/ui/SearchableSelect", () => ({
-  SearchableSelect: ({ onChange }: { onChange: (v: string) => void }) => (
-    <input aria-label="policy" onChange={(e) => onChange(e.target.value)} />
-  ),
-}));
+
+const policy = (id: string, over: Partial<ReturnType<typeof timeOffPolicyDto>> = {}) =>
+  timeOffPolicyDto({ id, name: id, leaveTypeId: "vac", status: TimeOffPolicyStatus.Active, yearlyQuota: 20, ...over });
+const open = (policies = [policy("Annual leave")], balances: EmployeeTimeOffBalance[] = [], firstName: string | null = "Rūta") => {
+  const onClose = jest.fn();
+  render(<AssignTimeOffPolicyModal userId="u1" firstName={firstName} pronouns="SHE" policies={policies} balances={balances} onCloseAction={onClose} />);
+  return onClose;
+};
+const pick = (name: string | RegExp) => fireEvent.click(screen.getByRole("radio", { name }));
+const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+
+beforeEach(() => {
+  mockCreate.mockReset().mockResolvedValue({});
+  mockImpact = undefined;
+  mockMaySeeSettings = true;
+});
 
 describe("AssignTimeOffPolicyModal", () => {
-  it("is a form: Enter assigns the picked policy", async () => {
-    mockCreate.mockResolvedValue({});
-    const user = userEvent.setup();
-    render(
-      <AssignTimeOffPolicyModal
-        isOpen
-        userId="u1"
-        policies={[partialMock<TimeOffPolicy>({ id: "p", name: "Annual leave", status: TimeOffPolicyStatus.Active })]}
-        balances={[]}
-        onCloseAction={jest.fn()}
-      />,
-    );
-    await user.type(screen.getByLabelText("policy"), "p{Enter}");
-    await waitFor(() => expect(mockCreate).toHaveBeenCalledTimes(1));
-    expect(mockCreate.mock.calls[0][0]).toMatchObject({ policyId: "p", userId: "u1", firstPeriodGrant: null });
+  it("asks for a policy, then gives it from the day", async () => {
+    const onClose = open([policy("Annual leave"), policy("Unpaid", { unlimitedQuota: true, paid: false }), policy("Old", { status: TimeOffPolicyStatus.Draft })]);
+    expect(screen.getByRole("dialog", { name: "Assign a policy to Rūta" })).toBeInTheDocument();
+    expect(screen.getByText("She gets it from")).toBeInTheDocument();
+    expect(screen.getByText("No limit · unpaid")).toBeInTheDocument();
+    expect(screen.getAllByRole("radio")).toHaveLength(2);
+    press("Assign");
+    expect(screen.getByText("Pick a policy")).toBeInTheDocument();
+    expect(mockCreate).not.toHaveBeenCalled();
+    pick("Annual leave");
+    press("Assign");
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ policyId: "Annual leave", userId: "u1", effectiveTo: null, firstPeriodGrant: null }));
   });
 
-  it("moves them off the policy of the type they have, when chosen", async () => {
-    mockCreate.mockReset().mockResolvedValue({});
+  it("fades the policy they have", () => {
+    open([policy("Annual leave")], [partialMock<EmployeeTimeOffBalance>({ policyId: "Annual leave" })]);
+    expect(screen.getByRole("radio", { name: "Annual leave" })).toBeDisabled();
+    expect(screen.getByText("Already has it")).toBeInTheDocument();
+  });
+
+  it("stays open with the choice when it could not", async () => {
+    mockCreate.mockRejectedValueOnce(new Error(""));
+    const onClose = open();
+    pick("Annual leave");
+    press("Assign");
+    expect(await screen.findByText("We couldn’t assign the policy. Nothing changed — try again.")).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Annual leave" })).toBeChecked();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("puts many under their categories, with a search", () => {
+    open([...["A", "B", "C", "D", "E"].map((id) => policy(id)), policy("Sick leave", { leaveTypeId: "sick" }), policy("Flu", { leaveTypeId: "sick" })]);
+    expect(within(screen.getByRole("region", { name: "Sick" })).getAllByRole("radio")).toHaveLength(2);
+    fireEvent.change(screen.getByRole("textbox", { name: "Find a policy" }), { target: { value: "sick" } });
+    expect(screen.getAllByRole("radio")).toHaveLength(1);
+    fireEvent.change(screen.getByRole("textbox", { name: "Find a policy" }), { target: { value: "zzz" } });
+    expect(screen.getByText("Nothing called “zzz”")).toBeInTheDocument();
+  });
+
+  it("leads to Settings when no policy is on, for whoever may open them", () => {
+    open([policy("Draft", { status: TimeOffPolicyStatus.Draft })], [], null);
+    expect(screen.getByRole("dialog", { name: "Assign yourself a policy" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open Time off settings" })).toHaveAttribute("href", "/settings/time/leave-type");
+    expect(screen.queryByRole("button", { name: "Assign" })).toBeNull();
+  });
+
+  it("moves them off the policy of the category they have, when chosen", async () => {
     mockImpact = { withoutApprover: [], withoutHireDate: [], sameType: { people: 1, policies: ["Old leave"] } };
-    const user = userEvent.setup();
-    render(
-      <AssignTimeOffPolicyModal
-        isOpen
-        userId="u1"
-        policies={[partialMock<TimeOffPolicy>({ id: "p", name: "Annual leave", status: TimeOffPolicyStatus.Active })]}
-        balances={[]}
-        onCloseAction={jest.fn()}
-      />,
-    );
-    await user.type(screen.getByLabelText("policy"), "p");
-    await user.click(screen.getByRole("radio", { name: "Move to this policy" }));
-    await user.click(screen.getByRole("radio", { name: /carry over$/ }));
-    await user.click(screen.getByRole("button", { name: /Assign/ }));
-    await waitFor(() => expect(mockCreate).toHaveBeenCalledTimes(1));
-    expect(mockCreate.mock.calls[0][0]).toMatchObject({ policyId: "p", moveLeftover: "NOT_COUNTED" });
+    open();
+    pick("Annual leave");
+    pick("Move to this policy");
+    pick(/carry over$/);
+    press("Assign");
+    await waitFor(() => expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ moveLeftover: "NOT_COUNTED" })));
   });
 
   it("sends what was chosen for a period already running", async () => {
-    mockCreate.mockReset().mockResolvedValue({});
     mockImpact = {
       withoutApprover: [], withoutHireDate: [],
       firstPeriod: { people: 1, nextPeriod: "2027-01-01", unit: "DAYS", policyChoice: "WHOLE_PERIOD", grants: [{ choice: "PRORATED", least: 2, most: 2 }] },
     };
-    const user = userEvent.setup();
-    render(
-      <AssignTimeOffPolicyModal
-        isOpen
-        userId="u1"
-        policies={[partialMock<TimeOffPolicy>({ id: "p", name: "Annual leave", status: TimeOffPolicyStatus.Active })]}
-        balances={[]}
-        onCloseAction={jest.fn()}
-      />,
-    );
-    await user.type(screen.getByLabelText("policy"), "p");
-    await user.click(screen.getByRole("radio", { name: /The share/ }));
-    await user.click(screen.getByRole("button", { name: "Assign policy" }));
-    await waitFor(() => expect(mockCreate).toHaveBeenCalledTimes(1));
-    expect(mockCreate.mock.calls[0][0]).toMatchObject({ firstPeriodGrant: "PRORATED" });
+    open();
+    pick("Annual leave");
+    pick(/The share/);
+    press("Assign");
+    await waitFor(() => expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ firstPeriodGrant: "PRORATED" })));
   });
 });

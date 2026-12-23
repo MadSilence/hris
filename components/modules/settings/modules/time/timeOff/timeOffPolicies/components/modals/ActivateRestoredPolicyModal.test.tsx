@@ -13,7 +13,7 @@ describe("ActivateRestoredPolicyModal", () => {
     expect(screen.getByRole("radio", { name: "The share for the days still ahead" })).toBeChecked();
 
     fireEvent.click(screen.getByRole("radio", { name: "Nothing until the next period" }));
-    fireEvent.click(screen.getByRole("button", { name: "Activate" }));
+    fireEvent.click(screen.getByRole("button", { name: "Turn on" }));
     expect(onActivate).toHaveBeenCalledWith("NEXT_PERIOD");
     await waitFor(() => expect(onClose).toHaveBeenCalled());
   });
@@ -28,7 +28,7 @@ describe("ActivateRestoredPolicyModal", () => {
         onClose={onClose}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Activate" }));
+    fireEvent.click(screen.getByRole("button", { name: "Turn on" }));
     expect(await screen.findByRole("alert")).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
   });

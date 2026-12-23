@@ -11,7 +11,7 @@ jest.mock(
 const open = () =>
   render(
     <ArchiveTimeOffPolicyModal
-      policy={{ id: "p1", name: "Annual leave" }}
+      policy={{ id: "p1", name: "Annual leave", color: "berry" }}
       isLoading={false}
       onConfirmAction={jest.fn()}
       onCancelAction={jest.fn()}

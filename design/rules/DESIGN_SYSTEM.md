@@ -301,6 +301,9 @@ the band, the ring, the dots and the confetti. **Every name cut with … shows i
 
 ## 8. Deliberately absent
 
+- **A window too tall for the screen is made smaller, not scrolled** (`useDialogScale`, in the shared Dialog): by the screen's width
+  against 1710, never under 80 %; below that its body scrolls. Phones are left out, and menus and toasts of the page are not scaled.
+- **A policy named in a window's title has its colour dot before the name** (`PolicyInTitle`).
 - **Overlays animate in, never out.** Dialogs, menus and panels have no exit animation — one under Radix left closed
   overlays mounted (`DECISIONS.md` § "Design system and UI consistency").
 - **One theme, light.** Every component is on semantic roles and the dark tokens are installed, but nothing switches

@@ -8,6 +8,10 @@ export class TimeOffPolicyAssignmentsRoutes {
     return Response.json(data);
   }
 
+  public async withoutProbationEnd(_req: Request, policyId: string) {
+    return Response.json(await hrisTimeOffPolicyAssignmentsService.withoutProbationEnd(policyId));
+  }
+
   public async impact(req: Request, policyId: string) {
     const body = await req.json().catch(() => ({}));
 

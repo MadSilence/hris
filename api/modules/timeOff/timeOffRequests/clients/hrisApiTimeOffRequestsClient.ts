@@ -100,7 +100,7 @@ export class HrisApiTimeOffRequestsClient {
       shortBalance: dto.shortBalance ?? false,
       privateLeave: dto.privateLeave ?? false,
       settingsChangedSince: dto.settingsChangedSince ?? [],
-      certificateRequired: dto.certificateRequired ?? false,
+      note: dto.note ?? null,
       canEditApproved: dto.canEditApproved ?? false,
       canRequestApprovals: dto.canRequestApprovals ?? false,
     };

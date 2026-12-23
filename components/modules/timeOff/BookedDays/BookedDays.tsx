@@ -19,6 +19,8 @@ type Props = {
   choice: TimeOffOverlapChoice;
   onChoiceAction: (choice: TimeOffOverlapChoice) => void;
   disabled?: boolean;
+  /** Sick leave takes the days over by itself: nothing to choose, only what it gives back. */
+  fixed?: boolean;
 };
 
 const total = (rows: Booked) => rows.reduce((sum, b) => sum + b.days, 0);
@@ -27,7 +29,7 @@ const total = (rows: Booked) => rows.reduce((sum, b) => sum + b.days, 0);
  * The picked days that are time off already. Days of another type become the new one or stay, as the person chooses;
  * days of the same type always stay, and the request covers the rest.
  */
-export const BookedDays: FC<Props> = ({ booked, filed, policyName, choice, onChoiceAction, disabled }) => {
+export const BookedDays: FC<Props> = ({ booked, filed, policyName, choice, onChoiceAction, disabled, fixed }) => {
   const t = useTranslations("leave.request.booked");
   const spanText = useLeaveSpanText();
   const { format } = useDayAmount();
@@ -45,7 +47,7 @@ export const BookedDays: FC<Props> = ({ booked, filed, policyName, choice, onCho
     ? t("covers", { spans: filed.map((f) => spanText(spanOf(f), { weekday: true })).join(", ") })
     : null;
   const frame = "flex flex-col gap-2.5 rounded-tint bg-subtle p-3.5";
-  const taking = choice === TimeOffOverlapChoice.TakeOver;
+  const taking = fixed || choice === TimeOffOverlapChoice.TakeOver;
 
   return (
     <>
@@ -64,7 +66,7 @@ export const BookedDays: FC<Props> = ({ booked, filed, policyName, choice, onCho
               </p>
             ))}
           </div>
-          <div role="group" aria-label={t("choice")} className="flex flex-wrap gap-2">
+          {fixed ? null : <div role="group" aria-label={t("choice")} className="flex flex-wrap gap-2">
             <FilterChip tone="accent" selected={taking} disabled={disabled}
                         onClick={() => onChoiceAction(TimeOffOverlapChoice.TakeOver)}>
               {t("make", { policy: policyName })}
@@ -73,7 +75,7 @@ export const BookedDays: FC<Props> = ({ booked, filed, policyName, choice, onCho
                         onClick={() => onChoiceAction(TimeOffOverlapChoice.Keep)}>
               {onlyOther ? t("keep", { policy: onlyOther }) : t("keepAll")}
             </FilterChip>
-          </div>
+          </div>}
           {taking ? (
             <p className="text-label font-normal text-secondary">
               {onlyOther ? t("givenBack", { ...amountOf(other), policy: onlyOther }) : t("givenBackAll", amountOf(other))}

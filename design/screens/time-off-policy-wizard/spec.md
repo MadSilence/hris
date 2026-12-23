@@ -1,8 +1,8 @@
 ---
-status: ready
+status: built
 screen: time-off-policy-wizard
 owner: Ulia
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # New policy — the Add policy window and the policy window (wizard)
@@ -116,8 +116,6 @@ None in `QUESTIONS.md`. What the product must get for this screen is in `../../T
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
-
-- **Where to see it:**
-- **Differs from the design:**
-- **Images of the real screen:**
+- **Where to see it:** Settings › Time off › Add policy, and *Change* on a policy’s Rules. Code: `timeOffPolicies/components/wizard/`.
+- **Differs from the design:** no *Describe it to noddo* and no templates. Requests has whole and half days, no hours card (Q-128). *Ask in advance* and *Past days* take each other’s place. Approval is not a step: it is on the policy’s page. Saving a policy people have still offers the choices about days, filed requests and a later day.
+- **Images of the real screen:** none yet.

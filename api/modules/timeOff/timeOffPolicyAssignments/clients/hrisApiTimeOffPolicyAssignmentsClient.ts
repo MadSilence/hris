@@ -8,6 +8,7 @@ import type {
 import { timeOffPolicyAssignmentMapper } from "@/api/modules/timeOff/timeOffPolicyAssignments/mappers";
 import { CreateResponse, UpdateResponse } from "@/api/models/misc";
 import type { TimeOffPolicyAssignment } from "@/models/timeOff";
+import type { PersonRefDTO } from "@/models/user/fields";
 
 export class HrisApiTimeOffPolicyAssignmentsClient {
   private readonly POLICIES_PATH = "/time-off/policies";
@@ -31,6 +32,10 @@ export class HrisApiTimeOffPolicyAssignmentsClient {
       `${this.POLICIES_PATH}/${policyId}/assignments`,
       body as unknown as Record<string, unknown>
     );
+  }
+
+  public async withoutProbationEnd(policyId: string): Promise<PersonRefDTO[]> {
+    return hrisApiClient.get<PersonRefDTO[]>(`${this.POLICIES_PATH}/${policyId}/people-without-probation-end`);
   }
 
   public async impact(

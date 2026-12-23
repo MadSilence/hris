@@ -5,7 +5,7 @@ summary: Ask for leave, see how many days it costs, follow the approval, and can
 audience: [employee, manager, admin]
 routes: ["/organization/people/*/time-off"]
 keywords: [vacation, leave, holiday, absence, days off, request, cancel, half day]
-updated: 2026-12-11
+updated: 2026-12-23
 ---
 
 Time off lives on your profile. Open your profile and go to the **Time off** tab. On the left you see your **Balances**, your **Upcoming** leave and a link to **All requests**; on the right, a month calendar with your leave and the public holidays.
@@ -26,11 +26,19 @@ Before you send, the window shows who the request **Goes to**, how many days you
 
 The count comes from your company's rules, not from the calendar alone:
 
-- Under a policy that counts working days, your days off and public holidays on your holiday calendar are skipped, unless the policy charges public holidays. A half-day holiday counts as half a day.
-- Under a policy that counts calendar days, every day counts.
+- Under a policy that counts working days, your days off and public holidays on your holiday calendar are skipped. A half-day holiday counts as half a day.
+- Under a policy that counts calendar days, every day counts except public holidays.
 - A request that runs past the date your balance renews is split: part comes from this period and part from the next, and the window shows both.
 
-Some policies set limits, such as notice in advance, a maximum length or dates when leave is blocked. If your request breaks one, the window tells you what to change. A policy may also warn that many colleagues are already away on some of your days; the request still goes through.
+Some policies set limits, such as notice in advance, a maximum length. Your company can also have **busy times**, when nobody or only some people may be away: the days that are closed cannot be picked, with the reason beside the calendar. Some busy times only warn you, and the request still goes through. Sick leave is never held by them.
+
+## A doctor's note
+
+A policy can ask for a doctor's note from a certain day of your leave. On that day you get a task to upload it, and an email every day until it is there. The file is kept with your documents.
+
+## Falling ill on leave
+
+Ask for sick leave over the days you are ill. When it is approved, the vacation days under it come back to your balance.
 
 ## Follow the approval
 

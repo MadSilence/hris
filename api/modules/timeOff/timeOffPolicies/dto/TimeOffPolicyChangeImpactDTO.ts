@@ -26,6 +26,4 @@ export interface TimeOffPolicyChangeImpactItem {
   amountThen: number | null;
   /** The new chain needs nobody else: it can be approved with the save. */
   wouldFinish: boolean;
-  /** Days a new blackout or coverage cap refuses. */
-  blockedDays: string[];
 }

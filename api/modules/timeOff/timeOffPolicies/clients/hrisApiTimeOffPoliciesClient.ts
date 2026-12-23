@@ -7,6 +7,9 @@ import type {
   TimeOffPolicyArchiveImpactDTO,
   TimeOffPolicyChangeImpactDTO,
   TimeOffPolicyEditImpactDTO,
+  TimeOffPolicyHistoryEntryDTO,
+  TimeOffPolicyLastChangeDTO,
+  TimeOffPolicyPart,
   TimeOffPolicyPlannedChangeDTO,
   UpdateTimeOffPolicyRequest,
 } from "@/api/modules/timeOff/timeOffPolicies/dto";
@@ -77,6 +80,18 @@ export class HrisApiTimeOffPoliciesClient {
     );
   }
 
+  public async history(id: string): Promise<TimeOffPolicyHistoryEntryDTO[]> {
+    return hrisApiClient.get<TimeOffPolicyHistoryEntryDTO[]>(`${this.BASE_PATH}/${id}/history`);
+  }
+
+  public async lastChange(id: string): Promise<TimeOffPolicyLastChangeDTO> {
+    return hrisApiClient.get<TimeOffPolicyLastChangeDTO>(`${this.BASE_PATH}/${id}/last-change`);
+  }
+
+  public async setPartsSetUp(id: string, parts: TimeOffPolicyPart[]): Promise<void> {
+    await hrisApiClient.put<void>(`${this.BASE_PATH}/${id}/parts-set-up`, { parts });
+  }
+
   public async archiveImpact(id: string): Promise<TimeOffPolicyArchiveImpactDTO> {
     return hrisApiClient.get<TimeOffPolicyArchiveImpactDTO>(`${this.BASE_PATH}/${id}/archive-impact`);
   }
@@ -94,7 +109,7 @@ export class HrisApiTimeOffPoliciesClient {
   }
 
   /** The same save on a later day, in place of the change already planned. */
-  public async planChange(id: string, startsOn: string, change: SaveTimeOffPolicyRequest): Promise<TimeOffPolicyPlannedChangeDTO> {
+  public async planChange(id: string, startsOn: string | null, change: SaveTimeOffPolicyRequest): Promise<TimeOffPolicyPlannedChangeDTO> {
     return hrisApiClient.put<TimeOffPolicyPlannedChangeDTO>(`${this.BASE_PATH}/${id}/planned-change`, { startsOn, change });
   }
 

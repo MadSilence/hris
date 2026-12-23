@@ -64,8 +64,16 @@
     "datesChangedAsked": "Dates changed, approval requested",
     "requestApprovals": "Request approvals",
     "halfDayHoliday": "{count, plural, one {{dates} is a half-day holiday, so it counts as half a day} other {{dates} are half-day holidays, so each counts as half a day}}",
-    "certificate": "This leave needs a certificate. Give it to your manager or HR.",
-    "certificateFor": "This leave needs a certificate from {name}.",
+    "noteFrom": "{day, plural, =0 {<b>You’ll need a doctor’s note.</b>} other {<b>You’ll need a doctor’s note from day #.</b>}} {soon, select, yes {We’ll ask you to upload it once this is approved.} other {On {date} we’ll ask you to upload it.}}",
+    "noteFromFor": "{day, plural, =0 {<b>{name} will need a doctor’s note.</b>} other {<b>{name} will need a doctor’s note from day #.</b>}} {soon, select, yes {We’ll ask for it once this is approved.} other {On {date} we’ll ask for it.}}",
+    "busy": {
+      "tip": "{closed, select, yes {{name} · nobody can take off} other {{name} · enough people are already off}}",
+      "closed": "Nobody can take off {dates}.",
+      "closedWarn": "Nobody should be off {dates}.",
+      "full": "{inGroup, select, yes {{count, plural, one {# person from {group} is} other {# people from {group} are}} already off on {dates}.} other {{count, plural, one {# person is} other {# people are}} already off on {dates}.}}",
+      "pickOther": "{name}. Pick days before or after it.",
+      "canAsk": "{known, select, yes {You can still ask. {name} will see it.} other {You can still ask.}}"
+    },
     "booked": {
       "key": "Booked",
       "keyPending": "Pending",
@@ -86,6 +94,10 @@
       "blocks": "Some hours of these days are already taken, and leave counted in days cannot be split around them. Pick other days or cancel those hours first.",
       "covers": "They stay as they are. This request covers {spans}."
     }
+  },
+  "pay": {
+    "first": "<b>{company} pays for the first {days, plural, one {day} other {# days}}.</b> From {date} this time off isn’t paid by {company}.",
+    "dates": "<b>{company} pays for {one, select, yes {{first}} other {{first} – {last}}}.</b> From {date} this time off isn’t paid by {company}."
   },
   "full": {
     "back": "Back to all requests",
@@ -126,6 +138,8 @@
       "whoApproves": "Who approves",
       "anyOf": "Any {required} of {total}",
       "manager": "Manager",
+      "managersManager": "Manager’s manager",
+      "departmentLead": "Department lead",
       "approved": "Approved {date}",
       "declined": "Declined {date}",
       "waitingForYou": "Waiting for you",
@@ -143,12 +157,21 @@
     "cancelledBySystem": "Cancelled automatically",
     "cancellationCause": "{cause, select, EMPLOYMENT_ENDED {Employment has ended.} ASSIGNMENT_ENDED {The policy no longer applies.} POLICY_ARCHIVED {The policy was archived.} LEAVE_TYPE_ARCHIVED {The leave type was archived.} NOTHING_LEFT {Every day of it became a day off.} TAKEN_OVER {Those days are other time off now.} other {}}",
     "tellApprovers": "Tell the approver",
-    "certificate": "This leave needs a certificate. Ask {name} for it.",
-    "certificateYours": "This leave needs a certificate. Give it to your manager or HR.",
+    "doctorsNote": {
+      "title": "Doctor’s note",
+      "uploadYours": "Upload your doctor’s note",
+      "neededFrom": "{day, plural, =0 {Your {policy} needs it.} other {Needed from day # of your {policy}.}}",
+      "upload": "Upload",
+      "ahead": "{day, plural, =0 {} other {Needed from day #. }}{soon, select, yes {We’ll ask for it once this is approved.} other {We’ll ask for it on {date}.}}",
+      "notYet": "Not uploaded yet. We asked {name} on {date}.",
+      "withdrawn": "No longer asked for",
+      "waiting": "Waiting",
+      "uploaded": "Uploaded",
+      "uploadedOn": "Uploaded {date} · also in {own, select, yes {your} other {{owner}}} Documents"
+    },
     "filedUnder": "Filed under earlier policy settings, and it keeps them. Changed since: {settings}.",
     "settings": {
       "countingMode": "how days are counted",
-      "includePublicHolidays": "public holidays",
       "minRequestUnit": "half days",
       "minDurationPerRequest": "the shortest request",
       "maxDurationPerRequest": "the longest request",

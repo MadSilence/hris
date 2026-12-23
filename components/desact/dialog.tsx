@@ -9,10 +9,11 @@ import { cn } from "@/lib/cn";
 import { DIALOG_PLACE, useDialogBeside } from "./beside-dialogs";
 import { Button, type ButtonProps } from "./button";
 import { Icon } from "./icon";
+import { useDialogScale } from "./useDialogScale";
 
 /*
  * A dialog: widths `sm`, `md` (default), `lg`. It fades in and does not animate out (see styles/globals.css).
- * `frame="simple"`: no gap of its own, scrolls inside when taller.
+ * `frame="simple"`: no gap of its own, scrolls inside when taller. One too tall for the screen is first made smaller.
  * The corner ✕ shows only while no `DialogCancel` is mounted inside: two ways out that do the same thing are one too
  * many, and a window that gains or loses its Cancel gets or loses the ✕ by itself.
  */
@@ -62,23 +63,33 @@ type DialogContentProps = React.ComponentPropsWithoutRef<typeof DialogPrimitive.
   frame?: "default" | "simple";
 };
 
-const SIMPLE_FRAME = "max-h-[calc(100vh-2rem)] gap-0 overflow-y-auto rounded-simple-dialog p-8 sm:max-w-[520px]";
+const SIMPLE_FRAME = "max-h-[calc((100vh-2rem)/var(--dialog-scale,1))] gap-0 overflow-y-auto rounded-simple-dialog p-8 sm:max-w-[520px]";
 
 const DialogContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.Content>, DialogContentProps>(
-  ({ className, children, hideClose, size = "md", frame = "default", onOpenAutoFocus, onCloseAutoFocus, onInteractOutside, onEscapeKeyDown, ...props }, ref) => {
+  ({ className, children, hideClose, size = "md", frame = "default", onOpenAutoFocus, onCloseAutoFocus, onInteractOutside, onEscapeKeyDown, style, ...props }, ref) => {
     // Radix gives focus back only to a Dialog.Trigger; a window opened from a card or a menu has none, so focus fell
     // to the page and a keyboard user lost their place. What had focus when it opened gets it back.
     const opener = React.useRef<HTMLElement | null>(null);
     const [cancels, setCancels] = React.useState(0);
     const countCancel = React.useCallback((delta: number) => setCancels((n) => n + delta), []);
     const beside = useDialogBeside(ref);
+    const { ref: measured, scale } = useDialogScale();
+    const besideRef = beside.ref;
+    const place = React.useCallback(
+      (node: HTMLDivElement | null) => {
+        besideRef(node);
+        measured(node);
+      },
+      [besideRef, measured],
+    );
     return (
     <DialogFrameContext.Provider value={frame}>
     <DialogCancelContext.Provider value={countCancel}>
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Content
-        ref={beside.ref}
+        ref={place}
+        style={scale === 1 ? style : { ...style, zoom: scale, ["--dialog-scale" as string]: scale }}
         data-slot="dialog-content"
         data-motion="dialog"
         className={cn(

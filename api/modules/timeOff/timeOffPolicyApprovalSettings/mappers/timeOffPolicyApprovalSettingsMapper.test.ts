@@ -13,6 +13,7 @@ describe("TimeOffPolicyApprovalSettingsMapper", () => {
     requiredApprovalsCount: null,
     fallbackRoleId: null,
     fallbackRoleName: null,
+    rules: [],
     approvers: [
       {
         id: "approver-id",
@@ -35,6 +36,7 @@ describe("TimeOffPolicyApprovalSettingsMapper", () => {
 
     expect(result).toEqual({
       policyId: "policy-id",
+      rules: [],
       configured: true,
       approvalRequired: true,
       approvalMode: "ALL" as const,

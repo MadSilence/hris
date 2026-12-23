@@ -53,6 +53,20 @@ export class HrisApiLeaveTypesClient {
   public async archive(id: string): Promise<UpdateResponse> {
     return hrisApiClient.post<UpdateResponse>(`${this.BASE_PATH}/${id}/archive`);
   }
+
+  /** The policies in force go to `targetId`, then the category is archived: both or neither. */
+  public async moveAndArchive(id: string, targetId: string): Promise<UpdateResponse> {
+    return hrisApiClient.post<UpdateResponse>(`${this.BASE_PATH}/${id}/move-and-archive`, { targetId });
+  }
+
+  public async reorder(ids: string[]): Promise<void> {
+    await hrisApiClient.put<void, { ids: string[] }>(`${this.BASE_PATH}/order`, { ids });
+  }
+
+  /** For good, and only an archived one nothing was ever put in. */
+  public async delete(id: string): Promise<void> {
+    await hrisApiClient.delete<void>(`${this.BASE_PATH}/${id}`);
+  }
 }
 
 export const hrisApiLeaveTypesClient = new HrisApiLeaveTypesClient();

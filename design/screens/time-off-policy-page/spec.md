@@ -1,8 +1,8 @@
 ---
-status: ready
+status: built
 screen: time-off-policy-page
 owner: Ulia
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # A policy’s page — Rules, Approval, People
@@ -134,8 +134,6 @@ None in `QUESTIONS.md`. What the product must get for this screen is in `../../T
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
-
-- **Where to see it:**
-- **Differs from the design:**
-- **Images of the real screen:**
+- **Where to see it:** Settings › Time off › a policy. Code: `PolicyDetailContainer/`.
+- **Differs from the design:** no *Turn off*, no page of a country’s policy. The archive window keeps the line that approved leave stands. The fallback role is still on the Approval tab. *Not live yet* is seen only by whoever may change the settings.
+- **Images of the real screen:** none yet.

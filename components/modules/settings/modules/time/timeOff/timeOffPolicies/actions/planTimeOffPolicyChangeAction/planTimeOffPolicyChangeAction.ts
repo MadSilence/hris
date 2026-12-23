@@ -5,11 +5,11 @@ import { hrisTimeOffPoliciesService } from "@/api/modules/timeOff/timeOffPolicie
 import type { SaveTimeOffPolicyRequest } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { toActionError } from "@/lib/errors/withActionError";
 
-export type PlanTimeOffPolicyChangeActionInput = { id: string; startsOn: string; change: SaveTimeOffPolicyRequest };
+export type PlanTimeOffPolicyChangeActionInput = { id: string; startsOn: string | null; change: SaveTimeOffPolicyRequest };
 
 type ActionOutput = { status: ActionStatus; errorMessage?: string };
 
-/** Saves an edited policy for a later day. */
+/** Saves an edited policy for a later day, or keeps it back until somebody saves it. */
 export async function planTimeOffPolicyChangeAction(input: PlanTimeOffPolicyChangeActionInput): Promise<ActionOutput> {
   try {
     await hrisTimeOffPoliciesService.planChange(input.id, input.startsOn, input.change);

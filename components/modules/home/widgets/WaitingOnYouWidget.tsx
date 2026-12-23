@@ -6,19 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import {
-  ArrowLeft02Icon,
-  Calendar03Icon,
-  CancelCircleIcon,
-  Clock01Icon,
-  FileTextIcon,
-  FlashIcon,
-  SignatureIcon,
-  StarIcon,
-  Task01Icon,
-  TaskDone01Icon,
-  UserEdit01Icon,
-  } from "@hugeicons/core-free-icons";
+import { ArrowLeft02Icon, Calendar03Icon, CancelCircleIcon, Clock01Icon, FileTextIcon, FlashIcon, SignatureIcon, StarIcon, Task01Icon, TaskDone01Icon, UserEdit01Icon, FileImportIcon, Upload01Icon } from "@hugeicons/core-free-icons";
 import type { IconSvgElement } from "@hugeicons/react";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
@@ -442,6 +430,12 @@ const DecisionCard: React.FC<{
       const sender = task.requestedBy?.name ?? "";
       header = <CardHeader name={task.title} line={t("waitingOnYou.toSignFrom", { hasSender: sender ? "yes" : "no", sender })} />;
     }
+    // A doctor's note: which time off it is for, and why it is asked for.
+    const note = card.kind === "TASK" && task.kind === "DOCUMENT" ? task.timeOff : null;
+    if (note) {
+      tile = FileImportIcon;
+      header = <CardHeader name={task.title} line={t("waitingOnYou.noteFor", { policy: note.policyName })} />;
+    }
     // A form sent to the reader: "Fill in a form" over its name, the due day in the warning colour, Open to answer it.
     const formTask = card.kind === "TASK" && task.kind === "QUESTIONNAIRE" && Boolean(task.formRecipientId);
     if (formTask) {
@@ -481,6 +475,8 @@ const DecisionCard: React.FC<{
           <FactChip>{t("waitingOnYou.managerSeesAfter")}</FactChip>
         </span>
       ) : null;
+    } else if (note && task.description) {
+      under = <p className="mt-0.5 line-clamp-2 text-label font-normal text-tertiary">{task.description}</p>;
     } else if (task.requestedBy?.name && !signTask) {
       under = <p className="mt-0.5 truncate text-label font-normal text-tertiary">{t("waitingOnYou.assignedBy", { name: task.requestedBy.name })}</p>;
     }
@@ -497,6 +493,11 @@ const DecisionCard: React.FC<{
             <Link href={hrefOf(card, leaveHref)}>
               <Icon icon={SignatureIcon} size="sm" />
               {t("waitingOnYou.sign")}
+            </Link>
+          ) : note ? (
+            <Link href={hrefOf(card, leaveHref)}>
+              <Icon icon={Upload01Icon} size="sm" />
+              {t("waitingOnYou.upload")}
             </Link>
           ) : (
             <Link href={hrefOf(card, leaveHref)}>{t("waitingOnYou.start")}</Link>

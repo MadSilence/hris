@@ -48,7 +48,7 @@ export const DayPartToggle: FC<Props> = ({ oneDay, offer, parts, onChange, disab
         : t("dayPart.secondHalf");
 
   // One label column for both forms, so the switches line up whichever is shown.
-  const grid = "grid grid-cols-[minmax(96px,auto)_1fr] items-center gap-x-3.5 gap-y-3";
+  const grid = "grid grid-cols-[minmax(96px,auto)_minmax(0,1fr)] items-center gap-x-3.5 gap-y-3";
   if (oneDay) {
     const byHours = offer === "hours";
     const half = halfOf(parts.startPart);
@@ -66,6 +66,8 @@ export const DayPartToggle: FC<Props> = ({ oneDay, offer, parts, onChange, disab
               ? { startPart: part, endPart: part, ...DEFAULT_HOURS }
               : part === TimeOffDayPart.FullDay ? WHOLE_DAYS : { startPart: part, endPart: part })}
           options={options.map((p) => ({ value: p, label: word(p) }))}
+          // Three names do not fit equal shares of the column: each takes the room of its own words.
+          className="[&_button]:flex-auto [&_button]:px-2"
         />
         {parts.startPart === TimeOffDayPart.Hours ? <HourRange parts={parts} onChange={onChange} disabled={disabled} /> : null}
       </div>

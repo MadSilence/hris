@@ -28,6 +28,10 @@ messages and confirmation questions are ordinary prose. An ellipsis is one chara
 A toast of two sentences keeps the full
 stop between them and drops only the last.
 
+**A line that is one sentence has no full stop** — a description, a hint, an empty state, a tooltip, a line in a window, a field
+error. Several sentences together keep theirs, the last one too. Emails keep ordinary punctuation. Time off follows it; the rest of
+the product still has to.
+
 **Buttons and action links are short** — a few words ("Add another signer"), never a sentence.
 
 ## 2. The add verb is `Add`

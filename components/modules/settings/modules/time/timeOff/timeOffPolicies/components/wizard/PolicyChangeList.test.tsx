@@ -13,7 +13,7 @@ jest.mock(
 );
 
 type Item = TimeOffPolicyChangeImpactDTO["requests"][number];
-const item = (id: string, over: Partial<Item>): Item => ({
+const item = (id: string, over: Partial<Item> = {}): Item => ({
   requestId: id,
   userId: `u-${id}`,
   personName: `Person ${id}`,
@@ -24,7 +24,6 @@ const item = (id: string, over: Partial<Item>): Item => ({
   amountNow: 5,
   amountThen: null,
   wouldFinish: false,
-  blockedDays: [],
   ...over,
 });
 
@@ -75,10 +74,9 @@ describe("PolicyChangeList", () => {
     expect(last().recountRequestIds).toEqual(["a"]);
   });
 
-  it("approves a finished request only when it is ticked, and names the ones a blackout refuses", () => {
-    answer({ requests: [item("a", { wouldFinish: true }), item("b", { blockedDays: ["2027-03-02"] })], notShown: 2 });
+  it("approves a finished request only when it is ticked", () => {
+    answer({ requests: [item("a", { wouldFinish: true }), item("b")], notShown: 2 });
     render(<Host />);
-    expect(screen.getByText("1 waiting request falls on days you are restricting")).toBeInTheDocument();
     expect(screen.getByText(/2 more requests belong to people you cannot see/)).toBeInTheDocument();
     expect(screen.queryByRole("checkbox", { name: /Person b/ })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("checkbox", { name: /Person a/ }));

@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 
+import type { Task } from "@/models/lifecycle";
 import { ProfileTabsNav } from "./ProfileTabsNav";
 
 const push = jest.fn();
@@ -10,6 +11,9 @@ jest.mock("next/navigation", () => ({
   usePathname: () => pathname,
   useRouter: () => ({ push, replace }),
 }));
+
+let mockTasks: Partial<Task>[] = [];
+jest.mock("@/components/modules/lifecycle/hooks/useLifecycleQueries", () => ({ useMyTasks: () => ({ data: mockTasks }) }));
 
 let viewerId = "someone-else";
 jest.mock("@/components/providers/CurrentUserProvider", () => ({
@@ -34,6 +38,15 @@ describe("ProfileTabsNav", () => {
   const UNGATED = ["Public profile", "Personal info"];
 
   const tabNames = () => screen.getAllByRole("tab").map((tab) => tab.textContent);
+
+  it("marks Documents while a file is asked for there", () => {
+    mockTasks = [{ id: "t1", kind: "DOCUMENT", processId: null, status: "OPEN", subject: { id: "u1", name: "Ada" } }];
+    const { rerender } = render(<ProfileTabsNav userId="u1" capabilities={{ "PEOPLE.DOCUMENTS": ["VIEW"] }} />);
+    expect(screen.getByRole("img", { name: "A file is asked for here" })).toBeInTheDocument();
+    rerender(<ProfileTabsNav userId="u2" capabilities={{ "PEOPLE.DOCUMENTS": ["VIEW"] }} />);
+    expect(screen.queryByRole("img")).toBeNull();
+    mockTasks = [];
+  });
 
   it("shows a gated tab when the caller holds VIEW on this person", () => {
     render(

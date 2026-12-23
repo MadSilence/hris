@@ -14,7 +14,7 @@ import { useRemoveTimeOffPolicyPlannedChange } from "@/components/modules/settin
 /** A change of the policy waiting for its day. The policy takes no other edit until it is made or removed. */
 export const PlannedChangeBanner: FC<{
   policyId: string;
-  planned: TimeOffPolicyPlannedChange;
+  planned: TimeOffPolicyPlannedChange & { startsOn: string };
   canManage: boolean;
   onEdit: () => void;
 }> = ({ policyId, planned, canManage, onEdit }) => {

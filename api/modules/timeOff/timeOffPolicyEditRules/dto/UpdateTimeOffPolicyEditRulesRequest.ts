@@ -3,5 +3,6 @@ export interface UpdateTimeOffPolicyEditRulesRequest {
   allowEditApprovedRequests: boolean;
   allowEditDuringActiveLeave: boolean;
   editRequiresReapproval: boolean;
+  cancelRequiresApproval: boolean;
   managerCanEditTeamRequests: boolean;
 }

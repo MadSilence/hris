@@ -46,25 +46,11 @@ export const getTimeOffPolicyEligibilityQueryKey = (policyId: string) => [
   "eligibility",
 ];
 
-export const getTimeOffPolicyCoverageQueryKey = (policyId: string) => [
-  TIME_OFF_QUERY_KEY,
-  "policies",
-  policyId,
-  "coverage",
-];
-
 export const getTimeOffPolicyAccrualQueryKey = (policyId: string) => [
   TIME_OFF_QUERY_KEY,
   "policies",
   policyId,
   "accrual",
-];
-
-export const getTimeOffPolicyBlackoutsQueryKey = (policyId: string) => [
-  TIME_OFF_QUERY_KEY,
-  "policies",
-  policyId,
-  "blackouts",
 ];
 
 export const getTimeOffPolicyTenureRulesQueryKey = (policyId: string) => [
@@ -79,6 +65,27 @@ export const getTimeOffPolicyEditImpactQueryKey = (policyId: string) => [
   "policies",
   policyId,
   "editImpact",
+];
+
+export const getTimeOffPolicyHistoryQueryKey = (policyId: string) => [
+  TIME_OFF_QUERY_KEY,
+  "policies",
+  policyId,
+  "history",
+];
+
+export const getTimeOffPolicyLastChangeQueryKey = (policyId: string) => [
+  TIME_OFF_QUERY_KEY,
+  "policies",
+  policyId,
+  "lastChange",
+];
+
+export const getPeopleWithoutProbationEndQueryKey = (policyId: string) => [
+  TIME_OFF_QUERY_KEY,
+  "policies",
+  policyId,
+  "withoutProbationEnd",
 ];
 
 export const getTimeOffPolicyArchiveImpactQueryKey = (policyId: string) => [
@@ -110,12 +117,8 @@ export const getTimeOffPolicyChangeImpactQueryKey = (policyId: string, edited: s
   edited,
 ];
 
-export const getTimeOffPolicyRestrictionsQueryKey = (policyId: string) => [
-  TIME_OFF_QUERY_KEY,
-  "policies",
-  policyId,
-  "restrictions",
-];
+/** Busy times, and the days of a request they hold. */
+export const getTimeOffBusyQueryKey = () => [TIME_OFF_QUERY_KEY, "busy"];
 
 export const getTimeOffPolicyAssignmentsQueryKey = (policyId: string) => [
   TIME_OFF_QUERY_KEY,

@@ -16,12 +16,14 @@ import { FieldError } from "@/components/desact/field-error";
 import { Skeleton } from "@/components/desact/skeleton";
 import { FormError } from "@/components/feedback/FormError";
 import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
+import { Icon } from "@/components/desact/icon";
 import { InlineAlert } from "@/components/desact/alert";
 import { InformationCircleIcon } from "@hugeicons/core-free-icons";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { LEAVE_TEXT_MAX } from "@/components/modules/timeOff/lib/leaveText";
 import { showSuccess } from "@/lib/errors/errorToast";
+import { PayLine } from "@/components/modules/timeOff/PayLine";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 
 import { useEditTimeOffRequest } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useEditTimeOffRequest";
@@ -36,6 +38,9 @@ import type { EmployeeTimeOffBalance, TimeOffPolicy, TimeOffRequest } from "@/mo
 import { useUserPublicHolidays } from "@/components/modules/calendar/hooks/useUserPublicHolidays";
 import { expandSpanToDays, nonWorkingDayTest } from "@/components/modules/calendar/lib/dateRange";
 import { LeaveBalanceRow, SplitBalanceRow } from "@/components/modules/timeOff/LeaveBalanceRow";
+import { BusyDaysNote } from "@/components/modules/timeOff/BusyDaysNote";
+import { busySpells } from "@/components/modules/timeOff/lib/busyDays";
+import { useTimeOffBusyDays } from "@/components/modules/settings/modules/time/timeOff/timeOffBusyTimes/hooks/useTimeOffBusyTimes";
 import { BookedDays } from "@/components/modules/timeOff/BookedDays";
 import { LeaveMonthGrid } from "@/components/modules/timeOff/LeaveMonthGrid";
 import { balanceUnit, lengthOf, unitOf } from "@/components/modules/timeOff/lib/leaveWords";
@@ -252,6 +257,25 @@ export const RequestTimeOffModal: FC<Props> = ({
     // Filed leave is moved, not filed anew: an edit onto booked days is refused when it is saved.
     editing ? undefined : onOverlap,
   );
+  const busyIn = (startDate: string, endDate: string) =>
+    selected ? { userId, policyId: selected.policyId, startDate, endDate } : null;
+  // The month on show with its neighbours' days, and the picked days, which may lie in other months.
+  const { data: heldOnMonth } = useTimeOffBusyDays(
+    busyIn(dateToISO(new Date(cursor.year, cursor.month, -6)), dateToISO(new Date(cursor.year, cursor.month + 1, 14))),
+  );
+  const { data: heldPicked } = useTimeOffBusyDays(picked ? busyIn(startDate, pickedEnd) : null);
+  const held = useMemo(() => {
+    const byDay = new Map<string, { stops: boolean; tip: string }>();
+    for (const d of heldOnMonth ?? []) {
+      // The one that stops comes first for its day.
+      if (byDay.has(d.date)) continue;
+      byDay.set(d.date, { stops: d.stops, tip: t("request.busy.tip", { name: d.name, closed: d.closed ? "yes" : "no" }) });
+    }
+    return byDay;
+  }, [heldOnMonth, t]);
+  const spells = useMemo(() => busySpells(heldPicked ?? []), [heldPicked]);
+  const stopping = spells.filter((s) => s.stops);
+  const stopped = stopping.length > 0;
   const durationPreview = recounting ? undefined : lastPreview;
   const booked = picked ? (lastPreview?.booked ?? []) : [];
   // The server's count, or nothing yet: no client estimate stands in for it.
@@ -324,7 +348,7 @@ export const RequestTimeOffModal: FC<Props> = ({
 
   // Never disabled: pressing it with something missing says so under that field.
   const handleSubmit = async () => {
-    if (sending) return;
+    if (sending || (stopped && !coverageWarning)) return;
     // Already filed: the window only waits to be read, and a second Enter must not file it again.
     if (coverageWarning) {
       onCloseAction();
@@ -368,7 +392,7 @@ export const RequestTimeOffModal: FC<Props> = ({
       onSentAction?.(firstApprover?.name ?? null);
       // A policy set to WARN lets the request through and tells the person the days are thin.
       const warnDays = result.data?.coverageWarningDays ?? [];
-      if (warnDays.length > 0) {
+      if (warnDays.length > 0 && spells.length === 0) {
         setCoverageWarning(warnDays);
         return;
       }
@@ -503,6 +527,7 @@ export const RequestTimeOffModal: FC<Props> = ({
                 isNonWorking={isNonWorking}
                 booked={taken}
                 lockBooked
+                held={held}
                 markHolidays
                 frameless
                 onStep={step}
@@ -584,14 +609,22 @@ export const RequestTimeOffModal: FC<Props> = ({
               </div>
             ) : null}
 
-            <div className="mt-3">{balanceRow}</div>
-            {booked.length > 0 ? (
+            {stopped ? null : <div className="mt-3">{balanceRow}</div>}
+            {(stopped ? stopping : spells).map((spell) => (
+              <BusyDaysNote
+                key={`${spell.name}-${spell.group ?? ""}-${spell.spans[0].start}`}
+                spell={spell}
+                approverName={firstApprover?.name.split(" ")[0]}
+              />
+            ))}
+            {booked.length > 0 && !stopped ? (
               <div className="mt-3 flex flex-col gap-3">
                 <BookedDays
                   booked={booked}
                   filed={lastPreview?.filed ?? []}
                   policyName={policy?.name ?? tCalendar("balances.fallbackName")}
                   choice={onOverlap}
+                  fixed={lastPreview?.alwaysTakesOver}
                   onChoiceAction={(choice) => { setOnOverlap(choice); setError(null); }}
                   disabled={sending}
                 />
@@ -606,10 +639,27 @@ export const RequestTimeOffModal: FC<Props> = ({
               </InlineAlert>
             ) : null}
 
-            {picked && durationPreview?.certificateRequired ? (
-              <InlineAlert tone="pending" icon={InformationCircleIcon} className="mt-2">
-                {forName ? t("request.certificateFor", { name: forName }) : t("request.certificate")}
-              </InlineAlert>
+            {picked && durationPreview?.noteAskedOn ? (
+              <p className="mt-2 flex items-start gap-2 rounded-control bg-mist px-3 py-2.5 text-label font-normal text-secondary">
+                <Icon icon={InformationCircleIcon} size="sm" className="mt-px shrink-0" />
+                <span>
+                  {t.rich(forName ? "request.noteFromFor" : "request.noteFrom", {
+                    name: forName ?? "",
+                    day: (durationPreview.noteFromDay ?? 0) > 1 ? durationPreview.noteFromDay! : 0,
+                    soon: durationPreview.noteAskedOn <= dateToISO(new Date()) ? "yes" : "no",
+                    date: shortDates.date(durationPreview.noteAskedOn, { weekday: true, hideYear: true }),
+                    b: (words) => <strong className="font-semibold text-primary">{words}</strong>,
+                  })}
+                </span>
+              </p>
+            ) : null}
+            {picked && startDate && durationPreview?.unpaidFrom ? (
+              <PayLine
+                className="mt-2"
+                unpaidFrom={durationPreview.unpaidFrom}
+                paidFirstDays={durationPreview.paidFirstDays}
+                startDate={startDate}
+              />
             ) : null}
 
             <div className="mt-4">
@@ -685,6 +735,7 @@ export const RequestTimeOffModal: FC<Props> = ({
                   <DialogCancel variant="ghost" onClick={discard.requestClose} disabled={sending}>
                     {tCommon("actions.cancel")}
                   </DialogCancel>
+                  {stopped ? null : (
                   <Button type="submit" loading={sending}>
                     {editing
                       ? sending
@@ -696,6 +747,7 @@ export const RequestTimeOffModal: FC<Props> = ({
                         ? t("request.submit", { unit: balanceUnit(unit), count: days, amount: formatDayAmount(days) })
                         : t("request.title")}
                   </Button>
+                  )}
                 </>
               )}
             </div>

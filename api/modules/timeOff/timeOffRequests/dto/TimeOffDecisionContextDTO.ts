@@ -1,4 +1,5 @@
 import type { EmployeeTimeOffBalanceDTO } from "@/api/modules/timeOff/employeeTimeOffBalances/dto";
+import type { TimeOffNoteDTO } from "./TimeOffNoteDTO";
 import type { TimeOffOverlapDTO } from "./TimeOffOverlapDTO";
 import type { TimeOffRequestDTO } from "./TimeOffRequestDTO";
 import type { TimeOffApprovalStepDTO, TimeOffApprovalVia, TimeOffChainDTO } from "./TimeOffApprovalStepDTO";
@@ -41,8 +42,10 @@ export interface TimeOffDecisionContextDTO {
   privateLeave?: boolean;
   /** The policy's settings changed since it was filed, by name; the request keeps its own. Empty for the requester. */
   settingsChangedSince?: string[];
-  /** A request of this length asks for a certificate. */
-  certificateRequired?: boolean;
+  /** The doctor's note it needs; null when it needs none. */
+  note?: TimeOffNoteDTO | null;
+  /** The first day of it that is not paid; null when all is, or when the reader may not see their salary. */
+  unpaidFrom?: string | null;
   /** The reader is an administrator who may change the dates of this agreed leave. */
   canEditApproved?: boolean;
   /** Changed by them, the new dates can be put to the approvers. */

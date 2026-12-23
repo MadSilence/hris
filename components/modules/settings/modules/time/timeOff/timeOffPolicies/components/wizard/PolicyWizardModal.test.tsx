@@ -1,18 +1,19 @@
 import type { ComponentProps } from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { PolicyActionError } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/policyActionError";
 import {
+  buildUpdatePolicyRequest,
   defaultPolicyWizardValues,
   PolicyWizardModal,
 } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/components/wizard";
 
-const values = { ...defaultPolicyWizardValues, name: "Annual Leave" };
+const values = { ...defaultPolicyWizardValues, name: "Annual Leave", yearlyQuota: "20" };
 
-// The other policies' colours: what the picker marks "In use" and what a new policy skips.
 jest.mock("@/components/modules/settings/modules/general/companyProfile/hooks/useCompanySettings", () => ({
   useCompanySettings: () => ({ data: { dailyNormMinutes: 480 } }),
 }));
+// The other policies' colours: what the picker marks "In use" and what a new policy skips.
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies", () => ({
   useTimeOffPolicies: () => ({
     data: [
@@ -20,99 +21,169 @@ jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/ho
       { id: "p2", name: "Sick Leave", color: "plum" },
     ],
   }),
-}))
+}));
+jest.mock("./useDaysExample", () => ({ useDaysExample: () => null }));
+jest.mock("./ProbationPeople", () => ({ ProbationPeople: () => null }));
+jest.mock("./PolicyChangeList", () => ({
+  ...jest.requireActual<object>("./PolicyChangeList"),
+  PolicyChangeList: () => null,
+}));
 
-/** A save refused for its name (TOP00004) is shown under Name, with the wizard back on that step. */
-describe("PolicyWizardModal — a refused name", () => {
-  it("goes back to Basics and says it under Name", async () => {
-    const onSubmit = jest.fn().mockRejectedValue(
-      new PolicyActionError(
-        {
-          status: ActionStatus.ERROR,
-          code: "TOP00004",
-          errorMessage: "A policy with this name already exists.",
-          fieldErrors: { name: "A policy with this name already exists." },
-        },
-        "fallback",
+const open = (props: Partial<ComponentProps<typeof PolicyWizardModal>> = {}) => {
+  const onSave = jest.fn().mockResolvedValue(undefined);
+  const onCancel = jest.fn();
+  render(
+    <PolicyWizardModal
+      mode="edit"
+      initialValues={values}
+      policyId="p1"
+      editedRequest={(edited) => ({ policy: buildUpdatePolicyRequest(edited) })}
+      onSaveAction={onSave}
+      onCancelAction={onCancel}
+      {...props}
+    />,
+  );
+  return { onSave, onCancel };
+};
+const press = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
+const fill = () => fireEvent.change(screen.getByRole("textbox", { name: /how many/i }), { target: { value: "20" } });
+const rename = (name: string) => fireEvent.change(screen.getByLabelText("Name"), { target: { value: name } });
+
+describe("PolicyWizardModal — a refusal", () => {
+  it("goes back to the name when the name is what was refused", async () => {
+    const message = "A policy with this name already exists.";
+    open({
+      startStep: "requests",
+      onSaveAction: jest.fn().mockRejectedValue(
+        new PolicyActionError({ status: ActionStatus.ERROR, code: "TOP00004", errorMessage: message, fieldErrors: { name: message } }, "fallback"),
       ),
-    );
-    render(
-      <PolicyWizardModal isOpen mode="edit" initialValues={values} onSubmitAction={onSubmit} onCancelAction={jest.fn()} />,
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: /Review/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
-
-    await waitFor(() => expect(screen.getByText("A policy with this name already exists.")).toBeInTheDocument());
+    });
+    press("Save");
+    expect(await screen.findByText(message)).toBeInTheDocument();
     expect(screen.getByLabelText("Name")).toHaveAttribute("aria-invalid", "true");
-    expect(screen.getByText(/Step 1 of/)).toBeInTheDocument();
   });
 
-  it("keeps any other refusal in the form's footer", async () => {
-    const onSubmit = jest.fn().mockRejectedValue(new Error("Somebody saved this policy since you opened it."));
-    render(
-      <PolicyWizardModal isOpen mode="edit" initialValues={values} onSubmitAction={onSubmit} onCancelAction={jest.fn()} />,
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: /Review/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
-
-    await waitFor(() =>
-      expect(screen.getByText("Somebody saved this policy since you opened it.")).toBeInTheDocument(),
-    );
-    expect(screen.getByText(/Step 12 of/)).toBeInTheDocument();
+  it("keeps any other refusal on the step it was saved from", async () => {
+    const message = "Somebody saved this policy since you opened it.";
+    open({ startStep: "changes", onSaveAction: jest.fn().mockRejectedValue(new Error(message)) });
+    press("Save");
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    expect(screen.queryByLabelText("Name")).toBeNull();
   });
 });
 
 describe("PolicyWizardModal — the colour", () => {
-  it("opens a new policy on the first colour nobody uses, and marks the used ones", () => {
-    render(<PolicyWizardModal isOpen mode="create" onSubmitAction={jest.fn()} onCancelAction={jest.fn()} />);
-    const picked = screen.getAllByRole("radio").find((r) => r.getAttribute("aria-checked") === "true");
-    expect(picked).toHaveAccessibleName("Lilac"); // Berry and Plum are taken
-    expect(screen.getByRole("radio", { name: /^Berry, Used by Annual Leave/ })).toBeInTheDocument();
-  });
-
-  it("moves the choice with the arrow keys", () => {
-    render(<PolicyWizardModal isOpen mode="edit" initialValues={{ ...values, color: "lilac" }} onSubmitAction={jest.fn()} onCancelAction={jest.fn()} />);
-    fireEvent.keyDown(screen.getByRole("radio", { name: "Lilac" }), { key: "ArrowRight" });
-    expect(screen.getByRole("radio", { name: "Indigo" })).toHaveAttribute("aria-checked", "true");
-    fireEvent.keyDown(screen.getByRole("radio", { name: "Indigo" }), { key: "ArrowDown" });
-    expect(screen.getByRole("radio", { name: "Orange" })).toHaveAttribute("aria-checked", "true");
+  it("opens a new policy on the first colour nobody uses", () => {
+    open({ mode: "create", initialValues: undefined, policyId: undefined });
+    const picked = screen.getAllByRole("radio").filter((one) => one.getAttribute("aria-checked") === "true");
+    expect(picked.map((one) => one.getAttribute("aria-label") ?? one.textContent)).toEqual(expect.arrayContaining([expect.stringMatching(/Lilac/)]));
   });
 });
 
-describe("PolicyWizardModal — when the change takes effect", () => {
-  const open = (props: Partial<ComponentProps<typeof PolicyWizardModal>> = {}) => {
-    const onSubmit = jest.fn();
-    render(
-      <PolicyWizardModal isOpen mode="edit" canPlan initialValues={values} onSubmitAction={onSubmit} onCancelAction={jest.fn()} {...props} />,
-    );
-    fireEvent.click(screen.getByRole("button", { name: /Review/ }));
-    return onSubmit;
-  };
-  const save = () => fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+describe("PolicyWizardModal — a new policy", () => {
+  it("does not go past a step that is not ready, and says why", () => {
+    open({ mode: "create", initialValues: undefined, policyId: undefined });
+    press("Next");
+    expect(screen.getByText("Please enter a policy name (at least 2 characters).")).toBeInTheDocument();
+    rename("Study leave");
+    press("Next");
+    expect(screen.getByRole("heading", { name: "How do people get their days?" })).toBeInTheDocument();
+  });
 
-  it("takes effect on saving unless a later date is chosen, and asks for that date", async () => {
-    const onSubmit = open();
+  it("pays only for the first days, and wants their number", async () => {
+    const { onSave } = open({ mode: "create", initialValues: undefined, policyId: undefined });
+    rename("Sick leave");
+    press("Next");
+    fill();
+    fireEvent.click(screen.getByRole("radio", { name: "Only the first days" }));
+    const first = screen.getByRole("textbox", { name: "Only the first days" });
+    expect(first).toHaveValue("14");
+    fireEvent.change(first, { target: { value: "2.5" } });
+    press("Next");
+    expect(screen.getByText("Say how many first days are paid, in whole days.")).toBeInTheDocument();
+    fireEvent.change(first, { target: { value: "3" } });
+    press("Save as draft");
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ paid: true, paidFirstDays: "3" }), expect.anything()));
+  });
+
+  it("forgets the number once the time off is simply paid or unpaid", async () => {
+    const { onSave } = open({ mode: "create", initialValues: undefined, policyId: undefined });
+    rename("Sick leave");
+    press("Next");
+    fill();
+    fireEvent.click(screen.getByRole("radio", { name: "Only the first days" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Unpaid" }));
+    expect(screen.queryByRole("textbox", { name: "Only the first days" })).not.toBeInTheDocument();
+    press("Save as draft");
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ paid: false, paidFirstDays: "" }), expect.anything()));
+  });
+
+  it("keeps a draft with the steps gone through", async () => {
+    const { onSave } = open({ mode: "create", initialValues: undefined, policyId: undefined });
+    rename("Study leave");
+    press("Next");
+    fill();
+    press("Save as draft");
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({ name: "Study leave" }),
+      expect.objectContaining({ activate: false, done: ["name", "days"] }),
+    ));
+  });
+
+  it("turns it on from Check, the usual settings taken for the rest", async () => {
+    const { onSave } = open({ mode: "create", initialValues: undefined, policyId: undefined });
+    rename("Study leave");
+    press("Next");
+    fill();
+    press("Use usual settings for the rest");
+    press("Turn on");
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ activate: true })));
+  });
+});
+
+describe("PolicyWizardModal — closing", () => {
+  it("asks before it drops what was changed, and goes at once when nothing was", () => {
+    const first = open();
+    press("Cancel");
+    expect(first.onCancel).toHaveBeenCalled();
+  });
+
+  it("names the changed steps", () => {
+    const { onCancel } = open();
+    rename("Yearly leave");
+    press("Cancel");
+    const question = screen.getByRole("alertdialog");
+    expect(question).toHaveTextContent("Discard 1 change?");
+    expect(onCancel).not.toHaveBeenCalled();
+    fireEvent.click(within(question).getByRole("button", { name: "Discard" }));
+    expect(onCancel).toHaveBeenCalled();
+  });
+});
+
+describe("PolicyWizardModal — a policy in use", () => {
+  it("saves at once where nobody has it", async () => {
+    const { onSave } = open();
+    press("Save");
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ startsOn: null })));
+  });
+
+  it("asks first, takes a later day, and wants the date once it is chosen", async () => {
+    const { onSave } = open({ inUse: true });
+    press("Save");
+    expect(onSave).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("radio", { name: "On a later date" }));
-    save();
+    press("Save changes");
     expect(await screen.findByText("Pick the date the change takes effect.")).toBeInTheDocument();
-    expect(onSubmit).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("radio", { name: "When I save it" }));
-    save();
-    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(expect.anything(), false, expect.anything(), null));
+    press("Save changes");
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ startsOn: null })));
   });
 
   it("opens a planned change on its day and its choices", async () => {
     const choices = { quotaChange: "PRORATED" as const, renewalChange: "PRORATED" as const, recountRequestIds: ["r1"], approveRequestIds: [] };
-    const planned = { startsOn: "2099-01-01", choices };
-    const onSubmit = open({ planned });
-    save();
-    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(expect.anything(), false, choices, "2099-01-01"));
-  });
-
-  it("offers no date where the policy is not in use", () => {
-    open({ canPlan: false });
-    expect(screen.queryByRole("radio", { name: "On a later date" })).toBeNull();
+    const { onSave } = open({ inUse: true, planned: { startsOn: "2099-01-01", choices } });
+    press("Save");
+    press("Save changes");
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ choices, startsOn: "2099-01-01" })));
   });
 });

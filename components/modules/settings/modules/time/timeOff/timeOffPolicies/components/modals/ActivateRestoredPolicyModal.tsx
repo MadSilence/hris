@@ -7,6 +7,7 @@ import type { TimeOffPolicy } from "@/models/timeOff";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { GrantChoiceField } from "../GrantChoiceField";
+import { PolicyInTitle } from "../PolicyInTitle";
 
 /**
  * Activating a policy that came back from the archive: its people missed days while it was away, and the
@@ -30,7 +31,10 @@ export const ActivateRestoredPolicyModal: FC<{
   return (
     <ConfirmActionModal
       isOpen={policy !== null}
-      title={t("policies.restored.title", { name: policy?.name ?? "" })}
+      title={t.rich("policies.restored.title", {
+        name: policy?.name ?? "",
+        policy: (chunks) => <PolicyInTitle color={policy?.color ?? ""}>{chunks}</PolicyInTitle>,
+      })}
       description={t("policies.restored.description")}
       confirmLabel={t("policies.detail.activate")}
       isLoading={isLoading}

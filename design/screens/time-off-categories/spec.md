@@ -1,8 +1,8 @@
 ---
-status: ready
+status: built
 screen: time-off-categories
 owner: Ulia
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Time off categories
@@ -72,8 +72,6 @@ None in `QUESTIONS.md`. What the product must get for this screen is in `../../T
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
-
-- **Where to see it:**
-- **Differs from the design:**
-- **Images of the real screen:**
+- **Where to see it:** Settings › Time off › Categories.
+- **Differs from the design:** built after the frame (640, "Time off categories"). A category somebody adds is always "Other". The words of the delete question are ours.
+- **Images of the real screen:** none yet.

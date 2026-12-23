@@ -1,8 +1,8 @@
 ---
-status: ready
+status: built
 screen: time-off-sick-pay
 owner: Ulia
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Paid only for the first days
@@ -63,8 +63,6 @@ None in `QUESTIONS.md`. What the product must get for this screen is in `../../T
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
-
-- **Where to see it:**
-- **Differs from the design:**
-- **Images of the real screen:**
+- **Where to see it:** the policy window › Days; the Request time off window; the time off opened. Code: `components/modules/timeOff/PayLine.tsx`.
+- **Differs from the design:** dates carry the product’s comma ("Thu, 10 Dec").
+- **Images of the real screen:** none yet.

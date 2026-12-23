@@ -12,6 +12,7 @@ import {
   TimeOffPolicyCarryoverType,
   TimeOffPolicyCountingMode,
   TimeOffPolicyEntitlementMode,
+  TimeOffPolicyPeriod,
   TimeOffPolicyRenewalType,
   TimeOffPolicyStatus,
   TimeOffPolicyUnit,
@@ -37,14 +38,6 @@ import {
   type UpdateTimeOffPolicyEligibilityRequest,
 } from "@/api/modules/timeOff/timeOffPolicyEligibility/dto";
 import {
-  TimeOffRestrictionBehavior,
-  TimeOffRestrictionRecurrence,
-  TimeOffRestrictionScope,
-  TimeOffRestrictionType,
-  type TimeOffPolicyRestrictionDTO,
-  type UpdateTimeOffPolicyRestrictionsRequest,
-} from "@/api/modules/timeOff/timeOffPolicyRestrictions/dto";
-import {
   TimeOffAccrualFrequency,
   TimeOffAccrualTiming,
   type TimeOffPolicyAccrualDTO,
@@ -54,43 +47,25 @@ import type {
   TimeOffPolicyTenureRuleDTO,
   UpdateTimeOffPolicyTenureRulesRequest,
 } from "@/api/modules/timeOff/timeOffPolicyTenureRules/dto";
-import type { TimeOffPolicy, TimeOffPolicyApprovalSettings } from "@/models/timeOff";
-
-/** The user on a specific-user approval step (compatible with UserPickerField's PickedUser); on edit-prefill
- *  only `id` is known and the name is resolved in the UI. */
-export type WizardApproverUser = {
-  id: string;
-  firstName?: string | null;
-  lastName?: string | null;
-  email?: string | null;
-  avatarUrl?: string | null;
-};
-
-export type WizardApprover = {
-  type: TimeOffPolicyApproverType;
-  user: WizardApproverUser | null;
-};
-
-/** One row of the Restrictions step: a blackout or a coverage cap, which share a scope and a block-or-warn outcome. */
-export type WizardRestriction = {
-  type: TimeOffRestrictionType;
-  scope: TimeOffRestrictionScope;
-  behavior: TimeOffRestrictionBehavior;
-  name: string;
-  /** BLACKOUT */
-  startDate: string;
-  endDate: string;
-  recurrence: TimeOffRestrictionRecurrence;
-  /** COVERAGE_CAP */
-  maxUsersAway: string;
-};
+import type { TimeOffPolicy } from "@/models/timeOff";
 
 export type WizardTenureRule = {
   yearsOfService: string;
   bonusDays: string;
 };
 
+/** An optional setting: a chip until it is added, a row of its own after. */
+export type PolicyRuleId =
+  | "balanceLimit" | "belowZero"
+  | "advance" | "past" | "shortest" | "longest" | "gap" | "note" | "yearMost"
+  | "longService" | "headsUp" | "paidFirst";
+
 export type PolicyWizardValues = {
+  /** The optional settings added to the policy; one left out is saved as not set. */
+  rules: PolicyRuleId[];
+  /** Long service gives its days in even steps, or at the years listed. */
+  longServiceMode: "STEPS" | "YEARS";
+
   // Basics
   name: string;
   description: string;
@@ -110,6 +85,12 @@ export type PolicyWizardValues = {
   renewalFixedMonth: string;
   /** What somebody who joins part-way through a period gets for it. */
   firstPeriodGrant: TimeOffGrantChoice;
+  period: TimeOffPolicyPeriod;
+  paidFirstDays: string;
+  headsUpAfterDays: string;
+  longServiceEveryYears: string;
+  longServiceDays: string;
+  longServiceMaxDays: string;
   /** The granting mode is settled: people already hold balances granted by it. */
   grantingModeLocked: boolean;
 
@@ -127,7 +108,6 @@ export type PolicyWizardValues = {
 
   // Counting
   countingMode: TimeOffPolicyCountingMode;
-  includePublicHolidays: boolean;
 
   // Requests (request-rules)
   reqMinRequestUnit: TimeOffRequestUnit;
@@ -141,22 +121,6 @@ export type PolicyWizardValues = {
   reqDefaultNoticeDays: string;
   reqCertificateRequirementType: TimeOffCertificateRequirementType;
   reqCertificateRequiredFromDuration: string;
-
-  // Approvals (approval-settings)
-  apprRequiresApproval: boolean;
-  /** How a set of approvers decides; N_OF_M expresses "any two of these three". */
-  apprMode: "SEQUENTIAL" | "ALL" | "N_OF_M";
-  /** Only for N_OF_M: how many of the listed approvers have to sign. */
-  apprRequiredCount: string;
-  apprApprovers: WizardApprover[];
-  /**
-   * Whose holders decide a step that resolves to nobody (a leaver, an empty manager step, an approver
-   * away with nobody standing in). `apprFallbackDefault`: not chosen yet on new settings, so nothing is
-   * sent and the backend gives the mandatory Admin role.
-   */
-  apprFallbackDefault: boolean;
-  apprFallbackRoleId: string | null;
-  apprFallbackRoleName: string | null;
 
   // Eligibility (eligibility)
   eligEnabled: boolean;
@@ -174,9 +138,6 @@ export type PolicyWizardValues = {
   /** Whether days accumulate during a waiting period the person cannot yet take leave in. */
   accrueDuringWaiting: boolean;
 
-  // Restrictions: blackouts and coverage caps together
-  restrictions: WizardRestriction[];
-
   // Tenure rewards (tenure-rules)
   tenureRules: WizardTenureRule[];
 
@@ -186,6 +147,8 @@ export type PolicyWizardValues = {
   editAllowEditDuringActiveLeave: boolean;
   editRequiresReapproval: boolean;
   editManagerCanEditTeam: boolean;
+  /** Taking back approved leave waits for a yes. */
+  editCancelNeedsApproval: boolean;
 
   /**
    * The version the wizard was filled from (edit only), sent back so a colleague's save in between is
@@ -197,6 +160,7 @@ export type PolicyWizardValues = {
 const IN_UNIT = [
   "yearlyQuota", "carryoverLimit", "negativeCarryoverLimit", "maxNegativeBalance", "reqMinDurationPerRequest",
   "reqMaxDurationPerRequest", "reqMaxRequestDaysPerYear", "reqCertificateRequiredFromDuration", "accrualAmount", "accrualCap",
+  "longServiceDays", "longServiceMaxDays",
 ] as const satisfies readonly (keyof PolicyWizardValues)[];
 
 /** The policy's own numbers in another unit, a day being the company's working day; blanks stay blank. */
@@ -220,6 +184,9 @@ export const inUnit = (values: PolicyWizardValues, unit: TimeOffPolicyUnit, hour
 };
 
 export const defaultPolicyWizardValues: PolicyWizardValues = {
+  rules: ["advance"],
+  longServiceMode: "STEPS",
+
   name: "",
   description: "",
   color: POLICY_COLORS[0],
@@ -229,12 +196,18 @@ export const defaultPolicyWizardValues: PolicyWizardValues = {
   effectiveDate: "",
 
   unlimitedQuota: false,
-  yearlyQuota: "20",
+  yearlyQuota: "",
   entitlementGrantingMode: TimeOffPolicyEntitlementMode.Upfront,
   renewalType: TimeOffPolicyRenewalType.YearlyFixedDate,
   renewalFixedDay: "1",
   renewalFixedMonth: "1",
   firstPeriodGrant: "WHOLE_PERIOD",
+  period: TimeOffPolicyPeriod.Year,
+  paidFirstDays: "",
+  headsUpAfterDays: "",
+  longServiceEveryYears: "",
+  longServiceDays: "",
+  longServiceMaxDays: "",
   grantingModeLocked: false,
 
   carryoverType: TimeOffPolicyCarryoverType.None,
@@ -248,28 +221,19 @@ export const defaultPolicyWizardValues: PolicyWizardValues = {
   maxNegativeBalance: "",
   negativeBalanceCappedByQuota: false,
 
-  countingMode: TimeOffPolicyCountingMode.CalendarDays,
-  includePublicHolidays: false,
+  countingMode: TimeOffPolicyCountingMode.WorkingDays,
 
-  reqMinRequestUnit: TimeOffRequestUnit.FullDay,
+  reqMinRequestUnit: TimeOffRequestUnit.HalfDay,
   reqMinDurationPerRequest: "",
   reqMaxDurationPerRequest: "",
   reqMinGapBetweenRequests: "",
   reqMaxRequestDaysPerYear: "",
   reqAllowPastRequests: false,
   reqPastLimitDays: "",
-  reqNoticeRequiredEnabled: false,
-  reqDefaultNoticeDays: "",
+  reqNoticeRequiredEnabled: true,
+  reqDefaultNoticeDays: "14",
   reqCertificateRequirementType: TimeOffCertificateRequirementType.None,
   reqCertificateRequiredFromDuration: "",
-
-  apprRequiresApproval: false,
-  apprMode: "ALL",
-  apprRequiredCount: "1",
-  apprApprovers: [{ type: TimeOffPolicyApproverType.Manager, user: null }],
-  apprFallbackDefault: true,
-  apprFallbackRoleId: null,
-  apprFallbackRoleName: null,
 
   eligEnabled: false,
   eligDelayValue: "",
@@ -280,10 +244,9 @@ export const defaultPolicyWizardValues: PolicyWizardValues = {
   accrualFrequency: TimeOffAccrualFrequency.Monthly,
   accrualAmount: "",
   accrualCap: "",
-  accrualTiming: TimeOffAccrualTiming.EndOfPeriod,
+  accrualTiming: TimeOffAccrualTiming.StartOfPeriod,
   accrueDuringWaiting: true,
 
-  restrictions: [],
 
   tenureRules: [],
 
@@ -292,6 +255,7 @@ export const defaultPolicyWizardValues: PolicyWizardValues = {
   editAllowEditDuringActiveLeave: false,
   editRequiresReapproval: true,
   editManagerCanEditTeam: true,
+  editCancelNeedsApproval: true,
 };
 
 const toNumber = (s: string): number | null => {
@@ -303,19 +267,128 @@ const toNumber = (s: string): number | null => {
 
 
 
-export type WizardStepId =
-  | "basics"
-  | "entitlement"
-  | "accrual"
-  | "carryover"
-  | "counting"
-  | "requests"
-  | "approvals"
-  | "eligibility"
-  | "restrictions"
-  | "tenure"
-  | "editing"
-  | "review";
+export type WizardStepId = "name" | "days" | "balance" | "requests" | "changes" | "timeAtWork" | "check";
+
+/** The steps a policy is set up in, in order; a policy being edited has them all but the last. */
+export const POLICY_STEPS = ["name", "days", "balance", "requests", "changes", "timeAtWork", "check"] as const satisfies readonly WizardStepId[];
+
+/** The settings each step holds. */
+const STEP_KEYS: Record<Exclude<WizardStepId, "check">, readonly (keyof PolicyWizardValues)[]> = {
+  name: ["name", "description", "color", "hiddenFromEmployees", "effectiveDate"],
+  days: [
+    "unit", "paid", "paidFirstDays", "countingMode", "unlimitedQuota", "yearlyQuota", "headsUpAfterDays", "period",
+    "entitlementGrantingMode", "renewalType", "renewalFixedDay", "renewalFixedMonth", "accrualFrequency", "accrualTiming",
+  ],
+  balance: [
+    "carryoverType", "carryoverLimit", "carryoverExpiryType", "carryoverExpiryValue", "carryoverExpiryUnit", "accrualCap",
+    "allowNegativeCarryover", "negativeCarryoverLimit", "allowNegativeBalance", "maxNegativeBalance", "negativeBalanceCappedByQuota",
+  ],
+  requests: [
+    "reqMinRequestUnit", "reqMinDurationPerRequest", "reqMaxDurationPerRequest", "reqMinGapBetweenRequests",
+    "reqMaxRequestDaysPerYear", "reqAllowPastRequests", "reqPastLimitDays", "reqNoticeRequiredEnabled", "reqDefaultNoticeDays",
+    "reqCertificateRequirementType", "reqCertificateRequiredFromDuration",
+  ],
+  changes: [
+    "editEmployeeCanEditOwn", "editAllowEditApproved", "editAllowEditDuringActiveLeave", "editRequiresReapproval",
+    "editManagerCanEditTeam", "editCancelNeedsApproval",
+  ],
+  timeAtWork: [
+    "eligEnabled", "eligDelayValue", "eligDelayUnit", "eligReference", "accrueDuringWaiting", "firstPeriodGrant",
+    "longServiceMode", "longServiceEveryYears", "longServiceDays", "longServiceMaxDays", "tenureRules",
+  ],
+};
+
+/** The steps whose settings differ from what the window opened with. */
+export function changedSteps(opened: PolicyWizardValues, current: PolicyWizardValues): Exclude<WizardStepId, "check">[] {
+  return (Object.keys(STEP_KEYS) as (keyof typeof STEP_KEYS)[]).filter((step) =>
+    STEP_KEYS[step].some((key) => JSON.stringify(opened[key]) !== JSON.stringify(current[key])));
+}
+
+/** What adding a rule fills in, and what taking it off empties. */
+const RULE_VALUES: Record<PolicyRuleId, { on: Partial<PolicyWizardValues>; off: Partial<PolicyWizardValues> }> = {
+  balanceLimit: { on: { accrualCap: "30" }, off: { accrualCap: "" } },
+  belowZero: {
+    on: { allowNegativeBalance: true, negativeBalanceCappedByQuota: false, maxNegativeBalance: "5", allowNegativeCarryover: true },
+    off: {
+      allowNegativeBalance: false, negativeBalanceCappedByQuota: false, maxNegativeBalance: "",
+      allowNegativeCarryover: false, negativeCarryoverLimit: "",
+    },
+  },
+  advance: {
+    on: { reqNoticeRequiredEnabled: true, reqDefaultNoticeDays: "14" },
+    off: { reqNoticeRequiredEnabled: false, reqDefaultNoticeDays: "" },
+  },
+  past: {
+    on: { reqAllowPastRequests: true, reqPastLimitDays: "30" },
+    off: { reqAllowPastRequests: false, reqPastLimitDays: "" },
+  },
+  shortest: { on: { reqMinDurationPerRequest: "1" }, off: { reqMinDurationPerRequest: "" } },
+  longest: { on: { reqMaxDurationPerRequest: "10" }, off: { reqMaxDurationPerRequest: "" } },
+  gap: { on: { reqMinGapBetweenRequests: "30" }, off: { reqMinGapBetweenRequests: "" } },
+  note: {
+    on: { reqCertificateRequirementType: TimeOffCertificateRequirementType.FromDuration, reqCertificateRequiredFromDuration: "3" },
+    off: { reqCertificateRequirementType: TimeOffCertificateRequirementType.None, reqCertificateRequiredFromDuration: "" },
+  },
+  yearMost: { on: { reqMaxRequestDaysPerYear: "" }, off: { reqMaxRequestDaysPerYear: "" } },
+  headsUp: { on: { headsUpAfterDays: "20" }, off: { headsUpAfterDays: "" } },
+  paidFirst: { on: { paidFirstDays: "14" }, off: { paidFirstDays: "" } },
+  longService: {
+    on: { longServiceMode: "STEPS", longServiceEveryYears: "1", longServiceDays: "1", longServiceMaxDays: "5", tenureRules: [] },
+    off: { longServiceEveryYears: "", longServiceDays: "", longServiceMaxDays: "", tenureRules: [] },
+  },
+};
+
+/** The two the server refuses together: a past day never keeps the notice. */
+const EXCLUDES: Partial<Record<PolicyRuleId, PolicyRuleId>> = { advance: "past", past: "advance" };
+
+export function withRule(values: PolicyWizardValues, rule: PolicyRuleId): PolicyWizardValues {
+  const other = EXCLUDES[rule];
+  const base = other && values.rules.includes(other) ? withoutRule(values, other) : values;
+  return { ...base, ...RULE_VALUES[rule].on, rules: [...base.rules.filter((one) => one !== rule), rule] };
+}
+
+export function withoutRule(values: PolicyWizardValues, rule: PolicyRuleId): PolicyWizardValues {
+  return { ...values, ...RULE_VALUES[rule].off, rules: values.rules.filter((one) => one !== rule) };
+}
+
+/** The rules a policy's stored settings amount to. */
+function rulesOf(v: Omit<PolicyWizardValues, "rules">): PolicyRuleId[] {
+  const has: [PolicyRuleId, boolean][] = [
+    ["balanceLimit", v.accrualCap !== ""],
+    ["belowZero", v.allowNegativeBalance],
+    ["advance", v.reqNoticeRequiredEnabled],
+    ["past", v.reqAllowPastRequests],
+    ["shortest", v.reqMinDurationPerRequest !== ""],
+    ["longest", v.reqMaxDurationPerRequest !== ""],
+    ["gap", v.reqMinGapBetweenRequests !== ""],
+    ["note", v.reqCertificateRequirementType !== TimeOffCertificateRequirementType.None],
+    ["yearMost", v.reqMaxRequestDaysPerYear !== ""],
+    ["headsUp", v.headsUpAfterDays !== ""],
+    ["paidFirst", v.paidFirstDays !== ""],
+    ["longService", v.longServiceEveryYears !== "" || v.tenureRules.length > 0],
+  ];
+  return has.filter(([, on]) => on).map(([rule]) => rule);
+}
+
+/** The field of each rule that must hold a number while the rule is on. */
+const RULE_NUMBER: Partial<Record<PolicyRuleId, keyof PolicyWizardValues>> = {
+  balanceLimit: "accrualCap",
+  advance: "reqDefaultNoticeDays",
+  past: "reqPastLimitDays",
+  shortest: "reqMinDurationPerRequest",
+  longest: "reqMaxDurationPerRequest",
+  gap: "reqMinGapBetweenRequests",
+  yearMost: "reqMaxRequestDaysPerYear",
+};
+
+const isAmount = (text: string, least = 0) => {
+  const n = toNumber(text);
+  return n !== null && n >= least;
+};
+
+/** Whether days are added in steps through the period. */
+export const comesBitByBit = (v: PolicyWizardValues) =>
+  !v.unlimitedQuota && v.entitlementGrantingMode === TimeOffPolicyEntitlementMode.Accrued;
 
 /** Returns the first validation error for a step, or null if valid. */
 export function validatePolicyStep(
@@ -323,134 +396,88 @@ export function validatePolicyStep(
   v: PolicyWizardValues,
   t: ReturnType<typeof useTranslations<"timeOff">>,
 ): string | null {
+  const ruleMissing = (...rules: PolicyRuleId[]) =>
+    rules.some((rule) => {
+      const field = RULE_NUMBER[rule];
+      return field !== undefined && v.rules.includes(rule) && !isAmount(String(v[field]));
+    });
   switch (stepId) {
-    case "basics": {
-      if (v.name.trim().length < 2) return t("policyWizard.validation.name");
-      return null;
-    }
-    case "entitlement": {
-      if (!v.unlimitedQuota) {
-        const q = toNumber(v.yearlyQuota);
-        if (q === null || q < 0) return t("policyWizard.validation.quota");
+    case "name":
+      return v.name.trim().length < 2 ? t("policyWizard.validation.name") : null;
+    case "days": {
+      if (v.rules.includes("paidFirst") && !(Number.isInteger(toNumber(v.paidFirstDays)) && isAmount(v.paidFirstDays, 1))) {
+        return t("policyWizard.validation.paidFirst");
       }
+      if (v.unlimitedQuota) {
+        return v.rules.includes("headsUp") && !isAmount(v.headsUpAfterDays, 1) ? t("policyWizard.validation.headsUp") : null;
+      }
+      if (!isAmount(v.yearlyQuota)) return t("policyWizard.validation.quota");
       if (v.renewalType === TimeOffPolicyRenewalType.YearlyFixedDate) {
-        const d = toNumber(v.renewalFixedDay);
-        const m = toNumber(v.renewalFixedMonth);
-        if (d === null || d < 1 || d > 31) return t("policyWizard.validation.renewalDay");
-        if (m === null || m < 1 || m > 12) return t("policyWizard.validation.renewalMonth");
+        const day = toNumber(v.renewalFixedDay);
+        const month = toNumber(v.renewalFixedMonth);
+        if (!day || !month || month > 12 || day > new Date(2024, month, 0).getDate()) return t("policyWizard.validation.yearStart");
       }
       return null;
     }
-    case "carryover": {
-      if (v.carryoverType === TimeOffPolicyCarryoverType.Limited) {
-        const l = toNumber(v.carryoverLimit);
-        if (l === null || l < 0) return t("policyWizard.validation.carryoverLimit");
+    case "balance": {
+      if (v.unlimitedQuota) return null;
+      if (v.carryoverType === TimeOffPolicyCarryoverType.Limited && !isAmount(v.carryoverLimit)) {
+        return t("policyWizard.validation.carryoverLimit");
       }
       if (
         v.carryoverType !== TimeOffPolicyCarryoverType.None &&
-        v.carryoverExpiryType === TimeOffPolicyCarryoverExpiryType.AfterPeriod
+        v.carryoverExpiryType === TimeOffPolicyCarryoverExpiryType.AfterPeriod &&
+        !isAmount(v.carryoverExpiryValue, 1)
       ) {
-        const val = toNumber(v.carryoverExpiryValue);
-        if (val === null || val <= 0) return t("policyWizard.validation.carryoverExpiry");
+        return t("policyWizard.validation.carryoverExpiry");
       }
+      if (comesBitByBit(v) && ruleMissing("balanceLimit")) return t("policyWizard.validation.rule");
       return null;
     }
     case "requests": {
+      if (ruleMissing("advance", "past", "shortest", "longest", "gap", "yearMost")) return t("policyWizard.validation.rule");
       if (
         v.reqCertificateRequirementType === TimeOffCertificateRequirementType.FromDuration &&
-        toNumber(v.reqCertificateRequiredFromDuration) === null
+        !isAmount(v.reqCertificateRequiredFromDuration)
       ) {
-        return t("policyWizard.validation.certificateDuration");
+        return t("policyWizard.validation.rule");
       }
-      if (v.reqNoticeRequiredEnabled && toNumber(v.reqDefaultNoticeDays) === null) {
-        return t("policyWizard.validation.noticeDays");
-      }
-      if (v.reqAllowPastRequests && toNumber(v.reqPastLimitDays) === null) {
-        return t("policyWizard.validation.pastLimit");
-      }
-      return null;
-    }
-    case "approvals": {
-      if (v.apprRequiresApproval) {
-        if (v.apprApprovers.length < 1) return t("policyWizard.validation.approvalStep");
-        if (
-          v.apprApprovers.some(
-            (a) => a.type === TimeOffPolicyApproverType.SpecificUser && !a.user,
-          )
-        ) {
-          return t("policyWizard.validation.specificUser");
-        }
-        if (v.apprMode === "N_OF_M") {
-          // As the API enforces: "any 3 of these 2" could never be approved.
-          const n = toNumber(v.apprRequiredCount);
-          if (n === null || n < 1) return t("policyWizard.validation.requiredCount");
-          if (n > v.apprApprovers.length) {
-            return t("policyWizard.validation.tooFewApprovers", { listed: v.apprApprovers.length, needed: n });
-          }
-        }
+      if (
+        v.rules.includes("shortest") && v.rules.includes("longest") &&
+        Number(v.reqMinDurationPerRequest) > Number(v.reqMaxDurationPerRequest)
+      ) {
+        return t("policyWizard.validation.shortestOverLongest");
       }
       return null;
     }
-    case "eligibility": {
-      if (v.eligEnabled) {
-        const n = toNumber(v.eligDelayValue);
-        if (n === null || n < 0) {
-          return t("policyWizard.validation.waitingPeriod");
-        }
+    case "timeAtWork": {
+      if (v.eligEnabled && !isAmount(v.eligDelayValue)) return t("policyWizard.validation.waitingPeriod");
+      if (!v.rules.includes("longService") || v.unlimitedQuota) return null;
+      if (v.longServiceMode === "STEPS") {
+        const steps = [v.longServiceEveryYears, v.longServiceDays, v.longServiceMaxDays];
+        return steps.every((one) => isAmount(one, 0.01)) ? null : t("policyWizard.validation.rule");
       }
-      return null;
-    }
-
-    case "accrual": {
-      if (v.entitlementGrantingMode === TimeOffPolicyEntitlementMode.Accrued) {
-        const amount = toNumber(v.accrualAmount);
-        if (amount !== null && amount < 0) {
-          return t("policyWizard.validation.accrualAmount");
-        }
-        const cap = toNumber(v.accrualCap);
-        if (cap !== null && cap < 0) {
-          return t("policyWizard.validation.accrualCap");
-        }
+      if (v.tenureRules.length === 0 || v.tenureRules.some((one) => !isAmount(one.yearsOfService) || !isAmount(one.bonusDays))) {
+        return t("policyWizard.validation.tenureValues");
       }
-      return null;
-    }
-    case "restrictions": {
-      for (const r of v.restrictions) {
-        if (r.type === TimeOffRestrictionType.Blackout) {
-          if (!r.startDate || !r.endDate) {
-            return t("policyWizard.validation.blackoutDates");
-          }
-          if (r.endDate < r.startDate && r.recurrence !== TimeOffRestrictionRecurrence.Yearly) {
-            return t("policyWizard.validation.blackoutOrder");
-          }
-        } else {
-          const n = toNumber(r.maxUsersAway);
-          if (n === null || n < 0) {
-            return t("policyWizard.validation.coverageCap");
-          }
-        }
-      }
-      return null;
-    }
-    case "tenure": {
-      const seenYears = new Set<number>();
-      for (const tier of v.tenureRules) {
-        const years = toNumber(tier.yearsOfService);
-        const bonus = toNumber(tier.bonusDays);
-        if (years === null || years < 0 || bonus === null || bonus < 0) {
-          return t("policyWizard.validation.tenureValues");
-        }
-        if (seenYears.has(years)) {
-          return t("policyWizard.validation.tenureDistinct");
-        }
-        seenYears.add(years);
-      }
-      return null;
+      return new Set(v.tenureRules.map((one) => Number(one.yearsOfService))).size < v.tenureRules.length
+        ? t("policyWizard.validation.tenureDistinct")
+        : null;
     }
     default:
       return null;
   }
 }
+
+/** The step of long service, sent only in its own way: the server refuses both ways at once. */
+const longServiceSteps = (v: PolicyWizardValues) => {
+  const on = v.rules.includes("longService") && v.longServiceMode === "STEPS" && !v.unlimitedQuota;
+  return {
+    longServiceEveryYears: on ? toNumber(v.longServiceEveryYears) : null,
+    longServiceDays: on ? toNumber(v.longServiceDays) : null,
+    longServiceMaxDays: on ? toNumber(v.longServiceMaxDays) : null,
+  };
+};
 
 export function buildCreatePolicyRequest(
   v: PolicyWizardValues,
@@ -479,10 +506,8 @@ export function buildCreatePolicyRequest(
     effectiveDate: v.effectiveDate || null,
 
     countingMode: v.countingMode,
-    includePublicHolidays: v.includePublicHolidays,
 
     entitlementGrantingMode: v.entitlementGrantingMode,
-    allowRequestsInAdvanceOfAccrual: false,
 
     yearlyQuota: v.unlimitedQuota ? null : toNumber(v.yearlyQuota),
     unlimitedQuota: v.unlimitedQuota,
@@ -507,6 +532,10 @@ export function buildCreatePolicyRequest(
     maxNegativeBalance: v.allowNegativeBalance ? toNumber(v.maxNegativeBalance) : null,
     negativeBalanceCappedByQuota: v.negativeBalanceCappedByQuota,
     firstPeriodGrant: v.firstPeriodGrant,
+    period: v.period,
+    paidFirstDays: v.paid ? toNumber(v.paidFirstDays) : null,
+    headsUpAfterDays: v.unlimitedQuota ? toNumber(v.headsUpAfterDays) : null,
+    ...longServiceSteps(v),
   };
 }
 
@@ -540,29 +569,8 @@ export function buildEditRulesRequest(
     allowEditApprovedRequests: v.editAllowEditApproved,
     allowEditDuringActiveLeave: v.editAllowEditDuringActiveLeave,
     editRequiresReapproval: v.editRequiresReapproval,
+    cancelRequiresApproval: v.editCancelNeedsApproval,
     managerCanEditTeamRequests: v.editManagerCanEditTeam,
-  };
-}
-
-export function buildApprovalRequest(
-  v: PolicyWizardValues,
-): UpdateTimeOffPolicyApprovalSettingsRequest {
-  // "Approval off" is a value the policy carries, not the absence of a settings row.
-  return {
-    approvalRequired: v.apprRequiresApproval,
-    approvalMode: v.apprMode,
-    requiredApprovalsCount:
-      v.apprMode === "N_OF_M" ? toNumber(v.apprRequiredCount) ?? 1 : null,
-    // The fallback role: a chosen one, "none" said explicitly, or (not chosen on new settings) nothing,
-    // and the backend gives the mandatory Admin role.
-    fallbackRoleId: v.apprFallbackDefault ? null : v.apprFallbackRoleId,
-    ...(v.apprFallbackDefault || v.apprFallbackRoleId ? {} : { noFallbackRole: true }),
-    approvers: v.apprApprovers.map((a, i) => ({
-      approverType: a.type,
-      approverUserId:
-        a.type === TimeOffPolicyApproverType.SpecificUser ? a.user?.id ?? null : null,
-      approvalOrder: i + 1,
-    })),
   };
 }
 
@@ -581,33 +589,12 @@ export function buildTenureRulesRequest(
   v: PolicyWizardValues,
 ): UpdateTimeOffPolicyTenureRulesRequest {
   return {
-    tenureRules: v.tenureRules
+    tenureRules: (v.longServiceMode === "YEARS" ? v.tenureRules : [])
       .filter((t) => toNumber(t.yearsOfService) !== null && toNumber(t.bonusDays) !== null)
       .map((t) => ({
         yearsOfService: toNumber(t.yearsOfService) as number,
         bonusDays: toNumber(t.bonusDays) as number,
       })),
-  };
-}
-
-export function buildRestrictionsRequest(
-  v: PolicyWizardValues,
-): UpdateTimeOffPolicyRestrictionsRequest {
-  return {
-    restrictions: v.restrictions.map((r) => {
-      const blackout = r.type === TimeOffRestrictionType.Blackout;
-      return {
-        restrictionType: r.type,
-        scope: r.scope,
-        behavior: r.behavior,
-        name: r.name.trim() || null,
-        // Each type carries its own payload only: the API refuses a mixture.
-        startDate: blackout ? r.startDate : null,
-        endDate: blackout ? r.endDate : null,
-        recurrence: blackout ? r.recurrence : TimeOffRestrictionRecurrence.None,
-        maxUsersAway: blackout ? null : toNumber(r.maxUsersAway),
-      };
-    }),
   };
 }
 
@@ -643,10 +630,8 @@ export function buildUpdatePolicyRequest(v: PolicyWizardValues): UpdateTimeOffPo
     effectiveDate: v.effectiveDate || null,
 
     countingMode: v.countingMode,
-    includePublicHolidays: v.includePublicHolidays,
 
     entitlementGrantingMode: v.entitlementGrantingMode,
-    allowRequestsInAdvanceOfAccrual: false,
 
     yearlyQuota: v.unlimitedQuota ? null : toNumber(v.yearlyQuota),
     unlimitedQuota: v.unlimitedQuota,
@@ -671,6 +656,10 @@ export function buildUpdatePolicyRequest(v: PolicyWizardValues): UpdateTimeOffPo
     maxNegativeBalance: v.allowNegativeBalance ? toNumber(v.maxNegativeBalance) : null,
     negativeBalanceCappedByQuota: v.negativeBalanceCappedByQuota,
     firstPeriodGrant: v.firstPeriodGrant,
+    period: v.period,
+    paidFirstDays: v.paid ? toNumber(v.paidFirstDays) : null,
+    headsUpAfterDays: v.unlimitedQuota ? toNumber(v.headsUpAfterDays) : null,
+    ...longServiceSteps(v),
   };
 }
 
@@ -682,24 +671,16 @@ export function policyToWizardValues(
   policy: TimeOffPolicy,
   requestRules?: TimeOffPolicyRequestRulesDTO,
   editRules?: TimeOffPolicyEditRulesDTO,
-  approval?: TimeOffPolicyApprovalSettings,
   eligibility?: TimeOffPolicyEligibilityDTO,
   accrual?: TimeOffPolicyAccrualDTO,
-  restrictions?: TimeOffPolicyRestrictionDTO[],
   tenureRules?: TimeOffPolicyTenureRuleDTO[],
 ): PolicyWizardValues {
   const d = defaultPolicyWizardValues;
-  const hasApprovers = (approval?.approvers.length ?? 0) > 0;
-  // "Requires approval" is the policy's own answer, not inferred from the approver list. `configured`
-  // distinguishes "nobody has set this up" from "set up, and the answer is no".
-  const requiresApproval = approval?.configured
-    ? approval.approvalRequired
-    : hasApprovers;
-
-  return {
+  const values: PolicyWizardValues = {
     ...d,
 
     version: policy.version,
+    longServiceMode: (tenureRules?.length ?? 0) > 0 ? "YEARS" : "STEPS",
 
     // Basics
     name: policy.name,
@@ -720,6 +701,12 @@ export function policyToWizardValues(
       policy.renewalFixedMonth != null ? numToStr(policy.renewalFixedMonth) : d.renewalFixedMonth,
 
     firstPeriodGrant: policy.firstPeriodGrant ?? d.firstPeriodGrant,
+    period: policy.period,
+    paidFirstDays: numToStr(policy.paidFirstDays),
+    headsUpAfterDays: numToStr(policy.headsUpAfterDays),
+    longServiceEveryYears: numToStr(policy.longServiceEveryYears),
+    longServiceDays: numToStr(policy.longServiceDays),
+    longServiceMaxDays: numToStr(policy.longServiceMaxDays),
     grantingModeLocked: policy.status === TimeOffPolicyStatus.Active || policy.restored === true,
 
     // Carryover & balance
@@ -736,7 +723,6 @@ export function policyToWizardValues(
 
     // Counting
     countingMode: policy.countingMode,
-    includePublicHolidays: policy.includePublicHolidays,
 
     // Requests
     reqMinRequestUnit: requestRules?.minRequestUnit ?? d.reqMinRequestUnit,
@@ -752,23 +738,6 @@ export function policyToWizardValues(
       requestRules?.certificateRequirementType ?? d.reqCertificateRequirementType,
     reqCertificateRequiredFromDuration: numToStr(requestRules?.certificateRequiredFromDuration),
 
-    // Approvals
-    apprRequiresApproval: requiresApproval,
-    apprMode: approval?.approvalMode ?? d.apprMode,
-    apprRequiredCount:
-      approval?.requiredApprovalsCount != null
-        ? numToStr(approval.requiredApprovalsCount)
-        : d.apprRequiredCount,
-    apprApprovers: hasApprovers
-      ? approval!.approvers.map((a) => ({
-          type: a.approverType,
-          user: a.approverUserId ? { id: a.approverUserId } : null,
-        }))
-      : d.apprApprovers,
-    apprFallbackDefault: !approval?.configured,
-    apprFallbackRoleId: approval?.configured ? approval.fallbackRoleId ?? null : null,
-    apprFallbackRoleName: approval?.configured ? approval.fallbackRoleName ?? null : null,
-
     // Eligibility
     eligEnabled: eligibility?.eligibilityDelayEnabled ?? d.eligEnabled,
     eligDelayValue: numToStr(eligibility?.eligibilityDelayValue),
@@ -781,18 +750,6 @@ export function policyToWizardValues(
     accrualCap: numToStr(accrual?.accrualCap),
     accrualTiming: accrual?.accrualTiming ?? d.accrualTiming,
     accrueDuringWaiting: accrual?.accrueDuringWaitingPeriod ?? d.accrueDuringWaiting,
-
-    // Restrictions: blackouts and coverage caps, one list
-    restrictions: (restrictions ?? []).map((r) => ({
-      type: r.restrictionType,
-      scope: r.scope,
-      behavior: r.behavior,
-      name: r.name ?? "",
-      startDate: r.startDate ?? "",
-      endDate: r.endDate ?? "",
-      recurrence: r.recurrence,
-      maxUsersAway: numToStr(r.maxUsersAway),
-    })),
 
     // Tenure rewards
     tenureRules: (tenureRules ?? []).map((t) => ({
@@ -807,20 +764,18 @@ export function policyToWizardValues(
       editRules?.allowEditDuringActiveLeave ?? d.editAllowEditDuringActiveLeave,
     editRequiresReapproval: editRules?.editRequiresReapproval ?? d.editRequiresReapproval,
     editManagerCanEditTeam: editRules?.managerCanEditTeamRequests ?? d.editManagerCanEditTeam,
+    editCancelNeedsApproval: editRules?.cancelRequiresApproval ?? d.editCancelNeedsApproval,
   };
+  return { ...values, rules: rulesOf(values) };
 }
 
-/** The wizard's values for a planned change: the policy as it is, with every section the change carries laid over it. */
+/** The window's values for a planned change: the policy as it is, with every section the change carries laid over it. */
 export function plannedChangeToWizardValues(
   change: SaveTimeOffPolicyRequest,
-  ...[policy, requestRules, editRules, approval, eligibility, accrual, restrictions, tenureRules]: Required<
-    Parameters<typeof policyToWizardValues>
-  >
+  ...[policy, requestRules, editRules, eligibility, accrual, tenureRules]: Required<Parameters<typeof policyToWizardValues>>
 ): PolicyWizardValues {
   const row = { id: "", policyId: policy.id };
-  const fallbackRoleId =
-    change.approval?.fallbackRoleId ?? (change.approval?.noFallbackRole ? null : approval.fallbackRoleId);
-  const values = policyToWizardValues(
+  return policyToWizardValues(
     {
       ...policy,
       ...change.policy,
@@ -829,33 +784,17 @@ export function plannedChangeToWizardValues(
     },
     { ...requestRules, ...change.requestRules },
     { ...editRules, ...change.editRules },
-    change.approval
-      ? {
-          ...approval,
-          ...change.approval,
-          configured: true,
-          fallbackRoleId,
-          fallbackRoleName: fallbackRoleId === approval.fallbackRoleId ? approval.fallbackRoleName : null,
-          approvers: change.approval.approvers.map((a) => ({ ...a, id: "" })),
-        }
-      : approval,
     { ...eligibility, ...change.eligibility },
     { ...accrual, ...change.accrual },
-    change.restrictions ? change.restrictions.restrictions.map((r) => ({ ...row, ...r })) : restrictions,
     change.tenureRules ? change.tenureRules.tenureRules.map((r) => ({ ...row, ...r })) : tenureRules,
   );
-  // Nobody chose a fallback role, there or on the policy: the default, which is not the same as "none".
-  const stillDefault =
-    !approval.configured && !change.approval?.fallbackRoleId && !change.approval?.noFallbackRole;
-  return stillDefault ? { ...values, apprFallbackDefault: true } : values;
 }
 
-/**
- * Whether any `appr*` value changed since the wizard opened. The backend reads unconfigured approval as
- * "required, an administrator decides" while the wizard shows "not required", so an untouched,
- * unconfigured approval is left out of the save.
- */
-export function approvalStepChanged(opened: PolicyWizardValues, current: PolicyWizardValues): boolean {
-  const keys = (Object.keys(current) as (keyof PolicyWizardValues)[]).filter((k) => k.startsWith("appr"));
-  return keys.some((k) => JSON.stringify(opened[k]) !== JSON.stringify(current[k]));
-}
+/** How a new policy is approved until its Approval tab says otherwise: each person's manager. */
+export const NEW_POLICY_APPROVAL: UpdateTimeOffPolicyApprovalSettingsRequest = {
+  approvalRequired: true,
+  approvalMode: "SEQUENTIAL",
+  requiredApprovalsCount: null,
+  fallbackRoleId: null,
+  approvers: [{ approverType: TimeOffPolicyApproverType.Manager, approverUserId: null, approvalOrder: 1 }],
+};

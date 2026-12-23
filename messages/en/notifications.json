@@ -477,7 +477,7 @@
     },
     "leaveRecorded": {
       "title": "Time off on your team",
-      "message": "{requester} is taking {unit, select, HOURS {{count, plural, one {{amount} hour} other {{amount} hours}}} other {{count, plural, one {{amount} day} other {{amount} days}}}} off · {dates}. This policy needs no approval."
+      "message": "{requester} is taking {unit, select, HOURS {{count, plural, one {{amount} hour} other {{amount} hours}}} other {{count, plural, one {{amount} day} other {{amount} days}}}} off · {dates}. There is nothing to approve."
     },
     "decidedOverYou": {
       "title": "Time off approved without you",

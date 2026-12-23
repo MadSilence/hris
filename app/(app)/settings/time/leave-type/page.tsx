@@ -1,12 +1,12 @@
-"use client";
-
-import LeaveTypesSettingsContainer from "@/components/modules/settings/modules/time/timeOff/leaveTypes/components/LeaveTypesSettingsContainer";
+import { TimeOffMain } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/components/TimeOffMain";
+import { BusyTimesPage } from "@/components/modules/settings/modules/time/timeOff/timeOffBusyTimes/components/BusyTimesPage";
 import { PageGate } from "@/components/auth/PageGate";
 
-export default function LeaveTypesPage() {
+export default async function LeaveTypesPage({ searchParams }: { searchParams: Promise<{ tab?: string; category?: string }> }) {
+  const { tab, category } = await searchParams;
   return (
     <PageGate resource="PEOPLE.TIME_OFF_POLICIES" action="VIEW">
-      <LeaveTypesSettingsContainer />
+      {tab === "busy" ? <BusyTimesPage /> : <TimeOffMain category={category} />}
     </PageGate>
   );
 }

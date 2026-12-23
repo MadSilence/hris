@@ -10,7 +10,7 @@ export type TimeOffStepAskedReason = "RESOLVED" | "FALLBACK" | "REASSIGNED" | "E
  */
 export interface TimeOffApprovalStepDTO {
   approvalOrder: number;
-  approverType: "MANAGER" | "SPECIFIC_USER";
+  approverType: "MANAGER" | "MANAGERS_MANAGER" | "DEPARTMENT_LEAD" | "SPECIFIC_USER";
   askedUserId: string | null;
   askedUserName: string | null;
   askedRoleName: string | null;

@@ -5,6 +5,7 @@ import { TimeOffPolicyCountingMode, TimeOffPolicyUnit } from "@/api/modules/time
 import { TimeOffDayPart, TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { TimeOffRequestUnit } from "@/api/modules/timeOff/timeOffPolicyRequestRules/dto";
 import { useTimeOffRequestDuration } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffRequestDuration";
+import type { TimeOffBusyDayDTO } from "@/api/modules/timeOff/timeOffBusyTimes/dto";
 import { RequestTimeOffModal } from "./RequestTimeOffModal";
 
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffRequestDuration", () => ({
@@ -29,6 +30,10 @@ jest.mock("@/components/modules/calendar/hooks/useUserPublicHolidays", () => ({
 }));
 jest.mock("@/components/providers/CompanyDataProvider/CompanyDataProvider", () => ({
   useCompanyData: () => ({ company: undefined }),
+}));
+let mockBusyDays: TimeOffBusyDayDTO[] = [];
+jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffBusyTimes/hooks/useTimeOffBusyTimes", () => ({
+  useTimeOffBusyDays: () => ({ data: mockBusyDays }),
 }));
 jest.mock("@/components/modules/timeOff/LeaveMonthGrid", () => ({
   LeaveMonthGrid: ({ onDayClick }: { onDayClick?: (iso: string) => void }) => (
@@ -101,6 +106,33 @@ describe("RequestTimeOffModal", () => {
     open();
     expect(document.querySelector('[data-slot="skeleton"]')).toBeNull();
     expect(screen.getByRole("button", { name: "Request 3 days" })).toBeInTheDocument();
+  });
+
+  const heldDay = (extra: Partial<TimeOffBusyDayDTO>): TimeOffBusyDayDTO => ({
+    date: "2026-11-20", name: "Year-end close", note: null, stops: true, closed: true, away: 0, group: null, ...extra,
+  });
+  const counted = () =>
+    duration.mockReturnValue(partialMock({
+      data: { amount: 3, countingMode: TimeOffPolicyCountingMode.WorkingDays, halfDayHolidays: [] }, isError: false,
+    }));
+
+  it("takes the request button away over closed days and says which they are", () => {
+    counted();
+    mockBusyDays = [heldDay({})];
+    open();
+    expect(screen.getByText("Nobody can take off 20 Nov.")).toBeInTheDocument();
+    expect(screen.getByText(/Year-end close\. Pick days before or after it\./)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Request/ })).not.toBeInTheDocument();
+    mockBusyDays = [];
+  });
+
+  it("lets a person ask over a limit that only warns, saying who is away", () => {
+    counted();
+    mockBusyDays = [heldDay({ stops: false, closed: false, away: 2, group: "Design" })];
+    open();
+    expect(screen.getByText("2 people from Design are already off on 20 Nov.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Request 3 days" })).toBeInTheDocument();
+    mockBusyDays = [];
   });
 
   const bookedLeave = (sameType: boolean, filed = [{ startDate: "2026-11-23", endDate: "2026-11-24" }]) =>

@@ -1,211 +1,312 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { showError } from "@/lib/errors/errorToast";
 import { TimeOffPolicyStatus } from "@/api/modules/timeOff/timeOffPolicies/dto";
+import { TimeOffPolicyAssignmentStatus } from "@/api/modules/timeOff/timeOffPolicyAssignments/dto/TimeOffPolicyAssignmentStatus";
+import { timeOffPolicyDto } from "@/test/fixtures/timeOffPolicy";
 import PolicyDetailContainer from "./PolicyDetailContainer";
 
-let mockActions: string[] = [];
-let mockFailed: string | null = null;
-let mockLoading: string | null = null;
-let mockStatus = "DRAFT";
+let mockRights: string[] = [];
+let mockPolicy: ReturnType<typeof timeOffPolicyDto>;
+let mockDown: string | null = null;
 let mockPlanned: unknown = null;
-const mockRemovePlan = jest.fn();
-const mockPlan = jest.fn();
-const mockSave = jest.fn();
+let mockLastChange: unknown = null;
+const mockPush = jest.fn();
 const mockRefetch = jest.fn();
+const mockSave = jest.fn();
+const mockPlan = jest.fn();
 const mockActivate = jest.fn();
-const mockSection = (name: string) => ({
-  data: name === mockFailed || name === mockLoading ? undefined : {},
-  isError: name === mockFailed,
-  error: name === mockFailed ? new Error("down") : null,
+const mockDelete = jest.fn();
+const mockDuplicate = jest.fn();
+const mockRemovePlan = jest.fn();
+const mockParts = jest.fn();
+const mockRead = (name: string, data: unknown = {}) => ({
+  data: name === mockDown ? undefined : data,
+  isError: name === mockDown,
+  error: name === mockDown ? new Error("down") : null,
   refetch: () => mockRefetch(name),
 });
 
-jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }) }));
-jest.mock("@/lib/errors/errorToast", () => ({ showError: jest.fn() }));
-jest.mock("@/components/auth/useAccess", () => ({
-  useCanAccess: (resource: string, action: string) => resource === "PEOPLE.TIME_OFF_POLICIES" && mockActions.includes(action),
+jest.mock("next/navigation", () => ({ useRouter: () => ({ push: mockPush }) }));
+jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn() }));
+jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: (_resource: string, action: string) => mockRights.includes(action) }));
+jest.mock("@/components/modules/archive", () => ({ useRestoreAsking: () => ({ start: jest.fn(), dialog: null }) }));
+jest.mock("@/components/modules/settings/shared/AssignmentRulesNotice", () => ({
+  AssignmentRulesNotice: () => null,
+  useAssignmentRulesImpact: () => ({ isLoading: false }),
 }));
-jest.mock("@/components/layout/SettingsPageHeader/SettingsPageHeader", () => ({ __esModule: true, default: () => null }));
-jest.mock("./PolicyOverview", () => ({ PolicyOverview: () => null }));
-jest.mock("./PolicyAssignmentsTab", () => ({ PolicyAssignmentsTab: () => null }));
-jest.mock("../modals/DeleteTimeOffPolicyModal", () => ({ DeleteTimeOffPolicyModal: () => null }));
+jest.mock("./PolicyPeopleTab", () => ({ PolicyPeopleTab: () => <p>people tab</p> }));
+jest.mock("./approval/ApprovalTab", () => ({ ApprovalTab: ({ canEdit }: { canEdit: boolean }) => <p>{`approval ${canEdit}`}</p> }));
+jest.mock("./approval/useApprovalWords", () => ({
+  usePeopleById: () => ({ u1: { id: "u1", firstName: "Ulia", lastName: "Tee" } }),
+}));
+jest.mock("./PolicyHistoryDialog", () => ({ PolicyHistoryDialog: () => <p>history window</p> }));
+jest.mock("../../actions/setPolicyPartsSetUpAction", () => ({ setPolicyPartsSetUpAction: (input: unknown) => mockParts(input) }));
 jest.mock("../wizard", () => ({
-  PolicyWizardModal: ({ isOpen, planned, onSubmitAction }: {
-    isOpen: boolean;
-    planned?: { startsOn: string };
-    onSubmitAction: (values: object, activate: boolean, choices: object, startsOn: string | null) => void;
-  }) =>
-    isOpen ? (
-      <div>
-        <p>policy wizard</p>
-        <p>{`planned for ${planned?.startsOn}`}</p>
-        <button type="button" onClick={() => onSubmitAction({}, false, {}, null)}>save now</button>
-        <button type="button" onClick={() => onSubmitAction({}, false, {}, "2027-02-01")}>save later</button>
-      </div>
-    ) : null,
+  ...jest.requireActual<object>("../wizard/policyWizardTypes"),
   NO_CHOICES: { quotaChange: "NEXT_PERIOD", renewalChange: "PRORATED", recountRequestIds: [], approveRequestIds: [] },
-  policyToWizardValues: () => ({}),
-  plannedChangeToWizardValues: () => ({}),
-  approvalStepChanged: () => false,
-  ...Object.fromEntries(
-    ["Accrual", "Approval", "Restrictions", "EditRules", "Eligibility", "RequestRules", "TenureRules", "UpdatePolicy"].map((s) => [
-      `build${s}Request`,
-      () => ({}),
-    ]),
-  ),
+  PolicyWizardModal: ({ mode, startStep, initialValues, planned, onSaveAction, onKeepBackAction }: {
+    mode: string;
+    startStep: string;
+    initialValues: object;
+    planned?: { startsOn: string };
+    onSaveAction: (values: object, how: object) => Promise<void>;
+    onKeepBackAction?: (values: object) => Promise<void>;
+  }) => {
+    const save = (how: object) => void onSaveAction(initialValues, { activate: false, done: ["changes"], choices: {}, startsOn: null, ...how });
+    return (
+      <div>
+        <p>{`window ${mode} on ${startStep}, planned ${planned?.startsOn}`}</p>
+        <button type="button" onClick={() => save({})}>save now</button>
+        <button type="button" onClick={() => save({ startsOn: "2027-02-01" })}>save later</button>
+        {onKeepBackAction ? <button type="button" onClick={() => void onKeepBackAction(initialValues)}>keep back</button> : null}
+        <button type="button" onClick={() => save({ activate: true })}>save and turn on</button>
+      </div>
+    );
+  },
 }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicy", () => ({
-  useTimeOffPolicy: () => ({ data: { id: "p1", name: "Annual leave", status: mockStatus }, isLoading: false, error: null }),
+jest.mock("../../hooks/useTimeOffPolicy", () => ({ useTimeOffPolicy: () => mockRead("policy", mockPolicy) }));
+jest.mock("../../hooks/useTimeOffPolicies", () => ({
+  useTimeOffPolicies: () => ({ data: [] }),
+  useInvalidateTimeOffPoliciesQuery: () => jest.fn(),
 }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useActivateTimeOffPolicy", () => ({
-  // As the real hook answers: `mutate` swallows a refusal, `mutateAsync` hands it on.
-  useActivateTimeOffPolicy: () => ({
-    isPending: false,
-    mutate: (input: unknown) => { mockActivate(input).catch(() => {}); },
-    mutateAsync: mockActivate,
-  }),
-}));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useSaveTimeOffPolicy", () => ({
-  useSaveTimeOffPolicy: () => ({ isPending: false, mutateAsync: mockSave }),
-}));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicyPlannedChange", () => ({
-  useTimeOffPolicyPlannedChange: () => ({ data: { planned: mockPlanned }, isError: false }),
+jest.mock("../../hooks/useTimeOffPolicyLastChange", () => ({ useTimeOffPolicyLastChange: () => ({ data: mockLastChange }) }));
+jest.mock("../../hooks/useTimeOffPolicyEditImpact", () => ({ useTimeOffPolicyEditImpact: () => ({ data: undefined }) }));
+jest.mock("../../hooks/useTimeOffPolicyPlannedChange", () => ({
+  useTimeOffPolicyPlannedChange: () => mockRead("planned", { planned: mockPlanned }),
   usePlanTimeOffPolicyChange: () => ({ isPending: false, mutateAsync: mockPlan }),
   useRemoveTimeOffPolicyPlannedChange: () => ({ isPending: false, mutateAsync: mockRemovePlan }),
 }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useHoldPolicyArchive", () => ({
-  useHoldPolicyArchive: () => ({ isPending: false, errorMessage: null }),
-}));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicyArchiveImpact", () => ({
+jest.mock("../../hooks/useSaveTimeOffPolicy", () => ({ useSaveTimeOffPolicy: () => ({ isPending: false, mutateAsync: mockSave }) }));
+jest.mock("../../hooks/useActivateTimeOffPolicy", () => ({ useActivateTimeOffPolicy: () => ({ isPending: false, mutateAsync: mockActivate }) }));
+jest.mock("../../hooks/useDeleteTimeOffPolicy", () => ({ useDeleteTimeOffPolicy: () => ({ isPending: false, mutateAsync: mockDelete }) }));
+jest.mock("../../hooks/useDuplicateTimeOffPolicy", () => ({ useDuplicateTimeOffPolicy: () => ({ isPending: false, mutateAsync: mockDuplicate }) }));
+jest.mock("../../hooks/useUnarchiveTimeOffPolicy", () => ({ useUnarchiveTimeOffPolicy: () => ({ isPending: false, mutateAsync: jest.fn() }) }));
+jest.mock("../../hooks/useHoldPolicyArchive", () => ({ useHoldPolicyArchive: () => ({ isPending: false, errorMessage: null }) }));
+jest.mock("../../hooks/useTimeOffPolicyArchiveImpact", () => ({
   useTimeOffPolicyArchiveImpact: () => ({ data: undefined, isLoading: false, error: null, refetch: jest.fn() }),
 }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useDeleteTimeOffPolicy", () => ({
-  useDeleteTimeOffPolicy: () => ({ isPending: false }),
-}));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicyEditImpact", () => ({
-  useTimeOffPolicyEditImpact: () => ({ data: undefined }),
-}));
-jest.mock("@/components/modules/settings/modules/time/timeOff/leaveTypes/hooks/useLeaveType", () => ({
-  useLeaveType: () => ({ data: undefined }),
+jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffPolicyAssignments", () => ({
+  useTimeOffPolicyAssignments: () => ({ data: [{ id: "a1", status: TimeOffPolicyAssignmentStatus.Active }] }),
 }));
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyRequestRules/hooks/useTimeOffPolicyRequestRules", () => ({
-  useTimeOffPolicyRequestRules: () => mockSection("requestRules"),
+  useTimeOffPolicyRequestRules: () => mockRead("requestRules"),
 }));
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyEditRules/hooks/useTimeOffPolicyEditRules", () => ({
-  useTimeOffPolicyEditRules: () => mockSection("editRules"),
-}));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyApprovalSettings/hooks/useTimeOffPolicyApprovalSettings", () => ({
-  useTimeOffPolicyApprovalSettings: () => mockSection("approval"),
+  useTimeOffPolicyEditRules: () => mockRead("editRules"),
 }));
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyEligibility/hooks/useTimeOffPolicyEligibility", () => ({
-  useTimeOffPolicyEligibility: () => mockSection("eligibility"),
-}));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyRestrictions/hooks/useTimeOffPolicyRestrictions", () => ({
-  useTimeOffPolicyRestrictions: () => mockSection("restrictions"),
+  useTimeOffPolicyEligibility: () => mockRead("eligibility"),
 }));
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyAccrual/hooks/useTimeOffPolicyAccrual", () => ({
-  useTimeOffPolicyAccrual: () => mockSection("accrual"),
+  useTimeOffPolicyAccrual: () => mockRead("accrual"),
 }));
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyTenureRules/hooks/useTimeOffPolicyTenureRules", () => ({
-  useTimeOffPolicyTenureRules: () => mockSection("tenureRules"),
+  useTimeOffPolicyTenureRules: () => mockRead("tenureRules", []),
 }));
 
-const page = () => render(<PolicyDetailContainer leaveTypeId="t1" policyId="p1" />);
+const page = (tab?: string) => render(<PolicyDetailContainer leaveTypeId="t1" policyId="p1" tab={tab} />);
+const press = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
+const policy = (over: Partial<typeof mockPolicy>) => { mockPolicy = timeOffPolicyDto({ id: "p1", name: "Annual leave", ...over }); };
 
 beforeEach(() => {
-  mockActions = ["VIEW", "EDIT", "MANAGE"];
-  mockFailed = null;
-  mockLoading = null;
-  mockStatus = TimeOffPolicyStatus.Draft;
+  jest.clearAllMocks();
+  mockRights = ["VIEW", "EDIT", "MANAGE"];
+  mockDown = null;
   mockPlanned = null;
-  mockPlan.mockReset().mockResolvedValue(undefined);
-  mockSave.mockReset().mockResolvedValue(undefined);
-  mockRemovePlan.mockReset().mockResolvedValue(undefined);
+  mockLastChange = null;
+  for (const one of [mockSave, mockPlan, mockActivate, mockDelete, mockRemovePlan]) one.mockResolvedValue({});
+  mockDuplicate.mockResolvedValue({ data: { id: "p2" } });
+  mockParts.mockResolvedValue({ status: "SUCCESS" });
+  policy({ status: TimeOffPolicyStatus.Active });
+});
+
+describe("PolicyDetailContainer — the rules", () => {
+  it("opens the window on the part whose row was pressed", async () => {
+    page();
+    expect(screen.getByRole("heading", { name: "Annual leave" })).toBeInTheDocument();
+    expect(screen.getByText("On")).toBeInTheDocument();
+    press("Change: Requests");
+    expect(screen.getByText("window edit on requests, planned undefined")).toBeInTheDocument();
+    press("save now");
+    await waitFor(() => expect(mockSave).toHaveBeenCalledWith(expect.objectContaining({ id: "p1", approval: undefined })));
+    expect(mockParts).not.toHaveBeenCalled();
+  });
+
+  it("says who changed it last, with the way to what changed for those who manage it", () => {
+    mockLastChange = { at: "2026-12-18T10:00:00Z", byName: "Lena Novak" };
+    const { unmount } = page();
+    expect(screen.getByText(/Last changed on 18 Dec.* by Lena Novak/)).toBeInTheDocument();
+    press("See what changed");
+    expect(screen.getByText("history window")).toBeInTheDocument();
+    unmount();
+    mockRights = ["VIEW"];
+    page();
+    expect(screen.getByText(/Last changed on/)).toBeInTheDocument();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("shows only the message when a part did not load, and asks for that part again", () => {
+    mockDown = "accrual";
+    page();
+    expect(screen.queryByRole("navigation", { name: "Policy" })).toBeNull();
+    press(/try again/i);
+    expect(mockRefetch).toHaveBeenCalledWith("accrual");
+  });
+
+  it("opens the tab of the address", () => {
+    const { unmount } = page("approval");
+    expect(screen.getByText("approval true")).toBeInTheDocument();
+    unmount();
+    page("people");
+    expect(screen.getByText("people tab")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "People 1" })).toHaveAttribute("aria-current", "page");
+  });
+});
+
+describe("PolicyDetailContainer — a draft", () => {
+  it("asks before it turns on, and keeps the refusal in the question", async () => {
+    policy({ status: TimeOffPolicyStatus.Draft });
+    mockActivate.mockRejectedValueOnce(new Error("Set the approvers first."));
+    page();
+    press("Turn on");
+    const question = screen.getByRole("alertdialog", { name: /^Turn on Annual leave ?\?$/ });
+    expect(question).toHaveTextContent("1 person gets it from today");
+    fireEvent.click(within(question).getByRole("button", { name: "Turn on" }));
+    expect(await within(question).findByText("Set the approvers first.")).toBeInTheDocument();
+    fireEvent.click(within(question).getByRole("button", { name: "Turn on" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+  });
+
+  it("goes on with a setup left half-way, from the first part not reached", async () => {
+    policy({ status: TimeOffPolicyStatus.Draft, partsSetUp: ["NAME", "DAYS", "BALANCE", "REQUESTS"] });
+    page();
+    expect(screen.getByText("4 of 6 steps set up.")).toBeInTheDocument();
+    expect(screen.getByText(/picks up at Changes/)).toBeInTheDocument();
+    expect(screen.getAllByText("Not set up yet")).toHaveLength(2);
+    expect(screen.queryByRole("button", { name: "Turn on" })).toBeNull();
+    press("Continue setup");
+    expect(screen.getByText("window create on changes, planned undefined")).toBeInTheDocument();
+    press("save and turn on");
+    await waitFor(() => expect(mockActivate).toHaveBeenCalledWith({ id: "p1" }));
+    expect(mockParts).toHaveBeenCalledWith({ id: "p1", parts: ["NAME", "DAYS", "BALANCE", "REQUESTS", "CHANGES"] });
+  });
+
+  it("deletes after asking and goes back to the list", async () => {
+    policy({ status: TimeOffPolicyStatus.Draft });
+    page();
+    press("Delete draft");
+    fireEvent.click(within(screen.getByRole("alertdialog", { name: /^Delete Annual leave ?\?$/ })).getByRole("button", { name: "Delete draft" }));
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/settings/time/leave-type?category=t1"));
+  });
+});
+
+describe("PolicyDetailContainer — the header", () => {
+  it("opens the copy it made", async () => {
+    page();
+    press("Duplicate");
+    const window = screen.getByRole("dialog", { name: "Duplicate Annual leave" });
+    expect(within(window).getByLabelText("Name")).toHaveValue("Annual leave copy");
+    fireEvent.click(within(window).getByRole("button", { name: "Duplicate" }));
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/settings/time/leave-type/t1/policies/p2"));
+  });
+
+  it("only reads an archived policy, and says who archived it", () => {
+    policy({ status: TimeOffPolicyStatus.Archived, archivedAt: "2026-12-22T10:00:00Z", archivedBy: "u1" });
+    page();
+    expect(screen.getByText(/Archived on 22 Dec 2026 by Ulia Tee\. Nobody can ask for it/)).toBeInTheDocument();
+    expect(screen.getAllByRole("button").map((one) => one.textContent)).toEqual(["Unarchive"]);
+  });
+
+  it("says nothing about the day while the archive can still be undone", () => {
+    policy({ status: TimeOffPolicyStatus.Archived, archivedAt: null });
+    page();
+    expect(screen.queryByText(/Archived on/)).toBeNull();
+  });
+
+  it.each([TimeOffPolicyStatus.Draft, TimeOffPolicyStatus.Active, TimeOffPolicyStatus.Archived])(
+    "gives a reader nothing that writes on a %s one",
+    (status) => {
+      policy({ status });
+      mockRights = ["VIEW", "EDIT"];
+      page();
+      expect(screen.queryByRole("button")).toBeNull();
+    },
+  );
+});
+
+describe("PolicyDetailContainer — changes kept back", () => {
+  const live = { ...timeOffPolicyDto(), yearlyQuota: 20 };
+
+  it("keeps an edit back without a day", async () => {
+    page();
+    press("Change: Days");
+    press("keep back");
+    await waitFor(() => expect(mockPlan).toHaveBeenCalledWith(expect.objectContaining({ id: "p1", startsOn: null })));
+    expect(mockSave).not.toHaveBeenCalled();
+  });
+
+  it("marks what is not live, keeps the numbers people have, and saves it in place", async () => {
+    policy({ status: TimeOffPolicyStatus.Active, yearlyQuota: 20 });
+    mockPlanned = { startsOn: null, plannedByName: "Olga", change: { policy: { ...live, name: "Annual leave", yearlyQuota: 25 } } };
+    page();
+    const note = screen.getByRole("region", { name: "Changes not live yet" });
+    expect(note).toHaveTextContent("1 change not live yet · Days. People still get the rules they have now.");
+    expect(within(screen.getByRole("region", { name: "Days" })).getByText("Changed · not live yet")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Days" })).toHaveTextContent("25");
+    expect(screen.getByText("20")).toBeInTheDocument();
+    press("Review and save");
+    expect(screen.getByText("window edit on days, planned undefined")).toBeInTheDocument();
+    press("save now");
+    await waitFor(() => expect(mockSave).toHaveBeenCalledWith(expect.objectContaining({ replacePlannedChange: true })));
+  });
+
+  it("discards them after asking, and shows a reader only what is live", async () => {
+    policy({ status: TimeOffPolicyStatus.Active, yearlyQuota: 20 });
+    mockPlanned = { startsOn: null, plannedByName: null, change: { policy: { ...live, name: "Annual leave", yearlyQuota: 25 } } };
+    const { unmount } = page();
+    press("Discard");
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Discard" }));
+    await waitFor(() => expect(mockRemovePlan).toHaveBeenCalledWith("p1"));
+    unmount();
+    mockRights = ["VIEW"];
+    page();
+    expect(screen.queryByText(/not live yet/)).toBeNull();
+    expect(screen.getByRole("region", { name: "Days" })).not.toHaveTextContent("25");
+  });
 });
 
 describe("PolicyDetailContainer — a change planned for a later day", () => {
   const planned = { startsOn: "2027-01-01", plannedByName: "Olga Person", change: { policy: {} } };
-  beforeEach(() => { mockStatus = TimeOffPolicyStatus.Active; });
 
   it("plans an edit saved for a later day", async () => {
     page();
-    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
-    fireEvent.click(screen.getByText("save later"));
+    press("Change: Days");
+    press("save later");
     await waitFor(() => expect(mockPlan).toHaveBeenCalledWith(expect.objectContaining({ id: "p1", startsOn: "2027-02-01" })));
     expect(mockSave).not.toHaveBeenCalled();
   });
 
-  it("says what is planned, opens the editor on it, and saving it now replaces it", async () => {
+  it("says what is planned, opens the window on it, and saving it now replaces it", async () => {
     mockPlanned = planned;
     page();
     expect(screen.getByText(/This policy changes on/)).toBeInTheDocument();
-    expect(screen.getByText(/Planned by Olga Person/)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Edit planned change" }));
-    expect(screen.getByText("planned for 2027-01-01")).toBeInTheDocument();
-    fireEvent.click(screen.getByText("save now"));
+    expect(screen.queryByRole("button", { name: /^Change:/ })).toBeNull();
+    press("Edit planned change");
+    expect(screen.getByText("window edit on name, planned 2027-01-01")).toBeInTheDocument();
+    press("save now");
     await waitFor(() => expect(mockSave).toHaveBeenCalledWith(expect.objectContaining({ replacePlannedChange: true })));
   });
 
   it("removes the plan after asking, and offers a reader neither", async () => {
     mockPlanned = planned;
     const { unmount } = page();
-    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+    press("Remove");
     expect(mockRemovePlan).not.toHaveBeenCalled();
     fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Remove" }));
     await waitFor(() => expect(mockRemovePlan).toHaveBeenCalledWith("p1"));
     unmount();
-
-    mockActions = ["VIEW"];
+    mockRights = ["VIEW"];
     page();
     expect(screen.getByText(/This policy changes on/)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Remove" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Edit planned change" })).toBeNull();
-  });
-});
-
-describe("PolicyDetailContainer", () => {
-  it.each([TimeOffPolicyStatus.Draft, TimeOffPolicyStatus.Active])(
-    "shows a reader who does not manage policies no write on a %s one",
-    (status) => {
-      mockStatus = status;
-      mockActions = ["VIEW", "EDIT"];
-      page();
-      for (const name of ["Activate", "Archive", "Delete", "Edit"]) {
-        expect(screen.queryByRole("button", { name })).toBeNull();
-      }
-    },
-  );
-
-  it("says why Activate was refused", async () => {
-    const refusal = new Error("Set the approvers first.");
-    mockActivate.mockRejectedValue(refusal);
-    page();
-    fireEvent.click(screen.getByRole("button", { name: "Activate" }));
-    await waitFor(() => expect(showError).toHaveBeenCalledWith(refusal));
-  });
-
-  it("opens the editor when every section is here", () => {
-    page();
-    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
-    expect(screen.getByText("policy wizard")).toBeInTheDocument();
-    expect(screen.queryByRole("dialog")).toBeNull();
-  });
-
-  it("says on Edit that a section did not load, and asks for that one again", () => {
-    mockFailed = "accrual";
-    page();
-    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
-    expect(screen.getByRole("dialog", { name: "Edit policy" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /try again/i }));
-    expect(mockRefetch.mock.calls).toEqual([["accrual"]]);
-  });
-
-  it("answers Edit at once while a section is still loading", () => {
-    mockLoading = "accrual";
-    page();
-    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
-    expect(screen.getByRole("dialog", { name: "Edit policy" })).toBeInTheDocument();
-    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
   });
 });
