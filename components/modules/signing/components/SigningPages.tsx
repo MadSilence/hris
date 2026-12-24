@@ -1,6 +1,9 @@
 "use client";
 
 import * as React from "react";
+import { LinkLoadFailed } from "@/components/feedback/LinkLoadFailed";
+import { isRefusal } from "@/lib/errors/isRefusal";
+import { showError } from "@/lib/errors/errorToast";
 import { useTranslations } from "next-intl";
 import { CheckmarkCircle02Icon, Clock01Icon, Download01Icon, EraserIcon, FileValidationIcon, Unlink04Icon } from "@hugeicons/core-free-icons";
 
@@ -51,6 +54,11 @@ export function DeadLink({ company, logoUrl }: { company: string | null; logoUrl
   );
 }
 
+/** The backend did not answer for the link: it may be fine, so nothing says it is dead. */
+export function SigningLoadFailed({ brand }: { brand: SigningBrand }) {
+  return <Page brand={brand}><LinkLoadFailed /></Page>;
+}
+
 /** The guest's signed copy, by the link they were emailed, for thirty days. */
 export function SignedCopy({ token, company, logoUrl }: { token: string; company: string | null; logoUrl?: string | null }) {
   const t = useTranslations("signing");
@@ -65,15 +73,15 @@ export function SignedCopy({ token, company, logoUrl }: { token: string; company
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token }),
       });
-      if (!r.ok) throw new Error(String(r.status));
       const url = URL.createObjectURL(await r.blob());
       const a = document.createElement("a");
       a.href = url;
       a.download = "signed.pdf";
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
-    } catch {
-      setFailed(true);
+    } catch (error) {
+      if (isRefusal(error)) setFailed(true);
+      else showError(error);
     } finally {
       setBusy(false);
     }

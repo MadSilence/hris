@@ -25,15 +25,6 @@ export async function requestDocumentsAction(payloads: DocumentRequestPayload[])
   }
 }
 
-export async function withdrawRequestsAction(taskIds: string[]): Promise<ActionResult<void>> {
-  try {
-    for (const id of taskIds) await hrisApiSigningService.withdrawRequest(id);
-    return { status: ActionStatus.SUCCESS };
-  } catch (error) {
-    return toActionError(error, "withdrawRequestsAction");
-  }
-}
-
 /** Edit expiry date: a new date, or none. */
 export async function updateDocumentExpiryAction(documentId: string, expiresOn: string | null): Promise<ActionResult<void>> {
   try {

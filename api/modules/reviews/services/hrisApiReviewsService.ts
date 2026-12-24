@@ -24,8 +24,8 @@ export class HrisApiReviewsService {
   launchPreview = (id: string) => hrisApiReviewsClient.launchPreview(id);
   launchCycle = (id: string) => hrisApiReviewsClient.launchCycle(id);
   closeCycle = (id: string) => hrisApiReviewsClient.closeCycle(id);
-  updateDates = (id: string, kinds: KindWrite[], releaseDate: string | null) =>
-    hrisApiReviewsClient.updateDates(id, kinds, releaseDate);
+  updateDates = (id: string, kinds: KindWrite[], releaseDate: string | null, version: number) =>
+    hrisApiReviewsClient.updateDates(id, kinds, releaseDate, version);
   overview = (id: string) => hrisApiReviewsClient.overview(id);
   addPeers = (participantId: string, reviewerUserIds: string[]) => hrisApiReviewsClient.addPeers(participantId, reviewerUserIds);
   removeParticipant = (participantId: string) => hrisApiReviewsClient.removeParticipant(participantId);

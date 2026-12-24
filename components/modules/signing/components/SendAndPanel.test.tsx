@@ -10,7 +10,6 @@ jest.mock("@/components/audience/hooks/useSegmentResolve", () => ({
 }));
 jest.mock("../actions", () => ({
   sendForSignatureAction: jest.fn(),
-  remindSigningAction: jest.fn(),
   cancelSigningAction: jest.fn(),
 }));
 jest.mock("../hooks/useSigning", () => ({

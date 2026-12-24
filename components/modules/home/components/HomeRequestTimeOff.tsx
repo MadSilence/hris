@@ -5,6 +5,7 @@ import { useCurrentUser } from "@/components/providers/CurrentUserProvider/Curre
 import { useCanAccess } from "@/components/auth/useAccess";
 import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
+import { RequestTimeOffFailed } from "@/components/modules/calendar/components/UserTimeOffBalances/RequestTimeOffFailed";
 import { RequestTimeOffModal } from "@/components/modules/calendar/components/UserTimeOffBalances/RequestTimeOffModal";
 
 type OpenRequest = (() => void) | null;
@@ -24,13 +25,20 @@ export const HomeRequestTimeOffProvider: React.FC<{ children: React.ReactNode }>
   const policyMap = useMemo(() => new Map((policies.data ?? []).map((policy) => [policy.id, policy])), [policies.data]);
   // UX only, like every gate here: the request itself is refused by the backend without the right.
   const mayRequest = useCanAccess("PEOPLE.TIME_OFF", "EDIT");
-  const canRequest = mayRequest && Boolean(userId) && (balances.data ?? []).length > 0;
+  const failure = (balances.isError && !balances.data && balances.error) || (policies.isError && !policies.data && policies.error);
+  const retry = () => {
+    if (balances.isError) void balances.refetch();
+    if (policies.isError) void policies.refetch();
+  };
+  // A failed read is not "nothing to request from": the button stays, and the window says what did not load.
+  const canRequest = mayRequest && Boolean(userId) && (Boolean(failure) || (balances.data ?? []).length > 0);
   const openRequest = useCallback(() => setOpen(true), []);
 
   return (
     <RequestContext.Provider value={canRequest ? openRequest : null}>
       {children}
-      {open && userId && (
+      {open && userId && failure && <RequestTimeOffFailed error={failure} onRetry={retry} onClose={() => setOpen(false)} />}
+      {open && userId && !failure && (
         <RequestTimeOffModal
           isOpen={open}
           userId={userId}

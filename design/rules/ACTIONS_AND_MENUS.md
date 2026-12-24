@@ -246,13 +246,14 @@ From the designers' home round.
   as long as the Undo works. **Confirm only to drop unsaved work.** This does not touch § 7: Archive, Delete, Remove
   and Duplicate **of a record** still confirm — a widget taken off a page being edited is not a record.
 - **Two kinds of Undo, and no third** (DECISIONS.md § "Undo", U-1 – U-6):
-  - **a reversal** — an act with an inverse that tells nobody (archive, turn on/off, trash, save, pin, delete a
+  - **a reversal** — an act with an inverse that tells nobody (archive, trash, save, pin, delete a
     notification) is sent at once, and Undo calls the inverse;
-  - **a held action** — an answer that journals, notifies or triggers (approve, task done, unpublish, remind) is sent
+  - **a held action** — an answer that tells somebody or triggers something (approve, task done, publish, remind) is sent
     at once and **held on the server** until the moment the server returned; Undo cancels it there, so nothing is
     journalled or notified for an undone one.
 - **Nothing is held in the browser** — no `setTimeout` before a write, no flush on `pagehide`. The toast lasts until
-  the server's moment, does not pause on hover, and closing it applies the action at once.
+  the server's moment, does not pause on hover, and closing it applies the action at once. While *Undo* has the
+  keyboard's focus it waits, two minutes at most.
 - **One card for both, as the designers drew it** (T09, LW01c; SPEC § 13.7; DECISIONS.md B1): the round Pine check,
   what happened in the past tense with no period, *Undo* in the accent with no icon — no close button and no bar. Five
   seconds. `UndoCard` in `hris/lib/feedback/undoToast.tsx`.

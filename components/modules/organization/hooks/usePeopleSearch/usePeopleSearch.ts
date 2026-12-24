@@ -11,7 +11,7 @@ export const usePeopleSearch = (params: UsersSearchRequest) => {
 
   return useQuery<UsersSearchResponseDTO>({
     queryKey: [PEOPLE_SEARCH_QK, params],
-    queryFn: () => internalApiClient.post<UsersSearchResponseDTO>("/users/search", params),
+    queryFn: () => internalApiClient.query<UsersSearchResponseDTO>("/users/search", params),
     placeholderData: keepPreviousData,
   });
 };

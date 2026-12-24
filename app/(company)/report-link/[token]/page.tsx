@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { hrisApiReportsService } from "@/api/modules/reports/services";
 import type { ReportPublicDTO } from "@/api/modules/reports/dto";
 import { companyAuthBrand } from "@/api/modules/companyAddress";
+import { isRefusal } from "@/lib/errors/isRefusal";
 import { PublicReportPage } from "@/components/modules/reports/components/PublicReport";
 
 export async function generateMetadata() {
@@ -13,7 +14,8 @@ type Props = { params: Promise<{ token: string }> };
 
 /**
  * A report's public link, opened by someone outside the company with no session: the frozen snapshot behind the
- * token, in the company's colour and name. A link that cannot be read is a dead link, whatever the reason.
+ * token, in the company's colour and name. A link the
+ * backend refuses is a dead link, whatever the reason; one it did not answer for may be fine.
  */
 export default async function PublicReportLinkPage({ params }: Props) {
   const { token } = await params;
@@ -23,10 +25,11 @@ export default async function PublicReportLinkPage({ params }: Props) {
     logoUrl: brand.kind === "company" ? brand.logoUrl : null,
   };
   let report: ReportPublicDTO | null = null;
+  let unanswered = false;
   try {
     report = await hrisApiReportsService.openPublic(token);
-  } catch {
-    report = null;
+  } catch (error) {
+    unanswered = !isRefusal(error);
   }
-  return <PublicReportPage report={report} brand={guestBrand} />;
+  return <PublicReportPage report={report} unanswered={unanswered} brand={guestBrand} />;
 }

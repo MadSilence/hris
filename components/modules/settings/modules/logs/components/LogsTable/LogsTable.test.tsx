@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import type { ActivityLogEntry } from "@/models/activityLog";
 import { exportFacts, failureSentence, LogsTable, useSourceLabel } from "./LogsTable";
@@ -55,31 +57,67 @@ describe("the time of a line", () => {
   });
 });
 
-describe("a line about an erased person", () => {
-  const openRow = (metadata: Record<string, unknown>) => {
-    render(
-      <LogsTable
-        items={[entry({ metadata })]}
-        isLoading={false} isLoadingMore={false} hasMore={false} onLoadMore={() => {}} query=""
-      />,
-    );
-    fireEvent.click(screen.getByText("Updated a person"));
-  };
+const show = (over: Partial<ActivityLogEntry>) =>
+  render(
+    <LogsTable
+      items={[entry(over)]}
+      isLoading={false} isLoadingMore={false} hasMore={false} onLoadMore={() => {}} query=""
+    />,
+  );
 
-  it("names the fields and says the values were erased, not that they were empty", () => {
-    openRow({ valuesErased: true, changes: { firstName: { old: null, new: null } }, values: { homeCity: null } });
+describe("an opened line", () => {
+  it("opens by its button and says so to a screen reader", () => {
+    show({ changes: [{ field: "firstName", before: "Anna", after: null }] });
+    const button = screen.getByRole("button", { name: "Details: Updated a person" });
+    expect(button).toHaveAttribute("aria-expanded", "false");
 
+    fireEvent.click(button);
+
+    expect(button).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText("First name")).toBeInTheDocument();
-    expect(screen.getByText("Home city")).toBeInTheDocument();
-    expect(screen.getByText("The values were erased with the person's data.")).toBeInTheDocument();
-    expect(screen.queryByText(/valuesErased/)).not.toBeInTheDocument();
+    expect(screen.getByText("Anna")).toBeInTheDocument();
   });
 
-  it("leaves a cleared value of anybody else as it was", () => {
-    openRow({ changes: { firstName: { old: "Anna", new: null } } });
+  it("says a removed value in words, everywhere the row carries it", () => {
+    show({
+      objectName: "@erased",
+      changes: [{ field: "homeCity", before: null, after: "@erased" }],
+      metadata: { valuesErased: true, changes: { homeCity: { old: null, new: "@erased" } }, note: "@erased" },
+    });
+    fireEvent.click(screen.getByText("Updated a person"));
 
-    expect(screen.getByText("Anna")).toBeInTheDocument();
-    expect(screen.queryByText(/were erased/)).not.toBeInTheDocument();
+    expect(screen.getByText("Home city")).toBeInTheDocument();
+    expect(screen.getAllByText("Removed with the person's data")).toHaveLength(2);
+    expect(screen.getByText(/"note": "Removed with the person's data"/)).toBeInTheDocument();
+    expect(screen.queryByText(/@erased|valuesErased/)).not.toBeInTheDocument();
+  });
+});
+
+describe("who did it", () => {
+  const names = () => chips.map((chip) => chip.name);
+  beforeEach(() => {
+    chips.length = 0;
+  });
+
+  it("names whoever was logged in as this person", () => {
+    show({ actorUserId: "a", actorName: "Anna Smith", impersonatedBy: "o", impersonatedByName: "Olga Owner" });
+    expect(screen.getByText("by Olga Owner, logged in as this person")).toBeInTheDocument();
+  });
+
+  it("says a line came through an outside assistant", () => {
+    show({ actorUserId: "a", actorName: "Anna Smith", via: "mcp" });
+    expect(screen.getByText("through an outside AI assistant")).toBeInTheDocument();
+  });
+
+  it("calls the identity provider by what it is, not a deleted person", () => {
+    show({ actorType: "INTEGRATION", source: "SCIM scim_7f" });
+    expect(screen.getByText("The identity provider")).toBeInTheDocument();
+    expect(names()).toEqual([]);
+  });
+
+  it("does not call somebody nobody recognised deleted", () => {
+    show({ actorType: "USER" });
+    expect(names()).toEqual(["Unknown person"]);
   });
 });
 
@@ -123,6 +161,25 @@ describe("useSourceLabel", () => {
     const label = renderHook(() => useSourceLabel()).result.current;
     expect(label("ScheduledChangeScheduler")).toBe("the scheduler");
     expect(label("CompanySetupRunner")).toBe("the company setup");
+  });
+
+  it("has words for every process the backend names", () => {
+    const backend = path.join(process.cwd(), "..", "hris-api", "src", "main", "java");
+    if (!fs.existsSync(backend)) return;
+    const label = renderHook(() => useSourceLabel()).result.current;
+    const sources = new Set<string>();
+    for (const file of fs.readdirSync(backend, { recursive: true, encoding: "utf8" })) {
+      if (!file.endsWith(".java")) continue;
+      const text = fs.readFileSync(path.join(backend, file), "utf8");
+      for (const [, name] of text.matchAll(/SystemActorContext\.(?:run|call)\("([^"]+)"/g)) sources.add(name);
+      if (/SystemActorContext\.(?:run|call)\(SOURCE/.test(text)) {
+        const own = /String SOURCE = "([^"]+)"/.exec(text);
+        if (own) sources.add(own[1]);
+      }
+    }
+
+    expect(sources.size).toBeGreaterThan(40);
+    expect([...sources].filter((source) => label(source) === "a background process")).toEqual([]);
   });
 
   it("reads a process with no label yet as a background process", () => {

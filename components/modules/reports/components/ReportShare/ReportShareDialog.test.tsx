@@ -1,7 +1,8 @@
 import * as React from "react";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReportShareDialog } from "./ReportShareDialog";
+import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { showUndoToast } from "@/lib/feedback/undoToast";
 import { showError, showSuccess } from "@/lib/errors/errorToast";
 import { partialMock } from "@/test/types";
@@ -16,6 +17,7 @@ import type {
 } from "@/api/modules/reports/dto";
 import type { SearchResponse } from "@/models/search";
 
+jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: jest.fn() }));
 jest.mock("@/lib/feedback/undoToast", () => ({ showUndoToast: jest.fn() }));
 jest.mock("@/lib/errors/errorToast", () => ({ showError: jest.fn(), showSuccess: jest.fn() }));
 jest.mock("@/components/providers/CompanyDataProvider/companyDataContext", () => ({
@@ -70,7 +72,6 @@ const state = {
   run: undefined as ReportResult | undefined,
   share: mutation(),
   update: mutation(),
-  unshare: mutation(),
   publish: mutation(),
   revoke: mutation(),
   restore: mutation(),
@@ -88,7 +89,6 @@ jest.mock("@/components/modules/reports/hooks", () => ({
   useSavedReportRun: () => ({ data: state.run }),
   useShareReport: () => state.share,
   useUpdateReportShare: () => state.update,
-  useUnshareReport: () => state.unshare,
   usePublishReport: () => state.publish,
   useRevokeReportPublication: () => state.revoke,
   useRestoreReportPublication: () => state.restore,
@@ -105,6 +105,7 @@ const definition = (over: Partial<ReportDefinition> = {}): ReportDefinition => (
 
 const reportOf = (over: Partial<ReportDTO> = {}): ReportDTO => ({
   id: "r1",
+  version: "v1",
   name: "Headcount by department",
   definition: definition(),
   level: "OWNER",
@@ -159,7 +160,6 @@ beforeEach(() => {
     run: undefined,
     share: mutation(),
     update: mutation(),
-    unshare: mutation(),
     publish: mutation(),
     revoke: mutation(),
     restore: mutation(),
@@ -240,20 +240,19 @@ describe("Share a report — people", () => {
     expect(state.update.mutate).toHaveBeenCalledWith({ id: "r1", shareId: "s1", body: { permission: "EDIT" } }, expect.anything());
   });
 
-  it("removes without asking, and Undo shares again with the same role", async () => {
+  it("removes without asking, held on the server, and Undo brings the row back", async () => {
     state.shares = [shareOf({ permission: "EDIT" })];
-    state.unshare.mutate.mockImplementation((_input, options: { onSuccess: () => void }) => options.onSuccess());
+    jest.mocked(holdWithUndo).mockResolvedValue(true);
     renderDialog();
     fireEvent.click(screen.getByRole("menuitem", { name: "Remove" }));
-    expect(state.unshare.mutate).toHaveBeenCalledWith({ id: "r1", shareId: "s1" }, expect.anything());
-    const toast = jest.mocked(showUndoToast).mock.calls[0][0];
-    expect(toast.message).toBe("People team removed");
-    await toast.onUndo();
-    expect(state.share.mutateAsync).toHaveBeenCalledWith({
-      id: "r1",
-      body: { grantees: [{ granteeType: "TEAM", granteeId: "t1", permission: "EDIT" }] },
-    });
+    expect(screen.queryByText("People team")).not.toBeInTheDocument();
+    const held = jest.mocked(holdWithUndo).mock.calls[0][0];
+    expect(held).toMatchObject({ kind: "REPORT_UNSHARE", targetId: "r1", payload: { shareId: "s1" }, message: "People team removed" });
+    act(() => held.onUndone?.());
+    expect(await screen.findByText("People team")).toBeInTheDocument();
+    expect(state.share.mutateAsync).not.toHaveBeenCalled();
   });
+
 
   it("says who will not see which field, from the engine's preview", () => {
     state.shares = [shareOf({})];

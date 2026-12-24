@@ -6,7 +6,8 @@ import { useTranslations } from "next-intl";
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
-import { ChangesDiff, ErasedValues } from "@/components/modules/settings/modules/logs/components/ChangesDiff/ChangesDiff";
+import { ChangesDiff } from "@/components/modules/settings/modules/logs/components/ChangesDiff/ChangesDiff";
+import { Button } from "@/components/desact/button";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
 import {
   Table,
@@ -20,6 +21,7 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { Badge } from "@/components/desact/badge";
 import type { ActivityCatalog } from "@/models/activityLog";
 import type { ActivityLogEntry } from "@/models/activityLog";
+import { ERASED, useKeptValue } from "@/components/modules/settings/modules/logs/utils/erasedValue";
 import { hasMessageForCode, messageForCode } from "@/lib/errors/errorMessages";
 import { NodRing } from "@/components/desact/nod";
 
@@ -27,7 +29,7 @@ const COLUMNS = 6;
 
 /**
  * The company's journal, read-only; a row opens in place. People are chips built from the names snapshotted on
- * the row, so an actor deleted since keeps the name and loses the link.
+ * the row, so a person deleted since keeps a name and has no link.
  */
 export const LogsTable: React.FC<{
   items: ActivityLogEntry[];
@@ -40,6 +42,7 @@ export const LogsTable: React.FC<{
   query: string;
 }> = ({ items, isLoading, isLoadingMore, hasMore, onLoadMore, query, catalog }) => {
   const t = useTranslations("settings.logs.table");
+  const kept = useKeptValue();
   const shortDates = useShortDates();
   const words = React.useMemo(() => {
     const modules = new Map((catalog?.modules ?? []).map((m) => [m.code, m.label]));
@@ -115,7 +118,6 @@ export const LogsTable: React.FC<{
                   <TableRow
                     className="cursor-pointer align-top"
                     onClick={() => toggle(row.id)}
-                    aria-expanded={open}
                   >
                     <TableCell className="whitespace-nowrap text-body text-tertiary">
                       {formatWhen(row.createdAt, shortDates.date, time)}
@@ -136,7 +138,7 @@ export const LogsTable: React.FC<{
 
                     <TableCell className="text-body">
                       {row.objectName ? (
-                        <span className="text-primary">{row.objectName}</span>
+                        <span className="text-primary">{kept(row.objectName)}</span>
                       ) : (
                         <span className="text-tertiary">{words.entity(row.objectType)}</span>
                       )}
@@ -144,18 +146,31 @@ export const LogsTable: React.FC<{
 
                     <TableCell>
                       {row.targetUserId || row.targetUserName ? (
-                        <UserChip id={row.targetUserId} name={row.targetUserName ?? t("deletedPerson")} avatarUrl={row.targetAvatarUrl}/>
+                        <UserChip id={row.targetUserId} name={row.targetUserName ?? t("unknownPerson")} avatarUrl={row.targetAvatarUrl}/>
                       ) : (
                         <span className="text-body text-tertiary">—</span>
                       )}
                     </TableCell>
 
                     <TableCell>
-                      <Icon
-                        icon={ArrowRight01Icon}
-                        size="sm"
-                        className={`text-tertiary transition-transform duration-(--duration-menu) ${open ? "rotate-90" : ""}`}
-                      />
+                      {/* The row opens by mouse anywhere; this is the same for a keyboard and a screen reader. */}
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-expanded={open}
+                        aria-label={t("details", { action: row.actionLabel })}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          toggle(row.id);
+                        }}
+                      >
+                        <Icon
+                          icon={ArrowRight01Icon}
+                          size="sm"
+                          className={`text-tertiary transition-transform duration-(--duration-menu) ${open ? "rotate-90" : ""}`}
+                        />
+                      </Button>
                     </TableCell>
                   </TableRow>
 
@@ -205,7 +220,8 @@ type SourceKey = Parameters<ReturnType<typeof useTranslations<"settings.logs.tab
 export function useSourceLabel(): (source: string) => string {
   const t = useTranslations("settings.logs.table.sources");
   return (source) => {
-    const key = source as SourceKey;
+    // An identity provider's connection adds its own id to the name.
+    const key = (source.startsWith("SCIM") ? "SCIM" : source) as SourceKey;
     return t.has(key) ? t(key) : t("other");
   };
 }
@@ -215,23 +231,27 @@ const capitalised = (text: string) => text.charAt(0).toLocaleUpperCase() + text.
 const Actor: React.FC<{ row: ActivityLogEntry }> = ({ row }) => {
   const t = useTranslations("settings.logs.table");
   const sourceLabel = useSourceLabel();
-  if (row.actorType === "SYSTEM" && !row.actorName) {
+  if (!row.actorName && (row.actorType === "SYSTEM" || row.actorType === "INTEGRATION")) {
+    const nameless = row.actorType === "SYSTEM" ? t("system") : t("integration");
     return (
       <span className="text-body text-tertiary">
-        {row.source ? capitalised(sourceLabel(row.source)) : t("system")}
+        {row.source ? capitalised(sourceLabel(row.source)) : nameless}
       </span>
     );
   }
 
   return (
     <div className="min-w-0">
-      <UserChip id={row.actorUserId} name={row.actorName ?? t("deletedPerson")} avatarUrl={row.actorAvatarUrl}/>
+      <UserChip id={row.actorUserId} name={row.actorName ?? t("unknownPerson")} avatarUrl={row.actorAvatarUrl}/>
       {/* Decided by a person, applied by a process — the same shape impersonation uses. */}
       {row.source && (
         <div className="pl-8 text-hint text-tertiary">{t("appliedBy", { source: sourceLabel(row.source) })}</div>
       )}
+      {row.via === "mcp" && <div className="pl-8 text-hint text-tertiary">{t("viaAssistant")}</div>}
       {row.impersonatedBy && (
-        <div className="pl-8 text-hint text-status-pending-text">{t("impersonated")}</div>
+        <div className="pl-8 text-hint text-status-pending-text">
+          {row.impersonatedByName ? t("impersonatedBy", { name: row.impersonatedByName }) : t("impersonated")}
+        </div>
       )}
     </div>
   );
@@ -241,27 +261,23 @@ const RowDetail: React.FC<{ row: ActivityLogEntry }> = ({ row }) => {
   const t = useTranslations("settings.logs.detail");
   const tCommon = useTranslations("common");
   const metadata = (row.metadata ?? {}) as Record<string, unknown>;
-  const changes = metadata.changes as Record<string, unknown> | undefined;
+  const kept = useKeptValue();
+  const changes = row.changes ?? [];
   const exported = exportFacts(metadata);
-  const erased = metadata.valuesErased === true ? erasedFields(metadata) : null;
-  const shown = [...(exported ? EXPORT_KEYS : []), ...(erased ? ERASED_KEYS : [])];
+  const shown = [...DIFF_KEYS, ...(exported ? EXPORT_KEYS : []), ...(metadata.bulk === true ? BULK_KEYS : [])];
   const rest = Object.fromEntries(
-    Object.entries(metadata).filter(([key]) => key !== "changes" && key !== "traceId" && !shown.includes(key)),
+    Object.entries(metadata).filter(([key]) => key !== "traceId" && !shown.includes(key)),
   );
   const failure = failureSentence(metadata);
 
   return (
     <div className="space-y-4 py-2">
-      {erased ? (
-        <ErasedValues fields={erased}/>
-      ) : (
-        changes && Object.keys(changes).length > 0 && <ChangesDiff changes={changes}/>
-      )}
+      {changes.length > 0 && <ChangesDiff changes={changes}/>}
 
       {failure && (
         <div className="text-body">
           <span className="text-tertiary">{t("error")}: </span>
-          <span className="text-primary">{failure}</span>
+          <span className="text-primary">{kept(failure)}</span>
         </div>
       )}
 
@@ -292,7 +308,7 @@ const RowDetail: React.FC<{ row: ActivityLogEntry }> = ({ row }) => {
             <div key={m.key} className="min-w-0">
               <dt className="text-hint text-tertiary/70">{mentionLabel(m.key, t)}</dt>
               <dd className="truncate text-primary" title={m.id}>
-                {m.name ?? tCommon("values.unknown")}
+                {m.name ? kept(m.name) : tCommon("values.unknown")}
                 {m.gone && <span className="text-tertiary"> · {t("deletedSince")}</span>}
               </dd>
             </div>
@@ -304,7 +320,7 @@ const RowDetail: React.FC<{ row: ActivityLogEntry }> = ({ row }) => {
         <details className="text-hint">
           <summary className="cursor-pointer text-tertiary">{t("rest")}</summary>
           <pre className="mt-2 overflow-auto rounded-tag bg-page p-3 text-hint leading-relaxed">
-            {JSON.stringify(rest, null, 2)}
+            {JSON.stringify(rest, (_key, value: unknown) => (value === ERASED ? kept(ERASED) : value), 2)}
           </pre>
         </details>
       )}
@@ -312,16 +328,9 @@ const RowDetail: React.FC<{ row: ActivityLogEntry }> = ({ row }) => {
   );
 };
 
-/** The maps that keep a field's name with no value once the person is erased, and the mark that says so. */
-const ERASED_MAPS = ["changes", "values", "previous"];
-const ERASED_KEYS = [...ERASED_MAPS, "valuesErased"];
-
-const erasedFields = (metadata: Record<string, unknown>): string[] => [
-  ...new Set(ERASED_MAPS.flatMap((key) => {
-    const map = metadata[key];
-    return map && typeof map === "object" ? Object.keys(map) : [];
-  })),
-];
+/** Shown above as the change itself, whichever of these shapes the row was written in. */
+const DIFF_KEYS = ["changes", "values", "previous", "valuesErased", "impersonatedByName"];
+const BULK_KEYS = ["bulk", "field", "fieldName", "value", "valueText"];
 
 /**
  * A failure said as a sentence, beside the JSON: the refusal's own words from the errors

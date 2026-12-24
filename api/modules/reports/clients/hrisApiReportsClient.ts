@@ -128,10 +128,6 @@ export class HrisApiReportsClient {
     );
   }
 
-  public async unshare(id: string, shareId: string): Promise<void> {
-    await hrisApiClient.delete<void>(`${path(id)}/shares/${encodeURIComponent(shareId)}`);
-  }
-
   public async publish(id: string, body: ReportPublishRequest): Promise<ReportPublishedDTO> {
     return hrisApiClient.post<ReportPublishedDTO>(`${path(id)}/publications`, { ...body });
   }

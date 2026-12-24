@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 import { companySettingsService } from "@/components/modules/settings/modules/general/companyProfile/services/companySettingsService";
 import {
   updateCompanyGeneralAction,
@@ -21,9 +22,7 @@ export const useUpdateCompanySettings = () => {
   return useMutation({
     mutationFn: async (body: UpdateCompanySettingsRequest) => {
       const result = await updateCompanySettingsAction(body);
-      if (result.status === ActionStatus.ERROR) {
-        throw new Error(result.errorMessage || "Failed to update company settings");
-      }
+      unwrapAction(result);
       return result.data;
     },
     onSuccess: () => {

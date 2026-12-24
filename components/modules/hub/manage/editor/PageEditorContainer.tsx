@@ -3,7 +3,6 @@
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { Alert02Icon, ArrowDown01Icon, Folder01Icon, PencilEdit02Icon, Tick02Icon, UserGroupIcon } from "@hugeicons/core-free-icons";
 import { InlineAlert } from "@/components/desact/alert";
@@ -133,7 +132,12 @@ const PropertyRow: React.FC<{ label: string; children: React.ReactNode; htmlFor?
   </div>
 );
 
-const Editor: React.FC<{ page: PageEdit; onDiscarded: () => Promise<void> }> = ({ page, onDiscarded }) => {
+const Editor: React.FC<{
+  page: PageEdit;
+  onDiscarded: () => Promise<void>;
+  /** The page as the server has it now, without starting the editor again. */
+  onReread: () => Promise<PageEdit | undefined>;
+}> = ({ page, onDiscarded, onReread }) => {
   const t = useTranslations("hub");
   const router = useRouter();
   const dates = useHubDates();
@@ -166,18 +170,41 @@ const Editor: React.FC<{ page: PageEdit; onDiscarded: () => Promise<void> }> = (
     setUnpublished(true);
   };
 
-  const saveProps = async (write: { sectionId?: string | null; ownerUserId?: string | null; audience?: HubAudience | null }) => {
-    try {
-      unwrapHub(
-        await updateHubPagePropsAction({
-          id: page.id,
-          write: { sectionId: write.sectionId ?? null, ownerUserId: write.ownerUserId ?? null, audience: write.audience ?? null },
-        }),
-      );
-      void queryClient.invalidateQueries({ queryKey: hubQueryKeys.tree });
-    } catch {
-      toast.error(t("settings.saveFailed"));
-    }
+  // One at a time: each save answers the version the next one sends, so two quick picks never refuse each other.
+  const propsVersion = React.useRef(page.propsVersion);
+  const propsQueue = React.useRef<Promise<void>>(Promise.resolve());
+  const saveProps = (write: { sectionId?: string | null; ownerUserId?: string | null; audience?: HubAudience | null }) => {
+    propsQueue.current = propsQueue.current.then(async () => {
+      try {
+        const saved = unwrapHub(
+          await updateHubPagePropsAction({
+            id: page.id,
+            write: {
+              sectionId: write.sectionId ?? null,
+              ownerUserId: write.ownerUserId ?? null,
+              audience: write.audience ?? null,
+              version: propsVersion.current,
+            },
+          }),
+        );
+        propsVersion.current = saved.propsVersion;
+        void queryClient.invalidateQueries({ queryKey: hubQueryKeys.tree });
+      } catch (error) {
+        showError(error);
+        // Not saved: the rows go back to what the server holds. The text being written is not touched.
+        const now = await onReread().catch(() => undefined);
+        if (!now) return;
+        propsVersion.current = now.propsVersion;
+        setProps({
+          sectionId: now.sectionId,
+          sectionName: now.sectionName,
+          owner: now.owner,
+          audience: now.audience,
+          audienceLabel: now.audienceLabel,
+        });
+      }
+    });
+    return propsQueue.current;
   };
 
   // One click: publishing keeps every agreement; asking everyone again is its own action, on Who agreed.
@@ -197,6 +224,13 @@ const Editor: React.FC<{ page: PageEdit; onDiscarded: () => Promise<void> }> = (
         setEverPublished(before.everPublished);
         setUnpublished(before.unpublished);
       },
+      // Refused at its moment, or words typed since: what is published is the server's to say.
+      onSettled: () =>
+        void onReread().then((now) => {
+          if (!now) return;
+          setEverPublished(now.status === "PUBLISHED" || now.versionNo > 0);
+          setUnpublished((typed) => (now.status !== "PUBLISHED" ? true : typed && now.unpublishedChanges));
+        }),
     });
     if (!held) return;
     setEverPublished(true);
@@ -508,6 +542,7 @@ export const PageEditorContainer: React.FC<{ id: string }> = ({ id }) => {
     <Editor
       key={`${page.data.id}-${round}`}
       page={page.data}
+      onReread={async () => (await page.refetch()).data}
       onDiscarded={async () => {
         await page.refetch();
         setRound((r) => r + 1);

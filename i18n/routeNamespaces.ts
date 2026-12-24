@@ -6,6 +6,7 @@ export const ROOT_NAMESPACES: readonly string[] = ["access","assistant","auth","
 /** What an area of the app adds, keyed by its folder under `app/`. */
 export const AREA_NAMESPACES: Readonly<Record<string, readonly string[]>> = {
   "403": [],
+  "(app)/[...rest]": [],
   "(app)/@modal": ["hub"],
   "(app)/attendance": ["attendance","salary","settings","share"],
   "(app)/automations": ["automationsEditor","automationsRuns"],
@@ -16,7 +17,7 @@ export const AREA_NAMESPACES: Readonly<Record<string, readonly string[]>> = {
   "(app)/forms": ["formsEditor","formsFill","settings"],
   "(app)/hub": ["hub"],
   "(app)/inbox": ["notifications"],
-  "(app)/organization": ["attendance","hub","notes","publicProfile","reviews","roles","salary","settings","share","signing","structure"],
+  "(app)/organization": ["attendance","hub","notes","publicProfile","reviews","roles","salary","settings","share","signing"],
   "(app)/preferences": ["firstRun","preferences","settings"],
   "(app)/processes": ["formsFill","hub","joiner","settings","signing"],
   "(app)/proposals": [],

@@ -48,7 +48,7 @@ export const useAttendanceReport = (
   return useInfiniteQuery<AttendanceReportPage>({
     queryKey: attendanceQueryKeys.report(params),
     initialPageParam: null,
-    queryFn: ({ pageParam }) => internalApiClient.post<AttendanceReportPage>("/attendance/report", {
+    queryFn: ({ pageParam }) => internalApiClient.query<AttendanceReportPage>("/attendance/report", {
       from: params.from,
       to: params.to,
       expectedUntil: params.expectedUntil ?? null,
@@ -128,7 +128,7 @@ export const useAttendanceExportPreview = (
   const { internalApiClient } = useAppDataContext();
   return useQuery<AttendanceExportPreview>({
     queryKey: attendanceQueryKeys.exportPreview(params),
-    queryFn: () => internalApiClient.post<AttendanceExportPreview>("/attendance/export/preview", {
+    queryFn: () => internalApiClient.query<AttendanceExportPreview>("/attendance/export/preview", {
       from: params.from,
       to: params.to,
       expectedUntil: params.expectedUntil ?? null,

@@ -39,7 +39,7 @@ export type CompanyCalendarMarksQuery = {
 export class CompanyCalendarService {
   /** POST for a read: it carries filter rows, which do not belong in a query string. */
   public async people(params: CompanyCalendarPeopleQuery): Promise<CompanyCalendarPeoplePage> {
-    return internalApiClient.post<CompanyCalendarPeoplePage>("/calendar/company/people", {
+    return internalApiClient.query<CompanyCalendarPeoplePage>("/calendar/company/people", {
       cursor: params.cursor ?? null,
       limit: params.limit ?? null,
       q: params.q ?? null,
@@ -56,7 +56,7 @@ export class CompanyCalendarService {
     filters?: FilterDTO[] | null;
     offOn?: string | null;
   }): Promise<number> {
-    const res = await internalApiClient.post<{ total: number }>("/calendar/company/people/count", {
+    const res = await internalApiClient.query<{ total: number }>("/calendar/company/people/count", {
       q: params.q ?? null,
       filters: params.filters?.length ? params.filters : null,
       offOn: params.offOn ?? null,
@@ -66,7 +66,7 @@ export class CompanyCalendarService {
 
   /** The headers of a grouped board, each with its count — same search and filters as the rows. */
   public async groups(params: CompanyCalendarGroupsQuery): Promise<CompanyCalendarGroup[]> {
-    return internalApiClient.post<CompanyCalendarGroup[]>("/calendar/company/groups", {
+    return internalApiClient.query<CompanyCalendarGroup[]>("/calendar/company/groups", {
       q: params.q ?? null,
       filters: params.filters?.length ? params.filters : null,
       groupBy: params.groupBy,
@@ -76,7 +76,7 @@ export class CompanyCalendarService {
 
   /** A read with a body: the id list is as long as the reader has scrolled. */
   public async marks(params: CompanyCalendarMarksQuery): Promise<CompanyCalendarMark[]> {
-    return internalApiClient.post<CompanyCalendarMark[]>("/calendar/company/marks", {
+    return internalApiClient.query<CompanyCalendarMark[]>("/calendar/company/marks", {
       from: params.from,
       to: params.to,
       userIds: params.userIds,
@@ -85,7 +85,7 @@ export class CompanyCalendarService {
 
   /** Leave on the same rows and window — a sibling of marks, cached under its own key. */
   public async absences(params: CompanyCalendarMarksQuery): Promise<CompanyCalendarAbsence[]> {
-    return internalApiClient.post<CompanyCalendarAbsence[]>("/calendar/company/absences", {
+    return internalApiClient.query<CompanyCalendarAbsence[]>("/calendar/company/absences", {
       from: params.from,
       to: params.to,
       userIds: params.userIds,

@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { HomeContainer } from "./HomeContainer";
 import { useAccess, useCanAccess } from "@/components/auth/useAccess";
+import { BackendUnavailableError } from "@/components/clients/exceptions";
 import { useUserSettings } from "@/components/modules/firstRun/hooks";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import type { EffectiveAccess, ResourceAccess, ResourceCode } from "@/models/access";
@@ -64,6 +65,7 @@ const given = (access: EffectiveAccess | null, homeLayout: HomeWidgetPlacement[]
   jest.mocked(useCanAccess).mockReturnValue(true);
   jest.mocked(useUserSettings).mockReturnValue(partialMock<ReturnType<typeof useUserSettings>>({
     isLoading: false,
+    isFetched: true,
     data: partialMock<UserSettingsDTO>({ companyTimeZone: "Europe/Warsaw", timeZone: null, homeLayout, homeHeader, homeSkipped: [] }),
   }));
 };
@@ -160,5 +162,30 @@ describe("HomeContainer", () => {
     fireEvent.click(screen.getByRole("button", { name: "Remove Next time off" }));
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(screen.getByText("Save your changes?")).toBeInTheDocument();
+  });
+
+  it("keeps the widgets while failed settings are asked for again", () => {
+    given(EMPLOYEE);
+    jest.mocked(useUserSettings).mockReturnValue(partialMock<ReturnType<typeof useUserSettings>>({ isLoading: true, isFetched: true, data: undefined }));
+    render(<HomeContainer />);
+
+    expect(screen.getByText("Waiting on you body L")).toBeInTheDocument();
+  });
+
+  it("says it did not load when the permissions could not be read, and asks again", () => {
+    given(null);
+    const refresh = jest.fn();
+    const refetch = jest.fn();
+    jest.mocked(useAccess).mockReturnValue(partialMock<ReturnType<typeof useAccess>>({
+      access: null, loading: false, unavailable: true, error: new BackendUnavailableError(), refresh,
+    }));
+    jest.mocked(useUserSettings).mockReturnValue(partialMock<ReturnType<typeof useUserSettings>>({ isLoading: false, isFetched: true, refetch }));
+    render(<HomeContainer />);
+
+    expect(screen.getByRole("alert")).toHaveTextContent("We could not reach the server");
+    expect(screen.queryByText(/ body /)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(refresh).toHaveBeenCalled();
+    expect(refetch).toHaveBeenCalled();
   });
 });

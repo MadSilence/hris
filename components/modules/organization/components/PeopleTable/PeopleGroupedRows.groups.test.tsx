@@ -5,11 +5,11 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { usePeopleGroups } from "./PeopleGroupedRows";
 
 const get = jest.fn();
-const post = jest.fn();
+const query = jest.fn();
 
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }) }));
 jest.mock("@/components/providers/AppDataProvider", () => ({
-  useAppDataContext: () => ({ internalApiClient: { get, post } }),
+  useAppDataContext: () => ({ internalApiClient: { get, query } }),
 }));
 
 const wrapper = ({ children }: { children: React.ReactNode }) => (
@@ -28,7 +28,7 @@ const countFor = (_url: string, body: { filters: { op: string; values: string[] 
 describe("usePeopleGroups — what a band is named from", () => {
   beforeEach(() => {
     get.mockReset();
-    post.mockReset().mockImplementation(countFor);
+    query.mockReset().mockImplementation(countFor);
   });
 
   // A Default User may not read /departments (a settings read): the bands must not all fall under "No department".
@@ -56,6 +56,6 @@ describe("usePeopleGroups — what a band is named from", () => {
 
     await waitFor(() => expect(result.current.error).not.toBeNull());
     expect(result.current.groups).toEqual([]);
-    expect(post).not.toHaveBeenCalled();
+    expect(query).not.toHaveBeenCalled();
   });
 });

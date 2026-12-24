@@ -30,11 +30,11 @@ class HolidayCalendarsService {
   public ofOffice = (officeId: string) => internalApiClient.get<CalendarChoice>(`${BASE}/offices/${officeId}`);
   public way = () => internalApiClient.get<HolidayWaySettings>(`${BASE}/way`);
   public previewWay = (body: SaveHolidayWay) =>
-    internalApiClient.post<HolidayWayPreview>(`${BASE}/way/preview`, body as unknown as Record<string, unknown>);
+    internalApiClient.query<HolidayWayPreview>(`${BASE}/way/preview`, body as unknown as Record<string, unknown>);
   public companyDaysOff = (year?: number) =>
     internalApiClient.get<CompanyDaysOffYear>(`${BASE}/company-days-off${year ? `?year=${year}` : ""}`);
   public companyDayImpact = (body: CompanyDayOffInput) =>
-    internalApiClient.post<LeaveImpact>(`${BASE}/company-days-off/impact`, body as unknown as Record<string, unknown>);
+    internalApiClient.query<LeaveImpact>(`${BASE}/company-days-off/impact`, body as unknown as Record<string, unknown>);
   public companyDayDeleteImpact = (id: string, year: number) =>
     internalApiClient.get<LeaveImpact>(`${BASE}/company-days-off/${id}/delete-impact?year=${year}`);
   public ofPerson = (userId: string) =>

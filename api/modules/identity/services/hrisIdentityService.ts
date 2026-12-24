@@ -57,8 +57,8 @@ export class HrisIdentityService {
     return hrisApiClient.get<IdpGroupDTO[]>(`${BASE}/groups`);
   }
 
-  public mapGroup(groupId: string, roleIds: string[]) {
-    return hrisApiClient.put<IdpGroupDTO, { roleIds: string[] }>(`${BASE}/groups/${groupId}/roles`, { roleIds });
+  public mapGroup(groupId: string, roleIds: string[], version: string) {
+    return hrisApiClient.put<IdpGroupDTO, { roleIds: string[]; version: string }>(`${BASE}/groups/${groupId}/roles`, { roleIds, version });
   }
 }
 

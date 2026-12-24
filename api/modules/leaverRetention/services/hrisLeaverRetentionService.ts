@@ -6,8 +6,8 @@ export class HrisLeaverRetentionService {
     return hrisApiLeaverRetentionClient.settings();
   }
 
-  public setYears(years: number): Promise<RetentionSettings> {
-    return hrisApiLeaverRetentionClient.setYears(years);
+  public setYears(years: number, version: string | null): Promise<RetentionSettings> {
+    return hrisApiLeaverRetentionClient.setYears(years, version);
   }
 
   public due(): Promise<DueList> {

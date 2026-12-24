@@ -413,6 +413,7 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
       message: t("tab.toast.deleted"),
       invalidate,
       onUndone: release,
+      onSettled: release,
     }).then((ok) => {
       if (!ok) release();
     });

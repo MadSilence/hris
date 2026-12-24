@@ -53,9 +53,6 @@ export class HrisApiSigningClient {
   cancel(id: string, reason: string | null) {
     return hrisApiClient.post<EnvelopeDTO>(`${ENVELOPES}/${id}/cancel`, { reason });
   }
-  remind(id: string) {
-    return hrisApiClient.post<EnvelopeDTO>(`${ENVELOPES}/${id}/remind`);
-  }
   history(documentId: string) {
     return hrisApiClient.get<SigningHistoryEvent[]>(`${ENVELOPES}/history${query({ documentId })}`);
   }
@@ -192,9 +189,6 @@ export class HrisApiSigningClient {
     form.append("file", file);
     if (expiresOn) form.append("expiresOn", expiresOn);
     return hrisApiClient.postForm<unknown>(`/documents/requests/${taskId}/upload`, form);
-  }
-  withdrawRequest(taskId: string) {
-    return hrisApiClient.post<void>(`/documents/requests/${taskId}/withdraw`);
   }
 }
 

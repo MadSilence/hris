@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { DOCUMENTS_TRASH_QK } from "@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/document/documentTrashQueryKey";
-import { ActionStatus } from "@/components/models/ActionStatus";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 import {
   useInvalidateDocumentsContentQuery
 } from "@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/document/useDocumentsContent";
@@ -17,9 +17,7 @@ export const useDeleteDocumentsFolder = () => {
     mutationFn: async (payload: DeleteDocumentsFolderActionInput) => {
       const result = await deleteDocumentsFolderAction(payload);
 
-      if (result.status === ActionStatus.ERROR) {
-        throw new Error(result.errorMessage || "Failed to delete folder");
-      }
+      unwrapAction(result);
 
       return result;
     },

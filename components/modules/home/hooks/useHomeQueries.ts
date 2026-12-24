@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
-import { ActionStatus } from "@/components/models/ActionStatus";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 import { updateUserSettingsAction } from "@/components/modules/firstRun/actions";
 import { USER_SETTINGS_QK } from "@/components/modules/firstRun/hooks";
 import type { UserSettingsDTO } from "@/api/modules/firstRun/dto";
@@ -73,10 +73,7 @@ export const useSaveHomeSettings = () => {
   return useMutation({
     mutationFn: async (request: Pick<UpdateUserSettingsRequest, "homeLayout" | "homeHeader" | "homeSkipped">) => {
       const result = await updateUserSettingsAction(request);
-      if (result.status === ActionStatus.ERROR || !result.data) {
-        throw new Error(result.errorMessage || "Failed to save your home");
-      }
-      return result.data;
+      return unwrapAction(result);
     },
     onSuccess: (settings: UserSettingsDTO) => {
       queryClient.setQueryData(USER_SETTINGS_QK, settings);

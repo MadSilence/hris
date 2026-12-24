@@ -13,6 +13,11 @@ export class HrisApiHeldActionsClient {
     return hrisApiClient.delete<void>(`${this.PATH}/${id}`);
   }
 
+  /** The keyboard is on Undo: the server waits, two minutes at most. */
+  public async wait(id: string): Promise<void> {
+    return hrisApiClient.post<void>(`${this.PATH}/${id}/wait`);
+  }
+
   /** Apply now — the reader closed the toast. */
   public async apply(id: string): Promise<void> {
     return hrisApiClient.post<void>(`${this.PATH}/${id}/apply`);

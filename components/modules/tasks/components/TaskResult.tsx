@@ -6,11 +6,9 @@ import { useTranslations } from "next-intl";
 import { File01Icon, LinkSquare02Icon, SentIcon, SignatureIcon, Task01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
-import { ActionStatus } from "@/components/models/ActionStatus";
-import { showActionError, showSuccess } from "@/lib/errors/errorToast";
+import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { formatBytes } from "@/lib/formatBytes";
-import { useEnvelopesForPerson } from "@/components/modules/signing/hooks/useSigning";
-import { remindSigningAction } from "@/components/modules/signing/actions/senderActions";
+import { useEnvelopesForPerson, useInvalidateSigning } from "@/components/modules/signing/hooks/useSigning";
 import { AttributeValue } from "@/components/modules/organization/components/PeopleTable/PeopleCell";
 import { isBlank, useAnswerText } from "@/components/modules/forms/answers";
 import { requiresFile, type Task, type TaskResult as Produced } from "@/models/lifecycle";
@@ -168,6 +166,7 @@ export const TaskResult: React.FC<{ task: Task; viewerOwns: boolean }> = ({ task
 /** "Send a reminder" on a signing that waits for somebody else. */
 export const SendReminderButton: React.FC<{ envelopeId: string }> = ({ envelopeId }) => {
   const t = useTranslations("tasks");
+  const invalidate = useInvalidateSigning();
   const [busy, setBusy] = React.useState(false);
   return (
     <Button
@@ -177,9 +176,7 @@ export const SendReminderButton: React.FC<{ envelopeId: string }> = ({ envelopeI
       onClick={async () => {
         setBusy(true);
         try {
-          const res = await remindSigningAction(envelopeId);
-          if (res.status !== ActionStatus.SUCCESS) showActionError(res);
-          else showSuccess(t("toast.reminded"));
+          await holdWithUndo({ kind: "SIGNING_REMIND", targetId: envelopeId, message: t("toast.reminded"), invalidate });
         } finally {
           setBusy(false);
         }

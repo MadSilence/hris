@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { ErrorState } from "@/components/feedback/ErrorState";
-import { ForbiddenError, NotEntitledError, ServerError } from "@/components/clients/exceptions";
+import { ForbiddenError, NotEntitledError, NotFoundError, ServerError } from "@/components/clients/exceptions";
 
 describe("ErrorState", () => {
   it("offers a retry for a failure that may pass", () => {
@@ -12,6 +12,16 @@ describe("ErrorState", () => {
   it("offers no retry for a refusal of rights", () => {
     render(<ErrorState error={new ForbiddenError("nope", { status: 403, code: "E00403" })} onRetry={jest.fn()} />);
     expect(screen.getByText("This is private")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Try again/ })).not.toBeInTheDocument();
+  });
+
+  it("says a record is gone in place of the page's words about a load that failed, and offers no retry", () => {
+    render(<ErrorState error={new NotFoundError("no process", { status: 404, code: "E00404" })}
+      title="We couldn’t load this process" message="Nothing is lost. Try again in a moment." onRetry={jest.fn()} />);
+
+    expect(screen.getByText("We can't find this")).toBeInTheDocument();
+    expect(screen.queryByText("We couldn’t load this process")).not.toBeInTheDocument();
+    expect(screen.queryByText("Nothing is lost. Try again in a moment.")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Try again/ })).not.toBeInTheDocument();
   });
 

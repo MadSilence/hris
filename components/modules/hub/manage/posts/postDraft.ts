@@ -31,7 +31,7 @@ export const draftFromEdit = (post: PostEdit): PostDraft => ({
 });
 
 /** `showOnHome` is stored but not offered yet: always false. */
-export const toPostWrite = (draft: PostDraft): PostWrite => ({
+export const toPostWrite = (draft: PostDraft, version: number | null): PostWrite => ({
   title: draft.title.trim(),
   body: draft.body,
   coverFileId: draft.coverFileId,
@@ -39,6 +39,7 @@ export const toPostWrite = (draft: PostDraft): PostWrite => ({
   pinned: draft.pinned,
   showOnHome: false,
   notifyPeople: draft.notifyPeople,
+  version,
 });
 
 export type PostErrors = { title?: "required"; publishAt?: "required" | "past" };

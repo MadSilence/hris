@@ -324,4 +324,15 @@ describe("UploadDocumentForm", () => {
     expect(screen.getByText("Uploaded file type is not allowed")).toBeInTheDocument();
     expect(screen.getByLabelText("Uploaded")).toBeInTheDocument();
   });
+
+  it("names the limit at a file that is over it, and does not send", () => {
+    const big = new File(["x"], "scan.pdf", { type: "application/pdf" });
+    Object.defineProperty(big, "size", { value: 21 * 1024 * 1024 });
+    const onSubmitAction = jest.fn();
+    const { container } = renderForm({ initialFiles: [big], onSubmitAction });
+
+    expect(screen.getByText("This file is too big. Files can be up to 20 MB.")).toBeInTheDocument();
+    fireEvent.submit(container.querySelector("form")!);
+    expect(onSubmitAction).not.toHaveBeenCalled();
+  });
 });

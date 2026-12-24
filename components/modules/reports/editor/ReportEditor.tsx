@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { toast } from "sonner";
+import { reasonOf } from "@/lib/errors/errorMessages";
 import { useTranslations } from "next-intl";
 import { Cancel01Icon, PencilEdit02Icon, SlidersHorizontalIcon, AiMagicIcon } from "@hugeicons/core-free-icons";
 import type { ReportDefinition } from "@/api/modules/reports/dto";
@@ -182,15 +183,18 @@ const EditorBody: React.FC<{
   const [tool, setTool] = React.useState<"ai" | "settings" | null>(firstPrompt || fromChat ? "ai" : "settings");
   const [leaving, setLeaving] = React.useState(false);
   const snapshot = React.useRef<string | null>(null);
+  /** The saved report's version as the settings were read from it: a refetch behind the editor must not move it. */
+  const openedVersion = React.useRef<string | undefined>(undefined);
   const saving = create.isPending || update.isPending;
 
   // The settings start from the definition once it is here; a ready or saved report keeps its own name.
   React.useEffect(() => {
     if (!ready || settings) return;
     setSettings(fromDefinition(base, today));
+    openedVersion.current = saved.data?.version;
     setName(startName);
     setNamed(startName !== null);
-  }, [ready, settings, base, today, startName]);
+  }, [ready, settings, base, today, startName, saved.data?.version]);
 
   const facts = settings ? factsOf(settings.measure, data.datasets) : null;
   const definition = React.useMemo(
@@ -289,12 +293,12 @@ const EditorBody: React.FC<{
       then?.();
       onClose();
     };
-    const failed = () =>
-      toast.error(t("saveFailed"), { action: { label: t("tryAgain"), onClick: () => save(then) } });
+    const failed = (error: unknown) =>
+      toast.error(t("saveFailed"), { description: reasonOf(error), action: { label: t("tryAgain"), onClick: () => save(then) } });
     const level = saved.data?.level;
     if (source.kind === "saved" && (level === "OWNER" || level === "EDIT")) {
       update.mutate(
-        { id: source.id, body: { definition, ...(level === "OWNER" ? { name: shownName } : {}) } },
+        { id: source.id, body: { definition, version: openedVersion.current, ...(level === "OWNER" ? { name: shownName } : {}) } },
         { onSuccess: (report) => done(report.id, false), onError: failed },
       );
       return;

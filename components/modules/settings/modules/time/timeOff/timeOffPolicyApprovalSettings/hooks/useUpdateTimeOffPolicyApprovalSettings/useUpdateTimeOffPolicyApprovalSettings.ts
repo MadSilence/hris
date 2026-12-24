@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { ActionStatus } from "@/components/models/ActionStatus";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 import { useInvalidateTimeOffPoliciesQuery } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
 import { useInvalidateTimeOffPolicyApprovalSettingsQuery } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyApprovalSettings/hooks/useTimeOffPolicyApprovalSettings";
 import {
@@ -18,11 +18,7 @@ export const useUpdateTimeOffPolicyApprovalSettings = () => {
     ) => {
       const result = await updateTimeOffPolicyApprovalSettingsAction(payload);
 
-      if (result.status === ActionStatus.ERROR) {
-        throw new Error(
-          result.errorMessage || "Failed to update approval settings"
-        );
-      }
+      unwrapAction(result);
 
       return result;
     },

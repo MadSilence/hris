@@ -506,6 +506,7 @@ export default function OrgChartContainer() {
           : t("orgChart.noManagerNow", { name: person ? personName(person) : "" }),
         invalidate: () => queryClient.invalidateQueries({ queryKey: [ORG_CHART_QK] }),
         onUndone: forget,
+        onSettled: forget,
       });
       if (!held) return;
       setMoved((prev) => new Map(prev).set(userId, managerId));

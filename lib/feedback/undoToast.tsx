@@ -25,9 +25,13 @@ export const showUndoToast = ({
   onUndo: () => void | Promise<unknown>;
 }) => {
   let settled = false;
-  return toast.custom(
-    (toastId) => (
+  const show = (duration: number, id?: string | number) =>
+    toast.custom(card, { duration, ...(id === undefined ? {} : { id }) });
+  const card = (toastId: string | number) => (
       <UndoCard
+        onKeyboardFocus={(on) => {
+          if (!settled) show(on ? Infinity : UNDO_WINDOW_MS, toastId);
+        }}
         message={typeof message === "string" ? toastText(message) : message}
         onUndo={async () => {
           // Dismiss first: the undo is what the reader asked for, and leaving the card up while it
@@ -42,9 +46,17 @@ export const showUndoToast = ({
           }
         }}
       />
-    ),
-    { duration: UNDO_WINDOW_MS },
   );
+  return show(UNDO_WINDOW_MS);
+};
+
+/** A click focuses its button too; only a focus the browser draws a ring for came from the keyboard. */
+const byKeyboard = (element: Element): boolean => {
+  try {
+    return element.matches(":focus-visible");
+  } catch {
+    return false;
+  }
 };
 
 /** Five seconds, as every toast. Named so a caller widening it has to say so. */
@@ -59,11 +71,42 @@ export const UndoCard: React.FC<{
   onUndo: () => void;
   /** A second text action before Undo — "View page" after a publish. */
   action?: { label: string; onClick: () => void };
-}> = ({ message, onUndo, action }) => {
+  /** The keyboard reached the card, or left it: five seconds are too few to find a button without a mouse. */
+  onKeyboardFocus?: (on: boolean) => void;
+}> = ({ message, onUndo, action, onKeyboardFocus }) => {
   const t = useTranslations("common");
+  const card = React.useRef<HTMLDivElement>(null);
+  const report = React.useRef(onKeyboardFocus);
+  React.useEffect(() => {
+    report.current = onKeyboardFocus;
+  });
+
+  // On Sonner's own box, not on this one: Tab stops on the box first, and it would be gone before the next press.
+  React.useEffect(() => {
+    const box = card.current?.closest<HTMLElement>("[data-sonner-toast]") ?? card.current;
+    if (!box) return;
+    let focused = false;
+    const enter = (e: FocusEvent) => {
+      if (focused || !(e.target instanceof Element) || !byKeyboard(e.target)) return;
+      focused = true;
+      report.current?.(true);
+    };
+    const leave = (e: FocusEvent) => {
+      if (!focused || (e.relatedTarget instanceof Node && box.contains(e.relatedTarget))) return;
+      focused = false;
+      report.current?.(false);
+    };
+    box.addEventListener("focusin", enter);
+    box.addEventListener("focusout", leave);
+    return () => {
+      box.removeEventListener("focusin", enter);
+      box.removeEventListener("focusout", leave);
+    };
+  }, []);
+
   return (
     // Sonner draws the card around a custom toast too; a second border and shadow here would nest one card in another.
-    <div role="status" className="flex min-w-0 flex-1 items-center gap-3">
+    <div ref={card} role="status" className="flex min-w-0 flex-1 items-center gap-3">
       <Icon icon={CheckmarkCircle02Icon} className="flex-none text-status-approved-icon" />
       <p className="min-w-0 flex-1 truncate">{message}</p>
       {action && (

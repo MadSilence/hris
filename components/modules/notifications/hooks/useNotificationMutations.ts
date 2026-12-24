@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
-import { ActionStatus } from "@/components/models/ActionStatus";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
+import type { ActionResult } from "@/lib/errors/withActionError";
 import {
   deleteNotificationAction,
   markAllNotificationsReadAction,
@@ -10,10 +11,8 @@ import {
 } from "@/components/modules/notifications/actions/notificationActions";
 import { useInvalidateNotifications } from "@/components/modules/notifications/hooks/useNotifications";
 
-const throwOnError = (result: { status: ActionStatus; errorMessage?: string }) => {
-  if (result.status === ActionStatus.ERROR) {
-    throw new Error(result.errorMessage || "Notification action failed");
-  }
+const throwOnError = <T,>(result: ActionResult<T>): ActionResult<T> => {
+  unwrapAction(result);
   return result;
 };
 

@@ -1,28 +1,42 @@
 /**
  * An answer held on the server until the moment it takes effect.
  * One kind per direct endpoint a screen answers through with Undo; the direct endpoints stay for callers with no Undo.
+ *
+ * A notice about one that failed is worded for each.
  */
-export type HeldActionKind =
-  | "TIME_OFF_APPROVE"
-  | "TIME_OFF_CANCELLATION_CONFIRM"
-  | "AUTOMATION_APPROVAL_APPROVE"
-  | "TASK_COMPLETE"
-  | "TASK_CANCEL"
-  | "HUB_PAGE_UNPUBLISH"
-  | "HUB_PAGE_PUBLISH"
-  | "HUB_REMIND"
-  | "USER_MANAGER_CHANGE"
-  | "ATTENDANCE_ENTRY_DELETE"
-  | "ATTENDANCE_DAYS_REPLACE"
-  | "ATTENDANCE_REMIND"
-  | "FORM_SEND"
-  | "FORM_REMIND"
-  | "TIME_OFF_POLICY_ARCHIVE"
-  | "PEOPLE_VIEW_DELETE"
-  | "CALENDAR_VIEW_DELETE"
-  | "ATTENDANCE_VIEW_DELETE"
-  | "HOLIDAY_CALENDAR_REMOVE"
-  | "HOLIDAY_CALENDAR_PICK";
+export const HELD_ACTION_KINDS = [
+  "TIME_OFF_APPROVE",
+  "TIME_OFF_CANCELLATION_CONFIRM",
+  "AUTOMATION_APPROVAL_APPROVE",
+  "TASK_COMPLETE",
+  "TASK_CANCEL",
+  "HUB_PAGE_UNPUBLISH",
+  "HUB_PAGE_PUBLISH",
+  "HUB_REMIND",
+  "USER_MANAGER_CHANGE",
+  "ATTENDANCE_ENTRY_DELETE",
+  "ATTENDANCE_DAYS_REPLACE",
+  "ATTENDANCE_REMIND",
+  "FORM_SEND",
+  "FORM_REMIND",
+  "TIME_OFF_POLICY_ARCHIVE",
+  "PEOPLE_VIEW_DELETE",
+  "CALENDAR_VIEW_DELETE",
+  "ATTENDANCE_VIEW_DELETE",
+  "HOLIDAY_CALENDAR_REMOVE",
+  "HOLIDAY_CALENDAR_PICK",
+  "HUB_POST_PUBLISH",
+  "HUB_POST_UNPUBLISH",
+  "DOCUMENT_REQUEST",
+  "REPORT_UNSHARE",
+  "AUTOMATION_TURN_ON",
+  "AUTOMATION_TURN_OFF",
+  "AUTOMATION_ARCHIVE",
+  "SIGNING_REMIND",
+  "TIME_OFF_APPROVE_ANYWAY",
+] as const;
+
+export type HeldActionKind = (typeof HELD_ACTION_KINDS)[number];
 
 /**
  * `POST /held-actions`. `targetId` is the id the direct endpoint takes in its path; `payload` is exactly the body it

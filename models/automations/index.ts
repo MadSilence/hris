@@ -267,6 +267,8 @@ export type Automation = {
   archivedAt: string | null;
   runs: number;
   runsGoing: number;
+  /** Sent back by a draft save or a rename, which is refused over somebody else's. */
+  editVersion: string;
 };
 
 export type AutomationVersion = {
@@ -286,8 +288,8 @@ export type CreateAutomationRequest = {
   icon?: string | null;
   definition: AutomationDefinition;
 };
-export type DraftAutomationRequest = CreateAutomationRequest;
-export type RenameAutomationRequest = { name: string; description?: string | null; icon?: string | null };
+export type DraftAutomationRequest = CreateAutomationRequest & { editVersion: string };
+export type RenameAutomationRequest = { name: string; description?: string | null; icon?: string | null; editVersion: string };
 export type SaveAutomationRequest = {
   definition: AutomationDefinition;
   inFlight?: InFlightChoice;
@@ -295,8 +297,6 @@ export type SaveAutomationRequest = {
   confirmVolume?: boolean | null;
 };
 export type SaveAutomationResult = { automation: Automation; movedRuns: number; keptRuns: number };
-export type TurnOnRequest = { backfill?: BackfillChoice; confirmVolume?: boolean | null };
-export type AutomationActivation = { automation: Automation; plannedRuns: number; cancelledRuns: number };
 
 // ── checking ──────────────────────────────────────────────────────────────────────────────────
 

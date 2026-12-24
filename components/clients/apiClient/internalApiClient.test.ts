@@ -77,6 +77,26 @@ describe("InternalApiClient", () => {
     expect((announced[0] as ForbiddenError).code).toBe("U00037");
   });
 
+  // A search the reader may not make fails where its answer was going to be, not over the whole page.
+  it("does not announce a refused read that is sent as a POST", async () => {
+    mockLocation("/reports");
+    const listener = jest.fn();
+    window.addEventListener("hris:forbidden", listener);
+    fetchMock.mockResolvedValueOnce(jsonResponse(403, { code: "E00403" }));
+
+    await expect(client.query("/reports/run", { definition: {} })).rejects.toBeInstanceOf(ForbiddenError);
+
+    window.removeEventListener("hris:forbidden", listener);
+    expect(fetchMock).toHaveBeenCalledWith("/api/reports/run", expect.objectContaining({ method: "POST" }));
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  it("reads the request id from the body when no header carries it", async () => {
+    mockLocation("/settings");
+    fetchMock.mockResolvedValueOnce(jsonResponse(500, { code: "E00000", requestId: "req-7" }));
+    await expect(client.get("/things")).rejects.toMatchObject({ requestId: "req-7" });
+  });
+
   // An expired access token is not a dead session.
   it("renews the session on 401 and replays the request", async () => {
     const assign = mockLocation("/settings/general/departments");

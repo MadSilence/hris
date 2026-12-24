@@ -10,8 +10,8 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import { cn } from "@/lib/cn";
 import { showActionError } from "@/lib/errors/errorToast";
+import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import type { Notification } from "@/models/notifications";
-import { completeMyTaskAction } from "@/components/modules/lifecycle/actions/lifecycleActions";
 import { decideAutomationApprovalAction } from "@/components/modules/automations/actions/automationActions";
 import { lifecycleQueryKeys } from "@/components/modules/lifecycle/hooks";
 import { useMarkNotificationRead } from "@/components/modules/notifications/hooks/useNotificationMutations";
@@ -51,6 +51,8 @@ export const TaskSourceActions: FC<{ notification: Notification }> = ({ notifica
   const queryClient = useQueryClient();
   const markRead = useMarkNotificationRead();
   const [busy, setBusy] = useState(false);
+  // Answered here and held on the server: said at once, until the inbox reads it itself.
+  const [answered, setAnswered] = useState<"done" | "approved" | null>(null);
   const source = notification.source;
   if (!source) return null;
 
@@ -63,6 +65,42 @@ export const TaskSourceActions: FC<{ notification: Notification }> = ({ notifica
   const kind = typeof source.details?.kind === "string" ? source.details.kind : null;
   if (source.type !== "TASK" || !kind) return null;
 
+  const invalidate = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: [NOTIFICATIONS_QUERY_KEY] }),
+      queryClient.invalidateQueries({ queryKey: lifecycleQueryKeys.myTasksRoot }),
+    ]);
+
+  const hold = async (heldKind: "TASK_COMPLETE" | "AUTOMATION_APPROVAL_APPROVE") => {
+    setBusy(true);
+    const release = () => setAnswered(null);
+    const ticked = heldKind === "TASK_COMPLETE";
+    const held = await holdWithUndo({
+      kind: heldKind,
+      targetId: source.id,
+      ...(ticked ? { payload: { documentId: null } } : {}),
+      message: ticked ? t("actions.taskOutcomes.done") : t("actions.approvedToast"),
+      invalidate,
+      onUndone: release,
+      onSettled: release,
+    });
+    setBusy(false);
+    if (!held) {
+      void invalidate();
+      return;
+    }
+    setAnswered(ticked ? "done" : "approved");
+    if (!notification.read) markRead.mutate(notification.id);
+  };
+
+  if (answered) {
+    return (
+      <p className="mt-2 text-hint font-medium text-status-approved-text">
+        {answered === "done" ? t("actions.taskOutcomes.done") : t("actions.approvedToast")}
+      </p>
+    );
+  }
+
   const run = async (send: () => Promise<ActionResult<unknown>>) => {
     setBusy(true);
     try {
@@ -72,15 +110,14 @@ export const TaskSourceActions: FC<{ notification: Notification }> = ({ notifica
     } finally {
       setBusy(false);
       // Server actions, not mutations: refresh the inbox, the one list and the task lists by hand.
-      void queryClient.invalidateQueries({ queryKey: [NOTIFICATIONS_QUERY_KEY] });
-      void queryClient.invalidateQueries({ queryKey: lifecycleQueryKeys.myTasksRoot });
+      void invalidate();
     }
   };
 
   if (TICKABLE.has(kind)) {
     return (
       <div className="mt-3 flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
-        <Button glyph="complete" type="button" size="sm" variant="approve" disabled={busy} onClick={() => run(() => completeMyTaskAction({ id: source.id }))}>
+        <Button glyph="complete" type="button" size="sm" variant="approve" disabled={busy} onClick={() => void hold("TASK_COMPLETE")}>
           {t("actions.markDone")}
         </Button>
       </div>
@@ -90,7 +127,7 @@ export const TaskSourceActions: FC<{ notification: Notification }> = ({ notifica
     return (
       <div className="mt-3 flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
         <Button type="button" size="sm" variant="approve" disabled={busy}
-          onClick={() => run(() => decideAutomationApprovalAction({ taskId: source.id, approve: true }))}>
+          onClick={() => void hold("AUTOMATION_APPROVAL_APPROVE")}>
           {t("actions.approve")}
         </Button>
         <Button type="button" size="sm" variant="secondary" disabled={busy}

@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { ActionStatus } from "@/components/models/ActionStatus";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 import { useInvalidateLeaveTypesQuery } from "@/components/modules/settings/modules/time/timeOff/leaveTypes/hooks/useLeaveTypes";
 import {
   createLeaveTypeAction,
@@ -13,9 +13,7 @@ export const useCreateLeaveType = () => {
     mutationFn: async (payload: CreateLeaveTypeActionInput) => {
       const result = await createLeaveTypeAction(payload);
 
-      if (result.status === ActionStatus.ERROR) {
-        throw new Error(result.errorMessage || "Failed to create leave type");
-      }
+      unwrapAction(result);
 
       return result;
     },

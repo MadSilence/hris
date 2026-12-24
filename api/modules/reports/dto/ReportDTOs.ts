@@ -9,6 +9,7 @@ export type ReportLevel = "OWNER" | "EDIT" | "VIEW";
 
 export type ReportDTO = {
   id: string;
+  version: string;
   name: string;
   description?: string;
   definition: ReportDefinition;
@@ -48,6 +49,8 @@ export type ReportUpdateRequest = {
   name?: string | null;
   description?: string | null;
   definition?: ReportDefinition | null;
+  /** The version the change was made on; a save over somebody else's is refused. */
+  version?: string;
 };
 
 /** Overrides on a saved report's run — another date or range, a table's page — without changing what is saved. */

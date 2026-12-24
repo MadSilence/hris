@@ -27,7 +27,6 @@ export class HrisApiSigningService {
   send = (body: SendForSignatureRequest) => oneWithPhotos(hrisApiSigningClient.send(body));
   forPerson = (userId: string) => allWithPhotos(hrisApiSigningClient.forPerson(userId));
   cancel = (id: string, reason: string | null) => oneWithPhotos(hrisApiSigningClient.cancel(id, reason));
-  remind = (id: string) => oneWithPhotos(hrisApiSigningClient.remind(id));
   history = (documentId: string) => hrisApiSigningClient.history(documentId);
 
   toSign = () => allWithPhotos(hrisApiSigningClient.toSign());
@@ -96,7 +95,6 @@ export class HrisApiSigningService {
   request = (body: DocumentRequestPayload) => hrisApiSigningClient.request(body);
   uploadForRequest = (taskId: string, file: File, expiresOn: string | null) =>
     hrisApiSigningClient.uploadForRequest(taskId, file, expiresOn);
-  withdrawRequest = (taskId: string) => hrisApiSigningClient.withdrawRequest(taskId);
 }
 
 export const hrisApiSigningService = new HrisApiSigningService();

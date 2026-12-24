@@ -95,13 +95,6 @@
       "export": "Export a team",
       "unarchiveTitle": "Unarchive team"
     },
-    "errors": {
-      "activate": "Failed to activate team",
-      "archive": "Failed to archive team",
-      "create": "Failed to create team",
-      "delete": "Failed to delete team",
-      "update": "Failed to update team"
-    },
     "lead": "Lead",
     "department": "Department",
     "openInPeople": "Open in People",
@@ -148,14 +141,6 @@
     "container": {
       "export": "Export a department",
       "unarchiveTitle": "Unarchive department"
-    },
-    "errors": {
-      "activate": "Failed to activate department",
-      "archive": "Failed to archive department",
-      "create": "Failed to create department",
-      "delete": "Failed to delete department",
-      "move": "Failed to move the department",
-      "update": "Failed to update department"
     },
     "lead": "Lead",
     "addPeople": "Add people",

@@ -6,7 +6,6 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import type { SessionDTO } from "@/api/modules/sessions/dto";
 import {
-  endAllSessionsOfUserAction,
   endMyOtherSessionsAction,
   endMySessionAction,
 } from "@/components/modules/sessions/actions";
@@ -48,10 +47,3 @@ export const useEndMyOtherSessions = () => {
     onSuccess: () => void invalidate(),
   });
 };
-
-/** An administrator's "End all sessions" on a person. */
-export const useEndAllSessionsOfUser = () =>
-  useMutation({
-    mutationFn: async (userId: string) =>
-      unwrap(await endAllSessionsOfUserAction(userId), "The sessions could not be ended."),
-  });

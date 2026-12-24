@@ -32,9 +32,10 @@ export type SecuritySettingsDTO = {
   privilegedCount: number;
   /** Of those the current setting requires, how many have no factor yet. */
   requiredWithoutFactor: number;
+  version: string;
 };
 
-export type SecuritySettingsUpdate = Partial<Pick<SecuritySettingsDTO, "mfaRequired" | "mfaRememberDays" | "sessionIdleMinutes">>;
+export type SecuritySettingsUpdate = Partial<Pick<SecuritySettingsDTO, "mfaRequired" | "mfaRememberDays" | "sessionIdleMinutes" | "version">>;
 
 export type StepUpRequest = { code?: string; backupCode?: string; password?: string };
 

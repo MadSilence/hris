@@ -8,12 +8,12 @@ import { Button } from "@/components/desact/button";
 import { FormError } from "@/components/feedback/FormError";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { showSuccess } from "@/lib/errors/errorToast";
-import { messageForError } from "@/lib/errors/errorMessages";
+import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
+import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import type { TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
 import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
-import { useApproveTimeOffRequest } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useApproveTimeOffRequest";
 import { useLeaveStatus } from "@/components/modules/timeOff/LeaveRequestDialog";
+import { useInvalidateLeaveAnswer } from "@/components/modules/timeOff/lib/useInvalidateLeaveAnswer";
 import { useLeaveRequestContext } from "@/components/modules/timeOff/lib/requestQuery";
 import { lengthOf, requestUnitOf } from "@/components/modules/timeOff/lib/leaveWords";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
@@ -39,7 +39,8 @@ export const TimeOffRequestCard: FC<{
   const spanText = useLeaveSpanText();
   const statusOf = useLeaveStatus();
   const status = statusOf(request.status);
-  const approve = useApproveTimeOffRequest();
+  const invalidateLeave = useInvalidateLeaveAnswer();
+  const [holding, setHolding] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const decides = awaitingYou && request.status === TimeOffRequestStatus.Pending;
   const short = useLeaveRequestContext(decides ? request.id : null, { staleTime: 30_000 }).data?.shortBalance === true;
@@ -67,19 +68,24 @@ export const TimeOffRequestCard: FC<{
       {error ? <FormError message={error} className="mt-2" /> : null}
       {decides ? (
         <div className="mt-3 flex justify-end gap-2">
-          <Button type="button" variant="secondary" size="sm" onClick={onDecline} disabled={approve.isPending}>
+          <Button type="button" variant="secondary" size="sm" onClick={onDecline} disabled={holding}>
             {t("full.decline")}
           </Button>
-          <Button type="button" variant="approve" size="sm" loading={approve.isPending}
+          <Button type="button" variant="approve" size="sm" loading={holding}
                   onClick={async () => {
                     setError(null);
-                    try {
-                      await approve.mutateAsync({ requestId: request.id, version: request.version, acceptShortBalance: short });
-                      showSuccess(t("full.approvedToast"));
-                      onDone();
-                    } catch (e) {
-                      setError(messageForError(e));
-                    }
+                    setHolding(true);
+                    const held = await holdWithUndo({
+                      kind: "TIME_OFF_APPROVE",
+                      targetId: request.id,
+                      payload: { version: request.version, acceptShortBalance: short },
+                      message: t("full.approvedToast"),
+                      invalidate: invalidateLeave,
+                      quietRefusal: true,
+                      onRefused: (refused) => setError(refused.errorMessage ?? fallbackErrorMessage()),
+                    });
+                    setHolding(false);
+                    if (held) onDone();
                   }}>
             {short ? t("full.approveAnyway") : t("full.approve")}
           </Button>

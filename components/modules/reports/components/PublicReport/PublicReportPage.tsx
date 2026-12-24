@@ -6,6 +6,7 @@ import { Calendar03Icon, Clock01Icon, InformationCircleIcon, Unlink04Icon } from
 import { Icon } from "@/components/desact/icon";
 import { CompanyBand, GuestFooter, type GuestBrand } from "@/components/ui/GuestPage";
 import { buildChart, ReportChart, ReportTable, tableOf } from "@/components/modules/reports/charts";
+import { LinkLoadFailed } from "@/components/feedback/LinkLoadFailed";
 import { useDateFormatter } from "@/lib/date";
 import { lastDayOfLink } from "@/components/modules/reports/components/ReportShare";
 import type { ReportPublicDTO } from "@/api/modules/reports/dto";
@@ -51,9 +52,14 @@ const DeadReportLink: React.FC<{ brand: GuestBrand; expired: boolean }> = ({ bra
  * What a person outside sees by a report's public link, signed out: the snapshot as it was the day the link was made.
  * Nothing on it is a link — the numbers lead nowhere outside the company.
  */
-export const PublicReportPage: React.FC<{ report: ReportPublicDTO | null; brand: GuestBrand }> = ({ report, brand }) => {
+export const PublicReportPage: React.FC<{ report: ReportPublicDTO | null; unanswered?: boolean; brand: GuestBrand }> = ({
+  report,
+  unanswered = false,
+  brand,
+}) => {
   const t = useTranslations("share");
   const formatDate = useDateFormatter();
+  if (unanswered) return <Shell brand={brand}><main className="flex flex-1 flex-col justify-center"><LinkLoadFailed /></main></Shell>;
   if (!report || report.state !== "LIVE" || !report.result) {
     return <DeadReportLink brand={brand} expired={report?.state === "EXPIRED"} />;
   }

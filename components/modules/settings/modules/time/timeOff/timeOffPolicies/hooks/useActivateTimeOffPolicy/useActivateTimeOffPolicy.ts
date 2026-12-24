@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { ActionStatus } from "@/components/models/ActionStatus";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 import { useInvalidateTimeOffPoliciesQuery } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
 import {
   activateTimeOffPolicyAction,
@@ -13,11 +13,7 @@ export const useActivateTimeOffPolicy = () => {
     mutationFn: async (payload: ActivateTimeOffPolicyActionInput) => {
       const result = await activateTimeOffPolicyAction(payload);
 
-      if (result.status === ActionStatus.ERROR) {
-        throw new Error(
-          result.errorMessage || "Failed to activate time off policy"
-        );
-      }
+      unwrapAction(result);
 
       return result;
     },

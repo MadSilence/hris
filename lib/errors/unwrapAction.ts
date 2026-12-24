@@ -1,4 +1,5 @@
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
 import type { ActionResult } from "@/lib/errors/withActionError";
 
 /**
@@ -7,7 +8,7 @@ import type { ActionResult } from "@/lib/errors/withActionError";
  */
 export const unwrapAction = <T,>(result: ActionResult<T>): T => {
   if (result.status === ActionStatus.ERROR) {
-    throw Object.assign(new Error(result.errorMessage ?? "The request failed."), {
+    throw Object.assign(new Error(result.errorMessage ?? fallbackErrorMessage()), {
       code: result.code,
       requestId: result.requestId,
       fieldErrors: result.fieldErrors,

@@ -27,7 +27,7 @@ import { showUndoToast } from "@/lib/feedback/undoToast";
 import { showError } from "@/lib/errors/errorToast";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import type { ActionResult } from "@/lib/errors/withActionError";
-import type { HubAudience, TreePage, TreeSection } from "@/models/hub";
+import type { TreePage, TreeSection } from "@/models/hub";
 import {
   createHubSectionAction,
   deleteHubPageAction,
@@ -54,16 +54,6 @@ type Pending =
   | { kind: "moveTo"; page: TreePage }
   | { kind: "duplicate"; page: TreePage }
   | { kind: "deletePage"; page: TreePage };
-
-const writeOf = (
-  section: TreeSection,
-  change: Partial<{ name: string; icon: string; color: string; audience: HubAudience }>,
-) => ({
-  name: change.name ?? section.name,
-  icon: change.icon ?? section.icon,
-  color: change.color ?? section.color,
-  audience: change.audience ?? section.audience,
-});
 
 /** "Move to…": the page into another section, at its end. */
 const MoveToDialog: React.FC<{
@@ -194,7 +184,7 @@ export const PagesContainer: React.FC = () => {
     onPageMove: (move) => void applyPageMove(move),
     onAddPage: (sectionId) => void newPage.create(sectionId),
     onRenameSection: (section, name) =>
-      void act(() => updateHubSectionAction({ id: section.id, write: writeOf(section, { name }) })),
+      void act(() => updateHubSectionAction({ id: section.id, write: { name, version: section.version } })),
     onSectionAppearance: (section) => setPending({ kind: "appearance", section }),
     onSectionAudience: (section) => setPending({ kind: "audience", section }),
     onDeleteSection: (section) => setPending({ kind: "deleteSection", section }),
@@ -358,7 +348,7 @@ export const PagesContainer: React.FC = () => {
                 setSections((all) => all.map((s) => (s.id === section.id ? { ...s, ...next } : s)));
                 setPending({ kind: "appearance", section: { ...section, ...next } });
                 void act(() =>
-                  updateHubSectionAction({ id: section.id, write: writeOf(section, next) }),
+                  updateHubSectionAction({ id: section.id, write: next }),
                 );
               }}
             />
@@ -375,7 +365,7 @@ export const PagesContainer: React.FC = () => {
             void act(() =>
               updateHubSectionAction({
                 id: pending.section.id,
-                write: writeOf(pending.section, { audience }),
+                write: { audience, version: pending.section.version },
               }),
             )
           }

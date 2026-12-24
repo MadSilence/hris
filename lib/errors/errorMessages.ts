@@ -1,9 +1,10 @@
 import { createTranslator } from "next-intl";
 
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError, BACKEND_UNAVAILABLE_CODE } from "@/components/clients/exceptions";
 import { type AppLocale, DEFAULT_LOCALE, LOCALES } from "@/i18n/locales";
 import { catalogueFor } from "@/i18n/catalogue";
 import { displayLocale, formatDisplayDate } from "@/lib/date";
+import type enCommon from "@/messages/en/common.json";
 import enErrors from "@/messages/en/errors.json";
 
 /**
@@ -134,12 +135,63 @@ const readableMoney = (locale: AppLocale, amount: number, currency: string): str
   }
 };
 
+/** The codes of a failure nobody meant: the server broke, or was out of reach. A refusal has any other code. */
+const UNEXPECTED_CODES = new Set<string>(["E00000", "E00001", BACKEND_UNAVAILABLE_CODE]);
+export const isUnexpectedCode = (code: string | undefined): boolean => !!code && UNEXPECTED_CODES.has(code);
+
+/** A server action's own request that got no answer: each browser words its `TypeError` differently. */
+const isUnreachable = (error: Error): boolean =>
+  error.name === "TypeError" && /failed to fetch|networkerror|load failed|network request failed/i.test(error.message);
+
 /**
- * The same from a caught error. An `ApiError`'s code decides; anything else was already resolved by `toActionError`,
- * and resolving again would replace the reason with the generic sentence. A plain `Error` has no reference to show.
+ * Whether an error's text was written for a person. Our code throws a plain `Error` carrying a sentence already
+ * resolved, or its area's `…ActionError`; the browser, React and Next throw other subclasses, a digest, or this one sentence of Next's.
+ */
+const isWrittenForPeople = (error: Error): boolean =>
+  (error.name === "Error" || (error.name.endsWith("ActionError") && error.name !== "UnrecognizedActionError")) &&
+  !("digest" in error) &&
+  !error.message.startsWith("An unexpected response was received from the server") &&
+  !error.message.startsWith("Minified React error") &&
+  error.message.trim() !== "";
+
+/**
+ * The same from a caught error. An `ApiError`'s code decides; a plain `Error` was already resolved by `toActionError`,
+ * and resolving again would replace the reason with the generic sentence. A fault of the code itself gets that sentence.
  */
 export const messageForError = (error: unknown): string => {
   if (error instanceof ApiError) return messageForCode(error.code, error.message, error.params);
-  if (error instanceof Error && error.message.trim()) return error.message;
+  if (error instanceof Error) {
+    if (isUnreachable(error)) return messageForCode(BACKEND_UNAVAILABLE_CODE);
+    if (isWrittenForPeople(error)) return error.message;
+  }
   return fallbackErrorMessage();
+};
+
+/** The reason to put under a card's own title; nothing when the text would only repeat that something failed. */
+export const reasonOf = (error: unknown): string | undefined => {
+  const message = messageForError(error);
+  return isFallbackErrorMessage(message) ? undefined : message;
+};
+
+/** The texts the backend's validation library writes for a field, and the sentence each one means. */
+const FIELD_RULES: readonly [RegExp, keyof typeof enCommon.fieldErrors][] = [
+  [/^(must not be (null|blank|empty)|This value is required\.?)$/i, "required"],
+  [/^(?:size|length) must be between 0 and (\d+)$/i, "tooLong"],
+  [/^(?:size|length) must be between (\d+) and (\d+)$/i, "between"],
+  [/^must be greater than or equal to (-?[\d.]+)$/i, "atLeast"],
+  [/^must be less than or equal to (-?[\d.]+)$/i, "atMost"],
+  [/^must be greater than 0$/i, "aboveZero"],
+  [/^must be a well-formed email address$/i, "email"],
+  [/^(must match "[\s\S]*"|must be .*|must not be .*|Value .* is not valid\.?)$/i, "notValid"],
+];
+
+/** A validation library's text for one field, in the reader's words; a text it does not know comes back untouched. */
+export const messageForFieldRule = (text: string, locale: AppLocale = clientLocale): string => {
+  for (const [rule, key] of FIELD_RULES) {
+    const match = rule.exec(text.trim());
+    if (!match) continue;
+    const words = catalogueFor(locale).common.fieldErrors[key] as string;
+    return words.replace(/\{(\d)\}/g, (whole, index) => match[Number(index) + 1] ?? whole);
+  }
+  return text;
 };

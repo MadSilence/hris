@@ -20,11 +20,12 @@ import { FormError } from "@/components/feedback/FormError";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { StepList, type StepListState, type StepListTone } from "@/components/ui/StepList";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { showActionError, showSuccess } from "@/lib/errors/errorToast";
+import { showSuccess } from "@/lib/errors/errorToast";
+import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { useDisplayLocale, useShortDates, useTimeFormatter, parseMoment } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import type { EnvelopeDTO, EnvelopeSignerDTO, SigningHistoryEvent } from "@/api/modules/signing/dto";
-import { cancelSigningAction, remindSigningAction } from "../actions";
+import { cancelSigningAction } from "../actions";
 import { useSigningHistory } from "../hooks/useSigning";
 import { OptionalMark } from "@/components/ui/RequiredLabel";
 
@@ -106,13 +107,13 @@ export function SigningPanel({
 
   const remind = async () => {
     setReminding(true);
-    const r = await remindSigningAction(envelope.id);
+    await holdWithUndo({
+      kind: "SIGNING_REMIND",
+      targetId: envelope.id,
+      message: t("panel.reminded"),
+      invalidate: onChangedAction,
+    });
     setReminding(false);
-    if (r.status !== ActionStatus.SUCCESS) showActionError(r);
-    else {
-      showSuccess(t("panel.reminded"));
-      onChangedAction();
-    }
   };
 
   if (view === "history") {

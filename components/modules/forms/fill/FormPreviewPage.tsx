@@ -8,7 +8,6 @@ import { Badge } from "@/components/desact/badge";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { ErrorState } from "@/components/feedback/ErrorState";
-import { NotFoundError } from "@/components/clients/exceptions";
 import { useAppFrame } from "@/components/layout/AppFrame";
 import type { Form } from "@/models/forms";
 import { useForm } from "../hooks";
@@ -73,7 +72,7 @@ export function FormPreviewPage({ formId }: { formId: string }) {
         {isLoading ? (
           <FormFillSkeleton />
         ) : error || !form ? (
-          <ErrorState error={error} title={error instanceof NotFoundError ? undefined : t("loadError")} onRetry={() => void refetch()} />
+          <ErrorState error={error} title={t("loadError")} onRetry={() => void refetch()} />
         ) : (
           <FormFill key={form.id} form={previewContent(form)} mode="preview" previewEndActions={editLink} />
         )}

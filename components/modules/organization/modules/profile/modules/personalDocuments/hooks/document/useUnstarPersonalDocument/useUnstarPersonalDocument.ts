@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { ActionStatus } from "@/components/models/ActionStatus";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 import {
   useInvalidateDocumentsContentQuery,
 } from "@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/document/useDocumentsContent";
@@ -15,9 +15,7 @@ export const useUnstarPersonalDocument = () => {
     mutationFn: async (payload: UnstarPersonalDocumentActionInput) => {
       const result = await unstarPersonalDocumentAction(payload);
 
-      if (result.status === ActionStatus.ERROR) {
-        throw new Error(result.errorMessage || "Failed to unstar document");
-      }
+      unwrapAction(result);
 
       return result;
     },

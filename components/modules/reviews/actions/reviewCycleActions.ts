@@ -52,8 +52,8 @@ export async function launchCycleAction(id: string): Promise<ActionResult<Cycle>
 export async function closeCycleAction(id: string): Promise<ActionResult<Cycle>> {
   return run("closeCycleAction", () => hrisApiReviewsService.closeCycle(id));
 }
-export async function updateCycleDatesAction(input: { id: string; kinds: KindWrite[]; releaseDate: string | null }): Promise<ActionResult<Cycle>> {
-  return run("updateCycleDatesAction", () => hrisApiReviewsService.updateDates(input.id, input.kinds, input.releaseDate));
+export async function updateCycleDatesAction(input: { id: string; kinds: KindWrite[]; releaseDate: string | null; version: number }): Promise<ActionResult<Cycle>> {
+  return run("updateCycleDatesAction", () => hrisApiReviewsService.updateDates(input.id, input.kinds, input.releaseDate, input.version));
 }
 
 // Running a cycle

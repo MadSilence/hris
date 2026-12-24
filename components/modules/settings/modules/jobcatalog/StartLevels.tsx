@@ -32,7 +32,7 @@ const Step: React.FC<{ number: number; title: string; text: string; off?: boolea
 );
 
 /** A company with no levels, no families and no word on either yet. */
-export const StartLevels: React.FC<{ onSaved: () => void }> = ({ onSaved }) => {
+export const StartLevels: React.FC<{ version?: string; onSaved: () => void }> = ({ version, onSaved }) => {
   const t = useTranslations("structure.jobCatalog.start");
   const save = useSaveJobLevels();
   const [levels, setLevels] = React.useState(() =>
@@ -55,7 +55,7 @@ export const StartLevels: React.FC<{ onSaved: () => void }> = ({ onSaved }) => {
     setOwn(null);
   };
   const send = (names: string[]) =>
-    save.mutate({ levels: names.map((name) => ({ name })), removed: [] }, {
+    save.mutate({ levels: names.map((name) => ({ name })), removed: [], version }, {
       onSuccess: onSaved,
       onError: (error) => setRefusal(messageForError(error)),
     });

@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { type AppLocale, DEFAULT_LOCALE } from "@/i18n/locales";
-import { fallbackErrorMessage, hasMessageForCode, messageForCode } from "@/lib/errors/errorMessages";
+import { fallbackErrorMessage, hasMessageForCode, messageForCode, messageForFieldRule } from "@/lib/errors/errorMessages";
 import { reportError } from "@/lib/monitoring/reportError";
 
 /**
@@ -21,15 +21,21 @@ export type ActionResult<T = unknown> = {
   requestId?: string;
 };
 
+/** The code of a request the backend's bean validation refused. */
+const VALIDATION_CODE = "V00001";
+
 /**
  * The field-bound half of the answer, in the dictionary's words. For a domain error naming a field, the backend fills
  * `fieldErrors` with its own `ex.getMessage()`; that case — identified by the equality — is rewritten so the field and
- * the top of the form say the same. A map the backend built deliberately (one entry per date) and bean-validation
- * errors pass through untouched.
+ * the top of the form say the same. A bean-validation text is the library's English and is put into the reader's words;
+ * a map the backend built deliberately (one entry per date) passes through untouched.
  */
 const translateBoundField = (error: ApiError, locale: AppLocale): Record<string, string> | undefined => {
   const fieldErrors = error.fieldErrors;
   if (!fieldErrors || !error.code) return fieldErrors;
+  if (error.code === VALIDATION_CODE) {
+    return Object.fromEntries(Object.entries(fieldErrors).map(([field, text]) => [field, messageForFieldRule(text, locale)]));
+  }
 
   const entries = Object.entries(fieldErrors);
   if (entries.length !== 1) return fieldErrors;

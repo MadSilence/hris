@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { ActionStatus } from "@/components/models/ActionStatus";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 import {
   useInvalidateDocumentsContentQuery,
 } from "@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/document/useDocumentsContent";
@@ -15,9 +15,7 @@ export const useStarPersonalDocument = () => {
     mutationFn: async (payload: StarPersonalDocumentActionInput) => {
       const result = await starPersonalDocumentAction(payload);
 
-      if (result.status === ActionStatus.ERROR) {
-        throw new Error(result.errorMessage || "Failed to star document");
-      }
+      unwrapAction(result);
 
       return result;
     },

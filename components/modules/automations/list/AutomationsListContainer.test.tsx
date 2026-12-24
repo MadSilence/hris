@@ -3,8 +3,8 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import type { AutomationSummary } from "@/models/automations";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import * as actions from "@/components/modules/automations/actions/automationActions";
-import { showError, showSuccess } from "@/lib/errors/errorToast";
-import { showUndoToast } from "@/lib/feedback/undoToast";
+import { showSuccess } from "@/lib/errors/errorToast";
+import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { AutomationsListContainer } from "./AutomationsListContainer";
 import { summary } from "./testSummary";
 
@@ -25,11 +25,8 @@ jest.mock("@/components/modules/assistant", () => ({
 
 jest.mock("@/components/modules/automations/actions/automationActions", () => ({
   duplicateAutomationAction: jest.fn(),
-  archiveAutomationAction: jest.fn(),
   unarchiveAutomationAction: jest.fn(),
   deleteAutomationAction: jest.fn(),
-  turnOffAutomationAction: jest.fn(),
-  turnOnAutomationAction: jest.fn(),
   changeAutomationOwnerAction: jest.fn(),
   takeOverAutomationAction: jest.fn(),
 }));
@@ -42,6 +39,7 @@ let listState: { isLoading: boolean; error: Error | null } = { isLoading: false,
 
 jest.mock("@/components/modules/automations/hooks", () => ({
   useAutomations: (archived?: boolean) => ({ data: archived && archivedList ? archivedList : list, ...listState, refetch: jest.fn() }),
+  useInvalidateAutomations: () => jest.fn(),
   useArchivedAutomationsCount: () => ({ data: archivedCount }),
   useAutomationMutation: <TInput,>(action: (input: TInput) => Promise<Envelope>) => {
     const run = async (input: TInput) => {
@@ -76,7 +74,7 @@ jest.mock("./dialogs/useOwnerCandidates", () => ({
 }));
 
 jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn(), showError: jest.fn() }));
-jest.mock("@/lib/feedback/undoToast", () => ({ showUndoToast: jest.fn() }));
+jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: jest.fn() }));
 
 // The menus render inline: what matters is which items a card offers and what they do.
 jest.mock("@/components/desact/dropdown-menu", () => ({
@@ -352,9 +350,8 @@ describe("the dialogs", () => {
     expect(showSuccess).toHaveBeenCalledWith("Flow duplicated");
   });
 
-  it("Archive counts what waits, archives, and Undo unarchives", async () => {
-    mocked(actions.archiveAutomationAction).mockResolvedValue(ok());
-    mocked(actions.unarchiveAutomationAction).mockResolvedValue(ok());
+  it("Archive counts what waits and is held: the card goes at once, and Undo brings it back as it was", async () => {
+    mocked(holdWithUndo).mockResolvedValue(true);
     list[0] = summary({ ...list[0], waiting: 3 });
     renderList();
 
@@ -363,17 +360,19 @@ describe("the dialogs", () => {
     const confirm = screen.getByRole("button", { name: "Archive" });
     await act(async () => fireEvent.click(confirm));
 
-    expect(actions.archiveAutomationAction).toHaveBeenCalledWith("a1");
-    const toast = mocked(showUndoToast).mock.calls[0][0] as { message: string; onUndo: () => Promise<unknown> };
-    expect(toast.message).toBe("Flow archived");
-    await act(async () => {
-      await toast.onUndo();
-    });
-    expect(actions.unarchiveAutomationAction).toHaveBeenCalledWith("a1");
+    const held = mocked(holdWithUndo).mock.lastCall![0];
+    expect(held).toMatchObject({ kind: "AUTOMATION_ARCHIVE", targetId: "a1", message: "Flow archived" });
+    expect(screen.queryByText("New hire: first week")).not.toBeInTheDocument();
+    act(() => held.onUndone?.());
+    expect(screen.getByText("New hire: first week")).toBeInTheDocument();
   });
 
+
   it("Archive keeps the dialog open with the refusal when it fails", async () => {
-    mocked(actions.archiveAutomationAction).mockResolvedValue({ status: ActionStatus.ERROR, errorMessage: "Something went wrong. Try again." });
+    mocked(holdWithUndo).mockImplementation(async ({ onRefused }) => {
+      onRefused?.({ status: ActionStatus.ERROR, errorMessage: "Something went wrong. Try again." });
+      return false;
+    });
     renderList();
 
     fireEvent.click(within(cardOf("New hire: first week")).getByRole("menuitem", { name: "Archive" }));
@@ -395,31 +394,17 @@ describe("the dialogs", () => {
     expect(showSuccess).toHaveBeenCalledWith("Flow deleted");
   });
 
-  it("Pause fires at once, and Undo turns it on for new cases only", async () => {
-    mocked(actions.turnOffAutomationAction).mockResolvedValue(ok());
-    mocked(actions.turnOnAutomationAction).mockResolvedValue(ok());
+  it("Pause is held: its waiting runs are canceled only once Undo has passed", async () => {
+    mocked(holdWithUndo).mockResolvedValue(true);
     renderList();
 
     await act(async () => fireEvent.click(within(cardOf("New hire: first week")).getByRole("menuitem", { name: "Pause" })));
 
-    expect(actions.turnOffAutomationAction).toHaveBeenCalledWith("a1");
-    const toast = mocked(showUndoToast).mock.calls[0][0] as { message: string; onUndo: () => Promise<unknown> };
-    expect(toast.message).toBe("Flow paused");
-    await act(async () => {
-      await toast.onUndo();
-    });
-    expect(actions.turnOnAutomationAction).toHaveBeenCalledWith({ id: "a1", request: { backfill: "NONE", confirmVolume: true } });
+    expect(mocked(holdWithUndo).mock.lastCall![0]).toMatchObject({ kind: "AUTOMATION_TURN_OFF", targetId: "a1", message: "Flow paused" });
+    expect(within(cardOf("New hire: first week")).queryByRole("menuitem", { name: "Pause" })).not.toBeInTheDocument();
   });
 
-  it("Pause's refusal goes to the card", async () => {
-    mocked(actions.turnOffAutomationAction).mockResolvedValue({ status: ActionStatus.ERROR, errorMessage: "No." });
-    renderList();
 
-    await act(async () => fireEvent.click(within(cardOf("New hire: first week")).getByRole("menuitem", { name: "Pause" })));
-
-    expect(showError).toHaveBeenCalled();
-    expect(showUndoToast).not.toHaveBeenCalled();
-  });
 
   it("Make me the owner names who left and can turn it on now", async () => {
     mocked(actions.takeOverAutomationAction).mockResolvedValue(ok());

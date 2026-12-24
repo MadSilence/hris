@@ -1,0 +1,56 @@
+/** @jest-environment node */
+import { NextRequest } from "next/server";
+import { withErrorMiddleware } from "@/api/middleware/errorMiddleware";
+import { forwardUpload } from "./forwardUpload";
+
+jest.mock("next/headers", () => ({ cookies: async () => ({ get: () => ({ value: "tok" }) }) }));
+jest.mock("@/config/publicConfig", () => ({ __esModule: true, default: { auth: { issuerUri: "http://api.test/issuer" } } }));
+
+const upload = withErrorMiddleware(async (req) => forwardUpload(req, "/forms/files/header"));
+const request = () => {
+  const body = new FormData();
+  body.append("file", new Blob(["x"]), "x.png");
+  return new NextRequest("http://acme.test/api/forms/files/header", { method: "POST", body });
+};
+
+describe("forwardUpload", () => {
+  const fetchMock = jest.fn();
+  beforeEach(() => {
+    fetchMock.mockReset();
+    global.fetch = fetchMock;
+    jest.spyOn(console, "error").mockImplementation(() => undefined);
+  });
+
+  it("hands back the backend's refusal with its status and request id", async () => {
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ code: "E00413" }), { status: 422, headers: { "Content-Type": "application/json", "X-Request-Id": "req-1" } }),
+    );
+    const response = await upload(request(), undefined);
+    expect(response.status).toBe(422);
+    expect(response.headers.get("X-Request-Id")).toBe("req-1");
+    expect(await response.json()).toEqual({ code: "E00413" });
+  });
+
+  const cutShort = (length: string) =>
+    new NextRequest("http://acme.test/api/forms/files/header", {
+      method: "POST",
+      headers: { "Content-Type": "multipart/form-data; boundary=x", "Content-Length": length },
+      body: "--x\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.pdf\"\r\n\r\nabc",
+    });
+
+  it("says a body cut at the proxy's ceiling is too large, and any other broken one that it did not arrive whole", async () => {
+    const tooLarge = await upload(cutShort(String(27 * 1024 * 1024)), undefined);
+    expect(tooLarge.status).toBe(422);
+    expect(await tooLarge.json()).toMatchObject({ code: "E00413" });
+
+    expect(await (await upload(cutShort("90"), undefined)).json()).toMatchObject({ code: "E00414" });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("answers as every other route when the backend is out of reach", async () => {
+    fetchMock.mockRejectedValue(new TypeError("fetch failed"));
+    const response = await upload(request(), undefined);
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({ code: "E00503" });
+  });
+});

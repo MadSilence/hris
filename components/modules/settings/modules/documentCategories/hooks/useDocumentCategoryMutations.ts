@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ActionStatus } from "@/components/models/ActionStatus";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 import {
   deleteDocumentCategoryAction,
   saveDocumentCategoryAction,
@@ -16,9 +16,7 @@ export const useSaveDocumentCategory = () => {
   return useMutation({
     mutationFn: async (payload: SaveDocumentCategoryInput) => {
       const result = await saveDocumentCategoryAction(payload);
-      if (result.status === ActionStatus.ERROR) {
-        throw new Error(result.errorMessage || "Failed to save category");
-      }
+      unwrapAction(result);
       return result;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: CATEGORIES_KEY }),
@@ -38,9 +36,7 @@ export const useDeleteDocumentCategory = () => {
       targetCategoryId?: string | null;
     }) => {
       const result = await deleteDocumentCategoryAction(id, { strategy, targetCategoryId });
-      if (result.status === ActionStatus.ERROR) {
-        throw new Error(result.errorMessage || "Failed to delete category");
-      }
+      unwrapAction(result);
       return result;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: CATEGORIES_KEY }),

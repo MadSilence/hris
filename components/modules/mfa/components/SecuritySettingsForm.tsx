@@ -55,6 +55,9 @@ export const SecuritySettingsForm: React.FC = () => {
   const s = { ...settings.data!, ...draft };
   const dirty = Object.keys(draft).length > 0;
 
+  // The version goes into the draft with its first change: a refetch behind the form must not make it somebody else's.
+  const change = (next: Partial<SecuritySettingsDTO>) => setDraft((d) => ({ version: settings.data!.version, ...d, ...next }));
+
   const save = async () => {
     // Nothing changed: nothing to send (and no step-up to ask for).
     if (!dirty) return;
@@ -65,6 +68,7 @@ export const SecuritySettingsForm: React.FC = () => {
         mfaRequired: s.mfaRequired,
         mfaRememberDays: s.mfaRememberDays,
         sessionIdleMinutes: s.sessionIdleMinutes,
+        version: s.version,
       }),
     );
     setBusy(false);
@@ -91,7 +95,7 @@ export const SecuritySettingsForm: React.FC = () => {
             id="security-mfa-required"
             options={(Object.keys(REQUIREMENT) as MfaRequirement[]).map((r) => ({ value: r, label: t(REQUIREMENT[r]) }))}
             value={s.mfaRequired}
-            onChange={(v) => v && setDraft((d) => ({ ...d, mfaRequired: v as MfaRequirement }))}
+            onChange={(v) => v && change({ mfaRequired: v as MfaRequirement })}
             findLabel={t("mfa.security.findGroup")}
             clearable={false}
           />
@@ -110,7 +114,7 @@ export const SecuritySettingsForm: React.FC = () => {
             id="security-remember"
             options={REMEMBER.map((d) => ({ value: String(d), label: d === 0 ? t("mfa.security.rememberNever") : tCommon("time.days", { count: d }) }))}
             value={String(s.mfaRememberDays)}
-            onChange={(v) => v && setDraft((d) => ({ ...d, mfaRememberDays: Number(v) }))}
+            onChange={(v) => v && change({ mfaRememberDays: Number(v) })}
             findLabel={t("mfa.security.findDuration")}
             clearable={false}
           />
@@ -123,7 +127,7 @@ export const SecuritySettingsForm: React.FC = () => {
             id="security-idle"
             options={idleOptions.map((o) => ({ value: String(o.minutes), label: tCommon(UNIT_KEY[o.unit], { count: o.count }) }))}
             value={String(s.sessionIdleMinutes)}
-            onChange={(v) => v && setDraft((d) => ({ ...d, sessionIdleMinutes: Number(v) }))}
+            onChange={(v) => v && change({ sessionIdleMinutes: Number(v) })}
             findLabel={t("mfa.security.findDuration")}
             clearable={false}
           />

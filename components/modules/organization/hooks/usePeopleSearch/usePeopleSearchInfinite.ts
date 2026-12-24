@@ -17,7 +17,7 @@ export const usePeopleSearchInfinite = (params: Omit<UsersSearchRequest, "cursor
     queryKey: [PEOPLE_SEARCH_QK, "infinite", params],
     initialPageParam: null as string | null,
     queryFn: ({ pageParam }) =>
-      internalApiClient.post<UsersSearchResponseDTO>("/users/search", {
+      internalApiClient.query<UsersSearchResponseDTO>("/users/search", {
         ...params,
         cursor: pageParam ?? null,
       }),

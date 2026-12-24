@@ -52,7 +52,7 @@ describe("the job catalog", () => {
 
   it("says how many people are on each open level and opens another with its dot", async () => {
     mockOpenLevel.mockResolvedValue(ok({ id: "b2" }));
-    show([engineering], { levels: [MID, SENIOR], unused: false });
+    show([engineering], { levels: [MID, SENIOR], unused: false, version: "v1" });
 
     const row = (await screen.findByRole("link", { name: "Backend Engineer" })).closest<HTMLElement>("[role=row]")!;
     expect(within(row).getByText("Mid: 6 people")).toBeInTheDocument();
@@ -63,7 +63,7 @@ describe("the job catalog", () => {
   it("adds role after role from the keyboard, with the levels picked for each", async () => {
     mockCreateRole.mockImplementation(({ name }: { name: string }) => Promise.resolve(ok({ id: name })));
     mockOpenLevel.mockResolvedValue(ok({ id: "x" }));
-    show([engineering], { levels: [MID, SENIOR], unused: false });
+    show([engineering], { levels: [MID, SENIOR], unused: false, version: "v1" });
 
     fireEvent.click(await screen.findByRole("button", { name: "Add a role to Engineering" }));
     const field = screen.getByRole("textbox", { name: "Role name" });
@@ -82,7 +82,7 @@ describe("the job catalog", () => {
 
   it("gives a refused name back to be corrected", async () => {
     mockCreateRole.mockResolvedValue({ status: ActionStatus.ERROR, errorMessage: "This family already has it." });
-    show([engineering], { levels: [MID], unused: false });
+    show([engineering], { levels: [MID], unused: false, version: "v1" });
 
     fireEvent.click(await screen.findByRole("button", { name: "Add a role to Engineering" }));
     enter(screen.getByRole("textbox", { name: "Role name" }), "Backend Engineer");
@@ -93,7 +93,7 @@ describe("the job catalog", () => {
   it("keeps what is archived in a window: a job by its family, a family with what it holds", async () => {
     const clerk = { ...engineering.jobs[0], id: "c1", name: "Clerk", archived: true, archivedAt: "2025-11-03T10:00:00", archivedByName: null };
     const closed: JobFamily = { ...engineering, id: "f2", name: "Closed", archived: true, archivedAt: "2025-11-04T10:00:00", archivedByName: "Lena Novak" };
-    show([{ ...engineering, jobs: [...engineering.jobs, clerk] }, closed], { levels: [MID], unused: false });
+    show([{ ...engineering, jobs: [...engineering.jobs, clerk] }, closed], { levels: [MID], unused: false, version: "v1" });
     fireEvent.click(await screen.findByRole("button", { name: /Archived\s*2/ }));
     const window = screen.getByRole("dialog", { name: "Archived jobs" });
     expect(within(window).getByText("Engineering · archived 3 Nov 2025")).toBeInTheDocument();
@@ -103,8 +103,8 @@ describe("the job catalog", () => {
   });
 
   it("starts with the levels, and goes on to the first family", async () => {
-    mockSaveLevels.mockResolvedValue(ok({ levels: [], unused: false }));
-    show([], { levels: [], unused: false });
+    mockSaveLevels.mockResolvedValue(ok({ levels: [], unused: false, version: "v1" }));
+    show([], { levels: [], unused: false, version: "v1" });
 
     fireEvent.click(await screen.findByRole("button", { name: "Head" }));
     fireEvent.click(screen.getByRole("button", { name: "Add your own" }));
@@ -114,19 +114,20 @@ describe("the job catalog", () => {
     await waitFor(() => expect(mockSaveLevels).toHaveBeenCalledWith({
       levels: ["Junior", "Mid", "Senior", "Lead", "Fellow"].map((name) => ({ name })),
       removed: [],
+      version: "v1",
     }));
     expect(await screen.findByRole("textbox", { name: "Family name" })).toBeInTheDocument();
   });
 
   it("does not ask for levels again once the company said it has none", async () => {
-    show([], { levels: [], unused: true });
+    show([], { levels: [], unused: true, version: "v1" });
     expect(await screen.findByText("No families yet")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add levels" })).toBeInTheDocument();
   });
 
   it("leaves out what a reader may not do", async () => {
     mockMay.mockImplementation(({ action }: { action: string }) => action === "VIEW");
-    show([engineering], { levels: [MID, SENIOR], unused: false });
+    show([engineering], { levels: [MID, SENIOR], unused: false, version: "v1" });
     await screen.findByRole("link", { name: "Backend Engineer" });
     for (const name of [/Add family/, /Add a role/, /Edit levels/, /Open Senior/, /Actions for/, /Export/]) {
       expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
@@ -140,13 +141,13 @@ describe("the levels window", () => {
     mockMay.mockReturnValue(true);
   });
   const open = async () => {
-    show([engineering], { levels: [MID, SENIOR], unused: false });
+    show([engineering], { levels: [MID, SENIOR], unused: false, version: "v1" });
     fireEvent.click(await screen.findByRole("button", { name: "Edit levels" }));
     return screen.getByRole("dialog");
   };
 
   it("asks before taking away a level people are on, and sends the whole ladder", async () => {
-    mockSaveLevels.mockResolvedValue(ok({ levels: [SENIOR], unused: false }));
+    mockSaveLevels.mockResolvedValue(ok({ levels: [SENIOR], unused: false, version: "v1" }));
     const dialog = await open();
     fireEvent.click(within(dialog).getByRole("button", { name: "Remove Mid" }));
     expect(screen.getByText(/6 people are on this level/)).toBeInTheDocument();
@@ -154,7 +155,7 @@ describe("the levels window", () => {
     fireEvent.change(within(dialog).getByRole("textbox", { name: "Level name" }), { target: { value: "Expert" } });
     fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
 
-    await waitFor(() => expect(mockSaveLevels).toHaveBeenCalledWith({ levels: [{ id: "l3", name: "Expert" }], removed: ["l2"] }));
+    await waitFor(() => expect(mockSaveLevels).toHaveBeenCalledWith({ levels: [{ id: "l3", name: "Expert" }], removed: ["l2"], version: "v1" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 

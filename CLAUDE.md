@@ -99,7 +99,8 @@ is transport-specific**. Business logic, DTO↔model mapping, and multi-call com
 **Transport-specific (above the seam):**
 - **Route handler + `*Routes` controller** — exists **only for client-component reads**.
 - **`InternalApiClient`** — the **only** browser→`/api` client for reads. Maps HTTP → typed
-  exceptions and dispatches `hris:forbidden`. Never use raw `fetch` to hit `/api`.
+  exceptions and dispatches `hris:forbidden`. Never use raw `fetch` to hit `/api`. A read sent
+  as POST (a search, a report's run) is `query()`, so a refusal stays in its own region.
 - **Server action (`"use server"`)** — exists **only for mutations**. It *replaces* the
   InternalApiClient + route.ts + controller trio; a mutation goes `action → service` directly.
 

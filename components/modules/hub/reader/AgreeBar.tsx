@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { toast } from "sonner";
+import { reasonOf } from "@/lib/errors/errorMessages";
 import { useTranslations } from "next-intl";
 import { CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
@@ -43,9 +44,9 @@ export const AgreeBar: React.FC<{
       const result = await onAgree();
       setAgreedAt(result.agreedAt);
       setState("agreed");
-    } catch {
+    } catch (error) {
       setState("waiting");
-      toast.error(t("page.agreeFailed"), { action: { label: t("page.retry"), onClick: () => void agree() } });
+      toast.error(t("page.agreeFailed"), { description: reasonOf(error), action: { label: t("page.retry"), onClick: () => void agree() } });
     } finally {
       busy.current = false;
     }

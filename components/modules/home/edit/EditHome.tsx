@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { reasonOf } from "@/lib/errors/errorMessages";
 import { useTranslations } from "next-intl";
 import { Cancel01Icon, Delete02Icon, DragDropVerticalIcon, MinusSignIcon, PlusSignIcon, Search01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
@@ -349,8 +350,8 @@ export const EditHome: React.FC<{
           close();
           toast.success(t("edit.toasts.saved"));
         },
-        onError: () => {
-          remember(toast.error(t("edit.toasts.saveFailed"), { action: { label: t("edit.toasts.retry"), onClick: doSave } }));
+        onError: (error) => {
+          remember(toast.error(t("edit.toasts.saveFailed"), { description: reasonOf(error), action: { label: t("edit.toasts.retry"), onClick: doSave } }));
         },
       },
     );

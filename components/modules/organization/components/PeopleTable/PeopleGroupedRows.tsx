@@ -67,7 +67,7 @@ export const usePeopleGroups = (grouping: PeopleGrouping | null, params: SearchP
       const body = { q: params.q ?? null, filters: filters.length ? filters : null, drafts: params.drafts ?? null };
       return {
         queryKey: [PEOPLE_SEARCH_QK, "count", body],
-        queryFn: () => internalApiClient.post<{ count: number }>("/users/search/count", body),
+        queryFn: () => internalApiClient.query<{ count: number }>("/users/search/count", body),
         staleTime: 30_000,
       };
     }),

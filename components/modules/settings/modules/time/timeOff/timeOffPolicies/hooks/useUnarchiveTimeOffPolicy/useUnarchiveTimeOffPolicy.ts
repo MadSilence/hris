@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { ActionStatus } from "@/components/models/ActionStatus";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 import { useInvalidateTimeOffPoliciesQuery } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
 import {
   unarchiveTimeOffPolicyAction,
@@ -13,9 +13,7 @@ export const useUnarchiveTimeOffPolicy = () => {
     mutationFn: async (payload: UnarchiveTimeOffPolicyActionInput) => {
       const result = await unarchiveTimeOffPolicyAction(payload);
 
-      if (result.status === ActionStatus.ERROR) {
-        throw new Error(result.errorMessage || "Failed to unarchive time off policy");
-      }
+      unwrapAction(result);
 
       return result;
     },

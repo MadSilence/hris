@@ -27,14 +27,16 @@ export const ErrorState: React.FC<{
   const t = useTranslations("common");
   // A commercial refusal is not a failed load: a caller's "try again" would be untrue.
   const notEntitled = error instanceof NotEntitledError;
-  const message = notEntitled ? messageForError(error) : override ?? messageForError(error);
+  // Nor is a record that is gone or not theirs to see: the caller's words are about a load that may yet work.
+  const answered = error instanceof NotFoundError || error instanceof ForbiddenError;
+  const message = notEntitled || answered ? messageForError(error) : override ?? messageForError(error);
   const apiError = error instanceof ApiError ? error : undefined;
 
   // The code is shown only when the sentence says nothing specific — then it is what support can match on.
   // The request id is never shown; it stays in the log.
   const reference = isFallbackErrorMessage(message) ? apiError?.code : undefined;
 
-  const heading = title ?? t(defaultHeading(error));
+  const heading = answered || !title ? t(defaultHeading(error)) : title;
 
   return (
     <div
@@ -64,8 +66,8 @@ export const ErrorState: React.FC<{
         </p>
       )}
 
-      {/* A refusal of rights or a commercial one answers the same however often it is asked, so no retry. */}
-      {!(error instanceof ForbiddenError) && !notEntitled && (
+      {/* A record that is gone, a refusal of rights or a commercial one answers the same however often it is asked. */}
+      {!answered && !notEntitled && (
         <Button type="button" variant="secondary" size="sm" onClick={onRetry ?? (() => window.location.reload())}>
           <Icon icon={Refresh01Icon} size="sm" />
           {t("actions.retry")}

@@ -94,9 +94,6 @@ export class HrisApiLifecycleClient {
   close(id: string, outcome: ProcessStatus) {
     return hrisApiClient.post<Process>(`/lifecycle/processes/${id}/close`, { outcome });
   }
-  completeProcessTask(id: string, taskId: string, documentId?: string | null) {
-    return hrisApiClient.post<Process>(`/lifecycle/processes/${id}/tasks/${taskId}/complete`, { documentId: documentId ?? null });
-  }
   addProcessTask(id: string, body: TaskAddRequest) {
     return hrisApiClient.post<Process>(`/lifecycle/processes/${id}/tasks`, body as unknown as Record<string, unknown>);
   }
@@ -145,9 +142,6 @@ export class HrisApiLifecycleClient {
   // tasks
   myTasks(includeDone: boolean) {
     return hrisApiClient.get<Task[]>(`/tasks/mine${includeDone ? "?includeDone=true" : ""}`);
-  }
-  completeMyTask(id: string, documentId?: string | null) {
-    return hrisApiClient.post<Task>(`/tasks/${id}/complete`, { documentId: documentId ?? null });
   }
   /** The profile's Tasks tab. */
   personTasks(userId: string, assignee?: string | null) {

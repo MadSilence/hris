@@ -100,6 +100,7 @@ export type IdpGroupDTO = {
   displayName: string;
   memberCount: number;
   roles: { id: string; name: string; grantsAdministration: boolean }[];
+  version: string;
 };
 
 /** `secret`: what the provider said of the client secret; null where there is none of the company's to try. */

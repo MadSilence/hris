@@ -2,7 +2,8 @@ import { getTranslations } from "next-intl/server";
 import { hrisApiSigningService } from "@/api/modules/signing/services";
 import { companyAuthBrand } from "@/api/modules/companyAddress";
 import { SigningScreen } from "@/components/modules/signing/components/SigningScreen";
-import { DeadLink } from "@/components/modules/signing/components/SigningPages";
+import { DeadLink, SigningLoadFailed } from "@/components/modules/signing/components/SigningPages";
+import { isRefusal } from "@/lib/errors/isRefusal";
 
 export async function generateMetadata() {
   const t = await getTranslations("signing");
@@ -34,7 +35,8 @@ export default async function GuestSignPage({ params }: Props) {
         brand={{ companyName: view.companyName ?? companyName, logoUrl }}
       />
     );
-  } catch {
+  } catch (error) {
+    if (!isRefusal(error)) return <SigningLoadFailed brand={{ companyName, logoUrl }} />;
     return <DeadLink company={companyName} logoUrl={logoUrl} />;
   }
 }

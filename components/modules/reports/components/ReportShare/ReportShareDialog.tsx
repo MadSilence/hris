@@ -41,11 +41,11 @@ import {
   useRevokeReportPublication,
   useSavedReportRun,
   useShareReport,
-  useUnshareReport,
   useUpdateReportShare,
 } from "@/components/modules/reports/hooks";
 import type { ReportDefinition, ReportGrantee, ReportShareDTO } from "@/api/modules/reports/dto";
 import { showError, showSuccess } from "@/lib/errors/errorToast";
+import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { showUndoToast } from "@/lib/feedback/undoToast";
 import { dateToISO, useDateFormatter } from "@/lib/date";
 import {
@@ -109,7 +109,8 @@ export const ReportShareDialog: React.FC<Props> = ({ reportId: givenId, ready, o
 
   const share = useShareReport();
   const update = useUpdateReportShare();
-  const unshare = useUnshareReport();
+  // Taken away and held: gone from the list at once, back if it is undone or refused.
+  const [leaving, setLeaving] = React.useState<string[]>([]);
   const copyReady = useCopyReadyReport();
 
   const grantees: ReportGrantee[] = React.useMemo(() => (shares.data ?? []).map(granteeOf), [shares.data]);
@@ -147,18 +148,20 @@ export const ReportShareDialog: React.FC<Props> = ({ reportId: givenId, ready, o
   const remove = (row: ShareGrantee) => {
     const removed = shareOf(row);
     if (!removed || !reportId) return;
-    const id = reportId;
-    unshare.mutate(
-      { id, shareId: removed.id },
-      {
-        onError: showError,
-        onSuccess: () =>
-          showUndoToast({
-            message: t("removed", { name: row.name }),
-            onUndo: () => share.mutateAsync({ id, body: { grantees: [granteeOf(removed)] } }),
-          }),
-      },
-    );
+    const back = () => setLeaving((ids) => ids.filter((each) => each !== removed.id));
+    setLeaving((ids) => [...ids, removed.id]);
+    // Held: sharing again would tell them a second time.
+    void holdWithUndo({
+      kind: "REPORT_UNSHARE",
+      targetId: reportId,
+      payload: { shareId: removed.id },
+      message: t("removed", { name: row.name }),
+      invalidate: () => shares.refetch(),
+      onUndone: back,
+      onSettled: back,
+    }).then((held) => {
+      if (!held) back();
+    });
   };
 
   const rows: ShareGrantee[] = [
@@ -170,7 +173,7 @@ export const ReportShareDialog: React.FC<Props> = ({ reportId: givenId, ready, o
       role: "OWNER",
       you: true,
     },
-    ...(shares.data ?? []).map((s) => ({
+    ...(shares.data ?? []).filter((s) => !leaving.includes(s.id)).map((s) => ({
       key: s.id,
       kind: s.granteeType,
       name: s.granteeName ?? "",

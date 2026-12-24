@@ -12,6 +12,7 @@ const FILTER_KEYS = [
   "objectType",
   "targetUserId",
   "search",
+  "via",
 ] as const;
 
 export class ActivityLogRoutes {

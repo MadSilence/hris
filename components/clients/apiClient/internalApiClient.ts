@@ -100,6 +100,14 @@ export class InternalApiClient {
     return this.request<T>("POST", path, body);
   }
 
+  /**
+   * A read whose question is too long for an address — a search, a report's run. Refused, it answers in its own place
+   * as a GET does, instead of raising the "Access denied" of a refused action.
+   */
+  public async query<T>(path: string, body?: Record<string, unknown>): Promise<T> {
+    return this.request<T>("POST", path, body, true);
+  }
+
   public async put<T, B extends object = Record<string, unknown>>(path: string, body?: B): Promise<T> {
     return this.request<T>("PUT", path, body);
   }
@@ -112,7 +120,7 @@ export class InternalApiClient {
       response = await reach(url, { ...init, credentials: "same-origin" });
     }
 
-    await this.throwIfError(response, path, init?.method ?? "GET");
+    await this.throwIfError(response, path, (init?.method ?? "GET") === "GET");
     return response;
   }
 
@@ -138,13 +146,13 @@ export class InternalApiClient {
           if (requestId) headers.set("X-Request-Id", requestId);
           resolve(new Response(xhr.status === 204 ? null : xhr.responseText || null, { status: xhr.status, headers }));
         };
-        xhr.onerror = () => reject(new ServerError(`Upload to ${path} failed`));
+        xhr.onerror = () => reject(new BackendUnavailableError(`Upload to ${path} failed`));
         xhr.send(form);
       });
 
     let response = await send();
     if (response.status === 401 && (await this.shouldRetryAfterRefresh(path))) response = await send();
-    await this.throwIfError(response, path, "POST");
+    await this.throwIfError(response, path, false);
     onProgress?.(100);
     const text = await response.text();
     return (text ? JSON.parse(text) : undefined) as T;
@@ -158,7 +166,7 @@ export class InternalApiClient {
     return refreshSession();
   }
 
-  private async request<T>(method: string, path: string, body?: object): Promise<T> {
+  private async request<T>(method: string, path: string, body?: object, isRead = method === "GET"): Promise<T> {
     const url = this.basePath + this.apiPath + path;
 
     const headers: Record<string, string> = {};
@@ -180,7 +188,7 @@ export class InternalApiClient {
       response = await send();
     }
 
-    await this.throwIfError(response, path, method);
+    await this.throwIfError(response, path, isRead);
 
     const text = await response.text();
     if (!text) {
@@ -194,7 +202,7 @@ export class InternalApiClient {
     }
   }
 
-  private async throwIfError(response: Response, path: string, method: string = "GET") {
+  private async throwIfError(response: Response, path: string, isRead: boolean) {
     if (response.ok || response.status === 304) return;
 
     let message: string | undefined;
@@ -202,12 +210,14 @@ export class InternalApiClient {
     let fieldErrors: Record<string, string> | undefined;
     let params: string[] | undefined;
     let offerPasswordReset: boolean | undefined;
+    let requestId: string | undefined;
     const ct = response.headers.get("content-type") || "";
     try {
       if (ct.includes("application/json")) {
         const data = await response.json().catch(() => ({}));
         message = (data && (data.message || data.error)) ?? undefined;
         code = data?.code ?? undefined;
+        requestId = typeof data?.requestId === "string" ? data.requestId : undefined;
         fieldErrors = data?.fieldErrors ?? undefined;
         params = Array.isArray(data?.params) ? data.params : undefined;
         offerPasswordReset = data?.offerPasswordReset === true ? true : undefined;
@@ -225,7 +235,7 @@ export class InternalApiClient {
       code,
       fieldErrors,
       params,
-      requestId: response.headers.get("X-Request-Id") ?? undefined,
+      requestId: response.headers.get("X-Request-Id") ?? requestId,
       offerPasswordReset,
     };
 
@@ -253,7 +263,7 @@ export class InternalApiClient {
         const forbidden = new ForbiddenError(friendly, init);
         // "Confirm it is you" (AUTH00009) is a question, not a refusal: the step-up dialog answers it and
         // the call is replayed. Dispatched as a refusal it would paint "Access denied".
-        if (typeof window !== "undefined" && method !== "GET" && init.code !== STEP_UP_REQUIRED) {
+        if (typeof window !== "undefined" && !isRead && init.code !== STEP_UP_REQUIRED) {
           window.dispatchEvent(new CustomEvent("hris:forbidden", { detail: forbidden }));
         }
         throw forbidden;

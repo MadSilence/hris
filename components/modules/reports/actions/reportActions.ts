@@ -58,10 +58,6 @@ export async function updateReportShareAction(input: {
   return run("updateReportShareAction", () => hrisApiReportsService.updateShare(input.id, input.shareId, input.body));
 }
 
-export async function unshareReportAction(input: { id: string; shareId: string }): Promise<ActionResult<void>> {
-  return run("unshareReportAction", () => hrisApiReportsService.unshare(input.id, input.shareId));
-}
-
 export async function publishReportAction(input: { id: string; body: ReportPublishRequest }): Promise<ActionResult<ReportPublishedDTO>> {
   return run("publishReportAction", () => hrisApiReportsService.publish(input.id, input.body));
 }

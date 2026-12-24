@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { notFound, useRouter, useSearchParams } from "next/navigation";
+import { NotFoundError } from "@/components/clients/exceptions";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { useAppFrame } from "@/components/layout/AppFrame";
 import type { AutomationEditorProps } from "@/components/modules/automations/contracts";
@@ -109,6 +110,7 @@ export const AutomationEditorContainer: React.FC<AutomationEditorProps> = ({
   const error = catalogQuery.error ?? (automationId ? automationQuery.error : null);
   const back = () => router.push("/automations");
 
+  if (automationId && automationQuery.error instanceof NotFoundError) notFound();
   if (loading) return <EditorLoading onClose={back} />;
   if (error || !catalogQuery.data || (automationId && !automationQuery.data)) {
     return (

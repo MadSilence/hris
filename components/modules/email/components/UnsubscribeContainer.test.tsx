@@ -56,10 +56,18 @@ describe("UnsubscribeContainer", () => {
   });
 
   it("says the link does not work when the backend refuses it", async () => {
-    unsubscribeEmailAction.mockResolvedValue({ status: ActionStatus.ERROR, errorMessage: "expired" });
+    unsubscribeEmailAction.mockResolvedValue({ status: ActionStatus.ERROR, code: "E00404", errorMessage: "expired" });
     render(<UnsubscribeContainer token="tok-1" />);
 
     expect(await screen.findByRole("heading", { name: "This link no longer works" })).toBeInTheDocument();
+  });
+
+  it.each(["E00503", "E00000", undefined])("offers to try again, and blames no link, when the answer is %s", async (code) => {
+    unsubscribeEmailAction.mockResolvedValue({ status: ActionStatus.ERROR, code });
+    render(<UnsubscribeContainer token="tok-1" />);
+
+    expect(await screen.findByText("We could not reach the server. Try again in a minute.")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "This link no longer works" })).not.toBeInTheDocument();
   });
 
   it("undoes with the same token and says the emails are back", async () => {
@@ -75,7 +83,7 @@ describe("UnsubscribeContainer", () => {
 
   it("says the link does not work when the undo is refused", async () => {
     unsubscribeEmailAction.mockResolvedValue(done(["TASKS"]));
-    undoUnsubscribeEmailAction.mockResolvedValue({ status: ActionStatus.ERROR });
+    undoUnsubscribeEmailAction.mockResolvedValue({ status: ActionStatus.ERROR, code: "E00404" });
     render(<UnsubscribeContainer token="tok-1" />);
 
     await userEvent.click(await screen.findByRole("button", { name: "Undo" }));

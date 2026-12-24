@@ -82,7 +82,8 @@ describe("strict route matching (Next 16, no looseRouteMatching)", () => {
     expect(appRoutes.length).toBeGreaterThan(20);
     const withoutSlot = appRoutes
       .filter(([, paths]) => !paths.some((p) => p.startsWith("/(app)/@modal/")))
-      .map(([route]) => route);
+      .map(([route]) => route)
+      .filter((route) => route !== "/[...rest]"); // an unknown address: a slot page here would reach outside the app
     expect(withoutSlot).toEqual([]);
   });
 

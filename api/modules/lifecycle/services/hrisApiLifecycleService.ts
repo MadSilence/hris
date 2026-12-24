@@ -69,8 +69,6 @@ export class HrisApiLifecycleService {
   previewStart = (userId: string, body: StartProcessRequest) => hrisApiLifecycleClient.previewStart(userId, body);
   start = (userId: string, body: StartProcessRequest) => photos(hrisApiLifecycleClient.start(userId, body));
   close = (id: string, outcome: ProcessStatus) => photos(hrisApiLifecycleClient.close(id, outcome));
-  completeProcessTask = (id: string, taskId: string, documentId?: string | null) =>
-    photos(hrisApiLifecycleClient.completeProcessTask(id, taskId, documentId));
   addProcessTask = (id: string, body: TaskAddRequest) => photos(hrisApiLifecycleClient.addProcessTask(id, body));
   updateProcessTask = (id: string, taskId: string, body: TaskUpdateRequest) =>
     photos(hrisApiLifecycleClient.updateProcessTask(id, taskId, body));
@@ -88,7 +86,6 @@ export class HrisApiLifecycleService {
   deleteProcess = (id: string) => hrisApiLifecycleClient.deleteProcess(id);
 
   myTasks = (includeDone: boolean) => hrisApiLifecycleClient.myTasks(includeDone);
-  completeMyTask = (id: string, documentId?: string | null) => hrisApiLifecycleClient.completeMyTask(id, documentId);
   /** The profile's Tasks tab, the header's process slot and the sidebar page. */
   personTasks = async (userId: string, assignee?: string | null): Promise<PersonTasks> => {
     const res = await hrisApiLifecycleClient.personTasks(userId, assignee);

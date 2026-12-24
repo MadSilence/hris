@@ -1,5 +1,6 @@
 import { hrisApiEmailService } from "@/api/modules/email/services";
 import { UnsubscribeContainer } from "@/components/modules/email/components";
+import { isRefusal } from "@/lib/errors/isRefusal";
 import type { UnsubscribeResult } from "@/models/email";
 
 type Props = { searchParams: Promise<{ token?: string }> };
@@ -13,12 +14,13 @@ export const dynamic = "force-dynamic";
 export default async function UnsubscribePage({ searchParams }: Props) {
   const { token } = await searchParams;
   let about: UnsubscribeResult | null = null;
+  let unanswered = false;
   if (token) {
     try {
       about = await hrisApiEmailService.describeUnsubscribe(token);
-    } catch {
-      about = null;
+    } catch (error) {
+      unanswered = !isRefusal(error);
     }
   }
-  return <UnsubscribeContainer token={about && token ? token : null} />;
+  return <UnsubscribeContainer token={about && token ? token : null} unanswered={unanswered} />;
 }

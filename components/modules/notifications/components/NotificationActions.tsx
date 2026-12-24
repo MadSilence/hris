@@ -10,11 +10,12 @@ import { Button } from "@/components/desact/button";
 import { cn } from "@/lib/cn";
 import type { Notification } from "@/models/notifications";
 import { ShortBalanceWarning } from "@/components/modules/timeOff/ShortBalanceWarning";
-import { useApproveTimeOffRequest } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useApproveTimeOffRequest";
 import { useDecideCancellation } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useDecideCancellation";
 import { useInvalidateNotifications } from "@/components/modules/notifications/hooks/useNotifications";
 import { useMarkNotificationRead } from "@/components/modules/notifications/hooks/useNotificationMutations";
 import { showError } from "@/lib/errors/errorToast";
+import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
+import { useInvalidateLeaveAnswer } from "@/components/modules/timeOff/lib/useInvalidateLeaveAnswer";
 import { TASK_SOURCE_TYPES, TaskSourceActions } from "@/components/modules/notifications/components/TaskSourceActions";
 import { DeclineLeaveDialog } from "@/components/modules/timeOff/DeclineLeaveDialog";
 
@@ -66,10 +67,13 @@ export const NotificationActions: FC<{ notification: Notification }> = ({ notifi
   const t = useTranslations("notifications");
   const invalidateNotifications = useInvalidateNotifications();
   const markRead = useMarkNotificationRead();
-  const approve = useApproveTimeOffRequest();
+  const invalidateLeave = useInvalidateLeaveAnswer();
   const decideCancellation = useDecideCancellation();
 
   const [declining, setDeclining] = useState(false);
+  const [holding, setHolding] = useState(false);
+  // Approved here and held on the server: the outcome stands in for the buttons until the inbox reads it itself.
+  const [approved, setApproved] = useState(false);
 
   // A task, a signing, a review step: the line goes quiet when done, and one-click answers are given in place.
   if (notification.source && TASK_SOURCE_TYPES.has(notification.source.type)) {
@@ -84,13 +88,14 @@ export const NotificationActions: FC<{ notification: Notification }> = ({ notifi
   const isCancellation = notification.type === "TIMEOFF_CANCELLATION_REQUESTED";
 
   // Resolved (no longer open) → show the outcome, not the controls.
-  if (!source.open) {
-    const outcome = (isCancellation ? CANCELLATION_OUTCOMES : APPROVAL_OUTCOMES)[source.status ?? ""];
+  if (!source.open || approved) {
+    const outcomes = isCancellation ? CANCELLATION_OUTCOMES : APPROVAL_OUTCOMES;
+    const outcome = source.open ? outcomes[isCancellation ? "CANCELLED" : "APPROVED"] : outcomes[source.status ?? ""];
     if (!outcome) return null;
     return <p className={cn("mt-2 text-hint font-medium", outcome.className)}>{t(outcome.labelKey)}</p>;
   }
 
-  const busy = approve.isPending || decideCancellation.isPending;
+  const busy = holding || decideCancellation.isPending;
 
   const answered = () => {
     invalidateNotifications();
@@ -112,6 +117,29 @@ export const NotificationActions: FC<{ notification: Notification }> = ({ notifi
     }
   };
 
+  /** Held, as on Home: the requester hears of it once Undo has passed. */
+  const hold = async (kind: "TIME_OFF_APPROVE" | "TIME_OFF_CANCELLATION_CONFIRM", message: string, payload?: Record<string, unknown>) => {
+    setHolding(true);
+    const release = () => setApproved(false);
+    const held = await holdWithUndo({
+      kind,
+      targetId: source.id,
+      payload,
+      message,
+      invalidate: () => Promise.all([invalidateLeave(), invalidateNotifications()]),
+      onUndone: release,
+      onSettled: release,
+    });
+    setHolding(false);
+    if (!held) {
+      // Nearly always somebody else decided first: read again, the line says what happened.
+      invalidateNotifications();
+      return;
+    }
+    setApproved(true);
+    if (!notification.read) markRead.mutate(notification.id);
+  };
+
   if (isCancellation) {
     const userId = String(notification.params?.requesterId ?? "");
     return (
@@ -129,7 +157,7 @@ export const NotificationActions: FC<{ notification: Notification }> = ({ notifi
           variant="approve"
           size="sm"
           disabled={busy}
-          onClick={() => run(() => decideCancellation.mutateAsync({ requestId: source.id, userId, decision: "CONFIRM" }))}
+          onClick={() => void hold("TIME_OFF_CANCELLATION_CONFIRM", t("actions.outcomes.cancellationApproved"))}
         >
           {t("actions.approveCancellation")}
         </Button>
@@ -154,7 +182,7 @@ export const NotificationActions: FC<{ notification: Notification }> = ({ notifi
           <Icon icon={Cancel01Icon} size="sm" />
           {t("actions.decline")}
         </Button>
-        <Button type="button" variant="approve" size="sm" onClick={() => run(() => approve.mutateAsync({ requestId: source.id, acceptShortBalance: short }))} disabled={busy}>
+        <Button type="button" variant="approve" size="sm" onClick={() => void hold("TIME_OFF_APPROVE", t("actions.approvedToast"), { acceptShortBalance: short })} disabled={busy}>
           {short ? t("actions.approveAnyway") : t("actions.approve")}
         </Button>
       </div>

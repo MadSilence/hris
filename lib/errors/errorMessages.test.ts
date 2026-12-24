@@ -141,3 +141,26 @@ describe("the dictionary itself", () => {
     expect(empty).toEqual([]);
   });
 });
+
+describe("the text of an error that is not the backend's", () => {
+  it("is shown when our own code resolved it", () => {
+    expect(messageForError(new Error("That name is taken."))).toBe("That name is taken.");
+  });
+
+  it("says the server is out of reach when a request got no answer", () => {
+    for (const text of ["Failed to fetch", "NetworkError when attempting to fetch resource.", "Load failed"]) {
+      expect(messageForError(new TypeError(text))).toBe(messageForCode("E00503"));
+    }
+  });
+
+  it("is never the browser's, React's or Next's", () => {
+    for (const error of [
+      new TypeError("Cannot read properties of undefined (reading 'id')"),
+      new SyntaxError("Unexpected token <"),
+      new Error("An unexpected response was received from the server."),
+      Object.assign(new Error("An error occurred in the Server Components render."), { digest: "123" }),
+    ]) {
+      expect(messageForError(error)).toBe(fallbackErrorMessage());
+    }
+  });
+});

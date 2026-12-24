@@ -5,7 +5,6 @@ import type {
   AssignmentHistoryItem,
   AssignmentProvenance,
   Automation,
-  AutomationActivation,
   AutomationCatalog,
   AutomationCheck,
   AutomationDefinition,
@@ -32,7 +31,6 @@ import type {
   TestRunRequest,
   TestSendRequest,
   TestSent,
-  TurnOnRequest,
 } from "@/models/automations";
 
 type Body = Record<string, unknown>;
@@ -88,18 +86,6 @@ export class HrisApiAutomationsClient {
   }
   save(id: string, request: SaveAutomationRequest) {
     return hrisApiClient.post<SaveAutomationResult>(`/automations/${id}/versions`, body(request));
-  }
-  turnOn(id: string, request: TurnOnRequest) {
-    return hrisApiClient.post<AutomationActivation>(`/automations/${id}/turn-on`, body(request));
-  }
-  turnOff(id: string) {
-    return hrisApiClient.post<AutomationActivation>(`/automations/${id}/turn-off`);
-  }
-  undoTurnOn(id: string) {
-    return hrisApiClient.post<AutomationActivation>(`/automations/${id}/undo-turn-on`);
-  }
-  archive(id: string) {
-    return hrisApiClient.post<Automation>(`/automations/${id}/archive`);
   }
   unarchive(id: string) {
     return hrisApiClient.post<Automation>(`/automations/${id}/unarchive`);

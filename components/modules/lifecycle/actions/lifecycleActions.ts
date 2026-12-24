@@ -61,12 +61,6 @@ export async function startProcessAction(input: { userId: string; body: StartPro
 export async function closeProcessAction(input: { id: string; outcome: ProcessStatus }): Promise<ActionResult<Process>> {
   return run("closeProcessAction", () => hrisApiLifecycleService.close(input.id, input.outcome));
 }
-export async function completeProcessTaskAction(
-  input: { id: string; taskId: string; documentId?: string | null },
-): Promise<ActionResult<Process>> {
-  return run("completeProcessTaskAction", () =>
-    hrisApiLifecycleService.completeProcessTask(input.id, input.taskId, input.documentId));
-}
 // Editing a running process
 export async function addProcessTaskAction(input: { id: string; body: TaskAddRequest }): Promise<ActionResult<Process>> {
   return run("addProcessTaskAction", () => hrisApiLifecycleService.addProcessTask(input.id, input.body));
@@ -107,9 +101,6 @@ export async function deleteProcessAction(id: string): Promise<ActionResult<void
 }
 
 // My tasks
-export async function completeMyTaskAction(input: { id: string; documentId?: string | null }): Promise<ActionResult<Task>> {
-  return run("completeMyTaskAction", () => hrisApiLifecycleService.completeMyTask(input.id, input.documentId));
-}
 // The Tasks tab and page
 export async function createTaskAction(input: CreateTaskRequest): Promise<ActionResult<{ id: string }>> {
   return run("createTaskAction", () => hrisApiLifecycleService.createTask(input));

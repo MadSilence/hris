@@ -16,23 +16,22 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { FilterChip } from "@/components/ui/FilterChip";
 import { ListToolbar } from "@/components/ui/ListToolbar";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
-import { showUndoToast } from "@/lib/feedback/undoToast";
+import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
+import type { ActionResult } from "@/lib/errors/withActionError";
 import { showError, showSuccess } from "@/lib/errors/errorToast";
 import { isFallbackErrorMessage } from "@/lib/errors/errorMessages";
 import {
   changeAutomationOwnerAction,
   deleteAutomationAction,
   duplicateAutomationAction,
-  archiveAutomationAction,
   takeOverAutomationAction,
-  turnOffAutomationAction,
-  turnOnAutomationAction,
   unarchiveAutomationAction,
 } from "@/components/modules/automations/actions/automationActions";
 import {
   useArchivedAutomationsCount,
   useAutomationMutation,
   useAutomations,
+  useInvalidateAutomations,
 } from "@/components/modules/automations/hooks";
 import { AiPromptField } from "@/components/modules/automations/shared";
 import { useAssistant } from "@/components/modules/assistant";
@@ -64,6 +63,16 @@ const refusal = (error: unknown, fallback: string): string => {
   const message = error instanceof Error ? error.message : "";
   return message && !isFallbackErrorMessage(message) ? message : fallback;
 };
+
+/** What the reader paused or archived a moment ago, before the server has: an archived one leaves the list. */
+const asHeld = (automations: AutomationSummary[], held: ReadonlyMap<string, "PAUSED" | "ARCHIVED">): AutomationSummary[] =>
+  held.size === 0
+    ? automations
+    : automations.flatMap((each) => {
+        const as = held.get(each.id);
+        if (!as) return [each];
+        return as === "ARCHIVED" ? [] : [{ ...each, status: as }];
+      });
 
 /**
  * The Automations tab: the toolbar, the grid of cards, every state, and the dialogs and toasts of the card's actions.
@@ -100,18 +109,44 @@ export const AutomationsListContainer: React.FC<{
   const archivedList = useAutomations(true, scope === "mine");
 
   const duplicate = useAutomationMutation(duplicateAutomationAction);
-  const archive = useAutomationMutation(archiveAutomationAction);
   const unarchive = useAutomationMutation(unarchiveAutomationAction);
   const remove = useAutomationMutation(deleteAutomationAction);
-  const turnOff = useAutomationMutation(turnOffAutomationAction);
-  const turnOn = useAutomationMutation(turnOnAutomationAction);
+  const invalidate = useInvalidateAutomations();
+  const [archiving, setArchiving] = React.useState(false);
+  // Paused or archived and still held on the server: drawn as done at once, and as the server has it when that ends.
+  const [heldAs, setHeldAs] = React.useState<ReadonlyMap<string, "PAUSED" | "ARCHIVED">>(new Map());
+  const hold = async (
+    kind: "AUTOMATION_TURN_OFF" | "AUTOMATION_ARCHIVE",
+    automation: AutomationSummary,
+    message: string,
+    onRefused?: (refused: ActionResult<unknown>) => void,
+  ) => {
+    const release = () =>
+      setHeldAs((now) => {
+        const next = new Map(now);
+        next.delete(automation.id);
+        return next;
+      });
+    const held = await holdWithUndo({
+      kind,
+      targetId: automation.id,
+      message,
+      invalidate,
+      quietRefusal: Boolean(onRefused),
+      onRefused,
+      onUndone: release,
+      onSettled: release,
+    });
+    if (held) setHeldAs((now) => new Map(now).set(automation.id, kind === "AUTOMATION_ARCHIVE" ? "ARCHIVED" : "PAUSED"));
+    return held;
+  };
   const changeOwner = useAutomationMutation(changeAutomationOwnerAction);
   const takeOver = useAutomationMutation(takeOverAutomationAction);
 
   const { user: viewer } = useCurrentUser();
   const archivedCount =
     scope === "mine" ? inScope(archivedList.data ?? [], scope, viewer?.id).length : (companyArchived.data ?? 0);
-  const automations = React.useMemo(() => inScope(query.data ?? [], scope, viewer?.id), [query.data, scope, viewer?.id]);
+  const automations = React.useMemo(() => inScope(asHeld(query.data ?? [], heldAs), scope, viewer?.id), [query.data, heldAs, scope, viewer?.id]);
   const shown = React.useMemo(() => filterAutomations(automations, filters, firstId), [automations, filters, firstId]);
   const listedAgents = React.useMemo(() => (scope === "mine" && !showArchived ? agents : []), [scope, showArchived, agents]);
   const shownAgents = React.useMemo(() => {
@@ -147,14 +182,8 @@ export const AutomationsListContainer: React.FC<{
       case "fixStep":
         return router.push(automationsHref.fixStep(automation.id, automation.pause?.stepId ?? null));
       case "turnOff":
-        return turnOff.mutate(automation.id, {
-          onSuccess: () =>
-            showUndoToast({
-              message: t("toast.turnedOff"),
-              onUndo: () => turnOn.mutateAsync({ id: automation.id, request: { backfill: "NONE", confirmVolume: true } }),
-            }),
-          onError: (error) => showError(error),
-        });
+        // Held: turning it off cancels its waiting runs, which turning it on again would not bring back.
+        return void hold("AUTOMATION_TURN_OFF", automation, t("toast.turnedOff"));
       case "unarchive":
         return unarchive.mutate(automation.id, {
           onSuccess: () => showSuccess(t("toast.unarchived")),
@@ -182,13 +211,12 @@ export const AutomationsListContainer: React.FC<{
   };
 
   const confirmArchive = async (automation: AutomationSummary) => {
-    try {
-      await archive.mutateAsync(automation.id);
-      close();
-      showUndoToast({ message: t("toast.archived"), onUndo: () => unarchive.mutateAsync(automation.id) });
-    } catch (error) {
-      setConfirmError(refusal(error, t("archive.error")));
-    }
+    setArchiving(true);
+    const held = await hold("AUTOMATION_ARCHIVE", automation, t("toast.archived"), (refused) =>
+      setConfirmError(refused.errorMessage ?? t("archive.error")),
+    );
+    setArchiving(false);
+    if (held) close();
   };
 
   const confirmDelete = async (automation: AutomationSummary) => {
@@ -384,7 +412,7 @@ export const AutomationsListContainer: React.FC<{
         title={t("archive.title", { name: confirm?.automation.name ?? "" })}
         description={t("archive.description", { waiting: confirm?.automation.waiting ?? 0 })}
         confirmLabel={t("archive.confirm")}
-        isLoading={archive.isPending}
+        isLoading={archiving}
         errorMessage={confirmError}
         onConfirmAction={() => (confirm ? confirmArchive(confirm.automation) : undefined)}
         onCancelAction={close}

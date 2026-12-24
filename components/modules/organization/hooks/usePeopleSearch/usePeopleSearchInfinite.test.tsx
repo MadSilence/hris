@@ -6,7 +6,7 @@ import { usePeopleSearchInfinite } from "./usePeopleSearchInfinite";
 const post = jest.fn();
 
 jest.mock("@/components/providers/AppDataProvider", () => ({
-  useAppDataContext: () => ({ internalApiClient: { post: (...args: unknown[]) => post(...args) } }),
+  useAppDataContext: () => ({ internalApiClient: { query: (...args: unknown[]) => post(...args) } }),
 }));
 
 const wrapper = ({ children }: { children: React.ReactNode }) => (

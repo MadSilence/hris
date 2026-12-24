@@ -27,6 +27,11 @@ export async function cancelHeldActionAction(id: string): Promise<ActionResult<v
   return run("cancelHeldActionAction", () => hrisHeldActionsService.cancel(id));
 }
 
+/** Undo has the keyboard's focus: the answer waits while it does. */
+export async function waitHeldActionAction(id: string): Promise<ActionResult<void>> {
+  return run("waitHeldActionAction", () => hrisHeldActionsService.wait(id));
+}
+
 /** The toast was closed: apply it now rather than at `executeAt`. */
 export async function applyHeldActionAction(id: string): Promise<ActionResult<void>> {
   return run("applyHeldActionAction", () => hrisHeldActionsService.apply(id));

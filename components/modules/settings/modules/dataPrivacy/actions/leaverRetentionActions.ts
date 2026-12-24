@@ -5,9 +5,9 @@ import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 import { hrisLeaverRetentionService } from "@/api/modules/leaverRetention/services";
 import type { EraseLeaversResult, RetentionSettings } from "@/models/leaverRetention";
 
-export async function setRetentionYearsAction(years: number): Promise<ActionResult<RetentionSettings>> {
+export async function setRetentionYearsAction(years: number, version: string | null): Promise<ActionResult<RetentionSettings>> {
   try {
-    return { status: ActionStatus.SUCCESS, data: await hrisLeaverRetentionService.setYears(years) };
+    return { status: ActionStatus.SUCCESS, data: await hrisLeaverRetentionService.setYears(years, version) };
   } catch (error) {
     return toActionError(error, "setRetentionYearsAction");
   }

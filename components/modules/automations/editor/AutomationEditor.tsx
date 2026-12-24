@@ -11,9 +11,12 @@ import { useScrollFade } from "@/components/ui/ScrollFade";
 import { Button } from "@/components/desact/button";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
+import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { showUndoToast } from "@/lib/feedback/undoToast";
 import { explain } from "@/lib/feedback/explainToast";
 import { showError } from "@/lib/errors/errorToast";
+import type { ActionResult } from "@/lib/errors/withActionError";
+import { internalApiClient } from "@/components/clients/apiClient";
 import { isFallbackErrorMessage, messageForError } from "@/lib/errors/errorMessages";
 import { useShortDates } from "@/lib/date";
 import { STEP_TYPE_ICONS } from "@/components/modules/automations/shared";
@@ -23,11 +26,8 @@ import {
   renameAutomationAction,
   saveAutomationAction,
   saveAutomationDraftAction,
-  turnOffAutomationAction,
-  turnOnAutomationAction,
-  undoTurnOnAutomationAction,
 } from "@/components/modules/automations/actions/automationActions";
-import { useAutomationCheck, useAutomationMutation } from "@/components/modules/automations/hooks";
+import { useAutomationCheck, useAutomationMutation, useInvalidateAutomations } from "@/components/modules/automations/hooks";
 import {
   duplicateStep,
   findStep,
@@ -138,6 +138,10 @@ export type AutomationEditorInitial = {
 };
 
 type Selection = { kind: "step"; id: string } | { kind: "trigger" } | null;
+/** The backend's refusal of a save over somebody else's. */
+const EDITED_ELSEWHERE = "E00409";
+const codeOf = (error: unknown) => (error as { code?: string } | null)?.code;
+
 type SaveOutcome = "saved" | "dialog" | "held" | "failed";
 
 const TOOL_W: Record<ToolId, number> = {
@@ -470,9 +474,52 @@ export const AutomationEditor: React.FC<{
   const discardM = useAutomationMutation(discardAutomationChangesAction);
   const renameM = useAutomationMutation(renameAutomationAction);
   const saveM = useAutomationMutation(saveAutomationAction);
-  const turnOnM = useAutomationMutation(turnOnAutomationAction);
-  const turnOffM = useAutomationMutation(turnOffAutomationAction);
-  const undoTurnOnM = useAutomationMutation(undoTurnOnAutomationAction);
+  const invalidateAutomations = useInvalidateAutomations();
+  // Turned on or off and still held on the server: drawn as done, nothing saved meanwhile, then read as the server has it.
+  const [statusHeld, setStatusHeld] = React.useState(false);
+  const holdStatus = async ({
+    kind,
+    status: next,
+    payload,
+    message,
+    onReleased,
+    onRefused,
+  }: {
+    kind: "AUTOMATION_TURN_ON" | "AUTOMATION_TURN_OFF";
+    status: "ACTIVE" | "PAUSED";
+    payload?: Record<string, unknown>;
+    message: string;
+    onReleased?: (now: Automation) => void;
+    onRefused?: (refused: ActionResult<unknown>) => void;
+  }): Promise<boolean> => {
+    const before = automationRef.current;
+    if (!before) return false;
+    const release = (now: Automation) => {
+      setAutomation(now);
+      setStatusHeld(false);
+      onReleased?.(now);
+    };
+    const held = await holdWithUndo({
+      kind,
+      targetId: before.id,
+      payload,
+      message,
+      invalidate: invalidateAutomations,
+      quietRefusal: Boolean(onRefused),
+      onRefused,
+      onUndone: () => release(before),
+      onSettled: () =>
+        void internalApiClient
+          .get<Automation>(`/automations/${before.id}`)
+          .then(release)
+          .catch(() => setStatusHeld(false)),
+    });
+    if (held) {
+      setStatusHeld(true);
+      setAutomation({ ...before, status: next, pause: null });
+    }
+    return held;
+  };
 
   const [runsGoingOpen, setRunsGoingOpen] = React.useState(false);
   // Save changes over the volume threshold (`requireVolume`): asked once, then sent with every save of this session;
@@ -494,7 +541,8 @@ export const AutomationEditor: React.FC<{
   };
 
   // ── saving by itself ─────────────────────────────────────────────────────────────────────
-  const canAutosave = canManage && !readModeOwn && version === null;
+  const [editedElsewhere, setEditedElsewhere] = React.useState(false);
+  const canAutosave = canManage && !readModeOwn && version === null && !statusHeld && !editedElsewhere;
   const pendingSteps = autosaveSteps({
     status,
     saved: Boolean(automation),
@@ -505,6 +553,11 @@ export const AutomationEditor: React.FC<{
   const [autosaving, setAutosaving] = React.useState(false);
   const [autosaveFailed, setAutosaveFailed] = React.useState(false);
   const inFlight = React.useRef<Promise<boolean> | null>(null);
+  /** The server's latest answer, readable at once: a save waiting for this one sends its version before any render. */
+  const hold = (now: Automation) => {
+    automationRef.current = now;
+    setAutomation(now);
+  };
 
   /**
    * Sends what is on screen and not yet on the server; true once the server holds it. One at a time: a save started
@@ -539,18 +592,18 @@ export const AutomationEditor: React.FC<{
               break;
             case "saveDraft":
             case "keepChanges":
-              saved = await draftM.mutateAsync({ id: saved!.id, request: { ...meta, definition: current.definition } });
+              saved = await draftM.mutateAsync({ id: saved!.id, request: { ...meta, definition: current.definition, editVersion: saved!.editVersion } });
               break;
             case "discardChanges":
               saved = await discardM.mutateAsync(saved!.id);
               break;
             case "rename":
-              saved = await renameM.mutateAsync({ id: saved!.id, request: meta });
+              saved = await renameM.mutateAsync({ id: saved!.id, request: { ...meta, editVersion: saved!.editVersion } });
               break;
           }
         }
         const kept: EditorDraft = { ...current, name };
-        if (saved) setAutomation(saved);
+        if (saved) hold(saved);
         setPersisted(kept);
         // The suggested name was saved as the name: it no longer follows the trigger.
         if (!current.name.trim()) setDraft((d) => (d.name.trim() ? d : { ...d, name }));
@@ -558,6 +611,12 @@ export const AutomationEditor: React.FC<{
         setAutosaveFailed(false);
         return true;
       } catch (error) {
+        // Somebody else saved it meanwhile: what is on screen stays, and nothing more is sent over theirs.
+        if (codeOf(error) === EDITED_ELSEWHERE) {
+          setEditedElsewhere(true);
+          setTurnOnError(t("banners.editedElsewhere"));
+          return false;
+        }
         setAutosaveFailed(true);
         saveFailed(error, () => void saveNowRef.current());
         return false;
@@ -617,10 +676,10 @@ export const AutomationEditor: React.FC<{
     if (!sameMeta(publishing, persistedRef.current)) {
       saved = await renameM.mutateAsync({
         id: automation.id,
-        request: { name: publishing.name, description: publishing.description || null, icon: publishing.icon },
+        request: { name: publishing.name, description: publishing.description || null, icon: publishing.icon, editVersion: saved.editVersion },
       });
     }
-    setAutomation(saved);
+    hold(saved);
     setBaseline(publishing);
     setPersisted(publishing);
     toast.success(t("toasts.changesSaved"));
@@ -679,7 +738,7 @@ export const AutomationEditor: React.FC<{
     try {
       while (inFlight.current) await inFlight.current;
       const saved = await discardM.mutateAsync(automation.id);
-      setAutomation(saved);
+      hold(saved);
       setDraft((d) => ({ ...d, definition: live }));
       setPersisted({ ...persistedRef.current, definition: live });
       setProblemsFor(null);
@@ -724,31 +783,30 @@ export const AutomationEditor: React.FC<{
         if (!(await saveNow())) return;
       } else if (definitionChanged) {
         const publishing = draftRef.current;
-        await saveM.mutateAsync({
+        const published = await saveM.mutateAsync({
           id: automation.id,
           request: { definition: publishing.definition, inFlight: "KEEP", expectedVersionNo: automation.versionNo },
         });
+        hold(published.automation);
         setBaseline(publishing);
         setPersisted(publishing);
       }
-      const result = await turnOnM.mutateAsync({
-        id: automation.id,
-        request: { backfill, confirmVolume },
+      const baselineBefore = baselineRef.current;
+      // Held: a step that ran, an email that went, cannot be taken back by an Undo that comes after it.
+      const held = await holdStatus({
+        kind: "AUTOMATION_TURN_ON",
+        status: "ACTIVE",
+        payload: { backfill, confirmVolume },
+        message: t("toasts.turnedOn"),
+        onReleased: (now) => now.status !== "ACTIVE" && setBaseline(baselineBefore),
+        onRefused: (refused) => setTurnOnError(refused.errorMessage ?? t("turnOnDialog.failed")),
       });
-      setAutomation(result.automation);
+      if (!held) return;
       setBaseline(draftRef.current);
       setPersisted(draftRef.current);
       // Turned on from the editor, it stays in fields: the live banner says what saving now means.
       setEditing(true);
       setTurnOnCheck(null);
-      const turnedOnId = automation.id;
-      showUndoToast({
-        message: t("toasts.turnedOn"),
-        onUndo: async () => {
-          const undone = await undoTurnOnM.mutateAsync(turnedOnId);
-          setAutomation(undone.automation);
-        },
-      });
     } catch {
       setTurnOnError(t("turnOnDialog.failed"));
     } finally {
@@ -760,20 +818,7 @@ export const AutomationEditor: React.FC<{
     if (!id) return;
     setBusy({ turnOff: true });
     try {
-      const result = await turnOffM.mutateAsync(id);
-      setAutomation(result.automation);
-      showUndoToast({
-        message: t("toasts.turnedOff"),
-        onUndo: async () => {
-          const back = await turnOnM.mutateAsync({
-            id,
-            request: { backfill: "NONE", confirmVolume: true },
-          });
-          setAutomation(back.automation);
-        },
-      });
-    } catch (error) {
-      showError(error);
+      await holdStatus({ kind: "AUTOMATION_TURN_OFF", status: "PAUSED", message: t("toasts.turnedOff") });
     } finally {
       setBusy({});
     }
@@ -1283,6 +1328,18 @@ export const AutomationEditor: React.FC<{
                   number: version.versionNo,
                   date: shortDates.date(version.createdAt),
                 })}
+              </CanvasBanner>
+            )}
+            {editedElsewhere && (
+              <CanvasBanner
+                tone="warning"
+                action={
+                  <Button type="button" variant="link" onClick={() => window.location.reload()}>
+                    {t("banners.reload")}
+                  </Button>
+                }
+              >
+                {t("banners.editedElsewhere")}
               </CanvasBanner>
             )}
             {problemCount > 0 && (

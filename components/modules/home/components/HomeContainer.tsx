@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { DashboardSquare01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { ErrorBoundary } from "@/components/feedback/ErrorBoundary";
+import { ErrorState } from "@/components/feedback/ErrorState";
 import { useAccess } from "@/components/auth/useAccess";
 import { useUserSettings } from "@/components/modules/firstRun/hooks";
 import { cn } from "@/lib/cn";
@@ -26,7 +27,7 @@ import { MyProcessBlock } from "./MyProcessBlock";
  */
 export const HomeContainer: React.FC = () => {
   const t = useTranslations("home");
-  const { access, loading } = useAccess();
+  const { access, loading, unavailable, error, refresh } = useAccess();
   const settings = useUserSettings();
   const [editing, setEditing] = useState(false);
   const [askOpen, setAskOpen] = useState(false);
@@ -39,7 +40,7 @@ export const HomeContainer: React.FC = () => {
   // The person's own header, else the company's default from Appearance — the backend has already decided which.
   const header: HomeHeaderStyle = settings.data?.homeHeader === "LIGHT" ? "LIGHT" : "COLOUR";
   const headerDefault: HomeHeaderStyle = settings.data?.homeHeaderDefault === "LIGHT" ? "LIGHT" : "COLOUR";
-  const canEdit = !settings.error && !settings.isLoading;
+  const canEdit = !settings.error && !settings.isLoading && !unavailable;
   const openEdit = canEdit ? () => setEditing(true) : undefined;
 
   if (editing) {
@@ -59,7 +60,13 @@ export const HomeContainer: React.FC = () => {
     );
   }
 
-  const ready = !loading && !settings.isLoading;
+  // `isFetched`, not `isLoading`: a widget that mounts asks for the settings again, and after a failed read that would
+  // take the grid down, mount it and ask again for as long as the server is away.
+  const ready = !loading && settings.isFetched;
+  const retry = () => {
+    void refresh();
+    void settings.refetch();
+  };
 
   return (
     <HomeRequestTimeOffProvider>
@@ -83,7 +90,12 @@ export const HomeContainer: React.FC = () => {
           <div className="mt-10">
             {/* The person's own onboarding or offboarding comes first, above every widget. */}
             <MyProcessBlock />
-            {!ready ? (
+            {unavailable ? (
+              // On a card: the band ends behind it.
+              <div className="rounded-card border border-divider bg-card">
+                <ErrorState error={error} compact onRetry={retry} />
+              </div>
+            ) : !ready ? (
               <div aria-hidden className="h-[344px]" />
             ) : (
               <WidgetGrid>

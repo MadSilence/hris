@@ -14,11 +14,10 @@ import type {
   HubSettings,
   HubSettingsWrite,
   MoveRequest,
+  PagePropsSaved,
   PagePropsWrite,
   PostWrite,
   Published,
-  PublishRequest,
-  Reminded,
   ReorderRequest,
   SavedType,
   SectionDeleteRequest,
@@ -48,9 +47,7 @@ export async function unsaveHubItemAction(input: { type: SavedType; id: string }
 export async function saveHubPostAction(input: {
   id: string | null;
   write: PostWrite;
-  then: "DRAFT" | "PUBLISH" | "SCHEDULE";
-  publishAt: string | null;
-}): Promise<ActionResult<Created>> {
+}): Promise<ActionResult<{ id: string; version: number | null }>> {
   return run("saveHubPostAction", () => hrisApiHubService.savePost(input));
 }
 export async function publishHubPostAction(id: string): Promise<ActionResult<void>> {
@@ -62,10 +59,7 @@ export async function scheduleHubPostAction(input: { id: string; publishAt: stri
 export async function cancelHubPostScheduleAction(id: string): Promise<ActionResult<void>> {
   return run("cancelHubPostScheduleAction", () => hrisApiHubService.cancelSchedule(id));
 }
-export async function unpublishHubPostAction(id: string): Promise<ActionResult<void>> {
-  return run("unpublishHubPostAction", () => hrisApiHubService.unpublishPost(id));
-}
-export async function pinHubPostAction(id: string): Promise<ActionResult<void>> {
+export async function pinHubPostAction(id: string): Promise<ActionResult<{ replacedPostId: string | null }>> {
   return run("pinHubPostAction", () => hrisApiHubService.pinPost(id));
 }
 export async function unpinHubPostAction(id: string): Promise<ActionResult<void>> {
@@ -99,11 +93,8 @@ export async function createHubPageAction(sectionId: string | null): Promise<Act
 export async function saveHubPageDraftAction(input: { id: string; write: DraftWrite }): Promise<ActionResult<DraftSaved>> {
   return run("saveHubPageDraftAction", () => hrisApiHubService.saveDraft(input.id, input.write));
 }
-export async function updateHubPagePropsAction(input: { id: string; write: PagePropsWrite }): Promise<ActionResult<void>> {
+export async function updateHubPagePropsAction(input: { id: string; write: PagePropsWrite }): Promise<ActionResult<PagePropsSaved>> {
   return run("updateHubPagePropsAction", () => hrisApiHubService.updatePageProps(input.id, input.write));
-}
-export async function publishHubPageAction(input: { id: string; request: PublishRequest }): Promise<ActionResult<Published>> {
-  return run("publishHubPageAction", () => hrisApiHubService.publishPage(input.id, input.request));
 }
 export async function discardHubPageDraftAction(id: string): Promise<ActionResult<DraftSaved>> {
   return run("discardHubPageDraftAction", () => hrisApiHubService.discardDraft(id));
@@ -120,9 +111,6 @@ export async function reorderHubPagesAction(request: ReorderRequest): Promise<Ac
 export async function duplicateHubPageAction(id: string): Promise<ActionResult<Created>> {
   return run("duplicateHubPageAction", () => hrisApiHubService.duplicatePage(id));
 }
-export async function unpublishHubPageAction(id: string): Promise<ActionResult<void>> {
-  return run("unpublishHubPageAction", () => hrisApiHubService.unpublishPage(id));
-}
 export async function deleteHubPageAction(id: string): Promise<ActionResult<void>> {
   return run("deleteHubPageAction", () => hrisApiHubService.deletePage(id));
 }
@@ -133,10 +121,6 @@ export async function restoreHubPageAction(input: { id: string; sectionId: strin
 export async function restoreHubPostAction(id: string): Promise<ActionResult<void>> {
   return run("restoreHubPostAction", () => hrisApiHubService.restorePost(id));
 }
-export async function remindHubPageAction(input: { id: string; userIds: string[] }): Promise<ActionResult<Reminded>> {
-  return run("remindHubPageAction", () => hrisApiHubService.remind(input.id, input.userIds));
-}
-
 // ── files and settings ──
 /** An image for a cover or a page (≤ 10 MB, png/jpeg/gif/webp — Java refuses the rest). Multipart, so FormData. */
 export async function uploadHubFileAction(form: FormData): Promise<ActionResult<FileUploaded>> {

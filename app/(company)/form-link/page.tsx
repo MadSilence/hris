@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { companyAuthBrand } from "@/api/modules/companyAddress";
 import { hrisApiFormsService } from "@/api/modules/forms/services";
-import { ApiError, BackendUnavailableError } from "@/components/clients/exceptions";
+import { isRefusal } from "@/lib/errors/isRefusal";
 import { FormLinkPage } from "@/components/modules/forms/fill";
 import { JoinerDeadLink, JoinerLoadFailed, JoinerShell } from "@/components/modules/lifecycle/joiner";
 import type { FormLinkView } from "@/models/forms";
@@ -13,10 +13,6 @@ export async function generateMetadata() {
 }
 
 type Props = { searchParams: Promise<{ token?: string }> };
-
-/** A refusal is the link's own answer; anything else is the backend not answering. */
-const isDeadLink = (error: unknown) =>
-  error instanceof ApiError && !(error instanceof BackendUnavailableError) && (error.status ?? 500) < 500;
 
 /**
  * A form sent to somebody without an account, opened from its email with no session: the token is the credential. Once
@@ -35,7 +31,7 @@ export default async function FormLinkRoutePage({ searchParams }: Props) {
     try {
       view = await hrisApiFormsService.linkView(token);
     } catch (error) {
-      dead = isDeadLink(error);
+      dead = isRefusal(error);
     }
   }
   // Outside the failure handler: a redirect works by throwing.

@@ -99,7 +99,7 @@ export const useAutomationRuns = (query: Omit<RunQuery, "cursor">, enabled = tru
   return useInfiniteQuery<RunSlice, Error, { pages: RunSlice[] }, ReturnType<typeof automationQueryKeys.runs>, string | null>({
     queryKey: automationQueryKeys.runs(query),
     queryFn: ({ pageParam }) =>
-      internalApiClient.post<RunSlice>("/automations/runs/search", { ...query, cursor: pageParam } as Record<string, unknown>),
+      internalApiClient.query<RunSlice>("/automations/runs/search", { ...query, cursor: pageParam } as Record<string, unknown>),
     initialPageParam: null,
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     enabled,

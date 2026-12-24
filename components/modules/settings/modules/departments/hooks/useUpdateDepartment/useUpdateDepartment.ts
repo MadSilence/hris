@@ -1,6 +1,5 @@
-import { useTranslations } from "next-intl";
 import { useMutation } from "@tanstack/react-query";
-import { ActionStatus } from "@/components/models/ActionStatus";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 import { useInvalidateDepartmentsQuery } from "@/components/modules/settings/modules/departments/hooks/useInvalidateDepartmentsQuery/useInvalidateDepartmentsQuery";
 import {
   updateDepartmentAction,
@@ -8,15 +7,12 @@ import {
 } from "@/components/modules/settings/modules/departments/actions/updateDepartmentAction/updateDepartmentAction";
 
 export const useUpdateDepartment = () => {
-  const t = useTranslations("structure.departments");
   const invalidate = useInvalidateDepartmentsQuery();
 
   return useMutation({
     mutationFn: async ({ id, ...payload }: { id: string } & UpdateDepartmentActionInput) => {
       const result = await updateDepartmentAction(id, payload);
-      if (result.status === ActionStatus.ERROR) {
-        throw new Error(result.errorMessage ?? t("errors.update"));
-      }
+      unwrapAction(result);
       return result;
     },
     onSuccess: () => invalidate(),

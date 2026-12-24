@@ -18,6 +18,7 @@ import { cn } from "@/lib/cn";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { showUndoToast } from "@/lib/feedback/undoToast";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { showError } from "@/lib/errors/errorToast";
@@ -31,7 +32,6 @@ import {
   publishHubPostAction,
   scheduleHubPostAction,
   unpinHubPostAction,
-  unpublishHubPostAction,
 } from "../../actions";
 import { unwrapHub, useInvalidateHub } from "../../hooks";
 import { PostTile, TruncatedTitle, useHubDates, useRowAudience } from "../../shared";
@@ -55,7 +55,11 @@ export const PostStatusPill: React.FC<{ post: Pick<ManagePostRow, "status" | "pu
   return <StatusBadge status="draft" label={t("manage.status.draft")} />;
 };
 
-/** The row menu's acts: immediate ones with an Undo toast; Duplicate and Delete confirm first, and throw a refusal for their dialog. */
+/**
+ * The row menu's acts. Going out and coming back are held on the server: a post's readers are told when it goes out, so
+ * Undo must come before that. Pin and a canceled schedule tell nobody and are put back. Duplicate and Delete confirm
+ * first, and throw a refusal for their dialog.
+ */
 export const usePostActions = () => {
   const t = useTranslations("hub");
   const router = useRouter();
@@ -76,18 +80,30 @@ export const usePostActions = () => {
     }
   };
 
-  const withUndo = async (message: string, run: () => Promise<ActionResult<void>>, undo: () => Promise<ActionResult<void>>) => {
+  const withUndo = async (message: string, run: () => Promise<ActionResult<unknown>>, undo: () => Promise<ActionResult<unknown>>) => {
     const done = await act(run);
     if (done.ok) showUndoToast({ message, onUndo: () => act(undo) });
   };
 
+  const hold = (kind: "HUB_POST_PUBLISH" | "HUB_POST_UNPUBLISH", post: ManagePostRow, message: string) =>
+    holdWithUndo({ kind, targetId: post.id, message, invalidate });
+
   return {
-    pin: (post: ManagePostRow) => withUndo(t("manage.toasts.pinned"), () => pinHubPostAction(post.id), () => unpinHubPostAction(post.id)),
+    pin: async (post: ManagePostRow) => {
+      const done = await act(() => pinHubPostAction(post.id));
+      if (!done.ok) return;
+      const before = done.data?.replacedPostId;
+      // Pinning the earlier one again takes the pin off this one.
+      showUndoToast({
+        message: t("manage.toasts.pinned"),
+        onUndo: async () => {
+          await (before ? act(() => pinHubPostAction(before)) : act(() => unpinHubPostAction(post.id)));
+        },
+      });
+    },
     unpin: (post: ManagePostRow) => withUndo(t("manage.toasts.unpinned"), () => unpinHubPostAction(post.id), () => pinHubPostAction(post.id)),
-    unpublish: (post: ManagePostRow) =>
-      withUndo(t("manage.toasts.unpublished"), () => unpublishHubPostAction(post.id), () => publishHubPostAction(post.id)),
-    publishNow: (post: ManagePostRow) =>
-      withUndo(t("manage.toasts.published"), () => publishHubPostAction(post.id), () => unpublishHubPostAction(post.id)),
+    unpublish: (post: ManagePostRow) => hold("HUB_POST_UNPUBLISH", post, t("manage.toasts.unpublished")),
+    publishNow: (post: ManagePostRow) => hold("HUB_POST_PUBLISH", post, t("manage.toasts.published")),
     cancelSchedule: (post: ManagePostRow) =>
       withUndo(
         t("manage.toasts.scheduleCancelled"),

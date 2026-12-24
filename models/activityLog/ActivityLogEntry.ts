@@ -7,10 +7,7 @@ export type ActivityLogEntry = {
   /** What the action says to a person — "Changed a person's manager", not `USER_MANAGER_CHANGED`. */
   actionLabel: string;
   verb: string | null;
-  /**
-   * The actor's id, or null when the row was written by a scheduler or by somebody who has since been
-   * deleted. `actorName` outlives the id on purpose — it is snapshotted on the row.
-   */
+  /** Null for a background process, and for a person no longer in the company: `actorName` is kept on the row. */
   actorUserId: string | null;
   actorName: string | null;
   /** The actor's photo as it is today; null without one. Never kept on the row. */
@@ -19,7 +16,10 @@ export type ActivityLogEntry = {
   actorType: string | null;
   /** The background process that applied a decision somebody else made. */
   source: string | null;
+  /** The door the actor came through: `mcp` for an outside AI client, null for the app itself. */
+  via?: string | null;
   impersonatedBy: string | null;
+  impersonatedByName?: string | null;
   objectType: string | null;
   objectId: string | null;
   objectName: string | null;
@@ -30,11 +30,19 @@ export type ActivityLogEntry = {
   userAgent: string | null;
   traceId: string | null;
   metadata: Record<string, unknown> | null;
+  /** What the row says changed, in one shape whichever way it was written. */
+  changes?: ActivityLogChange[];
   /**
    * What the row names by id — an office, a policy, a manager — by its name today, or by the name the row
    * kept when it was written once it is gone (`gone`). Absent on older answers.
    */
   mentions?: ActivityLogMention[];
+};
+
+export type ActivityLogChange = {
+  field: string;
+  before: string | null;
+  after: string | null;
 };
 
 export type ActivityLogMention = {
@@ -61,4 +69,5 @@ export type ActivityLogFilters = {
   objectType?: string;
   targetUserId?: string;
   search?: string;
+  via?: string;
 };

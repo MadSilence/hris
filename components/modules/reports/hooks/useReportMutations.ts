@@ -1,8 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ActionStatus } from "@/components/models/ActionStatus";
-import type { ActionResult } from "@/lib/errors/withActionError";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 import {
   chooseOverviewNumbersAction,
   copyReadyReportAction,
@@ -12,29 +11,15 @@ import {
   publishReportAction,
   revokeReportPublicationAction,
   shareReportAction,
-  unshareReportAction,
   updateReportAction,
   updateReportShareAction,
 } from "@/components/modules/reports/actions";
 import { reportQueryKeys } from "./reportQueryKeys";
 
-/**
- * An ERROR envelope becomes a rejected mutation — what react-query needs. The message is already the
- * catalogue's, in the request's language; `code` is kept for a caller that branches on the reason.
- */
-const unwrap = <T,>(result: ActionResult<T>): T => {
-  if (result.status === ActionStatus.ERROR) {
-    const error = new Error(result.errorMessage ?? "The request failed.") as Error & { code?: string };
-    error.code = result.code;
-    throw error;
-  }
-  return result.data as T;
-};
-
 export const useCreateReport = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: Parameters<typeof createReportAction>[0]) => unwrap(await createReportAction(input)),
+    mutationFn: async (input: Parameters<typeof createReportAction>[0]) => unwrapAction(await createReportAction(input)),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: reportQueryKeys.list }),
   });
 };
@@ -43,7 +28,7 @@ export const useCreateReport = () => {
 export const useUpdateReport = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: Parameters<typeof updateReportAction>[0]) => unwrap(await updateReportAction(input)),
+    mutationFn: async (input: Parameters<typeof updateReportAction>[0]) => unwrapAction(await updateReportAction(input)),
     onSuccess: (report) => {
       queryClient.setQueryData(reportQueryKeys.report(report.id), report);
       void queryClient.invalidateQueries({ queryKey: reportQueryKeys.savedRuns(report.id) });
@@ -56,7 +41,7 @@ export const useUpdateReport = () => {
 export const useDeleteReport = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (id: string) => unwrap(await deleteReportAction(id)),
+    mutationFn: async (id: string) => unwrapAction(await deleteReportAction(id)),
     onSuccess: (_data, id) => {
       queryClient.removeQueries({ queryKey: reportQueryKeys.report(id) });
       queryClient.removeQueries({ queryKey: reportQueryKeys.savedRuns(id) });
@@ -71,7 +56,7 @@ export const useDeleteReport = () => {
 export const useDuplicateReport = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (id: string) => unwrap(await duplicateReportAction(id)),
+    mutationFn: async (id: string) => unwrapAction(await duplicateReportAction(id)),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: reportQueryKeys.list }),
   });
 };
@@ -80,7 +65,7 @@ export const useDuplicateReport = () => {
 export const useCopyReadyReport = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (key: string) => unwrap(await copyReadyReportAction(key)),
+    mutationFn: async (key: string) => unwrapAction(await copyReadyReportAction(key)),
     onSuccess: (copy) => {
       queryClient.setQueryData(reportQueryKeys.report(copy.id), copy);
       void queryClient.invalidateQueries({ queryKey: reportQueryKeys.list });
@@ -93,7 +78,7 @@ export const useChooseOverviewNumbers = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (input: Parameters<typeof chooseOverviewNumbersAction>[0]) =>
-      unwrap(await chooseOverviewNumbersAction(input)),
+      unwrapAction(await chooseOverviewNumbersAction(input)),
     onSuccess: (overview) => queryClient.setQueryData(reportQueryKeys.overview, overview),
   });
 };
@@ -111,7 +96,7 @@ const useInvalidateShares = () => {
 export const useShareReport = () => {
   const invalidate = useInvalidateShares();
   return useMutation({
-    mutationFn: async (input: Parameters<typeof shareReportAction>[0]) => unwrap(await shareReportAction(input)),
+    mutationFn: async (input: Parameters<typeof shareReportAction>[0]) => unwrapAction(await shareReportAction(input)),
     onSuccess: (_data, input) => invalidate(input.id),
   });
 };
@@ -120,15 +105,7 @@ export const useUpdateReportShare = () => {
   const invalidate = useInvalidateShares();
   return useMutation({
     mutationFn: async (input: Parameters<typeof updateReportShareAction>[0]) =>
-      unwrap(await updateReportShareAction(input)),
-    onSuccess: (_data, input) => invalidate(input.id),
-  });
-};
-
-export const useUnshareReport = () => {
-  const invalidate = useInvalidateShares();
-  return useMutation({
-    mutationFn: async (input: Parameters<typeof unshareReportAction>[0]) => unwrap(await unshareReportAction(input)),
+      unwrapAction(await updateReportShareAction(input)),
     onSuccess: (_data, input) => invalidate(input.id),
   });
 };
@@ -137,7 +114,7 @@ export const useUnshareReport = () => {
 export const usePublishReport = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: Parameters<typeof publishReportAction>[0]) => unwrap(await publishReportAction(input)),
+    mutationFn: async (input: Parameters<typeof publishReportAction>[0]) => unwrapAction(await publishReportAction(input)),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: reportQueryKeys.publicationsRoot }),
   });
 };
@@ -145,7 +122,7 @@ export const usePublishReport = () => {
 export const useRevokeReportPublication = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (publicationId: string) => unwrap(await revokeReportPublicationAction(publicationId)),
+    mutationFn: async (publicationId: string) => unwrapAction(await revokeReportPublicationAction(publicationId)),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: reportQueryKeys.publicationsRoot }),
   });
 };

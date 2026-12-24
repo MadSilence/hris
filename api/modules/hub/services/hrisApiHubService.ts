@@ -14,7 +14,6 @@ import type {
   PostCard,
   PostStatusFilter,
   PostWrite,
-  PublishRequest,
   ReorderRequest,
   SavedType,
   SectionDeleteRequest,
@@ -71,23 +70,15 @@ export class HrisApiHubService {
   publishPost = (id: string) => hrisApiHubClient.publishPost(id);
   schedulePost = (id: string, publishAt: string) => hrisApiHubClient.schedulePost(id, publishAt);
   cancelSchedule = (id: string) => hrisApiHubClient.cancelSchedule(id);
-  unpublishPost = (id: string) => hrisApiHubClient.unpublishPost(id);
   pinPost = (id: string) => hrisApiHubClient.pinPost(id);
   unpinPost = (id: string) => hrisApiHubClient.unpinPost(id);
   duplicatePost = (id: string) => hrisApiHubClient.duplicatePost(id);
   deletePost = (id: string) => hrisApiHubClient.deletePost(id);
 
-  /**
-   * Saves a post and then moves it where the author asked — one act on the screen, two calls here: the write, then
-   * publish or schedule. A post that does not exist yet is created first.
-   */
-  savePost = async (input: { id: string | null; write: PostWrite; then: "DRAFT" | "PUBLISH" | "SCHEDULE"; publishAt: string | null }) => {
-    let id = input.id;
-    if (id) await hrisApiHubClient.updatePost(id, input.write);
-    else id = (await hrisApiHubClient.createPost(input.write)).id;
-    if (input.then === "PUBLISH") await hrisApiHubClient.publishPost(id);
-    if (input.then === "SCHEDULE" && input.publishAt) await hrisApiHubClient.schedulePost(id, input.publishAt);
-    return { id };
+  /** Writes a post, creating one that does not exist yet; `version` is what its next save sends, null for a new one. */
+  savePost = async (input: { id: string | null; write: PostWrite }): Promise<{ id: string; version: number | null }> => {
+    if (!input.id) return { id: (await hrisApiHubClient.createPost(input.write)).id, version: null };
+    return { id: input.id, version: (await hrisApiHubClient.updatePost(input.id, input.write)).version };
   };
 
   // ── managing: what was archived or deleted ──
@@ -115,7 +106,6 @@ export class HrisApiHubService {
   };
   saveDraft = (id: string, write: DraftWrite) => hrisApiHubClient.saveDraft(id, write);
   updatePageProps = (id: string, write: PagePropsWrite) => hrisApiHubClient.updatePageProps(id, write);
-  publishPage = (id: string, request: PublishRequest) => hrisApiHubClient.publishPage(id, request);
   discardDraft = (id: string) => hrisApiHubClient.discardDraft(id);
   askAgain = (id: string, agreeBy: string | null) => hrisApiHubClient.askAgain(id, agreeBy);
   previewPage = async (id: string) => {
@@ -125,7 +115,6 @@ export class HrisApiHubService {
   movePage = (id: string, request: MoveRequest) => hrisApiHubClient.movePage(id, request);
   reorderPages = (request: ReorderRequest) => hrisApiHubClient.reorderPages(request);
   duplicatePage = (id: string) => hrisApiHubClient.duplicatePage(id);
-  unpublishPage = (id: string) => hrisApiHubClient.unpublishPage(id);
   deletePage = (id: string) => hrisApiHubClient.deletePage(id);
 
   // ── managing: who agreed ──
@@ -135,7 +124,6 @@ export class HrisApiHubService {
   };
   exportAgreements = (id: string, tab: AgreementTab, filters?: AgreementExportFilters) =>
     hrisApiHubClient.exportAgreements(id, tab, filters);
-  remind = (id: string, userIds: string[]) => hrisApiHubClient.remind(id, userIds);
 
   // ── files, audience, settings ──
   uploadFile = (file: File) => hrisApiHubClient.uploadFile(file);

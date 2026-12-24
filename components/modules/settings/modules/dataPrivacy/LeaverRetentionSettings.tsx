@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
@@ -26,6 +26,8 @@ export const LeaverRetentionSettings: React.FC = () => {
   const canEdit = useCanAccess("SETTINGS.GENERAL", "EDIT");
   const canErase = useCanAccess("PEOPLE.PROFILE", "MANAGE");
   const [draft, setDraft] = useState<string | null>(null);
+  // As it was when the typing started: a refetch behind the field must not make the change somebody else's.
+  const openedVersion = useRef<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -48,7 +50,7 @@ export const LeaverRetentionSettings: React.FC = () => {
     setError(null);
     setSaving(true);
     try {
-      const result = await setRetentionYearsAction(years);
+      const result = await setRetentionYearsAction(years, openedVersion.current);
       if (result.status !== ActionStatus.SUCCESS) {
         setError(result.fieldErrors?.years ?? result.errorMessage ?? t("dataPrivacy.saveFailed"));
         return;
@@ -91,6 +93,7 @@ export const LeaverRetentionSettings: React.FC = () => {
               aria-invalid={error !== null}
               disabled={!canEdit || saving}
               onChange={(event) => {
+                if (draft === null) openedVersion.current = settings.data?.version ?? null;
                 setDraft(event.target.value);
                 setError(null);
               }}

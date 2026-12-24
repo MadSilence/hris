@@ -8,8 +8,8 @@ export class HrisApiLeaverRetentionClient {
     return hrisApiClient.get<RetentionSettings>(this.BASE_PATH);
   }
 
-  public async setYears(years: number): Promise<RetentionSettings> {
-    return hrisApiClient.put<RetentionSettings>(this.BASE_PATH, { years });
+  public async setYears(years: number, version: string | null): Promise<RetentionSettings> {
+    return hrisApiClient.put<RetentionSettings>(this.BASE_PATH, { years, version });
   }
 
   public async due(): Promise<DueList> {

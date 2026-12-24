@@ -83,7 +83,7 @@ export default function JobCatalogContainer() {
   if (atStart) {
     return (
       <SettingsPage title={t("page.title")}>
-        <StartLevels onSaved={() => editsFamilies && setAddingFamily(true)} />
+        <StartLevels version={ladder.data?.version} onSaved={() => editsFamilies && setAddingFamily(true)} />
       </SettingsPage>
     );
   }
@@ -224,7 +224,7 @@ export default function JobCatalogContainer() {
 
       {restoring.dialog}
       {restoringFamily && <RestoreFamily family={restoringFamily} onFinished={() => setRestoringFamily(null)} />}
-      {editingLevels && <LevelsDialog levels={levels} onClose={() => setEditingLevels(false)} />}
+      {editingLevels && <LevelsDialog levels={levels} version={ladder.data?.version} onClose={() => setEditingLevels(false)} />}
       <ExportDataModal
         isOpen={exporting}
         title={t("export.title")}

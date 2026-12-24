@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { toast } from "sonner";
+import { reasonOf } from "@/lib/errors/errorMessages";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/desact/select";
@@ -66,9 +67,9 @@ export const SettingsContainer: React.FC = () => {
       const next = unwrapHub(await updateHubSettingsAction(write));
       queryClient.setQueryData(hubQueryKeys.settings, next);
       void queryClient.invalidateQueries({ queryKey: ["HUB", "HOME"] });
-    } catch {
+    } catch (error) {
       if (before) queryClient.setQueryData(hubQueryKeys.settings, before);
-      toast.error(t("settings.saveFailed"), { action: { label: t("page.retry"), onClick: () => void save(write) } });
+      toast.error(t("settings.saveFailed"), { description: reasonOf(error), action: { label: t("page.retry"), onClick: () => void save(write) } });
     }
   };
 

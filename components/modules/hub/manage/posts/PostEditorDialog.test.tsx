@@ -3,11 +3,13 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { emptyPostDraft, publishAtOf, scheduleStart, validatePost, validateSchedule } from "./postDraft";
 import { PostForm } from "./PostEditorDialog";
 import { saveHubPostAction } from "../../actions";
+import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { Dialog, DialogContent } from "@/components/desact/dialog";
 
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }) }));
 jest.mock("sonner", () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
-jest.mock("../../actions", () => ({ saveHubPostAction: jest.fn() }));
+jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: jest.fn() }));
+jest.mock("../../actions", () => ({ saveHubPostAction: jest.fn(), scheduleHubPostAction: jest.fn() }));
 jest.mock("../../document", () => ({
   PostEditor: ({ onChange }: { onChange: (body: string) => void }) => (
     <textarea aria-label="Text body" onChange={(e) => onChange(JSON.stringify({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: e.target.value }] }] }))} />
@@ -73,12 +75,26 @@ describe("New post", () => {
     expect(save).not.toHaveBeenCalled();
   });
 
-  it("publishes with a title and closes", async () => {
-    save.mockResolvedValue({ status: ActionStatus.SUCCESS, data: { id: "p1" } });
+  it("saves with a title, holds the publish for Undo, and closes", async () => {
+    jest.mocked(holdWithUndo).mockResolvedValue(true);
+    save.mockResolvedValue({ status: ActionStatus.SUCCESS, data: { id: "p1", version: null } });
     const onClose = renderForm();
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "🎉 Winter party" } });
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Publish" })));
-    expect(save).toHaveBeenCalledWith(expect.objectContaining({ id: null, then: "PUBLISH", write: expect.objectContaining({ title: "🎉 Winter party", showOnHome: false }) }));
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({ id: null, write: expect.objectContaining({ title: "🎉 Winter party", showOnHome: false }) }));
+    expect(holdWithUndo).toHaveBeenCalledWith(expect.objectContaining({ kind: "HUB_POST_PUBLISH", targetId: "p1" }));
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it("a refused publish tried again saves the same post, not a second one", async () => {
+    save.mockReset().mockResolvedValue({ status: ActionStatus.SUCCESS, data: { id: "p1", version: 4 } });
+    jest.mocked(holdWithUndo).mockReset().mockResolvedValueOnce(false).mockResolvedValue(true);
+    const onClose = renderForm();
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Winter party" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Publish" })));
+    expect(onClose).not.toHaveBeenCalled();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Publish" })));
+    expect(save.mock.calls.map(([input]) => [input.id, input.write.version])).toEqual([[null, null], ["p1", 4]]);
     expect(onClose).toHaveBeenCalled();
   });
 

@@ -133,9 +133,20 @@
     "checking": "Checking your access…",
     "permissionsDidNotLoad": "Permissions did not load"
   },
+  "fieldErrors": {
+    "required": "Fill this in.",
+    "tooLong": "Use {0} characters or fewer.",
+    "between": "Must be between {0} and {1} long.",
+    "atLeast": "Must be {0} or more.",
+    "atMost": "Must be {0} or less.",
+    "aboveZero": "Must be more than 0.",
+    "email": "Enter a valid email address.",
+    "notValid": "This value isn’t valid."
+  },
   "errorState": {
     "notFound": "We can't find this",
     "didNotLoad": "This didn't load",
+    "unreachable": "We could not reach the server. Try again in a minute.",
     "errorId": "Error ID {reference}"
   },
   "emptyState": {

@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { ActionStatus } from "@/components/models/ActionStatus";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 import {
   useInvalidateDocumentsContentQuery
 } from "@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/document/useDocumentsContent";
@@ -15,9 +15,7 @@ export const useUploadPersonalDocument = () => {
     mutationFn: async (payload: UploadPersonalDocumentActionInput) => {
       const result = await uploadPersonalDocumentAction(payload);
 
-      if (result.status === ActionStatus.ERROR) {
-        throw new Error(result.errorMessage || "Failed to upload document");
-      }
+      unwrapAction(result);
 
       return result;
     },

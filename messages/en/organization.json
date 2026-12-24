@@ -764,6 +764,7 @@
       "dropHere": "Drop files here",
       "orChoose": "or choose them",
       "dropMore": "Drop more files",
+      "tooBig": "This file is too big. Files can be up to {maxMb} MB.",
       "noCategory": "No category",
       "needsDate": "Your company asks for an expiry date on {category}.",
       "newFolder": "New folder…",

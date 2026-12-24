@@ -252,7 +252,7 @@ export const useAudienceResolve = (audience: HubAudience, q = "", enabled = true
   const term = q.trim().length >= 2 ? q.trim() : "";
   return useQuery<AudienceResolved>({
     queryKey: hubQueryKeys.audience(audience, term),
-    queryFn: () => internalApiClient.post<AudienceResolved>("/hub/audience/resolve", { audience, q: term || null, limit: 50 }),
+    queryFn: () => internalApiClient.query<AudienceResolved>("/hub/audience/resolve", { audience, q: term || null, limit: 50 }),
     enabled,
     placeholderData: keepPreviousData,
     staleTime: 30_000,

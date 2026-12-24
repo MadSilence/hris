@@ -39,7 +39,7 @@ export const LogsFilters: React.FC<{
     catalog?.modules.find((module) => module.code === code)?.label ?? code;
 
   const active =
-    Boolean(value.module || value.action || value.verb || value.actorType || value.from || value.to);
+    Boolean(value.module || value.action || value.verb || value.actorType || value.via || value.from || value.to);
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -115,12 +115,25 @@ export const LogsFilters: React.FC<{
         className="w-[11rem]"
       />
 
+      <SearchableSelect
+        aria-label={t("through")}
+        options={[
+          { value: "mcp", label: t("throughAssistant") },
+          { value: ANY, label: t("throughAnything"), special: true },
+        ]}
+        value={value.via ?? ANY}
+        onChange={(next) => set({ via: !next || next === ANY ? undefined : next })}
+        findLabel={t("findThrough")}
+        clearable={false}
+        className="w-[13rem]"
+      />
+
       {active && (
         <Button type="button"
           variant="ghost"
           size="sm"
           onClick={() =>
-            onChange({ search: value.search, targetUserId: value.targetUserId, objectType: undefined })
+            onChange({ search: value.search })
           }
         >
           <Icon icon={Cancel01Icon} size="sm" />

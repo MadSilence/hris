@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { TooltipProvider } from "@/components/desact/tooltip";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { newStep } from "@/components/modules/automations/model/tree";
@@ -6,6 +6,8 @@ import type { ActionResult } from "@/lib/errors/withActionError";
 import type { Automation, AutomationCatalog, AutomationCheck, AutomationDefinition, StepSpec } from "@/models/automations";
 import { partialMock } from "@/test/types";
 import * as actions from "@/components/modules/automations/actions/automationActions";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
+import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { showUndoToast } from "@/lib/feedback/undoToast";
 import { AutomationEditor, type AutomationEditorInitial } from "./AutomationEditor";
 import { noddoAiDraft } from "./ai/noddoAiDraft";
@@ -18,6 +20,8 @@ jest.mock("next/navigation", () => ({
 jest.mock("@/components/providers/CompanyDataProvider/CompanyDataProvider", () => ({
   useCompanyData: () => ({ company: { name: "Acme" } }),
 }));
+jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: jest.fn() }));
+jest.mock("@/components/clients/apiClient", () => ({ internalApiClient: { get: jest.fn() } }));
 jest.mock("@/lib/feedback/undoToast", () => ({ showUndoToast: jest.fn() }));
 jest.mock("sonner", () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
 jest.mock("@/components/modules/automations/actions/automationActions", () => ({
@@ -26,20 +30,17 @@ jest.mock("@/components/modules/automations/actions/automationActions", () => ({
   discardAutomationChangesAction: jest.fn(),
   renameAutomationAction: jest.fn(),
   saveAutomationAction: jest.fn(),
-  turnOnAutomationAction: jest.fn(),
-  turnOffAutomationAction: jest.fn(),
-  undoTurnOnAutomationAction: jest.fn(),
 }));
 
 const runCheck = jest.fn<Promise<AutomationCheck>, [unknown]>();
 jest.mock("@/components/modules/automations/hooks", () => ({
+  useInvalidateAutomations: () => jest.fn(),
   useAutomationCheck: () => ({ mutateAsync: (input: unknown) => runCheck(input) }),
   useAutomationMutation: <I, O>(action: (input: I) => Promise<ActionResult<O>>) => ({
       isPending: false,
       mutateAsync: async (input: I) => {
         const result = await action(input);
-        if (result.status === "ERROR") throw new Error(result.errorMessage ?? "failed");
-        return result.data as O;
+        return unwrapAction(result);
       },
   }),
 }));
@@ -133,6 +134,7 @@ const automation = partialMock<Automation>({
   versionNo: 0,
   runsGoing: 0,
   definition,
+  editVersion: "e1",
 });
 const check = (over: Partial<AutomationCheck> = {}): AutomationCheck => ({
   matchingCount: 48,
@@ -172,9 +174,7 @@ const renderEditor = (over: Partial<AutomationEditorInitial> = {}) => {
 
 beforeEach(() => {
   runCheck.mockResolvedValue(check());
-  jest.mocked(actions.turnOnAutomationAction).mockResolvedValue(
-    ok({ automation: { ...automation, status: "ACTIVE" }, plannedRuns: 0, cancelledRuns: 0 }),
-  );
+  jest.mocked(holdWithUndo).mockReset().mockResolvedValue(true);
   jest.mocked(actions.saveAutomationDraftAction).mockResolvedValue(ok(automation));
 });
 
@@ -187,7 +187,7 @@ describe("AutomationEditor — turning on", () => {
     expect(await screen.findByText("1 step needs details before you can turn this on.")).toBeInTheDocument();
     expect(screen.getByText("Choose who approves")).toBeInTheDocument();
     expect(screen.getByTestId("step-fields")).toHaveTextContent("fields s1 · 1 problems");
-    expect(actions.turnOnAutomationAction).not.toHaveBeenCalled();
+    expect(holdWithUndo).not.toHaveBeenCalled();
   });
 
   it("asks about the requests already waiting, turns on, and offers Undo", async () => {
@@ -201,11 +201,21 @@ describe("AutomationEditor — turning on", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Turn on" }));
 
     await waitFor(() =>
-      expect(actions.turnOnAutomationAction).toHaveBeenCalledWith({ id: "a1", request: { backfill: "ALL", confirmVolume: false } }),
+      expect(holdWithUndo).toHaveBeenCalledWith(
+        expect.objectContaining({
+          kind: "AUTOMATION_TURN_ON",
+          targetId: "a1",
+          payload: { backfill: "ALL", confirmVolume: false },
+          message: "Flow turned on",
+        }),
+      ),
     );
-    expect(showUndoToast).toHaveBeenCalledWith(expect.objectContaining({ message: "Flow turned on" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(screen.getByRole("button", { name: "Turn off" })).toBeInTheDocument();
+
+    // Undone, it was never on.
+    act(() => jest.mocked(holdWithUndo).mock.calls[0][0].onUndone?.());
+    expect(screen.getByRole("button", { name: "Turn on" })).toBeInTheDocument();
   });
 
   it("opens the plain turn-on dialog when nothing is waiting", async () => {
@@ -259,6 +269,44 @@ describe("AutomationEditor — the step menu and leaving", () => {
     fireEvent.keyDown(field, { key: "Enter" });
     await waitFor(() => expect(actions.saveAutomationDraftAction).toHaveBeenCalled(), { timeout: 3000 });
     expect(jest.mocked(actions.saveAutomationDraftAction).mock.calls[0][0].request.name).toBe("Long leave approval");
+  });
+});
+
+describe("AutomationEditor — two people in one automation", () => {
+  const rename = (to: string) => {
+    fireEvent.click(screen.getByRole("button", { name: /^Rename / }));
+    const field = screen.getByRole("textbox", { name: "Name" });
+    fireEvent.change(field, { target: { value: to } });
+    fireEvent.keyDown(field, { key: "Enter" });
+  };
+
+  it("sends the version of its own last save, so it never refuses itself", async () => {
+    jest.mocked(actions.saveAutomationDraftAction)
+      .mockResolvedValueOnce(ok({ ...automation, editVersion: "e2" }))
+      .mockResolvedValueOnce(ok({ ...automation, editVersion: "e3" }));
+    renderEditor();
+    rename("First");
+    await waitFor(() => expect(actions.saveAutomationDraftAction).toHaveBeenCalledTimes(1), { timeout: 3000 });
+    rename("Second");
+    await waitFor(() => expect(actions.saveAutomationDraftAction).toHaveBeenCalledTimes(2), { timeout: 3000 });
+    const versions = jest.mocked(actions.saveAutomationDraftAction).mock.calls.map(([input]) => input.request.editVersion);
+    expect(versions).toEqual(["e1", "e2"]);
+  });
+
+  it("stops saving over somebody else's change, keeps what is on screen, and offers Reload", async () => {
+    jest.mocked(actions.saveAutomationDraftAction).mockResolvedValue({
+      status: ActionStatus.ERROR,
+      code: "E00409",
+      errorMessage: "Somebody else changed this.",
+    });
+    renderEditor();
+    rename("Mine");
+    expect(await screen.findByText(/^Somebody else changed this automation/, undefined, { timeout: 3000 })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reload" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Rename Mine" })).toBeInTheDocument();
+    rename("Mine again");
+    await new Promise((done) => setTimeout(done, 1000));
+    expect(actions.saveAutomationDraftAction).toHaveBeenCalledTimes(1);
   });
 });
 

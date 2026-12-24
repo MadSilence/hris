@@ -20,14 +20,12 @@ import { PeoplePicker } from "@/components/modules/automations/settings";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { useDocumentsContent } from "@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/document/useDocumentsContent";
 import type { RecipientSpec } from "@/models/automations";
-import { ActionStatus } from "@/components/models/ActionStatus";
-import { showSuccess } from "@/lib/errors/errorToast";
-import { showUndoToast } from "@/lib/feedback/undoToast";
+import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { useShortDates } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import type { DocumentDTO } from "@/api/modules/documents/dto";
 import type { DocumentRequestPayload } from "@/api/modules/signing/dto";
-import { requestDocumentsAction, withdrawRequestsAction } from "../actions";
+import { useInvalidateSigning } from "../hooks/useSigning";
 import { ExpiryCell } from "./ExpiryPieces";
 import { FileTypeTile } from "./DocumentPieces";
 
@@ -111,6 +109,7 @@ export function RequestDocumentsWindow({
   })();
   const note = noteEdited ? noteText : suggested;
 
+  const invalidateSigning = useInvalidateSigning();
   const submit = async () => {
     const base = { note: note.trim() || null, dueDate: due || null };
     const payloads: DocumentRequestPayload[] = [];
@@ -134,22 +133,18 @@ export function RequestDocumentsWindow({
     if (payloads.length === 0) return;
     setBusy(true);
     setFormError(null);
-    const r = await requestDocumentsAction(payloads);
-    setBusy(false);
-    if (r.status !== ActionStatus.SUCCESS || !r.data) {
-      setFormError(r.errorMessage ?? null);
-      return;
-    }
-    const taskIds = r.data.taskIds;
-    showUndoToast({
+    // Held, so an Undo comes before anybody is asked. Several documents for one person are one answer.
+    const held = await holdWithUndo({
+      kind: "DOCUMENT_REQUEST",
+      targetId: ids[0],
+      payload: { requests: payloads },
       message: several ? t("requests.sentToMany", { count: ids.length }) : t("requests.sentTo", { name: firstName }),
-      onUndo: async () => {
-        const back = await withdrawRequestsAction(taskIds);
-        onSentAction();
-        if (back.status !== ActionStatus.SUCCESS) throw new Error(back.errorMessage ?? undefined);
-        showSuccess(t("requests.withdrawnToast"));
-      },
+      invalidate: invalidateSigning,
+      quietRefusal: true,
+      onRefused: (refused) => setFormError(refused.errorMessage ?? null),
     });
+    setBusy(false);
+    if (!held) return;
     onSentAction();
   };
 

@@ -1,17 +1,12 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { showUndoToast } from "@/lib/feedback/undoToast";
+import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 
 import type { DocumentDTO } from "@/api/modules/documents/dto";
-import { ActionStatus } from "@/components/models/ActionStatus";
 import { partialMock } from "@/test/types";
-import { requestDocumentsAction } from "../actions";
 import { RequestDocumentsDialog } from "./RequestDocumentsDialog";
 
-jest.mock("@/lib/feedback/undoToast", () => ({ showUndoToast: jest.fn() }));
-jest.mock("../actions", () => ({
-  requestDocumentsAction: jest.fn(),
-  withdrawRequestsAction: jest.fn(),
-}));
+jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: jest.fn() }));
+jest.mock("../hooks/useSigning", () => ({ useInvalidateSigning: () => jest.fn() }));
 jest.mock("@/components/audience/hooks/useSegmentResolve", () => jest.requireActual("@/test/automationSettingsMocks").segmentResolve);
 const NAMES: Record<string, { firstName: string; lastName: string }> = {
   "u-reza": { firstName: "Reza", lastName: "Karimi" },
@@ -21,7 +16,9 @@ jest.mock("@/components/hooks/useUser/useUser", () => ({
   useUser: (id: string) => ({ data: id ? { id, ...NAMES[id] } : undefined }),
 }));
 
-const requestMock = requestDocumentsAction as jest.MockedFunction<typeof requestDocumentsAction>;
+const hold = jest.mocked(holdWithUndo);
+/** What was asked for: the requests inside the one held answer. */
+const asked = () => hold.mock.calls[0][0].payload?.requests as Record<string, unknown>[];
 
 const passport = partialMock<DocumentDTO>({
   id: "d-passport",
@@ -56,11 +53,7 @@ const chip = () => {
 
 describe("RequestDocumentsDialog — who uploads it", () => {
   beforeEach(() => {
-    requestMock.mockReset();
-    requestMock.mockResolvedValue({ status: ActionStatus.SUCCESS, data: { taskIds: ["t1"] } } as Awaited<
-      ReturnType<typeof requestDocumentsAction>
-    >);
-    (showUndoToast as unknown as jest.Mock).mockReset();
+    hold.mockReset().mockResolvedValue(true);
   });
 
   it("starts with the person as a chip and sends no separate uploader", async () => {
@@ -68,9 +61,9 @@ describe("RequestDocumentsDialog — who uploads it", () => {
     expect(chip().text).toContain("Reza Karimi");
 
     fireEvent.click(screen.getByRole("button", { name: "Send request" }));
-    await waitFor(() => expect(requestMock).toHaveBeenCalled());
-    expect(requestMock.mock.calls[0][0][0]).toMatchObject({ userIds: ["u-reza"], uploaderId: null });
-    expect(showUndoToast).toHaveBeenCalledWith(expect.objectContaining({ message: "Request sent to Reza" }));
+    await waitFor(() => expect(hold).toHaveBeenCalled());
+    expect(asked()[0]).toMatchObject({ userIds: ["u-reza"], uploaderId: null });
+    expect(hold).toHaveBeenCalledWith(expect.objectContaining({ message: "Request sent to Reza" }));
   });
 
   it("opens with The person first, named, then People; typing in the field is the search", () => {
@@ -95,9 +88,9 @@ describe("RequestDocumentsDialog — who uploads it", () => {
     expect(chip().text).not.toContain("Reza");
 
     fireEvent.click(screen.getByRole("button", { name: "Send request" }));
-    await waitFor(() => expect(requestMock).toHaveBeenCalled());
-    expect(requestMock.mock.calls[0][0][0]).toMatchObject({ uploaderId: "u-marta" });
-    expect(showUndoToast).toHaveBeenCalledWith(expect.objectContaining({ message: "Request sent to Marta" }));
+    await waitFor(() => expect(hold).toHaveBeenCalled());
+    expect(asked()[0]).toMatchObject({ uploaderId: "u-marta" });
+    expect(hold).toHaveBeenCalledWith(expect.objectContaining({ message: "Request sent to Marta" }));
   });
 
   it("removing the chip clears the field, and sending then asks who uploads it", async () => {
@@ -107,7 +100,7 @@ describe("RequestDocumentsDialog — who uploads it", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Send request" }));
     expect(await screen.findByText("Pick who should upload it.")).toBeInTheDocument();
-    expect(requestMock).not.toHaveBeenCalled();
+    expect(hold).not.toHaveBeenCalled();
 
     // "The person" puts them back.
     fireEvent.focus(whoField());

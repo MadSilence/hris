@@ -8,16 +8,18 @@ import { useInvalidateHub } from "./useHubQueries";
 /** A refusal carried out of an action: the catalogue's words, with the backend's code to branch on. */
 export class HubActionError extends Error {
   public readonly code?: string;
-  public constructor(message: string, code?: string) {
+  public readonly requestId?: string;
+  public constructor(message: string, code?: string, requestId?: string) {
     super(message);
     this.name = "HubActionError";
     this.code = code;
+    this.requestId = requestId;
   }
 }
 
 /** An ERROR envelope becomes a rejected promise — what react-query needs. The text is already the dictionary's. */
 export const unwrapHub = <T,>(result: ActionResult<T>): T => {
-  if (result.status === ActionStatus.ERROR) throw new HubActionError(result.errorMessage ?? "", result.code);
+  if (result.status === ActionStatus.ERROR) throw new HubActionError(result.errorMessage ?? "", result.code, result.requestId);
   return result.data as T;
 };
 

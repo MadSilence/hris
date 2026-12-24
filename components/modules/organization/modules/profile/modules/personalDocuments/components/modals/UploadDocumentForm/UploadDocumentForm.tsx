@@ -75,6 +75,10 @@ export interface UploadDocumentFormProps {
   onDirtyChangeAction?: (isDirty: boolean) => void;
 }
 
+/** The backend's `DocumentUploadValidator` limit: said when the file is picked, not after it has travelled. */
+const MAX_FILE_MB = 20;
+const isTooBig = (file: File) => file.size > MAX_FILE_MB * 1024 * 1024;
+
 const ROOT_FOLDER_ID = "root";
 const NO_CATEGORY_ID = "none";
 
@@ -151,7 +155,7 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
           ? t("documents.upload.folderExists", { name: newFolderName })
           : null;
     setFolderError(folderProblem);
-    if (files.length === 0 || folderProblem) return;
+    if (files.length === 0 || folderProblem || files.some(isTooBig)) return;
     if (needsDate && !expiresOn) {
       const category = categories.find((c) => c.id === categoryId);
       setDateError(t("documents.upload.needsDate", { category: (category?.name ?? "").toLowerCase() }));
@@ -241,7 +245,9 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
           {files.length > 0 && (
             <ul className="max-h-[304px] overflow-y-auto rounded-card border border-divider">
               {files.map((file, index) => {
-                const status = statuses[uploadFileKey(file)];
+                const status: UploadFileStatus | undefined = isTooBig(file)
+                  ? { state: "failed", message: t("documents.upload.tooBig", { maxMb: MAX_FILE_MB }) }
+                  : statuses[uploadFileKey(file)];
                 return (
                 <li
                   key={`${file.name}-${file.size}-${file.lastModified}`}

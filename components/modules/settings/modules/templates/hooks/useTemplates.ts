@@ -37,7 +37,7 @@ export const useTemplatePreview = (key: string, choices: TemplateChoicesRequest,
   const { internalApiClient } = useAppDataContext();
   return useQuery<TemplatePreviewDTO>({
     queryKey: templatesQueryKeys.preview(key, choices),
-    queryFn: () => internalApiClient.post<TemplatePreviewDTO>(
+    queryFn: () => internalApiClient.query<TemplatePreviewDTO>(
       `/templates/${encodeURIComponent(key)}/preview`,
       { ...choices },
     ),

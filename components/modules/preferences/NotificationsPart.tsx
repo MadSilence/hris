@@ -64,7 +64,7 @@ export const NotificationsPart: React.FC<{ settings: UserSettingsDTO }> = ({ set
     const result = await setNotificationPreferenceAction(pref.category, enabled, channel);
     if (result.status === ActionStatus.ERROR) {
       if (before) queryClient.setQueryData<NotificationPreference[]>(key, before);
-      failed("notifications", () => void toggle(pref, channel, enabled));
+      failed("notifications", () => void toggle(pref, channel, enabled), result);
       return;
     }
     // The app switched off takes the email with it, on the server too.

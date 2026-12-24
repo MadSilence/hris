@@ -1,5 +1,5 @@
 /** How long a leaver's files are kept, and how many people are past it now. */
-export type RetentionSettings = { years: number; dueCount: number };
+export type RetentionSettings = { years: number; dueCount: number; version: string };
 
 /** A leaver whose files are due for erasure. */
 export type DuePerson = {

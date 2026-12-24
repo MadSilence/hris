@@ -12,6 +12,8 @@ import { updateUserSettingsAction } from "@/components/modules/firstRun/actions"
 import { USER_SETTINGS_QK } from "@/components/modules/firstRun/hooks";
 import type { UpdateUserSettingsRequest, UserSettingsDTO } from "@/api/modules/firstRun/dto";
 import { cn } from "@/lib/cn";
+import { isFallbackErrorMessage } from "@/lib/errors/errorMessages";
+import type { ActionResult } from "@/lib/errors/withActionError";
 
 /** What a failed save names: "Couldn’t save the {thing}". */
 export type SavedThing =
@@ -47,8 +49,10 @@ export const useSavedMark = () => React.useContext(SavedContext);
 export const useSaveFailed = () => {
   const t = useTranslations("preferences");
   return React.useCallback(
-    (thing: SavedThing, retry: () => void) => {
-      toast.error(t("saveFailed", { thing }), { action: { label: t("retry"), onClick: retry } });
+    (thing: SavedThing, retry: () => void, refusal?: Pick<ActionResult, "errorMessage">) => {
+      const reason = refusal?.errorMessage;
+      const description = isFallbackErrorMessage(reason) ? undefined : reason;
+      toast.error(t("saveFailed", { thing }), { description, action: { label: t("retry"), onClick: retry } });
     },
     [t],
   );
@@ -70,7 +74,7 @@ export const useSaveSetting = () => {
       const result = await updateUserSettingsAction(payload);
       if (result.status !== ActionStatus.SUCCESS || !result.data) {
         if (before) queryClient.setQueryData<UserSettingsDTO>(USER_SETTINGS_QK, before);
-        failed(thing, () => void save(payload, shown, thing));
+        failed(thing, () => void save(payload, shown, thing), result);
         return false;
       }
       queryClient.setQueryData<UserSettingsDTO>(USER_SETTINGS_QK, result.data);

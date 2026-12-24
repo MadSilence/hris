@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { toast } from "sonner";
+import { reasonOf } from "@/lib/errors/errorMessages";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useAccess } from "@/components/auth/useAccess";
@@ -78,7 +79,7 @@ export const useHomeReports = () => {
   const isOnHome = (reportId: string) => stored.some((p) => p.id === reportWidgetId(reportId) && !p.hidden);
 
   const write = (next: HomeWidgetPlacement[], onDone: () => void) =>
-    save.mutate({ homeLayout: next }, { onSuccess: onDone, onError: () => toast.error(t("toasts.failed")) });
+    save.mutate({ homeLayout: next }, { onSuccess: onDone, onError: (error) => toast.error(t("toasts.failed"), { description: reasonOf(error) }) });
 
   const placedNow = () => {
     const available = homeWidgetsFor(access, stored, { attendanceTracked: settings.data?.attendanceTracked });

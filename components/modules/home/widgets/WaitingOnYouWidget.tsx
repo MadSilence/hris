@@ -149,7 +149,9 @@ const useAnswers = () => {
     ]);
 
   return {
-    approve: (card: DeckCard, short: boolean, onUndone: () => void): Promise<boolean> => {
+    approve: (card: DeckCard, short: boolean, release: () => void): Promise<boolean> => {
+      // Undone, or its moment passed: the deck is the server's again, so an answer refused at its moment is back.
+      const back = { onUndone: release, onSettled: release };
       switch (card.kind) {
         case "TIME_OFF":
           return holdWithUndo({
@@ -157,7 +159,7 @@ const useAnswers = () => {
             targetId: card.request.id,
             payload: { version: card.request.version, acceptShortBalance: short },
             message: t("waitingOnYou.toasts.approved"),
-            onUndone,
+            ...back,
             invalidate: invalidateLeave,
           });
         case "CANCELLATION":
@@ -165,7 +167,7 @@ const useAnswers = () => {
             kind: "TIME_OFF_CANCELLATION_CONFIRM",
             targetId: card.request.id,
             message: t("waitingOnYou.toasts.cancellationApproved"),
-            onUndone,
+            ...back,
             invalidate: invalidateLeave,
           });
         case "AUTOMATION":
@@ -173,7 +175,7 @@ const useAnswers = () => {
             kind: "AUTOMATION_APPROVAL_APPROVE",
             targetId: card.task.id,
             message: t("waitingOnYou.toasts.automationApproved"),
-            onUndone,
+            ...back,
             invalidate: invalidateApproval,
           });
         default:

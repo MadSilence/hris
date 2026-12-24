@@ -4,7 +4,7 @@ import {
   DeletePersonalDocumentActionInput
 } from "@/components/modules/organization/modules/profile/modules/personalDocuments/actions/document/deletePersonalDocumentAction";
 import { DOCUMENTS_TRASH_QK } from "@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/document/documentTrashQueryKey";
-import { ActionStatus } from "@/components/models/ActionStatus";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 import {
   useInvalidateDocumentsContentQuery
 } from "@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/document/useDocumentsContent";
@@ -17,9 +17,7 @@ export const useDeletePersonalDocument = () => {
     mutationFn: async (payload: DeletePersonalDocumentActionInput) => {
       const result = await deletePersonalDocumentAction(payload);
 
-      if (result.status === ActionStatus.ERROR) {
-        throw new Error(result.errorMessage || "Failed to delete document");
-      }
+      unwrapAction(result);
 
       return result;
     },

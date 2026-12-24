@@ -19,7 +19,7 @@ export const useSegmentResolve = (segment: Segment, enabled = true, q?: string, 
     enabled,
     initialPageParam: null as string | null,
     queryFn: ({ pageParam }) =>
-      internalApiClient.post<SegmentResolveResponse>("/segments/resolve", {
+      internalApiClient.query<SegmentResolveResponse>("/segments/resolve", {
         segment,
         cursor: pageParam ?? null,
         limit: PAGE_SIZE,

@@ -24,7 +24,7 @@ export const usePeopleSearchCount = (
 
   return useQuery<{ count: number }>({
     queryKey: [PEOPLE_SEARCH_QK, "count", body],
-    queryFn: () => internalApiClient.post<{ count: number }>("/users/search/count", body),
+    queryFn: () => internalApiClient.query<{ count: number }>("/users/search/count", body),
     enabled,
   });
 };

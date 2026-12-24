@@ -348,7 +348,6 @@
     "noteMany": "Please upload the new ones.",
     "hintThey": "{name} gets a task and a notification. The task closes by itself when they upload the file.",
     "sentTo": "Request sent to {name}",
-    "withdrawnToast": "Request withdrawn",
     "uploadedToast": "{name} uploaded"
   },
   "expiry": {

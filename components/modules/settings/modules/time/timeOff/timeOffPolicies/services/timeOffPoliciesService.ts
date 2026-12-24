@@ -20,7 +20,7 @@ export class TimeOffPoliciesService {
 
   /** What saving this body would touch. Writes nothing. */
   public async changeImpact(id: string, body: SaveTimeOffPolicyRequest): Promise<TimeOffPolicyChangeImpactDTO> {
-    return internalApiClient.post<TimeOffPolicyChangeImpactDTO>(
+    return internalApiClient.query<TimeOffPolicyChangeImpactDTO>(
       `/time-off/policies/${id}/change-impact`,
       body as unknown as Record<string, unknown>
     );

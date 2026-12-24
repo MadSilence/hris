@@ -199,6 +199,8 @@
     "emailToo": "{name} gets it by email too."
   },
   "banners": {
+    "editedElsewhere": "Somebody else changed this automation. What you see is not saved. Reload to get their version.",
+    "reload": "Reload",
     "live": "This flow is on. Your changes go live for runs that start after you save them.",
     "paused": "This flow is paused. Your changes go live for runs that start after it is turned on again.",
     "version": "You’re looking at v{number} from {date}.",

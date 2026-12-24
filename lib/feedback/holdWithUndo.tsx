@@ -2,6 +2,7 @@
 
 import { toast } from "sonner";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { withStepUpAction } from "@/components/modules/mfa/stepUp/stepUp";
 import { showActionError, showError } from "@/lib/errors/errorToast";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import type { HeldActionKind } from "@/models/heldActions";
@@ -9,8 +10,9 @@ import {
   applyHeldActionAction,
   cancelHeldActionAction,
   holdActionAction,
+  waitHeldActionAction,
 } from "@/components/modules/heldActions/actions";
-import { UndoCard } from "./undoToast";
+import { UndoCard, UNDO_WINDOW_MS } from "./undoToast";
 
 /**
  * The backend's code for an Undo that came too late — `DELETE /held-actions/{id}` answering 409 because the action is
@@ -67,6 +69,7 @@ export const holdWithUndo = async ({
   quietRefusal = false,
   onRefused,
   onUndone,
+  onSettled,
   action,
 }: {
   kind: HeldActionKind;
@@ -84,10 +87,18 @@ export const holdWithUndo = async ({
   onRefused?: (result: ActionResult<unknown>) => void;
   /** Undo was pressed: a caller that hid the answered item brings it back. */
   onUndone?: () => void;
+  /**
+   * The moment has passed and the lists were read again, whether the server applied it or refused it: a caller that drew
+   * the answer ahead of the server lets go of it here, so a refused one is back on the screen.
+   */
+  onSettled?: () => void;
   /** A second action on the toast, before Undo: pressing it applies the answer now, then runs. */
   action?: { label: string; onClick: () => void };
 }): Promise<boolean> => {
-  const held = await call(() => holdActionAction(payload === undefined ? { kind, targetId } : { kind, targetId, payload }));
+  // An answer that gives an administrator's right asks who it is, as the direct call would.
+  const held = await call(() =>
+    withStepUpAction(() => holdActionAction(payload === undefined ? { kind, targetId } : { kind, targetId, payload })),
+  );
   if (held === null) return false;
   if (held.status !== ActionStatus.SUCCESS || !held.data) {
     if (!quietRefusal) showActionError(held);
@@ -104,10 +115,26 @@ export const holdWithUndo = async ({
     return true;
   };
 
+  const readAgain = () =>
+    setTimeout(() => void refresh(invalidate).then(() => onSettled?.()), APPLIED_SETTLE_MS);
+
+  /** While the keyboard is on the card the server waits; once it leaves, the reader has the ordinary moment again. */
+  const onKeyboardFocus = (on: boolean) => {
+    if (settled) return;
+    clearTimeout(timer);
+    if (on) {
+      void call(() => waitHeldActionAction(id));
+      return;
+    }
+    // Closing the card applies it now, as the reader's own × does.
+    timer = setTimeout(() => toast.dismiss(toastId), UNDO_WINDOW_MS);
+  };
+
   const toastId = toast.custom(
     (ownId) => (
       <UndoCard
         message={message}
+        onKeyboardFocus={onKeyboardFocus}
         action={
           action && {
             label: action.label,
@@ -123,6 +150,7 @@ export const holdWithUndo = async ({
                 if (result !== null && refusedOtherThanTooLate(result)) showActionError(result);
                 else action.onClick();
                 await refresh(invalidate);
+                onSettled?.();
               })();
             },
           }
@@ -148,7 +176,7 @@ export const holdWithUndo = async ({
         void (async () => {
           const result = await call(() => applyHeldActionAction(id));
           if (result !== null && refusedOtherThanTooLate(result)) showActionError(result);
-          setTimeout(() => void refresh(invalidate), APPLIED_SETTLE_MS);
+          readAgain();
         })();
       },
     },
@@ -156,12 +184,13 @@ export const holdWithUndo = async ({
 
   // The server's moment: the toast goes, and the server applies it on its own.
   // Read by `settle` only from the toast's handlers, which cannot run before this line.
-  const timer = setTimeout(() => {
+  let timer = setTimeout(() => {
     if (!settle()) return;
     toast.dismiss(toastId);
-    setTimeout(() => void refresh(invalidate), APPLIED_SETTLE_MS);
+    readAgain();
   }, windowMs);
 
-  await refresh(invalidate);
+  // Not waited for: a caller draws the answer once this resolves, and an Undo pressed before that would be drawn over.
+  void refresh(invalidate);
   return true;
 };

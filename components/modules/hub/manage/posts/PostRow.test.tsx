@@ -1,10 +1,21 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ManagePostRow } from "@/models/hub";
+import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
+import { showUndoToast } from "@/lib/feedback/undoToast";
+import { ActionStatus } from "@/components/models/ActionStatus";
+import { pinHubPostAction, unpinHubPostAction } from "../../actions";
 import { ManagePostRowView } from "./PostRow";
 
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }) }));
-jest.mock("../../actions", () => ({ deleteHubPostAction: jest.fn(), duplicateHubPostAction: jest.fn() }));
+jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: jest.fn() }));
+jest.mock("@/lib/feedback/undoToast", () => ({ showUndoToast: jest.fn() }));
+jest.mock("../../actions", () => ({
+  deleteHubPostAction: jest.fn(),
+  duplicateHubPostAction: jest.fn(),
+  pinHubPostAction: jest.fn(),
+  unpinHubPostAction: jest.fn(),
+}));
 jest.mock("../../hooks", () => ({
   unwrapHub: jest.requireActual("../../hooks/useHubMutation").unwrapHub,
   useInvalidateHub: () => jest.fn(),
@@ -40,5 +51,31 @@ describe("a post row's confirmation", () => {
     await user.click(await screen.findByRole("menuitem", { name: /Delete/ }));
     await user.click(await screen.findByRole("button", { name: "Cancel" }));
     expect(onEdit).not.toHaveBeenCalled();
+  });
+});
+
+describe("a post row's acts with Undo", () => {
+  const press = async (name: string) => {
+    const user = userEvent.setup();
+    render(
+      <ul>
+        <ManagePostRowView post={post} onEdit={jest.fn()} />
+      </ul>,
+    );
+    await user.click(screen.getByRole("button", { name: /^Actions for Summer party/ }));
+    await user.click(await screen.findByRole("menuitem", { name }));
+  };
+
+  it("Unpublish is held on the server: publishing again would tell its readers twice", async () => {
+    await press("Unpublish");
+    expect(holdWithUndo).toHaveBeenCalledWith(expect.objectContaining({ kind: "HUB_POST_UNPUBLISH", targetId: "p1" }));
+  });
+
+  it("Undo of Pin gives the pin back to the post that had it", async () => {
+    jest.mocked(pinHubPostAction).mockResolvedValue({ status: ActionStatus.SUCCESS, data: { replacedPostId: "p0" } });
+    await press("Pin to the top");
+    await jest.mocked(showUndoToast).mock.lastCall?.[0].onUndo();
+    expect(jest.mocked(pinHubPostAction).mock.calls).toEqual([["p1"], ["p0"]]);
+    expect(unpinHubPostAction).not.toHaveBeenCalled();
   });
 });

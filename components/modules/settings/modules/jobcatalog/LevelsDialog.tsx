@@ -35,7 +35,7 @@ const rowsOf = (levels: JobLevel[]): Row[] =>
 const written = (rows: Row[]) => JSON.stringify(rows.map((row) => [row.id, row.name.trim()]));
 
 /** The company's one ladder: names, order, additions and removals, saved together. Mounted while open. */
-export const LevelsDialog: React.FC<{ levels: JobLevel[]; onClose: () => void }> = ({ levels, onClose }) => {
+export const LevelsDialog: React.FC<{ levels: JobLevel[]; version?: string; onClose: () => void }> = ({ levels, version, onClose }) => {
   const t = useTranslations("structure.jobCatalog.levels");
   const tList = useTranslations("structure.jobCatalog.list");
   const tCommon = useTranslations("common");
@@ -47,6 +47,7 @@ export const LevelsDialog: React.FC<{ levels: JobLevel[]; onClose: () => void }>
   const blank = (): Row => ({ key: `new-${added.current++}`, name: "", people: 0 });
   // As they were when the window opened: a refetch must not move the rows being edited.
   const [opened] = React.useState(() => rowsOf(levels));
+  const [openedVersion] = React.useState(version);
   const [rows, setRows] = React.useState<Row[]>(() => (opened.length > 0 ? opened : [{ key: "first", name: "", people: 0 }]));
   const [removing, setRemoving] = React.useState<Row | null>(null);
   const [leaving, setLeaving] = React.useState(false);
@@ -85,6 +86,7 @@ export const LevelsDialog: React.FC<{ levels: JobLevel[]; onClose: () => void }>
       {
         levels: kept.map(({ id, name }) => ({ id, name: name.trim() })),
         removed: opened.flatMap((row) => (row.id && !kept.some((one) => one.id === row.id) ? [row.id] : [])),
+        version: openedVersion,
       },
       { onSuccess: () => { showSuccess(t("saved")); onClose(); } },
     );

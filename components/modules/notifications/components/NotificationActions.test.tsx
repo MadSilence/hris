@@ -1,16 +1,16 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { Notification, NotificationSourceProjection } from "@/models/notifications";
+import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { NotificationActions } from "./NotificationActions";
 
-const approveMutateAsync = jest.fn();
+const hold = jest.mocked(holdWithUndo);
 const decideMutateAsync = jest.fn();
 const invalidateNotifications = jest.fn();
 const markRead = jest.fn();
 const showError = jest.fn();
 
-/** Which of the two mutations reports itself in flight. */
-const pending = { approve: false, decide: false };
+const pending = { decide: false };
 
 /** The shared Decline window, as a stand-in: what it was opened for, and a way to finish it. */
 type DeclineProps = {
@@ -20,15 +20,8 @@ type DeclineProps = {
 };
 const declineOpenedFor = jest.fn();
 
-jest.mock(
-  "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useApproveTimeOffRequest",
-  () => ({
-    useApproveTimeOffRequest: () => ({
-      mutateAsync: (...args: unknown[]) => approveMutateAsync(...args),
-      isPending: pending.approve,
-    }),
-  }),
-);
+jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: jest.fn() }));
+jest.mock("@/components/modules/timeOff/lib/useInvalidateLeaveAnswer", () => ({ useInvalidateLeaveAnswer: () => jest.fn() }));
 jest.mock("@/components/modules/timeOff/DeclineLeaveDialog", () => ({
   DeclineLeaveDialog: ({ target, onClose, onDeclined }: DeclineProps) => {
     if (!target) return null;
@@ -100,7 +93,7 @@ const cancellation = (over: Partial<Notification> = {}) =>
   notification({ type: "TIMEOFF_CANCELLATION_REQUESTED", ...over });
 
 beforeEach(() => {
-  pending.approve = false;
+  hold.mockReset().mockResolvedValue(true);
   pending.decide = false;
   declineOpenedFor.mockReset();
 });
@@ -162,36 +155,42 @@ describe("NotificationActions — a closed question shows its outcome", () => {
 });
 
 describe("NotificationActions — approving and declining a request", () => {
-  it("approves, refreshes the inbox and marks the line read", async () => {
-    approveMutateAsync.mockResolvedValue(undefined);
+  it("approves, held for Undo as on Home, says so and marks the line read", async () => {
     render(<NotificationActions notification={notification()} />);
 
     await userEvent.click(screen.getByRole("button", { name: "Approve" }));
 
-    expect(approveMutateAsync).toHaveBeenCalledWith({ requestId: "req-1", acceptShortBalance: false });
+    expect(hold).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: "TIME_OFF_APPROVE", targetId: "req-1", payload: { acceptShortBalance: false } }),
+    );
     await waitFor(() => expect(markRead).toHaveBeenCalledWith("n-1"));
-    expect(invalidateNotifications).toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Approve" })).not.toBeInTheDocument();
+    expect(screen.getByText("Approved")).toBeInTheDocument();
+  });
+
+  it("offers the buttons again when it is undone, or the server refused it at its moment", async () => {
+    render(<NotificationActions notification={notification()} />);
+    await userEvent.click(screen.getByRole("button", { name: "Approve" }));
+    act(() => hold.mock.calls[0][0].onSettled?.());
+    expect(screen.getByRole("button", { name: "Approve" })).toBeInTheDocument();
   });
 
   it("does not mark an already read line read again", async () => {
-    approveMutateAsync.mockResolvedValue(undefined);
     render(<NotificationActions notification={notification({ read: true })} />);
 
     await userEvent.click(screen.getByRole("button", { name: "Approve" }));
 
-    await waitFor(() => expect(invalidateNotifications).toHaveBeenCalled());
+    expect(await screen.findByText("Approved")).toBeInTheDocument();
     expect(markRead).not.toHaveBeenCalled();
   });
 
-  it("on a refusal shows the error and re-reads the inbox without marking it read", async () => {
-    const refusal = new Error("already decided");
-    approveMutateAsync.mockRejectedValue(refusal);
+  it("on a refusal re-reads the inbox without marking it read", async () => {
+    hold.mockResolvedValue(false);
     render(<NotificationActions notification={notification()} />);
 
     await userEvent.click(screen.getByRole("button", { name: "Approve" }));
 
-    await waitFor(() => expect(showError).toHaveBeenCalledWith(refusal));
-    expect(invalidateNotifications).toHaveBeenCalled();
+    await waitFor(() => expect(invalidateNotifications).toHaveBeenCalled());
     expect(markRead).not.toHaveBeenCalled();
   });
 
@@ -233,9 +232,10 @@ describe("NotificationActions — approving and declining a request", () => {
     expect(screen.getByRole("button", { name: "Approve" })).toBeInTheDocument();
   });
 
-  it("disables the buttons while an answer is in flight", () => {
-    pending.approve = true;
+  it("disables the buttons while an answer is in flight", async () => {
+    hold.mockReturnValue(new Promise(() => undefined));
     render(<NotificationActions notification={notification()} />);
+    await userEvent.click(screen.getByRole("button", { name: "Approve" }));
 
     expect(screen.getByRole("button", { name: "Approve" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Decline" })).toBeDisabled();
@@ -244,12 +244,11 @@ describe("NotificationActions — approving and declining a request", () => {
 
 describe("NotificationActions — answering a cancellation", () => {
   it("approves the cancellation for the requester", async () => {
-    decideMutateAsync.mockResolvedValue(undefined);
     render(<NotificationActions notification={cancellation()} />);
 
     await userEvent.click(screen.getByRole("button", { name: "Approve cancellation" }));
 
-    expect(decideMutateAsync).toHaveBeenCalledWith({ requestId: "req-1", userId: "user-7", decision: "CONFIRM" });
+    expect(hold).toHaveBeenCalledWith(expect.objectContaining({ kind: "TIME_OFF_CANCELLATION_CONFIRM", targetId: "req-1" }));
     await waitFor(() => expect(markRead).toHaveBeenCalledWith("n-1"));
   });
 
@@ -273,12 +272,11 @@ describe("NotificationActions — answering a cancellation", () => {
 
 describe("NotificationActions — a short balance", () => {
   it("keeps the quick Approve, says anyway, and marks that the balance goes below zero", async () => {
-    approveMutateAsync.mockResolvedValue(undefined);
     render(<NotificationActions notification={notification({ source: source({ details: { shortBalance: true } }) })} />);
 
     expect(screen.getByText("Approving it takes the balance below zero")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Approve anyway" }));
-    expect(approveMutateAsync).toHaveBeenCalledWith({ requestId: "req-1", acceptShortBalance: true });
+    expect(hold).toHaveBeenCalledWith(expect.objectContaining({ payload: { acceptShortBalance: true } }));
   });
 
   it("says plain Approve, with no mark, when the balance covers it", () => {

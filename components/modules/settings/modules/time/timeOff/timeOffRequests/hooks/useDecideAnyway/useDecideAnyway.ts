@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { ActionStatus } from "@/components/models/ActionStatus";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 import { useInvalidateTimeOffRequestsQuery } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffRequestsByUser";
 import { useInvalidateEmployeeTimeOffBalancesQuery } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
 import {
@@ -15,9 +15,7 @@ export const useDecideAnyway = () => {
   return useMutation({
     mutationFn: async (payload: DecideAnywayActionInput) => {
       const result = await decideAnywayTimeOffRequestAction(payload);
-      if (result.status === ActionStatus.ERROR) {
-        throw new Error(result.errorMessage || "Failed to decide the request");
-      }
+      unwrapAction(result);
       return result;
     },
     onSuccess: () => {

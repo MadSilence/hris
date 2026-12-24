@@ -3,6 +3,7 @@ import type { useTranslations } from "next-intl";
 import { formatShortDate, formatShortRange, formatTimeOfDay } from "@/lib/date";
 import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
 import { Alert02Icon, Briefcase01Icon, Clock01Icon, CalendarLock01Icon, CancelCircleIcon, CheckListIcon, CheckmarkCircle02Icon, FileTextIcon, FlashIcon, Location01Icon, Task01Icon, Notification01Icon, ShieldCheckIcon, SquareLock02Icon, TaskDone01Icon, UserGroupIcon } from "@hugeicons/core-free-icons";
+import { HELD_ACTION_KINDS } from "@/api/modules/heldActions/dto";
 import type { Notification } from "@/models/notifications";
 import { requestOnHome } from "@/components/modules/timeOff/lib/requestLink";
 import { hasMessageForCode, messageForCode } from "@/lib/errors/errorMessages";
@@ -135,26 +136,7 @@ const pauseReason = (reason: unknown): string =>
 const dueOn = (value: unknown, language?: string) => ({ hasDue: has(value), due: sentenceDate(value, language) });
 
 /** The kinds a held answer can be (`HeldActionKind`); anything else reads as "your answer". */
-const HELD_KINDS = new Set([
-  "TIME_OFF_APPROVE",
-  "TIME_OFF_CANCELLATION_CONFIRM",
-  "AUTOMATION_APPROVAL_APPROVE",
-  "TASK_COMPLETE",
-  "TASK_CANCEL",
-  "HUB_PAGE_UNPUBLISH",
-  "HUB_PAGE_PUBLISH",
-  "HUB_REMIND",
-  "USER_MANAGER_CHANGE",
-  "ATTENDANCE_ENTRY_DELETE",
-  "ATTENDANCE_DAYS_REPLACE",
-  "ATTENDANCE_REMIND",
-  "FORM_SEND",
-  "FORM_REMIND",
-  "TIME_OFF_POLICY_ARCHIVE",
-  "PEOPLE_VIEW_DELETE",
-  "CALENDAR_VIEW_DELETE",
-  "ATTENDANCE_VIEW_DELETE",
-]);
+const HELD_KINDS: ReadonlySet<string> = new Set(HELD_ACTION_KINDS);
 
 /** Where a held answer that failed is mended: the request, the tasks, the page's place in the handbook. */
 const heldTargetHref = (kind: string, targetId: string): string | null => {
@@ -162,7 +144,24 @@ const heldTargetHref = (kind: string, targetId: string): string | null => {
   switch (kind) {
     case "TIME_OFF_APPROVE":
     case "TIME_OFF_CANCELLATION_CONFIRM":
+    case "TIME_OFF_APPROVE_ANYWAY":
       return requestOnHome(targetId);
+    case "HUB_POST_PUBLISH":
+    case "HUB_POST_UNPUBLISH":
+      return "/hub/manage/posts";
+    case "DOCUMENT_REQUEST":
+      return `/organization/people/${targetId}/documents`;
+    case "REPORT_UNSHARE":
+      return `/reports/${targetId}`;
+    case "AUTOMATION_TURN_ON":
+    case "AUTOMATION_TURN_OFF":
+    case "AUTOMATION_ARCHIVE":
+      return `/automations/${targetId}`;
+    case "SIGNING_REMIND":
+      return "/documents";
+    case "HOLIDAY_CALENDAR_REMOVE":
+    case "HOLIDAY_CALENDAR_PICK":
+      return "/settings/time/public-holidays";
     case "AUTOMATION_APPROVAL_APPROVE":
     case "TASK_COMPLETE":
       return "/tasks";

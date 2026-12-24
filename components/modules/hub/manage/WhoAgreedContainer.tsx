@@ -218,7 +218,7 @@ export const WhoAgreedContainer: React.FC<{ id: string }> = ({ id }) => {
             )}
           </div>
 
-          <div className="mt-11 flex h-8 flex-wrap items-center gap-2">
+          <div className="mt-11 flex min-h-8 flex-wrap items-center gap-2">
             <HubSegmented<AgreementTab>
               aria-label={t("agreed.title")}
               value={tab}

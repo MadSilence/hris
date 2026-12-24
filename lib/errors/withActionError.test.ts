@@ -135,13 +135,24 @@ describe("the field-bound message", () => {
     });
   });
 
-  it("leaves bean validation alone — it has no code to look up", async () => {
-    const error = new ValidationError("must not be blank", {
+  it("puts the validation library's English into the reader's words", async () => {
+    const error = new ValidationError("Validation failed", {
       status: 422,
-      fieldErrors: { building: "must not be blank" },
+      code: "V00001",
+      fieldErrors: {
+        building: "must not be blank",
+        name: "size must be between 0 and 120",
+        days: "must be greater than or equal to 1",
+        ends: "Ends before it starts",
+      },
     });
 
-    expect((await toActionError(error)).fieldErrors).toEqual({ building: "must not be blank" });
+    expect((await toActionError(error)).fieldErrors).toEqual({
+      building: "Fill this in.",
+      name: "Use 120 characters or fewer.",
+      days: "Must be 1 or more.",
+      ends: "Ends before it starts",
+    });
   });
 });
 

@@ -5,7 +5,6 @@ import { useTranslations } from "next-intl";
 import { useAppFrame } from "@/components/layout/AppFrame";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { ErrorState } from "@/components/feedback/ErrorState";
-import { NotFoundError } from "@/components/clients/exceptions";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useShortDates } from "@/lib/date";
 import { useInvalidateTasks } from "@/components/modules/tasks/hooks/useTasksQueries";
@@ -62,7 +61,7 @@ export function FormAnswerPage({ recipientId }: { recipientId: string }) {
         {isLoading ? (
           <FormFillSkeleton />
         ) : error || !form ? (
-          <ErrorState error={error} title={error instanceof NotFoundError ? undefined : t("loadError")} onRetry={() => void refetch()} />
+          <ErrorState error={error} title={t("loadError")} onRetry={() => void refetch()} />
         ) : (
           <FormFill key={form.recipientId} form={form} mode="answer" onSaveDraft={saveDraft} onSubmit={submit} onUpload={upload} />
         )}

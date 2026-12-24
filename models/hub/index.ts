@@ -184,7 +184,11 @@ export type PostWrite = {
   /** Stored from the start, never shown in v1: always false. */
   showOnHome: boolean | null;
   notifyPeople: boolean | null;
+  /** The version the editor opened on; a save over somebody else's is refused. */
+  version: number | null;
 };
+
+export type PostSaved = { version: number };
 
 export type ScheduleRequest = { publishAt: string };
 
@@ -218,12 +222,20 @@ export type PostEdit = {
   notifyPeople: boolean;
   /** The title of the post pinned now, for "Unpins “{title}”". */
   pinnedElsewhereTitle: string | null;
+  version: number;
 };
 
 export type Created = { id: string };
 
 // ── managing: the handbook ──────────────────────────────────────────────────────────────────────────
-export type SectionWrite = { name: string; icon: string | null; color: string | null; audience: HubAudience | null };
+/** What is absent stays as it is; `version` is the reading the change was made on. */
+export type SectionWrite = {
+  name?: string | null;
+  icon?: string | null;
+  color?: string | null;
+  audience?: HubAudience | null;
+  version?: string | null;
+};
 
 export type ReorderRequest = { sectionId: string | null; ids: string[] };
 
@@ -280,6 +292,7 @@ export type TreeSection = {
   pages: TreePage[];
   /** The reader made it, or manages the handbook. */
   canChange: boolean;
+  version: string;
 };
 
 export type PageTree = { sectionCount: number; pageCount: number; sections: TreeSection[] };
@@ -307,6 +320,8 @@ export type PageEdit = {
   everAgreed: boolean;
   savedAt: string | null;
   version: number;
+  /** The section, owner and audience as read here; the draft beside them has its own version. */
+  propsVersion: string;
 };
 
 export type DraftWrite = {
@@ -321,7 +336,13 @@ export type DraftWrite = {
 
 export type DraftSaved = { savedAt: string; version: number };
 
-export type PagePropsWrite = { sectionId: string | null; ownerUserId: string | null; audience: HubAudience | null };
+export type PagePropsWrite = {
+  sectionId: string | null;
+  ownerUserId: string | null;
+  audience: HubAudience | null;
+  version: string | null;
+};
+export type PagePropsSaved = { propsVersion: string };
 
 export type PublishKind = "NEW_VERSION" | "FIX";
 export type PublishRequest = { kind: PublishKind; whatChanged: string[]; agreeBy: string | null };
@@ -361,7 +382,6 @@ export type WhoAgreed = {
 };
 
 export type RemindRequest = { userIds: string[] };
-export type Reminded = { reminded: number };
 
 // ── managing: overview ──────────────────────────────────────────────────────────────────────────────
 export type OverviewPage = {

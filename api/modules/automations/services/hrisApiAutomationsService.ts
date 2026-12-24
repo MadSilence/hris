@@ -12,7 +12,6 @@ import type {
   SaveAutomationRequest,
   TestRunRequest,
   TestSendRequest,
-  TurnOnRequest,
 } from "@/models/automations";
 
 /** The seam for automations and live assignment rules: every transport — route handler, action, RSC — calls this. */
@@ -31,10 +30,6 @@ export class HrisApiAutomationsService {
   discardChanges = (id: string) => hrisApiAutomationsClient.discardChanges(id);
   rename = (id: string, request: RenameAutomationRequest) => hrisApiAutomationsClient.rename(id, request);
   save = (id: string, request: SaveAutomationRequest) => hrisApiAutomationsClient.save(id, request);
-  turnOn = (id: string, request: TurnOnRequest) => hrisApiAutomationsClient.turnOn(id, request);
-  turnOff = (id: string) => hrisApiAutomationsClient.turnOff(id);
-  undoTurnOn = (id: string) => hrisApiAutomationsClient.undoTurnOn(id);
-  archive = (id: string) => hrisApiAutomationsClient.archive(id);
   unarchive = (id: string) => hrisApiAutomationsClient.unarchive(id);
   delete = (id: string) => hrisApiAutomationsClient.delete(id);
   duplicate = (id: string) => hrisApiAutomationsClient.duplicate(id);

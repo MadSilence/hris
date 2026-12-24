@@ -7,21 +7,29 @@ import { NodRing } from "@/components/desact/nod";
 import { Illustration } from "@/components/illustrations";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { undoUnsubscribeEmailAction, unsubscribeEmailAction } from "@/components/modules/email/actions";
+import { LinkLoadFailed } from "@/components/feedback/LinkLoadFailed";
+import { isUnexpectedCode } from "@/lib/errors/errorMessages";
+import type { ActionResult } from "@/lib/errors/withActionError";
 import type { UnsubscribeResult } from "@/models/email";
 
 type State =
   | { kind: "working" }
   | { kind: "done"; result: UnsubscribeResult }
   | { kind: "undone" }
-  | { kind: "invalid" };
+  | { kind: "invalid" }
+  | { kind: "unanswered" };
+
+/** A link the backend refused is no longer good; a request it never answered says nothing about the link. */
+const refusalOf = (res: Pick<ActionResult, "code">): State =>
+  ({ kind: !res.code || isUnexpectedCode(res.code) ? "unanswered" : "invalid" });
 
 /**
  * Switches the emails off once the page is open, says which, and offers the undo. The inbox is never
  * touched. A link that no longer works says so instead of failing.
  */
-export function UnsubscribeContainer({ token }: { token: string | null }) {
+export function UnsubscribeContainer({ token, unanswered = false }: { token: string | null; unanswered?: boolean }) {
   const t = useTranslations("notifications");
-  const [state, setState] = useState<State>(token ? { kind: "working" } : { kind: "invalid" });
+  const [state, setState] = useState<State>({ kind: unanswered ? "unanswered" : token ? "working" : "invalid" });
   const started = useRef(false);
 
   useEffect(() => {
@@ -29,14 +37,14 @@ export function UnsubscribeContainer({ token }: { token: string | null }) {
     started.current = true;
     void unsubscribeEmailAction(token).then((res) => {
       if (res.status === ActionStatus.SUCCESS && res.data) setState({ kind: "done", result: res.data });
-      else setState({ kind: "invalid" });
+      else setState(refusalOf(res));
     });
   }, [token]);
 
   const undo = async () => {
     if (!token) return;
     const res = await undoUnsubscribeEmailAction(token);
-    setState(res.status === ActionStatus.SUCCESS ? { kind: "undone" } : { kind: "invalid" });
+    setState(res.status === ActionStatus.SUCCESS ? { kind: "undone" } : refusalOf(res));
   };
 
   const categories = state.kind === "done"
@@ -51,6 +59,7 @@ export function UnsubscribeContainer({ token }: { token: string | null }) {
           <p className="text-body text-secondary">{t("unsubscribe.working")}</p>
         </>
       )}
+      {state.kind === "unanswered" && <LinkLoadFailed />}
       {state.kind === "invalid" && (
         <>
           <Illustration scene="notifications" />

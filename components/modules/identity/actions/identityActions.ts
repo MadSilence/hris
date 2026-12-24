@@ -74,9 +74,9 @@ export async function revokeScimTokenAction(id: string): Promise<ActionResult<vo
   }
 }
 
-export async function mapIdpGroupAction(groupId: string, roleIds: string[]): Promise<ActionResult<IdpGroupDTO>> {
+export async function mapIdpGroupAction(groupId: string, roleIds: string[], version: string): Promise<ActionResult<IdpGroupDTO>> {
   try {
-    return { status: ActionStatus.SUCCESS, data: await hrisIdentityService.mapGroup(groupId, roleIds) };
+    return { status: ActionStatus.SUCCESS, data: await hrisIdentityService.mapGroup(groupId, roleIds, version) };
   } catch (error) {
     return toActionError(error, "mapIdpGroupAction");
   }

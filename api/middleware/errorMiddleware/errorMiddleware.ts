@@ -13,6 +13,7 @@ import {
   NotEntitledError,
   ValidationError,
 } from "@/components/clients/exceptions";
+import { reportError } from "@/lib/monitoring/reportError";
 
 /**
  * What a route handler answers when it fails. `code` is the user-facing dictionary key; `message` is the backend's
@@ -38,15 +39,33 @@ export const withErrorMiddleware =
         return await handler(request, params);
       } catch (e) {
         const response = getErrorResponse(e);
-        return NextResponse.json(response, { status: response.status.valueOf() });
+        if (isFault(e, response.status)) {
+          reportError(e, "route");
+          console.error("route handler failed:", e instanceof ApiError ? e.code ?? e.name : e,
+            e instanceof Error ? e.message : "", response.requestId ? `requestId=${response.requestId}` : "");
+        }
+        return NextResponse.json(response, {
+          status: response.status.valueOf(),
+          headers: response.requestId ? { "X-Request-Id": response.requestId } : undefined,
+        });
       }
     };
 
+/** Something broke, on the far side or here — a refusal is an answer and is not reported. */
+const isFault = (e: unknown, status: HttpStatusCode): boolean => status.valueOf() >= 500 && !(e instanceof JwtUnauthorizedError);
+
+/**
+ * The backend's own words for a refusal, and nothing else: a fault's text names our code or an inner address, and
+ * belongs to the log.
+ */
+const refusalText = (e: unknown, status: HttpStatusCode): string | undefined =>
+  e instanceof ApiError && status.valueOf() < 500 ? e.message : undefined;
+
 const getErrorResponse = (e: unknown): ErrorResponse => ({
   status: getStatusCode(e),
-  error: e instanceof Error ? e.name : "",
+  error: e instanceof ApiError ? e.name : undefined,
   code: e instanceof ApiError ? e.code : undefined,
-  message: e instanceof Error ? e.message : "",
+  message: refusalText(e, getStatusCode(e)),
   fieldErrors: e instanceof ApiError ? e.fieldErrors : undefined,
   params: e instanceof ApiError ? e.params : undefined,
   requestId: e instanceof ApiError ? e.requestId : undefined,

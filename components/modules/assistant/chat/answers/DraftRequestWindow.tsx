@@ -5,6 +5,7 @@ import type { ProposalEdit } from "@/api/modules/proposals/dto";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
+import { RequestTimeOffFailed } from "@/components/modules/calendar/components/UserTimeOffBalances/RequestTimeOffFailed";
 import { RequestTimeOffModal } from "@/components/modules/calendar/components/UserTimeOffBalances/RequestTimeOffModal";
 
 /**
@@ -20,6 +21,12 @@ export const DraftRequestWindow: React.FC<{
   const balances = useEmployeeTimeOffBalancesByUser({ userId: draft.personId });
   const policies = useTimeOffPolicies();
   const policyMap = React.useMemo(() => new Map((policies.data ?? []).map((policy) => [policy.id, policy])), [policies.data]);
+  const failure = (balances.isError && !balances.data && balances.error) || (policies.isError && !policies.data && policies.error);
+  const retry = () => {
+    if (balances.isError) void balances.refetch();
+    if (policies.isError) void policies.refetch();
+  };
+  if (failure) return <RequestTimeOffFailed error={failure} onRetry={retry} onClose={onClose} />;
   if (!balances.data || !policies.data) return null;
   return (
     <RequestTimeOffModal

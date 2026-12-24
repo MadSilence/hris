@@ -16,14 +16,12 @@ import { DatePicker } from "@/components/ui/DatePicker";
 import { PeoplePicker } from "@/components/modules/automations/settings";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import type { RecipientSpec } from "@/models/automations";
-import { ActionStatus } from "@/components/models/ActionStatus";
-import { showSuccess } from "@/lib/errors/errorToast";
-import { showUndoToast } from "@/lib/feedback/undoToast";
+import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { useShortDates } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import type { DocumentDTO } from "@/api/modules/documents/dto";
 import type { DocumentRequestPayload } from "@/api/modules/signing/dto";
-import { requestDocumentsAction, withdrawRequestsAction } from "../actions";
+import { useInvalidateSigning } from "../hooks/useSigning";
 import { OptionalMark } from "@/components/ui/RequiredLabel";
 
 /** The field offers "The person" above People, and no roles: a request is uploaded by one person. */
@@ -38,7 +36,7 @@ const isFlagged = (d: DocumentDTO) => d.expiryState === "EXPIRING" || d.expirySt
 
 /**
  * Request the new one for one file: who uploads, a due date and a note written from the file until the reader edits
- * it; the toast's Undo withdraws it. One uploader, picked as a single chip ("The person" first, then People).
+ * it; the toast's Undo comes before anybody is asked. One uploader, picked as a single chip ("The person" first, then People).
  * Requesting documents in general is `RequestDocumentsWindow`.
  */
 export function RequestDocumentsDialog({
@@ -81,6 +79,7 @@ export function RequestDocumentsDialog({
   const uploaderFirst = otherUploaderId ? firstNameOf(uploaderUser?.firstName ?? "") || firstName : firstName;
   const whoValue: RecipientSpec[] = uploaderId ? [{ kind: "USER", userId: uploaderId }] : [];
 
+  const invalidateSigning = useInvalidateSigning();
   const submit = async () => {
     const base = {
       userIds: [person.id],
@@ -101,23 +100,18 @@ export function RequestDocumentsDialog({
     }
     setBusy(true);
     setFormError(null);
-    const r = await requestDocumentsAction([payload]);
-    setBusy(false);
-    if (r.status !== ActionStatus.SUCCESS || !r.data) {
-      setFormError(r.errorMessage ?? null);
-      return;
-    }
-    const taskIds = r.data.taskIds;
-    // Who it went to, with Undo. A refused withdrawal is the ordinary error card.
-    showUndoToast({
+    // Held, so an Undo comes before anybody is asked. Several documents for one person are one answer.
+    const held = await holdWithUndo({
+      kind: "DOCUMENT_REQUEST",
+      targetId: person.id,
+      payload: { requests: [payload] },
       message: t("requests.sentTo", { name: uploaderFirst }),
-      onUndo: async () => {
-        const back = await withdrawRequestsAction(taskIds);
-        onSentAction();
-        if (back.status !== ActionStatus.SUCCESS) throw new Error(back.errorMessage ?? undefined);
-        showSuccess(t("requests.withdrawnToast"));
-      },
+      invalidate: invalidateSigning,
+      quietRefusal: true,
+      onRefused: (refused) => setFormError(refused.errorMessage ?? null),
     });
+    setBusy(false);
+    if (!held) return;
     onSentAction();
   };
 

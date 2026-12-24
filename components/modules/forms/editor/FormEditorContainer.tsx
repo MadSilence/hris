@@ -9,7 +9,6 @@ import { Button } from "@/components/desact/button";
 import { InlineAlert } from "@/components/desact/alert";
 import { Skeleton } from "@/components/desact/skeleton";
 import { ErrorState } from "@/components/feedback/ErrorState";
-import { NotFoundError } from "@/components/clients/exceptions";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { useMayChange } from "@/components/auth/useMayChange";
 import { useAppFrame } from "@/components/layout/AppFrame";
@@ -301,8 +300,8 @@ export function FormEditorContainer({ formId: initialId }: { formId: string | nu
           {failedToLoad ? (
             <ErrorState
               error={form.error}
-              title={form.error instanceof NotFoundError ? undefined : t("error.title")}
-              message={form.error instanceof NotFoundError ? undefined : t("error.description")}
+              title={t("error.title")}
+              message={t("error.description")}
               onRetry={() => void form.refetch()}
             />
           ) : (

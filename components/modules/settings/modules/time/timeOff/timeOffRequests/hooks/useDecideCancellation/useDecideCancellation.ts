@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { ActionStatus } from "@/components/models/ActionStatus";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 import { useInvalidateTimeOffRequestsQuery } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffRequestsByUser";
 import { useInvalidateEmployeeTimeOffBalancesQuery } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
 import {
@@ -19,11 +19,7 @@ export const useDecideCancellation = () => {
     mutationFn: async (payload: DecideCancellationActionInput) => {
       const result = await decideCancellationAction(payload);
 
-      if (result.status === ActionStatus.ERROR) {
-        throw new Error(
-          result.errorMessage || "Failed to answer the cancellation request"
-        );
-      }
+      unwrapAction(result);
 
       return result;
     },

@@ -10,7 +10,6 @@ import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 import type {
   AssignmentProvenance,
   Automation,
-  AutomationActivation,
   AutomationCheck,
   AutomationDefinition,
   AutomationRun,
@@ -29,7 +28,6 @@ import type {
   TestRunRequest,
   TestSendRequest,
   TestSent,
-  TurnOnRequest,
 } from "@/models/automations";
 
 async function run<T>(context: string, body: () => Promise<T>): Promise<ActionResult<T>> {
@@ -56,18 +54,6 @@ export async function renameAutomationAction(input: { id: string; request: Renam
 }
 export async function saveAutomationAction(input: { id: string; request: SaveAutomationRequest }): Promise<ActionResult<SaveAutomationResult>> {
   return run("saveAutomationAction", () => hrisApiAutomationsService.save(input.id, input.request));
-}
-export async function turnOnAutomationAction(input: { id: string; request: TurnOnRequest }): Promise<ActionResult<AutomationActivation>> {
-  return run("turnOnAutomationAction", () => hrisApiAutomationsService.turnOn(input.id, input.request));
-}
-export async function turnOffAutomationAction(id: string): Promise<ActionResult<AutomationActivation>> {
-  return run("turnOffAutomationAction", () => hrisApiAutomationsService.turnOff(id));
-}
-export async function undoTurnOnAutomationAction(id: string): Promise<ActionResult<AutomationActivation>> {
-  return run("undoTurnOnAutomationAction", () => hrisApiAutomationsService.undoTurnOn(id));
-}
-export async function archiveAutomationAction(id: string): Promise<ActionResult<Automation>> {
-  return run("archiveAutomationAction", () => hrisApiAutomationsService.archive(id));
 }
 export async function unarchiveAutomationAction(id: string): Promise<ActionResult<Automation>> {
   return run("unarchiveAutomationAction", () => hrisApiAutomationsService.unarchive(id));

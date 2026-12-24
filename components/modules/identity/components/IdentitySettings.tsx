@@ -633,7 +633,7 @@ const GroupsPanel: React.FC = () => {
   const save = async (): Promise<boolean> => {
     if (!editing) return false;
     setBusy(true);
-    const res = await withStepUpAction(() => mapIdpGroupAction(editing.id, [...picked]));
+    const res = await withStepUpAction(() => mapIdpGroupAction(editing.id, [...picked], editing.version));
     setBusy(false);
     if (res.status === ActionStatus.SUCCESS) {
       setEditing(null);

@@ -1,7 +1,7 @@
 "use client";
 
 import { toast } from "sonner";
-import { fallbackErrorMessage, isFallbackErrorMessage, messageForCode, messageForError } from "@/lib/errors/errorMessages";
+import { fallbackErrorMessage, isFallbackErrorMessage, isUnexpectedCode, messageForCode, messageForError } from "@/lib/errors/errorMessages";
 import type { ActionResult } from "@/lib/errors/withActionError";
 
 /**
@@ -14,9 +14,13 @@ export const toastText = (message: string): string => message.replace(/(?<!\.)\.
  * The sliding card, for failures with nowhere else to go (the action's context is closed). Never for input
  * validation. An unexpected failure does not auto-dismiss; its request id goes to the console, not the person.
  */
-const show = (message: string, reference?: string) => {
-  // A server out of reach is as unexpected as it gets, and the person has to read what failed.
-  const unexpected = isFallbackErrorMessage(message) || message === messageForCode("E00503");
+const show = (message: string, { reference, code, status }: { reference?: string; code?: string; status?: number } = {}) => {
+  // By what failed, not by its words: a server error with a sentence of its own is still nobody's refusal.
+  const unexpected =
+    isUnexpectedCode(code) ||
+    (status !== undefined && status >= 500) ||
+    isFallbackErrorMessage(message) ||
+    message === messageForCode("E00503");
 
   if (reference) {
     console.warn(`[error] ${message} (request ${reference})`);
@@ -45,16 +49,22 @@ const remember = (reference: string) => {
 export const recentRequestIds = (): string[] => [...recent];
 
 /** For the result of a server action. */
-export const showActionError = (result: Pick<ActionResult, "errorMessage" | "requestId">) =>
-  show(result.errorMessage ?? fallbackErrorMessage(), result.requestId);
+export const showActionError = (result: Pick<ActionResult, "errorMessage" | "requestId" | "code">) =>
+  show(result.errorMessage ?? fallbackErrorMessage(), { reference: result.requestId, code: result.code });
 
 /** For an error caught on the client — a mutation hook, a drag handler. */
-export const showError = (error: unknown) => show(messageForError(error), referenceOf(error));
+export const showError = (error: unknown) => show(messageForError(error), factsOf(error));
 
 /** Confirmation that something worked, for actions whose result is otherwise invisible. */
 export const showSuccess = (message: string) => toast.success(toastText(message));
 
-const referenceOf = (error: unknown): string | undefined =>
-  typeof error === "object" && error !== null && "requestId" in error
-    ? ((error as { requestId?: string }).requestId ?? undefined)
-    : undefined;
+/** What a caught error says of itself beside its text; `unwrapAction` carries the code and the id over from an action. */
+const factsOf = (error: unknown): { reference?: string; code?: string; status?: number } => {
+  if (typeof error !== "object" || error === null) return {};
+  const { requestId, code, status } = error as { requestId?: unknown; code?: unknown; status?: unknown };
+  return {
+    reference: typeof requestId === "string" ? requestId : undefined,
+    code: typeof code === "string" ? code : undefined,
+    status: typeof status === "number" ? status : undefined,
+  };
+};

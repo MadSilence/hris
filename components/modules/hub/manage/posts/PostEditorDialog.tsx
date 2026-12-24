@@ -1,6 +1,7 @@
 "use client";
 
 import { postHref } from "@/lib/navigation/postLink";
+import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -21,9 +22,10 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { useUserFields } from "@/components/modules/organization/hooks/useUserFields";
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import { FormError } from "@/components/feedback/FormError";
+import { messageForError } from "@/lib/errors/errorMessages";
 import { dateToISO, useTimeFormatter } from "@/lib/date";
 import type { AudienceResolved, HubAudience } from "@/models/hub";
-import { saveHubPostAction } from "../../actions";
+import { saveHubPostAction, scheduleHubPostAction } from "../../actions";
 import { PostEditor } from "../../document";
 import { unwrapHub, useAudienceResolve, useHubHome, useInvalidateHub, usePostEdit } from "../../hooks";
 import { HubDialogClose, useCompanyName, useHubDates } from "../../shared";
@@ -228,6 +230,7 @@ export const PostEditorDialog: React.FC<{ open: boolean; onOpenChange: (open: bo
               initial={edit.data ? draftFromEdit(edit.data) : emptyPostDraft()}
               status={edit.data?.status ?? null}
               publishAt={edit.data?.publishAt ?? null}
+              version={edit.data?.version ?? null}
               pinnedElsewhereTitle={edit.data?.pinnedElsewhereTitle ?? pinnedNow}
               onClose={() => onOpenChange(false)}
               registerClose={(close) => {
@@ -248,11 +251,13 @@ export const PostForm: React.FC<{
   status: "DRAFT" | "SCHEDULED" | "PUBLISHED" | null;
   /** When a scheduled post goes out: Schedule opens on it. */
   publishAt?: string | null;
+  /** What the post was read at; its save is refused over somebody else's. */
+  version?: number | null;
   pinnedElsewhereTitle: string | null;
   onClose: () => void;
   /** Hands the dialog this form's own close, which asks first when something is written. */
   registerClose?: (close: () => void) => void;
-}> = ({ postId, initial, status, publishAt = null, pinnedElsewhereTitle, onClose, registerClose }) => {
+}> = ({ postId, initial, status, publishAt = null, version = null, pinnedElsewhereTitle, onClose, registerClose }) => {
   const t = useTranslations("hub");
   const router = useRouter();
   const invalidate = useInvalidateHub();
@@ -263,6 +268,9 @@ export const PostForm: React.FC<{
   const [audienceOpen, setAudienceOpen] = React.useState(false);
   const [confirmDiscard, setConfirmDiscard] = React.useState(false);
   const published = status === "PUBLISHED";
+  // What this form last wrote: a publish or a schedule refused after the save leaves the form open, and trying again
+  // saves the same post at its new version — not a second one, nor over "somebody else's".
+  const saved = React.useRef<{ id: string | null; version: number | null }>({ id: postId, version });
   const set = <K extends keyof PostDraft>(key: K, value: PostDraft[K]) => setDraft((d) => ({ ...d, [key]: value }));
 
   const tryClose = () => (isPostDirty(draft, initial) ? setConfirmDiscard(true) : onClose());
@@ -277,15 +285,28 @@ export const PostForm: React.FC<{
     setBusy(then);
     setFormError(null);
     try {
-      const { id } = unwrapHub(await saveHubPostAction({ id: postId, write: toPostWrite(draft), then: published ? "DRAFT" : then, publishAt }));
+      saved.current = unwrapHub(await saveHubPostAction({ id: saved.current.id, write: toPostWrite(draft, saved.current.version) }));
+      const id = saved.current.id!;
+      if (!published && then === "SCHEDULE" && publishAt) unwrapHub(await scheduleHubPostAction({ id, publishAt }));
+      // Saved first; going out is held, so Undo leaves what was written as a draft and nobody is told.
+      if (!published && then === "PUBLISH") {
+        const held = await holdWithUndo({
+          kind: "HUB_POST_PUBLISH",
+          targetId: id,
+          message: t("post.published"),
+          invalidate,
+          action: { label: t("post.view"), onClick: () => router.push(postHref(id), { scroll: false }) },
+        });
+        if (held) onClose();
+        return;
+      }
       void invalidate();
       onClose();
       if (published) toast.success(t("post.savedChanges"));
       else if (then === "DRAFT") toast.success(t("post.draftSaved"));
-      else if (then === "SCHEDULE" && when) toast.success(t("post.scheduledToast", when));
-      else toast.success(t("post.published"), { action: { label: t("post.view"), onClick: () => router.push(postHref(id), { scroll: false }) } });
+      else if (when) toast.success(t("post.scheduledToast", when));
     } catch (error) {
-      setFormError(error instanceof Error ? error.message : null);
+      setFormError(messageForError(error));
     } finally {
       setBusy(null);
     }

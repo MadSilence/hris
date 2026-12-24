@@ -118,10 +118,6 @@ export class HrisApiReportsService {
     return hrisApiReportsClient.updateShare(id, shareId, body);
   }
 
-  public async unshare(id: string, shareId: string): Promise<void> {
-    return hrisApiReportsClient.unshare(id, shareId);
-  }
-
   public async publish(id: string, body: ReportPublishRequest): Promise<ReportPublishedDTO> {
     return hrisApiReportsClient.publish(id, body);
   }

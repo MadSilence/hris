@@ -1,10 +1,14 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { ActionStatus } from "@/components/models/ActionStatus";
 
+import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { DecideAnywayControls } from "./DecideAnywayControls";
 
 const mutateAsync = jest.fn();
 const showSuccess = jest.fn();
 
+jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: jest.fn() }));
+jest.mock("@/components/modules/timeOff/lib/useInvalidateLeaveAnswer", () => ({ useInvalidateLeaveAnswer: () => jest.fn() }));
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useDecideAnyway", () => ({
   useDecideAnyway: () => ({ mutateAsync, isPending: false }),
 }));
@@ -23,6 +27,7 @@ jest.mock("@/lib/errors/errorToast", () => ({
 
 beforeEach(() => {
   mutateAsync.mockReset();
+  jest.mocked(holdWithUndo).mockReset().mockResolvedValue(true);
   showSuccess.mockReset();
   mutateAsync.mockResolvedValue({ status: "SUCCESS" });
 });
@@ -38,15 +43,24 @@ describe("DecideAnywayControls", () => {
     expect(screen.queryByText(/reject/i)).not.toBeInTheDocument();
   });
 
-  it("approves at once over the chain", async () => {
+  it("approves over the chain, held for Undo", async () => {
     const onDecided = jest.fn();
     render(<DecideAnywayControls requestId="req-1" target={target} waitingOn="Kasper" onDecided={onDecided} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Approve" }));
 
-    await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith({ requestId: "req-1", decision: "APPROVE", notifyApprovers: false }));
+    await waitFor(() =>
+      expect(holdWithUndo).toHaveBeenCalledWith(
+        expect.objectContaining({
+          kind: "TIME_OFF_APPROVE_ANYWAY",
+          targetId: "req-1",
+          payload: { notifyApprovers: false },
+          message: "Time off approved",
+        }),
+      ),
+    );
     await waitFor(() => expect(onDecided).toHaveBeenCalled());
-    expect(showSuccess).toHaveBeenCalledWith("Time off approved");
+    expect(mutateAsync).not.toHaveBeenCalled();
   });
 
   it("declines through the Decline window, with its comment", async () => {
@@ -65,7 +79,10 @@ describe("DecideAnywayControls", () => {
   });
 
   it("hands a refused approval to the caller", async () => {
-    mutateAsync.mockRejectedValue(new Error("Only somebody who manages this person's time off can decide."));
+    jest.mocked(holdWithUndo).mockImplementation(async ({ onRefused }) => {
+      onRefused?.({ status: ActionStatus.ERROR, errorMessage: "Only somebody who manages this person's time off can decide." });
+      return false;
+    });
     const onError = jest.fn();
     render(<DecideAnywayControls requestId="req-1" target={target} onError={onError} />);
 

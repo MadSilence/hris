@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { hrisApiLifecycleService } from "@/api/modules/lifecycle/services";
 import { companyAuthBrand } from "@/api/modules/companyAddress";
-import { ApiError, BackendUnavailableError } from "@/components/clients/exceptions";
+import { isRefusal } from "@/lib/errors/isRefusal";
 import {
   JoinerDeadLink,
   JoinerLoadFailed,
@@ -16,10 +16,6 @@ export async function generateMetadata() {
 }
 
 type Props = { searchParams: Promise<{ token?: string }> };
-
-/** A refusal is the link's own answer — replaced, closed or never whole; anything else is the backend not answering. */
-const isDeadLink = (error: unknown) =>
-  error instanceof ApiError && !(error instanceof BackendUnavailableError) && (error.status ?? 500) < 500;
 
 /**
  * Where a joiner's link lands. No session: the token is the credential, resolved on the server so a dead link says so
@@ -38,7 +34,7 @@ export default async function JoiningPage({ searchParams }: Props) {
     try {
       page = await hrisApiLifecycleService.preboardingView(token);
     } catch (error) {
-      dead = isDeadLink(error);
+      dead = isRefusal(error);
     }
   }
 

@@ -214,6 +214,7 @@ export function EditDatesDialog({ cycle, open, onCloseAction, onDoneAction }: {
           kind: k.kind, formId: k.formId, opensOn: dates[k.kind]?.opensOn || null, dueOn: dates[k.kind]?.dueOn || null,
         })),
         releaseDate: releases ? release || null : null,
+        version: cycle.version,
       });
       if (res.status !== ActionStatus.SUCCESS) {
         setError(res.errorMessage ?? t("error.generic"));

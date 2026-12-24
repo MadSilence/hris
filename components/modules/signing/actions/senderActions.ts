@@ -18,14 +18,6 @@ export async function sendForSignatureAction(body: SendForSignatureRequest): Pro
   }
 }
 
-export async function remindSigningAction(envelopeId: string): Promise<ActionResult<EnvelopeDTO>> {
-  try {
-    return { status: ActionStatus.SUCCESS, data: await hrisApiSigningService.remind(envelopeId) };
-  } catch (error) {
-    return toActionError(error, "remindSigningAction");
-  }
-}
-
 export async function cancelSigningAction(envelopeId: string, reason: string | null): Promise<ActionResult<EnvelopeDTO>> {
   try {
     return { status: ActionStatus.SUCCESS, data: await hrisApiSigningService.cancel(envelopeId, reason) };

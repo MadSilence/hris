@@ -1,7 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { hrisApiSigningService } from "@/api/modules/signing/services";
 import { companyAuthBrand } from "@/api/modules/companyAddress";
-import { PhoneDraw, PhoneEnd } from "@/components/modules/signing/components/SigningPages";
+import { PhoneDraw, PhoneEnd, SigningLoadFailed } from "@/components/modules/signing/components/SigningPages";
+import { isRefusal } from "@/lib/errors/isRefusal";
 
 export async function generateMetadata() {
   const t = await getTranslations("signing");
@@ -33,7 +34,8 @@ export default async function PhoneSignPage({ searchParams }: Props) {
         brand={{ ...brand, companyName: holder.companyName ?? brand.companyName }}
       />
     );
-  } catch {
+  } catch (error) {
+    if (!isRefusal(error)) return <SigningLoadFailed brand={brand} />;
     return <PhoneEnd expired brand={brand} />;
   }
 }

@@ -87,7 +87,7 @@ export const useReportRun = (definition: ReportDefinition | null, cursor?: strin
   return useQuery<ReportResult>({
     select: (result) => labelBlankGroups(result, t("blank")),
     queryKey: reportQueryKeys.run(definition ?? {}, cursor),
-    queryFn: () => internalApiClient.post<ReportResult>("/reports/run", { definition, cursor: cursor ?? null }),
+    queryFn: () => internalApiClient.query<ReportResult>("/reports/run", { definition, cursor: cursor ?? null }),
     enabled: enabled && definition !== null,
     placeholderData: keepPreviousData,
   });
@@ -100,7 +100,7 @@ export const useSavedReportRun = (id: string | null, request: ReportRunRequest =
   return useQuery<ReportResult>({
     select: (result) => labelBlankGroups(result, t("blank")),
     queryKey: reportQueryKeys.runSaved(id ?? "", request),
-    queryFn: () => internalApiClient.post<ReportResult>(`${reportPath(id!)}/run`, { ...request }),
+    queryFn: () => internalApiClient.query<ReportResult>(`${reportPath(id!)}/run`, { ...request }),
     enabled: enabled && Boolean(id),
     placeholderData: keepPreviousData,
   });
@@ -112,7 +112,7 @@ export const useReportRunPages = (definition: ReportDefinition | null) => {
   return useInfiniteQuery({
     queryKey: reportQueryKeys.runPages(definition ?? {}),
     initialPageParam: null as string | null,
-    queryFn: ({ pageParam }) => internalApiClient.post<ReportResult>("/reports/run", { definition, cursor: pageParam }),
+    queryFn: ({ pageParam }) => internalApiClient.query<ReportResult>("/reports/run", { definition, cursor: pageParam }),
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     enabled: definition !== null,
   });
@@ -123,7 +123,7 @@ export const useReportDrilldown = (request: ReportDrilldownRequest | null) => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<ReportDrilldownDTO>({
     queryKey: reportQueryKeys.drilldown(request ?? { key: [] }),
-    queryFn: () => internalApiClient.post<ReportDrilldownDTO>("/reports/drilldown", { ...request }),
+    queryFn: () => internalApiClient.query<ReportDrilldownDTO>("/reports/drilldown", { ...request }),
     enabled: request !== null,
   });
 };
@@ -133,7 +133,7 @@ export const useReportDrivers = (request: ReportDriversRequest | null) => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<ReportDriversDTO>({
     queryKey: reportQueryKeys.drivers(request ?? { from: "", to: "" }),
-    queryFn: () => internalApiClient.post<ReportDriversDTO>("/reports/drivers", { ...request }),
+    queryFn: () => internalApiClient.query<ReportDriversDTO>("/reports/drivers", { ...request }),
     enabled: request !== null,
   });
 };
@@ -153,7 +153,7 @@ export const useReportSharePreview = (id: string | null, request: ReportShareReq
   const { internalApiClient } = useAppDataContext();
   return useQuery<ReportSharePreviewDTO>({
     queryKey: reportQueryKeys.sharePreview(id ?? "", request),
-    queryFn: () => internalApiClient.post<ReportSharePreviewDTO>(`${reportPath(id!)}/shares/preview`, { ...request }),
+    queryFn: () => internalApiClient.query<ReportSharePreviewDTO>(`${reportPath(id!)}/shares/preview`, { ...request }),
     enabled: enabled && Boolean(id) && request.grantees.length > 0,
     placeholderData: keepPreviousData,
   });

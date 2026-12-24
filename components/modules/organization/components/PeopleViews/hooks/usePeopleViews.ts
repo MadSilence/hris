@@ -88,7 +88,7 @@ export const usePeopleViewCounts = (views: { id: string; filters: FilterDTO[] }[
       const body = { q: null, filters: view.filters.length ? view.filters : null, drafts: null };
       return {
         queryKey: [PEOPLE_SEARCH_QK, "count", body],
-        queryFn: () => internalApiClient.post<{ count: number }>("/users/search/count", body),
+        queryFn: () => internalApiClient.query<{ count: number }>("/users/search/count", body),
         staleTime: 60_000,
       };
     }),

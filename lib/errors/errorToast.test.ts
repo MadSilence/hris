@@ -1,12 +1,10 @@
 import { ApiError } from "@/components/clients/exceptions";
+import { messagesFor } from "@/i18n/messages";
 
-jest.mock("sonner", () => ({ toast: { error: jest.fn(), success: jest.fn() } }));
-jest.mock("@/lib/errors/errorMessages", () => ({
-  fallbackErrorMessage: () => "An error occurred.",
-  isFallbackErrorMessage: () => false,
-  messageForCode: () => "Server unreachable.",
-  messageForError: (error: Error) => error.message,
-}));
+const mockCard = jest.fn();
+jest.mock("sonner", () => ({ toast: { error: (...args: unknown[]) => mockCard(...args), success: jest.fn() } }));
+
+const lastCard = () => mockCard.mock.calls.at(-1)?.[1] as { duration?: number } | undefined;
 
 type ErrorToast = typeof import("@/lib/errors/errorToast");
 
@@ -14,6 +12,8 @@ type ErrorToast = typeof import("@/lib/errors/errorToast");
 const freshTab = (): ErrorToast => {
   let mod: ErrorToast | undefined;
   jest.isolateModules(() => {
+    // A fresh module registry has a fresh catalogue holder too, which the page fills before anything is shown.
+    jest.requireActual<typeof import("@/i18n/catalogue")>("@/i18n/catalogue").setBrowserCatalogue(messagesFor("en"));
     mod = jest.requireActual<ErrorToast>("@/lib/errors/errorToast");
   });
   return mod as ErrorToast;
@@ -60,5 +60,28 @@ describe("recentRequestIds", () => {
     tab.recentRequestIds().push("forged");
 
     expect(tab.recentRequestIds()).toEqual(["x"]);
+  });
+});
+
+describe("how long a card stays", () => {
+  const duration = (show: (tab: ErrorToast) => void): number | undefined => {
+    show(freshTab());
+    return lastCard()?.duration;
+  };
+
+  beforeEach(() => {
+    jest.spyOn(console, "warn").mockImplementation(() => undefined);
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  it("until closed for a failure nobody meant, whatever its sentence", () => {
+    expect(duration((tab) => tab.showActionError({ errorMessage: "The report could not be made.", code: "E00000" }))).toBe(Infinity);
+    expect(duration((tab) => tab.showActionError({ errorMessage: "We could not reach it.", code: "E00503" }))).toBe(Infinity);
+    expect(duration((tab) => tab.showError(Object.assign(new Error("It broke."), { status: 502 })))).toBe(Infinity);
+    expect(duration((tab) => tab.showError(new TypeError("x is not a function")))).toBe(Infinity);
+  });
+
+  it("the usual time for a refusal", () => {
+    expect(duration((tab) => tab.showActionError({ errorMessage: "That name is taken.", code: "D00017" }))).toBeUndefined();
   });
 });

@@ -7,6 +7,7 @@ import {
   applyHeldActionAction,
   cancelHeldActionAction,
   holdActionAction,
+  waitHeldActionAction,
 } from "@/components/modules/heldActions/actions";
 import { APPLIED_SETTLE_MS, HELD_ACTION_ALREADY_APPLIED, holdWithUndo } from "./holdWithUndo";
 
@@ -14,6 +15,7 @@ jest.mock("@/components/modules/heldActions/actions", () => ({
   holdActionAction: jest.fn(),
   cancelHeldActionAction: jest.fn(),
   applyHeldActionAction: jest.fn(),
+  waitHeldActionAction: jest.fn(),
 }));
 
 const held = (windowMs: number) => ({
@@ -32,6 +34,7 @@ describe("holdWithUndo", () => {
     jest.mocked(holdActionAction).mockReset().mockResolvedValue(held(5000));
     jest.mocked(cancelHeldActionAction).mockReset().mockResolvedValue(done);
     jest.mocked(applyHeldActionAction).mockReset().mockResolvedValue(done);
+    jest.mocked(waitHeldActionAction).mockReset().mockResolvedValue(done);
   });
   afterEach(() => {
     act(() => {
@@ -58,6 +61,25 @@ describe("holdWithUndo", () => {
     expect(holdActionAction).toHaveBeenCalledWith({ kind: "HUB_REMIND", targetId: "p1", payload: { userIds: ["u1"] } });
     expect(invalidate).toHaveBeenCalledTimes(1);
     expect(await screen.findByText("Reminded 1 person")).toBeInTheDocument();
+  });
+
+  it("answers before the lists are read again, so an Undo pressed meanwhile is not drawn over", async () => {
+    render(<Toaster />);
+    const user = userEvent.setup();
+    const seen: string[] = [];
+    await act(async () => {
+      void holdWithUndo({
+        kind: "AUTOMATION_TURN_ON",
+        targetId: "a1",
+        message: "Flow turned on",
+        invalidate: () => new Promise(() => undefined),
+        onUndone: () => seen.push("undone"),
+      }).then(() => seen.push("held"));
+    });
+
+    await user.click(await undoButton());
+
+    expect(seen).toEqual(["held", "undone"]);
   });
 
   it("leaves the payload out when the direct endpoint takes no body", async () => {
@@ -176,5 +198,51 @@ describe("holdWithUndo", () => {
     await waitFor(() => expect(onClick).toHaveBeenCalledTimes(1));
     expect(applyHeldActionAction).toHaveBeenCalledWith("h1");
     expect(cancelHeldActionAction).not.toHaveBeenCalled();
+  });
+
+  it("lets the caller go of what it drew ahead only after the lists are read again", async () => {
+    jest.mocked(holdActionAction).mockResolvedValue(held(100));
+    render(<Toaster />);
+    const order: string[] = [];
+    await act(() =>
+      holdWithUndo({
+        kind: "TIME_OFF_APPROVE",
+        targetId: "r1",
+        message: "Time off approved",
+        invalidate: () => order.push("read"),
+        onSettled: () => order.push("settled"),
+      }),
+    );
+    await waitFor(() => expect(order).toEqual(["read", "read", "settled"]), { timeout: APPLIED_SETTLE_MS + 1500 });
+  });
+
+  it("waits while the keyboard is on Undo, on the server too", async () => {
+    jest.mocked(holdActionAction).mockResolvedValue(held(300));
+    const user = userEvent.setup();
+    render(<Toaster />);
+    await act(() => approve());
+    const undo = await undoButton();
+    jest.spyOn(undo, "matches").mockImplementation((selector) => selector === ":focus-visible");
+
+    act(() => undo.focus());
+    expect(waitHeldActionAction).toHaveBeenCalledWith("h1");
+    await act(() => new Promise((resolve) => setTimeout(resolve, 700)));
+    expect(screen.getByText("Time off approved")).toBeInTheDocument();
+
+    await user.keyboard("{Enter}");
+    await waitFor(() => expect(cancelHeldActionAction).toHaveBeenCalledWith("h1"));
+  });
+
+  it("waits from the card itself, where Tab stops before Undo", async () => {
+    jest.mocked(holdActionAction).mockResolvedValue(held(300));
+    render(<Toaster />);
+    await act(() => approve());
+    const box = (await undoButton()).closest<HTMLElement>("[data-sonner-toast]")!;
+    jest.spyOn(box, "matches").mockImplementation((selector) => selector === ":focus-visible");
+
+    act(() => box.focus());
+    expect(waitHeldActionAction).toHaveBeenCalledWith("h1");
+    await act(() => new Promise((resolve) => setTimeout(resolve, 700)));
+    expect(screen.getByText("Time off approved")).toBeInTheDocument();
   });
 });

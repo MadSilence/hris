@@ -53,7 +53,7 @@ export const DelegatePart: React.FC<{ settings: UserSettingsDTO }> = ({ settings
     const result = await chooseDelegateAction(user?.id ?? null);
     if (result.status !== ActionStatus.SUCCESS || !result.data) {
       if (before) queryClient.setQueryData<DelegationsDTO>(DELEGATIONS_QK, before);
-      failed("delegation", () => void choose(user));
+      failed("delegation", () => void choose(user), result);
       return;
     }
     queryClient.setQueryData<DelegationsDTO>(DELEGATIONS_QK, result.data);

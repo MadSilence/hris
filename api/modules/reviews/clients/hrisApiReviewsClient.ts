@@ -94,8 +94,8 @@ export class HrisApiReviewsClient {
   closeCycle(id: string) {
     return hrisApiClient.post<Cycle>(`/reviews/cycles/${id}/close`);
   }
-  updateDates(id: string, kinds: KindWrite[], releaseDate: string | null) {
-    return hrisApiClient.put<Cycle>(`/reviews/cycles/${id}/dates`, body({ kinds, releaseDate }));
+  updateDates(id: string, kinds: KindWrite[], releaseDate: string | null, version: number) {
+    return hrisApiClient.put<Cycle>(`/reviews/cycles/${id}/dates`, body({ kinds, releaseDate, version }));
   }
   overview(id: string) {
     return hrisApiClient.get<CycleOverview>(`/reviews/cycles/${id}/overview`);

@@ -68,7 +68,8 @@ const matchesRoute = (route: readonly Segment[], parts: readonly string[]): bool
   return fits && matchesRoute(rest, others);
 };
 
-const ROUTES = appRoutes();
+// The app's own catch-all draws "not found", so what only it matches is no page.
+const ROUTES = appRoutes().filter((route) => !(route.length === 1 && route[0].kind === "catchAll"));
 const pathParts = (href: string) =>
   href
     .split(/[?#]/)[0]

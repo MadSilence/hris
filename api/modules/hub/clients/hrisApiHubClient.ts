@@ -18,16 +18,16 @@ import type {
   PageCreateDTO,
   PageDTO,
   PageEditDTO,
+  PagePropsSavedDTO,
   PagePropsWriteDTO,
   PageTreeDTO,
   RemovedItemsDTO,
   PostDTO,
   PostEditDTO,
+  PostSavedDTO,
   PostPageDTO,
   PostWriteDTO,
   PublishedDTO,
-  PublishRequestDTO,
-  RemindedDTO,
   ReorderRequestDTO,
   SavedItemDTO,
   SearchResultDTO,
@@ -74,12 +74,12 @@ export class HrisApiHubClient {
     hrisApiClient.get<ManagePostRowDTO[]>(`/hub/manage/posts${query({ status, q })}`);
   createPost = (write: PostWriteDTO) => hrisApiClient.post<CreatedDTO>("/hub/manage/posts/create", body(write));
   postEdit = (id: string) => hrisApiClient.get<PostEditDTO>(`/hub/manage/posts/${id}`);
-  updatePost = (id: string, write: PostWriteDTO) => hrisApiClient.patch<void, PostWriteDTO>(`/hub/manage/posts/${id}`, write);
+  updatePost = (id: string, write: PostWriteDTO) => hrisApiClient.patch<PostSavedDTO, PostWriteDTO>(`/hub/manage/posts/${id}`, write);
   publishPost = (id: string) => hrisApiClient.post<void>(`/hub/manage/posts/${id}/publish`);
   schedulePost = (id: string, publishAt: string) => hrisApiClient.post<void>(`/hub/manage/posts/${id}/schedule`, { publishAt });
   cancelSchedule = (id: string) => hrisApiClient.post<void>(`/hub/manage/posts/${id}/cancel-schedule`);
-  unpublishPost = (id: string) => hrisApiClient.post<void>(`/hub/manage/posts/${id}/unpublish`);
-  pinPost = (id: string) => hrisApiClient.post<void>(`/hub/manage/posts/${id}/pin`);
+  /** Answers the post it took the pin from, for Undo. */
+  pinPost = (id: string) => hrisApiClient.post<{ replacedPostId: string | null }>(`/hub/manage/posts/${id}/pin`);
   unpinPost = (id: string) => hrisApiClient.post<void>(`/hub/manage/posts/${id}/unpin`);
   duplicatePost = (id: string) => hrisApiClient.post<CreatedDTO>(`/hub/manage/posts/${id}/duplicate`);
   deletePost = (id: string) => hrisApiClient.post<void>(`/hub/manage/posts/${id}/delete`);
@@ -105,9 +105,7 @@ export class HrisApiHubClient {
   pageEdit = (id: string) => hrisApiClient.get<PageEditDTO>(`/hub/manage/pages/${id}`);
   saveDraft = (id: string, write: DraftWriteDTO) => hrisApiClient.put<DraftSavedDTO, DraftWriteDTO>(`/hub/manage/pages/${id}/draft`, write);
   updatePageProps = (id: string, write: PagePropsWriteDTO) =>
-    hrisApiClient.patch<void, PagePropsWriteDTO>(`/hub/manage/pages/${id}`, write);
-  publishPage = (id: string, request: PublishRequestDTO) =>
-    hrisApiClient.post<PublishedDTO>(`/hub/manage/pages/${id}/publish`, body(request));
+    hrisApiClient.patch<PagePropsSavedDTO, PagePropsWriteDTO>(`/hub/manage/pages/${id}`, write);
   discardDraft = (id: string) => hrisApiClient.post<DraftSavedDTO>(`/hub/manage/pages/${id}/discard`);
   askAgain = (id: string, agreeBy: string | null) =>
     hrisApiClient.post<PublishedDTO>(`/hub/manage/pages/${id}/ask-again`, body({ agreeBy }));
@@ -115,7 +113,6 @@ export class HrisApiHubClient {
   movePage = (id: string, request: MoveRequestDTO) => hrisApiClient.post<void>(`/hub/manage/pages/${id}/move`, body(request));
   reorderPages = (request: ReorderRequestDTO) => hrisApiClient.post<void>("/hub/manage/pages/reorder", body(request));
   duplicatePage = (id: string) => hrisApiClient.post<CreatedDTO>(`/hub/manage/pages/${id}/duplicate`);
-  unpublishPage = (id: string) => hrisApiClient.post<void>(`/hub/manage/pages/${id}/unpublish`);
   deletePage = (id: string) => hrisApiClient.post<void>(`/hub/manage/pages/${id}/delete`);
 
   // ── managing: who agreed ──
@@ -126,7 +123,6 @@ export class HrisApiHubClient {
       `/hub/manage/pages/${id}/agreements/export${query({ tab, department: filters.department, office: filters.office, q: filters.q })}`,
       "text/csv, */*",
     );
-  remind = (id: string, userIds: string[]) => hrisApiClient.post<RemindedDTO>(`/hub/manage/pages/${id}/remind`, { userIds });
 
   // ── files, audience, settings ──
   uploadFile = (file: File) => {

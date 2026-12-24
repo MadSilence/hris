@@ -26,7 +26,7 @@ export class TimeOffPolicyAssignmentsService {
     userIds: string[],
     effectiveFrom?: string | null
   ): Promise<TimeOffAssignmentImpactDTO> {
-    return internalApiClient.post<TimeOffAssignmentImpactDTO>(
+    return internalApiClient.query<TimeOffAssignmentImpactDTO>(
       `/time-off/policies/${policyId}/assignments/impact`,
       { userIds, effectiveFrom: effectiveFrom || null },
     );

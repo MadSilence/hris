@@ -20,6 +20,10 @@ export class HrisHeldActionsService {
     return hrisApiHeldActionsClient.cancel(id);
   }
 
+  public async wait(id: string): Promise<void> {
+    return hrisApiHeldActionsClient.wait(id);
+  }
+
   public async apply(id: string): Promise<void> {
     return hrisApiHeldActionsClient.apply(id);
   }

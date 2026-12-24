@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { ActionStatus } from "@/components/models/ActionStatus";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 import { useInvalidateTimeOffPolicyAssignmentsQuery } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffPolicyAssignments";
 import {
   endTimeOffPolicyAssignmentAction,
@@ -13,11 +13,7 @@ export const useEndTimeOffPolicyAssignment = () => {
     mutationFn: async (payload: EndTimeOffPolicyAssignmentActionInput) => {
       const result = await endTimeOffPolicyAssignmentAction(payload);
 
-      if (result.status === ActionStatus.ERROR) {
-        throw new Error(
-          result.errorMessage || "Failed to end policy assignment"
-        );
-      }
+      unwrapAction(result);
 
       return result;
     },

@@ -2,7 +2,8 @@ import { getTranslations } from "next-intl/server";
 import { hrisApiSigningService } from "@/api/modules/signing/services";
 import { companyAuthBrand } from "@/api/modules/companyAddress";
 import { SigningScreen } from "@/components/modules/signing/components/SigningScreen";
-import { DeadLink } from "@/components/modules/signing/components/SigningPages";
+import { DeadLink, SigningLoadFailed } from "@/components/modules/signing/components/SigningPages";
+import { isRefusal } from "@/lib/errors/isRefusal";
 import { joinerHref } from "@/components/modules/lifecycle/joiner";
 
 export async function generateMetadata() {
@@ -37,7 +38,8 @@ export default async function JoinerSignPage({ params, searchParams }: Props) {
         brand={{ companyName, logoUrl }}
       />
     );
-  } catch {
+  } catch (error) {
+    if (!isRefusal(error)) return <SigningLoadFailed brand={{ companyName, logoUrl }} />;
     return <DeadLink company={companyName} logoUrl={logoUrl} />;
   }
 }

@@ -1,23 +1,64 @@
 import type { NextRequest } from "next/server";
 import { withErrorMiddleware } from "./errorMiddleware";
-import { ConflictError, ServerError } from "@/components/clients/exceptions";
+import { BackendUnavailableError, ConflictError, ServerError } from "@/components/clients/exceptions";
+import { reportError } from "@/lib/monitoring/reportError";
 
 // `next/server` needs the Fetch API's globals, which jsdom lacks; the middleware only calls `NextResponse.json`.
 jest.mock("next/server", () => ({
   NextResponse: {
-    json: (body: unknown, init: { status: number }) => ({ status: init.status, json: async () => body }),
+    json: (body: unknown, init: { status: number; headers?: Record<string, string> }) => ({
+      status: init.status,
+      headers: init.headers ?? {},
+      json: async () => body,
+    }),
   },
 }));
+jest.mock("@/lib/monitoring/reportError", () => ({ reportError: jest.fn() }));
 jest.mock("@/api/modules/auth/services/jwtService", () => ({ UnauthorizedError: class extends Error {} }));
 
 const run = async (error: unknown) => {
   const handler = withErrorMiddleware(async () => {
     throw error;
   });
-  return (await handler({} as NextRequest, undefined)) as unknown as { status: number; json: () => Promise<{ code?: string }> };
+  return (await handler({} as NextRequest, undefined)) as unknown as {
+    status: number;
+    headers: Record<string, string>;
+    json: () => Promise<{ code?: string; message?: string; requestId?: string }>;
+  };
 };
 
 describe("withErrorMiddleware", () => {
+  beforeEach(() => {
+    (reportError as jest.Mock).mockClear();
+    jest.spyOn(console, "error").mockImplementation(() => undefined);
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  it("never sends the text of a fault, and reports it", async () => {
+    for (const fault of [
+      new TypeError("Cannot read properties of undefined (reading 'id')"),
+      new BackendUnavailableError("Cannot reach the API at http://10.0.0.7:8081"),
+      new ServerError("NullPointerException", { status: 500, code: "E00000" }),
+    ]) {
+      const body = await (await run(fault)).json();
+      expect(body.message).toBeUndefined();
+      expect(JSON.stringify(body)).not.toContain("10.0.0.7");
+      expect(reportError).toHaveBeenLastCalledWith(fault, "route");
+    }
+  });
+
+  it("hands the request id on, in the header and in the body", async () => {
+    const res = await run(new ServerError("Boom", { status: 500, requestId: "req-1" }));
+    expect(res.headers["X-Request-Id"]).toBe("req-1");
+    expect((await res.json()).requestId).toBe("req-1");
+  });
+
+  it("does not report a refusal", async () => {
+    const res = await run(new ConflictError("Taken", { status: 409, code: "X" }));
+    expect((await res.json()).message).toBe("Taken");
+    expect(reportError).not.toHaveBeenCalled();
+  });
+
   it("keeps a refusal for asking too often a 429, with its code (the fifth wrong code, a resend too soon)", async () => {
     const res = await run(new ServerError("Too many", { status: 429, code: "AUTH00002" }));
     expect(res.status).toBe(429);

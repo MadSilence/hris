@@ -5,6 +5,8 @@ import { LinkSquare02Icon } from "@hugeicons/core-free-icons";
 import { hrisApiAuthService } from "@/api/modules/auth/services/hrisAuthService";
 import type { PasswordResetPeekResponse } from "@/api/modules/auth/dto";
 import { companyAuthBrand } from "@/api/modules/companyAddress";
+import { LinkLoadFailed } from "@/components/feedback/LinkLoadFailed";
+import { isRefusal } from "@/lib/errors/isRefusal";
 import { ResetPasswordContainer } from "@/components/modules/passwordReset";
 import { AuthHeading, AuthSplit } from "@/components/modules/auth/layout";
 import { buttonVariants } from "@/components/desact/button";
@@ -23,13 +25,16 @@ export default async function ResetPasswordPage({ searchParams }: Props) {
   const { brand } = await companyAuthBrand();
 
   let peek: PasswordResetPeekResponse | null = null;
+  let unanswered = false;
   if (token) {
     try {
       peek = await hrisApiAuthService.peekPasswordReset(token);
-    } catch {
-      peek = null;
+    } catch (error) {
+      unanswered = !isRefusal(error);
     }
   }
+
+  if (unanswered) return <AuthSplit brand={brand}><LinkLoadFailed /></AuthSplit>;
 
   if (!token || !peek) {
     return (
