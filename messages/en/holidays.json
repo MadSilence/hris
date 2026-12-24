@@ -32,7 +32,7 @@
     "addAll": "Add all {count}",
     "addOne": "Add {name}",
     "companyCountry": "Your company’s country",
-    "startWithCountry": "No calendars yet, so nobody has public holidays."
+    "startWithCountry": "No calendars yet, so nobody has public holidays"
   },
   "add": {
     "title": "Add calendars",

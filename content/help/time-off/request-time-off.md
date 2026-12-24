@@ -49,6 +49,6 @@ Some policies approve requests the moment you send them.
 ## Change or cancel
 
 - **While it waits**: open the request and choose **Edit dates** to move it, if your policy allows edits, or **Cancel request** to withdraw it. Nothing leaves your balance.
-- **After it is approved**, before the leave starts: open it and choose **Ask to cancel**. Your approver decides, and the days come back to your balance once they agree. Under some policies the button reads **Cancel time off** and cancels at once.
+- **After it is approved**, before the leave starts: open it and choose **Ask to cancel**. Your approver decides, and the days come back to your balance once they agree. Until they answer you can take it back with **Keep this time off**. Under some policies the button reads **Cancel time off** and cancels at once.
 
 To see every movement on your balance, read [Accrual, balances and adjustments](/help/accrual-and-balances). If you approve other people's requests, see [Approve or reject requests](/help/approve-requests).

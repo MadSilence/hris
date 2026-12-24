@@ -2,7 +2,7 @@
 
 import type { FC, ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { AirplaneTakeOff01Icon, SparklesIcon } from "@hugeicons/core-free-icons";
+import { AiMagicIcon, AirplaneTakeOff01Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { useAssistant, useAssistantShown } from "@/components/modules/assistant";
@@ -76,7 +76,7 @@ export const BusyTimesFirstVisit: FC<{ onPick: (kind: BusyTimeKind) => void }> =
       </div>
       {assistant && (
         <Button type="button" variant="link" className="mt-5 text-accent-text" onClick={() => ask(t("askText"))}>
-          <Icon icon={SparklesIcon} size="sm" />
+          <Icon icon={AiMagicIcon} size="sm" />
           {t("ask")}
         </Button>
       )}

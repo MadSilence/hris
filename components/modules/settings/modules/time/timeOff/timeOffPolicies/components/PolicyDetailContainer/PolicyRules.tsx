@@ -9,6 +9,9 @@ import {
   TimeOffPolicyCarryoverType, TimeOffPolicyRenewalType, TimeOffPolicyUnit,
 } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
+import { LawChangeDialog } from "@/components/modules/settings/modules/time/timeOff/leaveLaw/components";
+import { useLeaveLawChanges } from "@/components/modules/settings/modules/time/timeOff/leaveLaw/hooks";
+import { newsOf } from "@/components/modules/settings/modules/time/timeOff/leaveLaw/lib";
 import { SettingsSheet } from "@/components/modules/settings/shared/SettingsSheet";
 import { useDisplayLocale, useShortDates } from "@/lib/date";
 import type { TagColor } from "@/lib/theme/tags";
@@ -40,7 +43,9 @@ export const PolicyRules: FC<{
   /** Whether the reader may open what changed. */
   canSeeHistory: boolean;
   people: number;
-}> = ({ policyId, name, color, values, notLive, notSetUp, onChange, canSeeHistory, people }) => {
+  /** A country's law writes these rules, so what changed is told as a change of the law. */
+  followsLaw?: boolean;
+}> = ({ policyId, name, color, values, notLive, notSetUp, onChange, canSeeHistory, people, followsLaw = false }) => {
   const t = useTranslations("timeOff.policyPage");
   const tSteps = useTranslations("timeOff.policyWizard.steps");
   const sentences = usePolicySentences(notLive?.values ?? values, (_part, words) => (
@@ -88,7 +93,7 @@ export const PolicyRules: FC<{
           );
         })}
       </SettingsSheet>
-      <LastChange policyId={policyId} name={name} color={color} canSeeHistory={canSeeHistory} />
+      <LastChange policyId={policyId} name={name} color={color} canSeeHistory={canSeeHistory} followsLaw={followsLaw} />
     </div>
   );
 };
@@ -166,11 +171,27 @@ const Figures: FC<{ values: PolicyWizardValues; people: number }> = ({ values: v
   );
 };
 
-const LastChange: FC<{ policyId: string; name: string; color: TagColor; canSeeHistory: boolean }> = ({ policyId, name, color, canSeeHistory }) => {
+const LastChange: FC<{ policyId: string; name: string; color: TagColor; canSeeHistory: boolean; followsLaw: boolean }> = ({
+  policyId, name, color, canSeeHistory, followsLaw,
+}) => {
   const t = useTranslations("timeOff.policyPage.history");
   const dates = useShortDates();
   const { data } = useTimeOffPolicyLastChange(policyId);
+  const law = useLeaveLawChanges(policyId, followsLaw);
   const [open, setOpen] = useState(false);
+  const news = newsOf(law.data ?? [])[0];
+  if (followsLaw && news) {
+    return (
+      <div className="px-1 text-label font-normal text-tertiary">
+        {t("last", { date: dates.date(news.lawFrom), hasPerson: "no", person: "" })}
+        {" · "}
+        <button type="button" onClick={() => setOpen(true)} className="font-medium text-accent-text outline-none hover:underline focus-visible:shadow-focus">
+          {t("see")}
+        </button>
+        {open ? <LawChangeDialog news={news} onPage onClose={() => setOpen(false)} /> : null}
+      </div>
+    );
+  }
   if (!data?.at) return null;
   return (
     <div className="px-1 text-label font-normal text-tertiary">

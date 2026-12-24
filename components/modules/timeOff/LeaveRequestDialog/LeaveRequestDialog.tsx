@@ -20,11 +20,14 @@ import { LeaveNote } from "./LeaveNote";
 import { StepList, type StepListState, type StepListStep, type StepListTone } from "@/components/ui/StepList";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { PayLine } from "@/components/modules/timeOff/PayLine";
+import { BusyDaysNote } from "@/components/modules/timeOff/BusyDaysNote";
+import { busySpells } from "@/components/modules/timeOff/lib/busyDays";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import { cn } from "@/lib/cn";
-import { dateToISO, useShortDates, useTimeFormatter } from "@/lib/date";
+import { useShortDates, useTimeFormatter } from "@/lib/date";
+import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { showSuccess } from "@/lib/errors/errorToast";
-import { messageForError } from "@/lib/errors/errorMessages";
+import { fallbackErrorMessage, messageForError } from "@/lib/errors/errorMessages";
 import { useDayAmount } from "@/models/timeOff/formatDayAmount";
 import type { TimeOffDecisionContext, TimeOffPolicy } from "@/models/timeOff";
 import { TimeOffRequestStatus, type TimeOffApprovalStepDTO } from "@/api/modules/timeOff/timeOffRequests/dto";
@@ -33,7 +36,8 @@ import { useUserPublicHolidays } from "@/components/modules/calendar/hooks/useUs
 import { RequestTimeOffModal } from "@/components/modules/calendar/components/UserTimeOffBalances/RequestTimeOffModal";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
 import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
-import { useApproveTimeOffRequest } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useApproveTimeOffRequest";
+import { useCompanyToday } from "@/components/hooks/useCompanyToday";
+import { useInvalidateLeaveAnswer } from "@/components/modules/timeOff/lib/useInvalidateLeaveAnswer";
 import { useCancelTimeOffRequest } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useCancelTimeOffRequest";
 import { useDecideCancellation } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useDecideCancellation";
 import { useInvalidateNotifications } from "@/components/modules/notifications/hooks/useNotifications";
@@ -176,10 +180,12 @@ const LeaveRequestBody: React.FC<{
     [holidayRows],
   );
 
-  const approve = useApproveTimeOffRequest();
+  const today = useCompanyToday();
+  const invalidateLeave = useInvalidateLeaveAnswer();
   const cancel = useCancelTimeOffRequest();
   const decideCancellation = useDecideCancellation();
   const [error, setError] = React.useState<string | null>(null);
+  const [holding, setHolding] = React.useState(false);
   const [cancelOpen, setCancelOpen] = React.useState(false);
   const [declineOpen, setDeclineOpen] = React.useState(false);
   const [editOpen, setEditOpen] = React.useState(false);
@@ -218,7 +224,7 @@ const LeaveRequestBody: React.FC<{
   }
 
   const data = context.data;
-  const { request, requesterName, balance, laterBalances, awaitingYou, canDecideAnyway, steps, workingDays, chain, cancelNeedsApproval } = data;
+  const { request, requesterName, balance, laterBalances, awaitingYou, canDecideAnyway, steps, workingDays, chain } = data;
   const policy = (policies ?? []).find((p) => p.id === request.policyId);
   const unit = request.countingMode ? requestUnitOf(policy, request.countingMode) : requestUnitOf(policy, workingDays ? "WORKING_DAYS" : null);
   const bUnit = balanceUnit(unit);
@@ -228,9 +234,8 @@ const LeaveRequestBody: React.FC<{
   const pending = request.status === TimeOffRequestStatus.Pending;
   const approved = request.status === TimeOffRequestStatus.Approved;
   const cancellationPending = request.status === TimeOffRequestStatus.CancellationPending;
-  const answeringCancel = cancellationPending && awaitingYou && !own;
-  const ahead = request.startDate > dateToISO(new Date());
-  const busy = approve.isPending || cancel.isPending || decideCancellation.isPending;
+  const answeringCancel = cancellationPending && data.canAnswerCancellation;
+  const busy = holding || cancel.isPending || decideCancellation.isPending;
   const range = {
     start: request.startDate, end: request.endDate, startPart: request.startPart, endPart: request.endPart,
     fromHour: request.fromHour, toHour: request.toHour,
@@ -243,7 +248,7 @@ const LeaveRequestBody: React.FC<{
 
   // The badge stays Approved while its approver answers a cancel ask; the person who asked sees their ask.
   // Overdue is said to those who answer, not to the person left waiting.
-  const overdue = !own && isOverdueRequest(request, dateToISO(new Date()));
+  const overdue = !own && isOverdueRequest(request, today);
   const status: { tone: StatusTone; label: string } = overdue
     ? { tone: "declined", label: t("status.overdue") }
     : statusOf(answeringCancel ? TimeOffRequestStatus.Approved : request.status);
@@ -283,7 +288,26 @@ const LeaveRequestBody: React.FC<{
     }
   };
 
-  // "Ask to cancel" or "Cancel time off" per `cancelNeedsApproval`; the backend decides, and the toast says which.
+  const hold = async (kind: "TIME_OFF_APPROVE" | "TIME_OFF_CANCELLATION_CONFIRM", message: string, payload?: Record<string, unknown>) => {
+    setError(null);
+    setHolding(true);
+    try {
+      const held = await holdWithUndo({
+        kind,
+        targetId: request.id,
+        payload,
+        message,
+        invalidate: () => Promise.all([invalidateLeave(), refresh()]),
+        quietRefusal: true,
+        onRefused: (result) => setError(result.errorMessage ?? fallbackErrorMessage()),
+      });
+      if (held) onClose();
+    } finally {
+      setHolding(false);
+    }
+  };
+
+  // The backend decides whether it is an ask or takes effect at once, and the toast says which.
   const askToCancel = async () => {
     setError(null);
     try {
@@ -377,36 +401,22 @@ const LeaveRequestBody: React.FC<{
     : [];
   const bubble = answeringCancel ? request.cancellationReason || request.reason : request.reason;
 
+  const edit = data.canEdit ? () => setEditOpen(true) : undefined;
+  const editButton = (variant: "secondary" | "ghost") => edit ? (
+    <Button type="button" variant={variant} disabled={busy} onClick={edit}>{t("full.editDates")}</Button>
+  ) : null;
+
   const footer = (() => {
-    if (own && pending) {
-      return (
-        <>
-          <Button type="button" variant="ghost" className="-ml-3.5 text-danger-text" disabled={busy} onClick={() => setCancelOpen(true)}>
-            {t("full.cancelRequest")}
-          </Button>
-          <Button type="button" variant="secondary" className="ml-auto" disabled={busy} onClick={() => setEditOpen(true)}>
-            {t("full.editDates")}
-          </Button>
-        </>
-      );
-    }
-    if (own && approved && ahead) {
-      return (
-        <Button type="button" variant="ghost" className="-mr-3.5 ml-auto text-danger-text" loading={cancel.isPending}
-                onClick={() => void askToCancel()}>
-          {cancelNeedsApproval ? t("full.askToCancel") : t("full.cancelTimeOff")}
-        </Button>
-      );
-    }
     if (pending && awaitingYou) {
       return (
         <span className="ml-auto flex items-center gap-2">
+          {editButton("ghost")}
           <Button type="button" variant="secondary" disabled={busy} onClick={() => setDeclineOpen(true)}>
             {t("full.decline")}
           </Button>
-          <Button type="button" variant="approve" loading={approve.isPending}
-                  onClick={() => void run(() => approve.mutateAsync({
-                    requestId: request.id, version: request.version, acceptShortBalance: short || data.shortBalance }), t("full.approvedToast"))}>
+          <Button type="button" variant="approve" loading={holding}
+                  onClick={() => void hold("TIME_OFF_APPROVE", t("full.approvedToast"),
+                    { version: request.version, acceptShortBalance: short || data.shortBalance })}>
             {short || data.shortBalance ? t("full.approveAnyway") : t("full.approve")}
           </Button>
         </span>
@@ -420,12 +430,20 @@ const LeaveRequestBody: React.FC<{
                     requestId: request.id, userId: request.userId, decision: "DECLINE" }))}>
             {t("full.keepIt")}
           </Button>
-          <Button type="button" variant="destructive-confirm" loading={decideCancellation.isPending}
-                  onClick={() => void run(() => decideCancellation.mutateAsync({
-                    requestId: request.id, userId: request.userId, decision: "CONFIRM" }), t("full.timeOffCanceled"))}>
+          <Button type="button" variant="destructive-confirm" loading={holding} disabled={decideCancellation.isPending}
+                  onClick={() => void hold("TIME_OFF_CANCELLATION_CONFIRM", t("full.timeOffCanceled"))}>
             {t("full.cancelTimeOff")}
           </Button>
         </span>
+      );
+    }
+    if (data.canWithdrawCancellation) {
+      return (
+        <Button type="button" variant="secondary" className="ml-auto" loading={decideCancellation.isPending}
+                onClick={() => void run(() => decideCancellation.mutateAsync({
+                  requestId: request.id, userId: request.userId, decision: "WITHDRAW" }), t("full.cancelTakenBack"))}>
+          {t("full.keepTimeOff")}
+        </Button>
       );
     }
     if (canDecideAnyway) {
@@ -434,9 +452,10 @@ const LeaveRequestBody: React.FC<{
       return (
         <DecideAnywayControls
           requestId={request.id}
-          target={{ startDate: request.startDate, endDate: request.endDate, startPart: request.startPart, endPart: request.endPart, fromHour: request.fromHour, toHour: request.toHour, policyName: policy?.name, policyColor: policy?.color, firstName }}
+          target={{ version: request.version, startDate: request.startDate, endDate: request.endDate, startPart: request.startPart, endPart: request.endPart, fromHour: request.fromHour, toHour: request.toHour, policyName: policy?.name, policyColor: policy?.color, firstName }}
           waitingOn={(waitingApprover ? givenName(waitingApprover) : "") || waitingName}
           short={short}
+          onEdit={edit}
           onError={setError}
           onDecided={async () => {
             await refresh();
@@ -445,14 +464,22 @@ const LeaveRequestBody: React.FC<{
         />
       );
     }
-    if (data.canEditApproved) {
-      return (
-        <Button type="button" variant="secondary" className="ml-auto" disabled={busy} onClick={() => setEditOpen(true)}>
-          {t("full.editDates")}
-        </Button>
-      );
-    }
-    return null;
+    if (!data.cancel && !edit) return null;
+    const label = pending ? t("full.cancelRequest")
+      : data.cancel === "ASK" ? t("full.askToCancel")
+        : data.cancel === "REMOVE" ? t("full.removeTimeOff") : t("full.cancelTimeOff");
+    return (
+      <>
+        {data.cancel ? (
+          <Button type="button" variant="ghost" className={cn("text-danger-text", edit ? "-ml-3.5" : "-mr-3.5 ml-auto")}
+                  disabled={busy && !cancel.isPending} loading={cancel.isPending}
+                  onClick={() => (own && approved ? void askToCancel() : setCancelOpen(true))}>
+            {label}
+          </Button>
+        ) : null}
+        <span className="ml-auto empty:hidden">{editButton("secondary")}</span>
+      </>
+    );
   })();
 
   return (
@@ -557,6 +584,10 @@ const LeaveRequestBody: React.FC<{
         <PayLine className="mt-2" unpaidFrom={data.unpaidFrom} startDate={request.startDate} />
       ) : null}
 
+      {busySpells(data.busyDays ?? []).map((spell) => (
+        <BusyDaysNote key={`${spell.name}-${spell.group ?? ""}-${spell.closed}`} spell={spell} forDecider />
+      ))}
+
       {changedSettings.length > 0 ? (
         <p className="mt-3 text-label font-normal text-secondary">
           {t("full.filedUnder", { settings: changedSettings.join(", ") })}
@@ -580,6 +611,7 @@ const LeaveRequestBody: React.FC<{
         own={own}
         firstName={firstName}
         workingDays={unit === "working"}
+        kind={pending ? "request" : request.endDate < today ? "past" : request.startDate <= today ? "running" : "agreed"}
         onClose={() => setCancelOpen(false)}
         onCanceled={() => {
           void queryClient.invalidateQueries({ queryKey: timeOffDecisionQueryKey(requestId) });
@@ -588,7 +620,7 @@ const LeaveRequestBody: React.FC<{
       />
       <DeclineLeaveDialog
         target={declineOpen
-          ? { requestId: request.id, startDate: request.startDate, endDate: request.endDate,
+          ? { requestId: request.id, version: request.version, startDate: request.startDate, endDate: request.endDate,
               startPart: request.startPart, endPart: request.endPart, fromHour: request.fromHour, toHour: request.toHour,
               policyName: policy?.name, policyColor: policy?.color, firstName }
           : null}
@@ -603,6 +635,7 @@ const LeaveRequestBody: React.FC<{
           request={request}
           policies={policies ?? []}
           mayRequestApprovals={data.canRequestApprovals}
+          forName={own ? undefined : requesterName ?? undefined}
           onClose={() => {
             setEditOpen(false);
             void queryClient.invalidateQueries({ queryKey: timeOffDecisionQueryKey(requestId) });
@@ -618,8 +651,10 @@ const EditDates: React.FC<{
   request: TimeOffDecisionContext["request"];
   policies: TimeOffPolicy[];
   mayRequestApprovals?: boolean;
+  /** Whose leave it is, when it is not the reader's own. */
+  forName?: string;
   onClose: () => void;
-}> = ({ request, policies, mayRequestApprovals, onClose }) => {
+}> = ({ request, policies, mayRequestApprovals, forName, onClose }) => {
   const t = useTranslations("leave");
   const { data: balances, error, refetch } = useEmployeeTimeOffBalancesByUser({ userId: request.userId });
   const policyMap = React.useMemo(() => new Map(policies.map((p) => [p.id, p])), [policies]);
@@ -650,6 +685,7 @@ const EditDates: React.FC<{
       policyMap={policyMap}
       editing={request}
       mayRequestApprovals={mayRequestApprovals}
+      forName={forName}
       onCloseAction={onClose}
     />
   );

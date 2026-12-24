@@ -59,5 +59,3 @@ None.
   the same two groups, a company field still marked Custom. The People filter's row still reads "Select field" /
   "Select value" where the frame says "Pick a field" / "Pick a value" — words this change did not touch. The page sits
   under the demo company's banner.
-- **Images of the real screen:** `built/` — PF1-FilterFields-1710 (the menu open on an empty condition) and
-  PF1-Typing-off-1710 (typing "off"); overlaid on the frame by the assistant.

@@ -17,6 +17,7 @@ export const useInvalidateLeaveAnswer = () => {
       Promise.all([
         // Every request list, the awaiting-me one among them.
         queryClient.invalidateQueries({ queryKey: [TIME_OFF_QUERY_KEY, "requests"] }),
+        queryClient.invalidateQueries({ queryKey: [TIME_OFF_QUERY_KEY, "balances"] }),
         queryClient.invalidateQueries({ queryKey: getWaitingOnMeQueryKey() }),
         queryClient.invalidateQueries({ queryKey: [COMPANY_CALENDAR_ABSENCES_QUERY_KEY] }),
       ]),

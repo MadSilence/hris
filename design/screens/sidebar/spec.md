@@ -86,4 +86,3 @@ None. (What Chat becomes is the next AI design round; until then the coming soon
     labels.
   - The built icons stay, as the spec allows (Home `Home01Icon`, Attendance `Clock01Icon`, Documents `File01Icon`,
     Settings `Settings01Icon`); Chat's `AiMagicIcon` is new.
-- **Images of the real screen:** `built/` — SB-Sidebar at 1710 and 1440 (2026-12-02, the demo company, signed in as its owner: the account line's own address is shown as `owner@example.com` in the picture).

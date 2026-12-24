@@ -56,4 +56,3 @@ None.
 - **Where to see it:** Attendance › Timesheets and Missing hours: `overview/AttendanceLegend.tsx`; the lift in `grid/DayRow.tsx`.
 - **Differs from the design:**
   - None. The squares are 14 with the product's glyph radius (4, the frame's 5).
-- **Images of the real screen:** in `built/`: Q3 at 1470 and 1710, on the sample company.

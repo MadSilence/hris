@@ -49,4 +49,3 @@ Built 15 Dec, walked in the app.
 - **Where to see it:** a profile's Forms tab. Code: `components/modules/forms/profile/`.
 - **Differs from the design:** the tab shows to every reader of the profile (empty without rights), not absent — a
   question to the owners.
-- **Images of the real screen:** in `built/`: PF1c at 1470 and 1710, on the sample company.

@@ -1,7 +1,7 @@
 import type { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffRequestStatus";
 import type { TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffPolicyUnit";
 import type { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
-import type { TimeOffCancellationCause } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffRequestDTO";
+import type { TimeOffCancelOutcome, TimeOffCancellationCause } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffRequestDTO";
 import type { TimeOffPolicyCountingMode } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffPolicyCountingMode";
 
 export interface TimeOffRequest {
@@ -49,4 +49,6 @@ export interface TimeOffRequest {
   removed?: boolean;
   /** Sent back with an approval: a request changed since is refused rather than signed unread. */
   version?: number | null;
+  /** One person's list only: what cancelling it would do for the reader; absent when they may not. */
+  cancel?: TimeOffCancelOutcome | null;
 }

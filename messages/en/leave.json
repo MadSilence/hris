@@ -99,7 +99,8 @@
       "givenBackAll": "{unit, select, HOURS {{count, plural, one {{amount} hour goes back to its balance.} other {{amount} hours go back to their balances.}}} DAYS {{count, plural, one {{amount} day goes back to its balance.} other {{amount} days go back to their balances.}}} other {They go back to their balances.}}",
       "blocks": "Some hours of these days are already taken, and leave counted in days cannot be split around them. Pick other days or cancel those hours first.",
       "covers": "They stay as they are. This request covers {spans}."
-    }
+    },
+    "notifyPerson": "{hasName, select, yes {Notify {name}} other {Notify them}}"
   },
   "pay": {
     "first": "<b>{company} pays for the first {days, plural, one {day} other {# days}}.</b> From {date} this time off isn’t paid by {company}.",
@@ -189,7 +190,10 @@
       "allowPastRequests": "requests in the past",
       "defaultNoticeDays": "the notice period",
       "certificateRequirementType": "the certificate"
-    }
+    },
+    "removeTimeOff": "Remove time off",
+    "keepTimeOff": "Keep this time off",
+    "cancelTakenBack": "Your time off stays"
   },
   "status": {
     "pending": "Pending",
@@ -205,7 +209,22 @@
     "textOther": "Nobody will need to approve it anymore. The days stay in {name}’s balance.",
     "keep": "Keep it",
     "confirm": "Cancel request",
-    "done": "Request canceled"
+    "done": "Request canceled",
+    "agreed": {
+      "title": "Cancel this time off?",
+      "textOwn": "The days go back to your balance.",
+      "textOther": "The days go back to {name}’s balance. {name} is told it was canceled."
+    },
+    "running": {
+      "textOwn": "The days already taken stay used. The rest go back to your balance.",
+      "textOther": "The days already taken stay used. The rest go back to {name}’s balance. {name} is told it was canceled."
+    },
+    "past": {
+      "title": "Remove this time off?",
+      "textOwn": "Every day of it goes back to your balance, as if it had not been taken.",
+      "textOther": "Every day of it goes back to {name}’s balance, as if it had not been taken. {name} is told.",
+      "done": "Time off removed"
+    }
   },
   "history": {
     "adjust": "Adjust balance",

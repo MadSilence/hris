@@ -20,9 +20,19 @@ import { useCancelTimeOffRequest } from "@/components/modules/settings/modules/t
 import { lengthOf, unitOf } from "@/components/modules/timeOff/lib/leaveWords";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 
+export type CancelKind = "request" | "agreed" | "running" | "past";
+
+const WORDS = {
+  request: { title: "cancel.title", textOwn: "cancel.textOwn", textOther: "cancel.textOther", confirm: "cancel.confirm", done: "cancel.done" },
+  agreed: { title: "cancel.agreed.title", textOwn: "cancel.agreed.textOwn", textOther: "cancel.agreed.textOther", confirm: "full.cancelTimeOff", done: "full.timeOffCanceled" },
+  running: { title: "cancel.agreed.title", textOwn: "cancel.running.textOwn", textOther: "cancel.running.textOther", confirm: "full.cancelTimeOff", done: "full.timeOffCanceled" },
+  past: { title: "cancel.past.title", textOwn: "cancel.past.textOwn", textOther: "cancel.past.textOther", confirm: "full.removeTimeOff", done: "cancel.past.done" },
+} as const satisfies Record<CancelKind, Record<string, string>>;
+
 /**
- * "Cancel this request?" for a request still waiting (cancelling an approved one keeps its own flow). The approver
- * is deliberately not named — who approves is seen only by the people in that approval.
+ * The confirm before a cancel that takes effect at once: a waiting request, somebody else's agreed leave, and leave
+ * that is over, which is removed. The approver is deliberately not named — who approves is seen only by the people in
+ * that approval.
  */
 export const CancelLeaveRequestDialog: React.FC<{
   request: Pick<TimeOffRequest, "id" | "userId" | "startDate" | "endDate" | "requestedAmount"> | null;
@@ -32,9 +42,11 @@ export const CancelLeaveRequestDialog: React.FC<{
   /** The requester's first name, for somebody else's request. */
   firstName?: string | null;
   workingDays?: boolean;
+  /** What is being cancelled; a waiting request by default. */
+  kind?: CancelKind;
   onClose: () => void;
   onCanceled?: () => void;
-}> = ({ request, policy, own, firstName, workingDays, onClose, onCanceled }) => {
+}> = ({ request, policy, own, firstName, workingDays, kind = "request", onClose, onCanceled }) => {
   const t = useTranslations("leave");
   const tCalendar = useTranslations("calendar");
   const spanText = useLeaveSpanText();
@@ -48,7 +60,7 @@ export const CancelLeaveRequestDialog: React.FC<{
     setError(null);
     try {
       await cancel.mutateAsync({ requestId: request.id, userId: request.userId, cancellationReason: null });
-      showSuccess(t("cancel.done"));
+      showSuccess(t(WORDS[kind].done));
       onCanceled?.();
       onClose();
     } catch (e) {
@@ -60,7 +72,7 @@ export const CancelLeaveRequestDialog: React.FC<{
     <AlertDialog open={request !== null} onOpenChange={(open) => { if (!open && !cancel.isPending) onClose(); }}>
       <AlertDialogContent className="sm:max-w-[440px]">
         <AlertDialogHeader className="gap-3">
-          <AlertDialogTitle>{t("cancel.title")}</AlertDialogTitle>
+          <AlertDialogTitle>{t(WORDS[kind].title)}</AlertDialogTitle>
           {request ? (
             <p className="flex flex-wrap items-center gap-x-2 text-body text-primary">
               <PolicyMarker color={policy?.color} />
@@ -72,14 +84,14 @@ export const CancelLeaveRequestDialog: React.FC<{
             </p>
           ) : null}
           <AlertDialogDescription>
-            {own || !firstName ? t("cancel.textOwn") : t("cancel.textOther", { name: firstName })}
+            {own || !firstName ? t(WORDS[kind].textOwn) : t(WORDS[kind].textOther, { name: firstName })}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <FormError message={error} />
         <AlertDialogFooter>
           <AlertDialogCancel disabled={cancel.isPending}>{t("cancel.keep")}</AlertDialogCancel>
           <Button type="button" variant="destructive-confirm" loading={cancel.isPending} onClick={() => void confirm()}>
-            {t("cancel.confirm")}
+            {t(WORDS[kind].confirm)}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

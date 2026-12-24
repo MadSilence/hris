@@ -130,7 +130,7 @@ it shows the widgets at their real size.
 
 ## Decided with the owners
 
-The package's tasks and questions are in `design/handoffs/2026-12-10-reports/` (`TASKS-reports.md`, `QUESTIONS-reports.md`, `product-wide/`). These answers win over the frames.
+These answers win over the frames.
 
 - The widget keeps the report's id; a ready report keeps its hidden id. Q-R11: the widget id is `report-<id>`, several may stand on Home, each run with the reader's own rights.
 - The Widgets panel's picked chip is accent-muted, never Ink (RP88, RP89 show the old Ink).

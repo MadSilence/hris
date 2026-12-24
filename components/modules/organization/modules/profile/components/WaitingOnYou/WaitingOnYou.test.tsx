@@ -3,6 +3,9 @@ import userEvent from "@testing-library/user-event";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { WaitingOnYou } from "./WaitingOnYou";
 
+jest.mock("@/components/hooks/useCompanyToday", () => ({
+  useCompanyToday: () => jest.requireActual("@/lib/date").dateToISO(new Date()),
+}));
 jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: jest.fn() }));
 const invalidateLeave = jest.fn();
 jest.mock("@/components/modules/timeOff/lib/useInvalidateLeaveAnswer", () => ({

@@ -3,7 +3,8 @@ import { LeaveTypeCategory, LeaveTypeIcon } from "@/api/modules/timeOff/leaveTyp
 import { TimeOffPolicyApproverType } from "@/api/modules/timeOff/timeOffPolicyApprovalSettings/dto";
 import type { LeaveType, TimeOffPolicy } from "@/models/timeOff";
 import { partialMock } from "@/test/types";
-import { defaultPolicyWizardValues } from "../wizard/policyWizardTypes";
+import { defaultPolicyWizardValues, validatePolicyStep } from "../wizard/policyWizardTypes";
+import { POLICY_TEMPLATES } from "./policyTemplates";
 import { AddPolicy } from "./AddPolicy";
 
 const mockCreate = jest.fn();
@@ -11,6 +12,7 @@ const mockSave = jest.fn();
 const mockActivate = jest.fn();
 const mockParts = jest.fn();
 let mockActivateIt = false;
+let mockCountries: object[] = [];
 
 jest.mock("../../hooks/useCreateTimeOffPolicy", () => ({ useCreateTimeOffPolicy: () => ({ mutateAsync: mockCreate }) }));
 jest.mock("../../hooks/useSaveTimeOffPolicy", () => ({ useSaveTimeOffPolicy: () => ({ mutateAsync: mockSave }) }));
@@ -26,10 +28,14 @@ jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyAppro
     rules: [],
   } }),
 }));
+jest.mock("@/components/modules/settings/modules/time/timeOff/leaveLaw/hooks", () => ({
+  useLeaveLawCountries: () => ({ data: mockCountries, error: null }),
+}));
 jest.mock("../wizard", () => ({
   ...jest.requireActual<object>("../wizard/policyWizardTypes"),
-  PolicyWizardModal: ({ startValues, onSaveAction }: { startValues?: object; onSaveAction: (values: object, how: object) => Promise<void> }) => (
+  PolicyWizardModal: ({ startValues, startStep, onSaveAction }: { startValues?: object; startStep?: string; onSaveAction: (values: object, how: object) => Promise<void> }) => (
     <div>
+      <p>{`opens on ${startStep ?? "name"}`}</p>
       <pre data-test="start">{JSON.stringify(startValues ?? null)}</pre>
       <button
         type="button"
@@ -75,6 +81,38 @@ describe("AddPolicy", () => {
     expect(mockParts).toHaveBeenCalledWith({ id: "new", parts: ["NAME", "DAYS"] });
     expect(mockActivate).not.toHaveBeenCalled();
   });
+
+  it("opens a noddo template on the summary with its settings", () => {
+    mockCountries = [{ countryCode: "LT", own: true, policies: [] }];
+    open();
+    fireEvent.click(screen.getByRole("radio", { name: /From a template/ }));
+    press("Next");
+    expect(screen.getByRole("button", { name: "Lithuania" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "noddo templates" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Growing team" }));
+    press("Use this template");
+    expect(screen.getByText("opens on check")).toBeInTheDocument();
+    expect(start()).toMatchObject({ name: "Annual leave", yearlyQuota: "20", entitlementGrantingMode: "ACCRUED", carryoverExpiryValue: "3" });
+  });
+
+  it("offers only what needs no country while none is ready", () => {
+    mockCountries = [];
+    open();
+    fireEvent.click(screen.getByRole("radio", { name: /From a template/ }));
+    press("Next");
+    expect(screen.queryByRole("radio", { name: "By country" })).toBeNull();
+    expect(screen.queryByRole("radio", { name: "Just the law" })).toBeNull();
+    expect(screen.getByRole("radio", { name: "Generous" })).toBeInTheDocument();
+  });
+
+  it.each(POLICY_TEMPLATES.filter((one) => one.values).map((one) => [one.id, one.values] as const))(
+    "fills in every step of %s",
+    (_id, values) => {
+      const filled = { ...defaultPolicyWizardValues, name: "Annual leave", ...values };
+      const steps = ["name", "days", "balance", "requests", "changes", "timeAtWork"] as const;
+      expect(steps.map((step) => validatePolicyStep(step, filled, ((key: string) => key) as never))).toEqual(steps.map(() => null));
+    },
+  );
 
   it("goes on with the policy an earlier try made", async () => {
     mockActivateIt = true;

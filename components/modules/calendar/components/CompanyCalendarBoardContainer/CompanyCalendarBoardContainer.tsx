@@ -309,7 +309,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
           toHour: a.toHour,
           policyName: a.policyName ?? a.leaveTypeName ?? null,
           policyColor: a.policyColor ?? null,
-          firstName: name?.split(" ")[0] ?? null,
+          firstName: name ?? null,
         }),
       openFull: (a: CompanyCalendarAbsence) =>
         a.requestId ? (

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type FC } from "react";
 import { useTranslations } from "next-intl";
-import { Copy01Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
+import { Copy01Icon, DashboardSquare01Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
 import type { UpdateTimeOffPolicyApprovalSettingsRequest } from "@/api/modules/timeOff/timeOffPolicyApprovalSettings/dto";
 import { LeaveTypeCategory } from "@/api/modules/timeOff/leaveTypes/dto";
 import { Button } from "@/components/desact/button";
@@ -26,6 +26,8 @@ import { useActivateTimeOffPolicy } from "../../hooks/useActivateTimeOffPolicy";
 import { useCreateTimeOffPolicy } from "../../hooks/useCreateTimeOffPolicy";
 import { useSaveTimeOffPolicy } from "../../hooks/useSaveTimeOffPolicy";
 import { useInvalidateTimeOffPoliciesQuery } from "../../hooks/useTimeOffPolicies";
+import type { StartFrom } from "./StartCards";
+import { TemplateWindow, type TemplateTab } from "./TemplateWindow";
 import { draftOf, requestOf } from "../PolicyDetailContainer/approval/approvalDraft";
 import { partsOf, policyRequestOf } from "../policySetup";
 import { usePolicyValues } from "../usePolicyValues";
@@ -37,22 +39,44 @@ import {
   type WizardStepId,
 } from "../wizard";
 
-type From = "copy" | "scratch";
-type Start = { values?: Partial<PolicyWizardValues>; approval: UpdateTimeOffPolicyApprovalSettingsRequest };
+type From = "copy" | "template" | "scratch";
+type Start = {
+  values?: Partial<PolicyWizardValues>;
+  approval: UpdateTimeOffPolicyApprovalSettingsRequest;
+  /** Opens on the summary, everything being filled in. */
+  ready?: boolean;
+};
 
-/** A new policy: its category and what it starts from, then its settings step by step. Mounted while open. */
-export const AddPolicy: FC<{ category: LeaveType; categories: LeaveType[]; policies: TimeOffPolicy[]; onClose: () => void }> = ({
-  category,
-  categories,
-  policies,
-  onClose,
-}) => {
+/**
+ * A new policy: its category and what it starts from, then its settings step by step. `from` skips the first window
+ * when the start was chosen already. Mounted while open.
+ */
+export const AddPolicy: FC<{
+  category: LeaveType;
+  categories: LeaveType[];
+  policies: TimeOffPolicy[];
+  from?: StartFrom;
+  onClose: () => void;
+}> = ({ category, categories, policies, from: startFrom, onClose }) => {
   const [categoryId, setCategoryId] = useState(category.id);
   const [copying, setCopying] = useState<string | null>(null);
-  const [start, setStart] = useState<Start | null>(null);
+  const [start, setStart] = useState<Start | null>(startFrom === "scratch" ? { approval: NEW_POLICY_APPROVAL } : null);
+  const [templates, setTemplates] = useState<TemplateTab | null>(
+    startFrom === "law" ? "country" : startFrom === "template" ? "noddo" : null,
+  );
 
   if (start) {
     return <NewPolicy categoryId={categoryId} categories={categories} start={start} onCategory={setCategoryId} onClose={onClose} />;
+  }
+  if (templates) {
+    return (
+      <TemplateWindow
+        startTab={templates}
+        onUse={(values) => setStart({ values, approval: NEW_POLICY_APPROVAL, ready: true })}
+        onBack={startFrom ? undefined : () => setTemplates(null)}
+        onClose={onClose}
+      />
+    );
   }
   if (copying) {
     return <Copied policyId={copying} policies={policies} onReady={setStart} onClose={onClose} />;
@@ -65,6 +89,7 @@ export const AddPolicy: FC<{ category: LeaveType; categories: LeaveType[]; polic
       onCategory={setCategoryId}
       onNext={(from, policyId) => {
         if (from === "copy" && policyId) setCopying(policyId);
+        else if (from === "template") setTemplates("country");
         else {
           // Why somebody is ill is nobody's business but theirs, their manager's and HR's.
           const sick = categories.find((one) => one.id === categoryId)?.category === LeaveTypeCategory.Sick;
@@ -91,6 +116,7 @@ const StartWindow: FC<{
   const [tried, setTried] = useState(false);
   const options: { value: From; icon: typeof Copy01Icon }[] = [
     ...(policies.length > 0 ? [{ value: "copy" as const, icon: Copy01Icon }] : []),
+    { value: "template", icon: DashboardSquare01Icon },
     { value: "scratch", icon: PlusSignIcon },
   ];
   return (
@@ -111,7 +137,7 @@ const StartWindow: FC<{
           onSubmit={(event) => {
             event.preventDefault();
             setTried(true);
-            if (from === "scratch" || source) onNext(from, source);
+            if (from !== "copy" || source) onNext(from, source);
           }}
         >
           <div className="sm:w-80">
@@ -127,7 +153,7 @@ const StartWindow: FC<{
           </div>
           <div className="flex flex-col gap-2">
             <span id="new-policy-from" className="text-label text-primary">{t("from")}</span>
-            <RadioGroup aria-labelledby="new-policy-from" value={from} onValueChange={(next) => setFrom(next === "copy" ? "copy" : "scratch")} className="grid gap-3 sm:grid-cols-2">
+            <RadioGroup aria-labelledby="new-policy-from" value={from} onValueChange={(next) => setFrom(next as From)} className={cn("grid gap-3", options.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
               {options.map(({ value, icon }) => (
                 <label
                   key={value}
@@ -253,6 +279,7 @@ const NewPolicy: FC<{
     <PolicyWizardModal
       isLoading={create.isPending || save.isPending || activate.isPending}
       startValues={start.values}
+      startStep={start.ready ? "check" : undefined}
       categories={categories.map((one) => ({ value: one.id, label: one.name }))}
       categoryId={categoryId}
       categoryName={categories.find((one) => one.id === categoryId)?.name}

@@ -363,6 +363,7 @@
         "SessionCleanupScheduler": "the session clean-up",
         "SignTaskStarter": "the signing tasks",
         "TeamMemberDays": "the team days",
+        "LeaveLawSweep": "a change in a country’s law",
         "TimeOffRenewalScheduler": "the time-off renewal",
         "TrashRetentionScheduler": "the trash clean-up",
         "TrialExpiryScheduler": "the trial expiry",

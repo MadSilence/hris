@@ -102,8 +102,7 @@ The sidebar in these frames is a stand-in: build with the product's real sidebar
 Not laid over the frames yet. Differences from the frames:
 - Built so: Billing says "Only the System owner" in place of a box; nobody is added to Manager by hand.
 - All six kinds to mute are there, but *System messages* always arrive, so its checkbox changes nothing (Q-115).
-- **Impersonation has no ceiling on the other person's rights** (Petr): it exists to go in as somebody higher. RK02d's
-  "never as someone with more rights" is left out.
+- **Impersonation has the ceiling of giving a role:** every right of the person entered must be inside the actor's own.
 - Rename, Duplicate, Archive, Restore and Delete are kept though not drawn; *Give it by a rule* too.
 - "Include sub-teams" is offered for departments alone: teams are flat.
 - Job, level, department and team are separate rows on Profile fields: each is granted on its own.

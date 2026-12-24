@@ -6,8 +6,8 @@ import type { UpdateResponse } from "@/api/models/misc";
 import { toActionError } from "@/lib/errors/withActionError";
 
 /**
- * The approver answers a cancellation the employee asked for: one action with a decision, while the
- * backend keeps two endpoints (which keeps the journal readable).
+ * What becomes of a cancellation the employee asked for — the approver's answer, or their own ask taken back: one
+ * action with a decision, while the backend keeps an endpoint for each (which keeps the journal readable).
  */
 export const decideCancellationAction = async (
   submission: DecideCancellationActionInput
@@ -18,7 +18,9 @@ export const decideCancellationAction = async (
     const data =
       decision === "CONFIRM"
         ? await hrisTimeOffRequestsService.confirmCancellation(requestId)
-        : await hrisTimeOffRequestsService.declineCancellation(requestId);
+        : decision === "WITHDRAW"
+          ? await hrisTimeOffRequestsService.withdrawCancellation(requestId)
+          : await hrisTimeOffRequestsService.declineCancellation(requestId);
 
     return {
       status: ActionStatus.SUCCESS,
@@ -29,7 +31,7 @@ export const decideCancellationAction = async (
   }
 };
 
-export type CancellationDecision = "CONFIRM" | "DECLINE";
+export type CancellationDecision = "CONFIRM" | "DECLINE" | "WITHDRAW";
 
 export type DecideCancellationActionInput = {
   requestId: string;

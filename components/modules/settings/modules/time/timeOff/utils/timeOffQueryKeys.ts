@@ -4,11 +4,10 @@ export const TIME_OFF_QUERY_KEY = "timeOff";
 
 export const getLeaveTypesQueryKey = () => [TIME_OFF_QUERY_KEY, "leaveTypes"];
 
-export const getLeaveTypeQueryKey = (leaveTypeId: string) => [
-  TIME_OFF_QUERY_KEY,
-  "leaveTypes",
-  leaveTypeId,
-];
+/** Ready policies from countries' laws. */
+export const getLeaveLawCountriesQueryKey = () => [TIME_OFF_QUERY_KEY, "lawCountries"];
+
+export const getLeaveLawChangesQueryKey = (policyId?: string) => [TIME_OFF_QUERY_KEY, "lawChanges", policyId ?? "shown"];
 
 export const getTimeOffPoliciesQueryKey = () => [TIME_OFF_QUERY_KEY, "policies"];
 

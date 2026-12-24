@@ -207,7 +207,7 @@ Close, Esc or a click outside with unsaved changes opens the Automations leave d
 
 ## Decided with the owners
 
-The package's tasks and questions are in `design/handoffs/2026-12-10-reports/` (`TASKS-reports.md`, `QUESTIONS-reports.md`, `product-wide/`). These answers win over the frames.
+These answers win over the frames.
 
 - **The noddo AI tool** (RP62, RP47, RP25's "Describe it to noddo AI", RP23's AI field) is built on the assistant's report drafting (FIXES RE-5 / RP-L6, 12 Dec).
 - The selected category chip in New report is accent-muted (SPEC § 13.4).
@@ -223,6 +223,3 @@ Q-R10 only (the engine keeps each period as a relative date) — it does not blo
 - **Where to see it:** New report on `/reports` and empty Mine; Edit in the report window. Code: `components/modules/reports/editor/`.
 - **noddo AI:** the tool block holds noddo AI (spark) above Settings; its window is the chat's start (RP62 — spark, "Describe your report", the line, three example chips, the AI field with "About: this report") and then the conversation (RP47 — the person's message, the answer, "Drafted by AI — review before saving", Copy · Ask again, never thumbs, Undo; the field says "Ask for a change"). A draft lands on the report at once and is saved only by Save report. RP25 has "or · Describe it to noddo AI"; RP23 has the AI field with Draft with AI, which opens the editor on noddo AI already asking. Code: `components/modules/reports/editor/ai/`, `api/modules/assistant/reportDrafting.ts`.
 - **Differs from the design:** the follow-up as two buttons ("Put last year beside it?" — Yes, compare · No, this year only) is not built: the answer can ask in its words, and a reply is typed. The draft's own name is not taken — the report keeps the editor's name from its settings until it is renamed. "Opened from Chat" (RD-02) is built: the chat's words replayed above the divider. "Number of people with a value" is left out. Grouped lists are selects without a search inside. One day is hidden for flow and module measures. Save report is absent until there is something to save (DR-10); such a report closes without the leave question (DR-9).
-- **Images of the real screen:** `built/live-1710.png` — New report, the template picker, on the demo company;
-  `built/RP23-Start-1710.png` (the AI box with its example and line) and `built/RP62-DescribeToAi-1710.png` (noddo AI's
-  start), overlaid on their frames by the assistant. RP62's preview is the editor's empty card with no illustration.

@@ -79,4 +79,3 @@ The overtime lines of Payroll, laid over QP1 and QP7. What differs:
 - The side margin is the app's 48, not 32, so the tabs start 16 further in and the pill sits higher and further left; field borders, the status badge's icon and weight, and the date icon on the left are the kit's.
 - **Pay schedule is text**, not a menu: nothing about it is set per person.
 - **View says where the rule comes from** — “1× the hourly rate · paid as money · Company default”.
-- **Images of the real screen:** in `built/`: QP1, QP7 at 1710, on the sample company.

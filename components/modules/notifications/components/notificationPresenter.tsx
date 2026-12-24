@@ -317,9 +317,29 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       };
     case "TIMEOFF_CANCELLATION_DECLINED":
       return {
-        title: t("presenter.cancellationDeclined.title"),
-        message: t("presenter.cancellationDeclined.message", { ...leave(p), dates: dates(p, t, language), ...by(p) }),
+        title: t("presenter.cancellationDeclined.title", { lapsed: yesNo(p.lapsed === true) }),
+        message: t("presenter.cancellationDeclined.message", {
+          ...leave(p), dates: dates(p, t, language), ...by(p), lapsed: yesNo(p.lapsed === true),
+        }),
         icon: CancelCircleIcon,
+        href: theRequest(n, p, p.requesterId),
+      };
+    case "TIMEOFF_LEAVE_FILED_FOR_YOU":
+      return {
+        title: t("presenter.leaveFiledForYou.title"),
+        message: t("presenter.leaveFiledForYou.message", {
+          ...leave(p), dates: dates(p, t, language), ...by(p), waits: yesNo(p.waits === true),
+        }),
+        icon: CalendarLock01Icon,
+        href: theRequest(n, p, p.requesterId),
+      };
+    case "TIMEOFF_LEAVE_CHANGED":
+      return {
+        title: t("presenter.leaveChanged.title"),
+        message: t("presenter.leaveChanged.message", {
+          ...leave(p), dates: dates(p, t, language), ...by(p), waits: yesNo(p.waits === true),
+        }),
+        icon: CalendarLock01Icon,
         href: theRequest(n, p, p.requesterId),
       };
     case "TIMEOFF_LEAVE_CANCELLED":
@@ -1239,6 +1259,20 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           hasPolicy: has(p.policyName),
           policy: str(p.policyName),
           date: sentenceDate(p.effectiveAt, language),
+        }),
+        icon: Alert02Icon,
+        href: policyId && leaveTypeId ? `/settings/time/leave-type/${leaveTypeId}/policies/${policyId}` : null,
+      };
+    }
+    case "TIMEOFF_REQUESTS_NOW_SHORT": {
+      const policyId = str(p.policyId);
+      const leaveTypeId = str(p.leaveTypeId);
+      return {
+        title: t("presenter.requestsNowShort.title"),
+        message: t("presenter.requestsNowShort.message", {
+          hasPolicy: has(p.policyName),
+          policy: str(p.policyName),
+          count: Number(p.count) || 1,
         }),
         icon: Alert02Icon,
         href: policyId && leaveTypeId ? `/settings/time/leave-type/${leaveTypeId}/policies/${policyId}` : null,

@@ -106,4 +106,3 @@ At `/organization/people/[id]/public-profile`, laid over UR1, US4, UT6, UT7 and 
 - **Working hours** follow the reader's time format: 09:00, drawn 9:00.
 - **Fill in profile** is the standard button, not a pill.
 - **Beside the AI panel** the card is 460 wide, drawn 420.
-- **Images of the real screen:** in `built/`: UR1, UX3, UT7 at 1710; UT6 at 1440, on the sample company.

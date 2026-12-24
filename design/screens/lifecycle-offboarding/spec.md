@@ -79,4 +79,3 @@ None — every item here was decided by Ulia. Product changes are in `../../FIXE
     a process canceled by hand reads only "Canceled {date}".
   - An offboarding has no Mentor row.
   - Starting one needs a recorded termination (SQ14, Q-89): the start window sends to *End employment* first.
-- **Images of the real screen:** in `built/`: OF-E1 at 1470 and 1710, on the sample company.

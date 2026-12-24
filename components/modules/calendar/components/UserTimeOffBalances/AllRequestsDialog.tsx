@@ -10,7 +10,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/too
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-import { dateToISO } from "@/lib/date";
+import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import type { TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
 import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto";
@@ -41,7 +41,7 @@ export const AllRequestsDialog: FC<{
   const tCalendar = useTranslations("calendar");
   const spanText = useLeaveSpanText();
   const statusOf = useLeaveStatus();
-  const todayISO = dateToISO(new Date());
+  const todayISO = useCompanyToday();
 
   const { userId: me } = useCurrentUser();
   const own = me === userId;
@@ -69,7 +69,7 @@ export const AllRequestsDialog: FC<{
   const row = (r: TimeOffRequest) => {
     const policy = policyMap.get(r.policyId);
     const status = statusOf(r.status);
-    const cancellable = r.status === TimeOffRequestStatus.Pending;
+    const cancellable = r.status === TimeOffRequestStatus.Pending && r.cancel === "AT_ONCE";
     return (
       <div key={r.id} className="border-b border-divider">
         <div

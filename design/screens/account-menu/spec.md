@@ -64,4 +64,3 @@ None.
 ## Built
 - **Where to see it:** Sidebar › your name at the bottom. Code: `components/layout/Sidebar/Sidebar.tsx` (the menu), `app/(app)/AppShell.tsx` (which items show).
 - **Differs from the design:** My time off shows only to a reader who may see time off; My attendance only to one who may see attendance and whose hours are tracked. "Finish your profile" is not in the menu: it is a card in Home's Waiting on you (answers of 14 Dec, 7 b; `home-widgets` › Built).
-- **Images of the real screen:** in `built/`: AM2 (the menu open) at 1440 and 1470.

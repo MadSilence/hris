@@ -48,4 +48,3 @@ None.
 In Search, laid over UZ6. What differs:
 
 - **The order follows the sidebar.**
-- **Images of the real screen:** in `built/`: UZ6 at 1710, on the sample company.

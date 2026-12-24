@@ -126,7 +126,7 @@ card height 348; section gap 28; plaque → chips 20; chips → first section 28
 
 ## Decided with the owners
 
-The package's tasks and questions are in `design/handoffs/2026-12-10-reports/` (`TASKS-reports.md`, `QUESTIONS-reports.md`, `product-wide/`). These answers win over the frames.
+These answers win over the frames.
 
 - **Pinned** ready reports are kept by their hidden id. A ready report the engine cannot count yet is not listed until it can.
 - Q-R2: the four numbers are counted once per reader per day.
@@ -142,4 +142,3 @@ The package's tasks and questions are in `design/handoffs/2026-12-10-reports/` (
 ## Built
 - **Where to see it:** `/reports`. Code: `components/modules/reports/page/ReportsOverview.tsx`, `ReportNumbers.tsx`.
 - **Differs from the design:** The plaque's numbers come from the server, counted once a day; every caption is the change since the same date a year ago ("+22 vs a year ago", "−1.2 pt vs a year ago", hires and leavers as "+3 / −2 vs a year ago" rather than "5 left voluntarily"), and a number with no year-ago value has none. A number opens its ready report in the window; one with none to open is plain text. Pins and the chosen four are kept on the server. Section names do not stay sticky; the chips do. The search field reads "Search in Reports". The Pinned row's skeleton cards show at once while pins are read; a saved card's title appears as soon as it is read. A reader who may not make reports gets "Try another word." and Clear search alone when nothing matches.
-- **Images of the real screen:** `built/live-1710.png` — Overview with its numbers and the People category, on the demo company; `built/RP19-Loading-1710.png` (the Pinned row loading on a slowed network) and `built/RP18-NoResults-1710.png` (nothing found), overlaid on their frames by the assistant.

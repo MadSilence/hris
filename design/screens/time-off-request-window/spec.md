@@ -38,5 +38,5 @@ None.
 
 ## Built
 - **Where to see it:** Profile › Time off › Request time off.
-- **Differs from the design:** None known.
+- **Differs from the design:** filing or moving somebody else's leave has a *Notify {name}* box, off by default, which the design does not draw.
 - **Images of the real screen:** none yet.

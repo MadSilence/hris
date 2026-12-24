@@ -55,4 +55,3 @@ None.
 ## Built
 - **Where to see it:** Sidebar › Company hub › Manage hub › Settings and › Overview. Code: `components/modules/hub/manage/` (`SettingsContainer.tsx`, `OverviewContainer.tsx` — `StatTile`).
 - **Differs from the design:** Nothing.
-- **Images of the real screen:** in `built/`: MS2 and MS3, each at 1440 and 1470.

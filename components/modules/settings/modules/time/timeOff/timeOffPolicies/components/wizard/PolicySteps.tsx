@@ -527,11 +527,18 @@ const UsualBalanceStep: FC<RuleProps> = ({ values, patch, onAddRule, onRemoveRul
               <>
                 <Words>{t("after")}</Words>
                 <NumberBox label={t("balance.expireAfter")} value={values.carryoverExpiryValue} onChange={(carryoverExpiryValue) => patch({ carryoverExpiryValue })} />
-                <Words>
-                  {values.carryoverExpiryUnit === TimeOffPolicyCarryoverExpiryUnit.Days
-                    ? t("units", { unit: TimeOffPolicyUnit.Days, amount: Number(values.carryoverExpiryValue) || 0 })
-                    : t("months", { amount: Number(values.carryoverExpiryValue) || 0 })}
-                </Words>
+                <Choice
+                  label={t("balance.expireAfterUnit")}
+                  value={values.carryoverExpiryUnit}
+                  onChange={(carryoverExpiryUnit) => patch({ carryoverExpiryUnit })}
+                  options={[
+                    ...(values.carryoverExpiryUnit === TimeOffPolicyCarryoverExpiryUnit.Days
+                      ? [{ value: TimeOffPolicyCarryoverExpiryUnit.Days, label: t("days.inDays") }]
+                      : []),
+                    { value: TimeOffPolicyCarryoverExpiryUnit.Months, label: t("timeAtWork.inMonths") },
+                    { value: TimeOffPolicyCarryoverExpiryUnit.Years, label: t("timeAtWork.inYears") },
+                  ]}
+                />
               </>
             ) : null}
           </Row>

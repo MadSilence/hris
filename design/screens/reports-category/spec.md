@@ -76,7 +76,7 @@ None (uses `ReportCard`).
 
 ## Decided with the owners
 
-The package's tasks and questions are in `design/handoffs/2026-12-10-reports/` (`TASKS-reports.md`, `QUESTIONS-reports.md`, `product-wide/`). These answers win over the frames.
+These answers win over the frames.
 
 - A ready report the engine cannot count yet is not listed until it can; the category shows what exists, its "All {n}" counts those.
 
@@ -90,4 +90,3 @@ None. Ten of the reports need data the product does not hold yet — that is a t
 ## Built
 - **Where to see it:** `/reports/category/<slug>`. Code: `components/modules/reports/page/ReportsCategoryPage.tsx`.
 - **Differs from the design:** Pay shows only to readers whose salary right reaches beyond themselves; otherwise its page is the no-access page (DR-2).
-- **Images of the real screen:** `built/live-1710.png` — the People category, on the demo company; `built/RP04-1710.png` and `built/RP04-1470.png` — the title row "Search in People" and + New report, overlaid on RP04 by the assistant.

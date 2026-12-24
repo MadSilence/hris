@@ -11,7 +11,8 @@ import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/t
 import { useMyReviews } from "@/components/modules/reviews/hooks";
 import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { useDayAmount } from "@/models/timeOff/formatDayAmount";
-import { dateToISO, useShortDates } from "@/lib/date";
+import { useShortDates } from "@/lib/date";
+import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { useLeaveRequestContext } from "@/components/modules/timeOff/lib/requestQuery";
 import { useInvalidateLeaveAnswer } from "@/components/modules/timeOff/lib/useInvalidateLeaveAnswer";
@@ -51,6 +52,7 @@ export const WaitingOnYou: FC<{ userId: string; firstName: string }> = ({ userId
   const { data: policies } = useTimeOffPolicies();
   const { data: myReviews } = useMyReviews();
   const invalidateLeave = useInvalidateLeaveAnswer();
+  const today = useCompanyToday();
 
   const inBrowser = useSyncExternalStore(noSubscribe, () => true, () => false);
   const [hidden, setHidden] = useState<string[]>(() => (typeof window === "undefined" ? [] : readNotNow()));
@@ -70,7 +72,7 @@ export const WaitingOnYou: FC<{ userId: string; firstName: string }> = ({ userId
           sortKey: `0:${r.createdAt}`,
           requestId: r.id,
           version: r.version,
-          overdue: isOverdueRequest(r, dateToISO(new Date())),
+          overdue: isOverdueRequest(r, today),
           module: t("profile.waiting.moduleTimeOff"),
           icon: Calendar03Icon,
           details: t("profile.waiting.timeOff", {
@@ -99,7 +101,7 @@ export const WaitingOnYou: FC<{ userId: string; firstName: string }> = ({ userId
           : t("profile.waiting.reviewNoDue", { name: firstName, cycle: a.cycleName }),
       }));
     return [...decisions, ...inputs].sort((a, b) => a.sortKey.localeCompare(b.sortKey));
-  }, [awaiting, policies, myReviews, userId, firstName, shortDates, spanText, t, formatDayAmount]);
+  }, [awaiting, policies, myReviews, userId, firstName, shortDates, spanText, t, formatDayAmount, today]);
 
   const open = strips.filter((s) => !hidden.includes(s.id) && !sending.includes(s.id));
   const strip = open[0];

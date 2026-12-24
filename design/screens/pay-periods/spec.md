@@ -82,8 +82,6 @@ None.
     *Correction* line in the next one, for changes up to two stored periods back.
   - **Two currencies in one period** (the salary moved mid-period, or an extra in another currency) show as two rows for
     that period, one per currency. This is not drawn.
-- **Images of the real screen:** `built/` — PP02, PP05, PP06 (2026-12-02, demo data; the demo's hourly people log time
-  only in the last two months, so PP06 shows Salary €0 in stored periods).
 - **Fixed by the walk:** *Open attendance* opens the person's Attendance tab at that pay period's month (it opened on
   today's); stored periods remember whether they counted attendance, so the link shows for them too; the columns are the measured 150 · 140 · 130 · 120 · 120, and 130 · 120 · 190 · 110 · 110 for an
   hourly person — one grid had cut "Total 2026 · EUR"; "Paid in … until" marks only a change of the salary's currency,

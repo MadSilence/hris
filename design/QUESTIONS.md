@@ -61,6 +61,8 @@ Waiting for your screens:
 - The document template editor: `briefs/DOCUMENTS_TEMPLATES_BRIEF.md`.
 - The inbox's *Needs action*, the notification preferences and emails, and the catalogue in Settings: `briefs/NOTIFICATIONS_BRIEF.md`.
 - Integrations: `briefs/INTEGRATIONS_BRIEF.md`.
+- Approvals and Export in Settings: `briefs/SCREENS_BRIEF.md`.
 - Your review of the demo banner, the *Sample* mark and Subscription: `briefs/DEMO_BRIEF.md`.
+- Home's *No time-off policy yet*: an administrator gets no next step there.
 - What the joiner's link page shows: the team, the plan for the first day, the welcome from HR.
 - The help and feedback screens.

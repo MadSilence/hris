@@ -6,13 +6,16 @@ import { partialMock } from "@/test/types";
 import { LeaveRequestDialog } from "./LeaveRequestDialog";
 
 let mockContext: TimeOffDecisionContext;
-const mockApprove = jest.fn();
+const mockHold = jest.fn();
 const mockCancel = jest.fn();
 const mockDecideCancellation = jest.fn();
 let mockMe = "me";
 let mockBalances: { data?: unknown[]; error?: Error | null; refetch?: jest.Mock } = { data: [] };
 let mockPeople: Record<string, { firstName: string; lastName: string; preferredName?: string }> = {};
 
+jest.mock("@/components/hooks/useCompanyToday", () => ({
+  useCompanyToday: () => jest.requireActual("@/lib/date").dateToISO(new Date()),
+}));
 jest.mock("@/components/modules/timeOff/lib/requestQuery", () => ({
   timeOffDecisionQueryKey: (id: string) => ["TIME_OFF_DECISION_CONTEXT", id],
   useLeaveRequestContext: () => ({ isLoading: false, error: null, data: mockContext, refetch: jest.fn() }),
@@ -35,9 +38,8 @@ jest.mock("@/components/providers/CompanyDataProvider/CompanyDataProvider", () =
   useCompanyData: () => ({ company: undefined }),
 }));
 jest.mock("@/components/modules/calendar/hooks/useUserPublicHolidays", () => ({ useUserPublicHolidays: () => ({ data: [] }) }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useApproveTimeOffRequest", () => ({
-  useApproveTimeOffRequest: () => ({ mutateAsync: mockApprove, isPending: false }),
-}));
+jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: (args: unknown) => mockHold(args) }));
+jest.mock("@/components/modules/timeOff/lib/useInvalidateLeaveAnswer", () => ({ useInvalidateLeaveAnswer: () => jest.fn() }));
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useCancelTimeOffRequest", () => ({
   useCancelTimeOffRequest: () => ({ mutateAsync: mockCancel, isPending: false }),
 }));
@@ -51,7 +53,7 @@ jest.mock("@/components/modules/timeOff/DeclineLeaveDialog", () => ({
     target ? <div data-test="decline">{`decline ${target.firstName} ${target.startPart ?? "-"} ${target.endPart ?? "-"}`}</div> : null,
 }));
 jest.mock("@/components/modules/timeOff/CancelLeaveRequestDialog", () => ({
-  CancelLeaveRequestDialog: ({ request }: { request: unknown }) => (request ? <div data-test="cancel-confirm" /> : null),
+  CancelLeaveRequestDialog: ({ request, kind }: { request: unknown; kind: string }) => (request ? <div data-test="cancel-confirm">{kind}</div> : null),
 }));
 jest.mock("@/components/modules/calendar/components/UserTimeOffBalances/RequestTimeOffModal", () => ({
   RequestTimeOffModal: () => <div data-test="edit-dates" />,
@@ -102,7 +104,10 @@ const context = (over: Partial<TimeOffDecisionContext> & { status?: string } = {
     steps: [],
     workingDays: true,
     chain: null,
-    cancelNeedsApproval: true,
+    canEdit: false,
+    cancel: null,
+    canWithdrawCancellation: false,
+    canAnswerCancellation: false,
     ...rest,
   });
 };
@@ -111,7 +116,7 @@ beforeEach(() => {
   mockMe = "me";
   mockBalances = { data: [] };
   mockPeople = { ruta: { firstName: "Rūta", lastName: "Jankauskienė" } };
-  mockApprove.mockReset().mockResolvedValue({});
+  mockHold.mockReset().mockResolvedValue(true);
   mockCancel.mockReset().mockResolvedValue({});
   mockDecideCancellation.mockReset().mockResolvedValue({});
 });
@@ -121,7 +126,7 @@ const open = () => render(<LeaveRequestDialog requestId="r1" onClose={jest.fn()}
 describe("LeaveRequestDialog — the request in full", () => {
   it("gives the requester's waiting request Cancel request and Edit dates, and says whom it waits for by name", () => {
     mockMe = "ruta";
-    mockContext = context({
+    mockContext = context({ canEdit: true, cancel: "AT_ONCE",
       chain: { mode: "SEQUENTIAL", ordered: true, total: 3, required: 3, approved: 1, approvedByNames: [] },
       steps: [
         step({ approvalOrder: 1, askedUserName: "Meryem Alaoui", signed: true, decidedByName: "Meryem Alaoui", state: "DONE" }),
@@ -170,7 +175,7 @@ describe("LeaveRequestDialog — the request in full", () => {
 
   it("opens Edit dates at once while the balances load", () => {
     mockMe = "ruta";
-    mockContext = context();
+    mockContext = context({ canEdit: true });
     mockBalances = { data: undefined, error: null };
     open();
     fireEvent.click(screen.getByRole("button", { name: "Edit dates" }));
@@ -179,7 +184,7 @@ describe("LeaveRequestDialog — the request in full", () => {
 
   it("says in Edit dates that the balances failed, and asks again", () => {
     mockMe = "ruta";
-    mockContext = context();
+    mockContext = context({ canEdit: true });
     const refetch = jest.fn();
     mockBalances = { data: undefined, error: new Error("down"), refetch };
     open();
@@ -210,6 +215,7 @@ describe("LeaveRequestDialog — the request in full", () => {
       status: "APPROVED",
       request: { ...context().request, status: "APPROVED" as never, startDate: "2099-11-30", endDate: "2099-12-04", approvedAt: "2026-11-20T10:42:00Z" },
       chain: { mode: "SEQUENTIAL", ordered: true, total: 2, required: 2, approved: 2, approvedByNames: ["Meryem Alaoui", "Tomas Petrauskas"] },
+      cancel: "ASK",
     });
     open();
     expect(screen.getByText("Approved by Meryem Alaoui, Tomas Petrauskas")).toBeInTheDocument();
@@ -217,12 +223,47 @@ describe("LeaveRequestDialog — the request in full", () => {
     await waitFor(() => expect(mockCancel).toHaveBeenCalledWith({ requestId: "r1", userId: "ruta", cancellationReason: null }));
   });
 
+  it("offers during the leave what the server allows, and nothing it does not", () => {
+    mockMe = "ruta";
+    mockContext = context({ status: "APPROVED", cancel: "ASK" });
+    mockContext.request.startDate = "2020-03-02";
+    mockContext.request.endDate = "2099-03-04";
+    const { unmount } = open();
+    expect(screen.getByRole("button", { name: "Ask to cancel" })).toBeInTheDocument();
+    unmount();
+
+    mockContext = context();
+    open();
+    expect(screen.queryByRole("button", { name: "Edit dates" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Cancel request" })).toBeNull();
+  });
+
+  it("lets the requester take their ask to cancel back", async () => {
+    mockMe = "ruta";
+    mockContext = context({ status: "CANCELLATION_PENDING", canWithdrawCancellation: true });
+    open();
+    fireEvent.click(screen.getByRole("button", { name: "Keep this time off" }));
+    await waitFor(() =>
+      expect(mockDecideCancellation).toHaveBeenCalledWith({ requestId: "r1", userId: "ruta", decision: "WITHDRAW" }));
+  });
+
+  it("stays open with the server's words when an approval is refused", async () => {
+    mockHold.mockImplementation(async ({ onRefused }) => {
+      onRefused({ errorMessage: "This request has changed." });
+      return false;
+    });
+    mockContext = context({ awaitingYou: true });
+    open();
+    fireEvent.click(screen.getByRole("button", { name: "Approve" }));
+    expect(await screen.findByText("This request has changed.")).toBeInTheDocument();
+  });
+
   it("says Cancel time off when the policy lets the requester cancel approved leave without asking", async () => {
     mockMe = "ruta";
     mockContext = context({
       status: "APPROVED",
       request: { ...context().request, status: "APPROVED" as never, startDate: "2099-11-30", endDate: "2099-12-04" },
-      cancelNeedsApproval: false,
+      cancel: "AT_ONCE",
     });
     open();
     expect(screen.queryByRole("button", { name: "Ask to cancel" })).not.toBeInTheDocument();
@@ -261,7 +302,9 @@ describe("LeaveRequestDialog — the request in full", () => {
     fireEvent.click(screen.getByRole("button", { name: "Decline" }));
     expect(screen.getByTestId("decline")).toHaveTextContent("decline Rūta");
     fireEvent.click(screen.getByRole("button", { name: "Approve anyway" }));
-    expect(mockApprove).toHaveBeenCalledWith(expect.objectContaining({ requestId: "r1", acceptShortBalance: true }));
+    expect(mockHold).toHaveBeenCalledWith(expect.objectContaining({
+      kind: "TIME_OFF_APPROVE", targetId: "r1", payload: expect.objectContaining({ acceptShortBalance: true }),
+    }));
   });
 
   it("draws one balance row for a request across the period boundary, as the window does", () => {
@@ -303,6 +346,7 @@ describe("LeaveRequestDialog — the request in full", () => {
     mockContext = context({
       status: "CANCELLATION_PENDING",
       awaitingYou: true,
+      canAnswerCancellation: true,
       request: { ...context().request, status: "CANCELLATION_PENDING" as never, cancellationReason: "The trip moved to January" },
     });
     open();
@@ -314,7 +358,7 @@ describe("LeaveRequestDialog — the request in full", () => {
     expect(screen.getByText("The trip moved to January")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Cancel time off" }));
     await waitFor(() =>
-      expect(mockDecideCancellation).toHaveBeenCalledWith({ requestId: "r1", userId: "ruta", decision: "CONFIRM" }),
+      expect(mockHold).toHaveBeenCalledWith(expect.objectContaining({ kind: "TIME_OFF_CANCELLATION_CONFIRM", targetId: "r1" })),
     );
     expect(screen.getByRole("button", { name: "Keep it" })).toBeInTheDocument();
   });
@@ -404,10 +448,28 @@ describe("LeaveRequestDialog — a cancellation nobody made", () => {
 
 describe("LeaveRequestDialog — an administrator", () => {
   it("may change the dates of agreed leave", () => {
-    mockContext = context({ status: "APPROVED", canEditApproved: true });
+    mockContext = context({ status: "APPROVED", canEdit: true });
     render(<LeaveRequestDialog requestId="r1" onClose={jest.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "Edit dates" }));
     expect(screen.getByTestId("edit-dates")).toBeInTheDocument();
+  });
+
+  it("cancels agreed leave after a confirm, and removes leave that is over", async () => {
+    mockContext = context({ status: "APPROVED", canEdit: true, cancel: "AT_ONCE" });
+    mockContext.request.startDate = "2099-11-30";
+    mockContext.request.endDate = "2099-12-04";
+    const { unmount } = open();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel time off" }));
+    expect(mockCancel).not.toHaveBeenCalled();
+    expect(screen.getByTestId("cancel-confirm")).toHaveTextContent("agreed");
+    unmount();
+
+    mockContext = context({ status: "APPROVED", canEdit: true, cancel: "REMOVE" });
+    mockContext.request.startDate = "2020-03-02";
+    mockContext.request.endDate = "2020-03-04";
+    open();
+    fireEvent.click(screen.getByRole("button", { name: "Remove time off" }));
+    expect(screen.getByTestId("cancel-confirm")).toHaveTextContent("past");
   });
 
   it("is the only reader offered it", () => {

@@ -22,7 +22,7 @@ Press **Categories** to add, rename, reorder or archive them, and to pick an ico
 
 ## Policies
 
-Pick a category and press **Add policy**. Start from scratch or from a copy of a policy you have. The window asks one question at a time:
+Pick a category and press **Add policy**. Start from scratch, from a template, or from a copy of a policy you have. A template opens filled in, so you can check it first. The window asks one question at a time:
 
 - **Name**: the name, the color, and what colleagues see: the name, or only that the person is away.
 - **Days**: how many, how often, all at once or bit by bit, and whether they are paid, fully or only for the first days of each time off.

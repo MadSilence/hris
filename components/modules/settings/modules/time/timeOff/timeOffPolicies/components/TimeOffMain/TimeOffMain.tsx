@@ -20,20 +20,24 @@ import { CategoriesDialog } from "@/components/modules/settings/modules/time/tim
 import { useLeaveTypes } from "@/components/modules/settings/modules/time/timeOff/leaveTypes/hooks/useLeaveTypes";
 import { TimeOffSwitch } from "@/components/modules/settings/modules/time/timeOff/timeOffBusyTimes/components/TimeOffSwitch";
 import { useTimeOffPolicies } from "../../hooks/useTimeOffPolicies";
+import { CountryPickerDialog, LawChangedNotes, LawDraftsNote } from "@/components/modules/settings/modules/time/timeOff/leaveLaw/components";
 import { AddPolicy } from "./AddPolicy";
 import { CategoryTabs } from "./CategoryTabs";
 import { PolicyRows, PolicyRowsSkeleton } from "./PolicyRows";
+import { StartCards, type StartFrom } from "./StartCards";
 
 /** Settings › Time off: the policies by category. `category` comes from the address. */
 export const TimeOffMain: FC<{ category?: string }> = ({ category }) => {
   const t = useTranslations("timeOff.main");
+  const tLaw = useTranslations("timeOff.law");
   const types = useLeaveTypes();
   const policies = useTimeOffPolicies();
   const canManage = useCanAccess("PEOPLE.TIME_OFF_POLICIES", "MANAGE");
   const canExport = useCanAccess("PEOPLE.TIME_OFF_POLICIES", "EDIT");
   const [archivedOf, setArchivedOf] = useState<string | null>(null);
   const [managing, setManaging] = useState(false);
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState<StartFrom | "ask" | null>(null);
+  const [pickingCountry, setPickingCountry] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
 
@@ -66,6 +70,11 @@ export const TimeOffMain: FC<{ category?: string }> = ({ category }) => {
   const countOf = (id: string) =>
     (policies.data ?? []).filter((one) => one.leaveTypeId === id && one.status !== TimeOffPolicyStatus.Archived).length;
   const unpaid = current?.category === LeaveTypeCategory.Unpaid;
+  // noddo keeps the one for holidays itself, so it says nothing about how far the company has come.
+  const own = (policies.data ?? []).filter((one) => !one.forHolidays);
+  const starting = canManage && !loading && current !== undefined && own.length === 0;
+  const lawDrafts = own.filter((one) => one.lawCountry && one.status === TimeOffPolicyStatus.Draft);
+  const firstVisit = canManage && lawDrafts.length > 0 && lawDrafts.length === own.length ? lawDrafts[0].lawCountry : null;
 
   return (
     <SettingsPage
@@ -84,7 +93,7 @@ export const TimeOffMain: FC<{ category?: string }> = ({ category }) => {
                 <Icon icon={Settings01Icon} size="sm" />
                 {t("categories")}
               </Button>
-              <Button type="button" glyph="add" disabled={!current || loading} onClick={() => setAdding(true)}>
+              <Button type="button" glyph="add" disabled={!current || loading} onClick={() => setAdding("ask")}>
                 {t("add")}
               </Button>
             </>
@@ -97,7 +106,7 @@ export const TimeOffMain: FC<{ category?: string }> = ({ category }) => {
           <div className="flex gap-2">
             {[0, 1, 2, 3].map((tab) => <span key={tab} className="shimmer h-9 w-28 rounded-pill bg-mist" />)}
           </div>
-        ) : current ? (
+        ) : current && policies.data?.length ? (
           <CategoryTabs types={active} current={current.id} countOf={countOf} />
         ) : null}
         {showingArchived ? (
@@ -106,10 +115,16 @@ export const TimeOffMain: FC<{ category?: string }> = ({ category }) => {
           </span>
         ) : null}
       </div>
+      {firstVisit ? (
+        <LawDraftsNote countryCode={firstVisit} count={lawDrafts.length} onPickCountry={() => setPickingCountry(true)} />
+      ) : null}
+      <LawChangedNotes canHide={canManage} />
       {loading ? (
         <PolicyRowsSkeleton />
       ) : shown.length > 0 ? (
         <PolicyRows policies={shown} />
+      ) : starting ? (
+        <StartCards onStart={setAdding} />
       ) : (
         <SettingsSheet className="max-w-[1000px]">
           <EmptyState
@@ -118,7 +133,7 @@ export const TimeOffMain: FC<{ category?: string }> = ({ category }) => {
             className="py-16"
             title={unpaid ? t("emptyUnpaidTitle") : t("emptyTitle", { name: current?.name ?? "" })}
             description={t(unpaid ? "emptyUnpaidText" : "emptyText")}
-            onCreate={canManage && current ? () => setAdding(true) : undefined}
+            onCreate={canManage && current ? () => setAdding("ask") : undefined}
             createLabel={t("add")}
           />
         </SettingsSheet>
@@ -142,8 +157,12 @@ export const TimeOffMain: FC<{ category?: string }> = ({ category }) => {
           category={current}
           categories={(types.data ?? []).filter((one) => one.status !== LeaveTypeStatus.Archived)}
           policies={(policies.data ?? []).filter((one) => one.status !== TimeOffPolicyStatus.Archived)}
-          onClose={() => setAdding(false)}
+          from={adding === "ask" ? undefined : adding}
+          onClose={() => setAdding(null)}
         />
+      ) : null}
+      {pickingCountry ? (
+        <CountryPickerDialog title={tLaw("countries.another")} nextTo={firstVisit ?? undefined} onClose={() => setPickingCountry(false)} />
       ) : null}
       <ExportDataModal
         isOpen={exporting}

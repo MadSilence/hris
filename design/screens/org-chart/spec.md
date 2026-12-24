@@ -139,7 +139,7 @@ Every value is measured on the boards: `measurements/org-chart/*.md` (position, 
 
 ## Decided with the owners
 
-The package's tasks and questions are in `design/handoffs/2026-12-10-reports/` (`TASKS-reports.md`, `QUESTIONS-reports.md`, `product-wide/`). These answers win over the frames.
+These answers win over the frames.
 
 - **Manager changed** toast carries **Undo** (a held action: the change journals, notifies and triggers). Still no confirm.
 - **Change** and the drag grips show per person, from a flag the server returns — not from the page-level permission.
@@ -163,4 +163,3 @@ None blocking. Notes for the code side:
 ## Built
 - **Where to see it:** `/organization/chart`. Code: `components/modules/organization/orgChart/` (layout in `layout/orgLayout.ts`), the rail, zoom and minimap in `components/ui/Canvas/CanvasTools.tsx`.
 - **Differs from the design:** Our own canvas, not React Flow. Download offers Image (PNG) only, with initials in place of photos (a photo from another origin blocks the export). Find me is absent when the reader is not on the chart. The card shows every team, comma-separated on one line (cut with …), whole on the open card. Manager changed carries Undo. Departments and Teams count only people the reader may see. The view is in the address (`?view=departments|teams`, as the picked person is in `?person=`), and a unit's See all opens People on that unit including its sub-units and on Status: active; unit counts are headcount (Joining people are not counted). A drop on "No manager" removes the manager. Fit to screen opens two levels (`org-chart-fit`), and every person's fold pill counts the whole branch, not the direct reports. The new radii are tokens `--radius-canvas-tool` (12) and `--radius-canvas-bar` (14) (DO-7).
-- **Images of the real screen:** `built/live-1710.png` — the chart at its opening zoom, on the demo company.

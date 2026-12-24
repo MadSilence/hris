@@ -83,7 +83,9 @@ export function usePolicySentences(
         ? null
         : v.carryoverExpiryUnit === TimeOffPolicyCarryoverExpiryUnit.Days
           ? t("amount", { amount: num(v.carryoverExpiryValue), unit: TimeOffPolicyUnit.Days })
-          : t("monthCount", { amount: num(v.carryoverExpiryValue) });
+          : v.carryoverExpiryUnit === TimeOffPolicyCarryoverExpiryUnit.Years
+            ? t("yearCount", { amount: num(v.carryoverExpiryValue) })
+            : t("monthCount", { amount: num(v.carryoverExpiryValue) });
       if (v.carryoverType === TimeOffPolicyCarryoverType.None) balance.push(t.rich("balance.gone", { ...b, unit }));
       else {
         const moved = v.carryoverType === TimeOffPolicyCarryoverType.Limited

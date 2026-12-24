@@ -126,7 +126,6 @@ None blocking. Not drawn yet: the overtime pay setting (Settings › Attendance:
     drawn. **The default company currency** comes from the first office's country until its setting is drawn.
   - **A change or an extra dated before the last two closed pay periods** is refused, because a later correction could
     not reach it.
-- **Images of the real screen:** `built/` — SK01 at both sizes, SK03, SK04, SK13, SK14, SK15 (2026-12-02, demo data).
 - **Fixed by the walk:** no Current pay period for somebody not counted against attendance (SK15); the scheduled
   change's label never covers the current amount on the chart (it moves to the dot's right or is left out).
 - **Still differs:** From reads "2 Dec 2026", not "Today, 30 Nov 2026" — the shared date field (asked, 12).

@@ -118,4 +118,3 @@ At `/organization/people/[id]/personal`, laid over the frames at 1710 and 1440. 
 - **No Account currency** in Bank details and no file field for the right-to-work document: the product has neither kind of field.
 - **The discard button is the kit's red**, not the accent; one change reads “It won’t be saved.”
 - **A flag is the kit's rectangle**, not an 18 circle.
-- **Images of the real screen:** in `built/`: QA02, QB03, QB05b, QB06, QB07, QA04, QA07, QC15, QA05, QA09, QA08 at 1710, on the sample company.

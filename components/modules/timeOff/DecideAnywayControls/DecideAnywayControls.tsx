@@ -21,13 +21,15 @@ type Props = {
   onError?: (message: string) => void;
   /** Approving takes the balance below zero: the main button says "Approve anyway". */
   short?: boolean;
+  /** Set when the reader may also change the dates. */
+  onEdit?: () => void;
 };
 
 /**
  * An administrator deciding instead of the approver waited on. Shown only where the backend said the reader may
  * (`canDecideAnyway`); the backend checks again and journals it as an override.
  */
-export const DecideAnywayControls: React.FC<Props> = ({ requestId, target, waitingOn, onDecided, onError, short = false }) => {
+export const DecideAnywayControls: React.FC<Props> = ({ requestId, target, waitingOn, onDecided, onError, short = false, onEdit }) => {
   const tLeave = useTranslations("leave");
   const decide = useDecideAnyway();
   const [declineOpen, setDeclineOpen] = useState(false);
@@ -55,6 +57,11 @@ export const DecideAnywayControls: React.FC<Props> = ({ requestId, target, waiti
         {tLeave("full.tellApprovers")}
       </label>
       <span className="ml-auto flex items-center gap-2">
+        {onEdit ? (
+          <Button type="button" variant="ghost" disabled={decide.isPending} onClick={onEdit}>
+            {tLeave("full.editDates")}
+          </Button>
+        ) : null}
         <Button type="button" variant="secondary" disabled={decide.isPending} onClick={() => setDeclineOpen(true)}>
           {tLeave("full.decline")}
         </Button>
@@ -66,7 +73,7 @@ export const DecideAnywayControls: React.FC<Props> = ({ requestId, target, waiti
       <DeclineLeaveDialog
         target={declineOpen ? { requestId, ...target } : null}
         onClose={() => setDeclineOpen(false)}
-        submit={(comment) => decide.mutateAsync({ requestId, decision: "REJECT", comment })}
+        submit={(comment) => decide.mutateAsync({ requestId, decision: "REJECT", comment, version: target.version })}
         onDeclined={onDecided}
       />
     </>

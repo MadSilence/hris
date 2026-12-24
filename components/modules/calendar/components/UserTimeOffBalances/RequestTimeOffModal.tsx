@@ -24,6 +24,8 @@ import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { LEAVE_TEXT_MAX } from "@/components/modules/timeOff/lib/leaveText";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { PayLine } from "@/components/modules/timeOff/PayLine";
+import { useCompanyToday } from "@/components/hooks/useCompanyToday";
+import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 
 import { useEditTimeOffRequest } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useEditTimeOffRequest";
@@ -117,6 +119,9 @@ export const RequestTimeOffModal: FC<Props> = ({
   const tHolidays = useTranslations("holidays.person");
   const spanText = useLeaveSpanText();
   const { company } = useCompanyData();
+  const { userId: me } = useCurrentUser();
+  const forSomeoneElse = Boolean(me) && me !== userId;
+  const today = useCompanyToday();
   const isNonWorking = useMemo(() => nonWorkingDayTest(company?.workingDays), [company?.workingDays]);
   const { data: holidayRows, error: holidaysError, refetch: refetchHolidays } = useUserPublicHolidays({ userId });
   const holidays = useMemo(
@@ -127,7 +132,6 @@ export const RequestTimeOffModal: FC<Props> = ({
   // Only policies that take requests, and the periods one could fall into — one row per assignment, the earliest period not yet over; a
   // VACATION policy first, and so picked by default.
   const selectable = useMemo(() => {
-    const today = dateToISO(new Date());
     const open = balances.filter((b) =>
       (!b.periodEnd || b.periodEnd >= today)
       && (b.assignmentId === editing?.assignmentId || !TAKES_NO_REQUESTS.includes(policyMap.get(b.policyId)?.status)));
@@ -138,7 +142,7 @@ export const RequestTimeOffModal: FC<Props> = ({
     const isVacation = (b: EmployeeTimeOffBalance) =>
       policyMap.get(b.policyId)?.leaveTypeCategory === LeaveTypeCategory.Vacation ? 0 : 1;
     return [...byAssignment.values()].sort((a, c) => isVacation(a) - isVacation(c));
-  }, [balances, policyMap, editing?.assignmentId]);
+  }, [balances, policyMap, editing?.assignmentId, today]);
 
   // Types the person has several policies of: the name alone does not tell which balance is meant.
   const severalOfType = useMemo(() => {
@@ -186,6 +190,7 @@ export const RequestTimeOffModal: FC<Props> = ({
         : WHOLE_DAYS,
   );
   const [requestApprovals, setRequestApprovals] = useState(false);
+  const [notifyPerson, setNotifyPerson] = useState(false);
   const [onOverlap, setOnOverlap] = useState(TimeOffOverlapChoice.TakeOver);
   const { data: requests } = useTimeOffRequestsByUser({ userId });
   const taken = useMemo(
@@ -226,7 +231,7 @@ export const RequestTimeOffModal: FC<Props> = ({
   /** Set once the request has been filed and the coverage cap wants the person to know. */
   const [coverageWarning, setCoverageWarning] = useState<string[] | null>(null);
   // The draft as the window opened, so closing asks only when something was changed in it.
-  const draftNow = JSON.stringify({ assignmentId, startDate, endDate, reason, parts, requestApprovals });
+  const draftNow = JSON.stringify({ assignmentId, startDate, endDate, reason, parts, requestApprovals, notifyPerson });
   const [draftAtOpen] = useState(draftNow);
   const discard = useConfirmDiscard({
     // A filed request that came back with a coverage warning has nothing left to lose.
@@ -377,6 +382,7 @@ export const RequestTimeOffModal: FC<Props> = ({
           ...sent,
           reason: reason.trim() || null,
           ...(mayRequestApprovals ? { requestApprovals } : {}),
+          ...(forSomeoneElse ? { notifyPerson } : {}),
         });
         showSuccess(requestApprovals ? t("request.datesChangedAsked") : t("request.datesChanged"));
         onCloseAction();
@@ -393,6 +399,7 @@ export const RequestTimeOffModal: FC<Props> = ({
         ...sent,
         reason: reason.trim() || null,
         onOverlap,
+        ...(forSomeoneElse ? { notifyPerson } : {}),
       });
       onSentAction?.(firstApprover?.name ?? null);
       // A policy set to WARN lets the request through and tells the person the days are thin.
@@ -402,7 +409,7 @@ export const RequestTimeOffModal: FC<Props> = ({
         return;
       }
       showSuccess(firstApprover
-        ? t("request.sentTo", { name: firstApprover.name.split(" ")[0] })
+        ? t("request.sentTo", { name: firstApprover.name })
         : t("request.sent"));
       onCloseAction();
     } catch (e) {
@@ -619,7 +626,7 @@ export const RequestTimeOffModal: FC<Props> = ({
               <BusyDaysNote
                 key={`${spell.name}-${spell.group ?? ""}-${spell.spans[0].start}`}
                 spell={spell}
-                approverName={firstApprover?.name.split(" ")[0]}
+                approverName={firstApprover?.name}
               />
             ))}
             {picked && startDate && !stopped ? (
@@ -654,7 +661,7 @@ export const RequestTimeOffModal: FC<Props> = ({
                   {t.rich(forName ? "request.noteFromFor" : "request.noteFrom", {
                     name: forName ?? "",
                     day: (durationPreview.noteFromDay ?? 0) > 1 ? durationPreview.noteFromDay! : 0,
-                    soon: durationPreview.noteAskedOn <= dateToISO(new Date()) ? "yes" : "no",
+                    soon: durationPreview.noteAskedOn <= today ? "yes" : "no",
                     date: shortDates.date(durationPreview.noteAskedOn, { weekday: true, hideYear: true }),
                     b: (words) => <strong className="font-semibold text-primary">{words}</strong>,
                   })}
@@ -700,6 +707,16 @@ export const RequestTimeOffModal: FC<Props> = ({
                   disabled={sending}
                 />
                 {t("request.requestApprovals")}
+              </label>
+            ) : null}
+            {forSomeoneElse ? (
+              <label className="mt-4 flex items-center gap-2 text-body text-primary">
+                <Checkbox
+                  checked={notifyPerson}
+                  onCheckedChange={(next) => setNotifyPerson(next === true)}
+                  disabled={sending}
+                />
+                {t("request.notifyPerson", { hasName: forName ? "yes" : "no", name: forName ?? "" })}
               </label>
             ) : null}
             </div>

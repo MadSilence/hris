@@ -57,4 +57,3 @@ Laid over QF04, QF08, QF11, QF15 and QF17. What differs:
 - The side margin is the app's 48, not 32, so the tabs start 16 further in and the pill sits higher and further left; field borders, the status badge's icon and weight, and the date icon on the left are the kit's.
 - **The contents list** goes only when the page has no room for it beside the cards (under 864), so it stays with the AI
   panel open at 1710, as QF17 draws.
-- **Images of the real screen:** in `built/`: QF08 at 1710; QF15 at 1440, on the sample company.

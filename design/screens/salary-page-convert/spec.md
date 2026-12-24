@@ -85,7 +85,7 @@ None. Reused: `Button` ghost, the Group pill, `ChoiceMenu` (with its search fiel
 
 ## Decided with the owners
 
-The package's tasks and questions are in `design/handoffs/2026-12-10-reports/` (`TASKS-reports.md`, `QUESTIONS-reports.md`, `product-wide/`). These answers win over the frames.
+These answers win over the frames.
 
 - **Waiting for the owners:** converting money overrides "money is never converted". Until they decide, this screen is not built.
 

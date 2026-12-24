@@ -19,7 +19,7 @@ The profile of an inactive person › ⋯ menu › Re-hire. A window, centred.
 - It is offered for **every** person who left, whatever the "eligible for re-hire" mark says.
 - Window "Re-hire {First name}": 640 wide, padding 32, two columns, 24 between rows, 20 between columns, fields 40 high.
 - Ten fields, filled in from the last employment: **Start date** · Probation end (empty) · Employment type · Legal entity · Job · Level · Department · Team · Office · Manager (the person picker, with the avatar). No Employee ID and no Work email here.
-- Only Start date is required. It carries the star: `*`, weight 600, 4 px after the label, **always Wine #6E1630** (a fixed value, never the accent — see `2-fixes/FIXES-2026-12-14.md`, rule R-1). The other fields carry no "Optional".
+- Only Start date is required. It carries the star: `*`, weight 600, 4 px after the label, **always Wine #6E1630** (a fixed value, never the accent). The other fields carry no "Optional".
 - Every list has "Not set" at the bottom under a divider; an empty field reads "Not set" in tertiary (frame: Level).
 - The person comes back as an ordinary employee: roles are given again, not restored.
 
@@ -70,4 +70,3 @@ New: several employments per person. Re-hire adds one (the ten fields); the earl
 ## Built
 - **Where to see it:** the profile of an inactive person › ⋯ › Re-hire. Code: `components/modules/organization/modules/profile/components/UserDataHeader/modals/RehireModal/` (the window), `UserDataHeader.tsx` (the menu item); earlier employments are listed on Personal info under Position history (`EmploymentHistoryPanel`).
 - **Differs from the design:** fields are the kit's 36 high, not 40. Job lists each title once and Level its levels; "Not set" under Level appears only where the title has a job with no level, because a person holds a job, and a job is a title at a level. Team places one team: a person in several comes back to the first. Set to active stays in the menu for a person made inactive without a last day; a leaver sees only Re-hire.
-- **Images of the real screen:** in `built/`: E3 at 1470 and 1710, on the sample company.

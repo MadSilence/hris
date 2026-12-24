@@ -77,4 +77,3 @@ None — every item here was decided by Ulia. Product changes are in `../../FIXE
   `components/modules/home/components/MyProcessBlock`, from `GET /lifecycle/my-process`.
 - **Differs from the design:** built as Q-94 recommends — "{done} of {total}" counts the person's own tasks; "Week {n}"
   counts from the start date; before it, "Starts {date}"; a block that fails to load is hidden.
-- **Images of the real screen:** in `built/`: HP-1 at 1470 and 1710, on the sample company.

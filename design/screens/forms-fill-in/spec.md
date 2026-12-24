@@ -64,7 +64,6 @@ Built 15 Dec, walked in the app.
 - **Differs from the design:** the title is 24/32; the header card's tile is 64. Pressing a picked yes/no or scale
   answer again clears it. On the preboarding page a file question cannot take a file and the header picture is the
   colour band (no session there). The noddo AI states are not built.
-- **Images of the real screen:** in `built/`: T5 at 1470 and 1710, on the sample company.
 
 ---
 

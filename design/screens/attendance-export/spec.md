@@ -64,4 +64,3 @@ The export endpoint drops rate and amount and returns one row per logged time pi
 ## Built
 Built with the round of 14 Dec and pictured; not laid over the frame 1:1.
 
-- **Images of the real screen:** in `built/`: A2 at 1470 and 1710, on the sample company.

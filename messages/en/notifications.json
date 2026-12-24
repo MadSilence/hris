@@ -124,8 +124,8 @@
       "message": "Your request to cancel {hasPolicy, select, yes {{policy} request} other {time off}} {dates} was approved{hasActor, select, yes { by {actor}} other {}}{hasRestored, select, yes {, and {unit, select, HOURS {{restoredCount, plural, one {{restored} hour} other {{restored} hours}}} other {{restoredCount, plural, one {{restored} day} other {{restored} days}}}} went back to your balance} other {}}."
     },
     "cancellationDeclined": {
-      "title": "Cancellation declined",
-      "message": "Your request to cancel {hasPolicy, select, yes {{policy} request} other {time off}} {dates} was declined{hasActor, select, yes { by {actor}} other {}}. The time off stands."
+      "title": "{lapsed, select, yes {Cancellation not answered} other {Cancellation declined}}",
+      "message": "{lapsed, select, yes {Nobody answered your request to cancel {hasPolicy, select, yes {{policy} request} other {time off}} {dates} before it was over.} other {Your request to cancel {hasPolicy, select, yes {{policy} request} other {time off}} {dates} was declined{hasActor, select, yes { by {actor}} other {}}.}} The time off stands."
     },
     "leaveCancelled": {
       "title": "Time off canceled",
@@ -436,6 +436,10 @@
       "title": "Planned policy change not made",
       "message": "The change of {hasPolicy, select, yes {{policy}} other {a time off policy}} planned for {date} was not made, so the policy stays as it was. Open it and save the change again."
     },
+    "requestsNowShort": {
+      "title": "Waiting requests are over the limit",
+      "message": "{hasPolicy, select, yes {{policy}} other {A time off policy}} was changed, and {count, plural, one {a request that was waiting asks} other {# requests that were waiting ask}} for more than it allows now. Whoever approves will see a warning."
+    },
     "carryoverExpiring": {
       "title": "Carried-over days expire soon",
       "message": "{unit, select, HOURS {{count, plural, one {{amount} carried-over hour} other {{amount} carried-over hours}}} other {{count, plural, one {{amount} carried-over day} other {{amount} carried-over days}}}} of {hasPolicy, select, yes {{policy}} other {your leave}} expire on {date}. Take them before then."
@@ -482,6 +486,14 @@
     "decidedOverYou": {
       "title": "Time off approved without you",
       "message": "{hasActor, select, yes {{actor}} other {An administrator}} approved {requester}’s time off · {dates}. You do not need to answer it."
+    },
+    "leaveFiledForYou": {
+      "title": "Time off added for you",
+      "message": "{hasActor, select, yes {{actor}} other {An administrator}} {waits, select, yes {requested} other {added}} {hasPolicy, select, yes {{policy}} other {time off}} for you, {dates}.{waits, select, yes { It waits for approval.} other {}}"
+    },
+    "leaveChanged": {
+      "title": "Your time off changed",
+      "message": "{hasActor, select, yes {{actor}} other {An administrator}} changed your {hasPolicy, select, yes {{policy}} other {time off}}. It is now {dates}.{waits, select, yes { It waits for approval.} other {}}"
     }
   },
   "unsubscribe": {

@@ -52,4 +52,3 @@ None.
 - **Differs from the design:**
   - The days are laid out by width in pixels computed from the space, not by a CSS grid: the bands, the week sums and the joined label are placed by the same width. What the frame asks for holds: the days share what is left beside 230 and 110 to the fraction of a pixel, so 31 days fit at 1710 and at 1470 (and on the strip at 1470). Only below 20 px a day do they keep that and scroll.
   - The square is 26 while the column is at least 30; narrower (1470 with 31 days) it keeps a 4 px gap and is narrower than 26, so neighbours never touch.
-- **Images of the real screen:** in `built/`: D1 at 1470 and 1710, on the sample company.

@@ -8,7 +8,12 @@ import { cn } from "@/lib/cn";
 import type { BusySpell } from "./lib/busyDays";
 
 /** Why the picked days cannot be asked for, or what whoever approves will see about them. */
-export const BusyDaysNote = ({ spell, approverName }: { spell: BusySpell; approverName?: string }) => {
+export const BusyDaysNote = ({ spell, approverName, forDecider = false }: {
+  spell: BusySpell;
+  approverName?: string;
+  /** Read by whoever answers the request: which busy time it is, with nothing to pick or ask. */
+  forDecider?: boolean;
+}) => {
   const t = useTranslations("leave.request.busy");
   const shortDates = useShortDates();
   const dates = spell.spans.map((s) => shortDates.range(s.start, s.end, { hideYear: true })).join(", ");
@@ -29,9 +34,9 @@ export const BusyDaysNote = ({ spell, approverName }: { spell: BusySpell; approv
       />
       <p className="min-w-0">
         <strong className="font-semibold text-primary">
-          {spell.stops || !spell.closed ? t(kind, args) : t("closedWarn", args)}
+          {(spell.stops && !forDecider) || !spell.closed ? t(kind, args) : t("closedWarn", args)}
         </strong>{" "}
-        {spell.stops ? t("pickOther", { name: spell.name }) : t("canAsk", { name: approverName ?? "", known: approverName ? "yes" : "no" })}
+        {forDecider ? spell.name : spell.stops ? t("pickOther", { name: spell.name }) : t("canAsk", { name: approverName ?? "", known: approverName ? "yes" : "no" })}
         {spell.note ? <span className="mt-1 block break-words">{spell.note}</span> : null}
       </p>
     </div>

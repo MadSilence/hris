@@ -14,4 +14,6 @@ export interface CreateTimeOffRequestRequest {
   toHour?: number;
   /** What to do with days already booked; absent, a request over such days is refused. */
   onOverlap?: TimeOffOverlapChoice;
+  /** Filing or changing somebody else's leave: tell them. Absent, they are not told. */
+  notifyPerson?: boolean;
 }

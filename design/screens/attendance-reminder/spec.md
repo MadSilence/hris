@@ -70,7 +70,6 @@ These answers win over the frames; the questions back are `QUESTIONS.md` Q-77.
 ## Built
 - **Where to see it:** the email after Remind (Mailpit locally); the card in Home › Waiting on you; the inbox line. Code: backend `NotificationEmailComposer` (document layout), `features/attendance/notifications/`; frontend `home/widgets/waitingOnYouDeck.ts`.
 - **Differs from the design:** The email's sheet puts a clock in the pending pills instead of the words "No hours", so one picture serves every language (Q-78). Up to three days are listed by name, more as a range.
-- **Images of the real screen:** `built/R03-1710.png` and `built/R03-1470.png` (the Home card). The emails are owed: a demo company writes only to its owners (`(claude)/testing/CONFIGURATION_REQUIRED.md` 7.25).
 
 ## Open questions
 - ⚠ **Sender address**: the voice guide § 10.2 names the product sender `hello@noddo.so`; the built emails use `no-reply@noddo.so`. Ulia leans to **no-reply**; Petya decides. Nothing else depends on it.

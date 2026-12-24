@@ -100,4 +100,3 @@ None.
     (more above), and not at the end (N3b).
   - The text column is the post's own `HubDocumentView`: images in it take radius 12 here, as drawn (16 on a handbook
     page).
-- **Images of the real screen:** `built/` — N-Dialog at 1710 and 1440, a post with no cover over News (2026-12-02, the demo company, signed in as its owner: the account line's own address is shown as `owner@example.com` in the picture).

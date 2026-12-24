@@ -1,7 +1,8 @@
 import type { EmployeeTimeOffBalanceDTO } from "@/api/modules/timeOff/employeeTimeOffBalances/dto";
+import type { TimeOffBusyDayDTO } from "@/api/modules/timeOff/timeOffBusyTimes/dto";
 import type { TimeOffNoteDTO } from "./TimeOffNoteDTO";
 import type { TimeOffOverlapDTO } from "./TimeOffOverlapDTO";
-import type { TimeOffRequestDTO } from "./TimeOffRequestDTO";
+import type { TimeOffCancelOutcome, TimeOffRequestDTO } from "./TimeOffRequestDTO";
 import type { TimeOffApprovalStepDTO, TimeOffApprovalVia, TimeOffChainDTO } from "./TimeOffApprovalStepDTO";
 
 /**
@@ -29,11 +30,6 @@ export interface TimeOffDecisionContextDTO {
   workingDays?: boolean;
   /** Where the approval stands. */
   chain?: TimeOffChainDTO | null;
-  /**
-   * Cancelling it goes to the approver rather than taking effect at once: the reader's own approved leave, on a policy
-   * whose edit rules ask for re-approval.
-   */
-  cancelNeedsApproval?: boolean;
   /** The balances of the later periods the request runs into, in the order of its later parts. */
   laterBalances?: EmployeeTimeOffBalanceDTO[];
   /** Approving it, as it stands, takes a balance it draws on below zero. */
@@ -46,8 +42,16 @@ export interface TimeOffDecisionContextDTO {
   note?: TimeOffNoteDTO | null;
   /** The first day of it that is not paid; null when all is, or when the reader may not see their salary. */
   unpaidFrom?: string | null;
-  /** The reader is an administrator who may change the dates of this agreed leave. */
-  canEditApproved?: boolean;
+  /** The reader may change its dates now. */
+  canEdit?: boolean;
+  /** What cancelling it would do for the reader; null when they may not. */
+  cancel?: TimeOffCancelOutcome | null;
+  /** The reader asked to cancel it and nobody has answered yet. */
+  canWithdrawCancellation?: boolean;
+  /** The reader may answer the ask to cancel it. */
+  canAnswerCancellation?: boolean;
   /** Changed by them, the new dates can be put to the approvers. */
   canRequestApprovals?: boolean;
+  /** Its days a busy time holds, for whoever decides while it waits. */
+  busyDays?: TimeOffBusyDayDTO[];
 }

@@ -108,7 +108,7 @@ describe("Settings › an office", () => {
   it("says the calendar is not used while people get holidays another way", () => {
     way = { ...way, way: "BY_COUNTRY" };
     const { unmount } = render(<OfficeDetailsContainer officeId="vno" />);
-    expect(screen.getByText(/does not give holidays by office now/)).toBeInTheDocument();
+    expect(screen.getByText(/doesn’t give holidays by office now/)).toBeInTheDocument();
     unmount();
 
     way = { ...way, way: "BY_OFFICE" };

@@ -447,6 +447,8 @@
   "TOP00025": "Only a policy that is on can be turned off.",
   "TOP00026": "noddo keeps this policy for days given for public holidays, so it can’t be turned off or archived.",
   "TOP00027": "Enter how many months people can use a day: no less than the law says, and 60 at most.",
+  "TOP00028": "This policy follows a country’s law, so its rules can’t be changed. Make a copy to change them.",
+  "TOP00029": "We don’t have ready policies for this country yet.",
   "TOPAC004": "Days cannot be earned in steps longer than the period they are given for.",
   "TOBT00001": "This busy time no longer exists. Refresh the page.",
   "TOBT00002": "Add a name",

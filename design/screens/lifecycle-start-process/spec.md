@@ -106,4 +106,3 @@ None — every item here was decided by Ulia. Product changes are in `../../FIXE
   - The mentor reads "Mentor" everywhere (Q-92); with no mentor, the template's mentor tasks go to the onboarding
     manager or are not added, as picked.
   - Not drawn, built with the product's standard states: no template, no person found.
-- **Images of the real screen:** in `built/`: SQ1 at 1470 and 1710, on the sample company.

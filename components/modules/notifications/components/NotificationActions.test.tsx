@@ -207,7 +207,7 @@ describe("NotificationActions — approving and declining a request", () => {
       startDate: "2026-11-30",
       endDate: "2026-12-04",
       policyName: "Annual leave",
-      firstName: "Anna",
+      firstName: "Anna Smith",
     });
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });

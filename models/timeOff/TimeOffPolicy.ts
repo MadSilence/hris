@@ -76,6 +76,8 @@ export interface TimeOffPolicy {
   takeLaterMonths?: number | null;
   /** Null while no country of the company's calendars names a time. */
   takeLaterLaw?: HolidayDayLaw | null;
+  /** The country whose law the policy follows, so its rules can't be edited; null when they are the company's own. */
+  lawCountry?: string | null;
   /** Back from the archive and not activated yet: activating asks what its people get for the period running. */
   restored?: boolean | null;
 

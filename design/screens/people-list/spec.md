@@ -150,8 +150,6 @@ None blocking.
     when it opens.
   - **Views shared before this round** became a personal copy for every person a grant reached on the day of the
     change (archived and draft people included), named as the original and put last in their row.
-- **Images of the real screen:** `built/` — H01 at both sizes, H05 grouped, H07 selected, H12 Share, H17 Columns,
-  H20 no results (2026-12-02, a demo company: the banner and the Sample tags are the demo's).
 - **Fixed by the walk:** the column titles row was 18 high, not 40 (a flex column shrank it); the Group button's
   icon is Layers, as drawn; "Select all N" now ticks every loaded row; the open view stays in the row when it would
   sit in "N more".

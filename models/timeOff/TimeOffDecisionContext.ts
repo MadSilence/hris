@@ -1,4 +1,6 @@
+import type { TimeOffBusyDayDTO } from "@/api/modules/timeOff/timeOffBusyTimes/dto";
 import type { EmployeeTimeOffBalance } from "./EmployeeTimeOffBalance";
+import type { TimeOffCancelOutcome } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffRequestDTO";
 import type { TimeOffNoteDTO } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffNoteDTO";
 import type { TimeOffRequest } from "./TimeOffRequest";
 import type { TimeOffOverlapDTO } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffOverlapDTO";
@@ -30,8 +32,6 @@ export interface TimeOffDecisionContext {
   workingDays?: boolean;
   /** Where the approval stands: the requester's count and names, how an approver's steps are drawn. */
   chain: TimeOffChainDTO | null;
-  /** Cancelling it goes to the approver ("Ask to cancel") rather than taking effect at once ("Cancel time off"). */
-  cancelNeedsApproval: boolean;
   /** The balances of the later periods the request runs into, in the order of `request.laterParts`. */
   laterBalances?: EmployeeTimeOffBalance[];
   /**
@@ -47,8 +47,16 @@ export interface TimeOffDecisionContext {
   note?: TimeOffNoteDTO | null;
   /** The first day of it that is not paid; null when all is, or when the reader may not see their salary. */
   unpaidFrom?: string | null;
-  /** The reader is an administrator who may change the dates of this agreed leave. */
-  canEditApproved?: boolean;
+  /** The reader may change its dates now. */
+  canEdit: boolean;
+  /** What cancelling it would do for the reader; null when they may not. */
+  cancel: TimeOffCancelOutcome | null;
+  /** The reader asked to cancel it and nobody has answered yet. */
+  canWithdrawCancellation: boolean;
+  /** The reader may answer the ask to cancel it. */
+  canAnswerCancellation: boolean;
   /** Changed by them, the new dates can be put to the approvers: asked for, never automatic. */
   canRequestApprovals?: boolean;
+  /** Its days a busy time holds, for whoever decides while it waits. */
+  busyDays?: TimeOffBusyDayDTO[];
 }

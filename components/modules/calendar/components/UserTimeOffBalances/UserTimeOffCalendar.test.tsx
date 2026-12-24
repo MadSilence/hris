@@ -9,6 +9,9 @@ let mockLink: string | null = null;
 let mockPerson: { firstName: string; erasedAt?: string } | undefined;
 const mockMonth = jest.fn();
 
+jest.mock("@/components/hooks/useCompanyToday", () => ({
+  useCompanyToday: () => jest.requireActual("@/lib/date").dateToISO(new Date()),
+}));
 jest.mock("next/navigation", () => ({ useSearchParams: () => ({ get: () => mockLink }) }));
 jest.mock("@/components/auth/useAccess", () => ({
   useCanAccess: (resource: string, action: string) => mockGranted.includes(`${resource}:${action}`),

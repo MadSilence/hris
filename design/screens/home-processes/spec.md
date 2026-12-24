@@ -47,6 +47,5 @@ Unchanged (loading, empty "Nothing in progress", error "Couldn’t load processe
 - **Lifecycle package (FX-1, 2026-12-16), landed:** no preboarding row — a planned onboarding reads "Onboarding ·
   starts {d Mon}" (Large "Starts {d Mon}") on the onboarding green; "{n} onboarding" counts planned ones; the new
   subtitle; the Ocean blue and `--process-preboarding` are gone. Not walked yet.
-- **Images of the real screen:** `built/` — HW-Home at 1710 and 1440, Home with Processes beside Who's out (2026-12-02, the demo company, signed in as its owner: the account line's own address is shown as `owner@example.com` in the picture).
 - **Fixed by the walk (2026-12-02):** an offboarding read "Offboarding · starts 18 Dec" — "starts" is a preboarding's
   word only; "2 overdue" counted tasks due today, which the Tasks board does not — now only a task due before today.

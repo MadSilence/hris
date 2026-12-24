@@ -31,7 +31,7 @@ When a policy asks several people, the request lists **Who approves** (or, when 
 
 ## Cancellation asks
 
-When someone asks to cancel leave you approved, the request reads that they ask to cancel it and shows how many days would go back to them. Choose **Cancel time off** to agree, and the days return to their balance, or **Keep it** to leave the leave in place. They may ask again later.
+When someone asks to cancel leave you approved, the request reads that they ask to cancel it and shows how many days would go back to them. Choose **Cancel time off** to agree, and the days return to their balance, or **Keep it** to leave the leave in place. They may ask again later, or take the ask back before you answer. If nobody answers before the leave is over, the leave stands.
 
 ## When the approver is away
 

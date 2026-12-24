@@ -64,7 +64,6 @@ Built 15 Dec, walked in the app.
 - **Differs from the design:** Everyone stands alone — picking it clears people and filters, and the reverse. Filter
   chips sit on their own row under To. Enter does not send (it would, from the filter builder or the people search).
   The toast's count comes from the preview.
-- **Images of the real screen:** in `built/`: T1 at 1470 and 1710, on the sample company.
 
 ---
 

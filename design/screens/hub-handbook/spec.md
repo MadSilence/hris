@@ -70,5 +70,3 @@ None.
   and deleted in Manage hub › Pages. "New page" in the header of a handbook with no section asks for one in the New
   section dialog, as Manage hub does, since a page needs a section. The Draft tag is the product's one Draft badge,
   with its pencil. The page sits under the demo company's banner, so everything is lower by the banner's height.
-- **Images of the real screen:** `built/` — V0-Empty, V1-N1-FirstSection and V1-N2-SectionMade at 1710, V1-Cards and
-  V1-N2-SectionMade at 1710 and 1470; overlaid on the frames by the assistant.

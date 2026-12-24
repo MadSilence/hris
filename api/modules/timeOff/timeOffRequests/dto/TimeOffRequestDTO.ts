@@ -11,6 +11,9 @@ export type TimeOffCancellationCause =
   | "TAKEN_OVER";
 import type { TimeOffPolicyCountingMode } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffPolicyCountingMode";
 
+/** What cancelling a request would do for the reader: at once, an ask to the approver, or removing leave that is over. */
+export type TimeOffCancelOutcome = "AT_ONCE" | "ASK" | "REMOVE";
+
 export interface TimeOffRequestDTO {
   id: string;
   userId: string;
@@ -56,4 +59,6 @@ export interface TimeOffRequestDTO {
   removed?: boolean;
   /** Sent back with an approval: a request changed since is refused rather than signed unread. */
   version?: number | null;
+  /** One person's list only: what cancelling it would do for the reader; absent when they may not. */
+  cancel?: TimeOffCancelOutcome | null;
 }

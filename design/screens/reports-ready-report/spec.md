@@ -62,4 +62,3 @@ None.
 ## Built
 - **Where to see it:** Sidebar › Reports › a ready report: ⋯ › Share (RF1), Edit (RF2), and a report with more than eight groups (RF3). Code: `components/modules/reports/` — `components/ReportShare/ReportShareDialog.tsx`, `editor/ReportEditor.tsx`, `window/ReportWindowView.tsx` and `ReportWindowTable.tsx` (`ReportWindowTotal`, the pinned total), `charts/chartModel.ts` (how many groups a chart draws).
 - **Differs from the design:** The top eight and Other is for bars; in the opened report a donut draws nine parts and Other, stacked bars eleven rows and Other.
-- **Images of the real screen:** in `built/`: RF1, RF2 and RF3, each at 1440 and 1470.

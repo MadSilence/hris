@@ -9,19 +9,22 @@ import { TimeOffPolicyAssignmentStatus } from "@/api/modules/timeOff/timeOffPoli
 import { AccessDenied } from "@/components/auth/AccessDenied";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { ForbiddenError } from "@/components/clients/exceptions";
+import { Badge } from "@/components/desact/badge";
 import { Button } from "@/components/desact/button";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { useRestoreAsking } from "@/components/modules/archive";
 import { useTimeOffPolicyAssignments } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffPolicyAssignments";
 import { SettingsLoadError, SettingsPage, SettingsTabs } from "@/components/modules/settings/shared/SettingsSheet";
+import { LawFlag } from "@/components/modules/settings/modules/time/timeOff/leaveLaw/components";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { StatusBadge, type EntityStatus } from "@/components/ui/StatusBadge";
-import { useDateFormatter } from "@/lib/date";
+import { useDateFormatter, useDisplayLanguage } from "@/lib/date";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
 import { toPolicyColor } from "@/lib/theme/tags";
+import { countryName } from "@/models/attribute/managedCatalogs";
 import type { TimeOffPolicy } from "@/models/timeOff";
 import { setPolicyPartsSetUpAction } from "../../actions/setPolicyPartsSetUpAction";
 import { useActivateTimeOffPolicy } from "../../hooks/useActivateTimeOffPolicy";
@@ -130,6 +133,8 @@ type PageProps = {
 const Page: FC<PageProps> = ({ policy, values, sections, planned: waiting, peopleCount, tab, tabs, steps, listHref, leaveTypeId }) => {
   const t = useTranslations("timeOff.policyPage");
   const tCommon = useTranslations("common");
+  const language = useDisplayLanguage();
+  const lawOf = policy.lawCountry ? countryName(policy.lawCountry, language) : null;
   const router = useRouter();
   // UX only, the right every write on this page asks for.
   const canManage = useCanAccess("PEOPLE.TIME_OFF_POLICIES", "MANAGE");
@@ -151,7 +156,8 @@ const Page: FC<PageProps> = ({ policy, values, sections, planned: waiting, peopl
   const isDraft = policy.status === TimeOffPolicyStatus.Draft;
   const isArchived = policy.status === TimeOffPolicyStatus.Archived;
   const isOff = policy.status === TimeOffPolicyStatus.Off;
-  const notSetUp = isDraft ? stepsNotSetUp(policy.partsSetUp) : [];
+  const notSetUp = isDraft && !lawOf ? stepsNotSetUp(policy.partsSetUp) : [];
+  // The law filled in every part: such a draft is only checked and turned on.
   const settingUp = notSetUp.length > 0;
 
   const editorValues = useMemo(
@@ -223,6 +229,12 @@ const Page: FC<PageProps> = ({ policy, values, sections, planned: waiting, peopl
         <TooltipContent>{one.label}</TooltipContent>
       </Tooltip>
     ));
+  const copyToChange = (
+    <Button type="button" variant="secondary" onClick={() => ask("duplicate")}>
+      <Icon icon={Copy01Icon} size="sm" />
+      {t("law.copy")}
+    </Button>
+  );
   const duplicateIcon = { key: "duplicate", icon: Copy01Icon, label: tCommon("actions.duplicate"), onClick: () => ask("duplicate") };
   const actions = !canManage ? undefined : isArchived ? (
     <Button type="button" variant="secondary" loading={unarchive.isPending} onClick={() => void restore.start(policy)}>
@@ -231,7 +243,8 @@ const Page: FC<PageProps> = ({ policy, values, sections, planned: waiting, peopl
     </Button>
   ) : policy.forHolidays ? icons([duplicateIcon]) : isDraft ? (
     <>
-      {icons([duplicateIcon, { key: "delete", icon: Delete02Icon, label: t("delete.confirm"), onClick: () => ask("delete") }])}
+      {lawOf ? copyToChange : null}
+      {icons([...(lawOf ? [] : [duplicateIcon]), { key: "delete", icon: Delete02Icon, label: t("delete.confirm"), onClick: () => ask("delete") }])}
       {settingUp ? (
         <Button type="button" disabled={!editorValues} onClick={() => setEditing(notSetUp[0])}>{t("continueSetup")}</Button>
       ) : (
@@ -240,7 +253,8 @@ const Page: FC<PageProps> = ({ policy, values, sections, planned: waiting, peopl
     </>
   ) : (
     <>
-      {icons([duplicateIcon, { key: "archive", icon: Archive02Icon, label: tCommon("actions.archive"), onClick: () => ask("archive") }])}
+      {lawOf ? copyToChange : null}
+      {icons([...(lawOf ? [] : [duplicateIcon]), { key: "archive", icon: Archive02Icon, label: tCommon("actions.archive"), onClick: () => ask("archive") }])}
       {isOff ? (
         <Button type="button" onClick={() => ask("turnOn")}>{t("turnOn.confirm")}</Button>
       ) : (
@@ -253,19 +267,25 @@ const Page: FC<PageProps> = ({ policy, values, sections, planned: waiting, peopl
   );
 
   // A planned change is edited from its own line: until its day the policy takes no other.
-  const canEdit = canManage && !isArchived && !planned && waiting !== undefined && Boolean(editorValues);
+  const canEdit = canManage && !lawOf && !isArchived && !planned && waiting !== undefined && Boolean(editorValues);
 
   return (
     <SettingsPage
       title={policy.name}
       steps={steps}
-      mark={<PolicyMarker color={isOff ? null : policy.color} className="size-5.5" />}
-      after={policy.status === TimeOffPolicyStatus.Off ? <OffPill /> : <StatusBadge status={STATUS[policy.status]} label={policy.status === TimeOffPolicyStatus.Active ? t("on") : undefined} />}
+      mark={policy.lawCountry ? <LawFlag countryCode={policy.lawCountry} size="md" /> : <PolicyMarker color={isOff ? null : policy.color} className="size-5.5" />}
+      after={
+        <>
+          {policy.status === TimeOffPolicyStatus.Off ? <OffPill /> : <StatusBadge status={STATUS[policy.status]} label={policy.status === TimeOffPolicyStatus.Active ? t("on") : undefined} />}
+          {lawOf ? <Badge>{t("law.chip", { country: lawOf })}</Badge> : null}
+        </>
+      }
       action={actions}
       tabs={tabs}
     >
       <div className="mx-auto w-full max-w-[1000px] empty:hidden">
         {isArchived && policy.archivedAt ? <ArchivedLine policy={policy} /> : null}
+        {lawOf && !isArchived ? <Note>{t("law.note", { country: lawOf })}</Note> : null}
         {settingUp ? (
           <Note>{t.rich("draftNote", {
             done: STEP_COUNT - notSetUp.length,
@@ -293,6 +313,7 @@ const Page: FC<PageProps> = ({ policy, values, sections, planned: waiting, peopl
             notSetUp={notSetUp}
             onChange={canEdit ? setEditing : undefined}
             canSeeHistory={canManage}
+            followsLaw={lawOf !== null}
             people={peopleCount}
           />
         ) : <PolicyRulesSkeleton />

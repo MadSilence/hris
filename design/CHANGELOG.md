@@ -10,7 +10,7 @@ differently from its drawing is only in its spec's "Built"; the product-wide dif
 - Built: `settings-archive-rule`. Shared across the product: `EndPlace`, the archive, delete and *Move people* windows of everything people belong to.
 - Built: `report-sentence`. Shared across the product: *Remove* instead of *Unassign*, and *Save* instead of *Save changes* on
   buttons (`rules/NAMING.md` § 2).
-- Your answers of 23 Dec taken in: nine folders of new screens and `time-off-fixes`, in `screens/`; the texts in `handoffs/2026-12-23-answers/`.
+- Your answers of 23 Dec taken in: nine folders of new screens and `time-off-fixes`, in `screens/`.
 - Built: `position-history`, `document-field`, `hide-built-in-section`, `probation-status`, `hub-delete-section` and
   `hub-archived-trash`. Shared across the product: the field type Document.
 - Your tokens of 23 Dec are in: every preset comes from the package now. Built: `time-off-also-off`, `time-off-footers`,
@@ -30,7 +30,7 @@ differently from its drawing is only in its spec's "Built"; the product-wide dif
   changes), `SettingsTrail` (the whole path, Settings only), every dropdown field its own search, noddo AI usable over a dialog.
   Questions back: Q-122, Q-123.
 - Every built screen's status corrected to `built`; what still waits is only the pictures and the comparison with your frames.
-- Your package of 22 Dec taken in: its rules in `handoffs/2026-12-22-round/`. The org chart's new
+- Your package of 22 Dec taken in. The org chart's new
   frames are `org-chart-departments-and-teams`, beside the built `org-chart`. Tokens unchanged. Questions: Q-114 … Q-119.
 
 **2026-12-21**

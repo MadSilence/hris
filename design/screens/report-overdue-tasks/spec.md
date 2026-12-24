@@ -59,4 +59,3 @@ None new: assignee is always one person.
 - **Oldest:** a new measure, the days the oldest overdue task is late, written "12 days".
 - **Differs from the design:** the table's middle column reads "Overdue tasks" — the measure's own name wherever it is used — not "Overdue". The bars keep the opened report's bar (12 high, rows 34 apart with the second line) rather than the frame's 18-high bar.
 - **Left:** the two differences above are open for Ulia.
-- **Images of the real screen:** in `built/`: DR11 at 1470 and 1710, on the sample company.

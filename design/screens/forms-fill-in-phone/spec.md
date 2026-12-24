@@ -34,4 +34,3 @@ See `words.md`. New here: "Choose a file".
 Built 15 Dec, walked in the app.
 - **Where to see it:** the answer page at 390. Code: `components/modules/forms/fill/`.
 - **Differs from the design:** Submit is full width but 36 high — a button's height is the system's, not set per page.
-- **Images of the real screen:** in `built/`: D6a at 390, on the sample company.

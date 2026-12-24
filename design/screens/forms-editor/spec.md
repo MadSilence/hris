@@ -109,7 +109,6 @@ Built 15 Dec, walked in the app.
   bordered tile, not band-filled. A blank name saves ("Untitled form"); only Send asks for one. A condition is dropped
   when its earlier question no longer offers the chosen answer; Delete's Undo brings both back. Without EDIT the page
   is read-only. The fade under the header is not built.
-- **Images of the real screen:** in `built/`: C1, C4 at 1470 and 1710, on the sample company.
 
 ---
 

@@ -26,6 +26,7 @@ const mockRead = (name: string, data: unknown = {}) => ({
   refetch: () => mockRefetch(name),
 });
 
+let mockLawChanges: object[] = [];
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: mockPush }) }));
 jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn() }));
 jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: (_resource: string, action: string) => mockRights.includes(action) }));
@@ -70,6 +71,9 @@ jest.mock("../../hooks/useTimeOffPolicies", () => ({
   useInvalidateTimeOffPoliciesQuery: () => jest.fn(),
 }));
 jest.mock("../../hooks/useTimeOffPolicyLastChange", () => ({ useTimeOffPolicyLastChange: () => ({ data: mockLastChange }) }));
+jest.mock("@/components/modules/settings/modules/time/timeOff/leaveLaw/hooks", () => ({
+  useLeaveLawChanges: () => ({ data: mockLawChanges }),
+}));
 jest.mock("../../hooks/useTurnOffTimeOffPolicy", () => ({ useTurnOffTimeOffPolicy: () => ({ isPending: false, mutateAsync: mockTurnOff }) }));
 jest.mock("../../hooks/useTimeOffPolicyPlannedChange", () => ({
   useTimeOffPolicyPlannedChange: () => mockRead("planned", { planned: mockPlanned }),
@@ -114,6 +118,7 @@ beforeEach(() => {
   mockDown = null;
   mockPlanned = null;
   mockLastChange = null;
+  mockLawChanges = [];
   for (const one of [mockSave, mockPlan, mockActivate, mockTurnOff, mockDelete, mockRemovePlan]) one.mockResolvedValue({});
   mockDuplicate.mockResolvedValue({ data: { id: "p2" } });
   mockParts.mockResolvedValue({ status: "SUCCESS" });
@@ -130,6 +135,34 @@ describe("PolicyDetailContainer — the rules", () => {
     press("save now");
     await waitFor(() => expect(mockSave).toHaveBeenCalledWith(expect.objectContaining({ id: "p1", approval: undefined })));
     expect(mockParts).not.toHaveBeenCalled();
+  });
+
+  it("lets nobody change a law's rules, only copy them, turn them on and set who approves", async () => {
+    policy({ status: TimeOffPolicyStatus.Draft, lawCountry: "LT", partsSetUp: [] });
+    const { unmount } = page();
+    expect(screen.getByText("The law in Lithuania")).toBeInTheDocument();
+    expect(screen.getByText(/This policy follows the law in Lithuania/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Change: / })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Continue setup" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Turn on" })).toBeInTheDocument();
+    press("Make a copy to change");
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    unmount();
+    page("approval");
+    expect(screen.getByText("approval true")).toBeInTheDocument();
+  });
+
+  it("tells the last change of the law from the policy itself", () => {
+    policy({ status: TimeOffPolicyStatus.Active, lawCountry: "LT" });
+    mockLawChanges = [{
+      policyId: "p1", leaveTypeId: "t1", policyName: "Annual leave", color: "rose", counting: "WORKING_DAYS", period: "YEAR", once: false,
+      countryCode: "LT", lawFrom: "2027-01-01", changes: [{ part: "DAYS", field: "yearlyQuota", was: 20, now: 22 }],
+      people: 1, peopleGiven: 1, daysGiven: 2, givenAlike: true,
+    }];
+    page();
+    press("See what changed");
+    expect(screen.getByText("1 person got 2 more days")).toBeInTheDocument();
+    expect(screen.queryByText("history window")).toBeNull();
   });
 
   it("says at the top that only the first days are paid", () => {

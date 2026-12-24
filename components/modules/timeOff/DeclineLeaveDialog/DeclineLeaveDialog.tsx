@@ -19,6 +19,8 @@ import type { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/T
 
 export type DeclineTarget = {
   requestId: string;
+  /** The version the reader saw: a request changed since is refused rather than declined unread. */
+  version?: number | null;
   startDate: string;
   endDate: string;
   /** The parts of the first and last day, so the window writes "11 Dec, first half" or the hours. */
@@ -71,7 +73,11 @@ export const DeclineLeaveDialog: React.FC<{
         setSubmitting(true);
         await submit(text || undefined);
       } else {
-        await reject.mutateAsync({ requestId: target.requestId, ...(text ? { comment: text } : {}) });
+        await reject.mutateAsync({
+          requestId: target.requestId,
+          ...(text ? { comment: text } : {}),
+          ...(target.version == null ? {} : { version: target.version }),
+        });
       }
       invalidateNotifications();
       showSuccess(t("full.declinedToast"));

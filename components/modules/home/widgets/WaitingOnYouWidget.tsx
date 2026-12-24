@@ -12,6 +12,7 @@ import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { Skeleton } from "@/components/desact/skeleton";
 import { useCanAccess } from "@/components/auth/useAccess";
+import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import { useUserSettings } from "@/components/modules/firstRun/hooks";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { hubIcon } from "@/components/modules/hub/shared";
@@ -31,7 +32,6 @@ import { lifecycleQueryKeys } from "@/components/modules/lifecycle/hooks";
 import { automationsHref } from "@/components/modules/automations/list";
 import { useRunWords } from "@/components/modules/automations/runs";
 import { useAutomationsWeek, useSaveHomeSettings } from "@/components/modules/home/hooks";
-import { isoDateInZone } from "@/components/modules/home/utils/zonedTime";
 import {
   FactChip,
   PersonFace,
@@ -282,9 +282,8 @@ const DecisionCard: React.FC<{
   const dates = useShortDates();
   const spanText = useLeaveSpanText();
   const words = useRunWords();
-  const settings = useUserSettings();
   const { userId } = useCurrentUser();
-  const today = isoDateInZone(new Date(), settings.data?.companyTimeZone);
+  const today = useCompanyToday();
   const context = useDecisionContext(card.kind === "TIME_OFF" || card.kind === "CANCELLATION" ? card.request.id : null);
   const policyName = usePolicyName(context.data);
   const leaveHref = useLeaveRequestHref();
@@ -639,6 +638,7 @@ const DecisionCard: React.FC<{
           target={declining
             ? {
                 requestId: card.request.id,
+                version: card.request.version,
                 startDate: card.request.startDate,
                 endDate: card.request.endDate,
                 startPart: card.request.startPart,
@@ -646,7 +646,7 @@ const DecisionCard: React.FC<{
                 fromHour: card.request.fromHour,
                 toHour: card.request.toHour,
                 policyName,
-                firstName: context.data?.requesterName?.split(" ")[0] ?? null,
+                firstName: context.data?.requesterName ?? null,
               }
             : null}
           onClose={() => setDeclining(false)}

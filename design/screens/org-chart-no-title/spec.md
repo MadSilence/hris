@@ -53,4 +53,3 @@ None.
 ## Built
 - **Where to see it:** Sidebar › Organization › Org chart, people view. Code: `components/modules/organization/orgChart/components/PersonCard/`.
 - **Differs from the design:** Nothing.
-- **Images of the real screen:** in `built/`: OF1 at 1440 and 1470.

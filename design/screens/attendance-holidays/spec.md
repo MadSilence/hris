@@ -55,4 +55,3 @@ None.
 ## Built
 - **Where to see it:** Sidebar › Attendance (Timesheets and Missing hours), and Profile › Attendance. Code: `components/modules/attendance/grid/DayRow.tsx` (the grey day and its hover), `lib/dayCells.ts` (`holidayRun`, the run of holiday days and their names), `overview/AttendanceLegend.tsx`.
 - **Differs from the design:** The page has no Weekend legend entry, so "Holiday" sits between Time off and Today. The Missing hours legend has no Holiday entry (it keeps its own four). On the profile tab each holiday is its own grey square, as the weekend is there, not one joined block. A holiday on which hours were logged keeps the grey, with its square on it.
-- **Images of the real screen:** in `built/`: H1 at 1440 and 1470, the Attendance page on the demo company.

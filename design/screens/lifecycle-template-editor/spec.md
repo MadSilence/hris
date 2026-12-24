@@ -122,4 +122,3 @@ None — every item here was decided by Ulia. Product changes are in `../../FIXE
     window's fields move a task); the link page's own preview is on the process page.
   - A questionnaire draft's reason is "Choose a form" — a questionnaire sends one of the company's forms (Q-98).
   - Cards keep the kit's card radius, 16.
-- **Images of the real screen:** in `built/`: M1 at 1470 and 1710, on the sample company.

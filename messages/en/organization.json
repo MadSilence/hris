@@ -319,7 +319,7 @@
     },
     "setInactive": {
       "title": "Set {name} to inactive?",
-      "description": "{name} can’t log in and leaves the active lists. Their profile and history stay, and you can set them to active again.",
+      "description": "{name} can’t log in and leaves the active lists. What still waits on them goes to their manager, and so do the people who report to them. Their profile and history stay, and you can set them to active again.",
       "done": "{name} is inactive"
     },
     "setActive": {

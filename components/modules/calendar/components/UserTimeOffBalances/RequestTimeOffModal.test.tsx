@@ -8,6 +8,13 @@ import { useTimeOffRequestDuration } from "@/components/modules/settings/modules
 import type { TimeOffBusyDayDTO } from "@/api/modules/timeOff/timeOffBusyTimes/dto";
 import { RequestTimeOffModal } from "./RequestTimeOffModal";
 
+let mockMe = "u1";
+jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({
+  useCurrentUser: () => ({ userId: mockMe }),
+}));
+jest.mock("@/components/hooks/useCompanyToday", () => ({
+  useCompanyToday: () => jest.requireActual("@/lib/date").dateToISO(new Date()),
+}));
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffRequestDuration", () => ({
   useTimeOffRequestDuration: jest.fn(),
 }));
@@ -282,6 +289,33 @@ describe("RequestTimeOffModal", () => {
     open();
     expect(document.querySelector('[data-slot="skeleton"]')).toBeNull();
     expect(screen.getByText("We couldn’t count the days")).toBeInTheDocument();
+  });
+
+  it("offers to tell the person only on somebody else's leave, and not unless it is ticked", async () => {
+    duration.mockReturnValue(
+      partialMock({
+        data: { amount: 3, countingMode: TimeOffPolicyCountingMode.WorkingDays, halfDayHolidays: [] },
+        isError: false,
+      }),
+    );
+    const editing = partialMock<TimeOffRequest>({
+      id: "r1", assignmentId: "a1", balanceId: "b1", startDate: "2026-11-20", endDate: "2026-11-24",
+      status: TimeOffRequestStatus.Pending, requestedAmount: 3, reason: null,
+    });
+    const { unmount } = open({ editing });
+    expect(screen.queryByRole("checkbox", { name: /Notify/ })).not.toBeInTheDocument();
+    unmount();
+
+    mockMe = "admin";
+    open({ editing, forName: "Rūta Jankauskienė" });
+    const notify = screen.getByRole("checkbox", { name: "Notify Rūta Jankauskienė" });
+    expect(notify).not.toBeChecked();
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(editRequest).toHaveBeenCalledWith(expect.objectContaining({ notifyPerson: false })));
+    fireEvent.click(notify);
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(editRequest).toHaveBeenLastCalledWith(expect.objectContaining({ notifyPerson: true })));
+    mockMe = "u1";
   });
 
   it("is titled Edit dates and saves with Save on one's own waiting request", () => {

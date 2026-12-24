@@ -70,9 +70,9 @@ When a screen is built, the code side:
 | What | Kept until |
 |---|---|
 | `spec.md` with "Built" | always — the record of what was agreed |
-| `images/` (the frames), `export/`, `measurements/`, `words.md` | the screen is `built` and laid over its frames, with no comparison still owed. The words live in `messages/en/` |
-| `built/` (pictures of the real screen) | the designers move the spec to `reviewed`: the next change makes a picture stale |
-| `handoffs/<package>/` | every screen of it is `built` and its fixes are done. Then only the texts with product rules, and those a spec, a rule or a plan still cites, stay; the renders, components, icons and tools go. While one of its screens is open, only that screen's files stay. Before removing a text, check that each rule in it is in a spec or in `rules/` |
+| `images/` (the frames), `export/`, `measurements/`, `words.md` | the screen is `built`. A comparison still owed takes its frame from git, and its spec says "No picture yet". The words live in `messages/en/` |
+| `built/` (pictures of the real screen) | the round is over: the next change makes a picture stale |
+| `handoffs/<package>/` | every screen of it is `built` and its fixes are done; then the whole package goes. Before that, check that each rule in its texts is in a spec, in `rules/` or in a decision, and that each fix is in the code |
 | `briefs/<name>` | its screens are `built` |
 
 - **Commit first, remove after.** A file git does not hold yet is not removed.

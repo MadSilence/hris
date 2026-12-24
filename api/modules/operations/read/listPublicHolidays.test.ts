@@ -118,6 +118,15 @@ describe("list_public_holidays", () => {
     expect(await runOperation("mcp", "list_public_holidays", { year: 2026 })).toMatchObject({ error: { code: "E00403" } });
   });
 
+  it("says it could not look, not that the name is withheld, when the calendars fail to load", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => undefined);
+    listCalendars.mockRejectedValue(new Error("down"));
+    listHolidays.mockResolvedValue([holiday(PL, "Constitution Day", "2026-05-03")]);
+    const result = await runOperation("mcp", "list_public_holidays", { year: 2026, calendarId: PL }).catch(() => ({ error: {} }));
+    expect(result).toHaveProperty("error");
+    expect(result).not.toHaveProperty("items");
+  });
+
   it("refuses a calendar and a person together", async () => {
     expect(await runOperation("mcp", "list_public_holidays", { year: 2026, calendarId: PL, personId: PERSON })).toMatchObject({
       error: { code: "INVALID_ARGUMENTS" },

@@ -97,6 +97,5 @@ None.
     the window nor this page.
   - Everything listed under the profile tab's "Built" applies here too (the fade, a hand-made task's source, undated
     tasks, the kinds the boards do not draw).
-- **Images of the real screen:** `built/` — TP-Board at 1710 and 1440, All tasks (2026-12-02, the demo company, signed in as its owner: the account line's own address is shown as `owner@example.com` in the picture).
 - **Fixed by the walk (2026-12-02):** once the picked person's last task was done, the Assignee pill emptied to
   "Assignee:" and the end line was lost; the pick is kept now, and "Nothing coming up for {name}." shows.

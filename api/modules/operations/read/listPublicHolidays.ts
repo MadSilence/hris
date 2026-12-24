@@ -1,6 +1,7 @@
 import { hrisPublicHolidayCalendarsService } from "@/api/modules/publicHolidays/calendars/services";
 import { hrisPublicHolidaysService } from "@/api/modules/publicHolidays/holidays/services";
 import { hrisUserPublicHolidaysService } from "@/api/modules/publicHolidays/userHolidays/services";
+import { ForbiddenError } from "@/components/clients/exceptions";
 import type { HolidayCalendar } from "@/models/publicHolidays/holidayCalendars";
 import type { PublicHoliday } from "@/models/publicHolidays/holiday";
 import { cut, NOT_VISIBLE, type Operation } from "../operation";
@@ -11,7 +12,8 @@ type Args = { year: number; calendarId?: string; personId?: string };
 const calendarList = async (): Promise<HolidayCalendar[] | null> => {
   try {
     return await hrisPublicHolidayCalendarsService.list();
-  } catch {
+  } catch (error) {
+    if (!(error instanceof ForbiddenError)) throw error;
     return null;
   }
 };

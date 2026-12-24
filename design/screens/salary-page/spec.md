@@ -119,7 +119,5 @@ Every string: `words.md`. Product strings: Salary · Hide amounts · Show amount
   - **Export** downloads an `.xlsx` of exactly the current view (tab, period, currency, search, filters; Month or Year on
     Salaries), with no dialog. Pay period comes as two sheets, Summary and Lines.
   - **The group pill vs the group button** is kept as on People and the calendar (the open question).
-- **Images of the real screen:** `built/` — SL01 at both sizes, SL03 a row open, SL08 by team, SL18 Salaries
-  (2026-12-02, demo data).
 - **Fixed by the walk:** the search field is 36 high, as People's; the table starts 16 under the pills; the titles
   row is 40 (the People fix).

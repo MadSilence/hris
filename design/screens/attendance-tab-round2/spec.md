@@ -78,4 +78,3 @@ None.
 ## Built
 - **Where to see it:** Profile › Attendance (your own, or someone's you may see). Code: `components/modules/attendance/profile/` (`AttendanceStrip` — the strip and the (i) legend; `AttendanceSideCard`), `grid/DayRow.tsx` (the +, the tick, the copy icon, the lift, the short leave, the bracket).
 - **Differs from the design:** The (i) sits at the top right of the strip's card, on the period row, as the frames draw it (the Layout text says the left card). The legend opens as a popover drawn like a menu. Where the reader may log, a weekend or holiday day is a square on the grey, so a worked Saturday can be picked and logged.
-- **Images of the real screen:** in `built/`: AT-P03 at 1440 and 1470.

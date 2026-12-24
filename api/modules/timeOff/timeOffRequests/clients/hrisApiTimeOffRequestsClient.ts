@@ -94,15 +94,18 @@ export class HrisApiTimeOffRequestsClient {
       leaveTypeName: dto.leaveTypeName ?? null,
       workingDays: dto.workingDays ?? false,
       chain: dto.chain ?? null,
-      // Absent from an older backend: the cautious word, "Ask to cancel".
-      cancelNeedsApproval: dto.cancelNeedsApproval ?? true,
       laterBalances: (dto.laterBalances ?? []).map((b) => employeeTimeOffBalanceMapper.mapEmployeeTimeOffBalanceDTO(b)),
       shortBalance: dto.shortBalance ?? false,
       privateLeave: dto.privateLeave ?? false,
       settingsChangedSince: dto.settingsChangedSince ?? [],
       note: dto.note ?? null,
-      canEditApproved: dto.canEditApproved ?? false,
+      unpaidFrom: dto.unpaidFrom ?? null,
+      canEdit: dto.canEdit ?? false,
+      cancel: dto.cancel ?? null,
+      canWithdrawCancellation: dto.canWithdrawCancellation ?? false,
+      canAnswerCancellation: dto.canAnswerCancellation ?? false,
       canRequestApprovals: dto.canRequestApprovals ?? false,
+      busyDays: dto.busyDays ?? [],
     };
   }
 
@@ -174,6 +177,13 @@ export class HrisApiTimeOffRequestsClient {
   public async declineCancellation(id: string): Promise<UpdateResponse> {
     return hrisApiClient.post<UpdateResponse>(
       `${this.REQUESTS_PATH}/${id}/cancellation/decline`
+    );
+  }
+
+  /** The person takes their own ask to cancel back. */
+  public async withdrawCancellation(id: string): Promise<UpdateResponse> {
+    return hrisApiClient.post<UpdateResponse>(
+      `${this.REQUESTS_PATH}/${id}/cancellation/withdraw`
     );
   }
 

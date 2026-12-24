@@ -9,6 +9,7 @@ import { TimeOffPolicyRenewalType, TimeOffPolicyStatus } from "@/api/modules/tim
 import { Icon } from "@/components/desact/icon";
 import { unitOf } from "@/components/modules/timeOff/lib/leaveWords";
 import { SettingsSheet } from "@/components/modules/settings/shared/SettingsSheet";
+import { LawFlag } from "@/components/modules/settings/modules/time/timeOff/leaveLaw/components";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { partsToISO, useDateFormatter, useShortDates } from "@/lib/date";
@@ -44,7 +45,7 @@ export const PolicyRows: FC<{ policies: TimeOffPolicy[] }> = ({ policies }) => {
     if (policy.renewalType === TimeOffPolicyRenewalType.Anniversary) {
       return <Figure value={t("startDate")} label={t("yearStarts")} />;
     }
-    if (policy.renewalType === TimeOffPolicyRenewalType.Manual) return <Figure value={t("byHand")} label={t("renewed")} />;
+    if (policy.renewalType === TimeOffPolicyRenewalType.Manual) return <Figure value={t("once")} label={t("notRenewed")} />;
     // A leap year, so that 29 February is a date.
     const day = partsToISO(2024, (policy.renewalFixedMonth ?? 1) - 1, policy.renewalFixedDay ?? 1);
     return <Figure value={shortDates.date(day, { hideYear: true })} label={t("renews")} />;
@@ -57,6 +58,7 @@ export const PolicyRows: FC<{ policies: TimeOffPolicy[] }> = ({ policies }) => {
           <li key={policy.id} className={cn(ROW, "relative hover:bg-accent-subtle")}>
             <span className="flex min-w-0 items-center gap-3">
               <PolicyMarker color={policy.status === TimeOffPolicyStatus.Off ? null : policy.color} />
+              {policy.lawCountry ? <LawFlag countryCode={policy.lawCountry} /> : null}
               <Link
                 href={`/settings/time/leave-type/${policy.leaveTypeId}/policies/${policy.id}`}
                 title={policy.name}
@@ -77,7 +79,7 @@ export const PolicyRows: FC<{ policies: TimeOffPolicy[] }> = ({ policies }) => {
             ) : (
               <Figure
                 value={format(policy.yearlyQuota ?? 0)}
-                label={t("amountUnit", { unit: unitOf(policy), count: policy.yearlyQuota ?? 0, period: policy.period })}
+                label={t("amountUnit", { unit: unitOf(policy), count: policy.yearlyQuota ?? 0, period: policy.renewalType === TimeOffPolicyRenewalType.Manual ? "ONCE" : policy.period })}
               />
             )}
             <Figure

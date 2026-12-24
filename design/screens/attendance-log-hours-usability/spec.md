@@ -81,5 +81,3 @@ None.
   - A weekend day or a holiday with hours shows its logged square on its grey column, on the strip and on the
     Attendance page (owners' answer).
   - The page sits under the demo company's banner, and the leave's band carries the policy's name.
-- **Images of the real screen:** `built/` — AT-N01 to AT-N06 at 1710, and AT-OffDayLogged (strip and page) for a
-  holiday and a Saturday with hours; overlaid on the frames by the assistant.

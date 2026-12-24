@@ -15,7 +15,7 @@ import { useCanAccess } from "@/components/auth/useAccess";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import { useUser } from "@/components/hooks/useUser/useUser";
-import { dateToISO } from "@/lib/date";
+import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 
 import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
@@ -32,7 +32,7 @@ import { PersonHolidays } from "./PersonHolidays";
 import { ScrollFade } from "@/components/ui/ScrollFade";
 import { BalanceHistoryDialog } from "./BalanceHistoryDialog";
 import { AllRequestsDialog } from "./AllRequestsDialog";
-import { givenName } from "@/models/user/personName";
+import { displayName, givenName } from "@/models/user/personName";
 
 type Props = { userId: string };
 
@@ -61,7 +61,7 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
   const mayFileForOthers = useCanAccess("PEOPLE.TIME_OFF_POLICIES", "EDIT");
   const mayRequest = own ? mayFileOwn : mayFileForOthers;
   const firstName = own ? null : person ? givenName(person) || null : null;
-  const todayISO = useMemo(() => dateToISO(new Date()), []);
+  const todayISO = useCompanyToday();
 
   const balances = balancesQuery.data;
   const requests = useMemo(() => requestsQuery.data ?? [], [requestsQuery.data]);
@@ -192,6 +192,7 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
           policyMap={policyMap}
           initialStartDate={request.start}
           initialEndDate={request.end}
+          forName={own || !person ? undefined : displayName(person)}
           onCloseAction={() => setRequest({ open: false })}
         />
       )}
@@ -234,6 +235,7 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
         target={declined
           ? {
               requestId: declined.id,
+              version: declined.version,
               startDate: declined.startDate,
               endDate: declined.endDate,
               startPart: declined.startPart,

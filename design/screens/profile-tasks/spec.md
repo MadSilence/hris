@@ -195,7 +195,6 @@ None — every decision above is Ulia's (27–30 Nov).
   "Onboarding · starts …"); there is no preboarding kind. While the person has no account it adds "{Her} tasks are on
   {her} link page", whose icon opens HR's read-only preview of the page rather than the joiner's own link — HR never
   holds the link unasked. Not walked yet.
-- **Images of the real screen:** `built/` — PT-Tab at 1710 and 1440, Andrei's onboarding (2026-12-02, the demo company, signed in as its owner: the account line's own address is shown as `owner@example.com` in the picture).
 - **Fixed by the walk (2026-12-02):** with a person picked in Assignee, ticking their last task emptied the pill
   ("Assignee:") and dropped "Nothing coming up for {name}." — the pick is kept now; the process line's "overdue" counted
   a task from its due day on, while the board does from the day after — both count only a task due before today.

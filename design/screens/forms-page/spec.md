@@ -71,7 +71,6 @@ Built 15 Dec, walked in the app.
 - **Where to see it:** Sidebar › Forms. Code: `components/modules/forms/page/`.
 - **Differs from the design:** the search box says "Search in forms", as every search in the product names what it
   searches. Duplicate asks first, naming the copy, then opens it in the editor.
-- **Images of the real screen:** in `built/`: Forms, K1, K2 at 1470 and 1710, on the sample company.
 
 ---
 

@@ -70,7 +70,6 @@ These answers win over the frames; the questions back are `QUESTIONS.md` Q-77.
 ## Built
 - **Where to see it:** a profile › Attendance › Change schedule (not on your own). Code: `components/modules/attendance/schedule/ChangeScheduleDialog.tsx`.
 - **Differs from the design:** The hours are typed (`8:00` or `7.5`) in a plain field; Set hours for each day shows a field per picked day in a grid of four. From defaults to tomorrow.
-- **Images of the real screen:** `built/S01-1710.png` and `built/S01-1470.png`. The other states are owed with the overlay check.
 
 ## Open questions
 None.

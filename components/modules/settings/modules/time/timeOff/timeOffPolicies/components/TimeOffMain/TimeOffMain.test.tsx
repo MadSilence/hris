@@ -22,7 +22,17 @@ jest.mock("../../hooks/useTimeOffPolicies", () => ({ useTimeOffPolicies: () => (
 jest.mock("@/components/modules/settings/modules/time/timeOff/leaveTypes/components/CategoriesDialog", () => ({
   CategoriesDialog: () => <p>categories window</p>,
 }));
-jest.mock("./AddPolicy", () => ({ AddPolicy: ({ category }: { category: LeaveType }) => <p>{`new in ${category.name}`}</p> }));
+jest.mock("./AddPolicy", () => ({
+  AddPolicy: ({ category, from }: { category: LeaveType; from?: string }) => <p>{`new in ${category.name}${from ? ` from ${from}` : ""}`}</p>,
+}));
+let mockCountries: object[] = [];
+jest.mock("@/components/modules/settings/modules/time/timeOff/leaveLaw/hooks", () => ({
+  useLeaveLawCountries: () => ({ data: mockCountries, error: null }),
+  useLeaveLawChanges: () => ({ data: [] }),
+  useRemoveLeaveLawDrafts: () => ({ mutateAsync: jest.fn() }),
+  useAddLeaveLawPolicies: () => ({ isPending: false, mutateAsync: jest.fn() }),
+  useHideLeaveLawChange: () => ({ isPending: false, mutate: jest.fn() }),
+}));
 
 const type = (id: string, position: number, extra: Partial<LeaveType> = {}) =>
   partialMock<LeaveType>({
@@ -38,6 +48,7 @@ const policy = (id: string, leaveTypeId: string, extra: Partial<TimeOffPolicy> =
 describe("TimeOffMain", () => {
   beforeEach(() => {
     mockActions = ["VIEW", "EDIT", "MANAGE"];
+    mockCountries = [{ countryCode: "LT", own: true, policies: [] }];
     mockTypes = [type("Sick", 1), type("Vacation", 0), type("Old", 2, { status: LeaveTypeStatus.Archived })];
     mockPolicies = [
       policy("Annual leave", "Vacation"),
@@ -102,6 +113,38 @@ describe("TimeOffMain", () => {
     render(<TimeOffMain />);
     expect(screen.getByText("No policies in Vacation yet")).toBeInTheDocument();
     expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("greets with the drafts of the country's law until one is turned on or an own policy is made", () => {
+    const law = (id: string, status: TimeOffPolicyStatus) => policy(id, "Vacation", { lawCountry: "LT", status });
+    const note = "Your policies from Lithuania’s law are ready";
+    mockPolicies = [law("Annual", TimeOffPolicyStatus.Draft), law("Study", TimeOffPolicyStatus.Draft)];
+    const { rerender } = render(<TimeOffMain />);
+    expect(screen.getByText(note)).toBeInTheDocument();
+    mockPolicies = [law("Annual", TimeOffPolicyStatus.Active), law("Study", TimeOffPolicyStatus.Draft)];
+    rerender(<TimeOffMain />);
+    expect(screen.queryByText(note)).toBeNull();
+    mockPolicies = [law("Annual", TimeOffPolicyStatus.Draft), policy("Own", "Vacation")];
+    rerender(<TimeOffMain />);
+    expect(screen.queryByText(note)).toBeNull();
+  });
+
+  it("offers the ways to start while there is no policy, a country's law only when one is ready", () => {
+    mockPolicies = [];
+    const { unmount } = render(<TimeOffMain />);
+    fireEvent.click(screen.getByRole("button", { name: "From a country’s law" }));
+    expect(screen.getByText("new in Vacation from law")).toBeInTheDocument();
+    unmount();
+    mockCountries = [];
+    render(<TimeOffMain />);
+    expect(screen.queryByRole("button", { name: "From a country’s law" })).toBeNull();
+    expect(screen.getByRole("button", { name: "From scratch" })).toBeInTheDocument();
+  });
+
+  it("says a leave given once is not a yearly one", () => {
+    mockPolicies = [policy("Paternity", "Vacation", { renewalType: TimeOffPolicyRenewalType.Manual, yearlyQuota: 10 })];
+    render(<TimeOffMain />);
+    expect(screen.getByRole("listitem", { name: "" })).toHaveTextContent("10working days once34peopleOncenot renewed");
   });
 
   it("puts the categories that do not fit under More", () => {

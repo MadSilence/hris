@@ -317,4 +317,3 @@ Built 2026-12-18 at `/preferences`, walked, and laid over the frames at 1710, 14
 - **The calendar link** is the product's existing one: `…/api/calendar-feeds/ics/<long secret>.ics`, with no name in
   it — a link with a name and a five-character secret could be guessed.
 - **1440 with the AI panel**: the sheet goes to one column by its own width, not by the window's.
-- **Images of the real screen:** in `built/`: MP01 at 1440 and 1710; MP02 at 1710, on the sample company.

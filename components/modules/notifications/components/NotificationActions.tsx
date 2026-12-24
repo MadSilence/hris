@@ -169,7 +169,7 @@ export const NotificationActions: FC<{ notification: Notification }> = ({ notifi
               fromHour: asHourOfDay(String(params.fromHour ?? "")),
               toHour: asHourOfDay(String(params.toHour ?? "")),
               policyName: text(params.policyName),
-              firstName: text(params.requesterName)?.split(/\s+/)[0] ?? null,
+              firstName: text(params.requesterName) ?? null,
             }
           : null}
         onClose={() => setDeclining(false)}

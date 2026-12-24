@@ -89,6 +89,10 @@ export class HrisTimeOffRequestsService {
     return hrisApiTimeOffRequestsClient.declineCancellation(id);
   }
 
+  public async withdrawCancellation(id: string): Promise<UpdateResponse> {
+    return hrisApiTimeOffRequestsClient.withdrawCancellation(id);
+  }
+
   public async approve(id: string, body?: ApproveTimeOffRequestRequest): Promise<UpdateResponse> {
     return hrisApiTimeOffRequestsClient.approve(id, body);
   }
@@ -106,10 +110,11 @@ export class HrisTimeOffRequestsService {
     decision: "APPROVE" | "REJECT",
     comment?: string,
     notifyApprovers?: boolean,
+    version?: number | null,
   ): Promise<UpdateResponse> {
     return decision === "APPROVE"
       ? hrisApiTimeOffRequestsClient.approveAnyway(id, notifyApprovers)
-      : hrisApiTimeOffRequestsClient.rejectAnyway(id, comment ? { comment } : {});
+      : hrisApiTimeOffRequestsClient.rejectAnyway(id, { ...(comment ? { comment } : {}), ...(version == null ? {} : { version }) });
   }
 }
 

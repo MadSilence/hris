@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: time-off-law-changed
 owner: Ulia
 updated: 2026-12-22
@@ -75,8 +75,10 @@ None in `QUESTIONS.md`. What the product must get for this screen is in `../../T
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
-
-- **Where to see it:**
-- **Differs from the design:**
-- **Images of the real screen:**
+- **Where to see it:** Settings › Time off, and the page of a policy that follows a law. Code:
+  `components/modules/settings/modules/time/timeOff/leaveLaw/`. No country is offered until its figures are read, so on a developer's machine it
+  needs the setting in `RUNNING_LOCALLY.md`.
+- **Differs from the design:** a change that is not about days is told by the part of the policy it belongs to ("Requests", "Balance"), with its old
+  and new value, not by a label of its own ("You pay", "For fathers"); a policy nobody has yet leaves out the *People* line; there is no
+  link to describe a policy to noddo.
+- **Images of the real screen:** none yet.

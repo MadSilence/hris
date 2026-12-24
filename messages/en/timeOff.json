@@ -334,6 +334,7 @@
       "howManyMove": "{unit, select, HOURS {How many hours move to the next period?} other {How many days move to the next period?}}",
       "expire": "{unit, select, HOURS {Do moved hours expire?} other {Do moved days expire?}}",
       "expireAfter": "Expire after",
+      "expireAfterUnit": "Expire after, months or years",
       "noRules": "None yet: their balance has no limit and can’t go below zero.",
       "noRulesAtOnce": "None yet: their balance can’t go below zero.",
       "limit": "Balance limit",
@@ -501,7 +502,7 @@
     "add": "Add policy",
     "more": "More",
     "list": "Policies",
-    "amountUnit": "{unit, select, hours {{count, plural, one {hour} other {hours}}} working {{count, plural, one {working day} other {working days}}} other {{count, plural, one {day} other {days}}}} {period, select, HALF_YEAR {a half-year} QUARTER {a quarter} MONTH {a month} other {a year}}",
+    "amountUnit": "{unit, select, hours {{count, plural, one {hour} other {hours}}} working {{count, plural, one {working day} other {working days}}} other {{count, plural, one {day} other {days}}}} {period, select, ONCE {once} HALF_YEAR {a half-year} QUARTER {a quarter} MONTH {a month} other {a year}}",
     "noLimit": "No limit",
     "whenNeeded": "taken when needed",
     "people": "{count, plural, one {person} other {people}}",
@@ -509,8 +510,8 @@
     "startDate": "Start date",
     "yearStarts": "their year starts",
     "renews": "renews",
-    "byHand": "By hand",
-    "renewed": "renewed",
+    "once": "Once",
+    "notRenewed": "not renewed",
     "oneDay": "1 day",
     "perHoliday": "for each holiday on a day off",
     "months": "{count, plural, one {# month} other {# months}}",
@@ -587,6 +588,7 @@
   "policySentences": {
     "amount": "{unit, select, HOURS {{amount, plural, one {# hour} other {# hours}}} other {{amount, plural, one {# day} other {# days}}}}",
     "monthCount": "{amount, plural, one {# month} other {# months}}",
+    "yearCount": "{amount, plural, one {# year} other {# years}}",
     "counted": "{counting, select, CALENDAR_DAYS {{amount, plural, one {# calendar day} other {# calendar days}}} other {{amount, plural, one {# working day} other {# working days}}}}",
     "days": {
       "limited": "People get <v>{counted}</v> <v>{period, select, HALF_YEAR {every half year} QUARTER {a quarter} MONTH {a month} other {a year}}</v>, <v>{how, select, AT_ONCE {all at once} WEEKLY {bit by bit, every week} MONTHLY {bit by bit, every month} QUARTERLY {bit by bit, every quarter} HALF_YEARLY {bit by bit, every half year} other {bit by bit, every year}}</v>.",
@@ -659,7 +661,11 @@
       "text": "Every rule set by hand"
     },
     "source": "Policy to copy",
-    "sourceMissing": "Pick a policy to copy."
+    "sourceMissing": "Pick a policy to copy.",
+    "template": {
+      "title": "From a template",
+      "text": "Policies by country and noddo templates"
+    }
   },
   "policyPage": {
     "timeOff": "Time off",
@@ -738,6 +744,11 @@
       "review": "Review and save",
       "discardTitle": "Discard {count, plural, one {this change} other {these changes}}?",
       "discardText": "The policy stays as people have it now."
+    },
+    "law": {
+      "chip": "The law in {country}",
+      "copy": "Make a copy to change",
+      "note": "This policy follows the law in {country}. We update it when the law changes. To change the rules, make a copy."
     }
   },
   "policyHistory": {
@@ -958,6 +969,138 @@
       "hide": "Hide",
       "more": "Show more",
       "save": "Save rule"
+    }
+  },
+  "start": {
+    "title": "No time off policies yet",
+    "text": "How would you like to start?",
+    "law": {
+      "title": "From a country’s law",
+      "text": "Ready rules for the country you pick"
+    },
+    "template": {
+      "title": "From a noddo template",
+      "text": "Small team, generous, unlimited…"
+    },
+    "scratch": {
+      "title": "From scratch",
+      "text": "Set every rule yourself"
+    }
+  },
+  "templates": {
+    "title": "Pick a template",
+    "byCountry": "By country",
+    "noddo": "noddo templates",
+    "name": "Annual leave",
+    "hint": "You can change anything after. We open the summary so you can check it first.",
+    "use": "Use this template",
+    "small": {
+      "title": "Small remote team",
+      "text": "Up to 20 people, one country",
+      "one": "20 working days a year, all at once",
+      "two": "Up to 5 days move to next year",
+      "three": "Ask 2 weeks ahead"
+    },
+    "growing": {
+      "title": "Growing team",
+      "text": "About 50 people",
+      "one": "20 days, added every month",
+      "two": "Up to 5 days move, gone after 3 months",
+      "three": "New people wait 3 months"
+    },
+    "countries": {
+      "title": "Teams in several countries",
+      "text": "One policy per country",
+      "one": "Each country’s legal days",
+      "two": "Local public holidays",
+      "three": "Their manager approves"
+    },
+    "generous": {
+      "title": "Generous",
+      "text": "For teams that want rest",
+      "one": "30 days a year",
+      "two": "All unused days move",
+      "three": "Balance can go down to −5"
+    },
+    "unlimited": {
+      "title": "Unlimited time off",
+      "text": "People take what they need",
+      "one": "No limit",
+      "two": "Admins hear after 30 days a year",
+      "three": "Ask 2 weeks ahead"
+    },
+    "law": {
+      "title": "Just the law",
+      "text": "The legal minimum, nothing more",
+      "one": "Your country’s legal days",
+      "two": "Unused days as the law says",
+      "three": "Their manager approves"
+    }
+  },
+  "law": {
+    "category": {
+      "VACATION": "Vacation",
+      "SICK": "Sick",
+      "PARENTAL": "Parental",
+      "UNPAID": "Unpaid",
+      "OTHER": "Other"
+    },
+    "first": {
+      "title": "Your policies from {country}’s law are ready",
+      "text": "{count, plural, one {# draft} other {# drafts, sorted by category}}. Open each one, check it, then turn it on. Nobody sees a draft.",
+      "other": "Not what you need? <pick>Pick another country</pick> or <scratch>start from scratch</scratch>.",
+      "removeTitle": "Remove {count, plural, one {# draft} other {# drafts}}?",
+      "removeText": "The drafts from {country}’s law go away. You can add them again at any time.",
+      "removeConfirm": "Remove"
+    },
+    "countries": {
+      "another": "Pick another country",
+      "own": "Countries where you have people",
+      "all": "All countries",
+      "showAll": "Show all countries",
+      "policies": "{count, plural, one {# policy} other {# policies}}",
+      "nothing": "Nothing called “{query}”",
+      "hint": "Its policies come as drafts. We keep them up to date when the law changes.",
+      "hintNext": "Its policies come as drafts, next to {country}’s. We keep them up to date when the law changes."
+    },
+    "set": {
+      "hint": "We keep these up to date when the law changes. To change one, make a copy.",
+      "all": "All {count, plural, one {# policy} other {# policies}}",
+      "add": "Add {count, plural, one {# policy} other {# policies}}",
+      "added": "Added",
+      "ownChoice": "{line} · the law doesn’t ask for it",
+      "done": "{count, plural, one {# draft} other {# drafts}} added"
+    },
+    "changed": {
+      "title": "{country}’s law changed on {date}",
+      "see": "See what changed",
+      "hide": "Hide for everyone",
+      "days": "{amount} {counting, select, WORKING_DAYS {{count, plural, one {working day} other {working days}}} CALENDAR_DAYS {{count, plural, one {calendar day} other {calendar days}}} other {{count, plural, one {day} other {days}}}}",
+      "oneDays": "{name} is now {now} {period, select, ONCE {once} HALF_YEAR {every half year} QUARTER {a quarter} MONTH {a month} other {a year}}, it was {was}.",
+      "one": "{name} is updated.",
+      "many": "{count, plural, one {# policy is} other {# policies are}} updated: {names}.",
+      "updated": "Your policy is updated.",
+      "updatedAnd": "Your policy is updated and {people}.",
+      "nobodyLoses": "Nobody loses days they already have.",
+      "titleOne": "What changed in",
+      "titleMany": "What changed on {date}",
+      "introMore": "{country} raised the legal minimum from {date}. This policy follows the law, so it changed by itself.",
+      "introFewer": "{country} lowered the legal minimum from {date}. This policy follows the law, so it changed by itself.",
+      "introOne": "{country} changed its law from {date}. This policy follows the law, so it changed by itself.",
+      "introMany": "{country} changed its law. These policies follow it, so they changed by themselves.",
+      "daysA": "Days {period, select, ONCE {once} HALF_YEAR {every half year} QUARTER {a quarter} MONTH {a month} other {a year}}",
+      "rules": "Rules",
+      "people": "People",
+      "peopleGot": "{count, plural, one {# person} other {# people}} got {alike, select, yes {} other {up to }}{amount} more {days, plural, one {day} other {days}}",
+      "peopleKeep": "{count, plural, one {# person keeps} other {# people keep}} the days they have now",
+      "countsFrom": "Counts from {date}",
+      "fromNext": "From their next year",
+      "ownOne": "Want your own numbers? Make a copy of the policy and change it.",
+      "ownMany": "Want your own numbers? Make a copy of a policy and change it.",
+      "keep": "Want to keep {days}? Make a copy of the policy and change it.",
+      "open": "Open",
+      "openPolicy": "Open {name}",
+      "gotIt": "Got it"
     }
   }
 }

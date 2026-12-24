@@ -139,4 +139,3 @@ None — every item here was decided by Ulia. Product changes are in `../../FIXE
   - Delete stays in the menu with what it removes; there is no Archive (Q-97).
   - Not drawn, built with the product's standard states: a 60-character name, a waiting task, the menu of a finished
     process.
-- **Images of the real screen:** in `built/`: LP-E1 at 1470 and 1710, on the sample company.

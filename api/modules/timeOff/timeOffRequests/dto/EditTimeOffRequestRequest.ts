@@ -16,4 +16,6 @@ export interface EditTimeOffRequestRequest {
   toHour?: number;
   /** An administrator's choice to put the new dates to the approvers; nobody else's edit reads it. */
   requestApprovals?: boolean;
+  /** Filing or changing somebody else's leave: tell them. Absent, they are not told. */
+  notifyPerson?: boolean;
 }

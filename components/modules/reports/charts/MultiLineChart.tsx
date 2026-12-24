@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 import { CHART_SIZES, seriesFill, seriesStroke, type ChartData, type ChartSize } from "./chartModel";
 import { formatterFor, useNumberFormat } from "./chartFormat";
 import { ChartTooltip, useChartWidth, usePeriodLabel, type HoverPoint } from "./chartParts";
-import { labelStride, linePath, nearestIndex, niceTop, xOf, yOf, type Frame } from "./lineGeometry";
+import { fittedTicks, labelStride, linePath, nearestIndex, xOf, yOf, type Frame } from "./lineGeometry";
 
 const lastValue = (values: { value: number | null }[]) => {
   for (let i = values.length - 1; i >= 0; i--) if (values[i].value !== null) return { i, v: values[i].value as number };
@@ -32,7 +32,9 @@ export const MultiLineChart: React.FC<{ data: ChartData; size?: ChartSize; heigh
   const n = data.categories.length;
 
   const frame: Frame = { left: 36, right: 120, top: 10, bottom: 22, width, height: h };
-  const top = niceTop(Math.max(0, ...series.flatMap((s) => s.values.map((v) => v.value ?? 0))));
+  const all = series.flatMap((s) => s.values.map((v) => v.value ?? 0));
+  const ticks = fittedTicks([0, Math.max(0, ...all) || 1], data.unit === "number" && all.every(Number.isInteger));
+  const top = ticks[2];
   const x = xOf(frame, n);
   const y = yOf(frame, top);
   const stride = labelStride(n, width - frame.left - frame.right, 44);
@@ -69,7 +71,7 @@ export const MultiLineChart: React.FC<{ data: ChartData; size?: ChartSize; heigh
         }}
         onMouseLeave={() => setHover(null)}
       >
-        {[0, top / 2, top].map((tick) => (
+        {ticks.map((tick) => (
           <g key={tick}>
             <line x1={frame.left} x2={width - frame.right} y1={y(tick)} y2={y(tick)} className="stroke-chart-grid" />
             <text x={frame.left - 8} y={y(tick)} dy="0.32em" textAnchor="end" className="fill-tertiary text-chart-small">

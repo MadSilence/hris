@@ -100,5 +100,5 @@ None in `QUESTIONS.md`. What the product must get for this screen is in `../../T
 
 ## Built
 - **Where to see it:** Settings › Time off. Code: `components/modules/settings/modules/time/timeOff/timeOffPolicies/components/TimeOffMain/`.
-- **Differs from the design:** no countries and no law: policies are listed by category only, and the start window has *From scratch* and *Copy* — the country sets and noddo’s templates wait for the owners. A policy that is off is not drawn: it cannot be turned off yet. The header is TT-26h’s everywhere. Export stays as a small icon.
+- **Differs from the design:** no link to describe a policy to noddo; the template *Just the law* says that unused days follow the law, since laws differ; *Teams in several countries* and *Just the law* lead to the countries. The header is TT-26h’s everywhere. Export stays as a small icon.
 - **Images of the real screen:** none yet.

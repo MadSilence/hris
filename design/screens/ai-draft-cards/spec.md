@@ -87,6 +87,3 @@ None.
   beside the turned-on line, not after the name. The card has the kit's shadow, not a hairline. The editor's window
   keeps its own header and "Ask for a change" box, without the frame's spark and Save draft. The page sits under the
   demo company's banner.
-- **Images of the real screen:** `built/` — FD-02, FD-04, FD-05 at 1710, on the stub (its draft has no trigger, so
-  FD-02's map is "No trigger yet"), and `FD-02-Model-1710.png` drafted by the live model, its map naming the real
-  trigger and step; overlaid on the frames by the assistant.

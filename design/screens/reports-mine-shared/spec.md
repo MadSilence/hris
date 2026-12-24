@@ -76,7 +76,7 @@ None.
 
 ## Decided with the owners
 
-The package's tasks and questions are in `design/handoffs/2026-12-10-reports/` (`TASKS-reports.md`, `QUESTIONS-reports.md`, `product-wide/`). These answers win over the frames.
+These answers win over the frames.
 
 - Shared with me lists reports shared by their owner; only the owner shares.
 
@@ -90,4 +90,3 @@ None.
 ## Built
 - **Where to see it:** The Mine and Shared with me tabs on `/reports`. Code: `components/modules/reports/page/SavedReportsTab.tsx`.
 - **Differs from the design:** Newest change first, with search; your own cards in Mine also have Delete (with its confirm).
-- **Images of the real screen:** `built/live-1710.png` — Mine, empty, on the demo company.

@@ -138,7 +138,7 @@ boards. Build it as drawn; if Ulia changes the word, it changes in the report na
 
 ## Decided with the owners
 
-The package's tasks and questions are in `design/handoffs/2026-12-10-reports/` (`TASKS-reports.md`, `QUESTIONS-reports.md`, `product-wide/`). These answers win over the frames.
+These answers win over the frames.
 
 - **Chart colours are set B** (now in SPEC § 15 and the tokens). A picked category chip is accent-muted, never Ink (SPEC § 13.4).
 - **Every ready report has a hidden stable id**; pinning and Home keep that id.
@@ -156,4 +156,3 @@ same way the report window does (RP101–RP104).
 ## Built
 - **Where to see it:** Every card on `/reports`. Code: `components/modules/reports/card/`, the charts in `…/charts/` (one per type, sized card / window / widget; `chooseChart` picks the one the data fits).
 - **Differs from the design:** The card line shows the period (or a saved report's description); no computed finding yet. The skeleton shows only after 2 s. A ready report the engine marks unavailable is not listed. "No data yet" comes from the server's rule; cards whose fill-in place is departments, offices, legal entities or leave policies have no button yet (DR-14).
-- **Images of the real screen:** `built/live-1710.png` — the cards on the People category, on the demo company.

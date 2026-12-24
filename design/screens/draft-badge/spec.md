@@ -55,4 +55,3 @@ None.
 - **Where to see it:** Agents & flows (a draft's card, the flow editor's header), the report editor (a new report), Company hub › Handbook and Manage hub › Pages and Posts; also the noddo AI draft cards in Chat. Code: `components/ui/StatusBadge/` (the `draft` tone); flows through `components/modules/automations/shared/AutomationStatusBadge.tsx`.
 - **Differs from the design:** Lifecycle templates show no Draft badge: their drafts come with the Lifecycle package. The same dashed badge also marks a flow step "Not connected" on the canvas.
 - **A flow's draft card** reads "Draft · edited 9 Dec" (the last edit as a date) and "Only you can see it until it’s turned on." — a draft is listed for its owner alone.
-- **Images of the real screen:** in `built/`: DR1 at 1440 and 1470.

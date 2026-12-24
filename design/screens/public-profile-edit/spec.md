@@ -96,4 +96,3 @@ Laid over US2, US3, UY1–UY4 and UZ1. What differs:
 - **A language's two menus are 126 and 205 wide**, so the longest level is never cut.
 - **A link the server refuses marks every other link too**: it does not say which one.
 - **Pronouns are in Edit only for whoever may write them** — the person themself. The field is the pronouns menu (LI-1), not free text; its column is 168 wide so *Prefer not to say* fits.
-- **Images of the real screen:** in `built/`: US2, UY1, UY2, US3, UY3, UZ1, UY4 at 1710, on the sample company.
