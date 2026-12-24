@@ -8,6 +8,10 @@ stages: [test, deploy]
 
 workflow:
   rules:
+    # Paused: the month's compute minutes are used up, and GitLab marks every job it refuses as failed. Only a run
+    # started by hand is created. Removing this rule turns the pipeline back on.
+    - if: $CI_PIPELINE_SOURCE != "web"
+      when: never
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     # A branch with an open merge request is checked by the MR's pipeline, not twice.
     - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
