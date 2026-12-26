@@ -22,7 +22,7 @@ export const SettingsTabs: React.FC<{ label: string; tabs: SettingsTab[]; curren
             scroll={false}
             aria-current={on ? "page" : undefined}
             className={cn(
-              "flex h-9 items-center gap-2 rounded-pill px-4 text-label no-underline outline-none focus-visible:shadow-focus",
+              "flex h-9 items-center gap-2 rounded-pill px-4 text-body font-medium no-underline outline-none focus-visible:shadow-focus",
               on ? "bg-accent-subtle text-accent-text" : "text-secondary hover:bg-subtle hover:text-primary",
             )}
           >

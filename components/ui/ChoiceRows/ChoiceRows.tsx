@@ -30,7 +30,7 @@ export function ChoiceRows<T extends string>({ label, value, onChange, options, 
           const picked = option.value === value;
           const row = `${id}-${option.value}`;
           return (
-            <div key={option.value} className={cn("rounded-(--radius-tint) border", picked ? "border-accent bg-accent-subtle" : "border-field")}>
+            <div key={option.value} className={cn("rounded-tint border", picked ? "border-accent bg-accent-subtle" : "border-field")}>
               <label className="flex cursor-pointer items-start gap-3 px-3.5 py-3">
                 <RadioGroupItem
                   value={option.value}

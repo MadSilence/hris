@@ -15,14 +15,15 @@ import { PROPOSAL_HEADER, scopedProposal } from "./proposalScope";
 import { cookies, headers as nextHeaders } from "next/headers";
 import publicConfig from "@/config/publicConfig";
 import { isPublicBackendPath } from "@/config/security/publicBackendPaths";
-import { ACCESS_COOKIE, REFRESH_COOKIE } from "@/config/security/sessionCookieNames";
+import { ACCESS_COOKIE, REFRESH_COOKIE, SESSION_MARKER_COOKIE } from "@/config/security/sessionCookieNames";
+import type { SessionTokens } from "@/api/modules/auth/services/hrisAuthSessionService";
 import { setSessionCookies } from "@/api/modules/auth/services/sessionCookies";
 
 /**
  * One renewal per refresh token at a time: the backend rotates it on every use, so two calls meeting the same expired
  * token must share one renewal.
  */
-const renewals = new Map<string, Promise<string | null>>();
+const renewals = new Map<string, Promise<SessionTokens | null>>();
 
 /**
  * The 401s a renewal answers: an expired token, and one minted before the person's own access changed — a role edit or
@@ -270,16 +271,21 @@ export class HrisApiClient {
       return null;
     }
     const refreshToken = store.get(REFRESH_COOKIE)?.value;
-    const current = store.get(ACCESS_COOKIE)?.value ?? "";
     if (!refreshToken) return null;
     try {
-      // Rewriting the access cookie as it stands answers whether this context may write cookies at all.
-      store.set({ name: ACCESS_COOKIE, value: current, httpOnly: true, sameSite: "lax", secure: true, path: "/", maxAge: 30 * 24 * 60 * 60 });
+      // Whether this context may write cookies at all, asked with the one that always says the same: the access token
+      // written back would undo a renewal that reached the browser first.
+      store.set({ name: SESSION_MARKER_COOKIE, value: "1", httpOnly: false, sameSite: "lax", secure: true, path: "/", maxAge: 30 * 24 * 60 * 60 });
     } catch {
       return null;
     }
-    const pending = renewals.get(refreshToken);
-    if (pending) return pending;
+    const tokens = await (renewals.get(refreshToken) ?? this.trade(refreshToken));
+    // Every call that shared the renewal writes it: any of their answers may be the last to reach the browser.
+    if (tokens) setSessionCookies({ cookies: store }, tokens);
+    return tokens?.accessToken ?? null;
+  }
+
+  private async trade(refreshToken: string): Promise<SessionTokens | null> {
     const renewal = (async () => {
       const headers = new Headers({ Accept: "application/json", Cookie: `${REFRESH_COOKIE}=${refreshToken}` });
       for (const [name, value] of Object.entries(callerHeaders(await incomingHeaders()))) headers.set(name, value);
@@ -287,8 +293,7 @@ export class HrisApiClient {
       if (!res.ok) return null;
       const data = (await res.json().catch(() => ({}))) as { accessToken?: string };
       if (!data.accessToken) return null;
-      setSessionCookies({ cookies: store }, { accessToken: data.accessToken, refreshToken: setCookieValue(res, REFRESH_COOKIE) });
-      return data.accessToken;
+      return { accessToken: data.accessToken, refreshToken: setCookieValue(res, REFRESH_COOKIE) };
     })();
     renewals.set(refreshToken, renewal);
     try {

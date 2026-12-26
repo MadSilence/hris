@@ -11,6 +11,7 @@ export const useRoleRights = () => {
   const readerIsOwner = isSystemOwner(useAccess().access);
   return {
     mayAdd: mayEdit,
+    mayExport: mayEdit,
     mayGivePeople: managesProfiles,
     mayChange: (role: Role) => mayEdit && !role.locked,
     mayGive: (role: Role) => managesProfiles && role.givable !== false && whyNotByHand(role, { readerIsOwner, held: false }) === null,

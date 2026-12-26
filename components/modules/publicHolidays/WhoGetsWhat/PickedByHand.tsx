@@ -72,7 +72,7 @@ export const PickedByHand: FC<{
   ];
 
   return (
-    <SettingsSection icon={UserIcon} title={t("picked.title")}>
+    <SettingsSection wide icon={UserIcon} title={t("picked.title")}>
       {picked.length > 0 && (
         <GiveRows>
           {picked.map((one) => {

@@ -69,16 +69,18 @@ const Actions: React.FC<{ roles: Role[] }> = ({ roles }) => {
   const t = useTranslations("roles.list");
   const tSettings = useTranslations("settings");
   const router = useRouter();
-  const { mayAdd } = useRoleRights();
+  const { mayAdd, mayExport } = useRoleRights();
   // A failed read only leaves the template choice out.
   const templates = useTemplates("ROLE").data ?? [];
   const create = useCreateRoleAction();
   const [open, setOpen] = React.useState<"add" | "export" | null>(null);
   return (
     <>
-      <Button type="button" size="icon" variant="secondary" aria-label={t("download")} onClick={() => setOpen("export")}>
-        <Icon icon={Download01Icon} size="sm" />
-      </Button>
+      {mayExport && (
+        <Button type="button" size="icon" variant="secondary" aria-label={t("download")} onClick={() => setOpen("export")}>
+          <Icon icon={Download01Icon} size="sm" />
+        </Button>
+      )}
       {mayAdd && (
         <Button
           type="button"

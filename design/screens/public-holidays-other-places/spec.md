@@ -66,4 +66,4 @@ None.
 - **Differs from the design:**
   - noddo's card keeps up to 100 people and counts the rest.
   - While the way asks no office, the hint under the office's field says so: "Your company doesn’t give holidays by office now. This is used if you switch to By office."
-- **Images of the real screen:** none yet.
+- **Not compared:** noddo's cards in the chat (25a, 25b).

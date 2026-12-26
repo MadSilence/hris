@@ -11,7 +11,7 @@ import { DecimalInput } from "@/components/ui/DecimalInput";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { useDateFormatter, useDisplayLanguage } from "@/lib/date";
 import { AttributeType } from "@/models/attribute";
-import { catalogLabel, getCatalogOptions, isManagedCatalogType } from "@/models/attribute/managedCatalogs";
+import { catalogLabel, countryCode, getCatalogOptions, isManagedCatalogType } from "@/models/attribute/managedCatalogs";
 import type { ObjectFieldDef } from "@/models/attribute/objectFields";
 
 const textOf = (value: unknown): string => (value == null ? "" : String(value));
@@ -74,7 +74,11 @@ export const GroupFieldEditor: React.FC<{
   useAllowedCurrencies();
   const text = textOf(value);
   if (isManagedCatalogType(field.type)) {
-    return <SearchableSelect aria-label={label} options={getCatalogOptions(field.type, language)} value={text || null} onChange={onChange} />;
+    const options = getCatalogOptions(field.type, language);
+    // An address keeps its country by code, the list offers names.
+    const code = field.type === AttributeType.COUNTRY ? countryCode(text) : null;
+    const picked = code ? options.find((one) => countryCode(one.value) === code)?.value : text;
+    return <SearchableSelect aria-label={label} options={options} value={picked || null} onChange={onChange} />;
   }
   switch (field.type) {
     case AttributeType.SELECT: {

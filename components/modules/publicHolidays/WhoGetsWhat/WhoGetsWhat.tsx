@@ -171,7 +171,7 @@ const WayForm: FC<{ settings: HolidayWaySettings; way: HolidayWay }> = ({ settin
         </div>
 
         {way === "EVERYONE" && (
-          <SettingsSection icon={WAY_ICONS.EVERYONE} title={t("everyone.title")}>
+          <SettingsSection wide icon={WAY_ICONS.EVERYONE} title={t("everyone.title")}>
             <GiveRows>
               <GiveRow name={t("everyone.all")} people={settings.people}>{companyField(t("everyone.all"))}</GiveRow>
             </GiveRows>
@@ -180,7 +180,7 @@ const WayForm: FC<{ settings: HolidayWaySettings; way: HolidayWay }> = ({ settin
         )}
 
         {way === "BY_OFFICE" && (
-          <SettingsSection icon={WAY_ICONS.BY_OFFICE} title={t("offices.title")}>
+          <SettingsSection wide icon={WAY_ICONS.BY_OFFICE} title={t("offices.title")}>
             <GiveRows>
               {draft.rows.map(row)}
               {settings.withoutOffice > 0 && (
@@ -196,7 +196,7 @@ const WayForm: FC<{ settings: HolidayWaySettings; way: HolidayWay }> = ({ settin
         )}
 
         {way === "BY_COUNTRY" && (
-          <SettingsSection icon={WAY_ICONS.BY_COUNTRY} title={t("countries.title")}>
+          <SettingsSection wide icon={WAY_ICONS.BY_COUNTRY} title={t("countries.title")}>
             <GiveRows>
               {draft.rows.map(row)}
               {settings.withoutAddress.length > 0 && (
@@ -216,7 +216,7 @@ const WayForm: FC<{ settings: HolidayWaySettings; way: HolidayWay }> = ({ settin
         )}
 
         {way === "MIX" && (
-          <SettingsSection icon={WAY_ICONS.MIX} title={t("mix.title")}>
+          <SettingsSection wide icon={WAY_ICONS.MIX} title={t("mix.title")}>
             <MixLines
               rows={draft.rows}
               offices={settings.offices}
@@ -291,7 +291,7 @@ const WaySkeleton: FC = () => {
       {[3, 2].map((rows, section) => (
         <div
           key={section}
-          className="grid gap-x-12 gap-y-6 border-t border-divider px-[34px] py-8 @min-[860px]/page:grid-cols-[260px_minmax(0,520px)]"
+          className="grid gap-x-12 gap-y-6 border-t border-divider px-[34px] py-8 @min-[860px]/page:grid-cols-[260px_minmax(0,1fr)]"
         >
           <div className="flex h-10 items-center gap-3">
             <span className="shimmer size-10 rounded-pill bg-mist" />

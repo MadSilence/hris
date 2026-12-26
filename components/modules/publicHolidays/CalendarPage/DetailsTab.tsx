@@ -40,16 +40,16 @@ export const DetailsTab: FC<{ calendar: HolidayCalendar; draft: DetailsDraft; on
     <>
       <SettingsSheet>
         {calendar.official ? <CountryDetails calendar={calendar} /> : <OwnDetails draft={draft} />}
-        <SettingsSection icon={Link02Icon} title={t("app")}>
+        <SettingsSection wide icon={Link02Icon} title={t("app")}>
           <FeedLinkRow calendarId={calendar.id} />
         </SettingsSection>
-        <SettingsSection icon={Download01Icon} title={t("file")}>
+        <SettingsSection wide icon={Download01Icon} title={t("file")}>
           <Line text={t("fileText")}>
             <Button type="button" variant="secondary" onClick={() => setExporting(true)}>{tCommon("actions.export")}</Button>
           </Line>
         </SettingsSection>
         {canRemove && (
-          <SettingsSection icon={calendar.official ? Cancel01Icon : Delete02Icon} title={calendar.official ? t("remove") : t("delete")}>
+          <SettingsSection wide icon={calendar.official ? Cancel01Icon : Delete02Icon} title={calendar.official ? t("remove") : t("delete")}>
             <Line text={calendar.official ? t("removeText", { country: calendar.name }) : t("deleteText", { count: calendar.peopleCount ?? 0 })}>
               {calendar.official ? (
                 <Button type="button" variant="secondary" onClick={onRemove}>{tCommon("actions.remove")}</Button>
@@ -95,7 +95,7 @@ const OwnDetails: FC<{ draft: DetailsDraft }> = ({ draft }) => {
   const { values, change, saving, nameError } = draft;
   return (
     <>
-      <SettingsSection icon={Calendar03Icon} title={t("calendar")}>
+      <SettingsSection wide icon={Calendar03Icon} title={t("calendar")}>
         <DetailRow label={t("name")} htmlFor={`${id}-name`} error={nameError}>
           <Input
             id={`${id}-name`}
@@ -110,7 +110,7 @@ const OwnDetails: FC<{ draft: DetailsDraft }> = ({ draft }) => {
           <IconChoice value={values.icon} onChange={(icon) => change({ icon })} labelledBy={`${id}-icon`} disabled={saving} />
         </DetailRow>
       </SettingsSection>
-      <SettingsSection icon={Briefcase01Icon} title={t("weekend")}>
+      <SettingsSection wide icon={Briefcase01Icon} title={t("weekend")}>
         <DetailRow
           label={t("weekendField")}
           htmlFor={`${id}-rule`}
@@ -146,7 +146,7 @@ const CountryDetails: FC<{ calendar: HolidayCalendar }> = ({ calendar }) => {
   // 2 January 2000 is a Sunday.
   const weekday = only < 0 ? null : new Intl.DateTimeFormat(locale, { weekday: "long" }).format(new Date(2000, 0, 2 + only));
   return (
-    <SettingsSection icon={Calendar03Icon} title={t("calendar")}>
+    <SettingsSection wide icon={Calendar03Icon} title={t("calendar")}>
       <DetailRow label={t("name")}><Text>{calendar.name}</Text></DetailRow>
       <DetailRow label={t("holidays")}><Text>{t("kept")}</Text></DetailRow>
       <DetailRow
@@ -159,14 +159,14 @@ const CountryDetails: FC<{ calendar: HolidayCalendar }> = ({ calendar }) => {
         }
       >
         <Text>{t(`rules.${calendar.weekendRule}`)}</Text>
-        {weekday && <p className="text-hint text-tertiary">{t("ruleOnly", { weekday })}</p>}
-        {calendar.weekendNote && <p className="text-hint text-tertiary">{calendar.weekendNote}</p>}
+        {weekday && <p className="pl-[13px] text-hint text-tertiary">{t("ruleOnly", { weekday })}</p>}
+        {calendar.weekendNote && <p className="pl-[13px] text-hint text-tertiary">{calendar.weekendNote}</p>}
       </DetailRow>
     </SettingsSection>
   );
 };
 
-const Text: FC<{ children: ReactNode }> = ({ children }) => <p className="py-2 text-body text-secondary">{children}</p>;
+const Text: FC<{ children: ReactNode }> = ({ children }) => <p className="pl-[13px] text-body text-primary">{children}</p>;
 
 /** The ten icons as one choice: a single stop for Tab, the arrows move the pick. */
 const IconChoice: FC<{

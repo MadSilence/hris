@@ -174,7 +174,10 @@ export type UsersSearchItemDTO = {
   email?: string;
   firstName: string;
   lastName: string;
-  roles?: UserRoleDTO[];
+  /** Absent or null: the reader may not see them. */
+  roles?: UserRoleDTO[] | null;
+  /** Whether the reader manages this person; a list says it, a profile has `capabilities`. */
+  mayManage?: boolean | null;
   status?: string;
   isEmailVerified?: boolean;
   /** Made by the example data, or added in a demo: deleted when the company goes live. */

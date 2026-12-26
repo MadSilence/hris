@@ -43,13 +43,13 @@ export const FloatingSaveBar: React.FC<FloatingSaveBarProps> = ({
     <div
       role="region"
       aria-label={label}
-      className="pointer-events-auto flex h-14 max-w-full items-center gap-2 rounded-(--radius-canvas-bar) border border-divider bg-card px-2.5 shadow-dialog"
+      className="pointer-events-auto flex min-h-14 max-w-full items-center gap-2 rounded-canvas-bar border border-divider bg-card px-2.5 py-2 shadow-dialog"
     >
       <Button type="button" variant="ghost" className="font-normal text-secondary" onClick={onCancel} disabled={isSaving}>
         {t("actions.cancel")}
       </Button>
       {error && (
-        <span role="alert" className="min-w-0 truncate pl-2 text-body text-danger-text" title={error}>
+        <span role="alert" className="min-w-0 pl-2 text-body text-danger-text">
           {error}
         </span>
       )}

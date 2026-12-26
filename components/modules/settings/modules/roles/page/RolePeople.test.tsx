@@ -5,10 +5,11 @@ import { partialMock } from "@/test/types";
 import { RolePeople } from "./RolePeople";
 
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ user: { id: "me" } }) }));
-jest.mock("./useRoleRights", () => ({ useRoleRights: () => ({ mayTake: () => false }) }));
+jest.mock("./useRoleRights", () => ({ useRoleRights: () => ({ mayTake: () => false, mayExport: mockMayExport }) }));
 jest.mock("../hooks/Role/useRemoveUserFromRoleAction/useRemoveUserFromRoleAction", () => ({ useRemoveUserFromRoleAction: () => ({ mutateAsync: jest.fn() }) }));
 jest.mock("@/components/audience/assignment/history/AssignmentHistory", () => ({ AssignmentHistoryList: () => null, HistoryToggle: () => null }));
 jest.mock("@/components/modules/settings/shared/UserChip/UserChip", () => ({ __esModule: true, default: ({ name }: { name: string }) => <span>{name}</span> }));
+let mockMayExport = false;
 const mockCancel = jest.fn();
 const mockMove = jest.fn();
 let mockStarts: unknown[] = [];
@@ -37,6 +38,15 @@ it("says the last day of a role given for a while", () => {
 
 const role = partialMock<Role>({ id: "r", name: "Payroll", archived: false, systemOwner: false });
 const start = (over: object) => ({ userId: "c", name: "Cy Later", avatarUrl: null, jobName: "Clerk", from: "2027-02-01", until: null, mayChange: true, ...over });
+
+it("offers the download only to who may change roles, as the server does", () => {
+  const { rerender } = render(<RolePeople role={role} />);
+  expect(screen.queryByRole("button", { name: "Export people" })).toBeNull();
+  mockMayExport = true;
+  rerender(<RolePeople role={role} />);
+  expect(screen.getByRole("button", { name: "Export people" })).toBeInTheDocument();
+  mockMayExport = false;
+});
 
 describe("a role given from a later day", () => {
   afterEach(() => { mockStarts = []; });

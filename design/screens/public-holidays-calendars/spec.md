@@ -88,4 +88,3 @@ None.
 - **Differs from the design:**
   - The row's name is 15/22 semibold: the system has no 16/24 role.
   - The note about the calendar noddo added shows while the company's own country is its only calendar and nobody else works there yet.
-- **Images of the real screen:** none yet.

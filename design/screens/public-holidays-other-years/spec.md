@@ -61,4 +61,4 @@ None.
 - **Where to see it:** Settings › Public holidays › a calendar, the year stepper.
 - **Differs from the design:**
   - "Copy from {year}" shows only when the year before has holidays.
-- **Images of the real screen:** none yet.
+- **Not compared:** the note of a copied year (45, 45b).

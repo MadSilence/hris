@@ -45,21 +45,26 @@ export const SettingsPage: React.FC<{
 export const SettingsSheet: React.FC<React.ComponentProps<"div">> = ({ className, ...props }) => (
   <div
     {...props}
-    className={cn("mx-auto w-full max-w-[920px] rounded-(--radius-report) border border-divider bg-card shadow-raised", className)}
+    className={cn("mx-auto w-full max-w-[920px] rounded-report border border-divider bg-card shadow-raised", className)}
   />
 );
 
 /** A part of the sheet: its icon and name on the left, its fields on the right. */
-export const SettingsSection: React.FC<{ icon: IconSvgElement; title: string; children: React.ReactNode }> = ({
-  icon,
-  title,
-  children,
-}) => {
+export const SettingsSection: React.FC<{
+  icon: IconSvgElement;
+  title: string;
+  /** Rows across the whole column; a form's fields stop at 520. */
+  wide?: boolean;
+  children: React.ReactNode;
+}> = ({ icon, title, wide, children }) => {
   const id = React.useId();
   return (
     <section
       aria-labelledby={id}
-      className="grid gap-x-12 gap-y-6 border-t border-divider px-[34px] py-8 first:border-t-0 @min-[860px]/page:grid-cols-[260px_minmax(0,520px)]"
+      className={cn(
+        "grid gap-x-12 gap-y-6 border-t border-divider px-[34px] py-8 first:border-t-0",
+        wide ? "@min-[860px]/page:grid-cols-[260px_minmax(0,1fr)]" : "@min-[860px]/page:grid-cols-[260px_minmax(0,520px)]",
+      )}
     >
       <div className="flex h-10 items-center gap-3">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-pill bg-accent-subtle text-accent-text">

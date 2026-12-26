@@ -25,6 +25,8 @@ type Props<T extends string> = {
    * settings window. `group`: the switch in the head of a grey group. The default is every other screen's.
    */
   size?: "md" | "sm" | "window" | "pill" | "group";
+  /** The picked label in the accent colour: the switches of the holiday screens. */
+  accent?: boolean;
   /** The small switch's track: `mist` (default), `divider` on a white page, `band` on the accent band. */
   tone?: "mist" | "divider" | "band";
   className?: string;
@@ -45,6 +47,7 @@ export function SegmentedControl<T extends string>({
   disabled = false,
   fill = true,
   size = "md",
+  accent = false,
   tone = "mist",
   className,
 }: Props<T>) {
@@ -126,7 +129,7 @@ export function SegmentedControl<T extends string>({
               "transition-[background-color,color,box-shadow] duration-(--duration-hover)",
               "focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent",
               fill && "flex-1",
-              !small && (picked ? cn("bg-card text-primary", inWindow || inGroup ? "shadow-segment" : "shadow-raised") : "text-secondary hover:text-primary"),
+              !small && (picked ? cn("bg-card", accent ? "text-accent-text" : "text-primary", inWindow || inGroup ? "shadow-segment" : "shadow-raised") : "text-secondary hover:text-primary"),
               small &&
                 (picked
                   ? cn("bg-card font-medium text-primary", tone === "mist" && "shadow-card")

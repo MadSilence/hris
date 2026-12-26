@@ -154,6 +154,8 @@ const Year: FC<{
           ? <span className="shimmer block h-7 w-28 rounded-control bg-mist" />
           : <YearStepper year={year} onChange={onYear} min={FIRST_YEAR} max={LAST_YEAR} />}
         <SegmentedControl<"calendar" | "list">
+          size="pill"
+          accent
           fill={false}
           aria-label={t("view")}
           value={view}

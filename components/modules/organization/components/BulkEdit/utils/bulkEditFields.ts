@@ -94,7 +94,8 @@ export function buildEditableFields(
     });
   }
 
-  if (canManage("PEOPLE.PROFILE")) {
+  // The roles to pick from are read with the right to see them.
+  if (canManage("PEOPLE.PROFILE") && canView("ROLES.ROLE")) {
     out.push({ key: "sys:role", label: t("bulkEdit.fields.role"), kind: "role", operations: ["ADD", "REMOVE"], valueSource: "roles" });
   }
 

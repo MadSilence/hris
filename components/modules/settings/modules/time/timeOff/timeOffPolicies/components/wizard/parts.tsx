@@ -110,7 +110,7 @@ export const PictureCards = <T extends string>({
             onClick={() => onChange(option.value)}
             onKeyDown={(event) => move(event, index)}
             className={cn(
-              "flex flex-col overflow-hidden rounded-(--radius-joiner-icon) border bg-card text-left outline-none focus-visible:shadow-focus",
+              "flex flex-col overflow-hidden rounded-joiner-icon border bg-card text-left outline-none focus-visible:shadow-focus",
               picked ? "border-accent ring-3 ring-accent-subtle" : "border-field hover:border-accent",
               disabled && "cursor-not-allowed opacity-60",
             )}
@@ -137,7 +137,7 @@ export const PictureCards = <T extends string>({
 
 /** A white tile with one icon. */
 export const IconTile: FC<{ icon: IconSvgElement }> = ({ icon }) => (
-  <span aria-hidden className="grid size-[72px] place-items-center rounded-(--radius-joiner-icon) bg-card text-accent-text shadow-popover">
+  <span aria-hidden className="grid size-[72px] place-items-center rounded-joiner-icon bg-card text-accent-text shadow-popover">
     <Icon icon={icon} className="size-9" />
   </span>
 );
@@ -149,7 +149,7 @@ export const CalendarTile: FC<{ month?: string; picked?: boolean; faded?: boolea
   faded,
   children,
 }) => (
-  <span aria-hidden className="flex h-[78px] w-[72px] flex-col overflow-hidden rounded-(--radius-canvas-bar) bg-card shadow-popover">
+  <span aria-hidden className="flex h-[78px] w-[72px] flex-col overflow-hidden rounded-canvas-bar bg-card shadow-popover">
     <span
       className={cn(
         "flex h-[22px] items-center justify-center text-hint font-semibold",
@@ -180,7 +180,7 @@ export const CarryPicture: FC<{ left: number; moved: number; picked: boolean; mo
 
 /** A day as a bar, the part that is asked for filled. */
 export const DayPicture: FC<{ part?: "half" | "hours" }> = ({ part }) => (
-  <span aria-hidden className="flex h-11 w-[120px] gap-1 rounded-(--radius-canvas-tool) bg-card p-1.5 shadow-popover">
+  <span aria-hidden className="flex h-11 w-[120px] gap-1 rounded-canvas-tool bg-card p-1.5 shadow-popover">
     <span className={cn("rounded-control bg-accent", part === "hours" ? "w-1/4" : "flex-1")} />
     {part ? <span className="flex-1 rounded-control bg-mist" /> : null}
   </span>
@@ -191,11 +191,11 @@ const MONTHS_SHOWN = 8;
 /** Months in a row, the ones a day can be used in filled; without `count` they run out of the picture. */
 export const MonthsPicture: FC<{ count?: number }> = ({ count }) =>
   count === undefined ? (
-    <span aria-hidden className="flex h-11 w-[150px] gap-1 rounded-l-(--radius-canvas-tool) bg-card py-1.5 pl-1.5">
+    <span aria-hidden className="flex h-11 w-[150px] gap-1 rounded-l-canvas-tool bg-card py-1.5 pl-1.5">
       {Array.from({ length: MONTHS_SHOWN - 1 }, (_, i) => <span key={i} className="flex-1 rounded-control bg-accent" />)}
     </span>
   ) : (
-    <span aria-hidden className="flex h-11 w-[150px] gap-1 rounded-(--radius-canvas-tool) bg-card p-1.5 shadow-popover">
+    <span aria-hidden className="flex h-11 w-[150px] gap-1 rounded-canvas-tool bg-card p-1.5 shadow-popover">
       {Array.from({ length: MONTHS_SHOWN }, (_, i) => (
         <span key={i} className={cn("flex-1 rounded-control", i < count ? "bg-accent" : "bg-mist")} />
       ))}

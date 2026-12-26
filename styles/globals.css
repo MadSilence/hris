@@ -928,7 +928,7 @@
   background-color: var(--surface-mist);
   background-image: linear-gradient(90deg, var(--surface-mist) 0%, var(--surface-subtle) 50%, var(--surface-mist) 100%);
   background-size: 200% 100%;
-  animation: var(--animate-shimmer);
+  @apply animate-shimmer;
 }
 
 /* The nod: the ring drops 7/40, overshoots 2/40, settles, holds, returns. */
@@ -1050,8 +1050,7 @@
     min-height: 40px;
   }
   & :is(.h-9, .min-h-9, textarea) {
-    font-size: var(--text-record);
-    line-height: var(--text-record--line-height);
+    @apply text-record;
   }
 }
 @utility att-missing {
@@ -1510,7 +1509,7 @@
 .auth-address { display: flex; height: 44px; overflow: hidden; border: 1px solid var(--border-strong); border-radius: var(--radius-control);
   background: var(--surface-card); transition: border-color var(--duration-hover), box-shadow var(--duration-hover); }
 .auth-address:hover { background: var(--surface-subtle); }
-.auth-address:focus-within { border-color: var(--accent); box-shadow: var(--shadow-focus); }
+.auth-address:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-muted); }
 .auth-address[data-invalid="true"] { border-color: var(--status-declined-fill); }
 .auth-address input { flex: 1; min-width: 0; height: 100%; border: 0; border-radius: 0; box-shadow: none !important; background: transparent; }
 /* The package's "Mist #F7F7F8" is the board's --surface-subtle, with the board's divider. */

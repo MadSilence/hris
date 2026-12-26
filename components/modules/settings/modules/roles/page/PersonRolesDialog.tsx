@@ -20,7 +20,7 @@ import { rolesInOrder } from "../utils/roleOrder";
 import { useRoleAbout } from "../utils/useRoleAbout";
 import { useRoleRights } from "./useRoleRights";
 
-export type RolesPerson = NameParts & { id: string; email?: string; roles?: readonly { id: string }[] };
+export type RolesPerson = NameParts & { id: string; email?: string; roles?: readonly { id: string }[] | null };
 
 /** One person's roles: every role with what it is for, the ones they have ticked. */
 export const PersonRolesDialog: React.FC<{ person: RolesPerson; onClose: () => void; onSaved?: () => void }> = ({ person, onClose, onSaved }) => {

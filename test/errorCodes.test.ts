@@ -14,6 +14,9 @@ const besideBackend = fs.existsSync(ENUMS);
 /** Codes the web app gives itself: nothing on the far side answered. */
 const OWN = ["fallback", "E00503"];
 
+/** Written by the sign-in controller itself, outside the enums. */
+const FROM_CONTROLLER = ["IMPERSONATION_FORBIDDEN", "ALREADY_IMPERSONATING", "SELF_IMPERSONATION_FORBIDDEN"];
+
 const backendCodes = (): Map<string, { name: string; params: number }> => {
   const out = new Map<string, { name: string; params: number }>();
   for (const file of fs.readdirSync(ENUMS).filter((name) => name.endsWith(".java"))) {
@@ -38,7 +41,7 @@ const backendCodes = (): Map<string, { name: string; params: number }> => {
   });
 
   it("are the only ones with a sentence", () => {
-    expect(Object.keys(words).filter((code) => !OWN.includes(code) && !codes.has(code))).toEqual([]);
+    expect(Object.keys(words).filter((code) => ![...OWN, ...FROM_CONTROLLER].includes(code) && !codes.has(code))).toEqual([]);
   });
 });
 

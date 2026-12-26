@@ -99,6 +99,10 @@ export const EditHolidayDialog: FC<{
               </SettingsField>
               <SettingsField label={t("length")} labelId={`${id}-length`} hint={t("halfHint")}>
                 <SegmentedControl<PublicHolidayDayPart>
+                  size="pill"
+                  accent
+                  fill={false}
+                  className="self-start"
                   aria-labelledby={`${id}-length`}
                   value={dayPart}
                   onChange={setDayPart}

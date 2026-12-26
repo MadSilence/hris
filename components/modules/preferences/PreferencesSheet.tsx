@@ -13,6 +13,7 @@ import { useUserSettings } from "@/components/modules/firstRun/hooks";
 import { ConnectIdentityProvider, SignInMethodsSection, type ProviderReturn } from "@/components/modules/identity/components";
 import { TwoStepSection } from "@/components/modules/mfa/components";
 import { MySessionsSection } from "@/components/modules/sessions/components";
+import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { useImpersonationContext } from "@/components/providers/ImpersonationProvider";
 import { BirthdayPart } from "./BirthdayPart";
 import { CalendarPart } from "./CalendarPart";
@@ -20,6 +21,7 @@ import { DelegatePart } from "./DelegatePart";
 import { LanguageTimePart } from "./LanguageTimePart";
 import { NotificationsPart } from "./NotificationsPart";
 import { PreferencesPart, SavedProvider, useSavedMark } from "./sheet";
+import { YourDataPart } from "./YourDataPart";
 
 type Props = {
   /** What the page was opened with after a round trip to Google or Microsoft. */
@@ -63,12 +65,14 @@ const Loading: React.FC = () => (
 
 /**
  * Everything a person sets about themselves, on one sheet. Nothing here has a Save button: each control saves the
- * moment it changes. Somebody acting as this person sees none of their second step or their browsers.
+ * moment it changes. Somebody acting as this person sees none of their second step or their browsers,
+ * and cannot take their data.
  */
 export const PreferencesSheet: React.FC<Props> = ({ returned, sso }) => {
   const t = useTranslations("preferences");
   const settings = useUserSettings();
   const { isImpersonating } = useImpersonationContext();
+  const { userId } = useCurrentUser();
 
   return (
     <SavedProvider>
@@ -116,6 +120,7 @@ export const PreferencesSheet: React.FC<Props> = ({ returned, sso }) => {
                   <MySessionsSection />
                 </PreferencesPart>
               )}
+              {!isImpersonating && userId && <YourDataPart userId={userId} />}
             </>
           )}
         </div>

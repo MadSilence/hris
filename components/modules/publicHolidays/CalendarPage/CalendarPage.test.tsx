@@ -101,7 +101,8 @@ describe("the Holidays tab", () => {
     store.years[2026] = [aHoliday({ calendarYear: 2026, holidayDate: "2026-06-24", endDate: "2026-06-24" })];
     open();
     press("Previous year");
-    expect(screen.getByRole("note")).toHaveTextContent("2026 has ended, so its days off can’t be changed.");
+    expect(screen.getByRole("note")).toHaveTextContent("2026 has ended, so its holidays can’t be changed.");
+    expect(screen.queryByRole("group", { name: "The year in numbers" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Add holidays" })).not.toBeInTheDocument();
     press(/^Midsummer/);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

@@ -57,7 +57,7 @@ export const WayCards: FC<{
             <span
               className={cn(
                 "flex items-center justify-center text-accent-text",
-                large ? "size-11 rounded-(--radius-canvas-tool)" : "size-9 rounded-popover",
+                large ? "size-11 rounded-canvas-tool" : "size-9 rounded-popover",
                 on ? "bg-card" : "bg-accent-subtle",
               )}
             >

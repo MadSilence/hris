@@ -14,12 +14,10 @@ import type { Role } from "@/models/role/Role";
 import type { UsersSearchItemDTO } from "@/models/user/fields";
 import { displayName } from "@/models/user/personName";
 import { PersonRolesDialog } from "../page/PersonRolesDialog";
-import { useRoleRights } from "../page/useRoleRights";
 
 /** Everyone with their roles; a press opens the person's roles to change. */
 export const PeopleRoles: React.FC<{ roles: Role[] }> = ({ roles }) => {
   const t = useTranslations("roles.people");
-  const { mayGivePeople } = useRoleRights();
   const [query, setQuery] = React.useState("");
   const settled = useDebouncedValue(query.trim(), 250);
   const word = settled.length >= 2 ? settled : null;
@@ -48,13 +46,15 @@ export const PeopleRoles: React.FC<{ roles: Role[] }> = ({ roles }) => {
         )}
       >
         {people.items.map((person) => {
+          // With their roles withheld the dialog would start from "none" and save that.
+          const mayGive = person.mayManage === true && person.roles != null;
           const given = (person.roles ?? []).filter((role) => role.id !== everyone);
           const line = <Person person={person} />;
           return (
-            <SettingsRow key={person.id} {...(mayGivePeople ? { onOpen: () => setOpen(person), mark: line } : {})}>
-              {!mayGivePeople && <SettingsCell>{line}</SettingsCell>}
+            <SettingsRow key={person.id} {...(mayGive ? { onOpen: () => setOpen(person), mark: line } : {})}>
+              {!mayGive && <SettingsCell>{line}</SettingsCell>}
               <SettingsCell quiet>
-                {given.length === 0 ? t("defaultOnly") : (
+                {person.roles == null ? t("withheld") : given.length === 0 ? t("defaultOnly") : (
                   <span className="flex flex-wrap gap-1.5">{given.map((role) => <Badge key={role.id} variant="neutral">{role.name}</Badge>)}</span>
                 )}
               </SettingsCell>

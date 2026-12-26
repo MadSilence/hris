@@ -62,3 +62,8 @@ describe("a choice that keeps the person's own words", () => {
     expect(screen.queryByRole("option", { name: "Other" })).not.toBeInTheDocument();
   });
 });
+
+it.each(["DE", "Germany"])("shows the country kept as %s", (start) => {
+  render(<Harness start={start} field={{ key: "country", label: "Country", type: AttributeType.COUNTRY, sortOrder: 0 }} onChange={jest.fn()} />);
+  expect(menu()).toHaveValue("Germany");
+});

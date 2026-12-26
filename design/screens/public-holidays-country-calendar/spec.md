@@ -78,4 +78,4 @@ None.
 - **Differs from the design:**
   - Calendar / List is the shared segmented control.
   - A half day has a mark of its own, a circle with its lower half tinted, and a line in the legend: no frame draws one.
-- **Images of the real screen:** none yet.
+  - A year's months and the mark of the company's default stand a few px off the frame.

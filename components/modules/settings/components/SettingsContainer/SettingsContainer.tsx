@@ -107,7 +107,7 @@ const SettingsContainer: React.FC = () => {
     <div className="flex flex-col">
       <h1 className="mt-16 text-center text-settings-home text-accent-text">{t("hub.title")}</h1>
       <div className={cn("mx-auto mt-7 w-full", width)}>
-        <div className="overflow-hidden rounded-(--radius-report) border border-divider bg-card shadow-raised">
+        <div className="overflow-hidden rounded-report border border-divider bg-card shadow-raised">
           {loading ? (
             <LoadingSheet />
           ) : (

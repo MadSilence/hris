@@ -255,3 +255,17 @@ describe("AudienceBuilder — the filter design", () => {
     expect(screen.getByRole("textbox", { name: "To" })).toHaveValue("M");
   });
 });
+
+describe("AudienceBuilder, read only", () => {
+  it("offers nothing to add or to take away, and does not advise removing", () => {
+    render(<AudienceBuilder fields={fields} value={[{ field: "sys:office", op: "eq", value: "o1" }]} onChange={jest.fn()} mayBeEmpty readOnly />);
+    expect(screen.queryAllByRole("button", { name: /add a condition|remove/i })).toEqual([]);
+    expect(screen.queryByText(/only remove it/i)).not.toBeInTheDocument();
+  });
+
+  it("offers both where the conditions are the reader's to change", () => {
+    render(<AudienceBuilder fields={fields} value={[{ field: "sys:office", op: "eq", value: "o1" }]} onChange={jest.fn()} mayBeEmpty />);
+    expect(screen.getAllByRole("button", { name: /remove/i })).toHaveLength(1);
+    expect(screen.getByText(/only remove it/i)).toBeInTheDocument();
+  });
+});

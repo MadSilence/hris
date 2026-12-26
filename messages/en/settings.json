@@ -75,21 +75,21 @@
       "emptyArchived": "Nobody has this archived role."
     },
     "removeUser": {
-      "title": "Remove user from role",
+      "title": "Remove person from role",
       "body": "This will remove <b>{name}</b> from this role.",
       "warning": "Warning",
       "ownOwner": "This is you. You will lose the System Owner role and be logged out at once; another owner can give it back.",
-      "other": "The user will lose the access granted by this role until it is assigned again."
+      "other": "They lose the access this role gives until it is given again."
     },
     "exportAssigned": {
-      "title": "Export assigned users",
-      "description": "Export users assigned to {role}.",
-      "included": "Included: user name, email, job."
+      "title": "Export people",
+      "description": "Export the people who have {role}.",
+      "included": "Included: name, email, job."
     },
     "exportRoles": {
       "title": "Export roles",
-      "description": "Export all roles with permissions and assigned users.",
-      "included": "Included: role name, status, system flag, permissions, assigned users."
+      "description": "Export all roles with their permissions and people.",
+      "included": "Included: role name, status, whether it is built in, permissions, people."
     },
     "form": {
       "useTemplate": "Choose from a template",
@@ -119,18 +119,19 @@
     },
     "delete": {
       "title": "Delete role",
-      "body": "This action cannot be undone. This will permanently delete <b>{name}</b> and remove all associated data from our servers.",
-      "bodyUnnamed": "This action cannot be undone. This will permanently delete <b>the selected role</b> and remove all associated data from our servers.",
+      "body": "This action cannot be undone. This will permanently delete <b>{name}</b>.",
+      "bodyUnnamed": "This action cannot be undone. This will permanently delete <b>the selected role</b>.",
       "affects": "What this affects",
       "checking": "Checking what depends on this role…",
       "impactUnknown": "{error} Until then, how many people this affects is unknown.",
-      "generic": "Users assigned to this role may lose access to systems and workflows.",
+      "generic": "People who have this role may lose access.",
       "holders": "{count, plural, one {<b>#</b> person holds this role.} other {<b>#</b> people hold this role.}}",
       "lastRole": "<b>{count}</b> of them would be left with the default role only.",
       "lastRoleArchive": "<b>{count}</b> of them will have only what the default role gives.",
       "archiveInstead": "To take the role out of use without losing its permissions, archive it instead — its people keep it without its rights and get them back when it is unarchived.",
       "holderNames": "{count, plural, one {Who: {names} and # more.} other {Who: {names} and # more.}}",
       "holderNamesAll": "Who: {names}.",
+      "providerGroups": "{count, plural, one {# group from your identity provider gives this role and will stop giving it.} other {# groups from your identity provider give this role and will stop giving it.}}",
       "nobodyTold": "Nobody is notified; the change is kept in the activity log."
     },
     "table": {
@@ -451,7 +452,31 @@
         "granteeUserId": "Shared with",
         "teamId": "Team",
         "departmentId": "Department",
-        "roleId": "Role"
+        "roleId": "Role",
+        "newPolicyId": "Moved to policy",
+        "targetCategoryId": "Documents moved to",
+        "onBehalfOfUserId": "On behalf of",
+        "delegateUserId": "Approves instead",
+        "delegateUserIdFrom": "Approved instead (before)",
+        "delegatorUserId": "Whose approvals",
+        "requestsReassignedToUserId": "Requests given to",
+        "tasksReassignedToUserId": "Tasks given to",
+        "policiesReassignedToUserId": "Policies given to",
+        "automationRuleId": "Automation",
+        "conflictRuleId": "Conflicting automation",
+        "assigneeUserId": "Assignee",
+        "uploaderUserId": "Uploaded by",
+        "askerUserId": "Asked by",
+        "documentUserId": "Whose document",
+        "authorUserId": "Author",
+        "fromAuthorUserId": "Author (before)",
+        "managerUserId": "Manager",
+        "approverUserId": "Approver",
+        "fromApproverUserId": "Approver (before)",
+        "mentorUserId": "Mentor",
+        "mentorUserIdFrom": "Mentor (before)",
+        "leaverUserId": "Who left",
+        "salaryExtraId": "Salary extra"
       }
     }
   },

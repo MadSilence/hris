@@ -75,4 +75,3 @@ None.
 - **Where to see it:** Settings › Public holidays › a calendar › Details.
 - **Differs from the design:**
   - Export is a section "In a file": no frame shows it.
-- **Images of the real screen:** none yet.

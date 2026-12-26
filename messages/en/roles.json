@@ -818,6 +818,7 @@
       "canceled": "The role will not be given"
     },
     "defaultOnly": "Default user only",
+    "withheld": "You cannot see their roles",
     "empty": "Nobody has this role yet",
     "emptyText": "Add people to give it to them.",
     "nobodyHere": "No people yet",

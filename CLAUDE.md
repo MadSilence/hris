@@ -150,7 +150,7 @@ A company lives at `<subdomain>.<root>`. Read the host through `lib/companyAddre
   route handler for a mutation.
 - Always return `{ status, data?, errorMessage? }` — **never throw to the UI**. Throwing belongs in
   the react-query hook that wraps the action, not in the action itself (see
-  `audience/assignment/hooks/useAssignment.ts` — `unwrap()` turns an ERROR envelope into a rejected
+  `lib/errors/unwrapAction.ts` — it turns an ERROR envelope into an `ActionError` and a rejected
   mutation, which is what react-query needs).
 - **Do not write your own error handling.** `toActionError(error)` from `lib/errors/withActionError`
   is the middle for mutations, the mirror of `withErrorMiddleware` on the read path. Every export of a

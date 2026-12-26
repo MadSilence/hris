@@ -78,4 +78,3 @@ None.
 - **Differs from the design:**
   - "Next: {date}" shows only for calendars the company already has; the others have no next date yet.
   - "Set up the mix" saves the proposed office lines at once: the page asks until a way is stored.
-- **Images of the real screen:** none yet.

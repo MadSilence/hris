@@ -23,7 +23,7 @@ export const CheckStep: FC<{
   ));
   return (
     <div className="flex flex-col gap-5">
-      <div className="rounded-(--radius-joiner-icon) border border-divider px-6">
+      <div className="rounded-joiner-icon border border-divider px-6">
         <p className="flex items-center gap-2.5 py-4 text-card-title text-primary">
           <PolicyMarker color={values.color} />
           <span className="min-w-0 truncate">{values.name}</span>

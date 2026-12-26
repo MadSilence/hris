@@ -73,4 +73,3 @@ None.
 - **Differs from the design:**
   - "Gets it from" says "Country they live in", never which: the address is the person's to show.
   - The way back to the automatic calendar reads "The calendar they get automatically", for the same reason.
-- **Images of the real screen:** none yet.

@@ -78,6 +78,37 @@ describe("renewing an expired access token inside a server call", () => {
     expect(new Headers(fetchMock.mock.calls[2][1].headers).get("Authorization")).toBe("Bearer new-access");
   });
 
+  it("two calls sharing one renewal both hand the browser the new pair, never the old token", async () => {
+    jar.set(REFRESH_COOKIE, "refresh-shared");
+    let refreshed: (answer: FakeResponse) => void = () => undefined;
+    const tried = new Set<string>();
+    fetchMock.mockImplementation((url: string) => {
+      if (String(url).endsWith("/auth/refresh")) return new Promise((resolve) => { refreshed = resolve; });
+      if (tried.has(String(url))) return Promise.resolve(json(200, { ok: true }));
+      tried.add(String(url));
+      return Promise.resolve(json(401, { code: "PERM_HASH_MISMATCH" }));
+    });
+
+    const calls = Promise.all([hrisApiClient.get("/company"), hrisApiClient.get("/me/settings")]);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    refreshed(json(200, { accessToken: "new-access" }, { "set-cookie": `${REFRESH_COOKIE}=refresh-2; Path=/; HttpOnly` }));
+    await calls;
+
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith("/auth/refresh"))).toHaveLength(1);
+    expect(setCalls.filter((c) => c.name === ACCESS_COOKIE).map((c) => c.value)).toEqual(["new-access", "new-access"]);
+    expect(setCalls.filter((c) => c.name === REFRESH_COOKIE).map((c) => c.value)).toEqual(["refresh-2", "refresh-2"]);
+  });
+
+  it("a renewal refused leaves the browser's token as another tab may have just written it", async () => {
+    jar.set(REFRESH_COOKIE, "refresh-raced");
+    fetchMock
+      .mockResolvedValueOnce(json(401, { code: "TOKEN_INVALID" }))
+      .mockResolvedValueOnce(json(401, { code: "REFRESH_RACE" }));
+
+    await expect(hrisApiClient.get("/users/me")).rejects.toMatchObject({ status: 401 });
+    expect(setCalls.filter((c) => c.name === ACCESS_COOKIE)).toEqual([]);
+  });
+
   it("where cookies cannot be written, trades nothing and answers the 401", async () => {
     writable = false;
     fetchMock.mockResolvedValueOnce(json(401, { code: "TOKEN_INVALID" }));

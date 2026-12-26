@@ -59,7 +59,7 @@ export const AccessGrid: React.FC<{
                 other={otherOf(draft, row)}
                 fields={fields.data}
                 changed={changedIn(saved, draft, row, column)}
-                fixed={readOnly}
+                fixed={readOnly && !otherOf(draft, row).some((segment) => segment?.filters.length)}
                 onClick={() => setOtherRow(row)}
               />
             ) : (
@@ -140,6 +140,7 @@ export const AccessGrid: React.FC<{
           value={otherOf(draft, other)}
           fields={fields.data}
           loadingFields={fields.isLoading}
+          readOnly={readOnly}
           onClose={() => setOtherRow(null)}
           onDone={(value) => {
             onChange(setOther(draft, other, value));

@@ -132,6 +132,10 @@ export const CompanyDayDialog: FC<CompanyDayDialogProps> = ({
               hint={dayPart === PublicHolidayDayPart.HalfDay ? t("halfHint") : undefined}
             >
               <SegmentedControl<PublicHolidayDayPart>
+                size="pill"
+                accent
+                fill={false}
+                className="self-start"
                 aria-labelledby={`${id}-length`}
                 value={dayPart}
                 onChange={setDayPart}
@@ -142,12 +146,12 @@ export const CompanyDayDialog: FC<CompanyDayDialogProps> = ({
                 ]}
               />
             </SettingsField>
-            <div className="flex items-start justify-between gap-6">
+            <div className="flex items-start gap-2.5">
+              <Switch id={`${id}-repeat`} checked={repeatsYearly} onCheckedChange={setRepeats} disabled={saving} />
               <div className="flex min-w-0 flex-col gap-0.5">
                 <label htmlFor={`${id}-repeat`} className="text-body text-primary">{t("repeat")}</label>
                 {day?.repeatsYearly && <span className="text-hint text-tertiary">{t("repeatEditHint", { year: String(year) })}</span>}
               </div>
-              <Switch id={`${id}-repeat`} checked={repeatsYearly} onCheckedChange={setRepeats} disabled={saving} />
             </div>
             <div className="border-t border-divider pt-5">
               <EffectLines effects={effects} />

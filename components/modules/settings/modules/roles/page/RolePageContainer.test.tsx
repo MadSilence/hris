@@ -203,3 +203,18 @@ it("says a role that is gone is gone", () => {
   open("nope");
   expect(screen.getByRole("heading", { name: "Role not found" })).toBeInTheDocument();
 });
+
+it("lets a reader who cannot change the role read whom an Other box reaches", () => {
+  mockActions = ["VIEW"];
+  mockGrants.hr = [partialMock<RolePermissionDTO>({
+    resourceCode: "PEOPLE.NOTES", action: "VIEW", scopes: ["CUSTOM"],
+    scopeFilters: { filters: [{ field: "sys:phone", op: "eq", value: "1" }], excludeUserIds: [] },
+  })];
+  open("hr");
+  fireEvent.click(box(/^Notes, Other/));
+  const dialog = screen.getByRole("dialog");
+  expect(within(dialog).queryByRole("button", { name: "Done" })).toBeNull();
+  within(dialog).getAllByRole("group").forEach((conditions) => expect(conditions).toBeDisabled());
+  fireEvent.click(within(dialog).getAllByRole("button", { name: "Close" })[0]);
+  expect(screen.queryByRole("dialog")).toBeNull();
+});

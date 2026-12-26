@@ -16,7 +16,8 @@
     "login": "Ways to log in",
     "twoStep": "Two-step login",
     "sso": "Single sign-on",
-    "sessions": "Logged-in sessions"
+    "sessions": "Logged-in sessions",
+    "yourData": "Your data"
   },
   "languageTime": {
     "findLanguage": "Find a language",
@@ -106,6 +107,13 @@
     "appleAdd": "In Calendar, open File and pick “New Calendar Subscription”",
     "applePaste": "Paste the link and press “Subscribe”",
     "aiTip": "Use an AI assistant with your calendar? Send it the link and ask: <b>“Add this calendar to my calendar”</b>"
+  },
+  "yourData": {
+    "lead": "What noddo keeps about you",
+    "hint": "One file, with your documents inside",
+    "download": "Download",
+    "preparing": "Preparing your file",
+    "done": "Your data downloaded"
   },
   "loadErrorBody": "Nothing is lost. Try again in a moment."
 }

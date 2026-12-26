@@ -178,3 +178,30 @@ describe("custom variants", () => {
     expect(oneLine).toEqual([]);
   });
 });
+
+describe("the theme's own names", () => {
+  /** The theme block is `reference`: its names make classes and never reach the browser, so `var()` on one is empty. */
+  it("are used as classes, never read as variables", () => {
+    const css = withoutComments(fs.readFileSync(path.join(ROOT, "styles", "globals.css"), "utf8"));
+    const start = css.indexOf("@theme inline reference");
+    const theme = css.slice(start, css.indexOf("\n}", start));
+    const others = [css.replace(theme, "")];
+    const walk = (dir: string) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (full.endsWith(".css") && entry.name !== "globals.css") others.push(fs.readFileSync(full, "utf8"));
+      }
+    };
+    walk(path.join(ROOT, "styles"));
+    const declared = (text: string) => [...text.matchAll(/(?<=[\s;{])(--[\w-]+)\s*:/g)].map(([, name]) => name);
+    const real = new Set(others.flatMap(declared));
+    const names = new Set(declared(theme).filter((name) => !real.has(name)));
+    expect(names.has("--radius-report")).toBe(true);
+
+    const found = [{ file: "styles/globals.css", text: css.replace(theme, "") }, ...sources()].flatMap(({ file, text }) =>
+      [...text.matchAll(/(?:-\(|var\()(--[\w-]+)/g)].filter(([, name]) => names.has(name)).map(([, name]) => `${file}  ${name}`),
+    );
+    expect(found).toEqual([]);
+  });
+});

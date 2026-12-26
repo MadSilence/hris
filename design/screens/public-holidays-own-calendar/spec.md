@@ -71,4 +71,4 @@ None.
 - **Where to see it:** Settings › Public holidays › Make your own calendar.
 - **Differs from the design:**
   - The window asks before closing with something filled in.
-- **Images of the real screen:** none yet.
+  - The first day is the shared date field, its icon on the left.

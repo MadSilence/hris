@@ -74,4 +74,4 @@ None.
 - **Where to see it:** Settings › Public holidays › a calendar › Details.
 - **Differs from the design:**
   - "get the company's calendar, {name}" shows only when everybody has the same one; otherwise "their usual calendar".
-- **Images of the real screen:** none yet.
+- **Not compared:** the windows.

@@ -68,4 +68,4 @@ None.
 - **Differs from the design:**
   - Delete a holiday is the shared confirmation, narrower than the drawn 560.
   - The "becomes a working day" line is left out when the holiday falls only on days the company does not work.
-- **Images of the real screen:** none yet.
+  - The day's field is the shared date field, its icon on the left.

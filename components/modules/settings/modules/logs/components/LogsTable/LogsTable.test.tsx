@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import type { ActivityLogEntry } from "@/models/activityLog";
-import { exportFacts, failureSentence, LogsTable, useSourceLabel } from "./LogsTable";
+import { exportFacts, failureSentence, LogsTable, MENTION_LABELS, useSourceLabel } from "./LogsTable";
 
 const chips: Array<{ name: string; avatarUrl?: string | null }> = [];
 jest.mock("@/components/modules/settings/shared/UserChip/UserChip", () => ({
@@ -184,5 +184,24 @@ describe("useSourceLabel", () => {
 
   it("reads a process with no label yet as a background process", () => {
     expect(renderHook(() => useSourceLabel()).result.current("SomethingNew")).toBe("a background process");
+  });
+});
+
+describe("the labels of what a line mentions", () => {
+  it("has words for every reference the backend names", () => {
+    const names = path.join(
+      process.cwd(), "..", "hris-api", "src", "main", "java", "com", "example", "core", "entities", "activity", "ActivityNames.java",
+    );
+    if (!fs.existsSync(names)) return;
+    const keys = [...fs.readFileSync(names, "utf8").matchAll(/Map\.entry\("(\w+)", Kind\./g)].map(([, key]) => key);
+
+    expect(keys.length).toBeGreaterThan(30);
+    expect(keys.filter((key) => !(key in MENTION_LABELS))).toEqual([]);
+  });
+
+  it("words a mention in an opened line", () => {
+    show({ mentions: [{ key: "delegateUserId", id: "u1", name: "Anna Smith", gone: false }] });
+    fireEvent.click(screen.getByRole("button", { name: "Details: Updated a person" }));
+    expect(screen.getByText("Approves instead")).toBeInTheDocument();
   });
 });

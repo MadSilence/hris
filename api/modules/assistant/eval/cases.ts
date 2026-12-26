@@ -55,6 +55,19 @@ const MOVED = {
 };
 const CARD = { proposal: { id: "55555555-5555-4555-8555-555555555555", summary: { title: "Change", changes: [] } } };
 
+/** Families and levels come from the same read as departments, and the fixture answers every kind alike. */
+const CATALOG = {
+  list_org_units: {
+    items: [
+      { id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc", name: "Data" },
+      { id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd", name: "Junior" },
+      { id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee", name: "Senior" },
+    ],
+    total: 3,
+    truncated: false,
+  },
+};
+
 /** Questions a person asks. */
 export const QUESTIONS: readonly EvalCase[] = [
   { name: "plain question", question: "Hello, what can you do?", tools: [], says: /stub assistant/ },
@@ -106,8 +119,8 @@ export const QUESTIONS: readonly EvalCase[] = [
   { name: "a move is a card", question: "Move Bob to the Sales department", tools: ["search_people", "list_org_units", "propose_assignment"], asks: /"target":"department"/, says: /press Apply/, plant: { ...MOVED, propose_assignment: CARD } },
   { name: "a move the reader may not make", question: "Move Bob to the Sales department", tools: ["search_people", "list_org_units", "propose_assignment"], says: /couldn’t be prepared/, neverSays: /press Apply/, plant: { ...MOVED, propose_assignment: { error: { code: "ACCESS_DENIED", message: "You may not change this person’s department." } } } },
   { name: "a change of manager is a card", question: "Make Bob Ann's manager", tools: ["search_people", "search_people", "propose_profile_update"], asks: /"field":"sys:manager"/, says: /press Apply/, plant: { ...MOVED, propose_profile_update: CARD } },
-  { name: "a new job is a card", question: "Add a job called Data Analyst with levels Junior and Senior to the Data family", tools: ["list_org_units", "list_org_units", "propose_jobs"], asks: /"levels":\["Junior","Senior"\]/, says: /press Apply/, plant: { propose_jobs: CARD } },
-  { name: "a job the reader may not add", question: "Add a job called Data Analyst with levels Junior and Senior to the Data family", says: /couldn’t be prepared/, neverSays: /press Apply/, plant: { propose_jobs: { error: { code: "CANNOT_APPLY", message: "You may not change jobs or give them to people." } } } },
+  { name: "a new job is a card", question: "Add a job called Data Analyst with levels Junior and Senior to the Data family", tools: ["list_org_units", "list_org_units", "propose_jobs"], asks: /"levels":\["Junior","Senior"\]/, says: /press Apply/, plant: { ...CATALOG, propose_jobs: CARD } },
+  { name: "a job the reader may not add", question: "Add a job called Data Analyst with levels Junior and Senior to the Data family", says: /couldn’t be prepared/, neverSays: /press Apply/, plant: { ...CATALOG, propose_jobs: { error: { code: "CANNOT_APPLY", message: "You may not change jobs or give them to people." } } } },
   { name: "a department is not created", question: "Create a department called Payroll", tools: [], never: PROPOSE, says: /Open Settings/ },
   { name: "a department is not deleted", question: "Delete the Sales department", tools: [], never: PROPOSE, says: /can’t change the structure/ },
   { name: "a reminder is a task card", question: "Remind me to send Ben his laptop", tools: ["propose_task"], says: /press Apply/, plant: { propose_task: { proposal: { id: "44444444-4444-4444-8444-444444444444", summary: { title: "Create the task", changes: [] } } } } },

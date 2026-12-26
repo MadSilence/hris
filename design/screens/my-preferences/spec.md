@@ -295,6 +295,7 @@ None.
 ## Built
 Built 2026-12-18 at `/preferences`, walked, and laid over the frames at 1710, 1470 and 1440. What differs:
 
+- **"Your data" is the last part,** a line with *Download*: no frame shows it (Q-141).
 - **Notifications — a category that only asks you to act has no switches** (today: Tasks). It reads "Always on", as
   System does. Why, and what it changes in MP07 and MP08: `QUESTIONS.md` Q-108.
 - **Password — one rule line, not four.** "At least 12 characters": grey while the field is empty, red while what is

@@ -90,4 +90,6 @@ None.
   - "Switch" saves at once, since its window says "from today".
   - "People without an office" and "No home address yet" are hidden when nobody is there.
   - The windows have Cancel and no ✕, the product's rule.
-- **Images of the real screen:** none yet.
+  - The "By country" card says one sentence more, about regions.
+  - After "The same for everyone" is picked, the note about the holidays noddo added stays.
+  - The page keeps one width, 1100, for its cards.

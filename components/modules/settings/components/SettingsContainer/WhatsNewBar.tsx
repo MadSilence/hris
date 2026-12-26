@@ -23,7 +23,7 @@ export const WhatsNewBar: React.FC = () => {
   const day = (date: string) => formatShortDate(date, { weekday: true, language, dateStyle });
 
   return (
-    <section aria-label={t("whatsNew.title")} className="mt-5 rounded-(--radius-joiner-icon) bg-accent-subtle px-6">
+    <section aria-label={t("whatsNew.title")} className="mt-5 rounded-joiner-icon bg-accent-subtle px-6">
       <div className="flex h-[60px] items-center gap-3.5">
         <span aria-hidden className="size-3 shrink-0 rounded-pill border-3 border-accent" />
         <h2 className="shrink-0 text-account-section text-primary">{t("whatsNew.title")}</h2>

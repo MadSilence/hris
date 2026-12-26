@@ -79,4 +79,5 @@ None.
   - Emergency contact is not filled in the window: a task that asks for it too opens the profile.
   - The fields stay the kit's 36 high, one under another where the window is narrow.
   - The joiner's link page does not show the address; the task waits for the first sign-in.
-- **Images of the real screen:** none yet.
+  - The Ask window says one sentence more, about people who cannot edit their address.
+- **Not compared:** the task's window, the template and the email (2a-5 to 2a-8, 47).

@@ -88,15 +88,16 @@ export const HolidaysTab: FC<{
 
   return (
     <div className="mx-auto flex w-full max-w-[1000px] flex-col gap-3">
-      {days.length > 0 && <Totals calendar={calendar} year={year} days={days} daysOffWeek={daysOffWeek} />}
+      {note ?? (days.length > 0 && <Totals calendar={calendar} year={year} days={days} daysOffWeek={daysOffWeek} />)}
       <SettingsSheet className="max-w-none overflow-hidden">
-        {note}
         <FormError message={copy.error ? messageForError(copy.error) : null} className="mx-[34px] my-3" />
         <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-[34px] py-3">
           <div className="-ml-2">
             <YearStepper year={year} onChange={stepTo} min={FIRST_YEAR} max={LAST_YEAR} />
           </div>
           <SegmentedControl<"calendar" | "list">
+            size="pill"
+            accent
             aria-label={t("view.label")}
             fill={false}
             value={view}
@@ -147,11 +148,11 @@ const View: FC<{ icon: typeof Calendar03Icon; children: ReactNode }> = ({ icon, 
 
 /** What this year is, above it. */
 const Note: FC<{ action?: ReactNode; children: ReactNode }> = ({ action, children }) => (
-  <div role="note" className="flex min-h-14 items-center gap-3 border-b border-divider bg-accent-subtle px-[34px] py-3 text-body text-primary">
+  <SettingsSheet role="note" className="flex min-h-14 max-w-none items-center gap-3 bg-accent-subtle px-[34px] py-[18px] text-body text-primary">
     <Icon icon={Calendar03Icon} className="size-[18px] shrink-0 text-accent-text" />
     <span className="min-w-0 flex-1">{children}</span>
     {action}
-  </div>
+  </SettingsSheet>
 );
 
 const Totals: FC<{ calendar: HolidayCalendar; year: number; days: YearDay[]; daysOffWeek: string[] }> = ({ calendar, year, days, daysOffWeek }) => {

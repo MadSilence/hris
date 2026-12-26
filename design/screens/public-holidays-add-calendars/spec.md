@@ -70,4 +70,3 @@ None.
   - The company's own country stands only under "Your company's country", not again in the full list.
   - While typing, the group headings go; a country found by its region is a grey heading over the regions.
   - When the source does not answer, the red line names the country only if one was ticked.
-- **Images of the real screen:** none yet.

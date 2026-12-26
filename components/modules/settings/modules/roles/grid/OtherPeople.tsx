@@ -89,9 +89,11 @@ export const OtherPeopleDialog: React.FC<{
   value: OtherPeople;
   fields: FieldDTO[] | undefined;
   loadingFields: boolean;
+  /** The conditions to read, nothing to change. */
+  readOnly?: boolean;
   onClose: () => void;
   onDone: (value: OtherPeople) => void;
-}> = ({ row, value, fields, loadingFields, onClose, onDone }) => {
+}> = ({ row, value, fields, loadingFields, readOnly = false, onClose, onDone }) => {
   const t = useTranslations("roles.other");
   const tCommon = useTranslations("common");
   const words = useGridWords();
@@ -124,6 +126,7 @@ export const OtherPeopleDialog: React.FC<{
                 fields={fields}
                 loadingFields={loadingFields}
                 places={places}
+                readOnly={readOnly}
                 error={tried && unfinished.has(at) ? t("incomplete") : null}
                 onFilters={(filters) =>
                   setDraft((before) => before.map((one, index) => (index !== at
@@ -141,8 +144,8 @@ export const OtherPeopleDialog: React.FC<{
             ))}
           </div>
           <DialogFooter>
-            <DialogCancel type="button" variant="secondary" onClick={close}>{tCommon("actions.cancel")}</DialogCancel>
-            <Button type="button" onClick={done}>{t("done")}</Button>
+            <DialogCancel type="button" variant="secondary" onClick={close}>{tCommon(readOnly ? "actions.close" : "actions.cancel")}</DialogCancel>
+            {!readOnly && <Button type="button" onClick={done}>{t("done")}</Button>}
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -157,10 +160,11 @@ const Level: React.FC<{
   fields: FieldDTO[] | undefined;
   loadingFields: boolean;
   places: ReturnType<typeof useOwnPlaces>;
+  readOnly: boolean;
   error: string | null;
   onFilters: (filters: FilterDTO[]) => void;
   onUnfinished: (unfinished: boolean) => void;
-}> = ({ name, segment, fields, loadingFields, places, error, onFilters, onUnfinished }) => {
+}> = ({ name, segment, fields, loadingFields, places, readOnly, error, onFilters, onUnfinished }) => {
   const id = React.useId();
   const [first] = React.useState(segment?.filters ?? []);
   const report = React.useRef(onUnfinished);
@@ -170,16 +174,22 @@ const Level: React.FC<{
     <section aria-labelledby={id} className="grid gap-x-4 gap-y-2 border-t border-divider py-5 first:border-t-0 first:pt-1 sm:grid-cols-[92px_minmax(0,1fr)]">
       <h3 id={id} className="pt-2 text-body font-medium text-primary">{name}</h3>
       <div className="min-w-0">
-        <AudienceBuilder
-          fields={fields}
-          isLoadingFields={loadingFields}
-          value={first}
-          onChange={onFilters}
-          extraOptions={places}
-          mayBeEmpty
-          onUnfinishedChange={onUnfinishedChange}
-          aside={<Reach segment={segment} />}
-        />
+        {!readOnly || segment ? (
+          <fieldset disabled={readOnly} className="min-w-0">
+            <AudienceBuilder
+              fields={fields}
+              isLoadingFields={loadingFields}
+              value={first}
+              onChange={onFilters}
+              extraOptions={places}
+              mayBeEmpty
+              readOnly={readOnly}
+              onUnfinishedChange={onUnfinishedChange}
+              aside={readOnly ? undefined : <Reach segment={segment} />}
+            />
+          </fieldset>
+        ) : null}
+        {readOnly && <div className="pt-2"><Reach segment={segment} /></div>}
         {error && <FieldError>{error}</FieldError>}
       </div>
     </section>

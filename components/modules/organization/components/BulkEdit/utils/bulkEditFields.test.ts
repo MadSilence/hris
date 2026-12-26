@@ -61,6 +61,14 @@ describe("buildEditableFields — employment dates", () => {
   });
 });
 
+it("offers the role only to a reader who may also see roles", () => {
+  const keys = (...seen: ResourceCode[]) =>
+    buildEditableFields([], rights("PEOPLE.PROFILE"), rights("PEOPLE.PROFILE"), t, tCommon, rights(...seen)).map((f) => f.key);
+
+  expect(keys("ROLES.ROLE")).toContain("sys:role");
+  expect(keys("PEOPLE.PROFILE")).not.toContain("sys:role");
+});
+
 describe("buildEditableFields — sys:policy", () => {
   it("offers Add and Remove of a policy to a reader with the field's EDIT and the policies right", () => {
     const out = buildEditableFields([policyField("EDIT")], rights("PEOPLE.TIME_OFF_POLICIES"), rights(), t, tCommon);

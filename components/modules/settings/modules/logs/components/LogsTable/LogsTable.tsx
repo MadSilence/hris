@@ -353,7 +353,7 @@ const Fact: React.FC<{ label: string; value: string | null }> = ({ label, value 
   ) : null;
 
 /** What a mention's id key is, for a reader: `managerIdFrom` → "Manager (before)". */
-const MENTION_LABELS = {
+export const MENTION_LABELS = {
   policyId: "mentions.policyId",
   categoryId: "mentions.categoryId",
   folderId: "mentions.folderId",
@@ -377,6 +377,30 @@ const MENTION_LABELS = {
   teamId: "mentions.teamId",
   departmentId: "mentions.departmentId",
   roleId: "mentions.roleId",
+  newPolicyId: "mentions.newPolicyId",
+  targetCategoryId: "mentions.targetCategoryId",
+  onBehalfOfUserId: "mentions.onBehalfOfUserId",
+  delegateUserId: "mentions.delegateUserId",
+  delegateUserIdFrom: "mentions.delegateUserIdFrom",
+  delegatorUserId: "mentions.delegatorUserId",
+  requestsReassignedToUserId: "mentions.requestsReassignedToUserId",
+  tasksReassignedToUserId: "mentions.tasksReassignedToUserId",
+  policiesReassignedToUserId: "mentions.policiesReassignedToUserId",
+  automationRuleId: "mentions.automationRuleId",
+  conflictRuleId: "mentions.conflictRuleId",
+  assigneeUserId: "mentions.assigneeUserId",
+  uploaderUserId: "mentions.uploaderUserId",
+  askerUserId: "mentions.askerUserId",
+  documentUserId: "mentions.documentUserId",
+  authorUserId: "mentions.authorUserId",
+  fromAuthorUserId: "mentions.fromAuthorUserId",
+  managerUserId: "mentions.managerUserId",
+  approverUserId: "mentions.approverUserId",
+  fromApproverUserId: "mentions.fromApproverUserId",
+  mentorUserId: "mentions.mentorUserId",
+  mentorUserIdFrom: "mentions.mentorUserIdFrom",
+  leaverUserId: "mentions.leaverUserId",
+  salaryExtraId: "mentions.salaryExtraId",
 } as const;
 
 type DetailTranslator = ReturnType<typeof useTranslations<"settings.logs.detail">>;
@@ -384,7 +408,7 @@ type DetailTranslator = ReturnType<typeof useTranslations<"settings.logs.detail"
 const mentionLabel = (key: string, t: DetailTranslator): string => {
   const labelKey: (typeof MENTION_LABELS)[keyof typeof MENTION_LABELS] | undefined =
     MENTION_LABELS[key as keyof typeof MENTION_LABELS];
-  return labelKey ? t(labelKey) : humanise(key.replace(/Id/, ""));
+  return labelKey ? t(labelKey) : humanise(key.replace(/(User)?Id/, "").replace(/([a-z])([A-Z])/g, "$1_$2"));
 };
 
 /**

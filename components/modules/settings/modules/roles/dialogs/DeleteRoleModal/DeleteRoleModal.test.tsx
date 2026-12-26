@@ -45,7 +45,7 @@ describe("DeleteRoleModal", () => {
     expect(screen.getByText("Admin")).toBeInTheDocument();
 
     expect(
-      screen.getByText(/users assigned to this role may lose access/i),
+      screen.getByText(/people who have this role may lose access/i),
     ).toBeInTheDocument();
   });
 
@@ -98,7 +98,7 @@ describe("DeleteRoleModal", () => {
     expect(screen.getByText(/could not reach the server/i)).toBeInTheDocument();
     expect(screen.getByText(/unknown/i)).toBeInTheDocument();
     expect(
-      screen.queryByText(/may lose access to systems and workflows/i),
+      screen.queryByText(/people who have this role may lose access/i),
     ).not.toBeInTheDocument();
   });
 
@@ -106,13 +106,13 @@ describe("DeleteRoleModal", () => {
     renderModal({ impact: null });
 
     expect(
-      screen.getByText(/may lose access to systems and workflows/i),
+      screen.getByText(/people who have this role may lose access/i),
     ).toBeInTheDocument();
   });
 
   it("says the role's assignment rules are removed with it", () => {
     renderModal({
-      impact: { roleName: "Admin", peopleCount: 2, peopleLosingLastRole: 0, assignmentRuleCount: 1, holders: [] },
+      impact: { roleName: "Admin", peopleCount: 2, peopleLosingLastRole: 0, assignmentRuleCount: 1, providerGroupCount: 1, holders: [] },
     });
 
     expect(screen.getByText("1 assignment rule will be removed.")).toBeInTheDocument();
@@ -123,7 +123,7 @@ describe("DeleteRoleModal names everybody it reaches", () => {
   it("lists the holders and says nobody is told", () => {
     renderModal({
       impact: {
-        roleName: "Payroll", peopleCount: 3, peopleLosingLastRole: 1, assignmentRuleCount: 0,
+        roleName: "Payroll", peopleCount: 3, peopleLosingLastRole: 1, assignmentRuleCount: 0, providerGroupCount: 1,
         holders: ["Ann Lee", "Bo Kim"],
       },
     });

@@ -67,6 +67,8 @@ type Props = {
   extraOptions?: Readonly<Record<string, AudienceOption[]>>;
   /** Having no condition is an answer: nothing is drawn but "Add a condition". */
   mayBeEmpty?: boolean;
+  /** The conditions to read: nothing is offered to add or to take away. The caller disables the controls. */
+  readOnly?: boolean;
   /** At the end of the line of "Add a condition". */
   aside?: React.ReactNode;
   /** Whether a condition is begun and not finished; an unfinished one is not in `value`. */
@@ -142,6 +144,7 @@ export const AudienceBuilder: React.FC<Props> = ({
   subUnits = true,
   extraOptions,
   mayBeEmpty = false,
+  readOnly = false,
   aside,
   onUnfinishedChange,
 }) => {
@@ -241,7 +244,7 @@ export const AudienceBuilder: React.FC<Props> = ({
             <ConditionCard
               layout={layout}
               removeLabel={t("audience.builder.removeFilter")}
-              onRemove={() => removeRow(r.id)}
+              onRemove={readOnly ? undefined : () => removeRow(r.id)}
               first={unseen ? (
                 <span className="block truncate px-2 text-label text-secondary">
                   {t(r.key.startsWith("attr:") ? "audience.builder.goneField" : "audience.builder.unseenField")}
@@ -261,10 +264,10 @@ export const AudienceBuilder: React.FC<Props> = ({
               )}
               second={
                 unseen ? (
-                  <span className="min-w-0 flex-1 px-2 text-hint text-tertiary">{t("audience.builder.unseenKept")}</span>
+                  <span className="min-w-0 flex-1 px-2 text-hint text-tertiary">{readOnly ? null : t("audience.builder.unseenKept")}</span>
                 ) : field && r.op ? (
                   <>
-                    <div className="w-24 shrink-0">
+                    <div className={cn("shrink-0", operatorWordKey(r.op, field.key) === "under_person" ? "w-30" : "w-24")}>
                       <CompactSelect
                         ariaLabel={t("audience.builder.operator")}
                         options={field.operators.map((o) => ({ value: o, label: t(`audience.operators.${operatorWordKey(o, field.key)}`) }))}
@@ -303,9 +306,9 @@ export const AudienceBuilder: React.FC<Props> = ({
         );
       })}
 
-      {(allComplete || aside) && (
+      {((allComplete && !readOnly) || aside) && (
         <div className="flex min-h-[26px] items-center justify-between gap-3 py-1">
-          {allComplete ? <AddConditionButton onClick={addRow}>{t("audience.builder.addCondition")}</AddConditionButton> : <span />}
+          {allComplete && !readOnly ? <AddConditionButton onClick={addRow}>{t("audience.builder.addCondition")}</AddConditionButton> : <span />}
           {aside}
         </div>
       )}

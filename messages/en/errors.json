@@ -1,5 +1,8 @@
 {
   "fallback": "An error occurred. Please try again.",
+  "IMPERSONATION_FORBIDDEN": "You cannot log in as this person.",
+  "ALREADY_IMPERSONATING": "You are already logged in as somebody else. Go back to your own account first.",
+  "SELF_IMPERSONATION_FORBIDDEN": "You are already logged in as yourself.",
   "E00503": "We could not reach the server. Check your connection and try again.",
   "CS00011": "Choose a language from the list.",
   "IDN00001": "Single sign-on is not set up for this company.",

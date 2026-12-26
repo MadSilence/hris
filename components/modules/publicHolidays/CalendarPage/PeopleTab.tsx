@@ -19,7 +19,7 @@ import { AddPeopleDialog } from "./AddPeopleDialog";
 import { ChangeCalendarDialog } from "./ChangeCalendarDialog";
 import { RemovePeopleDialog } from "./RemovePeopleDialog";
 
-const ROW = "grid min-w-[680px] grid-cols-[18px_minmax(0,1.6fr)_minmax(0,1fr)_120px_72px] items-center gap-x-6 border-t border-divider px-[34px]";
+const ROW = "grid min-w-[680px] grid-cols-[18px_minmax(0,1.66fr)_minmax(0,1fr)_140px_64px] items-center gap-x-6 border-t border-divider px-[34px]";
 /** Rows drawn at first; a calendar may be the whole company's. */
 const PAGE = 100;
 

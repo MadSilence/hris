@@ -35,6 +35,9 @@ export const RoleImpactList: FC<RoleImpactListProps> = ({ impact, mode }) => {
       {mode === "delete" && impact.assignmentRuleCount > 0 && (
         <li>{t("shared.assignmentRules.removed", { count: impact.assignmentRuleCount })}</li>
       )}
+      {mode === "delete" && impact.providerGroupCount > 0 && (
+        <li>{t("roles.delete.providerGroups", { count: impact.providerGroupCount })}</li>
+      )}
       <li>{t("roles.delete.nobodyTold")}</li>
     </ul>
   );

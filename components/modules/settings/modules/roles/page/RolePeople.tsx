@@ -32,7 +32,7 @@ export const RolePeople: React.FC<{ role: Role }> = ({ role }) => {
   const tSettings = useTranslations("settings");
   const formatDate = useDateFormatter();
   const me = useCurrentUser().user?.id;
-  const { mayTake } = useRoleRights();
+  const { mayExport, mayTake } = useRoleRights();
   const [query, setQuery] = React.useState("");
   const settled = useDebouncedValue(query.trim(), 250);
   const word = settled.length >= 2 ? settled : null;
@@ -58,9 +58,11 @@ export const RolePeople: React.FC<{ role: Role }> = ({ role }) => {
         tools={
           <span className="flex items-center gap-1">
             <HistoryToggle showing={history} onChange={setHistory} />
-            <Button type="button" variant="ghost" size="icon" aria-label={tSettings("roles.exportAssigned.title")} onClick={() => setExporting(true)}>
-              <Icon icon={Download01Icon} size="sm" />
-            </Button>
+            {mayExport && (
+              <Button type="button" variant="ghost" size="icon" aria-label={tSettings("roles.exportAssigned.title")} onClick={() => setExporting(true)}>
+                <Icon icon={Download01Icon} size="sm" />
+              </Button>
+            )}
           </span>
         }
         columns={[

@@ -24,7 +24,7 @@ export const BoxMenu: React.FC<{
 }> = ({ heading, options, value, onPick, checks = [], children }) => (
   <DropdownMenu>
     <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
-    <DropdownMenuContent align="start" className="w-[280px] rounded-(--radius-canvas-bar) p-1.5">
+    <DropdownMenuContent align="start" className="w-[280px] rounded-canvas-bar p-1.5">
       {heading && <DropdownMenuLabel>{heading}</DropdownMenuLabel>}
       {options.map((option) => (
         <DropdownMenuItem

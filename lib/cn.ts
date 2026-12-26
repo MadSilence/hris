@@ -26,7 +26,7 @@ const twMerge = extendTailwindMerge({
         "joiner-button-s", "joiner-read-title", "joiner-reading", "joiner-moved",
         "form-title", "form-average", "form-answer",
       ],
-      radius: ["tag", "control", "popover", "card", "panel", "pill", "glyph", "simple-dialog", "task-column", "tint", "report", "joiner-hero", "joiner-icon", "record", "record-tile", "profile-stage", "profile-card"],
+      radius: ["tag", "control", "popover", "card", "panel", "pill", "glyph", "simple-dialog", "task-column", "tint", "report", "joiner-hero", "joiner-icon", "canvas-tool", "canvas-bar", "record", "record-tile", "profile-stage", "profile-card"],
       shadow: ["card", "raised", "popover", "dialog", "drag", "focus", "report", "profile-card", "profile-card-light"],
       "font-weight": ["normal", "medium", "semibold"],
       font: ["sans", "heading", "mono"],

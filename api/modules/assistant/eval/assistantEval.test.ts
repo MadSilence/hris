@@ -22,6 +22,10 @@ const MODELS = {
   small: process.env.ASSISTANT_EVAL_MODEL_SMALL || "claude-haiku-5-5",
 };
 const REPORT = process.env.ASSISTANT_EVAL_REPORT;
+
+// A real model takes longer over one question than jest gives a test.
+if (LIVE) jest.setTimeout(120_000);
+
 const spent: CaseUsage[] = [];
 
 afterAll(() => {

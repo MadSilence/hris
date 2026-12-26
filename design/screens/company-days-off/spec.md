@@ -74,4 +74,4 @@ None.
   - The name column of the list is headed "Holiday": it is the calendars' list.
   - Deleting asks first and has no Undo.
   - A break over New Year is listed in the year it starts in.
-- **Images of the real screen:** none yet.
+  - The list is as wide as the other holiday lists, 1100.

@@ -10,6 +10,8 @@ export type RoleDeleteImpactDTO = {
   peopleLosingLastRole: number;
   /** Assignment rules that handed it out; removed with it. */
   assignmentRuleCount: number;
+  /** Identity provider groups that give it; they stop once it is deleted. */
+  providerGroupCount: number;
   /** The first holders by name; `peopleCount` is all of them. */
   holders: string[];
 };

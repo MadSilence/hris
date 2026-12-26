@@ -234,7 +234,7 @@
       "empty": "No holidays yet. Click a day in the calendar or press Add holidays.",
       "emptyYear": "No holidays in {year} yet.",
       "copyFrom": "Copy from {year}",
-      "ended": "{year} has ended, so its days off can’t be changed.",
+      "ended": "{year} has ended, so its holidays can’t be changed.",
       "notAnnounced": "The holidays of {year} are not announced yet. noddo adds them as soon as they are.",
       "none": "There are no holidays of {year} here."
     },

@@ -94,6 +94,14 @@ Petr thinks nobody should be: people hear it in person, and the inbox fills up.
 
 **Blocks:** item 1
 
+## Q-141 — A copy of a country's calendar; one's own data · from Petr · 2026-12-26
+1. **The picture of a copy.** Frames 11–13 draw the country's flag, frame 39 an icon of one's own; the app shows the calendar icon.
+   (a) The flag; (b) the icon. Recommended: (b): the flag says noddo keeps it by the law, and a copy is the company's.
+2. **Everybody may now download their own data.** It is the last part of My preferences, "Your data": "What noddo keeps about you", "One
+   file, with your documents inside", *Download*. No frame shows it: say whether it stands there and reads right.
+
+**Blocks:** nothing; built as described
+
 ---
 
 # 2. Your questions, answered
