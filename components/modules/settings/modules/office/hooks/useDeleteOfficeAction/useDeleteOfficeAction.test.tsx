@@ -5,6 +5,7 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { REFERENCE_OPTIONS_QK } from "@/components/hooks/useReferenceOptions";
 import { deleteOfficeAction } from "@/components/modules/settings/modules/office/actions/deleteOfficeAction";
 import { OFFICES_QUERY_KEY } from "@/components/modules/settings/modules/office/hooks/useOffice";
+import { holidayKeys } from "@/components/modules/publicHolidays/data";
 import { useDeleteOfficeAction } from "./useDeleteOfficeAction";
 
 jest.mock("@/components/modules/settings/modules/office/actions/deleteOfficeAction", () => ({ deleteOfficeAction: jest.fn() }));
@@ -41,5 +42,15 @@ describe("useDeleteOfficeAction", () => {
 
     expect(client.getQueryState([OFFICES_QUERY_KEY])?.isInvalidated).toBe(true);
     expect(client.getQueryState([REFERENCE_OPTIONS_QK, "offices", null])?.isInvalidated).toBe(true);
+  });
+
+  it("has who gets which calendar read again: the office's line went with it", async () => {
+    (deleteOfficeAction as jest.Mock).mockResolvedValue({ status: ActionStatus.SUCCESS });
+    const { client, result } = setup();
+    client.setQueryData(holidayKeys.way(), { way: "BY_OFFICE" });
+    await act(async () => {
+      await result.current.mutateAsync({ id: "x1" });
+    });
+    expect(client.getQueryState(holidayKeys.way())?.isInvalidated).toBe(true);
   });
 });

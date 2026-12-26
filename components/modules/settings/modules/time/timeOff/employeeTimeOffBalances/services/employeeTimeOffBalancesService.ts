@@ -3,10 +3,6 @@ import type { EmployeeTimeOffBalance } from "@/models/timeOff";
 import type { EmployeeTimeOffBalanceTransactionDTO } from "@/api/modules/timeOff/employeeTimeOffBalances/dto";
 
 export class EmployeeTimeOffBalancesService {
-  public async getById(id: string): Promise<EmployeeTimeOffBalance> {
-    return internalApiClient.get<EmployeeTimeOffBalance>(`/time-off/balances/${id}`);
-  }
-
   public async listByUserId(userId: string): Promise<EmployeeTimeOffBalance[]> {
     return internalApiClient.get<EmployeeTimeOffBalance[]>(`/users/${userId}/time-off-balances`);
   }

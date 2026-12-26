@@ -58,13 +58,3 @@ export function TaskMaterials({ materials, onOpenFile }: {
 
 /** A relative path inside the app ("/hub/handbook/…"), opened in place; never "//host", which leaves the app. */
 export const isInAppPath = (url: string): boolean => url.startsWith("/") && !url.startsWith("//");
-
-/** Saves a fetched file under its own name — the shape both surfaces end in. */
-export const saveBlob = (blob: Blob, name: string) => {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(url);
-};

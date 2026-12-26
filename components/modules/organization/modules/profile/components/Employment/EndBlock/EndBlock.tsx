@@ -15,6 +15,7 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
 import { useDateFormatter } from "@/lib/date";
+import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import { cn } from "@/lib/cn";
 import type { User } from "@/models/user/User";
 import { LEAVING_TYPES, type LeavingType } from "@/models/user/Employment";
@@ -73,6 +74,7 @@ export const EndBlock: React.FC<{
   const t = useTranslations("organization");
   const tCommon = useTranslations("common");
   const formatDate = useDateFormatter();
+  const today = useCompanyToday();
   const date = (iso: string) => formatDate(iso, { style: "medium" });
   const { data: scheduled } = useUserScheduledChanges(user.id);
   const invalidateEmployment = useInvalidateEmployment();
@@ -147,6 +149,9 @@ export const EndBlock: React.FC<{
               invalid={Boolean(lastDayError)}
             />
             <FieldError>{lastDayError}</FieldError>
+            {!lastDayError && values.lastDay && values.lastDay < today && (
+              <p role="status" className="mt-1.5 text-hint text-status-pending-text">{t("profile.employment.lastDayPast")}</p>
+            )}
           </EditRow>
           <EditRow label={t("profile.employment.fields.noticeGivenOn")}>
             <DatePicker

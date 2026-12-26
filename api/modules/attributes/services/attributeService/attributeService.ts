@@ -2,10 +2,6 @@ import { hrisAttributeClient } from "@/api/modules/attributes/clients/hrisAttrib
 import type { AttributeDeleteImpact } from "@/models/attribute/DeleteImpact";
 
 export class AttributeService {
-  public async exportAttributes(format: "csv" | "xlsx"): Promise<Response> {
-    return hrisAttributeClient.exportAttributes(format);
-  }
-
   public async getAttributeImpact(id: string): Promise<AttributeDeleteImpact> {
     return hrisAttributeClient.getAttributeImpact(id);
   }

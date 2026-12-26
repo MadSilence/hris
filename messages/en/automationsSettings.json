@@ -192,6 +192,7 @@
     "not_in": "is none of",
     "has_any": "has any of",
     "in_subtree": "is any of, including sub-units",
+    "under_person": "is, or is under,",
     "not_has_any": "has none of",
     "before": "is before",
     "after": "is after",

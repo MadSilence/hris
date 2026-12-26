@@ -170,7 +170,8 @@ export function UnitCard({
       aria-label={unit.name}
       onClick={onPick}
       onKeyDown={(e) => {
-        if ((e.key === "Enter" || e.key === " ") && onPick) {
+        // A key pressed on the fold pill inside belongs to the pill.
+        if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ") && onPick) {
           e.preventDefault();
           onPick();
         }

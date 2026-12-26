@@ -12,6 +12,7 @@ export const useDeleteDepartment = () => {
       unwrapAction(result);
       return result;
     },
-    onSuccess: () => invalidate(),
+    // Not waited for: the page leaves for the list, and read again before that it would say the department is not found.
+    onSuccess: () => { void invalidate(); },
   });
 };

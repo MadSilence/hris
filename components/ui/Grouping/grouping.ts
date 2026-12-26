@@ -1,4 +1,5 @@
 import type { useTranslations } from "next-intl";
+import { isReadCompanyWide } from "@/models/user/fields";
 import type { FieldDTO } from "@/models/user/fields";
 
 /**
@@ -52,7 +53,7 @@ export const availableGroupings = (fields: FieldDTO[] | undefined): PeopleGroupi
   if (!fields) return [];
   return PEOPLE_GROUPINGS.filter((g) => {
     const field = fields.find((f) => f.id === GROUPING_FIELD_ID[g]);
-    return Boolean(field && (field.viewScopes ?? []).includes("COMPANY"));
+    return Boolean(field && isReadCompanyWide(field));
   });
 };
 

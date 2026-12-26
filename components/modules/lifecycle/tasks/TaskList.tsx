@@ -29,7 +29,8 @@ import {
 } from "@/models/lifecycle";
 import type { EnvelopeDTO } from "@/api/modules/signing/dto";
 import { SigningPill } from "@/components/modules/signing/components/SigningPanel";
-import { TaskMaterials, saveBlob } from "./TaskMaterials";
+import { TaskMaterials } from "./TaskMaterials";
+import { saveBlob } from "@/lib/saveBlob";
 import { TaskComments } from "./TaskComments";
 import { explain } from "@/lib/feedback/explainToast";
 import { TaskFieldInput, canFillInPlace, homeAddressFirst, lacksCountry } from "./TaskFieldInput";

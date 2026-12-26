@@ -112,6 +112,14 @@ describe("the page's draft", () => {
     ]);
   });
 
+  it("never hands a removed part's key to a new one, whose people still hold the old values", () => {
+    const part = (storedAs: string, name: string) =>
+      ({ key: name, storedAs, name, type: AttributeType.TEXT, required: false, builtIn: false, options: [] });
+    const saved = addFields(stored, "gear", [newField("Children", AttributeType.OBJECT, { key: "kids", subFields: [part("name", "Name")] })]);
+    const next = changeField(saved, "kids", { subFields: [part("", "Name")] });
+    expect(JSON.parse(requestOf(next, saved).sections[1].fields[2].objectFields!)[0].key).toBe("name_2");
+  });
+
   it("says what has to be put right", () => {
     let draft = addSection(stored, { key: "s", name: "equipment " });
     draft = addFields(draft, "s", [

@@ -112,7 +112,7 @@ describe("DeleteRoleModal", () => {
 
   it("says the role's assignment rules are removed with it", () => {
     renderModal({
-      impact: { roleName: "Admin", peopleCount: 2, peopleLosingLastRole: 0, assignmentRuleCount: 1, automations: [], holders: [] },
+      impact: { roleName: "Admin", peopleCount: 2, peopleLosingLastRole: 0, assignmentRuleCount: 1, holders: [] },
     });
 
     expect(screen.getByText("1 assignment rule will be removed.")).toBeInTheDocument();
@@ -123,7 +123,7 @@ describe("DeleteRoleModal names everybody it reaches", () => {
   it("lists the holders and says nobody is told", () => {
     renderModal({
       impact: {
-        roleName: "Payroll", peopleCount: 3, peopleLosingLastRole: 1, assignmentRuleCount: 0, automations: [],
+        roleName: "Payroll", peopleCount: 3, peopleLosingLastRole: 1, assignmentRuleCount: 0,
         holders: ["Ann Lee", "Bo Kim"],
       },
     });

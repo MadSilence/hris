@@ -6,14 +6,12 @@ import { useTranslations } from "next-intl";
 import { UserGroupIcon } from "@hugeicons/core-free-icons";
 import { AssignmentHistoryList, HistoryToggle } from "@/components/audience/assignment/history/AssignmentHistory";
 import { useAssignedUsers } from "@/components/audience/assignment/hooks/useAssignedUsers";
-import { AccessDenied } from "@/components/auth/AccessDenied";
-import { ForbiddenError } from "@/components/clients/exceptions";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
-import { ErrorState } from "@/components/feedback/ErrorState";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
 import { unitPeopleHref } from "@/components/modules/organization/orgChart/utils/chartView";
 import { useDebouncedValue } from "@/components/modules/organization/modules/profile/hooks/useDebouncedValue";
+import { isUnread, MorePeople, PeopleUnread } from "@/components/modules/settings/shared/AssignedPeople";
 import { SettingsCell, SettingsList, SettingsRow } from "@/components/modules/settings/shared/SettingsSheet";
 import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
 import { displayName } from "@/models/user/personName";
@@ -29,10 +27,10 @@ export const DepartmentPeople: React.FC<{ id: string }> = ({ id }) => {
   const people = useAssignedUsers("/departments", id, typed.length >= 2 ? typed : "", true);
   const [history, setHistory] = React.useState(false);
 
-  if (people.error) {
-    return people.error instanceof ForbiddenError ? <AccessDenied compact /> : <ErrorState error={people.error} />;
-  }
-  if (!people.isLoading && people.items.length === 0 && !query.trim() && !history) {
+  if (isUnread(people)) return <PeopleUnread people={people} />;
+  // The words in the field and those answered both: a cleared search has not been answered yet.
+  const searched = Boolean(query.trim() || typed) || people.isPlaceholderData;
+  if (!people.isLoading && people.items.length === 0 && !searched && !history) {
     const hidden = people.limited && people.total > 0;
     return (
       <ListEmptyState
@@ -68,18 +66,7 @@ export const DepartmentPeople: React.FC<{ id: string }> = ({ id }) => {
       loading={people.isLoading}
       nothingFound={!history && !people.isLoading && people.items.length === 0}
       instead={history ? <AssignmentHistoryList assignableType="DEPARTMENT" assignableId={id} /> : undefined}
-      after={
-        people.hasNextPage || people.limited ? (
-          <div className="flex flex-col items-center gap-2 border-t border-divider py-3">
-            {people.limited && <p className="text-hint text-tertiary">{tPanel("limited")}</p>}
-            {people.hasNextPage && (
-              <Button type="button" variant="secondary" size="sm" loading={people.isFetchingNextPage} onClick={() => void people.fetchNextPage()}>
-                {tPanel("loadMore")}
-              </Button>
-            )}
-          </div>
-        ) : null
-      }
+      after={<MorePeople people={people} />}
     >
       {people.items.map((person) => (
         <SettingsRow key={person.id}>
@@ -88,9 +75,6 @@ export const DepartmentPeople: React.FC<{ id: string }> = ({ id }) => {
               id={person.id}
               name={displayName(person) || person.email}
               avatarUrl={person.avatarUrl}
-              firstName={person.firstName}
-              lastName={person.lastName}
-              email={person.email}
             />
           </SettingsCell>
           <SettingsCell>{person.jobName}</SettingsCell>

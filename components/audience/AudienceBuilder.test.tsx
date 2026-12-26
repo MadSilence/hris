@@ -12,6 +12,15 @@ jest.mock("@/components/audience/hooks/useAudienceFieldOptions", () => ({
   useAudienceFieldOptions: () => ({ options: [], known: [], isLoading: false, hasOptions: false }),
 }));
 
+jest.mock("@/components/modules/settings/shared/UserPickerField/UserPickerField", () => ({
+  UserPickerField: ({ value }: { value: { firstName?: string; lastName?: string } | null }) => (
+    <span>{value ? `${value.firstName} ${value.lastName}` : "nobody"}</span>
+  ),
+}));
+jest.mock("@/components/hooks/useUser/useUser", () => ({
+  useUser: (id: string) => ({ data: id === "u-anna" ? { firstName: "Anna", lastName: "Kern" } : undefined }),
+}));
+
 beforeAll(() => {
   Object.defineProperty(global, "ResizeObserver", {
     writable: true,
@@ -63,6 +72,20 @@ describe("AudienceBuilder", () => {
     expect(screen.getByText(/include people with no value/i)).toBeInTheDocument();
   });
 
+  it("says a condition's field can't be seen, keeps it as it is and only removes it", () => {
+    const onChange = jest.fn();
+    const secret = { field: "sys:hidden_thing", op: "eq" as const, value: "x1" };
+    render(<AudienceBuilder fields={fields} value={[{ field: "sys:first_name", op: "eq", value: "Ann" }, secret]} onChange={onChange} />);
+
+    expect(screen.getByText("A field you can’t see")).toBeInTheDocument();
+    expect(screen.queryByText("x1")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByDisplayValue("Ann"), { target: { value: "Bea" } });
+    expect(onChange).toHaveBeenLastCalledWith([expect.objectContaining({ value: "Bea" }), secret]);
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Remove filter" })[1]);
+    expect(onChange).toHaveBeenLastCalledWith([expect.objectContaining({ value: "Bea" })]);
+  });
+
   it("carries includeEmpty into the emitted filter", () => {
     const onChange = jest.fn();
     render(
@@ -78,6 +101,20 @@ describe("AudienceBuilder", () => {
     expect(onChange).toHaveBeenCalledWith([
       expect.objectContaining({ field: "sys:first_name", op: "neq", includeEmpty: true }),
     ]);
+  });
+
+  it("keeps the person when a manager's condition takes in everybody under them, and names them", async () => {
+    const onChange = jest.fn();
+    const manager = {
+      id: "sys:manager", key: "manager", label: "Manager", isSystem: true, type: "REFERENCE", viewScopes: ["COMPANY"], valueSource: "people",
+    } as FieldDTO;
+    render(<AudienceBuilder fields={[manager]} value={[{ field: "sys:manager", op: "eq", value: "u-anna" }]} onChange={onChange} />);
+
+    fireEvent.click(screen.getByRole("combobox", { name: "Condition" }));
+    fireEvent.click(await screen.findByRole("option", { name: "Is, or is under" }));
+
+    expect(onChange).toHaveBeenLastCalledWith([{ field: "sys:manager", op: "in_subtree", values: ["u-anna"] }]);
+    expect(screen.getByText("Anna Kern")).toBeInTheDocument();
   });
 
   it("leaves includeEmpty off a positive filter's payload", () => {

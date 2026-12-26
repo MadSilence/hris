@@ -28,6 +28,7 @@ import { FieldError } from "@/components/desact/field-error";
 import { showActionError, showSuccess } from "@/lib/errors/errorToast";
 import { pronounSelect } from "@/models/user/pronouns";
 import { isEmail } from "@/lib/email";
+import { withStepUpAction } from "@/components/modules/mfa/stepUp";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 
 type Props = {
@@ -91,11 +92,12 @@ export function InviteUserModal({
     }),
     onSubmit: async (values, helpers) => {
       const typed = values.email.trim();
-      const res = await inviteUserAction({
+      // A new address on a protected account asks "confirm it is you" first.
+      const res = await withStepUpAction(() => inviteUserAction({
         userId,
         email: !hasEmail && typed ? typed : null,
         sendOn: values.when === "later" && !isResend ? values.sendOn : null,
-      });
+      }));
       if (res.status !== ActionStatus.SUCCESS) {
         // The dialog stays open with what was typed: sending again is the retry.
         if (res.fieldErrors?.email) helpers.setFieldError("email", res.fieldErrors.email);

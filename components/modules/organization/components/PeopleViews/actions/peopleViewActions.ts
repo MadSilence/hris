@@ -3,15 +3,9 @@
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { hrisApiPeopleViewsService } from "@/api/modules/peopleViews/services/hrisApiPeopleViewsService";
 import type { PeopleView, ViewPayload } from "@/models/peopleView";
-import { toActionError } from "@/lib/errors/withActionError";
+import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 
-export type ViewActionResult<T> = {
-  status: ActionStatus;
-  data?: T;
-  errorMessage?: string;
-};
-
-export async function createViewAction(name: string, payload: ViewPayload): Promise<ViewActionResult<PeopleView>> {
+export async function createViewAction(name: string, payload: ViewPayload): Promise<ActionResult<PeopleView>> {
   try {
     return { status: ActionStatus.SUCCESS, data: await hrisApiPeopleViewsService.create({ name, payload }) };
   } catch (error) {
@@ -20,7 +14,7 @@ export async function createViewAction(name: string, payload: ViewPayload): Prom
 }
 
 /** Rename — the name alone; the definition a view was saved with stays as it was. */
-export async function renameViewAction(id: string, name: string): Promise<ViewActionResult<PeopleView>> {
+export async function renameViewAction(id: string, name: string): Promise<ActionResult<PeopleView>> {
   try {
     return { status: ActionStatus.SUCCESS, data: await hrisApiPeopleViewsService.update(id, { name }) };
   } catch (error) {
@@ -29,7 +23,7 @@ export async function renameViewAction(id: string, name: string): Promise<ViewAc
 }
 
 /** Drop saves the order at once: the views are personal, so there is nothing to confirm. */
-export async function reorderViewsAction(ids: string[]): Promise<ViewActionResult<PeopleView[]>> {
+export async function reorderViewsAction(ids: string[]): Promise<ActionResult<PeopleView[]>> {
   try {
     return { status: ActionStatus.SUCCESS, data: await hrisApiPeopleViewsService.reorder(ids) };
   } catch (error) {

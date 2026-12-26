@@ -17,12 +17,8 @@ export class HrisDepartmentsService {
     return hrisApiDepartmentsClient.list();
   }
 
-  public async tree(nested: boolean, includeArchived?: boolean): Promise<DepartmentTreeNode[]> {
-    return hrisApiDepartmentsClient.tree(nested, includeArchived);
-  }
-
-  public async getById(id: string): Promise<Department> {
-    return hrisApiDepartmentsClient.getById(id);
+  public async tree(includeArchived?: boolean): Promise<DepartmentTreeNode[]> {
+    return hrisApiDepartmentsClient.tree(includeArchived);
   }
 
   public async create(body: CreateDepartmentRequest): Promise<CreateResponse> {

@@ -5,11 +5,7 @@ import {
   TimeOffPolicyCarryoverExpiryUnit,
   TimeOffPolicyCarryoverType,
 } from "@/api/modules/timeOff/timeOffPolicies/dto";
-import {
-  timeOffPolicyCreateRequest,
-  timeOffPolicyDto,
-  timeOffPolicyUpdateRequest,
-} from "@/test/fixtures/timeOffPolicy";
+import { timeOffPolicyCreateRequest, timeOffPolicyDto } from "@/test/fixtures/timeOffPolicy";
 
 jest.mock("@/api/clients/hrisApiClient/hrisApiClient", () => ({
   hrisApiClient: {
@@ -54,27 +50,6 @@ describe("HrisApiTimeOffPoliciesClient", () => {
 
     expect(hrisApiClient.get).toHaveBeenCalledWith("/time-off/policies/policy-id");
     expect(result).toEqual(dto);
-  });
-
-  it("updates time off policy", async () => {
-    const response = { id: "policy-id", version: 1 };
-
-    const request = timeOffPolicyUpdateRequest({
-      name: "Vacation updated",
-      yearlyQuota: 25,
-      carryoverType: TimeOffPolicyCarryoverType.Limited,
-      carryoverLimit: 5,
-      carryoverExpiryType: TimeOffPolicyCarryoverExpiryType.AfterPeriod,
-      carryoverExpiryValue: 3,
-      carryoverExpiryUnit: TimeOffPolicyCarryoverExpiryUnit.Months,
-    });
-
-    jest.mocked(hrisApiClient.patch).mockResolvedValue(response);
-
-    const result = await hrisApiTimeOffPoliciesClient.update("policy-id", request);
-
-    expect(hrisApiClient.patch).toHaveBeenCalledWith("/time-off/policies/policy-id", request);
-    expect(result).toEqual(response);
   });
 
   it("activates time off policy", async () => {

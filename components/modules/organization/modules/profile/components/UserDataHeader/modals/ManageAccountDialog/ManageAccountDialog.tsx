@@ -404,7 +404,7 @@ export function ManageAccountDialog({ open, onCloseAction, user, fullName, onCha
                             busy={busy === `session-${session.id}`}
                             onClick={() => void act(
                               `session-${session.id}`,
-                              () => endPersonSessionAction(user.id, session.id),
+                              () => withStepUpAction(() => endPersonSessionAction(user.id, session.id)),
                               t("profile.manageAccount.toast.loggedOutOf", { device: name.device }),
                             )}
                           >
@@ -515,7 +515,7 @@ export function ManageAccountDialog({ open, onCloseAction, user, fullName, onCha
         onConfirmAction={async () => {
           setLogOutAllBusy(true);
           try {
-            const res = await endAllSessionsOfUserAction(user.id);
+            const res = await withStepUpAction(() => endAllSessionsOfUserAction(user.id));
             setLogOutAllOpen(false);
             if (res.status === ActionStatus.SUCCESS) {
               showSuccess(t("profile.manageAccount.toast.loggedOutEverywhere"));

@@ -1,5 +1,6 @@
 import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersService";
 import type { PatchUserPayload } from "@/api/modules/users/clients/hrisApiUsersClient";
+import { toPatchPayload, type ProfilePatch } from "@/api/modules/users/toPatchPayload";
 import { AttributeType } from "@/models/attribute/AttributeType";
 import type { FieldDTO } from "@/models/user/fields";
 import type { User } from "@/models/user/User";
@@ -86,6 +87,15 @@ const customValue = (type: AttributeType, value: string): unknown => {
   return value;
 };
 
+/** Why a value given as text cannot be read as this field's kind; null when it can. An empty one clears the field. */
+const unreadable = (type: AttributeType, value: string): string | null => {
+  if (value === "") return null;
+  if (type === AttributeType.NUMBER) return /^-?\d+(\.\d+)?$/.test(value) ? null : "a number";
+  if (type === AttributeType.CHECKBOX) return value === "true" || value === "false" ? null : "true or false";
+  if (type === AttributeType.DATE) return ISO_DATE.test(value) && !Number.isNaN(Date.parse(value)) ? null : "a date as YYYY-MM-DD";
+  return null;
+};
+
 type Planned = { field: string; row: ProposalChange; before: unknown } | { blocked: string };
 
 const plan = async (user: User, fields: FieldDTO[], field: string, value: string): Promise<Planned> => {
@@ -94,6 +104,8 @@ const plan = async (user: User, fields: FieldDTO[], field: string, value: string
   const managed = field === MANAGER || field in SYSTEM || (field.startsWith("attr:") && SCALAR.has(def.type));
   if (!managed) return { blocked: `${def.label} cannot be changed from here.` };
   if (user.fieldAccess?.[field] !== "EDIT") return { blocked: `You may not change ${def.label} for this person.` };
+  const wanted = field.startsWith("attr:") ? unreadable(def.type, value) : null;
+  if (wanted) return { blocked: `${def.label} takes ${wanted}, not "${value}".` };
   const before = current(user, field);
   let to: Words = shown(value);
   let from = shown(before);
@@ -110,23 +122,20 @@ const plan = async (user: User, fields: FieldDTO[], field: string, value: string
 };
 
 const payloadOf = (changes: ProfileUpdateArgs["changes"], fields: FieldDTO[]): PatchUserPayload => {
-  const payload: PatchUserPayload = {};
+  const patch: ProfilePatch = {};
   const attributes: Record<string, unknown> = {};
   for (const { field, value } of changes) {
     const key = SYSTEM[field];
-    // A date cannot be emptied by an empty string: the contract end is named in `clear`, as a reference is.
-    if (key === "contractEnd" && value === "") payload.clear = [...(payload.clear ?? []), "contractEnd"];
-    else if (key) payload[key] = value;
-    else if (field === MANAGER) {
-      if (value === "") payload.clear = [...(payload.clear ?? []), "managerId"];
-      else payload.managerId = value;
-    } else {
+    // An empty text clears a name; a date or a person takes a null.
+    if (key === "contractEnd" || key === "probationEnd" || key === "dateOfBirth") patch[key] = value || null;
+    else if (key) patch[key] = value;
+    else if (field === MANAGER) patch.managerId = value || null;
+    else {
       const type = fields.find((f) => f.id === field)?.type ?? AttributeType.TEXT;
       attributes[field.slice("attr:".length)] = customValue(type, value);
     }
   }
-  if (Object.keys(attributes).length > 0) payload.attributes = attributes;
-  return payload;
+  return toPatchPayload({ ...patch, attributes });
 };
 
 /** One person's fields, in one save through the profile's own `PATCH /users/{id}`. */

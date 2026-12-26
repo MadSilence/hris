@@ -45,7 +45,7 @@ const settings = (over: Partial<TimeOffPolicyApprovalSettings> = {}): TimeOffPol
 });
 const rules = partialMock<SaveTimeOffPolicyRequest>({ version: 3 });
 const policy = { policyId: "p1", name: "Annual leave", color: "ocean", rules };
-const nothingWaits = { completed: [], people: 5, peopleOnPolicy: 0, shortPeriods: 0, notShown: 0, conversion: null };
+const nothingWaits = { completed: [], people: 5, peopleOnPolicy: 0, shortPeriods: 0, notShown: 0, conversion: null, nowShort: {} };
 const press = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
 const sent = () => mockUpdate.mock.calls.at(-1)?.[0];
 

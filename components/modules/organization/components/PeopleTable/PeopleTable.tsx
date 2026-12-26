@@ -9,6 +9,7 @@ import { Checkbox } from "@/components/desact/checkbox";
 import { useRowWindow } from "@/components/ui/DataTable";
 import { useMeasuredColumns } from "@/components/ui/FittedColumns";
 import { cn } from "@/lib/cn";
+import { displayName } from "@/models/user/personName";
 import type { UsersSearchItemDTO } from "@/models/user/fields";
 import type { FieldMeta } from "@/components/modules/organization/components/PeopleTopbar";
 import { sortKeyForColumn } from "@/components/modules/organization/components/PeopleTable/peopleSort";
@@ -152,19 +153,8 @@ export const PeopleGrid: React.FC<{
           {visibleColumns.map((column) => {
             const sortKey = sortKeyForColumn(column.id, metaById.get(column.id));
             const active = !!sort && !!sortKey && sort.fieldId === sortKey;
-            return (
-              <span
-                key={column.id}
-                role="columnheader"
-                aria-sort={active ? (sort.dir === "asc" ? "ascending" : "descending") : undefined}
-                data-sticky={nameFirst && column.id === NAME_COLUMN ? "name" : undefined}
-                onClick={() => sortKey && toggleSort(sortKey)}
-                className={cn(
-                  "group/head flex h-full items-center gap-1.5 px-3 text-label whitespace-nowrap",
-                  active ? "text-primary" : "text-tertiary",
-                  sortKey && "cursor-pointer select-none hover:text-secondary",
-                )}
-              >
+            const title = (
+              <>
                 <Icon icon={column.headerIcon ?? columnIcon(column.id)} size="sm" className="size-3.5 shrink-0" />
                 <span className="truncate">{column.label}</span>
                 {active ? (
@@ -176,6 +166,31 @@ export const PeopleGrid: React.FC<{
                     className="size-3.5 shrink-0 text-tertiary opacity-0 group-hover/head:opacity-100"
                   />
                 ) : null}
+              </>
+            );
+            return (
+              <span
+                key={column.id}
+                role="columnheader"
+                aria-sort={active ? (sort.dir === "asc" ? "ascending" : "descending") : undefined}
+                data-sticky={nameFirst && column.id === NAME_COLUMN ? "name" : undefined}
+                className={cn(
+                  "group/head flex h-full items-center gap-1.5 text-label whitespace-nowrap",
+                  !sortKey && "px-3",
+                  active ? "text-primary" : "text-tertiary",
+                )}
+              >
+                {sortKey ? (
+                  <button
+                    type="button"
+                    onClick={() => toggleSort(sortKey)}
+                    className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-1.5 px-3 outline-none select-none hover:text-secondary focus-visible:shadow-focus"
+                  >
+                    {title}
+                  </button>
+                ) : (
+                  title
+                )}
               </span>
             );
           })}
@@ -193,7 +208,7 @@ export const PeopleGrid: React.FC<{
 };
 
 /** One person's row; a click on the row opens the profile, the checkbox and links keep their own. */
-export const PeopleRow = React.forwardRef<
+export const PeopleRow = React.memo(React.forwardRef<
   HTMLDivElement,
   {
     row: Row;
@@ -217,16 +232,16 @@ export const PeopleRow = React.forwardRef<
       className="group/row cursor-pointer"
       style={{ gridTemplateColumns: COLUMNS }}
       onClick={(e) => {
-        if ((e.target as HTMLElement).closest("a,button,[role=checkbox]")) return;
+        if ((e.target as HTMLElement).closest("a,button,[data-check]")) return;
         router.push(profileHref(row.id));
       }}
     >
       {selectable && (
-        <span role="cell" className="flex items-center justify-center" data-sticky={nameFirst ? "check" : undefined}>
+        <span role="cell" data-check="" className="flex items-center justify-center" data-sticky={nameFirst ? "check" : undefined}>
           <Checkbox
             checked={checked}
             onCheckedChange={(v) => onToggle?.(row.id, v === true)}
-            aria-label={t("table.selectRow")}
+            aria-label={t("table.selectRow", { name: displayName(row) || row.email || "" })}
           />
         </span>
       )}
@@ -243,7 +258,7 @@ export const PeopleRow = React.forwardRef<
       ))}
     </div>
   );
-});
+}));
 PeopleRow.displayName = "PeopleRow";
 
 const BAR = "h-2.5 shimmer rounded-pill bg-mist";
@@ -291,6 +306,8 @@ type PeopleTableProps = {
   visibleColumns: PeopleColumn[];
   /** Instead of rows: the empty, no-results, no-match or error state. */
   overlay?: React.ReactNode;
+  /** Under the rows: what went wrong reading more of them. */
+  foot?: React.ReactNode;
 };
 
 const NO_SELECTION: Set<string> = new Set();
@@ -310,6 +327,7 @@ export default function PeopleTable({
   fieldsMeta,
   visibleColumns,
   overlay,
+  foot,
 }: PeopleTableProps) {
   const metaById = useMemo(() => new Map((fieldsMeta ?? []).map((f) => [f.id, f])), [fieldsMeta]);
   const pageIds = useMemo(() => data.map((r) => r.id), [data]);
@@ -330,7 +348,7 @@ export default function PeopleTable({
     obs.observe(target);
     return () => obs.disconnect();
     // `isLoading`: the skeleton has no sentinel, and the people can arrive before it goes.
-  }, [hasMore, onLoadMore, data.length, isLoading]);
+  }, [hasMore, onLoadMore, data.length, isLoading, foot]);
 
   // Only the rows near the viewport are drawn once a long list has been scrolled far.
   const rows = useRowWindow(data.length, scrollRef);
@@ -366,7 +384,7 @@ export default function PeopleTable({
             />
           ))}
           {rows.after > 0 ? <div aria-hidden style={{ height: rows.after }} /> : null}
-          <div ref={sentinelRef} />
+          {foot ? <div className="sticky left-0 w-[100cqw]">{foot}</div> : <div ref={sentinelRef} />}
           {isLoadingMore ? <PeopleSkeletonRow index={1} visibleColumns={visibleColumns} /> : null}
         </>
       )}

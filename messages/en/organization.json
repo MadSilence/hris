@@ -42,19 +42,15 @@
       "cannotClear": "This field cannot be cleared.",
       "number": "Must be a number.",
       "positive": "Must be a positive number.",
-      "min": "Must be ≥ {min}.",
-      "max": "Must be ≤ {max}.",
-      "minLength": "Must be at least {count} characters.",
-      "maxLength": "Must be at most {count} characters.",
       "email": "Enter an email like name@example.com",
       "url": "Enter a valid URL (starting with http:// or https://).",
-      "format": "Doesn't match the required format.",
       "phone": "Enter a valid phone number.",
-      "minDate": "Must be on or after {date}.",
-      "maxDate": "Must be on or before {date}.",
       "minSelect": "Select at least {count}.",
       "maxSelect": "Select at most {count}.",
-      "partRequired": "Fill in {name}."
+      "partRequired": "Fill in {name}.",
+      "partNumber": "{name} must be a number.",
+      "whole": "Must be a whole number.",
+      "decimals": "Use at most {count, plural, one {# decimal} other {# decimals}}."
     },
     "system": {
       "firstName": "First name",
@@ -65,8 +61,7 @@
       "gender": "Gender",
       "dateOfBirth": "Date of birth",
       "preferredName": "Preferred name",
-      "pronouns": "Pronouns",
-      "derivedFrom": "Follows {field}. Change the {fieldLower} to change it."
+      "pronouns": "Pronouns"
     },
     "header": {
       "unnamed": "Unnamed",
@@ -201,6 +196,7 @@
       "thisUser": "this user",
       "warning": "Warning",
       "warningText": "The current avatar will be permanently removed.",
+      "uploadFailed": "The photo could not be uploaded.",
       "removeFailed": "The photo could not be removed.",
       "pickFile": "Choose an image to upload."
     },
@@ -349,6 +345,10 @@
       "contents": "Sections",
       "editing": "Editing personal info",
       "was": "Was <old></old>",
+      "clash": "Somebody else changed this to <theirs></theirs>",
+      "clashNoValue": "Somebody else changed this too",
+      "takeTheirs": "Use theirs",
+      "savedMeanwhile": "{clashes, plural, =0 {Somebody else saved this profile while you were editing. Their changes are here and yours are kept. Save again.} one {Somebody else saved this profile while you were editing. You both changed # field: check it and save again.} other {Somebody else saved this profile while you were editing. You both changed # fields: check them and save again.}}",
       "addField": "Add {field}",
       "discardTitle": "{count, plural, one {Discard # change?} other {Discard # changes?}}",
       "discardText": "{count, plural, one {It won’t be saved.} other {They won’t be saved.}}",
@@ -410,7 +410,7 @@
     },
     "positionHistory": {
       "link": "History",
-      "title": "{name}’s position history",
+      "title": "{name}’s job history",
       "since": "{job} since {date}",
       "sinceFor": "{job} since {date} ({duration})",
       "onBy": "{date} · by {name}",
@@ -427,6 +427,7 @@
         "NEW_JOB": "New job",
         "JOB_REMOVED": "No job",
         "NEW_LEVEL": "New level",
+        "LEVEL_CLOSED": "Level closed",
         "NEW_TEAM": "Moved to another team",
         "JOINED_TEAM": "Joined a team",
         "LEFT_TEAM": "Left a team",
@@ -497,6 +498,8 @@
       "no": "No",
       "startDateRequired": "Pick a start date.",
       "lastDayRequired": "Pick the last day.",
+      "lastDayPast": "This day has passed. The employment ends right away.",
+      "leaveBeforeStart": "Time off is filed before this day: {dates}. It stays unless you cancel it.",
       "lastDayHint": "Not sure yet? Pick a likely day. You can change it later.",
       "newTitle": "New employment",
       "newLine": "{name}’s current employment ends the day before and moves to Earlier.",
@@ -529,6 +532,7 @@
         "processesCount": "{count, plural, one {# process} other {# processes}}",
         "policies": "Time off policies to approve",
         "policiesCount": "{count, plural, one {# policy} other {# policies}}",
+        "units": "Departments and teams {name} leads",
         "lineManager": "line manager",
         "keepWith": "Keep with {name}",
         "pickPerson": "Pick a person",
@@ -543,6 +547,9 @@
       "cancelRehire": "Cancel re-hire",
       "cancelRehireTitle": "Cancel the re-hire of {name}?",
       "cancelRehireLine": "Their record goes back to how it was, with the last day and the employment that ended. An onboarding started for them is canceled.",
+      "cancelRehireTakes": "These were given since the re-hire and go with it:",
+      "cancelRehireRoles": "{count, plural, one {Role} other {Roles}}: {names}",
+      "cancelRehirePolicies": "{count, plural, one {Time off policy} other {Time off policies}}: {names}",
       "keepRehire": "Keep it",
       "endedLine": "{name}’s last day was {date}.",
       "setInactive": "Set to inactive",
@@ -819,6 +826,10 @@
     "targetAll": "all people matching the current filters",
     "outOfScope": "{count, plural, one {# person is} other {# people are}} outside your access scope and will not be changed.",
     "outsideAccess": "Outside your access",
+    "notChanged": "{count, plural, one {# person was} other {# people were}} not changed.",
+    "statusLeft": "{count, plural, one {# person was} other {# people were}} left as they are: you can’t set yourself or a protected account to inactive this way.",
+    "jobLost": "The progress of this change cannot be read right now. It may still be running: check the list in a few minutes.",
+    "jobFailed": "The change stopped before it reached everyone. Check the list, then try again for the people left.",
     "applying": "Applying…",
     "applyingProgress": "Applying… ({done}/{total})",
     "field": "Field",
@@ -826,6 +837,7 @@
     "action": "Action",
     "value": "Value",
     "confirmStatus": "This changes the status of {target} to <b>{status}</b>. Click Confirm to proceed.",
+    "confirmInactive": "They can’t log in and lose their roles. What waits on them, and the people who report to them, goes to their manager.",
     "backToSelection": "Back to selection",
     "applyAllowed": "Apply to {count, plural, one {# allowed person} other {# allowed people}}",
     "selectStatus": "Select status",
@@ -879,8 +891,7 @@
   },
   "table": {
     "selectAll": "select all",
-    "selectRow": "select row",
-    "loadingMore": "Loading more…",
+    "selectRow": "Select {name}",
     "empty": {
       "title": "No people yet",
       "description": "Add your first teammate — it takes a minute."
@@ -895,7 +906,7 @@
     }
   },
   "columns": {
-    "dragToReorder": "Drag to reorder",
+    "dragToReorder": "Move {name}",
     "toggle": "Toggle {name}",
     "search": "Search columns",
     "available": "Available",
@@ -931,7 +942,8 @@
     "download": {
       "button": "Download",
       "label": "Download what’s on screen",
-      "png": "Image (PNG)"
+      "png": "Image (PNG)",
+      "failed": "We couldn’t make the picture. Try again with less of the chart on screen."
     },
     "chartBy": {
       "label": "Show the chart by",

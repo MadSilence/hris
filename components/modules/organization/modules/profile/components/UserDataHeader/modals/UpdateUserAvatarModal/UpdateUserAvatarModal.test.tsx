@@ -161,6 +161,20 @@ describe("UpdateUserAvatarModal", () => {
     });
   });
 
+  it("says in the window why an upload was refused, and does not carry it into the removal", () => {
+    renderModal({ errorMessage: "Use a PNG, JPEG or WebP photo." });
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+
+    fireEvent.change(document.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: { files: [new File(["text"], "avatar.png", { type: "image/png" })] },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^save$/i }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Use a PNG, JPEG or WebP photo.");
+
+    fireEvent.click(screen.getByRole("button", { name: /remove photo/i }));
+    expect(screen.getByRole("alertdialog")).not.toHaveTextContent("Use a PNG");
+  });
+
   it("opens delete confirm modal and calls remove action", async () => {
     const onConfirmAction = jest.fn();
 

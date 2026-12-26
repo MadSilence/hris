@@ -1,21 +1,28 @@
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import {
-  assignedUsersAction,
-  type AssignmentActionResult,
-} from "@/components/audience/assignment/actions/assignmentActions";
+import { assignedUsersAction } from "@/components/audience/assignment/actions/assignmentActions";
+import { ForbiddenError } from "@/components/clients/exceptions";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
+import type { ActionResult } from "@/lib/errors/withActionError";
 import type { AssignedUser, AssignedUsersPage } from "@/models/assignedUser";
 
 const PAGE_SIZE = 100;
 
-export const assignedUsersQueryKey = (basePath: string, id: string) =>
-  ["assignedUsers", basePath, id] as const;
+/** The people of every record under one path. */
+export const assignedUsersRootKey = (basePath: string) => ["assignedUsers", basePath] as const;
 
-function unwrap<T>(result: AssignmentActionResult<T>): T {
-  if (result.status === ActionStatus.ERROR || result.data === undefined) {
-    throw new Error(result.errorMessage ?? "Failed to load assigned users");
+export const assignedUsersQueryKey = (basePath: string, id: string) =>
+  [...assignedUsersRootKey(basePath), id] as const;
+
+/** The code of a read the server refused for want of a right. */
+const ACCESS_DENIED = "E00403";
+
+/** An action answers with an envelope, so the refusal is made a `ForbiddenError` again for the lists that tell it apart. */
+function unwrap(result: ActionResult<AssignedUsersPage>): AssignedUsersPage {
+  if (result.status === ActionStatus.ERROR && result.code === ACCESS_DENIED) {
+    throw new ForbiddenError(result.errorMessage ?? "");
   }
-  return result.data;
+  return unwrapAction(result);
 }
 
 export const useAssignedUsers = (

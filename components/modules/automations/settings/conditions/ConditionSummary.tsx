@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import type { AudienceField } from "@/components/audience/fieldCatalog";
+import { operatorWordKey, type AudienceField } from "@/components/audience/fieldCatalog";
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import { ConditionGroup } from "@/components/audience/ConditionChrome";
 import type { Segment } from "@/models/segment/Segment";
@@ -68,7 +68,7 @@ export const ConditionSentence: React.FC<{ filter: FilterDTO; field: AudienceFie
   return (
     <span className="text-body text-primary">
       {t.rich("conditions.sentence", {
-        op: t(`operator.${filter.op}`),
+        op: t(`operator.${operatorWordKey(filter.op, filter.field)}`),
         value,
         b: (chunks) => <span className="font-medium">{chunks}</span>,
       })}
@@ -82,5 +82,5 @@ export const ConditionLine: React.FC<{ filter: FilterDTO; catalog: AudienceField
   const field = catalog.find((c) => c.key === filter.field) ?? null;
   const dto = dtos.find((d) => d.id === filter.field) ?? null;
   const value = useFilterValueText(field, dto, filter);
-  return <>{t("conditions.line", { field: field?.label ?? dto?.label ?? filter.field, op: t(`operator.${filter.op}`), value })}</>;
+  return <>{t("conditions.line", { field: field?.label ?? dto?.label ?? filter.field, op: t(`operator.${operatorWordKey(filter.op, filter.field)}`), value })}</>;
 };

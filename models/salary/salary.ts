@@ -74,6 +74,8 @@ export type SalaryExtraDTO = {
   nextPayment: string | null;
   /** What a YEAR or percentage extra was last paid in a closed period ("last year"). */
   lastPaid: { amount: number; currency: string; periodStart: string } | null;
+  /** A closed pay period has it: taking it away ends it, and what was paid stays. */
+  paid: boolean;
   version: number;
 };
 

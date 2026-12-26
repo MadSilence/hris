@@ -129,6 +129,7 @@ describe("NotificationActions — a closed question shows its outcome", () => {
     ["CANCELLATION_PENDING", "Approved"],
     ["REJECTED", "Rejected"],
     ["CANCELLED", "Canceled"],
+    ["REPLACED", "Asked again in a newer request"],
   ])("an approval request in %s reads as %s", (status, text) => {
     render(<NotificationActions notification={notification({ source: source({ open: false, status }) })} />);
 
@@ -138,7 +139,8 @@ describe("NotificationActions — a closed question shows its outcome", () => {
 
   it.each([
     ["CANCELLED", "Cancellation approved"],
-    ["APPROVED", "Cancellation declined"],
+    ["APPROVED", "The time off stays"],
+    ["REPLACED", "Asked again in a newer request"],
   ])("a cancellation request in %s reads as %s", (status, text) => {
     render(<NotificationActions notification={cancellation({ source: source({ open: false, status }) })} />);
 

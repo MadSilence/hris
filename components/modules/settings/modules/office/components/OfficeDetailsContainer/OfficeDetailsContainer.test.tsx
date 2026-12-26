@@ -25,7 +25,7 @@ const row = (over: Partial<HolidayWayRow> = {}) =>
 let way: HolidayWaySettings;
 let mockWayRefused = false;
 jest.mock("@/components/modules/publicHolidays/data", () => ({
-  useHolidayWay: (enabled: boolean) => ({ data: enabled ? way : undefined, isError: mockWayRefused }),
+  useHolidayWay: (enabled: boolean) => ({ data: enabled && !mockWayRefused ? way : undefined, isError: mockWayRefused }),
   useOfficeHolidayCalendar: (_id: string, enabled: boolean) => ({ data: enabled ? { kind: "CALENDAR", calendarId: "lt" } : undefined, isError: false }),
   useHolidayCalendars: (enabled: boolean) => ({ data: enabled ? [{ id: "lt", name: "Lithuania" }] : undefined, isError: false }),
 }));
@@ -66,7 +66,7 @@ describe("Settings › an office", () => {
     mockWayRefused = false;
     way = partialMock<HolidayWaySettings>({ way: "BY_OFFICE", offices: [row()], mix: [] });
     office = {
-      id: "vno", name: "Vilnius office", isSystem: false, archived: false, headquarters: false, version: 3,
+      id: "vno", name: "Vilnius office", archived: false, headquarters: false, version: 3,
       managerUserId: "mia", manager: { id: "mia", firstName: "Mia", lastName: "Fischer" },
       country: "LT", city: "Vilnius", street: "Gedimino pr.", building: "20", postCode: "01103", email: "vilnius@acme.com",
     };
@@ -123,6 +123,15 @@ describe("Settings › an office", () => {
     rerender(<OfficeDetailsContainer officeId="vno" />);
     await save();
     expect(update.mutateAsync).toHaveBeenCalledWith(expect.objectContaining({ city: "Kaunas", version: 3 }));
+  });
+
+  it("does not send the calendar it was opened with over the one a colleague gave in between", async () => {
+    const { rerender } = render(<OfficeDetailsContainer officeId="vno" />);
+    fireEvent.change(screen.getByLabelText("City"), { target: { value: "Kaunas" } });
+    way = { ...way, offices: [row({ choice: { kind: "NO_HOLIDAYS" } })] };
+    rerender(<OfficeDetailsContainer officeId="vno" />);
+    await save();
+    expect(update.mutateAsync.mock.calls[0][0]).not.toHaveProperty("holidayCalendar");
   });
 
   it("keeps what was typed when the save is refused, and says why", async () => {

@@ -1,6 +1,6 @@
 import { TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { TimeOffRequestUnit } from "@/api/modules/timeOff/timeOffPolicyRequestRules/dto";
-import { defaultPolicyWizardValues, inUnit } from "./policyWizardTypes";
+import { defaultPolicyWizardValues, inUnit, withRule } from "./policyWizardTypes";
 
 const days = {
   ...defaultPolicyWizardValues,
@@ -29,5 +29,15 @@ describe("inUnit — a policy moved between days and hours", () => {
     const whole = { ...days, reqMinRequestUnit: TimeOffRequestUnit.FullDay };
     expect(inUnit(whole, TimeOffPolicyUnit.Hours, 8).reqMinRequestUnit).toBe(TimeOffRequestUnit.FullDay);
     expect(inUnit(days, TimeOffPolicyUnit.Days, 8)).toBe(days);
+  });
+});
+
+describe("withRule — what a rule starts with", () => {
+  it("fills in amounts of leave in the policy's own unit, and spans of days as days", () => {
+    const hours = { ...days, unit: TimeOffPolicyUnit.Hours };
+    expect(withRule(hours, "balanceLimit", 8).accrualCap).toBe("240");
+    expect(withRule(hours, "longest", 7.5).reqMaxDurationPerRequest).toBe("75");
+    expect(withRule(hours, "advance", 8).reqDefaultNoticeDays).toBe("14");
+    expect(withRule(days, "balanceLimit", 8).accrualCap).toBe("30");
   });
 });

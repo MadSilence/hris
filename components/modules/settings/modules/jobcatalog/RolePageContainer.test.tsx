@@ -75,6 +75,29 @@ describe("a role's page", () => {
     expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("Platform Engineer");
   });
 
+  it("does not count an archived level as open, nor bring it back with another change", async () => {
+    mockSave.mockResolvedValue({ status: ActionStatus.SUCCESS, data: role });
+    show({ ...role, positions: [role.positions[0], { ...role.positions[1], archived: true }] });
+    fireEvent.change(await screen.findByRole("textbox", { name: "Name" }), { target: { value: "Platform Engineer" } });
+    expect(screen.queryByText("Backend Engineer, Senior")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledWith(expect.objectContaining({ levelIds: ["l2"] })));
+  });
+
+  it("keeps what was typed when the page cannot be read again", async () => {
+    mockSave.mockImplementation(() => {
+      mockGet.mockRejectedValue(new Error("down"));
+      return Promise.resolve({ status: ActionStatus.ERROR, errorMessage: "The server is down." });
+    });
+    show();
+    fireEvent.change(await screen.findByRole("textbox", { name: "Name" }), { target: { value: "Platform Engineer" } });
+    const reads = mockGet.mock.calls.length;
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByText("The server is down.")).toBeInTheDocument();
+    await waitFor(() => expect(mockGet.mock.calls.length).toBeGreaterThan(reads));
+    expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("Platform Engineer");
+  });
+
   it("adds people at the role's one level without asking which", async () => {
     show({ ...role, positions: [position("b2", LEVELS[1], 2)] });
     fireEvent.click(await screen.findByRole("button", { name: "Add people" }));
@@ -89,8 +112,9 @@ describe("a role's page", () => {
     ]);
     const filterOf = (name: string) =>
       new URL(screen.getByRole("link", { name }).getAttribute("href")!, "http://x").searchParams.get("f");
-    expect(filterOf("1 person")).toBe(JSON.stringify([{ field: "sys:job", op: "in", values: ["b0"] }]));
-    expect(filterOf("2 people")).toBe(JSON.stringify([{ field: "sys:job", op: "in", values: ["b2"] }]));
+    const here = { field: "sys:status", op: "eq", value: "ACTIVE" };
+    expect(filterOf("1 person")).toBe(JSON.stringify([{ field: "sys:job", op: "in", values: ["b0"] }, here]));
+    expect(filterOf("2 people")).toBe(JSON.stringify([{ field: "sys:job", op: "in", values: ["b2"] }, here]));
     expect(screen.queryByRole("link", { name: "0 people" })).not.toBeInTheDocument();
   });
 

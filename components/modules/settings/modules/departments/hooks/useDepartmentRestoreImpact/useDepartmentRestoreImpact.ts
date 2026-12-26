@@ -3,9 +3,8 @@ import { departmentQueryKeys } from "@/components/modules/settings/modules/depar
 import { departmentsService } from "@/components/modules/settings/modules/departments/services/departmentsService/departmentsService";
 
 /**
- * The archived sub-units that could come back with the department being restored. Asked only once
- * Unarchive is pressed, and asked fresh — the list is what the reader decides on — so nothing is kept
- * in the cache and a window focus does not refetch it behind an open dialog.
+ * The archived sub-units that could come back with the department. Asked only once Unarchive is pressed and always
+ * fresh, so nothing is kept in the cache: the reader decides on what is true now.
  */
 export const useDepartmentRestoreImpact = (id: string | null) =>
   useQuery({
@@ -15,5 +14,4 @@ export const useDepartmentRestoreImpact = (id: string | null) =>
     staleTime: 0,
     gcTime: 0,
     retry: 1,
-    refetchOnWindowFocus: false,
   });

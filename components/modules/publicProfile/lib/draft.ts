@@ -8,7 +8,8 @@ export type SkillTag = { id: string | null; name: string };
 /** A row of Speaks as edited; a row with either menu still on "Pick one" is not saved. */
 export type LanguageRow = { key: string; language: string | null; level: LanguageLevel | null };
 
-export type LinkRow = { key: string; value: string };
+/** `saved` is the address as stored: the field shows it shortened, and an untouched row must go back as it was. */
+export type LinkRow = { key: string; value: string; saved?: string };
 
 export type BasedInDraft =
   | { kind: "NONE" }
@@ -56,7 +57,7 @@ export function draftOf(profile: PublicProfile): PublicProfileDraft {
     pronouns: profile.pronouns ?? "",
     basedIn,
     linkedin: linkForField(profile.linkedin),
-    links: (profile.links ?? []).map((value) => ({ key: rowKey(), value: linkForField(value) })),
+    links: (profile.links ?? []).map((value) => ({ key: rowKey(), value: linkForField(value), saved: value })),
     skills: (profile.skills ?? []).map((s) => ({ id: s.id, name: s.name })),
     languages: (profile.languages ?? []).map((l) => ({
       key: rowKey(),
@@ -70,7 +71,8 @@ export function draftOf(profile: PublicProfile): PublicProfileDraft {
 
 const sameList = (a: string[], b: string[]) => a.length === b.length && a.every((v, i) => v === b[i]);
 
-const linksOf = (rows: LinkRow[]): string[] => rows.map((r) => normalizeLink(r.value)).filter(Boolean);
+const linksOf = (rows: LinkRow[]): string[] =>
+  rows.map((r) => (r.saved && r.value === linkForField(r.saved) ? r.saved : normalizeLink(r.value))).filter(Boolean);
 
 const languagesOf = (rows: LanguageRow[]) =>
   rows.filter((r) => r.language && r.level).map((r) => ({ language: r.language!, level: r.level! }));

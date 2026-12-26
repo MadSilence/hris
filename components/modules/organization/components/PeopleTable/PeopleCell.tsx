@@ -8,7 +8,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar"
 import { SampleBadge } from "@/components/modules/demo";
 import { TruncatedText } from "@/components/ui/DataTable";
 import { PersonName, personHref } from "@/components/ui/PersonName";
-import { useDisplayLanguage, useDisplayLocale, useShortDates } from "@/lib/date";
+import { useDateFormatter, useDisplayLanguage, useDisplayLocale, useShortDates } from "@/lib/date";
+import type { FieldDTO } from "@/models/user/fields";
 import { cn } from "@/lib/cn";
 import { AttributeType } from "@/models/attribute/AttributeType";
 import { catalogLabel } from "@/models/attribute/managedCatalogs";
@@ -211,21 +212,22 @@ export const PeopleCell: React.FC<{ row: UsersSearchItemDTO; colId: string; meta
   if (skillsFilter && colId === skillsFilter.fieldId) return <SkillsCell value={row.custom?.[colId]} matching={skillsFilter.skillIds} />;
 
   if (!meta) return null;
-  return <AttributeValue value={row.custom?.[colId]} type={meta.type} label={meta.label ?? colId} decScale={meta.decScale} />;
+  return <AttributeValue value={row.custom?.[colId]} type={meta.type} label={meta.label ?? colId} format={meta} />;
 };
 
 /**
  * A custom field's value as words, by its type — a table cell, or anywhere a person's field is shown read-only (a
  * fill-fields task's window). A value the reader may not see is not sent, so it draws as empty.
  */
-export const AttributeValue: React.FC<{ value: unknown; type: string; label: string; decScale?: number | null }> = ({
-  value: val,
-  type,
-  label,
-  decScale,
-}) => {
+export const AttributeValue: React.FC<{
+  value: unknown;
+  type: string;
+  label: string;
+  format?: Pick<FieldDTO, "decScale" | "unit" | "dateHideYear" | "objectFields">;
+}> = ({ value: val, type, label, format }) => {
   const tCommon = useTranslations("common");
   const dates = useShortDates();
+  const formatDate = useDateFormatter();
   const locale = useDisplayLocale();
   const displayLanguage = useDisplayLanguage();
   const date = (iso?: string | null) => (iso ? <Text value={dates.date(iso)} dim /> : null);
@@ -246,12 +248,17 @@ export const AttributeValue: React.FC<{ value: unknown; type: string; label: str
     case "SELECT":
       return <Text value={optionValueLabel(val)} />;
     case "CHECKBOX":
+      // Nobody has answered yet, which is not a No.
+      if (val == null || val === "") return null;
       return <Checkbox checked={parseCheckboxValue(val)} disabled aria-label={label} />;
     case "NUMBER": {
       const n = typeof val === "number" ? val : Number(val);
-      return val == null || Number.isNaN(n) ? null : <Text value={formatAttributeNumber(n, decScale, locale)} />;
+      return val == null || Number.isNaN(n) ? null : (
+        <Text value={[formatAttributeNumber(n, format?.decScale, locale), format?.unit].filter(Boolean).join(" ")} />
+      );
     }
     case "DATE":
+      if (typeof val === "string" && format?.dateHideYear) return <Text value={formatDate(val, { hideYear: true, style: "medium" })} dim />;
       return date(typeof val === "string" ? val : null);
     case "MULTI_SELECT": {
       const arr = Array.isArray(val) ? val.map((v) => optionValueLabel(v)).filter((s): s is string => s != null) : [];
@@ -261,7 +268,7 @@ export const AttributeValue: React.FC<{ value: unknown; type: string; label: str
     case "MONEY":
     case "ADDRESS":
     case "OBJECT":
-      return <Text value={objectValueSummary(tCommon, type, val, undefined, locale)} />;
+      return <Text value={objectValueSummary(tCommon, type, val, format?.objectFields, locale, formatDate)} />;
     default:
       return <Text value={valueToString(val)} />;
   }

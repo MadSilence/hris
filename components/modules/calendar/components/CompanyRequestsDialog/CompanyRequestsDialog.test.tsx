@@ -45,6 +45,12 @@ describe("CompanyRequestsDialog", () => {
     expect(fetchNextPage).toHaveBeenCalled();
   });
 
+  it("opens on what waits on one policy", () => {
+    answer({});
+    render(<CompanyRequestsDialog open waitingOn="p1" onOpenRequest={jest.fn()} onClose={jest.fn()} />);
+    expect(useCompanyTimeOffRequests).toHaveBeenLastCalledWith({ q: "", policyId: "p1", status: "PENDING" });
+  });
+
   it("asks the server for the typed name", () => {
     answer({ data: { pages: [{ rows: [], hasMore: false }] }, hasNextPage: false });
     render(<CompanyRequestsDialog open onOpenRequest={jest.fn()} onClose={jest.fn()} />);

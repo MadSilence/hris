@@ -1,4 +1,4 @@
-import { isReferenceField, type FieldDTO, type ReferenceValueSource } from "@/models/user/fields";
+import { isReadCompanyWide, isReferenceField, type FieldDTO, type ReferenceValueSource } from "@/models/user/fields";
 import { AttributeType } from "@/models/attribute";
 import type { ResourceCode } from "@/models/access";
 import type { BulkOperation } from "@/models/bulkEdit";
@@ -36,29 +36,39 @@ const BULK_ASSIGNABLE_SOURCES: Partial<Record<ReferenceValueSource, ResourceCode
   jobs: "JOBS.TITLE",
 };
 
+/** Several values in one: there is no one value to give to many, so they can only be cleared. */
+const CLEAR_ONLY: ReadonlySet<AttributeType> = new Set([AttributeType.MONEY, AttributeType.ADDRESS, AttributeType.OBJECT]);
+
 export function buildEditableFields(
   fields: FieldDTO[] | undefined,
   canEdit: (resource: ResourceCode) => boolean,
   canManage: (resource: ResourceCode) => boolean,
   t: OrganizationT,
   tCommon: CommonT,
+  canView: (resource: ResourceCode) => boolean = () => true,
 ): EditField[] {
   const out: EditField[] = [];
 
-  if (canEdit("PEOPLE.PROFILE")) {
+  // Active or inactive is MANAGE's, on one profile and over many.
+  if (canManage("PEOPLE.PROFILE")) {
     out.push({ key: "sys:status", label: t("bulkEdit.fields.status"), kind: "status", operations: ["SET"], valueSource: "status" });
+  }
 
+  if (canEdit("PEOPLE.PROFILE")) {
+    const mayEdit = (id: string) => (fields ?? []).some((f) => f.id === id && f.level === "EDIT");
     // Scalar employment/lifecycle system fields (rendered by attrType in the modal's ValueEditor). No last working
     // day: it starts a person's leaving, which is set up for one person at a time.
     const dateOps: BulkOperation[] = ["SET", "CLEAR"];
-    out.push({ key: "sys:hire_date", label: t("bulkEdit.fields.hireDate"), kind: "systemScalar", operations: dateOps, valueSource: "attribute", attrType: AttributeType.DATE });
-    out.push({ key: "sys:probation_end", label: t("bulkEdit.fields.probationEnd"), kind: "systemScalar", operations: dateOps, valueSource: "attribute", attrType: AttributeType.DATE });
-    out.push({ key: "sys:contract_end", label: t("bulkEdit.fields.contractEnd"), kind: "systemScalar", operations: dateOps, valueSource: "attribute", attrType: AttributeType.DATE });
-    out.push({
+    // Everybody has these two, so a value can be given and not taken away.
+    const always: BulkOperation[] = ["SET"];
+    if (mayEdit("sys:hire_date")) out.push({ key: "sys:hire_date", label: t("bulkEdit.fields.hireDate"), kind: "systemScalar", operations: always, valueSource: "attribute", attrType: AttributeType.DATE });
+    if (mayEdit("sys:probation_end")) out.push({ key: "sys:probation_end", label: t("bulkEdit.fields.probationEnd"), kind: "systemScalar", operations: dateOps, valueSource: "attribute", attrType: AttributeType.DATE });
+    if (mayEdit("sys:contract_end")) out.push({ key: "sys:contract_end", label: t("bulkEdit.fields.contractEnd"), kind: "systemScalar", operations: dateOps, valueSource: "attribute", attrType: AttributeType.DATE });
+    if (mayEdit("sys:employment_type")) out.push({
       key: "sys:employment_type",
       label: t("bulkEdit.fields.employmentType"),
       kind: "systemScalar",
-      operations: dateOps,
+      operations: always,
       valueSource: "attribute",
       attrType: AttributeType.SELECT,
       options: EMPLOYMENT_TYPES.map((type) => ({ id: type.id, label: tCommon(type.labelKey) })),
@@ -70,7 +80,10 @@ export function buildEditableFields(
 
     const source = f.valueSource as ReferenceValueSource;
     const resource = BULK_ASSIGNABLE_SOURCES[source];
-    if (!resource || !canEdit(resource)) continue;
+    // A department also takes the right over the people themselves.
+    if (!resource || !(canEdit(resource) || (source === "departments" && canEdit("PEOPLE.PROFILE")))) continue;
+    // The value is picked from the departments, which a right over people alone does not open.
+    if (source === "departments" && !canView("ORG.DEPARTMENT")) continue;
 
     out.push({
       key: f.id,
@@ -101,12 +114,12 @@ export function buildEditableFields(
   for (const f of fields ?? []) {
     // System fields are handled above; references included.
     if (f.isSystem || f.level !== "EDIT" || f.type === "PERSON" || f.type === "DOCUMENT") continue;
-    if (!(f.viewScopes ?? []).includes("COMPANY")) continue;
+    if (!isReadCompanyWide(f)) continue;
     out.push({
       key: f.id,
       label: f.label ?? f.key,
       kind: "attr",
-      operations: ["SET", "CLEAR"],
+      operations: CLEAR_ONLY.has(f.type) ? ["CLEAR"] : ["SET", "CLEAR"],
       valueSource: "attribute",
       attrType: f.type,
       options: (f.options ?? []).map((o) => ({ id: o.id, label: o.value })),

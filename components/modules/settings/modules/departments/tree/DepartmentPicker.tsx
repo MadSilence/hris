@@ -129,10 +129,13 @@ export const DepartmentPicker: React.FC<Props> = ({ id, tree, value, onChange, d
             value={open ? query : (way.at(-1)?.name ?? "")}
             placeholder={open ? t("find") : t("none")}
             onChange={(event) => {
+              // Closed, the field holds the picked name; what is typed after it starts a search of its own.
+              const name = open ? "" : (way.at(-1)?.name ?? "");
+              const typed = name && event.target.value.startsWith(name) ? event.target.value.slice(name.length) : event.target.value;
               if (!open) show();
-              setQuery(event.target.value);
-              setActive(treeRows(tree, unfolded, event.target.value).find((row) =>
-                row.node.name.toLowerCase().includes(event.target.value.trim().toLowerCase()))?.node.id ?? null);
+              setQuery(typed);
+              setActive(treeRows(tree, unfolded, typed).find((row) =>
+                row.node.name.toLowerCase().includes(typed.trim().toLowerCase()))?.node.id ?? null);
             }}
             onKeyDown={onKeyDown}
             className={cn(

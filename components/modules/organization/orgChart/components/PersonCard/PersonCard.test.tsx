@@ -100,6 +100,38 @@ describe("PersonCard", () => {
     expect(screen.queryByText("No manager")).toBeNull();
   });
 
+  it("chooses nobody on Enter until something is typed", () => {
+    const choose = jest.fn();
+    render(<PersonCard user={{ ...lena, managerId: null }} isYou={false} look="picked" grip={false} picked={picked({ mode: "change", onChoose: choose })} />);
+    fireEvent.keyDown(screen.getByPlaceholderText("Search people"), { key: "Enter" });
+    expect(choose).not.toHaveBeenCalled();
+  });
+
+  it("marks somebody with the arrows before anything is typed, and Enter chooses them", () => {
+    const choose = jest.fn();
+    const ann = { ...mark, id: "ann", firstName: "Ann" };
+    render(
+      <PersonCard user={lena} isYou={false} look="picked" grip={false} picked={picked({ mode: "change", candidates: [mark, ann], onChoose: choose })} />,
+    );
+    const field = screen.getByPlaceholderText("Search people");
+    fireEvent.keyDown(field, { key: "ArrowDown" });
+    fireEvent.keyDown(field, { key: "ArrowDown" });
+    expect(field).toHaveAttribute("aria-activedescendant", screen.getByRole("option", { name: /Ann Ford/ }).id);
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(choose).toHaveBeenCalledWith("ann");
+  });
+
+  it("leaves a key pressed on the fold pill to the pill", () => {
+    const pick = jest.fn();
+    render(<PersonCard user={lena} isYou={false} look="default" grip={false} onPick={pick} fold={{ count: 2, folded: true, onToggle: jest.fn() }} />);
+    const card = screen.getByRole("button", { name: "Lena Ford" });
+    const pill = screen.getAllByRole("button").find((one) => one !== card)!;
+    expect(fireEvent.keyDown(pill, { key: "Enter" })).toBe(true);
+    expect(pick).not.toHaveBeenCalled();
+    fireEvent.keyDown(card, { key: "Enter" });
+    expect(pick).toHaveBeenCalled();
+  });
+
   it("picks the new manager from the search", () => {
     const choose = jest.fn();
     const ann = { ...mark, id: "ann", firstName: "Ann" };

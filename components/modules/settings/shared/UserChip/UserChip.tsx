@@ -5,50 +5,26 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar"
 import { cn } from "@/lib/cn";
 import { TruncatedText } from "@/components/ui/DataTable";
 import { personHref } from "@/components/ui/PersonName";
+import { initialsOf } from "@/models/user/personName";
 
 export interface UserChipProps {
   id?: string | null;
   name: string;
   avatarUrl?: string | null;
-  firstName?: string | null;
-  lastName?: string | null;
-  email?: string | null;
   className?: string;
-}
-
-function getInitials(props: {
-  name: string;
-  firstName?: string | null;
-  lastName?: string | null;
-  email?: string | null;
-}): string {
-  const a = (props.firstName ?? "").trim();
-  const b = (props.lastName ?? "").trim();
-  const fromParts = (a ? a[0] : "") + (b ? b[0] : "");
-  if (fromParts) return fromParts.toUpperCase();
-
-  const source = (props.name || props.email || "").trim();
-  const words = source.split(/\s+/).filter(Boolean);
-  const fromName = words.length >= 2 ? words[0][0] + words[1][0] : source.slice(0, 2);
-  return (fromName || "—").toUpperCase();
 }
 
 export default function UserChip({
   id,
   name,
   avatarUrl,
-  firstName,
-  lastName,
-  email,
   className,
 }: UserChipProps) {
-  const initials = getInitials({ name, firstName, lastName, email });
-
   const inner = (
     <>
       <Avatar className="h-6 w-6 shrink-0">
         {avatarUrl ? <AvatarImage src={avatarUrl} alt={name}/> : null}
-        <AvatarFallback name={name || [firstName, lastName].filter(Boolean).join(" ") || email}>{initials}</AvatarFallback>
+        <AvatarFallback name={name}>{initialsOf(name)}</AvatarFallback>
       </Avatar>
       {/* Cut with … only when there is no room, and then whole in a light tooltip. */}
       <TruncatedText

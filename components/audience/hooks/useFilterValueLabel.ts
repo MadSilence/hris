@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { isListOperator, type AudienceField } from "@/components/audience/fieldCatalog";
+import { isListOperator, personOf, type AudienceField } from "@/components/audience/fieldCatalog";
 import { useAudienceFieldOptions } from "@/components/audience/hooks/useAudienceFieldOptions";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { useDateFormatter } from "@/lib/date";
@@ -20,7 +20,7 @@ export const useFilterValueLabel = (field: AudienceField | null, dto: FieldDTO |
   const formatDate = useDateFormatter();
   const source = field?.valueSource ?? "freeText";
   const { known, isLoading } = useAudienceFieldOptions(source === "boolean" ? "freeText" : source, dto?.options ?? null, dto?.type ?? null);
-  const person = useUser(source === "people" ? (filter.value ?? "") : "");
+  const person = useUser(source === "people" ? personOf(filter) : "");
 
   const label = (v: string): string => {
     if (!v) return "";

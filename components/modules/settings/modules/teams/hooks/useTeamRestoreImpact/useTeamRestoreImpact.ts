@@ -3,8 +3,8 @@ import { teamQueryKeys } from "@/components/modules/settings/modules/teams/utils
 import { teamsService } from "@/components/modules/settings/modules/teams/services/teamsService/teamsService";
 
 /**
- * The archived sub-units that could come back with the team. Asked only once Unarchive is pressed and
- * always fresh: not cached, and not refetched on window focus behind an open dialog.
+ * What unarchiving the team brings with it. Asked only once Unarchive is pressed and always fresh, so nothing is kept in
+ * the cache: the reader decides on what is true now.
  */
 export const useTeamRestoreImpact = (id: string | null) =>
   useQuery({
@@ -14,5 +14,4 @@ export const useTeamRestoreImpact = (id: string | null) =>
     staleTime: 0,
     gcTime: 0,
     retry: 1,
-    refetchOnWindowFocus: false,
   });

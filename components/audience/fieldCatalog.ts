@@ -1,4 +1,4 @@
-import { isReferenceField, type FieldDTO, type FilterDTO, type ReferenceValueSource } from "@/models/user/fields";
+import { isReadCompanyWide, isReferenceField, type FieldDTO, type FilterDTO, type ReferenceValueSource } from "@/models/user/fields";
 import type { ResourceCode } from "@/models/access";
 import { AttributeType } from "@/models/attribute/AttributeType";
 import { isManagedCatalogType } from "@/models/attribute/managedCatalogs";
@@ -22,7 +22,7 @@ export type AudienceFieldGroup = "Org" | "System" | "Custom";
 
 export type AudienceFieldOptions = {
   /**
-   * Offer "including sub-units" on departments and teams — on unless the consumer cannot read it. A report filters a
+   * Offer "including sub-units" on departments, and "is under" on a manager — on unless the consumer cannot read it. A report filters a
    * past date against the units as they stood, so it has no tree to walk.
    */
   subUnits?: boolean;
@@ -97,8 +97,8 @@ function valueOperatorsForField(field: FieldDTO, options: AudienceFieldOptions):
   // References: FK columns — eq, neq, in, not_in; membership tables — all six including has_any.
   // Offered by cardinality: `has_any` on a single-valued field would only be a second name for `in`.
   if (isReferenceField(field)) {
-    // No multi people-picker yet, so manager stays on the single-value operators.
-    if (field.valueSource === "people") return ["eq", "neq"];
+    // No multi people-picker, so a manager's operators take one person, "in_subtree" in its list of one.
+    if (field.valueSource === "people") return options.subUnits !== false ? ["eq", "neq", "in_subtree"] : ["eq", "neq"];
 
     const ops: AudienceOperator[] =
       field.cardinality === "MANY"
@@ -145,6 +145,16 @@ function valueOperatorsForField(field: FieldDTO, options: AudienceFieldOptions):
 // Operator labels live in `access` → `audience.operators.<op>`; `in` (single value is one of) and `has_any`
 // (multi-valued, has at least one of) are worded differently on purpose. Takes the caller's translator so a
 // sentence built outside a component can use it.
+/** The words of an operator on this field: "including sub-units" is said of people as "is or is under". */
+export const operatorWordKey = (op: AudienceOperator, field: string) =>
+  op === "in_subtree" && field === "sys:manager" ? ("under_person" as const) : op;
+
+/** The one person a condition on people names, wherever its operator keeps them. */
+export const personOf = (operand: { value?: string | null; values?: string[] | null }): string =>
+  operand.value || operand.values?.[0] || "";
+
+export const personOperand = (op: AudienceOperator, id: string) => (isListOperator(op) ? { values: id ? [id] : [] } : { value: id });
+
 export const operatorLabel = (t: AccessTranslator, op: AudienceOperator): string => t(`audience.operators.${op}`);
 
 // Custom CHECKBOX/PERSON attributes have no meaningful segment predicate yet, so they are
@@ -229,13 +239,7 @@ export function buildAudienceFields(
   options: AudienceFieldOptions = {},
 ): AudienceField[] {
   return (fields ?? [])
-    // Filtering scans the whole company, so the caller needs COMPANY-scope visibility. Identity
-    // fields are non-configurable and always available.
-    .filter(
-      (field) =>
-        (field.isSystem && field.configurable === false) ||
-        (field.viewScopes ?? []).includes("COMPANY"),
-    )
+    .filter(isReadCompanyWide)
     .filter(isFilterableField)
     .filter((field) => {
       if (!canViewResource || !isReferenceField(field)) return true;

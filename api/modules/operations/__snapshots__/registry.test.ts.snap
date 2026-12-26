@@ -274,7 +274,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "check_time_off",
   },
   {
-    "description": "Looks up departments, teams, offices, legal entities or jobs by name, with their ids.",
+    "description": "Looks up departments, teams, offices, legal entities, jobs, job families or job levels (lowest first) by name, with their ids. The number of people in a department or team counts only those the asker may see: say so when you give it.",
     "doors": [
       "panel",
       "mcp",
@@ -289,6 +289,8 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
             "office",
             "legal_entity",
             "job",
+            "job_family",
+            "job_level",
           ],
           "type": "string",
         },
@@ -1492,7 +1494,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "propose_profile_update",
   },
   {
-    "description": "Proposes putting hand-picked people into a team, department, office, legal entity, job, holiday calendar or time-off policy, and shows it as a card with who is assigned and who is skipped and why. Nothing changes until the person presses Apply. targetId from list_org_units (holiday calendars from list_public_holidays, policies from list_time_off_policies); personIds from search_people. Roles are propose_role_change; how the whole company gets holiday calendars is propose_holiday_calendars.",
+    "description": "Proposes putting hand-picked people into a team, department, office, legal entity, job or time-off policy, and shows it as a card with who is assigned and who is skipped and why. Nothing changes until the person presses Apply. targetId from list_org_units (policies from list_time_off_policies); personIds from search_people. Roles are propose_role_change; holiday calendars, for some people or the whole company, are propose_holiday_calendars.",
     "doors": [
       "panel",
       "mcp",
@@ -1520,7 +1522,6 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
             "office",
             "legal_entity",
             "job",
-            "holiday_calendar",
             "time_off_policy",
           ],
           "type": "string",
@@ -1746,6 +1747,90 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     },
     "kind": "propose",
     "name": "propose_role_change",
+  },
+  {
+    "description": "Proposes jobs for the job catalog — new job families, one job or several with the levels each is open at, and the people who get them — and shows it all as one card. Nothing changes until the person presses Apply. Families, jobs and levels are given by name: one that exists is used, one that does not is added, so look first (list_org_units with job, job_family, job_level) and write an existing name exactly. A job that exists only gains the levels it lacks. Levels are the company's one ladder: only names from list_org_units job_level, unless the company has none yet — then the ones given become the ladder, so list them lowest first. personIds from search_people. It renames, archives and deletes nothing.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "effectiveFrom": {
+          "description": "When people get their jobs; today when not given.",
+          "format": "date",
+          "type": "string",
+        },
+        "families": {
+          "description": "Job families to add with no job in them yet.",
+          "items": {
+            "maxLength": 255,
+            "type": "string",
+          },
+          "maxItems": 25,
+          "type": "array",
+        },
+        "jobs": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "family": {
+                "description": "The job family it belongs to.",
+                "maxLength": 255,
+                "type": "string",
+              },
+              "levels": {
+                "description": "Levels to open the job at, lowest first.",
+                "items": {
+                  "maxLength": 255,
+                  "type": "string",
+                },
+                "maxItems": 25,
+                "type": "array",
+              },
+              "name": {
+                "description": "The job without its level: Engineer, not Senior Engineer.",
+                "maxLength": 255,
+                "type": "string",
+              },
+              "people": {
+                "description": "Who gets this job; the level is needed when the job has levels.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "level": {
+                      "maxLength": 255,
+                      "type": "string",
+                    },
+                    "personId": {
+                      "format": "uuid",
+                      "type": "string",
+                    },
+                  },
+                  "required": [
+                    "personId",
+                  ],
+                  "type": "object",
+                },
+                "maxItems": 25,
+                "type": "array",
+              },
+            },
+            "required": [
+              "name",
+              "family",
+            ],
+            "type": "object",
+          },
+          "maxItems": 25,
+          "type": "array",
+        },
+      },
+      "type": "object",
+    },
+    "kind": "propose",
+    "name": "propose_jobs",
   },
   {
     "description": "Proposes giving what depends on one person to another — time off requests waiting for them, open tasks, approval steps in time off policies, onboardings and offboardings they run — and shows it as a card. Nothing changes until the person presses Apply; the first person goes on working. Read get_person_duties first. Leave what out for all of it. personIds from search_people.",

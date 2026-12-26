@@ -123,10 +123,10 @@ describe("operatorsForField", () => {
     ).not.toContain("in_subtree");
   });
 
-  it("keeps manager on single-value operators — there is no multi people-picker", () => {
-    expect(
-      operatorsForField(reference({ id: "sys:manager", valueSource: "people" })),
-    ).toEqual(["eq", "neq", "is_empty", "is_not_empty"]);
+  it("offers a manager alone or with everybody under them, one person at a time", () => {
+    const manager = reference({ id: "sys:manager", valueSource: "people" });
+    expect(operatorsForField(manager)).toEqual(["eq", "neq", "in_subtree", "is_empty", "is_not_empty"]);
+    expect(operatorsForField(manager, { subUnits: false })).not.toContain("in_subtree");
   });
 
   // Pin parity with the engine rather than the individual lists.

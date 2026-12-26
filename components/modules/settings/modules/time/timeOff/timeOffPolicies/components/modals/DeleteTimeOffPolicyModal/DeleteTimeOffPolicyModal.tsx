@@ -33,7 +33,6 @@ export const DeleteTimeOffPolicyModal: FC<{
     >
       <AssignmentRulesNotice
         count={impact.data?.assignmentRuleCount}
-        automations={impact.data?.automations}
         isLoading={impact.isLoading}
         isError={impact.isError}
         className="text-body text-secondary"

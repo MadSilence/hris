@@ -100,3 +100,28 @@ describe("propose_profile_update", () => {
     });
   });
 });
+
+describe("a value the field cannot hold", () => {
+  it.each([
+    [AttributeType.NUMBER, "many", "a number"],
+    [AttributeType.CHECKBOX, "yes", "true or false"],
+    [AttributeType.DATE, "next week", "a date as YYYY-MM-DD"],
+  ])("%s is refused before anything is written", async (type, value, wanted) => {
+    getFields.mockResolvedValue([field("attr:x", "Extra", type)]);
+    getUser.mockResolvedValue(ann({ custom: {}, fieldAccess: { "attr:x": "EDIT" } }));
+    const preview = await shownPreview({ personId: "ann", changes: [{ field: "attr:x", value }] });
+    expect(JSON.stringify(preview)).toContain(`Extra takes ${wanted}`);
+    expect(patchUser).not.toHaveBeenCalled();
+  });
+});
+
+it("clears a date or a manager by naming it, never by sending an empty text", async () => {
+  await profileUpdateKind.apply({
+    personId: "ann",
+    changes: ["sys:probation_end", "sys:contract_end", "sys:date_of_birth", "sys:manager"].map((id) => ({ field: id, value: "" })),
+  });
+  expect(patchUser).toHaveBeenCalledTimes(1);
+  const [, payload] = patchUser.mock.calls[0];
+  expect([...payload.clear].sort()).toEqual(["contractEnd", "dateOfBirth", "managerId", "probationEnd"]);
+  expect(payload).not.toHaveProperty("probationEnd");
+});

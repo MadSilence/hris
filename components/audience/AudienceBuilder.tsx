@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
+import { DecimalInput } from "@/components/ui/DecimalInput";
 import { Input } from "@/components/desact/input";
 import { Checkbox } from "@/components/desact/checkbox";
 import { optionChip } from "@/components/audience/optionChip";
@@ -22,6 +23,9 @@ import {
   isListOperator,
   isNegativeOperator,
   isValuelessOperator,
+  operatorWordKey,
+  personOf,
+  personOperand,
 } from "@/components/audience/fieldCatalog";
 import { withHeld } from "@/components/hooks/useReferenceOptions";
 import { useAudienceFieldOptions, type AudienceOption } from "@/components/audience/hooks/useAudienceFieldOptions";
@@ -89,6 +93,10 @@ const rowComplete = (r: Row): boolean => {
   if (isRangeOp(r.op)) return r.value.trim().length > 0 && r.valueTo.trim().length > 0;
   return r.value.trim().length > 0;
 };
+
+/** What is typed in a number field and is no number yet ("1,", "abc") is a condition not finished. */
+const numbersRead = (r: Row): boolean =>
+  !r.op || isValuelessOperator(r.op) || [r.value, ...(isRangeOp(r.op) ? [r.valueTo] : [])].every((v) => /^-?\d+(\.\d+)?$/.test(v.trim()));
 
 const toFilter = (r: Row): FilterDTO => {
   const op = r.op as AudienceOperator;
@@ -158,9 +166,12 @@ export const AudienceBuilder: React.FC<Props> = ({
   // before the field is picked.
   const [fieldOpenFor, setFieldOpenFor] = useState<number | null>(null);
 
+  const finished = (r: Row) =>
+    rowComplete(r) && (catalog.find((f) => f.key === r.key)?.valueSource !== "number" || numbersRead(r));
+
   const commit = (next: Row[]) => {
     setRows(next);
-    onChange(next.filter(rowComplete).map(toFilter));
+    onChange(next.filter(finished).map(toFilter));
   };
 
   const patch = (id: number, changes: Partial<Row>) =>
@@ -196,7 +207,7 @@ export const AudienceBuilder: React.FC<Props> = ({
   const setIncludeEmpty = (next: boolean) =>
     commit(rows.map((r) => (r.op && isNegativeOperator(r.op) ? { ...r, includeEmpty: next } : r)));
 
-  const allComplete = rows.every(rowComplete);
+  const allComplete = rows.every(finished);
   React.useEffect(() => onUnfinishedChange?.(!allComplete), [allComplete, onUnfinishedChange]);
   const popover = actions !== undefined;
 
@@ -222,6 +233,8 @@ export const AudienceBuilder: React.FC<Props> = ({
       {rows.map((r, i) => {
         const field = catalog.find((f) => f.key === r.key) ?? null;
         const openField = () => setFieldOpenFor(r.id);
+        // Somebody else's condition on a field this reader has no right to: kept as it is, or taken away.
+        const unseen = r.key !== "" && !field && !isLoadingFields && fields !== undefined;
         return (
           <React.Fragment key={r.id}>
             {i > 0 && <ConditionJoiner />}
@@ -229,7 +242,11 @@ export const AudienceBuilder: React.FC<Props> = ({
               layout={layout}
               removeLabel={t("audience.builder.removeFilter")}
               onRemove={() => removeRow(r.id)}
-              first={
+              first={unseen ? (
+                <span className="block truncate px-2 text-label text-secondary">
+                  {t(r.key.startsWith("attr:") ? "audience.builder.goneField" : "audience.builder.unseenField")}
+                </span>
+              ) : (
                 <FieldPicker
                   fields={catalog}
                   value={r.key}
@@ -241,17 +258,21 @@ export const AudienceBuilder: React.FC<Props> = ({
                   open={fieldOpenFor === r.id ? true : undefined}
                   onOpenChange={(open) => setFieldOpenFor(open ? r.id : null)}
                 />
-              }
+              )}
               second={
-                field && r.op ? (
+                unseen ? (
+                  <span className="min-w-0 flex-1 px-2 text-hint text-tertiary">{t("audience.builder.unseenKept")}</span>
+                ) : field && r.op ? (
                   <>
                     <div className="w-24 shrink-0">
                       <CompactSelect
                         ariaLabel={t("audience.builder.operator")}
-                        options={field.operators.map((o) => ({ value: o, label: t(`audience.operators.${o}`) }))}
+                        options={field.operators.map((o) => ({ value: o, label: t(`audience.operators.${operatorWordKey(o, field.key)}`) }))}
                         value={r.op}
                         triggerLabel={
-                          r.op === "in_subtree" ? t("audience.builder.subUnitsShort") : t(`audience.operatorWords.${r.op}`)
+                          r.op === "in_subtree" && field.valueSource !== "people"
+                            ? t("audience.builder.subUnitsShort")
+                            : t(`audience.operatorWords.${operatorWordKey(r.op, field.key)}`)
                         }
                         onChange={(v) => onPickOp(r.id, v as AudienceOperator)}
                       />
@@ -351,10 +372,12 @@ const ValueCell: React.FC<{
 
   // People are searched, not enumerated — a company-wide dropdown of employees is unusable.
   if (source === "people") {
-    return row.value ? (
-      <PickedPersonField id={row.value} onValue={(v) => onPatch({ value: v })} />
+    const picked = personOf(row);
+    const pick = (id: string) => onPatch(personOperand(op, id));
+    return picked ? (
+      <PickedPersonField id={picked} onValue={pick} />
     ) : (
-      <UserPickerField value={null} onChange={(u) => onPatch({ value: u?.id ?? "" })} placeholder={t("audience.builder.selectPerson")} />
+      <UserPickerField value={null} onChange={(u) => pick(u?.id ?? "")} placeholder={t("audience.builder.selectPerson")} />
     );
   }
 
@@ -415,10 +438,20 @@ const ValueCell: React.FC<{
     );
   }
 
+  if (source === "number") {
+    return (
+      <DecimalInput
+        className="h-7 w-full bg-card text-label"
+        value={row.value}
+        aria-label={t("audience.builder.value")}
+        onValueChange={(v) => onPatch({ value: v })}
+      />
+    );
+  }
+
   return (
     <Input
       className="h-7 w-full bg-card text-label"
-      inputMode={source === "number" ? "decimal" : undefined}
       value={row.value}
       aria-label={t("audience.builder.value")}
       onChange={(e) => onPatch({ value: e.target.value })}
@@ -456,14 +489,13 @@ const SummaryValue: React.FC<{
   }
 
   if (isRangeOp(op)) {
-    const numeric = field.valueSource === "number";
+    // Only dates and numbers have a range, and dates are drawn above.
     const end = (part: "value" | "valueTo", label: string) => (
-      <Input
+      <DecimalInput
         className="h-7 min-w-0 flex-1 bg-card text-label"
-        inputMode={numeric ? "decimal" : undefined}
         value={row[part]}
         aria-label={label}
-        onChange={(e) => onPatch({ [part]: e.target.value })}
+        onValueChange={(v) => onPatch({ [part]: v })}
       />
     );
     return (

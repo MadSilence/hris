@@ -2,22 +2,17 @@ import { hrisApiUsersService, UsersSearchArgs } from "../../services/hrisUsersSe
 import { formatOf, streamBinary } from "@/api/utils/exportResponse";
 import type { PeopleExportRequest } from "@/models/user/peopleExport";
 import type { UsersSearchRequest } from "@/models/user/fields";
+import type { PeopleGroupingParam } from "@/api/modules/users/dto";
+
+const groupingOf = (req: Request): PeopleGroupingParam | null => {
+  const by = new URL(req.url).searchParams.get("by");
+  return by === "DEPARTMENT" || by === "TEAM" || by === "OFFICE" ? by : null;
+};
+const BAD_GROUPING = () =>
+  Response.json({ code: "BAD_REQUEST", message: "by must be DEPARTMENT, TEAM or OFFICE" }, { status: 400 });
 
 // Mutations go through server actions; reads go through these methods only where a route handler exists.
 export class UsersRoutes {
-  public async getUsers(req: Request) {
-    const { searchParams } = new URL(req.url);
-
-    const limit = Number(searchParams.get("limit") ?? "100");
-    const cursor = searchParams.get("cursor");
-    const q = searchParams.get("q") ?? undefined;
-    const sortField = searchParams.get("sortField") ?? undefined;
-    const sortDir = (searchParams.get("sortDir") ?? undefined) as "asc" | "desc" | undefined;
-
-    const users = await hrisApiUsersService.getUsers({ limit, cursor, q, sortField, sortDir });
-    return Response.json(users);
-  }
-
   public async searchUsers(req: Request) {
     const body = (await req.json().catch(() => ({}))) as UsersSearchArgs;
     const result = await hrisApiUsersService.searchUsers(body);
@@ -50,6 +45,14 @@ export class UsersRoutes {
     return Response.json(await hrisApiUsersService.searchCount(body));
   }
 
+  /** `?by=DEPARTMENT|TEAM|OFFICE` — every group's count for one search. */
+  async searchGroupCounts(req: Request) {
+    const by = groupingOf(req);
+    if (!by) return BAD_GROUPING();
+    const body = (await req.json().catch(() => ({}))) as UsersSearchRequest;
+    return Response.json(await hrisApiUsersService.searchGroupCounts(by, body));
+  }
+
   async getFields() {
     const fields = await hrisApiUsersService.getFields();
     return Response.json(fields);
@@ -57,10 +60,8 @@ export class UsersRoutes {
 
   /** `?by=DEPARTMENT|TEAM|OFFICE` — anything else is the caller's mistake, answered before Java is asked. */
   async getGroupOptions(req: Request) {
-    const by = new URL(req.url).searchParams.get("by");
-    if (by !== "DEPARTMENT" && by !== "TEAM" && by !== "OFFICE") {
-      return Response.json({ code: "BAD_REQUEST", message: "by must be DEPARTMENT, TEAM or OFFICE" }, { status: 400 });
-    }
+    const by = groupingOf(req);
+    if (!by) return BAD_GROUPING();
     return Response.json(await hrisApiUsersService.getGroupOptions(by));
   }
 

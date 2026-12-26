@@ -203,7 +203,7 @@ export function CanvasMinimap({
   );
 }
 
-/** A bar at the canvas's top centre: an icon, a bold title and a line, one action. */
+/** A bar over the canvas: an icon, a bold title and a line, one action. */
 export function CanvasBar({
   icon,
   title,
@@ -221,15 +221,15 @@ export function CanvasBar({
     <div
       role="status"
       className={cn(
-        "flex h-12 items-center gap-3 rounded-canvas-bar border border-divider bg-card pr-2 pl-4 shadow-popover",
+        "flex min-h-12 min-w-0 items-center gap-3 rounded-canvas-bar border border-divider bg-card py-1.5 pr-2 pl-4 shadow-popover",
         className,
       )}
     >
-      <span className="flex text-accent">{icon}</span>
-      <span className="text-body text-secondary">
+      <span className="flex flex-none text-accent">{icon}</span>
+      <span className="min-w-0 text-body text-secondary">
         <b className="font-semibold text-primary">{title}</b> {line}
       </span>
-      {action}
+      <span className="flex flex-none">{action}</span>
     </div>
   );
 }

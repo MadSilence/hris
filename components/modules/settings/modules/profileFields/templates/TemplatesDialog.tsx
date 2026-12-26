@@ -46,7 +46,7 @@ export const TemplatesDialog: React.FC<TemplatesDialogProps> = ({ sections, onCl
   const [section, setSection] = React.useState<TemplateSection | null>(null);
   const [picked, setPicked] = React.useState<ReadonlyMap<SingleTemplate, string>>(new Map());
 
-  const open = sections.filter((one) => !isFixedSection(one));
+  const open = sections.filter((one) => !isFixedSection(one) && !one.hidden);
   const homeOf = (field: SingleTemplate) => (open.find((one) => one.systemKey === field.home) ?? open[0])?.key ?? "";
   const word = find.trim().toLowerCase();
   const has = (...texts: string[]) => texts.some((text) => text.toLowerCase().includes(word));

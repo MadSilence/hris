@@ -11,7 +11,7 @@ jest.mock("@/models/access", () => ({
   canAccess: ({ action }: { action: string }) => granted.includes(action),
 }));
 jest.mock("./hooks/useDepartmentTree/useDepartmentTree", () => ({ useDepartmentTree: () => ({ data: mockTree, isError: false }) }));
-jest.mock("./hooks/useMoveDepartment/useMoveDepartment", () => ({ useMoveDepartment: () => ({ mutate: mockMove }) }));
+jest.mock("./hooks/useMoveDepartment/useMoveDepartment", () => ({ useMoveDepartment: () => ({ mutateAsync: (input: unknown) => { mockMove(input); return Promise.resolve(); } }) }));
 jest.mock("@/components/modules/settings/shared/UnitDialogs", () => ({
   RestoreUnit: ({ unit }: { unit: { name: string } }) => <div>restoring {unit.name}</div>,
 }));
@@ -21,7 +21,7 @@ jest.mock("./AddDepartmentDialog", () => ({
 
 const node = (id: string, name: string, children: DepartmentTreeNode[] = [], status = "ACTIVE") =>
   ({ id, name, status, parentId: null, children, lead: null, memberCount: 1, totalPeople: 4, version: 0 }) as unknown as DepartmentTreeNode;
-const names = () => screen.getAllByRole("row").slice(1).map((row) => within(row).getAllByRole("cell")[0].textContent);
+const names = () => screen.getAllByRole("row").slice(1).map((row) => within(row).getAllByRole("gridcell")[0].textContent);
 
 describe("Settings › Departments", () => {
   beforeEach(() => {
@@ -33,8 +33,13 @@ describe("Settings › Departments", () => {
     render(<DepartmentsContainer />);
     expect(names()).toEqual(["Technology1 inside", "Engineering1 inside"]);
     expect(screen.getByRole("link", { name: "Engineering" })).toHaveAttribute("href", "/settings/general/departments/e");
-    fireEvent.click(screen.getByRole("button", { name: "Unfold Engineering" }));
+    expect(screen.getByRole("treegrid")).toBeInTheDocument();
+    expect(screen.getByText(/^Press Space to pick the row up/)).toBeInTheDocument();
+    const unfold = screen.getByRole("button", { name: "Unfold Engineering" });
+    expect(unfold).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(unfold);
     expect(names()).toContain("Backend");
+    expect(screen.getByRole("button", { name: "Fold Engineering" })).toHaveAttribute("aria-expanded", "true");
   });
 
   it("keeps archived departments in their own window, which says their people left", () => {
@@ -75,7 +80,7 @@ describe("Settings › Departments", () => {
     await act(async () => void document.dispatchEvent(at("pointerup", 75)));
     rect.mockRestore();
 
-    expect(mockMove).toHaveBeenCalledWith({ id: "c", parentId: "t" }, expect.anything());
+    expect(mockMove).toHaveBeenCalledWith({ id: "c", parentId: "t" });
   });
 
   it("offers a reader nothing to change", () => {

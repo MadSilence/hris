@@ -10,7 +10,7 @@ import { Label } from "@/components/desact/label";
 import { FieldError } from "@/components/desact/field-error";
 import { InlineAlert } from "@/components/desact/alert";
 import { Mail01Icon } from "@hugeicons/core-free-icons";
-import { AuthAlert, AuthBack, AuthHeading, AuthOr, AuthSplit, CodeInput, ProviderButton, type AuthBrand } from "@/components/modules/auth/layout";
+import { AuthAlert, AuthBack, AuthHeading, AuthOr, AuthSplit, CodeInput, ProviderButton, ProviderMark, type AuthBrand } from "@/components/modules/auth/layout";
 import { CodeErrorMessage, ResendLine, codeErrorOf, type CodeError } from "@/components/modules/auth/components/ResendLine";
 import { useAuthService } from "@/components/modules/auth/hooks/useAuthService";
 import { PasswordField } from "@/components/modules/auth/components/PasswordField";
@@ -332,6 +332,8 @@ export default function LoginContainer({
         aria-busy={ssoBusy || undefined}
         className={buttonVariants({ size: "lg", variant: accent ? "primary" : "secondary", className: "w-full" })}
       >
+        {/* Microsoft's mark is allowed on a light button only, so the accent one goes without. */}
+        {sso?.provider === "ENTRA" && !accent && <ProviderMark provider="MICROSOFT" />}
         {ssoBusy && accent ? t("busy.takingYouTo", { provider: ssoLabel.name }) : ssoLabel.button}
       </a>
     );

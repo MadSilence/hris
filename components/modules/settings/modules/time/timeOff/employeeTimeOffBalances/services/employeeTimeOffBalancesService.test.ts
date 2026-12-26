@@ -12,16 +12,6 @@ describe("EmployeeTimeOffBalancesService", () => {
     jest.clearAllMocks();
   });
 
-  it("gets balance by id", async () => {
-    const response = { id: "balance-id" };
-    mockGet.mockResolvedValue(response);
-
-    const result = await employeeTimeOffBalancesService.getById("balance-id");
-
-    expect(mockGet).toHaveBeenCalledWith("/time-off/balances/balance-id");
-    expect(result).toEqual(response);
-  });
-
   it("lists balances by user id", async () => {
     const response = [{ id: "balance-id" }];
     mockGet.mockResolvedValue(response);
@@ -45,6 +35,6 @@ describe("EmployeeTimeOffBalancesService", () => {
   it("propagates errors from the api client", async () => {
     mockGet.mockRejectedValue(new Error("boom"));
 
-    await expect(employeeTimeOffBalancesService.getById("balance-id")).rejects.toThrow("boom");
+    await expect(employeeTimeOffBalancesService.listByUserId("balance-id")).rejects.toThrow("boom");
   });
 });

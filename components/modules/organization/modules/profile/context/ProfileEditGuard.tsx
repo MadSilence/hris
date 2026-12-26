@@ -2,63 +2,42 @@
 
 import * as React from "react";
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 
 type ProfileEditGuardValue = {
-  /** True while some section of the profile holds an unsaved draft. */
+  /** True while the open tab holds an unsaved draft. */
   isDirty: boolean;
   /** `save` lets the question offer Save; it answers whether the draft was saved. */
   setDirty: (dirty: boolean, save?: () => Promise<boolean>) => void;
-  /**
-   * For a link inside the profile (a tab, the header's next leave): while a draft is unsaved it stops the click and asks
-   * before leaving; otherwise the link is followed as usual.
-   */
-  guardLink: (event: React.MouseEvent, href: string) => void;
+  /** For a way out that is no link (a menu item): asks first while a draft is unsaved, else goes there. */
+  leaveTo: (href: string) => void;
 };
 
-const ProfileEditGuardContext = createContext<ProfileEditGuardValue>({
-  isDirty: false,
-  setDirty: () => {},
-  guardLink: () => {},
-});
+const ProfileEditGuardContext = createContext<ProfileEditGuardValue | null>(null);
 
 /**
- * Lets the links of the profile know that a tab below them has unsaved changes. The App Router has no
- * navigation-blocking hook, so the only way to catch an in-app navigation is for the link to ask before it is followed
- * — which means the dirty flag, and the question, live above the header, the tabs and the tab content.
+ * Asks before an unsaved draft of the profile is left. While there is one, every link on the page is held — a tab, a
+ * person's name, Back, the sidebar — so a link needs nothing of its own. One tab is open at a time, so there is one
+ * draft; the question lives above the header, the tabs and the tab content.
  */
 export function ProfileEditGuardProvider({ children }: { children: React.ReactNode }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const [dirtySections, setDirtySections] = useState(0);
-  const [pendingHref, setPendingHref] = useState<string | null>(null);
+  const [isDirty, setIsDirty] = useState(false);
   const saveRef = useRef<(() => Promise<boolean>) | undefined>(undefined);
+  const { pendingHref, leaveTo, stay, leave } = useUnsavedChangesGuard(isDirty);
+  const leaveToRef = useRef(leaveTo);
+  leaveToRef.current = leaveTo;
 
-  // Counted rather than a boolean: sections mount and unmount independently, and a leaving section
-  // resetting the flag must not clear another section's pending draft.
   const setDirty = useCallback((dirty: boolean, save?: () => Promise<boolean>) => {
     saveRef.current = dirty ? save : undefined;
-    setDirtySections((count) => {
-      const next = dirty ? 1 : 0;
-      return next === count ? count : next;
-    });
+    setIsDirty(dirty);
   }, []);
 
-  const isDirty = dirtySections > 0;
-
-  const guardLink = useCallback(
-    (event: React.MouseEvent, href: string) => {
-      // Leaving unmounts the editor, so an unsaved draft would vanish silently.
-      if (isDirty && href !== pathname) {
-        event.preventDefault();
-        setPendingHref(href);
-      }
-    },
-    [isDirty, pathname],
+  const value = useMemo(
+    () => ({ isDirty, setDirty, leaveTo: (href: string) => leaveToRef.current(href) }),
+    [isDirty, setDirty],
   );
-
-  const value = useMemo(() => ({ isDirty, setDirty, guardLink }), [isDirty, setDirty, guardLink]);
 
   return (
     <ProfileEditGuardContext.Provider value={value}>
@@ -66,15 +45,18 @@ export function ProfileEditGuardProvider({ children }: { children: React.ReactNo
       <ConfirmCancelModal
         isOpen={!!pendingHref}
         onSaveAction={() => saveRef.current?.() ?? Promise.resolve(false)}
-        onCancelAction={() => setPendingHref(null)}
-        onConfirmAction={() => {
-          const href = pendingHref;
-          setPendingHref(null);
-          if (href) router.push(href);
-        }}
+        onCancelAction={stay}
+        onConfirmAction={leave}
       />
     </ProfileEditGuardContext.Provider>
   );
 }
 
-export const useProfileEditGuard = () => useContext(ProfileEditGuardContext);
+/** Outside a profile nothing is guarded: a draft is nobody's to ask about, and `leaveTo` just goes. */
+export const useProfileEditGuard = (): ProfileEditGuardValue => {
+  const router = useRouter();
+  const guard = useContext(ProfileEditGuardContext);
+  return guard ?? { isDirty: false, setDirty: noop, leaveTo: (href) => router.push(href) };
+};
+
+const noop = () => {};

@@ -7,7 +7,6 @@ import { RolePeople } from "./RolePeople";
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ user: { id: "me" } }) }));
 jest.mock("./useRoleRights", () => ({ useRoleRights: () => ({ mayTake: () => false }) }));
 jest.mock("../hooks/Role/useRemoveUserFromRoleAction/useRemoveUserFromRoleAction", () => ({ useRemoveUserFromRoleAction: () => ({ mutateAsync: jest.fn() }) }));
-jest.mock("../dialogs/ExportAssignedUsersModal", () => ({ ExportAssignedUsersModal: () => null }));
 jest.mock("@/components/audience/assignment/history/AssignmentHistory", () => ({ AssignmentHistoryList: () => null, HistoryToggle: () => null }));
 jest.mock("@/components/modules/settings/shared/UserChip/UserChip", () => ({ __esModule: true, default: ({ name }: { name: string }) => <span>{name}</span> }));
 const mockCancel = jest.fn();

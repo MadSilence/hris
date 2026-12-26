@@ -26,17 +26,19 @@ import { displayName } from "@/models/user/personName";
 export const CompanyRequestsDialog: FC<{
   /** Hidden while a request is open in its place. */
   open: boolean;
+  /** Opens on what waits on this policy; the filters stay the reader's to change. */
+  waitingOn?: string | null;
   onOpenRequest: (requestId: string) => void;
   onClose: () => void;
-}> = ({ open, onOpenRequest, onClose }) => {
+}> = ({ open, waitingOn, onOpenRequest, onClose }) => {
   const t = useTranslations("leave");
   const tCalendar = useTranslations("calendar");
   const tCommon = useTranslations("common");
   const spanText = useLeaveSpanText();
   const statusOf = useLeaveStatus();
   const [name, setName] = useState("");
-  const [policyId, setPolicyId] = useState(ANY);
-  const [status, setStatus] = useState(ANY);
+  const [policyId, setPolicyId] = useState(waitingOn ?? ANY);
+  const [status, setStatus] = useState<string>(waitingOn ? TimeOffRequestStatus.Pending : ANY);
   const q = useDebouncedValue(name.trim(), 300);
 
   const { data: policies } = useTimeOffPolicies();

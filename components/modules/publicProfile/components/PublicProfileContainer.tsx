@@ -17,6 +17,7 @@ import { useProfileEditGuard } from "@/components/modules/organization/modules/p
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
+import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
 import { showSuccess } from "@/lib/errors/errorToast";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import { PronounsField } from "@/components/ui/PronounsField";
@@ -162,7 +163,6 @@ export const PublicProfileContainer: React.FC<{ userId: string }> = ({ userId })
     setIsSaving(true);
     setSaveError(null);
     const fail = (result: ActionResult<unknown>) => {
-      setIsSaving(false);
       const field = result.fieldErrors ? Object.keys(result.fieldErrors)[0] : undefined;
       if (result.code === "PP00008" && field === "linkedin") {
         setServerLinkError({ linkedin: true });
@@ -180,34 +180,44 @@ export const PublicProfileContainer: React.FC<{ userId: string }> = ({ userId })
       return false;
     };
 
-    if (draft.recording.kind !== initial.recording.kind || draft.recording.kind === "new") {
-      const recording = draft.recording;
-      const result =
-        recording.kind === "new"
-          ? await uploadNameRecordingAction({
-              userId,
-              file: new File([recording.blob], "name", { type: recording.contentType }),
-              durationMs: recording.durationMs,
-            })
-          : recording.kind === "none"
-            ? await deleteNameRecordingAction({ userId })
-            : null;
-      if (result && result.status !== ActionStatus.SUCCESS) return fail(result);
-    }
+    const reread = () => queryClient.invalidateQueries({ queryKey: publicProfileQueryKeys.person(userId) });
+    try {
+      if (changes.includes("nameRecording")) {
+        const recording = draft.recording;
+        const result =
+          recording.kind === "new"
+            ? await uploadNameRecordingAction({
+                userId,
+                file: new File([recording.blob], "name", { type: recording.contentType }),
+                durationMs: recording.durationMs,
+              })
+            : await deleteNameRecordingAction({ userId });
+        if (result.status !== ActionStatus.SUCCESS) return fail(result);
+        // The recording is saved whatever becomes of the rest: a second Save must not send it again.
+        await reread();
+        const saved: Partial<PublicProfileDraft> = { recording: { kind: recording.kind === "new" ? "kept" : "none" } };
+        setDraft((d) => (d ? { ...d, ...saved } : d));
+        setInitial((i) => (i ? { ...i, ...saved } : i));
+      }
 
-    const update = updateOf(draft, initial);
-    if (Object.keys(update).length > 0) {
-      const result = await updatePublicProfileAction({ userId, update });
-      if (result.status !== ActionStatus.SUCCESS) return fail(result);
+      const update = updateOf(draft, initial);
+      if (Object.keys(update).length > 0) {
+        const result = await updatePublicProfileAction({ userId, update });
+        if (result.status !== ActionStatus.SUCCESS) return fail(result);
+        await reread();
+      }
+      // The header shows the pronouns and the place too.
+      void mutate(`/api/users/${userId}`);
+      leaveEditing();
+      showSuccess(tOrg("profile.record.saved"));
+      return true;
+    } catch {
+      // The call itself never came back: offline, or the app was updated under this page.
+      setSaveError(fallbackErrorMessage());
+      return false;
+    } finally {
+      setIsSaving(false);
     }
-
-    await queryClient.invalidateQueries({ queryKey: publicProfileQueryKeys.person(userId) });
-    // The header shows the pronouns and the place too.
-    void mutate(`/api/users/${userId}`);
-    setIsSaving(false);
-    leaveEditing();
-    showSuccess(tOrg("profile.record.saved"));
-    return true;
   };
   saveRef.current = save;
 
@@ -216,8 +226,8 @@ export const PublicProfileContainer: React.FC<{ userId: string }> = ({ userId })
     else leaveEditing();
   };
 
-  const hasError = query.isError;
-  if (hasError) {
+  // A failed re-read keeps the page, and the edit on it, as they were.
+  if (query.isError && !profile) {
     return (
       <ErrorState
         error={query.error}
@@ -403,7 +413,7 @@ export const PublicProfileContainer: React.FC<{ userId: string }> = ({ userId })
 
   return (
     <div className="relative flex flex-1 flex-col">
-      <div className="relative flex-1">
+      <div className="relative flex-1" inert={isSaving}>
         <div className="pt-2 pb-28">
           <ProfileStage card={card} right={draft ? editRight : viewRight} />
           <ProfileColumnsRow editing={!!draft}>

@@ -24,7 +24,6 @@ export type AttributeGroup = {
   createdAt: string;
   createdBy: string;
   updatedAt: string;
-  /** Sent back by the edit form; a stale one is refused with E00409. */
   version?: number;
   /** A name of `SECTION_ICONS`; null for the section's own. */
   icon?: string | null;

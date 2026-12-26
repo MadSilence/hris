@@ -13,7 +13,7 @@ import { FieldCard } from "./FieldCard";
 import { useFieldLook, type FieldLook } from "./fieldKinds";
 import { FieldRow } from "./FieldRow";
 import { SectionHeading } from "./SectionHeading";
-import { SubFieldRows } from "./SubFields";
+import { lookHas, SubFieldRows, useSubFieldLook } from "./SubFields";
 
 /** Shown with the payroll fields and set elsewhere: nothing here can change them. */
 const usePayrollLooks = (): FieldLook[] => {
@@ -53,28 +53,34 @@ export type SectionBlockProps = {
   onDeleteSection: () => void;
 };
 
-const contains = (texts: string[], find: string) => texts.some((text) => text.toLowerCase().includes(find.toLowerCase()));
+/** What is set elsewhere is found by its name alone. */
+const named = (look: FieldLook, find: string) => look.name.toLowerCase().includes(find.toLowerCase());
 
-/** Whether the search finds the field: by its name, its kind or one of its options. */
+/** A section found by its own name is shown whole. */
+const sectionNamed = (section: DraftSection, find: string) => section.name.toLowerCase().includes(find.toLowerCase());
+
+/** Whether the search finds the section, or a field in it: by its name, its kind or one of its options. */
 export const useFieldMatch = () => {
   const { look } = useFieldLook();
   const payroll = usePayrollLooks();
-  const matches = (field: DraftField, find: string) => {
-    const seen = look(field);
-    return contains([seen.name, seen.text, ...seen.pills.map((pill) => pill.label)], find);
-  };
+  const subLook = useSubFieldLook();
+  const matches = (field: DraftField, find: string) =>
+    lookHas(look(field), find) ||
+    (field.systemKey === "EMERGENCY_CONTACTS" && field.subFields.some((one) => lookHas(subLook(one), find)));
   return (section: DraftSection, find: string): boolean =>
     !find ||
+    sectionNamed(section, find) ||
     section.fields.some((field) => matches(field, find)) ||
-    (section.systemKey === "PAYROLL" && payroll.some((one) => contains([one.name], find)));
+    (section.systemKey === "PAYROLL" && payroll.some((one) => named(one, find)));
 };
 
 export const SectionBlock: React.FC<SectionBlockProps> = ({
-  section, find, canEdit, canDelete, editing, openField, fresh, problems, typing,
+  section, find: word, canEdit, canDelete, editing, openField, fresh, problems, typing,
   onTyping, onAdd, onEditSection, onNamed, onOpenField, onChangeSection, onChangeField, onDuplicate, onDeleteField, onDeleteSection,
 }) => {
   const t = useTranslations("settings.profileFields");
   const id = React.useId();
+  const find = sectionNamed(section, word) ? "" : word;
   const { look } = useFieldLook();
   const payroll = usePayrollLooks();
   const fixed = isFixedSection(section);
@@ -83,11 +89,9 @@ export const SectionBlock: React.FC<SectionBlockProps> = ({
 
   const contacts = section.systemKey === "EMERGENCY" ? section.fields.find((field) => field.systemKey === "EMERGENCY_CONTACTS") : undefined;
   const shown = section.fields.filter((field) => {
-    if (field === contacts) return false;
-    const seen = look(field);
-    return !find || contains([seen.name, seen.text, ...seen.pills.map((pill) => pill.label)], find);
+    return field !== contacts && (!find || lookHas(look(field), find));
   });
-  const staticRows = section.systemKey === "PAYROLL" ? payroll.filter((one) => !find || contains([one.name], find)) : [];
+  const staticRows = section.systemKey === "PAYROLL" ? payroll.filter((one) => !find || named(one, find)) : [];
   const isNewEmpty = editing && !section.id && section.fields.length === 0;
 
   const canOpen = (field: DraftField) => canEdit && !section.hidden && (!fixed || field.systemKey === "SKILLS");

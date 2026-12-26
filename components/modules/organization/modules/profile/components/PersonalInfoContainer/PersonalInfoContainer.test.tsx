@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 import { PersonalInfoContainer } from "./PersonalInfoContainer";
 import { AttributeType, type AttributeGroupKey, type ProfileSystemField } from "@/models/attribute";
@@ -11,7 +11,9 @@ import { updateUserAction } from "@/components/modules/organization/modules/prof
 import { useAttributeGroups } from "@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups";
 import { useUserFields } from "@/components/modules/organization/hooks/useUserFields/useUserFields";
 import { partialMock } from "@/test/types";
+import { terminateUserAction } from "@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions";
 import { showSuccess } from "@/lib/errors/errorToast";
+import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
 import { dateToISO } from "@/lib/date";
 import type { CalendarFieldProps } from "@/components/modules/publicHolidays/CalendarField";
 import type { PersonHolidayCalendar } from "@/models/publicHolidays/holidayCalendars";
@@ -21,7 +23,6 @@ import { cancelPlannedOvertimeAction, updatePersonOvertimeAction } from "@/compo
 jest.mock("@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups");
 jest.mock("@/components/modules/organization/hooks/useUserFields/useUserFields");
 jest.mock("@/components/modules/organization/modules/profile/actions/updateUserAction");
-jest.mock("swr", () => ({ useSWRConfig: () => ({ mutate: jest.fn() }) }));
 const mockSetDirty = jest.fn();
 jest.mock("@/components/modules/organization/modules/profile/context/ProfileEditGuard", () => ({
   useProfileEditGuard: () => ({ setDirty: mockSetDirty, isDirty: false }),
@@ -66,11 +67,19 @@ jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn() }));
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({
   useCurrentUser: () => ({ userId: "reader", impersonating: false }),
 }));
+const mockInvalidateEmployment = jest.fn();
+jest.mock("@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions", () => ({
+  ...jest.requireActual("@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions"),
+  terminateUserAction: jest.fn(),
+}));
 // No employment record behind the fields: the card shows only the rows the tab draws.
+jest.mock("@/components/hooks/useCompanyToday", () => ({ useCompanyToday: () => "2026-12-25" }));
 jest.mock("@/components/modules/organization/modules/profile/hooks/useUserEmployments", () => ({
   useCurrentEmployment: () => ({ data: undefined }),
   useUserEmployments: () => ({ data: [] }),
-  useInvalidateEmployment: () => jest.fn(),
+  useRehireCancelPreview: () => ({ data: undefined, isLoading: false }),
+  useLeaveBefore: () => ({ data: undefined }),
+  useInvalidateEmployment: () => mockInvalidateEmployment,
   usePositionHistory: () => ({ data: undefined }),
 }));
 
@@ -402,6 +411,31 @@ describe("PersonalInfoContainer — one Edit, one Save", () => {
     expect(screen.getByText("1 change")).toBeInTheDocument();
   });
 
+  it.each([
+    ["follows the version its own ending moved", 4, 5],
+    ["still says a colleague saved first when they had", 6, 4],
+  ])("saves the ending with the other fields, and %s", async (_what, atSave, sent) => {
+    mockGroups(twoGroups());
+    (terminateUserAction as jest.Mock).mockResolvedValue({ status: ActionStatus.SUCCESS });
+    mockInvalidateEmployment.mockResolvedValue({ version: atSave + 1 });
+    (useUserFields as jest.Mock).mockReturnValue({
+      data: [partialMock<FieldDTO>({ id: "sys:hire_date", key: "hire_date", label: "Hire date", group: "Employment", isSystem: true, type: AttributeType.DATE, level: "READ" })], isLoading: false,
+    });
+    const ending: User = {
+      ...bothEditable(), fieldAccess: { "attr:a1": "EDIT", "sys:hire_date": "VIEW" }, version: 4, capabilities: { "PEOPLE.PROFILE": ["MANAGE"] }, terminationDate: "2027-01-08", terminationReason: "VOLUNTARY",
+    };
+    const { rerender } = render(<PersonalInfoContainer user={ending}/>);
+    edit();
+    fireEvent.change(screen.getByDisplayValue("Berlin"), { target: { value: "Hamburg" } });
+    fireEvent.change(document.querySelector("textarea")!, { target: { value: "Moving abroad" } });
+    rerender(<PersonalInfoContainer user={{ ...ending, version: atSave }}/>);
+
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(updateUserAction).toHaveBeenCalledTimes(1));
+    expect(updateUserAction).toHaveBeenCalledWith({ userId: "u1", version: sent, attributes: { a1: "Hamburg" } });
+  });
+
   it("counts the changes, arms the leave guard, and says what a field was with an Undo", () => {
     mockGroups(twoGroups());
     render(<PersonalInfoContainer user={bothEditable()}/>);
@@ -438,6 +472,53 @@ describe("PersonalInfoContainer — one Edit, one Save", () => {
     });
     await waitFor(() => expect(screen.getByRole("button", { name: "Edit" })).toBeInTheDocument());
     expect(showSuccess).toHaveBeenCalledWith("Changes saved");
+  });
+
+  it.each([
+    ["a yes/no", AttributeType.CHECKBOX, "false", () => fireEvent.click(screen.getByRole("radio", { name: "Yes" })), "true"],
+    ["a text the server trims", AttributeType.TEXT, "Berlin",
+      () => fireEvent.change(screen.getByDisplayValue("Berlin"), { target: { value: "Hamburg " } }), "Hamburg"],
+  ])("has nothing unsaved after a save of %s", async (_what, type, before, change, after) => {
+    mockGroups([group([attribute({ id: "a1", name: "City", type })])]);
+    const person = user({ fieldAccess: { "attr:a1": "EDIT" }, custom: { "attr:a1": before } });
+    const { rerender } = render(<PersonalInfoContainer user={person}/>);
+    // The person comes back in the server's form before the save is over.
+    mockInvalidateEmployment.mockImplementation(async () => {
+      act(() => rerender(<PersonalInfoContainer user={{ ...person, custom: { "attr:a1": after } }}/>));
+    });
+
+    edit();
+    change();
+    expect(mockSetDirty).toHaveBeenLastCalledWith(true, expect.any(Function));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(await screen.findByRole("button", { name: "Edit" })).toBeInTheDocument();
+    expect(mockInvalidateEmployment).toHaveBeenCalledWith("u1");
+    expect(mockSetDirty).toHaveBeenLastCalledWith(false, expect.any(Function));
+  });
+
+  it("counts no change when a yes/no is put back", () => {
+    mockGroups([group([attribute({ id: "a1", name: "Remote", type: AttributeType.CHECKBOX })])]);
+    render(<PersonalInfoContainer user={user({ fieldAccess: { "attr:a1": "EDIT" }, custom: { "attr:a1": "false" } })}/>);
+
+    edit();
+    fireEvent.click(screen.getByRole("radio", { name: "Yes" }));
+    expect(screen.getByText("1 change")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "No" }));
+    expect(screen.queryByText("1 change")).not.toBeInTheDocument();
+  });
+
+  it("says so and keeps the draft when the save never comes back", async () => {
+    mockGroups(twoGroups());
+    (updateUserAction as jest.Mock).mockRejectedValue(new TypeError("Failed to fetch"));
+    render(<PersonalInfoContainer user={bothEditable()}/>);
+
+    edit();
+    fireEvent.change(screen.getByDisplayValue("Berlin"), { target: { value: "Hamburg" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(await screen.findByText(fallbackErrorMessage())).toBeInTheDocument();
+    expect(screen.getByDisplayValue("Hamburg")).toBeInTheDocument();
   });
 
   it("asks before throwing changes away on Cancel", () => {
@@ -560,6 +641,44 @@ describe("PersonalInfoContainer — system fields in the same save", () => {
       firstName: "Augusta",
       attributes: { a1: "Hamburg" },
     });
+  });
+
+  it("takes in what somebody else saved, keeps what was typed and marks a field both changed", async () => {
+    (useUserFields as jest.Mock).mockReturnValue({
+      data: [
+        field({ id: "sys:first_name", key: "first_name", label: "First name", group: "Account" }),
+        field({ id: "sys:last_name", key: "last_name", label: "Last name", group: "Account" }),
+      ],
+      isLoading: false,
+    });
+    mockGroups([group([attribute({ id: "a1", name: "City" }), attribute({ id: "a2", name: "Desk" })])]);
+    const mine = user({
+      version: 4,
+      custom: { "attr:a1": "Berlin", "attr:a2": "12" },
+      fieldAccess: { "sys:first_name": "EDIT", "sys:last_name": "EDIT", "attr:a1": "EDIT", "attr:a2": "EDIT" },
+    });
+    const theirs = { ...mine, version: 5, lastName: "King", custom: { "attr:a1": "Paris", "attr:a2": "14" } };
+    const { rerender } = render(<PersonalInfoContainer user={mine}/>);
+    (updateUserAction as jest.Mock).mockResolvedValueOnce({ status: ActionStatus.ERROR, code: "E00409", errorMessage: "x" });
+    mockInvalidateEmployment.mockImplementation(async () => {
+      rerender(<PersonalInfoContainer user={theirs}/>);
+      return theirs;
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    fireEvent.change(screen.getByDisplayValue("Ada"), { target: { value: "Augusta" } });
+    fireEvent.change(screen.getByDisplayValue("Berlin"), { target: { value: "Hamburg" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(await screen.findByText(/You both changed 1 field/)).toBeInTheDocument();
+    expect(screen.getByDisplayValue("King")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("14")).toBeInTheDocument();
+    expect(screen.getByText(/Somebody else changed this to/)).toHaveTextContent("Paris");
+    expect(screen.getAllByRole("button", { name: "Use theirs" })).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(updateUserAction).toHaveBeenCalledTimes(2));
+    expect(updateUserAction).toHaveBeenLastCalledWith({ userId: "u1", version: 5, firstName: "Augusta", attributes: { a1: "Hamburg" } });
   });
 
   it("will not let a filled required name be emptied", () => {

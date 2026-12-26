@@ -6,7 +6,6 @@ export class TeamMapper {
     return {
       // Spread the DTO: a field listed by hand is silently lost when the backend adds one.
       ...dto,
-      description: dto.about,
       leadId: dto.leadUserId,
       memberCount: dto.membersCount,
       archivedAt: dto.archivedAt ?? null,

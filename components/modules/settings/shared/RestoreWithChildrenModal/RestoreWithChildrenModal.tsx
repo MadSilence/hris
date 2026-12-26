@@ -203,11 +203,8 @@ export function RestoreWithChildrenModal({
         </ul>
         )}
 
-        {(items.length > 0 || childKind !== "positions") && (
-        <p className="m-0 text-body text-tertiary">
-          {/* Archiving a job family leaves its people their positions; a department or a team lets its people go. */}
-          {t(childKind === "positions" ? "shared.restore.peopleKept" : "shared.restore.peopleNote")}
-        </p>
+        {items.length > 0 && childKind === "positions" && (
+          <p className="m-0 text-body text-tertiary">{t("shared.restore.peopleKept")}</p>
         )}
 
         <PausedRulesNotice rules={pausedRules} />

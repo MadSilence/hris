@@ -4,7 +4,7 @@ import { FC, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { useAccess } from "@/components/auth/useAccess";
 import { canAccess } from "@/models/access";
-import { buildAudienceFields, type AudienceField } from "@/components/audience/fieldCatalog";
+import { buildAudienceFields, operatorWordKey, type AudienceField } from "@/components/audience/fieldCatalog";
 import { useFilterValueLabel } from "@/components/audience/hooks/useFilterValueLabel";
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 
@@ -51,9 +51,9 @@ export const ShareFilterChip: FC<{ filter: FilterDTO; field: AudienceField | nul
   return (
     <span className={shareChipClass}>
       {field?.label ?? filter.field}
-      {plainIs ? null : ` ${tAccess(`audience.operatorWords.${filter.op}`)}`}
+      {plainIs ? null : ` ${tAccess(`audience.operatorWords.${operatorWordKey(filter.op, filter.field)}`)}`}
       <b className="max-w-40 truncate font-medium text-primary">{value}</b>
-      {filter.op === "in_subtree" ? ` ${tAccess("audience.filter.withSubUnits")}` : null}
+      {operatorWordKey(filter.op, filter.field) === "in_subtree" ? ` ${tAccess("audience.filter.withSubUnits")}` : null}
     </span>
   );
 };

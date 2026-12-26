@@ -1,4 +1,6 @@
 import { hrisDepartmentsService } from "@/api/modules/departments/services";
+import { jobFamilyService } from "@/api/modules/jobfamily/services/jobFamilyService";
+import { jobLevelsService } from "@/api/modules/jobLevels/services";
 import { jobsService } from "@/api/modules/jobs/services/jobsService";
 import { legalEntityService } from "@/api/modules/legalEntity/services";
 import { officeService } from "@/api/modules/office/services";
@@ -6,7 +8,7 @@ import { hrisTeamsService } from "@/api/modules/teams/services";
 import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersService";
 import { cut, NOT_VISIBLE, type Operation } from "../operation";
 
-const KINDS = ["department", "team", "office", "legal_entity", "job"] as const;
+const KINDS = ["department", "team", "office", "legal_entity", "job", "job_family", "job_level"] as const;
 type Kind = (typeof KINDS)[number];
 
 const load: Record<Kind, () => Promise<{ id: string; name: string }[]>> = {
@@ -15,12 +17,14 @@ const load: Record<Kind, () => Promise<{ id: string; name: string }[]>> = {
   office: () => officeService.getOffices(),
   legal_entity: () => legalEntityService.getLegalEntities(),
   job: () => jobsService.listJobs(),
+  job_family: async () => (await jobFamilyService.getJobFamilies()).filter((family) => !family.archived),
+  job_level: () => jobLevelsService.listJobLevels(),
 };
 
 /** Id ↔ name of the organisation's units, so nothing that proposes a change carries an invented id. */
 export const listOrgUnits: Operation<{ kind: Kind; query?: string }> = {
   name: "list_org_units",
-  description: "Looks up departments, teams, offices, legal entities or jobs by name, with their ids.",
+  description: "Looks up departments, teams, offices, legal entities, jobs, job families or job levels (lowest first) by name, with their ids. The number of people in a department or team counts only those the asker may see: say so when you give it.",
   kind: "read",
   doors: ["panel", "mcp"],
   inputSchema: {

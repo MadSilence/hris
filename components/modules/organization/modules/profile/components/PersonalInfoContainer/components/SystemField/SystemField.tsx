@@ -13,13 +13,13 @@ import { Combobox } from "@/components/ui/Combobox";
 import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
 import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
-import { PermissionGate } from "@/components/auth/PermissionGate";
 import { PersonRolesDialog } from "@/components/modules/settings/modules/roles/page/PersonRolesDialog";
 import { UserPickerField } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
 import { DatePicker } from "@/components/ui/DatePicker";
-import { type DateFormatter, useDateFormatter } from "@/lib/date";
+import { type DateFormatter, formatDisplayRange, useDateFormatter } from "@/lib/date";
 import { NONE_LABEL_KEY, NONE_VALUE } from "@/models/select";
 import type { ScheduledChange } from "@/models/user/ScheduledChange";
+import { useLeaveBefore } from "@/components/modules/organization/modules/profile/hooks/useUserEmployments";
 import {
   PendingValue,
   pendingSteps,
@@ -85,6 +85,19 @@ export const isSystemFieldEmpty = (user: User, fieldId: string): boolean => {
   }
 };
 
+/** Time off filed for days before the start date being typed. */
+const LeaveBeforeStart: React.FC<{ user: User; startDate: string | null | undefined }> = ({ user, startDate }) => {
+  const t = useTranslations("organization");
+  const format = useDateFormatter();
+  const { data } = useLeaveBefore(user.id, user.hireDate, startDate);
+  if (!data?.length) return null;
+  return (
+    <p role="status" className="mt-1.5 text-hint text-status-pending-text">
+      {t("profile.employment.leaveBeforeStart", { dates: data.map((one) => formatDisplayRange(one.startDate, one.endDate, { style: "medium" }, format)).join(", ") })}
+    </p>
+  );
+};
+
 /** The editor of one built-in field over the page's draft; null for a field this form cannot write. */
 export const SystemFieldEditor: React.FC<{
   user: User;
@@ -130,7 +143,12 @@ export const SystemFieldEditor: React.FC<{
         />
       );
     case "sys:hire_date":
-      return <DatePicker value={d.hireDate} ariaLabel={label} invalid={invalid} onChange={(value) => set({ hireDate: value })} />;
+      return (
+        <>
+          <DatePicker value={d.hireDate} ariaLabel={label} invalid={invalid} onChange={(value) => set({ hireDate: value })} />
+          <LeaveBeforeStart user={user} startDate={d.hireDate} />
+        </>
+      );
     case "sys:probation_end":
       return <DatePicker value={d.probationEnd} ariaLabel={label} invalid={invalid} onChange={(value) => set({ probationEnd: value })} />;
     case "sys:contract_end":
@@ -340,7 +358,7 @@ export const RecordTags: React.FC<{ values: { id: string; name: string; note?: s
 
 /**
  * Roles are the one system field with a write path that is not a plain input: the window the roles settings open for a
- * person opens here too. Gated on PROFILE MANAGE — Java enforces it regardless.
+ * person opens here too. Offered with PROFILE MANAGE on this person — Java enforces it regardless.
  */
 const RolesCell: React.FC<{ user: User }> = ({ user }) => {
   const tCommon = useTranslations("common");
@@ -351,11 +369,11 @@ const RolesCell: React.FC<{ user: User }> = ({ user }) => {
     <span className="flex flex-wrap items-center gap-2">
       <RecordTags values={(user.roles ?? []).map((role) => ({ ...role, note: role.archived ? tCommon("status.archived") : undefined }))}/>
 
-      <PermissionGate resource="PEOPLE.PROFILE" action="MANAGE">
+      {(user.capabilities?.["PEOPLE.PROFILE"] ?? []).includes("MANAGE") && (
         <Button type="button" variant="ghost" size="sm" onClick={() => setIsOpen(true)}>
           {tCommon("actions.manage")}
         </Button>
-      </PermissionGate>
+      )}
 
       {/* Mounted while open, so the roles are read then: somebody viewing a profile may not list them. */}
       {isOpen && (

@@ -8,7 +8,6 @@ import {
   deleteTemplateAction,
   duplicateTemplateAction,
 } from "@/components/modules/lifecycle/actions/lifecycleActions";
-import { ArchiveConsequencesNotice, useArchiveImpact } from "@/components/modules/archive";
 import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
 import type { TemplateSummary } from "@/models/lifecycle";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
@@ -27,11 +26,9 @@ export const ArchiveTemplateDialog: React.FC<Props & { hasUnsavedChanges?: boole
 }) => {
   const t = useTranslations("lifecycle.lifecyclePage.templateCard");
   const tCommon = useTranslations("common");
-  const impact = useArchiveImpact("lifecycle/templates", template?.id ?? null, open);
   return (
     <ConfirmActionModal
       isOpen={open}
-      confirmDisabled={impact.isLoading}
       title={t("archiveTitle", { name: template?.name ?? "" })}
       description={t("archiveBody", { count: template?.ongoingCount ?? 0 })}
       confirmLabel={tCommon("actions.archive")}
@@ -45,11 +42,6 @@ export const ArchiveTemplateDialog: React.FC<Props & { hasUnsavedChanges?: boole
       }}
     >
       {hasUnsavedChanges && <p>{t("archiveUnsaved")}</p>}
-      <ArchiveConsequencesNotice
-        automations={impact.data?.automations}
-        isLoading={impact.isLoading}
-        isError={impact.isError}
-      />
     </ConfirmActionModal>
   );
 };
@@ -58,11 +50,9 @@ export const ArchiveTemplateDialog: React.FC<Props & { hasUnsavedChanges?: boole
 export const DeleteTemplateDialog: React.FC<Props> = ({ open, template, onCancelAction, onDoneAction }) => {
   const t = useTranslations("lifecycle.lifecyclePage.templateCard");
   const tCommon = useTranslations("common");
-  const impact = useArchiveImpact("lifecycle/templates", template?.id ?? null, open);
   return (
     <ConfirmActionModal
       isOpen={open}
-      confirmDisabled={impact.isLoading}
       title={t("deleteTitle", { name: template?.name ?? "" })}
       description={t("deleteBody")}
       confirmLabel={tCommon("actions.delete")}
@@ -75,13 +65,7 @@ export const DeleteTemplateDialog: React.FC<Props> = ({ open, template, onCancel
         await onDoneAction();
         return null;
       }}
-    >
-      <ArchiveConsequencesNotice
-        automations={impact.data?.automations}
-        isLoading={impact.isLoading}
-        isError={impact.isError}
-      />
-    </ConfirmActionModal>
+    />
   );
 };
 

@@ -88,6 +88,17 @@ const plusDays = (iso: string, n: number): string => {
   return d.toISOString().slice(0, 10);
 };
 
+const UNIT_PEOPLE = /who is in (?:the )?(.+?) (department|team)\b/;
+const MOVE_PERSON = /^move (.+?) to (?:the )?(.+?) (department|team|office)\b/;
+const ADD_JOB = /^add a job called (.+?) with levels (.+?) to the (.+?) family\b/i;
+const SET_MANAGER = /^make (\S+) (\S+?)['’]s manager/;
+
+/** The first unit or person a lookup found: what a scripted answer goes on with. */
+const firstItem = (result: { content: string }): { id: string; name: string } | null => {
+  const value = parsed(result.content) as { items?: { id: string; name: string }[]; people?: { id: string; name: string }[] } | null;
+  return (value?.items ?? value?.people)?.[0] ?? null;
+};
+
 const has = (...words: string[]) => (q: string) => words.some((w) => q.includes(w));
 
 export const SCENARIOS: readonly Scenario[] = [
@@ -215,6 +226,100 @@ export const SCENARIOS: readonly Scenario[] = [
       }
       if (drafted.isError) return say(`That couldn’t be drafted: ${errorText(drafted.content)}`);
       return say("Here’s a draft form.");
+    },
+  },
+  {
+    name: "structure-by-hand",
+    matches: (q) => /\b(create|add|delete|archive|rename)\b.*\b(department|team|office|legal entity)\b/.test(q),
+    play: () => say("noddo AI can’t change the structure itself. Open Settings, and add, rename, archive or delete it there."),
+  },
+  {
+    name: "unit-people",
+    matches: (q) => UNIT_PEOPLE.test(q),
+    play: (t) => {
+      const [, named = "", kind = "department"] = UNIT_PEOPLE.exec(t.question.toLowerCase()) ?? [];
+      const units = t.results.find((r) => r.name === "list_org_units");
+      if (!units) return call("list_org_units", { kind, query: named });
+      const unit = firstItem(units);
+      if (!unit) return say(`There is no ${kind} by that name that you can see.`);
+      const found = t.results.find((r) => r.name === "search_people");
+      if (!found) return call("search_people", { filters: [`sys:${kind}:in:${unit.id}`], fields: ["sys:job"] });
+      if (found.isError) return say(`The people in ${unit.name} can’t be shown to you: ${errorText(found.content)}`);
+      return sayAndShow(`**${countOf(found.content) ?? 0} people** in ${unit.name}, as far as you may see.`, showing("search_people"));
+    },
+  },
+  {
+    name: "reports-to",
+    matches: has("who reports to"),
+    play: (t) => {
+      const searches = t.results.filter((r) => r.name === "search_people");
+      if (searches.length === 0) return call("search_people", { query: /reports to ([^?]+)/i.exec(t.question)?.[1]?.trim() ?? "" });
+      const boss = firstItem(searches[0]);
+      if (!boss) return say("Nobody by that name is visible to you.");
+      if (searches.length === 1) return call("search_people", { filters: [`sys:manager:in:${boss.id}`], fields: ["sys:job"] });
+      if (searches[1].isError) return say(`That can’t be shown to you: ${errorText(searches[1].content)}`);
+      return sayAndShow(`**${countOf(searches[1].content) ?? 0} people** report to ${boss.name}.`, showing("search_people"));
+    },
+  },
+  {
+    name: "my-manager",
+    matches: has("my manager", "мой руководитель"),
+    play: readThenSay(
+      "get_person",
+      (t) => ({ personId: t.personId }),
+      (c) => {
+        const manager = (parsed(c) as { fields?: Record<string, unknown> } | null)?.fields?.["sys:manager"];
+        if (manager === "notVisibleToYou") return "Your manager can’t be shown: your role doesn’t let you see that field.";
+        const name = typeof manager === "string" ? manager : (manager as { name?: string } | null | undefined)?.name;
+        return name ? `Your manager is **${name}**.` : "You have no manager set.";
+      },
+    ),
+  },
+  {
+    name: "move-person",
+    matches: (q) => MOVE_PERSON.test(q),
+    play: (t) => {
+      const [, who = "", where = "", kind = "department"] = MOVE_PERSON.exec(t.question.toLowerCase()) ?? [];
+      const person = t.results.find((r) => r.name === "search_people");
+      if (!person) return call("search_people", { query: who });
+      const units = t.results.find((r) => r.name === "list_org_units");
+      if (!units) return call("list_org_units", { kind, query: where });
+      const one = firstItem(person);
+      const unit = firstItem(units);
+      if (!one || !unit) return say("The person or the place was not found among what you may see.");
+      const proposed = t.results.find((r) => r.name === "propose_assignment");
+      if (!proposed) return call("propose_assignment", { target: kind, targetId: unit.id, personIds: [one.id] });
+      if (proposed.isError) return say(`That couldn’t be prepared: ${errorText(proposed.content)}`);
+      return say(`Moves ${one.name} to ${unit.name}. Nothing changes until you press Apply.`);
+    },
+  },
+  {
+    name: "add-job",
+    matches: (q) => ADD_JOB.test(q),
+    play: (t) => {
+      const [, name = "", levels = "", family = ""] = ADD_JOB.exec(t.question) ?? [];
+      const looked = t.results.filter((r) => r.name === "list_org_units").length;
+      if (looked === 0) return call("list_org_units", { kind: "job_family", query: family });
+      if (looked === 1) return call("list_org_units", { kind: "job_level" });
+      const proposed = t.results.find((r) => r.name === "propose_jobs");
+      if (!proposed) return call("propose_jobs", { jobs: [{ name, family, levels: levels.split(/, | and /) }] });
+      if (proposed.isError) return say(`That couldn’t be prepared: ${errorText(proposed.content)}`);
+      return say(`Adds the job ${name}. Nothing changes until you press Apply.`);
+    },
+  },
+  {
+    name: "set-manager",
+    matches: (q) => SET_MANAGER.test(q),
+    play: (t) => {
+      const [, boss, report] = SET_MANAGER.exec(t.question.toLowerCase()) ?? [];
+      const searches = t.results.filter((r) => r.name === "search_people");
+      if (searches.length < 2) return call("search_people", { query: searches.length === 0 ? boss : report });
+      const [to, of] = searches.map(firstItem);
+      if (!to || !of) return say("One of them was not found among the people you may see.");
+      const proposed = t.results.find((r) => r.name === "propose_profile_update");
+      if (!proposed) return call("propose_profile_update", { personId: of.id, changes: [{ field: "sys:manager", value: to.id }] });
+      if (proposed.isError) return say(`That couldn’t be prepared: ${errorText(proposed.content)}`);
+      return say("Here’s the change of manager. Nothing changes until you press Apply.");
     },
   },
   {

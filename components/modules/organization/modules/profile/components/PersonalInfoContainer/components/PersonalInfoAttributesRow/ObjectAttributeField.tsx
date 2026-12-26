@@ -92,6 +92,7 @@ export const ObjectRecordsEditor: FC<{
             <button
               type="button"
               onClick={() => onChange(records.filter((_, idx) => idx !== i))}
+              aria-label={tCommon("actions.removeNamed", { label: String(i + 1) })}
               className="flex items-center gap-1 text-hint text-tertiary hover:text-danger-text"
             >
               <Icon icon={Delete02Icon} size="sm" />
@@ -108,14 +109,6 @@ export const ObjectRecordsEditor: FC<{
 };
 
 /* ── Single-record composites (ADDRESS, MONEY) ───────────────────────── */
-
-export const SingleRecordView: FC<{ fields: ObjectFieldDef[]; value: unknown }> = ({ fields, value }) => {
-  const tCommon = useTranslations("common");
-  const record = asRecords(value)[0];
-  const isEmpty = !record || fields.every((f) => record[f.key] == null || record[f.key] === "");
-  if (isEmpty) return <span className="text-tertiary">{tCommon("values.notSet")}</span>;
-  return <RecordFieldsView fields={fields} record={record} />;
-};
 
 export const SingleRecordEditor: FC<{
   fields: ObjectFieldDef[];

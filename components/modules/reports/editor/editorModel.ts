@@ -151,6 +151,10 @@ const dimensionOf = (split: Extract<SplitChoice, { kind: "FIELD" }>): ReportDime
 export const isList = (base: ReportDefinition | null | undefined): boolean =>
   base?.shape === "TABLE" || (base?.shape as string | undefined) === "CHANGES";
 
+/** What a list's When may be: changes happen over a period, people are listed on a day; null leaves the choice. */
+export const listWhen = (base: ReportDefinition | null | undefined): "DAY" | "PERIOD" | null =>
+  !isList(base) ? null : base?.shape !== "TABLE" || base.time?.mode === "RANGE" ? "PERIOD" : "DAY";
+
 /** The charts this report may be drawn as, the first picked by default (the rule behind the picture buttons). */
 export const chartsThatFit = (settings: EditorSettings, facts: MeasureFacts | null, base?: ReportDefinition | null): ChartKind[] => {
   if (!settings.measure) return isList(base) ? ["TABLE"] : [];
@@ -189,9 +193,13 @@ export const toDefinition = (
       };
   if (!settings.measure) {
     if (!base || !isList(base)) return null;
-    // Changes are listed over a period, so theirs is the one picked; a list of people is of now.
-    const listed = base.shape !== "TABLE" && overPeriod(settings) ? { time: { ...base.time, mode: "RANGE" as const, range: rangeOf(settings.when) } } : {};
-    return { ...base, population, ...listed };
+    const time: ReportTime = overPeriod(settings)
+      ? { ...base.time, mode: "RANGE", range: { ...base.time?.range, ...rangeOf(settings.when) } }
+      : { mode: "AS_OF", asOf: dayOf(settings.when) };
+    // Untouched, the time stays as it was written: "today" may be said in two ways.
+    const said = (when: EditorSettings["when"]) => (when.kind === "PERIOD" ? rangeOf(when) : dayOf(when));
+    const same = sameJson(said(settings.when), said(fromDefinition(base, settings.when.date).when));
+    return { ...base, population, ...(same ? {} : { time }) };
   }
 
   const period = overPeriod(settings) || needsPeriod(settings.measure, facts);

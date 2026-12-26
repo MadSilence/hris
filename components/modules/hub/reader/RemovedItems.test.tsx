@@ -40,6 +40,7 @@ describe("RemovedItems", () => {
     render(<RemovedItems enabled />);
     await userEvent.click(screen.getByRole("button", { name: "Archived 1" }));
     expect(screen.getByText("Time off · archived 18 Dec by Kate Taylor · 12 agreed")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Who agreed: Travel rules" })).toHaveAttribute("href", "/hub/manage/pages/x/agreed");
     await userEvent.click(screen.getByRole("button", { name: "Unarchive: Travel rules" }));
     expect(restoreHubPageAction).toHaveBeenCalledWith({ id: "x", sectionId: null });
   });

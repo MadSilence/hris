@@ -115,7 +115,7 @@ describe("TimeOffMain", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
-  it("greets with the drafts of the country's law until one is turned on or an own policy is made", () => {
+  it("greets with the drafts of the country's law until a policy is turned on", () => {
     const law = (id: string, status: TimeOffPolicyStatus) => policy(id, "Vacation", { lawCountry: "LT", status });
     const note = "Your policies from Lithuania’s law are ready";
     mockPolicies = [law("Annual", TimeOffPolicyStatus.Draft), law("Study", TimeOffPolicyStatus.Draft)];
@@ -127,6 +127,18 @@ describe("TimeOffMain", () => {
     mockPolicies = [law("Annual", TimeOffPolicyStatus.Draft), policy("Own", "Vacation")];
     rerender(<TimeOffMain />);
     expect(screen.queryByText(note)).toBeNull();
+    mockPolicies = [law("Annual", TimeOffPolicyStatus.Draft), policy("Copy", "Vacation", { status: TimeOffPolicyStatus.Draft })];
+    rerender(<TimeOffMain />);
+    expect(screen.getByText(note)).toBeInTheDocument();
+  });
+
+  it("names no country when the drafts follow the laws of several", () => {
+    const law = (id: string, lawCountry: string) => policy(id, "Vacation", { lawCountry, status: TimeOffPolicyStatus.Draft });
+    mockPolicies = [law("Annual", "LT"), law("Study", "PL")];
+    render(<TimeOffMain />);
+    expect(screen.getByText("Your policies are ready")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "start from scratch" }));
+    expect(screen.getByText("The drafts that follow the law go away. You can add them again at any time.")).toBeInTheDocument();
   });
 
   it("offers the ways to start while there is no policy, a country's law only when one is ready", () => {

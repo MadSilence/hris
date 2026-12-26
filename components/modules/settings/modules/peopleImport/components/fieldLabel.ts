@@ -38,8 +38,6 @@ const SYSTEM_FIELDS = {
   "org:name": "fields.unitName",
   "org:parent": "fields.unitParent",
   "org:lead": "fields.unitLead",
-  "org:code": "fields.unitCode",
-  "org:about": "fields.unitAbout",
 } as const;
 
 /** `ImportCatalogueService.MONEY_PARTS` / `ADDRESS_PARTS`: the id is `<attribute id>/<part>`. */

@@ -9,6 +9,13 @@ describe("the public profile's dates", () => {
     expect(nextBirthday({ month: 3, day: 14 }, today).date.getFullYear()).toBe(2027);
   });
 
+  it("keeps 29 February on 28 February in an ordinary year", () => {
+    const leapDay = { month: 2, day: 29 };
+    expect(nextBirthday(leapDay, new Date(2027, 0, 1)).date).toEqual(new Date(2027, 1, 28));
+    expect(nextBirthday(leapDay, new Date(2027, 1, 28)).days).toBe(0);
+    expect(nextBirthday(leapDay, new Date(2027, 2, 1)).date).toEqual(new Date(2028, 1, 29));
+  });
+
   it("measures the time at the company in whole months", () => {
     expect(spanOf("2023-06-12", today)).toEqual({ years: 3, months: 6 });
     expect(spanOf("2023-07-20", today)).toEqual({ years: 3, months: 4 });

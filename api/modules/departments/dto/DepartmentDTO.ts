@@ -13,13 +13,10 @@ export interface DepartmentDTO {
   id: string;
   companyId?: string;
   name: string;
-  code: string | null;
-  about: string | null;
   status: DepartmentStatus;
-  sortOrder: number;
   parentId: string | null;
   leadUserId: string | null;
   membersCount: number;
-  /** Sent back by the edit dialog; the backend refuses a save over a newer row (E00409). */
+  /** Sent back with a save; the backend refuses one over a newer row. */
   version?: number;
 }

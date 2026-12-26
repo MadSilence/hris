@@ -83,6 +83,11 @@ export function AuthOr() {
 
 const PROVIDER_MARK = { GOOGLE: "/brand/providers/google.png", MICROSOFT: "/brand/providers/microsoft.png" } as const;
 
+export const ProviderMark = ({ provider }: { provider: keyof typeof PROVIDER_MARK }) => (
+  // eslint-disable-next-line @next/next/no-img-element -- a small brand file, not a photo
+  <img src={PROVIDER_MARK[provider]} alt="" width={20} height={20} className="block flex-none" />
+);
+
 /**
  * Continue with Google / Microsoft: always the provider's standard white button with its official mark, never the
  * accent (the providers' brand rules). A link, so the round trip is a navigation.
@@ -111,8 +116,7 @@ export function ProviderButton({
         className,
       )}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element -- a small brand file, not a photo */}
-      <img src={PROVIDER_MARK[provider]} alt="" width={20} height={20} className="block flex-none" />
+      <ProviderMark provider={provider} />
       {label}
     </a>
   );

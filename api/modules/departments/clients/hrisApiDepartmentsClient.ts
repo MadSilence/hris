@@ -15,13 +15,6 @@ import type {
   DepartmentTreeNode,
 } from "@/models/departments";
 
-function toBackendBody(
-  body: CreateDepartmentRequest | UpdateDepartmentRequest,
-): Record<string, unknown> {
-  const { description, ...rest } = body;
-  return { ...rest, about: description };
-}
-
 export class HrisApiDepartmentsClient {
   private readonly BASE_PATH = "/departments";
 
@@ -30,8 +23,8 @@ export class HrisApiDepartmentsClient {
     return departmentMapper.mapDTOs(dtos);
   }
 
-  public async tree(nested: boolean, includeArchived = false): Promise<DepartmentTreeNode[]> {
-    const params = new URLSearchParams({ nested: String(nested) });
+  public async tree(includeArchived = false): Promise<DepartmentTreeNode[]> {
+    const params = new URLSearchParams();
     if (includeArchived) params.set("includeArchived", "true");
     const dtos = await hrisApiClient.get<DepartmentTreeNodeDTO[]>(
       `${this.BASE_PATH}/tree?${params}`
@@ -39,17 +32,12 @@ export class HrisApiDepartmentsClient {
     return departmentMapper.mapTreeNodeDTOs(dtos);
   }
 
-  public async getById(id: string): Promise<Department> {
-    const dto = await hrisApiClient.get<DepartmentDTO>(`${this.BASE_PATH}/${id}`);
-    return departmentMapper.mapDTO(dto);
-  }
-
   public async create(body: CreateDepartmentRequest): Promise<CreateResponse> {
-    return hrisApiClient.post<CreateResponse>(this.BASE_PATH, toBackendBody(body));
+    return hrisApiClient.post<CreateResponse>(this.BASE_PATH, { ...body });
   }
 
   public async update(id: string, body: UpdateDepartmentRequest): Promise<UpdateResponse> {
-    return hrisApiClient.patch<UpdateResponse>(`${this.BASE_PATH}/${id}`, toBackendBody(body));
+    return hrisApiClient.patch<UpdateResponse>(`${this.BASE_PATH}/${id}`, { ...body });
   }
 
   public async move(id: string, body: MoveDepartmentRequest): Promise<UpdateResponse> {

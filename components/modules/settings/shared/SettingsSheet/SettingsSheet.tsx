@@ -26,15 +26,14 @@ export const SettingsPage: React.FC<{
   children: React.ReactNode;
 }> = ({ title, steps, mark, after, under, action, tabs, children }) => (
   <div className="flex min-h-(--page-fill-height) flex-col">
-    {/* The trail sits 4 px above the page's margin line, the title 20 under it. */}
     <SettingsTrail steps={steps} current={title} className="-mt-1" />
-    <div className="mt-5 grid min-h-12 grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-4">
-      <div className="col-start-2 flex min-w-0 items-center gap-3 text-accent-text">
+    <div className="mt-5 grid min-h-12 grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-4 max-sm:grid-cols-1 max-sm:justify-items-center">
+      <div className="col-start-2 flex max-w-full min-w-0 items-center gap-3 text-accent-text max-sm:col-start-1">
         {mark}
         <h1 className={cn("min-w-0 text-settings-title", after ? "line-clamp-2 break-words" : "truncate")}>{title}</h1>
         {after}
       </div>
-      {action && <div className="flex items-center justify-end gap-2">{action}</div>}
+      {action && <div className="flex items-center justify-end gap-2 max-sm:flex-wrap max-sm:justify-center">{action}</div>}
     </div>
     {under && <div className="mt-1.5 flex flex-col items-center gap-2 text-center text-body text-secondary">{under}</div>}
     {tabs && <div className="mt-4 flex justify-center">{tabs}</div>}

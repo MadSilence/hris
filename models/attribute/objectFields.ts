@@ -69,11 +69,6 @@ export function isObjectLike(type: AttributeType): boolean {
   return type === AttributeType.OBJECT || type === AttributeType.ADDRESS || type === AttributeType.MONEY;
 }
 
-/** ADDRESS/MONEY render as a single record (no add/remove), unlike the repeatable OBJECT. */
-export function isSingleRecordObject(type: AttributeType): boolean {
-  return type === AttributeType.ADDRESS || type === AttributeType.MONEY;
-}
-
 /** Sub-field schema for any object-like type: presets are fixed, OBJECT parses its stored template. */
 export function getObjectSchema(type: AttributeType, objectFieldsJson?: string | null): ObjectFieldDef[] {
   if (type === AttributeType.ADDRESS) return ADDRESS_FIELDS;

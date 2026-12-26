@@ -3,7 +3,8 @@
 import { useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSWRConfig } from "swr";
-import type { CurrentEmployment, Employment } from "@/models/user/Employment";
+import type { User } from "@/models/user/User";
+import type { CurrentEmployment, Employment, LeaveDates, RehireCancelPreview } from "@/models/user/Employment";
 import type { PositionHistory } from "@/models/user/PositionHistory";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { userScheduledChangesQueryKey } from "@/components/modules/organization/modules/profile/hooks/useUserScheduledChanges";
@@ -34,6 +35,30 @@ export const useCurrentEmployment = (userId: string) => {
   });
 };
 
+/** What canceling the re-hire takes from the person. Read when its window opens. */
+export const useRehireCancelPreview = (userId: string, enabled: boolean) => {
+  const { internalApiClient } = useAppDataContext();
+
+  return useQuery<RehireCancelPreview>({
+    queryKey: ["REHIRE_CANCEL_PREVIEW", userId],
+    queryFn: () => internalApiClient.get<RehireCancelPreview>(`/users/${userId}/rehire/cancel-preview`),
+    enabled: Boolean(userId) && enabled,
+    staleTime: 0,
+  });
+};
+
+/** The time off filed before a start date being typed, when it moves later than the saved one. */
+export const useLeaveBefore = (userId: string, savedStart: string | null | undefined, typedStart: string | null | undefined) => {
+  const { internalApiClient } = useAppDataContext();
+  const later = Boolean(typedStart && savedStart && typedStart > savedStart.slice(0, 10));
+
+  return useQuery<LeaveDates[]>({
+    queryKey: ["LEAVE_BEFORE_START", userId, typedStart],
+    queryFn: () => internalApiClient.get<LeaveDates[]>(`/users/${userId}/employment/leave-before?startDate=${typedStart}`),
+    enabled: Boolean(userId) && later,
+  });
+};
+
 /** How the person's position changed, newest first. Read when its window opens. */
 export const usePositionHistory = (userId: string, enabled: boolean) => {
   const { internalApiClient } = useAppDataContext();
@@ -55,13 +80,14 @@ export const useInvalidateEmployment = () => {
   const { mutate } = useSWRConfig();
   return useCallback(
     async (userId: string) => {
-      await Promise.all([
+      const [person] = await Promise.all([
+        mutate<User>(`/api/users/${userId}`),
         queryClient.invalidateQueries({ queryKey: [CURRENT_EMPLOYMENT_QUERY_KEY, userId] }),
         queryClient.invalidateQueries({ queryKey: [USER_EMPLOYMENTS_QUERY_KEY, userId] }),
         queryClient.invalidateQueries({ queryKey: [POSITION_HISTORY_QUERY_KEY, userId] }),
         queryClient.invalidateQueries({ queryKey: userScheduledChangesQueryKey(userId) }),
-        mutate(`/api/users/${userId}`),
       ]);
+      return person;
     },
     [queryClient, mutate],
   );

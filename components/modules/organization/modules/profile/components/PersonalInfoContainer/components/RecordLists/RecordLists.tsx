@@ -25,6 +25,9 @@ const text = (record: ObjectRecord, key: string): string => {
   return value == null ? "" : String(value).trim();
 };
 
+/** The part as it is being typed: trimming it would swallow the space before the next word. */
+const typed = (record: ObjectRecord, key: string): string => (record[key] == null ? "" : String(record[key]));
+
 const withPart = (records: ObjectRecord[], index: number, key: string, value: unknown): ObjectRecord[] =>
   records.map((record, i) => (i === index ? { ...record, [key]: value } : record));
 
@@ -211,6 +214,8 @@ export const EntryListEditor: React.FC<{
   const entries = recordsOf(value);
   const set = (index: number, key: string) => (next: unknown) => onChange(withPart(entries, index, key, next));
   const remove = (index: number) => () => onChange(without(entries, index));
+  const nameToRemove = (entry: ObjectRecord, key: string, index: number) =>
+    tCommon("actions.removeNamed", { label: typed(entry, key) || String(index + 1) });
 
   return (
     <div className="flex flex-col gap-3">
@@ -222,28 +227,28 @@ export const EntryListEditor: React.FC<{
               <div className="flex items-center gap-2">
                 <Input
                   aria-label={t("profile.record.education.institution")}
-                  value={text(entry, "institution")}
+                  value={typed(entry, "institution")}
                   onChange={(e) => set(index, "institution")(e.target.value)}
                   className="flex-1"
                 />
                 <DecimalInput
                   aria-label={t("profile.record.education.graduatedIn")}
-                  value={text(entry, "graduatedIn")}
+                  value={typed(entry, "graduatedIn")}
                   onValueChange={set(index, "graduatedIn")}
                   className="w-[84px] shrink-0"
                 />
-                <RemoveIcon label={tCommon("actions.remove")} onClick={remove(index)}/>
+                <RemoveIcon label={nameToRemove(entry, "institution", index)} onClick={remove(index)}/>
               </div>
               <div className="flex gap-2 pr-12">
                 <Input
                   aria-label={t("profile.record.education.degree")}
-                  value={text(entry, "degree")}
+                  value={typed(entry, "degree")}
                   onChange={(e) => set(index, "degree")(e.target.value)}
                   className="w-1/3"
                 />
                 <Input
                   aria-label={t("profile.record.education.field")}
-                  value={text(entry, "field")}
+                  value={typed(entry, "field")}
                   onChange={(e) => set(index, "field")(e.target.value)}
                   className="flex-1"
                 />
@@ -253,18 +258,18 @@ export const EntryListEditor: React.FC<{
             <div className="flex items-center gap-2">
               <Input
                 aria-label={t("profile.record.certificate.name")}
-                value={text(entry, "name")}
+                value={typed(entry, "name")}
                 onChange={(e) => set(index, "name")(e.target.value)}
                 className="flex-1"
               />
               <div className="w-[157px] shrink-0">
                 <DatePicker
                   ariaLabel={t("profile.record.certificate.validUntil")}
-                  value={text(entry, "validUntil")}
+                  value={typed(entry, "validUntil")}
                   onChange={(next) => set(index, "validUntil")(next || null)}
                 />
               </div>
-              <RemoveIcon label={tCommon("actions.remove")} onClick={remove(index)}/>
+              <RemoveIcon label={nameToRemove(entry, "name", index)} onClick={remove(index)}/>
             </div>
           )}
         </React.Fragment>

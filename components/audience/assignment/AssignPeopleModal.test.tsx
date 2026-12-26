@@ -27,21 +27,24 @@ jest.mock("@/components/ui/DatePicker", () => ({
 // The picker is its own component with its own tests; here it hands over a choice and a total.
 jest.mock("@/components/audience/PeoplePicker", () => ({
   ...jest.requireActual("@/components/audience/PeoplePicker"),
-  PeoplePicker: ({ onToggle, onToggleAllMatching, onMetaChange, onFiltersChange }: PeoplePickerProps) => {
+  PeoplePicker: ({ onToggle, onToggleAllMatching, onMetaChange, onFiltersChange, includeInactive, onIncludeInactiveChange }: PeoplePickerProps) => {
     React.useEffect(() => onMetaChange?.({ total: 40 }), [onMetaChange]);
     return (
       <div>
         <button type="button" onClick={() => onToggle({ id: "u1", email: "anna@example.com" })}>Pick Anna</button>
         <button type="button" onClick={() => onFiltersChange([{ field: "sys:office", op: "eq", value: "berlin" }])}>Filter Berlin</button>
         <button type="button" onClick={() => onToggleAllMatching?.(true)}>Everyone Who Matches</button>
+        <input type="checkbox" aria-label="Include inactive" checked={includeInactive ?? false} onChange={(e) => onIncludeInactiveChange?.(e.target.checked)} />
       </div>
     );
   },
 }));
 
-const renderModal = (props: Partial<React.ComponentProps<typeof AssignPeopleModal>> = {}) =>
-  render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { mutations: { retry: false } } })}>
+const modal = (
+  props: Partial<React.ComponentProps<typeof AssignPeopleModal>> = {},
+  client = new QueryClient({ defaultOptions: { mutations: { retry: false } } }),
+) => (
+    <QueryClientProvider client={client}>
       <AssignPeopleModal
         isOpen
         onCloseAction={jest.fn()}
@@ -52,8 +55,9 @@ const renderModal = (props: Partial<React.ComponentProps<typeof AssignPeopleModa
         semantics="add"
         {...props}
       />
-    </QueryClientProvider>,
-  );
+    </QueryClientProvider>
+);
+const renderModal = (props: Partial<React.ComponentProps<typeof AssignPeopleModal>> = {}) => render(modal(props));
 
 beforeEach(() => {
   (assignmentPreviewAction as jest.Mock).mockResolvedValue({
@@ -110,6 +114,32 @@ describe("AssignPeopleModal — picked people", () => {
 
     expect(screen.getByRole("button", { name: "Pick Anna" })).toBeInTheDocument();
     expect(assignmentApplyAction).not.toHaveBeenCalled();
+  });
+
+  it("opens again as it first opened", () => {
+    const client = new QueryClient();
+    const { rerender } = render(modal({}, client));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Include inactive" }));
+    expect(screen.getByRole("checkbox", { name: "Include inactive" })).toBeChecked();
+
+    rerender(modal({ isOpen: false }, client));
+    rerender(modal({}, client));
+    expect(screen.getByRole("checkbox", { name: "Include inactive" })).not.toBeChecked();
+  });
+
+  it("leaves a refusal behind on the way back, and in the other mode", async () => {
+    (assignmentApplyAction as jest.Mock).mockResolvedValue({ status: ActionStatus.ERROR, errorMessage: "Not allowed here" });
+    renderModal();
+    fireEvent.click(screen.getByRole("button", { name: "Pick Anna" }));
+    fireEvent.click(screen.getByRole("button", { name: "Review 1 person" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add 1 person" }));
+    expect(await screen.findByText("Not allowed here")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(screen.queryByText("Not allowed here")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Everyone Who Matches" }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Review/ }));
+    expect(await screen.findByTestId("assignment-preview")).not.toHaveTextContent("Not allowed here");
   });
 });
 

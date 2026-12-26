@@ -61,6 +61,7 @@ export const SYSTEM_FIELD_KEYS = {
   "sys:legal_entity": "legalEntity",
   "sys:manager": "manager",
   "sys:job": "jobTitle",
+  "sys:job_family": "jobFamily",
   "sys:level": "level",
   "sys:employment_type": "employmentType",
   "sys:status": "status",
@@ -101,7 +102,7 @@ export const SPLIT_CATALOGUE: Record<Exclude<SplitGroup, "TIME" | "YOUR_FIELDS">
     entry("sys:legal_entity"),
     entry("sys:manager"),
   ],
-  JOB: [entry("sys:job"), entry("sys:level"), entry("sys:employment_type"), entry("sys:status")],
+  JOB: [entry("sys:job"), entry("sys:job_family"), entry("sys:level"), entry("sys:employment_type"), entry("sys:status")],
   PERSON: [entry("sys:hire_date", "TENURE_BANDS"), entry("sys:date_of_birth", "AGE_BANDS"), entry("sys:gender"), entry("sys:person")],
   LEAVING: [entry("sys:termination_reason")],
   HOLIDAYS: [

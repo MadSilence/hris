@@ -4,6 +4,7 @@ import { assignmentKind } from "./assignment";
 import { attendanceEntryKind } from "./attendanceEntry";
 import { handOverKind } from "./handOver";
 import { holidayWayKind } from "./holidayWay";
+import { jobsKind } from "./jobs";
 import { profileUpdateKind } from "./profileUpdate";
 import { reportKind } from "./report";
 import { roleChangeKind } from "./roleChange";
@@ -16,6 +17,7 @@ export { ASSIGNMENT_TARGETS, assignmentKind } from "./assignment";
 export { attendanceEntryKind } from "./attendanceEntry";
 export { HAND_OVER_KINDS, handOverKind } from "./handOver";
 export { HOLIDAY_WAYS, holidayWayKind } from "./holidayWay";
+export { jobsKind } from "./jobs";
 export { profileUpdateKind } from "./profileUpdate";
 export { reportKind } from "./report";
 export { roleChangeKind } from "./roleChange";
@@ -32,6 +34,7 @@ export const PROPOSAL_KINDS: readonly ProposalKind[] = [
   assignmentKind,
   holidayWayKind,
   roleChangeKind,
+  jobsKind,
   handOverKind,
   attendanceEntryKind,
   reportKind,

@@ -35,7 +35,7 @@ Architecture:
 - components/
   - desact/ → the kit: buttons, fields, overlays, `Icon`, `NodRing`, `InlineAlert`/`Banner`, `FieldError`
   - ui/ → the app's shared pieces on top of it (`StatusBadge`, `TagChip`, `FilterChip`, `StepRing`, `Canvas` —
-    the org-structure screens' `CanvasLoading` / `CanvasMessage`…)
+    the org-structure screens' canvas tools…)
   - brand/, illustrations/ → the noddo wordmark and the ring illustrations
   - modules/ → domain modules (settings, organization, etc.) ← **follow this for new features**
   - layout/ → layout components (Sidebar, SettingsPageHeader, etc.)

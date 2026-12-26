@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Archive02Icon, Delete02Icon, Download01Icon } from "@hugeicons/core-free-icons";
 import { AssignPeopleModal } from "@/components/audience/assignment/AssignPeopleModal";
-import { assignedUsersQueryKey } from "@/components/audience/assignment/hooks/useAssignedUsers";
 import { useAccess } from "@/components/auth/useAccess";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
@@ -17,8 +16,9 @@ import { ArchivedPill, UnarchiveButton } from "@/components/modules/settings/sha
 import { EndPlace } from "@/components/modules/settings/shared/EndPlace";
 import { ExportDataModal, triggerExportDownload } from "@/components/modules/settings/shared/ExportDataModal";
 import { SettingsPage, SettingsTabs } from "@/components/modules/settings/shared/SettingsSheet";
+import { LEGAL_ENTITIES_QUERY_KEY } from "@/components/modules/settings/modules/legalEntity/hooks/useLegalEntity/useLegalEntity";
+import { OFFICES_QUERY_KEY } from "@/components/modules/settings/modules/office/hooks/useOffice/useOffice";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
-import { showError } from "@/lib/errors/errorToast";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
 import { reportError } from "@/lib/monitoring/reportError";
 import { canAccess } from "@/models/access";
@@ -114,7 +114,7 @@ export const PlacePage: React.FC<Props> = ({
         assignableName={place.name}
         kind={kind === "offices" ? "office" : "legalEntity"}
         semantics="replace"
-        invalidateKeys={[assignedUsersQueryKey(`/${api}`, place.id)]}
+        invalidateKeys={[[kind === "offices" ? OFFICES_QUERY_KEY : LEGAL_ENTITIES_QUERY_KEY]]}
       />
       {(open === "archive" || open === "delete") && (
         <EndPlace
@@ -150,7 +150,6 @@ export const PlacePage: React.FC<Props> = ({
             setOpen(null);
           } catch (failure) {
             reportError(failure, "placeExport");
-            showError(failure);
           }
         }}
       />

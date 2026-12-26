@@ -77,7 +77,7 @@ const isFilter = (value: unknown): value is FilterDTO =>
 export function decodeTableState(params: ReadableParams): TableUrlState {
   const rawCols = params.get("cols");
   const columns = rawCols
-    ? rawCols.split(",").map((c) => c.trim()).filter(Boolean)
+    ? Array.from(new Set(rawCols.split(",").map((c) => c.trim()).filter(Boolean)))
     : null;
 
   let filters: FilterDTO[] = [];

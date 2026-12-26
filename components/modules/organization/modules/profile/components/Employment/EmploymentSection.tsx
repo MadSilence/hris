@@ -26,6 +26,7 @@ import { cancelRehireAction, setInactiveAction } from "@/components/modules/orga
 import {
   useCurrentEmployment,
   useInvalidateEmployment,
+  useRehireCancelPreview,
   useUserEmployments,
 } from "@/components/modules/organization/modules/profile/hooks/useUserEmployments";
 import type { Employment } from "@/models/user/Employment";
@@ -93,6 +94,7 @@ export const EmploymentSection = React.forwardRef<
   const [inactiveError, setInactiveError] = useState<string | null>(null);
 
   const [isCancelingRehire, setIsCancelingRehire] = useState(false);
+  const rehireTakes = useRehireCancelPreview(user.id, isCancelingRehire);
 
   const isArchived = (user.status ?? "").toUpperCase() === "ARCHIVED";
   const mayManage = currentUserId !== user.id && (user.capabilities?.["PEOPLE.PROFILE"] ?? []).includes("MANAGE");
@@ -253,11 +255,11 @@ export const EmploymentSection = React.forwardRef<
               <div className="mt-1.5 mb-3 flex items-center gap-3 rounded-record-strip border border-divider px-4 py-3 text-body text-primary">
                 <Icon icon={Calendar03Icon} className="size-[18px] shrink-0 text-secondary"/>
                 <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                  {t.rich("profile.employment.plannedSummary", {
+                  {plannedWhat ? t.rich("profile.employment.plannedSummary", {
                     date: words.date(planned.startDate),
                     what: plannedWhat,
                     b: (chunks) => <b className="font-medium">{chunks}</b>,
-                  })}
+                  }) : <b className="font-medium">{t("profile.employment.from", { date: words.date(planned.startDate) })}</b>}
                 </span>
                 {mayManage && (
                   <button
@@ -316,6 +318,7 @@ export const EmploymentSection = React.forwardRef<
         description={t("profile.employment.cancelRehireLine", { name: firstName })}
         confirmLabel={t("profile.employment.cancelRehire")}
         cancelLabel={t("profile.employment.keepRehire")}
+        confirmDisabled={rehireTakes.isPending}
         destructive
         onCancelAction={() => setIsCancelingRehire(false)}
         onRunAction={async () => {
@@ -327,7 +330,28 @@ export const EmploymentSection = React.forwardRef<
           await invalidateEmployment(user.id);
           return null;
         }}
-      />
+      >
+        {rehireTakes.error && !rehireTakes.data && (
+          <ErrorState compact error={rehireTakes.error} onRetry={() => void rehireTakes.refetch()}/>
+        )}
+        {rehireTakes.data && rehireTakes.data.roles.length + rehireTakes.data.policies.length > 0 && (
+          <div className="text-body text-secondary">
+            <p>{t("profile.employment.cancelRehireTakes")}</p>
+            <ul className="mt-1.5 list-disc pl-5 text-primary">
+              {rehireTakes.data.roles.length > 0 && (
+                <li>{t("profile.employment.cancelRehireRoles", {
+                  count: rehireTakes.data.roles.length, names: rehireTakes.data.roles.join(", "),
+                })}</li>
+              )}
+              {rehireTakes.data.policies.length > 0 && (
+                <li>{t("profile.employment.cancelRehirePolicies", {
+                  count: rehireTakes.data.policies.length, names: rehireTakes.data.policies.join(", "),
+                })}</li>
+              )}
+            </ul>
+          </div>
+        )}
+      </ConfirmActionModal>
       <PositionHistoryWindow
         open={isShowingHistory}
         userId={user.id}

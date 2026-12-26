@@ -1,1 +1,0 @@
-export { DetailsField } from "./DetailsField";

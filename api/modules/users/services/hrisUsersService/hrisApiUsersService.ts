@@ -15,18 +15,15 @@ import { FieldDTO, UsersSearchRequest, UsersSearchResponseDTO } from "@/models/u
 import { OrgChartUser } from "@/models/orgChart/OrgChartUser";
 import type { OrgChartUnit, OrgChartUnitType } from "@/models/orgChart/OrgChartUnit";
 import type { PeopleExportRequest } from "@/models/user/peopleExport";
-import type { GroupOptionDTO, PeopleGroupingParam } from "@/api/modules/users/dto";
+import type { GroupCountDTO, GroupOptionDTO, PeopleGroupingParam } from "@/api/modules/users/dto";
 
-export type GetUsersArgs = {
+export type UsersSearchArgs = {
   limit?: number;
   cursor?: string | null;
   q?: string;
   sortField?: string;
   sortDir?: "asc" | "desc";
   selectedFields?: string[] | null;
-};
-
-export type UsersSearchArgs = GetUsersArgs & {
   /** See `DraftVisibility` in `models/user/fields` — omitted means the employees, as before. */
   drafts?: "EXCLUDE" | "INCLUDE" | "ONLY" | null;
   /** A demo's *Hide samples*: omitted or ALL shows everyone. */
@@ -41,12 +38,6 @@ export type UsersSearchArgs = GetUsersArgs & {
 };
 
 export class HrisApiUsersService {
-  public async getUsers(
-    args?: GetUsersArgs
-  ): Promise<User[] | { items: User[]; nextCursor?: string | null }> {
-    return await hrisApiUsersClient.getUsers(args);
-  }
-
   public async getUser(id: string): Promise<User> {
     return hrisApiUsersClient.getUser(id);
   }
@@ -57,10 +48,6 @@ export class HrisApiUsersService {
 
   public async createUser(payload: CreateUserPayload): Promise<CreateResponse> {
     return hrisApiUsersClient.createUser(payload);
-  }
-
-  public async getDrafts(): Promise<User[]> {
-    return hrisApiUsersClient.getDrafts();
   }
 
   public async invite(id: string, payload: InviteUserPayload): Promise<InviteStateDTO> {
@@ -74,10 +61,6 @@ export class HrisApiUsersService {
   /** The profile's one write — see `PatchUserPayload`. */
   public async patchUser(id: string, payload: PatchUserPayload): Promise<void> {
     return hrisApiUsersClient.patchUser(id, payload);
-  }
-
-  public async changeStatus(id: string, status: string): Promise<void> {
-    return hrisApiUsersClient.changeStatus(id, status);
   }
 
   public async getTerminationImpact(id: string, lastWorkingDay?: string | null): Promise<TerminationImpactDTO> {
@@ -145,6 +128,10 @@ export class HrisApiUsersService {
     return hrisApiUsersClient.searchCount(body);
   }
 
+  async searchGroupCounts(by: PeopleGroupingParam, body: UsersSearchRequest): Promise<GroupCountDTO[]> {
+    return hrisApiUsersClient.searchGroupCounts(by, body);
+  }
+
   async exportUsers(body: PeopleExportRequest): Promise<Response> {
     return hrisApiUsersClient.exportUsers(body);
   }
@@ -169,9 +156,6 @@ export class HrisApiUsersService {
     return hrisApiUsersClient.orgChartUnits(type);
   }
 
-  async setManager(userId: string, managerId: string | null): Promise<void> {
-    return hrisApiUsersClient.setManager(userId, managerId);
-  }
 }
 
 export const hrisApiUsersService = new HrisApiUsersService();

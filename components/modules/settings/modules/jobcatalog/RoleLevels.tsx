@@ -4,43 +4,22 @@ import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Add01Icon, Delete02Icon, Layers01Icon, UserGroupIcon } from "@hugeicons/core-free-icons";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { Button } from "@/components/desact/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/desact/dropdown-menu";
 import { Icon } from "@/components/desact/icon";
+import { PeopleFaces } from "@/components/modules/settings/shared/PersonLine";
 import { SettingsTableSection } from "@/components/modules/settings/shared/SettingsSheet";
-import { cn } from "@/lib/cn";
 import type { JobLevel, JobRole, JobRolePosition } from "@/models/job";
 import { RemoveLevelDialog } from "./RemoveLevelDialog";
 
-const FACES = 4;
-
-/** Everybody on these positions, but those who have left. */
+/** Everybody on these positions who is counted there: the number and the list are the same people. */
 const peopleHref = (positions: JobRolePosition[]): string =>
   `/organization/people?${new URLSearchParams({
-    f: JSON.stringify([{ field: "sys:job", op: "in", values: positions.map((position) => position.id) }]),
+    f: JSON.stringify([
+      { field: "sys:job", op: "in", values: positions.map((position) => position.id) },
+      { field: "sys:status", op: "eq", value: "ACTIVE" },
+    ]),
   }).toString()}`;
-
-const Faces: React.FC<{ position: JobRolePosition }> = ({ position }) => {
-  const shown = position.faces.slice(0, FACES);
-  return (
-    <span aria-hidden className="flex shrink-0">
-      {shown.map((person, index) => (
-        <Avatar key={person.id} className={cn("size-6 ring-2 ring-card", index > 0 && "-ml-1")}>
-          {person.avatarUrl ? <AvatarImage src={person.avatarUrl} alt="" /> : null}
-          <AvatarFallback name={person.name}>
-            {person.name.split(" ").slice(0, 2).map((word) => word[0] ?? "").join("").toUpperCase()}
-          </AvatarFallback>
-        </Avatar>
-      ))}
-      {shown.length > 0 && position.people > shown.length && (
-        <span className="-ml-1 flex size-6 items-center justify-center rounded-pill bg-mist text-micro text-secondary ring-2 ring-card">
-          +{position.people - shown.length}
-        </span>
-      )}
-    </span>
-  );
-};
 
 /** The levels a role is open at and who is on each. Changes wait for the page's Save. */
 export const RoleLevels: React.FC<{
@@ -66,7 +45,7 @@ export const RoleLevels: React.FC<{
 
   const people = (position: JobRolePosition) => (
     <>
-      <Faces position={position} />
+      <PeopleFaces people={position.faces} count={position.people} />
       {tList("peopleCount", { count: position.people })}
     </>
   );

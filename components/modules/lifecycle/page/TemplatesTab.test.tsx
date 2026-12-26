@@ -8,10 +8,6 @@ import { templateMenu } from "./TemplateCard";
 import { templateSpan } from "./templateWords";
 
 const push = jest.fn();
-let mockImpact: { automations: string[]; planned: [] } | undefined;
-jest.mock("@/components/modules/archive/useArchiveImpact", () => ({
-  useArchiveImpact: () => ({ data: mockImpact, isLoading: false, isError: false }),
-}));
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: jest.fn() }) }));
 jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: () => true }));
 jest.mock("@/components/modules/lifecycle/hooks", () => ({ useInvalidateLifecycle: () => jest.fn() }));
@@ -51,7 +47,6 @@ beforeEach(() => {
   push.mockReset();
   duplicate.mockReset();
   archive.mockReset();
-  mockImpact = undefined;
   showSuccess.mockReset();
 });
 
@@ -88,12 +83,11 @@ describe("the template menu", () => {
     expect(archive).toHaveBeenCalledWith("used");
   });
 
-  it.each(["Archive", "Delete"])("%s names the flows it pauses", (action) => {
-    mockImpact = { automations: ["Start onboarding"], planned: [] };
+  it.each(["Archive", "Delete"])("%s asks first", (action) => {
     render(<TemplatesTab templates={query([unused])} />);
     fireEvent.click(within(openMenuOf("Engineer onboarding")).getByRole("menuitem", { name: action }));
 
-    expect(within(screen.getByRole("alertdialog")).getByText(/Start onboarding/)).toBeInTheDocument();
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
   });
 
   it("asks before duplicating, then opens the copy in the editor with a toast", async () => {

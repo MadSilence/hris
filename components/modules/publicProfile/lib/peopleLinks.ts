@@ -21,8 +21,11 @@ export const isNotInactive = (filter: FilterDTO): boolean =>
 export const peopleBySkillHref = (skillsFieldId: string, skillId: string): string =>
   peopleWith([skillFilter(skillsFieldId, skillId), NOT_INACTIVE]);
 
-/** Organization › People filtered by one team — "See all {n}". */
+/** Organization › People filtered by one team — "See all {n}", where the number is of those who work here now. */
 export const peopleByTeamHref = (teamId: string): string =>
-  peopleWith([{ field: "sys:team", op: "in", values: [teamId] }]);
+  peopleWith([
+    { field: "sys:team", op: "in", values: [teamId] },
+    { field: "sys:status", op: "eq", value: "ACTIVE" },
+  ]);
 
 export const publicProfileHref = (userId: string): string => `/organization/people/${userId}/public-profile`;

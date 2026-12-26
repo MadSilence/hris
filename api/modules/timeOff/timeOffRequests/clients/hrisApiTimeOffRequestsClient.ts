@@ -68,14 +68,6 @@ export class HrisApiTimeOffRequestsClient {
     return hrisApiClient.get<TimeOffOverlapDTO[]>(`${this.OVERLAPS_PATH}?${qs}`);
   }
 
-  public async getById(id: string): Promise<TimeOffRequest> {
-    const dto = await hrisApiClient.get<TimeOffRequestDTO>(
-      `${this.REQUESTS_PATH}/${id}`
-    );
-
-    return timeOffRequestMapper.mapTimeOffRequestDTO(dto);
-  }
-
   /** The request with everything its decision needs. */
   public async getDecisionContext(id: string): Promise<TimeOffDecisionContext> {
     const dto = await hrisApiClient.get<TimeOffDecisionContextDTO>(`${this.REQUESTS_PATH}/${id}/decision-context`);

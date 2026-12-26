@@ -66,7 +66,7 @@ export const AddDepartmentDialog: React.FC<Props> = ({ tree, parentId: given, on
               <Input
                 id={`${id}-name`}
                 value={name}
-                maxLength={200}
+                maxLength={255}
                 placeholder={t("create.namePlaceholder")}
                 onChange={(event) => setName(event.target.value)}
                 aria-required

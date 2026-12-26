@@ -30,8 +30,7 @@ type Params = {
   targetId: string | null;
   impact: ImpactState;
   /**
-   * Restores the record — alone when `restoreIds` is undefined. Rejects on a refusal; the hooks of
-   * the three callers already turn an ERROR envelope into a rejection.
+   * Restores the record — alone when `restoreIds` is undefined. Must reject on a refusal, not answer with one.
    */
   restore: (id: string, restoreIds: string[] | undefined, placement?: UnitPlacement) => Promise<unknown>;
   /** Clears the target: called once the restore is over, whichever way it went. */
@@ -46,8 +45,8 @@ export const useRestoreWithChildren = ({ targetId, impact, restore, onFinished }
   const [isPending, setIsPending] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   /**
-   * The list as it was when the dialog opened. Frozen on purpose: a refetch behind the open dialog
-   * (a window focus, an invalidation) must not reset what the reader has ticked.
+   * The list as it was when the dialog opened. Frozen on purpose: reading it again behind the open dialog must not
+   * reset what the reader has ticked.
    */
   const [choice, setChoice] = useState<Choice | null>(null);
   /** The target already decided on, so a re-render cannot restore it twice. */

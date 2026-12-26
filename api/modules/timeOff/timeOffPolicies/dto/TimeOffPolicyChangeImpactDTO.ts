@@ -1,3 +1,4 @@
+import type { TimeOffGrantChoice } from "./TimeOffGrantChoice";
 import type { TimeOffPolicyUnit } from "./TimeOffPolicyUnit";
 
 /** What saving a policy as edited would touch. Nothing happens by itself: the save carries what was chosen. */
@@ -14,6 +15,8 @@ export interface TimeOffPolicyChangeImpactDTO {
   notShown: number;
   /** The policy moves between days and hours: whose balances and requests turn over with the save; null when it stays. */
   conversion?: { people: number; requests: number } | null;
+  /** Waiting requests the edited limit leaves asking for too much, by when a changed number of days counts; empty when the unit changes. */
+  nowShort: Partial<Record<TimeOffGrantChoice, number>>;
 }
 
 export interface TimeOffPolicyChangeImpactItem {

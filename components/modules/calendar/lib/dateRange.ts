@@ -8,15 +8,6 @@ export const addDays = (d: Date, n: number) => {
   return x;
 };
 
-export const addMonths = (d: Date, n: number) => {
-  const x = new Date(d);
-  x.setMonth(x.getMonth() + n);
-  return x;
-};
-
-export const startOfMonth = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
-export const endOfMonth = (d: Date) => new Date(d.getFullYear(), d.getMonth() + 1, 0);
-
 /**
  * The first day of the week `d` is in. `weekStartsOn` is the company's (`useWeekStartsOn` from `lib/date`, as
  * `Date.getDay()` counts); Monday when not given.
@@ -25,17 +16,6 @@ export const startOfWeek = (d: Date, weekStartsOn: number = 1) => {
   const x = new Date(d);
   x.setDate(x.getDate() - ((x.getDay() - weekStartsOn + 7) % 7));
   return x;
-};
-export const endOfWeek = (d: Date, weekStartsOn: number = 1) => addDays(startOfWeek(d, weekStartsOn), 6);
-
-export const eachDay = (from: Date, to: Date): Date[] => {
-  const out: Date[] = [];
-  let cursor = new Date(from);
-  while (cursor <= to) {
-    out.push(new Date(cursor));
-    cursor = addDays(cursor, 1);
-  }
-  return out;
 };
 
 /** Weekday keys in `Date.getDay()` order; the labels are the `calendar` catalogue's `weekdays.*`. */

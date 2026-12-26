@@ -7,6 +7,7 @@ import type {
   Timing,
   TriggerSpec,
 } from "@/models/automations";
+import { operatorWordKey } from "@/components/audience/fieldCatalog";
 import { segmentFilters, type Segment } from "@/models/segment/Segment";
 import type { FilterDTO } from "@/models/user/fields";
 import type { SentencePart } from "../../contracts";
@@ -135,7 +136,7 @@ export const automationWords = (d: WordsDeps) => {
   const filterText = (f: FilterDTO): string =>
     t("conditions.line", {
       field: names.fieldLabel(f.field) ?? f.field,
-      op: t(`operator.${f.op}`),
+      op: t(`operator.${operatorWordKey(f.op, f.field)}`),
       value: names.filterValue(f),
     });
   /** Conditions joined by their "and" / "or", a nested group in brackets. */

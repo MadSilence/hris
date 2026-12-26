@@ -369,6 +369,8 @@ export type AgreedPerson = {
 export type WhoAgreed = {
   pageId: string;
   title: string;
+  /** Read and exported only. */
+  archived: boolean;
   versionNo: number;
   dueOn: string | null;
   agreed: number;

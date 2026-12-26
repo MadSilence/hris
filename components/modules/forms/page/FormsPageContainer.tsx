@@ -18,7 +18,7 @@ import { SearchBox } from "@/components/ui/SearchBox";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { freeCopyName } from "@/lib/copyName";
 import { FORM_CATEGORIES, type FormCategory, type FormSummary } from "@/models/forms";
-import { ArchiveConsequencesNotice, useArchiveImpact, useRestoreAsking } from "@/components/modules/archive";
+import { useRestoreAsking } from "@/components/modules/archive";
 import { archiveFormAction, deleteFormAction, duplicateFormAction, unarchiveFormAction } from "../actions";
 import { useArchivedForms, useForms, useInvalidateForms } from "../hooks";
 import { SendFormDialog } from "../send";
@@ -83,14 +83,6 @@ export function FormsPageContainer() {
       return res;
     },
   });
-  const impact = useArchiveImpact("forms", confirm?.form.id ?? null, confirm !== null && confirm.kind !== "duplicate");
-  const consequences = (
-    <ArchiveConsequencesNotice
-      automations={impact.data?.automations}
-      isLoading={impact.isLoading}
-      isError={impact.isError}
-    />
-  );
 
   const closeConfirm = () => {
     setConfirm(null);
@@ -233,12 +225,10 @@ export function FormsPageContainer() {
         confirmLabel={t("page.delete.confirm")}
         destructive
         isLoading={busy}
-        confirmDisabled={impact.isLoading}
         errorMessage={refusal}
         onConfirmAction={confirmed}
         onCancelAction={closeConfirm}
       >
-        {consequences}
       </ConfirmActionModal>
       <ConfirmActionModal
         isOpen={confirm?.kind === "archive"}
@@ -246,12 +236,10 @@ export function FormsPageContainer() {
         description={t("page.archive.description")}
         confirmLabel={t("page.archive.action")}
         isLoading={busy}
-        confirmDisabled={impact.isLoading}
         errorMessage={refusal}
         onConfirmAction={confirmed}
         onCancelAction={closeConfirm}
       >
-        {consequences}
       </ConfirmActionModal>
       <ConfirmActionModal
         isOpen={confirm?.kind === "duplicate"}

@@ -1,7 +1,7 @@
 import type { EffectiveAccess } from "@/models/access";
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
-import { UserDTO, type GroupOptionDTO, type PeopleGroupingParam } from "@/api/modules/users/dto";
-import { GetUsersArgs, UsersSearchArgs } from "@/api/modules/users/services/hrisUsersService";
+import { UserDTO, type GroupCountDTO, type GroupOptionDTO, type PeopleGroupingParam } from "@/api/modules/users/dto";
+import { UsersSearchArgs } from "@/api/modules/users/services/hrisUsersService";
 import { userMapper } from "@/api/modules/users/mappers/userMapper";
 import { FieldDTO, UsersSearchRequest, UsersSearchResponseDTO } from "@/models/user/fields";
 import { User } from "@/models/user/User";
@@ -30,11 +30,14 @@ export type LeaverReassignment = {
   tasksTo: string | null;
   policiesTo: string | null;
   processesTo: string | null;
+  /** Who becomes the lead of the departments and teams the leaver leads. */
+  unitsTo: string | null;
   /** "Keep with {name}": the group stays with the leaver and nothing moves. */
   keepRequests: boolean;
   keepTasks: boolean;
   keepPolicies: boolean;
   keepProcesses: boolean;
+  keepUnits: boolean;
 };
 
 type Ref = { id: string; name: string | null };
@@ -52,6 +55,8 @@ export type LeaverDecisionsDTO = {
   policies: { policyId: string; policyName: string | null; approvalOrder: number }[];
   /** Running onboardings and offboardings the leaver manages; unchosen, they go to the leaver's own manager. */
   processes?: { processId: string; type: string | null; subject: Ref | null; defaultManager: Ref | null }[];
+  /** Active departments the leaver heads and teams they lead. */
+  units?: { id: string; name: string; type: "DEPARTMENT" | "TEAM" }[];
 };
 
 /** The kinds of what a person looks after that can be given to somebody else. */
@@ -183,28 +188,6 @@ export type PatchUserPayload = UpdateUserPayload & {
 export class HrisApiUsersClient {
   private readonly BASE_PATH: string = '/users';
 
-  public async getUsers(
-    args?: GetUsersArgs
-  ): Promise<User[] | { items: User[]; nextCursor?: string | null }> {
-    const params = new URLSearchParams();
-    if (args?.limit) params.set("limit", String(args.limit));
-    if (args?.cursor) params.set("cursor", args.cursor);
-    if (args?.q) params.set("q", args.q);
-    if (args?.sortField) params.set("sortField", args.sortField);
-    if (args?.sortDir) params.set("sortDir", args.sortDir);
-
-    const path = `${this.BASE_PATH}${params.toString() ? `?${params.toString()}` : ""}`;
-
-    const res = await hrisApiClient.get<{ items: UserDTO[]; nextCursor?: string | null } | UserDTO[]>(path);
-    if (Array.isArray(res)) {
-      return res.map((u) => userMapper.mapUserDTOtoUser(u));
-    }
-    return {
-      items: res.items.map((u) => userMapper.mapUserDTOtoUser(u)),
-      nextCursor: res.nextCursor ?? null,
-    };
-  }
-
   public async getUser(id: string) {
     const dto = await hrisApiClient.get<UserDTO>(`${this.BASE_PATH}/${id}`);
     return userMapper.mapUserDTOtoUser(dto);
@@ -219,12 +202,6 @@ export class HrisApiUsersClient {
     return hrisApiClient.post<CreateResponse>(`${this.BASE_PATH}/create`, { ...payload });
   }
 
-  /** People who exist only as a draft — every other list leaves them out. */
-  public async getDrafts(): Promise<User[]> {
-    const res = await hrisApiClient.get<UserDTO[]>(`${this.BASE_PATH}/drafts`);
-    return res.map((u) => userMapper.mapUserDTOtoUser(u));
-  }
-
   public async invite(id: string, payload: InviteUserPayload): Promise<InviteStateDTO> {
     return hrisApiClient.post<InviteStateDTO>(`${this.BASE_PATH}/${id}/invite`, { ...payload });
   }
@@ -235,10 +212,6 @@ export class HrisApiUsersClient {
 
   public async patchUser(id: string, payload: PatchUserPayload): Promise<void> {
     await hrisApiClient.patch<void>(`${this.BASE_PATH}/${id}`, { ...payload });
-  }
-
-  public async changeStatus(id: string, status: string): Promise<void> {
-    await hrisApiClient.post<void>(`${this.BASE_PATH}/${id}/status`, { status });
   }
 
   public async getTerminationImpact(id: string, lastWorkingDay?: string | null): Promise<TerminationImpactDTO> {
@@ -352,16 +325,16 @@ export class HrisApiUsersClient {
     return hrisApiClient.post<{ count: number }>(`${this.BASE_PATH}/search/count`, body);
   }
 
+  async searchGroupCounts(by: PeopleGroupingParam, body: UsersSearchRequest): Promise<GroupCountDTO[]> {
+    return hrisApiClient.post<GroupCountDTO[]>(`${this.BASE_PATH}/search/group-counts?by=${by}`, body);
+  }
+
   async orgChart(): Promise<OrgChartUser[]> {
     return hrisApiClient.get<OrgChartUser[]>(`${this.BASE_PATH}/org-chart`);
   }
 
   async orgChartUnits(type: OrgChartUnitType): Promise<OrgChartUnit[]> {
     return hrisApiClient.get<OrgChartUnit[]>(`${this.BASE_PATH}/org-chart/units?type=${type}`);
-  }
-
-  async setManager(userId: string, managerId: string | null): Promise<void> {
-    await hrisApiClient.post<void>(`${this.BASE_PATH}/${userId}/manager`, { managerId });
   }
 }
 

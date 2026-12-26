@@ -43,6 +43,6 @@ If some of the selected people are outside what your role covers, nothing is cha
 
 ## Large changes
 
-A change to many people runs in the background, and the dialog shows its progress. When it finishes, the table refreshes with the new values. A job changed this way shows **Bulk edit** as the reason in the person's position history.
+A change to many people runs in the background, and the dialog shows its progress. When it finishes, the table refreshes with the new values. A job changed this way shows **Bulk edit** as the reason in the person's job history.
 
 To add new people from a spreadsheet instead, see [Import people from a file](/help/import-people).

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import type { JobFamily, JobLevelLadder } from "@/models/job";
@@ -60,14 +60,14 @@ describe("the job catalog", () => {
     await waitFor(() => expect(mockOpenLevel).toHaveBeenCalledWith({ id: "b2", levelId: "l3" }));
   });
 
-  it("adds role after role from the keyboard, with the levels picked for each", async () => {
+  it("adds job after job from the keyboard, with the levels picked for each", async () => {
     mockCreateRole.mockImplementation(({ name }: { name: string }) => Promise.resolve(ok({ id: name })));
     mockOpenLevel.mockResolvedValue(ok({ id: "x" }));
     show([engineering], { levels: [MID, SENIOR], unused: false, version: "v1" });
 
-    fireEvent.click(await screen.findByRole("button", { name: "Add a role to Engineering" }));
-    const field = screen.getByRole("textbox", { name: "Role name" });
-    fireEvent.click(screen.getByRole("button", { name: "Open Senior for the new role" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add a job to Engineering" }));
+    const field = screen.getByRole("textbox", { name: "Job name" });
+    fireEvent.click(screen.getByRole("button", { name: "Open Senior for the new job" }));
     enter(field, "Mobile Engineer");
     enter(field, "Data Engineer");
 
@@ -80,14 +80,49 @@ describe("the job catalog", () => {
     expect(mockOpenLevel).toHaveBeenCalledWith({ id: "Mobile Engineer", levelId: "l3" });
   });
 
+  it("does not offer a created job again when one of its levels is refused", async () => {
+    mockCreateRole.mockResolvedValue(ok({ id: "new" }));
+    mockOpenLevel.mockResolvedValue({ status: ActionStatus.ERROR, errorMessage: "This level is gone." });
+    show([engineering], { levels: [MID, SENIOR], unused: false, version: "v1" });
+    fireEvent.click(await screen.findByRole("button", { name: "Add a job to Engineering" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open Senior for the new job" }));
+    enter(screen.getByRole("textbox", { name: "Job name" }), "Data Engineer");
+    expect(await screen.findByText("This level is gone.")).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Job name" })).toHaveValue("");
+  });
+
+  it("stays to say why a job was refused after the reader clicked elsewhere", async () => {
+    let answer: (value: unknown) => void = () => {};
+    mockCreateRole.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+    show([engineering], { levels: [MID], unused: false, version: "v1" });
+    fireEvent.click(await screen.findByRole("button", { name: "Add a job to Engineering" }));
+    enter(screen.getByRole("textbox", { name: "Job name" }), "Data Engineer");
+    fireEvent.blur(screen.getByRole("textbox", { name: "Job name" }));
+    answer({ status: ActionStatus.ERROR, errorMessage: "This family already has it." });
+    expect(await screen.findByText("This family already has it.")).toBeInTheDocument();
+  });
+
+  it("stays on Escape while a job is being saved, to say if it is refused", async () => {
+    let answer: (value: unknown) => void = () => {};
+    mockCreateRole.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+    show([engineering], { levels: [MID], unused: false, version: "v1" });
+    fireEvent.click(await screen.findByRole("button", { name: "Add a job to Engineering" }));
+    const field = screen.getByRole("textbox", { name: "Job name" });
+    enter(field, "Data Engineer");
+    fireEvent.keyDown(field, { key: "Escape" });
+    await waitFor(() => expect(mockCreateRole).toHaveBeenCalled());
+    answer({ status: ActionStatus.ERROR, errorMessage: "This family already has it." });
+    expect(await screen.findByText("This family already has it.")).toBeInTheDocument();
+  });
+
   it("gives a refused name back to be corrected", async () => {
     mockCreateRole.mockResolvedValue({ status: ActionStatus.ERROR, errorMessage: "This family already has it." });
     show([engineering], { levels: [MID], unused: false, version: "v1" });
 
-    fireEvent.click(await screen.findByRole("button", { name: "Add a role to Engineering" }));
-    enter(screen.getByRole("textbox", { name: "Role name" }), "Backend Engineer");
+    fireEvent.click(await screen.findByRole("button", { name: "Add a job to Engineering" }));
+    enter(screen.getByRole("textbox", { name: "Job name" }), "Backend Engineer");
     expect(await screen.findByText("This family already has it.")).toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: "Role name" })).toHaveValue("Backend Engineer");
+    expect(screen.getByRole("textbox", { name: "Job name" })).toHaveValue("Backend Engineer");
   });
 
   it("keeps what is archived in a window: a job by its family, a family with what it holds", async () => {
@@ -116,6 +151,21 @@ describe("the job catalog", () => {
       removed: [],
       version: "v1",
     }));
+    expect(await screen.findByRole("textbox", { name: "Family name" })).toBeInTheDocument();
+  });
+
+  it("goes on to the first family though the saved levels arrive before the families do", async () => {
+    show([], { levels: [], unused: false, version: "v1" });
+    await screen.findByRole("button", { name: "Save levels" });
+    let families: () => void = () => {};
+    mockGet.mockImplementation((path: string) =>
+      path === "/job-family"
+        ? new Promise((resolve) => { families = () => resolve([]); })
+        : Promise.resolve({ levels: [MID], unused: false, version: "v2" }));
+    mockSaveLevels.mockResolvedValue(ok({ levels: [MID], unused: false, version: "v2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save levels" }));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Save levels" })).not.toBeInTheDocument());
+    await act(async () => families());
     expect(await screen.findByRole("textbox", { name: "Family name" })).toBeInTheDocument();
   });
 

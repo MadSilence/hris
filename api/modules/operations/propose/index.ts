@@ -8,6 +8,7 @@ export { proposeRoleChange } from "./proposeRoleChange";
 export { proposeAttendanceEntry } from "./proposeAttendanceEntry";
 export { proposeHandOver } from "./proposeHandOver";
 export { proposeHolidayCalendars } from "./proposeHolidayCalendars";
+export { proposeJobs } from "./proposeJobs";
 export { proposeProfileUpdate } from "./proposeProfileUpdate";
 export { proposeReport } from "./proposeReport";
 export { proposeTimeOffDecision } from "./proposeTimeOffDecision";

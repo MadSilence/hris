@@ -317,7 +317,7 @@ export function changedSteps(opened: PolicyWizardValues, current: PolicyWizardVa
     STEP_KEYS[step].some((key) => JSON.stringify(opened[key]) !== JSON.stringify(current[key])));
 }
 
-/** What adding a rule fills in, and what taking it off empties. */
+/** What adding a rule fills in, amounts of leave in days, and what taking it off empties. */
 const RULE_VALUES: Record<PolicyRuleId, { on: Partial<PolicyWizardValues>; off: Partial<PolicyWizardValues> }> = {
   balanceLimit: { on: { accrualCap: "30" }, off: { accrualCap: "" } },
   belowZero: {
@@ -350,8 +350,12 @@ const RULE_VALUES: Record<PolicyRuleId, { on: Partial<PolicyWizardValues>; off: 
   },
 };
 
-export function withRule(values: PolicyWizardValues, rule: PolicyRuleId): PolicyWizardValues {
-  return { ...values, ...RULE_VALUES[rule].on, rules: [...values.rules.filter((one) => one !== rule), rule] };
+export function withRule(values: PolicyWizardValues, rule: PolicyRuleId, hoursPerDay: number): PolicyWizardValues {
+  const on = { ...RULE_VALUES[rule].on };
+  if (values.unit === TimeOffPolicyUnit.Hours) {
+    for (const key of IN_UNIT) if (on[key]) on[key] = String(Math.round(Number(on[key]) * hoursPerDay * 100) / 100);
+  }
+  return { ...values, ...on, rules: [...values.rules.filter((one) => one !== rule), rule] };
 }
 
 export function withoutRule(values: PolicyWizardValues, rule: PolicyRuleId): PolicyWizardValues {

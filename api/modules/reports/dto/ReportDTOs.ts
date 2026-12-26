@@ -85,7 +85,7 @@ export type ReportDrilldownDTO = {
 
 export type ReportFieldType = "TEXT" | "NUMBER" | "DATE" | "MONEY" | "BOOLEAN" | "REF" | "OPTION" | "ENUM" | "OBJECT";
 
-export type ReportRefKind = "DEPARTMENT" | "TEAM" | "OFFICE" | "LEGAL_ENTITY" | "JOB" | "LEVEL" | "PERSON";
+export type ReportRefKind = "DEPARTMENT" | "TEAM" | "OFFICE" | "LEGAL_ENTITY" | "JOB" | "JOB_FAMILY" | "LEVEL" | "PERSON";
 
 export type ReportFieldOption = {
   value: string;

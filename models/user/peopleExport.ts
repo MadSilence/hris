@@ -1,4 +1,4 @@
-import type { DraftVisibility, FilterDTO } from "@/models/user/fields";
+import type { DraftVisibility, FilterDTO, SampleVisibility } from "@/models/user/fields";
 
 export type PeopleExportFormat = "csv" | "xlsx";
 
@@ -12,6 +12,7 @@ export type PeopleExportRequest = {
   sortDir?: "asc" | "desc" | null;
   filters?: FilterDTO[] | null;
   drafts?: DraftVisibility | null;
+  samples?: SampleVisibility | null;
   columns: string[];
   allColumns: boolean;
   format: PeopleExportFormat;

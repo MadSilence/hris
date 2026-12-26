@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { AttributeType, type Attribute, type AttributeGroup } from "@/models/attribute";
+import { AttributeType, type Attribute, type AttributeGroup, type AttributeOption } from "@/models/attribute";
 import type { ProfileFields } from "@/models/attribute/profileFields";
 import { partialMock } from "@/test/types";
 import ProfileFieldsContainer from "./ProfileFieldsContainer";
@@ -167,6 +167,31 @@ describe("Profile fields", () => {
     ]);
   });
 
+  it("opens the field of the group that has no name, and says so there", () => {
+    render(<ProfileFieldsContainer />);
+    const contacts = within(section("Emergency contacts"));
+    fireEvent.click(contacts.getByRole("button", { name: "Add a field to the group" }));
+    fireEvent.click(contacts.getByRole("button", { name: "Open Phone" }));
+    save();
+    expect(mockSave).not.toHaveBeenCalled();
+    expect(screen.getByRole("textbox", { name: "Field name" })).toHaveValue("");
+  });
+
+  it("finds what an emergency contact holds", () => {
+    render(<ProfileFieldsContainer />);
+    fireEvent.change(screen.getByRole("textbox", { name: "Find a field" }), { target: { value: "phone" } });
+    expect(section("Emergency contacts")).toHaveTextContent("Phone");
+  });
+
+  it("has nothing to save once a change is put back by hand", () => {
+    render(<ProfileFieldsContainer />);
+    fireEvent.click(screen.getByRole("button", { name: "Open Laptop" }));
+    fireEvent.click(screen.getByRole("switch", { name: "Required" }));
+    expect(screen.getByText("1 change")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("switch", { name: "Required" }));
+    expect(screen.getByText("All changes are saved.")).toBeInTheDocument();
+  });
+
   it("finds fields in their sections, and says when there are none", () => {
     render(<ProfileFieldsContainer />);
     const find = screen.getByRole("textbox", { name: "Find a field" });
@@ -195,5 +220,59 @@ describe("Profile fields", () => {
     fireEvent.click(screen.getByRole("switch", { name: "Required" }));
     act(() => screen.getByRole("button", { name: "Cancel" }).click());
     expect(screen.getByText("All changes are saved.")).toBeInTheDocument();
+  });
+
+  it("saves a name typed into Add a field without Enter", async () => {
+    render(<ProfileFieldsContainer />);
+    fireEvent.click(within(section("Equipment")).getByRole("button", { name: "Add a field" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "New field" }), { target: { value: "Serial number" } });
+    expect(screen.getByText("1 change")).toBeInTheDocument();
+    save();
+    await waitFor(() => expect(sent().sections[2].fields.map((one: { name: string }) => one.name)).toEqual(["Laptop", "Serial number"]));
+  });
+
+  it("opens a choice typed without Enter instead of saving it with no options", () => {
+    render(<ProfileFieldsContainer />);
+    fireEvent.click(within(section("Equipment")).getByRole("button", { name: "Add a field" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "New field" }), { target: { value: "Shoe size" } });
+    save();
+    expect(mockSave).not.toHaveBeenCalled();
+    expect(screen.getByRole("textbox", { name: "Option 1" })).toBeInTheDocument();
+  });
+
+  it("finds a section by its name and shows it whole", () => {
+    render(<ProfileFieldsContainer />);
+    fireEvent.change(screen.getByRole("textbox", { name: "Find a field" }), { target: { value: "equip" } });
+    expect(screen.getAllByRole("region")).toHaveLength(1);
+    expect(section("Equipment")).toHaveTextContent("Laptop");
+  });
+
+  it("asks before a saved field of a group goes, and not for one just added", async () => {
+    mockPage.sections[1].attributes[0].objectFields = JSON.stringify([
+      { key: "phone", label: "Phone", type: "PHONE", sortOrder: 0, builtIn: true },
+      { key: "city", label: "City", type: "TEXT", sortOrder: 1 },
+    ]);
+    render(<ProfileFieldsContainer />);
+    const contacts = within(section("Emergency contacts"));
+    fireEvent.click(contacts.getByRole("button", { name: "Add a field to the group" }));
+    fireEvent.click(contacts.getByRole("button", { name: "Delete" }));
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    fireEvent.click(contacts.getByRole("button", { name: "Open City" }));
+    fireEvent.click(contacts.getByRole("button", { name: "Delete" }));
+    fireEvent.click(within(screen.getByRole("alertdialog", { name: "Delete City?" })).getByRole("button", { name: "Delete" }));
+    save();
+    await waitFor(() => expect(sent().sections[1].fields[0].objectFields).not.toContain("city"));
+  });
+
+  it("names the options taken off, so one it never saw is kept", async () => {
+    mockPage.sections[2].attributes = [attribute("laptop", "Laptop", {
+      type: AttributeType.SELECT,
+      options: ["Mac", "Windows"].map((value, index) => partialMock<AttributeOption>({ id: value, value, color: null, sortOrder: index })),
+    })];
+    render(<ProfileFieldsContainer />);
+    fireEvent.click(screen.getByRole("button", { name: "Open Laptop" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove Windows" }));
+    save();
+    await waitFor(() => expect(sent().deletedOptions).toEqual(["Windows"]));
   });
 });

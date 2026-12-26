@@ -47,6 +47,7 @@ import { AddPersonModal } from "@/components/modules/organization/components/Add
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { showError, showSuccess } from "@/lib/errors/errorToast";
 import { cn } from "@/lib/cn";
+import { saveBlob } from "@/lib/saveBlob";
 import { canAccess } from "@/models/access";
 import type { OrgChartUser } from "@/models/orgChart/OrgChartUser";
 import type { OrgChartUnit } from "@/models/orgChart/OrgChartUnit";
@@ -97,7 +98,6 @@ import {
 } from "@/components/modules/organization/orgChart/utils/cardSize";
 import {
   drawChartImage,
-  saveBlob,
   type ImageCard,
 } from "@/components/modules/organization/orgChart/utils/chartImage";
 import {
@@ -130,6 +130,8 @@ const COMPANY_ID = "company";
 const OPEN_TOP = 88;
 /** Room kept around what a fit shows. */
 const FIT_PADDING = 40;
+/** Room kept between the row of tools and what a fit shows under it. */
+const TOOLS_GAP = 24;
 /** A skeleton only for a wait the reader would notice. */
 const SKELETON_DELAY_MS = 300;
 /** A press that moves less than this is a click, not a drag. */
@@ -228,6 +230,8 @@ export default function OrgChartContainer() {
   const [mine, setMine] = useState<string | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const dropPlace = useRef<HTMLDivElement | null>(null);
+  /** The row of tools at the top; it is taller while a bar stands under it. */
+  const tools = useRef<HTMLDivElement | null>(null);
   /** What the next layout should bring into view: a branch just opened, a person, or everything. */
   const [pending, setPending] = useState<{
     kind: "branch" | "centre" | "fit" | "open" | "team";
@@ -340,13 +344,17 @@ export default function OrgChartContainer() {
 
   // ---- Opening: the top person and their first level, at 100 % ----------------------------------------------------
 
-  const ready = chartBy === "people" ? Boolean(users) : Boolean(units.data);
+  const ready = Boolean(users) && (chartBy === "people" || Boolean(units.data));
   const opened = useRef<string | null>(null);
   const focusId = searchParams.get("person");
 
   useEffect(() => {
-    if (!ready || !topId || opened.current === chartBy) return;
-    opened.current = chartBy;
+    // The person is part of it: a link to somebody else may arrive while the chart is already open.
+    const opening = `${chartBy}:${chartBy === "people" ? (focusId ?? "") : ""}`;
+    if (!ready || !topId || opened.current === opening) return;
+    const cleared = opened.current?.startsWith(`${chartBy}:`) && !focusId;
+    opened.current = opening;
+    if (cleared) return;
     const target = chartBy === "people" && focusId && forest.byId.has(focusId) ? focusId : null;
     setOpen(new Set([topId, ...(target ? pathTo(trees, target).slice(0, -1) : [])]));
     if (target) {
@@ -377,19 +385,21 @@ export default function OrgChartContainer() {
   useLayoutEffect(() => {
     if (!pending || view.size.w === 0) return;
     const boxes = layout.boxes;
+    const row = tools.current;
+    const under = row ? row.offsetTop + row.offsetHeight + TOOLS_GAP : FIT_PADDING;
     if (pending.kind === "open") {
       const top = topId ? boxes.get(topId) : undefined;
       if (!top) return;
-      const opening = openingView(top, view.size, { top: OPEN_TOP });
+      const opening = openingView(top, view.size, { top: Math.max(OPEN_TOP, under) });
       if (!opening) return;
       view.setView(opening);
     } else if (pending.kind === "fit") {
       const area = fitArea(trees[0], boxes);
       if (!area) return;
-      view.fit(area, { padding: FIT_PADDING });
+      view.fit(area, { padding: FIT_PADDING, top: under });
     } else if (pending.kind === "team") {
       const cards = [...(lit ?? [])].map((id) => boxes.get(id)).filter((b): b is Box => Boolean(b));
-      if (cards.length > 0) view.fit(boundsOf(cards), { padding: OPEN_TOP, noZoomIn: true });
+      if (cards.length > 0) view.fit(boundsOf(cards), { padding: OPEN_TOP, top: Math.max(OPEN_TOP, under), noZoomIn: true });
     } else if (pending.id) {
       const box = boxes.get(pending.id);
       if (!box) return;
@@ -407,7 +417,7 @@ export default function OrgChartContainer() {
           area.y >= view.visible.y &&
           area.x + area.w <= view.visible.x + view.visible.w &&
           area.y + area.h <= view.visible.y + view.visible.h;
-        if (!inView) view.fit(area, { padding: FIT_PADDING, noZoomIn: true });
+        if (!inView) view.fit(area, { padding: FIT_PADDING, top: under, noZoomIn: true });
       }
     }
     setPending(null);
@@ -792,6 +802,7 @@ export default function OrgChartContainer() {
           ? t("orgChart.noManagerGroup", { count: layout.group.count })
           : null,
       });
+      if (!blob) return showError(new Error(t("orgChart.download.failed")));
       saveBlob(blob, `${company?.name ? `${company.name} · ` : ""}${t("orgChart.canvas")}.png`);
     } catch (e) {
       showError(e);
@@ -801,14 +812,15 @@ export default function OrgChartContainer() {
   // ---- States --------------------------------------------------------------------------------------------------------
 
   const [slow, setSlow] = useState(false);
-  const waiting = chartBy === "people" ? isLoading : units.isLoading;
+  const waiting = isLoading || (chartBy === "departments" && units.isLoading);
   useEffect(() => {
     if (!waiting) return setSlow(false);
     const timer = setTimeout(() => setSlow(true), SKELETON_DELAY_MS);
     return () => clearTimeout(timer);
   }, [waiting]);
 
-  const failure = chartBy === "people" ? error : units.error;
+  // A failed refresh keeps the chart that is drawn.
+  const failure = (!users && error) || (chartBy === "departments" && !units.data && units.error) || null;
   const me = meId ? forest.byId.get(meId) : undefined;
   const onlyYou = chartBy === "people" && users !== undefined && users.length <= 1;
 
@@ -874,7 +886,7 @@ export default function OrgChartContainer() {
           setDrag(null);
         }}
         className={cn(
-          "dot-canvas relative mt-4 min-h-0 flex-1 touch-none overflow-hidden select-none",
+          "dot-canvas @container relative mt-4 min-h-0 flex-1 touch-none overflow-hidden select-none",
           drag ? (drag.allowed ? "cursor-grabbing" : "cursor-not-allowed") : "cursor-default",
         )}
         style={
@@ -891,7 +903,10 @@ export default function OrgChartContainer() {
               error={failure}
               title={t("orgChart.errorTitle")}
               message={t("states.errorHint")}
-              onRetry={() => void (chartBy === "people" ? refetch() : units.refetch())}
+              onRetry={() => {
+                if (!users) void refetch();
+                if (units.error) void units.refetch();
+              }}
             />
           </div>
         ) : waiting ? (
@@ -1168,25 +1183,6 @@ export default function OrgChartContainer() {
               ) : null}
             </CanvasToolRail>
 
-            {editing ? (
-              <CanvasBar
-                className="absolute top-6 left-1/2 z-10 -translate-x-1/2"
-                icon={<Icon icon={DragDropVerticalIcon} size="sm" />}
-                title={chartBy === "people" ? t("orgChart.edit.title") : t("orgChart.editDepartments.title")}
-                line={chartBy === "people" ? t("orgChart.edit.hint") : t("orgChart.editDepartments.hint")}
-                action={
-                  <Button
-                    type="button"
-                    size="sm"
-                    data-canvas-control
-                    onClick={() => setEditing(false)}
-                  >
-                    {t("orgChart.edit.done")}
-                  </Button>
-                }
-              />
-            ) : null}
-
             {team && teamMembers ? (
               <TeamLine
                 team={team}
@@ -1204,7 +1200,7 @@ export default function OrgChartContainer() {
                   "absolute z-10 flex items-center gap-2 rounded-card border border-dashed font-medium",
                   chartBy === "people"
                     ? "bottom-6 left-1/2 h-14 -translate-x-1/2 px-6 text-body shadow-raised"
-                    : "top-24 left-24 h-12 bg-accent-subtle px-4 text-label text-accent-text",
+                    : "left-24 h-12 bg-accent-subtle px-4 text-label text-accent-text top-34 @min-[960px]:top-24",
                   drag.overPlace && drag.allowed
                     ? "border-accent-ring bg-accent-subtle text-accent"
                     : chartBy === "people"
@@ -1253,7 +1249,10 @@ export default function OrgChartContainer() {
         )}
 
         {!failure && !onlyYou ? (
-          <div className="absolute top-6 left-22 z-10">
+          <div
+            ref={tools}
+            className="pointer-events-none absolute top-6 right-6 left-22 z-10 flex flex-wrap items-start gap-2 *:pointer-events-auto"
+          >
             <ChoiceMenu<ChartBy>
               label={t("orgChart.chartBy.label")}
               align="start"
@@ -1278,15 +1277,35 @@ export default function OrgChartContainer() {
                 </button>
               }
             />
-          </div>
-        ) : null}
-        {!failure && !onlyYou && ready && teams.length > 0 ? (
-          <div className="absolute top-6 right-6 z-10">
-            <TeamPicker
-              teams={teams}
-              shown={team}
-              onShow={(id) => router.replace(chartTeamHref(pathname, searchParams, id), { scroll: false })}
-            />
+            {editing && !waiting ? (
+              // Between its neighbours where there is room for it, else on a line of its own under them.
+              <div className="pointer-events-none! order-last flex min-w-0 basis-full justify-center *:pointer-events-auto @min-[960px]:order-none @min-[960px]:flex-1">
+                <CanvasBar
+                  icon={<Icon icon={DragDropVerticalIcon} size="sm" />}
+                  title={chartBy === "people" ? t("orgChart.edit.title") : t("orgChart.editDepartments.title")}
+                  line={chartBy === "people" ? t("orgChart.edit.hint") : t("orgChart.editDepartments.hint")}
+                  action={
+                    <Button
+                      type="button"
+                      size="sm"
+                      data-canvas-control
+                      onClick={() => setEditing(false)}
+                    >
+                      {t("orgChart.edit.done")}
+                    </Button>
+                  }
+                />
+              </div>
+            ) : null}
+            {ready && teams.length > 0 ? (
+              <div className="ml-auto">
+                <TeamPicker
+                  teams={teams}
+                  shown={team}
+                  onShow={(id) => router.replace(chartTeamHref(pathname, searchParams, id), { scroll: false })}
+                />
+              </div>
+            ) : null}
           </div>
         ) : null}
       </div>

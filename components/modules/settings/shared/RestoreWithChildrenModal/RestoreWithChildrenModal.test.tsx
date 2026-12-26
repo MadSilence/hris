@@ -46,16 +46,9 @@ describe("RestoreWithChildrenModal", () => {
     expect(screen.getAllByText(/Archived separately/)).toHaveLength(1);
   });
 
-  it("says plainly that people are not put back", () => {
-    renderModal();
-
-    expect(screen.getByText(/People the archive removed are not put back/)).toBeInTheDocument();
-  });
-
-  it("does not claim that people lost positions the archive left them", () => {
+  it("says that people kept their jobs", () => {
     renderModal(tree, { childKind: "positions" });
 
-    expect(screen.queryByText(/not put back/)).not.toBeInTheDocument();
     expect(screen.getByText(/People who hold these jobs kept them/)).toBeInTheDocument();
   });
 

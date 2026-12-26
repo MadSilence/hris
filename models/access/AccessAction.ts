@@ -7,8 +7,8 @@ export const ACCESS_ACTIONS = ["VIEW", "EDIT", "MANAGE", "BLOCK"] as const;
 
 export type AccessAction = (typeof ACCESS_ACTIONS)[number];
 
-// Ordering only — it does NOT imply that a higher action grants a lower one (see canAccess).
-// Used to render actions in a stable order and to pick the strongest granted action.
+// For a stable order on screen and the strongest granted action. VIEW, EDIT and MANAGE are levels, each covering the
+// ones below; BLOCK only sorts last, it covers nothing.
 export const ACCESS_ACTION_RANK: Record<AccessAction, number> = {
   VIEW: 1,
   EDIT: 2,

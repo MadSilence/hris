@@ -64,6 +64,12 @@ export const calendarUrlQuery = (state: CalendarUrlState): string => {
   return query ? `?${query}` : "";
 };
 
+/** `/calendar?waitingOn={policyId}` opens *All requests* over the board on what waits on that policy. */
+export const WAITING_ON_PARAM = "waitingOn";
+
+export const waitingOnPolicyHref = (policyId: string): string =>
+  `/calendar?${WAITING_ON_PARAM}=${encodeURIComponent(policyId)}`;
+
 /** Home's Who's out opens the calendar on one person. */
 export const calendarPersonHref = (userId: string): string =>
   `/calendar${calendarUrlQuery({ view: null, filters: [], grouping: null, scale: "month", from: null, person: userId })}`;

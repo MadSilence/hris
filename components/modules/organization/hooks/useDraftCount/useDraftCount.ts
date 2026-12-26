@@ -15,6 +15,7 @@ export const useDraftCount = () => {
   return useQuery<{ count: number }>({
     queryKey: DRAFT_COUNT_QK,
     queryFn: () => internalApiClient.get<{ count: number }>("/users/drafts/count"),
-    staleTime: 60 * 1000,
+    // Adding, inviting and deleting a person all happen on another page: counted afresh on the way back.
+    staleTime: 0,
   });
 };

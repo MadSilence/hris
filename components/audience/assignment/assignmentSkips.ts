@@ -1,5 +1,4 @@
 import type {
-  AssignmentApplyDTO,
   AssignmentSkipReason,
   AssignmentSkippedUser,
 } from "@/api/modules/assignments/dto/AssignmentDTO";
@@ -53,20 +52,6 @@ export function describeSkips(
     t("audience.skips.countLine", { count, reason: skipReasonText(reason, t) }),
   );
   return t("audience.skips.several", { count: skipped.length, parts: parts.join(", ") });
-}
-
-/**
- * The message to raise when an apply meant to move one person did nothing. Only a completely empty result counts:
- * a bulk apply that added nine of ten did work.
- */
-export function assignmentSkippedEverything(
-  result: AssignmentApplyDTO | undefined,
-  t: AccessTranslator,
-): string | null {
-  if (!result) return null;
-  if (result.created.length > 0) return null;
-
-  return describeSkips(result.skipped, t);
 }
 
 /**

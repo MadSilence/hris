@@ -22,7 +22,8 @@ const dayView = (h: PublicHoliday, calendarName: string) => ({
   name: h.name,
   // The day people are off; the legal date beside it only when the two differ.
   date: h.observedDate ?? h.holidayDate,
-  endDate: h.endDate,
+  // The period's end is on the legal calendar too: moved past it, the holiday is the day off alone.
+  endDate: h.endDate && h.endDate >= (h.observedDate ?? h.holidayDate) ? h.endDate : null,
   nominalDate: h.observedDate ? h.holidayDate : null,
   dayPart: h.dayPart,
   type: h.type,

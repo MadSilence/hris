@@ -22,7 +22,6 @@ import {
   type SettingsColumn,
 } from "@/components/modules/settings/shared/SettingsSheet";
 import { useDisplayLanguage } from "@/lib/date";
-import { showError } from "@/lib/errors/errorToast";
 import { reportError } from "@/lib/monitoring/reportError";
 import { canAccess } from "@/models/access";
 import { countryName } from "@/models/attribute/managedCatalogs";
@@ -61,7 +60,7 @@ export function PlacesList<T extends Place>({
   const language = useDisplayLanguage();
   const restoring = useRestoreAsking({ resource: place.api, restore: (id) => restore.mutateAsync(id) });
 
-  if (error) return <SettingsLoadError error={error} onRetry={onRetry} />;
+  if (error && !rows) return <SettingsLoadError error={error} onRetry={onRetry} />;
 
   const live = (list: Place[] | undefined) => list?.filter((one) => !one.archived).length;
   const tabs = [
@@ -161,7 +160,6 @@ export function PlacesList<T extends Place>({
             setExporting(false);
           } catch (failure) {
             reportError(failure, "placesExport");
-            showError(failure);
           }
         }}
       />

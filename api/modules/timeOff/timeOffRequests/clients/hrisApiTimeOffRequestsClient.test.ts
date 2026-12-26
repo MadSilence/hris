@@ -71,17 +71,6 @@ describe("HrisApiTimeOffRequestsClient", () => {
     expect(result).toEqual(response);
   });
 
-  it("gets time off request by id", async () => {
-    jest.mocked(hrisApiClient.get).mockResolvedValue(dto);
-
-    const result = await hrisApiTimeOffRequestsClient.getById("request-id");
-
-    expect(hrisApiClient.get).toHaveBeenCalledWith(
-      "/time-off/requests/request-id"
-    );
-    expect(result).toEqual(dto);
-  });
-
   it("lists time off requests by user id", async () => {
     jest.mocked(hrisApiClient.get).mockResolvedValue([dto]);
 

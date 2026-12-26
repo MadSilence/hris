@@ -5,9 +5,6 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Tabs, TabsList, TabsTrigger } from "@/components/desact/tabs";
-import {
-  useProfileEditGuard,
-} from "@/components/modules/organization/modules/profile/context/ProfileEditGuard";
 import { useMyTasks } from "@/components/modules/lifecycle/hooks/useLifecycleQueries";
 import { isDocumentRequest } from "@/components/modules/signing/components/RequestBox";
 import type { ResourceCode } from "@/models/access";
@@ -25,7 +22,7 @@ type TabDef = {
 };
 
 /**
- * Public Profile is ungated until there is something behind it. Notes, Salary and Forms rely on the server's flag on
+ * Public Profile and Personal info are everyone's who may open the person. Notes, Salary and Forms rely on the server's flag on
  * this person: Notes is `PEOPLE.NOTES` or the person once a note is shown to them; Forms is `PEOPLE.FORMS` or the person.
  */
 const TABS: TabDef[] = [
@@ -63,9 +60,6 @@ export function ProfileTabsNav({ userId, capabilities, managerId }: Props) {
   const pathname = usePathname();
   const router = useRouter();
   const base = `/organization/people/${userId}`;
-
-  // An unsaved draft below asks before a tab is left (the question lives in `ProfileEditGuardProvider`).
-  const { guardLink } = useProfileEditGuard();
 
   /**
    * One lookup, no reasoning. Own profile, System Owner and every scope shape are already accounted
@@ -111,7 +105,6 @@ export function ProfileTabsNav({ userId, capabilities, managerId }: Props) {
               <Link
                 href={href}
                 className="no-underline"
-                onClick={(e) => guardLink(e, href)}
               >
                 {t(`profile.tabs.${tab.labelKey}`)}
                 {tab.id === "documents" && documentAsked && (

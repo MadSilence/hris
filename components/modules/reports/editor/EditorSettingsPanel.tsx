@@ -70,7 +70,9 @@ export const EditorSettingsPanel: React.FC<{
   today: string;
   onMeasure: (measure: MeasureChoice) => void;
   onChange: SettingsChange;
-}> = ({ settings, facts, datasets, charts, chart, words, today, onMeasure, onChange }) => {
+  /** For a list, the one kind of When it has. */
+  listWhen?: "DAY" | "PERIOD" | null;
+}> = ({ settings, facts, datasets, charts, chart, words, today, onMeasure, onChange, listWhen = null }) => {
   const t = useTranslations("reportEditor");
   const ids = React.useId();
   const userFields = useUserFields();
@@ -82,6 +84,7 @@ export const EditorSettingsPanel: React.FC<{
   const splits = splitOptions(dataset, { measureId: settings.measure?.id ?? null, period });
   const flatSplits = splits.flatMap((g) => g.options);
   const ownField = settings.measure?.field ? dataset?.fields.find((f) => f.id === settings.measure?.field) : undefined;
+  const listing = listWhen !== null && !settings.measure;
   const periodOnly = needsPeriod(settings.measure, facts);
   const canThenBy = settings.split?.kind === "FIELD" && settings.split.field !== "sys:person" && !period;
   const [thenOpen, setThenOpen] = React.useState(settings.thenBy !== null);
@@ -224,7 +227,7 @@ export const EditorSettingsPanel: React.FC<{
           </Setting>
 
           <Setting id={`${ids}-when`} label={t("settings.when")}>
-            {periodOnly ? null : (
+            {periodOnly || listing ? null : (
               <SegmentedControl<"DAY" | "PERIOD">
                 aria-labelledby={`${ids}-when`}
                 value={settings.when.kind}
@@ -285,7 +288,7 @@ export const EditorSettingsPanel: React.FC<{
             )}
           </Setting>
 
-          <Setting id={`${ids}-compare`} label={t("settings.compareWith")}>
+          {listing ? null : <Setting id={`${ids}-compare`} label={t("settings.compareWith")}>
             <DatePresetMenu<ComparePreset>
               label={t("settings.compareWith")}
               presets={COMPARE_PRESETS.filter((p) => p !== "DATE" && p !== "NONE").map((p) => ({ value: p, label: t(`compare.${p}`) }))}
@@ -298,7 +301,7 @@ export const EditorSettingsPanel: React.FC<{
               onPreset={(preset) => set({ compare: { ...settings.compare, preset } })}
               onDate={(date) => set({ compare: { ...settings.compare, preset: "DATE", date } })}
             />
-          </Setting>
+          </Setting>}
         </>
       )}
 

@@ -8,7 +8,7 @@ import { Button } from "@/components/desact/button";
 import { useAccess } from "@/components/auth/useAccess";
 import { canAccess } from "@/models/access";
 import { catalogGate, usePeopleListFilter } from "@/components/audience/peopleListFilter";
-import { buildAudienceFields, type AudienceField } from "@/components/audience/fieldCatalog";
+import { buildAudienceFields, operatorWordKey, type AudienceField } from "@/components/audience/fieldCatalog";
 import { optionChip } from "@/components/audience/optionChip";
 import { FittedNames } from "@/components/ui/FittedNames";
 import { useFilterValueLabel } from "@/components/audience/hooks/useFilterValueLabel";
@@ -43,7 +43,7 @@ export const AppliedFilterChip: React.FC<{
     <span className={cn(chipClasses, "pr-2 pl-3")}>
       <span>
         {fieldLabel}
-        {plainIs ? null : ` ${t(`audience.operatorWords.${filter.op}`)}`}
+        {plainIs ? null : ` ${t(`audience.operatorWords.${operatorWordKey(filter.op, filter.field)}`)}`}
       </span>
       {icon}
       {chips.length > 0 && chips.every(Boolean) ? (
@@ -51,7 +51,7 @@ export const AppliedFilterChip: React.FC<{
       ) : value ? (
         <span className="max-w-48 truncate font-medium text-primary">{value}</span>
       ) : null}
-      {filter.op === "in_subtree" ? <span>{t("audience.filter.withSubUnits")}</span> : null}
+      {operatorWordKey(filter.op, filter.field) === "in_subtree" ? <span>{t("audience.filter.withSubUnits")}</span> : null}
       <button
         type="button"
         onClick={onRemove}

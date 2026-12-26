@@ -62,7 +62,12 @@
     "edit": "Edit",
     "remove": "Remove",
     "removeTitle": "Remove {name}?",
-    "removeDescription": "It is not paid from the next pay period. What was paid stays in the pay periods.",
+    "removeDescription": "It has not been paid, and it will not be.",
+    "paidDescription": "It is not paid from the next pay period. What was paid stays in the pay periods.",
+    "end": "End {name}",
+    "endTitle": "End {name}?",
+    "endConfirm": "End",
+    "ended": "{name} ended",
     "removed": "Removed"
   },
   "period": {

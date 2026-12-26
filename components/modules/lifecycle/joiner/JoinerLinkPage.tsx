@@ -8,7 +8,7 @@ import { Progress } from "@/components/desact/progress";
 import { Illustration } from "@/components/illustrations/Illustration";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { joinerCompleteAction, joinerDocumentAction, joinerFieldsAction } from "@/components/modules/lifecycle/actions/joinerActions";
-import { saveBlob } from "@/components/modules/lifecycle/tasks/TaskMaterials";
+import { saveBlob } from "@/lib/saveBlob";
 import { showError } from "@/lib/errors/errorToast";
 import { cn } from "@/lib/cn";
 import { daysUntil, useShortDates } from "@/lib/date";

@@ -2,7 +2,7 @@
 
 import { PersonName } from "@/components/ui/PersonName";
 import { TruncatedText } from "@/components/ui/DataTable";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import {
@@ -88,7 +88,8 @@ function PersonCardFace({ user, isYou, look, grip, fold, onPick }: Omit<Props, "
       aria-label={name}
       onClick={onPick}
       onKeyDown={(e) => {
-        if ((e.key === "Enter" || e.key === " ") && onPick) {
+        // A key pressed on the fold pill inside belongs to the pill.
+        if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ") && onPick) {
           e.preventDefault();
           onPick();
         }
@@ -242,8 +243,10 @@ function PickedPersonCard({
 function ChangeManager({ user, picked }: { user: OrgChartUser; picked: PickedPerson }) {
   const t = useTranslations("organization");
   const [query, setQuery] = useState("");
-  const [active, setActive] = useState(0);
+  /** The marked row; -1 until something is typed or an arrow is pressed. */
+  const [active, setActive] = useState(-1);
   const field = useRef<HTMLInputElement>(null);
+  const listId = useId();
 
   useEffect(() => field.current?.focus({ preventScroll: true }), []);
 
@@ -253,7 +256,7 @@ function ChangeManager({ user, picked }: { user: OrgChartUser; picked: PickedPer
     return picked.candidates.filter((c) => personName(c).toLowerCase().includes(q));
   }, [picked.candidates, query]);
 
-  const highlighted = query.trim() ? Math.min(active, Math.max(matches.length - 1, 0)) : -1;
+  const highlighted = Math.min(active, matches.length - 1);
   const currentId = user.managerId;
 
   const choose = (id: string) => {
@@ -275,9 +278,13 @@ function ChangeManager({ user, picked }: { user: OrgChartUser; picked: PickedPer
             value={query}
             placeholder={t("orgChart.change.placeholder")}
             autoComplete="off"
+            role="combobox"
+            aria-expanded
+            aria-controls={listId}
+            aria-activedescendant={matches[highlighted] ? `${listId}${matches[highlighted].id}` : undefined}
             onChange={(e) => {
               setQuery(e.target.value);
-              setActive(0);
+              setActive(e.target.value.trim() ? 0 : -1);
             }}
             onKeyDown={(e) => {
               if (e.key === "Escape") {
@@ -289,17 +296,19 @@ function ChangeManager({ user, picked }: { user: OrgChartUser; picked: PickedPer
                 setActive((i) => Math.min(i + 1, matches.length - 1));
               } else if (e.key === "ArrowUp") {
                 e.preventDefault();
-                setActive((i) => Math.max(i - 1, 0));
-              } else if (e.key === "Enter" && matches.length > 0) {
+                setActive((i) => (i < 0 ? i : Math.max(i - 1, 0)));
+              } else if (e.key === "Enter") {
                 e.preventDefault();
-                choose(matches[Math.max(highlighted, 0)].id);
+                // With nobody marked Enter chooses nobody.
+                const marked = matches[highlighted];
+                if (marked) choose(marked.id);
               }
             }}
             className="min-w-0 flex-1 bg-transparent text-body text-primary outline-none placeholder:text-tertiary"
           />
         </div>
         <div className="mt-2 rounded-popover border border-divider p-1">
-          <ScrollFade data-canvas-scroll className="h-60" role="listbox" aria-label={t("orgChart.change.placeholder")}>
+          <ScrollFade data-canvas-scroll className="h-60" id={listId} role="listbox" aria-label={t("orgChart.change.placeholder")}>
             {matches.length === 0 ? (
               <p className="px-2 py-2.5 text-body text-tertiary">{t("orgChart.change.nobody")}</p>
             ) : (
@@ -308,6 +317,8 @@ function ChangeManager({ user, picked }: { user: OrgChartUser; picked: PickedPer
                 return (
                   <button
                     key={c.id}
+                    id={`${listId}${c.id}`}
+                    ref={i === highlighted ? (row) => row?.scrollIntoView?.({ block: "nearest" }) : undefined}
                     type="button"
                     role="option"
                     aria-selected={current}

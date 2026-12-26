@@ -1,21 +1,14 @@
 import { hrisApiEmployeeTimeOffBalancesClient } from "@/api/modules/timeOff/employeeTimeOffBalances/clients";
 import type {
-  CreateEmployeeTimeOffBalanceRequest,
   AdjustEmployeeTimeOffBalanceRequest,
   AdjustPolicyBalancesRequest,
   AdjustPolicyBalancesResponse,
   EmployeeTimeOffBalanceTransactionDTO,
 } from "@/api/modules/timeOff/employeeTimeOffBalances/dto";
-import { CreateResponse, UpdateResponse } from "@/api/models/misc";
+import { UpdateResponse } from "@/api/models/misc";
 import type { EmployeeTimeOffBalance } from "@/models/timeOff";
 
 export class HrisEmployeeTimeOffBalancesService {
-  public async create(
-    body: CreateEmployeeTimeOffBalanceRequest
-  ): Promise<CreateResponse> {
-    return hrisApiEmployeeTimeOffBalancesClient.create(body);
-  }
-
   public async getById(id: string): Promise<EmployeeTimeOffBalance> {
     return hrisApiEmployeeTimeOffBalancesClient.getById(id);
   }

@@ -12,7 +12,6 @@ export class DepartmentMapper {
     return {
       // Spread first: a field listed by hand drops any the backend adds later, silently.
       ...dto,
-      description: dto.about ?? null,
       leadId: dto.leadUserId,
       memberCount: dto.membersCount,
       archivedAt: null,

@@ -88,7 +88,7 @@ export default function OfficeDetailsContainer({ officeId }: { officeId: string 
 
   // The rights kept in the browser may be older than the server's: a read refused under them stops counting once they arrive.
   const reads = [offices, ...(givesCalendars ? [way] : [given]), ...(seesCalendars ? [calendars] : [])];
-  const failed = reads.find((query) => query.isError);
+  const failed = reads.find((query) => query.isError && query.data === undefined);
   if (failed) {
     return (
       <SettingsLoadError
@@ -168,7 +168,7 @@ const OfficeDetails: React.FC<{
         ...rest,
         name: name.trim(),
         ...(manager ? { managerUserId: manager.id } : { clearManager: true }),
-        ...(picked && !sameChoice(picked, calendar) && { holidayCalendar: picked }),
+        ...(picked && !sameChoice(picked, draft.from.calendar) && { holidayCalendar: picked }),
         version: draft.version,
       });
       if (result.status !== ActionStatus.SUCCESS) return false;

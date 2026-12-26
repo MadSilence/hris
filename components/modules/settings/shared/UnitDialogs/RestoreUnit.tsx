@@ -42,7 +42,10 @@ export function RestoreUnit({ kind, unit, allUnits, onFinished }: Props) {
     const own = branchIds(unit);
     return allUnits
       .filter((node) => node.status !== "ARCHIVED" && !own.has(node.id))
-      .map((node) => ({ id: node.id, name: node.name }));
+      .map((node) => {
+        const parent = allUnits.find((one) => one.id === node.parentId);
+        return { id: node.id, name: parent ? `${node.name} (${parent.name})` : node.name };
+      });
   }, [allUnits, unit]);
 
   if (!flow.isDialogOpen) return null;

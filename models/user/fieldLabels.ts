@@ -44,14 +44,6 @@ export const SYSTEM_FIELD_KEYS = {
   "sys:two_step": "systemFields.twoStep",
 } as const;
 
-/** The registry's group names, as the backend sends them. */
-const FIELD_GROUP_KEYS = {
-  Account: "fieldGroups.account",
-  Personal: "fieldGroups.personal",
-  Employment: "fieldGroups.employment",
-  Organization: "fieldGroups.organization",
-} as const;
-
 const has = <T extends object>(map: T, key: string): key is Extract<keyof T, string> =>
   Object.prototype.hasOwnProperty.call(map, key);
 
@@ -82,12 +74,6 @@ const localizeOptions = (
   }
   return field.options;
 };
-
-/**
- * A registry group's name for a section header. The group itself stays English on the field: code orders by it.
- */
-export const fieldGroupLabel = (tAccess: AccessT, group: string): string =>
-  has(FIELD_GROUP_KEYS, group) ? tAccess(FIELD_GROUP_KEYS[group]) : group;
 
 /** One field with the product's own words in the reader's language; a company's attribute is returned as it is. */
 export const localizeField = (

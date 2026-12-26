@@ -13,9 +13,8 @@ import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto"
 import { useDayAmount } from "@/models/timeOff/formatDayAmount";
 import { useShortDates } from "@/lib/date";
 import { useCompanyToday } from "@/components/hooks/useCompanyToday";
-import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { useLeaveRequestContext } from "@/components/modules/timeOff/lib/requestQuery";
-import { useInvalidateLeaveAnswer } from "@/components/modules/timeOff/lib/useInvalidateLeaveAnswer";
+import { useApproveLeave } from "@/components/modules/timeOff/lib/useApproveLeave";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import { isOverdueRequest } from "@/components/modules/timeOff/lib/overdue";
 
@@ -51,7 +50,7 @@ export const WaitingOnYou: FC<{ userId: string; firstName: string }> = ({ userId
   const awaiting = waiting?.requests;
   const { data: policies } = useTimeOffPolicies();
   const { data: myReviews } = useMyReviews();
-  const invalidateLeave = useInvalidateLeaveAnswer();
+  const approveLeave = useApproveLeave();
   const today = useCompanyToday();
 
   const inBrowser = useSyncExternalStore(noSubscribe, () => true, () => false);
@@ -121,13 +120,10 @@ export const WaitingOnYou: FC<{ userId: string; firstName: string }> = ({ userId
 
   const holdApproval = (strip: Extract<Strip, { kind: "decision" }>) => {
     setSending((now) => [...now, strip.id]);
-    void holdWithUndo({
-      kind: "TIME_OFF_APPROVE",
-      targetId: strip.requestId,
-      payload: { version: strip.version, acceptShortBalance: short },
-      message: strip.approvedText,
-      invalidate: invalidateLeave,
-    }).finally(() => setSending((now) => now.filter((id) => id !== strip.id)));
+    void approveLeave(
+      { requestId: strip.requestId, version: strip.version, acceptShortBalance: short },
+      { message: strip.approvedText },
+    ).finally(() => setSending((now) => now.filter((id) => id !== strip.id)));
   };
 
   return (

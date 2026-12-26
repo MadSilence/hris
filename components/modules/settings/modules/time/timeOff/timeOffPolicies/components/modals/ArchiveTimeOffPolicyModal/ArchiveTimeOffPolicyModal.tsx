@@ -44,7 +44,7 @@ export const ArchiveTimeOffPolicyModal: FC<Props> = ({ policy, isLoading, errorM
       onCancelAction={onCancelAction}
     >
       <Touched impact={impact} />
-      <ArchiveConsequencesNotice automations={impact.data?.automations} plannedChangeOn={impact.data?.plannedChangeOn} />
+      <ArchiveConsequencesNotice plannedChangeOn={impact.data?.plannedChangeOn} />
     </ConfirmActionModal>
   );
 };

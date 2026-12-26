@@ -17,6 +17,7 @@ import { useCurrentUser } from "@/components/providers/CurrentUserProvider/Curre
 import { useAttributeGroups } from "@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups";
 import {
   PersonalInfoAttributesRow,
+  valueToSave,
 } from "@/components/modules/organization/modules/profile/components/PersonalInfoContainer/components/PersonalInfoAttributesRow/PersonalInfoAttributesRow";
 import { updateUserAttributesAction } from "@/components/modules/organization/modules/profile/actions/updateUserAttributesAction";
 import { updateUserAction } from "@/components/modules/organization/modules/profile/actions/updateUserAction";
@@ -26,6 +27,7 @@ import type { SignInOverviewDTO } from "@/api/modules/identity/services";
 import { completeWelcomeAction, updateUserSettingsAction } from "@/components/modules/firstRun/actions";
 import { WELCOME_QK, useUserSettings, useWelcome } from "@/components/modules/firstRun/hooks";
 import type { Attribute } from "@/models/attribute/Attribute";
+import { choicesToIds } from "@/models/attribute/attributeValue";
 import { toLanguage } from "@/i18n/locales";
 import { cn } from "@/lib/cn";
 import { LanguageSelect, TimeZoneSelect } from "./PersonalPreferencesForm";
@@ -50,6 +52,21 @@ export type WelcomeReturn =
   | null;
 
 type Step = "hello" | "connect" | "photo" | "about" | "prefs";
+
+/** The answers that differ from what is stored, as the attribute save takes them. */
+const changedAnswers = (
+  attributes: Attribute[],
+  values: Record<string, unknown>,
+  stored: Record<string, unknown>,
+): Record<string, unknown> => {
+  const written = (attribute: Attribute, from: Record<string, unknown>) =>
+    valueToSave(attribute, choicesToIds(attribute.type, from[`${ATTR_PREFIX}${attribute.id}`]));
+  return Object.fromEntries(
+    attributes
+      .filter((one) => JSON.stringify(written(one, values)) !== JSON.stringify(written(one, stored)))
+      .map((one) => [one.id, written(one, values)]),
+  );
+};
 
 /**
  * The first screen after login: a greeting and optional steps. Skipping is an answer — finished or skipped write the
@@ -154,13 +171,14 @@ export const WelcomeContainer: React.FC<{ company: FirstRunCompany; returned?: W
         }
       }
       if (editable.length > 0) {
-        const payload: Record<string, unknown> = {};
-        for (const attribute of editable) payload[attribute.id] = values[`${ATTR_PREFIX}${attribute.id}`];
-        const res = await updateUserAttributesAction({ userId, values: payload });
-        if (res.status !== ActionStatus.SUCCESS) {
-          setBusy(false);
-          showActionError(res);
-          return;
+        const payload = changedAnswers(editable, values, welcome.data?.values ?? {});
+        if (Object.keys(payload).length > 0) {
+          const res = await updateUserAttributesAction({ userId, values: payload });
+          if (res.status !== ActionStatus.SUCCESS) {
+            setBusy(false);
+            showActionError(res);
+            return;
+          }
         }
       }
     }
@@ -250,7 +268,7 @@ export const WelcomeContainer: React.FC<{ company: FirstRunCompany; returned?: W
                 compact
                 key={attribute.id}
                 attribute={attribute}
-                rawValue={values[`${ATTR_PREFIX}${attribute.id}`]}
+                rawValue={choicesToIds(attribute.type, values[`${ATTR_PREFIX}${attribute.id}`])}
                 isEdit
                 wasFilled={Boolean(welcome.data?.values?.[`${ATTR_PREFIX}${attribute.id}`])}
                 onChange={(v) => setValues((current) => ({ ...current, [`${ATTR_PREFIX}${attribute.id}`]: v }))}

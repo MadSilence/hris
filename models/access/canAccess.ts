@@ -9,11 +9,8 @@ export type AccessCheck = {
   scope?: AccessScope;
 };
 
-// Mirrors the backend check exactly (EffectiveAccess#can): the action must be granted
-// literally. Actions are NOT hierarchical — MANAGE does not imply EDIT or VIEW, so a role
-// holding only MANAGE is denied on every VIEW endpoint. Scopes, in contrast, ARE
-// hierarchical: COMPANY covers SELF and DIRECT_REPORTS. The asymmetry is intentional on
-// the backend, so do not "fix" one side to match the other.
+// Mirrors the backend check. MANAGE covers EDIT and VIEW, and the backend writes the lower levels out before it sends
+// the permissions, so the literal lookup is enough. BLOCK stands beside the levels and covers none of them.
 export function canAccess(params: {
   access: EffectiveAccess | null | undefined;
   resource: ResourceCode;

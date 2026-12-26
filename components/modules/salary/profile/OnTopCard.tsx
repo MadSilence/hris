@@ -28,13 +28,16 @@ export const extraValue = (extra: SalaryExtraDTO): { money: Money | null; per: "
   return { money: extra.yearly, per: "YEAR" };
 };
 
+/** A repeating extra that was paid is ended; one never paid, or a one-off, is removed. */
+export const endsWhenTaken = (extra: SalaryExtraDTO): boolean => extra.paid && extra.frequency !== "ONCE";
+
 /** The day a repeating extra starts being paid, while it is ahead; a one-off says its date already. */
 export const startsOn = (extra: SalaryExtraDTO, today: string): string | null =>
   extra.frequency !== "ONCE" && extra.from.slice(0, 10) > today ? extra.from : null;
 
 /**
  * On top of salary: a card inside the panel — the title, the count, the yearly total per currency and **Add**; one row
- * per extra (icon, name, detail, amount), scrolling inside after five. Hover a row: ⋯ → Edit · Remove. A one-off reads
+ * per extra (icon, name, detail, amount), scrolling inside after five. Hover a row: ⋯ → Edit · Remove, or End for one already paid. A one-off reads
  * "once on {date}": it stays here, its date past or not, until its pay period is closed.
  */
 export function OnTopCard({
@@ -108,7 +111,7 @@ export function OnTopCard({
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem onSelect={() => onEdit(extra)}>{t("onTop.edit")}</DropdownMenuItem>
                     <DropdownMenuItem variant="destructive" onSelect={() => onRemove(extra)}>
-                      {t("onTop.remove")}
+                      {endsWhenTaken(extra) ? t("onTop.end", { name: extra.name }) : t("onTop.remove")}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>

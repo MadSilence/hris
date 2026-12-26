@@ -14,7 +14,7 @@ import { useMayChange } from "@/components/auth/useMayChange";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
-import { ArchiveConsequencesNotice, useArchiveImpact, useRestoreAsking } from "@/components/modules/archive";
+import { useRestoreAsking } from "@/components/modules/archive";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useShortDates } from "@/lib/date";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
@@ -66,14 +66,6 @@ export function ReviewFormsContainer() {
 
   const open = (f: ReviewFormSummary) => router.push(reviewFormHref(f.id));
 
-  const impact = useArchiveImpact("reviews/forms", confirm?.form.id ?? null, confirm !== null && confirm.kind !== "duplicate");
-  const consequences = (
-    <ArchiveConsequencesNotice
-      automations={impact.data?.automations}
-      isLoading={impact.isLoading}
-      isError={impact.isError}
-    />
-  );
   const restoreFlow = useRestoreAsking({
     resource: "reviews/forms",
     restore: async (id) => {
@@ -208,7 +200,6 @@ export function ReviewFormsContainer() {
         title={t("forms.archiveDialog.title")}
         description={t.rich("forms.archiveDialog.body", { name: confirm?.form.name ?? "", b: (c) => <strong>{c}</strong> })}
         confirmLabel={tCommon("actions.archive")}
-        confirmDisabled={impact.isLoading}
         onCancelAction={() => setConfirm(null)}
         onRunAction={async () => {
           const problem = confirm ? await run(archiveReviewFormAction(confirm.form.id)) : null;
@@ -216,7 +207,6 @@ export function ReviewFormsContainer() {
           return problem;
         }}
       >
-        {consequences}
       </ConfirmActionModal>
 
       <ConfirmActionModal
@@ -225,7 +215,6 @@ export function ReviewFormsContainer() {
         description={t.rich("forms.deleteDialog.body", { name: confirm?.form.name ?? "", b: (c) => <strong>{c}</strong> })}
         confirmLabel={tCommon("actions.delete")}
         destructive
-        confirmDisabled={impact.isLoading}
         onCancelAction={() => setConfirm(null)}
         onRunAction={async () => {
           const problem = confirm ? await run(deleteReviewFormAction(confirm.form.id)) : null;
@@ -233,7 +222,6 @@ export function ReviewFormsContainer() {
           return problem;
         }}
       >
-        {consequences}
       </ConfirmActionModal>
     </div>
   );

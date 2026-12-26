@@ -132,4 +132,11 @@ describe("list_public_holidays", () => {
       error: { code: "INVALID_ARGUMENTS" },
     });
   });
+
+  it("never ends a holiday before the day it is taken on", async () => {
+    listCalendars.mockResolvedValue([calendar(PL, "Poland")]);
+    listHolidays.mockResolvedValue([{ ...holiday(PL, "Constitution Day", "2026-05-03", "2026-05-04"), endDate: "2026-05-03" }]);
+    const result = (await runOperation("mcp", "list_public_holidays", { year: 2026, calendarId: PL })) as { items: unknown[] };
+    expect(result.items[0]).toMatchObject({ date: "2026-05-04", endDate: null });
+  });
 });

@@ -128,17 +128,6 @@ export async function terminateUserAction(
   }
 }
 
-export const changeUserStatusAction = async (
-  submission: { userId: string; status: string }
-): Promise<LifecycleActionOutput> => {
-  try {
-    await hrisApiUsersService.changeStatus(submission.userId, submission.status);
-    return { status: ActionStatus.SUCCESS };
-  } catch (error) {
-    return toActionError(error, "userLifecycleActions");
-  }
-};
-
 export const deleteUserAction = async (
   submission: { userId: string; approverStepsTo: string | null }
 ): Promise<LifecycleActionOutput> => {

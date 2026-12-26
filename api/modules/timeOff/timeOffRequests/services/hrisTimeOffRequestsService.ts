@@ -44,10 +44,6 @@ export class HrisTimeOffRequestsService {
     return hrisApiTimeOffRequestsClient.listOverlaps(userId, startDate, endDate, department);
   }
 
-  public async getById(id: string): Promise<TimeOffRequest> {
-    return hrisApiTimeOffRequestsClient.getById(id);
-  }
-
   public async getDecisionContext(id: string): Promise<TimeOffDecisionContext> {
     return hrisApiTimeOffRequestsClient.getDecisionContext(id);
   }

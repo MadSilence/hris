@@ -384,14 +384,14 @@ describe("LeaveRequestDialog — the request in full", () => {
     expect(screen.queryByText("Waiting for approval")).not.toBeInTheDocument();
   });
 
-  it("puts a step to every lead of the person's teams, the reader as You", () => {
+  it("gives every lead of the person's teams a step of their own, the reader as You", () => {
     mockContext = context({
       awaitingYou: true,
-      chain: { mode: "SEQUENTIAL", ordered: true, total: 2, required: 2, approved: 0, approvedByNames: [] },
+      chain: { mode: "SEQUENTIAL", ordered: true, total: 3, required: 3, approved: 0, approvedByNames: [] },
       steps: [
-        step({ approvalOrder: 1, approverType: "TEAM_LEAD", askedUserId: "m", askedUserName: "Meryem Alaoui", approverJobTitle: "Designer",
-          alsoAsked: [{ userId: "me", name: "Lena Novak" }], state: "NOW" }),
-        step({ approvalOrder: 2, askedUserId: "t", askedUserName: "Tomas Petrauskas", state: "NOT_YET" }),
+        step({ approvalOrder: 1, approverType: "TEAM_LEAD", askedUserId: "m", askedUserName: "Meryem Alaoui", state: "NOW" }),
+        step({ approvalOrder: 2, approverType: "TEAM_LEAD", askedUserId: "me", askedUserName: "Lena Novak", state: "NOW" }),
+        step({ approvalOrder: 3, askedUserId: "t", askedUserName: "Tomas Petrauskas", state: "NOT_YET" }),
       ],
     });
     open();

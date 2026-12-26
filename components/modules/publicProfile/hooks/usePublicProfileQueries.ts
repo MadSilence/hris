@@ -1,7 +1,7 @@
 "use client";
 
-import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useMemo } from "react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useMemo } from "react";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { ATTRIBUTE_GROUPS_QUERY_KEY } from "@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups";
 import type { AttributeGroup } from "@/models/attribute/AttributeGroup";
@@ -26,14 +26,6 @@ export const usePublicProfile = (userId: string) => {
     queryFn: () => internalApiClient.get<PublicProfile>(`/users/${userId}/public-profile`),
     retry: false,
   });
-};
-
-export const useInvalidatePublicProfile = (userId: string) => {
-  const client = useQueryClient();
-  return useCallback(
-    () => client.invalidateQueries({ queryKey: publicProfileQueryKeys.person(userId) }),
-    [client, userId],
-  );
 };
 
 /** The company's skills that match what is typed, most held first — the edit's suggestions. */

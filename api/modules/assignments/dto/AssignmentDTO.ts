@@ -110,32 +110,3 @@ export type AssignmentRecordDTO = {
   origin?: AssignmentOrigin | null;
   automationRuleId?: string | null;
 };
-
-// Rules are an append-only journal of applied operations — they cannot be edited.
-// NOTE: targetPayload and sourceSnapshot arrive as raw JSON strings, not objects.
-export type AssignmentRuleDTO = {
-  id: string;
-  companyId: string;
-  assignableType: string;
-  assignableId: string;
-  sourceType: string;
-  targetType: AssignmentTargetType;
-  targetPayload: string;
-  sourceSnapshot?: string | null;
-  status: string;
-  effectiveFrom?: string | null;
-  effectiveTo?: string | null;
-  appliedAt?: string | null;
-  appliedBy?: string | null;
-  createdAt: string;
-  createdBy?: string | null;
-};
-
-// Spring Page<T>, not the cursor pagination used elsewhere.
-export type SpringPage<T> = {
-  content: T[];
-  totalElements: number;
-  totalPages: number;
-  number: number;
-  size: number;
-};

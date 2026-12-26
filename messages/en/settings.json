@@ -83,8 +83,8 @@
     },
     "exportAssigned": {
       "title": "Export assigned users",
-      "description": "Export users assigned to <b>{role}</b>.",
-      "included": "Included: user name, email, position."
+      "description": "Export users assigned to {role}.",
+      "included": "Included: user name, email, job."
     },
     "exportRoles": {
       "title": "Export roles",
@@ -167,7 +167,7 @@
     },
     "assignedPanel": {
       "title": "Assigned people",
-      "position": "Position",
+      "position": "Job",
       "archived": "This record is archived, so nobody new can be assigned to it",
       "assign": "Assign",
       "limited": "Only the people your access covers are listed.",
@@ -185,13 +185,11 @@
       "unassignNamed": "Remove {name}"
     },
     "assignmentRules": {
-      "checking": "Checking which assignment rules and flows this affects…",
-      "unchecked": "Which assignment rules and flows this affects could not be checked.",
-      "removed": "{count, plural, one {# assignment rule will be removed.} other {# assignment rules will be removed.}}",
-      "flowsPaused": "{count, plural, one {This flow uses it and will be paused: {names}.} other {These flows use it and will be paused: {names}.}}"
+      "checking": "Checking which assignment rules this affects…",
+      "unchecked": "Which assignment rules this affects could not be checked.",
+      "removed": "{count, plural, one {# assignment rule will be removed.} other {# assignment rules will be removed.}}"
     },
     "exportOrgTree": {
-      "failed": "Export failed. Please try again.",
       "includePeople": "Include assigned people",
       "includePeopleHint": "Adds a People sheet with everyone assigned in scope.",
       "noPeople": "No people assigned in the selected scope.",
@@ -209,10 +207,7 @@
         "title": "Export team",
         "description": "Pick a team and download it as a spreadsheet.",
         "label": "Team",
-        "placeholder": "Select a team",
-        "includeSub": "Include all sub-teams",
-        "includeSubHint": "Adds every team below this one to the Structure sheet.",
-        "noSub": "This team has no sub-teams."
+        "placeholder": "Select a team"
       }
     },
     "restore": {
@@ -235,7 +230,6 @@
           "parent": "New parent team"
         }
       },
-      "peopleNote": "People the archive removed are not put back; assign them again where they belong.",
       "peopleKept": "People who hold these jobs kept them while they were archived.",
       "description": {
         "positions": "Choose which archived jobs come back with {name}.",
@@ -343,6 +337,7 @@
       "sources": {
         "AssignmentJobRecovery": "the assignment recovery",
         "AutomationEngine": "a flow",
+        "BulkEditJobRecovery": "the bulk edit recovery",
         "CarryoverExpiryWarning": "the carryover reminder",
         "CompanyRetentionScheduler": "the company clean-up",
         "CompanySetupRunner": "the company setup",
@@ -902,6 +897,14 @@
     "openField": "Open {name}",
     "closeField": "Close the field",
     "drag": "Move {name}",
+    "dragging": {
+      "instructions": "Press Space to pick the row up, the arrow keys to move it, Space to put it down, Escape to leave it where it was.",
+      "unnamed": "The row without a name",
+      "start": "{name} picked up.",
+      "over": "{name} is at the place of {over}.",
+      "end": "{name} put in the place of {over}.",
+      "back": "{name} left where it was."
+    },
     "typeOf": "{name}, type: {type}",
     "system": "System",
     "hidden": "Hidden",
@@ -1028,6 +1031,7 @@
     "delete": {
       "title": "Delete {name}?",
       "checking": "Checking how many people have it filled in…",
+      "part": "When you save, it goes from everybody’s records with what they filled in, and this can’t be undone.",
       "unknown": "{error} How many people have it filled in is not known. If you delete it and save, their answers are deleted too, and this can’t be undone.",
       "field": "{count, plural, =0 {Nobody has it filled in. It is deleted when you save.} one {# person has it filled in. When you save, their answer is deleted with the field, and this can’t be undone.} other {# people have it filled in. When you save, their answers are deleted with the field, and this can’t be undone.}}",
       "section": "{people, plural, =0 {It has {fields, plural, one {# field} other {# fields}}, filled in for nobody. All of it is deleted when you save.} one {It has {fields, plural, one {# field} other {# fields}}, filled in for # person. When you save, all of them are deleted with the section, and this can’t be undone.} other {It has {fields, plural, one {# field} other {# fields}}, filled in for # people. When you save, all of them are deleted with the section, and this can’t be undone.}}"

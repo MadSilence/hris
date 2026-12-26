@@ -69,9 +69,11 @@ describe("ReportSentence", () => {
     expect(sentence([{ field: "sys:department", op: "eq", value: "engineering" }])).toBe("List people whose department is Engineering, today.");
   });
 
-  it("a list of people says the day it was made with, whatever When says", () => {
-    const dated = { ...LIST, time: { mode: "AS_OF", asOf: { date: "2025-12-31" } } } as ReportDefinition;
-    expect(sentence([], dated)).toBe("List everyone, as of 31 Dec 2025.");
+  it("a list of people says the day picked, a list of changes the period", () => {
+    const { when } = emptySettings(TODAY);
+    expect(sentence([], LIST, { when: { ...when, day: "DATE", date: "2025-12-31" } })).toBe("List everyone, as of 31 Dec 2025.");
+    const changes = { ...LIST, shape: "CHANGES" } as unknown as ReportDefinition;
+    expect(sentence([], changes, { when: { ...when, kind: "PERIOD", period: "THIS_YEAR" } })).toBe("List changes for everyone, this year.");
   });
 
   it("a date written against today reads in words", () => {
@@ -130,7 +132,8 @@ describe("ReportSentence", () => {
   it("an id never shows: a deleted value, a deleted field, a list on its way or closed to the reader", () => {
     expect(list({ field: "sys:department", op: "in", values: ["x1", "x2"] })).toBe("department is a deleted value");
     expect(list({ field: "attr:size", op: "eq", value: "opt:gone" })).toBe("T-shirt size is a deleted value");
-    expect(list({ field: "attr:gone", op: "eq", value: "x1" })).toBe("deleted field is a deleted value");
+    expect(list({ field: "attr:gone", op: "eq", value: "x1" })).toBe("deleted or hidden field is a value you can’t see");
+    expect(list({ field: "sys:manager_secret", op: "eq", value: "x1" })).toBe("hidden field is a value you can’t see");
     read = { isLoading: true, isRead: false };
     expect(list({ field: "sys:department", op: "eq", value: "sales" })).toBe("department is …");
     read = { isLoading: false, isRead: false };

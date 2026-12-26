@@ -3,6 +3,7 @@ export type PositionChangeKind =
   | "NEW_JOB"
   | "JOB_REMOVED"
   | "NEW_LEVEL"
+  | "LEVEL_CLOSED"
   | "NEW_TEAM"
   | "JOINED_TEAM"
   | "LEFT_TEAM"

@@ -14,6 +14,8 @@ import { useCurrentUser } from "@/components/providers/CurrentUserProvider/Curre
 import { useAttributeGroups } from "@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups";
 import {
   PersonalInfoAttributesRow,
+  isAttributeEmpty,
+  valueToSave,
 } from "@/components/modules/organization/modules/profile/components/PersonalInfoContainer/components/PersonalInfoAttributesRow/PersonalInfoAttributesRow";
 import { updateUserAttributesAction } from "@/components/modules/organization/modules/profile/actions/updateUserAttributesAction";
 import { updateUserAction } from "@/components/modules/organization/modules/profile/actions/updateUserAction";
@@ -75,7 +77,7 @@ export const FinishProfileContainer: React.FC<{ company: FirstRunCompany }> = ({
     const filled: Record<string, unknown> = {};
     for (const attribute of fields ?? []) {
       const value = values[attribute.id];
-      if (!isBlankValue(value)) filled[attribute.id] = value;
+      if (!isAttributeEmpty(attribute, value)) filled[attribute.id] = valueToSave(attribute, value);
     }
     const own = selfDescribedPatch(ownFields, ownValues, {});
     if (!userId || (Object.keys(filled).length === 0 && Object.keys(own).length === 0)) {
@@ -84,14 +86,14 @@ export const FinishProfileContainer: React.FC<{ company: FirstRunCompany }> = ({
     }
 
     setBusy(true);
-    let res: { status: ActionStatus } = { status: ActionStatus.SUCCESS };
+    let res: { status: ActionStatus; errorMessage?: string } = { status: ActionStatus.SUCCESS };
     if (Object.keys(own).length > 0) res = await updateUserAction({ userId, ...own });
     if (res.status === ActionStatus.SUCCESS && Object.keys(filled).length > 0) {
       res = await updateUserAttributesAction({ userId, values: filled });
     }
     setBusy(false);
     if (res.status !== ActionStatus.SUCCESS) {
-      toast.error(t("finishProfile.saveFailed"), {
+      toast.error(res.errorMessage ?? t("finishProfile.saveFailed"), {
         action: { label: t("finishProfile.retry"), onClick: () => void saveRef.current() },
       });
       return;

@@ -64,19 +64,6 @@ describe("HrisTimeOffRequestsService", () => {
     expect(result).toEqual(response);
   });
 
-  it("delegates getById to client", async () => {
-    jest
-      .mocked(hrisApiTimeOffRequestsClient.getById)
-      .mockResolvedValue(partialMock(request));
-
-    const result = await hrisTimeOffRequestsService.getById("request-id");
-
-    expect(hrisApiTimeOffRequestsClient.getById).toHaveBeenCalledWith(
-      "request-id"
-    );
-    expect(result).toEqual(request);
-  });
-
   it("delegates listByUserId to client", async () => {
     jest
       .mocked(hrisApiTimeOffRequestsClient.listByUserId)

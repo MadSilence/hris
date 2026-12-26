@@ -6,7 +6,8 @@ export interface TeamPerson {
   preferredName?: string | null;
   email: string;
   avatarUrl: string | null;
-  status: string;
+  /** Null for a reader who may not see it; everybody in the list is active then. */
+  status: string | null;
   jobName: string | null;
   departmentName?: string | null;
   teamIds: string[];

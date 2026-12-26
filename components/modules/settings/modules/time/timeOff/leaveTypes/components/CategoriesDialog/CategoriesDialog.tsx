@@ -13,6 +13,7 @@ import { Button } from "@/components/desact/button";
 import { Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Icon } from "@/components/desact/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
+import { useDragWords } from "@/components/modules/settings/modules/profileFields/SortableList";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { isEditingInline } from "@/components/ui/InlineRename";
 import { showError } from "@/lib/errors/errorToast";
@@ -53,6 +54,7 @@ export const CategoriesDialog: FC<{ types: LeaveType[]; policies: TimeOffPolicy[
       archived: sorted.filter((one) => one.status === LeaveTypeStatus.Archived),
     };
   }, [types]);
+  const dragWords = useDragWords((id) => active.find((one) => one.id === id)?.name);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -147,7 +149,7 @@ export const CategoriesDialog: FC<{ types: LeaveType[]; policies: TimeOffPolicy[
             </ul>
           ) : (
             <>
-              <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={drop}>
+              <DndContext accessibility={dragWords} sensors={sensors} collisionDetection={closestCenter} onDragEnd={drop}>
                 <SortableContext items={active.map((one) => one.id)} strategy={verticalListSortingStrategy}>
                   <ul className="mt-5 max-h-[52vh] overflow-y-auto border-t border-divider">
                     {active.map((type) => (

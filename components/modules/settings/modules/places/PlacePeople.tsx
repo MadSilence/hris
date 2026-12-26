@@ -1,23 +1,21 @@
 "use client";
 
 import * as React from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { unassignUserAction } from "@/components/audience/assignment/actions/assignmentActions";
 import { assignableTypeOf } from "@/components/audience/assignment/assignableTypes";
 import { AssignmentHistoryList, HistoryToggle } from "@/components/audience/assignment/history/AssignmentHistory";
-import { assignedUsersQueryKey, useAssignedUsers } from "@/components/audience/assignment/hooks/useAssignedUsers";
-import { AccessDenied } from "@/components/auth/AccessDenied";
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { useAssignedUsers } from "@/components/audience/assignment/hooks/useAssignedUsers";
+import { useInvalidateAssignments } from "@/components/audience/assignment/hooks/useInvalidateAssignments";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
-import { ErrorState } from "@/components/feedback/ErrorState";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useInvalidateLegalEntityQuery } from "@/components/modules/settings/modules/legalEntity/hooks/useLegalEntity";
 import { useInvalidateOfficeQuery } from "@/components/modules/settings/modules/office/hooks/useOffice";
 import { useDebouncedValue } from "@/components/modules/organization/modules/profile/hooks/useDebouncedValue";
+import { isUnread, MorePeople, PeopleUnread } from "@/components/modules/settings/shared/AssignedPeople";
 import { SettingsCell, SettingsList, SettingsRow } from "@/components/modules/settings/shared/SettingsSheet";
 import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
@@ -36,7 +34,7 @@ export const PlacePeople: React.FC<{ kind: PlaceKind; place: Place; canEdit: boo
   const tPanel = useTranslations("settings.shared.assignedPanel");
   const tCommon = useTranslations("common");
   const basePath = `/${PLACES[kind].api}`;
-  const queryClient = useQueryClient();
+  const refreshAssigned = useInvalidateAssignments();
   const refreshOffices = useInvalidateOfficeQuery();
   const refreshEntities = useInvalidateLegalEntityQuery();
   const [query, setQuery] = React.useState("");
@@ -47,11 +45,11 @@ export const PlacePeople: React.FC<{ kind: PlaceKind; place: Place; canEdit: boo
   const [sending, setSending] = React.useState(false);
   const historyType = assignableTypeOf(basePath);
 
-  if (people.error) {
-    return people.error instanceof ForbiddenError ? <AccessDenied compact /> : <ErrorState error={people.error} />;
-  }
+  if (isUnread(people)) return <PeopleUnread people={people} />;
+  // The words in the field and those answered both: a cleared search has not been answered yet.
+  const searched = Boolean(query.trim() || typed) || people.isPlaceholderData;
   const hidden = people.limited && people.total > 0;
-  if (!people.isLoading && people.items.length === 0 && !query.trim() && !history) {
+  if (!people.isLoading && people.items.length === 0 && !searched && !history) {
     return (
       <ListEmptyState
         scene="people"
@@ -69,7 +67,7 @@ export const PlacePeople: React.FC<{ kind: PlaceKind; place: Place; canEdit: boo
       if (result.status === ActionStatus.ERROR) showActionError(result);
       else {
         await Promise.all([
-          queryClient.invalidateQueries({ queryKey: assignedUsersQueryKey(basePath, place.id) }),
+          refreshAssigned(basePath),
           kind === "offices" ? refreshOffices() : refreshEntities(),
         ]);
       }
@@ -101,18 +99,7 @@ export const PlacePeople: React.FC<{ kind: PlaceKind; place: Place; canEdit: boo
             <AssignmentHistoryList assignableType={historyType} assignableId={place.id} />
           ) : undefined
         }
-        after={
-          people.hasNextPage || people.limited ? (
-            <div className="flex flex-col items-center gap-2 border-t border-divider py-3">
-              {people.limited && <p className="text-hint text-tertiary">{tPanel("limited")}</p>}
-              {people.hasNextPage && (
-                <Button type="button" variant="secondary" size="sm" loading={people.isFetchingNextPage} onClick={() => void people.fetchNextPage()}>
-                  {tPanel("loadMore")}
-                </Button>
-              )}
-            </div>
-          ) : null
-        }
+        after={<MorePeople people={people} />}
       >
         {people.items.map((person) => (
           <SettingsRow
@@ -136,9 +123,6 @@ export const PlacePeople: React.FC<{ kind: PlaceKind; place: Place; canEdit: boo
                 id={person.id}
                 name={nameOf(person)}
                 avatarUrl={person.avatarUrl}
-                firstName={person.firstName}
-                lastName={person.lastName}
-                email={person.email}
               />
             </SettingsCell>
             <SettingsCell quiet>{person.jobName}</SettingsCell>

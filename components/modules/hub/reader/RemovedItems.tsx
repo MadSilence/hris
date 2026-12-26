@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Archive02Icon, Delete02Icon, File02Icon, News01Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
@@ -123,6 +124,13 @@ const RemovedWindow: React.FC<{ view: View; items: RemovedItem[]; onClose: () =>
                 <span className="text-body font-medium break-words text-primary">{item.title || t("manage.untitled")}</span>
                 <RemovedLine item={item} />
               </span>
+              {view === "archived" && item.agreed > 0 && (
+                <Button asChild variant="ghost">
+                  <Link href={`/hub/manage/pages/${item.id}/agreed`} className="no-underline" aria-label={`${t("agreed.title")}: ${item.title || t("manage.untitled")}`}>
+                    {t("agreed.title")}
+                  </Link>
+                </Button>
+              )}
               <Button
                 type="button"
                 variant="secondary"

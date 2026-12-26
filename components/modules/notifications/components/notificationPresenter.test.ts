@@ -121,6 +121,14 @@ describe("presentNotification", () => {
     expect(view.message).not.toBe("");
   });
 
+  it.each([
+    [{ takeBy: "2027-03-26" }, /^You got a day in lieu of Boxing Day, to use until .*26.*\.$/],
+    [{ takeBy: null, half: true }, /^You got half a day in lieu of Boxing Day\.$/],
+  ])("tells of a day in lieu and until when it is used", (params, text) => {
+    const view = presentNotification(notification({ type: "TIMEOFF_BALANCE_ADJUSTED", params: { holidayName: "Boxing Day", amount: "1", ...params } }));
+    expect(view.message).toMatch(text);
+  });
+
   describe("time off, to the requester", () => {
     it("says who approved it and links to their own Time off tab", () => {
       const view = presentNotification(
@@ -276,6 +284,13 @@ describe("presentNotification", () => {
       expect(view.message).toMatch(/^Somebody's account was locked/);
     });
   });
+});
+
+it("leads from requests over a changed limit to what waits on that policy", () => {
+  const view = presentNotification(notification({
+    type: "TIMEOFF_REQUESTS_NOW_SHORT", params: { policyId: "p-1", leaveTypeId: "vac", policyName: "Vacation", count: 2 },
+  }));
+  expect(view.href).toBe("/calendar?waitingOn=p-1");
 });
 
 describe("an approval request leads to the request itself", () => {
@@ -542,6 +557,13 @@ describe("a date inside a notification's sentence", () => {
       notification({ type: "TEAM_MEMBER_JOINING", params: { personName: "Anna Smith", date: "2026-11-25", when: "RECORDED" } }),
     );
     expect(view.message).toBe("Anna Smith joins your team on Wed, 25 Nov.");
+  });
+
+  it("says a first day told late in the past", () => {
+    const view = presentNotification(
+      notification({ type: "TEAM_MEMBER_JOINING", params: { personName: "Anna Smith", date: "2026-11-25", when: "PAST" } }),
+    );
+    expect(view.message).toBe("Anna Smith joined your team on Wed, 25 Nov.");
   });
 
   it("writes a span of leave with each end's weekday", () => {

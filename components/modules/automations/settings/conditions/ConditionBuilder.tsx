@@ -5,7 +5,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useAccess } from "@/components/auth/useAccess";
 import { canAccess } from "@/models/access";
-import { buildAudienceFields, fieldsByUse, type AudienceField, type AudienceOperator } from "@/components/audience/fieldCatalog";
+import { buildAudienceFields, fieldsByUse, operatorWordKey, type AudienceField, type AudienceOperator } from "@/components/audience/fieldCatalog";
 import { useUserFields } from "@/components/modules/organization/hooks/useUserFields";
 import type { FieldDTO } from "@/models/user/fields";
 import type { ConditionBuilderProps } from "../../contracts";
@@ -170,7 +170,7 @@ const ConditionRowCard: React.FC<{
           <>
             <div className={cn(operatorWidth, "shrink-0")}>
               <CompactPick
-                options={field.operators.map((op) => ({ value: op, label: t(`operator.${op}`) }))}
+                options={field.operators.map((op) => ({ value: op, label: t(`operator.${operatorWordKey(op, field.key)}`) }))}
                 value={row.op}
                 onChange={(op) => onPatch({ op: op as AudienceOperator, value: "", valueTo: "", values: [] })}
                 placeholder={t("conditions.pickOperator")}

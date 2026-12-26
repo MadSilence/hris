@@ -5,7 +5,7 @@ summary: Download the People table, or another list, as a CSV or XLSX file that 
 audience: [admin]
 routes: ["/organization/people"]
 keywords: [export, download, csv, xlsx, excel, spreadsheet]
-updated: 2026-12-12
+updated: 2026-12-25
 ---
 
 You can download the people you are looking at, and many other lists in noddo, as a spreadsheet.
@@ -32,7 +32,7 @@ The file is named after what it holds plus today's date, for example people-2026
 
 ## Other lists you can export
 
-The same **Export** button and format choice appear on other lists in settings, including roles, offices, legal entities, departments and teams, the job catalog, custom attributes and public holiday calendars. A list export includes archived records, marked in a **Status** column, and the button usually says how many rows it will export.
+The same **Export** button and format choice appear on other lists in settings, including roles, offices, legal entities, departments and teams, the job catalog and public holiday calendars. A list export includes archived records, marked in a **Status** column, and the button usually says how many rows it will export.
 
 ## Who can export
 

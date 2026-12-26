@@ -28,14 +28,14 @@ describe("messageForCode", () => {
   });
 
   it("fills more than one, in order", () => {
-    expect(messageForCode("AV0014", "x must be between 1 and 5", ["Age", "18", "65"])).toBe(
-      "Age must be between 18 and 65.",
+    expect(messageForCode("AV0010", "x must be at most 5 characters", ["Badge", "800"])).toBe(
+      "Badge must be at most 800 characters.",
     );
   });
 
   /** A placeholder with no value stays visible: the text reads as unfinished rather than badly written. */
   it("leaves a placeholder alone when its value is missing", () => {
-    expect(messageForCode("AV0006", "x must be at least 3", ["Age"])).toBe("Age must be at least {1}.");
+    expect(messageForCode("AV0010", "x must be at most 3 characters", ["Badge"])).toBe("Badge must be at most {1} characters.");
   });
 
   it("falls back for a code the dictionary does not know", () => {

@@ -38,10 +38,6 @@ export class TimeOffRequestsService {
     return internalApiClient.get<TimeOffOverlap[]>(`/time-off/overlaps?${qs}`);
   }
 
-  public async getById(id: string): Promise<TimeOffRequest> {
-    return internalApiClient.get<TimeOffRequest>(`/time-off/requests/${id}`);
-  }
-
   public async listCompany(filters: TimeOffRequestListFilters, page: number): Promise<TimeOffRequestPage> {
     const qs = new URLSearchParams({ page: String(page) });
     if (filters.status) qs.set("status", filters.status);

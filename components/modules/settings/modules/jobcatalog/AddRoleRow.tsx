@@ -8,7 +8,7 @@ import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { useSettingsTracks } from "@/components/modules/settings/shared/SettingsSheet";
 import { messageForError } from "@/lib/errors/errorMessages";
-import type { JobFamily, JobLevel } from "@/models/job";
+import type { JobFamily, JobLevel, JobRole } from "@/models/job";
 import { useCreateJobRole, useOpenJobRoleLevel } from "./hooks/useJobCatalog";
 import { LevelDot, MATRIX_ROW } from "./MatrixRow";
 
@@ -53,18 +53,28 @@ const TypedRole: React.FC<{
   const [name, setName] = React.useState("");
   const [picked, setPicked] = React.useState<readonly string[]>([]);
   const [error, setError] = React.useState<string | null>(null);
+  /** Names sent and not answered: the row stays to show a refusal. */
+  const waiting = React.useRef(0);
   const line = React.useRef<Promise<void>>(Promise.resolve());
 
   const send = async (typed: string, at: readonly string[]) => {
+    let role: JobRole;
     try {
-      const role = await create.mutateAsync({ familyId: family.id, name: typed });
-      onAdded(role.id);
-      for (const levelId of at) await openLevel.mutateAsync({ id: role.id, levelId });
-      setError(null);
+      role = await create.mutateAsync({ familyId: family.id, name: typed });
     } catch (refusal) {
       setError(messageForError(refusal));
       // What was refused comes back to be corrected, unless the next one is already being typed.
       setName((now) => now || typed);
+      setPicked((now) => (now.length > 0 ? now : at));
+      return;
+    }
+    onAdded(role.id);
+    try {
+      for (const levelId of at) await openLevel.mutateAsync({ id: role.id, levelId });
+      setError(null);
+    } catch (refusal) {
+      // The role is in the list already: its levels are opened there, not by adding it again.
+      setError(messageForError(refusal));
     }
   };
   const add = () => {
@@ -73,7 +83,8 @@ const TypedRole: React.FC<{
     setName("");
     setPicked([]);
     // The next name may be typed before the last one is saved: they are sent one after another.
-    line.current = line.current.then(() => send(typed, picked));
+    waiting.current += 1;
+    line.current = line.current.then(() => send(typed, picked)).finally(() => { waiting.current -= 1; });
   };
 
   return (
@@ -89,9 +100,9 @@ const TypedRole: React.FC<{
             onChange={(event) => { setName(event.target.value); setError(null); }}
             onKeyDown={(event) => {
               if (event.key === "Enter") { event.preventDefault(); add(); }
-              if (event.key === "Escape") onClose();
+              if (event.key === "Escape" && waiting.current === 0) onClose();
             }}
-            onBlur={() => { if (!name.trim() && !error) onClose(); }}
+            onBlur={() => { if (!name.trim() && !error && waiting.current === 0) onClose(); }}
           />
         </span>
         {levels.map((level) => (

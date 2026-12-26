@@ -13,6 +13,7 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
 import type { FormQuestion } from "@/models/forms";
+import { useDragWords } from "@/components/modules/settings/modules/profileFields/SortableList";
 import { FoldedQuestionCard, type DragHandle } from "./QuestionCard";
 
 // The cards stay where they are while one is dragged; a line shows where it lands instead.
@@ -43,6 +44,7 @@ export function QuestionList({
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
+  const dragWords = useDragWords((id) => questions.find((one) => one.id === id)?.label);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
   const ids = questions.map((q) => q.id);
@@ -58,6 +60,7 @@ export function QuestionList({
 
   return (
     <DndContext
+      accessibility={dragWords}
       sensors={sensors}
       collisionDetection={closestCenter}
       onDragStart={(e) => setActiveId(String(e.active.id))}

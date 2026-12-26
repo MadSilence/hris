@@ -9,7 +9,7 @@ import { useUser } from "@/components/hooks/useUser/useUser";
 import { optionChip } from "@/components/audience/optionChip";
 import { withHeld } from "@/components/hooks/useReferenceOptions";
 import { useAudienceFieldOptions } from "@/components/audience/hooks/useAudienceFieldOptions";
-import { isValuelessOperator, type AudienceField, type AudienceOperator } from "@/components/audience/fieldCatalog";
+import { isValuelessOperator, personOf, personOperand, type AudienceField, type AudienceOperator } from "@/components/audience/fieldCatalog";
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import { useDateFormatter } from "@/lib/date";
 import { CompactMultiPick, CompactPick } from "./chrome";
@@ -50,10 +50,12 @@ export const ConditionValue: React.FC<{
   if (isValuelessOperator(op)) return null;
 
   if (source === "people") {
+    const picked = personOf(row);
+    const pick = (id: string) => onPatch(personOperand(op, id));
     return (
       <div className="min-w-0 flex-1">
-        {row.value ? <PickedPerson id={row.value} onPick={(id) => onPatch({ value: id })} /> : (
-          <UserPickerField value={null} onChange={(u) => onPatch({ value: u?.id ?? "" })} placeholder={t("conditions.pickValue")} />
+        {picked ? <PickedPerson id={picked} onPick={pick} /> : (
+          <UserPickerField value={null} onChange={(u) => pick(u?.id ?? "")} placeholder={t("conditions.pickValue")} />
         )}
       </div>
     );
@@ -154,7 +156,7 @@ export const useFilterValueText = (field: AudienceField | null, dto: FieldDTO | 
   const booleans = useBooleanOptions();
   const source = field?.valueSource ?? "freeText";
   const { known } = useAudienceFieldOptions(source === "boolean" ? "freeText" : source, dto?.options ?? null, dto?.type ?? null);
-  const person = useUser(source === "people" ? filter.value ?? "" : "");
+  const person = useUser(source === "people" ? personOf(filter) : "");
   const label = (v: string): string => {
     if (source === "boolean") return booleans.find((o) => o.id === v)?.label ?? v;
     if (source === "date") return formatDate(v, { style: "medium" });

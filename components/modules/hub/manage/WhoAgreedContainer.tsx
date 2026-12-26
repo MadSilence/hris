@@ -105,6 +105,12 @@ export const WhoAgreedContainer: React.FC<{ id: string }> = ({ id }) => {
   const data = query.data;
   const [askingAgain, setAskingAgain] = React.useState(false);
 
+  // Archiving closed what was still asked, so there is only who agreed.
+  const archived = data?.archived ?? false;
+  React.useEffect(() => {
+    if (archived) setTab("AGREED");
+  }, [archived]);
+
   React.useEffect(() => {
     setSelected(new Set());
     setPageIndex(0);
@@ -145,7 +151,7 @@ export const WhoAgreedContainer: React.FC<{ id: string }> = ({ id }) => {
         items={[
           { href: "/hub/manage", label: t("manage.title") },
           { href: "/hub/manage/pages", label: t("manage.tabs.pages") },
-          ...(data ? [{ href: `/hub/manage/pages/${id}/edit`, label: data.title }] : []),
+          ...(data && !data.archived ? [{ href: `/hub/manage/pages/${id}/edit`, label: data.title }] : []),
         ]}
       />
       <div className="mt-7 flex flex-wrap items-end gap-4">
@@ -166,12 +172,15 @@ export const WhoAgreedContainer: React.FC<{ id: string }> = ({ id }) => {
             </p>
           )}
         </div>
-        <Button asChild variant="secondary">
-          <Link href={`/hub/manage/pages/${id}/edit`} className="no-underline">
-            {t("page.edit")}
-          </Link>
-        </Button>
-        {data && (
+        {/* An archived page is a record: read and exported, not edited or asked about again. */}
+        {!data?.archived && (
+          <Button asChild variant="secondary">
+            <Link href={`/hub/manage/pages/${id}/edit`} className="no-underline">
+              {t("page.edit")}
+            </Link>
+          </Button>
+        )}
+        {data && !data.archived && (
           <Button type="button" variant="secondary" onClick={() => setAskingAgain(true)}>
             {t("agreed.askAgain")}
           </Button>
@@ -224,7 +233,7 @@ export const WhoAgreedContainer: React.FC<{ id: string }> = ({ id }) => {
               value={tab}
               onChange={setTab}
               options={[
-                { value: "NOT_YET", label: t("agreed.tabNotYet", { count: data.notYet }) },
+                ...(archived ? [] : [{ value: "NOT_YET" as const, label: t("agreed.tabNotYet", { count: data.notYet }) }]),
                 { value: "AGREED", label: t("agreed.tabAgreed", { count: data.agreed }) },
               ]}
             />

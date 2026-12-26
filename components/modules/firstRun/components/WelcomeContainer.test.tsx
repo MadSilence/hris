@@ -1,11 +1,18 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 import type { SignInOverviewDTO } from "@/api/modules/identity/services";
+import { ActionStatus } from "@/components/models/ActionStatus";
+import { AttributeType, type Attribute, type AttributeOption } from "@/models/attribute";
+import { partialMock } from "@/test/types";
 import { WelcomeContainer, type WelcomeReturn } from "./WelcomeContainer";
 
 const completeWelcomeAction = jest.fn();
 const updateUserSettingsAction = jest.fn();
+const updateUserAttributesAction = jest.fn();
 const post = jest.fn();
+let mockFields: { id: string }[] = [];
+let mockValues: Record<string, unknown> = {};
+let mockGroups: { attributes: Attribute[] }[] = [];
 let overview: SignInOverviewDTO;
 
 jest.mock("@/components/ui/SearchableSelect", () => jest.requireActual("@/test/searchableSelectMock"));
@@ -21,7 +28,7 @@ jest.mock("@/components/modules/organization/modules/profile/actions/uploadUserA
 }));
 
 jest.mock("@/components/modules/organization/modules/profile/actions/updateUserAttributesAction", () => ({
-  updateUserAttributesAction: jest.fn(),
+  updateUserAttributesAction: (...args: unknown[]) => updateUserAttributesAction(...args),
 }));
 
 jest.mock("@/components/modules/identity/actions/personalSignInActions", () => ({
@@ -44,14 +51,14 @@ jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () =
 }));
 
 jest.mock("@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups", () => ({
-  useAttributeGroups: () => ({ data: [], isLoading: false }),
+  useAttributeGroups: () => ({ data: mockGroups, isLoading: false }),
 }));
 
 jest.mock("@/components/modules/firstRun/hooks", () => ({
   WELCOME_QK: ["WELCOME"],
   USER_SETTINGS_QK: ["USER_SETTINGS"],
   useWelcome: () => ({
-    data: { fields: [], values: {}, firstName: "Jonas", lastName: "Berg", avatarUrl: null, completed: false },
+    data: { fields: mockFields, values: mockValues, firstName: "Jonas", lastName: "Berg", avatarUrl: null, completed: false },
     isLoading: false,
     error: null,
   }),
@@ -79,6 +86,10 @@ beforeEach(() => {
   completeWelcomeAction.mockReset();
   updateUserSettingsAction.mockReset();
   post.mockReset();
+  updateUserAttributesAction.mockReset().mockResolvedValue({ status: ActionStatus.SUCCESS });
+  mockFields = [];
+  mockValues = {};
+  mockGroups = [];
   overview = { hasPassword: true, accounts: [], offered: ["GOOGLE", "MICROSOFT"], passwordRemovable: false };
 });
 
@@ -186,6 +197,26 @@ describe("WelcomeContainer", () => {
 
     await waitFor(() => expect(completeWelcomeAction).toHaveBeenCalled());
     expect(updateUserSettingsAction).not.toHaveBeenCalled();
+  });
+
+  it("saves only the answers that changed: a stored choice is neither sent back nor sent as its label", async () => {
+    overview = { hasPassword: true, accounts: [], offered: [], passwordRemovable: false };
+    mockFields = [{ id: "attr:size" }, { id: "attr:city" }];
+    mockValues = { "attr:size": { id: "opt:o-1", label: "M" } };
+    mockGroups = [{
+      attributes: [
+        partialMock<Attribute>({ id: "size", name: "Shirt size", type: AttributeType.SELECT, sortOrder: 0, options: [partialMock<AttributeOption>({ id: "o-1", value: "M" })] }),
+        partialMock<Attribute>({ id: "city", name: "City", type: AttributeType.TEXT, sortOrder: 1, options: [] }),
+      ],
+    }];
+    show();
+    fireEvent.click(screen.getByRole("button", { name: "Let’s go" }));
+    fireEvent.click(screen.getByRole("button", { name: /skip/i }));
+
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "Berlin" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+
+    await waitFor(() => expect(updateUserAttributesAction).toHaveBeenCalledWith({ userId: "user-1", values: { city: "Berlin" } }));
   });
 
   it("gives every button an explicit type", () => {

@@ -27,6 +27,14 @@ describe("picking the parent department", () => {
     expect(onChange).toHaveBeenCalledWith("e");
   });
 
+  it("starts a search with the letter typed on the closed field, not with the name in it", () => {
+    render(<DepartmentPicker tree={tree} value="e" onChange={jest.fn()} />);
+    const field = screen.getByRole("combobox");
+    fireEvent.change(field, { target: { value: "Engineeringcorp" } });
+    expect(field).toHaveValue("corp");
+    expect(shown()).toEqual(["Corporate"]);
+  });
+
   it("goes back to the top level", () => {
     const onChange = jest.fn();
     render(<DepartmentPicker tree={tree} value="e" onChange={onChange} />);

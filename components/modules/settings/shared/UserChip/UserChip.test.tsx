@@ -12,6 +12,12 @@ describe("UserChip", () => {
     expect(screen.getAllByText("Ivan Kovačević").some((el) => el.className.includes("group-hover/chip:text-accent-text"))).toBe(true);
   });
 
+  it("takes the initials from the name shown", () => {
+    render(<UserChip name="Kate van Dyke" />);
+
+    expect(screen.getByText("KD")).toBeInTheDocument();
+  });
+
   it("is plain text without an id", () => {
     render(<UserChip name="A former colleague" />);
 

@@ -82,6 +82,11 @@ describe("AddPolicy", () => {
     expect(mockActivate).not.toHaveBeenCalled();
   });
 
+  it("hides a sick policy from colleagues when the window is skipped too", () => {
+    render(<AddPolicy category={sick} categories={[sick, vacation]} policies={[]} from="scratch" onClose={jest.fn()} />);
+    expect(start()).toEqual({ hiddenFromEmployees: true });
+  });
+
   it("opens a noddo template on the summary with its settings", () => {
     mockCountries = [{ countryCode: "LT", own: true, policies: [] }];
     open();
@@ -98,6 +103,7 @@ describe("AddPolicy", () => {
   it("offers only what needs no country while none is ready", () => {
     mockCountries = [];
     open();
+    expect(screen.queryByText(/Policies by country/)).toBeNull();
     fireEvent.click(screen.getByRole("radio", { name: /From a template/ }));
     press("Next");
     expect(screen.queryByRole("radio", { name: "By country" })).toBeNull();

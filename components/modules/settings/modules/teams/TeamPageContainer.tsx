@@ -43,7 +43,7 @@ export default function TeamPageContainer({ teamId }: { teamId: string }) {
   const tPlaces = useTranslations("structure.places");
   const teams = useTeams();
 
-  if (teams.isError) return <SettingsLoadError error={teams.error} onRetry={() => void teams.refetch()} />;
+  if (teams.isError && !teams.data) return <SettingsLoadError error={teams.error} onRetry={() => void teams.refetch()} />;
   const steps = [{ label: t("page.title"), href: TEAMS_HREF }];
   if (!teams.data) {
     return <SettingsPage title="" steps={steps}><SettingsSheetSkeleton sections={[2, 1]} /></SettingsPage>;
@@ -69,8 +69,7 @@ const TeamPage: React.FC<{ team: Team; all: Team[]; steps: { label: string; href
   const update = useUpdateTeam();
   const archived = team.status === "ARCHIVED";
   const canEdit = canAccess({ access, resource: "ORG.TEAM", action: "EDIT" }) && !archived;
-  // Which team somebody is in is said on the person, so placing them is a right over people.
-  const canPlace = canAccess({ access, resource: "PEOPLE.PROFILE", action: "EDIT" }) && !archived;
+  const canPlace = canEdit || (canAccess({ access, resource: "PEOPLE.PROFILE", action: "EDIT" }) && !archived);
   const seesPeople = canAccess({ access, resource: "PEOPLE.PROFILE", action: "VIEW" });
   const draft = usePlaceDraft(valuesOf(team), team.version);
   const { values, change } = draft;
@@ -87,7 +86,8 @@ const TeamPage: React.FC<{ team: Team; all: Team[]; steps: { label: string; href
       await update.mutateAsync({
         id: team.id,
         name: values.name.trim(),
-        leadId: values.lead?.id ?? null,
+        // Sent only when changed: somebody who has not started reads as no lead here, and a rename must not drop them.
+        ...(values.lead?.id !== team.lead?.id && { leadId: values.lead?.id ?? null }),
         version: draft.version,
       });
       draft.clear();
@@ -146,7 +146,7 @@ const TeamPage: React.FC<{ team: Team; all: Team[]; steps: { label: string; href
                   <Input
                     id={`${id}-name`}
                     value={values.name}
-                    maxLength={200}
+                    maxLength={255}
                     onChange={(event) => change({ name: event.target.value })}
                     aria-invalid={Boolean(nameError) || undefined}
                     disabled={update.isPending}
@@ -156,6 +156,7 @@ const TeamPage: React.FC<{ team: Team; all: Team[]; steps: { label: string; href
                   <UserPickerField
                     id={`${id}-lead`}
                     value={values.lead}
+                    placeholder={t("noLead")}
                     onChange={(lead) => change({ lead })}
                     disabled={update.isPending}
                   />
@@ -164,7 +165,7 @@ const TeamPage: React.FC<{ team: Team; all: Team[]; steps: { label: string; href
             ) : (
               <>
                 <SettingsValue label={tCommon("fields.name")} value={team.name} />
-                <SettingsValue label={t("lead")} value={team.lead && displayName(team.lead)} />
+                <SettingsValue label={t("lead")} value={team.lead ? displayName(team.lead) : t("noLead")} />
               </>
             )}
           </SettingsSection>

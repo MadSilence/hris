@@ -3,8 +3,6 @@ import { JobLevelDTO } from "@/api/modules/jobfamily/dto";
 export type JobDTO = {
   id: string;
   name: string;
-  code: string | null;
-  description: string | null;
   archived: boolean;
   archivedAt?: string | null;
   archivedByName?: string | null;

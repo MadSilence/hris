@@ -2,8 +2,6 @@
 
 import { FC, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowExpand01Icon } from "@hugeicons/core-free-icons";
-import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
@@ -143,6 +141,3 @@ export const LeaveCard: FC<Props> = ({ absence, isNonWorkingDay, alsoAway, openF
     </div>
   );
 };
-
-/** ↗ in the card's corner, as an icon button the caller fills with its link or its dialog trigger. */
-export const LeaveCardExpandIcon: FC = () => <Icon icon={ArrowExpand01Icon} size="sm" />;

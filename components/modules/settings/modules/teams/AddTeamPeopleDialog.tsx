@@ -2,10 +2,10 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { Search01Icon } from "@hugeicons/core-free-icons";
 import { assignmentApplyAction } from "@/components/audience/assignment/actions/assignmentActions";
-import { assignedUsersQueryKey } from "@/components/audience/assignment/hooks/useAssignedUsers";
+import { useInvalidateAssignments } from "@/components/audience/assignment/hooks/useInvalidateAssignments";
 import { Button } from "@/components/desact/button";
 import { Checkbox } from "@/components/desact/checkbox";
 import { Dialog, DialogCancel, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
@@ -31,7 +31,7 @@ export const AddTeamPeopleDialog: React.FC<{ team: Team; onClose: () => void }> 
   const t = useTranslations("structure.teams");
   const tPlaces = useTranslations("structure.places");
   const tCommon = useTranslations("common");
-  const queryClient = useQueryClient();
+  const refreshAssigned = useInvalidateAssignments();
   const refresh = useInvalidateTeamsQuery();
   const people = useTeamPeople();
   const [query, setQuery] = React.useState("");
@@ -46,8 +46,8 @@ export const AddTeamPeopleDialog: React.FC<{ team: Team; onClose: () => void }> 
         }),
       ),
     onSuccess: () => {
-      refresh();
-      void queryClient.invalidateQueries({ queryKey: assignedUsersQueryKey("/teams", team.id) });
+      void refresh();
+      void refreshAssigned("/teams");
       onClose();
     },
   });

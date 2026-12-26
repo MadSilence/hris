@@ -16,11 +16,11 @@ describe("objectValueSummary", () => {
     expect(objectValueSummary(t, AttributeType.MONEY, [{ amount: "10", currency: "ZZZ" }])).toContain("10");
   });
 
-  it("joins the non-empty parts of an address, the country by its name", () => {
+  it("writes an address as the profile does, the country by its name", () => {
     const out = objectValueSummary(t, AttributeType.ADDRESS, [
-      { line1: "1 Main St", line2: "", city: "Berlin", country: "DE" },
+      { line1: "1 Main St", line2: "", city: "Berlin", postalCode: "10115", country: "DE" },
     ]);
-    expect(out).toBe("1 Main St, Berlin, Germany");
+    expect(out).toBe("1 Main St, 10115 Berlin, Germany");
   });
 
   it("counts a repeatable object with several records", () => {

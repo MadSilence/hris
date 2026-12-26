@@ -5,6 +5,7 @@ import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
 import { Alert02Icon, Briefcase01Icon, Clock01Icon, CalendarLock01Icon, CancelCircleIcon, CheckListIcon, CheckmarkCircle02Icon, FileTextIcon, FlashIcon, Location01Icon, Task01Icon, Notification01Icon, ShieldCheckIcon, SquareLock02Icon, TaskDone01Icon, UserGroupIcon } from "@hugeicons/core-free-icons";
 import { HELD_ACTION_KINDS } from "@/api/modules/heldActions/dto";
 import type { Notification } from "@/models/notifications";
+import { waitingOnPolicyHref } from "@/components/modules/calendar/lib/calendarUrlState";
 import { requestOnHome } from "@/components/modules/timeOff/lib/requestLink";
 import { hasMessageForCode, messageForCode } from "@/lib/errors/errorMessages";
 import { isLanguage } from "@/i18n/locales";
@@ -403,6 +404,19 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         href: "/preferences",
       };
     case "TIMEOFF_BALANCE_ADJUSTED": {
+      if (str(p.holidayName)) {
+        return {
+          title: t("presenter.dayInLieu.title"),
+          message: t("presenter.dayInLieu.message", {
+            half: yesNo(p.half === true),
+            holiday: str(p.holidayName),
+            hasUntil: has(p.takeBy),
+            until: sentenceDate(p.takeBy, language),
+          }),
+          icon: CalendarLock01Icon,
+          href: ownTimeOff(p.userId),
+        };
+      }
       const args = { ...leave(p), amount: signedDays(t, p, str(p.amount), language) };
       return {
         title: t("presenter.balanceAdjusted.title"),
@@ -1230,7 +1244,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         title: t(`presenter.${key}.${today ? "todayTitle" : "title"}`),
         message: t(`presenter.${key}.message`, {
           person: str(p.personName) || t("fallback.APerson"),
-          today: yesNo(today),
+          when: today ? "today" : str(p.when) === "PAST" ? "past" : "ahead",
           date: sentenceDate(p.date, language),
         }),
         icon: UserGroupIcon,
@@ -1265,7 +1279,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
     }
     case "TIMEOFF_REQUESTS_NOW_SHORT": {
       const policyId = str(p.policyId);
-      const leaveTypeId = str(p.leaveTypeId);
       return {
         title: t("presenter.requestsNowShort.title"),
         message: t("presenter.requestsNowShort.message", {
@@ -1274,7 +1287,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           count: Number(p.count) || 1,
         }),
         icon: Alert02Icon,
-        href: policyId && leaveTypeId ? `/settings/time/leave-type/${leaveTypeId}/policies/${policyId}` : null,
+        href: policyId ? waitingOnPolicyHref(policyId) : null,
       };
     }
     case "TIMEOFF_CARRYOVER_EXPIRING": {

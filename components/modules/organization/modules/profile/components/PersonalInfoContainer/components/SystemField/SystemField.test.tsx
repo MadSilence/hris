@@ -99,12 +99,15 @@ describe("SystemField — editing a position that was archived", () => {
   });
 });
 
-jest.mock("@/components/auth/PermissionGate", () => ({ PermissionGate: () => null }));
-
 it("marks a role that is archived, since it is still theirs and gives nothing", () => {
   const roles = [{ id: "a", name: "Payroll", archived: false }, { id: "b", name: "Auditor", archived: true }];
   render(<SystemFieldText user={{ ...user, roles }} field={partialMock<FieldDTO>({ id: "sys:role", label: "Roles" })} />);
   expect(screen.getByText("Payroll")).toBeInTheDocument();
   expect(screen.getAllByText("Archived")).toHaveLength(1);
   expect(screen.getByText("Archived").parentElement).toHaveTextContent("Auditor");
+});
+
+it.each<[NonNullable<User["capabilities"]>[string], number]>([[["VIEW", "MANAGE"], 1], [["VIEW", "EDIT"], 0]])("with %j on the person offers to manage their roles %i times", (rights, times) => {
+  render(<SystemFieldValue user={{ ...user, roles: [], capabilities: { "PEOPLE.PROFILE": rights } }} field={partialMock<FieldDTO>({ id: "sys:role", label: "Roles" })} />);
+  expect(screen.queryAllByRole("button", { name: "Manage" })).toHaveLength(times);
 });

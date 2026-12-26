@@ -56,32 +56,6 @@ describe("HrisEmployeeTimeOffBalancesService", () => {
     jest.clearAllMocks();
   });
 
-  it("delegates create to client", async () => {
-    const response = { id: "balance-id" };
-
-    jest
-      .mocked(hrisApiEmployeeTimeOffBalancesClient.create)
-      .mockResolvedValue(response);
-
-    const request = {
-      assignmentId: "assignment-id",
-      periodStart: "2026-01-01",
-      periodEnd: "2026-12-31",
-      year: 2026,
-      openingBalance: 20,
-      accruedBalance: 0,
-      carriedOverBalance: 3,
-      adjustedBalance: 0,
-    };
-
-    const result = await hrisEmployeeTimeOffBalancesService.create(request);
-
-    expect(hrisApiEmployeeTimeOffBalancesClient.create).toHaveBeenCalledWith(
-      request
-    );
-    expect(result).toEqual(response);
-  });
-
   it("delegates getById to client", async () => {
     jest
       .mocked(hrisApiEmployeeTimeOffBalancesClient.getById)

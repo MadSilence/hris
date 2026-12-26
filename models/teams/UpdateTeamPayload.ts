@@ -1,7 +1,0 @@
-export interface UpdateTeamPayload {
-  name?: string;
-  description?: string | null;
-  code?: string | null;
-  leadId?: string | null;
-  version?: number;
-}

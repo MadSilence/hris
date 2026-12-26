@@ -18,9 +18,9 @@ import { LawFlag } from "./LawFlag";
 
 const LINK = "font-medium text-accent-text outline-none hover:underline focus-visible:shadow-focus";
 
-const Note: FC<{ countryCode: string; title: string; children: ReactNode; aside?: ReactNode }> = ({ countryCode, title, children, aside }) => (
+const Note: FC<{ countryCode?: string; title: string; children: ReactNode; aside?: ReactNode }> = ({ countryCode, title, children, aside }) => (
   <section aria-label={title} className="mx-auto mb-5 flex w-full max-w-[1000px] items-center gap-5 rounded-panel bg-accent-subtle px-7 py-6">
-    <LawFlag countryCode={countryCode} size="xl" className="border-0" />
+    {countryCode ? <LawFlag countryCode={countryCode} size="xl" className="border-0" /> : null}
     <div className="flex min-w-0 flex-1 flex-col">
       <h2 className="text-card-title text-primary">{title}</h2>
       {children}
@@ -29,15 +29,18 @@ const Note: FC<{ countryCode: string; title: string; children: ReactNode; aside?
   </section>
 );
 
-/** The first visit: the drafts made from the country's law, and the two ways out of them. */
-export const LawDraftsNote: FC<{ countryCode: string; count: number; onPickCountry: () => void }> = ({ countryCode, count, onPickCountry }) => {
+/**
+ * The first visit: the drafts made from the law, and the two ways out of them.
+ * `countryCode` is left out when they follow the laws of several countries.
+ */
+export const LawDraftsNote: FC<{ countryCode?: string; count: number; onPickCountry: () => void }> = ({ countryCode, count, onPickCountry }) => {
   const t = useTranslations("timeOff.law.first");
   const language = useDisplayLanguage();
   const remove = useRemoveLeaveLawDrafts();
   const [asking, setAsking] = useState(false);
-  const country = countryName(countryCode, language);
+  const country = countryCode ? countryName(countryCode, language) : null;
   return (
-    <Note countryCode={countryCode} title={t("title", { country })}>
+    <Note countryCode={countryCode} title={country ? t("title", { country }) : t("titleSeveral")}>
       <p className="text-body text-secondary">{t("text", { count })}</p>
       <p className="mt-2.5 text-label font-normal text-tertiary">
         {t.rich("other", {
@@ -48,7 +51,7 @@ export const LawDraftsNote: FC<{ countryCode: string; count: number; onPickCount
       <ConfirmActionModal
         isOpen={asking}
         title={t("removeTitle", { count })}
-        description={t("removeText", { country })}
+        description={country ? t("removeText", { country }) : t("removeTextSeveral")}
         confirmLabel={t("removeConfirm")}
         destructive
         onCancelAction={() => setAsking(false)}

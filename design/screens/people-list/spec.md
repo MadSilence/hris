@@ -143,7 +143,7 @@ None blocking.
   - **Group bands** do not stick to the top while the list scrolls.
   - **The group band label** is 13/18, on the calendar too (it was 14/20 there; its own spec says 13/18).
   - **There is no "My team" view**: only Everyone and the reader's own views.
-  - **Grouped counts** (the number beside a department, team or office) come one request per group and ignore
+  - **Grouped counts** (the number beside a department, team or office) come one request per group and follow
     *Hide samples* in a demo company.
   - **Share** puts the list's state in the link (view, filters, search, sort, group, columns), not the view itself.
     The receiver gets a copy of the state, and anything they may not see (a column, a filter on a field) is dropped

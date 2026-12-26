@@ -10,7 +10,6 @@ import type {
   TimeOffPolicyLastChangeDTO,
   TimeOffPolicyPart,
   TimeOffPolicyPlannedChangeDTO,
-  UpdateTimeOffPolicyRequest,
 } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { timeOffPolicyMapper } from "@/api/modules/timeOff/timeOffPolicies/mappers/";
 import { CreateResponse, UpdateResponse } from "@/api/models/misc";
@@ -39,16 +38,6 @@ export class HrisApiTimeOffPoliciesClient {
     );
 
     return timeOffPolicyMapper.mapTimeOffPolicyDTO(dto);
-  }
-
-  public async update(
-    id: string,
-    body: UpdateTimeOffPolicyRequest
-  ): Promise<UpdateResponse> {
-    return hrisApiClient.patch<UpdateResponse, UpdateTimeOffPolicyRequest>(
-      `${this.BASE_PATH}/${id}`,
-      body
-    );
   }
 
   /** The whole policy in one call. See SaveTimeOffPolicyRequest for why. */

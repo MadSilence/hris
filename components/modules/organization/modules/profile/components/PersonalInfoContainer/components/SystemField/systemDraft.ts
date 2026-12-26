@@ -110,16 +110,16 @@ const FIELD_WRITERS: Record<
   }
 > = {
   "sys:first_name": {
-    changed: (d, i) => d.firstName !== i.firstName,
-    write: (d) => ({ firstName: d.firstName }),
+    changed: (d, i) => d.firstName.trim() !== i.firstName.trim(),
+    write: (d) => ({ firstName: d.firstName.trim() }),
   },
   "sys:last_name": {
-    changed: (d, i) => d.lastName !== i.lastName,
-    write: (d) => ({ lastName: d.lastName }),
+    changed: (d, i) => d.lastName.trim() !== i.lastName.trim(),
+    write: (d) => ({ lastName: d.lastName.trim() }),
   },
   "sys:email": {
-    changed: (d, i) => d.email !== i.email,
-    write: (d) => ({ email: d.email }),
+    changed: (d, i) => d.email.trim() !== i.email.trim(),
+    write: (d) => ({ email: d.email.trim() }),
   },
   "sys:hire_date": {
     changed: (d, i) => d.hireDate !== i.hireDate,
@@ -249,6 +249,13 @@ export const rebaseSystemDraft = (before: User, after: User, draft: SystemDraft)
     .reduce((next, fieldId) => undoSystemField(after, next, fieldId), draft);
 };
 
+/** What the reader typed and somebody else changed meanwhile, to a different value. */
+export const clashingSystemFields = (before: User, after: User, draft: SystemDraft): string[] => {
+  const [was, now] = [systemDraftOf(before), systemDraftOf(after)];
+  return Object.values(FIELD_WRITERS).flatMap(({ changed }, index) =>
+    changed(draft, was) && changed(now, was) && changed(draft, now) ? [Object.keys(FIELD_WRITERS)[index]] : []);
+};
+
 /** The product stands on these, or their write has no way to empty them, whatever the company set. */
 const NEVER_EMPTIED = new Set([
   "sys:first_name",
@@ -267,7 +274,7 @@ export const isSystemFieldRequired = (fieldId: string, required: ReadonlySet<str
   NEVER_EMPTIED.has(fieldId) || required.has(fieldId);
 
 const isBlankDraft = (value: SystemDraft[keyof SystemDraft]): boolean =>
-  value == null || value === "" || value === NONE_VALUE || (Array.isArray(value) && value.length === 0);
+  value == null || (typeof value === "string" && value.trim() === "") || value === NONE_VALUE || (Array.isArray(value) && value.length === 0);
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 

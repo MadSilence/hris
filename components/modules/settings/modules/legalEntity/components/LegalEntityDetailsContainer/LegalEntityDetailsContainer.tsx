@@ -59,7 +59,7 @@ const valuesOf = (entity: LegalEntity) => ({
 export default function LegalEntityDetailsContainer({ legalEntityId }: { legalEntityId: string }) {
   const t = useTranslations("structure");
   const { data, error, refetch } = useLegalEntity();
-  if (error) return <SettingsLoadError error={error} onRetry={() => void refetch()} />;
+  if (error && !data) return <SettingsLoadError error={error} onRetry={() => void refetch()} />;
 
   const steps = [{ label: t("places.title"), href: PLACES.legalEntities.href }];
   const entity = data?.find((one) => one.id === legalEntityId);

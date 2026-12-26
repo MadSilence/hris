@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Alert02Icon } from "@hugeicons/core-free-icons";
 import { NodRing } from "@/components/desact/nod";
 
-import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import {
   Dialog,
   DialogCancel,
@@ -18,10 +16,16 @@ import {
 } from "@/components/desact/dialog";
 import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
+import { DatePicker } from "@/components/ui/DatePicker";
 import { DecimalInput } from "@/components/ui/DecimalInput";
 import { Checkbox } from "@/components/desact/checkbox";
 
+import { getCatalogOptions, isManagedCatalogType } from "@/models/attribute/managedCatalogs";
+import { useAllowedCurrencies } from "@/components/modules/currencies/hooks";
+import { useDisplayLanguage } from "@/lib/date";
+import { explain } from "@/lib/feedback/explainToast";
 import { USER_STATUSES, formatUserStatus } from "@/models/user/status";
+import { useRoles } from "@/components/modules/settings/modules/roles/hooks/useRoles";
 import type { FieldDTO } from "@/models/user/fields";
 import { canAccess, type ResourceCode } from "@/models/access";
 import type { BulkEditRequest, BulkEditResult, BulkOperation } from "@/models/bulkEdit";
@@ -36,7 +40,6 @@ import {
   type EditField,
 } from "@/components/modules/organization/components/BulkEdit/utils/bulkEditFields";
 import { useBulkEdit, useBulkEditJob } from "@/components/modules/organization/components/BulkEdit/hooks/useBulkEdit";
-import { isTerminalJobStatus } from "@/api/modules/assignments/dto/SegmentAssignmentDTO";
 import {
   isReferenceValueSource,
   type DraftVisibility,
@@ -80,6 +83,7 @@ export default function BulkEditModal({ isOpen, onClose, target, count, fields, 
         (r: ResourceCode) => canAccess({ access, resource: r, action: "MANAGE" }),
         t,
         tCommon,
+        (r: ResourceCode) => canAccess({ access, resource: r, action: "VIEW" }),
       ),
     [fields, access, t, tCommon],
   );
@@ -97,16 +101,22 @@ export default function BulkEditModal({ isOpen, onClose, target, count, fields, 
 
   const field = editableFields.find((f) => f.key === fieldKey) ?? null;
   const bulkEdit = useBulkEdit();
+  const { reset: resetRequest } = bulkEdit;
   const job = useBulkEditJob(jobId);
+  const jobFailed = job.data?.status === "FAILED";
+  // Its progress cannot be read: the job may still be running, but the dialog must not hold the reader for it.
+  const jobLost = job.isError;
 
   useEffect(() => {
     if (!isOpen) {
+      setOutOfScope(null);
+      resetRequest();
       setFieldKey("");
       setJobId(null);
       setConfirming(false);
       setTried(false);
     }
-  }, [isOpen]);
+  }, [isOpen, resetRequest]);
 
   useEffect(() => {
     setOperation(field?.operations[0] ?? "SET");
@@ -117,11 +127,21 @@ export default function BulkEditModal({ isOpen, onClose, target, count, fields, 
   }, [fieldKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (job.data && isTerminalJobStatus(job.data.status)) {
-      onApplied();
-      onClose();
-    }
-  }, [job.data, onApplied, onClose]);
+    if (job.data?.status !== "COMPLETED") return;
+    sayWhoWasLeft(job.data.summary);
+    onApplied();
+    onClose();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [job.data?.status]);
+
+  const sayWhoWasLeft = (result: { failed?: number; skipped?: number } | null | undefined) => {
+    const said = [
+      result?.failed ? t("bulkEdit.notChanged", { count: result.failed }) : null,
+      // Only a status says why: elsewhere a skipped person already had the value.
+      isStatus && result?.skipped ? t("bulkEdit.statusLeft", { count: result.skipped }) : null,
+    ].filter(Boolean);
+    if (said.length > 0) explain(said.join(" "));
+  };
 
   const isClear = operation === "CLEAR";
   const isStatus = field?.kind === "status";
@@ -167,8 +187,10 @@ export default function BulkEditModal({ isOpen, onClose, target, count, fields, 
           return;
         }
         if (res.mode === "async" && res.jobId) {
+          setOutOfScope(null);
           setJobId(res.jobId);
         } else {
+          sayWhoWasLeft(res);
           onApplied();
           onClose();
         }
@@ -190,7 +212,7 @@ export default function BulkEditModal({ isOpen, onClose, target, count, fields, 
     displayName(b) || b.email;
 
   const targetLabel = count == null ? t("bulkEdit.targetAll") : tCommon("people.count", { count });
-  const busy = bulkEdit.isPending || !!jobId;
+  const busy = bulkEdit.isPending || (!!jobId && !jobFailed && !jobLost);
   const discard = useConfirmDiscard({ dirty: fieldKey !== "", busy, onClose });
 
   return (
@@ -225,7 +247,12 @@ export default function BulkEditModal({ isOpen, onClose, target, count, fields, 
                   </tbody>
                 </table>
               </div>
+              {bulkEdit.isError ? <FormError message={messageForError(bulkEdit.error)}/> : null}
             </div>
+          ) : jobLost ? (
+            <FormError message={t("bulkEdit.jobLost")} />
+          ) : jobFailed ? (
+            <FormError message={t("bulkEdit.jobFailed")} />
           ) : jobId ? (
             <div className="flex items-center gap-3 py-6 text-body text-tertiary">
               <NodRing size="sm" label="" />
@@ -291,6 +318,7 @@ export default function BulkEditModal({ isOpen, onClose, target, count, fields, 
                     status: formatUserStatus(tCommon, single),
                     b: (chunks) => <b>{chunks}</b>,
                   })}
+                  {single === "ARCHIVED" ? ` ${t("bulkEdit.confirmInactive")}` : null}
                 </InlineAlert>
               ) : null}
 
@@ -302,7 +330,7 @@ export default function BulkEditModal({ isOpen, onClose, target, count, fields, 
             {outOfScope ? (
               <>
                 {/* Back to the selection, rather than a dead end. */}
-                <Button type="button" variant="ghost" onClick={() => setOutOfScope(null)} disabled={bulkEdit.isPending}>
+                <Button type="button" variant="ghost" onClick={() => { setOutOfScope(null); resetRequest(); }} disabled={bulkEdit.isPending}>
                   {t("bulkEdit.backToSelection")}
                 </Button>
                 {/* Nobody left to apply it to: no "Apply to 0" — the alert above says why. */}
@@ -314,6 +342,16 @@ export default function BulkEditModal({ isOpen, onClose, target, count, fields, 
                   </Button>
                 )}
               </>
+            ) : jobFailed || jobLost ? (
+              <Button
+                type="button"
+                onClick={() => {
+                  onApplied();
+                  onClose();
+                }}
+              >
+                {tCommon("actions.close")}
+              </Button>
             ) : (
               <>
                 <DialogCancel variant="ghost" onClick={discard.requestClose} disabled={busy}>
@@ -356,6 +394,8 @@ function ValueEditor({
 }) {
   const t = useTranslations("organization");
   const tCommon = useTranslations("common");
+  const language = useDisplayLanguage();
+  useAllowedCurrencies();
   if (field.kind === "status") {
     return (
       <SelectOne
@@ -384,7 +424,7 @@ function ValueEditor({
   }
   if (type === "MULTI_SELECT") {
     return (
-      <div className="flex max-h-48 flex-col gap-1 overflow-y-auto rounded-control border p-2">
+      <div role="group" aria-label={field.label} className="flex max-h-48 flex-col gap-1 overflow-y-auto rounded-control border p-2">
         {(field.options ?? []).map((o) => {
           const checked = multi.includes(o.id);
           return (
@@ -411,11 +451,25 @@ function ValueEditor({
     );
   }
   if (type === "NUMBER") {
-    return <DecimalInput value={single} onValueChange={setSingle} className="h-9" />;
+    return <DecimalInput value={single} onValueChange={setSingle} className="h-9" aria-label={t("bulkEdit.value")} />;
+  }
+  if (type === "DATE") {
+    return <DatePicker value={single} onChange={setSingle} ariaLabel={t("bulkEdit.value")} />;
+  }
+  if (type && isManagedCatalogType(type)) {
+    return (
+      <SelectOne
+        value={single}
+        onChange={setSingle}
+        options={getCatalogOptions(type, language).map((o) => ({ id: o.value, label: o.label }))}
+        placeholder={t("bulkEdit.selectValue")}
+        findLabel={t("bulkEdit.findValue")}
+      />
+    );
   }
   return (
     <Input
-      type={type === "DATE" ? "date" : "text"}
+      aria-label={t("bulkEdit.value")}
       value={single}
       onChange={(e) => setSingle(e.target.value)}
       className="h-9"
@@ -471,12 +525,7 @@ function RemoteSelect({
 function RoleSelect({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const t = useTranslations("organization");
   const tCommon = useTranslations("common");
-  const { internalApiClient } = useAppDataContext();
-  const { data, isLoading } = useQuery<{ id: string; name: string }[]>({
-    queryKey: ["BULK_EDIT_ROLES"],
-    queryFn: () => internalApiClient.get<{ id: string; name: string }[]>("/roles"),
-    staleTime: 5 * 60 * 1000,
-  });
+  const { data, isLoading } = useRoles();
   const options = (data ?? []).map((r) => ({ id: r.id, label: r.name }));
   return <SelectOne value={value} onChange={onChange} options={options} placeholder={isLoading ? tCommon("states.loading") : t("bulkEdit.selectRole")} findLabel={t("bulkEdit.findRole")} />;
 }

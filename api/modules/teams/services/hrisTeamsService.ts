@@ -12,8 +12,8 @@ export class HrisTeamsService {
     return hrisApiTeamsClient.list(includeArchived);
   }
 
-  public async people(q?: string): Promise<TeamPerson[]> {
-    return hrisApiTeamsClient.people(q);
+  public async people(): Promise<TeamPerson[]> {
+    return hrisApiTeamsClient.people();
   }
 
   public async getById(id: string): Promise<Team> {

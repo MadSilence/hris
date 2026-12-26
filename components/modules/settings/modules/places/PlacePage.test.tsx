@@ -39,7 +39,7 @@ jest.mock("@/components/modules/settings/shared/EndPlace", () => ({
 }));
 const mockRefused = jest.fn();
 
-const place: Place = { id: "vno", name: "Vilnius office", isSystem: false, archived: false, assignedUsersCount: 31 };
+const place: Place = { id: "vno", name: "Vilnius office", archived: false, assignedUsersCount: 31 };
 const remove = jest.fn();
 const show = (over: Partial<Place> = {}) => {
   render(

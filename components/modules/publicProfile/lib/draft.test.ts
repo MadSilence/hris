@@ -80,6 +80,17 @@ describe("the public profile's PATCH body", () => {
     });
   });
 
+  it("sends the links nobody touched exactly as they were stored", () => {
+    const stored = ["http://old.example/", "https://www.foo.com"];
+    const { initial, draft } = edit(
+      (d) => ({ ...d, links: [...d.links, { key: "k", value: "behance.net/kate" }] }),
+      profile({ links: stored }),
+    );
+    expect(updateOf(draft, initial)).toEqual({ links: [...stored, "https://behance.net/kate"] });
+    expect(updateOf({ ...initial, links: initial.links.map((r) => ({ ...r, value: "new.example" })) }, initial))
+      .toEqual({ links: ["https://new.example", "https://new.example"] });
+  });
+
   it("leaves a language row still on Pick one out, and counts it as no change", () => {
     const { initial, draft } = edit((d) => ({
       ...d,

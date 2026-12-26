@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import type { FormSummary } from "@/models/forms";
 import { partialMock } from "@/test/types";
 import { FormsPageContainer } from "./FormsPageContainer";
@@ -26,13 +26,10 @@ jest.mock("./FormCard", () => ({
     </>
   ),
 }));
-jest.mock("@/components/modules/archive/useArchiveImpact", () => ({
-  useArchiveImpact: () => ({ data: { automations: ["Ask on day thirty"], planned: [] }, isLoading: false, isError: false }),
-}));
 
-it.each(["archive", "delete"])("names the flows that %s of a form pauses", (action) => {
+it.each(["archive", "delete"])("asks before the %s of a form", (action) => {
   render(<FormsPageContainer />);
   fireEvent.click(screen.getByRole("button", { name: `card ${action}` }));
 
-  expect(within(screen.getByRole("alertdialog")).getByText(/Ask on day thirty/)).toBeInTheDocument();
+  expect(screen.getByRole("alertdialog")).toBeInTheDocument();
 });

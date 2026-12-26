@@ -3,7 +3,7 @@
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { hrisEmploymentsService } from "@/api/modules/users/modules/employments/services";
 import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
-import type { CurrentEmployment, EmploymentPayload } from "@/models/user/Employment";
+import type { CurrentEmployment, EmploymentPayload, PlannedEmploymentPayload } from "@/models/user/Employment";
 
 /** Add employment: a start date today or earlier takes effect now, a later one is planned. `fieldErrors.startDate`. */
 export async function addEmploymentAction(
@@ -17,9 +17,9 @@ export async function addEmploymentAction(
   }
 }
 
-/** Save in the Planned employment window: the whole employment as it will stand. */
+/** Save in the Planned employment window: the whole employment as it will stand. E00409 for a stale `version`. */
 export async function updatePlannedEmploymentAction(
-  submission: { userId: string } & EmploymentPayload,
+  submission: { userId: string } & PlannedEmploymentPayload,
 ): Promise<ActionResult<CurrentEmployment>> {
   try {
     const { userId, ...payload } = submission;

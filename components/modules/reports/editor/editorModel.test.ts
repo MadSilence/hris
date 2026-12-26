@@ -4,6 +4,7 @@ import {
   chartsThatFit,
   emptySettings,
   fromDefinition,
+  listWhen,
   isComplete,
   toDefinition,
   withMeasure,
@@ -119,6 +120,20 @@ describe("a list of what changed", () => {
     const settings = fromDefinition(CHANGES, TODAY);
     settings.when = { ...settings.when, period: "THIS_YEAR" };
     expect(toDefinition(settings, null, CHANGES)?.time?.range?.from).toEqual({ relative: "START_OF_THIS_YEAR" });
+  });
+});
+
+describe("a list of people", () => {
+  const PEOPLE = { dataset: "PEOPLE", shape: "TABLE", columns: ["sys:job"], time: { mode: "LIVE" } } as unknown as Parameters<typeof fromDefinition>[0];
+
+  it("is read on the day picked, and left as it was written until one is", () => {
+    const settings = fromDefinition(PEOPLE, TODAY);
+    expect(listWhen(PEOPLE)).toBe("DAY");
+    expect(toDefinition(settings, null, PEOPLE)?.time).toEqual({ mode: "LIVE" });
+
+    const past = { ...settings, when: { ...settings.when, day: "END_OF_LAST_YEAR" as const } };
+    expect(toDefinition(past, null, PEOPLE)).toMatchObject({ shape: "TABLE", columns: ["sys:job"], time: { mode: "AS_OF", asOf: { relative: "END_OF_LAST_YEAR" } } });
+    expect(fromDefinition(toDefinition(past, null, PEOPLE), TODAY).when.day).toBe("END_OF_LAST_YEAR");
   });
 });
 

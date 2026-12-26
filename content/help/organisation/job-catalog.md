@@ -5,7 +5,7 @@ summary: Set your company's levels, organise roles into job families, open each 
 audience: [admin]
 routes: ["/settings/general/job-catalog"]
 keywords: [job catalog, job title, position, role, job family, level, ladder, seniority]
-updated: 2026-12-22
+updated: 2026-12-25
 ---
 
 The job catalog is the list of roles people can hold. It lives under **Settings**, **Job catalog**. Changing it is for administrators, or anyone whose role allows it.
@@ -42,7 +42,9 @@ If you remove a level that people are on, they keep the role and their level bec
 
 A family's menu and a role's page both offer **Archive** and **Delete**.
 
-- **Archive** keeps the role or family in the catalog, but it can no longer be given to anyone. People who hold it keep it. Archiving a family archives its roles too.
-- **Delete** removes it for good, and people who held it lose it. The window says how many first, and the change is kept in each person's job history.
+Both ask for a role nobody works in. While somebody does, the window says how many and offers **Move people**: pick another role, or leave them without one. Everyone keeps their level, or takes the nearest one the new role has.
+
+- **Archive** takes the role or family out of lists and pickers. Open **Archived** to bring it back. Archiving a family archives its roles too.
+- **Delete** removes it for good. Inactive people who held it lose it from their profile, and the change stays in their job history.
 
 To give many people a role at once, see [Bulk edit](/help/bulk-edit) or [Import people](/help/import-people). To use a role in a rule, see [Agents & flows](/help/automations).

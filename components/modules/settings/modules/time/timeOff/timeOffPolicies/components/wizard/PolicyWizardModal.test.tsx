@@ -26,7 +26,7 @@ jest.mock("./useDaysExample", () => ({ useDaysExample: () => null }));
 jest.mock("./ProbationPeople", () => ({ ProbationPeople: () => null }));
 jest.mock("../../hooks/useTimeOffPolicyChangeImpact", () => ({
   useTimeOffPolicyChangeImpact: () => ({
-    data: { completed: [], people: 3, peopleOnPolicy: 0, shortPeriods: 0, notShown: 0 }, isLoading: false, error: null, refetch: jest.fn(),
+    data: { completed: [], people: 3, peopleOnPolicy: 0, shortPeriods: 0, notShown: 0, nowShort: {} }, isLoading: false, error: null, refetch: jest.fn(),
   }),
 }));
 

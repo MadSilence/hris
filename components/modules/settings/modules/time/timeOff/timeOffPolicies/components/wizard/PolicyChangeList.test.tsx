@@ -19,7 +19,7 @@ const Host = ({ impact, was, edited }: {
   const [choices, setChoices] = useState(NO_CHOICES);
   return (
     <PolicyChangeList
-      impact={{ completed: [], people: 3, peopleOnPolicy: 0, shortPeriods: 0, notShown: 0, ...impact }}
+      impact={{ completed: [], people: 3, peopleOnPolicy: 0, shortPeriods: 0, notShown: 0, nowShort: {}, ...impact }}
       edited={partialMock<UpdateTimeOffPolicyRequest>({ unit: TimeOffPolicyUnit.Days, period: TimeOffPolicyPeriod.Year, yearlyQuota: 25, ...edited })}
       was={was}
       choices={choices}
@@ -67,6 +67,20 @@ describe("PolicyChangeList", () => {
     show({ peopleOnPolicy: 1 }, null);
     expect(screen.getByRole("radiogroup", { name: "People now get 25 a year. When does it start for them?" })).toBeInTheDocument();
     expect(screen.getByText("Everyone gets 25 days today")).toBeInTheDocument();
+  });
+
+  it("says how many waiting requests ask for more than the edited limit, by when the new number starts", () => {
+    show({ peopleOnPolicy: 3, nowShort: { NEXT_PERIOD: 0, PRORATED: 1, WHOLE_PERIOD: 2 } }, 26);
+    expect(screen.queryByText(/than this allows/)).toBeNull();
+    fireEvent.click(screen.getByRole("radio", { name: "Now, their share" }));
+    expect(screen.getByText("1 waiting request asks for more than this allows")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "Now, all of them" }));
+    expect(screen.getByText("2 waiting requests ask for more than this allows")).toBeInTheDocument();
+  });
+
+  it("says it when only how far below zero a balance goes was changed", () => {
+    show({ nowShort: { NEXT_PERIOD: 1, PRORATED: 1, WHOLE_PERIOD: 1 } });
+    expect(screen.getByText("1 waiting request asks for more than this allows")).toBeInTheDocument();
   });
 
   it("says what a change of unit turns over", () => {

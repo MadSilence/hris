@@ -29,7 +29,7 @@ describe("PositionHistoryWindow", () => {
   it("lists the changes newest first, down to the start", () => {
     mockQuery = { data: history };
     draw();
-    expect(screen.getByText("Kate’s position history")).toBeInTheDocument();
+    expect(screen.getByText("Kate’s job history")).toBeInTheDocument();
     expect(screen.getByText(/^Product designer since 12 Jun 2023 \(/)).toBeInTheDocument();
     const rows = screen.getAllByRole("listitem").map((row) => row.textContent ?? "");
     expect(rows).toHaveLength(3);
@@ -41,10 +41,18 @@ describe("PositionHistoryWindow", () => {
     expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
   });
 
+  it("says a level was closed, with the name it had", () => {
+    mockQuery = {
+      data: { ...history, changes: [{ on: "2025-02-01", kind: "LEVEL_CLOSED", byUserId: null, byName: null, fields: [{ field: "LEVEL", from: ["Middle"], to: [] }] }] },
+    };
+    draw();
+    expect(screen.getAllByRole("listitem")[0]).toHaveTextContent(/Level closed.*Level.*Middle.*None/);
+  });
+
   it("shows the title while it loads", () => {
     mockQuery = { isFetching: true };
     draw();
-    expect(screen.getByText("Kate’s position history")).toBeInTheDocument();
+    expect(screen.getByText("Kate’s job history")).toBeInTheDocument();
     expect(screen.getByRole("status")).toBeInTheDocument();
   });
 

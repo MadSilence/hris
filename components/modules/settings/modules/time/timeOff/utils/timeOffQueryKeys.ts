@@ -59,7 +59,6 @@ export const getTimeOffPolicyTenureRulesQueryKey = (policyId: string) => [
   "tenureRules",
 ];
 
-
 export const getTimeOffPolicyHistoryQueryKey = (policyId: string) => [
   TIME_OFF_QUERY_KEY,
   "policies",
@@ -135,12 +134,6 @@ export const getTimeOffAssignmentImpactQueryKey = (
   effectiveFrom || "",
 ];
 
-export const getEmployeeTimeOffBalanceQueryKey = (balanceId: string) => [
-  TIME_OFF_QUERY_KEY,
-  "balances",
-  balanceId,
-];
-
 export const getEmployeeTimeOffBalancesByUserQueryKey = (userId: string) => [
   TIME_OFF_QUERY_KEY,
   "balances",
@@ -151,12 +144,6 @@ export const getEmployeeTimeOffBalancesByUserQueryKey = (userId: string) => [
 export const getEmployeeTimeOffBalanceTransactionsQueryKey = (
   balanceId: string
 ) => [TIME_OFF_QUERY_KEY, "balances", balanceId, "transactions"];
-
-export const getTimeOffRequestQueryKey = (requestId: string) => [
-  TIME_OFF_QUERY_KEY,
-  "requests",
-  requestId,
-];
 
 export const getTimeOffRequestsByUserQueryKey = (
   userId: string,

@@ -16,6 +16,7 @@ import { useMarkNotificationRead } from "@/components/modules/notifications/hook
 import { showError } from "@/lib/errors/errorToast";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { useInvalidateLeaveAnswer } from "@/components/modules/timeOff/lib/useInvalidateLeaveAnswer";
+import { useApproveLeave } from "@/components/modules/timeOff/lib/useApproveLeave";
 import { TASK_SOURCE_TYPES, TaskSourceActions } from "@/components/modules/notifications/components/TaskSourceActions";
 import { DeclineLeaveDialog } from "@/components/modules/timeOff/DeclineLeaveDialog";
 
@@ -26,7 +27,8 @@ type OutcomeKey =
   | "actions.outcomes.rejected"
   | "actions.outcomes.cancelled"
   | "actions.outcomes.cancellationApproved"
-  | "actions.outcomes.cancellationDeclined";
+  | "actions.outcomes.leaveStays"
+  | "actions.outcomes.replaced";
 
 type Outcome = { labelKey: OutcomeKey; className: string };
 
@@ -34,10 +36,11 @@ const GREEN = "text-status-approved-text";
 const RED = "text-danger-text";
 const MUTED = "text-tertiary";
 
+const REPLACED: Outcome = { labelKey: "actions.outcomes.replaced", className: MUTED };
+
 /**
- * What a closed question reads as, per question. The same request status means different things to the
- * two: a request back in `APPROVED` after a cancellation was asked is, to the cancellation question,
- * "declined".
+ * What a closed question reads as, per question. A request back in `APPROVED` after a cancellation was asked
+ * was declined, taken back by the person or never answered: the status does not say which, so neither does the line.
  */
 const APPROVAL_OUTCOMES: Record<string, Outcome> = {
   APPROVED: { labelKey: "actions.outcomes.approved", className: GREEN },
@@ -49,11 +52,13 @@ const APPROVAL_OUTCOMES: Record<string, Outcome> = {
   CANCELLATION_PENDING: { labelKey: "actions.outcomes.approved", className: GREEN },
   REJECTED: { labelKey: "actions.outcomes.rejected", className: RED },
   CANCELLED: { labelKey: "actions.outcomes.cancelled", className: MUTED },
+  REPLACED,
 };
 
 const CANCELLATION_OUTCOMES: Record<string, Outcome> = {
   CANCELLED: { labelKey: "actions.outcomes.cancellationApproved", className: GREEN },
-  APPROVED: { labelKey: "actions.outcomes.cancellationDeclined", className: RED },
+  APPROVED: { labelKey: "actions.outcomes.leaveStays", className: MUTED },
+  REPLACED,
 };
 
 const ACTIONABLE_TYPES = new Set(["TIMEOFF_APPROVAL_REQUESTED", "TIMEOFF_REQUEST_UNANSWERED", "TIMEOFF_CANCELLATION_REQUESTED"]);
@@ -68,6 +73,7 @@ export const NotificationActions: FC<{ notification: Notification }> = ({ notifi
   const invalidateNotifications = useInvalidateNotifications();
   const markRead = useMarkNotificationRead();
   const invalidateLeave = useInvalidateLeaveAnswer();
+  const approveLeave = useApproveLeave();
   const decideCancellation = useDecideCancellation();
 
   const [declining, setDeclining] = useState(false);
@@ -118,18 +124,10 @@ export const NotificationActions: FC<{ notification: Notification }> = ({ notifi
   };
 
   /** Held, as on Home: the requester hears of it once Undo has passed. */
-  const hold = async (kind: "TIME_OFF_APPROVE" | "TIME_OFF_CANCELLATION_CONFIRM", message: string, payload?: Record<string, unknown>) => {
+  const hold = async (send: (undone: { onUndone: () => void; onSettled: () => void }) => Promise<boolean>) => {
     setHolding(true);
     const release = () => setApproved(false);
-    const held = await holdWithUndo({
-      kind,
-      targetId: source.id,
-      payload,
-      message,
-      invalidate: () => Promise.all([invalidateLeave(), invalidateNotifications()]),
-      onUndone: release,
-      onSettled: release,
-    });
+    const held = await send({ onUndone: release, onSettled: release });
     setHolding(false);
     if (!held) {
       // Nearly always somebody else decided first: read again, the line says what happened.
@@ -157,7 +155,13 @@ export const NotificationActions: FC<{ notification: Notification }> = ({ notifi
           variant="approve"
           size="sm"
           disabled={busy}
-          onClick={() => void hold("TIME_OFF_CANCELLATION_CONFIRM", t("actions.outcomes.cancellationApproved"))}
+          onClick={() => void hold((undone) => holdWithUndo({
+            kind: "TIME_OFF_CANCELLATION_CONFIRM",
+            targetId: source.id,
+            message: t("actions.outcomes.cancellationApproved"),
+            invalidate: () => Promise.all([invalidateLeave(), invalidateNotifications()]),
+            ...undone,
+          }))}
         >
           {t("actions.approveCancellation")}
         </Button>
@@ -182,7 +186,11 @@ export const NotificationActions: FC<{ notification: Notification }> = ({ notifi
           <Icon icon={Cancel01Icon} size="sm" />
           {t("actions.decline")}
         </Button>
-        <Button type="button" variant="approve" size="sm" onClick={() => void hold("TIME_OFF_APPROVE", t("actions.approvedToast"), { acceptShortBalance: short })} disabled={busy}>
+        <Button type="button" variant="approve" size="sm" disabled={busy}
+          onClick={() => void hold((undone) => approveLeave(
+            { requestId: source.id, acceptShortBalance: short },
+            { message: t("actions.approvedToast"), alsoInvalidate: invalidateNotifications, ...undone },
+          ))}>
           {short ? t("actions.approveAnyway") : t("actions.approve")}
         </Button>
       </div>

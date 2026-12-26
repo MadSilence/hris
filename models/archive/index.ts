@@ -18,8 +18,6 @@ export interface PlannedMove {
 /** What an archive takes besides the object itself. */
 export interface ArchiveConsequences {
   name: string;
-  /** Live flows it pauses, by name. */
-  automations: string[];
   planned: PlannedMove[];
 }
 

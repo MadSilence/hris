@@ -19,10 +19,12 @@ import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 
 let search = new URLSearchParams();
 const mockPush = jest.fn();
+const mockReplace = jest.fn();
+let mockSeesOthers = false;
 jest.mock("next/navigation", () => ({
   useSearchParams: () => search,
   usePathname: () => "/calendar",
-  useRouter: () => ({ push: mockPush, replace: jest.fn() }),
+  useRouter: () => ({ push: mockPush, replace: mockReplace }),
 }));
 jest.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({ invalidateQueries: jest.fn() }) }));
 jest.mock("@/components/modules/organization/modules/profile/hooks/useDebouncedValue", () => ({
@@ -49,7 +51,7 @@ const mockAccess: { current: { hasReports?: boolean } | null } = { current: null
 const mockTeams: { current: { id: string; name: string }[] } = { current: [{ id: "t-design", name: "Design" }] };
 jest.mock("@/components/auth/useAccess", () => ({
   useCanAccess: () => false,
-  useCanAny: () => false,
+  useCanAny: () => mockSeesOthers,
   useAccess: () => ({ access: mockAccess.current }),
 }));
 jest.mock("@/components/modules/calendar/hooks/useCalendarViews", () => ({
@@ -61,7 +63,11 @@ jest.mock("@/components/modules/timeOff", () => ({
   DeclineLeaveDialog: ({ target }: { target: { requestId: string; firstName?: string | null } | null }) =>
     target ? <div data-test="decline-dialog">{`${target.requestId} ${target.firstName ?? ""}`}</div> : null,
 }));
-jest.mock("@/components/modules/calendar/components/CompanyRequestsDialog", () => ({ CompanyRequestsDialog: () => null }));
+jest.mock("@/components/modules/calendar/components/CompanyRequestsDialog", () => ({
+  CompanyRequestsDialog: ({ waitingOn, onClose }: { waitingOn?: string | null; onClose: () => void }) => (
+    <button type="button" onClick={onClose}>{`requests on ${waitingOn ?? "any"}`}</button>
+  ),
+}));
 jest.mock("@/components/modules/calendar/components/CompanyCalendarToolbar/CompanyCalendarExport", () => ({
   CompanyCalendarExport: () => null,
 }));
@@ -160,6 +166,7 @@ const pending = (over: Partial<CompanyCalendarAbsence> = {}): CompanyCalendarAbs
 describe("CompanyCalendarBoardContainer", () => {
   beforeEach(() => {
     search = new URLSearchParams();
+    mockSeesOthers = false;
     board = null;
     (useUserFields as jest.Mock).mockReturnValue({
       data: [
@@ -387,12 +394,13 @@ describe("CompanyCalendarBoardContainer", () => {
 
     it("holds an approval on the server with Undo, and keeps nothing back on the page", () => {
       const { unmount } = render(<CompanyCalendarBoardContainer />);
-      act(() => board!.decisions.approve(pending()));
+      act(() => board!.decisions.approve({ requestId: "r1", version: 4, acceptShortBalance: true }));
 
       expect(holdWithUndo).toHaveBeenCalledTimes(1);
       expect(jest.mocked(holdWithUndo).mock.calls[0][0]).toMatchObject({
         kind: "TIME_OFF_APPROVE",
         targetId: "r1",
+        payload: { version: 4, acceptShortBalance: true },
         message: "Time off approved",
       });
       // Leaving the page sends nothing more: the answer is already on the server.
@@ -412,6 +420,17 @@ describe("CompanyCalendarBoardContainer", () => {
       fireEvent.click(screen.getByRole("button", { name: "Open the request in full" }));
       expect(mockPush).toHaveBeenCalledWith(expect.stringMatching(/^\/calendar\?.*leaveRequest=r1/), { scroll: false });
     });
+  });
+
+  it("opens All requests on one policy from the address, and closing takes it off", () => {
+    search = new URLSearchParams({ scale: "week", waitingOn: "p1" });
+    const { unmount } = render(<CompanyCalendarBoardContainer />);
+    expect(screen.queryByText("requests on p1")).toBeNull();
+    unmount();
+    mockSeesOthers = true;
+    render(<CompanyCalendarBoardContainer />);
+    fireEvent.click(screen.getByText("requests on p1"));
+    expect(mockReplace).toHaveBeenCalledWith("/calendar?scale=week", { scroll: false });
   });
 
   describe("states", () => {

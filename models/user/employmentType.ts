@@ -10,8 +10,6 @@ export const EMPLOYMENT_TYPES = [
   { id: "TEMPORARY", labelKey: "employmentType.temporary" },
 ] as const;
 
-export type EmploymentTypeId = (typeof EMPLOYMENT_TYPES)[number]["id"];
-
 type CommonT = (key: (typeof EMPLOYMENT_TYPES)[number]["labelKey"]) => string;
 
 /** The type's label in the reader's language; an unknown stored value is shown as it is. */

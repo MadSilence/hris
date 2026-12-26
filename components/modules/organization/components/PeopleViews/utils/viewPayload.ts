@@ -1,3 +1,4 @@
+import { isReadCompanyWide } from "@/models/user/fields";
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import type { ColumnItem } from "@/models/userTable";
 import type { ViewPayload, ViewSort } from "@/models/peopleView";
@@ -43,7 +44,12 @@ const cleanFilter = (f: FilterDTO): FilterDTO => {
   return clean;
 };
 
-export function applyPayload(payload: ViewPayload, visibleFields: FieldDTO[]): AppliedView {
+/**
+ * @param visibleFields the fields this reader may have as columns
+ * @param catalogue every field the server named, columns or not: a filter on one the reader may not see is dropped, or
+ *   the server would refuse the whole list
+ */
+export function applyPayload(payload: ViewPayload, visibleFields: FieldDTO[], catalogue: FieldDTO[] = visibleFields): AppliedView {
   const byId = new Map(visibleFields.map((f) => [f.id, f]));
 
   const toCol = (f: FieldDTO, checked: boolean): ColumnItem => ({
@@ -64,11 +70,13 @@ export function applyPayload(payload: ViewPayload, visibleFields: FieldDTO[]): A
   const pinned = columns.find((c) => c.id === PINNED_COLUMN_ID);
   if (pinned) pinned.checked = true;
 
+  const inCatalogue = new Map(catalogue.map((f) => [f.id, f]));
   const keptFilters = (payload.filters ?? [])
     .filter((f) => {
       if (!f?.field) return false;
       if (f.field.startsWith("attr:")) return byId.has(f.field);
-      return true;
+      const known = inCatalogue.get(f.field);
+      return !known || isReadCompanyWide(known);
     })
     .map(cleanFilter);
   const droppedFilters = (payload.filters ?? []).length - keptFilters.length;

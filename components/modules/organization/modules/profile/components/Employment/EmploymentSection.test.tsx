@@ -8,6 +8,7 @@ import { partialMock } from "@/test/types";
 import { EmploymentSection } from "./EmploymentSection";
 
 let mockCurrent: object = {};
+let mockPreview: object = {};
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ userId: "me" }) }));
 jest.mock("@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions", () => ({
   cancelRehireAction: jest.fn(),
@@ -16,6 +17,7 @@ jest.mock("@/components/modules/organization/modules/profile/actions/userLifecyc
 jest.mock("@/components/modules/organization/modules/profile/hooks/useUserEmployments", () => ({
   useCurrentEmployment: () => ({ data: mockCurrent }),
   useInvalidateEmployment: () => jest.fn(),
+  useRehireCancelPreview: () => mockPreview,
   useUserEmployments: () => ({ data: [] }),
 }));
 jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn() }));
@@ -34,7 +36,10 @@ const draw = (may: ("VIEW" | "MANAGE")[]) => render(
 );
 
 describe("a re-hire that has not started", () => {
-  beforeEach(() => { mockCurrent = { startedOn: "2027-02-01", ended: false, earlier: 1, planned: null, rehireAhead: true }; });
+  beforeEach(() => {
+    mockPreview = { data: { roles: [], policies: [] } };
+    mockCurrent = { startedOn: "2027-02-01", ended: false, earlier: 1, planned: null, rehireAhead: true };
+  });
 
   it("is canceled after being asked", async () => {
     jest.mocked(cancelRehireAction).mockResolvedValue({ status: ActionStatus.SUCCESS } as never);
@@ -45,6 +50,15 @@ describe("a re-hire that has not started", () => {
     const buttons = screen.getAllByRole("button", { name: "Cancel re-hire" });
     await userEvent.click(buttons[buttons.length - 1]);
     await waitFor(() => expect(cancelRehireAction).toHaveBeenCalledWith({ userId: "u" }));
+  });
+
+  it("says when what it takes could not be read, and reads it again", async () => {
+    const refetch = jest.fn();
+    mockPreview = { data: undefined, error: new Error("down"), refetch };
+    draw(["VIEW", "MANAGE"]);
+    await userEvent.click(screen.getByRole("button", { name: "Cancel re-hire" }));
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(refetch).toHaveBeenCalled();
   });
 
   it("is not offered to whoever only reads, nor once it has started", () => {

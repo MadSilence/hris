@@ -25,6 +25,11 @@ describe("finding a team", () => {
     expect(findTeams(teams, all, "leo")).toEqual([]);
   });
 
+  it("counts everybody listed for a reader who may not see statuses: the list holds active people only", () => {
+    const all = membersByTeam([{ ...person("1", "Samira", ["p"]), status: null }]);
+    expect(all.get("p")?.map((one) => one.id)).toEqual(["1"]);
+  });
+
   it("knows a person by either name", () => {
     expect(findTeams(teams, members, "bill berg").map((one) => one.team.id)).toEqual(["f"]);
     expect(findTeams(teams, members, "william").map((one) => one.team.id)).toEqual(["f"]);

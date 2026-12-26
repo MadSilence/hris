@@ -48,7 +48,7 @@ export const EndPlace: React.FC<Props> = ({
   const [moving, setMoving] = React.useState(false);
   const [target, setTarget] = React.useState<string | null>(null);
   const [unpicked, setUnpicked] = React.useState(false);
-  const { people = 0, departments = 0 } = impact.data ?? {};
+  const { people = 0, notStarted = 0, departments = 0 } = impact.data ?? {};
   const occupied = people > 0 || departments > 0;
   const archiving = ending === "archive";
 
@@ -57,7 +57,7 @@ export const EndPlace: React.FC<Props> = ({
     const isJob = kind === "job-roles" || kind === "job-family";
     const hint = departments > 0
       ? t(nowhere ? "departmentsRise" : "departmentsFollow", { count: departments })
-      : isJob && target && !nowhere ? t("levelsKept") : undefined;
+      : isJob && target && !nowhere ? t("levelsKept", { job: targets.options.find((one) => one.value === target)?.label ?? "" }) : undefined;
     return (
       <ConfirmActionModal
         isOpen
@@ -107,7 +107,9 @@ export const EndPlace: React.FC<Props> = ({
       <ConfirmActionModal
         isOpen
         title={t(archiving ? "cantArchive" : "cantDelete", { name })}
-        description={t(`inside.${kind}`, { people, departments })}
+        description={t(`inside.${kind}`, {
+          who: t("who", { working: people - notStarted, waiting: notStarted }), people, departments,
+        })}
         cancelLabel={tCommon("actions.close")}
         confirmLabel={t("movePeople")}
         confirmHidden={!canMove}
@@ -146,7 +148,6 @@ export const EndPlace: React.FC<Props> = ({
     >
       {impact.isLoading ? null : archiving ? (
         <ArchiveConsequencesNotice
-          automations={impact.data?.automations}
           planned={impact.data?.planned}
           isLoading={false}
           isError={impact.isError}
@@ -154,7 +155,6 @@ export const EndPlace: React.FC<Props> = ({
       ) : (
         <AssignmentRulesNotice
           count={impact.data?.assignmentRuleCount}
-          automations={impact.data?.automations}
           isLoading={false}
           isError={impact.isError}
           className="m-0 text-body text-secondary"

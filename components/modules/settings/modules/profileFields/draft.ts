@@ -224,8 +224,9 @@ export const draftOf = (page: ProfileFields): Draft => ({
 
 const trimmed = (text: string): string | null => text.trim() || null;
 
-const objectFieldsOf = (subFields: DraftSubField[]): string => {
-  const taken = subFields.map((field) => field.storedAs).filter(Boolean);
+/** `held` are the keys the group is saved with: a field removed here still has people's values under its key. */
+const objectFieldsOf = (subFields: DraftSubField[], held: string[]): string => {
+  const taken = [...held, ...subFields.map((field) => field.storedAs).filter(Boolean)];
   return serializeObjectFields(
     subFields.map((field, index) => {
       const key = field.storedAs || keyFromLabel(field.name, taken);
@@ -243,7 +244,7 @@ const objectFieldsOf = (subFields: DraftSubField[]): string => {
   );
 };
 
-const fieldRequest = (field: DraftField, block: number): ProfileFieldsFieldRequest => ({
+const fieldRequest = (field: DraftField, block: number, held: string[]): ProfileFieldsFieldRequest => ({
   id: field.id,
   name: field.type === null ? null : field.name.trim(),
   type: field.type,
@@ -264,13 +265,24 @@ const fieldRequest = (field: DraftField, block: number): ProfileFieldsFieldReque
         .filter((option) => option.id || option.value.trim())
         .map(({ id, value, color }) => ({ id, value: value.trim(), color }))
     : null,
-  objectFields: field.type === AttributeType.OBJECT ? objectFieldsOf(field.subFields) : null,
+  objectFields: field.type === AttributeType.OBJECT ? objectFieldsOf(field.subFields, held) : null,
 });
+
+/** Named one by one: the server keeps an option it is not told about, which a colleague may have added since. */
+const optionsGone = (draft: Draft, stored: Draft): string[] => {
+  const kept = new Map(draft.sections.flatMap((section) =>
+    section.fields.map((field) => [field.key, new Set(field.options.map((option) => option.id))] as const)));
+  return stored.sections
+    .flatMap((section) => section.fields)
+    .flatMap((field) => field.options.flatMap((option) => (option.id && kept.get(field.key)?.has(option.id) === false ? option.id : [])));
+};
 
 export const requestOf = (draft: Draft, stored: Draft): ProfileFieldsRequest => {
   const sections = new Set(draft.sections.map((section) => section.id));
   const fields = new Set(draft.sections.flatMap((section) => section.fields.map((field) => field.id)));
   const gone = stored.sections.filter((section) => !sections.has(section.id));
+  const held = new Map(stored.sections.flatMap((section) =>
+    section.fields.map((field) => [field.key, field.subFields.map((one) => one.storedAs)] as const)));
   return {
     version: draft.version,
     sections: draft.sections.map((section) => ({
@@ -279,7 +291,7 @@ export const requestOf = (draft: Draft, stored: Draft): ProfileFieldsRequest => 
       icon: section.icon,
       sensitive: section.sensitive,
       hidden: section.hidden,
-      fields: section.fields.map((field) => fieldRequest(field, field.block)),
+      fields: section.fields.map((field) => fieldRequest(field, field.block, held.get(field.key) ?? [])),
     })),
     deletedSections: gone.flatMap((section) => section.id ?? []),
     // A deleted section takes its own fields with it.
@@ -288,6 +300,7 @@ export const requestOf = (draft: Draft, stored: Draft): ProfileFieldsRequest => 
       .flatMap((section) => section.fields)
       .filter((field) => !fields.has(field.id) && field.id?.startsWith("attr:"))
       .map((field) => field.id!.slice("attr:".length)),
+    deletedOptions: optionsGone(draft, stored),
   };
 };
 
@@ -352,6 +365,17 @@ const optionsProblem = (options: DraftOption[]): Problem | null => {
     return "optionsRequired";
   }
   return twice(options.map((option) => option.value)) ? "optionTaken" : null;
+};
+
+/** The field of a group a problem of the group stands on, by key. */
+export const wrongSubField = (fields: DraftSubField[]): string | null => {
+  const seen = new Set<string>();
+  for (const one of fields) {
+    const name = one.name.trim().toLowerCase();
+    if (!name || seen.has(name) || (one.type === AttributeType.SELECT && optionsProblem(one.options))) return one.key;
+    seen.add(name);
+  }
+  return null;
 };
 
 const fieldProblem = (field: DraftField): Problem | null => {

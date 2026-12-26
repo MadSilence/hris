@@ -35,8 +35,10 @@ import { RoleLevels } from "./RoleLevels";
 const valuesOf = (role: JobRole) => ({
   name: role.name,
   familyId: role.familyId,
-  // Sorted, so opening and closing the same level is no change.
-  levelIds: role.positions.flatMap((position) => (position.levelId ? [position.levelId] : [])).sort(),
+  // Sorted, so opening and closing the same level is no change. An archived level of a live role is not open.
+  levelIds: role.positions
+    .flatMap((position) => (position.levelId && (role.archived || !position.archived) ? [position.levelId] : []))
+    .sort(),
 });
 const versionsOf = (role: JobRole): Record<string, number> =>
   Object.fromEntries(role.positions.map((position) => [position.id, position.version]));
@@ -59,7 +61,7 @@ export default function RolePageContainer({ roleId }: { roleId: string }) {
       </SettingsPage>
     );
   }
-  const failed = [role, families, ladder].find((one) => one.isError);
+  const failed = [role, families, ladder].find((one) => one.isError && one.data === undefined);
   if (failed) {
     return (
       <SettingsLoadError

@@ -28,10 +28,9 @@ const Swatch: React.FC<{ color: TagColor | null; className?: string; crossed?: b
   </span>
 );
 
-const ColorDot: React.FC<{ color: TagColor | null; name: string; disabled?: boolean; onChange: (color: TagColor | null) => void }> = ({
+const ColorDot: React.FC<{ color: TagColor | null; name: string; onChange: (color: TagColor | null) => void }> = ({
   color,
   name,
-  disabled,
   onChange,
 }) => {
   const t = useTranslations("settings.profileFields");
@@ -43,7 +42,6 @@ const ColorDot: React.FC<{ color: TagColor | null; name: string; disabled?: bool
       <PopoverTrigger asChild>
         <button
           type="button"
-          disabled={disabled}
           aria-label={tCommon("tagColor.optionColor", { option: name, color: word(color) })}
           className="rounded-pill outline-none focus-visible:shadow-focus"
         >
@@ -80,8 +78,7 @@ export const OptionsEditor: React.FC<{
   onChange: (options: DraftOption[]) => void;
   colors?: boolean;
   invalid?: boolean;
-  disabled?: boolean;
-}> = ({ options, onChange, colors = true, invalid, disabled }) => {
+}> = ({ options, onChange, colors = true, invalid }) => {
   const t = useTranslations("settings.profileFields");
   const [added, setAdded] = React.useState<string | null>(null);
   const add = () => {
@@ -93,18 +90,17 @@ export const OptionsEditor: React.FC<{
     onChange(options.map((option) => (option.key === key ? { ...option, ...part } : option)));
   return (
     <div className="flex max-w-[460px] flex-col gap-2">
-      <SortableList items={options} onChange={onChange}>
+      <SortableList items={options} nameOf={(option) => option.value} onChange={onChange}>
         {(option, sortable, index) => {
           const name = option.value || t("optionNumber", { number: index + 1 });
           return (
             <div ref={sortable.setNodeRef} style={sortable.style} className="flex items-center gap-2.5">
               <DragHandle sortable={sortable} name={name} />
-              {colors && <ColorDot color={option.color} name={name} disabled={disabled} onChange={(color) => change(option.key, { color })} />}
+              {colors && <ColorDot color={option.color} name={name} onChange={(color) => change(option.key, { color })} />}
               <Input
                 value={option.value}
                 maxLength={200}
                 autoFocus={option.key === added}
-                disabled={disabled}
                 aria-label={t("optionNumber", { number: index + 1 })}
                 aria-invalid={(invalid && !option.value.trim()) || undefined}
                 onChange={(event) => change(option.key, { value: event.target.value })}
@@ -119,7 +115,7 @@ export const OptionsEditor: React.FC<{
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                disabled={disabled || options.length === 1}
+                disabled={options.length === 1}
                 aria-label={t("removeNamed", { name })}
                 onClick={() => onChange(options.filter((one) => one.key !== option.key))}
               >
@@ -129,7 +125,7 @@ export const OptionsEditor: React.FC<{
           );
         }}
       </SortableList>
-      <AddLink label={t("addOption")} onClick={add} disabled={disabled} />
+      <AddLink label={t("addOption")} onClick={add} />
     </div>
   );
 };

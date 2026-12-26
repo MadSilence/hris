@@ -17,10 +17,7 @@ export const SEARCH_KIND_LABELS = {
   HUB_POST: "kinds.hubPosts",
 } as const satisfies Record<SearchKind, string>;
 
-/**
- * Where a hit opens. Departments, teams and jobs have no page of their own — they open on their
- * canvas or catalogue, where the reader finds them again by name.
- */
+/** Where a hit opens; a job by the id of any of its levels. */
 export const searchItemHref = (
   kind: SearchKind,
   item: SearchItem,
@@ -40,7 +37,7 @@ export const searchItemHref = (
     case "LEGAL_ENTITY":
       return `/settings/general/legal-entities/${item.id}`;
     case "JOB":
-      return "/settings/general/job-catalog";
+      return `/settings/general/job-catalog/${item.id}`;
     case "TIME_OFF_POLICY":
       return item.parentId ? `/settings/time/leave-type/${item.parentId}/policies/${item.id}` : null;
     case "ROLE":

@@ -74,7 +74,7 @@ export const HowFields: FC<{
           ) : null}
           <div>
             <ol>
-              <SortableList items={value.approvers} onChange={(approvers) => onChange({ ...value, approvers })}>
+              <SortableList items={value.approvers} nameOf={approverName} onChange={(approvers) => onChange({ ...value, approvers })}>
                 {(approver, sortable, index) => {
                   const person = approver.userId ? people[approver.userId] : undefined;
                   const name = approverName(approver);

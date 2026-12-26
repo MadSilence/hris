@@ -8,7 +8,6 @@ import type {
   TimeOffPolicyLastChangeDTO,
   TimeOffPolicyPart,
   TimeOffPolicyPlannedChangeDTO,
-  UpdateTimeOffPolicyRequest,
 } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { CreateResponse, UpdateResponse } from "@/api/models/misc";
 import { hrisApiTimeOffPoliciesClient } from "@/api/modules/timeOff/timeOffPolicies/clients/";
@@ -28,13 +27,6 @@ export class HrisTimeOffPoliciesService {
 
   public async getById(id: string): Promise<TimeOffPolicy> {
     return hrisApiTimeOffPoliciesClient.getById(id);
-  }
-
-  public async update(
-    id: string,
-    body: UpdateTimeOffPolicyRequest
-  ): Promise<UpdateResponse> {
-    return hrisApiTimeOffPoliciesClient.update(id, body);
   }
 
   public async save(

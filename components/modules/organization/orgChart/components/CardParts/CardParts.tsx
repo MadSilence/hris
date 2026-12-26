@@ -7,11 +7,12 @@ import { ArrowDown01Icon, ArrowUp01Icon, Cancel01Icon } from "@hugeicons/core-fr
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
+import { initialsOf } from "@/models/user/personName";
 
 /** How a card on the chart is drawn right now. */
 export type CardLook = "default" | "picked" | "lit" | "target" | "ghost" | "dragging";
 
-/** The card's frame: 16 radius, level 1; picked glows in the accent; a drop target and a ghost are dashed. */
+/** The card's frame. */
 export function cardFrame(look: CardLook, interactive: boolean) {
   return cn(
     "relative box-border flex h-full w-full flex-col rounded-card bg-card text-left",
@@ -41,12 +42,6 @@ export function PersonFace({
       <AvatarFallback name={name}>{initialsOf(name)}</AvatarFallback>
     </Avatar>
   );
-}
-
-export function initialsOf(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  const letters = parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : (parts[0] ?? "?").slice(0, 2);
-  return letters.toUpperCase();
 }
 
 /** The pill on a card's bottom edge: the count and a chevron while folded, the chevron up while open. */

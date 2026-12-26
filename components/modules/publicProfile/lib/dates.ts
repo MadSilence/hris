@@ -4,11 +4,17 @@ const DAY = 86_400_000;
 
 const midnight = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 
+/** 29 February is kept on 28 February in an ordinary year, as on Home. */
+const birthdayIn = (year: number, { month, day }: Birthday): Date => {
+  const date = new Date(year, month - 1, day);
+  return date.getMonth() === month - 1 ? date : new Date(year, month, 0);
+};
+
 /** The next birthday on or after today, and the whole days until it — 0 on the day. */
 export function nextBirthday(birthday: Birthday, today: Date = new Date()): { date: Date; days: number } {
   const start = midnight(today);
-  let date = new Date(start.getFullYear(), birthday.month - 1, birthday.day);
-  if (date < start) date = new Date(start.getFullYear() + 1, birthday.month - 1, birthday.day);
+  let date = birthdayIn(start.getFullYear(), birthday);
+  if (date < start) date = birthdayIn(start.getFullYear() + 1, birthday);
   return { date, days: Math.round((midnight(date).getTime() - start.getTime()) / DAY) };
 }
 

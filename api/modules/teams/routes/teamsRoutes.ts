@@ -7,15 +7,8 @@ export class TeamsRoutes {
     return Response.json(data);
   }
 
-  public async people(req: Request) {
-    const url = new URL(req.url);
-    const q = url.searchParams.get("q") ?? undefined;
-    const data = await hrisTeamsService.people(q);
-    return Response.json(data);
-  }
-
-  public async getById(_req: Request, id: string) {
-    const data = await hrisTeamsService.getById(id);
+  public async people(_req: Request) {
+    const data = await hrisTeamsService.people();
     return Response.json(data);
   }
 

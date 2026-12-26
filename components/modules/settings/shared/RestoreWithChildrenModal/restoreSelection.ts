@@ -12,8 +12,8 @@ export type RestoreChild = {
   /** 1 = directly under the restored record. */
   depth: number;
   archivedAt: string | null;
-  /** True when archiving the parent took it along; false when it was archived on its own. */
-  archivedWithParent: boolean;
+  /** Archiving the parent took it along, as a job family does with its positions; a sub-unit is only ever archived on its own. */
+  archivedWithParent?: boolean;
 };
 
 const byId = (items: RestoreChild[]) => new Map(items.map((item) => [item.id, item]));

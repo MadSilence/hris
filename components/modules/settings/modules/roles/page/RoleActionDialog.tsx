@@ -126,7 +126,6 @@ const ArchiveRole: React.FC<Props> = ({ role, onClose }) => {
       {impact.isError && <p className="text-body text-secondary">{t("roles.table.archiveUnchecked")}</p>}
       {impact.data && <RoleImpactList impact={impact.data} mode="archive" />}
       <ArchiveConsequencesNotice
-        automations={consequences.data?.automations}
         planned={consequences.data?.planned}
         isLoading={consequences.isLoading}
         isError={consequences.isError}

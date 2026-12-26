@@ -2,16 +2,15 @@
 
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
-import { ActionStatus } from "@/components/models/ActionStatus";
 import { useHoldViewDelete } from "@/components/ui/SavedViews";
 import type { PeopleView, ViewPayload } from "@/models/peopleView";
-import type { FilterDTO } from "@/models/user/fields";
-import { PEOPLE_SEARCH_QK } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearch";
+import type { FilterDTO, UsersSearchRequest } from "@/models/user/fields";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
+import { peopleCountQuery } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearchCount";
 import {
   createViewAction,
   renameViewAction,
   reorderViewsAction,
-  type ViewActionResult,
 } from "@/components/modules/organization/components/PeopleViews/actions/peopleViewActions";
 
 export const PEOPLE_VIEWS_QK = ["PEOPLE_VIEWS"];
@@ -26,25 +25,17 @@ export const usePeopleViews = () => {
   });
 };
 
-/** Turns the action envelope into a rejected mutation, which is what react-query needs. */
-function unwrap<T>(result: ViewActionResult<T>): T {
-  if (result.status !== ActionStatus.SUCCESS) {
-    throw new Error(result.errorMessage ?? "Action failed");
-  }
-  return result.data as T;
-}
-
 export const usePeopleViewMutations = () => {
   const queryClient = useQueryClient();
   const invalidate = () => queryClient.invalidateQueries({ queryKey: PEOPLE_VIEWS_QK });
 
   const create = useMutation({
-    mutationFn: (vars: { name: string; payload: ViewPayload }) => createViewAction(vars.name, vars.payload).then(unwrap),
+    mutationFn: (vars: { name: string; payload: ViewPayload }) => createViewAction(vars.name, vars.payload).then(unwrapAction),
     onSuccess: invalidate,
   });
 
   const rename = useMutation({
-    mutationFn: (vars: { id: string; name: string }) => renameViewAction(vars.id, vars.name).then(unwrap),
+    mutationFn: (vars: { id: string; name: string }) => renameViewAction(vars.id, vars.name).then(unwrapAction),
     onSuccess: invalidate,
   });
 
@@ -55,7 +46,7 @@ export const usePeopleViewMutations = () => {
    * reads as a refusal — and a real refusal puts the old order back.
    */
   const reorder = useMutation({
-    mutationFn: (ids: string[]) => reorderViewsAction(ids).then(unwrap),
+    mutationFn: (ids: string[]) => reorderViewsAction(ids).then(unwrapAction),
     onMutate: async (ids: string[]) => {
       await queryClient.cancelQueries({ queryKey: PEOPLE_VIEWS_QK });
       const previous = queryClient.getQueryData<PeopleView[]>(PEOPLE_VIEWS_QK);
@@ -76,22 +67,20 @@ export const usePeopleViewMutations = () => {
 };
 
 /**
- * The count beside each view: the people its filters show, within the reader's own scope — the table's count, so
- * the number matches what the view opens to. One read per distinct set of filters; a count the server refuses is
- * simply not shown.
+ * How many people each view shows, by its id; null while it is asked, so the pill keeps its place. A count that failed is left out.
+ * `filters` null: what the view filters by is not known yet, so nothing is asked.
  */
-/** Each view's count by id; null while it is asked, so the pill keeps its place. A count that failed is left out. */
-export const usePeopleViewCounts = (views: { id: string; filters: FilterDTO[] }[]): Record<string, number | null> => {
+export const usePeopleViewCounts = (
+  views: { id: string; filters: FilterDTO[] | null }[],
+  samples: UsersSearchRequest["samples"],
+): Record<string, number | null> => {
   const { internalApiClient } = useAppDataContext();
   const results = useQueries({
-    queries: views.map((view) => {
-      const body = { q: null, filters: view.filters.length ? view.filters : null, drafts: null };
-      return {
-        queryKey: [PEOPLE_SEARCH_QK, "count", body],
-        queryFn: () => internalApiClient.query<{ count: number }>("/users/search/count", body),
-        staleTime: 60_000,
-      };
-    }),
+    queries: views.map((view) => ({
+      ...peopleCountQuery(internalApiClient, { filters: view.filters, samples }),
+      enabled: view.filters !== null,
+      staleTime: 60_000,
+    })),
   });
   const counts: Record<string, number | null> = {};
   views.forEach((view, i) => {

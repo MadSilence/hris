@@ -3,17 +3,17 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useQueryClient } from "@tanstack/react-query";
 import { Cancel01Icon, UserGroupIcon, UserMultiple02Icon } from "@hugeicons/core-free-icons";
 import { unassignUserAction } from "@/components/audience/assignment/actions/assignmentActions";
 import { AssignmentHistoryList, HistoryToggle } from "@/components/audience/assignment/history/AssignmentHistory";
-import { assignedUsersQueryKey, useAssignedUsers } from "@/components/audience/assignment/hooks/useAssignedUsers";
+import { useAssignedUsers } from "@/components/audience/assignment/hooks/useAssignedUsers";
+import { useInvalidateAssignments } from "@/components/audience/assignment/hooks/useInvalidateAssignments";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
-import { ErrorState } from "@/components/feedback/ErrorState";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { unitPeopleHref } from "@/components/modules/organization/orgChart/utils/chartView";
 import { useInvalidateTeamsQuery } from "@/components/modules/settings/modules/teams/hooks/useInvalidateTeamsQuery/useInvalidateTeamsQuery";
+import { isUnread, MorePeople, PeopleUnread } from "@/components/modules/settings/shared/AssignedPeople";
 import {
   SettingsCell,
   SettingsRow,
@@ -34,7 +34,7 @@ export const TeamMembers: React.FC<{ teamId: string; canEdit: boolean }> = ({ te
   const tPlaces = useTranslations("structure.places");
   const tPanel = useTranslations("settings.shared.assignedPanel");
   const tCommon = useTranslations("common");
-  const queryClient = useQueryClient();
+  const refreshAssigned = useInvalidateAssignments();
   const refresh = useInvalidateTeamsQuery();
   const people = useAssignedUsers("/teams", teamId, "");
   const [history, setHistory] = React.useState(false);
@@ -48,8 +48,7 @@ export const TeamMembers: React.FC<{ teamId: string; canEdit: boolean }> = ({ te
       const result = await unassignUserAction("/teams", teamId, removing.id);
       if (result.status === ActionStatus.ERROR) showActionError(result);
       else {
-        refresh();
-        await queryClient.invalidateQueries({ queryKey: assignedUsersQueryKey("/teams", teamId) });
+        await Promise.all([refresh(), refreshAssigned("/teams")]);
       }
     } finally {
       setSending(false);
@@ -78,8 +77,8 @@ export const TeamMembers: React.FC<{ teamId: string; canEdit: boolean }> = ({ te
         <div className="border-t border-divider px-[34px] py-6">
           <AssignmentHistoryList assignableType="TEAM" assignableId={teamId} />
         </div>
-      ) : people.error ? (
-        <div className="border-t border-divider py-8"><ErrorState error={people.error} onRetry={() => void people.refetch()} /></div>
+      ) : isUnread(people) ? (
+        <div className="border-t border-divider py-8"><PeopleUnread people={people} /></div>
       ) : nobody ? (
         <p className="border-t border-divider px-[34px] py-6 text-body text-tertiary">
           {people.limited && people.total > 0 ? tPanel("emptyHiddenDescription") : t("people.empty")}
@@ -116,9 +115,6 @@ export const TeamMembers: React.FC<{ teamId: string; canEdit: boolean }> = ({ te
                   id={person.id}
                   name={nameOf(person)}
                   avatarUrl={person.avatarUrl}
-                  firstName={person.firstName}
-                  lastName={person.lastName}
-                  email={person.email}
                 />
               </SettingsCell>
               <SettingsCell>{person.jobName}</SettingsCell>
@@ -127,16 +123,7 @@ export const TeamMembers: React.FC<{ teamId: string; canEdit: boolean }> = ({ te
           ))}
         </SettingsTable>
       )}
-      {!history && (people.hasNextPage || (people.limited && !nobody)) && (
-        <div className="flex flex-col items-center gap-2 border-t border-divider py-3">
-          {people.limited && <p className="text-hint text-tertiary">{tPanel("limited")}</p>}
-          {people.hasNextPage && (
-            <Button type="button" variant="secondary" size="sm" loading={people.isFetchingNextPage} onClick={() => void people.fetchNextPage()}>
-              {tPanel("loadMore")}
-            </Button>
-          )}
-        </div>
-      )}
+      {!history && <MorePeople people={people} />}
       <ConfirmActionModal
         isOpen={removing !== null}
         title={t("people.removeTitle")}

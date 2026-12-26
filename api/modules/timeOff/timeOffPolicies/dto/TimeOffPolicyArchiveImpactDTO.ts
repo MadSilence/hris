@@ -9,7 +9,6 @@ export interface TimeOffPolicyArchiveImpactDTO {
   /** Every unanswered request it cancels, those of people not shown included. */
   waiting: number;
   /** Live flows the archive pauses, by name. */
-  automations: string[];
   /** The day of a waiting change of the policy, canceled by the archive; null when none waits. */
   plannedChangeOn: string | null;
 }

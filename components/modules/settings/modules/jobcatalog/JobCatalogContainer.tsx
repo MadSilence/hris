@@ -11,7 +11,6 @@ import { useRestoreAsking } from "@/components/modules/archive";
 import { ArchivedItems } from "@/components/modules/settings/shared/ArchivedItems";
 import { ExportDataModal, triggerExportDownload } from "@/components/modules/settings/shared/ExportDataModal";
 import { SettingsList, SettingsLoadError, SettingsPage, SettingsSheetSkeleton } from "@/components/modules/settings/shared/SettingsSheet";
-import { messageForError } from "@/lib/errors/errorMessages";
 import { showError } from "@/lib/errors/errorToast";
 import { canAccess } from "@/models/access";
 import type { JobFamily } from "@/models/job";
@@ -57,9 +56,8 @@ export default function JobCatalogContainer() {
   const [fresh, setFresh] = React.useState<readonly string[]>([]);
   const [editingLevels, setEditingLevels] = React.useState(false);
   const [exporting, setExporting] = React.useState(false);
-  const [exportError, setExportError] = React.useState<string | null>(null);
 
-  const failed = families.isError ? families : ladder.isError ? ladder : null;
+  const failed = families.isError && !families.data ? families : ladder.isError && !ladder.data ? ladder : null;
   if (failed) {
     return <SettingsLoadError error={failed.error} onRetry={() => { void families.refetch(); if (seesLevels) void ladder.refetch(); }} />;
   }
@@ -192,7 +190,7 @@ export default function JobCatalogContainer() {
                   linked={opensRoles}
                   onOpenLevel={
                     editsRoles
-                      ? (levelId) => openLevel.mutate({ id: role.id, levelId }, { onError: showError })
+                      ? (levelId) => void openLevel.mutateAsync({ id: role.id, levelId }).catch(showError)
                       : undefined
                   }
                   busyLevel={openLevel.isPending && openLevel.variables.id === role.id ? openLevel.variables.levelId : null}
@@ -230,15 +228,13 @@ export default function JobCatalogContainer() {
         title={t("export.title")}
         description={t("export.description")}
         includedText={t("export.included")}
-        errorMessage={exportError}
         onCancelAction={() => setExporting(false)}
         onConfirmAction={async ({ format }) => {
-          setExportError(null);
           try {
             await triggerExportDownload("/api/job-family/export", format);
             setExporting(false);
-          } catch (error) {
-            setExportError(messageForError(error));
+          } catch {
+            // Said by the download itself; the window stays open to try again.
           }
         }}
       />

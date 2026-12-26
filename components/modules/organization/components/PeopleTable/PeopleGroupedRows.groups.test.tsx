@@ -18,17 +18,16 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
   </QueryClientProvider>
 );
 
-/** A count per band: two in Engineering, one in Sales, nobody without a department. */
-const countFor = (_url: string, body: { filters: { op: string; values: string[] }[] | null }) => {
-  const band = body.filters?.[body.filters.length - 1];
-  if (band?.op === "in") return Promise.resolve({ count: band.values[0] === "d-eng" ? 2 : 1 });
-  return Promise.resolve({ count: 0 });
-};
+/** Two in Engineering, one in Sales, nobody without a department. */
+const counted = [
+  { id: "d-eng", count: 2 },
+  { id: "d-sales", count: 1 },
+];
 
 describe("usePeopleGroups — what a band is named from", () => {
   beforeEach(() => {
     get.mockReset();
-    query.mockReset().mockImplementation(countFor);
+    query.mockReset().mockResolvedValue(counted);
   });
 
   // A Default User may not read /departments (a settings read): the bands must not all fall under "No department".
@@ -49,6 +48,20 @@ describe("usePeopleGroups — what a band is named from", () => {
     ]);
   });
 
+  it("asks for every band's count at once, under the table's own search", async () => {
+    get.mockResolvedValue([
+      { id: "d-sales", name: "Sales" },
+      { id: "d-eng", name: "Engineering" },
+    ]);
+    query.mockResolvedValue([{ id: "d-eng", count: 2 }, { id: null, count: 3 }]);
+
+    const { result } = renderHook(() => usePeopleGroups("DEPARTMENT", { q: "ada", filters: [] }), { wrapper });
+
+    await waitFor(() => expect(result.current.groups.map((g) => [g.name, g.count])).toEqual([["Engineering", 2], [null, 3]]));
+    expect(query).toHaveBeenCalledTimes(1);
+    expect(query).toHaveBeenCalledWith("/users/search/group-counts?by=DEPARTMENT", expect.objectContaining({ q: "ada" }));
+  });
+
   it("reports a failed read of the values as the list's error and draws no band", async () => {
     get.mockRejectedValue(new Error("403"));
 
@@ -56,6 +69,22 @@ describe("usePeopleGroups — what a band is named from", () => {
 
     await waitFor(() => expect(result.current.error).not.toBeNull());
     expect(result.current.groups).toEqual([]);
-    expect(query).not.toHaveBeenCalled();
+  });
+
+  it("keeps the bands while a new search is counted", async () => {
+    get.mockResolvedValue([{ id: "d-eng", name: "Engineering" }]);
+    query.mockResolvedValue([{ id: "d-eng", count: 2 }]);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result, rerender } = renderHook(({ q }: { q: string }) => usePeopleGroups("DEPARTMENT", { q, filters: [] }), {
+      wrapper: ({ children }: { children: React.ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>,
+      initialProps: { q: "" },
+    });
+    await waitFor(() => expect(result.current.groups).toHaveLength(1));
+
+    query.mockImplementation(() => new Promise(() => {}));
+    rerender({ q: "ada" });
+
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.groups.map((g) => g.name)).toEqual(["Engineering"]);
   });
 });

@@ -11,13 +11,6 @@ import { teamMapper } from "@/api/modules/teams/mappers";
 import type { CreateResponse, UpdateResponse } from "@/api/models/misc";
 import type { Team, TeamPerson } from "@/models/teams";
 
-function toBackendBody(
-  body: CreateTeamRequest | UpdateTeamRequest,
-): Record<string, unknown> {
-  const { description, ...rest } = body;
-  return { ...rest, about: description };
-}
-
 export class HrisApiTeamsClient {
   private readonly BASE_PATH = "/teams";
 
@@ -26,11 +19,8 @@ export class HrisApiTeamsClient {
     return teamMapper.mapDTOs(dtos);
   }
 
-  public async people(q?: string): Promise<TeamPerson[]> {
-    const params = new URLSearchParams();
-    if (q) params.set("q", q);
-    const dtos = await hrisApiClient.get<TeamPersonDTO[]>(`${this.BASE_PATH}/people?${params}`);
-    return dtos;
+  public async people(): Promise<TeamPerson[]> {
+    return hrisApiClient.get<TeamPersonDTO[]>(`${this.BASE_PATH}/people`);
   }
 
   public async getById(id: string): Promise<Team> {
@@ -39,11 +29,11 @@ export class HrisApiTeamsClient {
   }
 
   public async create(body: CreateTeamRequest): Promise<CreateResponse> {
-    return hrisApiClient.post<CreateResponse>(this.BASE_PATH, toBackendBody(body));
+    return hrisApiClient.post<CreateResponse>(this.BASE_PATH, { ...body });
   }
 
   public async update(id: string, body: UpdateTeamRequest): Promise<UpdateResponse> {
-    return hrisApiClient.patch<UpdateResponse>(`${this.BASE_PATH}/${id}`, toBackendBody(body));
+    return hrisApiClient.patch<UpdateResponse>(`${this.BASE_PATH}/${id}`, { ...body });
   }
 
   public async archive(id: string): Promise<UpdateResponse> {

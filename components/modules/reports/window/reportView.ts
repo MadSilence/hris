@@ -112,7 +112,7 @@ export const runPlan = (
   return { kind: "SAVED", time: null };
 };
 
-const SPLIT_REFS = new Set(["DEPARTMENT", "TEAM", "OFFICE", "LEGAL_ENTITY", "JOB", "LEVEL"]);
+const SPLIT_REFS = new Set(["DEPARTMENT", "TEAM", "OFFICE", "LEGAL_ENTITY", "JOB", "JOB_FAMILY", "LEVEL"]);
 
 /** The fields a report may be split by for a moment: names people are grouped under, one value each. */
 export const splitFields = (definition: ReportDefinition, dataset: ReportDatasetDTO | undefined): ReportFieldDTO[] => {

@@ -102,9 +102,9 @@ export const OpenCard: React.FC<{
 };
 
 /** The settings a field seldom needs, folded. */
-export const MoreSettings: React.FC<{ children: React.ReactNode; startOpen?: boolean }> = ({ children, startOpen = false }) => {
+export const MoreSettings: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const t = useTranslations("settings.profileFields");
-  const [open, setOpen] = React.useState(startOpen);
+  const [open, setOpen] = React.useState(false);
   return (
     <>
       <button

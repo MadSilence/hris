@@ -2,6 +2,7 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 import type { CompanyCalendarAbsence, CompanyCalendarUser } from "@/models/calendar";
+import type { LeaveApproval } from "@/components/modules/timeOff/lib/useApproveLeave";
 import type { BoardScale } from "@/components/modules/calendar/lib/boardGeometry";
 import { displayName as personDisplayName } from "@/models/user/personName";
 
@@ -23,7 +24,7 @@ export type BoardGeometry = {
 /** What the leave card can do, decided by the board's container: who may decide a request, and how. */
 export type LeaveDecisions = {
   canDecide: (a: CompanyCalendarAbsence) => boolean;
-  approve: (a: CompanyCalendarAbsence) => void;
+  approve: (approval: LeaveApproval) => void;
   /** `name`: the person's, for the Decline window's words. */
   decline: (a: CompanyCalendarAbsence, name?: string) => void;
   /** ↗ — the request in full, or nothing when the reader may not open it. */

@@ -38,6 +38,8 @@ import { OrganizationFrame } from "@/components/modules/organization/components/
 import { OrganizationNoAccess } from "@/components/modules/organization/components/OrganizationFrame/OrganizationNoAccess";
 
 import { useDebouncedValue } from "@/components/modules/organization/modules/profile/hooks/useDebouncedValue";
+import { ErrorState } from "@/components/feedback/ErrorState";
+import { isReadCompanyWide } from "@/models/user/fields";
 import type { FieldDTO, FilterDTO, UsersSearchRequest } from "@/models/user/fields";
 import type { ColumnItem } from "@/models/userTable";
 import type { PeopleView, ViewPayload } from "@/models/peopleView";
@@ -79,6 +81,7 @@ const DEFAULT_SORT: SortState = { fieldId: "first_name", dir: "asc" };
 
 /** "Everyone" — built in, always first, never stored. */
 const EVERYONE = "everyone";
+const EMPTY_VIEW: ViewPayload = { columns: [], filters: [], sort: null };
 const NO_COLLAPSED: ReadonlySet<string> = new Set();
 
 /**
@@ -99,11 +102,6 @@ const isColumnOffered = (f: FieldDTO): boolean => !NOT_A_COLUMN.has(f.id);
 
 const columnLabel = (f: FieldDTO, nameLabel: string): string =>
   f.id === NAME_COLUMN_ID ? nameLabel : f.label ?? f.key ?? f.id;
-
-// A column shows the value for everyone in the list, so it needs COMPANY-scope visibility.
-// Non-configurable system fields (identity) bypass field access entirely — see FieldRegistry.
-const isColumnVisible = (f: FieldDTO): boolean =>
-  (f.isSystem && f.configurable === false) || (f.viewScopes ?? []).includes("COMPANY");
 
 /** The columns in the default order, each labelled; the rest after them, off. */
 const defaultColumns = (visible: FieldDTO[], nameLabel: string): ColumnItem[] => {
@@ -157,6 +155,9 @@ const PeopleTableContainer: React.FC = () => {
   const [hideSamples, setHideSamples] = useState(false);
   const { data: draftCount } = useDraftCount();
 
+  const [urlReady, setUrlReady] = useState(false);
+  // A link brought a search the list has not taken up yet.
+  const [linkQuery, setLinkQuery] = useState(false);
   const debouncedQ = useDebouncedValue(query.trim(), 300);
   const qForApi = debouncedQ.length >= 2 ? debouncedQ : undefined;
 
@@ -194,8 +195,8 @@ const PeopleTableContainer: React.FC = () => {
   }, [debouncedQ, filters, sort?.fieldId, sort?.dir, showDrafts, hideSamples, grouping, clearSelection]);
 
   // ── Columns ──
-  const { data: fieldsData, isLoading: fieldsLoading, error: fieldsError } = useUserFields();
-  const visibleFields = useMemo(() => (fieldsData ?? []).filter(isColumnVisible).filter(isColumnOffered), [fieldsData]);
+  const { data: fieldsData, isLoading: fieldsLoading, error: fieldsError, refetch: refetchFields } = useUserFields();
+  const visibleFields = useMemo(() => (fieldsData ?? []).filter(isReadCompanyWide).filter(isColumnOffered), [fieldsData]);
   const groupingOptions = useMemo(() => availableGroupings(fieldsData), [fieldsData]);
 
   const [columns, setColumns] = useState<ColumnItem[]>([]);
@@ -257,6 +258,15 @@ const PeopleTableContainer: React.FC = () => {
           })),
     [columns.length, visibleColumns, skillsColumn, nameLabel, tAccess],
   );
+  // The file has the columns on screen, the Skills one a filter brought included.
+  const exportColumns = useMemo<ColumnItem[]>(() => {
+    if (!skillsColumn || skillsColumn.checked) return columns;
+    const shown = new Set(shownColumns.map((c) => c.id));
+    return [
+      ...shownColumns.map(({ id, label, group }) => ({ id, label, group, checked: true })),
+      ...columns.filter((c) => !shown.has(c.id)),
+    ];
+  }, [columns, shownColumns, skillsColumn]);
   const selectedAttrFields = useMemo(
     () => shownColumns.filter((c) => c.id.startsWith("attr:")).map((c) => c.id),
     [shownColumns],
@@ -277,16 +287,23 @@ const PeopleTableContainer: React.FC = () => {
     [qForApi, sort?.fieldId, sort?.dir, selectedAttrFields, filters, showDrafts, isDemo, hideSamples],
   );
 
-  const { items, isLoading, error, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = usePeopleSearchInfinite(
+  // A link that carries filters is read once the fields arrive, and its words settle a moment later: nothing is asked
+  // before both, or the whole company would be searched first and its rows shown under the link's name.
+  const ready = (urlReady || !hasTableState(searchParams)) && (!linkQuery || debouncedQ === query.trim());
+  useEffect(() => {
+    if (linkQuery && debouncedQ === query.trim()) setLinkQuery(false);
+  }, [linkQuery, debouncedQ, query]);
+
+  const { items, isLoading, isPlaceholderData, error, refetch, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError } = usePeopleSearchInfinite(
     params,
-    grouping === null,
+    ready && grouping === null,
   );
   const {
     groups,
     isLoading: groupsLoading,
     error: groupsError,
     refetch: refetchGroups,
-  } = usePeopleGroups(grouping, params);
+  } = usePeopleGroups(ready ? grouping : null, params);
 
   // Each group's loaded rows, so the header checkbox takes everybody on screen when the list is grouped.
   const [groupRows, setGroupRows] = useState<Record<string, string[]>>({});
@@ -301,7 +318,7 @@ const PeopleTableContainer: React.FC = () => {
   // The N of "Select all N" — the backend's TABLE count, the set the edit will write. Asked once anybody is held, and
   // while noddo's panel is open, whose chip names it: "About: People · 20".
   const { open: assistantOpen } = useAssistant();
-  const { data: matching } = usePeopleSearchCount(params, selectedIds.size > 0 || allMatching || assistantOpen);
+  const { data: matching } = usePeopleSearchCount(params, ready && (selectedIds.size > 0 || allMatching || assistantOpen));
   const matchingCount = matching?.count ?? null;
   useAssistantPageFacts({ count: matchingCount });
   const offerAllMatching = offersAllMatching(selectedIds, matchingCount, allMatching);
@@ -320,10 +337,15 @@ const PeopleTableContainer: React.FC = () => {
     useMemo(
       () => [
         { id: EVERYONE, filters: [] as FilterDTO[] },
-        ...savedViews.map((v) => ({ id: v.id, filters: v.payload?.filters ?? [] })),
+        // Counted by what the view opens to: a filter on a field that is gone is dropped there too.
+        ...savedViews.map((v) => ({
+          id: v.id,
+          filters: fieldsData ? applyPayload(v.payload ?? EMPTY_VIEW, visibleFields, fieldsData).filters : null,
+        })),
       ],
-      [savedViews],
+      [savedViews, visibleFields, fieldsData],
     ),
+    params.samples,
   );
 
   const tableDefaults = useMemo<TableStateDefaults>(
@@ -348,14 +370,14 @@ const PeopleTableContainer: React.FC = () => {
    */
   const applyConfig = useCallback(
     (payload: ViewPayload, hiddenByServer = 0) => {
-      const applied = applyPayload(payload, visibleFields);
+      const applied = applyPayload(payload, visibleFields, fieldsData);
       setColumns(applied.columns.map((c) => (c.id === NAME_COLUMN_ID ? { ...c, label: nameLabel } : c)));
       setFilters(applied.filters);
       setSort(applied.sort);
       changeGrouping(applied.grouping && groupingOptions.includes(applied.grouping) ? applied.grouping : null);
       if (applied.dropped + hiddenByServer > 0) explain(t("table.notice.fieldsHidden"));
     },
-    [visibleFields, nameLabel, changeGrouping, groupingOptions, t],
+    [visibleFields, fieldsData, nameLabel, changeGrouping, groupingOptions, t],
   );
 
   const applyView = useCallback(
@@ -408,19 +430,37 @@ const PeopleTableContainer: React.FC = () => {
     });
   }, []);
 
-  // ── The address follows the table: read once when the field catalogue has arrived, written back as it changes ──
+  // ── The address follows the table: read when the field catalogue has arrived and whenever a link changes it, written
+  // back as the table changes ──
   // `replaceState`, not a navigation: a history entry per keystroke would make Back useless.
   const urlReadRef = useRef(false);
-  const [urlReady, setUrlReady] = useState(false);
   const [linkedView, setLinkedView] = useState<string | null>(null);
+  // A link followed while already on the page (a skill in the search, the sidebar) changes the address without a new
+  // page. The table's own writes come back the same way, in order, and are recognised here.
+  const seenAddress = useRef<string | null>(null);
+  const ownAddresses = useRef<string[]>([]);
   useEffect(() => {
-    if (urlReadRef.current || !fieldsData || !columnsSettled) return;
-    urlReadRef.current = true;
-    setUrlReady(true);
-    if (!hasTableState(searchParams)) return;
+    if (!fieldsData || !columnsSettled) return;
+    const address = searchParams.toString();
+    const first = !urlReadRef.current;
+    if (!first && address === seenAddress.current) return;
+    seenAddress.current = address;
+    if (first) {
+      urlReadRef.current = true;
+      setUrlReady(true);
+      if (!hasTableState(searchParams)) return;
+    } else {
+      const own = ownAddresses.current.indexOf(address);
+      if (own >= 0) {
+        ownAddresses.current.splice(0, own + 1);
+        return;
+      }
+      ownAddresses.current = [];
+    }
     const state = decodeTableState(searchParams);
     applyConfig(urlStateToPayload(state, tableDefaults));
     setQuery(state.q);
+    setLinkQuery(true);
     setShowDrafts(state.drafts);
     setActiveView(state.view ?? (state.filters.length ? null : EVERYONE));
     setLinkedView(state.view);
@@ -467,6 +507,7 @@ const PeopleTableContainer: React.FC = () => {
     );
     const current = window.location.search.replace(/^\?/, "");
     if (next === current) return;
+    ownAddresses.current.push(next);
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${next ? `?${next}` : ""}`);
   }, [urlReady, fieldsData, visibleColumns, filters, sort, debouncedQ, showDrafts, activeView, grouping, tableDefaults]);
 
@@ -538,11 +579,20 @@ const PeopleTableContainer: React.FC = () => {
 
   // Below every hook on purpose: an early return here would render fewer hooks than the previous
   // pass and break their order. A refusal is still an answer, so it gets a screen, not a crash.
+  const retry = () => {
+    if (fieldsError) void refetchFields();
+    if (grouping === null) void refetch();
+    else refetchGroups();
+  };
   const listError = grouping === null ? error : groupsError;
-  const failure = listError ?? fieldsError;
+  // A next page or a re-read that failed leaves the rows already here on screen.
+  const keepsRows = grouping === null && items.length > 0 && !(error instanceof ForbiddenError);
+  const failure = (keepsRows ? null : listError) ?? (fieldsData ? null : fieldsError);
   if (failure instanceof ForbiddenError) return <OrganizationNoAccess />;
 
-  const loading = fieldsLoading || !columnsSettled || (grouping === null ? isLoading : groupsLoading);
+  // An empty list kept on screen while the next answer is fetched says nothing about that answer.
+  const flatLoading = isLoading || (isPlaceholderData && items.length === 0);
+  const loading = fieldsLoading || !columnsSettled || (grouping === null ? flatLoading || (!ready && items.length === 0) : groupsLoading || !ready);
   const empty = !loading && (grouping === null ? items.length === 0 : groups.length === 0);
   const nobodyYet = empty && !qForApi && filters.length === 0 && !showDrafts;
 
@@ -554,7 +604,7 @@ const PeopleTableContainer: React.FC = () => {
       title={t("states.errorTitle")}
       description={t("states.errorHint")}
       action={
-        <Button type="button" variant="secondary" onClick={() => void (grouping === null ? refetch() : refetchGroups())}>
+        <Button type="button" variant="secondary" onClick={retry}>
           {t("states.tryAgain")}
         </Button>
       }
@@ -667,7 +717,7 @@ const PeopleTableContainer: React.FC = () => {
               groupingOptions={groupingOptions}
               groupingLoading={fieldsLoading}
               onGroupingChangeAction={changeGrouping}
-              drafts={{ count: draftCount?.count ?? 0, showing: showDrafts, onChange: setShowDrafts }}
+              drafts={{ count: draftCount?.count, showing: showDrafts, onChange: setShowDrafts }}
               inactive={inactive}
               samples={isDemo ? { hiding: hideSamples, onChange: setHideSamples } : undefined}
             />
@@ -694,6 +744,11 @@ const PeopleTableContainer: React.FC = () => {
             fieldsMeta={fieldsData ?? []}
             visibleColumns={shownColumns}
             overlay={overlay}
+            foot={
+              keepsRows && error ? (
+                <ErrorState compact error={error} onRetry={() => void (isFetchNextPageError ? fetchNextPage() : refetch())} />
+              ) : undefined
+            }
           />
         ) : (
           <PeopleGrid
@@ -757,10 +812,11 @@ const PeopleTableContainer: React.FC = () => {
       <PeopleExport
         open={exportOpen}
         onOpenChange={setExportOpen}
-        columns={columns}
+        columns={exportColumns}
         filters={filters}
         query={query}
         showingDrafts={showDrafts}
+        hidingSamples={params.samples === "EXCLUDE"}
         sort={sort}
       />
 

@@ -26,7 +26,7 @@ import { showSuccess } from "@/lib/errors/errorToast";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
-import { ArchiveConsequencesNotice, useArchiveImpact, useRestoreAsking } from "@/components/modules/archive";
+import { useRestoreAsking } from "@/components/modules/archive";
 import { DuplicateReviewFormDialog } from "@/components/modules/reviews/forms/DuplicateReviewFormDialog";
 import {
   archiveReviewFormAction,
@@ -72,14 +72,6 @@ export function ReviewFormEditorContainer({ formId }: { formId: string }) {
   const [showProblems, setShowProblems] = useState(false);
   const [confirm, setConfirm] = useState<"archive" | "delete" | "duplicate" | null>(null);
 
-  const impact = useArchiveImpact("reviews/forms", formId, confirm === "archive" || confirm === "delete");
-  const consequences = (
-    <ArchiveConsequencesNotice
-      automations={impact.data?.automations}
-      isLoading={impact.isLoading}
-      isError={impact.isError}
-    />
-  );
   const restoreFlow = useRestoreAsking({
     resource: "reviews/forms",
     restore: async (id) => {
@@ -338,7 +330,6 @@ export function ReviewFormEditorContainer({ formId }: { formId: string }) {
             b: (c) => <strong>{c}</strong>,
           })}
         confirmLabel={tCommon("actions.archive")}
-        confirmDisabled={impact.isLoading}
         onCancelAction={() => setConfirm(null)}
         onRunAction={async () => {
           // Unsaved changes go only once it is archived, before the form is read again: a refusal keeps them.
@@ -349,7 +340,6 @@ export function ReviewFormEditorContainer({ formId }: { formId: string }) {
           return problem;
         }}
       >
-        {consequences}
       </ConfirmActionModal>
 
       <ConfirmActionModal
@@ -358,7 +348,6 @@ export function ReviewFormEditorContainer({ formId }: { formId: string }) {
         description={t.rich("forms.deleteDialog.body", { name: form.data.name, b: (c) => <strong>{c}</strong> })}
         confirmLabel={tCommon("actions.delete")}
         destructive
-        confirmDisabled={impact.isLoading}
         onCancelAction={() => setConfirm(null)}
         onRunAction={async () => {
           const problem = await runAction(deleteReviewFormAction(formId));
@@ -369,7 +358,6 @@ export function ReviewFormEditorContainer({ formId }: { formId: string }) {
           return null;
         }}
       >
-        {consequences}
       </ConfirmActionModal>
 
       <ConfirmCancelModal

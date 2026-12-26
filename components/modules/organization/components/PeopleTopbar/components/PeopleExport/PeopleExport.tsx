@@ -31,6 +31,8 @@ export type PeopleExportProps = {
   query: string;
   /** Whether the Drafts segment is the one open. */
   showingDrafts: boolean;
+  /** Whether *Hide samples* is on: the file holds the rows the table shows. */
+  hidingSamples?: boolean;
   /**
    * The table's sort. Optional only because the topbar does not own it; without it the file is in
    * the table's default order (first name, ascending).
@@ -63,6 +65,7 @@ export const buildPeopleExportRequest = (
     sortDir: sort.dir,
     filters: props.filters.length ? props.filters : null,
     drafts: props.showingDrafts ? "ONLY" : null,
+    samples: props.hidingSamples ? "EXCLUDE" : null,
     columns: ids,
     allColumns,
     format,

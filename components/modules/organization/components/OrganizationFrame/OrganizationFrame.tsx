@@ -52,7 +52,7 @@ export function OrganizationFrame({
           bleed && "px-(--page-padding-narrow) pt-(--page-padding-y) xl:px-(--page-padding)",
         )}
       >
-        <section className="flex flex-none items-center gap-3">
+        <section className="flex flex-none flex-wrap items-center gap-3">
           <PageTitle>{t("layout.title")}</PageTitle>
           <span className="flex-1" />
           {actions ? <div className="flex flex-none items-center gap-3">{actions}</div> : null}

@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { useQueries, useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { GroupBandLabel, GROUPING_FIELD_ID, bandTitle, type PeopleGrouping } from "@/components/ui/Grouping";
-import type { FilterDTO, UsersSearchRequest } from "@/models/user/fields";
+import type { FilterDTO, ReferenceValueSource, UsersSearchRequest } from "@/models/user/fields";
+import { REFERENCE_OPTIONS_QK } from "@/components/hooks/useReferenceOptions";
 import type { FieldMeta } from "@/components/modules/organization/components/PeopleTopbar";
 import { usePeopleSearchInfinite } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearchInfinite";
 import { PEOPLE_SEARCH_QK } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearch";
@@ -32,10 +33,14 @@ export const groupFilter = (grouping: PeopleGrouping, id: string | null, allIds:
   return { field, op: many ? "not_has_any" : "not_in", values: allIds, includeEmpty: true };
 };
 
+/** The catalogue behind each dimension: whoever changes it refreshes the bands with it. */
+const GROUPING_SOURCE: Record<PeopleGrouping, ReferenceValueSource> = { DEPARTMENT: "departments", TEAM: "teams", OFFICE: "offices" };
+
 type SearchParams = Omit<UsersSearchRequest, "cursor">;
 
 /** One value of the dimension, as `GET /users/group-options` names it. */
 type GroupOption = { id: string; name: string };
+type GroupCount = { id: string | null; count: number };
 
 /**
  * The groups of a grouped list, each counted under the table's search and filters; empty groups left out. Values come
@@ -44,46 +49,60 @@ type GroupOption = { id: string; name: string };
  */
 export const usePeopleGroups = (grouping: PeopleGrouping | null, params: SearchParams) => {
   const { internalApiClient } = useAppDataContext();
+  const queryClient = useQueryClient();
   const catalog = useQuery<GroupOption[]>({
-    queryKey: [PEOPLE_SEARCH_QK, "group-options", grouping],
+    queryKey: [REFERENCE_OPTIONS_QK, grouping ? GROUPING_SOURCE[grouping] : null, grouping],
     enabled: grouping !== null,
     staleTime: 5 * 60 * 1000,
     queryFn: () => internalApiClient.get<GroupOption[]>(`/users/group-options?by=${grouping}`),
   });
   const options = catalog.data;
 
-  const groups = useMemo<PeopleGroup[]>(() => {
-    if (!grouping || !options) return [];
-    const allIds = options.map((o) => o.id);
-    const named = [...options]
-      .sort((a, b) => a.name.localeCompare(b.name))
-      .map((o) => ({ key: o.id, id: o.id, name: o.name, filter: groupFilter(grouping, o.id, allIds) }));
-    return [...named, { key: "__none__", id: null, name: null, filter: groupFilter(grouping, null, allIds) }];
-  }, [grouping, options]);
-
-  const counts = useQueries({
-    queries: groups.map((group) => {
-      const filters = [...(params.filters ?? []), ...(group.filter ? [group.filter] : [])];
-      const body = { q: params.q ?? null, filters: filters.length ? filters : null, drafts: params.drafts ?? null };
-      return {
-        queryKey: [PEOPLE_SEARCH_QK, "count", body],
-        queryFn: () => internalApiClient.query<{ count: number }>("/users/search/count", body),
-        staleTime: 30_000,
-      };
-    }),
+  // One read for every band, however many departments there are.
+  const body = {
+    q: params.q ?? null,
+    filters: params.filters?.length ? params.filters : null,
+    drafts: params.drafts ?? null,
+    samples: params.samples ?? null,
+  };
+  const counts = useQuery<GroupCount[]>({
+    queryKey: [PEOPLE_SEARCH_QK, "count", "groups", grouping, body],
+    enabled: grouping !== null,
+    staleTime: 30_000,
+    queryFn: () => internalApiClient.query<GroupCount[]>(`/users/search/group-counts?by=${grouping}`, body),
   });
 
-  const isLoading = (grouping !== null && catalog.isLoading) || counts.some((c) => c.isLoading);
-  const failure = catalog.error ?? counts.find((c) => c.error)?.error ?? null;
-  const shown = groups
-    .map((group, i) => ({ ...group, count: counts[i]?.data?.count ?? 0 }))
-    .filter((group) => group.count > 0);
+  const isLoading = grouping !== null && (catalog.isLoading || counts.isLoading);
+  const error = (options ? null : catalog.error) ?? (counts.data ? null : counts.error);
+  const shown = useMemo<(PeopleGroup & { count: number })[]>(() => {
+    if (!grouping || !options || !counts.data) return [];
+    const allIds = options.map((o) => o.id);
+    const known = new Set(allIds);
+    const totals = new Map<string | null, number>();
+    // A value newer than the names here is among the people with none, as that band's own filter reads them.
+    for (const { id, count } of counts.data) {
+      const key = id !== null && known.has(id) ? id : null;
+      totals.set(key, (totals.get(key) ?? 0) + count);
+    }
+    const named = [...options]
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map((o) => ({ key: o.id, id: o.id, name: o.name, filter: groupFilter(grouping, o.id, allIds), count: totals.get(o.id) ?? 0 }));
+    const none = { key: "__none__", id: null, name: null, filter: groupFilter(grouping, null, allIds), count: totals.get(null) ?? 0 };
+    return [...named, none].filter((group) => group.count > 0);
+  }, [grouping, options, counts.data]);
+
+  // The bands stay while a new search is counted, as the flat list keeps its rows.
+  const [last, setLast] = useState<{ grouping: PeopleGrouping | null; groups: typeof shown }>({ grouping: null, groups: [] });
+  useEffect(() => {
+    if (!isLoading && !error) setLast({ grouping, groups: shown });
+  }, [isLoading, error, grouping, shown]);
+  const kept = isLoading && grouping !== null && last.grouping === grouping && last.groups.length > 0 ? last.groups : null;
 
   const refetch = () => {
     if (catalog.error) void catalog.refetch();
-    counts.forEach((c) => void c.refetch());
+    void queryClient.refetchQueries({ queryKey: [PEOPLE_SEARCH_QK, "count"], type: "active" });
   };
-  return { groups: shown, isLoading, error: failure, refetch };
+  return { groups: kept ?? shown, isLoading: isLoading && !kept, error, refetch };
 };
 
 type Props = {
@@ -150,7 +169,7 @@ const PeopleGroupSection: React.FC<Omit<Props, "groups"> & { group: PeopleGroup 
     },
     [params, group.filter],
   );
-  const { items, isLoading, error, refetch, hasNextPage, isFetchingNextPage, fetchNextPage } = usePeopleSearchInfinite(
+  const { items, isLoading, error, refetch, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = usePeopleSearchInfinite(
     groupParams,
     !isCollapsed && nearScreen,
   );
@@ -172,7 +191,7 @@ const PeopleGroupSection: React.FC<Omit<Props, "groups"> & { group: PeopleGroup 
     });
     observer.observe(node);
     return () => observer.disconnect();
-  }, [isCollapsed, hasNextPage, isFetchingNextPage, fetchNextPage]);
+  }, [isCollapsed, hasNextPage, isFetchingNextPage, fetchNextPage, error]);
 
   const metaById = useMemo(() => new Map((fieldsMeta ?? []).map((f) => [f.id, f])), [fieldsMeta]);
   const title = bandTitle(tCommon, grouping, group.id, group.name);
@@ -189,7 +208,7 @@ const PeopleGroupSection: React.FC<Omit<Props, "groups"> & { group: PeopleGroup 
       >
         <GroupBandLabel title={title} count={group.count} collapsed={isCollapsed} />
       </button>
-      {isCollapsed ? null : error ? (
+      {isCollapsed ? null : error && items.length === 0 ? (
         <div className="sticky left-0 w-[100cqw]">
           <ErrorState compact error={error} onRetry={() => void refetch()} />
         </div>
@@ -209,7 +228,11 @@ const PeopleGroupSection: React.FC<Omit<Props, "groups"> & { group: PeopleGroup 
               onToggle={onToggleOne}
             />
           ))}
-          {hasNextPage ? (
+          {error ? (
+            <div className="sticky left-0 w-[100cqw]">
+              <ErrorState compact error={error} onRetry={() => void (isFetchNextPageError ? fetchNextPage() : refetch())} />
+            </div>
+          ) : hasNextPage ? (
             <div ref={sentinelRef}>
               {isFetchingNextPage ? <PeopleSkeletonRow index={1} visibleColumns={visibleColumns} /> : <div className="h-px" />}
             </div>

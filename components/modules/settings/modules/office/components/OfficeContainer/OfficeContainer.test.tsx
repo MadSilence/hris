@@ -7,7 +7,7 @@ const push = jest.fn();
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push }), useSearchParams: () => new URLSearchParams(), usePathname: () => "/" }));
 
 const office = (over: Partial<Office>): Office => ({
-  id: "o", name: "Office", isSystem: false, archived: false, headquarters: false, assignedUsersCount: 0, ...over,
+  id: "o", name: "Office", archived: false, headquarters: false, assignedUsersCount: 0, ...over,
 });
 const offices = [
   office({ id: "vno", name: "Vilnius office", headquarters: true, country: "LT", city: "Vilnius", street: "Gedimino pr.", building: "20", postCode: "01103", assignedUsersCount: 31 }),

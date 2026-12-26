@@ -28,19 +28,29 @@ export type FieldDTO = {
   options?: OptionDTO[] | null;
   /** NUMBER only: the decimals it is stored and read with. */
   decScale?: number | null;
+  /** NUMBER only: what is written after the number. */
+  unit?: string | null;
+  /** DATE only: read as a day and a month. */
+  dateHideYear?: boolean | null;
+  /** OBJECT only: the fields inside the group, as the attribute stores them. */
+  objectFields?: string | null;
   // Section the field belongs to: a registry group for system fields ("Account", "Employment",
   // "Organization"), the attribute group's name for custom ones.
   group?: string | null;
   // REFERENCE only — which catalogue supplies the values, and how many a person can hold.
   valueSource?: ReferenceValueSource | null;
   cardinality?: "ONE" | "MANY" | null;
-  // A field with no storage of its own names the field it is read from (`sys:level` → `sys:job`).
-  // Nobody edits it directly; the screen points at the source instead.
-  derivedFrom?: string | null;
   // Whether the People table can be ordered by this field — the backend's answer (`UserGetService`),
   // so the header and the saved views never keep a copy of their own.
   sortable?: boolean;
 };
+
+/**
+ * Whether the reader sees the field on everybody: a column or a filter speaks for the whole list. Identity bypasses
+ * field access and has no scopes to read.
+ */
+export const isReadCompanyWide = (field: FieldDTO): boolean =>
+  (field.isSystem && field.configurable === false) || (field.viewScopes ?? []).includes("COMPANY");
 
 /**
  * Catalogues a REFERENCE field can point at. These are entities with their own CRUD and their own
@@ -83,7 +93,7 @@ export type FilterDTO = {
   op:
     | "eq" | "neq" | "contains" | "starts_with"
     | "in" | "has_any"
-    // A department or a team: the unit or any unit under it.
+    // A department, or a manager: it or anything under it.
     | "in_subtree"
     // Negations.
     | "not_in" | "not_has_any"

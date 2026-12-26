@@ -5,7 +5,7 @@ summary: Build the departments and teams, move people between them, and change w
 audience: [employee, manager, admin]
 routes: ["/settings/general/departments", "/settings/general/teams", "/organization/chart"]
 keywords: [departments, teams, org chart, reporting lines, manager, structure, hierarchy, lead]
-updated: 2026-12-22
+updated: 2026-12-25
 ---
 
 noddo has three structures: **departments**, **teams** and **reporting lines**. A person belongs to at most one department, can be on several teams, and has one manager.
@@ -31,9 +31,11 @@ noddo has three structures: **departments**, **teams** and **reporting lines**. 
 
 These are in the menu at the top of a department's or a team's page.
 
-**Archive** hides it from active views. For a department, the dialog asks what to do with the departments inside (archive them too, or move them up to the parent) and with its people. **Archived** on the list shows what is archived; open one to unarchive it. Unarchiving brings it back, but not its people.
+Both **Archive** and **Delete** ask for an empty department or team first. While somebody works in it, the window says how many and offers **Move people**: pick where they go, or leave them without one. The departments inside move together with their people. Inactive people do not hold it up.
 
-**Delete** cannot be undone. **Export** saves the people as a file.
+- **Archive** takes it out of lists and pickers. **Archived** on the list shows what is archived; open one to unarchive it. If departments inside it are archived too, choose which come back with it.
+- **Delete** cannot be undone.
+- **Export** saves the people as a file: the active ones you may see.
 
 ## The org chart
 

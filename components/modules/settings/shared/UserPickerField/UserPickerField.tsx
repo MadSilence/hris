@@ -15,7 +15,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { NodRing } from "@/components/desact/nod";
 import { Illustration } from "@/components/illustrations";
-import { displayName, givenName } from "@/models/user/personName";
+import { displayName, initialsOf } from "@/models/user/personName";
 import { useOptionalCurrentUserId } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { selfFirst } from "./selfFirst";
 
@@ -45,19 +45,6 @@ type Props = {
   noteFor?: (userId: string) => string | null;
 };
 
-function fullName(u: { firstName?: string | null; lastName?: string | null; email?: string | null }): string {
-  const name = displayName(u);
-  return name || u.email || "Unknown";
-}
-
-function initials(u: PickedUser): string {
-  const a = givenName(u);
-  const b = (u.lastName ?? "").trim();
-  const fromParts = (a ? a[0] : "") + (b ? b[0] : "");
-  if (fromParts) return fromParts.toUpperCase();
-  return (u.email ?? "?").slice(0, 2).toUpperCase();
-}
-
 /** People from a scoped read route ({@code searchPath}), one page: the route caps what it answers. */
 function usePathSearch(path: string | undefined, open: boolean, q: string) {
   const { internalApiClient } = useAppDataContext();
@@ -67,7 +54,7 @@ function usePathSearch(path: string | undefined, open: boolean, q: string) {
     queryFn: () => internalApiClient.get<UserRefDTO[]>(term ? `${path}?q=${encodeURIComponent(term)}` : path ?? ""),
     enabled: Boolean(path) && open,
   });
-  return { items: query.data ?? [], isLoading: query.isLoading };
+  return { items: query.data ?? [], isLoading: query.isLoading, isError: query.isError, isPlaceholderData: false };
 }
 
 export function UserPickerField({
@@ -88,10 +75,13 @@ export function UserPickerField({
 
   const directory = useSegmentResolve(emptySegment(), open && !searchPath, debounced);
   const scoped = usePathSearch(searchPath, open, debounced);
-  const { items: found, isLoading, hasNextPage, isFetchingNextPage, fetchNextPage } = searchPath
+  const { items: found, isLoading, isError, isPlaceholderData, hasNextPage, isFetchingNextPage, fetchNextPage } = searchPath
     ? { ...scoped, hasNextPage: false, isFetchingNextPage: false, fetchNextPage: () => Promise.resolve() }
     : directory;
   const items = selfFirst(found, selfId);
+  // Until the list answers the words in the field, its first person is not the one meant. One letter is never searched.
+  const answered = query === debounced && !isPlaceholderData && query.trim().length !== 1;
+  const fullName = (u: PickedUser) => displayName(u) || u.email || t("userPicker.unnamed");
 
   const anchorRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -161,7 +151,7 @@ export function UserPickerField({
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     e.preventDefault();
-                    if (items[0]) select(items[0]);
+                    if (answered && items[0]) select(items[0]);
                   } else if (e.key === "ArrowDown") {
                     e.preventDefault();
                     listRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
@@ -187,6 +177,9 @@ export function UserPickerField({
                 if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && e.key !== " ") {
                   e.preventDefault();
                   openWith(e.key);
+                } else if ((e.key === "Backspace" || e.key === "Delete") && value && allowClear) {
+                  e.preventDefault();
+                  onChange(null);
                 } else if (e.key === "ArrowDown" || e.key === "Enter") {
                   e.preventDefault();
                   openWith("");
@@ -200,7 +193,7 @@ export function UserPickerField({
                 <span className="flex min-w-0 items-center gap-2">
                   <Avatar className="h-5 w-5 shrink-0">
                     {value.avatarUrl ? <AvatarImage src={value.avatarUrl} alt="" /> : null}
-                    <AvatarFallback name={displayName(value) || value.email}>{initials(value)}</AvatarFallback>
+                    <AvatarFallback name={displayName(value) || value.email}>{initialsOf(displayName(value) || value.email)}</AvatarFallback>
                   </Avatar>
                   <span className="truncate text-primary">{fullName(value)}</span>
                 </span>
@@ -241,6 +234,8 @@ export function UserPickerField({
         <div id={listId} ref={listRef} onScroll={onScroll} role="listbox" className="max-h-64 overflow-y-auto p-1">
           {isLoading ? (
             <div className="flex justify-center px-2 py-6"><NodRing size="md" /></div>
+          ) : isError && items.length === 0 ? (
+            <p role="alert" className="px-2 py-6 text-center text-body text-tertiary">{t("userPicker.failed")}</p>
           ) : items.length === 0 ? (
             <div className="flex flex-col items-center gap-2 px-2 py-6 text-center text-body text-tertiary">
               <Illustration scene="no-results-s" size="s" />
@@ -275,7 +270,7 @@ export function UserPickerField({
                 >
                   <Avatar className="h-6 w-6 shrink-0">
                     {u.avatarUrl ? <AvatarImage src={u.avatarUrl} alt="" /> : null}
-                    <AvatarFallback name={displayName(u) || u.email}>{initials(u)}</AvatarFallback>
+                    <AvatarFallback name={displayName(u) || u.email}>{initialsOf(displayName(u) || u.email)}</AvatarFallback>
                   </Avatar>
                   <span className="flex min-w-0 flex-1 items-baseline gap-1">
                     <span className="min-w-0 truncate">{u.id === selfId ? t("userPicker.you", { name }) : name}</span>

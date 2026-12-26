@@ -80,6 +80,8 @@ const useCatalogMutation = <Input, Output>(action: (input: Input) => Promise<Act
       client.removeQueries({ queryKey: jobCatalogQueryKeys.roles, type: "inactive" });
       await invalidate();
     },
+    // A refusal can mean somebody saved first: the next try has to start from what they saved.
+    onError: () => invalidate(),
   });
 };
 
@@ -124,5 +126,6 @@ export const useSaveJobRole = () => {
       client.setQueryData(jobCatalogQueryKeys.role(role.id), role);
       await invalidate();
     },
+    onError: () => Promise.all([client.invalidateQueries({ queryKey: jobCatalogQueryKeys.roles }), invalidate()]),
   });
 };

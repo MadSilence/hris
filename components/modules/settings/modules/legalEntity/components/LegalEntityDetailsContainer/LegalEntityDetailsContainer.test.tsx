@@ -6,7 +6,7 @@ import LegalEntityDetailsContainer from "./LegalEntityDetailsContainer";
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }) }));
 
 const entity: LegalEntity = {
-  id: "uab", name: "Acme UAB", isSystem: false, archived: false, version: 2,
+  id: "uab", name: "Acme UAB", archived: false, version: 2,
   registrationNumber: "305123456", taxId: "LT1000", registeredOn: "2019-03-12",
   defaultSignerUserId: "anna", defaultSigner: { id: "anna", firstName: "Anna", lastName: "Schmidt" },
   defaultTemplateId: "off", defaultTemplateName: "Old contract",

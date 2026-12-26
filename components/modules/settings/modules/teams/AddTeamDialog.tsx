@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { useQueryClient } from "@tanstack/react-query";
+import { useInvalidateAssignments } from "@/components/audience/assignment/hooks/useInvalidateAssignments";
+import { useAccess } from "@/components/auth/useAccess";
 import { Button } from "@/components/desact/button";
 import { Dialog, DialogCancel, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Input } from "@/components/desact/input";
@@ -15,6 +16,7 @@ import { UserPickerField, type PickedUser } from "@/components/modules/settings/
 import { Combobox } from "@/components/ui/Combobox";
 import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import { messageForError } from "@/lib/errors/errorMessages";
+import { canAccess } from "@/models/access";
 import { displayName, legalName } from "@/models/user/personName";
 
 /** Mounted while open. */
@@ -24,9 +26,12 @@ export const AddTeamDialog: React.FC<{ onClose: () => void }> = ({ onClose }) =>
   const tCommon = useTranslations("common");
   const id = React.useId();
   const form = React.useRef<HTMLDivElement>(null);
-  const queryClient = useQueryClient();
+  const refreshAssigned = useInvalidateAssignments();
   const create = useCreateTeam();
-  const people = useTeamPeople();
+  const { access } = useAccess();
+  // Which team somebody is in is said on the person, so placing them is a right over people.
+  const canPlace = canAccess({ access, resource: "PEOPLE.PROFILE", action: "VIEW" });
+  const people = useTeamPeople(canPlace);
   const [name, setName] = React.useState("");
   const [lead, setLead] = React.useState<PickedUser | null>(null);
   const [memberIds, setMemberIds] = React.useState<string[]>([]);
@@ -59,7 +64,7 @@ export const AddTeamDialog: React.FC<{ onClose: () => void }> = ({ onClose }) =>
       { name: name.trim(), leadId: lead?.id ?? null, memberIds },
       {
         onSuccess: () => {
-          void queryClient.invalidateQueries({ queryKey: ["assignedUsers", "/teams"] });
+          void refreshAssigned("/teams");
           onClose();
         },
       },
@@ -78,7 +83,7 @@ export const AddTeamDialog: React.FC<{ onClose: () => void }> = ({ onClose }) =>
               <Input
                 id={`${id}-name`}
                 value={name}
-                maxLength={200}
+                maxLength={255}
                 onChange={(event) => setName(event.target.value)}
                 aria-required
                 aria-invalid={Boolean(nameError) || undefined}
@@ -89,7 +94,7 @@ export const AddTeamDialog: React.FC<{ onClose: () => void }> = ({ onClose }) =>
             <SettingsField label={t("lead")} htmlFor={`${id}-lead`}>
               <UserPickerField id={`${id}-lead`} value={lead} onChange={setLead} disabled={create.isPending} />
             </SettingsField>
-            <SettingsField
+            {canPlace && <SettingsField
               label={t("list.members")}
               htmlFor={`${id}-members`}
               hint={t("create.membersHint")}
@@ -106,7 +111,7 @@ export const AddTeamDialog: React.FC<{ onClose: () => void }> = ({ onClose }) =>
                 findLabel={t("create.addPerson")}
                 disabled={create.isPending}
               />
-            </SettingsField>
+            </SettingsField>}
             <FormError message={create.error ? messageForError(create.error) : null} />
             <DialogFooter>
               <DialogCancel type="button" variant="secondary" disabled={create.isPending} onClick={close}>

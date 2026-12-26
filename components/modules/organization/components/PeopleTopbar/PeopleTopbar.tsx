@@ -74,7 +74,7 @@ type PeopleTopbarProps = {
    * The Drafts segment. Omitted entirely for a reader who cannot reach drafts — the count comes back
    * as zero for them, and a zero count draws nothing.
    */
-  drafts?: { count: number; showing: boolean; onChange: (showDrafts: boolean) => void };
+  drafts?: { count: number | undefined; showing: boolean; onChange: (showDrafts: boolean) => void };
   /** A demo's *Hide samples*. Omitted outside a demo. */
   samples?: { hiding: boolean; onChange: (hide: boolean) => void };
   /** *Show inactive*, while the table is filtered by a skill: the list opens on those who still work here. */

@@ -1,10 +1,7 @@
 {
   "shared": {
-    "code": "Code",
-    "company": "Company",
     "details": "Details",
     "lead": "Lead",
-    "limited": "Only the people your access covers are listed.",
     "nameRequired": "Name is required",
     "people": "People",
     "unarchive": "Unarchive",
@@ -12,13 +9,14 @@
       "checking": "Checking who is in it…",
       "cantArchive": "{name} can’t be archived yet",
       "cantDelete": "{name} can’t be deleted yet",
+      "who": "{working, plural, =0 {{waiting, plural, one {# person who hasn’t started} other {# people who haven’t started}}} other {{working, plural, one {# person} other {# people}}{waiting, plural, =0 {} one { and # who hasn’t started} other { and # who haven’t started}}}}",
       "inside": {
-        "departments": "{departments, plural, =0 {{people, plural, one {# person is} other {# people are}}} one {{people, plural, =0 {1 department is} one {# person and 1 department are} other {# people and 1 department are}}} other {{people, plural, =0 {{departments} departments are} one {# person and {departments} departments are} other {# people and {departments} departments are}}}} in it. Move them to another department first.",
-        "teams": "{people, plural, one {# person is} other {# people are}} in it. Move them to another team first.",
-        "offices": "{people, plural, one {# person is} other {# people are}} in it. Move them to another office first.",
-        "legal-entities": "{people, plural, one {# person is} other {# people are}} in it. Move them to another legal entity first.",
-        "job-roles": "{people, plural, one {# person has} other {# people have}} this job. Move them to another job first.",
-        "job-family": "{people, plural, one {# person has} other {# people have}} a job in it. Move them to another job first."
+        "departments": "{departments, plural, =0 {{who} {people, plural, one {is} other {are}}} one {{people, plural, =0 {1 department is} other {{who} and 1 department are}}} other {{people, plural, =0 {{departments} departments are} other {{who} and {departments} departments are}}}} in it. Move them to another department first.",
+        "teams": "{who} {people, plural, one {is} other {are}} in it. Move them to another team first.",
+        "offices": "{who} {people, plural, one {is} other {are}} in it. Move them to another office first.",
+        "legal-entities": "{who} {people, plural, one {is} other {are}} in it. Move them to another legal entity first.",
+        "job-roles": "{who} {people, plural, one {has} other {have}} this job. Move them to another job first.",
+        "job-family": "{who} {people, plural, one {has} other {have}} a job in it. Move them to another job first."
       },
       "movePeople": "Move people",
       "moveTitle": "{people, plural, =0 {Move {departments, plural, one {# department} other {# departments}} out of {name}} one {Move # person out of {name}} other {Move # people out of {name}}}",
@@ -52,7 +50,7 @@
       "targetsUnread": "The list could not be loaded. Close this window and try again.",
       "departmentsFollow": "{count, plural, one {Its # department moves with its people} other {Its # departments move with their people}}",
       "departmentsRise": "{count, plural, one {Its # department keeps its people and moves to the top level} other {Its # departments keep their people and move to the top level}}",
-      "levelsKept": "Everyone keeps their level, or takes the nearest one the job has",
+      "levelsKept": "Everyone keeps their level. If {job} doesn’t have it, they take the nearest one it has, the lower of two.",
       "move": "Move",
       "moving": "Moving…",
       "archiveTitle": "Archive {name}?",
@@ -96,6 +94,7 @@
       "unarchiveTitle": "Unarchive team"
     },
     "lead": "Lead",
+    "noLead": "No lead",
     "department": "Department",
     "openInPeople": "Open in People",
     "showInChart": "Show in org chart",
@@ -143,6 +142,7 @@
       "unarchiveTitle": "Unarchive department"
     },
     "lead": "Lead",
+    "noLead": "No lead",
     "addPeople": "Add people",
     "openInPeople": "Open in People",
     "insideTitle": "Departments inside",
@@ -163,6 +163,7 @@
       "drag": "Drag {name}",
       "fold": "Fold {name}",
       "unfold": "Unfold {name}",
+      "dragOver": "{name} will go inside {parent}.",
       "moved": "{name} is now inside {parent}",
       "emptyTitle": "No departments yet",
       "emptyDescription": "Add the first one, then put others inside it."
@@ -181,7 +182,6 @@
     "street": "Street",
     "building": "Building",
     "postCode": "Post code",
-    "notFound": "Not found",
     "exportNamed": "Export {name}",
     "title": "Offices and legal entities",
     "details": "Details",
@@ -204,7 +204,7 @@
       "notFound": "Office not found",
       "contact": "Contact",
       "exportDescription": "Export this office's details and its assigned users.",
-      "exportIncluded": "Two sheets — General Information (name, email, phone, address, assigned people, created by, created at) and Assigned Users (first name, last name, email, position)."
+      "exportIncluded": "Two sheets — General Information (name, email, phone, address, assigned people, created by, created at) and Assigned Users (first name, last name, email, job)."
     },
     "list": {
       "export": "Export offices",
@@ -247,7 +247,7 @@
     "taxId": "Tax ID",
     "details": {
       "exportDescription": "Export this legal entity's details and its assigned users.",
-      "exportIncluded": "Two sheets — General Information (name, registration number, tax ID, registration date, address, assigned people, created by, created at) and Assigned Users (first name, last name, email, position).",
+      "exportIncluded": "Two sheets — General Information (name, registration number, tax ID, registration date, address, assigned people, created by, created at) and Assigned Users (first name, last name, email, job).",
       "notFound": "Legal entity not found"
     },
     "list": {
@@ -285,7 +285,7 @@
     "page": {
       "title": "Job catalog",
       "addFamily": "Add family",
-      "notFound": "There is no such role"
+      "notFound": "There is no such job"
     },
     "start": {
       "levelsTitle": "Set your levels",
@@ -293,7 +293,7 @@
       "addOwn": "Add your own",
       "ownName": "Level name",
       "notUsed": "We don’t use levels",
-      "rolesTitle": "Add families and roles",
+      "rolesTitle": "Add families and jobs",
       "rolesText": "For example, Engineering with Frontend, Backend and DevOps.",
       "save": "Save levels",
       "none": "Pick at least one level.",
@@ -308,28 +308,28 @@
       }
     },
     "list": {
-      "find": "Find a role",
+      "find": "Find a job",
       "nothingHint": "Try a different word.",
       "editLevels": "Edit levels",
       "addLevels": "Add levels",
-      "role": "Role",
+      "role": "Job",
       "people": "People",
-      "roles": "{count, plural, one {# role} other {# roles}}",
+      "roles": "{count, plural, one {# job} other {# jobs}}",
       "peopleCount": "{count, plural, one {# person} other {# people}}",
       "fold": "Fold {name}",
       "unfold": "Unfold {name}",
-      "addRole": "Add a role",
-      "addRoleTo": "Add a role to {family}",
-      "roleName": "Role name",
-      "roleHint": "Press Enter to add the next role. Click a dot to open that level for the role.",
-      "roleHintNoLevels": "Press Enter to add the next role.",
+      "addRole": "Add a job",
+      "addRoleTo": "Add a job to {family}",
+      "roleName": "Job name",
+      "roleHint": "Press Enter to add the next job. Click a dot to open that level for the job.",
+      "roleHintNoLevels": "Press Enter to add the next job.",
       "familyName": "Family name",
-      "familyHint": "Name the family, press Enter, then add its roles.",
+      "familyHint": "Name the family, press Enter, then add its jobs.",
       "openLevel": "Open {level} for {role}",
       "onLevel": "{level}: {count, plural, one {# person} other {# people}}",
-      "pickLevel": "Open {level} for the new role",
+      "pickLevel": "Open {level} for the new job",
       "emptyTitle": "No families yet",
-      "emptyText": "A family holds roles that belong together, such as Engineering."
+      "emptyText": "A family holds jobs that belong together, such as Engineering."
     },
     "family": {
       "actions": "Actions for {name}",
@@ -340,7 +340,7 @@
     },
     "levels": {
       "title": "Levels",
-      "description": "One ladder for the whole company. Every family uses these levels; a role opens only the ones it needs.",
+      "description": "One ladder for the whole company. Every family uses these levels; a job opens only the ones it needs.",
       "add": "Add a level",
       "name": "Level name",
       "drag": "Move {name}",
@@ -351,11 +351,11 @@
     },
     "removeLevel": {
       "title": "Remove {name}?",
-      "text": "{count, plural, one {# person is on this level. They keep their role, and their level becomes empty.} other {# people are on this level. They keep their role, and their level becomes empty.}}",
+      "text": "{count, plural, one {# person is on this level. They keep their job, and their level becomes empty.} other {# people are on this level. They keep their job, and their level becomes empty.}}",
       "confirm": "Remove level"
     },
     "role": {
-      "actions": "Role actions",
+      "actions": "Job actions",
       "addPeople": "Add people",
       "family": "Family",
       "findFamily": "Find a family",
@@ -371,7 +371,7 @@
     },
     "export": {
       "title": "Export job catalog",
-      "description": "Export every job family with its roles.",
+      "description": "Export every job family with its jobs.",
       "included": "Includes family, name, code, level, status, assigned people and description."
     },
     "menu": {

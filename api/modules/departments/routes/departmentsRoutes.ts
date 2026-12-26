@@ -8,14 +8,8 @@ export class DepartmentsRoutes {
 
   public async tree(req: Request) {
     const url = new URL(req.url);
-    const nested = url.searchParams.get("nested") !== "false";
     const includeArchived = url.searchParams.get("includeArchived") === "true";
-    const data = await hrisDepartmentsService.tree(nested, includeArchived);
-    return Response.json(data);
-  }
-
-  public async getById(_req: Request, id: string) {
-    const data = await hrisDepartmentsService.getById(id);
+    const data = await hrisDepartmentsService.tree(includeArchived);
     return Response.json(data);
   }
 

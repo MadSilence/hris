@@ -148,3 +148,20 @@ describe("rebaseSystemDraft", () => {
     expect(draft.jobId).toBe("manager");
   });
 });
+
+describe("names and the email", () => {
+  const person = partialMock<User>({
+    id: "u1", firstName: "Ann", lastName: "Berg", email: "ann@acme.com",
+    fieldAccess: { "sys:first_name": "EDIT", "sys:last_name": "EDIT", "sys:email": "EDIT" },
+  });
+
+  it("go without the spaces around them, which alone are no change", () => {
+    const draft = systemDraftOf(person);
+    expect(systemPatchOf(person, { ...draft, firstName: " Anna ", lastName: "Berg ", email: " anna@acme.com" }))
+      .toEqual({ firstName: "Anna", email: "anna@acme.com" });
+  });
+
+  it("are not emptied with spaces", () => {
+    expect(systemFieldProblem(person, { ...systemDraftOf(person), firstName: "  " }, "sys:first_name", new Set())).toBe("cannotClear");
+  });
+});

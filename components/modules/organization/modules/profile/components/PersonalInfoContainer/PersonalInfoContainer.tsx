@@ -3,12 +3,11 @@
 import * as React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { useSWRConfig } from "swr";
 import { ViewIcon, ViewOffSlashIcon } from "@hugeicons/core-free-icons";
 import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
 import { showActionError, showSuccess } from "@/lib/errors/errorToast";
 import { dateToISO } from "@/lib/date";
-import { AttributeType, bareOptionId, hasDefaultValueSupport, optionValueId } from "@/models/attribute";
+import { AttributeType, choicesToIds } from "@/models/attribute";
 import type { FieldDTO } from "@/models/user/fields";
 import type { Attribute } from "@/models/attribute/Attribute";
 import { parseObjectFields } from "@/models/attribute/objectFields";
@@ -60,7 +59,8 @@ import {
   isAttributeEmpty,
   isEmptyValue,
   resolveMultiOptions,
-  unfilledPartOf,
+  valueToSave,
+  writtenValueError,
 } from "./components/PersonalInfoAttributesRow";
 import {
   PROFILE_HIDDEN_SYSTEM_FIELDS,
@@ -70,6 +70,7 @@ import {
   SystemFieldText,
   SystemFieldValue,
   canEditSystemField,
+  clashingSystemFields,
   PROBATION_STATUS,
   changedSystemFields,
   isSystemFieldEmpty,
@@ -107,14 +108,6 @@ import {
 
 type PersonalInfoContainerProps = { user?: User };
 
-/** The form works in option **ids**, which is what the API reads and writes: `{ id, label }` in, the id out. */
-const toOptionId = (raw: unknown): unknown => {
-  if (raw == null) return raw;
-  const id = optionValueId(raw) ?? raw;
-  // The editors list the options of `/groups`, which spell an id without `opt:`.
-  return typeof id === "string" ? bareOptionId(id) : id;
-};
-
 /**
  * Has this value changed? Multi-value fields are **sets, not sequences**: the order the options were ticked in is
  * not part of the value, so reordering a multi-select must not arm Save.
@@ -130,6 +123,22 @@ const sameValue = (a: unknown, b: unknown): boolean => {
   // An emptied field and one that was never filled are the same nothing.
   if (isEmptyValue(a) && isEmptyValue(b)) return true;
   return JSON.stringify(a) === JSON.stringify(b);
+};
+
+/**
+ * The custom values by attribute id. An option arrives as `{ id, label }` and the form works in ids, so the pair is
+ * unwrapped here, once, at the boundary: the select editor can match its items, the dirty check compares like with
+ * like, and Save sends what the API takes.
+ */
+const customValuesOf = (custom: Record<string, unknown> | null | undefined, attributes: Attribute[]): Record<string, unknown> => {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(custom ?? {})) {
+    if (key.startsWith("attr:")) out[key.slice(5)] = value;
+  }
+  for (const attribute of attributes) {
+    if (attribute.id in out) out[attribute.id] = choicesToIds(attribute.type, out[attribute.id]);
+  }
+  return out;
 };
 
 /** What a hidden bank value reads as: the same dots whatever its length, so the dots give nothing away. */
@@ -152,6 +161,9 @@ const SERVER_FIELD_ROWS: Record<string, string> = {
   departmentId: "sys:department",
   employmentType: "sys:employment_type",
 };
+
+/** Someone else saved the record while it was being edited. */
+const VERSION_CONFLICT = "E00409";
 
 type OvertimeField = Exclude<OvertimeProblem, null> | "from";
 const OVERTIME_FIELDS: OvertimeField[] = ["payKind", "payValue", "timeOffRatio", "leaveTypeId", "from"];
@@ -187,6 +199,10 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
    * (E00409) rather than overwritten.
    */
   const [openedAtVersion, setOpenedAtVersion] = useState<number | undefined>(undefined);
+  /** The record the draft stands on: the one Edit opened, or the last one taken in. */
+  const editedOverRef = useRef<User | null>(null);
+  /** The fields somebody else saved another value of while the reader typed theirs. */
+  const [clashes, setClashes] = useState<ReadonlySet<string>>(new Set());
   const [isBankShown, setIsBankShown] = useState(false);
   const [isAskingDiscard, setIsAskingDiscard] = useState(false);
   /** The ending as typed in the Employment card's end block; null outside Edit or with no ending ahead. */
@@ -203,7 +219,6 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
   /** The field an "Add" asked for, focused once Edit has drawn it. */
   const [focusFieldId, setFocusFieldId] = useState<string | null>(null);
 
-  const { mutate } = useSWRConfig();
   const { setDirty: setGuardDirty } = useProfileEditGuard();
   const { userId: currentUserId } = useCurrentUser();
   const invalidateEmployment = useInvalidateEmployment();
@@ -229,7 +244,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
   const mayReadTimeOff = isSelf || (user?.capabilities?.["PEOPLE.TIME_OFF"] ?? []).includes("VIEW");
   const timeOffPolicies = usePersonTimeOffPolicies(mayReadTimeOff ? (user?.id ?? "") : "");
   // The card's own windows save beside an open Edit. Their new record becomes its baseline, version included —
-  // otherwise Save would put the old job and dates back. A colleague's change is not rebased: that save is refused.
+  // otherwise Save would put the old job and dates back. A colleague's change is taken in when it refuses the save.
   const ownSaveRef = useRef(false);
   const lastUserRef = useRef(user);
   useEffect(() => {
@@ -243,7 +258,9 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     const endsNow = employmentStateOf(user, undefined).ending && mayManageEmployment;
     setEndDraft((draft) => (!endsNow ? null : draft ? rebaseEnd(endValuesOf(before), endValuesOf(user), draft) : endValuesOf(user)));
     if (!isOwnSave) return;
-    setSystemDraft((draft) => (draft ? rebaseSystemDraft(before, user, draft) : draft));
+    const editedOver = editedOverRef.current ?? before;
+    editedOverRef.current = user;
+    setSystemDraft((draft) => (draft ? rebaseSystemDraft(editedOver, user, draft) : draft));
     setOpenedAtVersion(user.version);
   }, [user, mayManageEmployment]);
   const endRecord = useMemo(() => (user ? endValuesOf(user) : null), [user]);
@@ -253,36 +270,29 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     [groupsQuery.data],
   );
 
-  const valueMap = useMemo<Record<string, unknown>>(() => {
-    const src: Record<string, unknown> = user?.custom ?? {};
-    const out: Record<string, unknown> = {};
-    for (const k in src) {
-      if (!Object.prototype.hasOwnProperty.call(src, k)) continue;
-      if (k.startsWith("attr:")) out[k.slice(5)] = src[k];
-    }
+  const valueMap = useMemo(
+    () => customValuesOf(user?.custom, groups.flatMap((g) => g.attributes)),
+    [user?.custom, groups],
+  );
 
-    // An option arrives as `{ id, label }` and the form works in ids, so the pair is unwrapped here, once, at the
-    // boundary: the select editor can match its items, the dirty check compares like with like, and Save sends what
-    // the API takes.
-    for (const group of groups) {
-      for (const attribute of group.attributes) {
-        if (!(attribute.id in out)) continue;
-        const raw = out[attribute.id];
-        if (attribute.type === AttributeType.SELECT) {
-          out[attribute.id] = toOptionId(raw);
-        } else if (attribute.type === AttributeType.MULTI_SELECT) {
-          const list = Array.isArray(raw) ? raw : raw == null ? [] : [raw];
-          out[attribute.id] = list.map((v) => toOptionId(v));
-        }
-      }
-    }
-    return out;
-  }, [user?.custom, groups]);
-
-  // New values from the server are the new baseline. An open edit keeps what was typed: a refetch must not wipe it.
+  // New values from the server are the new baseline. An open edit keeps what was typed and follows the rest, or
+  // Save would put the old values back.
+  const baselineRef = useRef(valueMap);
   useEffect(() => {
+    const before = baselineRef.current;
+    baselineRef.current = valueMap;
     setInitialValues(valueMap);
-    if (!isEditingRef.current) setDraftValues(valueMap);
+    if (!isEditingRef.current) {
+      setDraftValues(valueMap);
+      return;
+    }
+    setDraftValues((draft) => {
+      const next = { ...draft };
+      for (const id of new Set([...Object.keys(before), ...Object.keys(valueMap)])) {
+        if (sameValue(before[id], draft[id])) next[id] = valueMap[id];
+      }
+      return next;
+    });
   }, [valueMap]);
 
   const fieldAccess = useMemo(() => user?.fieldAccess ?? {}, [user?.fieldAccess]);
@@ -336,8 +346,13 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
 
   /** Custom attributes whose draft differs from what was loaded — and that the caller may write. */
   const changedAttrIds = useMemo(
-    () => new Set([...editableAttrIds].filter((k) => !sameValue(initialValues[k], draftValues[k]))),
-    [editableAttrIds, initialValues, draftValues],
+    () => new Set(isEditing
+      ? attributesShown
+        .filter((a) => editableAttrIds.has(a.id)
+          && !sameValue(valueToSave(a, initialValues[a.id]), valueToSave(a, draftValues[a.id])))
+        .map((a) => a.id)
+      : []),
+    [isEditing, attributesShown, editableAttrIds, initialValues, draftValues],
   );
 
   const changedSysFieldIds = useMemo(
@@ -361,8 +376,8 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
         t,
         attribute,
         draftValues[attribute.id],
-        !isEmptyValue(initialValues[attribute.id]),
-      ) ?? (changedAttrIds.has(attribute.id) ? unfilledPartOf(t, attribute, draftValues[attribute.id]) : null);
+        !isAttributeEmpty(attribute, initialValues[attribute.id]),
+      ) ?? (changedAttrIds.has(attribute.id) ? writtenValueError(t, attribute, draftValues[attribute.id], initialValues[attribute.id]) : null);
       if (error) out.set(attribute.id, error);
     }
     return out;
@@ -423,24 +438,13 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [hasUnsavedDraft]);
 
-  // Prefill empty, editable, default-capable fields with their configured default on edit. The capable set comes
-  // from the same helper the attribute editor uses, so a type that offers a default in settings always applies it here.
-  const withDefaults = (base: Record<string, unknown>): Record<string, unknown> => {
-    const next = { ...base };
-    for (const a of attributesShown) {
-      if (!editableAttrIds.has(a.id) || !hasDefaultValueSupport(a.type)) continue;
-      const dv = a.defaultValue;
-      if (dv == null || dv === "") continue;
-      if (isEmptyValue(next[a.id])) next[a.id] = dv;
-    }
-    return next;
-  };
-
   const startEditing = (focusOn?: string) => {
     if (!user) return;
     setSystemDraft(systemDraftOf(user));
-    setDraftValues(withDefaults(initialValues));
+    setDraftValues(initialValues);
     setOpenedAtVersion(user.version);
+    editedOverRef.current = user;
+    setClashes(new Set());
     setSaveError(null);
     setEndDraft(isEnding && mayManageEmployment ? endValuesOf(user) : null);
     setEndServerError(null);
@@ -453,11 +457,12 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     setFocusFieldId(focusOn ?? null);
   };
 
-  const leaveEditing = (values: Record<string, unknown>) => {
+  const leaveEditing = () => {
     setIsEditing(false);
     setSystemDraft(null);
     setOpenedAtVersion(undefined);
-    setDraftValues(values);
+    editedOverRef.current = null;
+    setClashes(new Set());
     setSaveError(null);
     setEndDraft(null);
     setEndServerError(null);
@@ -483,7 +488,28 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
 
   const onCancel = () => {
     if (changeCount > 0) setIsAskingDiscard(true);
-    else leaveEditing(initialValues);
+    else leaveEditing();
+  };
+
+  /** Somebody else saved first: every field the reader left alone takes their value, and the next save stands on it. */
+  const takeInTheirs = async (): Promise<boolean> => {
+    const mine = editedOverRef.current;
+    const theirs = user ? await invalidateEmployment(user.id) : undefined;
+    if (!mine || !theirs || !systemDraft) return false;
+    const attributes = groups.flatMap((g) => g.attributes);
+    const [was, now] = [customValuesOf(mine.custom, attributes), customValuesOf(theirs.custom, attributes)];
+    const clashing = new Set([
+      ...clashingSystemFields(mine, theirs, systemDraft).filter((id) => canEditSystemField(theirs, id)),
+      ...attributes
+        .filter(({ id }) => changedAttrIds.has(id) && !sameValue(was[id], now[id]) && !sameValue(draftValues[id], now[id]))
+        .map(({ id }) => attrRowId(id)),
+    ]);
+    editedOverRef.current = theirs;
+    setSystemDraft(rebaseSystemDraft(mine, theirs, systemDraft));
+    setOpenedAtVersion(theirs.version);
+    setClashes(clashing);
+    setSaveError(t("profile.record.savedMeanwhile", { clashes: clashing.size }));
+    return true;
   };
 
   const onSave = async (): Promise<boolean> => {
@@ -495,18 +521,19 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     }
 
     const attributes: Record<string, unknown> = {};
-    for (const attrId of changedAttrIds) {
-      attributes[attrId] = draftValues[attrId] ?? null;
+    for (const attribute of groups.flatMap((g) => g.attributes)) {
+      if (changedAttrIds.has(attribute.id)) attributes[attribute.id] = valueToSave(attribute, draftValues[attribute.id]);
     }
     const system = systemPatchOf(user, systemDraft);
     const patches = Object.keys(attributes).length > 0 || Object.keys(system).length > 0;
 
     if (!patches && changedEnd.length === 0 && !isOvertimeChanged && !isHolidayChanged) {
-      leaveEditing(initialValues);
+      leaveEditing();
       return true;
     }
 
     setIsSaving(true);
+    let version = openedAtVersion;
     setSaveError(null);
     setEndServerError(null);
     setOvertimeServerErrors({});
@@ -520,9 +547,13 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
           else setSaveError(ended.errorMessage ?? fallbackErrorMessage());
           return false;
         }
-        await invalidateEmployment(user.id);
+        // The ending moved the person's version. Ours to follow, unless a colleague had already moved it before.
+        const ours = user.version === openedAtVersion;
+        if (ours) ownSaveRef.current = true;
+        const saved = await invalidateEmployment(user.id);
+        if (ours) version = saved?.version ?? version;
         if (!patches && !isOvertimeChanged && !isHolidayChanged) {
-          leaveEditing(initialValues);
+          leaveEditing();
           showSuccess(t("profile.record.saved"));
           return true;
         }
@@ -546,7 +577,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
         }
         await invalidateSalary();
         if (!patches && !isHolidayChanged) {
-          leaveEditing(initialValues);
+          leaveEditing();
           showSuccess(t("profile.record.saved"));
           return true;
         }
@@ -560,7 +591,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
           return false;
         }
         if (!patches) {
-          leaveEditing(initialValues);
+          leaveEditing();
           showSuccess(t("profile.record.saved"));
           return true;
         }
@@ -571,17 +602,19 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
       // protected account, where the server asks too.
       const res = await withStepUpAction(() => updateUserAction({
         userId: user.id,
-        version: openedAtVersion,
+        version,
         ...system,
         ...(Object.keys(attributes).length > 0 ? { attributes } : {}),
       }));
       if (res.status === ActionStatus.SUCCESS) {
         setInitialValues(draftValues);
-        leaveEditing(draftValues);
+        // Read again before Edit closes: a person or a file just picked has no name in the draft.
+        await invalidateEmployment(user.id);
+        leaveEditing();
         showSuccess(t("profile.record.saved"));
-        await mutate(`/api/users/${user.id}`);
         return true;
       }
+      if (res.code === VERSION_CONFLICT && await takeInTheirs()) return false;
       // The draft stays exactly as it was typed, so a refusal can be corrected rather than retyped.
       const onRows = Object.entries(res.fieldErrors ?? {}).filter(([field]) => SERVER_FIELD_ROWS[field]);
       if (onRows.length > 0) {
@@ -590,6 +623,10 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
       } else {
         setSaveError(res.errorMessage ?? fallbackErrorMessage());
       }
+      return false;
+    } catch {
+      // The call itself never came back: offline, or the app was updated under this page.
+      setSaveError(fallbackErrorMessage());
       return false;
     } finally {
       setIsSaving(false);
@@ -662,6 +699,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
           <FieldError>{error}</FieldError>
           {changedSysFieldIds.has(id) && (
             <ChangedFieldNote
+              clash={clashes.has(id)}
               was={isSystemFieldEmpty(user, id) ? null : <SystemFieldText user={user} field={field} plain/>}
               onUndo={() => setSystemDraft((d) => (d ? undoSystemField(user, d, id) : d))}
             />
@@ -733,6 +771,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
           <FieldError>{error}</FieldError>
           {changedAttrIds.has(attribute.id) && (
             <ChangedFieldNote
+              clash={clashes.has(id)}
               was={isList || isAttributeEmpty(attribute, was) ? null : <ViewValue attribute={attribute} rawValue={was}/>}
               onUndo={() => setDraftValues((d) => ({ ...d, [attribute.id]: initialValues[attribute.id] }))}
             />
@@ -777,7 +816,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
           />
           <FieldError>{attributeErrors.get(attribute.id)}</FieldError>
           {changedAttrIds.has(attribute.id) && (
-            <ChangedFieldNote onUndo={() => setDraftValues((d) => ({ ...d, [attribute.id]: initialValues[attribute.id] }))}/>
+            <ChangedFieldNote clash={clashes.has(id)} onUndo={() => setDraftValues((d) => ({ ...d, [attribute.id]: initialValues[attribute.id] }))}/>
           )}
         </div>
       );
@@ -858,6 +897,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
           />
           {changed && (
             <ChangedFieldNote
+              clash={clashes.has(PROBATION_STATUS)}
               was={<DerivedValue user={user} rowKey={key}/>}
               onUndo={() => setSystemDraft((d) => (d ? undoSystemField(user, d, PROBATION_STATUS) : d))}
             />
@@ -945,7 +985,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
 
   return (
     <div className="relative flex flex-1 flex-col">
-      <div ref={setRecordEl} className="relative flex-1">
+      <div ref={setRecordEl} className="relative flex-1" inert={isSaving}>
         <div className={cn(RECORD_COLUMNS, "items-start pb-28")}>
           <div className={cn(RECORD_CARD_COLUMN, "flex flex-col gap-6")}>
             {sections.length > 0
@@ -992,7 +1032,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
         onCancelAction={() => setIsAskingDiscard(false)}
         onConfirmAction={() => {
           setIsAskingDiscard(false);
-          leaveEditing(initialValues);
+          leaveEditing();
         }}
       />
     </div>

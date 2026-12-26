@@ -6,6 +6,8 @@ export type PlacementKind = "departments" | "teams" | "offices" | "legal-entitie
 interface PlaceOccupancy {
   /** Everybody inside who is not inactive, the departments below included. */
   people: number;
+  /** How many of `people` have not started yet. */
+  notStarted: number;
   /** The live departments directly in a department; 0 elsewhere. */
   departments: number;
 }
@@ -18,8 +20,6 @@ export interface PlaceDeleteImpact extends PlaceOccupancy {
   inactive: number;
   /** Assignment rules that handed it out; removed with it. */
   assignmentRuleCount: number;
-  /** Live flows whose steps act on it; paused with the delete. */
-  automations: string[];
 }
 
 export interface MovePeopleInput {

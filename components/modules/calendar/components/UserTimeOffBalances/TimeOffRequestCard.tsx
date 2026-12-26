@@ -9,11 +9,10 @@ import { FormError } from "@/components/feedback/FormError";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
-import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import type { TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
 import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { useLeaveStatus } from "@/components/modules/timeOff/LeaveRequestDialog";
-import { useInvalidateLeaveAnswer } from "@/components/modules/timeOff/lib/useInvalidateLeaveAnswer";
+import { useApproveLeave } from "@/components/modules/timeOff/lib/useApproveLeave";
 import { useLeaveRequestContext } from "@/components/modules/timeOff/lib/requestQuery";
 import { lengthOf, requestUnitOf } from "@/components/modules/timeOff/lib/leaveWords";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
@@ -39,7 +38,7 @@ export const TimeOffRequestCard: FC<{
   const spanText = useLeaveSpanText();
   const statusOf = useLeaveStatus();
   const status = statusOf(request.status);
-  const invalidateLeave = useInvalidateLeaveAnswer();
+  const approveLeave = useApproveLeave();
   const [holding, setHolding] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const decides = awaitingYou && request.status === TimeOffRequestStatus.Pending;
@@ -75,15 +74,14 @@ export const TimeOffRequestCard: FC<{
                   onClick={async () => {
                     setError(null);
                     setHolding(true);
-                    const held = await holdWithUndo({
-                      kind: "TIME_OFF_APPROVE",
-                      targetId: request.id,
-                      payload: { version: request.version, acceptShortBalance: short },
-                      message: t("full.approvedToast"),
-                      invalidate: invalidateLeave,
-                      quietRefusal: true,
-                      onRefused: (refused) => setError(refused.errorMessage ?? fallbackErrorMessage()),
-                    });
+                    const held = await approveLeave(
+                      { requestId: request.id, version: request.version, acceptShortBalance: short },
+                      {
+                        message: t("full.approvedToast"),
+                        quietRefusal: true,
+                        onRefused: (refused) => setError(refused.errorMessage ?? fallbackErrorMessage()),
+                      },
+                    );
                     setHolding(false);
                     if (held) onDone();
                   }}>

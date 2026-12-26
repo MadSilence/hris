@@ -19,7 +19,7 @@ import { useReferenceOptions, withHeld } from "@/components/hooks/useReferenceOp
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { showSuccess } from "@/lib/errors/errorToast";
-import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
+import { fallbackErrorMessage, messageForError } from "@/lib/errors/errorMessages";
 import { useDateFormatter } from "@/lib/date";
 import type { ReferenceValueSource } from "@/models/user/fields";
 import type { User } from "@/models/user/User";
@@ -41,6 +41,9 @@ import {
   type EmploymentWindowMode,
   type JobOption,
 } from "./employmentForm";
+
+/** Somebody else changed the planned employment while this window was open. */
+const VERSION_CONFLICT = "E00409";
 
 const sameValues = (a: EmploymentFormValues, b: EmploymentFormValues) =>
   JSON.stringify({ ...a, manager: a.manager?.id ?? null }) === JSON.stringify({ ...b, manager: b.manager?.id ?? null });
@@ -107,10 +110,10 @@ export const EmploymentWindow: React.FC<{
   const { internalApiClient } = useAppDataContext();
   const invalidateEmployment = useInvalidateEmployment();
 
-  const initial = useMemo(
-    () => initialEmploymentValues(user, mode === "planned" ? planned : null),
-    [user, mode, planned],
-  );
+  const plan = mode === "planned" ? planned : null;
+  const initial = useMemo(() => initialEmploymentValues(user, plan), [user, plan]);
+  /** The plan's version the window opened with: a re-read under it must not vouch for values typed over the old one. */
+  const [openedAtVersion, setOpenedAtVersion] = useState(plan?.version ?? null);
   const [values, setValues] = useState(initial);
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -120,6 +123,7 @@ export const EmploymentWindow: React.FC<{
   useEffect(() => {
     if (!open) return;
     setValues(initial);
+    setOpenedAtVersion(plan?.version ?? null);
     setTried(false);
     setServerError(null);
     setFieldErrors({});
@@ -138,14 +142,16 @@ export const EmploymentWindow: React.FC<{
   });
   const jobOptions = useMemo(() => {
     const options = jobOptionsOf(jobs.data ?? [], user.jobId ?? null);
-    if (user.jobId && user.jobName && !options.some((o) => o.value === user.jobId)) {
-      options.push({ value: user.jobId, label: user.jobName, group: undefined });
+    const own = user.jobId && user.jobName ? { id: user.jobId, name: user.jobName } : null;
+    // A held or planned job stays pickable after it was archived.
+    for (const job of [own, plan?.job]) {
+      if (job && !options.some((o) => o.value === job.id)) options.push({ value: job.id, label: job.name, group: undefined });
     }
     return options;
-  }, [jobs.data, user.jobId, user.jobName]);
+  }, [jobs.data, user.jobId, user.jobName, plan]);
   const teams = useReferenceOptions("teams", open);
   const teamOptions: SearchableOption[] = teams.options.map((o) => ({ value: o.id, label: o.label }));
-  for (const team of user.teams ?? []) {
+  for (const team of [...(user.teams ?? []), ...(plan?.teams ?? [])]) {
     if (!teamOptions.some((o) => o.value === team.id)) teamOptions.push({ value: team.id, label: team.name });
   }
 
@@ -164,24 +170,30 @@ export const EmploymentWindow: React.FC<{
       const result = mode === "rehire"
         ? await rehireAction({ userId: user.id, ...toRehirePayload(values) })
         : mode === "planned"
-          ? await updatePlannedEmploymentAction({ userId: user.id, ...toEmploymentPayload(values) })
+          ? await updatePlannedEmploymentAction({ userId: user.id, ...toEmploymentPayload(values), version: openedAtVersion })
           : await addEmploymentAction({ userId: user.id, ...toEmploymentPayload(values) });
       if (result.status !== ActionStatus.SUCCESS) {
         if (result.fieldErrors && Object.keys(result.fieldErrors).length > 0) setFieldErrors(result.fieldErrors);
         else setServerError(result.errorMessage ?? fallbackErrorMessage());
+        // The window keeps what was typed; opened again, it shows what the other person saved.
+        if (result.code === VERSION_CONFLICT) void invalidateEmployment(user.id);
         return;
       }
+      // By what the server did, not by the window: a plan moved to today takes effect at once.
+      const isPlanned = Boolean(result.data?.planned);
       showSuccess(
         mode === "rehire"
           ? t("profile.employment.toast.rehired", { name: firstName })
-          : mode === "planned" || result.data?.planned
+          : isPlanned
             ? t("profile.employment.toast.plannedSaved")
             : t("profile.employment.toast.added"),
       );
       onCloseAction();
       // A planned one leaves the person as they are until its day.
-      if (mode !== "planned" && !result.data?.planned) onSavedAction?.();
+      if (!isPlanned) onSavedAction?.();
       await invalidateEmployment(user.id);
+    } catch (error) {
+      setServerError(messageForError(error));
     } finally {
       setBusy(false);
     }
@@ -200,6 +212,8 @@ export const EmploymentWindow: React.FC<{
       showSuccess(t("profile.employment.toast.plannedRemoved"));
       onCloseAction();
       await invalidateEmployment(user.id);
+    } catch (error) {
+      setServerError(messageForError(error));
     } finally {
       setBusy(false);
     }
@@ -234,7 +248,7 @@ export const EmploymentWindow: React.FC<{
               void submit();
             }}
           >
-            <FormError message={serverError}/>
+            <FormError message={serverError} className="mb-5"/>
 
             <div className="grid grid-cols-2 gap-5">
               <Field id={f("start")} label={t("profile.employment.fields.startDate")} required error={startError}>

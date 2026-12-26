@@ -1,4 +1,4 @@
-import { displayName, givenName, legalName } from "./personName";
+import { displayName, givenName, initialsOf, legalName } from "./personName";
 
 describe("personName", () => {
   const kate = { firstName: "Katarzyna", lastName: "Wilson", preferredName: "Kate" };
@@ -21,4 +21,15 @@ describe("personName", () => {
     expect(displayName({})).toBe("");
     expect(displayName({ lastName: "Hart" })).toBe("Hart");
   });
+});
+
+describe("initialsOf", () => {
+  it.each([
+    ["Kate Smith", "KS"],
+    ["Anna Maria Smith", "AS"],
+    ["Madonna", "MA"],
+    ["ada@x.io", "AD"],
+    ["  ", "?"],
+    [null, "?"],
+  ])("draws %s as %s", (name, initials) => expect(initialsOf(name)).toBe(initials));
 });

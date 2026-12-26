@@ -9,7 +9,7 @@ import { Briefcase01Icon, Building03Icon, Cancel01Icon, Location01Icon, UserGrou
 import { Button } from "@/components/desact/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/desact/dropdown-menu";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
-import { DragHandle, useDragSensors } from "@/components/modules/settings/modules/profileFields/SortableList";
+import { DragHandle, useDragSensors, useDragWords } from "@/components/modules/settings/modules/profileFields/SortableList";
 import { cn } from "@/lib/cn";
 import type { HolidayLineKind, HolidayWayRow } from "@/models/publicHolidays/holidayCalendars";
 import { PlacePicker } from "./PlacePicker";
@@ -90,6 +90,7 @@ export const MixLines: FC<{
   const t = useTranslations("holidays.way.mix");
   const tCommon = useTranslations("common");
   const sensors = useDragSensors();
+  const dragWords = useDragWords((id) => rows.find((row) => rowId(row) === id)?.name);
   const [active, setActive] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const [adding, setAdding] = useState<HolidayLineKind | null>(null);
@@ -105,6 +106,7 @@ export const MixLines: FC<{
   return (
     <>
       <DndContext
+        accessibility={dragWords}
         sensors={sensors}
         collisionDetection={closestCenter}
         onDragStart={(event) => setActive(String(event.active.id))}

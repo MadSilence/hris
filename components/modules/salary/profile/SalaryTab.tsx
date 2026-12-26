@@ -22,6 +22,7 @@ import { AllChangesDialog } from "./AllChangesDialog";
 import { ChangeSalaryDialog, type ChangeMode } from "./ChangeSalaryDialog";
 import { ExtraDialog } from "./ExtraDialog";
 import { AllPayPeriodsButton, CurrentPeriodCard, HistoryCard } from "./PeriodAndHistory";
+import { endsWhenTaken } from "./OnTopCard";
 import { SalaryPanel } from "./SalaryPanel";
 
 /**
@@ -63,6 +64,7 @@ function SalaryTabBody({
   const [changeMode, setChangeMode] = useState<ChangeMode | null>(null);
   const [extraDialog, setExtraDialog] = useState<{ extra: SalaryExtraDTO | null } | null>(null);
   const [removing, setRemoving] = useState<SalaryExtraDTO | null>(null);
+  const ending = removing !== null && endsWhenTaken(removing);
   const [cancelling, setCancelling] = useState<SalaryScheduledDTO | null>(null);
   const [allChanges, setAllChanges] = useState(false);
   const [payPeriods, setPayPeriods] = useState(false);
@@ -153,9 +155,9 @@ function SalaryTabBody({
       <ConfirmActionModal
         isOpen={removing !== null}
         destructive
-        title={t("onTop.removeTitle", { name: removing?.name ?? "" })}
-        description={t("onTop.removeDescription")}
-        confirmLabel={t("onTop.remove")}
+        title={t(ending ? "onTop.endTitle" : "onTop.removeTitle", { name: removing?.name ?? "" })}
+        description={t(removing?.paid ? "onTop.paidDescription" : "onTop.removeDescription")}
+        confirmLabel={t(ending ? "onTop.endConfirm" : "onTop.remove")}
         isLoading={deleteExtra.isPending}
         errorMessage={deleteExtra.error?.message ?? null}
         onCancelAction={() => {
@@ -167,7 +169,7 @@ function SalaryTabBody({
           try {
             await deleteExtra.mutateAsync({ userId, extraId: removing.id });
             setRemoving(null);
-            showSuccess(t("onTop.removed"));
+            showSuccess(ending ? t("onTop.ended", { name: removing.name }) : t("onTop.removed"));
           } catch {
             // The refusal stays in the dialog (errorMessage) — ConfirmActionModal keeps it open.
           }

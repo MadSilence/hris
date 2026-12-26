@@ -49,6 +49,7 @@ describe("buildPeopleExportRequest", () => {
       sortDir: "desc",
       filters: [{ field: "sys:department", op: "in", values: ["d1"] }],
       drafts: "ONLY",
+      samples: null,
       columns: ["sys:first_name", "sys:email", "sys:department"],
       allColumns: false,
       format: "csv",

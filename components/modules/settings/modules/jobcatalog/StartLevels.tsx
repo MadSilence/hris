@@ -54,16 +54,21 @@ export const StartLevels: React.FC<{ version?: string; onSaved: () => void }> = 
     setLevels(withOwn());
     setOwn(null);
   };
-  const send = (names: string[]) =>
-    save.mutate({ levels: names.map((name) => ({ name })), removed: [], version }, {
-      onSuccess: onSaved,
-      onError: (error) => setRefusal(messageForError(error)),
-    });
+  const send = async (names: string[]) => {
+    try {
+      await save.mutateAsync({ levels: names.map((name) => ({ name })), removed: [], version });
+    } catch (error) {
+      setRefusal(messageForError(error));
+      return;
+    }
+    // This page may be gone by now, once the new levels were read: a callback given to `mutate` would not run.
+    onSaved();
+  };
   const submit = () => {
     // A name still in its field counts: Save is one click away from it.
     const names = withOwn().filter((level) => level.on).map((level) => level.name);
     if (names.length === 0) setRefusal(t("none"));
-    else send(names);
+    else void send(names);
   };
 
   return (
@@ -102,7 +107,7 @@ export const StartLevels: React.FC<{ version?: string; onSaved: () => void }> = 
             />
           )}
         </div>
-        <Button type="button" variant="link" className="mt-4" disabled={save.isPending} onClick={() => send([])}>
+        <Button type="button" variant="link" className="mt-4" disabled={save.isPending} onClick={() => void send([])}>
           {t("notUsed")}
         </Button>
       </Step>

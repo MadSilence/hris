@@ -23,3 +23,10 @@ export const displayName = (p: NameParts): string =>
 /** "Katarzyna Wilson": first and last name as written in documents and payroll. */
 export const legalName = (p: NameParts): string =>
   [clean(p.firstName), clean(p.lastName)].filter(Boolean).join(" ");
+
+/** The letters an avatar shows without a photo: the first and the last word of the name, or two letters of a single one. */
+export const initialsOf = (name?: string | null): string => {
+  const words = clean(name).split(/\s+/).filter(Boolean);
+  const letters = words.length > 1 ? words[0][0] + words[words.length - 1][0] : (words[0] ?? "?").slice(0, 2);
+  return letters.toUpperCase();
+};

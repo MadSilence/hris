@@ -18,13 +18,14 @@ import {
   UserPickerField,
   type PickedUser,
 } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
-import { getObjectSchema, parseObjectFields } from "@/models/attribute/objectFields";
+import { getObjectSchema, isObjectLike, type ObjectRecord } from "@/models/attribute/objectFields";
+import { addressLines, objectValueSummary } from "@/models/attribute/objectValueSummary";
 import {
   ObjectRecordsView,
   ObjectRecordsEditor,
-  SingleRecordView,
   SingleRecordEditor,
 } from "./ObjectAttributeField";
+import { useAllowedCurrencies } from "@/components/modules/currencies/hooks";
 import { DocumentPicker, DocumentValueLink } from "../DocumentField";
 import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
 
@@ -69,7 +70,9 @@ export const PersonalInfoAttributesRow: React.FC<PersonalInfoAttributesRowProps>
   compact = false,
 }) => {
   const t = useTranslations("organization");
-  const error = isEdit ? attributeFieldError(t, attribute, rawValue, wasFilled) : null;
+  const error = isEdit
+    ? attributeFieldError(t, attribute, rawValue, wasFilled) ?? writtenValueError(t, attribute, rawValue)
+    : null;
 
   // Report this field's validity up so the container can block Save.
   const onValidityChangeRef = React.useRef(onValidityChange);
@@ -220,8 +223,10 @@ export function ViewValue({ attribute, rawValue }: { attribute: Attribute; rawVa
     case AttributeType.ADDRESS:
       return <AddressView value={rawValue} />;
 
-    case AttributeType.MONEY:
-      return <SingleRecordView fields={getObjectSchema(t)} value={rawValue} />;
+    case AttributeType.MONEY: {
+      const amount = objectValueSummary(tCommon, t, rawValue, undefined, locale);
+      return amount ? <span>{amount}</span> : <span className="text-tertiary">{tCommon("values.notSet")}</span>;
+    }
 
     case AttributeType.LONG_TEXT:
       return <p className="whitespace-pre-wrap break-words">{String(rawValue)}</p>;
@@ -243,19 +248,12 @@ export function ViewValue({ attribute, rawValue }: { attribute: Attribute; rawVa
   }
 }
 
-/** An address as it is written on an envelope: the street, then the postcode and the city, then the country. */
 function AddressView({ value }: { value: unknown }) {
   const language = useDisplayLanguage();
   const record = (Array.isArray(value) ? value[0] : undefined) as Record<string, unknown> | undefined;
-  const part = (key: string) => (record?.[key] == null ? "" : String(record[key]).trim());
-  const country = part("country") ? catalogLabel(AttributeType.COUNTRY, part("country"), language) : "";
-  const street = [part("line1"), part("line2")].filter(Boolean).join(", ");
-  const place = [part("postalCode"), part("city"), part("region")].filter(Boolean).join(" ");
   return (
     <span className="flex flex-col">
-      {street && <span>{street}</span>}
-      {place && <span>{place}</span>}
-      {country && <span>{country}</span>}
+      {addressLines(record ?? {}, language).map((line, index) => <span key={index}>{line}</span>)}
     </span>
   );
 }
@@ -285,7 +283,6 @@ export function EditValue({
 }) {
   const tOrg = useTranslations("organization");
   const tCommon = useTranslations("common");
-  const language = useDisplayLanguage();
   const t = attribute.type;
 
   switch (t) {
@@ -295,23 +292,20 @@ export function EditValue({
     case AttributeType.PHONE:
       return (
         <Input
+          aria-label={attribute.name}
           aria-invalid={invalid || undefined}
           type={t === AttributeType.EMAIL ? "email" : t === AttributeType.PHONE ? "tel" : "text"}
           value={rawValue == null ? "" : String(rawValue)}
-          placeholder={attribute.defaultValue ?? undefined}
           onChange={(e) => onChange(e.target.value)}
-          minLength={attribute.minLength ?? undefined}
-          maxLength={attribute.maxLength ?? undefined}
-          pattern={attribute.regex ?? undefined}
         />
       );
 
     case AttributeType.NUMBER:
       return (
         <DecimalInput
+          aria-label={attribute.name}
           aria-invalid={invalid || undefined}
           value={rawValue == null ? "" : String(rawValue)}
-          placeholder={attribute.defaultValue ?? undefined}
           onValueChange={onChange}
         />
       );
@@ -319,11 +313,10 @@ export function EditValue({
     case AttributeType.LONG_TEXT:
       return (
         <Textarea
+          aria-label={attribute.name}
           aria-invalid={invalid || undefined}
           value={rawValue == null ? "" : String(rawValue)}
           onChange={(e) => onChange(e.currentTarget.value)}
-          minLength={attribute.minLength ?? undefined}
-          maxLength={attribute.maxLength ?? undefined}
           className="min-h-24"
         />
       );
@@ -331,29 +324,8 @@ export function EditValue({
     case AttributeType.COUNTRY:
     case AttributeType.LANGUAGE:
     case AttributeType.TIMEZONE:
-    case AttributeType.CURRENCY: {
-      const catalogue = getCatalogOptions(t, language);
-      const options = t === AttributeType.COUNTRY
-        ? catalogue.map((o) => ({ ...o, icon: <CountryFlag countryCode={countryCodeOf(o.value)} /> }))
-        : catalogue;
-      const cur = rawValue == null || rawValue === "" ? undefined : String(rawValue);
-      const placeholder = t === AttributeType.COUNTRY
-        ? tOrg("profile.fields.pickCountry")
-        : t === AttributeType.CURRENCY
-          ? tOrg("profile.fields.pickCurrency")
-          : tOrg("profile.fields.selectPlaceholder");
-
-      return (
-        <SearchableSelect
-          aria-invalid={invalid || undefined}
-          options={options}
-          value={cur || null}
-          onChange={(v) => v && onChange(v)}
-          placeholder={placeholder}
-          clearable={false}
-        />
-      );
-    }
+    case AttributeType.CURRENCY:
+      return <CatalogEditor attribute={attribute} rawValue={rawValue} onChange={onChange} invalid={invalid} />;
 
     case AttributeType.OBJECT:
       // A level is one of five, picked from a menu — free text would never match the bars.
@@ -385,10 +357,9 @@ export function EditValue({
 
       return (
         <DatePicker
+          ariaLabel={attribute.name}
           invalid={invalid}
           value={iso}
-          min={attribute.minDate ?? undefined}
-          max={attribute.maxDate ?? undefined}
           onChange={onChange}
         />
       );
@@ -413,12 +384,13 @@ export function EditValue({
 
       return (
         <SearchableSelect
+          aria-label={attribute.name}
           aria-invalid={invalid || undefined}
           options={options.map((o) => ({ value: o.id, label: o.value }))}
           value={cur ?? null}
-          onChange={(v) => v && onChange(v)}
+          onChange={onChange}
           placeholder={tOrg("profile.fields.selectPlaceholder")}
-          clearable={false}
+          clearable={!attribute.required}
         />
       );
     }
@@ -447,7 +419,7 @@ export function EditValue({
             { value: "false", label: tCommon("values.no") },
           ]}
           value={rawValue == null || rawValue === "" ? null : parseCheckboxValue(rawValue) ? "true" : "false"}
-          onChange={(v) => onChange(v === "true")}
+          onChange={onChange}
           aria-label={attribute.name}
           fill={false}
         />
@@ -462,6 +434,7 @@ export function EditValue({
     default:
       return (
         <Input
+          aria-label={attribute.name}
           aria-invalid={invalid || undefined}
           value={rawValue == null ? "" : String(rawValue)}
           onChange={(e) => onChange(e.target.value)}
@@ -525,25 +498,92 @@ function PersonEditor({
   );
 }
 
-/** Empty as a reader sees it: an address or an amount whose every part is blank holds nothing either. */
-export function isAttributeEmpty(attribute: Attribute, raw: unknown): boolean {
-  if (isEmptyValue(raw)) return true;
-  if (attribute.type === AttributeType.ADDRESS || attribute.type === AttributeType.MONEY) {
-    const record = Array.isArray(raw) ? (raw[0] as Record<string, unknown> | undefined) : undefined;
-    return !record || Object.values(record).every((v) => v == null || String(v).trim() === "");
-  }
-  return false;
+/** A value picked from one of the managed lists. */
+function CatalogEditor({
+  attribute,
+  rawValue,
+  onChange,
+  invalid,
+}: {
+  attribute: Attribute;
+  rawValue: unknown;
+  onChange: (v: unknown) => void;
+  invalid: boolean;
+}) {
+  const t = useTranslations("organization");
+  const language = useDisplayLanguage();
+  // A currency's options are the backend's list: read once, handed to the catalogue.
+  useAllowedCurrencies();
+  const catalogue = getCatalogOptions(attribute.type, language);
+  return (
+    <SearchableSelect
+      aria-label={attribute.name}
+      aria-invalid={invalid || undefined}
+      options={attribute.type === AttributeType.COUNTRY
+        ? catalogue.map((o) => ({ ...o, icon: <CountryFlag countryCode={countryCodeOf(o.value)} /> }))
+        : catalogue}
+      value={isEmptyValue(rawValue) ? null : String(rawValue)}
+      onChange={onChange}
+      placeholder={attribute.type === AttributeType.COUNTRY
+        ? t("profile.fields.pickCountry")
+        : attribute.type === AttributeType.CURRENCY
+          ? t("profile.fields.pickCurrency")
+          : t("profile.fields.selectPlaceholder")}
+      clearable={!attribute.required}
+    />
+  );
 }
+
+const isBlankPart = (part: unknown): boolean => part == null || String(part).trim() === "";
+
+/** A record that says nothing: every part blank, or an amount of money with only its currency picked. */
+const isBlankRecord = (type: AttributeType, record: ObjectRecord): boolean =>
+  type === AttributeType.MONEY ? isBlankPart(record.amount) : Object.values(record).every(isBlankPart);
+
+/** The value as it is saved: records with nothing in them are left out. */
+export function valueToSave(attribute: Attribute, raw: unknown): unknown {
+  if (attribute.type === AttributeType.PERSON) return parsePersonValue(raw)?.id ?? raw ?? null;
+  if (attribute.type === AttributeType.DOCUMENT) return parseDocumentValue(raw)?.id ?? raw ?? null;
+  if (!isObjectLike(attribute.type) || !Array.isArray(raw)) return raw ?? null;
+  return (raw as ObjectRecord[]).filter((record) => !isBlankRecord(attribute.type, record));
+}
+
+/** Empty as a reader sees it: a record whose every part is blank holds nothing either. */
+export const isAttributeEmpty = (attribute: Attribute, raw: unknown): boolean => isEmptyValue(valueToSave(attribute, raw));
+
+/** Built-in counts: fewer than none makes no sense, and the server refuses it. */
+const NEVER_NEGATIVE: ReadonlySet<string> = new Set(["NOTICE_PERIOD", "YEARS_OF_EXPERIENCE"]);
 
 type OrgTranslator = ReturnType<typeof useTranslations<"organization">>;
 
-/** A record of a group with a field left empty that has to be filled in: what is missing, or null. */
-export function unfilledPartOf(t: OrgTranslator, attribute: Attribute, raw: unknown): string | null {
-  if (attribute.type !== AttributeType.OBJECT || !Array.isArray(raw)) return null;
-  const records = raw as Record<string, unknown>[];
-  const missing = parseObjectFields(attribute.objectFields).find(
-    (field) => field.required && records.some((record) => String(record[field.key] ?? "").trim() === ""));
-  return missing ? t("profile.validation.partRequired", { name: missing.label }) : null;
+/**
+ * What is wrong with a value that is about to be written. Asked only of a value that changed: one stored under older
+ * rules must not hold up the rest of the profile.
+ *
+ * @param stored what is saved now: as many records may stay without a required part as were saved without it, since a
+ *               part can be made required after they were written
+ */
+export function writtenValueError(t: OrgTranslator, attribute: Attribute, raw: unknown, stored?: unknown): string | null {
+  if (attribute.type === AttributeType.NUMBER && !isEmptyValue(raw) && Number.isFinite(Number(raw))) {
+    const decimals = String(raw).trim().split(".")[1]?.length ?? 0;
+    if (attribute.decScale == null) return decimals > 0 ? t("profile.validation.whole") : null;
+    return decimals > attribute.decScale ? t("profile.validation.decimals", { count: attribute.decScale }) : null;
+  }
+  const records = valueToSave(attribute, raw);
+  if (!isObjectLike(attribute.type) || !Array.isArray(records)) return null;
+  for (const field of getObjectSchema(attribute.type, attribute.objectFields)) {
+    const name = field.labelKey ? t(field.labelKey) : field.label;
+    let allowed = Array.isArray(stored) ? (stored as ObjectRecord[]).filter((record) => isBlankPart(record[field.key])).length : 0;
+    for (const record of records as ObjectRecord[]) {
+      const part = record[field.key];
+      if (isBlankPart(part)) {
+        if (field.required && allowed-- <= 0) return t("profile.validation.partRequired", { name });
+      } else if (field.type === AttributeType.NUMBER && !Number.isFinite(Number(part))) {
+        return t("profile.validation.partNumber", { name });
+      }
+    }
+  }
+  return null;
 }
 
 /**
@@ -552,67 +592,29 @@ export function unfilledPartOf(t: OrgTranslator, attribute: Attribute, raw: unkn
  * not "must be filled", or one never-filled required attribute would block Save for the whole profile.
  */
 export function attributeFieldError(t: OrgTranslator, attribute: Attribute, raw: unknown, wasFilled: boolean): string | null {
-  if (attribute.required && wasFilled && isEmptyValue(raw)) return t("profile.validation.cannotClear");
+  if (attribute.required && wasFilled && isAttributeEmpty(attribute, raw)) return t("profile.validation.cannotClear");
   if (isEmptyValue(raw)) return null;
 
   switch (attribute.type) {
     case AttributeType.NUMBER: {
       const n = Number(raw);
       if (!Number.isFinite(n)) return t("profile.validation.number");
-      if (attribute.onlyPositive && n < 0) return t("profile.validation.positive");
-      if (attribute.minValue != null && n < attribute.minValue) return t("profile.validation.min", { min: String(attribute.minValue) });
-      if (attribute.maxValue != null && n > attribute.maxValue) return t("profile.validation.max", { max: String(attribute.maxValue) });
+      if (NEVER_NEGATIVE.has(attribute.systemKey ?? "") && n < 0) return t("profile.validation.positive");
       return null;
     }
     case AttributeType.TEXT:
     case AttributeType.EMAIL:
     case AttributeType.URL: {
       const s = String(raw);
-      if (attribute.minLength != null && s.length < attribute.minLength)
-        return t("profile.validation.minLength", { count: attribute.minLength });
-      if (attribute.maxLength != null && s.length > attribute.maxLength)
-        return t("profile.validation.maxLength", { count: attribute.maxLength });
       if (attribute.type === AttributeType.EMAIL && !EMAIL_RE.test(s)) return t("profile.validation.email");
       if (attribute.type === AttributeType.URL && !URL_RE.test(s))
         return t("profile.validation.url");
-      if (attribute.regex) {
-        try {
-          if (!new RegExp(attribute.regex).test(s)) return t("profile.validation.format");
-        } catch {
-          /* invalid pattern configured — let the server decide */
-        }
-      }
-      return null;
-    }
-    case AttributeType.LONG_TEXT: {
-      const s = String(raw);
-      if (attribute.minLength != null && s.length < attribute.minLength)
-        return t("profile.validation.minLength", { count: attribute.minLength });
-      if (attribute.maxLength != null && s.length > attribute.maxLength)
-        return t("profile.validation.maxLength", { count: attribute.maxLength });
       return null;
     }
     case AttributeType.PHONE: {
       const s = String(raw);
       const digits = s.replace(/[^0-9]/g, "");
       if (digits.length < 7 || digits.length > 15) return t("profile.validation.phone");
-      if (attribute.minLength != null && s.length < attribute.minLength)
-        return t("profile.validation.minLength", { count: attribute.minLength });
-      if (attribute.maxLength != null && s.length > attribute.maxLength)
-        return t("profile.validation.maxLength", { count: attribute.maxLength });
-      if (attribute.regex) {
-        try {
-          if (!new RegExp(attribute.regex).test(s)) return t("profile.validation.format");
-        } catch {
-          /* invalid pattern configured — let the server decide */
-        }
-      }
-      return null;
-    }
-    case AttributeType.DATE: {
-      const s = String(raw);
-      if (attribute.minDate && s < attribute.minDate) return t("profile.validation.minDate", { date: attribute.minDate });
-      if (attribute.maxDate && s > attribute.maxDate) return t("profile.validation.maxDate", { date: attribute.maxDate });
       return null;
     }
     case AttributeType.MULTI_SELECT: {
@@ -657,8 +659,9 @@ function parseDate(raw: unknown): Date | null {
 function formatDate(raw: unknown, hideYear: boolean, formatDisplayDate: DateFormatter): string {
   const d = parseDate(raw);
   if (!d) return String(raw ?? "");
+  // The day itself, never the moment it began in UTC: west of Greenwich that moment is the day before.
   // Read, not scanned: "22 Jan 1965", never "22.01.1965".
-  return formatDisplayDate(d, { hideYear, style: "medium" });
+  return formatDisplayDate(typeof raw === "string" ? raw : d, { hideYear, style: "medium" });
 }
 
 function toInputDateValue(raw: unknown): string {

@@ -13,9 +13,9 @@ import {
 import type { CompanyCalendarAbsence, CompanyCalendarMark, CompanyCalendarUser } from "@/models/calendar";
 import { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto";
 
-// The board's card reads the request's decision context for a short balance; none here.
+// Whoever decides reads the request itself: its version, and that it takes the balance below zero.
 jest.mock("@/components/modules/timeOff/lib/requestQuery", () => ({
-  useLeaveRequestContext: () => ({ data: undefined }),
+  useLeaveRequestContext: (id: string | null) => ({ data: id ? { shortBalance: true, request: { version: 4 } } : undefined }),
 }));
 
 const rangeStart = new Date(2026, 10, 2); // Mon 2 Nov 2026
@@ -183,8 +183,8 @@ describe("the leave card", () => {
     const card = screen.getByRole("dialog");
     expect(within(card).getByText(/Urs Baumann is also away/)).toBeInTheDocument();
 
-    fireEvent.click(within(card).getByRole("button", { name: "Approve" }));
-    expect(decisions.approve).toHaveBeenCalledWith(mine);
+    fireEvent.click(within(card).getByRole("button", { name: "Approve anyway" }));
+    expect(decisions.approve).toHaveBeenCalledWith({ requestId: "r1", version: 4, acceptShortBalance: true });
   });
 });
 

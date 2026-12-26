@@ -1,4 +1,4 @@
-import { render as rtlRender, screen } from "@testing-library/react";
+import { act, render as rtlRender, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import userEvent from "@testing-library/user-event";
@@ -12,8 +12,9 @@ const people: UserRefDTO[] = [
   { id: "g", firstName: "Grace", lastName: "Hopper", email: "grace@x.io" },
 ] as UserRefDTO[];
 
+let mockFailed = false;
 jest.mock("@/components/audience/hooks/useSegmentResolve", () => ({
-  useSegmentResolve: () => ({ items: people, isLoading: false, hasNextPage: false, isFetchingNextPage: false, fetchNextPage: jest.fn() }),
+  useSegmentResolve: (_segment: unknown, _enabled: boolean, q: string) => ({ items: mockFailed ? [] : q === "Grace" ? people.slice(2) : people, isError: mockFailed, isLoading: false, hasNextPage: false, isFetchingNextPage: false, fetchNextPage: jest.fn() }),
 }));
 jest.mock("@/components/providers/AppDataProvider", () => ({ useAppDataContext: () => ({ internalApiClient: { get: jest.fn() } }) }));
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useOptionalCurrentUserId: () => "me" }));
@@ -32,6 +33,15 @@ describe("UserPickerField", () => {
     expect(search).toHaveAttribute("placeholder", "Find a person");
     expect(search).toHaveFocus();
     expect(screen.queryAllByRole("textbox")).toHaveLength(0);
+  });
+
+  it("does not say nobody was found when the search failed", async () => {
+    mockFailed = true;
+    render(<UserPickerField value={null} onChange={jest.fn()} placeholder="Pick someone" />);
+    await userEvent.click(screen.getByRole("button", { name: /Pick someone/ }));
+    expect(screen.getByRole("alert")).toHaveTextContent("We couldn’t search people");
+    expect(screen.queryByText("No people found.")).not.toBeInTheDocument();
+    mockFailed = false;
   });
 
   it("lists the reader first as '(you)', one line a person, the current one ticked", async () => {
@@ -53,12 +63,42 @@ describe("UserPickerField", () => {
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ id: "a" }));
   });
 
+  it("is cleared from the keyboard", async () => {
+    const onChange = jest.fn();
+    render(<UserPickerField value={{ id: "g", firstName: "Grace", lastName: "Hopper" }} onChange={onChange} />);
+    screen.getByRole("button", { name: /Grace Hopper/ }).focus();
+    await userEvent.keyboard("{Backspace}");
+    expect(onChange).toHaveBeenCalledWith(null);
+  });
+
   it("picks the first match on Enter", async () => {
     const onChange = jest.fn();
     render(<UserPickerField value={null} onChange={onChange} />);
     await userEvent.click(screen.getByRole("button"));
     await userEvent.keyboard("{Enter}");
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ id: "me" }));
+  });
+
+  it("picks nobody on Enter until the list answers what was typed", async () => {
+    const onChange = jest.fn();
+    render(<UserPickerField value={null} onChange={onChange} />);
+    await userEvent.click(screen.getByRole("button"));
+    await userEvent.keyboard("Grace{Enter}");
+    expect(onChange).not.toHaveBeenCalled();
+
+    await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(1));
+    await userEvent.keyboard("{Enter}");
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ id: "g" }));
+  });
+
+  it("picks nobody on Enter after one letter, which is too short to search by", async () => {
+    const onChange = jest.fn();
+    render(<UserPickerField value={null} onChange={onChange} />);
+    await userEvent.click(screen.getByRole("button"));
+    await userEvent.keyboard("G");
+    await act(() => new Promise((done) => setTimeout(done, 350)));
+    await userEvent.keyboard("{Enter}");
+    expect(onChange).not.toHaveBeenCalled();
   });
 });
 

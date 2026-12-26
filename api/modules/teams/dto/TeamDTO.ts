@@ -13,15 +13,12 @@ export interface TeamDTO {
   id: string;
   companyId?: string;
   name: string;
-  code: string | null;
-  about: string | null;
   status: TeamStatus;
-  sortOrder: number;
   leadUserId: string | null;
   lead?: TeamLeadDTO | null;
   membersCount: number;
   archivedAt?: string | null;
   archivedByName?: string | null;
-  /** Sent back by the edit dialog; the backend refuses a save over a newer row (E00409). */
+  /** Sent back with a save; the backend refuses one over a newer row. */
   version?: number;
 }

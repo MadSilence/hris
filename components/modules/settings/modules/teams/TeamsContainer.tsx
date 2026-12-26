@@ -11,7 +11,7 @@ import { useTeamPeople } from "@/components/modules/settings/modules/teams/hooks
 import { useTeams } from "@/components/modules/settings/modules/teams/hooks/useTeams/useTeams";
 import { ArchivedItems } from "@/components/modules/settings/shared/ArchivedItems";
 import { ExportOrgTreeModal } from "@/components/modules/settings/shared/ExportOrgTreeModal";
-import { PersonFace, PersonLine } from "@/components/modules/settings/shared/PersonLine";
+import { PeopleFaces, PersonLine } from "@/components/modules/settings/shared/PersonLine";
 import {
   SettingsCell,
   SettingsList,
@@ -20,34 +20,11 @@ import {
   SettingsRow,
 } from "@/components/modules/settings/shared/SettingsSheet";
 import { RestoreUnit } from "@/components/modules/settings/shared/UnitDialogs";
-import { cn } from "@/lib/cn";
 import { canAccess } from "@/models/access";
-import type { Team, TeamPerson } from "@/models/teams";
+import type { Team } from "@/models/teams";
+import { displayName } from "@/models/user/personName";
 import { AddTeamDialog } from "./AddTeamDialog";
 import { findTeams, membersByTeam, TEAMS_HREF } from "./teamList";
-
-const FACES = 4;
-
-/** Up to four faces and how many more there are; a face the search found comes first, ringed. */
-const Faces: React.FC<{ people: TeamPerson[]; found: ReadonlySet<string>; count: number }> = ({ people, found, count }) => {
-  const shown = [...people.filter((one) => found.has(one.id)), ...people.filter((one) => !found.has(one.id))].slice(0, FACES);
-  return (
-    <span aria-hidden className="flex shrink-0">
-      {shown.map((person, index) => (
-        <PersonFace
-          key={person.id}
-          person={person}
-          className={cn(index > 0 && "-ml-1", found.has(person.id) ? "relative z-1 ring-2 ring-accent" : "ring-2 ring-card")}
-        />
-      ))}
-      {shown.length > 0 && count > shown.length && (
-        <span className="-ml-1 flex size-6 items-center justify-center rounded-pill bg-mist text-micro text-secondary ring-2 ring-card">
-          +{count - shown.length}
-        </span>
-      )}
-    </span>
-  );
-};
 
 /** Settings › Teams: one line per team. */
 export default function TeamsContainer() {
@@ -64,7 +41,7 @@ export default function TeamsContainer() {
   const [exporting, setExporting] = React.useState(false);
   const members = React.useMemo(() => membersByTeam(people.data ?? []), [people.data]);
 
-  if (teams.isError) return <SettingsLoadError error={teams.error} onRetry={() => void teams.refetch()} />;
+  if (teams.isError && !teams.data) return <SettingsLoadError error={teams.error} onRetry={() => void teams.refetch()} />;
 
   const all = teams.data ?? [];
   const live = all.filter((one) => one.status !== "ARCHIVED");
@@ -129,12 +106,16 @@ export default function TeamsContainer() {
             <SettingsCell>
               <span className="flex items-center gap-3">
                 <span className="w-28 shrink-0">
-                  <Faces people={members.get(team.id) ?? []} found={matched} count={team.memberCount} />
+                  <PeopleFaces
+                    people={(members.get(team.id) ?? []).map((one) => ({ ...one, name: displayName(one) || one.email }))}
+                    ringed={matched}
+                    count={team.memberCount}
+                  />
                 </span>
                 <span className="font-medium">{t("list.people", { count: team.memberCount })}</span>
               </span>
             </SettingsCell>
-            <SettingsCell>{team.lead && <PersonLine person={team.lead} />}</SettingsCell>
+            <SettingsCell>{team.lead ? <PersonLine person={team.lead} /> : <span className="text-tertiary">{t("noLead")}</span>}</SettingsCell>
           </SettingsRow>
         ))}
       </SettingsList>

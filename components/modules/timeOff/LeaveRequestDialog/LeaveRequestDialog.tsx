@@ -38,6 +38,7 @@ import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/t
 import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
 import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import { useInvalidateLeaveAnswer } from "@/components/modules/timeOff/lib/useInvalidateLeaveAnswer";
+import { useApproveLeave } from "@/components/modules/timeOff/lib/useApproveLeave";
 import { useCancelTimeOffRequest } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useCancelTimeOffRequest";
 import { useDecideCancellation } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useDecideCancellation";
 import { useInvalidateNotifications } from "@/components/modules/notifications/hooks/useNotifications";
@@ -182,6 +183,7 @@ const LeaveRequestBody: React.FC<{
 
   const today = useCompanyToday();
   const invalidateLeave = useInvalidateLeaveAnswer();
+  const approveLeave = useApproveLeave();
   const cancel = useCancelTimeOffRequest();
   const decideCancellation = useDecideCancellation();
   const [error, setError] = React.useState<string | null>(null);
@@ -288,16 +290,11 @@ const LeaveRequestBody: React.FC<{
     }
   };
 
-  const hold = async (kind: "TIME_OFF_APPROVE" | "TIME_OFF_CANCELLATION_CONFIRM", message: string, payload?: Record<string, unknown>) => {
+  const hold = async (send: (refusal: Pick<Parameters<typeof holdWithUndo>[0], "quietRefusal" | "onRefused">) => Promise<boolean>) => {
     setError(null);
     setHolding(true);
     try {
-      const held = await holdWithUndo({
-        kind,
-        targetId: request.id,
-        payload,
-        message,
-        invalidate: () => Promise.all([invalidateLeave(), refresh()]),
+      const held = await send({
         quietRefusal: true,
         onRefused: (result) => setError(result.errorMessage ?? fallbackErrorMessage()),
       });
@@ -415,8 +412,10 @@ const LeaveRequestBody: React.FC<{
             {t("full.decline")}
           </Button>
           <Button type="button" variant="approve" loading={holding}
-                  onClick={() => void hold("TIME_OFF_APPROVE", t("full.approvedToast"),
-                    { version: request.version, acceptShortBalance: short || data.shortBalance })}>
+                  onClick={() => void hold((refusal) => approveLeave(
+                    { requestId: request.id, version: request.version, acceptShortBalance: short || data.shortBalance },
+                    { message: t("full.approvedToast"), alsoInvalidate: refresh, ...refusal },
+                  ))}>
             {short || data.shortBalance ? t("full.approveAnyway") : t("full.approve")}
           </Button>
         </span>
@@ -431,7 +430,13 @@ const LeaveRequestBody: React.FC<{
             {t("full.keepIt")}
           </Button>
           <Button type="button" variant="destructive-confirm" loading={holding} disabled={decideCancellation.isPending}
-                  onClick={() => void hold("TIME_OFF_CANCELLATION_CONFIRM", t("full.timeOffCanceled"))}>
+                  onClick={() => void hold((refusal) => holdWithUndo({
+                    kind: "TIME_OFF_CANCELLATION_CONFIRM",
+                    targetId: request.id,
+                    message: t("full.timeOffCanceled"),
+                    invalidate: () => Promise.all([invalidateLeave(), refresh()]),
+                    ...refusal,
+                  }))}>
             {t("full.cancelTimeOff")}
           </Button>
         </span>
@@ -720,10 +725,7 @@ const ApprovalSteps: React.FC<{
   const items: StepListStep[] = steps.map((step) => {
     const state: StepListState = step.state ? MARK[step.state] : step.signed ? "done" : "next";
     const asked = step.reassignedToUserId ?? step.askedUserId;
-    // Several team leads: until one of them answers the step is all of theirs.
-    const beside = step.reassignedToUserId || state === "done" || state === "declined" ? [] : step.alsoAsked ?? [];
-    const isMine = (id: string | null) => state === "now" && id !== null && id === me;
-    const mine = isMine(asked) || beside.some((one) => isMine(one.userId));
+    const mine = state === "now" && asked !== null && asked === me;
     const name = state === "done" || state === "declined"
       ? step.decidedByName ?? step.askedUserName
       : step.reassignedToName ?? step.askedUserName;
@@ -747,17 +749,13 @@ const ApprovalSteps: React.FC<{
       key: String(step.approvalOrder),
       state,
       number: step.approvalOrder,
-      people: [{ userId: asked, name }, ...beside].map((one, index) => {
-        const you = isMine(one.userId);
-        const line = mine && !you ? t("full.steps.waiting") : status;
-        return {
-          key: `${step.approvalOrder}:${one.userId ?? index}`,
-          avatar: <Face name={you ? meName : one.name} url={you ? meAvatar : null} className="size-6 text-hint" />,
-          name: you ? t("full.steps.you") : one.name ?? t("full.steps.nobody"),
-          status: role ? t("full.steps.line", { role: beside.length > 0 ? t("full.steps.teamLead") : role, status: line }) : line,
-          statusTone: mine && !you ? "neutral" as const : tone,
-        };
-      }),
+      people: [{
+        key: `${step.approvalOrder}:${asked ?? 0}`,
+        avatar: <Face name={mine ? meName : name} url={mine ? meAvatar : null} className="size-6 text-hint" />,
+        name: mine ? t("full.steps.you") : name ?? t("full.steps.nobody"),
+        status: role ? t("full.steps.line", { role, status }) : status,
+        statusTone: tone,
+      }],
     };
   });
 

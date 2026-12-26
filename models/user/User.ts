@@ -91,7 +91,7 @@ export type User = {
   employmentEnded?: boolean | null;
   /** `sys:date_of_birth` — the whole date, to whoever may see the field. */
   dateOfBirth?: string | null;
-  /** `sys:preferred_name` — what the person goes by. Stored and edited; nothing shows it in place of the name yet. */
+  /** `sys:preferred_name` — what the person goes by: `displayName` puts it in place of the first name. */
   preferredName?: string | null;
   /** `sys:pronouns` — SHE / HE / THEY (`models/user/pronouns`); absent = not said, or not for this reader. */
   pronouns?: string | null;

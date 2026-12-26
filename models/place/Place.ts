@@ -11,7 +11,6 @@ export type PlaceAddress = {
 export type Place = PlaceAddress & {
   id: string;
   name: string;
-  isSystem: boolean;
   archived: boolean;
   archivedAt?: string | null;
   archivedByName?: string | null;

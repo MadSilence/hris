@@ -16,6 +16,7 @@ const extra = (over: Partial<SalaryExtraDTO>): SalaryExtraDTO => ({
   yearly: null,
   nextPayment: null,
   lastPaid: null,
+  paid: false,
   version: 3,
   ...over,
 });

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { buildAudienceFields, isListOperator, isNegativeOperator, isValuelessOperator } from "@/components/audience/fieldCatalog";
+import { buildAudienceFields, isListOperator, isNegativeOperator, isValuelessOperator, personOf } from "@/components/audience/fieldCatalog";
 import { useAudienceFieldOptions } from "@/components/audience/hooks/useAudienceFieldOptions";
 import { useRelativeDateWords } from "@/components/audience/hooks/useRelativeDateWords";
 import { useUser } from "@/components/hooks/useUser/useUser";
@@ -25,9 +25,10 @@ const SENTENCE_NAMES = {
   "sys:updated_at": "updatedAt",
 } as const;
 
-const useFieldInSentence = (dto: FieldDTO | null): string => {
+const useFieldInSentence = (dto: FieldDTO | null, id: string): string => {
   const t = useTranslations("reportEditor");
-  if (!dto) return t("sentence.deletedField");
+  // A built-in field is never deleted; whether a company's own one was, the reader is not told.
+  if (!dto) return t(id.startsWith("attr:") ? "sentence.goneField" : "sentence.unseenField");
   const own = (SENTENCE_NAMES as Record<string, (typeof SENTENCE_NAMES)[keyof typeof SENTENCE_NAMES]>)[dto.id];
   if (own) return t(`sentence.fieldNames.${own}`);
   const label = dto.label ?? dto.key;
@@ -42,10 +43,10 @@ const useValueInSentence = (dto: FieldDTO | null, filter: FilterDTO): ((value: s
   const relative = useRelativeDateWords();
   const source = React.useMemo(() => (dto ? buildAudienceFields([dto])[0]?.valueSource : undefined) ?? "freeText", [dto]);
   const options = useAudienceFieldOptions(source === "boolean" ? "freeText" : source, dto?.options ?? null, dto?.type ?? null);
-  const person = useUser(source === "people" ? (filter.value ?? "") : "");
+  const person = useUser(source === "people" ? personOf(filter) : "");
 
   return (value) => {
-    if (!dto) return t("sentence.deletedValue");
+    if (!dto) return t("sentence.unseenValue");
     if (source === "boolean") return value === "true" ? tCommon("values.yes") : tCommon("values.no");
     if (source === "date") return relative(value) ?? formatDate(value, { style: "medium" });
     if (source === "people") {
@@ -65,7 +66,7 @@ const useValueInSentence = (dto: FieldDTO | null, filter: FilterDTO): ((value: s
 const ConditionInSentence: React.FC<{ filter: FilterDTO; dto: FieldDTO | null }> = ({ filter, dto }) => {
   const t = useTranslations("reportEditor");
   const locale = useDisplayLocale();
-  const field = useFieldInSentence(dto);
+  const field = useFieldInSentence(dto, filter.field);
   const nameOf = useValueInSentence(dto, filter);
 
   const valuesOf = (): string => {

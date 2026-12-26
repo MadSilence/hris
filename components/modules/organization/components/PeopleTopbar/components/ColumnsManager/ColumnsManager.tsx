@@ -75,7 +75,7 @@ export const ColumnsManager: React.FC<ColumnsManagerProps> = ({ columns, onChang
           <button
             type="button"
             className="cursor-grab text-tertiary/50 hover:text-tertiary active:cursor-grabbing"
-            aria-label={t("columns.dragToReorder")}
+            aria-label={t("columns.dragToReorder", { name: item.label })}
             {...sortable.attributes}
             {...sortable.listeners}
           >

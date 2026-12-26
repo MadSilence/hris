@@ -74,7 +74,9 @@ export const TimeOffMain: FC<{ category?: string }> = ({ category }) => {
   const own = (policies.data ?? []).filter((one) => !one.forHolidays);
   const starting = canManage && !loading && current !== undefined && own.length === 0;
   const lawDrafts = own.filter((one) => one.lawCountry && one.status === TimeOffPolicyStatus.Draft);
-  const firstVisit = canManage && lawDrafts.length > 0 && lawDrafts.length === own.length ? lawDrafts[0].lawCountry : null;
+  const firstVisit = canManage && lawDrafts.length > 0 && own.every((one) => one.status === TimeOffPolicyStatus.Draft);
+  const lawCountries = new Set(lawDrafts.map((one) => one.lawCountry));
+  const lawCountry = lawCountries.size === 1 ? lawDrafts[0].lawCountry ?? undefined : undefined;
 
   return (
     <SettingsPage
@@ -116,7 +118,7 @@ export const TimeOffMain: FC<{ category?: string }> = ({ category }) => {
         ) : null}
       </div>
       {firstVisit ? (
-        <LawDraftsNote countryCode={firstVisit} count={lawDrafts.length} onPickCountry={() => setPickingCountry(true)} />
+        <LawDraftsNote countryCode={lawCountry} count={lawDrafts.length} onPickCountry={() => setPickingCountry(true)} />
       ) : null}
       <LawChangedNotes canHide={canManage} />
       {loading ? (
@@ -162,7 +164,7 @@ export const TimeOffMain: FC<{ category?: string }> = ({ category }) => {
         />
       ) : null}
       {pickingCountry ? (
-        <CountryPickerDialog title={tLaw("countries.another")} nextTo={firstVisit ?? undefined} onClose={() => setPickingCountry(false)} />
+        <CountryPickerDialog title={tLaw("countries.another")} nextTo={firstVisit ? lawCountry : undefined} onClose={() => setPickingCountry(false)} />
       ) : null}
       <ExportDataModal
         isOpen={exporting}

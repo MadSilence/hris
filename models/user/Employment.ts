@@ -99,6 +99,9 @@ export type EmploymentPayload = {
   contractEnd: string | null;
 };
 
+/** A planned employment saved again: `version` is the one it was opened with, so a stale window is refused. */
+export type PlannedEmploymentPayload = EmploymentPayload & { version: number | null };
+
 /** The new employment a re-hire starts. Only the start date is required; null is "not set". */
 export type RehirePayload = {
   startDate: string;
@@ -112,3 +115,8 @@ export type RehirePayload = {
   officeId: string | null;
   managerId: string | null;
 };
+
+/** What canceling a re-hire takes from the person: names of the roles and policies given since. */
+export type RehireCancelPreview = { roles: string[]; policies: string[] };
+
+export type LeaveDates = { startDate: string; endDate: string };

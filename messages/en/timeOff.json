@@ -483,6 +483,7 @@
       },
       "conversion": "Saving turns this policy into {unit, select, HOURS {hours} other {days}}: the balances of {people, plural, one {# person} other {# people}} and {requests, plural, one {# request} other {# requests}}, each by that person’s own working schedule.",
       "days": "{unit, select, HOURS {{count, plural, one {{amount} hour} other {{amount} hours}}} other {{count, plural, one {{amount} day} other {{amount} days}}}}",
+      "nowShort": "{count, plural, one {# waiting request asks} other {# waiting requests ask}} for more than this allows",
       "finish": "{count, plural, one {# waiting request needs} other {# waiting requests need}} nobody else’s approval under the new chain",
       "finishHint": "Tick the ones to approve when you save. The rest keep waiting.",
       "finishAll": "Approve all of them",
@@ -664,7 +665,8 @@
     "sourceMissing": "Pick a policy to copy.",
     "template": {
       "title": "From a template",
-      "text": "Policies by country and noddo templates"
+      "text": "Policies by country and noddo templates",
+      "noCountries": "Small team, generous, unlimited…"
     }
   },
   "policyPage": {
@@ -1047,10 +1049,12 @@
     },
     "first": {
       "title": "Your policies from {country}’s law are ready",
+      "titleSeveral": "Your policies are ready",
       "text": "{count, plural, one {# draft} other {# drafts, sorted by category}}. Open each one, check it, then turn it on. Nobody sees a draft.",
       "other": "Not what you need? <pick>Pick another country</pick> or <scratch>start from scratch</scratch>.",
       "removeTitle": "Remove {count, plural, one {# draft} other {# drafts}}?",
       "removeText": "The drafts from {country}’s law go away. You can add them again at any time.",
+      "removeTextSeveral": "The drafts that follow the law go away. You can add them again at any time.",
       "removeConfirm": "Remove"
     },
     "countries": {

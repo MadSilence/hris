@@ -71,6 +71,8 @@ export const UpdateUserAvatarModal: FC<UpdateUserAvatarModalProps> = ({
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
   const [tried, setTried] = useState(false);
+  /** One message serves both windows, so it shows in the one that asked. */
+  const [asked, setAsked] = useState<UpdateUserAvatarSubmission["action"] | null>(null);
 
   const hasCurrentAvatar = Boolean(avatarUrl);
 
@@ -99,6 +101,7 @@ export const UpdateUserAvatarModal: FC<UpdateUserAvatarModalProps> = ({
     setPreviewUrl(null);
     setIsDeleteConfirmOpen(false);
     setTried(false);
+    setAsked(null);
     resetInput();
   };
 
@@ -134,6 +137,7 @@ export const UpdateUserAvatarModal: FC<UpdateUserAvatarModalProps> = ({
     setTried(true);
     if (!selectedFile) return;
 
+    setAsked("upload");
     await onConfirmAction({
       action: "upload",
       file: selectedFile,
@@ -143,6 +147,7 @@ export const UpdateUserAvatarModal: FC<UpdateUserAvatarModalProps> = ({
   const handleDeleteConfirm = async () => {
     if (isLoading) return;
 
+    setAsked("remove");
     await onConfirmAction({
       action: "remove",
     });
@@ -289,6 +294,7 @@ export const UpdateUserAvatarModal: FC<UpdateUserAvatarModalProps> = ({
           </div>
 
           <div className="px-8 py-5">
+            <FormError message={asked === "upload" ? errorMessage : null} className="mb-5" />
             <DialogFooter>
               <DialogCancel
                 disabled={isLoading}
@@ -312,7 +318,7 @@ export const UpdateUserAvatarModal: FC<UpdateUserAvatarModalProps> = ({
         isOpen={isDeleteConfirmOpen}
         isLoading={isLoading}
         fullName={fullName}
-        errorMessage={errorMessage}
+        errorMessage={asked === "remove" ? errorMessage : null}
         onRequestCloseAction={() => setIsDeleteConfirmOpen(false)}
         onConfirmAction={handleDeleteConfirm}
       />

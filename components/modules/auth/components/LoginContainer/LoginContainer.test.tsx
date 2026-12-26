@@ -67,7 +67,8 @@ describe("LoginContainer (sign-in-company-login)", () => {
     loginAction(jest.fn());
     render(<LoginContainer {...base} sso={{ mode: "OPTIONAL", provider: "ENTRA", buttonName: null, protocol: "OIDC", sharedProviders: [] }} providers={["MICROSOFT"]} />);
 
-    expect(screen.getByRole("link", { name: "Log in with your company account" })).toBeInTheDocument();
+    const own = screen.getByRole("link", { name: "Log in with your company account" });
+    expect(own.querySelector("img")).toHaveAttribute("src", "/brand/providers/microsoft.png");
     expect(screen.getByRole("link", { name: "Continue with Microsoft" })).toBeInTheDocument();
   });
 
@@ -76,7 +77,7 @@ describe("LoginContainer (sign-in-company-login)", () => {
     render(<LoginContainer {...base} sso={{ mode: "REQUIRED", provider: "OKTA", buttonName: null, protocol: "OIDC", sharedProviders: [] }} providers={["GOOGLE"]} />);
 
     expect(screen.getByText("Acme logs in through Okta.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Log in with Okta" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Log in with Okta" }).querySelector("img")).toBeNull();
     expect(screen.queryByRole("link", { name: "Continue with Google" })).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "System Owner login" })).toHaveAttribute("href", "/login/owner");

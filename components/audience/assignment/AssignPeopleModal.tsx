@@ -30,7 +30,8 @@ import {
 } from "@/components/audience/PeoplePicker";
 import { useUserFields } from "@/components/modules/organization/hooks/useUserFields/useUserFields";
 import { useApplyAssignment, useAssignmentPreview } from "@/components/audience/assignment/hooks/useAssignment";
-import { PEOPLE_SEARCH_QK } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearch";
+import { useInvalidateAssignments } from "@/components/audience/assignment/hooks/useInvalidateAssignments";
+import { messageForError } from "@/lib/errors/errorMessages";
 import type { FilterDTO } from "@/models/user/fields";
 import type { Segment, UserRefDTO } from "@/models/segment/Segment";
 import { DatePicker } from "@/components/ui/DatePicker";
@@ -132,6 +133,7 @@ export const AssignPeopleModal: React.FC<AssignPeopleModalProps> = ({
   const tCommon = useTranslations("common");
   const { data: fields, isLoading: fieldsLoading } = useUserFields();
   const queryClient = useQueryClient();
+  const refreshAssigned = useInvalidateAssignments();
 
   const [filters, setFilters] = React.useState<FilterDTO[]>([]);
   const [includeInactive, setIncludeInactive] = React.useState(false);
@@ -177,6 +179,8 @@ export const AssignPeopleModal: React.FC<AssignPeopleModalProps> = ({
 
   const reset = React.useCallback(() => {
     setFilters([]);
+    setIncludeInactive(false);
+    setRuleCount(null);
     setMode("manual");
     setManual(new Set());
     setExcluded(new Set());
@@ -307,8 +311,10 @@ export const AssignPeopleModal: React.FC<AssignPeopleModalProps> = ({
       if (live) {
         const created = await createLive.mutateAsync(liveRequest());
         setLiveResult(created);
-        for (const key of invalidateKeys) await queryClient.invalidateQueries({ queryKey: key });
-        await queryClient.invalidateQueries({ queryKey: [PEOPLE_SEARCH_QK] });
+        await Promise.all([
+          refreshAssigned(basePath),
+          ...invalidateKeys.map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+        ]);
       } else {
         await applyManual.mutateAsync(manualRequest());
       }
@@ -318,11 +324,14 @@ export const AssignPeopleModal: React.FC<AssignPeopleModalProps> = ({
   };
 
   const busy = previewManual.isPending || previewLive.isPending || applyManual.isPending || createLive.isPending;
-  const errorMessage =
-    previewManual.error?.message ??
-    previewLive.error?.message ??
-    applyManual.error?.message ??
-    createLive.error?.message;
+  // Only the refusal of what is on screen now: the other mode's and the other step's say nothing about it.
+  const { error } = step === "preview" ? (live ? createLive : applyManual) : live ? previewLive : previewManual;
+  const errorMessage = error ? messageForError(error) : undefined;
+  const back = () => {
+    applyManual.reset();
+    createLive.reset();
+    setStep("pick");
+  };
 
   // The modal stays open on a result: who was added, who was passed over and why must be seen.
   const manualResult: ResultLike | null = applyManual.isSuccess ? applyManual.data : null;
@@ -428,7 +437,7 @@ export const AssignPeopleModal: React.FC<AssignPeopleModalProps> = ({
             <Button type="button" onClick={onCloseAction}>{tCommon("actions.done")}</Button>
           ) : step === "preview" ? (
             <>
-              <Button type="button" variant="secondary" className="gap-1.5" onClick={() => setStep("pick")} disabled={busy}>
+              <Button type="button" variant="secondary" className="gap-1.5" onClick={back} disabled={busy}>
                 <Icon icon={ArrowLeft02Icon} size="sm" />
                 {tCommon("actions.back")}
               </Button>

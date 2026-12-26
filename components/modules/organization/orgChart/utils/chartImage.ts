@@ -1,5 +1,5 @@
 import type { Box } from "@/components/modules/organization/orgChart/layout/orgLayout";
-import { initialsOf } from "@/components/modules/organization/orgChart/components/CardParts";
+import { initialsOf } from "@/models/user/personName";
 
 export type ImageCard = { box: Box; title: string; lines: string[]; accent: boolean };
 
@@ -31,16 +31,16 @@ const fit = (ctx: CanvasRenderingContext2D, text: string, room: number) => {
 
 /**
  * Draws what is on screen into a PNG, in the browser: the cards as the chart shows them, initials in place of photos
- * (a photo from another origin would taint the canvas and refuse the export).
+ * (a photo from another origin would taint the canvas and refuse the export). Null when the browser cannot draw one.
  */
-export async function drawChartImage(scene: ImageScene): Promise<Blob> {
+export async function drawChartImage(scene: ImageScene): Promise<Blob | null> {
   const ratio = Math.max(2, Math.ceil(window.devicePixelRatio || 1));
   const scale = scene.zoom * ratio;
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(scene.area.w * scale));
   canvas.height = Math.max(1, Math.round(scene.area.h * scale));
   const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("No 2D canvas");
+  if (!ctx) return null;
 
   const colours = {
     canvas: token("--surface-canvas"),
@@ -117,18 +117,5 @@ export async function drawChartImage(scene: ImageScene): Promise<Blob> {
     });
   }
 
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("The image could not be made"))), "image/png"),
-  );
-}
-
-export function saveBlob(blob: Blob, fileName: string) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = fileName;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
 }

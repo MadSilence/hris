@@ -587,6 +587,7 @@
       "attendanceEntry": "Log {duration} of work on {date}",
       "report": "Save the report “{name}”",
       "task": "Create the task “{title}”",
+      "jobs": "{what, select, jobs {{count, plural, =1 {Set up the job {name}} other {Set up # jobs}}{people, plural, =0 {} one { for # person} other { for # people}}} people {Give {count, plural, =1 {{name} a job} other {# people their jobs}}} other {{count, plural, =1 {Add the job family {name}} other {Add # job families}}}}",
       "roleChange": "Change the roles of {count, plural, =1 {{name}} other {# people}}",
       "handOver": "Give what {from} looks after to {to}",
       "holidayWay": "{from, select, NONE {Switch} EVERYONE {Switch from The same for everyone} BY_OFFICE {Switch from By office} BY_COUNTRY {Switch from By country} other {Switch from Custom mix}} to {to, select, EVERYONE {The same for everyone} BY_OFFICE {By office} BY_COUNTRY {By country} other {Custom mix}}",
@@ -609,7 +610,8 @@
       "about": "About",
       "assignee": "Who does it",
       "handOver": "{kind, select, REQUESTS {{count, plural, one {# time off request waiting} other {# time off requests waiting}}} TASKS {{count, plural, one {# open task} other {# open tasks}}} POLICIES {Approvals in {count, plural, one {# time off policy} other {# time off policies}}} other {{count, plural, one {# onboarding or offboarding} other {# onboardings and offboardings}}}}",
-      "due": "Due"
+      "due": "Due",
+      "jobLevels": "Job levels"
     },
     "value": {
       "date": "{date}",
@@ -621,6 +623,8 @@
       "trigger": "{trigger, select, PERSON_HIRED {A person is hired} TERMINATION_SCHEDULED {A leave is scheduled} LAST_WORKING_DAY_ARRIVES {A last working day arrives} DATE_OFFSET {A date comes round} JOINS_SEGMENT {A person joins a group} FIELD_CHANGED {A field changes} EVENT {Something happens} SCHEDULE {On a schedule} other {None}}",
       "you": "You",
       "noRoles": "No roles",
+      "newJobFamily": "New job family",
+      "job": "{isNew, select, yes {New job in {family}} other {Adds levels}}{hasLevels, select, yes {: {levels}} other {}}",
       "noHolidays": "No public holidays"
     },
     "warning": {

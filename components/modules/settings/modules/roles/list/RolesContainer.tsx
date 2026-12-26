@@ -6,13 +6,12 @@ import { useTranslations } from "next-intl";
 import { ArrowDataTransferHorizontalIcon, Download01Icon, UserMultipleIcon, UserShield01Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
-import { triggerExportDownload } from "@/components/modules/settings/shared/ExportDataModal";
+import { ExportDataModal, triggerExportDownload } from "@/components/modules/settings/shared/ExportDataModal";
 import { SettingsList, SettingsLoadError, SettingsPage, SettingsTabs } from "@/components/modules/settings/shared/SettingsSheet";
 import { useTemplates } from "@/components/modules/settings/modules/templates";
 import { messageForError } from "@/lib/errors/errorMessages";
 import type { Role } from "@/models/role/Role";
 import { AddRoleModal } from "../dialogs/AddRoleModal";
-import { ExportRolesModal } from "../dialogs/ExportRolesModal";
 import { useCreateRoleAction } from "../hooks/Role/useCreateRoleAction/useCreateRoleAction";
 import { useRoles } from "../hooks/useRoles";
 import { roleHref, ROLES_HREF } from "../page/RolePageContainer";
@@ -68,6 +67,7 @@ export default function RolesContainer() {
 
 const Actions: React.FC<{ roles: Role[] }> = ({ roles }) => {
   const t = useTranslations("roles.list");
+  const tSettings = useTranslations("settings");
   const router = useRouter();
   const { mayAdd } = useRoleRights();
   // A failed read only leaves the template choice out.
@@ -110,8 +110,11 @@ const Actions: React.FC<{ roles: Role[] }> = ({ roles }) => {
         // The template's own page previews it: a name that clashes and rights on sensitive fields are settled there.
         onCreateFromTemplateAction={({ templateId }) => router.push(`/settings/general/templates/${encodeURIComponent(templateId)}`)}
       />
-      <ExportRolesModal
+      <ExportDataModal
         isOpen={open === "export"}
+        title={tSettings("roles.exportRoles.title")}
+        description={tSettings("roles.exportRoles.description")}
+        includedText={tSettings("roles.exportRoles.included")}
         onCancelAction={() => setOpen(null)}
         onConfirmAction={({ format }) => {
           void triggerExportDownload("/api/roles/export", format);

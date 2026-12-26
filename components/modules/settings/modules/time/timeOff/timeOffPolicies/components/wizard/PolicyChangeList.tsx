@@ -44,7 +44,8 @@ export const PolicyChangeList: FC<{
   const t = useTranslations("timeOff.policyWizard.changesList");
   const { format } = useDayAmount();
   const { completed, conversion, notShown, peopleOnPolicy, shortPeriods } = impact;
-  if (!conversion && peopleOnPolicy === 0 && shortPeriods === 0 && completed.length === 0 && notShown === 0) return null;
+  const nowShort = impact.nowShort[choices.quotaChange] ?? 0;
+  if (!conversion && peopleOnPolicy === 0 && shortPeriods === 0 && completed.length === 0 && notShown === 0 && nowShort === 0) return null;
 
   const now = edited.yearlyQuota ?? 0;
   const difference = Math.abs(now - (was ?? 0));
@@ -78,6 +79,8 @@ export const PolicyChangeList: FC<{
           }))}
         />
       ) : null}
+
+      {nowShort > 0 ? <InlineAlert tone="pending">{t("nowShort", { count: nowShort })}</InlineAlert> : null}
 
       {shortPeriods > 0 ? (
         <ChoiceRows

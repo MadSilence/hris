@@ -1,5 +1,5 @@
 import * as React from "react";
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import PeopleTableContainer from "./PeopleTableContainer";
 import { peopleBySkillHref } from "@/components/modules/publicProfile/lib";
@@ -48,8 +48,9 @@ jest.mock("@/components/modules/organization/hooks/useUserFields", () => ({
 jest.mock("@/components/modules/organization/hooks/useDraftCount", () => ({ useDraftCount: () => ({ data: { count: 0 } }) }));
 jest.mock("@/components/modules/publicProfile/hooks", () => ({ useSkillsFieldId: () => "attr:skills" }));
 jest.mock("@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearchInfinite", () => ({
-  usePeopleSearchInfinite: () => ({ items: [], isLoading: false, error: null, refetch: jest.fn(), fetchNextPage: jest.fn() }),
+  usePeopleSearchInfinite: (params: unknown, enabled: boolean) => (mockSearch(params, enabled), { items: [], isLoading: false, error: null, refetch: jest.fn(), fetchNextPage: jest.fn() }),
 }));
+const mockSearch = jest.fn();
 jest.mock("@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearchCount", () => ({
   usePeopleSearchCount: () => ({ data: undefined }),
 }));
@@ -66,10 +67,11 @@ const teamView: PeopleView = {
 };
 const createView = jest.fn();
 const mockHoldDelete = jest.fn();
+const mockViewCounts = jest.fn((_views: unknown) => ({}));
 const mutation = (mutate: jest.Mock = jest.fn()) => ({ mutate, isPending: false });
 jest.mock("@/components/modules/organization/components/PeopleViews/hooks/usePeopleViews", () => ({
   usePeopleViews: () => ({ data: [teamView] }),
-  usePeopleViewCounts: () => ({}),
+  usePeopleViewCounts: (views: unknown) => mockViewCounts(views),
   usePeopleViewMutations: () => ({
     create: mutation(createView),
     rename: mutation(),
@@ -190,6 +192,20 @@ describe("PeopleTableContainer — views, grouping and the address", () => {
     expect(address().get("sort")).toBe("first_name:desc");
   });
 
+  it("counts a view by the filters it opens with, not by one on a field that is gone", async () => {
+    const stored = teamView.payload.filters;
+    teamView.payload.filters = [...stored, { field: "attr:gone", op: "eq", value: "x" }];
+    try {
+      await renderPage();
+    } finally {
+      teamView.payload.filters = stored;
+    }
+    expect(mockViewCounts).toHaveBeenLastCalledWith([
+      { id: "everyone", filters: [] },
+      { id: "v-design", filters: stored },
+    ]);
+  });
+
   it("goes back to Everyone once the open view's delete is held", async () => {
     mockHoldDelete.mockResolvedValue(true);
     await renderPage();
@@ -255,6 +271,17 @@ describe("PeopleTableContainer — views, grouping and the address", () => {
     expect(screen.getByTestId("active")).toHaveTextContent("none");
     expect(screen.getByTestId("filters")).toHaveTextContent("1");
     expect(screen.getByTestId("grouping")).toHaveTextContent("flat");
+  });
+
+  it("asks for nobody until a link's filters and words are read, then for exactly those", async () => {
+    mockSearch.mockClear();
+    const filters = [{ field: "sys:team", op: "in", values: ["t-design"] }];
+    search = new URLSearchParams({ f: JSON.stringify(filters), q: "ada" });
+    render(<PeopleTableContainer />);
+    await waitFor(() => expect(mockSearch).toHaveBeenLastCalledWith(expect.anything(), true));
+
+    const asked = mockSearch.mock.calls.filter(([, enabled]) => enabled).map(([params]) => params);
+    for (const params of asked) expect(params).toMatchObject({ q: "ada", filters });
   });
 
   it("opens with the columns this person arranged, Name first, and keeps a new arrangement in their settings", async () => {

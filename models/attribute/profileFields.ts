@@ -47,4 +47,6 @@ export type ProfileFieldsRequest = {
   sections: ProfileFieldsSectionRequest[];
   deletedSections: string[];
   deletedFields: string[];
+  /** Options taken off a choice that stays; one that is not here and not sent is kept. */
+  deletedOptions: string[];
 };

@@ -51,3 +51,25 @@ describe("the canvas's size", () => {
     expect(seen).toEqual({ w: 1374, h: 917 });
   });
 });
+
+describe("fitting", () => {
+  it("leaves the tools above the canvas clear", () => {
+    jest.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1000);
+    jest.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(600);
+    let canvas!: ReturnType<typeof useCanvasView>;
+    const keep = (view: typeof canvas) => {
+      canvas = view;
+    };
+    function Canvas({ onView }: { onView: typeof keep }) {
+      const view = useCanvasView();
+      onView(view);
+      return <div ref={view.ref} />;
+    }
+    render(<Canvas onView={keep} />);
+    const box = { x: 0, y: 0, w: 400, h: 2000 };
+    act(() => canvas.fit(box, { padding: 40, top: 88 }));
+    const { y, k } = canvas.view;
+    expect(y).toBeCloseTo(88);
+    expect(y + box.h * k).toBeCloseTo(560);
+  });
+});

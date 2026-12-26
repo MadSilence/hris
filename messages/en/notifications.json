@@ -57,7 +57,8 @@
       "rejected": "Rejected",
       "cancelled": "Canceled",
       "cancellationApproved": "Cancellation approved",
-      "cancellationDeclined": "Cancellation declined",
+      "leaveStays": "The time off stays",
+      "replaced": "Asked again in a newer request",
       "movedOn": "Waiting on somebody else now"
     },
     "markDone": "Mark done",
@@ -146,6 +147,10 @@
       "title": "Approvals delegated to you",
       "message": "{delegator} delegated {pronoun, select, she {her} he {his} other {their}} leave approvals to you{hasDates, select, yes { · {dates}} other {}}{onLeave, select, yes {, while {pronoun, select, she {she is} he {he is} other {they are}} on leave} other {}}. You are asked beside {pronoun, select, she {her} he {him} other {them}}; whoever answers first decides.{waiting, plural, =0 {} one { # request is waiting now.} other { # requests are waiting now.}}"
     },
+    "dayInLieu": {
+      "title": "Day in lieu",
+      "message": "You got {half, select, yes {half a day} other {a day}} in lieu of {holiday}{hasUntil, select, yes {, to use until {until}} other {}}."
+    },
     "balanceAdjusted": {
       "title": "Balance adjusted",
       "withActor": "{actor} changed your {hasPolicy, select, yes {{policy}} other {leave}} balance by {amount}.",
@@ -184,11 +189,11 @@
       "unassignedWithoutActor": "You were removed from {hasUnit, select, yes {the {unit} {kind, select, team {team} other {department}}} other {a {kind, select, team {team} other {department}}}}."
     },
     "positionChanged": {
-      "title": "Position changed",
-      "clearedWithActor": "{actor} cleared your position.",
-      "clearedWithoutActor": "Your position was cleared.",
-      "setWithActor": "{actor} changed your position to {job}.",
-      "setWithoutActor": "Your position is now {job}."
+      "title": "Job changed",
+      "clearedWithActor": "{actor} cleared your job.",
+      "clearedWithoutActor": "Your job was cleared.",
+      "setWithActor": "{actor} changed your job to {job}.",
+      "setWithoutActor": "Your job is now {job}."
     },
     "documentAdded": {
       "title": "Document added",
@@ -422,12 +427,12 @@
     "teamMemberJoining": {
       "title": "Somebody joins your team",
       "todayTitle": "Somebody starts today",
-      "message": "{today, select, yes {Today is {person}’s first day.} other {{person} joins your team on {date}.}}"
+      "message": "{when, select, today {Today is {person}’s first day.} past {{person} joined your team on {date}.} other {{person} joins your team on {date}.}}"
     },
     "teamMemberLeaving": {
       "title": "Somebody leaves your team",
       "todayTitle": "A last day today",
-      "message": "{today, select, yes {Today is {person}’s last working day.} other {{person}’s last working day is {date}.}}"
+      "message": "{when, select, today {Today is {person}’s last working day.} past {{person}’s last working day was {date}.} other {{person}’s last working day is {date}.}}"
     },
     "processCompleted": {
       "title": "{kind, select, offboarding {Offboarding finished} other {Onboarding finished}}",

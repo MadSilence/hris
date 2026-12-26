@@ -24,13 +24,13 @@ import {
   cancelScheduledChangeAction,
   rescheduleScheduledChangeAction,
 } from "@/components/modules/organization/modules/profile/actions/scheduledChangeActions";
-import { useInvalidateUserScheduledChanges } from "@/components/modules/organization/modules/profile/hooks/useUserScheduledChanges";
+import { useInvalidateEmployment } from "@/components/modules/organization/modules/profile/hooks/useUserEmployments";
 import { labelOfChange, rescheduleDateLabelOf } from "./scheduledChangeText";
 
 type Props = {
   userId: string;
   changes: ScheduledChange[];
-  /** Re-reads the person after a change was cancelled or moved — the header and the fields show it. */
+  /** After a change was cancelled or moved, with the person and their employment read again. */
   onChangedAction: () => void | Promise<unknown>;
 };
 
@@ -49,7 +49,7 @@ export const ScheduledChangesPanel: React.FC<Props> = ({ userId, changes, onChan
   const [date, setDate] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const invalidate = useInvalidateUserScheduledChanges();
+  const invalidate = useInvalidateEmployment();
 
   if (changes.length === 0) return null;
 

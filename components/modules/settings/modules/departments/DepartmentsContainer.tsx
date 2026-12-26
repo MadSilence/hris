@@ -21,6 +21,7 @@ import { Icon } from "@/components/desact/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { useDepartmentTree } from "@/components/modules/settings/modules/departments/hooks/useDepartmentTree/useDepartmentTree";
+import { useDragWords } from "@/components/modules/settings/modules/profileFields/SortableList";
 import { useMoveDepartment } from "@/components/modules/settings/modules/departments/hooks/useMoveDepartment/useMoveDepartment";
 import { ArchivedItems } from "@/components/modules/settings/shared/ArchivedItems";
 import { ExportOrgTreeModal } from "@/components/modules/settings/shared/ExportOrgTreeModal";
@@ -74,7 +75,10 @@ export default function DepartmentsContainer() {
   const all = React.useMemo(() => flatten(tree.data ?? []), [tree.data]);
   const live = React.useMemo(() => liveTree(tree.data ?? []), [tree.data]);
 
-  if (tree.isError) return <SettingsLoadError error={tree.error} onRetry={() => void tree.refetch()} />;
+  const nameOf = (id: string) => all.find((one) => one.id === id)?.name ?? "";
+  const dragWords = useDragWords(nameOf);
+
+  if (tree.isError && !tree.data) return <SettingsLoadError error={tree.error} onRetry={() => void tree.refetch()} />;
 
   // Until somebody folds a row, the first level is open.
   const open = folds ?? new Set(live.map((one) => one.id));
@@ -89,20 +93,14 @@ export default function DepartmentsContainer() {
   const rows = treeRows(live, open, editing ? "" : words);
   const gone = all.filter((one) => one.status === "ARCHIVED");
   const nothingYet = tree.data !== undefined && live.length === 0;
-  const nameOf = (id: string) => all.find((one) => one.id === id)?.name ?? "";
 
   const drop = (id: string, parentId: string) => {
     if (!canGoInside(live, id, parentId)) return;
-    move.mutate(
-      { id, parentId },
-      {
-        onSuccess: () => {
-          unfold(parentId);
-          showSuccess(t("list.moved", { name: nameOf(id), parent: nameOf(parentId) }));
-        },
-        onError: showError,
-      },
-    );
+    // Awaited, not given callbacks: those are kept only for the last of several quick moves.
+    move.mutateAsync({ id, parentId }).then(() => {
+      setFolds((now) => new Set([...(now ?? open), parentId]));
+      showSuccess(t("list.moved", { name: nameOf(id), parent: nameOf(parentId) }));
+    }, showError);
   };
 
   const add = canEdit && (
@@ -138,6 +136,17 @@ export default function DepartmentsContainer() {
       }
     >
       <DndContext
+        accessibility={{
+          ...dragWords,
+          // Here a row goes inside the one it is over, not in its place.
+          announcements: {
+            ...dragWords.announcements,
+            onDragOver: ({ active, over }) =>
+              over && over.id !== active.id ? t("list.dragOver", { name: nameOf(String(active.id)), parent: nameOf(String(over.id)) }) : undefined,
+            onDragEnd: ({ active, over }) =>
+              over && over.id !== active.id ? undefined : dragWords.announcements.onDragCancel({ active, over }),
+          },
+        }}
         sensors={sensors}
         collisionDetection={underPointer}
         onDragStart={({ active }) => setDragged(String(active.id))}
@@ -189,6 +198,7 @@ export default function DepartmentsContainer() {
             </>
           }
           columns={columns}
+          nested
           loading={tree.data === undefined}
           nothingFound={!nothingYet && words !== "" && rows.length === 0}
           empty={
@@ -203,7 +213,7 @@ export default function DepartmentsContainer() {
             <DepartmentRow
               key={row.node.id}
               row={row}
-              onToggle={toggle}
+              onToggle={editing || words === "" ? toggle : undefined}
               query={editing ? "" : words}
               editing={
                 editing

@@ -41,7 +41,6 @@ describe("updateUserAction", () => {
       legalEntityId: "le-1",
       attributes: { "attr-1": "Berlin" },
     });
-    expect(hrisApiUsersService.setManager).not.toHaveBeenCalled();
   });
 
   it("turns a null reference into a named clear, and leaves an untouched one out", async () => {

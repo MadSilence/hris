@@ -5,8 +5,8 @@ import type {
 } from "@/models/departments";
 
 export class DepartmentsService {
-  public async tree(nested = true, includeArchived = false): Promise<DepartmentTreeNode[]> {
-    const params = new URLSearchParams({ nested: String(nested) });
+  public async tree(includeArchived = false): Promise<DepartmentTreeNode[]> {
+    const params = new URLSearchParams();
     if (includeArchived) params.set("includeArchived", "true");
     return internalApiClient.get<DepartmentTreeNode[]>(`/departments/tree?${params}`);
   }

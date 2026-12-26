@@ -15,7 +15,7 @@ import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { PersonLine } from "@/components/modules/settings/shared/PersonLine";
-import { SettingsCell, useSettingsTracks } from "@/components/modules/settings/shared/SettingsSheet";
+import { SettingsCell, useSettingsCellRole, useSettingsTracks } from "@/components/modules/settings/shared/SettingsSheet";
 import { HighlightedLabel } from "@/components/ui/Combobox";
 import { cn } from "@/lib/cn";
 import type { TreeRow } from "./departmentTree";
@@ -26,7 +26,8 @@ export const DEPARTMENTS_HREF = "/settings/general/departments";
 
 type Props = {
   row: TreeRow;
-  onToggle: (id: string) => void;
+  /** Absent while a search decides what is open. */
+  onToggle?: (id: string) => void;
   /** What is being searched for, marked in the name. */
   query?: string;
   /** In a table of what is inside one department: its first level is not the company's top. */
@@ -42,6 +43,7 @@ type Props = {
 export const DepartmentRow: React.FC<Props> = ({ row: { node, depth, inside, open }, onToggle, query = "", nested, editing }) => {
   const t = useTranslations("structure.departments");
   const tracks = useSettingsTracks();
+  const cell = useSettingsCellRole();
   const drag = useDraggable({ id: node.id, disabled: !editing });
   const drop = useDroppable({ id: node.id, disabled: !editing?.allowed });
   const { setNodeRef: setDragRef } = drag;
@@ -72,7 +74,7 @@ export const DepartmentRow: React.FC<Props> = ({ row: { node, depth, inside, ope
         drag.isDragging && "opacity-40",
       )}
     >
-      <span role="cell" className="flex min-w-0 items-center self-stretch">
+      <span role={cell} className="flex min-w-0 items-center self-stretch">
         {editing && (
           <button
             type="button"
@@ -94,7 +96,9 @@ export const DepartmentRow: React.FC<Props> = ({ row: { node, depth, inside, ope
           <button
             type="button"
             aria-label={open ? t("list.fold", { name: node.name }) : t("list.unfold", { name: node.name })}
-            onClick={() => onToggle(node.id)}
+            aria-expanded={open}
+            disabled={!onToggle}
+            onClick={() => onToggle?.(node.id)}
             className="relative z-1 mr-2 flex size-4 shrink-0 items-center justify-center rounded-glyph text-secondary outline-none before:absolute before:-inset-2 focus-visible:shadow-focus"
           >
             <Icon icon={open ? ArrowDown01Icon : ArrowRight01Icon} size="sm" />
@@ -119,9 +123,9 @@ export const DepartmentRow: React.FC<Props> = ({ row: { node, depth, inside, ope
           </span>
         )}
       </span>
-      <SettingsCell>{node.lead && <PersonLine person={node.lead} />}</SettingsCell>
+      <SettingsCell>{node.lead ? <PersonLine person={node.lead} /> : <span className="text-tertiary">{t("noLead")}</span>}</SettingsCell>
       <SettingsCell><span className="tabular-nums">{node.totalPeople}</span></SettingsCell>
-      <span role="cell" className="relative flex justify-end">
+      <span role={cell} className="relative flex justify-end">
         {editing ? (
           <Tooltip>
             <TooltipTrigger asChild>

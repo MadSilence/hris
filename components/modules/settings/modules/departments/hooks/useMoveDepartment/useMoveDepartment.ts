@@ -13,5 +13,7 @@ export const useMoveDepartment = () => {
       return result;
     },
     onSuccess: () => invalidate(),
+    // A refusal can mean somebody changed the tree first.
+    onError: () => invalidate(),
   });
 };

@@ -1,5 +1,5 @@
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { InternalApiClient } from "@/components/clients/apiClient";
 import { AttributeGroup } from "@/models/attribute/AttributeGroup";
 
@@ -21,12 +21,4 @@ export const useAttributeGroups = ({ enabled = true }: { enabled?: boolean } = {
      */
     staleTime: 5 * 60 * 1000,
   });
-};
-
-export const useInvalidateAttributeGroupsQuery = () => {
-  const queryClient = useQueryClient();
-
-  return () => {
-    void queryClient.invalidateQueries({queryKey: [ATTRIBUTE_GROUPS_QUERY_KEY]});
-  };
 };

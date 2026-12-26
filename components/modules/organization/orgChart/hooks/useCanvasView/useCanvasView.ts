@@ -75,14 +75,14 @@ export function useCanvasView() {
     [zoomTo],
   );
 
-  /** Shows `box` whole with `padding` around it, never above `maxZoom`. */
+  /** Shows `box` whole with `padding` around it, `top` above it where something covers the canvas, never above `maxZoom`. */
   const fit = useCallback(
-    (box: Box, { padding = 40, maxZoom = 1, noZoomIn = false } = {}) => {
+    (box: Box, { padding = 40, top = padding, maxZoom = 1, noZoomIn = false }: { padding?: number; top?: number; maxZoom?: number; noZoomIn?: boolean } = {}) => {
       if (size.w === 0 || size.h === 0) return;
-      let k = Math.min((size.w - 2 * padding) / Math.max(box.w, 1), (size.h - 2 * padding) / Math.max(box.h, 1), maxZoom);
+      let k = Math.min((size.w - 2 * padding) / Math.max(box.w, 1), (size.h - top - padding) / Math.max(box.h, 1), maxZoom);
       if (noZoomIn) k = Math.min(k, viewRef.current.k);
       k = clampZoom(k);
-      setView({ x: size.w / 2 - (box.x + box.w / 2) * k, y: size.h / 2 - (box.y + box.h / 2) * k, k }, true);
+      setView({ x: size.w / 2 - (box.x + box.w / 2) * k, y: (top + size.h - padding) / 2 - (box.y + box.h / 2) * k, k }, true);
     },
     [setView, size],
   );
@@ -109,5 +109,3 @@ export function useCanvasView() {
 
   return { ref, view, animated, size, visible, setView, zoomTo, zoomBy, zoomStep, fit, centre, panBy };
 }
-
-export type CanvasViewApi = ReturnType<typeof useCanvasView>;

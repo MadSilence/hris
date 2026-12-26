@@ -10,7 +10,7 @@ import { Icon } from "@/components/desact/icon";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { useDebouncedValue } from "@/components/modules/organization/modules/profile/hooks/useDebouncedValue";
-import { triggerExportDownload } from "@/components/modules/settings/shared/ExportDataModal";
+import { ExportDataModal, triggerExportDownload } from "@/components/modules/settings/shared/ExportDataModal";
 import { SettingsCell, SettingsList, SettingsRow } from "@/components/modules/settings/shared/SettingsSheet";
 import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
@@ -18,7 +18,6 @@ import { useDateFormatter } from "@/lib/date";
 import type { Role } from "@/models/role/Role";
 import type { RoleStart } from "@/models/role/RoleStart";
 import { displayName } from "@/models/user/personName";
-import { ExportAssignedUsersModal } from "../dialogs/ExportAssignedUsersModal";
 import RemoveAssignedUserDialog from "../dialogs/RemoveAssignedUserDialog";
 import { useRemoveUserFromRoleAction } from "../hooks/Role/useRemoveUserFromRoleAction/useRemoveUserFromRoleAction";
 import { useRoleStarts } from "../hooks/useRoleStarts";
@@ -107,7 +106,7 @@ export const RolePeople: React.FC<{ role: Role }> = ({ role }) => {
               )}
             >
               <SettingsCell>
-                <UserChip id={person.id} name={name} avatarUrl={person.avatarUrl} firstName={person.firstName} lastName={person.lastName} email={person.email} />
+                <UserChip id={person.id} name={name} avatarUrl={person.avatarUrl} />
               </SettingsCell>
               <SettingsCell>{person.jobName ?? <span className="text-tertiary">{tCommon("values.none")}</span>}</SettingsCell>
               <SettingsCell quiet>
@@ -144,10 +143,11 @@ export const RolePeople: React.FC<{ role: Role }> = ({ role }) => {
       </SettingsList>
       {moving && <MoveRoleStartDialog role={role} start={moving} onClose={() => setMoving(null)} />}
       {canceling && <CancelRoleStartDialog role={role} start={canceling} onClose={() => setCanceling(null)} />}
-      <ExportAssignedUsersModal
+      <ExportDataModal
         isOpen={exporting}
-        isLoading={false}
-        roleName={role.name}
+        title={tSettings("roles.exportAssigned.title")}
+        description={tSettings("roles.exportAssigned.description", { role: role.name })}
+        includedText={tSettings("roles.exportAssigned.included")}
         onCancelAction={() => setExporting(false)}
         onConfirmAction={({ format }) => {
           void triggerExportDownload(`/api/roles/${role.id}/users/export`, format);

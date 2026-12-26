@@ -5,20 +5,18 @@ import { jobsService } from "@/api/modules/jobs/services/jobsService";
 import { legalEntityService } from "@/api/modules/legalEntity/services";
 import { officeService } from "@/api/modules/office/services";
 import { hrisTeamsService } from "@/api/modules/teams/services";
-import { hrisPublicHolidayCalendarsService } from "@/api/modules/publicHolidays/calendars/services";
 import { hrisTimeOffPoliciesService } from "@/api/modules/timeOff/timeOffPolicies/services";
 import { displayName } from "@/models/user/personName";
 import { phrase } from "@/models/proposals/proposalWords";
 import type { ProposalKind } from "./proposalKind";
 
-/** Roles have their own proposal, through the endpoints that ask who may give one. */
+/** Roles and holiday calendars have proposals of their own: neither is given through a unit's assignments. */
 export const ASSIGNMENT_TARGETS = [
   "team",
   "department",
   "office",
   "legal_entity",
   "job",
-  "holiday_calendar",
   "time_off_policy",
 ] as const;
 
@@ -37,11 +35,6 @@ const TARGETS: Record<AssignmentTarget, { basePath: string; noun: string; list: 
   office: { basePath: "/offices", noun: "office", list: () => officeService.getOffices() },
   legal_entity: { basePath: "/legal-entities", noun: "legal entity", list: () => legalEntityService.getLegalEntities() },
   job: { basePath: "/jobs", noun: "job", list: () => jobsService.listJobs() },
-  holiday_calendar: {
-    basePath: "/public-holiday-calendars",
-    noun: "holiday calendar",
-    list: () => hrisPublicHolidayCalendarsService.list(),
-  },
   time_off_policy: { basePath: "/time-off/policies", noun: "time-off policy", list: () => hrisTimeOffPoliciesService.list() },
 };
 
@@ -53,7 +46,7 @@ const requestOf = ({ personIds, effectiveFrom }: AssignmentArgs): AssignmentRequ
 
 const nameOf = (u: AssignmentPreviewUser) => displayName(u) || u.email;
 
-/** Hand-picked people put into one unit, policy or calendar, through the module's own assignment preview and apply. */
+/** Hand-picked people put into one unit or policy, through the module's own assignment preview and apply. */
 export const assignmentKind: ProposalKind<AssignmentArgs> = {
   operation: "propose_assignment",
   preview: async (args) => {

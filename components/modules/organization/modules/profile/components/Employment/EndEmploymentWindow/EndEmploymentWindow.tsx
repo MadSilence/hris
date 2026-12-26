@@ -17,8 +17,9 @@ import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCa
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { showSuccess } from "@/lib/errors/errorToast";
-import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
+import { fallbackErrorMessage, messageForError } from "@/lib/errors/errorMessages";
 import { useDateFormatter } from "@/lib/date";
+import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import type { TerminationImpactDTO } from "@/api/modules/users/clients/hrisApiUsersClient";
 import type { User } from "@/models/user/User";
 import { LEAVING_TYPES, type LeavingType } from "@/models/user/Employment";
@@ -52,6 +53,7 @@ export const EndEmploymentWindow: React.FC<{
   const t = useTranslations("organization");
   const tCommon = useTranslations("common");
   const formatDate = useDateFormatter();
+  const today = useCompanyToday();
   const { internalApiClient } = useAppDataContext();
   const queryClient = useQueryClient();
   const invalidateEmployment = useInvalidateEmployment();
@@ -113,6 +115,8 @@ export const EndEmploymentWindow: React.FC<{
         // Leave past the last day is cut or cancelled, which "Back …" beside the name reads.
         queryClient.invalidateQueries({ queryKey: personAbsenceSummaryQueryKey(user.id) }),
       ]);
+    } catch (error) {
+      setServerError(messageForError(error));
     } finally {
       setBusy(false);
     }
@@ -122,6 +126,8 @@ export const EndEmploymentWindow: React.FC<{
 
   const rowWords = (item: HandoverItem): { title: string; count: string } => {
     switch (item.kind) {
+      case "units":
+        return { title: t("profile.employment.handover.units", { name: firstName }), count: item.names.join(", ") };
       case "requests":
         return {
           title: t("profile.employment.handover.requests"),
@@ -168,7 +174,7 @@ export const EndEmploymentWindow: React.FC<{
               void submit();
             }}
           >
-            <FormError message={serverError}/>
+            <FormError message={serverError} className="mb-5"/>
 
             <div className="grid grid-cols-2 gap-5">
               <div className="min-w-0">
@@ -187,6 +193,8 @@ export const EndEmploymentWindow: React.FC<{
                 />
                 {lastDayError ? (
                   <FieldError>{lastDayError}</FieldError>
+                ) : values.lastDay && values.lastDay < today ? (
+                  <p role="status" className="mt-1.5 text-hint text-status-pending-text">{t("profile.employment.lastDayPast")}</p>
                 ) : (
                   <p className="mt-1.5 text-hint text-tertiary">{t("profile.employment.lastDayHint")}</p>
                 )}

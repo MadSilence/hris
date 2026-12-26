@@ -1,3 +1,5 @@
+import { AttributeType } from "@/models/attribute/AttributeType";
+
 /**
  * Reading raw attribute values from the API. They always arrive as strings, so a CHECKBOX `false` is the truthy
  * string "false" — go through these parsers, never test the raw value.
@@ -59,6 +61,21 @@ const OPTION_ID_PREFIX = "opt:";
  */
 export function bareOptionId(id: string): string {
   return id.startsWith(OPTION_ID_PREFIX) ? id.slice(OPTION_ID_PREFIX.length) : id;
+}
+
+/**
+ * A choice as the editors and the API hold it: the bare option id, a list of them for a multi-select. It is read as
+ * `{ id, label }`. A value of another type is returned as it is.
+ */
+export function choicesToIds(type: AttributeType, raw: unknown): unknown {
+  const toId = (one: unknown): unknown => {
+    const id = optionValueId(one) ?? one;
+    return typeof id === "string" ? bareOptionId(id) : id;
+  };
+  if (raw == null) return raw;
+  if (type === AttributeType.SELECT) return toId(raw);
+  if (type === AttributeType.MULTI_SELECT) return (Array.isArray(raw) ? raw : [raw]).map(toId);
+  return raw;
 }
 
 /** Do two option ids name the same option, whichever spelling each arrived in? */

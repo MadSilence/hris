@@ -4,7 +4,6 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Add01Icon, Building03Icon, HierarchySquare01Icon } from "@hugeicons/core-free-icons";
 import { AssignPeopleModal } from "@/components/audience/assignment/AssignPeopleModal";
-import { assignedUsersQueryKey } from "@/components/audience/assignment/hooks/useAssignedUsers";
 import { useAccess } from "@/components/auth/useAccess";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
@@ -61,7 +60,7 @@ export default function DepartmentPageContainer({ departmentId }: { departmentId
   const tPlaces = useTranslations("structure.places");
   const tree = useDepartmentTree(true);
 
-  if (tree.isError) return <SettingsLoadError error={tree.error} onRetry={() => void tree.refetch()} />;
+  if (tree.isError && !tree.data) return <SettingsLoadError error={tree.error} onRetry={() => void tree.refetch()} />;
   const steps = [{ label: t("page.title"), href: DEPARTMENTS_HREF }];
   if (!tree.data) {
     return <SettingsPage title="" steps={steps}><SettingsSheetSkeleton sections={[3, 1]} /></SettingsPage>;
@@ -101,8 +100,7 @@ const DepartmentPage: React.FC<{
   const update = useUpdateDepartment();
   const archived = department.status === "ARCHIVED";
   const canEdit = canAccess({ access, resource: "ORG.DEPARTMENT", action: "EDIT" }) && !archived;
-  // Where somebody works is said on the person, so placing them is a right over people.
-  const canPlace = canAccess({ access, resource: "PEOPLE.PROFILE", action: "EDIT" }) && !archived;
+  const canPlace = canEdit || (canAccess({ access, resource: "PEOPLE.PROFILE", action: "EDIT" }) && !archived);
   const tab = params.get("tab") === "people" ? "people" : "details";
   const page = `${DEPARTMENTS_HREF}/${department.id}`;
 
@@ -127,7 +125,8 @@ const DepartmentPage: React.FC<{
       await update.mutateAsync({
         id: department.id,
         name: values.name.trim(),
-        leadId: values.lead?.id ?? null,
+        // Sent only when changed: somebody who has not started reads as no lead here, and a rename must not drop them.
+        ...(values.lead?.id !== department.lead?.id && { leadId: values.lead?.id ?? null }),
         ...(values.parentId !== department.parentId && { parentId: values.parentId }),
         version: draft.version,
       });
@@ -186,7 +185,7 @@ const DepartmentPage: React.FC<{
                     <Input
                       id={`${id}-name`}
                       value={values.name}
-                      maxLength={200}
+                      maxLength={255}
                       onChange={(event) => change({ name: event.target.value })}
                       aria-invalid={Boolean(nameError) || undefined}
                       disabled={update.isPending}
@@ -196,6 +195,7 @@ const DepartmentPage: React.FC<{
                     <UserPickerField
                       id={`${id}-lead`}
                       value={values.lead}
+                      placeholder={t("noLead")}
                       onChange={(lead) => change({ lead })}
                       disabled={update.isPending}
                     />
@@ -213,7 +213,7 @@ const DepartmentPage: React.FC<{
               ) : (
                 <>
                   <SettingsValue label={tCommon("fields.name")} value={department.name} />
-                  <SettingsValue label={t("lead")} value={department.lead && displayName(department.lead)} />
+                  <SettingsValue label={t("lead")} value={department.lead ? displayName(department.lead) : t("noLead")} />
                   <SettingsValue
                     label={t("labels.parent")}
                     value={steps.slice(1).map((step) => step.label).join(" › ") || t("picker.none")}
@@ -225,7 +225,7 @@ const DepartmentPage: React.FC<{
             {(canEdit || inside.length > 0) && (
               <SettingsTableSection icon={HierarchySquare01Icon} title={t("insideTitle")}>
                 {inside.length > 0 && (
-                  <SettingsTable label={t("insideTitle")} columns={columns}>
+                  <SettingsTable label={t("insideTitle")} columns={columns} nested>
                     {treeRows(inside, open).map((row) => (
                       <DepartmentRow
                         key={row.node.id}
@@ -275,7 +275,7 @@ const DepartmentPage: React.FC<{
         assignableName={department.name}
         kind="department"
         semantics="replace"
-        invalidateKeys={[assignedUsersQueryKey("/departments", department.id), [DEPARTMENTS_QUERY_KEY]]}
+        invalidateKeys={[[DEPARTMENTS_QUERY_KEY]]}
       />
       {addingInside && (
         <AddDepartmentDialog tree={live} parentId={department.id} onClose={() => setAddingInside(false)} onAdded={() => {}} />

@@ -131,15 +131,16 @@ export const PolicyWizardModal: FC<Props> = ({
   const touched = changedSteps(opened, values);
   const busy = saving || isLoading;
 
+  const hoursPerDay = (companySettings.data?.dailyNormMinutes ?? DEFAULT_DAY_MINUTES) / 60;
   const patch = (change: Partial<PolicyWizardValues>) => {
     setValues((now) => ({ ...now, ...change }));
     setError(null);
     if ("name" in change) setNameError(null);
   };
-  const addRule = (rule: PolicyRuleId) => { setValues((now) => withRule(now, rule)); setError(null); };
+  const addRule = (rule: PolicyRuleId) => { setValues((now) => withRule(now, rule, hoursPerDay)); setError(null); };
   const removeRule = (rule: PolicyRuleId) => { setValues((now) => withoutRule(now, rule)); setError(null); };
   const setUnit = (unit: TimeOffPolicyUnit) => {
-    setValues((now) => inUnit(now, unit, (companySettings.data?.dailyNormMinutes ?? DEFAULT_DAY_MINUTES) / 60));
+    setValues((now) => inUnit(now, unit, hoursPerDay));
     setError(null);
   };
 

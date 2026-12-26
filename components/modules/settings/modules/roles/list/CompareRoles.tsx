@@ -11,7 +11,7 @@ import { Icon } from "@/components/desact/icon";
 import { NoResults } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
-import { useDragSensors } from "@/components/modules/settings/modules/profileFields/SortableList";
+import { useDragSensors, useDragWords } from "@/components/modules/settings/modules/profileFields/SortableList";
 import { SortableRow } from "@/components/utils/SortableRow";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { FloatingSaveBar } from "@/components/ui/FloatingSaveBar";
@@ -78,6 +78,7 @@ const Compared: React.FC<{ compared: Role[]; offered: Role[]; grids: Shown; onPi
   const words = useGridWords();
   const rights = useRoleRights();
   const sensors = useDragSensors();
+  const dragWords = useDragWords((id) => compared.find((role) => role.id === id)?.name);
   const [view, setView] = React.useState<"all" | "differences">("all");
   const [query, setQuery] = React.useState("");
   const [folded, setFolded] = React.useState<ReadonlySet<GroupId>>(new Set());
@@ -124,6 +125,7 @@ const Compared: React.FC<{ compared: Role[]; offered: Role[]; grids: Shown; onPi
   return (
     <>
       <DndContext
+        accessibility={dragWords}
         sensors={sensors}
         collisionDetection={closestCenter}
         onDragEnd={({ active, over }) => {

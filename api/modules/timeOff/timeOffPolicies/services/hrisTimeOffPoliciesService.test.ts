@@ -1,10 +1,6 @@
 import { hrisApiTimeOffPoliciesClient } from "@/api/modules/timeOff/timeOffPolicies/clients/";
 import { hrisTimeOffPoliciesService } from "@/api/modules/timeOff/timeOffPolicies/services/";
-import {
-  timeOffPolicyCreateRequest,
-  timeOffPolicyDto,
-  timeOffPolicyUpdateRequest,
-} from "@/test/fixtures/timeOffPolicy";
+import { timeOffPolicyCreateRequest, timeOffPolicyDto } from "@/test/fixtures/timeOffPolicy";
 
 jest.mock("@/api/modules/timeOff/timeOffPolicies/clients/", () => ({
   hrisApiTimeOffPoliciesClient: {
@@ -53,18 +49,6 @@ describe("HrisTimeOffPoliciesService", () => {
     const result = await hrisTimeOffPoliciesService.getById("policy-id");
 
     expect(hrisApiTimeOffPoliciesClient.getById).toHaveBeenCalledWith("policy-id");
-    expect(result).toEqual(response);
-  });
-
-  it("delegates update to client", async () => {
-    const response = { id: "policy-id", version: 1 };
-    const request = timeOffPolicyUpdateRequest();
-
-    jest.mocked(hrisApiTimeOffPoliciesClient.update).mockResolvedValue(response);
-
-    const result = await hrisTimeOffPoliciesService.update("policy-id", request);
-
-    expect(hrisApiTimeOffPoliciesClient.update).toHaveBeenCalledWith("policy-id", request);
     expect(result).toEqual(response);
   });
 

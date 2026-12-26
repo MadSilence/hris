@@ -1,5 +1,4 @@
 import {
-  assignmentSkippedEverything,
   describeSkips,
   skipCountLines,
   skipReasonText,
@@ -7,7 +6,6 @@ import {
 import { translatorFor } from "@/test/nextIntl";
 import type { AccessTranslator } from "@/components/audience/accessTranslator";
 import type {
-  AssignmentApplyDTO,
   AssignmentSkippedUser,
 } from "@/api/modules/assignments/dto/AssignmentDTO";
 
@@ -21,15 +19,6 @@ const skipped = (
   lastName: "Orlov",
   email: "nikita@example.com",
   reason: "USER_ARCHIVED",
-  ...overrides,
-});
-
-const applyResult = (overrides: Partial<AssignmentApplyDTO> = {}): AssignmentApplyDTO => ({
-  ruleId: "rule-1",
-  created: [],
-  skipped: [],
-  failed: [],
-  summary: { total: 0, created: 0, skipped: 0, failed: 0 },
   ...overrides,
 });
 
@@ -82,34 +71,5 @@ describe("describeSkips", () => {
 
   it("says nothing when nothing was skipped", () => {
     expect(describeSkips([], t)).toBeNull();
-  });
-});
-
-describe("assignmentSkippedEverything", () => {
-  it("reports when the apply assigned nobody", () => {
-    const message = assignmentSkippedEverything(
-      applyResult({ skipped: [skipped()], summary: { total: 1, created: 0, skipped: 1, failed: 0 } }),
-      t,
-    );
-
-    expect(message).toBe("Nikita Orlov was not added — archived.");
-  });
-
-  it("stays quiet when something was created — a partial apply is not a failure", () => {
-    const message = assignmentSkippedEverything(
-      applyResult({
-        created: [{ userId: "u-9", firstName: "Ada", lastName: "L", email: "ada@example.com" }],
-        skipped: [skipped()],
-        summary: { total: 2, created: 1, skipped: 1, failed: 0 },
-      }),
-      t,
-    );
-
-    expect(message).toBeNull();
-  });
-
-  it("stays quiet on a clean apply and on a missing result", () => {
-    expect(assignmentSkippedEverything(applyResult(), t)).toBeNull();
-    expect(assignmentSkippedEverything(undefined, t)).toBeNull();
   });
 });

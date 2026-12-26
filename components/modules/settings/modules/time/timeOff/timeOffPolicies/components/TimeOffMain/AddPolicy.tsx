@@ -13,6 +13,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/desact/radio-group";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { FieldError } from "@/components/desact/field-error";
 import { LEAVE_TYPE_ICONS } from "@/components/modules/settings/modules/time/timeOff/leaveTypes/lib/leaveTypeIcons";
+import { useLeaveLawCountries } from "@/components/modules/settings/modules/time/timeOff/leaveLaw/hooks";
 import { useTimeOffPolicyApprovalSettings } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyApprovalSettings/hooks/useTimeOffPolicyApprovalSettings";
 import { SettingsField } from "@/components/modules/settings/shared/SettingsSheet";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
@@ -60,7 +61,12 @@ export const AddPolicy: FC<{
 }> = ({ category, categories, policies, from: startFrom, onClose }) => {
   const [categoryId, setCategoryId] = useState(category.id);
   const [copying, setCopying] = useState<string | null>(null);
-  const [start, setStart] = useState<Start | null>(startFrom === "scratch" ? { approval: NEW_POLICY_APPROVAL } : null);
+  const fromScratch = (forCategory: string): Start => {
+    // Why somebody is ill is nobody's business but theirs, their manager's and HR's.
+    const sick = categories.find((one) => one.id === forCategory)?.category === LeaveTypeCategory.Sick;
+    return { values: sick ? { hiddenFromEmployees: true } : undefined, approval: NEW_POLICY_APPROVAL };
+  };
+  const [start, setStart] = useState<Start | null>(startFrom === "scratch" ? fromScratch(category.id) : null);
   const [templates, setTemplates] = useState<TemplateTab | null>(
     startFrom === "law" ? "country" : startFrom === "template" ? "noddo" : null,
   );
@@ -90,11 +96,7 @@ export const AddPolicy: FC<{
       onNext={(from, policyId) => {
         if (from === "copy" && policyId) setCopying(policyId);
         else if (from === "template") setTemplates("country");
-        else {
-          // Why somebody is ill is nobody's business but theirs, their manager's and HR's.
-          const sick = categories.find((one) => one.id === categoryId)?.category === LeaveTypeCategory.Sick;
-          setStart({ values: sick ? { hiddenFromEmployees: true } : undefined, approval: NEW_POLICY_APPROVAL });
-        }
+        else setStart(fromScratch(categoryId));
       }}
       onClose={onClose}
     />
@@ -111,6 +113,7 @@ const StartWindow: FC<{
 }> = ({ categoryId, categories, policies, onCategory, onNext, onClose }) => {
   const t = useTranslations("timeOff.newPolicy");
   const tCommon = useTranslations("common");
+  const { data: countries } = useLeaveLawCountries(true);
   const [from, setFrom] = useState<From>("scratch");
   const [source, setSource] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
@@ -167,7 +170,7 @@ const StartWindow: FC<{
                     <Icon icon={icon} size="lg" />
                   </span>
                   <span className="mt-3 text-card-title text-primary">{t(`${value}.title`)}</span>
-                  <span className="text-label font-normal text-tertiary">{t(`${value}.text`)}</span>
+                  <span className="text-label font-normal text-tertiary">{t(value === "template" && !countries?.length ? "template.noCountries" : `${value}.text`)}</span>
                 </label>
               ))}
             </RadioGroup>

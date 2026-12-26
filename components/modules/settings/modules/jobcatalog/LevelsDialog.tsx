@@ -2,8 +2,8 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
-import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { closestCenter, DndContext } from "@dnd-kit/core";
+import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { Add01Icon, Delete02Icon, DragDropVerticalIcon } from "@hugeicons/core-free-icons";
 import { useAccess } from "@/components/auth/useAccess";
 import { Button } from "@/components/desact/button";
@@ -20,6 +20,7 @@ import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { FormError } from "@/components/feedback/FormError";
 import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelModal";
+import { useDragSensors, useDragWords } from "@/components/modules/settings/modules/profileFields/SortableList";
 import { SortableRow } from "@/components/utils/SortableRow";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { showSuccess } from "@/lib/errors/errorToast";
@@ -52,10 +53,8 @@ export const LevelsDialog: React.FC<{ levels: JobLevel[]; version?: string; onCl
   const [removing, setRemoving] = React.useState<Row | null>(null);
   const [leaving, setLeaving] = React.useState(false);
   const [mistake, setMistake] = React.useState<string | null>(null);
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  );
+  const sensors = useDragSensors();
+  const dragWords = useDragWords((key) => rows.find((row) => row.key === key)?.name);
 
   const change = (next: Row[]) => {
     setMistake(null);
@@ -102,6 +101,7 @@ export const LevelsDialog: React.FC<{ levels: JobLevel[]; version?: string; onCl
               <DialogDescription>{t("description")}</DialogDescription>
             </DialogHeader>
             <DndContext
+              accessibility={dragWords}
               sensors={sensors}
               collisionDetection={closestCenter}
               onDragEnd={({ active, over }) => {

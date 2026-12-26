@@ -22,7 +22,6 @@ import {
   type ExportDataFormat,
 } from "@/components/modules/settings/shared/ExportDataModal";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
-import { FormError } from "@/components/feedback/FormError";
 import { FieldError } from "@/components/desact/field-error";
 
 /** What the tree is made of. Each kind has its own sentences in the catalogue, in every language. */
@@ -44,7 +43,7 @@ type Props = {
   kind: ExportOrgTreeKind;
   /** Everything that can be exported, in tree order. */
   nodes: ExportOrgTreeNode[];
-  /** Pre-selected target — usually whatever the canvas has selected. */
+  /** Pre-selected target: the unit whose page the window was opened from. */
   defaultNodeId?: string | null;
   buildExportUrl: (nodeId: string) => string;
 };
@@ -55,7 +54,7 @@ export function ExportOrgTreeModal({
   const t = useTranslations("settings");
   const tCommon = useTranslations("common");
   /** The sentences differ by kind in every language, so each kind has its own messages. */
-  const n = (key: "title" | "description" | "label" | "placeholder" | "includeSub" | "includeSubHint" | "noSub") =>
+  const n = (key: "title" | "description" | "label" | "placeholder") =>
     t(`shared.exportOrgTree.${kind}.${key}`);
 
   const [nodeId, setNodeId] = useState<string>("");
@@ -63,7 +62,6 @@ export function ExportOrgTreeModal({
   const [includeSubNodes, setIncludeSubNodes] = useState(false);
   const [includePeople, setIncludePeople] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
 
   const selected = useMemo(
@@ -82,7 +80,6 @@ export function ExportOrgTreeModal({
       setFormat("xlsx");
       setIncludeSubNodes(false);
       setIncludePeople(false);
-      setError(null);
       setTried(false);
     }
     // Re-running on every `nodes` identity change would reset a choice mid-dialog.
@@ -105,15 +102,14 @@ export function ExportOrgTreeModal({
     if (!selected) return;
 
     setIsLoading(true);
-    setError(null);
     try {
       await triggerExportDownload(buildExportUrl(selected.id), format, {
         includeSubNodes: String(includeSubNodes),
         includePeople: String(includePeople),
       });
       onClose();
-    } catch (e) {
-      setError((e as Error)?.message ?? t("shared.exportOrgTree.failed"));
+    } catch {
+      // Said by the download itself; the window stays open to try again.
     } finally {
       setIsLoading(false);
     }
@@ -167,13 +163,15 @@ export function ExportOrgTreeModal({
           </div>
 
           <div className="space-y-3">
-            <OptionRow
-              title={n("includeSub")}
-              hint={hasSubNodes ? n("includeSubHint") : n("noSub")}
-              checked={includeSubNodes && hasSubNodes}
-              disabled={!hasSubNodes}
-              onChange={setIncludeSubNodes}
-            />
+            {kind === "department" && (
+              <OptionRow
+                title={t("shared.exportOrgTree.department.includeSub")}
+                hint={t(`shared.exportOrgTree.department.${hasSubNodes ? "includeSubHint" : "noSub"}`)}
+                checked={includeSubNodes && hasSubNodes}
+                disabled={!hasSubNodes}
+                onChange={setIncludeSubNodes}
+              />
+            )}
             <OptionRow
               title={t("shared.exportOrgTree.includePeople")}
               hint={
@@ -187,7 +185,6 @@ export function ExportOrgTreeModal({
             />
           </div>
 
-          {error && <FormError message={error} />}
         </div>
 
         <DialogFooter className="mt-6">
@@ -220,6 +217,7 @@ function FormatCard({
   return (
     <button
       type="button"
+      aria-pressed={active}
       onClick={onClick}
       className={`rounded-card border p-4 text-left transition ${
         active ? "border-accent-ring bg-accent-subtle" : "border-divider hover:bg-subtle"
@@ -254,7 +252,7 @@ function OptionRow({
         <p className="text-body font-medium text-primary">{title}</p>
         <p className="text-hint text-tertiary">{hint}</p>
       </div>
-      <Switch checked={checked} disabled={disabled} onCheckedChange={onChange} className="mt-0.5" />
+      <Switch aria-label={title} checked={checked} disabled={disabled} onCheckedChange={onChange} className="mt-0.5" />
     </div>
   );
 }

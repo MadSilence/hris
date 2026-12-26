@@ -114,10 +114,12 @@ describe("the handover", () => {
       tasksTo: null,
       policiesTo: null,
       processesTo: null,
+      unitsTo: null,
       keepRequests: false,
       keepTasks: false,
       keepPolicies: false,
       keepProcesses: false,
+      keepUnits: false,
     });
   });
 
@@ -144,6 +146,18 @@ describe("the handover", () => {
     });
     expect(handoverItemsOf(decisions)).toEqual([{ kind: "requests", people: 2 }]);
     expect(handoverItemsOf(null)).toEqual([]);
+  });
+
+  it("names the departments and teams the leaver leads, first of all", () => {
+    const decisions = partialMock<LeaverDecisionsDTO>({
+      units: [{ id: "d1", name: "Sales" }, { id: "t1", name: "North" }] as LeaverDecisionsDTO["units"],
+      requests: [],
+      tasks: [{}] as LeaverDecisionsDTO["tasks"],
+      policies: [],
+      processes: [],
+    });
+    expect(handoverItemsOf(decisions)).toEqual([{ kind: "units", names: ["Sales", "North"] }, { kind: "tasks", count: 1 }]);
+    expect(toReassignment({ ...DEFAULT_HANDOVER, units: { kind: "keep" } })).toMatchObject({ unitsTo: null, keepUnits: true });
   });
 });
 

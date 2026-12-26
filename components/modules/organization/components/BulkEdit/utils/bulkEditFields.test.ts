@@ -17,6 +17,10 @@ const policyField = (level: FieldDTO["level"]): FieldDTO => ({
   cardinality: "MANY",
 });
 
+const systemField = (id: string, level: FieldDTO["level"]): FieldDTO => ({
+  id, key: id, label: id, type: AttributeType.DATE, isSystem: true, level, viewScopes: ["COMPANY"],
+});
+
 const t = translatorFor("organization") as unknown as Parameters<typeof buildEditableFields>[3];
 const tCommon = translatorFor("common") as unknown as Parameters<typeof buildEditableFields>[4];
 
@@ -24,10 +28,36 @@ const rights = (...held: ResourceCode[]) => (r: ResourceCode) => held.includes(r
 
 describe("buildEditableFields — employment dates", () => {
   it("offers the dates nothing hangs on, and not the last working day, which starts a person's leaving", () => {
-    const keys = buildEditableFields([], rights("PEOPLE.PROFILE"), rights(), t, tCommon).map((f) => f.key);
+    const held = ["sys:hire_date", "sys:probation_end", "sys:contract_end", "sys:termination_date"].map((id) => systemField(id, "EDIT"));
+    const keys = buildEditableFields(held, rights("PEOPLE.PROFILE"), rights(), t, tCommon).map((f) => f.key);
 
     expect(keys).toEqual(expect.arrayContaining(["sys:hire_date", "sys:probation_end", "sys:contract_end"]));
     expect(keys).not.toContain("sys:termination_date");
+  });
+
+  it("offers only the fields this reader may edit, and the status only with the right to manage", () => {
+    const fields = [systemField("sys:hire_date", "READ"), systemField("sys:contract_end", "EDIT")];
+    const keys = (manage: boolean) =>
+      buildEditableFields(fields, rights("PEOPLE.PROFILE"), manage ? rights("PEOPLE.PROFILE") : rights(), t, tCommon).map((f) => f.key);
+
+    expect(keys(false)).toEqual(["sys:contract_end"]);
+    expect(keys(true)).toContain("sys:status");
+  });
+
+  it("never clears what everybody has: the hire date and the employment type", () => {
+    const held = ["sys:hire_date", "sys:employment_type", "sys:contract_end"].map((id) => systemField(id, "EDIT"));
+    const operations = Object.fromEntries(
+      buildEditableFields(held, rights("PEOPLE.PROFILE"), rights(), t, tCommon).map((f) => [f.key, f.operations]),
+    );
+    expect(operations).toMatchObject({
+      "sys:hire_date": ["SET"], "sys:employment_type": ["SET"], "sys:contract_end": ["SET", "CLEAR"],
+    });
+  });
+
+  it("lets a field of several values be cleared, not set to one of them", () => {
+    const money = { ...systemField("attr:bonus", "EDIT"), isSystem: false, type: AttributeType.MONEY };
+    const [bonus] = buildEditableFields([money], rights(), rights(), t, tCommon);
+    expect(bonus.operations).toEqual(["CLEAR"]);
   });
 });
 
@@ -50,5 +80,19 @@ describe("buildEditableFields — sys:policy", () => {
     const out = buildEditableFields([policyField("EDIT")], rights("PEOPLE.PROFILE"), rights(), t, tCommon);
 
     expect(out.some((f) => f.key === "sys:policy")).toBe(false);
+  });
+});
+
+describe("buildEditableFields — the department", () => {
+  const department = {
+    id: "sys:department", key: "department", label: "Department", type: AttributeType.REFERENCE, isSystem: true, level: "READ",
+    viewScopes: ["COMPANY"], valueSource: "departments", cardinality: "ONE",
+  } as FieldDTO;
+
+  it("is offered to whoever edits departments, or edits the people", () => {
+    const offered = (...held: ResourceCode[]) => buildEditableFields([department], rights(...held), rights(), t, tCommon).length > 0;
+    expect(offered("ORG.DEPARTMENT")).toBe(true);
+    expect(offered("ORG.OFFICE")).toBe(false);
+    expect(buildEditableFields([department], rights("PEOPLE.PROFILE"), rights(), t, tCommon).map((f) => f.key)).toContain("sys:department");
   });
 });

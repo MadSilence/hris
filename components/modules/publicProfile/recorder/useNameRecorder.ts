@@ -34,6 +34,8 @@ export function useNameRecorder(onFinished: (recording: FinishedRecording) => vo
   const streamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const startedAtRef = useRef(0);
+  /** Which start the browser is being asked for: the answer to one that was cancelled is dropped. */
+  const askRef = useRef(0);
   const timersRef = useRef<{ limit?: ReturnType<typeof setTimeout>; tick?: ReturnType<typeof setInterval>; frame?: number }>({});
   const audioRef = useRef<AudioContext | null>(null);
   const onFinishedRef = useRef(onFinished);
@@ -91,12 +93,18 @@ export function useNameRecorder(onFinished: (recording: FinishedRecording) => vo
       return;
     }
     setState("asking");
+    const ask = ++askRef.current;
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (error) {
+      if (ask !== askRef.current) return;
       const name = error instanceof DOMException || error instanceof Error ? error.name : "";
       setState(name === "NotAllowedError" || name === "SecurityError" ? "blocked" : "failed");
+      return;
+    }
+    if (ask !== askRef.current) {
+      stream.getTracks().forEach((track) => track.stop());
       return;
     }
     streamRef.current = stream;
@@ -129,6 +137,7 @@ export function useNameRecorder(onFinished: (recording: FinishedRecording) => vo
 
   /** Leaves without keeping anything — the edit was cancelled or the field went away. */
   const cancel = useCallback(() => {
+    askRef.current += 1;
     const recorder = recorderRef.current;
     if (recorder) {
       recorder.onstop = null;

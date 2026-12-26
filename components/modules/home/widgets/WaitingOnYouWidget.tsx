@@ -25,6 +25,7 @@ import { ShortBalanceWarning } from "@/components/modules/timeOff/ShortBalanceWa
 import { useLeaveRequestContext } from "@/components/modules/timeOff/lib/requestQuery";
 import { useLeaveRequestHref } from "@/components/modules/timeOff/lib/useLeaveRequestHref";
 import { useInvalidateLeaveAnswer } from "@/components/modules/timeOff/lib/useInvalidateLeaveAnswer";
+import { useApproveLeave } from "@/components/modules/timeOff/lib/useApproveLeave";
 import { NEEDS_ACTION_INBOX_HREF } from "@/components/modules/notifications/utils/inboxFilters";
 import { getWaitingOnMeQueryKey } from "@/components/modules/notifications/utils/notificationsQueryKeys";
 import { useWaitingOnMe } from "@/components/modules/notifications/hooks/useWaitingOnMe";
@@ -140,6 +141,7 @@ const useAnswers = () => {
   const t = useTranslations("home");
   const queryClient = useQueryClient();
   const invalidateLeave = useInvalidateLeaveAnswer();
+  const approveLeave = useApproveLeave();
   const tickTask = useTickTask();
   // An automation's approval is a task: the one list and the reader's tasks.
   const invalidateApproval = () =>
@@ -154,14 +156,10 @@ const useAnswers = () => {
       const back = { onUndone: release, onSettled: release };
       switch (card.kind) {
         case "TIME_OFF":
-          return holdWithUndo({
-            kind: "TIME_OFF_APPROVE",
-            targetId: card.request.id,
-            payload: { version: card.request.version, acceptShortBalance: short },
-            message: t("waitingOnYou.toasts.approved"),
-            ...back,
-            invalidate: invalidateLeave,
-          });
+          return approveLeave(
+            { requestId: card.request.id, version: card.request.version, acceptShortBalance: short },
+            { message: t("waitingOnYou.toasts.approved"), ...back },
+          );
         case "CANCELLATION":
           return holdWithUndo({
             kind: "TIME_OFF_CANCELLATION_CONFIRM",

@@ -53,13 +53,12 @@ import {
 import { DeclineLeaveDialog, type DeclineTarget } from "@/components/modules/timeOff";
 import { REQUEST_PARAM } from "@/components/modules/timeOff/lib/requestLink";
 import { useLeaveRequestHref } from "@/components/modules/timeOff/lib/useLeaveRequestHref";
-import { useInvalidateLeaveAnswer } from "@/components/modules/timeOff/lib/useInvalidateLeaveAnswer";
+import { useApproveLeave } from "@/components/modules/timeOff/lib/useApproveLeave";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { useAccess, useCanAccess, useCanAny } from "@/components/auth/useAccess";
 import { ACCESS_SCOPES, hasReports, type AccessCheck } from "@/models/access";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import { showError } from "@/lib/errors/errorToast";
-import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { isoToDate, useShortDates, useWeekStartsOn } from "@/lib/date";
 import type { CalendarView } from "@/models/calendarView";
 import type {
@@ -85,6 +84,7 @@ import {
   BUILT_IN_VIEWS,
   calendarUrlQuery,
   parseCalendarUrl,
+  WAITING_ON_PARAM,
 } from "@/components/modules/calendar/lib/calendarUrlState";
 import {
   MY_TEAM_FILTER,
@@ -262,6 +262,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
   // ── Requesting from the board: one's own row; any row for a reader who may file leave for others ──
   const seesOthersLeave = useCanAny(OTHERS_LEAVE);
   const [listing, setListing] = useState(false);
+  const waitingOn = searchParams?.get(WAITING_ON_PARAM) || null;
   const mayFileForOthers = useCanAccess("PEOPLE.TIME_OFF_POLICIES", "EDIT");
   const [boardRequest, setBoardRequest] = useState<BoardRequest | null>(null);
   const requestFor = useCallback(
@@ -277,9 +278,17 @@ export const CompanyCalendarBoardContainer: FC = () => {
   const [declining, setDeclining] = useState<DeclineTarget | null>(null);
   const router = useRouter();
   const leaveHref = useLeaveRequestHref();
+  const closeListing = () => {
+    setListing(false);
+    if (!waitingOn) return;
+    const params = new URLSearchParams(searchParams?.toString() ?? "");
+    params.delete(WAITING_ON_PARAM);
+    const rest = params.toString();
+    router.replace(rest ? `/calendar?${rest}` : "/calendar", { scroll: false });
+  };
   // Approve is held on the server with Undo; while held, the board reads the
   // card as answered for its reader (`awaitingYou` false), so re-reading it is all the page does.
-  const invalidateLeave = useInvalidateLeaveAnswer();
+  const approveLeave = useApproveLeave();
   const refreshLeave = useCallback(
     () => void queryClient.invalidateQueries({ queryKey: [COMPANY_CALENDAR_ABSENCES_QUERY_KEY] }),
     [queryClient],
@@ -288,15 +297,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
     () => ({
       canDecide: (a: CompanyCalendarAbsence) =>
         Boolean(a.awaitingYou && a.status === "PENDING" && a.requestId),
-      approve: (a: CompanyCalendarAbsence) => {
-        if (!a.requestId) return;
-        void holdWithUndo({
-          kind: "TIME_OFF_APPROVE",
-          targetId: a.requestId,
-          message: t("card.approvedToast"),
-          invalidate: invalidateLeave,
-        });
-      },
+      approve: (approval) => void approveLeave(approval, { message: t("card.approvedToast") }),
       decline: (a: CompanyCalendarAbsence, name?: string) =>
         a.requestId &&
         setDeclining({
@@ -326,7 +327,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
           </Button>
         ) : null,
     }),
-    [invalidateLeave, t, router, leaveHref],
+    [approveLeave, t, router, leaveHref],
   );
 
   // ── Views: "Everyone" and "My team" are built in; the reader's own are stored, in their order ──
@@ -448,12 +449,15 @@ export const CompanyCalendarBoardContainer: FC = () => {
   );
   useEffect(() => {
     const id = window.setTimeout(() => {
-      // A request open over the board (`?leaveRequest=`) stays in the address while the board rewrites the rest.
-      const open = new URLSearchParams(window.location.search).get(REQUEST_PARAM);
-      const query = calendarUrlQuery(urlState);
-      const next = `${window.location.pathname}${query}${
-        open ? `${query ? "&" : "?"}${REQUEST_PARAM}=${encodeURIComponent(open)}` : ""
-      }`;
+      // What is open over the board stays in the address while the board rewrites the rest.
+      const current = new URLSearchParams(window.location.search);
+      const params = new URLSearchParams(calendarUrlQuery(urlState));
+      for (const key of [WAITING_ON_PARAM, REQUEST_PARAM]) {
+        const open = current.get(key);
+        if (open) params.set(key, open);
+      }
+      const query = params.toString();
+      const next = `${window.location.pathname}${query ? `?${query}` : ""}`;
       if (next !== `${window.location.pathname}${window.location.search}`)
         window.history.replaceState(window.history.state, "", next);
     }, 300);
@@ -673,11 +677,13 @@ export const CompanyCalendarBoardContainer: FC = () => {
       {boardRequest ? (
         <BoardRequestTimeOff request={boardRequest} onClose={() => setBoardRequest(null)} />
       ) : null}
-      {listing ? (
+      {listing || (waitingOn && seesOthersLeave) ? (
         <CompanyRequestsDialog
+          key={waitingOn ?? "all"}
+          waitingOn={waitingOn}
           open={!searchParams?.get(REQUEST_PARAM)}
           onOpenRequest={(id) => router.push(leaveHref(id), { scroll: false })}
-          onClose={() => setListing(false)}
+          onClose={closeListing}
         />
       ) : null}
       <DeclineLeaveDialog

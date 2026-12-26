@@ -1,16 +1,14 @@
 import {
-  CALENDAR_GROUPINGS,
   availableGroupings,
   groupKey,
   groupTitle,
-  groupingLabel,
   parseCalendarGrouping,
   placeholderRowCount,
 } from "@/components/modules/calendar/lib/grouping";
 import type { FieldDTO } from "@/models/user/fields";
 import { partialMock } from "@/test/types";
 import { translatorFor } from "@/test/nextIntl";
-import type { CommonTranslator } from "@/components/ui/Grouping";
+import { PEOPLE_GROUPINGS, type CommonTranslator } from "@/components/ui/Grouping";
 
 const t = translatorFor("common") as unknown as CommonTranslator;
 
@@ -19,7 +17,7 @@ const field = (id: string, viewScopes: string[] | null): FieldDTO =>
 
 describe("parseCalendarGrouping", () => {
   it("reads each known dimension", () => {
-    for (const g of CALENDAR_GROUPINGS) expect(parseCalendarGrouping(g)).toBe(g);
+    for (const g of PEOPLE_GROUPINGS) expect(parseCalendarGrouping(g)).toBe(g);
   });
 
   it("reads a view saved before grouping existed as flat", () => {
@@ -86,11 +84,5 @@ describe("placeholderRowCount", () => {
     expect(placeholderRowCount(0)).toBe(1);
     expect(placeholderRowCount(3)).toBe(3);
     expect(placeholderRowCount(40)).toBe(5);
-  });
-});
-
-describe("groupingLabel", () => {
-  it("labels each dimension", () => {
-    expect(CALENDAR_GROUPINGS.map((g) => groupingLabel(t, g))).toEqual(["Department", "Team", "Office"]);
   });
 });

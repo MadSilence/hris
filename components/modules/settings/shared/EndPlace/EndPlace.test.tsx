@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { PlacementKind } from "@/models/placement";
 import { EndPlace } from "./EndPlace";
 
-type Impact = { people: number; departments: number; inactive?: number; planned?: []; automations?: string[]; assignmentRuleCount?: number };
+type Impact = { people: number; notStarted?: number; departments: number; inactive?: number; planned?: []; automations?: string[]; assignmentRuleCount?: number };
 let mockImpact: { data?: Impact; isLoading: boolean; isError: boolean };
 const mockRefetch = jest.fn();
 const mockMove = jest.fn();
@@ -67,6 +67,16 @@ describe("archiving or deleting what people belong to", () => {
     ["job-roles", 2, 0, "2 people have this job. Move them to another job first."],
   ] as const)("counts who is in one of the %s: %i and %i", (kind, people, departments, text) => {
     inside(people, departments);
+    show(kind, "archive");
+    expect(said()).toHaveTextContent(text);
+  });
+
+  it.each([
+    ["teams", 16, 1, "15 people and 1 who hasn’t started are in it."],
+    ["teams", 1, 1, "1 person who hasn’t started is in it."],
+    ["job-roles", 5, 2, "3 people and 2 who haven’t started have this job."],
+  ] as const)("tells those who haven’t started apart in one of the %s", (kind, people, notStarted, text) => {
+    inside(people, 0, { notStarted });
     show(kind, "archive");
     expect(said()).toHaveTextContent(text);
   });

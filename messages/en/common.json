@@ -214,7 +214,7 @@
       "reviews": "reviews",
       "currencies": "currencies",
       "fields": "fields",
-      "positions": "positions",
+      "positions": "jobs",
       "levels": "levels",
       "legalEntities": "legal entities",
       "logs": "the log",
@@ -331,8 +331,8 @@
     "enterName": "Enter a name."
   },
   "archiveImpact": {
-    "checking": "Checking which flows and planned changes this affects…",
-    "unchecked": "Which flows and planned changes this affects could not be checked. Flows that use it will be paused.",
+    "checking": "Checking which planned changes this cancels…",
+    "unchecked": "Which planned changes this cancels could not be checked.",
     "canceled": "{count, plural, one {This planned change is canceled:} other {These planned changes are canceled:}}",
     "policyChange": "The change of this policy planned for {date}",
     "move": {
@@ -480,9 +480,11 @@
   },
   "userPicker": {
     "find": "Find a person",
+    "unnamed": "Unknown",
     "placeholder": "Select a person",
     "clear": "Clear",
     "empty": "No people found.",
+    "failed": "We couldn’t search people. Try again.",
     "you": "{name} (you)",
     "loadingMore": "Loading more…",
     "onLeaveUntil": "· on leave until {date}",

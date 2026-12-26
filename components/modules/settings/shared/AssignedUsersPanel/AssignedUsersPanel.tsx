@@ -22,7 +22,7 @@ import type { AccessAction, ResourceCode } from "@/models/access";
 import type { AssignedUser } from "@/models/assignedUser";
 import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
 import { AssignPeopleModal, type AssignTargetKind } from "@/components/audience/assignment/AssignPeopleModal";
-import { assignedUsersQueryKey } from "@/components/audience/assignment/hooks/useAssignedUsers";
+import { useInvalidateAssignments } from "@/components/audience/assignment/hooks/useInvalidateAssignments";
 import { unassignUserAction } from "@/components/audience/assignment/actions/assignmentActions";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { showActionError } from "@/lib/errors/errorToast";
@@ -112,6 +112,7 @@ export default function AssignedUsersPanel({
     render: (u: AssignedUser) => u.jobName,
   };
   const queryClient = useQueryClient();
+  const refreshAssigned = useInvalidateAssignments();
   const [internalQuery, setInternalQuery] = useState("");
   const [assignOpen, setAssignOpen] = useState(false);
   const [removingId, setRemovingId] = useState<string | null>(null);
@@ -137,14 +138,10 @@ export default function AssignedUsersPanel({
     try {
       const result = await unassignUserAction(assign.basePath, assign.assignableId, userId);
       if (result.status === ActionStatus.SUCCESS) {
-        await queryClient.invalidateQueries({
-          queryKey: assignedUsersQueryKey(assign.basePath, assign.assignableId),
-        });
-        await Promise.all(
-          (assign.invalidateKeys ?? []).map((key) =>
-            queryClient.invalidateQueries({ queryKey: key }),
-          ),
-        );
+        await Promise.all([
+          refreshAssigned(assign.basePath),
+          ...(assign.invalidateKeys ?? []).map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+        ]);
       } else {
       // A row action: there is no dialog left to put the refusal in, so it goes to the card.
         showActionError(result);
@@ -311,9 +308,6 @@ export default function AssignedUsersPanel({
                           id={u.id}
                           name={fullName}
                           avatarUrl={u.avatarUrl}
-                          firstName={u.firstName}
-                          lastName={u.lastName}
-                          email={u.email}
                         />
                       </TableCell>
 

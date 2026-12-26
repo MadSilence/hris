@@ -72,6 +72,25 @@ describe("recording how to say a name", () => {
     expect(track.stop).toHaveBeenCalled();
   });
 
+  it("records nothing when the microphone is allowed after the edit was left", async () => {
+    let allow!: (value: typeof stream) => void;
+    setMedia(jest.fn(() => new Promise((resolve) => { allow = resolve; })));
+    track.stop.mockClear();
+    const { result, unmount } = renderHook(() => useNameRecorder(jest.fn()));
+
+    let started!: Promise<void>;
+    act(() => {
+      started = result.current.start();
+    });
+    unmount();
+    await act(async () => {
+      allow(stream);
+      await started;
+    });
+    expect(FakeRecorder.last).toBeNull();
+    expect(track.stop).toHaveBeenCalled();
+  });
+
   it("says the microphone is blocked when the browser refuses it", async () => {
     setMedia(jest.fn().mockRejectedValue(new DOMException("denied", "NotAllowedError")));
     const { result } = renderHook(() => useNameRecorder(jest.fn()));

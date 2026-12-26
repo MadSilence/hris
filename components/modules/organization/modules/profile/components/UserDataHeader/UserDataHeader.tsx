@@ -15,14 +15,13 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar"
 import { canBeInvited } from "@/models/user/status";
 import { useDateFormatter, useShortDates } from "@/lib/date";
 import { tenureOf } from "@/components/modules/organization/modules/profile/lib/tenure";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { WaitingOnYou } from "@/components/modules/organization/modules/profile/components/WaitingOnYou";
 import Link from "next/link";
 import { Button } from "@/components/desact/button";
 import { RowAction, RowActionDestructive, RowActionSeparator, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { Calendar03Icon, Cancel01Icon, HierarchyIcon, Delete02Icon, Key01Icon, Login03Icon, Logout03Icon, Mail01Icon, PencilEdit02Icon, Rocket01Icon, SentIcon, UnavailableIcon, UserAccountIcon, UserAdd01Icon, UserCheck01Icon, UserMultipleIcon, UserRemove01Icon, UserSwitchIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
-import { PermissionGate } from "@/components/auth/PermissionGate";
 import { useAccess, useCanAccess } from "@/components/auth/useAccess";
 import { mayChooseDelegateFor } from "@/models/access";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -53,7 +52,7 @@ import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { PersonDelegateDialog } from "@/components/modules/organization/modules/profile/components/UserDataHeader/modals/PersonDelegateDialog";
 import { InviteUserModal } from "@/components/modules/organization/modules/profile/components/UserDataHeader/modals/InviteUserModal";
 import { showSuccess } from "@/lib/errors/errorToast";
-import { END_EMPLOYMENT, StartProcessModal } from "@/components/modules/lifecycle/start";
+import { StartProcessModal } from "@/components/modules/lifecycle/start";
 import type { ProcessType } from "@/models/lifecycle";
 import {
   EmploymentWindow,
@@ -111,20 +110,9 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   const [lifecycleError, setLifecycleError] = useState<string | null>(null);
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
 
-  // Another screen sends a person here to end the employment (an offboarding needs one first): the dialog opens on
-  // arrival, once, and the ask leaves the address so a reload does not open it again.
-  const pathname = usePathname();
-  const askedToEnd = useSearchParams().get("action") === END_EMPLOYMENT;
-  const hasUser = Boolean(user);
-  useEffect(() => {
-    if (!askedToEnd || !hasUser) return;
-    setIsTerminateOpen(true);
-    router.replace(pathname, { scroll: false });
-  }, [askedToEnd, hasUser, pathname, router]);
-
   // Above the early return: hooks are counted per render.
-  const canManageProfiles = useCanAccess("PEOPLE.PROFILE", "MANAGE");
   const { access } = useAccess();
+  const { leaveTo } = useProfileEditGuard();
   // "Back" and the next leave are read under the board's gate; without it nothing is asked.
   const canSeeCalendar = useCanAccess("PEOPLE.CALENDAR", "VIEW");
   const { data: absences } = usePersonAbsenceSummary(userId, canSeeCalendar);
@@ -172,8 +160,8 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   };
 
   /**
-   * Two refreshes on purpose: the SWR key backs client consumers, but the header renders the user object handed down
-   * from the server layout, which only a server re-render replaces.
+   * Two refreshes on purpose: this header reads the SWR entry, while the page's server layout still holds the person
+   * it was rendered with, which only a server re-render replaces.
    */
   const refreshUser = async (targetUserId: string) => {
     const result = await mutate<User>(`/api/users/${targetUserId}`);
@@ -249,6 +237,9 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
     displayName(user) || user.email || t("profile.header.unnamed");
   const pronouns = pronounsBesideName(tCommon, user.pronouns);
   const isOwnProfile = currentUserId === user.id;
+  // The server's answer on this person: a right held over somebody else offers nothing here.
+  const rights = user.capabilities?.["PEOPLE.PROFILE"] ?? [];
+  const canManage = rights.includes("MANAGE");
   const isArchived = (user.status ?? "").toUpperCase() === "ARCHIVED";
   /*
    * A termination date is written when the termination is *scheduled*, and the effects land the day after it, so the
@@ -261,7 +252,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   const isDraft = user.accountStatus === "DRAFT";
   // Offered while nobody has set a password yet. The profile is the one place a draft is reachable.
   // A demo invites nobody: its people are samples, and Java refuses it (BIL00010).
-  const mayInvite = !isOwnProfile && !isArchived && canBeInvited(user.accountStatus) && !isDemo;
+  const mayInvite = canManage && !isOwnProfile && !isArchived && canBeInvited(user.accountStatus) && !isDemo;
   const isInvited = user.accountStatus === "INVITED";
   const firstName = givenName(user) || fullName;
   /*
@@ -270,7 +261,6 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
    */
   const menuStatus: MenuStatus =
     isArchived ? "inactive" : isDraft ? "draft" : isInvited ? "joining" : "active";
-  const rights = user.capabilities?.["PEOPLE.PROFILE"] ?? [];
   // "Start …" follows PEOPLE.LIFECYCLE_PROCESSES EDIT on this person, not the profile right (processStartsOf).
   const { onboarding: mayOnboard, offboarding: mayOffboard } = processStartsOf({
     menuStatus, isOwnProfile, capabilities: user.capabilities, terminationDate: user.terminationDate,
@@ -287,22 +277,22 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   const mayChooseDelegate = !isOwnProfile && menuStatus === "active" &&
     mayChooseDelegateFor(access, user.capabilities?.["PEOPLE.TIME_OFF"] ?? []);
   // Employment is ended once: while a termination waits, Last day beside the name says so.
-  const mayTerminate = canManageProfiles && !isOwnProfile && menuStatus === "active" && !isTerminationPending
+  const mayTerminate = canManage && !isOwnProfile && menuStatus === "active" && !isTerminationPending
     && !isEmploymentEnded;
   // Set to inactive archives without a termination: a person who never worked, or was added by mistake.
-  const maySetInactive = canManageProfiles && !isOwnProfile && menuStatus === "active";
+  const maySetInactive = canManage && !isOwnProfile && menuStatus === "active";
   // Somebody who left comes back through Re-hire, whatever the eligible-for-re-hire mark says: a new employment, the
   // ended one kept. Set to active is only for somebody made inactive without a last day — there is no employment
   // to close.
   // An erased leaver is nobody to bring back: the name, the contacts and the files are gone.
   const isErased = Boolean(user.erasedAt);
-  const mayRehire = canManageProfiles && !isOwnProfile && !isErased && (menuStatus === "inactive" || isEmploymentEnded);
+  const mayRehire = canManage && !isOwnProfile && !isErased && (menuStatus === "inactive" || isEmploymentEnded);
   const maySetActive = mayRehire && menuStatus === "inactive" && !user.terminationDate;
   // Delete is offered for a draft and for an inactive person.
-  const mayDelete = canManageProfiles && !isOwnProfile && !isErased && (menuStatus === "draft" || menuStatus === "inactive");
+  const mayDelete = canManage && !isOwnProfile && !isErased && (menuStatus === "draft" || menuStatus === "inactive");
   // A scheduled invitation is withdrawn; one already sent is revoked — its link stops working and the person is a
   // draft again.
-  const mayCancelInvitation = canManageProfiles && !isOwnProfile && !isArchived &&
+  const mayCancelInvitation = canManage && !isOwnProfile && !isArchived &&
     (Boolean(user.inviteScheduledFor) || isInvited);
   // Your own password, on your own profile — and not while impersonating. The screen says "own profile" because the
   // session is that person, but the human at the keyboard is somebody else, and the dialog would ask for a password
@@ -336,11 +326,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
         <div className="flex items-center gap-6">
           {/* Own photo is always editable; someone else's needs profile EDIT. The pencil shows on hover and
               focus only; on a touch screen, which has no hover, it stays as a small badge in the corner. */}
-          {isErased ? <ProfileAvatar url={avatarUrl} fullName={fullName} /> : <PermissionGate
-            resource={isOwnProfile ? undefined : "PEOPLE.PROFILE"}
-            action="EDIT"
-            fallback={<ProfileAvatar url={avatarUrl} fullName={fullName} />}
-          >
+          {isErased || !(isOwnProfile || rights.includes("EDIT")) ? <ProfileAvatar url={avatarUrl} fullName={fullName} /> : (
             <button
               type="button"
               aria-label={t("profile.header.changePhoto")}
@@ -361,7 +347,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
                 <Icon icon={PencilEdit02Icon} size="sm" className="pointer-coarse:size-[11px]" />
               </span>
             </button>
-          </PermissionGate>}
+          )}
 
           <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-12 gap-y-3 @max-[1240px]/page:gap-x-8 @max-[1000px]/page:flex-nowrap @max-[1000px]/page:gap-x-8">
             {/* On a narrow page the name takes what is left and is the one to cut; the folded facts keep their width. */}
@@ -451,12 +437,10 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
             <div className="flex items-center gap-2">
               {/* The main button while the person has no account. */}
               {mayInvite && (
-                <PermissionGate resource="PEOPLE.PROFILE" action="MANAGE">
-                  <Button type="button" className="gap-1.5" onClick={() => setIsInviteOpen(true)}>
-                    <Icon icon={SentIcon} size="sm" />
-                    {isInvited ? t("profile.header.resendInvitation") : t("profile.header.invite")}
-                  </Button>
-                </PermissionGate>
+                <Button type="button" className="gap-1.5" onClick={() => setIsInviteOpen(true)}>
+                  <Icon icon={SentIcon} size="sm" />
+                  {isInvited ? t("profile.header.resendInvitation") : t("profile.header.invite")}
+                </Button>
               )}
 
               {/*
@@ -468,7 +452,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
                   {/* The chart opens with this person picked and centred (`?person=`). Shown whenever the menu is. */}
                   <RowAction
                     icon={<Icon icon={HierarchyIcon} size="sm" />}
-                    onClick={() => router.push(`/organization/chart?person=${encodeURIComponent(user.id)}`)}
+                    onClick={() => leaveTo(`/organization/chart?person=${encodeURIComponent(user.id)}`)}
                   >
                     {t("profile.header.viewInOrgChart")}
                   </RowAction>
@@ -570,7 +554,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
           <ScheduledChangesPanel
             userId={user.id}
             changes={scheduledChanges ?? []}
-            onChangedAction={() => refreshUser(user.id)}
+            onChangedAction={() => router.refresh()}
           />
         </div>
 
@@ -848,8 +832,6 @@ function FactIcon({ icon }: { icon: React.ComponentProps<typeof Icon>["icon"] })
 function NameStatusMark({ status, userId }: { status: NameStatus; userId: string }) {
   const t = useTranslations("organization");
   const dates = useShortDates();
-  // The next leave's link leaves the tab below like a tab click does, so it asks first about an unsaved draft.
-  const { guardLink } = useProfileEditGuard();
   switch (status.kind) {
     case "starts":
       return <StatusBadge status="scheduled" label={t("profile.header.starts", { date: dates.date(status.date, { weekday: true }) })} />;
@@ -881,7 +863,6 @@ function NameStatusMark({ status, userId }: { status: NameStatus; userId: string
       return (
         <Link
           href={href}
-          onClick={(e) => guardLink(e, href)}
           className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-label text-secondary no-underline hover:underline"
         >
           <span aria-hidden className={cn("size-2 rounded-pill", leave.edge)} />

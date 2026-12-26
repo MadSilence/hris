@@ -13,8 +13,6 @@ export interface TimeOffApprovalStepDTO {
   approverType: "MANAGER" | "MANAGERS_MANAGER" | "DEPARTMENT_LEAD" | "TEAM_LEAD" | "SPECIFIC_USER";
   askedUserId: string | null;
   askedUserName: string | null;
-  /** The other team leads the step was put to with them: any one of them answers. */
-  alsoAsked?: { userId: string; name: string | null }[];
   askedRoleName: string | null;
   askedReason: TimeOffStepAskedReason;
   reassignedToUserId: string | null;

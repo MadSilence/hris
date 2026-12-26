@@ -44,9 +44,7 @@
     "unitType": "Type",
     "unitName": "Name",
     "unitParent": "Parent",
-    "unitLead": "Lead",
-    "unitCode": "Code",
-    "unitAbout": "About"
+    "unitLead": "Lead"
   },
   "fieldParts": {
     "amount": "Amount",

@@ -4,6 +4,8 @@
  * twice the size; the name and the period are written on the canvas itself so they keep the page's fonts.
  */
 
+import { saveBlob } from "@/lib/saveBlob";
+
 const SVG_NS = "http://www.w3.org/2000/svg";
 const XHTML_NS = "http://www.w3.org/1999/xhtml";
 
@@ -59,17 +61,6 @@ const loadImageDefault = (src: string): Promise<HTMLImageElement> =>
     image.onerror = () => reject(new Error("The chart could not be drawn as a picture."));
     image.src = src;
   });
-
-const saveBlob = (blob: Blob, fileName: string) => {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = fileName;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 0);
-};
 
 export type PictureInput = {
   node: HTMLElement;

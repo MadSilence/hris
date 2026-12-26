@@ -18,9 +18,6 @@ jest.mock("@/components/modules/reviews/hooks", () => ({
   useReviewForms: () => ({ data: mockForms, isLoading: false, error: null }),
   useInvalidateReviewForms: () => jest.fn(),
 }));
-jest.mock("@/components/modules/archive/useArchiveImpact", () => ({
-  useArchiveImpact: () => ({ data: { automations: ["Start the yearly review"], planned: [] }, isLoading: false, isError: false }),
-}));
 jest.mock("@/components/ui/RowActionsMenu", () => {
   const Item = ({ children, onClick }: { children: React.ReactNode; onClick: () => void }) => (
     <button type="button" role="menuitem" onClick={onClick}>{children}</button>
@@ -51,11 +48,11 @@ describe("ReviewFormsContainer", () => {
     expect(push).toHaveBeenCalledWith("/reviews/forms/copy");
   });
 
-  it.each(["Archive", "Delete"])("%s names the flows it pauses", (action) => {
+  it.each(["Archive", "Delete"])("%s asks first", (action) => {
     render(<ReviewFormsContainer />);
     pick(action);
 
-    expect(within(screen.getByRole("alertdialog")).getByText(/Start the yearly review/)).toBeInTheDocument();
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
   });
 
   it("offers Archive on a live form only", () => {

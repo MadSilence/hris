@@ -20,6 +20,7 @@ import { alsoAway, pillSuffix, requestSpan } from "@/components/modules/calendar
 import { halfColumns, pillBox } from "@/components/modules/timeOff/lib/dayParts";
 import { LeavePill, usePillSuffixText } from "@/components/modules/calendar/components/LeavePill";
 import { LeaveCard } from "@/components/modules/calendar/components/LeaveCard";
+import type { LeaveApproval } from "@/components/modules/timeOff/lib/useApproveLeave";
 import { useLeaveRequestContext } from "@/components/modules/timeOff/lib/requestQuery";
 import { displayName, useBoard } from "@/components/modules/calendar/components/CompanyCalendarBoard/boardContext";
 
@@ -334,9 +335,9 @@ const LeavePillWithCard: FC<{ segment: LeaveSegment; suffix: string | null; left
             openFull={decisions.openFull(a)}
             onApprove={
               decide
-                ? () => {
+                ? (approval) => {
                     setOpen(false);
-                    decisions.approve(a);
+                    decisions.approve(approval);
                   }
                 : undefined
             }
@@ -389,9 +390,21 @@ export const CompanyCalendarSkeletonRow: FC<{ index: number }> = ({ index }) => 
 
 /**
  * The board's leave card for someone who can decide it: reads the request's decision context to know whether
- * approving takes the balance below zero.
+ * approving takes the balance below zero, and approves the version read there.
  */
-const DecidableLeaveCard: FC<ComponentProps<typeof LeaveCard> & { requestId: string | null }> = ({ requestId, ...card }) => {
+const DecidableLeaveCard: FC<Omit<ComponentProps<typeof LeaveCard>, "onApprove"> & {
+  requestId: string | null;
+  onApprove?: (approval: LeaveApproval) => void;
+}> = ({ requestId, onApprove, ...card }) => {
   const context = useLeaveRequestContext(requestId, { staleTime: 30_000 });
-  return <LeaveCard {...card} shortBalance={context.data?.shortBalance === true} />;
+  const short = context.data?.shortBalance === true;
+  return (
+    <LeaveCard
+      {...card}
+      shortBalance={short}
+      onApprove={onApprove && requestId
+        ? () => onApprove({ requestId, version: context.data?.request.version, acceptShortBalance: short })
+        : undefined}
+    />
+  );
 };
