@@ -15,7 +15,7 @@ import { cn } from "@/lib/cn";
 import { useCanAccess } from "@/components/auth";
 import type { HandbookSection } from "@/models/hub";
 import { createHubSectionAction } from "../actions";
-import { unwrapHub, useHandbook, useInvalidateHub } from "../hooks";
+import { useHandbook, useInvalidateHub } from "../hooks";
 import { DeleteSectionDialog, nextFreeColor } from "../manage/pages";
 import {
   HUB_COLORS,
@@ -33,6 +33,7 @@ import {
 import { RemovedItems } from "./RemovedItems";
 import { useNewPage } from "./useNewPage";
 import BackLink from "@/components/layout/BackLink";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 /** A section's first pages: those waiting for the reader first, then the editor's order. */
 export const orderSectionPages = <T extends { waiting: boolean }>(pages: T[]): T[] => [
@@ -184,7 +185,7 @@ const NewSectionCard: React.FC<{
     }
     setBusy(true);
     try {
-      const created = unwrapHub(
+      const created = unwrapAction(
         await createHubSectionAction({ name: trimmed, icon: "book", color, audience: null }),
       );
       await invalidate();

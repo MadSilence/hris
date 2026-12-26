@@ -15,7 +15,7 @@ jest.mock("@/components/modules/organization/modules/profile/actions/scheduledCh
 }));
 const mockInvalidate = jest.fn();
 jest.mock("@/components/modules/organization/modules/profile/hooks/useUserEmployments", () => ({
-  useInvalidateEmployment: () => mockInvalidate,
+  useRefreshPerson: () => mockInvalidate,
 }));
 
 const mockedCancel = jest.mocked(cancelScheduledChangeAction);

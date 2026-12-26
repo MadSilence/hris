@@ -79,7 +79,7 @@ jest.mock("@/components/modules/organization/modules/profile/hooks/useUserEmploy
   useUserEmployments: () => ({ data: [] }),
   useRehireCancelPreview: () => ({ data: undefined, isLoading: false }),
   useLeaveBefore: () => ({ data: undefined }),
-  useInvalidateEmployment: () => mockInvalidateEmployment,
+  useRefreshPerson: () => mockInvalidateEmployment,
   usePositionHistory: () => ({ data: undefined }),
 }));
 

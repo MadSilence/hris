@@ -15,7 +15,7 @@ import { showSuccess } from "@/lib/errors/errorToast";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { useDateFormatter } from "@/lib/date";
 import { formatMinutes, WEEKDAY_FIELDS, type WorkSchedule, type WorkScheduleWriteRequest } from "@/models/attendance";
-import { AttendanceActionError, useAddWorkSchedule, useChangeWorkSchedule, useWorkSchedules } from "@/components/modules/attendance/hooks";
+import { useAddWorkSchedule, useChangeWorkSchedule, useWorkSchedules } from "@/components/modules/attendance/hooks";
 import { AddWorkScheduleModal } from "./AddWorkScheduleModal";
 import { CancelScheduleModal } from "./CancelScheduleModal";
 
@@ -56,9 +56,7 @@ export const WorkSchedulePanel: React.FC<Props> = ({ userId, canEdit }) => {
       showSuccess(t(changing ? "schedule.changed" : "schedule.added"));
       return null;
     } catch (caught) {
-      return caught instanceof AttendanceActionError
-        ? caught.result.errorMessage ?? messageForError(caught)
-        : messageForError(caught);
+      return messageForError(caught);
     }
   };
 

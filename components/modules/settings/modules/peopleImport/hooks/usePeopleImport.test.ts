@@ -1,11 +1,8 @@
 import type { CapturedReactQueryOptions } from "@/test/types";
 import { renderHook } from "@testing-library/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ActionStatus } from "@/components/models/ActionStatus";
-import {
-  PeopleImportActionError,
-  useUpdatePeopleImport,
-} from "@/components/modules/settings/modules/peopleImport/hooks/usePeopleImport";
+import { useUpdatePeopleImport } from "@/components/modules/settings/modules/peopleImport/hooks/usePeopleImport";
+import { ActionError } from "@/lib/errors/ActionError";
 
 jest.mock("@tanstack/react-query", () => ({
   useMutation: jest.fn(),
@@ -39,13 +36,13 @@ describe("useUpdatePeopleImport", () => {
   });
 
   it("reloads the import when the page was stale", () => {
-    captured.onError(new PeopleImportActionError({ status: ActionStatus.ERROR, code: "IMP00113" }));
+    captured.onError(new ActionError({ code: "IMP00113" }));
 
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ["PEOPLE_IMPORT"] });
   });
 
   it("leaves the page as it is for any other refusal", () => {
-    captured.onError(new PeopleImportActionError({ status: ActionStatus.ERROR, code: "IMP00114" }));
+    captured.onError(new ActionError({ code: "IMP00114" }));
 
     expect(invalidateQueries).not.toHaveBeenCalled();
   });

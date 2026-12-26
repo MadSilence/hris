@@ -25,7 +25,7 @@ import { SectionCard } from "@/components/modules/organization/modules/profile/c
 import { cancelRehireAction, setInactiveAction } from "@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions";
 import {
   useCurrentEmployment,
-  useInvalidateEmployment,
+  useRefreshPerson,
   useRehireCancelPreview,
   useUserEmployments,
 } from "@/components/modules/organization/modules/profile/hooks/useUserEmployments";
@@ -79,7 +79,7 @@ export const EmploymentSection = React.forwardRef<
   const words = useEmploymentWords();
   const { userId: currentUserId } = useCurrentUser();
   const current = useCurrentEmployment(user.id);
-  const invalidateEmployment = useInvalidateEmployment();
+  const refreshPerson = useRefreshPerson();
 
   const [showEarlier, setShowEarlier] = useState(false);
   const earlierCount = current.data?.earlier ?? 0;
@@ -136,7 +136,7 @@ export const EmploymentSection = React.forwardRef<
       }
       setIsAskingInactive(false);
       showSuccess(t("profile.employment.toast.inactive", { name: firstName }));
-      await invalidateEmployment(user.id);
+      await refreshPerson(user.id);
     } finally {
       setIsSettingInactive(false);
     }
@@ -327,7 +327,7 @@ export const EmploymentSection = React.forwardRef<
           setIsCancelingRehire(false);
           showSuccess(t("profile.employment.toast.rehireCanceled"));
           onWindowSaved();
-          await invalidateEmployment(user.id);
+          await refreshPerson(user.id);
           return null;
         }}
       >

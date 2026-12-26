@@ -11,7 +11,8 @@ import { showError } from "@/lib/errors/errorToast";
 import { cn } from "@/lib/cn";
 import type { SavedType } from "@/models/hub";
 import { saveHubItemAction, unsaveHubItemAction } from "../actions";
-import { unwrapHub, useInvalidateHub } from "../hooks";
+import { useInvalidateHub } from "../hooks";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 /**
  * Save / unsave a post or a page: toggles at once, with an Undo toast. The mark is the reader's own; the hub's counts
@@ -33,7 +34,7 @@ export const SaveButton: React.FC<{ type: SavedType; id: string; saved: boolean;
   const write = async (next: boolean) => {
     setOn(next);
     try {
-      unwrapHub(await (next ? saveHubItemAction({ type, id }) : unsaveHubItemAction({ type, id })));
+      unwrapAction(await (next ? saveHubItemAction({ type, id }) : unsaveHubItemAction({ type, id })));
       void invalidate();
       return true;
     } catch (error) {

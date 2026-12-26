@@ -2,26 +2,15 @@
 
 import { useCallback, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ActionStatus } from "@/components/models/ActionStatus";
-import type { ActionResult } from "@/lib/errors/withActionError";
-import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
 import { calendarFeedsService } from "@/components/modules/calendarFeeds/services/calendarFeedsService";
 import {
   issueCalendarFeedAction,
   rotateCalendarFeedAction,
 } from "@/components/modules/calendarFeeds/actions/calendarFeedActions";
 import type { CalendarFeedDTO, CalendarFeedKind } from "@/api/modules/calendarFeeds/dto";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 const CALENDAR_FEEDS_QUERY_KEY = ["calendarFeeds", "mine"] as const;
-
-const unwrap = <T,>(result: ActionResult<T>): T => {
-  if (result.status === ActionStatus.ERROR) {
-    const error = new Error(result.errorMessage || fallbackErrorMessage()) as Error & { code?: string };
-    error.code = result.code;
-    throw error;
-  }
-  return result.data as T;
-};
 
 const absolute = (path: string) => `${window.location.origin}/api${path}`;
 
@@ -50,7 +39,7 @@ export const useCalendarFeedLink = ({ kind, calendarId = null, enabled = true }:
 
   const make = useMutation({
     mutationFn: async (replace: boolean) =>
-      unwrap(await (replace ? rotateCalendarFeedAction : issueCalendarFeedAction)({ kind, calendarId })),
+      unwrapAction(await (replace ? rotateCalendarFeedAction : issueCalendarFeedAction)({ kind, calendarId })),
     onSuccess: (feed) => {
       setUrl(feed?.path ? absolute(feed.path) : null);
       void queryClient.invalidateQueries({ queryKey: CALENDAR_FEEDS_QUERY_KEY });

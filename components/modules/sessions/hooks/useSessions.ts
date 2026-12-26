@@ -2,13 +2,12 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
-import { ActionStatus } from "@/components/models/ActionStatus";
-import type { ActionResult } from "@/lib/errors/withActionError";
 import type { SessionDTO } from "@/api/modules/sessions/dto";
 import {
   endMyOtherSessionsAction,
   endMySessionAction,
 } from "@/components/modules/sessions/actions";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 export const MY_SESSIONS_QK = ["MY_SESSIONS"] as const;
 
@@ -26,16 +25,10 @@ export const useInvalidateMySessions = () => {
   return () => queryClient.invalidateQueries({ queryKey: MY_SESSIONS_QK });
 };
 
-/** An ERROR envelope becomes a rejected mutation, which is what react-query needs. */
-const unwrap = <T,>(result: ActionResult<T>, fallback: string): ActionResult<T> => {
-  if (result.status === ActionStatus.ERROR) throw Object.assign(new Error(result.errorMessage || fallback), { result });
-  return result;
-};
-
 export const useEndMySession = () => {
   const invalidate = useInvalidateMySessions();
   return useMutation({
-    mutationFn: async (id: string) => unwrap(await endMySessionAction(id), "The session could not be ended."),
+    mutationFn: async (id: string) => unwrapAction(await endMySessionAction(id)),
     onSuccess: () => void invalidate(),
   });
 };
@@ -43,7 +36,7 @@ export const useEndMySession = () => {
 export const useEndMyOtherSessions = () => {
   const invalidate = useInvalidateMySessions();
   return useMutation({
-    mutationFn: async () => unwrap(await endMyOtherSessionsAction(), "The sessions could not be ended."),
+    mutationFn: async () => unwrapAction(await endMyOtherSessionsAction()),
     onSuccess: () => void invalidate(),
   });
 };

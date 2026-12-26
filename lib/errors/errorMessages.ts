@@ -144,11 +144,12 @@ const isUnreachable = (error: Error): boolean =>
   error.name === "TypeError" && /failed to fetch|networkerror|load failed|network request failed/i.test(error.message);
 
 /**
- * Whether an error's text was written for a person. Our code throws a plain `Error` carrying a sentence already
- * resolved, or its area's `…ActionError`; the browser, React and Next throw other subclasses, a digest, or this one sentence of Next's.
+ * Whether an error's text was written for a person. Our code throws a plain `Error` or an `ActionError`
+ * carrying a sentence already resolved; the browser, React and Next throw other subclasses, a digest, or this one
+ * sentence of Next's.
  */
 const isWrittenForPeople = (error: Error): boolean =>
-  (error.name === "Error" || (error.name.endsWith("ActionError") && error.name !== "UnrecognizedActionError")) &&
+  (error.name === "Error" || error.name === "ActionError") &&
   !("digest" in error) &&
   !error.message.startsWith("An unexpected response was received from the server") &&
   !error.message.startsWith("Minified React error") &&

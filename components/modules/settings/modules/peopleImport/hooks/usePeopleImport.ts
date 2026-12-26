@@ -2,7 +2,6 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
-import { ActionStatus } from "@/components/models/ActionStatus";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import type {
   PeopleImportDTO,
@@ -19,24 +18,13 @@ import {
   invitePeopleImportAction,
   updatePeopleImportAction,
 } from "@/components/modules/settings/modules/peopleImport/actions";
+import { ActionError } from "@/lib/errors/ActionError";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 export const peopleImportQueryKeys = {
   current: ["PEOPLE_IMPORT", "current"] as const,
   kinds: ["PEOPLE_IMPORT", "kinds"] as const,
   rows: (id: string, errorsOnly: boolean) => ["PEOPLE_IMPORT", id, "rows", errorsOnly] as const,
-};
-
-/** Thrown with the action's envelope, so a step can say the dictionary's words beside its button. */
-export class PeopleImportActionError extends Error {
-  constructor(public readonly result: ActionResult) {
-    super(result.errorMessage ?? "That step could not be done.");
-    this.name = "PeopleImportActionError";
-  }
-}
-
-const unwrap = <T,>(result: ActionResult<T>): T => {
-  if (result.status !== ActionStatus.SUCCESS) throw new PeopleImportActionError(result);
-  return result.data as T;
 };
 
 /**
@@ -82,13 +70,13 @@ const IMPORT_CHANGED = "IMP00113";
 const useStepMutation = <V,>(run: (variables: V) => Promise<ActionResult<PeopleImportDTO>>) => {
   const queryClient = useQueryClient();
   return useMutation<PeopleImportDTO, Error, V>({
-    mutationFn: async (variables) => unwrap(await run(variables)),
+    mutationFn: async (variables) => unwrapAction(await run(variables)),
     onSuccess: (dto) => {
       queryClient.setQueryData(peopleImportQueryKeys.current, dto);
       void queryClient.invalidateQueries({ queryKey: ["PEOPLE_IMPORT", dto.id] });
     },
     onError: (error) => {
-      if (error instanceof PeopleImportActionError && error.result.code === IMPORT_CHANGED) {
+      if (error instanceof ActionError && error.code === IMPORT_CHANGED) {
         void queryClient.invalidateQueries({ queryKey: ["PEOPLE_IMPORT"] });
       }
     },

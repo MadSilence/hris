@@ -1,8 +1,8 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 
 import { AppearancePage } from "./AppearancePage";
-import { AppearanceActionError } from "@/components/modules/settings/modules/general/companyAppearance/hooks/useCompanyAppearance";
 import type { CompanyAppearance } from "@/models/company/CompanyAppearance";
+import { ActionError } from "@/lib/errors/ActionError";
 
 jest.mock("@/components/modules/settings/modules/general/companyAppearance/actions/companyAppearanceActions", () => ({
   updateCompanyAppearanceAction: jest.fn(),
@@ -169,7 +169,7 @@ describe("Appearance", () => {
   });
 
   it("says when somebody else saved first, with Reload", () => {
-    renderPage({}, { saveError: new AppearanceActionError({ code: "E00409" }) });
+    renderPage({}, { saveError: new ActionError({ code: "E00409" }) });
     fireEvent.click(ring("Ocean"));
 
     expect(screen.getByText(/Someone else saved first/)).toBeInTheDocument();

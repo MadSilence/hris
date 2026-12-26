@@ -31,16 +31,10 @@ const sent = jest.fn();
 
 jest.mock("@/components/modules/publicHolidays/data", () => {
   const react = jest.requireActual<typeof import("react")>("react");
-  class HolidayActionError extends Error {
-    constructor(message: string, public fieldErrors?: Record<string, string>) {
-      super(message);
-    }
-  }
   const read = <T,>(data: T | undefined, error: Error | null = null) => ({
     data, error, isError: error !== null, isLoading: data === undefined && !error, refetch: jest.fn(),
   });
   return {
-    HolidayActionError,
     useInvalidateHolidays: () => jest.fn(),
     useHolidayCalendar: () => read(store.calendar, store.error ?? null),
     useCalendarHolidays: (_id: string, year: number, enabled = true) => read(enabled ? (store.years[year] ?? []) : undefined),

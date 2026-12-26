@@ -8,7 +8,6 @@ const mockSchedules = [
   { id: "now", userId: "u", effectiveFrom: "2026-01-01", upcoming: false, ...week },
 ];
 jest.mock("@/components/modules/attendance/hooks", () => ({
-  AttendanceActionError: class extends Error {},
   useWorkSchedules: () => ({ data: mockSchedules, isLoading: false, error: null }),
   useAddWorkSchedule: () => ({ mutateAsync: jest.fn() }),
   useChangeWorkSchedule: () => ({ mutateAsync: jest.fn() }),

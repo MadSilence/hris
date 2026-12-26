@@ -17,7 +17,6 @@ jest.mock("../../actions", () => ({
   unpinHubPostAction: jest.fn(),
 }));
 jest.mock("../../hooks", () => ({
-  unwrapHub: jest.requireActual("../../hooks/useHubMutation").unwrapHub,
   useInvalidateHub: () => jest.fn(),
 }));
 jest.mock("@/components/auth", () => ({ useCanAccess: () => true }));

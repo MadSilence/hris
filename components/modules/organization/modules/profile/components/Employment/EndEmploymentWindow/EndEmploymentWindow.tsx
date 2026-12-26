@@ -24,7 +24,7 @@ import type { TerminationImpactDTO } from "@/api/modules/users/clients/hrisApiUs
 import type { User } from "@/models/user/User";
 import { LEAVING_TYPES, type LeavingType } from "@/models/user/Employment";
 import { terminateUserAction } from "@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions";
-import { useInvalidateEmployment } from "@/components/modules/organization/modules/profile/hooks/useUserEmployments";
+import { useRefreshPerson } from "@/components/modules/organization/modules/profile/hooks/useUserEmployments";
 import { personAbsenceSummaryQueryKey } from "@/components/modules/organization/modules/profile/hooks/usePersonAbsenceSummary";
 import {
   DEFAULT_HANDOVER,
@@ -56,7 +56,7 @@ export const EndEmploymentWindow: React.FC<{
   const today = useCompanyToday();
   const { internalApiClient } = useAppDataContext();
   const queryClient = useQueryClient();
-  const invalidateEmployment = useInvalidateEmployment();
+  const refreshPerson = useRefreshPerson();
 
   const [values, setValues] = useState<EndValues>(EMPTY_END);
   const [handover, setHandover] = useState<HandoverChoices>(DEFAULT_HANDOVER);
@@ -111,7 +111,7 @@ export const EndEmploymentWindow: React.FC<{
       onCloseAction();
       onSavedAction?.();
       await Promise.all([
-        invalidateEmployment(user.id),
+        refreshPerson(user.id),
         // Leave past the last day is cut or cancelled, which "Back …" beside the name reads.
         queryClient.invalidateQueries({ queryKey: personAbsenceSummaryQueryKey(user.id) }),
       ]);

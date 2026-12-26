@@ -21,12 +21,14 @@ import { discardHubPageDraftAction, saveHubPageDraftAction, updateHubPagePropsAc
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { showError } from "@/lib/errors/errorToast";
 import { PageBodyEditor } from "../../document";
-import { HubActionError, hubQueryKeys, unwrapHub, useAudienceResolve, useInvalidateHub, usePageEdit, usePageTree } from "../../hooks";
+import { hubQueryKeys, useAudienceResolve, useInvalidateHub, usePageEdit, usePageTree } from "../../hooks";
 import { HubReadError, hubIcon, IconTile, LoadingBlock, PersonAvatar, useAudienceLabel, useHubDates } from "../../shared";
 import { AudienceDialog, HubPeopleField } from "../audience";
 import { IconColorPicker } from "../IconColorPicker";
 import { buildPublishRequest } from "./publishRequest";
 import BackLink from "@/components/layout/BackLink";
+import { ActionError } from "@/lib/errors/ActionError";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 /** The editor's text, saved as the draft on every pause (1 s). */
 type Draft = { title: string; icon: string | null; color: string | null; body: string; mustRead: boolean; agreeBy: string | null };
@@ -74,12 +76,12 @@ const useAutosave = (id: string, initialVersion: number, onSaved: (savedAt: stri
     const write: DraftWrite = { ...draft, expectedVersion: version.current };
     inflight.current = (async () => {
       try {
-        const saved = unwrapHub(await saveHubPageDraftAction({ id, write }));
+        const saved = unwrapAction(await saveHubPageDraftAction({ id, write }));
         version.current = saved.version;
         setState(pending.current ? "saving" : "saved");
         onSavedRef.current(saved.savedAt);
       } catch (error) {
-        if (error instanceof HubActionError && error.code === "HB00009") {
+        if (error instanceof ActionError && error.code === "HB00009") {
           stopped.current = true;
           setState("conflict");
           return;
@@ -176,7 +178,7 @@ const Editor: React.FC<{
   const saveProps = (write: { sectionId?: string | null; ownerUserId?: string | null; audience?: HubAudience | null }) => {
     propsQueue.current = propsQueue.current.then(async () => {
       try {
-        const saved = unwrapHub(
+        const saved = unwrapAction(
           await updateHubPagePropsAction({
             id: page.id,
             write: {
@@ -241,7 +243,7 @@ const Editor: React.FC<{
     setDiscarding(true);
     try {
       await autosave.flush();
-      unwrapHub(await discardHubPageDraftAction(page.id));
+      unwrapAction(await discardHubPageDraftAction(page.id));
       setDiscardOpen(false);
       await onDiscarded();
     } catch (error) {

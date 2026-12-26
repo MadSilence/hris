@@ -12,7 +12,7 @@ jest.mock("@/components/modules/organization/modules/profile/actions/employmentA
 }));
 jest.mock("@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions", () => ({ rehireAction: jest.fn() }));
 const mockInvalidate = jest.fn();
-jest.mock("@/components/modules/organization/modules/profile/hooks/useUserEmployments", () => ({ useInvalidateEmployment: () => mockInvalidate }));
+jest.mock("@/components/modules/organization/modules/profile/hooks/useUserEmployments", () => ({ useRefreshPerson: () => mockInvalidate }));
 jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn() }));
 jest.mock("@/components/ui/SearchableSelect", () => jest.requireActual("@/test/searchableSelectMock"));
 jest.mock("@/components/ui/Combobox", () => ({ Combobox: () => null }));

@@ -24,15 +24,10 @@ import { useMoney } from "../hideAmounts";
 import { MoneyInput, parseAmount } from "../components/MoneyInput";
 import { SalaryDialogHeader } from "../components/SalaryDialogHeader";
 import { TrendArrow } from "../components/TrendArrow";
-import {
-  SalaryActionError,
-  useCreateSalaryChange,
-  useDeleteSalaryExtra,
-  useUpdateSalaryChange,
-  useUpdateSalaryExtra,
-} from "../hooks/useSalaryQueries";
+import { useCreateSalaryChange, useDeleteSalaryExtra, useUpdateSalaryChange, useUpdateSalaryExtra } from "../hooks/useSalaryQueries";
 import { salaryBefore } from "../lib/scheduled";
 import { OLD_CURRENCY_EXTRAS_CODE, dayBefore, endBefore, extrasInOtherCurrencyOn } from "./oldCurrencyExtras";
+import { ActionError } from "@/lib/errors/ActionError";
 
 /** The seven reasons for a change, in that order. */
 export const SALARY_REASONS: SalaryReason[] = [
@@ -171,7 +166,7 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
       }
       onOpenChange(false);
     } catch (error) {
-      if (error instanceof SalaryActionError && error.fieldErrors && Object.keys(error.fieldErrors).length > 0) {
+      if (error instanceof ActionError && error.fieldErrors && Object.keys(error.fieldErrors).length > 0) {
         setFieldErrors(error.fieldErrors);
         setOldCurrencyRefused(error.code === OLD_CURRENCY_EXTRAS_CODE);
       } else {

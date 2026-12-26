@@ -1,7 +1,5 @@
 "use client";
-
-import { useCallback } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import type { ScheduledChange } from "@/models/user/ScheduledChange";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 
@@ -21,12 +19,4 @@ export const useUserScheduledChanges = (userId: string) => {
     queryFn: () => internalApiClient.get<ScheduledChange[]>(`/users/${userId}/scheduled-changes`),
     enabled: Boolean(userId),
   });
-};
-
-export const useInvalidateUserScheduledChanges = () => {
-  const queryClient = useQueryClient();
-  return useCallback(
-    (userId: string) => queryClient.invalidateQueries({ queryKey: userScheduledChangesQueryKey(userId) }),
-    [queryClient],
-  );
 };

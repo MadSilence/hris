@@ -3,7 +3,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
-import { ActionStatus } from "@/components/models/ActionStatus";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import type { PayPeriodsDTO, PersonOvertime, SalaryChangesDTO, SalaryOverviewDTO } from "@/models/salary";
 import {
@@ -14,6 +13,7 @@ import {
   updateSalaryChangeAction,
   updateSalaryExtraAction,
 } from "@/components/modules/salary/actions/salaryActions";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 /**
  * Every Salary key starts with `SALARY`; a person's keys with the person, so one invalidation after a change reads
@@ -84,30 +84,11 @@ export const useInvalidateSalary = (userId: string) => {
   );
 };
 
-/** A refusal carried out of an action: the catalogue's words, with the backend's code and fields to branch on. */
-export class SalaryActionError extends Error {
-  public readonly code?: string;
-  public readonly fieldErrors?: Record<string, string>;
-  public constructor(message: string, code?: string, fieldErrors?: Record<string, string>) {
-    super(message);
-    this.name = "SalaryActionError";
-    this.code = code;
-    this.fieldErrors = fieldErrors;
-  }
-}
-
-export const unwrapSalary = <T,>(result: ActionResult<T>): T => {
-  if (result.status === ActionStatus.ERROR) {
-    throw new SalaryActionError(result.errorMessage ?? "", result.code, result.fieldErrors);
-  }
-  return result.data as T;
-};
-
 /** One server action as a mutation; the person's salary is read again after it. */
 const useSalaryMutation = <I, T>(userId: string, action: (input: I) => Promise<ActionResult<T>>) => {
   const invalidate = useInvalidateSalary(userId);
   return useMutation<T, Error, I>({
-    mutationFn: async (input: I) => unwrapSalary(await action(input)),
+    mutationFn: async (input: I) => unwrapAction(await action(input)),
     onSuccess: () => void invalidate(),
   });
 };

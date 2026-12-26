@@ -3,9 +3,9 @@
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
-import { ActionStatus } from "@/components/models/ActionStatus";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import type { Note, NoteCandidate, NotesPage } from "@/models/notes";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 /** Every key of the Notes tab starts with `NOTES` and the person, so one invalidation refreshes their tab. */
 export const notesQueryKeys = {
@@ -67,27 +67,11 @@ export const useInvalidateNotes = (userId: string) => {
   return useCallback(() => client.invalidateQueries({ queryKey: notesQueryKeys.person(userId) }), [client, userId]);
 };
 
-/** A refusal carried out of an action: the catalogue's words, with the backend's code to branch on. */
-export class NoteActionError extends Error {
-  public readonly code?: string;
-  public constructor(message: string, code?: string) {
-    super(message);
-    this.name = "NoteActionError";
-    this.code = code;
-  }
-}
-
-/** An ERROR envelope becomes a rejected promise — what react-query needs. The text is already the dictionary's. */
-export const unwrapNote = <T,>(result: ActionResult<T>): T => {
-  if (result.status === ActionStatus.ERROR) throw new NoteActionError(result.errorMessage ?? "", result.code);
-  return result.data as T;
-};
-
 /** One server action as a mutation; the person's tab is read again after it. */
 export const useNoteMutation = <I, T>(userId: string, action: (input: I) => Promise<ActionResult<T>>) => {
   const invalidate = useInvalidateNotes(userId);
   return useMutation<T, Error, I>({
-    mutationFn: async (input: I) => unwrapNote(await action(input)),
+    mutationFn: async (input: I) => unwrapAction(await action(input)),
     onSuccess: () => void invalidate(),
   });
 };

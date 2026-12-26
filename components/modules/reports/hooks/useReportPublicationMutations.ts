@@ -1,28 +1,18 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ActionStatus } from "@/components/models/ActionStatus";
-import type { ActionResult } from "@/lib/errors/withActionError";
 import {
   changeReportPublicationEndAction,
   restoreReportPublicationAction,
 } from "@/components/modules/reports/actions";
 import { reportQueryKeys } from "./reportQueryKeys";
-
-const unwrap = <T,>(result: ActionResult<T>): T => {
-  if (result.status === ActionStatus.ERROR) {
-    const error = new Error(result.errorMessage ?? "") as Error & { code?: string };
-    error.code = result.code;
-    throw error;
-  }
-  return result.data as T;
-};
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 export const useChangeReportPublicationEnd = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (input: Parameters<typeof changeReportPublicationEndAction>[0]) =>
-      unwrap(await changeReportPublicationEndAction(input)),
+      unwrapAction(await changeReportPublicationEndAction(input)),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: reportQueryKeys.publicationsRoot }),
   });
 };
@@ -30,7 +20,7 @@ export const useChangeReportPublicationEnd = () => {
 export const useRestoreReportPublication = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (publicationId: string) => unwrap(await restoreReportPublicationAction(publicationId)),
+    mutationFn: async (publicationId: string) => unwrapAction(await restoreReportPublicationAction(publicationId)),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: reportQueryKeys.publicationsRoot }),
   });
 };

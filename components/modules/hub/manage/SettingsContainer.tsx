@@ -9,9 +9,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/desact/switch";
 import type { HubSettings, HubSettingsWrite } from "@/models/hub";
 import { updateHubSettingsAction } from "../actions";
-import { hubQueryKeys, unwrapHub, useHubSettings } from "../hooks";
+import { hubQueryKeys, useHubSettings } from "../hooks";
 import { HubHeading, HubLoadError, LoadingBlock, SkeletonRows } from "../shared";
 import { ManageFrame } from "./ManageFrame";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 const REMINDER_OPTIONS = ["1", "3", "7", "never"] as const;
 
@@ -64,7 +65,7 @@ export const SettingsContainer: React.FC = () => {
       queryClient.setQueryData(hubQueryKeys.settings, applySettingsWrite(before, write));
     }
     try {
-      const next = unwrapHub(await updateHubSettingsAction(write));
+      const next = unwrapAction(await updateHubSettingsAction(write));
       queryClient.setQueryData(hubQueryKeys.settings, next);
       void queryClient.invalidateQueries({ queryKey: ["HUB", "HOME"] });
     } catch (error) {

@@ -27,7 +27,7 @@ import { dateToISO, useTimeFormatter } from "@/lib/date";
 import type { AudienceResolved, HubAudience } from "@/models/hub";
 import { saveHubPostAction, scheduleHubPostAction } from "../../actions";
 import { PostEditor } from "../../document";
-import { unwrapHub, useAudienceResolve, useHubHome, useInvalidateHub, usePostEdit } from "../../hooks";
+import { useAudienceResolve, useHubHome, useInvalidateHub, usePostEdit } from "../../hooks";
 import { HubDialogClose, useCompanyName, useHubDates } from "../../shared";
 import { AudienceDialog } from "../audience";
 import { CoverField } from "./CoverField";
@@ -43,6 +43,7 @@ import {
   type PostDraft,
   type PostErrors,
 } from "./postDraft";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 type Then = "DRAFT" | "PUBLISH" | "SCHEDULE";
 
@@ -285,9 +286,9 @@ export const PostForm: React.FC<{
     setBusy(then);
     setFormError(null);
     try {
-      saved.current = unwrapHub(await saveHubPostAction({ id: saved.current.id, write: toPostWrite(draft, saved.current.version) }));
+      saved.current = unwrapAction(await saveHubPostAction({ id: saved.current.id, write: toPostWrite(draft, saved.current.version) }));
       const id = saved.current.id!;
-      if (!published && then === "SCHEDULE" && publishAt) unwrapHub(await scheduleHubPostAction({ id, publishAt }));
+      if (!published && then === "SCHEDULE" && publishAt) unwrapAction(await scheduleHubPostAction({ id, publishAt }));
       // Saved first; going out is held, so Undo leaves what was written as a draft and nobody is told.
       if (!published && then === "PUBLISH") {
         const held = await holdWithUndo({

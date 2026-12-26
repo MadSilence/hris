@@ -71,10 +71,10 @@ export const usePositionHistory = (userId: string, enabled: boolean) => {
 };
 
 /**
- * After anything that changes an employment: the card's head, the earlier list, the pending changes the header and
- * the fields read, and the person, whose job and dates the card draws.
+ * After anything that changes a person: the person, whose job and dates the profile draws, the Employment card's head
+ * and earlier list, the position history, and the pending changes the header and the fields read.
  */
-export const useInvalidateEmployment = () => {
+export const useRefreshPerson = () => {
   const queryClient = useQueryClient();
   // The person lives in the profile's own SWR cache, so this provider's `mutate`.
   const { mutate } = useSWRConfig();

@@ -16,7 +16,7 @@ jest.mock("@/components/modules/organization/modules/profile/actions/userLifecyc
 }));
 jest.mock("@/components/modules/organization/modules/profile/hooks/useUserEmployments", () => ({
   useCurrentEmployment: () => ({ data: mockCurrent }),
-  useInvalidateEmployment: () => jest.fn(),
+  useRefreshPerson: () => jest.fn(),
   useRehireCancelPreview: () => mockPreview,
   useUserEmployments: () => ({ data: [] }),
 }));

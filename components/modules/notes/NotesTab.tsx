@@ -28,11 +28,12 @@ import {
   restoreNoteAction,
   updateNoteAction,
 } from "./actions/notesActions";
-import { unwrapNote, useInvalidateNotes, useNote, useNotes } from "./hooks/useNotesQueries";
+import { useInvalidateNotes, useNote, useNotes } from "./hooks/useNotesQueries";
 import { NoteComposer, type ComposerSubmit } from "./editor/NoteComposer";
 import { NoteCard, type NoteActions } from "./view/NoteCard";
 import { MakeTaskDialog } from "./view/MakeTaskDialog";
 import { givenName } from "@/models/user/personName";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 /** "First 3, then Show 2 more pinned". */
 const PINNED_SHOWN = 3;
@@ -141,7 +142,7 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
   // ── writing ──
   const add = async (value: ComposerSubmit): Promise<boolean> => {
     try {
-      const created = unwrapNote(await createNoteAction({ userId, write: value }));
+      const created = unwrapAction(await createNoteAction({ userId, write: value }));
       setSearch("");
       setJustAdded(created.id);
       window.setTimeout(() => setJustAdded((id) => (id === created.id ? null : id)), 1400);
@@ -155,7 +156,7 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
 
   const save = (note: Note) => async (value: ComposerSubmit): Promise<boolean> => {
     try {
-      unwrapNote(await updateNoteAction({ userId, noteId: note.id, write: value }));
+      unwrapAction(await updateNoteAction({ userId, noteId: note.id, write: value }));
       setEditingId(null);
       await invalidate();
       return true;
@@ -177,9 +178,9 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
 
   const actions: NoteActions = {
     edit: (note) => setEditingId(note.id),
-    pin: (note, pinnedNow) => void run(async () => unwrapNote(await pinNoteAction({ userId, noteId: note.id, pinned: pinnedNow }))),
+    pin: (note, pinnedNow) => void run(async () => unwrapAction(await pinNoteAction({ userId, noteId: note.id, pinned: pinnedNow }))),
     show: (note, visible) =>
-      void run(async () => unwrapNote(await updateNoteAction({ userId, noteId: note.id, write: { visibleToSubject: visible } }))),
+      void run(async () => unwrapAction(await updateNoteAction({ userId, noteId: note.id, write: { visibleToSubject: visible } }))),
     makeTask: (note) => setTaskFor(note),
     copyLink: (note) => {
       const url = `${window.location.origin}${noteLinkPath(userId, note.id)}`;
@@ -195,11 +196,11 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
     // nobody.
     remove: (note) =>
       void run(async () => {
-        unwrapNote(await deleteNoteAction({ userId, noteId: note.id }));
+        unwrapAction(await deleteNoteAction({ userId, noteId: note.id }));
         showUndoToast({
           message: t("toast.deleted"),
           onUndo: async () => {
-            unwrapNote(await restoreNoteAction({ userId, noteId: note.id }));
+            unwrapAction(await restoreNoteAction({ userId, noteId: note.id }));
             await invalidate();
           },
         });
@@ -208,7 +209,7 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
 
   const createTask = async (task: { title: string; assigneeUserId: string | null; dueDate: string | null }) => {
     if (!taskFor) return null;
-    const created = unwrapNote(await makeNoteTaskAction({ userId, noteId: taskFor.id, task }));
+    const created = unwrapAction(await makeNoteTaskAction({ userId, noteId: taskFor.id, task }));
     await invalidate();
     toast.success(t("toast.taskCreated"), { action: { label: t("toast.open"), onClick: () => router.push("/tasks") } });
     return created.id;

@@ -4,10 +4,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { USER_PUBLIC_HOLIDAYS_QUERY_KEY } from "@/components/modules/calendar/hooks/useUserPublicHolidays/useUserPublicHolidays";
 import { holidayKeys, PUBLIC_HOLIDAYS_QUERY_KEY } from "./keys";
 import { holidayCalendarsService as service } from "./holidayCalendarsService";
-import { unwrapHolidayAction } from "./unwrapHolidayAction";
 import * as actions from "./actions";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import type { CompanyDayOffInput, SaveHolidayWay } from "@/models/publicHolidays/holidayCalendars";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 /** Everything a calendar, a holiday or a company day off changes: these screens, and people's own days. */
 export const useInvalidateHolidays = () => {
@@ -90,7 +90,7 @@ export const useHolidayMutation = <K extends keyof Actions>(name: K) => {
   return useMutation({
     mutationFn: async (args: Parameters<Actions[K]>) => {
       const action = actions[name] as unknown as (...a: Parameters<Actions[K]>) => Promise<ActionResult<Result<K>>>;
-      return unwrapHolidayAction(await action(...args));
+      return unwrapAction(await action(...args));
     },
     onSuccess: () => invalidate(),
   });

@@ -35,7 +35,6 @@ jest.mock("../hooks/useSalaryQueries", () => ({
   useCreateSalaryExtra: () => idle,
   useUpdateSalaryExtra: () => idle,
   useDeleteSalaryExtra: () => idle,
-  SalaryActionError: class extends Error {},
 }));
 
 const row = { id: "s1", amount: 4200, currency: "EUR", basis: "MONTH" as const, effectiveFrom: "2026-04-01", reason: null, note: null, createdBy: null, createdAt: null, version: 0 };

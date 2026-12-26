@@ -9,13 +9,14 @@ import { Dialog, DialogCancel, DialogContent, DialogFooter, DialogTitle } from "
 import { Input } from "@/components/desact/input";
 import { Switch } from "@/components/desact/switch";
 import { FormError } from "@/components/feedback/FormError";
-import { useCompanyDayImpact, useHolidayMutation, type HolidayActionError } from "@/components/modules/publicHolidays/data";
+import { useCompanyDayImpact, useHolidayMutation } from "@/components/modules/publicHolidays/data";
 import { EffectLines, strong, type Effect } from "@/components/modules/publicHolidays/RemoveCalendarDialog";
 import { SettingsField } from "@/components/modules/settings/shared/SettingsSheet";
 import { ConfirmCancelModal, submitFormIn, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { DateRangePicker, type IsoRange } from "@/components/ui/DatePicker";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import type { CompanyDayOff } from "@/models/publicHolidays/holidayCalendars";
+import { ActionError } from "@/lib/errors/ActionError";
 
 export type CompanyDayDialogProps = {
   /** The day off being changed, as it falls in `year`; without it a new one is added. */
@@ -57,7 +58,7 @@ export const CompanyDayDialog: FC<CompanyDayDialogProps> = ({
   // The count does not depend on the name, and a constant one is not asked about again at every letter.
   const impact = useCompanyDayImpact(days && moved ? { name: t("title"), ...days, dayPart, repeatsYearly } : null).data;
 
-  const error = (create.error ?? update.error) as HolidayActionError | null;
+  const error = (create.error ?? update.error) as ActionError | null;
   const nameError = tried && !name.trim() ? t("nameRequired") : error?.fieldErrors?.name;
   const dateError = tried && !days ? t("dateRequired") : error?.fieldErrors?.from;
 

@@ -7,8 +7,8 @@ import {
   addWorkScheduleAction,
   type AddWorkScheduleInput,
 } from "@/components/modules/attendance/actions";
-import { AttendanceActionError } from "./useAttendanceEntries";
 import { useInvalidateAttendance } from "./useAttendanceQueries";
+import { ActionError } from "@/lib/errors/ActionError";
 
 export const useAddWorkSchedule = () => {
   const invalidate = useInvalidateAttendance();
@@ -17,7 +17,7 @@ export const useAddWorkSchedule = () => {
     mutationFn: async (input) => {
       const result = await addWorkScheduleAction(input);
       if (result.status !== ActionStatus.SUCCESS || !result.data) {
-        throw new AttendanceActionError(result);
+        throw new ActionError(result);
       }
       return result.data;
     },

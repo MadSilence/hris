@@ -15,7 +15,7 @@ import { showSuccess } from "@/lib/errors/errorToast";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { cn } from "@/lib/cn";
 import { formatMinutes, WEEKDAY_FIELDS, type WeekdayHoursKey, type WorkSchedule, type WorkScheduleWriteRequest } from "@/models/attendance";
-import { AttendanceActionError, useAddWorkSchedule, useChangeWorkSchedule, useSetLogsHours } from "@/components/modules/attendance/hooks";
+import { useAddWorkSchedule, useChangeWorkSchedule, useSetLogsHours } from "@/components/modules/attendance/hooks";
 import { parseDuration } from "@/components/modules/attendance/lib";
 
 /** The next schedule after a day, if one is set from a later date. */
@@ -133,7 +133,7 @@ export const ChangeScheduleDialog: FC<Props> = ({ userId, firstName, current, ed
       showSuccess(t(logsHours ? "changeSchedule.saved" : "changeSchedule.savedOff", { name: firstName }));
       onOpenChange(false);
     } catch (caught) {
-      setError(caught instanceof AttendanceActionError ? caught.result.errorMessage ?? messageForError(caught) : messageForError(caught));
+      setError(messageForError(caught));
     }
   };
 

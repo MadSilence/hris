@@ -11,13 +11,14 @@ import { Input } from "@/components/desact/input";
 import { NoResults } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { CalendarMark } from "@/components/modules/publicHolidays/CalendarMark";
-import { useCalendarChoices, useHolidayMutation, type HolidayActionError } from "@/components/modules/publicHolidays/data";
+import { useCalendarChoices, useHolidayMutation } from "@/components/modules/publicHolidays/data";
 import { Combobox } from "@/components/ui/Combobox";
 import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { ScrollFade } from "@/components/ui/ScrollFade";
 import { cn } from "@/lib/cn";
 import type { CalendarChoices, CountryOption } from "@/models/publicHolidays/holidayCalendars";
 import { allAdded, findCountries, NATIONAL, placesOf, setRegions, toggleCountry, type Picks } from "./picks";
+import { ActionError } from "@/lib/errors/ActionError";
 
 export type AddCalendarsDialogProps = {
   open: boolean;
@@ -40,7 +41,7 @@ const Window: FC<{ onClose: () => void; onMakeOwn: () => void }> = ({ onClose, o
   const [query, setQuery] = useState("");
   const [picks, setPicks] = useState<Picks>({});
   const places = placesOf(picks);
-  const refused = add.error as HolidayActionError | null;
+  const refused = add.error as ActionError | null;
 
   const change = (next: Picks) => {
     setPicks(next);

@@ -9,7 +9,7 @@ import { Label } from "@/components/desact/label";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { dateToISO } from "@/lib/date";
 import { askHubPageAgainAction } from "../actions";
-import { unwrapHub } from "../hooks";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 /**
  * "Ask everyone to agree again?" — its own action, never a side effect of publishing: everyone in the page's audience
@@ -38,7 +38,7 @@ export const AskAgainDialog: React.FC<{
     setBusy(true);
     setError(null);
     try {
-      unwrapHub(await askHubPageAgainAction({ id: pageId, agreeBy }));
+      unwrapAction(await askHubPageAgainAction({ id: pageId, agreeBy }));
       onOpenChange(false);
       onAsked();
     } catch (failure) {

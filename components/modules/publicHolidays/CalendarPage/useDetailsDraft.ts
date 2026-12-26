@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { HolidayActionError, useHolidayMutation } from "@/components/modules/publicHolidays/data";
+import { useHolidayMutation } from "@/components/modules/publicHolidays/data";
 import { usePlaceDraft } from "@/components/modules/settings/modules/places";
 import { messageForError } from "@/lib/errors/errorMessages";
 import type { HolidayCalendar } from "@/models/publicHolidays/holidayCalendars";
+import { ActionError } from "@/lib/errors/ActionError";
 
 /** What has been typed over an own calendar's settings. Held by the page, so another tab does not lose it. */
 export const useDetailsDraft = (calendar: HolidayCalendar) => {
@@ -16,7 +17,7 @@ export const useDetailsDraft = (calendar: HolidayCalendar) => {
   const [tried, setTried] = useState(false);
   const { values } = draft;
 
-  const refusedName = update.error instanceof HolidayActionError ? update.error.fieldErrors?.name : undefined;
+  const refusedName = update.error instanceof ActionError ? update.error.fieldErrors?.name : undefined;
 
   /** Resolves `true` when nothing is left unsaved. */
   const save = async (): Promise<boolean> => {

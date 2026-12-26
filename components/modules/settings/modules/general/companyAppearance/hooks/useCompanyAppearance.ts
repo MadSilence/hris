@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { ActionStatus } from "@/components/models/ActionStatus";
 import { applyAccent } from "@/lib/theme/accent";
 import { companyAppearanceService } from "@/components/modules/settings/modules/general/companyAppearance/services/companyAppearanceService";
 import { updateCompanyAppearanceAction } from "@/components/modules/settings/modules/general/companyAppearance/actions/companyAppearanceActions";
@@ -11,29 +10,17 @@ import {
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import type { CompanyAppearance } from "@/models/company/CompanyAppearance";
 import type { UpdateCompanyAppearanceRequest } from "@/api/modules/company/modules/appearance/dto";
-import type { ActionResult } from "@/lib/errors/withActionError";
+import { ActionError } from "@/lib/errors/ActionError";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 export const COMPANY_APPEARANCE_QUERY_KEY = ["company", "appearance"] as const;
 
-/** A refused save or upload, with the backend's code, so the page can tell a conflict or a refused file apart. */
-export class AppearanceActionError extends Error {
-  readonly code?: string;
-  readonly requestId?: string;
-
-  constructor(result: Pick<ActionResult, "errorMessage" | "code" | "requestId">) {
-    super(result.errorMessage ?? "");
-    this.name = "AppearanceActionError";
-    this.code = result.code;
-    this.requestId = result.requestId;
-  }
-}
-
 /** Someone else saved first (E00409): the version the page held is stale. */
-export const isConflict = (error: unknown): boolean => error instanceof AppearanceActionError && error.code === "E00409";
+export const isConflict = (error: unknown): boolean => error instanceof ActionError && error.code === "E00409";
 
 /** A file the backend will not take as a logo — its kind, size or bytes (CL00001–CL00005), not a failure of ours. */
 export const isRefusedFile = (error: unknown): boolean =>
-  error instanceof AppearanceActionError && /^CL0000[1-5]$/.test(error.code ?? "");
+  error instanceof ActionError && /^CL0000[1-5]$/.test(error.code ?? "");
 
 export const useCompanyAppearance = () =>
   useQuery({
@@ -57,7 +44,7 @@ export const useUpdateCompanyAppearance = () => {
   return useMutation({
     mutationFn: async (body: UpdateCompanyAppearanceRequest): Promise<CompanyAppearance | undefined> => {
       const result = await updateCompanyAppearanceAction(body);
-      if (result.status === ActionStatus.ERROR) throw new AppearanceActionError(result);
+      unwrapAction(result);
       return result.data;
     },
     onSuccess: (data) => {
@@ -84,7 +71,7 @@ export const useUploadCompanyLogo = () => {
       const form = new FormData();
       form.set("file", file);
       const result = await uploadCompanyLogoAction(form);
-      if (result.status === ActionStatus.ERROR) throw new AppearanceActionError(result);
+      unwrapAction(result);
     },
     onSuccess: async () => {
       await Promise.all([refreshCompany(), invalidate()]);
@@ -99,7 +86,7 @@ export const useDeleteCompanyLogo = () => {
   return useMutation({
     mutationFn: async () => {
       const result = await deleteCompanyLogoAction();
-      if (result.status === ActionStatus.ERROR) throw new AppearanceActionError(result);
+      unwrapAction(result);
     },
     onSuccess: async () => {
       await Promise.all([refreshCompany(), invalidate()]);

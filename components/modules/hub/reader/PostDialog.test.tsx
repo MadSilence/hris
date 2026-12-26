@@ -17,7 +17,6 @@ jest.mock("next/navigation", () => ({
 jest.mock("@/components/modules/hub/hooks", () => ({
   useHubPost: () => query,
   useInvalidateHub: () => jest.fn(),
-  unwrapHub: (result: unknown) => result,
 }));
 jest.mock("@/components/modules/hub/actions", () => ({ saveHubItemAction: jest.fn(), unsaveHubItemAction: jest.fn() }));
 

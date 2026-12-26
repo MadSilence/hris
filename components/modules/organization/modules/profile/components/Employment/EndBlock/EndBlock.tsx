@@ -21,7 +21,7 @@ import type { User } from "@/models/user/User";
 import { LEAVING_TYPES, type LeavingType } from "@/models/user/Employment";
 import { cancelScheduledChangeAction } from "@/components/modules/organization/modules/profile/actions/scheduledChangeActions";
 import { useUserScheduledChanges } from "@/components/modules/organization/modules/profile/hooks/useUserScheduledChanges";
-import { useInvalidateEmployment } from "@/components/modules/organization/modules/profile/hooks/useUserEmployments";
+import { useRefreshPerson } from "@/components/modules/organization/modules/profile/hooks/useUserEmployments";
 import type { EndValues } from "../EndEmploymentWindow";
 
 const YES = "yes";
@@ -77,7 +77,7 @@ export const EndBlock: React.FC<{
   const today = useCompanyToday();
   const date = (iso: string) => formatDate(iso, { style: "medium" });
   const { data: scheduled } = useUserScheduledChanges(user.id);
-  const invalidateEmployment = useInvalidateEmployment();
+  const refreshPerson = useRefreshPerson();
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -98,7 +98,7 @@ export const EndBlock: React.FC<{
       setAsking(false);
       showSuccess(t("profile.employment.toast.lastDayRemoved"));
       onRemoved?.();
-      await invalidateEmployment(user.id);
+      await refreshPerson(user.id);
     } finally {
       setBusy(false);
     }

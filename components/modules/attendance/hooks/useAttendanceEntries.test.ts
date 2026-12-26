@@ -4,11 +4,8 @@ import { useMutation } from "@tanstack/react-query";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { logAttendanceAction, removeAttendanceAction } from "@/components/modules/attendance/actions";
 import { useInvalidateAttendance } from "@/components/modules/attendance/hooks/useAttendanceQueries";
-import {
-  AttendanceActionError,
-  useLogAttendance,
-  useRemoveAttendance,
-} from "@/components/modules/attendance/hooks/useAttendanceEntries";
+import { useLogAttendance, useRemoveAttendance } from "@/components/modules/attendance/hooks/useAttendanceEntries";
+import { ActionError } from "@/lib/errors/ActionError";
 
 jest.mock("@tanstack/react-query", () => ({
   useMutation: jest.fn(),
@@ -65,8 +62,8 @@ describe("attendance entry mutations", () => {
     renderHook(() => useLogAttendance());
 
     const failure = captured.mutationFn(input) as Promise<unknown>;
-    await expect(failure).rejects.toBeInstanceOf(AttendanceActionError);
-    await expect(failure).rejects.toMatchObject({ result: { code: "ATD00002" } });
+    await expect(failure).rejects.toBeInstanceOf(ActionError);
+    await expect(failure).rejects.toMatchObject({ code: "ATD00002" });
     expect(invalidate).not.toHaveBeenCalled();
   });
 

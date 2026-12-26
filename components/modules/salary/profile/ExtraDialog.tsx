@@ -22,7 +22,8 @@ import type { ExtraFrequency, ExtraPercentOf, SalaryExtraDTO, SalaryRowDTO } fro
 import { useMoney } from "../hideAmounts";
 import { MoneyInput, parseAmount } from "../components/MoneyInput";
 import { SalaryDialogHeader } from "../components/SalaryDialogHeader";
-import { SalaryActionError, useCreateSalaryExtra, useUpdateSalaryExtra } from "../hooks/useSalaryQueries";
+import { useCreateSalaryExtra, useUpdateSalaryExtra } from "../hooks/useSalaryQueries";
+import { ActionError } from "@/lib/errors/ActionError";
 
 export const FREQUENCIES: ExtraFrequency[] = ["MONTH", "QUARTER", "YEAR", "ONCE"];
 
@@ -165,7 +166,7 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
       }
       onOpenChange(false);
     } catch (error) {
-      if (error instanceof SalaryActionError && error.fieldErrors && Object.keys(error.fieldErrors).length > 0) {
+      if (error instanceof ActionError && error.fieldErrors && Object.keys(error.fieldErrors).length > 0) {
         setFieldErrors(error.fieldErrors);
       } else {
         setServerError(error instanceof Error ? error.message : null);

@@ -20,7 +20,6 @@ jest.mock("../audience", () => ({ AudienceDialog: () => null }));
 type ResolveState = { data: { total: number; people: never[]; label: string } | undefined; isFetching: boolean };
 const resolveState: { current: ResolveState } = { current: { data: { total: 12, people: [], label: "EVERYONE" }, isFetching: false } };
 jest.mock("../../hooks", () => ({
-  unwrapHub: jest.requireActual("../../hooks/useHubMutation").unwrapHub,
   useInvalidateHub: () => jest.fn(),
   useAudienceResolve: () => resolveState.current,
   usePostEdit: () => ({ data: undefined, isLoading: false }),

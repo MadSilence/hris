@@ -25,7 +25,7 @@ jest.mock("@/components/modules/organization/modules/profile/hooks/usePersonAbse
 jest.mock("@/components/modules/organization/modules/profile/hooks/useUploadUserAvatar", () => ({ useUploadUserAvatar: () => ({}) }));
 jest.mock("@/components/modules/organization/modules/profile/hooks/useDeleteUserAvatar", () => ({ useDeleteUserAvatar: () => ({}) }));
 jest.mock("@/components/modules/organization/modules/profile/hooks/useUserScheduledChanges", () => ({
-  useInvalidateUserScheduledChanges: () => jest.fn(), useUserScheduledChanges: () => ({ data: [] }),
+  useUserScheduledChanges: () => ({ data: [] }),
 }));
 jest.mock("@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions", () => ({}));
 jest.mock("@/components/modules/organization/modules/profile/components/WaitingOnYou", () => ({ WaitingOnYou: () => null }));

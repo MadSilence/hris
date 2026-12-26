@@ -9,7 +9,6 @@ import { Dialog, DialogCancel, DialogClose, DialogContent, DialogTitle } from "@
 import { Icon } from "@/components/desact/icon";
 import { FormError } from "@/components/feedback/FormError";
 import { useCompanySettings } from "@/components/modules/settings/modules/general/companyProfile/hooks/useCompanySettings";
-import { PolicyActionError } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/policyActionError";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal/ConfirmCancelModal";
 import { useDisplayLocale } from "@/lib/date";
@@ -33,6 +32,7 @@ import {
   type PolicyWizardValues,
   type WizardStepId,
 } from "./policyWizardTypes";
+import { ActionError } from "@/lib/errors/ActionError";
 
 /** A working day until the company has set its own. */
 const DEFAULT_DAY_MINUTES = 480;
@@ -176,7 +176,7 @@ export const PolicyWizardModal: FC<Props> = ({
     try {
       await action();
     } catch (failure) {
-      const forName = failure instanceof PolicyActionError ? failure.fieldErrors?.name : undefined;
+      const forName = failure instanceof ActionError ? failure.fieldErrors?.name : undefined;
       if (forName) {
         setAsking(null);
         open("name");

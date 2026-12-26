@@ -23,7 +23,6 @@ jest.mock("@/components/modules/settings/modules/peopleImport/hooks", () => ({
   usePeopleImportRows: () => ({ data: rows, isLoading: false, error: null, refetch: jest.fn() }),
   useImportKinds: () => ({ data: kinds, isLoading: false, error: null, refetch: jest.fn() }),
   useEditPeopleImportRows: () => edit,
-  PeopleImportActionError: class extends Error {},
   useUploadPeopleImport: () => idle(),
   useUpdatePeopleImport: () => idle(),
   useCheckPeopleImport: () => idle(),

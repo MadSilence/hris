@@ -2,15 +2,14 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { internalApiClient } from "@/components/clients/apiClient";
-import { ActionStatus } from "@/components/models/ActionStatus";
 import { useHoldViewDelete } from "@/components/ui/SavedViews";
 import type { CalendarView, CalendarViewPayload } from "@/models/calendarView";
 import {
   createCalendarViewAction,
   reorderCalendarViewsAction,
   updateCalendarViewAction,
-  type CalendarViewActionResult,
 } from "@/components/modules/calendar/actions/calendarViewActions";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 export const CALENDAR_VIEWS_QK = ["CALENDAR_VIEWS"];
 
@@ -22,27 +21,19 @@ export const useCalendarViews = () =>
     staleTime: 60 * 1000,
   });
 
-/** Turns the action envelope into a rejected mutation, which is what react-query needs. */
-function unwrap<T>(result: CalendarViewActionResult<T>): T {
-  if (result.status !== ActionStatus.SUCCESS) {
-    throw new Error(result.errorMessage ?? "Action failed");
-  }
-  return result.data as T;
-}
-
 export const useCalendarViewMutations = () => {
   const queryClient = useQueryClient();
   const invalidate = () => queryClient.invalidateQueries({ queryKey: CALENDAR_VIEWS_QK });
 
   const create = useMutation({
     mutationFn: (vars: { name: string; payload: CalendarViewPayload }) =>
-      createCalendarViewAction(vars.name, vars.payload).then(unwrap),
+      createCalendarViewAction(vars.name, vars.payload).then(unwrapAction),
     onSuccess: invalidate,
   });
 
   const update = useMutation({
     mutationFn: (vars: { id: string; name: string; payload: CalendarViewPayload }) =>
-      updateCalendarViewAction(vars.id, vars.name, vars.payload).then(unwrap),
+      updateCalendarViewAction(vars.id, vars.name, vars.payload).then(unwrapAction),
     onSuccess: invalidate,
   });
 
@@ -53,7 +44,7 @@ export const useCalendarViewMutations = () => {
    * reads as a refusal — and a real refusal puts the old order back.
    */
   const reorder = useMutation({
-    mutationFn: (ids: string[]) => reorderCalendarViewsAction(ids).then(unwrap),
+    mutationFn: (ids: string[]) => reorderCalendarViewsAction(ids).then(unwrapAction),
     onMutate: async (ids: string[]) => {
       await queryClient.cancelQueries({ queryKey: CALENDAR_VIEWS_QK });
       const previous = queryClient.getQueryData<CalendarView[]>(CALENDAR_VIEWS_QK);

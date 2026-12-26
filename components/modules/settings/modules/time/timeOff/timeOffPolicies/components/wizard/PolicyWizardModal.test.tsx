@@ -1,12 +1,11 @@
 import type { ComponentProps } from "react";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { ActionStatus } from "@/components/models/ActionStatus";
-import { PolicyActionError } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/policyActionError";
 import {
   buildUpdatePolicyRequest,
   defaultPolicyWizardValues,
   PolicyWizardModal,
 } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/components/wizard";
+import { ActionError } from "@/lib/errors/ActionError";
 
 const values = { ...defaultPolicyWizardValues, name: "Annual Leave", yearlyQuota: "20" };
 
@@ -56,7 +55,7 @@ describe("PolicyWizardModal — a refusal", () => {
     open({
       startStep: "requests",
       onSaveAction: jest.fn().mockRejectedValue(
-        new PolicyActionError({ status: ActionStatus.ERROR, code: "TOP00004", errorMessage: message, fieldErrors: { name: message } }, "fallback"),
+        new ActionError({ code: "TOP00004", errorMessage: message, fieldErrors: { name: message } }),
       ),
     });
     press("Save");

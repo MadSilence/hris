@@ -14,7 +14,6 @@ import { useCurrentUser } from "@/components/providers/CurrentUserProvider/Curre
 import { useDisplayLocale, useShortDates, isoToDate } from "@/lib/date";
 import { formatMinutes, WEEKDAY_FIELDS, type AttendanceEntry, type AttendanceLogDay, type WorkSchedule } from "@/models/attendance";
 import {
-  AttendanceActionError,
   useAmendAttendance,
   useAttendanceCapabilities,
   useAttendanceLog,
@@ -41,6 +40,7 @@ import {
   type Preset,
 } from "./AttendanceSideCard";
 import type { TimeRange } from "./TimeRanges";
+import { ActionError } from "@/lib/errors/ActionError";
 
 type AttendanceTranslator = ReturnType<typeof useTranslations<"attendance">>;
 
@@ -234,8 +234,8 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
 
   const refusal = (caught: unknown): FormRefusal => {
     const message =
-      caught instanceof AttendanceActionError ? caught.result.errorMessage ?? messageForError(caught) : messageForError(caught);
-    const code = caught instanceof AttendanceActionError ? caught.result.code : caught instanceof ApiError ? caught.code : undefined;
+      messageForError(caught);
+    const code = caught instanceof ActionError ? caught.code : caught instanceof ApiError ? caught.code : undefined;
     // An overlap is about the times typed, so it belongs to the From field.
     return { message, onFrom: code === "ATD00002" };
   };

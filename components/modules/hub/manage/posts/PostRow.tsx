@@ -33,8 +33,9 @@ import {
   scheduleHubPostAction,
   unpinHubPostAction,
 } from "../../actions";
-import { unwrapHub, useInvalidateHub } from "../../hooks";
+import { useInvalidateHub } from "../../hooks";
 import { PostTile, TruncatedTitle, useHubDates, useRowAudience } from "../../shared";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 /** A post's status as a pill: Published, Scheduled (with its date and time on the manage page, the word alone on the news row) or Draft. */
 export const PostStatusPill: React.FC<{ post: Pick<ManagePostRow, "status" | "publishAt">; withTime?: boolean }> = ({ post, withTime = true }) => {
@@ -66,7 +67,7 @@ export const usePostActions = () => {
   const invalidate = useInvalidateHub();
 
   const run = async <T,>(action: () => Promise<ActionResult<T>>): Promise<T> => {
-    const data = unwrapHub(await action());
+    const data = unwrapAction(await action());
     void invalidate();
     return data;
   };

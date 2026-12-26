@@ -1,12 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ActionStatus } from "@/components/models/ActionStatus";
 import { useInvalidateTimeOffPoliciesQuery } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
 import { TIME_OFF_QUERY_KEY } from "@/components/modules/settings/modules/time/timeOff/utils";
 import {
   saveTimeOffPolicyAction,
   type SaveTimeOffPolicyActionInput,
 } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/actions/saveTimeOffPolicyAction";
-import { PolicyActionError } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/policyActionError";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 /** One call for the whole policy; it invalidates the policy's whole subtree rather than naming each query. */
 export const useSaveTimeOffPolicy = () => {
@@ -16,10 +15,7 @@ export const useSaveTimeOffPolicy = () => {
   return useMutation({
     mutationFn: async (payload: SaveTimeOffPolicyActionInput) => {
       const result = await saveTimeOffPolicyAction(payload);
-
-      if (result.status === ActionStatus.ERROR) {
-        throw new PolicyActionError(result, "Failed to save the policy");
-      }
+      unwrapAction(result);
 
       return result;
     },

@@ -13,7 +13,7 @@ import { TagChip } from "@/components/ui/TagChip";
 import type { HubPage as HubPageModel } from "@/models/hub";
 import { agreeToPageAction } from "../actions";
 import { HubDocumentView } from "../document";
-import { unwrapHub, useHubPage, useInvalidateHub } from "../hooks";
+import { useHubPage, useInvalidateHub } from "../hooks";
 import {
   firstNameOf,
   HubBreadcrumbs,
@@ -28,6 +28,7 @@ import {
   useHubDates,
 } from "../shared";
 import { AgreeBar } from "./AgreeBar";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 /** Whether the reader sees What changed: they agreed to an older version, and the editor wrote points for this one. */
 export const showsWhatChanged = (page: Pick<HubPageModel, "agreement" | "versionNo" | "whatChanged">): boolean =>
@@ -181,7 +182,7 @@ export const PageContainer: React.FC<{ id: string; preview?: boolean }> = ({ id,
                 overdue={page.request.overdue}
                 ownerFirstName={firstNameOf(page.owner?.name) || t("page.owner")}
                 onAgree={async () => {
-                  const result = unwrapHub(await agreeToPageAction({ pageId: page.id, revisionId: page.revisionId ?? "" }));
+                  const result = unwrapAction(await agreeToPageAction({ pageId: page.id, revisionId: page.revisionId ?? "" }));
                   // The bar shows its own quiet line first; the meta line and the hub's counters follow.
                   setTimeout(() => {
                     setAgreedNow(result.agreedAt);

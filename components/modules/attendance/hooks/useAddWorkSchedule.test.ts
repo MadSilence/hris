@@ -5,7 +5,7 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { addWorkScheduleAction } from "@/components/modules/attendance/actions";
 import { useInvalidateAttendance } from "@/components/modules/attendance/hooks/useAttendanceQueries";
 import { useAddWorkSchedule } from "@/components/modules/attendance/hooks/useAddWorkSchedule";
-import { AttendanceActionError } from "@/components/modules/attendance/hooks/useAttendanceEntries";
+import { ActionError } from "@/lib/errors/ActionError";
 
 jest.mock("@tanstack/react-query", () => ({
   useMutation: jest.fn(),
@@ -69,7 +69,7 @@ describe("useAddWorkSchedule", () => {
     renderHook(() => useAddWorkSchedule());
 
     await expect(captured.mutationFn({ userId: "user-1", body }) as Promise<unknown>)
-      .rejects.toBeInstanceOf(AttendanceActionError);
+      .rejects.toBeInstanceOf(ActionError);
     expect(invalidate).not.toHaveBeenCalled();
   });
 });

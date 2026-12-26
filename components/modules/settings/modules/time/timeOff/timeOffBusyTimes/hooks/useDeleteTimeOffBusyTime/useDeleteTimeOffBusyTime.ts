@@ -1,10 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ActionStatus } from "@/components/models/ActionStatus";
 import { getTimeOffBusyQueryKey } from "@/components/modules/settings/modules/time/timeOff/utils";
 import {
   deleteTimeOffBusyTimeAction,
   type DeleteTimeOffBusyTimeActionInput,
 } from "@/components/modules/settings/modules/time/timeOff/timeOffBusyTimes/actions/deleteTimeOffBusyTimeAction";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 export const useDeleteTimeOffBusyTime = () => {
   const queryClient = useQueryClient();
@@ -12,7 +12,7 @@ export const useDeleteTimeOffBusyTime = () => {
   return useMutation({
     mutationFn: async (payload: DeleteTimeOffBusyTimeActionInput) => {
       const result = await deleteTimeOffBusyTimeAction(payload);
-      if (result.status === ActionStatus.ERROR) throw new Error(result.errorMessage);
+      unwrapAction(result);
       return result;
     },
     // The days a request form shows follow the busy times.

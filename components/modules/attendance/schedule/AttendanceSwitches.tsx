@@ -19,14 +19,14 @@ import {
   useUpdateCompanySettings,
 } from "@/components/modules/settings/modules/general/companyProfile/hooks/useCompanySettings";
 import { USER_SETTINGS_QK } from "@/components/modules/firstRun/hooks";
-import { AttendanceActionError, useAttendanceNotLogging, useSetLogsHours } from "@/components/modules/attendance/hooks";
+import { useAttendanceNotLogging, useSetLogsHours } from "@/components/modules/attendance/hooks";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { displayName } from "@/models/user/personName";
 import { useQueryClient } from "@tanstack/react-query";
 
 const errorOf = (caught: unknown): string =>
-  caught instanceof AttendanceActionError ? caught.result.errorMessage ?? messageForError(caught) : messageForError(caught);
+  messageForError(caught);
 
 /**
  * Attendance for the whole company. Off, nobody's hours are counted and nothing of Attendance shows anywhere; the hours

@@ -8,7 +8,6 @@ import { RemovedItems } from "./RemovedItems";
 let removed: Removed;
 jest.mock("../actions", () => ({ restoreHubPageAction: jest.fn(), restoreHubPostAction: jest.fn() }));
 jest.mock("../hooks", () => ({
-  unwrapHub: jest.requireActual("../hooks/useHubMutation").unwrapHub,
   useInvalidateHub: () => jest.fn(),
   useRemovedItems: () => ({ data: removed }),
   usePageTree: () => ({ data: { sections: [{ id: "s2", name: "Office" }] }, isError: false }),

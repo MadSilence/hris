@@ -20,8 +20,9 @@ import { FormError } from "@/components/feedback/FormError";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import type { RemovedItem } from "@/models/hub";
 import { restoreHubPageAction, restoreHubPostAction } from "../actions";
-import { unwrapHub, useInvalidateHub, usePageTree, useRemovedItems } from "../hooks";
+import { useInvalidateHub, usePageTree, useRemovedItems } from "../hooks";
 import { useHubDates } from "../shared";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 type View = "archived" | "trash";
 
@@ -81,7 +82,7 @@ const RemovedWindow: React.FC<{ view: View; items: RemovedItem[]; onClose: () =>
     }
     setBusyId(item.id);
     try {
-      unwrapHub(
+      unwrapAction(
         item.type === "POST"
           ? await restoreHubPostAction(item.id)
           : await restoreHubPageAction({ id: item.id, sectionId: null }),
@@ -193,7 +194,7 @@ const RestoreDialog: React.FC<{ page: RemovedItem; action: string; onClose: () =
     setBusy(true);
     setError(null);
     try {
-      unwrapHub(await restoreHubPageAction({ id: page.id, sectionId }));
+      unwrapAction(await restoreHubPageAction({ id: page.id, sectionId }));
       onDone();
     } catch (e) {
       setError(e instanceof Error ? e.message : null);

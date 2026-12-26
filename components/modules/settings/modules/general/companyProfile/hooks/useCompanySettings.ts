@@ -8,6 +8,7 @@ import {
   updateCompanySettingsAction,
 } from "@/components/modules/settings/modules/general/companyProfile/actions/companyActions";
 import type { UpdateCompanyGeneralRequest, UpdateCompanySettingsRequest } from "@/api/modules/company/dto/CompanyDTO";
+import { ActionError } from "@/lib/errors/ActionError";
 
 const COMPANY_SETTINGS_KEY = ["company", "settings"] as const;
 
@@ -37,9 +38,7 @@ export const useUpdateCompanyGeneral = () => {
   return useMutation({
     mutationFn: async (body: UpdateCompanyGeneralRequest) => {
       const result = await updateCompanyGeneralAction(body);
-      if (result.status === ActionStatus.ERROR || !result.data) {
-        throw new Error(result.errorMessage || "Failed to update the company");
-      }
+      if (result.status === ActionStatus.ERROR || !result.data) throw new ActionError(result);
       return result.data;
     },
     onSuccess: (saved, body) => {

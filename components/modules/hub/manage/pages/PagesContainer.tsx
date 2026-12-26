@@ -37,7 +37,7 @@ import {
   reorderHubSectionsAction,
   updateHubSectionAction,
 } from "../../actions";
-import { unwrapHub, useInvalidateHub, usePageTree } from "../../hooks";
+import { useInvalidateHub, usePageTree } from "../../hooks";
 import { HUB_COLORS, HubLoadError, HubState, LoadingBlock, SkeletonRows } from "../../shared";
 import { useNewPage } from "../../reader/useNewPage";
 import { AudienceDialog } from "../audience";
@@ -46,6 +46,7 @@ import { ManageFrame } from "../ManageFrame";
 import { DeleteSectionDialog } from "./DeleteSectionDialog";
 import { PageTree, type PageTreeHandlers } from "./PageTree";
 import { filterTree, nextFreeColor, type PageMove } from "./treeOps";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 type Pending =
   | { kind: "appearance"; section: TreeSection }
@@ -118,7 +119,7 @@ export const PagesContainer: React.FC = () => {
 
   const act = async <T,>(run: () => Promise<ActionResult<T>>): Promise<boolean> => {
     try {
-      unwrapHub(await run());
+      unwrapAction(await run());
       void invalidate();
       return true;
     } catch (error) {
@@ -204,7 +205,7 @@ export const PagesContainer: React.FC = () => {
 
   const newSection = async () => {
     try {
-      const created = unwrapHub(
+      const created = unwrapAction(
         await createHubSectionAction({
           name: t("manage.pages.newSection"),
           icon: "book",
@@ -229,10 +230,10 @@ export const PagesContainer: React.FC = () => {
     setConfirmError(null);
     try {
       if (pending.kind === "duplicate") {
-        const created = unwrapHub(await duplicateHubPageAction(pending.page.id));
+        const created = unwrapAction(await duplicateHubPageAction(pending.page.id));
         router.push(`/hub/manage/pages/${created.id}/edit`);
       } else {
-        unwrapHub(await deleteHubPageAction(pending.page.id));
+        unwrapAction(await deleteHubPageAction(pending.page.id));
       }
       void invalidate();
       setPending(null);

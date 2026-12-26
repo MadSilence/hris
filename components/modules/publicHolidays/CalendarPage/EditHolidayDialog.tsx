@@ -7,7 +7,7 @@ import { Button } from "@/components/desact/button";
 import { Dialog, DialogCancel, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Input } from "@/components/desact/input";
 import { FormError } from "@/components/feedback/FormError";
-import { HolidayActionError, useHolidayMutation } from "@/components/modules/publicHolidays/data";
+import { useHolidayMutation } from "@/components/modules/publicHolidays/data";
 import { SettingsField } from "@/components/modules/settings/shared/SettingsSheet";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { DateRangePicker, type IsoRange } from "@/components/ui/DatePicker";
@@ -15,6 +15,7 @@ import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { messageForError } from "@/lib/errors/errorMessages";
 import type { PublicHoliday } from "@/models/publicHolidays/holiday";
 import { MAX_HOLIDAY_DAYS, MAX_HOLIDAY_NAME } from "./AddHolidaysDialog";
+import { ActionError } from "@/lib/errors/ActionError";
 
 /** Mounted while open. The dates are the holiday's own, not the ones the weekend rule moved it to. */
 export const EditHolidayDialog: FC<{
@@ -37,7 +38,7 @@ export const EditHolidayDialog: FC<{
     range.start !== holiday.holidayDate ||
     range.end !== holiday.endDate ||
     dayPart !== holiday.dayPart;
-  const refused = update.error instanceof HolidayActionError ? update.error.fieldErrors?.name : undefined;
+  const refused = update.error instanceof ActionError ? update.error.fieldErrors?.name : undefined;
   const nameError = tried && !name.trim() ? t("nameRequired") : refused;
 
   const close = () => {

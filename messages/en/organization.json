@@ -196,8 +196,6 @@
       "thisUser": "this user",
       "warning": "Warning",
       "warningText": "The current avatar will be permanently removed.",
-      "uploadFailed": "The photo could not be uploaded.",
-      "removeFailed": "The photo could not be removed.",
       "pickFile": "Choose an image to upload."
     },
     "waiting": {

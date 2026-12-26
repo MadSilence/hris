@@ -64,10 +64,8 @@ import {
 } from "@/components/modules/organization/modules/profile/components/UserDataHeader/modals/UpdateUserAvatarModal";
 import { useUploadUserAvatar } from "@/components/modules/organization/modules/profile/hooks/useUploadUserAvatar";
 import { useDeleteUserAvatar } from "@/components/modules/organization/modules/profile/hooks/useDeleteUserAvatar";
-import {
-  useInvalidateUserScheduledChanges,
-  useUserScheduledChanges,
-} from "@/components/modules/organization/modules/profile/hooks/useUserScheduledChanges";
+import { useRefreshPerson } from "@/components/modules/organization/modules/profile/hooks/useUserEmployments";
+import { useUserScheduledChanges } from "@/components/modules/organization/modules/profile/hooks/useUserScheduledChanges";
 import { ScheduledChangesPanel } from "@/components/modules/organization/modules/profile/components/ScheduledChanges";
 import { useProfileEditGuard } from "@/components/modules/organization/modules/profile/context/ProfileEditGuard";
 import { isProspectiveStatus } from "@/models/user/status";
@@ -132,7 +130,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   );
   // Java lists only what this reader may act on, so a reader who may only view gets none.
   const { data: scheduledChanges } = useUserScheduledChanges(userId);
-  const invalidateScheduledChanges = useInvalidateUserScheduledChanges();
+  const refreshPerson = useRefreshPerson();
 
   const localAvatarUrlRef = useRef<string | null>(null);
 
@@ -164,9 +162,9 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
    * it was rendered with, which only a server re-render replaces.
    */
   const refreshUser = async (targetUserId: string) => {
-    const result = await mutate<User>(`/api/users/${targetUserId}`);
+    const person = await refreshPerson(targetUserId);
     router.refresh();
-    return result;
+    return person;
   };
 
   const handleAvatarConfirm = async (submission: UpdateUserAvatarSubmission) => {
@@ -635,7 +633,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
               { revalidate: false },
             );
           }
-          await Promise.all([refreshUser(user.id), invalidateScheduledChanges(user.id)]);
+          await refreshUser(user.id);
         }}
       />
 
@@ -686,7 +684,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
               showSuccess(to === "active"
                 ? t("profile.setActive.done", { name: firstName })
                 : t("profile.setInactive.done", { name: firstName }));
-              await Promise.all([refreshUser(user.id), invalidateScheduledChanges(user.id)]);
+              await refreshUser(user.id);
             } else {
               setLifecycleError(res.errorMessage ?? null);
             }
@@ -718,7 +716,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
             if (res.status === ActionStatus.SUCCESS) {
               setIsCancelInviteOpen(false);
               showSuccess(t("profile.cancelInvitation.done"));
-              await Promise.all([refreshUser(user.id), invalidateScheduledChanges(user.id)]);
+              await refreshUser(user.id);
             } else {
               setLifecycleError(res.errorMessage ?? null);
             }

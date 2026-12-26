@@ -31,7 +31,7 @@ import {
   updatePlannedEmploymentAction,
 } from "@/components/modules/organization/modules/profile/actions/employmentActions";
 import { rehireAction } from "@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions";
-import { useInvalidateEmployment } from "@/components/modules/organization/modules/profile/hooks/useUserEmployments";
+import { useRefreshPerson } from "@/components/modules/organization/modules/profile/hooks/useUserEmployments";
 import {
   initialEmploymentValues,
   jobOptionsOf,
@@ -108,7 +108,7 @@ export const EmploymentWindow: React.FC<{
   const tCommon = useTranslations("common");
   const formatDate = useDateFormatter();
   const { internalApiClient } = useAppDataContext();
-  const invalidateEmployment = useInvalidateEmployment();
+  const refreshPerson = useRefreshPerson();
 
   const plan = mode === "planned" ? planned : null;
   const initial = useMemo(() => initialEmploymentValues(user, plan), [user, plan]);
@@ -176,7 +176,7 @@ export const EmploymentWindow: React.FC<{
         if (result.fieldErrors && Object.keys(result.fieldErrors).length > 0) setFieldErrors(result.fieldErrors);
         else setServerError(result.errorMessage ?? fallbackErrorMessage());
         // The window keeps what was typed; opened again, it shows what the other person saved.
-        if (result.code === VERSION_CONFLICT) void invalidateEmployment(user.id);
+        if (result.code === VERSION_CONFLICT) void refreshPerson(user.id);
         return;
       }
       // By what the server did, not by the window: a plan moved to today takes effect at once.
@@ -191,7 +191,7 @@ export const EmploymentWindow: React.FC<{
       onCloseAction();
       // A planned one leaves the person as they are until its day.
       if (!isPlanned) onSavedAction?.();
-      await invalidateEmployment(user.id);
+      await refreshPerson(user.id);
     } catch (error) {
       setServerError(messageForError(error));
     } finally {
@@ -211,7 +211,7 @@ export const EmploymentWindow: React.FC<{
       }
       showSuccess(t("profile.employment.toast.plannedRemoved"));
       onCloseAction();
-      await invalidateEmployment(user.id);
+      await refreshPerson(user.id);
     } catch (error) {
       setServerError(messageForError(error));
     } finally {

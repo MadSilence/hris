@@ -24,7 +24,7 @@ import {
   cancelScheduledChangeAction,
   rescheduleScheduledChangeAction,
 } from "@/components/modules/organization/modules/profile/actions/scheduledChangeActions";
-import { useInvalidateEmployment } from "@/components/modules/organization/modules/profile/hooks/useUserEmployments";
+import { useRefreshPerson } from "@/components/modules/organization/modules/profile/hooks/useUserEmployments";
 import { labelOfChange, rescheduleDateLabelOf } from "./scheduledChangeText";
 
 type Props = {
@@ -49,7 +49,7 @@ export const ScheduledChangesPanel: React.FC<Props> = ({ userId, changes, onChan
   const [date, setDate] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const invalidate = useInvalidateEmployment();
+  const invalidate = useRefreshPerson();
 
   if (changes.length === 0) return null;
 

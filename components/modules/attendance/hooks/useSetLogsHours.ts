@@ -1,12 +1,11 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ActionStatus } from "@/components/models/ActionStatus";
 import { setLogsHoursAction, type SetLogsHoursInput } from "@/components/modules/attendance/actions";
 import { mutate } from "swr";
 import { USER_SETTINGS_QK } from "@/components/modules/firstRun/hooks";
-import { AttendanceActionError } from "./useAttendanceEntries";
 import { attendanceQueryKeys } from "./attendanceQueryKeys";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 /**
  * Turns a person's Attendance off or on. The tab, the widget and the menu item follow the profile's capabilities and
@@ -18,7 +17,7 @@ export const useSetLogsHours = () => {
   return useMutation<null, Error, SetLogsHoursInput>({
     mutationFn: async (input) => {
       const result = await setLogsHoursAction(input);
-      if (result.status !== ActionStatus.SUCCESS) throw new AttendanceActionError(result);
+      unwrapAction(result);
       return null;
     },
     onSuccess: async (_data, input) => {

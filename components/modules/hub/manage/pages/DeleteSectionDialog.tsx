@@ -16,7 +16,8 @@ import { FormError } from "@/components/feedback/FormError";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { cn } from "@/lib/cn";
 import { deleteHubSectionAction } from "../../actions";
-import { unwrapHub, useSectionDeleteImpact } from "../../hooks";
+import { useSectionDeleteImpact } from "../../hooks";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 type Named = { id: string; name: string };
 type Choice = "delete" | "move";
@@ -61,7 +62,7 @@ export const DeleteSectionDialog: React.FC<{
     setBusy(true);
     setError(null);
     try {
-      unwrapHub(
+      unwrapAction(
         await deleteHubSectionAction({
           id: section.id,
           request: moving ? { movePagesTo: target, deletePages: false } : { movePagesTo: null, deletePages: true },

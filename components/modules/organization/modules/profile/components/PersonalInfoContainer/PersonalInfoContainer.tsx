@@ -27,7 +27,7 @@ import { useUserScheduledChanges } from "@/components/modules/organization/modul
 import { useAssignmentProvenance } from "@/components/modules/automations/hooks";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { terminateUserAction } from "@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions";
-import { useInvalidateEmployment } from "@/components/modules/organization/modules/profile/hooks/useUserEmployments";
+import { useRefreshPerson } from "@/components/modules/organization/modules/profile/hooks/useUserEmployments";
 import {
   EmploymentSection,
   changedEndFields,
@@ -221,7 +221,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
 
   const { setDirty: setGuardDirty } = useProfileEditGuard();
   const { userId: currentUserId } = useCurrentUser();
-  const invalidateEmployment = useInvalidateEmployment();
+  const refreshPerson = useRefreshPerson();
 
   // Ending an employment is the right to manage the person, never one's own.
   const mayManageEmployment = Boolean(user) && currentUserId !== user?.id
@@ -494,7 +494,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
   /** Somebody else saved first: every field the reader left alone takes their value, and the next save stands on it. */
   const takeInTheirs = async (): Promise<boolean> => {
     const mine = editedOverRef.current;
-    const theirs = user ? await invalidateEmployment(user.id) : undefined;
+    const theirs = user ? await refreshPerson(user.id) : undefined;
     if (!mine || !theirs || !systemDraft) return false;
     const attributes = groups.flatMap((g) => g.attributes);
     const [was, now] = [customValuesOf(mine.custom, attributes), customValuesOf(theirs.custom, attributes)];
@@ -550,7 +550,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
         // The ending moved the person's version. Ours to follow, unless a colleague had already moved it before.
         const ours = user.version === openedAtVersion;
         if (ours) ownSaveRef.current = true;
-        const saved = await invalidateEmployment(user.id);
+        const saved = await refreshPerson(user.id);
         if (ours) version = saved?.version ?? version;
         if (!patches && !isOvertimeChanged && !isHolidayChanged) {
           leaveEditing();
@@ -609,7 +609,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
       if (res.status === ActionStatus.SUCCESS) {
         setInitialValues(draftValues);
         // Read again before Edit closes: a person or a file just picked has no name in the draft.
-        await invalidateEmployment(user.id);
+        await refreshPerson(user.id);
         leaveEditing();
         showSuccess(t("profile.record.saved"));
         return true;

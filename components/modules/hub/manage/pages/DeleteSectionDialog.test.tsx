@@ -8,7 +8,6 @@ import { DeleteSectionDialog } from "./DeleteSectionDialog";
 let mockImpact: { data?: SectionDeleteImpact; isLoading: boolean; isError: boolean };
 jest.mock("../../actions", () => ({ deleteHubSectionAction: jest.fn() }));
 jest.mock("../../hooks", () => ({
-  unwrapHub: jest.requireActual("../../hooks/useHubMutation").unwrapHub,
   useSectionDeleteImpact: () => mockImpact,
 }));
 
