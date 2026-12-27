@@ -71,8 +71,7 @@ export type SalaryExtraDTO = {
   until: string | null;
   /** Its yearly sum; a one-off's is 0 (the card shows its amount "once"); null for a percentage with no monthly salary. */
   yearly: Money | null;
-  nextPayment: string | null;
-  /** What a YEAR or percentage extra was last paid in a closed period ("last year"). */
+  /** What a YEAR or percentage extra was last paid in a closed period ("last paid · November"). */
   lastPaid: { amount: number; currency: string; periodStart: string } | null;
   /** A closed pay period has it: taking it away ends it, and what was paid stays. */
   paid: boolean;
@@ -152,4 +151,6 @@ export type SalaryExtraWrite = {
   from: string;
   until: string | null;
   version?: number;
+  /** The day a new amount of a repeating extra applies from; none changes the extra from its start. */
+  amountFrom?: string | null;
 };

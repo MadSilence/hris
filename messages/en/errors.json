@@ -419,6 +419,7 @@
   "AV0013": "{0} must be a valid web address.",
   "AV0015": "Choose at least {1, plural, one {# option} other {# options}} for {0}.",
   "AV0016": "Choose at most {1, plural, one {# option} other {# options}} for {0}.",
+  "AV0020": "{1, plural, =0 {Enter a whole number for {0}.} one {Use at most # decimal for {0}.} other {Use at most # decimals for {0}.}}",
   "AV0017": "{0} must be a valid phone number.",
   "AV0018": "{0} must be somebody who works at this company.",
   "AV0019": "{0} must be a file from this person’s Documents.",

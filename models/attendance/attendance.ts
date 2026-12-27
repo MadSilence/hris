@@ -19,13 +19,8 @@ export type AttendanceEntry = {
    * Null when no writer was recorded; `fullName` null when the writer is gone.
    */
   loggedBy?: { id: string; fullName: string | null } | null;
-};
-
-/** What logged time is owed at, in one currency — never converted into another. */
-export type AttendanceAmount = {
-  /** ISO 4217, e.g. `EUR`. */
-  currency: string;
-  amount: number;
+  /** Sent back by an edit, a delete and a replace: a span somebody changed since is refused. */
+  version: number;
 };
 
 /** A person's period in five numbers — a row of the overview, the head of the person page. */
@@ -39,11 +34,6 @@ export type AttendanceTotals = {
   missingDays?: number;
   /** Whether the person's hours are tracked: a work schedule of their own is in force in the period. */
   tracked?: boolean;
-  /**
-   * The amount owed, one per currency. Empty: nothing in the period carries a rate. Null: the reader may
-   * not see the rate field, or the company prices no time — the screens then show nothing at all.
-   */
-  amounts?: AttendanceAmount[] | null;
 };
 
 export type AttendanceLogDay = {
@@ -119,6 +109,7 @@ export type AttendanceEntryUpdateRequest = {
   startTime: string;
   endTime: string;
   description?: string | null;
+  version?: number;
 };
 
 export type AttendancePerson = {
@@ -163,6 +154,11 @@ export type AttendancePayPeriod = {
   nextFrom: string;
   /** The company's today. */
   today: string;
+  /** The last day of the latest closed period: a schedule dated into it changes nothing that was paid. Null with none. */
+  closedUntil: string | null;
+  /** The company's week and its working day — what a first schedule starts from. */
+  workingDays: string[];
+  dailyNormMinutes: number;
 };
 
 /** Remind one person (`userIds` of one) or everyone the question finds with a missing day. */

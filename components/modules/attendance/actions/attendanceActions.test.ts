@@ -27,7 +27,7 @@ describe("attendance actions", () => {
   it("logs a span through the service", async () => {
     const entry = {
       id: "e-1", userId: "u-1", workDate: "2026-09-21", startTime: "09:00", endTime: "17:00", minutes: 480,
-      description: null,
+      description: null, version: 0,
     };
     jest.mocked(hrisApiAttendanceService.logEntries).mockResolvedValue([entry]);
     const body = { dates: ["2026-09-21"], startTime: "09:00", endTime: "17:00" };

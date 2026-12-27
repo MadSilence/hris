@@ -17,7 +17,6 @@ import type {
 
 export type LogAttendanceInput = { userId: string; body: AttendanceEntryWriteRequest };
 export type AmendAttendanceInput = { userId: string; entryId: string; body: AttendanceEntryUpdateRequest };
-export type RemoveAttendanceInput = { userId: string; entryId: string };
 export type AddWorkScheduleInput = { userId: string; body: WorkScheduleWriteRequest };
 export type ChangeWorkScheduleInput = AddWorkScheduleInput & { scheduleId: string };
 export type CancelWorkScheduleInput = { userId: string; scheduleId: string };
@@ -39,15 +38,6 @@ export async function amendAttendanceAction(input: AmendAttendanceInput): Promis
     };
   } catch (error) {
     return toActionError(error, "amendAttendanceAction");
-  }
-}
-
-export async function removeAttendanceAction(input: RemoveAttendanceInput): Promise<ActionResult<null>> {
-  try {
-    await hrisApiAttendanceService.removeEntry(input.userId, input.entryId);
-    return { status: ActionStatus.SUCCESS, data: null };
-  } catch (error) {
-    return toActionError(error, "removeAttendanceAction");
   }
 }
 

@@ -1,30 +1,11 @@
 import { formatMinutes } from "@/models/attendance";
 import {
   minutesOfDay,
-  monthBounds,
-  monthPeriod,
   parseDuration,
-  shiftMonth,
   spanMinutes,
 } from "@/components/modules/attendance/lib/period";
 
-describe("attendance period helpers", () => {
-  it("shifts a month across a year boundary in both directions", () => {
-    expect(shiftMonth("2026-12", 1)).toBe("2027-01");
-    expect(shiftMonth("2026-01", -1)).toBe("2025-12");
-    expect(shiftMonth("2026-09", 0)).toBe("2026-09");
-  });
-
-  it("knows how long a month is, February of a leap year included", () => {
-    expect(monthBounds("2026-09")).toEqual({ from: "2026-09-01", to: "2026-09-30" });
-    expect(monthBounds("2028-02")).toEqual({ from: "2028-02-01", to: "2028-02-29" });
-  });
-
-  it("counts the current month's expected days to today, any other month to its end", () => {
-    expect(monthPeriod("2026-09", "2026-09-10")).toEqual({ from: "2026-09-01", to: "2026-09-30", expectedUntil: "2026-09-10" });
-    expect(monthPeriod("2026-08", "2026-09-10").expectedUntil).toBeNull();
-  });
-
+describe("typed times and durations", () => {
   it("spells a duration as hours and minutes", () => {
     expect(formatMinutes(450)).toBe("7:30");
     expect(formatMinutes(480)).toBe("8:00");

@@ -1,5 +1,6 @@
 "use client";
 
+import { readFilters } from "@/lib/filtersInAddress";
 import { useMemo } from "react";
 import { useUrlState } from "@/components/utils/useUrlState/useUrlState";
 import type { FilterDTO } from "@/models/user/fields";
@@ -17,16 +18,6 @@ export type SalaryPageView = {
   currency: string | null;
   grouping: SalaryGrouping | null;
   unit: SalaryPageUnit;
-};
-
-const readFilters = (raw: string | null): FilterDTO[] => {
-  if (!raw) return [];
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as FilterDTO[]) : [];
-  } catch {
-    return [];
-  }
 };
 
 export const salaryViewFromParams = (params: URLSearchParams): SalaryPageView => {

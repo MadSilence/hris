@@ -88,18 +88,3 @@ export const formatAxisMoneyTicks = (ticks: number[], currency: string, locale?:
   }
   return labels;
 };
-
-/** Minutes as the boards write hours: 3555 → "59:15", 240 → "4:00". */
-export const formatHours = (minutes: number): string => {
-  const total = Math.round(minutes);
-  const h = Math.floor(total / 60);
-  const m = total % 60;
-  return `${h}:${String(m).padStart(2, "0")}`;
-};
-
-/** Sums per currency — never across two. */
-export const sumByCurrency = (values: MoneyValue[]): MoneyValue[] => {
-  const totals = new Map<string, number>();
-  for (const v of values) totals.set(v.currency, (totals.get(v.currency) ?? 0) + v.amount);
-  return Array.from(totals, ([currency, amount]) => ({ currency, amount }));
-};

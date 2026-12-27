@@ -17,8 +17,7 @@
     "YEAR": "a year",
     "HOUR": "an hour",
     "QUARTER": "a quarter",
-    "ONCE": "once",
-    "lastYear": "last year"
+    "ONCE": "once"
   },
   "perAmount": {
     "MONTH": "{amount} a month",
@@ -57,6 +56,7 @@
     "title": "On top of salary",
     "add": "Add",
     "onceOn": "once on {date}",
+    "lastPaid": "last paid · {month}",
     "from": "from {date}",
     "actions": "Actions for {name}",
     "edit": "Edit",
@@ -92,12 +92,10 @@
     "correction": "Correction",
     "salary": "Salary",
     "hours": "Hours",
-    "rate": "Rate",
-    "logged": "logged",
     "bonus": "Bonus",
     "allowance": "Allowance",
+    "daysOf": "{dates} · {count, plural, one {# day} other {# days}}",
     "daysTimesRate": "{dates} · {count, plural, one {# day} other {# days}} × {rate}",
-    "salaryChanged": "{before} to {to} · {after} from {from}",
     "correctionOf": "{month} {kind}",
     "kind": {
       "SALARY": "salary",
@@ -147,7 +145,6 @@
       "HOUR": "Hour"
     },
     "from": "From",
-    "today": "Today, {date}",
     "why": "Why",
     "pickReason": "Pick a reason",
     "reason": {
@@ -159,7 +156,6 @@
       "CORRECTION": "Correction",
       "OTHER": "Other"
     },
-    "start": "Start",
     "note": "Note",
     "notePlaceholder": "Only people who manage salaries see this",
     "perYear": "{amount} a year",
@@ -209,6 +205,7 @@
       "MONTHLY": "Monthly salary"
     },
     "from": "From",
+    "amountFrom": "The new amount applies from",
     "until": "Until",
     "noEnd": "No end date",
     "hintYearly": "{amount} a year. Paid with {name}’s salary from {month}.",
@@ -267,7 +264,6 @@
       "payPeriod": "Pay period",
       "salaries": "Salaries"
     },
-    "search": "Search",
     "previousPeriod": "Previous pay period",
     "nextPeriod": "Next pay period",
     "groupCurrency": "Currency",
@@ -301,8 +297,7 @@
     "error": "We couldn’t load salaries",
     "errorDescription": "Nothing is lost. Try again in a moment.",
     "noAccess": "Not available to you",
-    "noAccessDescription": "Ask an admin of your company for access.",
-    "exported": "Export ready"
+    "noAccessDescription": "Ask an admin of your company for access."
   },
   "settings": {
     "description": "How the company's pay periods run.",

@@ -1,5 +1,6 @@
 "use client";
 
+import { clockOfMinutes } from "@/lib/date";
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
@@ -23,9 +24,6 @@ import { useInvalidateAttendance } from "@/components/modules/attendance/hooks";
 
 const DEFAULT_NORM = 480;
 const DEFAULT_START = 540;
-
-const toClock = (minutes: number) =>
-  `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 
 /**
  * When a company working day starts and how long it is — the norm for anybody without a personal schedule, and where
@@ -51,7 +49,7 @@ export const CompanyWorkdayNorm: React.FC = () => {
   const value = draft ?? formatMinutes(stored);
   const parsed = parseDuration(value);
   const storedStart = settings.data?.workdayStartMinutes ?? DEFAULT_START;
-  const startValue = startDraft ?? toClock(storedStart);
+  const startValue = startDraft ?? clockOfMinutes(storedStart);
   const parsedStart = minutesOfDay(startValue);
   const dirty = (draft !== null && parsed !== stored) || (startDraft !== null && parsedStart !== storedStart);
 

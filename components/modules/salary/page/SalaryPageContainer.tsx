@@ -28,6 +28,7 @@ import { SearchBox } from "@/components/ui/SearchBox";
 import { GroupControl, bandTitle, groupingLabel, type PeopleGrouping } from "@/components/ui/Grouping";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { useUserFields } from "@/components/modules/organization/hooks/useUserFields/useUserFields";
+import { TrendArrow } from "../components/TrendArrow";
 import { useSalaryDate } from "../lib/useSalaryDate";
 import { showError } from "@/lib/errors/errorToast";
 import { triggerExportPostDownload } from "@/components/modules/settings/shared/ExportDataModal";
@@ -518,8 +519,8 @@ function SalariesTab({
         {r.lastChange?.kind === "START" ? (
           <span className="text-body text-tertiary">{t("page.new")}</span>
         ) : r.lastChange && r.lastChange.percent !== null && (r.lastChange.kind === "RAISE" || r.lastChange.kind === "CUT") ? (
-          <span className="inline-flex h-6 items-center rounded-pill bg-status-approved-bg px-2 text-hint font-semibold text-status-approved-text tabular-nums">
-            {r.lastChange.percent >= 0 ? "+" : "−"}
+          <span className="inline-flex h-6 items-center gap-1 rounded-pill bg-accent-subtle px-2 text-hint font-semibold text-accent-text tabular-nums">
+            <TrendArrow up={r.lastChange.kind === "RAISE"} />
             {percent(r.lastChange.percent)}
           </span>
         ) : r.lastChange?.kind === "NEW_CURRENCY" ? (

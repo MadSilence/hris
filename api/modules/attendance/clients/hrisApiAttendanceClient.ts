@@ -41,10 +41,6 @@ export class HrisApiAttendanceClient {
       `/users/${userId}/attendance/entries/${entryId}`, body);
   }
 
-  public async removeEntry(userId: string, entryId: string): Promise<void> {
-    await hrisApiClient.delete<void>(`/users/${userId}/attendance/entries/${entryId}`);
-  }
-
   public async report(body: AttendanceReportRequest): Promise<AttendanceReportPage> {
     return hrisApiClient.post<AttendanceReportPage>("/attendance/report", body as unknown as Record<string, unknown>);
   }

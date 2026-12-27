@@ -59,9 +59,6 @@ export type SalariesTotalDTO = { currency: string; people: number; monthly: numb
 
 export type SalariesReportDTO = { currencies: CurrencyCountDTO[]; rows: SalariesRowDTO[]; totals: SalariesTotalDTO[] };
 
-/** Totals by currency: the period's counts and sums, without the rows. */
-export type PayTotalsDTO = { period: PeriodRefDTO; currencies: CurrencyCountDTO[]; totals: PayPageTotalDTO[] };
-
 /** What both tabs are asked: search (≥ 2 characters), the People table's filter rows, a currency pick. */
 export type SalaryPageQuery = {
   q?: string | null;

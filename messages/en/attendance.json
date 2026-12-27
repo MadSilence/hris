@@ -5,8 +5,7 @@
   "overview": {
     "export": "Export",
     "emptyTitle": "Nobody in this period",
-    "emptyDescription": "Pick another period to see who worked.",
-    "loadingMore": "Loading more…"
+    "emptyDescription": "Pick another period to see who worked."
   },
   "period": {
     "label": "Pay period"
@@ -31,9 +30,6 @@
     },
     "line": "One row for each logged time. Pay isn’t in this file — it’s in Salary."
   },
-  "filters": {
-    "selected": "{count} selected"
-  },
   "person": {
     "openProfile": "Open profile",
     "totals": "Period totals",
@@ -41,15 +37,7 @@
     "to": "To",
     "hours": "Hours",
     "note": "Note",
-    "empty": "Nothing was expected and nothing was logged in this period.",
-    "notes": {
-      "missing": "Missing",
-      "outsideEmployment": "Outside employment",
-      "holiday": "Public holiday: {name}",
-      "onLeave": "On leave",
-      "notWorkingDay": "Not a working day",
-      "overtime": "Overtime {time}"
-    }
+    "empty": "Nothing was expected and nothing was logged in this period."
   },
   "log": {
     "notice": {
@@ -61,33 +49,11 @@
       "overDay": "{over} is over the day’s {norm}",
       "overDayLine": "It counts as overtime."
     },
-    "duration": {
-      "minutes": "{m} m",
-      "hours": "{h} h",
-      "hoursMinutes": "{h} h {m} m"
-    },
-    "invalidSpan": "Enter a start and an end on the same day, the end later than the start.",
     "fromRequired": "Enter a start time.",
     "toRequired": "Enter an end time.",
     "updated": "Time updated",
-    "logged": "Time logged",
-    "loggedOnDays": "Time logged on {count, plural, one {# day} other {# days}}",
-    "total": "Total",
-    "editTitle": "Edit time",
     "logTitle": "Log hours",
-    "pickHint": "Pick a day, or drag across several.",
-    "inTotal": "{duration} in total",
-    "perDay": "{perDay} a day · {total} in total",
     "note": "Note",
-    "notePlaceholder": "What did you work on?",
-    "quickFill": "Quick fill",
-    "logDuration": "Log {duration}",
-    "emptyDay": "Nothing logged on this day.",
-    "emptyDays": "Nothing logged on these days.",
-    "entryActions": "Entry actions",
-    "deleteTitle": "Delete entry",
-    "deleteDescription": "{span}{hasDescription, select, yes { · {description}} other {}} will be removed from {date}.",
-    "deleted": "Entry deleted",
     "presets": {
       "fullDay": "Full day",
       "halfDay": "Half day",
@@ -114,6 +80,7 @@
     "cancelTitle": "Cancel the schedule from {date}?",
     "cancelText": "The schedule before it goes on, and time off ahead is counted again.",
     "keep": "Keep it",
+    "closedPeriod": "Pay periods up to {date} are closed. What was paid in them stays as it is.",
     "modal": {
       "changeTitle": "Change work schedule",
       "description": "Hours per weekday from a date on. Zero means the person does not work that day, and leave is not charged for it. Earlier schedules stay as they were.",

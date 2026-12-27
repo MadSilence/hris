@@ -355,6 +355,9 @@
       "MANUAL_COMPENSATION": "People get a day to take later"
     },
     "ruleOnly": "Only for a holiday on a {weekday}",
+    "onlyField": "For which days off",
+    "everyDayOff": "Every day off",
+    "onlyOn": "Only {weekday}",
     "daysOffHint": "Days off are the days your company does not work.",
     "inLieuHint": "Each such holiday adds 1 day to their Days in lieu balance.",
     "inLieuAsk": "They ask for it like any other time off.",

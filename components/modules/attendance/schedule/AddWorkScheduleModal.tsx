@@ -23,6 +23,8 @@ import { FormError } from "@/components/feedback/FormError";
 import { formatMinutes, WEEKDAY_FIELDS, type WeekdayHoursKey, type WorkSchedule, type WorkScheduleWriteRequest } from "@/models/attendance";
 import { parseDuration } from "@/components/modules/attendance/lib";
 import { FieldError } from "@/components/desact/field-error";
+import type { CompanyWeek } from "./ChangeScheduleDialog";
+import { ClosedPeriodWarning } from "./ClosedPeriodWarning";
 import { changedFields } from "@/lib/changedFields";
 
 /** The schedule is stored in hours; a day may be typed as `7:30` or `7.5`. */
@@ -39,6 +41,8 @@ type Props = {
   current: WorkSchedule | null;
   /** A schedule that has not started, changed in place; null adds a new one. */
   editing?: WorkSchedule | null;
+  /** The company's week a first schedule starts from, and where its closed pay periods end; null while it is read. */
+  company: CompanyWeek | null;
   onCloseAction: () => void;
   /** Resolves to an error message to keep the dialog open with, or `null` when saved. */
   onSubmitAction: (body: WorkScheduleWriteRequest) => Promise<string | null>;
@@ -58,10 +62,11 @@ const buildSchema = (t: ReturnType<typeof useTranslations<"attendance">>) => {
   });
 };
 
-const initialValues = (current: WorkSchedule | null, from: string): FormValues => {
+const initialValues = (current: WorkSchedule | null, from: string, company: CompanyWeek | null): FormValues => {
   const base = { effectiveFrom: from } as FormValues;
   for (const field of WEEKDAY_FIELDS) {
-    const fallback = ["saturdayHours", "sundayHours"].includes(field.key) ? "0:00" : "8:00";
+    const works = company?.workingDays.some((day) => `${day.toLowerCase()}Hours` === field.key);
+    const fallback = formatMinutes(works ? company?.dailyNormMinutes ?? 0 : 0);
     base[field.key] = current ? formatMinutes(Number(current[field.key]) * 60) : fallback;
   }
   return base;
@@ -71,7 +76,7 @@ const initialValues = (current: WorkSchedule | null, from: string): FormValues =
  * Adds a work schedule from a date, or changes one that has not started. The row in force is never edited: that would
  * silently re-price leave already counted under it — a correction is a new schedule from the right date.
  */
-export const AddWorkScheduleModal: React.FC<Props> = ({ isOpen, current, editing = null, onCloseAction, onSubmitAction }) => {
+export const AddWorkScheduleModal: React.FC<Props> = ({ isOpen, current, editing = null, company, onCloseAction, onSubmitAction }) => {
   const t = useTranslations("attendance");
   const tCommon = useTranslations("common");
   const schema = useMemo(() => buildSchema(t), [t]);
@@ -80,7 +85,7 @@ export const AddWorkScheduleModal: React.FC<Props> = ({ isOpen, current, editing
   const [confirmCancel, setConfirmCancel] = useState(false);
 
   const formik = useFormik<FormValues>({
-    initialValues: initialValues(editing ?? current, editing?.effectiveFrom ?? ""),
+    initialValues: initialValues(editing ?? current, editing?.effectiveFrom ?? "", company),
     enableReinitialize: true,
     validationSchema: schema,
     validateOnChange: false,
@@ -138,6 +143,7 @@ export const AddWorkScheduleModal: React.FC<Props> = ({ isOpen, current, editing
                 clearable={false}
                 invalid={Boolean(formik.errors.effectiveFrom)}
               />
+              <ClosedPeriodWarning from={formik.values.effectiveFrom} closedUntil={company?.closedUntil} />
               {formik.errors.effectiveFrom && (
                 <FieldError>{formik.errors.effectiveFrom}</FieldError>
               )}

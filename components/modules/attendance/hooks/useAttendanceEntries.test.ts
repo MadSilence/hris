@@ -1,20 +1,21 @@
 import type { CapturedReactQueryOptions } from "@/test/types";
 import { act, renderHook } from "@testing-library/react";
-import { useMutation } from "@tanstack/react-query";
+import { createElement, type ReactNode } from "react";
+import { QueryClient, QueryClientProvider, useMutation } from "@tanstack/react-query";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { logAttendanceAction, removeAttendanceAction } from "@/components/modules/attendance/actions";
+import { amendAttendanceAction, logAttendanceAction } from "@/components/modules/attendance/actions";
 import { useInvalidateAttendance } from "@/components/modules/attendance/hooks/useAttendanceQueries";
-import { useLogAttendance, useRemoveAttendance } from "@/components/modules/attendance/hooks/useAttendanceEntries";
+import { useAmendAttendance, useLogAttendance } from "@/components/modules/attendance/hooks/useAttendanceEntries";
 import { ActionError } from "@/lib/errors/ActionError";
 
 jest.mock("@tanstack/react-query", () => ({
+  ...jest.requireActual<typeof import("@tanstack/react-query")>("@tanstack/react-query"),
   useMutation: jest.fn(),
 }));
 
 jest.mock("@/components/modules/attendance/actions", () => ({
   logAttendanceAction: jest.fn(),
   amendAttendanceAction: jest.fn(),
-  removeAttendanceAction: jest.fn(),
 }));
 
 jest.mock("@/components/modules/attendance/hooks/useAttendanceQueries", () => ({
@@ -67,14 +68,23 @@ describe("attendance entry mutations", () => {
     expect(invalidate).not.toHaveBeenCalled();
   });
 
-  it("removes a span", async () => {
-    (removeAttendanceAction as jest.Mock).mockResolvedValue({ status: ActionStatus.SUCCESS, data: null });
+  it("reads the time again when somebody else changed it first", async () => {
+    (amendAttendanceAction as jest.Mock).mockResolvedValue({ status: ActionStatus.ERROR, code: "E00409", errorMessage: "Refused" });
+    (useMutation as jest.Mock).mockImplementation(jest.requireActual<typeof import("@tanstack/react-query")>("@tanstack/react-query").useMutation);
+    const client = new QueryClient();
+    const wrapper = ({ children }: { children: ReactNode }) => createElement(QueryClientProvider, { client }, children);
 
-    renderHook(() => useRemoveAttendance());
+    const { result } = renderHook(() => useAmendAttendance(), { wrapper });
     await act(async () => {
-      await captured.mutationFn({ userId: "user-1", entryId: "e-1" });
+      await expect(
+        result.current.mutateAsync({
+          userId: "user-1",
+          entryId: "entry-1",
+          body: { startTime: "09:00", endTime: "18:00", description: "", version: 0 },
+        }),
+      ).rejects.toMatchObject({ code: "E00409" });
     });
 
-    expect(removeAttendanceAction).toHaveBeenCalledWith({ userId: "user-1", entryId: "e-1" });
+    expect(invalidate).toHaveBeenCalled();
   });
 });

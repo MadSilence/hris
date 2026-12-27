@@ -91,7 +91,7 @@ describe("workingDaysIn", () => {
 
 describe("withoutEntries", () => {
   const entry = (id: string, minutes: number) => ({
-    id, userId: "u", workDate: "2026-12-28", startTime: "09:00", endTime: "12:00", minutes, description: null,
+    id, userId: "u", workDate: "2026-12-28", startTime: "09:00", endTime: "12:00", minutes, description: null, version: 0,
   });
 
   it("takes a held entry out of its day and its hours", () => {

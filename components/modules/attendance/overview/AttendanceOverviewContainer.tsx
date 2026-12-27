@@ -21,7 +21,7 @@ import { ShareFilterChips, ShareViewButton, ShareViewPill, ViewsRow, shareChipCl
 import { showError, showSuccess } from "@/lib/errors/errorToast";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
-import { useShortDates } from "@/lib/date";
+import { useShortDates, dateToISO } from "@/lib/date";
 import { profileTab } from "@/components/modules/salary/page/SalaryTable";
 import { useUserFields } from "@/components/modules/organization/hooks/useUserFields/useUserFields";
 import {
@@ -45,7 +45,7 @@ const daysBetween = (from: string, to: string): string[] => {
   const out: string[] = [];
   const [y, m, d] = from.split("-").map(Number);
   for (let date = new Date(y, m - 1, d); ; date.setDate(date.getDate() + 1)) {
-    const iso = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    const iso = dateToISO(date);
     if (iso > to) break;
     out.push(iso);
   }

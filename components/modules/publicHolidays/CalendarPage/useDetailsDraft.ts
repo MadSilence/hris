@@ -11,8 +11,8 @@ import { ActionError } from "@/lib/errors/ActionError";
 /** What has been typed over an own calendar's settings. Held by the page, so another tab does not lose it. */
 export const useDetailsDraft = (calendar: HolidayCalendar) => {
   const t = useTranslations("holidays.details");
-  const { name, icon, weekendRule } = calendar;
-  const draft = usePlaceDraft({ name, icon, weekendRule }, calendar.version);
+  const { name, icon, weekendRule, weekendOnly } = calendar;
+  const draft = usePlaceDraft({ name, icon, weekendRule, weekendOnly }, calendar.version);
   const update = useHolidayMutation("updateHolidayCalendarAction");
   const [tried, setTried] = useState(false);
   const { values } = draft;
@@ -31,6 +31,7 @@ export const useDetailsDraft = (calendar: HolidayCalendar) => {
           name: values.name.trim(),
           ...(values.icon && { icon: values.icon }),
           weekendRule: values.weekendRule,
+          weekendOnly: values.weekendRule === "NONE" ? null : values.weekendOnly,
           version: draft.version ?? calendar.version,
         },
       ]);

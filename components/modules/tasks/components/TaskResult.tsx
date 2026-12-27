@@ -123,7 +123,7 @@ export const TaskResult: React.FC<{ task: Task; viewerOwns: boolean }> = ({ task
               <span className="shrink-0 text-secondary">{field.name}</span>
               {values.has(field.id) && field.type ? (
                 <span className="min-w-0 text-right text-primary">
-                  <AttributeValue value={values.get(field.id)} type={field.type} label={field.name ?? ""} />
+                  <AttributeValue value={values.get(field.id)} type={field.type} format={field} label={field.name ?? ""} />
                 </span>
               ) : (
                 field.filled && <Icon icon={Tick02Icon} size="sm" className="text-status-approved-icon" />

@@ -31,6 +31,19 @@ export const dateToISO = (date: Date): string =>
 /** `yyyy-MM-dd` → local midnight. */
 export const isoToDate = (iso: string): Date => new Date(`${iso}T00:00:00`);
 
+/** The day after a `yyyy-MM-dd`. */
+export const nextDay = (iso: string): string => {
+  const date = isoToDate(iso);
+  date.setDate(date.getDate() + 1);
+  return dateToISO(date);
+};
+
+/** Minutes from midnight as a clock's text: 540 → `09:00`; past a day's end it stays at `23:59`. */
+export const clockOfMinutes = (minutes: number): string => {
+  const m = Math.min(Math.max(minutes, 0), 23 * 60 + 59);
+  return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+};
+
 const CALENDAR_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const HAS_ZONE = /(?:[zZ]|[+-]\d{2}:?\d{2})$/;
 

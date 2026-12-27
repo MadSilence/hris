@@ -1,3 +1,4 @@
+import { readFilters } from "@/lib/filtersInAddress";
 import type { CompanyCalendarGrouping } from "@/models/calendar";
 import type { FilterDTO } from "@/models/user/fields";
 import { parseCalendarGrouping } from "@/components/modules/calendar/lib/grouping";
@@ -22,28 +23,13 @@ export const BUILT_IN_VIEWS = { everyone: "everyone", myTeam: "my-team" } as con
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const ID = /^[\w-]{1,64}$/;
 
-/** Stored JSON from a link: kept only where it has the shape of a filter, anything else is dropped. */
-const parseFilters = (raw: string | null): FilterDTO[] => {
-  if (!raw) return [];
-  try {
-    const value: unknown = JSON.parse(raw);
-    if (!Array.isArray(value)) return [];
-    return value.filter(
-      (f): f is FilterDTO =>
-        typeof f === "object" && f !== null && typeof (f as FilterDTO).field === "string" && typeof (f as FilterDTO).op === "string",
-    );
-  } catch {
-    return [];
-  }
-};
-
 export const parseCalendarUrl = (params: Pick<URLSearchParams, "get">): CalendarUrlState => {
   const view = params.get("view");
   const from = params.get("from");
   const person = params.get("person");
   return {
     view: view && ID.test(view) ? view : null,
-    filters: parseFilters(params.get("f")),
+    filters: readFilters(params.get("f")),
     grouping: parseCalendarGrouping(params.get("group")?.toUpperCase()),
     scale: params.get("scale") === "week" ? "week" : "month",
     from: from && ISO_DATE.test(from) ? from : null,

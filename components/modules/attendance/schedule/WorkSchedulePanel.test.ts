@@ -1,5 +1,5 @@
 import type { WorkSchedule } from "@/models/attendance";
-import { scheduleInForce } from "@/components/modules/attendance/schedule/WorkSchedulePanel";
+import { scheduleInForce, weeklyMinutes } from "@/components/modules/attendance/schedule/WorkSchedulePanel";
 
 // The panel's hooks reach the app providers; the rule under test needs none of them.
 jest.mock("@/components/modules/attendance/hooks", () => ({}));
@@ -16,6 +16,11 @@ const schedule = (id: string, effectiveFrom: string): WorkSchedule => ({
   saturdayHours: 0,
   sundayHours: 0,
   upcoming: false,
+});
+
+it("sums a week of whole minutes: 7:20 a day is stored as 7.33 hours", () => {
+  const days = { mondayHours: 7.33, tuesdayHours: 7.33, wednesdayHours: 7.33, thursdayHours: 7.33, fridayHours: 7.33 };
+  expect(weeklyMinutes({ ...schedule("s", "2026-01-01"), ...days })).toBe(36 * 60 + 40);
 });
 
 describe("scheduleInForce", () => {

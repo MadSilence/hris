@@ -1,5 +1,6 @@
 "use client";
 
+import { readFilters } from "@/lib/filtersInAddress";
 import { useMemo } from "react";
 import { useUrlState } from "@/components/utils/useUrlState/useUrlState";
 import type { FilterDTO } from "@/models/user/fields";
@@ -26,16 +27,6 @@ export type AttendanceView = {
   search: string;
 };
 
-const readFilters = (raw: string | null): FilterDTO[] => {
-  if (!raw) return [];
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as FilterDTO[]) : [];
-  } catch {
-    return [];
-  }
-};
-
 export const viewFromParams = (params: URLSearchParams): AttendanceView => {
   const date = params.get("date");
   return {
@@ -56,10 +47,11 @@ export const useAttendanceView = () => {
     view,
     setTab: (tab: AttendanceTab) => setParams({ tab: tab === "hours" ? null : tab }),
     setDate: (date: string | null) => setParams({ date }),
-    setQuery: (q: string) => setParams({ q: q || null }),
+    // A search, a filter or a grouping changed by hand is no longer what the saved view keeps.
+    setQuery: (q: string) => setParams({ q: q || null, view: null }),
     setFilters: (filters: FilterDTO[], viewId: string | null) =>
       setParams({ filters: filters.length ? JSON.stringify(filters) : null, view: viewId }),
-    setGroup: (group: AttendanceGroup) => setParams({ group: group === "none" ? null : group }),
+    setGroup: (group: AttendanceGroup) => setParams({ group: group === "none" ? null : group, view: null }),
     /** A saved view replaces search, filters, grouping and tab at once. */
     apply: (viewId: string | null, state: { q?: string; filters?: FilterDTO[]; group?: AttendanceGroup; tab?: AttendanceTab }) =>
       setParams({

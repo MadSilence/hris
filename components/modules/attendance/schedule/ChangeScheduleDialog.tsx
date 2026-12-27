@@ -1,5 +1,6 @@
 "use client";
 
+import { nextDay } from "@/lib/date";
 import { useEffect, useRef, useState, type FC } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
@@ -14,13 +15,16 @@ import { ConfirmCancelModal, submitFormIn, useConfirmDiscard } from "@/component
 import { showSuccess } from "@/lib/errors/errorToast";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { cn } from "@/lib/cn";
-import { formatMinutes, WEEKDAY_FIELDS, type WeekdayHoursKey, type WorkSchedule, type WorkScheduleWriteRequest } from "@/models/attendance";
+import { formatMinutes, WEEKDAY_FIELDS, type AttendancePayPeriod, type WeekdayHoursKey, type WorkSchedule, type WorkScheduleWriteRequest } from "@/models/attendance";
 import { useAddWorkSchedule, useChangeWorkSchedule, useSetLogsHours } from "@/components/modules/attendance/hooks";
 import { parseDuration } from "@/components/modules/attendance/lib";
+import { ClosedPeriodWarning } from "./ClosedPeriodWarning";
 
 /** The next schedule after a day, if one is set from a later date. */
 export const scheduleAfter = (schedules: WorkSchedule[], day: string): WorkSchedule | null =>
   schedules.filter((s) => s.effectiveFrom > day).sort((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom))[0] ?? null;
+
+export type CompanyWeek = Pick<AttendancePayPeriod, "today" | "workingDays" | "dailyNormMinutes" | "closedUntil">;
 
 type Props = {
   userId: string;
@@ -31,8 +35,8 @@ type Props = {
   editing?: WorkSchedule | null;
   /** The sentence under the title: "Mon–Fri, 8:00 a day". */
   currentLine: string | null;
-  /** The company's today: the default From is tomorrow. */
-  today: string;
+  /** The company's today (the default From is tomorrow), its week, and where its closed pay periods end. */
+  company: CompanyWeek;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 };
@@ -53,28 +57,30 @@ const shapeOf = (
   return JSON.stringify({ picked, perDay, hours, from, logsHours });
 };
 
-const nextDay = (iso: string): string => {
-  const [y, m, d] = iso.split("-").map(Number);
-  const date = new Date(y, m - 1, d + 1);
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-};
+/** The company's own week, for somebody who has no schedule yet. */
+const companyWeek = (week: CompanyWeek): Record<WeekdayHoursKey, number> => ({
+  ...ZERO,
+  ...Object.fromEntries(week.workingDays.map((day) => [`${day.toLowerCase()}Hours`, week.dailyNormMinutes / 60])),
+});
 
 /**
  * Sets a person's new work schedule from a date: which days they work and how long. What is in force is never edited —
  * a new schedule replaces it from its date, and the hours already counted stay as they were. Only one that has not
  * started is changed in place.
  */
-export const ChangeScheduleDialog: FC<Props> = ({ userId, firstName, current, editing = null, currentLine, today, open, onOpenChange }) => {
+export const ChangeScheduleDialog: FC<Props> = ({ userId, firstName, current, editing = null, currentLine, company, open, onOpenChange }) => {
   const t = useTranslations("attendance");
   const tCommon = useTranslations("common");
   const add = useAddWorkSchedule();
   const change = useChangeWorkSchedule();
   const setLogsHours = useSetLogsHours();
 
-  const start = editing ?? current ?? { ...ZERO, mondayHours: 8, tuesdayHours: 8, wednesdayHours: 8, thursdayHours: 8, fridayHours: 8 };
+  const { today } = company;
+  const start = editing ?? current ?? companyWeek(company);
+  const usual = company.dailyNormMinutes / 60;
   const [days, setDays] = useState<Set<WeekdayHoursKey>>(new Set());
   const [perDay, setPerDay] = useState(false);
-  const [same, setSame] = useState("8:00");
+  const [same, setSame] = useState(formatMinutes(company.dailyNormMinutes));
   const [each, setEach] = useState<Record<WeekdayHoursKey, string>>({} as Record<WeekdayHoursKey, string>);
   const [from, setFrom] = useState(nextDay(today));
   const [tried, setTried] = useState(false);
@@ -89,15 +95,15 @@ export const ChangeScheduleDialog: FC<Props> = ({ userId, firstName, current, ed
     const hours = WEEKDAY_FIELDS.map((f) => Number(start[f.key])).filter((h) => h > 0);
     setDays(picked);
     setPerDay(new Set(hours).size > 1);
-    setSame(formatMinutes((hours[0] ?? 8) * 60));
-    setEach(Object.fromEntries(WEEKDAY_FIELDS.map((f) => [f.key, formatMinutes((Number(start[f.key]) || hours[0] || 8) * 60)])) as Record<WeekdayHoursKey, string>);
+    setSame(formatMinutes((hours[0] ?? usual) * 60));
+    setEach(Object.fromEntries(WEEKDAY_FIELDS.map((f) => [f.key, formatMinutes((Number(start[f.key]) || hours[0] || usual) * 60)])) as Record<WeekdayHoursKey, string>);
     const startsOn = editing?.effectiveFrom ?? nextDay(today);
     setFrom(startsOn);
     setTried(false);
     setError(null);
     setLogs(true);
-    setOpened(shapeOf(picked, new Set(hours).size > 1, formatMinutes((hours[0] ?? 8) * 60),
-      Object.fromEntries(WEEKDAY_FIELDS.map((f) => [f.key, formatMinutes((Number(start[f.key]) || hours[0] || 8) * 60)])), startsOn, true));
+    setOpened(shapeOf(picked, new Set(hours).size > 1, formatMinutes((hours[0] ?? usual) * 60),
+      Object.fromEntries(WEEKDAY_FIELDS.map((f) => [f.key, formatMinutes((Number(start[f.key]) || hours[0] || usual) * 60)])), startsOn, true));
     // The window starts from what is in force each time it opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -225,6 +231,7 @@ export const ChangeScheduleDialog: FC<Props> = ({ userId, firstName, current, ed
           <div className="flex flex-col gap-2">
             <Label htmlFor="schedule-from">{t("changeSchedule.from")}</Label>
             <DatePicker id="schedule-from" className="w-55" value={from} onChange={setFrom} withWeekday clearable={false} />
+            <ClosedPeriodWarning from={from} closedUntil={company.closedUntil} />
             <FieldError>{tried && !from ? t("schedule.modal.fromRequired") : null}</FieldError>
           </div>
 

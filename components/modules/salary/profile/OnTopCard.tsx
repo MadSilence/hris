@@ -14,17 +14,18 @@ import { ScrollFade } from "@/components/ui/ScrollFade";
 import { TruncatedText } from "@/components/ui/DataTable";
 import { cn } from "@/lib/cn";
 import { useCompanyToday } from "@/components/hooks/useCompanyToday";
+import { isoToDate, useDisplayLanguage } from "@/lib/date";
 import type { Money, SalaryExtraDTO } from "@/models/salary";
 import { useMoney } from "../hideAmounts";
 import { useSalaryDate } from "../lib/useSalaryDate";
 
 /**
  * What one extra shows on the right: its amount and how often ("€150 a quarter"); a percentage, the last amount
- * it paid ("€3,900 last year") or, before it has paid, its yearly estimate at today's salary.
+ * it paid ("€3,900 last paid · November") or, before it has paid, its yearly estimate at today's salary.
  */
-export const extraValue = (extra: SalaryExtraDTO): { money: Money | null; per: "MONTH" | "QUARTER" | "YEAR" | "ONCE" | "lastYear" } => {
+export const extraValue = (extra: SalaryExtraDTO): { money: Money | null; per: "MONTH" | "QUARTER" | "YEAR" | "ONCE" | "lastPaid" } => {
   if (extra.amount !== null && extra.currency) return { money: { amount: extra.amount, currency: extra.currency }, per: extra.frequency };
-  if (extra.lastPaid) return { money: { amount: extra.lastPaid.amount, currency: extra.lastPaid.currency }, per: "lastYear" };
+  if (extra.lastPaid) return { money: { amount: extra.lastPaid.amount, currency: extra.lastPaid.currency }, per: "lastPaid" };
   return { money: extra.yearly, per: "YEAR" };
 };
 
@@ -62,7 +63,11 @@ export function OnTopCard({
   const t = useTranslations("salary");
   const { money } = useMoney();
   const formatDate = useSalaryDate();
+  const language = useDisplayLanguage();
   const today = useCompanyToday();
+  const monthOf = (iso: string) =>
+    new Intl.DateTimeFormat(language, iso.slice(0, 4) === today.slice(0, 4) ? { month: "long" } : { month: "long", year: "numeric" })
+      .format(isoToDate(iso));
   return (
     <section aria-label={t("onTop.title")} className={cn("flex flex-col rounded-card bg-card px-4.5 pt-3.5 pb-2.5 shadow-card", className)}>
       <header className="flex h-8 items-center gap-2 max-sm:h-auto max-sm:flex-wrap">
@@ -94,7 +99,11 @@ export function OnTopCard({
               <span className="shrink-0 text-right text-body font-semibold text-primary tabular-nums max-sm:order-last max-sm:basis-full max-sm:pl-8.5 max-sm:text-left">
                 {money(value.money)}{" "}
                 <span className="text-label font-normal text-tertiary">
-                  {value.per === "ONCE" ? t("onTop.onceOn", { date: formatDate(extra.from) }) : t(`per.${value.per}`)}
+                  {value.per === "ONCE"
+                    ? t("onTop.onceOn", { date: formatDate(extra.from) })
+                    : value.per === "lastPaid"
+                      ? t("onTop.lastPaid", { month: monthOf(extra.lastPaid!.periodStart) })
+                      : t(`per.${value.per}`)}
                   {from ? ` · ${t("onTop.from", { date: formatDate(from) })}` : null}
                 </span>
               </span>

@@ -1,5 +1,6 @@
+import { formatMinutes } from "@/models/attendance";
 import { clearLabels, percentLabelPlacement, salaryAxis, scheduledLabelAnchor, scheduledLabelBox, visibleLabels } from "./lib/chartAxis";
-import { formatAxisMoney, formatAxisMoneyTicks, formatHours, formatMoney, formatPercent, hiddenMoney, sumByCurrency } from "./lib/money";
+import { formatAxisMoney, formatAxisMoneyTicks, formatMoney, formatPercent, hiddenMoney } from "./lib/money";
 import { orderCurrencies } from "./components/CurrencyMenu";
 import { byPeople } from "./components/CurrencyPills";
 import { parseAmount } from "./components/MoneyInput";
@@ -95,20 +96,7 @@ describe("money as Salary writes it", () => {
     expect(formatAxisMoneyTicks([3000, 3500, 4000], "EUR", "en-GB")).toEqual(["€3k", "€3.5k", "€4k"]);
     expect(formatPercent(10.5, "en-GB")).toBe("10.5%");
     expect(formatPercent(-7, "en-GB")).toBe("7%");
-    expect(formatHours(3555)).toBe("59:15");
-  });
-
-  it("never adds two currencies", () => {
-    expect(
-      sumByCurrency([
-        { amount: 1, currency: "EUR" },
-        { amount: 2, currency: "MDL" },
-        { amount: 3, currency: "EUR" },
-      ]),
-    ).toEqual([
-      { amount: 4, currency: "EUR" },
-      { amount: 2, currency: "MDL" },
-    ]);
+    expect(formatMinutes(3555)).toBe("59:15");
   });
 
   it("reads a typed amount", () => {

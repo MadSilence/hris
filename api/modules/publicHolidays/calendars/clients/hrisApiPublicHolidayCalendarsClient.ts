@@ -26,6 +26,8 @@ export type UpdateHolidayCalendarRequest = {
   name?: string;
   icon?: HolidayCalendarIcon;
   weekendRule?: WeekendRule;
+  /** Goes with the rule: the one weekday it is for, null for every day off. */
+  weekendOnly?: string | null;
   /** 0 for ever. */
   version: number;
 };

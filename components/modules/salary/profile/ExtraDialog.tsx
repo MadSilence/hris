@@ -70,7 +70,7 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
   const language = useDisplayLanguage();
   const today = useCompanyToday();
   const { money } = useMoney();
-  const ids = { name: useId(), detail: useId(), amount: useId(), from: useId(), until: useId() };
+  const ids = { name: useId(), detail: useId(), amount: useId(), from: useId(), until: useId(), amountFrom: useId() };
   const create = useCreateSalaryExtra(userId);
   const update = useUpdateSalaryExtra(userId);
   const percentAllowed = current?.basis === "MONTH";
@@ -86,6 +86,7 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
       percentOf: extra?.percentOf ?? ("YEARLY" as ExtraPercentOf),
       from: extra?.from ?? today,
       until: extra?.until ?? "",
+      amountFrom: today,
     }),
     [extra, today],
   );
@@ -109,6 +110,11 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
   const amount = parseAmount(form.amount);
   const percent = parsePercent(form.percent);
   const once = form.frequency === "ONCE";
+  // A repeating extra that has begun: its new amount is paid from a day, and what was paid before stays.
+  const newAmount = extra !== null && !once && form.frequency === extra.frequency && form.from === extra.from && extra.from < today
+    && (form.usePercent
+      ? percent !== extra.percent || form.percentOf !== extra.percentOf
+      : amount !== extra.amount);
   const dirty = JSON.stringify(form) !== JSON.stringify(initial);
   const busy = create.isPending || update.isPending;
 
@@ -119,10 +125,12 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
     percent: form.usePercent ? (tried && percent === null ? t("extra.enterPercent") : fieldErrors.percent) : undefined,
     from: tried && !form.from ? t("extra.pickDate") : fieldErrors.from,
     until: fieldErrors.until,
+    amountFrom: tried && newAmount && !form.amountFrom ? t("extra.pickDate") : fieldErrors.amountFrom,
   };
 
   // The live line under the form ("€1,440 a year. Paid with Kate’s salary from December.").
-  const month = form.from ? new Intl.DateTimeFormat(language, { month: "long" }).format(isoToDate(form.from)) : "";
+  const paidFrom = newAmount ? form.amountFrom : form.from;
+  const month = paidFrom ? new Intl.DateTimeFormat(language, { month: "long" }).format(isoToDate(paidFrom)) : "";
   const hint = (() => {
     if (form.usePercent) {
       const salary = salaryOn({ current, history }, form.from > today ? form.from : today);
@@ -150,7 +158,7 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
     setTried(true);
     setServerError(null);
     setFieldErrors({});
-    if (!form.name.trim() || !form.from) return;
+    if (!form.name.trim() || !form.from || (newAmount && !form.amountFrom)) return;
     if (form.usePercent ? percent === null : amount === null || !currency) return;
     const body = {
       name: form.name.trim(),
@@ -166,7 +174,7 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
     };
     try {
       if (extra) {
-        await update.mutateAsync({ userId, extraId: extra.id, version: extra.version, ...body });
+        await update.mutateAsync({ userId, extraId: extra.id, version: extra.version, amountFrom: newAmount ? form.amountFrom : null, ...body });
         showSuccess(t("extra.toastSaved"));
       } else {
         await create.mutateAsync({ userId, ...body });
@@ -287,6 +295,21 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
                 <FieldError>{errors.from}</FieldError>
               </div>
             </div>
+
+            {newAmount ? (
+              <div className="flex flex-col gap-1.5">
+                <RequiredLabel htmlFor={ids.amountFrom} required>{t("extra.amountFrom")}</RequiredLabel>
+                <DatePicker
+                  id={ids.amountFrom}
+                  value={form.amountFrom}
+                  onChange={(v) => set("amountFrom", v)}
+                  min={extra.from}
+                  clearable={false}
+                  invalid={Boolean(errors.amountFrom)}
+                />
+                <FieldError>{errors.amountFrom}</FieldError>
+              </div>
+            ) : null}
 
             {once ? null : (
               <div className="flex flex-col gap-1.5">

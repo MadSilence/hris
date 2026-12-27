@@ -11,7 +11,7 @@ import { FormError } from "@/components/feedback/FormError";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { OptionalMark } from "@/components/ui/RequiredLabel";
 import { cn } from "@/lib/cn";
-import { useShortDates, useTimeFormatter } from "@/lib/date";
+import { useShortDates, useTimeFormatter, nextDay } from "@/lib/date";
 import { formatMinutes, type AttendanceEntry, type AttendanceLogDay } from "@/models/attendance";
 import { TimeRanges, rangeError, rangesMinutes, type TimeRange } from "./TimeRanges";
 
@@ -115,12 +115,6 @@ export const runsOf = (dates: string[]): [string, string][] => {
     else runs.push([date, date]);
   }
   return runs;
-};
-
-const nextDay = (iso: string): string => {
-  const [y, m, d] = iso.split("-").map(Number);
-  const next = new Date(y, m - 1, d + 1);
-  return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, "0")}-${String(next.getDate()).padStart(2, "0")}`;
 };
 
 // ── Summary ───────────────────────────────────────────────────────────────────────────────────────────────────────

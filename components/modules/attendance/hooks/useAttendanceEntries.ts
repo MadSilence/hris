@@ -1,6 +1,6 @@
 "use client";
 
-import { useHoldViewDelete } from "@/components/ui/SavedViews";
+import { useHoldViewDelete, useReorderViews } from "@/components/ui/SavedViews";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type {
   AttendanceEntry,
@@ -13,10 +13,8 @@ import {
   updateAttendanceViewAction,
   amendAttendanceAction,
   logAttendanceAction,
-  removeAttendanceAction,
   type AmendAttendanceInput,
   type LogAttendanceInput,
-  type RemoveAttendanceInput,
 } from "@/components/modules/attendance/actions";
 import { useInvalidateAttendance } from "./useAttendanceQueries";
 import { attendanceQueryKeys } from "./attendanceQueryKeys";
@@ -37,17 +35,8 @@ export const useAmendAttendance = () => {
   const invalidate = useInvalidateAttendance();
   return useMutation<AttendanceEntry, Error, AmendAttendanceInput>({
     mutationFn: async (input) => unwrapAction(await amendAttendanceAction(input)),
-    onSuccess: () => {
-      void invalidate();
-    },
-  });
-};
-
-export const useRemoveAttendance = () => {
-  const invalidate = useInvalidateAttendance();
-  return useMutation<null, Error, RemoveAttendanceInput>({
-    mutationFn: async (input) => unwrapAction(await removeAttendanceAction(input)),
-    onSuccess: () => {
+    // A refusal too: somebody else changed the time, and opening it again has to show theirs.
+    onSettled: () => {
       void invalidate();
     },
   });
@@ -66,9 +55,6 @@ export const useAttendanceViewMutations = () => {
     onSuccess: () => void invalidate(),
   });
   const remove = useHoldViewDelete("ATTENDANCE_VIEW_DELETE", attendanceQueryKeys.views);
-  const reorder = useMutation<AttendanceView[], Error, string[]>({
-    mutationFn: async (ids) => unwrapAction(await reorderAttendanceViewsAction(ids)),
-    onSuccess: (views) => queryClient.setQueryData(attendanceQueryKeys.views, views),
-  });
+  const reorder = useReorderViews<AttendanceView>(attendanceQueryKeys.views, (ids) => reorderAttendanceViewsAction(ids).then(unwrapAction));
   return { create, update, remove, reorder };
 };

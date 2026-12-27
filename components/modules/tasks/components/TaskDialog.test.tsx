@@ -55,6 +55,17 @@ describe("TaskDialog", () => {
     mockResult = undefined;
   });
 
+  it("writes a filled field as it was asked for: its unit, its decimals, its hidden year", () => {
+    const field = { type: "NUMBER", filled: true, isRequired: false, options: [] };
+    mockResult = { file: null, answers: null, fields: [{ id: "h", value: "41.5" }, { id: "b", value: "1990-03-14" }] };
+    open(aTask({
+      kind: "FILL_FIELDS", status: "DONE",
+      fields: [{ ...field, id: "h", name: "Height", unit: "cm", decScale: 2 }, { ...field, id: "b", name: "Birthday", type: "DATE", dateHideYear: true }],
+    }));
+    expect(screen.getByText("41.50 cm")).toBeInTheDocument();
+    expect(screen.queryByText(/1990/)).not.toBeInTheDocument();
+  });
+
   it("shows the facts: Due with how late it is, and who does it", () => {
     open(aTask({ dueDate: "2999-01-03" }), { can: { moveDue: false, reassign: false, cancel: false } });
     expect(screen.getByText("Due")).toBeInTheDocument();

@@ -58,11 +58,8 @@ export class HrisApiAttendanceService {
       startTime: body.startTime,
       endTime: body.endTime,
       description: trimmed(body.description),
+      version: body.version,
     });
-  }
-
-  public async removeEntry(userId: string, entryId: string): Promise<void> {
-    return hrisApiAttendanceClient.removeEntry(userId, entryId);
   }
 
   public async report(body: AttendanceReportRequest): Promise<AttendanceReportPage> {

@@ -283,7 +283,7 @@ describe("the Details tab", () => {
     fireEvent.click(screen.getByRole("radio", { name: "Star" }));
     await act(async () => press("Save"));
     expect(sent).toHaveBeenCalledWith("updateHolidayCalendarAction", [
-      "cal", { name: "Night shift", icon: "STAR", weekendRule: "NONE", version: 3 },
+      "cal", { name: "Night shift", icon: "STAR", weekendRule: "NONE", weekendOnly: null, version: 3 },
     ]);
   });
 
@@ -292,7 +292,16 @@ describe("the Details tab", () => {
     open();
     expect(screen.getByText("Each such holiday adds 1 day to their Days in lieu balance.")).toBeInTheDocument();
     expect(screen.queryByText("Time off from today on is counted again after a change.")).not.toBeInTheDocument();
-    expect(screen.getAllByRole("combobox")).toHaveLength(1);
+    expect(screen.getAllByRole("combobox")).toHaveLength(2);
+  });
+
+  it("keeps a rule for Sundays only, and shows the day apart from the rule", async () => {
+    store.calendar = aCalendar({ weekendRule: "NEXT_WORKING_DAY", weekendOnly: "SUNDAY" });
+    open();
+    expect(screen.getByRole("combobox", { name: "For which days off" })).toHaveTextContent("Only Sunday");
+    fireEvent.change(screen.getByRole("textbox", { name: "Name" }), { target: { value: "Ours" } });
+    await act(async () => press("Save"));
+    expect(sent.mock.lastCall?.[1][1]).toMatchObject({ weekendRule: "NEXT_WORKING_DAY", weekendOnly: "SUNDAY" });
   });
 
   it("gives a country's calendar nothing to save", () => {

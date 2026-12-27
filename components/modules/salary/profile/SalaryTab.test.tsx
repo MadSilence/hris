@@ -59,7 +59,7 @@ const full = (over: Partial<SalaryOverviewDTO> = {}): SalaryOverviewDTO => ({
   extras: [
     {
       id: "e1", name: "Lunch card", detail: "Pluxee · topped up monthly", kind: "ALLOWANCE", frequency: "MONTH", amount: 120, currency: "EUR",
-      percent: null, percentOf: null, from: "2026-01-01", until: null, yearly: { amount: 1440, currency: "EUR" }, nextPayment: null, lastPaid: null, paid: false, version: 0,
+      percent: null, percentOf: null, from: "2026-01-01", until: null, yearly: { amount: 1440, currency: "EUR" }, lastPaid: null, paid: false, version: 0,
     },
   ],
   extrasYearly: [{ amount: 1440, currency: "EUR" }],

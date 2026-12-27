@@ -280,6 +280,10 @@ export type Task = {
     value?: Record<string, string> | null;
     /** On the home address: the person's public holidays follow its country. */
     countryGivesHolidays?: boolean;
+    /** How its value is written; a done task keeps what it was filled in with. */
+    unit?: string | null;
+    decScale?: number | null;
+    dateHideYear?: boolean | null;
   }[] | null;
   category: Ref | null;
   completedAt: string | null;

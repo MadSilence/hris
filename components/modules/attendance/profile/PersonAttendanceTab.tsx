@@ -11,7 +11,7 @@ import { ApiError, ForbiddenError } from "@/components/clients/exceptions";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-import { useDisplayLocale, useShortDates, isoToDate } from "@/lib/date";
+import { useDisplayLocale, useShortDates, isoToDate, clockOfMinutes } from "@/lib/date";
 import { formatMinutes, WEEKDAY_FIELDS, type AttendanceEntry, type AttendanceLogDay, type WorkSchedule } from "@/models/attendance";
 import {
   useAmendAttendance,
@@ -39,7 +39,9 @@ import {
   type LogNotice,
   type Preset,
 } from "./AttendanceSideCard";
-import type { TimeRange } from "./TimeRanges";
+import { rangesMinutes, type TimeRange } from "./TimeRanges";
+import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelModal";
+import { useProfileEditGuard } from "@/components/modules/organization/modules/profile/context/ProfileEditGuard";
 import { ActionError } from "@/lib/errors/ActionError";
 
 type AttendanceTranslator = ReturnType<typeof useTranslations<"attendance">>;
@@ -50,6 +52,8 @@ type Props = {
   initialDay?: string;
   /** With `initialDay`: open the form on that day (`?log=1`) — a day with no hours clicked on the page, Log hours. */
   openLog?: boolean;
+  /** The form asked for by the address was opened: the address stops asking, so a reload does not open it again. */
+  onLogOpened?: () => void;
 };
 
 type Face =
@@ -58,6 +62,9 @@ type Face =
   | { kind: "log" }
   | { kind: "copy"; source: string; targets: string[] }
   | { kind: "edit"; entry: AttendanceEntry };
+
+/** The form's times and note as one value, for telling whether anything was typed. */
+const typed = (ranges: TimeRange[], note: string) => JSON.stringify([ranges.map((r) => [r.from, r.to]), note.trim()]);
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -116,11 +123,6 @@ export const pickedRange = (days: AttendanceLogDay[], from: string, to: string):
 export const daysTheLogWrites = (days: AttendanceLogDay[], replace: boolean): AttendanceLogDay[] =>
   replace ? days.map((day) => ({ ...day, loggedMinutes: 0 })) : days.filter((day) => day.loggedMinutes === 0);
 
-const clock = (minutes: number) => {
-  const m = Math.min(Math.max(minutes, 0), 23 * 60 + 59);
-  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
-};
-
 /** Working weekdays (0 = Monday) and their minutes as a line: "Mon–Fri · 8:00 a day", or the week's total when they differ. */
 const weekLine = (working: (readonly [number, number])[], locale: string | undefined, t: AttendanceTranslator): string | null => {
   if (working.length === 0) return null;
@@ -154,7 +156,7 @@ const describeSchedule = (schedule: WorkSchedule, locale: string | undefined, t:
  * done (summary, a day, the form, copying, editing); the period's strip on the right, which does not; the logged days
  * under them. The person logs their own time, and a holder of `PEOPLE.ATTENDANCE_FOR_OTHERS` may log it for them.
  */
-export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = false }) => {
+export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = false, onLogOpened }) => {
   const t = useTranslations("attendance");
   const locale = useDisplayLocale();
   const { user: me } = useCurrentUser();
@@ -182,6 +184,10 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
   const [picked, setPicked] = useState<string[]>([]);
   const [ranges, setRanges] = useState<TimeRange[]>([]);
   const [note, setNote] = useState("");
+  // What the form opened with: time that differs from it was typed, and is not dropped without asking.
+  const [startedWith, setStartedWith] = useState("");
+  const [leaving, setLeaving] = useState<(() => void) | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<FormRefusal>(null);
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [changingNext, setChangingNext] = useState(false);
@@ -205,9 +211,23 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
   );
   const dayNorm = normOf(picked);
   const presets: Record<Preset, TimeRange> = {
-    fullDay: { from: clock(workdayStart), to: clock(workdayStart + dayNorm) },
-    halfDay: { from: clock(workdayStart), to: clock(workdayStart + Math.round(dayNorm / 2)) },
-    oneHour: { from: clock(workdayStart), to: clock(workdayStart + 60) },
+    fullDay: { from: clockOfMinutes(workdayStart), to: clockOfMinutes(workdayStart + dayNorm) },
+    halfDay: { from: clockOfMinutes(workdayStart), to: clockOfMinutes(workdayStart + Math.round(dayNorm / 2)) },
+    oneHour: { from: clockOfMinutes(workdayStart), to: clockOfMinutes(workdayStart + 60) },
+  };
+
+  /** Puts times and a note into the form as its starting point. */
+  const fill = useCallback((nextRanges: TimeRange[], nextNote: string) => {
+    setRanges(nextRanges);
+    setNote(nextNote);
+    setStartedWith(typed(nextRanges, nextNote));
+  }, []);
+  const writing = face.kind === "log" || face.kind === "edit" || (face.kind === "day" && face.adding);
+  const dirty = writing && typed(ranges, note) !== startedWith;
+  /** Goes on, or asks first while the form holds time that is not saved. */
+  const leave = (go: () => void) => {
+    if (dirty) setLeaving(() => go);
+    else go();
   };
 
   const reset = useCallback(() => {
@@ -222,12 +242,11 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
   const openForm = useCallback((dates: string[]) => {
     setPicked(dates);
     // Always a fresh full day: times and a note left from an edit or another day are not this day's.
-    setRanges([{ from: clock(workdayStart), to: clock(workdayStart + normOf(dates)) }]);
-    setNote("");
+    fill([{ from: clockOfMinutes(workdayStart), to: clockOfMinutes(workdayStart + normOf(dates)) }], "");
     setFace({ kind: "log" });
     setError(null);
     setReplace(false);
-  }, [workdayStart, normOf]);
+  }, [workdayStart, normOf, fill]);
 
   // Opened with a day to log (the page, the widget, a reminder): the form on that day, once the period is read.
   const opened = useRef(false);
@@ -236,7 +255,8 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
     opened.current = true;
     const day = initialDay && byDate.get(initialDay) ? initialDay : today;
     if (day) openForm([day]);
-  }, [openLog, canLog, log.data, initialDay, today, byDate, openForm]);
+    onLogOpened?.();
+  }, [openLog, canLog, log.data, initialDay, today, byDate, openForm, onLogOpened]);
 
   const refusal = (caught: unknown): FormRefusal => {
     const message =
@@ -253,7 +273,7 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
   const setPicks = (next: string[]) => {
     const sorted = [...new Set(next)].filter((d) => byDate.get(d) && pickable(byDate.get(d)!)).sort();
     if (face.kind === "copy") setFace({ ...face, targets: sorted });
-    else if (sorted.length === 0) reset();
+    else if (sorted.length === 0) leave(reset);
     else setPicked(sorted);
   };
   const rangeTo = (from: string, to: string) => pickedRange(days, from, to);
@@ -273,6 +293,13 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
       }
       drag.current = { from: day.date, base: picks };
       setPicks([...picks, day.date]);
+      return;
+    }
+    if (dirty) {
+      leave(() => {
+        if (day.loggedMinutes > 0) openDay(day.date);
+        else if (canLog && day.employed) openForm([day.date]);
+      });
       return;
     }
     if (day.loggedMinutes > 0) {
@@ -296,15 +323,17 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
     if (!drag.current || !picking) return;
     setPicks([...drag.current.base, ...rangeTo(drag.current.from, day.date)]);
   };
-  const onDragEnd = useCallback(() => {
-    drag.current = null;
-    const date = press.current;
-    press.current = null;
-    if (!date) return;
+  const openDay = useCallback((date: string) => {
     setPicked([]);
     setFace({ kind: "day", date, adding: false });
     setError(null);
   }, []);
+  const onDragEnd = useCallback(() => {
+    drag.current = null;
+    const date = press.current;
+    press.current = null;
+    if (date) openDay(date);
+  }, [openDay]);
 
   // The browser took the gesture over (a touch scroll): what was pressed is let go, not opened.
   const onDragCancel = useCallback(() => {
@@ -331,11 +360,15 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
   // ── Writes ─────────────────────────────────────────────────────────────────────────────────────────────────────
   const pieces = (rows: TimeRange[]) => rows.map((r) => ({ startTime: r.from, endTime: r.to }));
 
+  /** The spans a replace takes away, as they were read: one added or changed since is not the reader's to drop. */
+  const heldBy = (dates: string[]) =>
+    dates.flatMap((d) => (byDate.get(d)?.entries ?? []).map((e) => ({ id: e.id, version: e.version })));
+
   /**
    * Writes on days some of which hold time. Kept, only the empty ones are written. Replaced, the whole write is held for
    * Undo: removing the days' spans journals, so it waits on the server for its moment like every removal.
    */
-  const write = async (dates: string[], body: { description?: string; pieces: { startTime: string; endTime: string; description?: string | null }[] }, message: string) => {
+  const write = async (dates: string[], body: { description?: string; pieces: { startTime: string; endTime: string; description?: string | null }[] }, message: string): Promise<boolean> => {
     setError(null);
     const empty = dates.filter((d) => !byDate.get(d)?.loggedMinutes);
     if (replace && empty.length < dates.length) {
@@ -343,20 +376,22 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
       const held = await holdWithUndo({
         kind: "ATTENDANCE_DAYS_REPLACE",
         targetId: userId,
-        payload: { userId, dates, ...body },
+        payload: { userId, dates, replacing: heldBy(dates), ...body },
         message,
         invalidate,
       });
       setHolding(false);
       if (held) reset();
-      return;
+      return held;
     }
     try {
       await logTime.mutateAsync({ userId, body: { dates: empty, ...body } });
       showSuccess(message);
       reset();
+      return true;
     } catch (caught) {
       setError(refusal(caught));
+      return false;
     }
   };
 
@@ -366,7 +401,7 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
     return write(picked, { description: note, pieces: pieces(ranges) }, t("tab.toast.logged", { hours: hoursWords(perDay * written, t) }));
   };
 
-  const submitAdd = async (date: string) => {
+  const submitAdd = async (date: string): Promise<boolean> => {
     setError(null);
     const minutes = ranges.reduce((n, r) => n + ((minutesOfDay(r.to) ?? 0) - (minutesOfDay(r.from) ?? 0)), 0);
     try {
@@ -375,8 +410,10 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
       setFace({ kind: "day", date, adding: false });
       setRanges([]);
       setNote("");
+      return true;
     } catch (caught) {
       setError(refusal(caught));
+      return false;
     }
   };
 
@@ -391,23 +428,46 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
     );
   };
 
-  const submitEdit = async (entry: AttendanceEntry) => {
+  const submitEdit = async (entry: AttendanceEntry): Promise<boolean> => {
     setError(null);
     const range = ranges[0];
     try {
       await amend.mutateAsync({
         userId,
         entryId: entry.id,
-        body: { startTime: range.from, endTime: range.to, description: note },
+        body: { startTime: range.from, endTime: range.to, description: note, version: entry.version },
       });
       showSuccess(t("log.updated"));
       setFace({ kind: "day", date: entry.workDate, adding: false });
       setRanges([]);
       setNote("");
+      return true;
     } catch (caught) {
       setError(refusal(caught));
+      return false;
     }
   };
+
+  /** Save from the leave question; times that do not make a span go back to the form, which says what is wrong. */
+  const saveDraft = async (): Promise<boolean> => {
+    const written = replace ? picked.length : picked.filter((d) => !byDate.get(d)?.loggedMinutes).length;
+    if (rangesMinutes(ranges) === null || ranges.length === 0 || (face.kind === "log" && written === 0)) {
+      submitFormIn(cardRef);
+      return false;
+    }
+    if (face.kind === "log") return submitLog();
+    if (face.kind === "edit") return submitEdit(face.entry);
+    return face.kind === "day" ? submitAdd(face.date) : false;
+  };
+  const save = useRef(saveDraft);
+  useEffect(() => {
+    save.current = saveDraft;
+  });
+  const { setDirty } = useProfileEditGuard();
+  useEffect(() => {
+    setDirty(dirty, () => save.current());
+    return () => setDirty(false);
+  }, [dirty, setDirty]);
 
   const deleteEntry = (entry: AttendanceEntry) => {
     setFace({ kind: "day", date: entry.workDate, adding: false });
@@ -421,7 +481,7 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
     void holdWithUndo({
       kind: "ATTENDANCE_ENTRY_DELETE",
       targetId: entry.id,
-      payload: { userId },
+      payload: { userId, version: entry.version },
       message: t("tab.toast.deleted"),
       invalidate,
       onUndone: release,
@@ -471,26 +531,24 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
       <DayFace
         day={day}
         canLog={canLog}
-        onClose={reset}
-        onEdit={(entry) => {
-          setRanges([{ from: entry.startTime, to: entry.endTime }]);
-          setNote(entry.description ?? "");
+        onClose={() => leave(reset)}
+        onEdit={(entry) => leave(() => {
+          fill([{ from: entry.startTime, to: entry.endTime }], entry.description ?? "");
           setError(null);
           setFace({ kind: "edit", entry });
-        }}
+        })}
         onAddTime={() => {
           const last = day.entries[day.entries.length - 1];
-          setRanges([{ from: last?.endTime ?? clock(workdayStart), to: "" }]);
-          setNote("");
+          fill([{ from: last?.endTime ?? clockOfMinutes(workdayStart), to: "" }], "");
           setError(null);
           setFace({ ...face, adding: true });
         }}
-        onCopy={() => {
+        onCopy={() => leave(() => {
           setError(null);
           setReplace(false);
           anchor.current = null;
           setFace({ kind: "copy", source: day.date, targets: [] });
-        }}
+        })}
         adding={face.adding ? (
           <AddTimeForm
             ranges={ranges}
@@ -580,7 +638,7 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
-        <div className="flex shrink-0 flex-col gap-2 xl:w-85">
+        <div ref={cardRef} className="flex shrink-0 flex-col gap-2 xl:w-85">
           {card}
           {canChangeSchedule && face.kind === "summary" && (
             <Button type="button" variant="ghost" size="sm" className="self-start text-accent-text" onClick={() => { setChangingNext(false); setScheduleOpen(true); }}>
@@ -602,14 +660,14 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
               copying={face.kind === "copy" ? face.source : null}
               canLog={canLog}
               picking={picking}
-              onPrevious={() => {
+              onPrevious={() => leave(() => {
                 reset();
                 setPeriodDate(period.data!.previousFrom);
-              }}
-              onNext={() => {
+              })}
+              onNext={() => leave(() => {
                 reset();
                 setPeriodDate(period.data!.nextFrom);
-              }}
+              })}
               onDayDown={onDayDown}
               onDayEnter={onDayEnter}
               onDragEnd={onDragEnd}
@@ -619,22 +677,18 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
           <LoggedDays
             days={days}
             open={face.kind === "day" ? face.date : face.kind === "edit" ? face.entry.workDate : null}
-            onOpen={(day) => {
-              setPicked([]);
-              setError(null);
-              setFace({ kind: "day", date: day.date, adding: false });
-            }}
+            onOpen={(day) => leave(() => openDay(day.date))}
           />
         </div>
       </div>
-      {canChangeSchedule && today && (
+      {canChangeSchedule && period.data && (
         <ChangeScheduleDialog
           userId={userId}
           firstName={log.data?.person.preferredName || log.data?.person.firstName || ""}
           current={inForce}
           editing={changingNext ? next : null}
           currentLine={inForce ? describeSchedule(inForce, locale, t) : scheduleLine(days, locale, t)}
-          today={today}
+          company={period.data}
           open={scheduleOpen}
           onOpenChange={setScheduleOpen}
         />
@@ -642,6 +696,16 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
       {canChangeSchedule && (
         <CancelScheduleModal userId={userId} schedule={cancelingNext ? next : null} onClose={() => setCancelingNext(false)} />
       )}
+      <ConfirmCancelModal
+        isOpen={leaving !== null}
+        onSaveAction={saveDraft}
+        onCancelAction={() => setLeaving(null)}
+        onConfirmAction={() => {
+          const go = leaving;
+          setLeaving(null);
+          go?.();
+        }}
+      />
     </div>
   );
 };

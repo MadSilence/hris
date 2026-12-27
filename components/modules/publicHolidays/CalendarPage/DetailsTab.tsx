@@ -22,10 +22,15 @@ import {
 import { DetailRow } from "./DetailRow";
 import { FeedLinkRow } from "./FeedLinkRow";
 import type { DetailsDraft } from "./useDetailsDraft";
-import { WEEKDAYS } from "./yearOfHolidays";
+import { useDaysOffWeek, WEEKDAYS } from "./yearOfHolidays";
 
 const RULES: WeekendRule[] = ["NONE", "NEXT_WORKING_DAY", "PREVIOUS_WORKING_DAY", "NEAREST_WORKING_DAY", "MANUAL_COMPENSATION"];
 const MAX_NAME = 120;
+const EVERY_DAY_OFF = "EVERY";
+
+/** "Sunday" for `SUNDAY`; 2 January 2000 is one. */
+const weekdayName = (day: string, locale: string | undefined) =>
+  new Intl.DateTimeFormat(locale, { weekday: "long" }).format(new Date(2000, 0, 2 + WEEKDAYS.indexOf(day)));
 
 /** The calendar's own settings. A country's calendar follows its law, so only its link and its removal are for anyone here. */
 export const DetailsTab: FC<{ calendar: HolidayCalendar; draft: DetailsDraft; onRemove: () => void }> = ({ calendar, draft, onRemove }) => {
@@ -68,6 +73,10 @@ const OwnDetails: FC<{ draft: DetailsDraft }> = ({ draft }) => {
   const t = useTranslations("holidays.details");
   const id = useId();
   const { values, change, saving, nameError } = draft;
+  const locale = useDisplayLocale();
+  const daysOff = useDaysOffWeek();
+  const { weekendOnly } = values;
+  const weekdays = weekendOnly && !daysOff.includes(weekendOnly) ? [...daysOff, weekendOnly] : daysOff;
   return (
     <>
       <SettingsSection wide icon={Calendar03Icon} title={t("calendar")}>
@@ -108,6 +117,21 @@ const OwnDetails: FC<{ draft: DetailsDraft }> = ({ draft }) => {
             </SelectContent>
           </Select>
         </DetailRow>
+        {values.weekendRule !== "NONE" && (
+          <DetailRow label={t("onlyField")} htmlFor={`${id}-only`}>
+            <Select
+              value={weekendOnly ?? EVERY_DAY_OFF}
+              onValueChange={(day) => change({ weekendOnly: day === EVERY_DAY_OFF ? null : day })}
+              disabled={saving}
+            >
+              <SelectTrigger id={`${id}-only`} className="w-full"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value={EVERY_DAY_OFF}>{t("everyDayOff")}</SelectItem>
+                {weekdays.map((day) => <SelectItem key={day} value={day}>{t("onlyOn", { weekday: weekdayName(day, locale) })}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </DetailRow>
+        )}
       </SettingsSection>
     </>
   );
@@ -117,9 +141,7 @@ const CountryDetails: FC<{ calendar: HolidayCalendar }> = ({ calendar }) => {
   const t = useTranslations("holidays.details");
   const language = useDisplayLanguage();
   const locale = useDisplayLocale();
-  const only = calendar.weekendOnly ? WEEKDAYS.indexOf(calendar.weekendOnly) : -1;
-  // 2 January 2000 is a Sunday.
-  const weekday = only < 0 ? null : new Intl.DateTimeFormat(locale, { weekday: "long" }).format(new Date(2000, 0, 2 + only));
+  const weekday = calendar.weekendOnly && weekdayName(calendar.weekendOnly, locale);
   return (
     <SettingsSection wide icon={Calendar03Icon} title={t("calendar")}>
       <DetailRow label={t("name")}><Text>{calendar.name}</Text></DetailRow>

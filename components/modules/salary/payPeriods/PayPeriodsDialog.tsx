@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMinutes } from "@/models/attendance";
 import { Fragment, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
@@ -13,7 +14,7 @@ import { useSalaryDate } from "../lib/useSalaryDate";
 import { cn } from "@/lib/cn";
 import type { PayPeriodDTO } from "@/models/salary";
 import { useMoney } from "../hideAmounts";
-import { formatHours } from "../lib/money";
+
 import { usePayLines } from "../lib/usePayLines";
 import { SalaryDialogHeader } from "../components/SalaryDialogHeader";
 import { YearPills } from "../components/YearPills";
@@ -160,7 +161,7 @@ export function PayPeriodsDialog({
                     <span role="cell" className="px-3 text-right font-semibold text-primary tabular-nums">{m(p.toBePaid)}</span>
                     <span role="cell" className="truncate px-3 text-right text-secondary tabular-nums">
                       {p.basis === "HOUR" && p.hourlyRate
-                        ? t("line.hoursHTimesRate", { hours: formatHours(p.loggedMinutes ?? 0), rate: money(p.hourlyRate, { cents: true }) })
+                        ? t("line.hoursHTimesRate", { hours: formatMinutes(p.loggedMinutes ?? 0), rate: money(p.hourlyRate, { cents: true }) })
                         : m(p.salary)}
                     </span>
                     <AmountCell amount={-Math.abs(p.takenOff)} text={p.takenOff === 0 ? null : m(-Math.abs(p.takenOff), true)} />

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
 import { ForbiddenError } from "@/components/clients/exceptions";
 import type { AttendanceEntry, AttendanceLog, AttendanceLogDay } from "@/models/attendance";
@@ -10,7 +10,7 @@ const day = (date: string, over: Partial<AttendanceLogDay> = {}): AttendanceLogD
   loggedMinutes: 0, overtimeMinutes: 0, entries: [], ...over,
 });
 const evening = partialMock<AttendanceEntry>({
-  id: "e1", userId: "kate", workDate: "2026-12-01", startTime: "18:00", endTime: "20:00", minutes: 120, description: "Release",
+  id: "e1", version: 4, userId: "kate", workDate: "2026-12-01", startTime: "18:00", endTime: "20:00", minutes: 120, description: "Release",
 });
 // The second day is half leave: half the usual norm.
 const days = [
@@ -37,6 +37,7 @@ jest.mock("@/components/modules/attendance/schedule", () => ({
   ChangeScheduleDialog: () => null, CancelScheduleModal: () => null, scheduleAfter: () => null, scheduleInForce: () => null,
 }));
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ user: { id: "kate" } }) }));
+jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }) }));
 jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: jest.fn() }));
 jest.mock("./LoggedDays", () => ({ LoggedDays: () => null }));
 
@@ -73,6 +74,56 @@ describe("the times the Log hours form opens with", () => {
     expect(times()).toEqual(["9:00", "17:00"]);
     expect(screen.queryByDisplayValue("Release")).not.toBeInTheDocument();
   });
+});
+
+describe("time typed and not saved", () => {
+  const next = () => fireEvent.click(screen.getByRole("button", { name: "Next period" }));
+  const question = () => screen.queryByRole("alertdialog");
+  const typeUntil = (value: string) => {
+    fireEvent.change(screen.getByLabelText(/^To/), { target: { value } });
+    fireEvent.blur(screen.getByLabelText(/^To/));
+  };
+
+  it("asks before another period or another day, and not for a form nobody touched", () => {
+    render(<PersonAttendanceTab userId="kate" />);
+    press(/3 Dec/);
+    fireEvent.pointerUp(window);
+    next();
+    expect(question()).not.toBeInTheDocument();
+
+    press(/1 Dec/);
+    fireEvent.pointerUp(window);
+    fireEvent.click(screen.getByText("Release"));
+    typeUntil("21:00");
+    press(/3 Dec/);
+    expect(question()).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Don’t save" }));
+    expect(question()).not.toBeInTheDocument();
+    expect(times()).toEqual(["9:00", "17:00"]);
+  });
+
+  it("saves from the question with the version the span was read with", async () => {
+    mockMutation.mutateAsync.mockResolvedValue({});
+    render(<PersonAttendanceTab userId="kate" />);
+    press(/1 Dec/);
+    fireEvent.pointerUp(window);
+    fireEvent.click(screen.getByText("Release"));
+    typeUntil("21:00");
+    next();
+    fireEvent.click(within(question()!).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(question()).not.toBeInTheDocument());
+    expect(mockMutation.mutateAsync).toHaveBeenCalledWith({
+      userId: "kate", entryId: "e1", body: { startTime: "18:00", endTime: "21:00", description: "Release", version: 4 },
+    });
+    expect(screen.getByText("Logged this period")).toBeInTheDocument();
+  });
+});
+
+it("opens the form the address asks for once, and says so", () => {
+  const opened = jest.fn();
+  render(<PersonAttendanceTab userId="kate" initialDay="2026-12-02" openLog onLogOpened={opened} />);
+  expect(times()).toEqual(["9:00", "13:00"]);
+  expect(opened).toHaveBeenCalledTimes(1);
 });
 
 describe("a day of the strip", () => {

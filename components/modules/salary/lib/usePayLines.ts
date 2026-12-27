@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMinutes } from "@/models/attendance";
 import { useCallback } from "react";
 import { useTranslations } from "next-intl";
 import type { PayLineDTO, PayPeriodDTO } from "@/models/salary";
@@ -7,10 +8,10 @@ import { formatShortDate, isMonthFirst, formatShortRange, useDateStyle, useDispl
 import { useMoney } from "../hideAmounts";
 import type { BreakdownLine } from "../components/RowBreakdown";
 import { toneOf } from "../components/RowBreakdown";
-import { formatHours } from "./money";
+
 
 /** Hours as the boards write them in a line: "4" for whole hours ("4 h overtime"), "3:15" otherwise. */
-export const shortHours = (minutes: number): string => (minutes % 60 === 0 ? String(minutes / 60) : formatHours(minutes));
+export const shortHours = (minutes: number): string => (minutes % 60 === 0 ? String(minutes / 60) : formatMinutes(minutes));
 
 /** A back-dated change puts several corrections, dateless, into one period: what each corrects tells them apart. */
 export const payLineKey = (line: PayLineDTO): string =>
@@ -73,6 +74,9 @@ export const usePayLines = () => {
       const base = { amount, tone: line.kind === "SALARY" || line.kind === "HOURS" ? ("neutral" as const) : toneOf(line.amount) };
       const minutes = line.minutes ?? 0;
       const key = payLineKey(line);
+      // No rate when the days were priced differently: a sum beside one of them would not add up.
+      const daysOf = (dates: string, count: number) =>
+        line.rate === null ? t("line.daysOf", { dates, count }) : t("line.daysTimesRate", { dates, count, rate });
       switch (line.kind) {
         case "SALARY":
           return { key, ...base, what: variant === "card" ? t("line.monthlySalary") : t("line.salary"), detail: variant === "card" ? null : monthOf(period.periodStart) };
@@ -84,11 +88,11 @@ export const usePayLines = () => {
             // No rate when it changed inside the period: "152:00 h × €30" beside €4,400 would be a wrong sum.
             detail:
               line.rate === null
-                ? formatHours(minutes)
-                : t(variant === "card" ? "line.hoursTimesRate" : "line.hoursHTimesRate", { hours: formatHours(minutes), rate }),
+                ? formatMinutes(minutes)
+                : t(variant === "card" ? "line.hoursTimesRate" : "line.hoursHTimesRate", { hours: formatMinutes(minutes), rate }),
           };
         case "NOT_EMPLOYED":
-          return { key, ...base, what: t("line.notEmployed"), detail: t("line.daysTimesRate", { dates: span(line.from, line.to), count: line.days ?? 0, rate }) };
+          return { key, ...base, what: t("line.notEmployed"), detail: daysOf(span(line.from, line.to), line.days ?? 0) };
         case "MISSING_DAYS":
           return variant === "card"
             ? { key, ...base, what: t("line.missingDays", { count: line.days ?? line.dates.length }), detail: days(line.dates) }
@@ -96,14 +100,14 @@ export const usePayLines = () => {
                 key,
                 ...base,
                 what: t("line.missingDaysTitle"),
-                detail: t("line.daysTimesRate", { dates: days(line.dates), count: line.days ?? line.dates.length, rate }),
+                detail: daysOf(days(line.dates), line.days ?? line.dates.length),
               };
         case "UNPAID_LEAVE":
           return {
             key,
             ...base,
             what: t("line.unpaidLeave"),
-            detail: variant === "card" ? days(line.dates) : t("line.daysTimesRate", { dates: span(line.from, line.to), count: line.days ?? 0, rate }),
+            detail: variant === "card" ? days(line.dates) : daysOf(span(line.from, line.to), line.days ?? 0),
           };
         case "OVERTIME":
           return {
@@ -111,7 +115,7 @@ export const usePayLines = () => {
             ...base,
             what: variant === "card" ? t("line.overtimeHours", { hours: shortHours(minutes) }) : t("line.overtime"),
             // No rate when the terms or the salary changed inside the period, as for logged hours.
-            detail: line.rate === null ? formatHours(minutes) : t("line.hoursHTimesRate", { hours: shortHours(minutes), rate }),
+            detail: line.rate === null ? formatMinutes(minutes) : t("line.hoursHTimesRate", { hours: shortHours(minutes), rate }),
           };
         case "DAY_OFF_WORK":
           return { key, ...base, what: t("line.weekendWork"), detail: t("line.dayAndHours", { date: line.from ? day(line.from, true) : "", hours: shortHours(minutes) }) };

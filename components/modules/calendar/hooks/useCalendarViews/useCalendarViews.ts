@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { internalApiClient } from "@/components/clients/apiClient";
-import { useHoldViewDelete } from "@/components/ui/SavedViews";
+import { useHoldViewDelete, useReorderViews } from "@/components/ui/SavedViews";
 import type { CalendarView, CalendarViewPayload } from "@/models/calendarView";
 import {
   createCalendarViewAction,
@@ -39,27 +39,7 @@ export const useCalendarViewMutations = () => {
 
   const remove = useHoldViewDelete("CALENDAR_VIEW_DELETE", CALENDAR_VIEWS_QK);
 
-  /**
-   * Drop saves the order at once. The row moves before the answer — a pill that jumps back while the request is out
-   * reads as a refusal — and a real refusal puts the old order back.
-   */
-  const reorder = useMutation({
-    mutationFn: (ids: string[]) => reorderCalendarViewsAction(ids).then(unwrapAction),
-    onMutate: async (ids: string[]) => {
-      await queryClient.cancelQueries({ queryKey: CALENDAR_VIEWS_QK });
-      const previous = queryClient.getQueryData<CalendarView[]>(CALENDAR_VIEWS_QK);
-      if (previous) {
-        const byId = new Map(previous.map((v) => [v.id, v]));
-        const next = ids.map((id) => byId.get(id)).filter((v): v is CalendarView => v !== undefined);
-        queryClient.setQueryData(CALENDAR_VIEWS_QK, [...next, ...previous.filter((v) => !ids.includes(v.id))]);
-      }
-      return { previous };
-    },
-    onError: (_error, _ids, context) => {
-      if (context?.previous) queryClient.setQueryData(CALENDAR_VIEWS_QK, context.previous);
-    },
-    onSuccess: (views) => queryClient.setQueryData(CALENDAR_VIEWS_QK, views),
-  });
+  const reorder = useReorderViews<CalendarView>(CALENDAR_VIEWS_QK, (ids) => reorderCalendarViewsAction(ids).then(unwrapAction));
 
   return { create, update, remove, reorder };
 };

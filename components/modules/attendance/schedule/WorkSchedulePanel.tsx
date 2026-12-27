@@ -15,7 +15,7 @@ import { showSuccess } from "@/lib/errors/errorToast";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { useDateFormatter } from "@/lib/date";
 import { formatMinutes, WEEKDAY_FIELDS, type WorkSchedule, type WorkScheduleWriteRequest } from "@/models/attendance";
-import { useAddWorkSchedule, useChangeWorkSchedule, useWorkSchedules } from "@/components/modules/attendance/hooks";
+import { useAddWorkSchedule, useChangeWorkSchedule, usePayPeriod, useWorkSchedules } from "@/components/modules/attendance/hooks";
 import { AddWorkScheduleModal } from "./AddWorkScheduleModal";
 import { CancelScheduleModal } from "./CancelScheduleModal";
 
@@ -31,8 +31,9 @@ export const scheduleInForce = (schedules: WorkSchedule[], today?: string): Work
   return schedules.find((schedule) => schedule.effectiveFrom <= today) ?? null;
 };
 
-const weeklyHours = (schedule: WorkSchedule) =>
-  WEEKDAY_FIELDS.reduce((sum, field) => sum + Number(schedule[field.key] ?? 0), 0);
+/** Days are rounded to the minute before they are summed: five days of 7:20 are 36:40. */
+export const weeklyMinutes = (schedule: WorkSchedule) =>
+  WEEKDAY_FIELDS.reduce((sum, field) => sum + Math.round(Number(schedule[field.key] ?? 0) * 60), 0);
 
 /**
  * A person's working week over time: history that is only read, and what has not started yet, which is changed and
@@ -43,6 +44,7 @@ export const WorkSchedulePanel: React.FC<Props> = ({ userId, canEdit }) => {
   const t = useTranslations("attendance");
   const tCommon = useTranslations("common");
   const { data: schedules, isLoading, error, refetch } = useWorkSchedules(userId);
+  const company = usePayPeriod(null);
   const addSchedule = useAddWorkSchedule();
   const changeSchedule = useChangeWorkSchedule();
   const [adding, setAdding] = useState(false);
@@ -117,7 +119,7 @@ export const WorkSchedulePanel: React.FC<Props> = ({ userId, canEdit }) => {
                     {WEEKDAY_FIELDS.map((field) => (
                       <TableCell key={field.key} className="tabular-nums">{formatMinutes(Number(schedule[field.key]) * 60)}</TableCell>
                     ))}
-                    <TableCell className="tabular-nums">{formatMinutes(weeklyHours(schedule) * 60)}</TableCell>
+                    <TableCell className="tabular-nums">{formatMinutes(weeklyMinutes(schedule))}</TableCell>
                     {showMenus && (
                       <TableCell>
                         {schedule.upcoming && (
@@ -144,6 +146,7 @@ export const WorkSchedulePanel: React.FC<Props> = ({ userId, canEdit }) => {
           isOpen={adding || changing !== null}
           current={current}
           editing={changing}
+          company={company.data ?? null}
           onCloseAction={() => {
             setAdding(false);
             setChanging(null);
