@@ -10,7 +10,7 @@
     "drafting": "Drafting…",
     "all": "All",
     "fromScratch": "Start from scratch",
-    "templatesError": "The templates did not load",
+    "templatesError": "We couldn’t load the templates",
     "close": "Close"
   },
   "header": {
@@ -316,7 +316,7 @@
     "leftOut": "{field} is left out. {company} doesn’t use it yet."
   },
   "error": {
-    "title": "This report did not load",
+    "title": "We couldn’t load this report",
     "line": "Nothing is lost. Try again in a moment.",
     "retry": "Try again"
   },

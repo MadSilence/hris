@@ -443,6 +443,7 @@ Answered by the owner (2026-11-12): **Q-9** — HR only in v1, no team-lead mode
 - **Changed 2026-11-14** (the owner's B1, B2, B5): "Unpins “{title}”" shows on a new post too, from the post pinned now;
   the people-and-roles picker reads its roles from the hub (`/hub/audience/roles`, behind the hub's own right), not
   from Roles; *Export* on Who agreed carries the department, office and search the table shows.
+- **Changed 26 Dec (HB-UX-SaveRow):** Settings wait for *Save* and ask *Save your changes?* on leaving; a refusal stands beside the button. "Changes save automatically." is gone.
 - **Images of the real screen:** not added — the walk's window was hidden.
 
 ### Built from the fixes of 2026-11-19
@@ -459,3 +460,4 @@ Built from `design-fixes-company-hub-1` (2026-11-19, walked). Differences: **CM0
 - B8 (the owner, 2026-11-23): *New page* in a hub with no section opens a New section dialog first (the section's
   name, "New section" until another is typed; Cancel / Create), then the page opens in it — from Overview, Pages and the
   hub's Handbook. The tree's own words; the backend's fallback section for a page sent without one stays. Not walked.
+- Settings: Somebody else’s save in between: the banner "Somebody else saved this page. Your changes are kept below." above the card, the fields left alone take their values, and the next *Save* goes over theirs.

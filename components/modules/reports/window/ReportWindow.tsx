@@ -7,7 +7,7 @@ import type { ReportDefinition, ReportDrilldownRequest, ReportResult } from "@/a
 import { useAccess } from "@/components/auth";
 import { ApiError, ForbiddenError, NotFoundError } from "@/components/clients/exceptions";
 import { canAccess } from "@/models/access";
-import { dateToISO } from "@/lib/date";
+import { isoToday } from "@/lib/date";
 import { showError, showSuccess } from "@/lib/errors/errorToast";
 import { showUndoToast } from "@/lib/feedback/undoToast";
 import { buildChart, hasNoData, mainCurrency, measureColumns } from "../charts";
@@ -128,7 +128,7 @@ export const ReportWindow: React.FC<{ reportId: string; onClose: () => void; onE
   const [shareId, setShareId] = React.useState<string | null>(null);
   const [sharingReady, setSharingReady] = React.useState(false);
   const chartRef = React.useRef<HTMLDivElement>(null);
-  const today = dateToISO(new Date());
+  const today = isoToday();
 
   const definition = opened?.definition ?? null;
   const effective = definition ? applyView(definition, view, today) : null;

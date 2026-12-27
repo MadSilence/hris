@@ -43,5 +43,6 @@ None.
 
 ## Built
 - **Where to see it:** Documents page › Request documents.
+- The note takes profile fields after "/" when several people are asked.
 - **Differs from the design:** None known. The note starts empty with its placeholder; the step that asked whom to ask first is gone.
 - **Images of the real screen:** none yet.

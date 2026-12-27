@@ -88,7 +88,7 @@
       "missing": "{count, plural, one {# day with no hours} other {# days with no hours}}",
       "allLogged": "All hours logged",
       "log": "Log hours",
-      "couldNotLoad": "Couldn’t load your time"
+      "couldNotLoad": "We couldn’t load your time"
     }
   },
   "sizes": {
@@ -98,14 +98,14 @@
     "only": "{size, select, S {Small only} M {Medium only} other {Large only}}",
     "label": "Size: {size}"
   },
+  "loadFailed": "We couldn’t load your home",
   "card": {
     "seeAll": "See all",
     "unnamed": "Someone",
     "today": "Today",
-    "checkConnection": "Check your connection.",
     "tryAgain": "Try again",
     "undo": "Undo",
-    "couldNotLoad": "{thing, select, requests {Couldn’t load requests} timeOff {Couldn’t load time off} whosOut {Couldn’t load who’s out} celebrations {Couldn’t load celebrations} tasks {Couldn’t load tasks} processes {Couldn’t load processes} automations {Couldn’t load agents and flows} other {Couldn’t load}}"
+    "couldNotLoad": "{thing, select, requests {We couldn’t load requests} timeOff {We couldn’t load time off} whosOut {We couldn’t load who’s out} celebrations {We couldn’t load celebrations} tasks {We couldn’t load tasks} processes {We couldn’t load processes} automations {We couldn’t load agents and flows} other {We couldn’t load this}}"
   },
   "edit": {
     "title": "Edit home",
@@ -133,8 +133,8 @@
     "noResultsTitle": "No widgets match “{text}”",
     "noResultsLine": "Try another word.",
     "clearSearch": "Clear search",
-    "errorTitle": "Couldn’t load widgets",
-    "errorLine": "Your home is safe. Try again.",
+    "errorTitle": "We couldn’t load widgets",
+    "errorLine": "Nothing is lost. Try again in a moment.",
     "tryAgain": "Try again",
     "dropHere": "Drag widgets here",
     "removeFromHome": "Remove from home",
@@ -186,9 +186,8 @@
       "sign": "A document to sign"
     },
     "toasts": {
-      "approved": "Time off approved",
-      "cancellationApproved": "Cancellation approved",
-      "automationApproved": "Approval sent",
+      "cancellationApproved": "Approved {name}’s cancellation",
+      "automationApproved": "Approved {task}{hasPerson, select, yes { for {person}} other {}}",
       "taskDone": "Task done"
     },
     "runLine": "{hasPerson, select, yes {About {person}. } other {}}{reason}",
@@ -238,8 +237,13 @@
     "pending": "Pending",
     "approved": "Approved",
     "requestTimeOff": "Request time off",
-    "emptyTitle": "No time-off policy yet",
-    "emptyLine": "You're not added to one yet."
+    "emptyTitle": "No time off policy yet",
+    "emptyLine": "You’re not added to one yet",
+    "assignLine": "Assign one to yourself, and your days show up here",
+    "assignPolicy": "Assign policy",
+    "setUpTitle": "Time off isn’t set up yet",
+    "setUpLine": "Choose the policies once, and everyone can request time off",
+    "setUp": "Set up time off"
   },
   "nextTimeOff": {
     "approved": "Approved",
@@ -357,7 +361,7 @@
     "failureLine": "{name}: {reason}"
   },
   "expiringDocuments": {
-    "couldNotLoad": "Couldn’t load the expiring documents",
+    "couldNotLoad": "We couldn’t load the expiring documents",
     "emptyTitle": "Nothing is expiring",
     "emptyLine": "Every document with a date is valid for a while yet.",
     "all": "All",
@@ -368,7 +372,7 @@
   },
   "toSign": {
     "all": "All documents",
-    "couldNotLoad": "Couldn’t load documents",
+    "couldNotLoad": "We couldn’t load documents",
     "emptyTitle": "Nothing to sign",
     "emptyLine": "All your documents are signed.",
     "pending": "pending",
@@ -386,7 +390,7 @@
     "pair": "{value} {word}",
     "noDataTitle": "Nothing to show yet",
     "noDataLine": "Nobody is in this report yet.",
-    "failed": "Couldn’t load the report",
+    "failed": "We couldn’t load the report",
     "goneTitle": "Report not available",
     "goneLine": "It was deleted or is no longer shared with you.",
     "remove": "Remove widget",

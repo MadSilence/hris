@@ -42,8 +42,13 @@ export const PillButton = React.forwardRef<
 PillButton.displayName = "PillButton";
 
 /** The company's mark: its logo, or its initial on its colour. */
-const CompanyMark: React.FC<{ name: string; logoUrl?: string | null }> = ({ name, logoUrl }) => (
-  <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-tint bg-accent font-heading text-section-title text-on-accent">
+export const CompanyMark: React.FC<{ name: string; logoUrl?: string | null; large?: boolean }> = ({ name, logoUrl, large }) => (
+  <span
+    className={cn(
+      "flex shrink-0 items-center justify-center overflow-hidden rounded-tint bg-accent font-heading text-section-title text-on-accent",
+      large ? "size-11" : "size-9",
+    )}
+  >
     {logoUrl ? (
       // eslint-disable-next-line @next/next/no-img-element -- the company's own logo, any size
       <img src={logoUrl} alt="" className="size-full bg-card object-contain" />
@@ -70,7 +75,7 @@ export const JoinerShell: React.FC<{
   const t = useTranslations("joiner");
   const name = companyName ?? "";
   return (
-    <div className={cn("flex min-h-screen w-full flex-col", surface === "card" ? "bg-card" : "bg-page")}>
+    <div className={cn("flex min-h-screen w-full flex-col", surface === "card" ? "bg-card" : "bg-subtle")}>
       <header
         className={cn(
           "flex w-full items-center justify-between gap-4 px-4 pt-4",
@@ -149,7 +154,7 @@ export const JoinerLoadFailed: React.FC = () => {
 export const JoinerLoading: React.FC = () => {
   const t = useTranslations("joiner");
   return (
-    <div className="flex min-h-screen w-full flex-col bg-page" role="status" aria-label={t("page.loading")}>
+    <div className="flex min-h-screen w-full flex-col bg-subtle" role="status" aria-label={t("page.loading")}>
       <div className="mx-auto flex w-full max-w-[1232px] flex-col px-4 pt-4 sm:pt-10">
         <Skeleton className="h-8 w-30 rounded-tint" />
         <div className="mt-9 grid gap-4 sm:grid-cols-[1fr_389px]">

@@ -186,6 +186,38 @@ export type Template = {
   finishedCount?: number;
   /** Never used by any process: Delete is offered, otherwise only Archive. */
   deletable?: boolean;
+  /** Null for an offboarding: a leaver has no page. */
+  linkPage?: TemplateLinkPage | null;
+};
+
+/** A place on the joiner's page that a person fills: a role read when the page is, or somebody picked by name. */
+export type LinkPageRole = "LINE_MANAGER" | "MENTOR" | "TEAM_LEAD" | "ONBOARDING_MANAGER" | "TEAMMATES" | "PERSON" | "COMPANY";
+/** `userId` only for PERSON. */
+export type LinkPageWho = { role: LinkPageRole; userId?: string | null };
+
+/** What a company adds to the joiner's page beside their tasks. A part switched off keeps what was written. */
+export type LinkPage = {
+  /** `text` with `{firstName}` and friends. */
+  welcome: { on: boolean; text?: string | null; signedBy: LinkPageWho };
+  /** `time` is 24-hour `HH:mm`. */
+  firstDay: { on: boolean; rows: { time: string; what: string; where?: string | null }[] };
+  meet: { on: boolean; people: LinkPageWho[] };
+};
+
+export type LinkPagePerson = { id: string; name: string; avatarUrl: string | null };
+/** `people`: those the page names, for their names and photos. */
+export type TemplateLinkPage = { page: LinkPage; people: LinkPagePerson[] };
+
+/** Somebody one process's page shows now; `entry` is the line of `page.meet.people` they come from. */
+export type LinkPageShownPerson = LinkPagePerson & { entry: number; role: LinkPageRole; jobTitle: string | null };
+export type ProcessLinkPage = {
+  page: LinkPage;
+  /** The message as the joiner reads it; a field with no value is still `{office}`. */
+  text: string | null;
+  emptyFields: string[];
+  /** Null: the company signs. */
+  signedBy: LinkPageShownPerson | null;
+  people: LinkPageShownPerson[];
 };
 
 export type TemplateItemWrite = {
@@ -215,7 +247,12 @@ export type TemplateWrite = {
   items: TemplateItemWrite[];
   /** On update, the version the editor was opened with; a stale one is refused with E00409. */
   version?: number;
+  /** Left out: the page stays as it is. */
+  linkPage?: LinkPage;
 };
+
+/** A field a task's words use that the person has no value for; `canFill`: the reader may set it here. */
+export type EmptyTaskField = { name: string; canFill: boolean };
 
 export type Task = {
   id: string;
@@ -266,6 +303,8 @@ export type Task = {
   canComplete?: boolean;
   /** The reader may move its due date. */
   canMoveDue?: boolean;
+  /** The fields of its description with no value; each is still `{office}` in the text. */
+  emptyFields?: EmptyTaskField[] | null;
   /** The day its offset gave, when that was a day off for its assignee and it moved to the working day before. */
   dueMovedFrom?: string | null;
   /** DONE: who did it. */
@@ -393,6 +432,8 @@ export type StartProcessRequest = {
   mentorUserId?: string | null;
   /** With no mentor, what the template's mentor tasks become; GIVE_TO_MANAGER when not said. */
   mentorTasks?: MentorTasks | null;
+  /** What the window asked for because the page's message uses it: written to the person's profile. */
+  profile?: { jobId?: string | null; departmentId?: string | null; officeId?: string | null; managerId?: string | null } | null;
 };
 
 export type MentorTasks = "GIVE_TO_MANAGER" | "LEAVE_OUT";
@@ -434,6 +475,8 @@ export type StartPreview = {
   mentorProblem?: AssigneeProblem | null;
   /** The template's tasks for a mentor — what "Mentor's tasks" decides about when nobody is picked. */
   mentorTaskCount?: number;
+  /** The fields the welcome message uses that the person has no value for and the reader may set. */
+  emptyFields?: string[];
 };
 
 export type ProcessSummary = {
@@ -488,6 +531,8 @@ export type Process = {
   link: ProcessLink | null;
   /** A canceled process: by somebody, or because the termination it was for was taken back. */
   cancelReason?: "MANUAL" | "TERMINATION_WITHDRAWN" | null;
+  /** The empty fields that keep the welcome message off the joiner's page. */
+  messageWaitsFor?: string[];
 };
 
 /** canEdit: add or cancel a task, change the manager or mentor, keep dates or move tasks. canFinish: end it, early or not. */
@@ -543,6 +588,21 @@ export type JoinerPage = {
   tasks: JoinerTask[] | null;
   loginUrl: string | null;
   preview: boolean;
+  /** What the company added beside the tasks; null when nothing is on. */
+  extras?: JoinerPageExtras | null;
+};
+
+/** What somebody is to the joiner; `jobTitle` only for somebody with no role here. */
+export type JoinerPagePerson = {
+  name: string;
+  role: "LINE_MANAGER" | "MENTOR" | "TEAM_LEAD" | "ONBOARDING_MANAGER" | null;
+  jobTitle: string | null;
+};
+export type JoinerPageExtras = {
+  /** `signedBy` null: the company signs. */
+  welcome: { text: string; signedBy: JoinerPagePerson | null } | null;
+  firstDay: { time: string; what: string; where: string | null }[];
+  people: JoinerPagePerson[];
 };
 
 /** A handbook page an acknowledgement names, read through the link or HR's preview. `body` is the page's JSON. */

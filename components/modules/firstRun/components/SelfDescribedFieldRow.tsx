@@ -1,11 +1,12 @@
 "use client";
 
+import { isoToday } from "@/lib/date";
 import { rowLayout } from "@/components/modules/organization/modules/profile/components/PersonalInfoContainer/components/PersonalInfoAttributesRow/rowLayout";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 
 import { Input } from "@/components/desact/input";
-import { DatePicker, dateToISO } from "@/components/ui/DatePicker";
+import { DatePicker } from "@/components/ui/DatePicker";
 import { PronounsField } from "@/components/ui/PronounsField";
 import type { SelfDescribedField } from "./ownFields";
 
@@ -42,7 +43,7 @@ export const SelfDescribedFieldRow: React.FC<{
         )}
         {field === "sys:date_of_birth" && (
           // A birthday is never in the future.
-          <DatePicker value={text.slice(0, 10)} ariaLabel={label} max={dateToISO(new Date())} onChange={onChange} />
+          <DatePicker value={text.slice(0, 10)} ariaLabel={label} max={isoToday()} onChange={onChange} />
         )}
       </div>
     </div>

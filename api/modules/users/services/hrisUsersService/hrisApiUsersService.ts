@@ -25,7 +25,7 @@ export type UsersSearchArgs = {
   sortDir?: "asc" | "desc";
   selectedFields?: string[] | null;
   /** See `DraftVisibility` in `models/user/fields` — omitted means the employees, as before. */
-  drafts?: "EXCLUDE" | "INCLUDE" | "ONLY" | null;
+  drafts?: "EXCLUDE" | "INCLUDE" | "ONLY" | "WORKING" | null;
   /** A demo's *Hide samples*: omitted or ALL shows everyone. */
   samples?: "ALL" | "ONLY" | "EXCLUDE" | null;
   filters?: Array<{

@@ -3,14 +3,14 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Building03Icon, Calendar03Icon, Clock01Icon } from "@hugeicons/core-free-icons";
-import type {
-  CompanyGeneralDTO,
-  UpdateCompanyGeneralRequest,
-} from "@/api/modules/company/dto/CompanyDTO";
+import type { UpdateCompanyGeneralRequest } from "@/api/modules/company/dto/CompanyDTO";
 import { Input } from "@/components/desact/input";
+import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import { CalendarField } from "@/components/modules/publicHolidays/CalendarField";
 import { CalendarMark } from "@/components/modules/publicHolidays/CalendarMark";
+import { usePlaceDraft } from "@/components/modules/settings/modules/places";
 import {
+  SavedElsewhere,
   SettingsField,
   SettingsPage,
   SettingsSaveRow,
@@ -19,6 +19,7 @@ import {
   SettingsValue,
 } from "@/components/modules/settings/shared/SettingsSheet";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
+import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { LANGUAGE_NAMES, languagesOffered } from "@/i18n/locales";
 import { companyHost, companyOrigin } from "@/lib/companyAddress";
@@ -37,7 +38,7 @@ type Props = {
   canEdit: boolean;
   canEditCalendar: boolean;
   /** Rejects when refused; the refusal comes back as `error`. */
-  onSave: (body: UpdateCompanyGeneralRequest) => Promise<Pick<CompanyGeneralDTO, "company" | "settings">>;
+  onSave: (body: UpdateCompanyGeneralRequest) => Promise<unknown>;
   saving: boolean;
   error: string | null;
 };
@@ -52,7 +53,8 @@ const DAYS = [
   { value: "SUNDAY", short: "days.sunday.short", long: "days.sunday.long" },
 ] as const;
 
-const sameDays = (a: string[], b: string[]) => [...a].sort().join() === [...b].sort().join();
+/** In the week's order, so a day taken off and put back is no change. */
+const inOrder = (days: string[]) => DAYS.map((day) => day.value as string).filter((day) => days.includes(day));
 
 const choiceOf = (calendar: HolidayCalendar | undefined): CalendarChoice | null =>
   calendar ? { kind: "CALENDAR", calendarId: calendar.id } : null;
@@ -69,12 +71,20 @@ export const CompanyProfileSettingsComponent: React.FC<Props> = ({
   error,
 }) => {
   const t = useTranslations("settings.company");
-  const [name, setName] = React.useState(company.name);
-  const [website, setWebsite] = React.useState(company.website ?? "");
-  const [timezone, setTimezone] = React.useState(settings.timezone);
-  const [language, setLanguage] = React.useState(settings.language);
-  const [weekStartDay, setWeekStartDay] = React.useState(settings.weekStartDay);
-  const [workingDays, setWorkingDays] = React.useState(settings.workingDays);
+  // The versions the form was opened with, one for each half: a colleague's save in between is refused, and Save again
+  // keeps what was typed here over theirs.
+  const profile = usePlaceDraft({ name: company.name, website: company.website ?? "" }, company.version);
+  const time = usePlaceDraft(
+    {
+      timezone: settings.timezone,
+      language: settings.language,
+      weekStartDay: settings.weekStartDay,
+      workingDays: inOrder(settings.workingDays),
+    },
+    settings.version,
+  );
+  const { name, website } = profile.values;
+  const { timezone, language, weekStartDay, workingDays } = time.values;
   const companyCalendar = calendars?.find((one) => one.companyDefault);
   const storedCalendarId = companyCalendar?.id;
   const [calendar, setCalendar] = React.useState(() => choiceOf(companyCalendar));
@@ -90,59 +100,44 @@ export const CompanyProfileSettingsComponent: React.FC<Props> = ({
   }, [storedCalendarId]);
   const [tried, setTried] = React.useState(false);
 
-  const profileDirty = name.trim() !== company.name || website.trim() !== (company.website ?? "");
-  const settingsDirty =
-    timezone !== settings.timezone ||
-    weekStartDay !== settings.weekStartDay ||
-    language !== settings.language ||
-    !sameDays(workingDays, settings.workingDays);
   const calendarDirty = !sameChoice(calendar, savedCalendar);
-  const dirty = profileDirty || settingsDirty || calendarDirty;
-
-  /*
-   * The versions the form was opened with, so a colleague's save in between is refused. Each half follows the latest
-   * read only while it is unchanged; once somebody types, its version is held.
-   */
-  const [profileVersion, setProfileVersion] = React.useState(company.version);
-  const [settingsVersion, setSettingsVersion] = React.useState(settings.version);
-  React.useEffect(() => {
-    if (!profileDirty) setProfileVersion(company.version);
-  }, [profileDirty, company.version]);
-  React.useEffect(() => {
-    if (!settingsDirty) setSettingsVersion(settings.version);
-  }, [settingsDirty, settings.version]);
+  const dirty = profile.dirty || time.dirty || calendarDirty;
+  const changes = profile.changes + time.changes + Number(calendarDirty);
+  const savedElsewhere = profile.savedElsewhere || time.savedElsewhere;
+  const guard = useUnsavedChangesGuard(dirty);
 
   const nameMissing = name.trim() === "";
   const noWorkingDays = workingDays.length === 0;
 
-  const save = async () => {
+  const save = async (): Promise<boolean> => {
     setTried(true);
-    if (nameMissing || noWorkingDays) return;
-    if (!dirty) return;
+    if (nameMissing || noWorkingDays) return false;
+    if (!dirty) return true;
     try {
-      const saved = await onSave({
-        ...(profileDirty && {
-          company: { name: name.trim(), website: website.trim() || null, version: profileVersion },
+      await onSave({
+        ...(profile.dirty && {
+          company: { name: name.trim(), website: website.trim() || null, version: profile.version },
         }),
-        ...(settingsDirty && {
+        ...(time.dirty && {
           settings: {
             timezone,
-            workingDays: DAYS.map((day) => day.value).filter((day) => workingDays.includes(day)),
+            workingDays,
             weekStartDay,
             language,
-            version: settingsVersion,
+            version: time.version,
           },
         }),
         ...(calendarDirty && calendar && { holidayCalendar: calendar }),
       });
-      setName(saved.company.name);
-      setWebsite(saved.company.website ?? "");
-      setProfileVersion(saved.company.version);
-      setSettingsVersion(saved.settings.version);
+      profile.clear();
+      time.clear();
       setSavedCalendar(calendar);
       setTried(false);
-    } catch {
-      // The refusal is `error`, in the save row.
+      return true;
+    } catch (refusal) {
+      profile.refused(refusal);
+      time.refused(refusal);
+      return false;
     }
   };
 
@@ -157,6 +152,7 @@ export const CompanyProfileSettingsComponent: React.FC<Props> = ({
 
   return (
     <SettingsPage title={t("title")}>
+      {savedElsewhere && <SavedElsewhere />}
       <SettingsSheet>
         <SettingsSection icon={Building03Icon} title={t("identity.title")}>
           {canEdit ? (
@@ -169,7 +165,7 @@ export const CompanyProfileSettingsComponent: React.FC<Props> = ({
                 <Input
                   id="company-name"
                   value={name}
-                  onChange={(event) => setName(event.target.value)}
+                  onChange={(event) => profile.change({ name: event.target.value })}
                   aria-invalid={(nameMissing && tried) || undefined}
                   disabled={saving}
                 />
@@ -178,7 +174,7 @@ export const CompanyProfileSettingsComponent: React.FC<Props> = ({
                 <Input
                   id="company-website"
                   value={website}
-                  onChange={(event) => setWebsite(event.target.value)}
+                  onChange={(event) => profile.change({ website: event.target.value })}
                   placeholder={t("identity.websiteExample")}
                   disabled={saving}
                 />
@@ -202,7 +198,7 @@ export const CompanyProfileSettingsComponent: React.FC<Props> = ({
                   id="company-language"
                   options={languages}
                   value={language}
-                  onChange={(value) => value && setLanguage(value)}
+                  onChange={(value) => value && time.change({ language: value })}
                   findLabel={t("language.find")}
                   clearable={false}
                   disabled={saving}
@@ -213,7 +209,7 @@ export const CompanyProfileSettingsComponent: React.FC<Props> = ({
                   id="company-timezone"
                   options={zones}
                   value={timezone || null}
-                  onChange={(value) => value && setTimezone(value)}
+                  onChange={(value) => value && time.change({ timezone: value })}
                   placeholder={t("time.timezonePlaceholder")}
                   findLabel={t("time.findTimezone")}
                   clearable={false}
@@ -225,7 +221,7 @@ export const CompanyProfileSettingsComponent: React.FC<Props> = ({
                   id="company-week-start"
                   options={weekDays}
                   value={weekStartDay}
-                  onChange={(value) => value && setWeekStartDay(value)}
+                  onChange={(value) => value && time.change({ weekStartDay: value })}
                   findLabel={t("time.findDay")}
                   clearable={false}
                   disabled={saving}
@@ -233,7 +229,7 @@ export const CompanyProfileSettingsComponent: React.FC<Props> = ({
               </SettingsField>
               <WorkingDays
                 value={workingDays}
-                onChange={setWorkingDays}
+                onChange={(days) => time.change({ workingDays: inOrder(days) })}
                 error={noWorkingDays && tried ? t("time.noWorkingDays") : null}
                 disabled={saving}
               />
@@ -288,6 +284,13 @@ export const CompanyProfileSettingsComponent: React.FC<Props> = ({
           />
         )}
       </SettingsSheet>
+      <ConfirmCancelModal
+        isOpen={guard.pendingHref !== null}
+        onCancelAction={guard.stay}
+        onConfirmAction={guard.leave}
+        onSaveAction={save}
+        changes={changes}
+      />
     </SettingsPage>
   );
 };

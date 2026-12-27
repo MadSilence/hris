@@ -35,6 +35,10 @@ export class TimeOffPoliciesRoutes {
     return Response.json(await hrisTimeOffPoliciesService.archiveImpact(id));
   }
 
+  public async belowLimit(_req: Request, id: string) {
+    return Response.json(await hrisTimeOffPoliciesService.belowLimit(id));
+  }
+
   public async changeImpact(req: Request, id: string) {
     const body = (await req.json()) as SaveTimeOffPolicyRequest;
     return Response.json(await hrisTimeOffPoliciesService.changeImpact(id, body));

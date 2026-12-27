@@ -1,6 +1,7 @@
 {
   "banner": {
     "demoNoTrial": "This is a demo company with sample people.",
+    "daysLeft": "{days, plural, =0 {The trial ends today.} one {# day left in the trial.} other {# days left in the trial.}}",
     "readOnly": "Your trial has ended. Everything is here and can be exported, but nothing can be changed until the company goes live.",
     "requested": "You asked to go live. We will activate the company shortly.",
     "running": "Going live — removing the sample data…",
@@ -71,7 +72,7 @@
     "request": "Request activation",
     "confirm": {
       "title": "Go live?",
-      "body": "Once the company is activated, the sample people and everything done in the demo are deleted for good. This cannot be undone, and there is no way back to the demo.",
+      "body": "Once the company is activated, the sample people and everything done in the demo are deleted. This can’t be undone, and there is no way back to the demo.",
       "confirm": "Request activation",
       "cancel": "Cancel"
     },

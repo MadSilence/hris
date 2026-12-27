@@ -11,7 +11,6 @@ import { FormError } from "@/components/feedback/FormError";
 import { useCompanySettings } from "@/components/modules/settings/modules/general/companyProfile/hooks/useCompanySettings";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal/ConfirmCancelModal";
-import { useDisplayLocale } from "@/lib/date";
 import { nextPolicyColor, toPolicyColor, type TagColor } from "@/lib/theme/tags";
 import { CheckStep } from "./CheckStep";
 import { StepBar } from "./parts";
@@ -99,7 +98,6 @@ export const PolicyWizardModal: FC<Props> = ({
   const tAll = useTranslations("timeOff");
   const t = useTranslations("timeOff.policyWizard");
   const tCommon = useTranslations("common");
-  const locale = useDisplayLocale();
   const { data: policies } = useTimeOffPolicies();
   const companySettings = useCompanySettings();
   const editing = mode === "edit";
@@ -329,15 +327,10 @@ export const PolicyWizardModal: FC<Props> = ({
       ) : null}
       <ConfirmCancelModal
         isOpen={asking === "leave"}
-        title={editing ? t("discard.title", { count: touched.length }) : undefined}
-        description={editing
-          ? t("discard.text", {
-              steps: new Intl.ListFormat(locale, { type: "conjunction" }).format(touched.map((one) => t(`steps.${one}`))),
-            })
-          : undefined}
-        cancelText={editing ? t("discard.keep") : undefined}
-        confirmText={editing ? t("discard.discard") : undefined}
-        onCancelAction={() => setAsking(null)}
+        onSaveAction={editing ? saveEdit : saveDraft}
+        changes={touched.length}
+        // Saving may have gone on to its own question.
+        onCancelAction={() => setAsking((now) => (now === "leave" ? null : now))}
         onConfirmAction={onCancelAction}
       />
     </>

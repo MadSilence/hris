@@ -79,7 +79,7 @@ describe("GoLiveContainer", () => {
     render(<GoLiveContainer />);
 
     fireEvent.click(screen.getByRole("button", { name: "Request activation" }));
-    expect(screen.getByText(/This cannot be undone, and there is no way back to the demo\./)).toBeInTheDocument();
+    expect(screen.getByText(/This can’t be undone, and there is no way back to the demo\./)).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole("button", { name: "Request activation" }).at(-1)!);
 
     await waitFor(() => expect(requestGoLiveAction).toHaveBeenCalledWith(["ORG_UNIT:d1"]));

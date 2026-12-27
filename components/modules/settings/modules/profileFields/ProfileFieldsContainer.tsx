@@ -8,18 +8,19 @@ import { useAccess } from "@/components/auth/useAccess";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { NoResults } from "@/components/feedback/EmptyState";
+import { useSavedElsewhere } from "@/components/hooks/useSavedElsewhere";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
-import { SettingsLoadError, SettingsPage, SettingsSaveRow, SettingsSheet } from "@/components/modules/settings/shared/SettingsSheet";
+import { SavedElsewhere, SettingsLoadError, SettingsPage, SettingsSaveRow, SettingsSheet } from "@/components/modules/settings/shared/SettingsSheet";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { FloatingSaveBar } from "@/components/ui/FloatingSaveBar";
-import { messageForError } from "@/lib/errors/errorMessages";
+import { saveRefusal } from "@/lib/errors/savedElsewhere";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { canAccess } from "@/models/access";
 import type { ProfileFields } from "@/models/attribute/profileFields";
 import { typingType, type Typing } from "./AddField";
 import { DeleteFieldDialog, DeleteSectionDialog } from "./DeleteDialogs";
 import {
-  addFields, addSection, changeCount, changeField, changeSection, draftOf, duplicateField, fieldsGoneWith, freeName, moveField,
+  addFields, addSection, changeCount, changeField, changeSection, draftOf, duplicateField, fieldsGoneWith, freeName, moveField, moveOnto,
   namesOf, newField, newKey, problemsOf, removeField, removeSection, requestOf, sectionDropId, takesOptions,
   type Draft, type DraftField, type DraftSection, type Problem,
 } from "./draft";
@@ -58,6 +59,8 @@ const ProfileFieldsPage: React.FC<{ page: ProfileFields }> = ({ page }) => {
   // What it is compared with is kept beside it: a refetch must not put a colleague's version under an older draft.
   const [work, setWork] = React.useState<{ draft: Draft; stored: Draft } | null>(null);
   const { draft, stored } = work ?? { draft: loaded, stored: loaded };
+  const elsewhere = useSavedElsewhere(draft.version, loaded.version, () =>
+    setWork((before) => before && { draft: moveOnto(loaded, before.stored, before.draft), stored: loaded }));
   const [typing, setTyping] = React.useState<Typing | null>(null);
   const [openField, setOpenField] = React.useState<string | null>(null);
   const [editing, setEditing] = React.useState<string | null>(null);
@@ -101,6 +104,7 @@ const ProfileFieldsPage: React.FC<{ page: ProfileFields }> = ({ page }) => {
   };
   const cancel = () => {
     save.reset();
+    elsewhere.clear();
     setWork(null);
     setTyping(null);
     setOpenField(null);
@@ -194,12 +198,13 @@ const ProfileFieldsPage: React.FC<{ page: ProfileFields }> = ({ page }) => {
       await save.mutateAsync(requestOf(whole, stored));
       cancel();
       return true;
-    } catch {
+    } catch (refusal) {
+      elsewhere.refused(refusal);
       return false;
     }
   };
 
-  const error = save.error ? messageForError(save.error) : tried && problems.size > 0 ? t("fixFirst", { count: problems.size }) : null;
+  const error = saveRefusal(save.error) ?? (tried && problems.size > 0 ? t("fixFirst", { count: problems.size }) : null);
   const shownProblems = tried ? problems : NO_PROBLEMS;
 
   return (
@@ -216,6 +221,7 @@ const ProfileFieldsPage: React.FC<{ page: ProfileFields }> = ({ page }) => {
           </>
         )}
       >
+        {dirty && elsewhere.shown && <SavedElsewhere className={SHEET} />}
         <SettingsSheet inert={save.isPending} className={`${SHEET} pb-3 ${dirty ? BAR_ROOM : ""}`}>
           <div className="flex h-16 items-center gap-3.5 px-[34px]">
             <Icon icon={Search01Icon} size="md" className="shrink-0 text-tertiary" />
@@ -331,7 +337,7 @@ const ProfileFieldsPage: React.FC<{ page: ProfileFields }> = ({ page }) => {
         onCancelAction={guard.stay}
         onConfirmAction={guard.leave}
         onSaveAction={submit}
-        changedName={t("title")}
+        changes={changes}
       />
     </>
   );

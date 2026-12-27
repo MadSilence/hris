@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { AddIcon, BirthdayCakeIcon, Calendar03Icon } from "@hugeicons/core-free-icons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { Icon } from "@/components/desact/icon";
-import { useDateFormatter, useDisplayLanguage, useShortDates } from "@/lib/date";
+import { useDateFormatter, useDisplayLanguage, useShortDates, localToday } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import { AttributeType } from "@/models/attribute/AttributeType";
 import { catalogLabel } from "@/models/attribute/managedCatalogs";
@@ -154,7 +154,7 @@ export const DatesColumn: React.FC<{
   const t = useTranslations("publicProfile");
   const dates = useShortDates();
   const formatDate = useDateFormatter();
-  const today = new Date();
+  const today = localToday();
 
   const next = birthday ? nextBirthday(birthday, today) : null;
   const span = spanOf(hireDate, untilOf(inactive ? terminationDate : null, today));

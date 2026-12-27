@@ -3,7 +3,7 @@ import { JoinerLinkPage } from "./JoinerLinkPage";
 import { JoinerDeadLink } from "./JoinerShell";
 import type { JoinerLinkSource } from "./joinerSource";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { joinerCompleteAction } from "@/components/modules/lifecycle/actions/joinerActions";
+import { joinerCompleteAction, joinerDocumentAction } from "@/components/modules/lifecycle/actions/joinerActions";
 import type { JoinerPage, JoinerTask } from "@/models/lifecycle";
 
 jest.mock("@/components/modules/lifecycle/actions/joinerActions");
@@ -62,6 +62,65 @@ describe("JoinerLinkPage", () => {
     expect(within(tile("Choose your laptop")).getByText("Next")).toBeInTheDocument();
     expect(screen.getByText("This link stays valid, so you can come back.")).toBeInTheDocument();
     expect(screen.queryByText(/Ask a question/)).not.toBeInTheDocument();
+  });
+
+  it("names the reason for a file too large to send, and sends nothing", async () => {
+    jest.mocked(joinerDocumentAction).mockClear();
+    const tasks = [task("d", { title: "Send your diploma", kind: "DOCUMENT" })];
+    render(<JoinerLinkPage page={{ ...page, tasks }} mode="joiner" token="tok" source={source} />);
+    fireEvent.click(within(tile("Send your diploma")).getByRole("button"));
+    const file = new File(["x"], "diploma.pdf");
+    Object.defineProperty(file, "size", { value: 27 * 1024 * 1024 });
+    fireEvent.change(document.querySelector("[data-test='joiner-file']")!, { target: { files: [file] } });
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("That file is too large. Choose a smaller one.");
+    expect(joinerDocumentAction).not.toHaveBeenCalled();
+  });
+
+  it("says so when the file could not be sent, and takes another", async () => {
+    jest.mocked(joinerDocumentAction).mockRejectedValue(new Error("Body exceeded 26mb limit"));
+    const tasks = [task("d", { title: "Send your diploma", kind: "DOCUMENT" })];
+    render(<JoinerLinkPage page={{ ...page, tasks }} mode="joiner" token="tok" source={source} />);
+    fireEvent.click(within(tile("Send your diploma")).getByRole("button"));
+    fireEvent.change(document.querySelector("[data-test='joiner-file']")!, { target: { files: [new File(["x"], "diploma.pdf")] } });
+
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.queryByText(/Uploading/)).not.toBeInTheDocument();
+  });
+
+  const extras: NonNullable<JoinerPage["extras"]> = {
+    welcome: { text: "Hi Anna, see you soon!", signedBy: { name: "Peter Clark", role: "LINE_MANAGER", jobTitle: "Head of design" } },
+    firstDay: [{ time: "09:30", what: "Come to the office", where: "12 King Street" }],
+    people: [
+      { name: "Peter Clark", role: "LINE_MANAGER", jobTitle: "Head of design" },
+      { name: "Kate Taylor", role: null, jobTitle: "Product designer" },
+    ],
+  };
+  const heads = () => screen.getAllByRole("heading").map((h) => h.textContent);
+
+  it("shows the message with who signs it, the first day and the people after the tasks", () => {
+    render(<JoinerLinkPage page={{ ...page, extras }} mode="joiner" token="tok" source={source} />);
+    const message = screen.getByRole("region", { name: "Welcome message" });
+    expect(message).toHaveTextContent("Hi Anna, see you soon!");
+    expect(message).toHaveTextContent("Your manager");
+    expect(screen.getByText("9:30")).toBeInTheDocument();
+    expect(screen.getByText("Product designer")).toBeInTheDocument();
+    expect(screen.queryByText("Head of design")).not.toBeInTheDocument();
+    expect(heads()).toEqual(["Welcome, Anna", "Your next step", "Everything before you start", "Your first day", "Who you’ll meet"]);
+  });
+
+  it("puts the first day before the thanks once everything is done", () => {
+    const tasks = page.tasks!.map((each) => ({ ...each, status: "DONE" as const }));
+    render(<JoinerLinkPage page={{ ...page, tasks, extras }} mode="joiner" token="tok" source={source} />);
+    expect(heads()).toEqual(["Welcome, Anna", "Your first day", "Who you’ll meet", "You’re all done. Thank you!", "Everything before you start"]);
+  });
+
+  it("is signed by the company when nobody signs, and has only what is switched on", () => {
+    const only = { welcome: { text: "Hi!", signedBy: null }, firstDay: [], people: [] };
+    render(<JoinerLinkPage page={{ ...page, tasks: [], extras: only }} mode="joiner" token="tok" source={source} />);
+    expect(screen.getByText("Everyone at Acme")).toBeInTheDocument();
+    expect(heads()).toEqual(["Welcome, Anna"]);
+    expect(screen.queryByText(/A few things to do/)).not.toBeInTheDocument();
   });
 
   it("does a to-do from its window on the link's token, and takes the page the action answers with", async () => {

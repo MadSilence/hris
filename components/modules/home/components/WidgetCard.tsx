@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { Illustration, type Scene } from "@/components/illustrations";
+import { useRetryWhatFailed } from "@/components/feedback/useRetryWhatFailed";
 import { cn } from "@/lib/cn";
 import type { HomeWidgetSize } from "@/models/home";
 import { ScrollFade } from "@/components/ui/ScrollFade";
@@ -182,26 +183,42 @@ export const WidgetEmpty: React.FC<{
   scene: Scene;
   title: string;
   line: string;
+  lineClassName?: string;
   action?: React.ReactNode;
   size: HomeWidgetSize;
-}> = ({ scene, title, line, action, size }) => (
+}> = ({ scene, title, line, lineClassName, action, size }) => (
   <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 text-center">
     {size !== "S" && <Illustration scene={scene} size="s" keepSmall />}
     <p className="text-card-title text-primary">{title}</p>
-    {size !== "S" && <p className="text-label font-normal text-secondary">{line}</p>}
+    {size !== "S" && <p className={cn("text-label font-normal text-secondary", lineClassName)}>{line}</p>}
     {action}
   </div>
 );
 
-/** Error: only this card fails — "Couldn't load {thing}" and Try again; the rest of Home works. */
+/** Told by every widget that shows its error, so Home can answer once when nothing on it loaded. */
+export const WidgetFailedContext = React.createContext<(() => () => void) | null>(null);
+
+/** Error: only this card fails — "We couldn’t load {thing}" and Try again; the rest of Home works. */
 export const WidgetError: React.FC<{ message: string; onRetry: () => void; size: HomeWidgetSize }> = ({ message, onRetry, size }) => {
   const t = useTranslations("home");
+  const tCommon = useTranslations("common");
+  const retryWhatFailed = useRetryWhatFailed();
+  const failed = React.useContext(WidgetFailedContext);
+  useEffect(() => failed?.(), [failed]);
   return (
     <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 text-center" role="alert">
       {size !== "S" && <Illustration scene="something-broke" size="s" keepSmall />}
       <p className="text-card-title text-primary">{message}</p>
-      {size !== "S" && <p className="text-body text-secondary">{t("card.checkConnection")}</p>}
-      <Button type="button" variant="secondary" size="sm" onClick={onRetry}>
+      <p className={cn("text-secondary", size === "S" ? "text-hint" : "text-body")}>{tCommon("errorState.line")}</p>
+      <Button
+        type="button"
+        variant="secondary"
+        size="sm"
+        onClick={() => {
+          retryWhatFailed();
+          onRetry();
+        }}
+      >
         {t("card.tryAgain")}
       </Button>
     </div>

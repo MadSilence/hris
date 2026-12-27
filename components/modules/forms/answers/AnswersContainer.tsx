@@ -3,13 +3,14 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ArrowLeft01Icon, Download04Icon, Notification03Icon } from "@hugeicons/core-free-icons";
+import { Download04Icon, Notification03Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/desact/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { useMayChange } from "@/components/auth/useMayChange";
+import BackLink from "@/components/layout/BackLink";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { triggerExportDownload } from "@/components/modules/settings/shared/ExportDataModal";
@@ -29,20 +30,9 @@ import { QuestionCard } from "./QuestionCard";
 
 type Tab = "summary" | "people";
 
-const BackLink: React.FC = () => {
-  const t = useTranslations("formsAnswers.answers");
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button asChild variant="ghost" size="icon-sm" className="text-tertiary">
-          <Link href="/forms/sent" aria-label={t("back")}>
-            <Icon icon={ArrowLeft01Icon} />
-          </Link>
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent>{t("back")}</TooltipContent>
-    </Tooltip>
-  );
+const ToForms: React.FC = () => {
+  const t = useTranslations("forms");
+  return <BackLink parent={{ href: "/forms/sent", label: t("layout.title") }} />;
 };
 
 /** "Team pulse · December" when the same form went out more than once, as Sent names it. */
@@ -89,7 +79,7 @@ export const AnswersContainer: React.FC<{ sendingId: string }> = ({ sendingId })
   if (sending.error) {
     return (
       <div className="flex flex-col gap-6">
-        <BackLink />
+        <ToForms />
         <ErrorState
           error={sending.error}
           title={t("answers.error.title")}
@@ -103,10 +93,12 @@ export const AnswersContainer: React.FC<{ sendingId: string }> = ({ sendingId })
   if (sending.isLoading || !sending.data) {
     return (
       <div className="flex flex-col gap-6" aria-busy="true">
-        <div className="flex items-center gap-3">
-          <BackLink />
-          <Skeleton className="size-9" />
-          <Skeleton className="h-7 w-64" />
+        <div className="flex flex-col gap-3">
+          <ToForms />
+          <div className="flex items-center gap-3">
+            <Skeleton className="size-9" />
+            <Skeleton className="h-7 w-64" />
+          </div>
         </div>
         <AnswersStatsSkeleton />
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
@@ -124,7 +116,7 @@ export const AnswersContainer: React.FC<{ sendingId: string }> = ({ sendingId })
   if (!data.mayRead) {
     return (
       <div className="flex flex-col gap-6">
-        <BackLink />
+        <ToForms />
         <EmptyState
           scene="policies"
           title={tForms("noAccess.title")}
@@ -178,32 +170,34 @@ export const AnswersContainer: React.FC<{ sendingId: string }> = ({ sendingId })
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-wrap items-center gap-3">
-        <BackLink />
-        <FormIconTile colour={row.look.colour} icon={row.look.icon} />
-        <h1 className="min-w-0 truncate text-form-title text-primary" title={title}>
-          {title}
-        </h1>
-        {row.anonymous && <TagChip color="gray">{t("answers.anonymous")}</TagChip>}
-        <div className="ml-auto flex items-center gap-2">
-          {canEdit && remindCount > 0 && (
-            <Button type="button" variant="secondary" loading={remindingAll} onClick={() => void remind(null)}>
-              <Icon icon={Notification03Icon} size="sm" />
-              {tForms("sent.menu.remind", { count: remindCount })}
-            </Button>
-          )}
-          {!heldBack && !noAnswers && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button type="button" variant="secondary" size="icon" aria-label={t("answers.download")} loading={downloading} onClick={() => void download()}>
-                  {!downloading && <Icon icon={Download04Icon} size="sm" />}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>{t("answers.download")}</TooltipContent>
-            </Tooltip>
-          )}
-        </div>
-      </header>
+      <div className="flex flex-col gap-3">
+        <ToForms />
+        <header className="flex flex-wrap items-center gap-3">
+          <FormIconTile colour={row.look.colour} icon={row.look.icon} />
+          <h1 className="min-w-0 truncate text-form-title text-primary" title={title}>
+            {title}
+          </h1>
+          {row.anonymous && <TagChip color="gray">{t("answers.anonymous")}</TagChip>}
+          <div className="ml-auto flex items-center gap-2">
+            {canEdit && remindCount > 0 && (
+              <Button type="button" variant="secondary" loading={remindingAll} onClick={() => void remind(null)}>
+                <Icon icon={Notification03Icon} size="sm" />
+                {tForms("sent.menu.remind", { count: remindCount })}
+              </Button>
+            )}
+            {!heldBack && !noAnswers && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button type="button" variant="secondary" size="icon" aria-label={t("answers.download")} loading={downloading} onClick={() => void download()}>
+                    {!downloading && <Icon icon={Download04Icon} size="sm" />}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>{t("answers.download")}</TooltipContent>
+              </Tooltip>
+            )}
+          </div>
+        </header>
+      </div>
 
       <AnswersStats sending={data} />
 

@@ -29,7 +29,7 @@ import { showError } from "@/lib/errors/errorToast";
 import CurrentUserProvider, { useCurrentUser, } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { ImpersonationBanner } from "@/components/modules/auth/impersonation/components/ImpersonationBanner";
 import { OwnerEmailBanner } from "@/components/modules/auth/ownerEmail";
-import { DemoBanner } from "@/components/modules/demo";
+import { DemoCard } from "@/components/modules/demo";
 import ImpersonationProvider, {
   useImpersonationContext,
 } from "@/components/providers/ImpersonationProvider/ImpersonationProvider";
@@ -40,7 +40,7 @@ import { useUnreadNotificationsCount } from "@/components/modules/notifications/
 import { ForbiddenError } from "@/components/clients/exceptions";
 import UserSettingsProvider from "@/components/providers/UserSettingsProvider";
 import { useUserSettings } from "@/components/modules/firstRun/hooks";
-import { OpenSearchFromLink, QuickSearchDialog, useQuickSearchShortcut, type SearchPage } from "@/components/modules/search";
+import { QuickSearchDialog, useQuickSearchShortcut, type SearchPage } from "@/components/modules/search";
 import { StepUpDialog } from "@/components/modules/mfa/stepUp";
 import { LeaveRequestHost } from "@/components/modules/timeOff/LeaveRequestHost";
 import { AppFrameProvider, useAppFrameMode } from "@/components/layout/AppFrame";
@@ -186,7 +186,6 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
     <div className="flex h-dvh flex-col overflow-hidden bg-page">
       <ImpersonationBanner/>
       <OwnerEmailBanner/>
-      <DemoBanner/>
       <div className="relative grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[minmax(0,1fr)]">
       <Sidebar
         collapsed={canvas ? !canvasUnfolded : collapsed}
@@ -196,6 +195,7 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
         peekOnHover={canvas ? !canvasUnfolded : collapsed}
         topItems={top}
         groupLabels={{ personal: t("menu.personal"), company: t("menu.company") }}
+        footer={<DemoCard />}
         bottomItems={bottom}
         profile={profile}
         company={company}
@@ -260,7 +260,6 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
       {/* The trail every back link returns along; `useSearchParams` needs its own Suspense boundary. */}
       <React.Suspense fallback={null}>
         <NavigationTrail/>
-        <OpenSearchFromLink onOpen={openSearch}/>
       </React.Suspense>
 
       {/* Toasts sit at the content's bottom-left, never over the sidebar. */}

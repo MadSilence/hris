@@ -25,7 +25,6 @@ export class HrisPublicHolidayCalendarsService {
   public ofPerson = (userId: string) => client.ofPerson(userId);
   public setPerson = (userId: string, choice: CalendarChoice) => client.setPerson(userId, choice);
   public exportCalendars = (format: "csv" | "xlsx") => client.exportCalendars(format);
-  public exportCalendar = (id: string, format: "csv" | "xlsx") => client.exportCalendar(id, format);
 }
 
 export const hrisPublicHolidayCalendarsService = new HrisPublicHolidayCalendarsService();

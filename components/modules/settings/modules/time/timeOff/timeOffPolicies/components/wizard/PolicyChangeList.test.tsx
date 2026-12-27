@@ -71,16 +71,16 @@ describe("PolicyChangeList", () => {
 
   it("says how many waiting requests ask for more than the edited limit, by when the new number starts", () => {
     show({ peopleOnPolicy: 3, nowShort: { NEXT_PERIOD: 0, PRORATED: 1, WHOLE_PERIOD: 2 } }, 26);
-    expect(screen.queryByText(/than this allows/)).toBeNull();
+    expect(screen.queryByText(/waiting for approval/)).toBeNull();
     fireEvent.click(screen.getByRole("radio", { name: "Now, their share" }));
-    expect(screen.getByText("1 waiting request asks for more than this allows")).toBeInTheDocument();
+    expect(screen.getByText("1 request waiting for approval goes below 0 days")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("radio", { name: "Now, all of them" }));
-    expect(screen.getByText("2 waiting requests ask for more than this allows")).toBeInTheDocument();
+    expect(screen.getByText("2 requests waiting for approval go below 0 days")).toBeInTheDocument();
   });
 
   it("says it when only how far below zero a balance goes was changed", () => {
-    show({ nowShort: { NEXT_PERIOD: 1, PRORATED: 1, WHOLE_PERIOD: 1 } });
-    expect(screen.getByText("1 waiting request asks for more than this allows")).toBeInTheDocument();
+    show({ nowShort: { NEXT_PERIOD: 1, PRORATED: 1, WHOLE_PERIOD: 1 } }, 25, { allowNegativeBalance: true, maxNegativeBalance: 5 });
+    expect(screen.getByText("1 request waiting for approval goes below −5 days")).toBeInTheDocument();
   });
 
   it("says what a change of unit turns over", () => {

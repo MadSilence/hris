@@ -10,6 +10,7 @@ import { Icon } from "@/components/desact/icon";
 import { Progress } from "@/components/desact/progress";
 import { uploadAvatarByTokenAction } from "@/components/modules/firstRun/actions";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { tooLargeToSend } from "@/lib/errors/tooLargeToSend";
 
 /**
  * The phone's side of the code: one big button that opens the phone's gallery (the input asks for an image, not the
@@ -40,6 +41,12 @@ export const MobileAvatarUpload: React.FC<{ token: string; firstName: string | n
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
+    const tooLarge = tooLargeToSend(file);
+    if (tooLarge) {
+      setReason(tooLarge);
+      setState("failed");
+      return;
+    }
 
     setState("uploading");
     const form = new FormData();

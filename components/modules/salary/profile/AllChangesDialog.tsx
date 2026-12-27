@@ -56,7 +56,7 @@ export function AllChangesDialog({
 }) {
   const t = useTranslations("salary");
   const formatDate = useSalaryDate();
-  const { money } = useMoney();
+  const { salary } = useMoney();
   const [year, setYear] = useState<number | null>(null);
   const { data, isLoading, error, refetch } = useSalaryChanges(userId, year, open);
   const now = data?.now ?? null;
@@ -73,7 +73,7 @@ export function AllChangesDialog({
               <span className="text-label font-normal text-primary">{t("changes.now")}</span>
               <span className="flex items-baseline gap-2">
                 <span className="font-heading text-section-title text-primary tabular-nums">
-                  {money({ amount: now.amount, currency: now.currency })}
+                  {salary(now)}
                 </span>
                 <span className="text-body text-secondary">{t(now.basis === "HOUR" ? "per.HOUR" : "per.MONTH")}</span>
               </span>
@@ -109,7 +109,6 @@ export function AllChangesDialog({
                   key={item.id}
                   item={item}
                   last={i === data.items.length - 1}
-                  money={money}
                   formatDate={formatDate}
                   menu={
                     canEdit && ahead ? (
@@ -129,18 +128,16 @@ export function AllChangesDialog({
 function ChangeRow({
   item,
   last,
-  money,
   formatDate,
   menu,
 }: {
   item: SalaryChangeItemDTO;
   last: boolean;
-  money: ReturnType<typeof useMoney>["money"];
   formatDate: ReturnType<typeof useSalaryDate>;
   menu: ReactNode;
 }) {
   const t = useTranslations("salary");
-  const { percent } = useMoney();
+  const { salary, percent } = useMoney();
   const why = item.reason ? t(`change.reason.${item.reason}`) : t("changes.start");
   const showPercent = item.percent !== null && (item.kind === "RAISE" || item.kind === "CUT");
   return (
@@ -152,7 +149,7 @@ function ChangeRow({
     >
       <span className="text-body text-secondary">{formatDate(item.effectiveFrom)}</span>
       <span className="flex items-center gap-2">
-        <span className="text-body font-semibold text-primary tabular-nums">{money({ amount: item.amount, currency: item.currency })}</span>
+        <span className="text-body font-semibold text-primary tabular-nums">{salary(item)}</span>
         {showPercent && item.percent !== null ? (
           <span className="inline-flex h-5.5 items-center gap-1 rounded-pill bg-card px-1.5 text-hint font-semibold text-accent-text ring-1 ring-accent-ring">
             <TrendArrow up={item.percent >= 0} />

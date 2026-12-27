@@ -31,6 +31,11 @@ export const ListEmptyState: React.FC<{
   title: string;
   /** The nothing-yet sentence. Say what the thing is for, not that the list is empty. */
   description: string;
+  /**
+   * Set when nothing is left in view because every one of them was put away: the heading says none is active, for
+   * "yet" is true only of a list nothing was ever added to.
+   */
+  allArchived?: { title: string; description?: string };
   /** The archived view's sentence. Defaults to a plain one. */
   archivedDescription?: string;
   onCreate?: () => void;
@@ -55,6 +60,7 @@ export const ListEmptyState: React.FC<{
   noMatchTitle,
   onClearFilters,
   archivedDescription,
+  allArchived,
   onCreate,
   createLabel,
   createAccess,
@@ -105,7 +111,14 @@ export const ListEmptyState: React.FC<{
     );
   }
 
-  const common = { scene, title, description, action, fill, className };
+  const common = {
+    scene,
+    title: allArchived?.title ?? title,
+    description: allArchived ? (allArchived.description ?? t("emptyState.allArchived")) : description,
+    action,
+    fill,
+    className,
+  };
 
   if (createAccess && onCreate) {
     return (

@@ -59,7 +59,7 @@ describe("AddPersonModal", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Add" }));
 
-    expect(await screen.findByText("Enter a first name.")).toBeInTheDocument();
+    expect(await screen.findByText("Enter a first name")).toBeInTheDocument();
     expect(createUserAction).not.toHaveBeenCalled();
   });
 

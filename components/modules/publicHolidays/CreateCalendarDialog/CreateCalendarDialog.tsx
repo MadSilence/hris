@@ -79,6 +79,7 @@ const Window: FC<{ onClose: () => void; onCreated?: CreateCalendarDialogProps["o
 
   const { requestClose, confirmProps } = useConfirmDiscard({
     dirty: name.trim() !== "" || icon !== "CALENDAR" || start !== EMPTY,
+    changes: [name.trim() !== "", icon !== "CALENDAR", start !== EMPTY].filter(Boolean).length,
     busy: create.isPending,
     onClose,
     onSave: () => submitFormIn(box),

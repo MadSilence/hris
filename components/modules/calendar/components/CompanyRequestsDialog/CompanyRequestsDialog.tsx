@@ -17,6 +17,7 @@ import { useDebouncedValue } from "@/components/modules/organization/modules/pro
 import { useCompanyTimeOffRequests } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useCompanyTimeOffRequests";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
 import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
+import { cn } from "@/lib/cn";
 import { displayName } from "@/models/user/personName";
 
 /**
@@ -28,9 +29,11 @@ export const CompanyRequestsDialog: FC<{
   open: boolean;
   /** Opens on what waits on this policy; the filters stay the reader's to change. */
   waitingOn?: string | null;
+  /** With `waitingOn`: only those that go lower than the policy allows, until the reader picks another policy or status. */
+  belowLimit?: boolean;
   onOpenRequest: (requestId: string) => void;
   onClose: () => void;
-}> = ({ open, waitingOn, onOpenRequest, onClose }) => {
+}> = ({ open, waitingOn, belowLimit = false, onOpenRequest, onClose }) => {
   const t = useTranslations("leave");
   const tCalendar = useTranslations("calendar");
   const tCommon = useTranslations("common");
@@ -41,19 +44,22 @@ export const CompanyRequestsDialog: FC<{
   const [status, setStatus] = useState<string>(waitingOn ? TimeOffRequestStatus.Pending : ANY);
   const q = useDebouncedValue(name.trim(), 300);
 
+  const narrowed = belowLimit && policyId === waitingOn && status === TimeOffRequestStatus.Pending;
+
   const { data: policies } = useTimeOffPolicies();
   const policyMap = useMemo(() => new Map((policies ?? []).map((p) => [p.id, p])), [policies]);
   const { data, isPending, isError, refetch, hasNextPage, isFetchingNextPage, fetchNextPage } = useCompanyTimeOffRequests({
     q,
     policyId: policyId === ANY ? null : policyId,
     status: status === ANY ? null : status,
+    ...(narrowed ? { belowLimit: true } : {}),
   });
   const rows = data?.pages.flatMap((page) => page.rows) ?? [];
   const filtered = q !== "" || policyId !== ANY || status !== ANY;
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DialogContent size="lg" aria-describedby={undefined} className="max-h-[calc(100vh-2rem)] grid-rows-[auto_auto_minmax(0,1fr)] gap-4">
+      <DialogContent size="lg" aria-describedby={undefined} className={cn("max-h-[calc(100vh-2rem)] gap-4", narrowed ? "grid-rows-[auto_auto_auto_minmax(0,1fr)]" : "grid-rows-[auto_auto_minmax(0,1fr)]")}>
         <DialogTitle className="font-heading">{t("all.title")}</DialogTitle>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -81,6 +87,10 @@ export const CompanyRequestsDialog: FC<{
           />
         </div>
 
+        {narrowed ? (
+          <p className="text-body text-secondary">{t("all.belowLimit")}</p>
+        ) : null}
+
         <ScrollFade className="max-h-[520px] min-h-0 pb-6">
           {isPending ? (
             <div className="flex flex-col gap-2" aria-busy>
@@ -88,7 +98,10 @@ export const CompanyRequestsDialog: FC<{
             </div>
           ) : isError && rows.length === 0 ? (
             <div className="flex flex-col items-center gap-3 py-6">
-              <p className="text-body text-secondary">{t("all.loadFailed")}</p>
+              <p className="text-center text-body text-secondary">
+                <span className="block font-medium text-primary">{t("all.loadFailed")}</span>
+                {tCommon("errorState.line")}
+              </p>
               <Button type="button" variant="secondary" size="sm" onClick={() => void refetch()}>
                 {tCalendar("states.tryAgain")}
               </Button>

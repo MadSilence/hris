@@ -1,4 +1,5 @@
 /** Forms, mirroring `FormDTOs.java` and `FormQuestion.java`. An answer is JSON as the question's type keeps it. */
+import type { TextFieldCoverage } from "@/models/textFields";
 import type { FilterDTO } from "@/models/user/fields";
 
 export const FORM_CATEGORIES = ["ONBOARDING", "OFFBOARDING", "FEEDBACK", "REQUESTS", "EVENTS", "PERSONAL"] as const;
@@ -104,7 +105,7 @@ export type SendRequest = { to: FormAudience; dueOn: string | null; message: str
 
 export type FormPerson = { id: string; name: string; avatarUrl: string | null; jobTitle: string | null; team: string | null };
 
-export type AudiencePreview = { count: number; people: FormPerson[] };
+export type AudiencePreview = { count: number; people: FormPerson[]; fields: TextFieldCoverage[] };
 
 export type SendResult = { sendingId: string; count: number; only: FormPerson | null };
 

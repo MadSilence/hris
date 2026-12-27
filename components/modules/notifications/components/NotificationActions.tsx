@@ -9,7 +9,7 @@ import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { cn } from "@/lib/cn";
 import type { Notification } from "@/models/notifications";
-import { ShortBalanceWarning } from "@/components/modules/timeOff/ShortBalanceWarning";
+import { AgainstPolicyLine } from "@/components/modules/timeOff/AgainstPolicy";
 import { useDecideCancellation } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useDecideCancellation";
 import { useInvalidateNotifications } from "@/components/modules/notifications/hooks/useNotifications";
 import { useMarkNotificationRead } from "@/components/modules/notifications/hooks/useNotificationMutations";
@@ -138,6 +138,10 @@ export const NotificationActions: FC<{ notification: Notification }> = ({ notifi
     if (!notification.read) markRead.mutate(notification.id);
   };
 
+  const params = notification.params ?? {};
+  const text = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : null);
+  const requester = text(params.requesterGivenName) ?? text(params.requesterName);
+
   if (isCancellation) {
     const userId = String(notification.params?.requesterId ?? "");
     return (
@@ -158,7 +162,9 @@ export const NotificationActions: FC<{ notification: Notification }> = ({ notifi
           onClick={() => void hold((undone) => holdWithUndo({
             kind: "TIME_OFF_CANCELLATION_CONFIRM",
             targetId: source.id,
-            message: t("actions.outcomes.cancellationApproved"),
+            message: requester
+              ? t("actions.cancellationApprovedFor", { name: requester })
+              : t("actions.outcomes.cancellationApproved"),
             invalidate: () => Promise.all([invalidateLeave(), invalidateNotifications()]),
             ...undone,
           }))}
@@ -171,16 +177,15 @@ export const NotificationActions: FC<{ notification: Notification }> = ({ notifi
 
   // Decline is the shared window, as on the leave cards and Home: an optional comment, the toast
   // "Time off declined". It answers the notification only once the decline went through.
-  const params = notification.params ?? {};
-  const text = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : null);
 
-  // Approving it takes the balance below zero: the backend says so live, beside the status; the
-  // button stays, says "anyway", and a mark says why.
+  // It breaks a rule of its policy: the backend says so live, beside the status; the button stays, says "anyway",
+  // and a mark says why.
   const short = source.details?.shortBalance === true;
+  const against = short || source.details?.againstPolicy === true;
 
   return (
     <div className="mt-3" onClick={(e) => e.stopPropagation()}>
-      {short && <ShortBalanceWarning className="mb-2" />}
+      {against && <AgainstPolicyLine className="mb-2" />}
       <div className="flex items-center gap-2">
         <Button type="button" size="sm" variant="secondary" onClick={() => setDeclining(true)} disabled={busy}>
           <Icon icon={Cancel01Icon} size="sm" />
@@ -188,10 +193,10 @@ export const NotificationActions: FC<{ notification: Notification }> = ({ notifi
         </Button>
         <Button type="button" variant="approve" size="sm" disabled={busy}
           onClick={() => void hold((undone) => approveLeave(
-            { requestId: source.id, acceptShortBalance: short },
-            { message: t("actions.approvedToast"), alsoInvalidate: invalidateNotifications, ...undone },
+            { requestId: source.id, acceptShortBalance: short, acceptRuleBreaks: against, name: requester },
+            { alsoInvalidate: invalidateNotifications, ...undone },
           ))}>
-          {short ? t("actions.approveAnyway") : t("actions.approve")}
+          {against ? t("actions.approveAnyway") : t("actions.approve")}
         </Button>
       </div>
       <DeclineLeaveDialog
@@ -205,7 +210,7 @@ export const NotificationActions: FC<{ notification: Notification }> = ({ notifi
               fromHour: asHourOfDay(String(params.fromHour ?? "")),
               toHour: asHourOfDay(String(params.toHour ?? "")),
               policyName: text(params.policyName),
-              firstName: text(params.requesterName) ?? null,
+              firstName: requester,
             }
           : null}
         onClose={() => setDeclining(false)}

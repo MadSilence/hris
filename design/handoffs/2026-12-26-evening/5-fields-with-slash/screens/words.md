@@ -1,0 +1,977 @@
+# Words — every string on each frame
+
+English, as on the board. A board label line (frame title) is not product text.
+
+## PH1-SendSlash
+_Forms › 3 · Send a form_
+
+- Welcome survey
+- Saved
+- Preview
+- Send
+- Look
+- A few questions before your first day, so everything is ready for you.
+- What name do you go by?
+- *
+- Short answer
+- Anything we should know before your first day?
+- Long answer
+- How many monitors do you need?
+- Number
+- When is your birthday?
+- Day, month, year
+- Do you need a parking spot?
+- Yes
+- No
+- Send Welcome survey
+- To
+- Anna Smith
+- AS
+- Everyone
+- Filter
+- 2
+- Office
+- Berlin
+- Department
+- Engineering
+- Clear all
+- get the form ·
+- 10 people
+- See who
+- Due by
+- (optional)
+- Fri, 18 Dec 2026
+- Message
+- Hi /
+- Type / to insert a field
+- Anonymous answers
+- You see the answers, not who gave them.
+- Cancel
+- Send to 10 people
+- First name
+- Anna
+- Last name
+- Miller
+- Full name
+- Anna Miller
+- Job title
+- Product designer
+- Design
+- London
+- Start date
+- 7 December 2026
+- Line manager
+- Peter Clark
+- Company
+- Acme
+
+## PH2-SendField
+_Forms › 3 · Send a form_
+
+- Welcome survey
+- Saved
+- Preview
+- Send
+- Look
+- A few questions before your first day, so everything is ready for you.
+- What name do you go by?
+- *
+- Short answer
+- Anything we should know before your first day?
+- Long answer
+- How many monitors do you need?
+- Number
+- When is your birthday?
+- Day, month, year
+- Do you need a parking spot?
+- Yes
+- No
+- Send Welcome survey
+- To
+- Anna Smith
+- AS
+- Everyone
+- Filter
+- 2
+- Office
+- Berlin
+- Department
+- Engineering
+- Clear all
+- get the form ·
+- 10 people
+- See who
+- Due by
+- (optional)
+- Fri, 18 Dec 2026
+- Message
+- Hi , a few quick questions about the new office.
+- First name
+- Type / to insert a field
+- Anonymous answers
+- You see the answers, not who gave them.
+- Cancel
+- Send to 10 people
+
+## PH8-SendCommon
+_Forms › 3 · Send a form_
+
+- Welcome survey
+- Saved
+- Preview
+- Send
+- Look
+- A few questions before your first day, so everything is ready for you.
+- What name do you go by?
+- *
+- Short answer
+- Anything we should know before your first day?
+- Long answer
+- How many monitors do you need?
+- Number
+- When is your birthday?
+- Day, month, year
+- Do you need a parking spot?
+- Yes
+- No
+- Send Welcome survey
+- To
+- Anna Smith
+- AS
+- Everyone
+- Filter
+- 2
+- Office
+- Berlin
+- Department
+- Engineering
+- Clear all
+- get the form ·
+- 10 people
+- See who
+- Due by
+- (optional)
+- Fri, 18 Dec 2026
+- Message
+- Hi /
+- Type / to insert a field
+- Anonymous answers
+- You see the answers, not who gave them.
+- Cancel
+- Send to 10 people
+- First name
+- Anna
+- Last name
+- Miller
+- Full name
+- Anna Miller
+- Design
+- London
+- Start date
+- 7 December 2026
+- Line manager
+- Peter Clark
+- Company
+- Acme
+
+## PH9-SendNotAll
+_Forms › 3 · Send a form_
+
+- Welcome survey
+- Saved
+- Preview
+- Send
+- Look
+- A few questions before your first day, so everything is ready for you.
+- What name do you go by?
+- *
+- Short answer
+- Anything we should know before your first day?
+- Long answer
+- How many monitors do you need?
+- Number
+- When is your birthday?
+- Day, month, year
+- Do you need a parking spot?
+- Yes
+- No
+- Send Welcome survey
+- To
+- Anna Smith
+- AS
+- Everyone
+- Filter
+- 2
+- Office
+- Berlin
+- Department
+- Engineering
+- Clear all
+- get the form ·
+- 10 people
+- See who
+- Due by
+- (optional)
+- Fri, 18 Dec 2026
+- Message
+- Hi , a few quick questions about your work as
+- First name
+- Job title
+- Remove Job title, Peter Jones and Lucy White don’t have one
+- Anonymous answers
+- You see the answers, not who gave them.
+- Cancel
+- Send to 10 people
+
+## PH12-SendTyped
+_Forms › 3 · Send a form_
+
+- Welcome survey
+- Saved
+- Preview
+- Send
+- Look
+- A few questions before your first day, so everything is ready for you.
+- What name do you go by?
+- *
+- Short answer
+- Anything we should know before your first day?
+- Long answer
+- How many monitors do you need?
+- Number
+- When is your birthday?
+- Day, month, year
+- Do you need a parking spot?
+- Yes
+- No
+- Send Welcome survey
+- To
+- Anna Smith
+- AS
+- Everyone
+- Filter
+- 2
+- Office
+- Berlin
+- Department
+- Engineering
+- Clear all
+- get the form ·
+- 10 people
+- See who
+- Due by
+- (optional)
+- Fri, 18 Dec 2026
+- Message
+- Hi , a few quick questions about your work as /job
+- First name
+- Type / to insert a field
+- Anonymous answers
+- You see the answers, not who gave them.
+- Cancel
+- Send to 10 people
+- You can’t use Job title, Peter Jones and Lucy White don’t have one
+
+## PH3-RequestSlash
+_noddo · Documents › 4 · Requests_
+
+- Documents
+- Everything you can see, from every profile.
+- All documents
+- 1,284
+- Expiring
+- 12
+- Out for signature
+- 5
+- Requests
+- 8
+- Search documents or people
+- Person
+- Category
+- Request
+- What
+- Who uploads
+- Asked by
+- Due
+- Status
+- Upload: Residence permit
+- AS
+- Aiko Sato
+- LN
+- Lena Novak
+- 15 Nov
+- 2 days ago
+- Overdue
+- Upload: Passport
+- TP
+- Tomas Petrauskas
+- 23 Nov
+- in 6 days
+- Waiting
+- Upload: Medical certificate
+- JK
+- Jonas Kalnins
+- SN
+- Sofia Novak
+- 30 Nov
+- in 13 days
+- Upload: Bank details form
+- DO
+- Daniel Okafor
+- —
+- Upload: First aid certificate
+- 10 Nov
+- Uploaded
+- Request documents
+- Who should upload it
+- Meryem Alaoui
+- MA
+- Anna Miller
+- AM
+- What should they upload
+- Signed NDA
+- Due by
+- (optional)
+- No due date
+- Note
+- Hi /
+- Type / to insert a field
+- Each of them gets a task. It closes when they upload the file.
+- Cancel
+- Send 3 requests
+- First name
+- Anna
+- Last name
+- Miller
+- Full name
+- Job title
+- Product designer
+- Department
+- Design
+- Office
+- London
+- Start date
+- 7 December 2026
+- Line manager
+- Peter Clark
+- Company
+- Acme
+
+## PH4-RequestField
+_noddo · Documents › 4 · Requests_
+
+- Documents
+- Everything you can see, from every profile.
+- All documents
+- 1,284
+- Expiring
+- 12
+- Out for signature
+- 5
+- Requests
+- 8
+- Search documents or people
+- Person
+- Category
+- Request
+- What
+- Who uploads
+- Asked by
+- Due
+- Status
+- Upload: Residence permit
+- AS
+- Aiko Sato
+- LN
+- Lena Novak
+- 15 Nov
+- 2 days ago
+- Overdue
+- Upload: Passport
+- TP
+- Tomas Petrauskas
+- 23 Nov
+- in 6 days
+- Waiting
+- Upload: Medical certificate
+- JK
+- Jonas Kalnins
+- SN
+- Sofia Novak
+- 30 Nov
+- in 13 days
+- Upload: Bank details form
+- DO
+- Daniel Okafor
+- —
+- Upload: First aid certificate
+- 10 Nov
+- Uploaded
+- Request documents
+- Who should upload it
+- Meryem Alaoui
+- MA
+- Anna Miller
+- AM
+- What should they upload
+- Signed NDA
+- Due by
+- (optional)
+- No due date
+- Note
+- Hi , please sign it and upload a scan
+- First name
+- Type / to insert a field
+- Each of them gets a task. It closes when they upload the file.
+- Cancel
+- Send 3 requests
+
+## PH10-RequestCommon
+_noddo · Documents › 4 · Requests_
+
+- Documents
+- Everything you can see, from every profile.
+- All documents
+- 1,284
+- Expiring
+- 12
+- Out for signature
+- 5
+- Requests
+- 8
+- Search documents or people
+- Person
+- Category
+- Request
+- What
+- Who uploads
+- Asked by
+- Due
+- Status
+- Upload: Residence permit
+- AS
+- Aiko Sato
+- LN
+- Lena Novak
+- 15 Nov
+- 2 days ago
+- Overdue
+- Upload: Passport
+- TP
+- Tomas Petrauskas
+- 23 Nov
+- in 6 days
+- Waiting
+- Upload: Medical certificate
+- JK
+- Jonas Kalnins
+- SN
+- Sofia Novak
+- 30 Nov
+- in 13 days
+- Upload: Bank details form
+- DO
+- Daniel Okafor
+- —
+- Upload: First aid certificate
+- 10 Nov
+- Uploaded
+- Request documents
+- Who should upload it
+- Meryem Alaoui
+- MA
+- Anna Miller
+- AM
+- What should they upload
+- Signed NDA
+- Due by
+- (optional)
+- No due date
+- Note
+- Hi /
+- Type / to insert a field
+- Each of them gets a task. It closes when they upload the file.
+- Cancel
+- Send 3 requests
+- First name
+- Anna
+- Last name
+- Miller
+- Full name
+- Job title
+- Product designer
+- Department
+- Design
+- Start date
+- 7 December 2026
+- Line manager
+- Peter Clark
+- Company
+- Acme
+
+## PH11-RequestNotAll
+_noddo · Documents › 4 · Requests_
+
+- Documents
+- Everything you can see, from every profile.
+- All documents
+- 1,284
+- Expiring
+- 12
+- Out for signature
+- 5
+- Requests
+- 8
+- Search documents or people
+- Person
+- Category
+- Request
+- What
+- Who uploads
+- Asked by
+- Due
+- Status
+- Upload: Residence permit
+- AS
+- Aiko Sato
+- LN
+- Lena Novak
+- 15 Nov
+- 2 days ago
+- Overdue
+- Upload: Passport
+- TP
+- Tomas Petrauskas
+- 23 Nov
+- in 6 days
+- Waiting
+- Upload: Medical certificate
+- JK
+- Jonas Kalnins
+- SN
+- Sofia Novak
+- 30 Nov
+- in 13 days
+- Upload: Bank details form
+- DO
+- Daniel Okafor
+- —
+- Upload: First aid certificate
+- 10 Nov
+- Uploaded
+- Request documents
+- Who should upload it
+- Meryem Alaoui
+- MA
+- Anna Miller
+- AM
+- What should they upload
+- Signed NDA
+- Due by
+- (optional)
+- No due date
+- Note
+- Hi , please sign it and bring a copy to the office
+- First name
+- Office
+- Remove Office, Tomas Petrauskas doesn’t have one
+- Each of them gets a task. It closes when they upload the file.
+- Cancel
+- Send 3 requests
+
+## PH13-RequestTyped
+_noddo · Documents › 4 · Requests_
+
+- Documents
+- Everything you can see, from every profile.
+- All documents
+- 1,284
+- Expiring
+- 12
+- Out for signature
+- 5
+- Requests
+- 8
+- Search documents or people
+- Person
+- Category
+- Request
+- What
+- Who uploads
+- Asked by
+- Due
+- Status
+- Upload: Residence permit
+- AS
+- Aiko Sato
+- LN
+- Lena Novak
+- 15 Nov
+- 2 days ago
+- Overdue
+- Upload: Passport
+- TP
+- Tomas Petrauskas
+- 23 Nov
+- in 6 days
+- Waiting
+- Upload: Medical certificate
+- JK
+- Jonas Kalnins
+- SN
+- Sofia Novak
+- 30 Nov
+- in 13 days
+- Upload: Bank details form
+- DO
+- Daniel Okafor
+- —
+- Upload: First aid certificate
+- 10 Nov
+- Uploaded
+- Request documents
+- Who should upload it
+- Meryem Alaoui
+- MA
+- Anna Miller
+- AM
+- What should they upload
+- Signed NDA
+- Due by
+- (optional)
+- No due date
+- Note
+- Hi , please sign it and bring a copy to the /off
+- First name
+- Type / to insert a field
+- Each of them gets a task. It closes when they upload the file.
+- Cancel
+- Send 3 requests
+- You can’t use Office, Tomas Petrauskas doesn’t have one
+
+## A05-Notify
+_noddo · Documents › 7 · Signing in processes and automations_
+
+- A
+- UT
+- Contract for new joiners
+- Draft
+- Test run
+- Save draft
+- Turn on
+- When , noddo to sign, , then .
+- a start date is set
+- sends the employment contract
+- waits until it’s signed
+- tells HR Admin
+- When
+- A start date is set
+- Every person, once
+- 1
+- Send for signature
+- Employment contract
+- The person, then their manager · 30 days to sign
+- 2
+- Wait until
+- The contract is signed
+- At most 30 days, then stop and tell HR Admin
+- 3
+- Send a notification
+- Tell HR Admin
+- 100%
+- Step 3
+- Who gets it
+- HR Admin
+- Message
+- signed . Everyone has signed, the copy is in their Documents.
+- first name
+- last name
+- document
+- Type / to insert a field
+- Who sees what
+- Example · nothing is sent
+- In Ulia’s inbox · HR Admin
+- LK
+- Lena Kowalska signed Employment contract. Everyone has signed, the copy is in their Documents.
+
+## S1-Step-notify
+_Automation screens › Automations_
+
+- A
+- UT
+- Long time off approval
+- Draft
+- Test run
+- Save draft
+- Turn on
+- When is requested, approves it. Then is told and the manager .
+- time off over 10 days
+- their manager
+- HR
+- plans cover
+- When
+- Time off over 10 days is requested
+- 1
+- Ask for approval
+- Their manager approves
+- No answer in 3 days: ask their manager
+- 2
+- Send a notification
+- Tell HR Admin and their manager
+- Only if approved
+- 3
+- Create a task
+- Plan cover for the team
+- For their manager · before the first day off
+- 100%
+- Step 2
+- Who gets it
+- HR Admin
+- Their manager
+- Message
+- is off from to . Their manager approved it.
+- first name
+- last name
+- leave start
+- leave end
+- Type / to insert a field
+- Right away
+- Later
+- Only if
+- Add a condition
+- Who sees what
+- Example · nothing is sent
+- In Ulia's inbox · HR Admin
+- LK
+- Lena Kowalska is off from 2 Dec to 19 Dec. Their manager approved it.
+
+## S1b-Step-notify-pick-person
+_Automation screens › Automations_
+
+- A
+- UT
+- Long time off approval
+- Draft
+- Test run
+- Save draft
+- Turn on
+- When is requested, approves it. Then is told and the manager .
+- time off over 10 days
+- their manager
+- HR
+- plans cover
+- When
+- Time off over 10 days is requested
+- 1
+- Ask for approval
+- Their manager approves
+- No answer in 3 days: ask their manager
+- 2
+- Send a notification
+- Tell HR Admin and their manager
+- Only if approved
+- 3
+- Create a task
+- Plan cover for the team
+- For their manager · before the first day off
+- 100%
+- Roles
+- The person
+- Who the automation runs for
+- Their manager
+- Changes with each person
+- HR Admin
+- A role in your company
+- Their manager's manager
+- Department head
+- Onboarding manager
+- Marketing lead
+- People A–Z
+- AJ
+- Aistė Jonaitė
+- Designer · Vilnius
+- AB
+- Anna Bauer
+- Recruiter · Berlin
+- Step 2
+- Who gets it
+- Message
+- is off from to . Their manager approved it.
+- first name
+- last name
+- leave start
+- leave end
+- Type / to insert a field
+- Right away
+- Later
+- Only if
+- Add a condition
+- Who sees what
+- Example · nothing is sent
+- In Ulia's inbox · HR Admin
+- LK
+- Lena Kowalska is off from 2 Dec to 19 Dec. Their manager approved it.
+
+## S1c-Step-notify-type-name
+_Automation screens › Automations_
+
+- A
+- UT
+- Long time off approval
+- Draft
+- Test run
+- Save draft
+- Turn on
+- When is requested, approves it. Then is told and the manager .
+- time off over 10 days
+- their manager
+- HR
+- plans cover
+- When
+- Time off over 10 days is requested
+- 1
+- Ask for approval
+- Their manager approves
+- No answer in 3 days: ask their manager
+- 2
+- Send a notification
+- Tell HR Admin and their manager
+- Only if approved
+- 3
+- Create a task
+- Plan cover for the team
+- For their manager · before the first day off
+- 100%
+- Roles
+- keting lead
+- Mar
+- A role in your company
+- People
+- MN
+- ta Nowak
+- Team lead · Sales
+- MK
+- ija Kazlauskė
+- HR Partner · Vilnius
+- MS
+- k Smith
+- Engineer · Vilnius
+- Step 2
+- Who gets it
+- HR Admin
+- Their manager
+- Message
+- is off from to . Their manager approved it.
+- first name
+- last name
+- leave start
+- leave end
+- Type / to insert a field
+- Right away
+- Later
+- Only if
+- Add a condition
+- Who sees what
+- Example · nothing is sent
+- In Ulia's inbox · HR Admin
+- LK
+- Lena Kowalska is off from 2 Dec to 19 Dec. Their manager approved it.
+
+## S9e-Sign-notify-after
+_Automation screens › Automations_
+
+- A
+- UT
+- Contract for new joiners
+- Draft
+- Test run
+- Save draft
+- Turn on
+- When , noddo to sign, , then .
+- a start date is set
+- sends the employment contract
+- waits until it’s signed
+- tells HR Admin
+- When
+- A start date is set
+- Every person, once
+- 1
+- Send for signature
+- Employment contract
+- The person, then their manager · 30 days to sign
+- 2
+- Wait until
+- The contract is signed
+- At most 30 days, then stop and tell HR Admin
+- 3
+- Send a notification
+- Tell HR Admin
+- 100%
+- Step 3
+- Who gets it
+- HR Admin
+- Message
+- signed . Everyone has signed, the copy is in their Documents.
+- full name
+- document
+- Type / to insert a field
+- Who sees what
+- Example · nothing is sent
+- In Ulia’s inbox · HR Admin
+- LK
+- Lena Kowalska signed Employment contract. Everyone has signed, the copy is in their Documents.
+
+## G4-Email-step
+_Automation screens › Automations_
+
+- A
+- UT
+- Long time off approval
+- Draft
+- Test run
+- Save draft
+- Turn on
+- When is requested, approves it. Then is told and the manager .
+- time off over 10 days
+- their manager
+- HR
+- plans cover
+- When
+- Time off over 10 days is requested
+- 1
+- Ask for approval
+- Their manager approves
+- No answer in 3 days: ask their manager
+- Approved
+- Declined
+- 2A
+- Send a notification
+- Tell HR Admin
+- 3A
+- Create a task
+- Plan cover for the team
+- For their manager · before the first day off
+- 2B
+- Send an email
+- To the teammate who asked
+- 100%
+- Step 2B · Send an email
+- To
+- The teammate who asked
+- Subject
+- Your time off for wasn't approved
+- dates
+- Message
+- Hi , didn't approve your time off for . Talk to them if you'd like to pick other days.
+- first name
+- manager
+- Type / to insert a field
+- Duplicate step
+- Skip for now
+- Remove step
+- Who sees what
+- Example · nothing is sent
+- In Lena's email
+- Your time off for 2–19 Dec wasn't approved
+- Hi Lena, Marta didn't approve your time off for 2–19 Dec. Talk to them if you'd like to pick other days.
+- Sent by noddo on behalf of Acme

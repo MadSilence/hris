@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback } from "@/components/desact/avatar";
 import { Dialog, DialogContent, DialogTitle } from "@/components/desact/dialog";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
-import { useShortDates } from "@/lib/date";
+import { momentDay, useShortDates } from "@/lib/date";
 import type { TagColor } from "@/lib/theme/tags";
 import { useTimeOffPolicyHistory } from "../../hooks/useTimeOffPolicyHistory";
 import { usePolicyChangeWords } from "./usePolicyChangeWords";
@@ -69,7 +69,7 @@ const Entry: FC<{ entry: TimeOffPolicyHistoryEntryDTO }> = ({ entry }) => {
       <p className="flex items-center gap-2.5">
         <Avatar className="size-6"><AvatarFallback name={person}>{person.slice(0, 1).toUpperCase()}</AvatarFallback></Avatar>
         <span className="text-body font-medium text-primary">{person}</span>
-        <span className="text-label font-normal text-tertiary">{dates.date(entry.at.slice(0, 10))}</span>
+        <span className="text-label font-normal text-tertiary">{dates.date(momentDay(entry.at))}</span>
       </p>
       <dl className="mt-2 pl-[34px]">
         {isAction(entry.action) ? (

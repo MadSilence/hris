@@ -188,7 +188,7 @@
     "signingDeclinedNoComment": "{name} declined to sign"
   },
   "comments": {
-    "loadFailed": "The comments could not be loaded.",
+    "loadFailed": "We couldn’t load the comments",
     "loading": "Loading comments…",
     "empty": "No comments yet.",
     "you": "You",
@@ -412,6 +412,7 @@
       "changeManager": "{type, select, OFFBOARDING {Change offboarding manager} other {Change onboarding manager}}",
       "changeMentor": "Change mentor",
       "sendLink": "Send {name} the link again",
+      "editLinkPage": "Edit link page",
       "cancel": "Cancel process",
       "delete": "Delete process"
     },
@@ -454,6 +455,8 @@
       "leftUndated": "Left",
       "nobody": "Nobody yet"
     },
+    "messageWaits": "The welcome message isn’t on the page yet, {fields} {count, plural, one {is} other {are}} empty",
+    "fillIn": "Fill in",
     "link": {
       "line": "{name}’s tasks before day 1 are on {pronoun, select, she {her} he {his} other {their}} link page",
       "sent": "Sent {date}",
@@ -514,6 +517,8 @@
     }
   },
   "startWindow": {
+    "pickOne": "Pick one",
+    "messageUses": "The welcome message uses these. You can fill them in later.",
     "title": "Start a process",
     "person": "Person",
     "searchPeople": "Search people",
@@ -726,7 +731,7 @@
       "archiveBody": "It won’t be offered when someone starts a process.{count, plural, =0 {} one { The process that uses it carries on as it is.} other { The # processes that use it carry on as they are.}}",
       "archiveUnsaved": "Changes not saved yet are not kept.",
       "noneArchived": "No archived templates",
-      "allArchived": "Every template is archived",
+      "allArchived": "No active templates",
       "deleteTitle": "Delete {name}?",
       "deleteBody": "No process ever used it. You can’t undo this."
     },
@@ -741,6 +746,64 @@
       "line": "{count, plural, one {# task} other {# tasks}} · {span}",
       "error": "We couldn’t load the noddo templates",
       "draft": "Draft with AI"
+    }
+  },
+  "linkPage": {
+    "title": "Link page",
+    "subtitle": "What a new person sees before the first day, next to their tasks",
+    "subtitleNamed": "What {name} sees before the first day, next to the tasks",
+    "find": "Find a person or a role",
+    "roles": "Roles",
+    "people": "People",
+    "searching": "Searching…",
+    "noOne": "No one found",
+    "someone": "Somebody",
+    "everyoneAt": "Everyone at {company}",
+    "role": {
+      "LINE_MANAGER": "Line manager",
+      "MENTOR": "Mentor",
+      "TEAM_LEAD": "Team lead",
+      "ONBOARDING_MANAGER": "Onboarding manager",
+      "TEAMMATES": "Teammates",
+      "COMPANY": "The company",
+      "PERSON": "A person"
+    },
+    "caption": {
+      "LINE_MANAGER": "line manager",
+      "MENTOR": "mentor",
+      "TEAM_LEAD": "team lead",
+      "ONBOARDING_MANAGER": "onboarding manager",
+      "TEAMMATES": "teammate",
+      "COMPANY": "the company"
+    },
+    "welcome": {
+      "title": "Welcome message",
+      "hint": "A few warm words at the top of the page",
+      "placeholder": "Say hello and what to expect on the first day",
+      "signedBy": "Signed by",
+      "empty": "Write a message or turn it off",
+      "long": "Keep it to {max} characters"
+    },
+    "day": {
+      "title": "First-day plan",
+      "hint": "What happens on the first day, and when",
+      "time": "Time",
+      "what": "What happens",
+      "where": "Where",
+      "add": "Add time",
+      "remove": "Remove this time",
+      "empty": "Add a time or turn it off",
+      "problem": {
+        "what": "Say what happens at this time",
+        "time": "Type a time, like 9:30"
+      }
+    },
+    "meet": {
+      "title": "Who you’ll meet",
+      "hint": "Only names and roles, no contacts",
+      "add": "Add",
+      "remove": "Remove {name}",
+      "empty": "Add someone or turn it off"
     }
   }
 }

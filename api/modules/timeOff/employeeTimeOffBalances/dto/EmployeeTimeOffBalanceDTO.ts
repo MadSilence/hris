@@ -20,6 +20,8 @@ export interface EmployeeTimeOffBalanceDTO {
   availableBalance: number;
   /** The carried-over days still standing — what an expiry would actually take back. */
   remainingCarryover: number;
+  /** How low the policy lets the balance go; null when there is no limit. */
+  lowestAllowed?: number | null;
   createdAt: string;
   updatedAt: string;
 }

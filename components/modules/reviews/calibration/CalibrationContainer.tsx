@@ -268,9 +268,12 @@ function AdjustRatingDialog({ session, row, onCloseAction, onDoneAction }: {
       setTried(false);
     }
   }, [row]);
-  const dirty = row !== null && (rating !== (row.finalRating != null ? String(row.finalRating) : "") || reason.trim() !== "");
+  const changes = row === null ? 0 : [
+    rating !== (row.finalRating != null ? String(row.finalRating) : ""),
+    reason.trim() !== "",
+  ].filter(Boolean).length;
   const leaveFormRef = useRef<HTMLDivElement>(null);
-  const discard = useConfirmDiscard({ dirty, busy, onClose: onCloseAction, onSave: () => submitFormIn(leaveFormRef) });
+  const discard = useConfirmDiscard({ dirty: changes > 0, changes, busy, onClose: onCloseAction, onSave: () => submitFormIn(leaveFormRef) });
   if (!row) return null;
   const changed = rating !== "" && Number(rating) !== row.finalRating;
 

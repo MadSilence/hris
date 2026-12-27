@@ -70,6 +70,11 @@ export const WAITING_ON_PARAM = "waitingOn";
 export const waitingOnPolicyHref = (policyId: string): string =>
   `/calendar?${WAITING_ON_PARAM}=${encodeURIComponent(policyId)}`;
 
+/** With {@link WAITING_ON_PARAM}: only the requests that go lower than the policy lets a balance go. */
+export const BELOW_LIMIT_PARAM = "belowLimit";
+
+export const belowLimitHref = (policyId: string): string => `${waitingOnPolicyHref(policyId)}&${BELOW_LIMIT_PARAM}=1`;
+
 /** Home's Who's out opens the calendar on one person. */
 export const calendarPersonHref = (userId: string): string =>
   `/calendar${calendarUrlQuery({ view: null, filters: [], grouping: null, scale: "month", from: null, person: userId })}`;

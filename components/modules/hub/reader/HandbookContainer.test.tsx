@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { partialMock } from "@/test/types";
 import type { Handbook, RemovedItem, RemovedItems } from "@/models/hub";
@@ -15,7 +15,11 @@ jest.mock("../hooks", () => ({
   useHandbook: () => ({ data: book, isLoading: false, isError: false, refetch: jest.fn() }),
   useInvalidateHub: () => jest.fn(),
 }));
-jest.mock("../actions", () => ({ createHubSectionAction: jest.fn() }));
+const update = jest.fn();
+jest.mock("../actions", () => ({
+  createHubSectionAction: jest.fn(),
+  updateHubSectionAction: (input: unknown) => update(input),
+}));
 jest.mock("./useNewPage", () => ({ useNewPage: () => ({ busy: false, create }) }));
 jest.mock("@/components/auth", () => ({
   useCanAccess: (resource: string) =>
@@ -36,6 +40,8 @@ const section = (id: string, name: string, pages: Handbook["sections"][number]["
   toAgree: 0,
   pages,
   canChange: canEdit,
+  audience: canEdit ? { mode: "EVERYONE" as const, filters: [], userIds: [], roleIds: [] } : null,
+  version: canEdit ? `v-${id}` : null,
 });
 
 describe("HandbookContainer", () => {
@@ -114,6 +120,22 @@ describe("HandbookContainer", () => {
     await userEvent.click(screen.getByRole("button", { name: "Actions for Travel" }));
     await userEvent.click(screen.getByRole("menuitem", { name: "Delete section" }));
     expect(screen.getByRole("dialog", { name: "Delete Travel?" })).toBeInTheDocument();
+  });
+
+  it("offers on the card what Manage hub offers, and renames in place", async () => {
+    update.mockResolvedValue({ status: "SUCCESS" });
+    render(<HandbookContainer />);
+    await userEvent.click(screen.getByRole("button", { name: "Actions for Travel" }));
+    expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual([
+      "Rename", "Change icon and colour", "Who sees this section", "Delete section",
+    ]);
+    await userEvent.click(screen.getByRole("menuitem", { name: "Rename" }));
+    const field = screen.getByRole("textbox", { name: "Section name" });
+    await waitFor(() => expect(field).toHaveFocus());
+    await userEvent.clear(field);
+    await userEvent.type(field, "Trips{Enter}");
+    expect(update).toHaveBeenCalledWith({ id: "s2", write: { name: "Trips", version: "v-s2" } });
+    expect(update).toHaveBeenCalledTimes(1);
   });
 
   it("links to the archive and the trash only when something is in them", () => {

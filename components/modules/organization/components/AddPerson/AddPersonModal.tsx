@@ -26,6 +26,7 @@ import { FieldError } from "@/components/desact/field-error";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { useReferenceOptions } from "@/components/hooks/useReferenceOptions/useReferenceOptions";
+import { changedFields } from "@/lib/changedFields";
 
 type Props = {
   open: boolean;
@@ -207,6 +208,7 @@ export function AddPersonModal({ open, onCloseAction }: Props) {
     <ConfirmCancelModal
       onSaveAction={() => formik.handleSubmit()}
       isOpen={confirmClose}
+      changes={changedFields(formik.initialValues, formik.values).length}
       onCancelAction={() => setConfirmClose(false)}
       onConfirmAction={() => {
         setConfirmClose(false);

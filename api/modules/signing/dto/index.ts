@@ -173,6 +173,9 @@ export type SectionExpiringRow = ExpiringRow & { askedOn: string | null; personA
 
 // ── requests ───────────────────────────────────────────────────────────────────────────────────────────
 
+/** Whom a request's note is for, before it is sent. */
+export type NoteFieldsPayload = Pick<DocumentRequestPayload, "userIds" | "segment">;
+
 export type DocumentRequestPayload = {
   userIds?: string[];
   segment?: unknown;

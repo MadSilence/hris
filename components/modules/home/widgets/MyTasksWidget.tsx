@@ -125,7 +125,7 @@ export const MyTasksWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
       </WidgetCard>
     );
   }
-  if (query.error) {
+  if (query.error || !query.data) {
     return (
       <WidgetCard title={title} size={size}>
         <WidgetError size={size} message={t("card.couldNotLoad", { thing: "tasks" })} onRetry={() => void query.refetch()} />

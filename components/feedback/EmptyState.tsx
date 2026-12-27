@@ -32,9 +32,15 @@ export const EmptyState: React.FC<{
   fill?: boolean;
   /** The small block, for a list that is one section of a page. Never stretched over the free area. */
   compact?: boolean;
+  /** The full block inside a card of its own: the card hugs it, so it is never stretched over the free area. */
+  inCard?: boolean;
+  /** The title is the page's own heading: nothing else on the page is one. */
+  heading?: boolean;
   className?: string;
-}> = ({ scene, title, description, onCreate, createLabel, action, fill, compact, className }) => {
-  const ref = useFreeArea<HTMLDivElement>(!compact);
+}> = ({ scene, title, description, onCreate, createLabel, action, fill, compact, inCard, heading, className }) => {
+  const Title = heading ? "h1" : "p";
+  const stretches = !compact && !inCard;
+  const ref = useFreeArea<HTMLDivElement>(stretches);
   const control =
     action ??
     (onCreate && createLabel ? (
@@ -46,7 +52,7 @@ export const EmptyState: React.FC<{
     <div
       ref={ref}
       data-slot="empty-state"
-      data-free-area={compact ? undefined : ""}
+      data-free-area={stretches ? "" : undefined}
       className={cn(
         "flex w-full flex-col items-center justify-center px-6 text-center",
         compact ? "py-6" : "py-12",
@@ -56,7 +62,7 @@ export const EmptyState: React.FC<{
     >
       <Illustration scene={scene} size={compact ? "s" : "m"} />
       <div data-slot="empty-state-copy" className={cn("flex flex-col gap-1.5", compact ? "mt-3" : "mt-3.5")}>
-        <p className={compact ? "text-body font-medium text-primary" : "text-section-title text-primary"}>{title}</p>
+        <Title className={compact ? "text-body font-medium text-primary" : "text-section-title text-primary"}>{title}</Title>
         {description ? <p className="mx-auto max-w-md text-body whitespace-pre-line text-secondary">{description}</p> : null}
       </div>
       {control ? <div className={compact ? "mt-4" : "mt-5"}>{control}</div> : null}

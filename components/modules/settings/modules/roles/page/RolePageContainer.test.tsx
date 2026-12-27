@@ -77,12 +77,13 @@ const pick = (name: string | RegExp, item: RegExp, as: "menuitemradio" | "menuit
   fireEvent.click(screen.getByRole(as, { name: item }));
 };
 
-it("opens on what the role adds, and says how much that is", () => {
+it("opens on what people with the role can do, what everyone has included, and says how much that is", () => {
   open("hr");
   expect(screen.getByRole("radio", { name: "What HR can do" })).toBeChecked();
   expect(box("Notes, Direct reports: Sees")).toBeInTheDocument();
-  expect(screen.queryByText("Teams")).not.toBeInTheDocument();
-  expect(screen.getByText("1 of 37 things. Everything else: no access.")).toBeInTheDocument();
+  expect(box("Teams, Whole company: Sees")).toBeInTheDocument();
+  expect(screen.queryByText("Departments")).not.toBeInTheDocument();
+  expect(screen.getByText("5 of 37 things. Everything else: no access.")).toBeInTheDocument();
 });
 
 it("saves a changed box through the review, the lower levels with it", async () => {
@@ -138,12 +139,25 @@ it("shows everything in groups, what everyone has included", () => {
   expect(screen.queryByText("Teams")).not.toBeInTheDocument();
 });
 
+it("offers logging in as somebody to Admin alone", () => {
+  const { unmount } = open("hr");
+  fireEvent.click(screen.getByRole("radio", { name: "Everything" }));
+  expect(screen.getByText("Only Admin and the System owner")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /Log in as someone else/ })).not.toBeInTheDocument();
+  unmount();
+  mockRoles = [role({ id: "hr", name: "Admin", isAdmin: true }), mockRoles[1]];
+  open("hr");
+  fireEvent.click(screen.getByRole("radio", { name: "Everything" }));
+  expect(box(/Log in as someone else/)).toBeInTheDocument();
+});
+
 it("says why the reader's own role cannot be changed, and opens no box", () => {
   mockRoles = [role({ id: "hr", name: "HR", locked: "HELD_BY_YOU" })];
   open("hr");
   expect(screen.getByText(/You have this role, so you can’t change it/)).toBeInTheDocument();
   expect(screen.getByRole("img", { name: "Notes, Direct reports: Sees" })).toBeInTheDocument();
-  expect(menuItems()).toEqual(["Duplicate"]);
+  expect(screen.queryByRole("button", { name: "Role actions" })).not.toBeInTheDocument();
+  expect(box("Duplicate")).toBeInTheDocument();
 });
 
 it("does everything rare from one menu, and says under the title what the role is for", () => {
@@ -156,7 +170,9 @@ it("does everything rare from one menu, and says under the title what the role i
 
 it("offers only a copy of a role every company has", () => {
   open("all");
-  expect(menuItems()).toEqual(["Duplicate"]);
+  expect(screen.queryByRole("button", { name: "Role actions" })).not.toBeInTheDocument();
+  fireEvent.click(box("Duplicate"));
+  expect(screen.getByText("dialog duplicate")).toBeInTheDocument();
 });
 
 it("says who archived a role, and leads with bringing it back", () => {
@@ -201,7 +217,9 @@ it("changes a profile field for the direct reports and everyone below", async ()
 
 it("says a role that is gone is gone", () => {
   open("nope");
+  expect(screen.getAllByText("Role not found")).toHaveLength(1);
   expect(screen.getByRole("heading", { name: "Role not found" })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Open roles" })).toHaveAttribute("href", expect.stringContaining("/roles"));
 });
 
 it("lets a reader who cannot change the role read whom an Other box reaches", () => {

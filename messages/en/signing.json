@@ -297,7 +297,7 @@
     "notePlaceholderMany": "Add anything they should know",
     "hintMany": "Each of them gets a task. It closes when they upload the file.",
     "sendMany": "{count, plural, one {Send # request} other {Send # requests}}",
-    "sentToMany": "{count, plural, one {Request sent to # person} other {Requests sent to # people}}",
+    "sentToMany": "{count, plural, one {Asked # person} other {Asked # people}} for {document}",
     "who": "Who should upload it",
     "dueBy": "Due by",
     "noDue": "No due date",
@@ -347,7 +347,7 @@
     "noteExpired": "Your {what} expired on {date}. Please upload the new one.",
     "noteMany": "Please upload the new ones.",
     "hintThey": "{name} gets a task and a notification. The task closes by itself when they upload the file.",
-    "sentTo": "Request sent to {name}",
+    "sentTo": "Asked {name} for {count, plural, one {{document}} other {# documents}}",
     "uploadedToast": "{name} uploaded"
   },
   "expiry": {

@@ -88,3 +88,4 @@ Not laid over the frames yet. Differences from the frames:
 - A position has no code and no description, on the screens or in the export. Duplicating a family is gone.
 - Archive, Delete, rename and the archived list are drawn in `settings-archive-delete`.
 - The role page has a *No level* row while somebody holds the role without one.
+- **26 Dec, the cells (JC2):** an unused level is empty, a used one with nobody shows an outlined 0. For an editor the empty cell keeps its button, seen on hover, focus and touch.

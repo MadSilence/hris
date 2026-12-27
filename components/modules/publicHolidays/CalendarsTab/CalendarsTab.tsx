@@ -11,7 +11,7 @@ import { SettingsSheet } from "@/components/modules/settings/shared/SettingsShee
 import { useShortDates } from "@/lib/date";
 import type { CompanyDaysOffYear, HolidayCalendar, HolidayWaySettings } from "@/models/publicHolidays/holidayCalendars";
 import { CompanyDaysRow } from "./CompanyDaysRow";
-import { Chip, ListRow, ListRowSkeleton } from "./ListRow";
+import { Chip, ChipText, ListRow, ListRowSkeleton } from "./ListRow";
 import { NoCalendars } from "./NoCalendars";
 import { Note } from "./Note";
 import { useWhoHasIt } from "./useWhoHasIt";
@@ -100,7 +100,7 @@ const CalendarRow: FC<{ calendar: HolidayCalendar; way: HolidayWaySettings }> = 
       href={`/settings/time/public-holidays/${calendar.id}`}
       chips={
         <>
-          {calendar.companyDefault && <Chip>{t("companyDefault")}</Chip>}
+          {calendar.companyDefault && <ChipText>{t("companyDefault")}</ChipText>}
           {addedFor && <Chip>{t("new")}</Chip>}
         </>
       }

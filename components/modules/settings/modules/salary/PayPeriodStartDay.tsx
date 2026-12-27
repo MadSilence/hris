@@ -60,7 +60,7 @@ export const PayPeriodStartDay: React.FC = () => {
       void invalidateAttendance();
       showSuccess(t("settings.saved"));
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : messageForError(caught));
+      setError(messageForError(caught));
     }
   };
 

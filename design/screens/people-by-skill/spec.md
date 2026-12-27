@@ -71,4 +71,6 @@ None.
 ## Built
 The People list with a Skills filter, and Skills in Search, laid over US1 and UZ5. What differs:
 
+- The list opens on people who work here, as every People list; *Show joining and inactive* brings the others.
+
 - The side margin is the app's 48, not 32, so the tabs start 16 further in and the pill sits higher and further left; field borders, the status badge's icon and weight, and the date icon on the left are the kit's.

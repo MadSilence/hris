@@ -12,13 +12,14 @@ export function useConfirmDiscard({
   busy = false,
   onClose,
   onSave,
-  changedName,
+  changes,
 }: {
   dirty: boolean;
   busy?: boolean;
   onClose: () => void;
   onSave?: () => void | Promise<boolean>;
-  changedName?: string;
+  /** How many fields differ, said beside Save. */
+  changes?: number;
 }) {
   const [asking, setAsking] = useState(false);
   return {
@@ -35,7 +36,7 @@ export function useConfirmDiscard({
         onClose();
       },
       onSaveAction: onSave,
-      changedName,
+      changes,
     },
   };
 }

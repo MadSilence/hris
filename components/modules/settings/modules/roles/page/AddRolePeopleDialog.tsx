@@ -20,7 +20,7 @@ import { SettingsField } from "@/components/modules/settings/shared/SettingsShee
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { cn } from "@/lib/cn";
-import { dateToISO, useDateFormatter } from "@/lib/date";
+import { useDateFormatter, isoToday } from "@/lib/date";
 import { showSuccess } from "@/lib/errors/errorToast";
 import type { Role } from "@/models/role/Role";
 import { displayName } from "@/models/user/personName";
@@ -49,7 +49,7 @@ export const AddRolePeopleDialog: React.FC<{ role: Role; onClose: () => void; on
   const [dates, setDates] = React.useState<{ from: string; until: string } | null>(null);
   const [tried, setTried] = React.useState(false);
   const [leaving, setLeaving] = React.useState(false);
-  const today = dateToISO(new Date());
+  const today = isoToday();
   const wrongOrder = Boolean(dates?.until && dates.until < (dates.from || today));
 
   const close = () => {
@@ -182,7 +182,13 @@ export const AddRolePeopleDialog: React.FC<{ role: Role; onClose: () => void; on
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <ConfirmCancelModal isOpen={leaving} onCancelAction={() => setLeaving(false)} onConfirmAction={onClose} />
+      <ConfirmCancelModal
+        isOpen={leaving}
+        onSaveAction={() => void submit()}
+        onCancelAction={() => setLeaving(false)}
+        onConfirmAction={onClose}
+        changes={picked.size}
+      />
     </>
   );
 };

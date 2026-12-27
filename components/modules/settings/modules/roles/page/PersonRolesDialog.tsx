@@ -104,7 +104,13 @@ export const PersonRolesDialog: React.FC<{ person: RolesPerson; onClose: () => v
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <ConfirmCancelModal isOpen={leaving} onCancelAction={() => setLeaving(false)} onConfirmAction={onClose} />
+      <ConfirmCancelModal
+        isOpen={leaving}
+        onSaveAction={() => void submit()}
+        onCancelAction={() => setLeaving(false)}
+        onConfirmAction={onClose}
+        changes={new Set([...held, ...picked]).size - held.filter((id) => picked.has(id)).length}
+      />
     </>
   );
 };

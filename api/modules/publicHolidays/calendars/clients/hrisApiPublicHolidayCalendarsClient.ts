@@ -78,9 +78,6 @@ export class HrisApiPublicHolidayCalendarsClient {
 
   public exportCalendars = (format: "csv" | "xlsx"): Promise<Response> =>
     hrisApiClient.fetch(`${this.BASE_PATH}/export?format=${format}`);
-
-  public exportCalendar = (id: string, format: "csv" | "xlsx"): Promise<Response> =>
-    hrisApiClient.fetch(`${this.BASE_PATH}/${id}/export?format=${format}`);
 }
 
 export const hrisApiPublicHolidayCalendarsClient = new HrisApiPublicHolidayCalendarsClient();

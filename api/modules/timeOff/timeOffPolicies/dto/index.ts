@@ -20,3 +20,4 @@ export * from "./TimeOffGrantChoice";
 export * from "./TimeOffLeftoverCarryover";
 export * from "./TimeOffPolicyHistoryDTO";
 export type { HolidayDayLaw, HolidayDayTerm } from "./HolidayDayTerm";
+export * from "./TimeOffBelowLimitDTO";

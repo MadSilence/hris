@@ -70,6 +70,12 @@ describe("TurnOnDialog", () => {
     expect(props.onConfirm).toHaveBeenCalledWith("ALL", true);
   });
 
+  it("says who counts as a recent hire", () => {
+    turnOn({ requests: false, waitingKind: "hires", check: check({ waitingCases: 3 }) });
+    expect(screen.getByRole("radio", { name: /^Also run it now for 3\srecent hires$/ })).toBeInTheDocument();
+    expect(screen.getByText("Started in the last 30 days")).toBeInTheDocument();
+  });
+
   it("names the steps a run will skip, and shows a refusal inside the dialog", () => {
     turnOn({ notConnected: ["Ask to sign the handbook"], error: "We couldn’t turn it on. Try again.", everyone: true });
     expect(screen.getByText((_, el) => el?.tagName === "SPAN" && /^It runs for \d+.(people|person)\.$/.test(el.textContent ?? ""))).toBeInTheDocument();

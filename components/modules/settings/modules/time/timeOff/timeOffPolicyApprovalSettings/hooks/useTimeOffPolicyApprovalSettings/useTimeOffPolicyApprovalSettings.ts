@@ -25,9 +25,9 @@ export const useTimeOffPolicyApprovalSettings = ({
 export const useInvalidateTimeOffPolicyApprovalSettingsQuery = () => {
   const queryClient = useQueryClient();
 
-  return (policyId: string) => {
-    void queryClient.invalidateQueries({
+  /** Settles when the open page has the new rules: they come back with ids of their own. */
+  return (policyId: string) =>
+    queryClient.invalidateQueries({
       queryKey: getTimeOffPolicyApprovalSettingsQueryKey(policyId),
     });
-  };
 };

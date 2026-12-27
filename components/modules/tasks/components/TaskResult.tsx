@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { momentDay } from "@/lib/date";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { File01Icon, LinkSquare02Icon, SentIcon, SignatureIcon, Task01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
@@ -32,7 +33,7 @@ export const useResultPill = () => {
   const dates = useTaskDates();
   return (task: Task): Pill | null => {
     if (task.status === "DONE") {
-      const date = task.completedAt ? dates.due(task.completedAt.slice(0, 10)) : "";
+      const date = task.completedAt ? dates.due(momentDay(task.completedAt)) : "";
       const key = task.kind === "QUESTIONNAIRE" ? "window.answeredOn" : task.kind === "ACKNOWLEDGE" ? "window.agreedOn" : "window.doneOn";
       return { tone: "done", text: date ? t(key, { date }) : t("completed.done") };
     }
@@ -90,7 +91,7 @@ export const TaskResult: React.FC<{ task: Task; viewerOwns: boolean }> = ({ task
       <ResultCard
         icon={SignatureIcon}
         title={envelope?.title ?? task.title}
-        line={envelope ? t("window.sentOn", { date: dates.due(envelope.sentAt.slice(0, 10)) }) : null}
+        line={envelope ? t("window.sentOn", { date: dates.due(momentDay(envelope.sentAt)) }) : null}
         href={`/organization/people/${subject.id}/documents`}
         openLabel={t("window.openDocument")}
       />

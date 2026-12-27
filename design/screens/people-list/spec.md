@@ -133,6 +133,7 @@ None blocking.
   - `components/ui/SelectionBar`: one selection bar for the whole product (Documents, People).
   - `components/audience/`: the filter builder and the applied chips, as before.
 - **Differs from the design:**
+  - **Who is listed:** the people who work here now; *Show joining and inactive* in the toolbar brings the others, unless the list is filtered by status.
   - **Margins** follow the product-wide rule, not this package's own numbers (owner's call PM3): 48 left and right (32
     under 1280), the title 32 from the top, row lines inset 48, the hover plate 36 in, the checkbox on the 48 line.
   - **The selection bar** takes the company colour on its border and shadow, as on Documents. There is one bar in the

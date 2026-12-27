@@ -63,7 +63,7 @@ describe("useRestoreAsking", () => {
     get.mockRejectedValue(new Error("down"));
     await start();
 
-    expect(screen.getByText(/could not be checked/)).toBeInTheDocument();
+    expect(screen.getByText(/couldn’t check which flows/)).toBeInTheDocument();
     expect(restore).not.toHaveBeenCalled();
   });
 

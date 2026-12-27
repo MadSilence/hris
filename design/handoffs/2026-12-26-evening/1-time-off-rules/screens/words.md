@@ -1,0 +1,1113 @@
+# Words — every string on each frame
+
+English, as on the board. A board label line (frame title) is not product text.
+
+## FX-1-Wizard
+_noddo · Time off › New / for review_
+
+- Settings
+- Time off
+- Add policy
+- Vacation
+- 3
+- Sick
+- Parental
+- 2
+- Unpaid
+- 1
+- Annual leave
+- 20
+- working days a year
+- 34
+- people
+- 1 Jan
+- renews
+- Annual leave · Germany
+- 30
+- 12
+- Study leave
+- Draft
+- 5
+- —
+- 1 Sep
+- Archived 1
+- Name
+- Days
+- Balance
+- Requests
+- Changes
+- Time at work
+- Check
+- How do people ask for time off?
+- Mon, whole day
+- Whole days
+- The smallest part they can ask for
+- Mon, first half
+- Half days
+- First or second half too
+- Rules
+- If a rule is broken
+- They can still ask
+- Stop the request
+- They can press Request anyway. The approver sees “Against the policy”
+- Ask in advance
+- At least
+- 14
+- days before the first day off
+- Past days
+- Up to
+- days back
+- Shortest request
+- 0.5
+- day
+- Longest request
+- 10
+- days in a row
+- Break between requests
+- days from the last one
+- Doctor’s note
+- Always
+- For longer requests
+- From day
+- On day 3 of their time off, noddo asks them to upload it. Shorter time off needs none.
+- Back
+- Save as draft
+- Next
+
+## FX-2-WizardStrict
+_noddo · Time off › New / for review_
+
+- Settings
+- Time off
+- Add policy
+- Vacation
+- 3
+- Sick
+- Parental
+- 2
+- Unpaid
+- 1
+- Annual leave
+- 20
+- working days a year
+- 34
+- people
+- 1 Jan
+- renews
+- Annual leave · Germany
+- 30
+- 12
+- Study leave
+- Draft
+- 5
+- —
+- 1 Sep
+- Archived 1
+- Name
+- Days
+- Balance
+- Requests
+- Changes
+- Time at work
+- Check
+- How do people ask for time off?
+- Mon, whole day
+- Whole days
+- The smallest part they can ask for
+- Mon, first half
+- Half days
+- First or second half too
+- Rules
+- If a rule is broken
+- They can still ask
+- Stop the request
+- A request that breaks a rule, or goes below zero, can’t be sent
+- Ask in advance
+- At least
+- 14
+- days before the first day off
+- Past days
+- Up to
+- days back
+- Shortest request
+- 0.5
+- day
+- Longest request
+- 10
+- days in a row
+- Break between requests
+- days from the last one
+- Doctor’s note
+- Always
+- For longer requests
+- From day
+- On day 3 of their time off, noddo asks them to upload it. Shorter time off needs none.
+- Back
+- Save as draft
+- Next
+
+## FX-3-PolicyPage
+_noddo · Time off › New / for review_
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- 34
+- 20
+- working days a year
+- Start date
+- their year starts
+- 5 days
+- carry over
+- Paid
+- time off
+- Days
+- People get  , . Their year starts on .
+- 20 working days
+- a year
+- bit by bit, every month
+- their start date
+- Change
+- Balance
+- move to the next period and . Their balance can go .
+- Up to 5 days
+- expire after 3 months
+- down to −5 days
+- Requests
+- They ask in , . If a rule is broken, and the approver sees it.
+- half days
+- at least 14 days ahead
+- they can still ask
+- Changes
+- They can change time off . their team’s time off.
+- while it’s waiting
+- Managers can change
+- Time at work
+- New people wait . Long service adds .
+- 3 months
+- 1 day a year, up to 5
+- Name and look
+- . Colleagues see .
+- Berry
+
+## TO-Short-A
+_noddo · Calendar › ★ New — for review_
+
+- RJ
+- Rūta Jonaitė
+- Off until Fri, 20 Nov
+- Product designer
+- MA
+- Manager
+- Meryem Alaoui
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- November 2026
+- Today
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- 26
+- 27
+- 28
+- 29
+- 30
+- 31
+- 1
+- 2
+- All Souls' Day
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 15
+- 16
+- 17
+- 18
+- 19
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- Sick leave
+- Annual leave
+- · 5 days
+- Request time off
+- Balances
+- days left
+- Personal day
+- day taken
+- Upcoming
+- Mon–Fri, 16–20 Nov
+- Annual leave · 5 days
+- Approved
+- Mon 30 Nov – Fri 4 Dec
+- Pending
+- All requests
+- Assign policy
+- December 2026
+- M
+- T
+- W
+- F
+- S
+- −21 working days
+- You have 18 days left. This request needs 21
+- −3
+- days
+- Note
+- Optional
+- Anything your manager should know
+- Goes to
+- Cancel
+- Request 21 days
+
+## TO-Short-C
+_noddo · Calendar › ★ New — for review_
+
+- RJ
+- Rūta Jonaitė
+- Off until Fri, 20 Nov
+- Product designer
+- MA
+- Manager
+- Meryem Alaoui
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- November 2026
+- Today
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- 26
+- 27
+- 28
+- 29
+- 30
+- 31
+- 1
+- 2
+- All Souls' Day
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 15
+- 16
+- 17
+- 18
+- 19
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- Sick leave
+- Annual leave
+- · 5 days
+- Request time off
+- Balances
+- days left
+- Personal day
+- day taken
+- Upcoming
+- Mon–Fri, 16–20 Nov
+- Annual leave · 5 days
+- Approved
+- Mon 30 Nov – Fri 4 Dec
+- Pending
+- All requests
+- Assign policy
+- December 2026
+- M
+- T
+- W
+- F
+- S
+- −21 working days
+- You have 18 days left. This request needs 21
+- −3
+- days
+- Note
+- Optional
+- Anything your manager should know
+- Goes to
+- Cancel
+- Request anyway
+
+## TO-Short-E
+_noddo · Calendar › ★ New — for review_
+
+- RJ
+- Rūta Jonaitė
+- Off until Fri, 20 Nov
+- Product designer
+- MA
+- Manager
+- Meryem Alaoui
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- November 2026
+- Today
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- 26
+- 27
+- 28
+- 29
+- 30
+- 31
+- 1
+- 2
+- All Souls' Day
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 15
+- 16
+- 17
+- 18
+- 19
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- Sick leave
+- Annual leave
+- · 5 days
+- Request time off
+- Balances
+- days left
+- Personal day
+- day taken
+- Upcoming
+- Mon–Fri, 16–20 Nov
+- Annual leave · 5 days
+- Approved
+- Mon 30 Nov – Fri 4 Dec
+- Pending
+- All requests
+- Assign policy
+- Requested Thu, 19 Nov
+- Back Mon, 7 Dec
+- Against the policy
+- Rūta has 3 days left. This request needs 5, and Annual leave can’t go below zero
+- M
+- T
+- W
+- F
+- S
+- −5 working days
+- Rūta has 3 days left
+- −2
+- days
+- Christmas shopping trip to Vienna
+- Decline
+- Approve anyway
+
+## FX-4-Notice
+_noddo · Calendar › ★ New — for review_
+
+- RJ
+- Rūta Jonaitė
+- Off until Fri, 20 Nov
+- Product designer
+- MA
+- Manager
+- Meryem Alaoui
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- November 2026
+- Today
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- 26
+- 27
+- 28
+- 29
+- 30
+- 31
+- 1
+- 2
+- All Souls' Day
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 15
+- 16
+- 17
+- 18
+- 19
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- Sick leave
+- Annual leave
+- · 5 days
+- Request time off
+- Balances
+- days left
+- Personal day
+- day taken
+- Upcoming
+- Mon–Fri, 16–20 Nov
+- Annual leave · 5 days
+- Approved
+- Mon 30 Nov – Fri 4 Dec
+- Pending
+- All requests
+- Assign policy
+- December 2026
+- M
+- T
+- W
+- F
+- S
+- −21 working days
+- Asked 4 days ahead, the rule is 14
+- days left in 2026
+- Note
+- Optional
+- Anything your manager should know
+- Goes to
+- Cancel
+- Request anyway
+
+## FX-5-NewPerson
+_noddo · Calendar › ★ New — for review_
+
+- RJ
+- Rūta Jonaitė
+- Off until Fri, 20 Nov
+- Product designer
+- MA
+- Manager
+- Meryem Alaoui
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- November 2026
+- Today
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- 26
+- 27
+- 28
+- 29
+- 30
+- 31
+- 1
+- 2
+- All Souls' Day
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 15
+- 16
+- 17
+- 18
+- 19
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- Sick leave
+- Annual leave
+- · 5 days
+- Request time off
+- Balances
+- days left
+- Personal day
+- day taken
+- Upcoming
+- Mon–Fri, 16–20 Nov
+- Annual leave · 5 days
+- Approved
+- Mon 30 Nov – Fri 4 Dec
+- Pending
+- All requests
+- Assign policy
+- December 2026
+- M
+- T
+- W
+- F
+- S
+- −21 working days
+- You can ask from 12 Mar, after 3 months
+- days left in 2026
+- Note
+- Optional
+- Anything your manager should know
+- Goes to
+- Cancel
+- Request anyway
+
+## FX-6-TwoRules
+_noddo · Calendar › ★ New — for review_
+
+- RJ
+- Rūta Jonaitė
+- Off until Fri, 20 Nov
+- Product designer
+- MA
+- Manager
+- Meryem Alaoui
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- November 2026
+- Today
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- 26
+- 27
+- 28
+- 29
+- 30
+- 31
+- 1
+- 2
+- All Souls' Day
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 15
+- 16
+- 17
+- 18
+- 19
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- Sick leave
+- Annual leave
+- · 5 days
+- Request time off
+- Balances
+- days left
+- Personal day
+- day taken
+- Upcoming
+- Mon–Fri, 16–20 Nov
+- Annual leave · 5 days
+- Approved
+- Mon 30 Nov – Fri 4 Dec
+- Pending
+- All requests
+- Assign policy
+- December 2026
+- M
+- T
+- W
+- F
+- S
+- −21 working days
+- Asked 4 days ahead, the rule is 14
+- 21 days in a row, the rule is 10
+- days left in 2026
+- Note
+- Optional
+- Anything your manager should know
+- Goes to
+- Cancel
+- Request anyway
+
+## FX-7-NoApproval
+_noddo · Calendar › ★ New — for review_
+
+- RJ
+- Rūta Jonaitė
+- Off until Fri, 20 Nov
+- Product designer
+- MA
+- Manager
+- Meryem Alaoui
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- November 2026
+- Today
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- 26
+- 27
+- 28
+- 29
+- 30
+- 31
+- 1
+- 2
+- All Souls' Day
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 15
+- 16
+- 17
+- 18
+- 19
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- Sick leave
+- Annual leave
+- · 5 days
+- Request time off
+- Balances
+- days left
+- Personal day
+- day taken
+- Upcoming
+- Mon–Fri, 16–20 Nov
+- Annual leave · 5 days
+- Approved
+- Mon 30 Nov – Fri 4 Dec
+- Pending
+- All requests
+- Assign policy
+- December 2026
+- M
+- T
+- W
+- F
+- S
+- −21 working days
+- You have 18 days left. This request needs 21
+- −3
+- days
+- Note
+- Optional
+- Anything your manager should know
+- Against the policy, so it goes to
+- Cancel
+- Request anyway
+
+## FX-8-ApproverNotice
+_noddo · Calendar › ★ New — for review_
+
+- RJ
+- Rūta Jonaitė
+- Off until Fri, 20 Nov
+- Product designer
+- MA
+- Manager
+- Meryem Alaoui
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- November 2026
+- Today
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- 26
+- 27
+- 28
+- 29
+- 30
+- 31
+- 1
+- 2
+- All Souls' Day
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 15
+- 16
+- 17
+- 18
+- 19
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- Sick leave
+- Annual leave
+- · 5 days
+- Request time off
+- Balances
+- days left
+- Personal day
+- day taken
+- Upcoming
+- Mon–Fri, 16–20 Nov
+- Annual leave · 5 days
+- Approved
+- Mon 30 Nov – Fri 4 Dec
+- Pending
+- All requests
+- Assign policy
+- Requested Thu, 19 Nov
+- Back Mon, 7 Dec
+- Against the policy
+- Asked 4 days ahead. Annual leave asks for at least 14
+- M
+- T
+- W
+- F
+- S
+- −5 working days
+- Rūta has 18 days left
+- days left after
+- Christmas shopping trip to Vienna
+- Decline
+- Approve anyway
+
+## WO-A
+_Home dashboard › ★ New — for review_
+
+- My profile
+- UT
+- Tuesday, 10 November
+- Good afternoon, Ulia
+- ✦
+- Ask, search or tell noddo what to do
+- Request time off
+- Waiting on you
+- Inbox
+- 1 of 3
+- LN
+- Lena Novak
+- wants 3 days of vacation
+- 2h ago
+- Thu 12 → Sat 14 Nov
+- · 2 days more than Lena has
+- Against the policy
+- ← Skip
+- Decline
+- Approve anyway
+- Time off
+- My time off
+- 14.5
+- vacation days
+- Personal
+- days left
+- 2
+- Sick leave
+- No limit
+- 21–23 Dec
+- Pending
+- +2
+- My time
+- Started 09:02
+- 5:37
+- of 8h today
+- Finish the day
+- 3 breaks
+- 55m
+- Who’s out
+- My team
+- Everyone
+- Calendar
+- Mon
+- 9
+- Tue
+- 10
+- Wed
+- 11
+- Thu
+- 12
+- Fri
+- 13
+- Rūta · vacation
+- RJ
+- Lena · vacation
+- Tomas
+- TP
+- Marius · parental leave, back 4 Jan
+- MV
+- Next time off
+- Dec
+- 4
+- 24
+- days to vacation
+- This week
+- MK
+- Marta’s birthday is today
+- Later this week
+- · 5 years
+- AS
+- Ana
+- · joins
+- JK
+- Jonas
+- · birthday
+- Sat
+- To sign
+- All documents
+- pending
+- Next due Fri, 13 Nov
+- My tasks
+- See all
+- Today
+- Set up Ana’s laptop
+- Onboarding · Ana Silva
+- 10:00
+- Collect Eglė’s badge
+- Offboarding · Eglė M.
+- Overdue
+- Book the welcome lunch
+- Review Q4 goals
+- Reviews
+- 4 open · 1 overdue · 6 done this week
+- Processes
+- 3
+- All
+- Ana Silva
+- Onboarding
+- 4/12
+- EM
+- Eglė Mockutė
+- Offboarding · 1 overdue
+- 5/9
+- KB
+- Karolis Budrys
+- Preboarding · starts 16 Nov
+- 2/8
+- Automations
+- 128
+- runs this week
+- 1 failed today
+- Time off approval: the approver has left.
+- Fix it
+- Next
+- Probation reminder · Mon 09:00

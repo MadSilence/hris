@@ -11,12 +11,10 @@ import { useCompanyData } from "@/components/providers/CompanyDataProvider/Compa
 import type { CompanyAppearance } from "@/models/company/CompanyAppearance";
 import type { UpdateCompanyAppearanceRequest } from "@/api/modules/company/modules/appearance/dto";
 import { ActionError } from "@/lib/errors/ActionError";
+import { isSavedElsewhere } from "@/lib/errors/savedElsewhere";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 export const COMPANY_APPEARANCE_QUERY_KEY = ["company", "appearance"] as const;
-
-/** Someone else saved first (E00409): the version the page held is stale. */
-export const isConflict = (error: unknown): boolean => error instanceof ActionError && error.code === "E00409";
 
 /** A file the backend will not take as a logo — its kind, size or bytes (CL00001–CL00005), not a failure of ours. */
 export const isRefusedFile = (error: unknown): boolean =>
@@ -55,6 +53,9 @@ export const useUpdateCompanyAppearance = () => {
       queryClient.setQueryData(COMPANY_APPEARANCE_QUERY_KEY, data);
       applyAccent(document.documentElement, data.accent);
     },
+    // The page keeps what was picked and needs what the colleague saved.
+    onError: (refusal) =>
+      isSavedElsewhere(refusal) ? queryClient.invalidateQueries({ queryKey: COMPANY_APPEARANCE_QUERY_KEY }) : undefined,
   });
 };
 

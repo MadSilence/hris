@@ -25,7 +25,7 @@ Fields per step type:
 
 | Step | Fields | Who sees what shows | Frames |
 |---|---|---|---|
-| Send a notification | **Who gets it** (people picker) · **Message** (text with field tokens; "Type @ to insert a field.") | the notification in the person's inbox | S1, S1b, S1c |
+| Send a notification | **Who gets it** (people picker) · **Message** (text with field tokens; "Type / to insert a field") | the notification in the person's inbox | S1, S1b, S1c |
 | Send an email | **To** (people picker) · **Subject** (one line, field tokens inline, ellipsis when long) · **Message** + "Insert a field" | the email | G4 (in editor) |
 | Create a task | **Title** · **Description** · **Assignee** (people picker) + hint · **Due**: [7] days "after it's created" (plain text, no dropdown) | the task in the assignee's tasks | S2, S2b |
 | Ask for approval | **Who approves** (people picker) · **If there's no answer in** [3 days]: then (select: Ask their manager / Stop the run / Go on) · ☐ Remind them every day | the request in the approver's inbox with Decline / Approve, and the request in the asker's time off as Pending | D3 (in editor), F3 |
@@ -72,7 +72,7 @@ Fields per step type:
 | Where | Text |
 |---|---|
 | Common | When · Right away · Later · Before · After · Counted from · The step before · Hire date · End of probation · At · each person's time zone · Only if · Add a condition |
-| Notification | Who gets it · Message · Type @ to insert a field. |
+| Notification | Who gets it · Message · Type / to insert a field |
 | Email | To · Subject · Message · Insert a field |
 | Task | Title · Description · Assignee · If there's no one to assign, the step fails and the run tells you why. · Due · after it's created |
 | Approval | Who approves · If there's no answer in · Ask their manager · Remind them every day · Choose who approves, like "Their manager". (error) · Who sees what shows up once you choose who approves. |

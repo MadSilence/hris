@@ -42,7 +42,7 @@ describe("PersonalDocumentsTrash", () => {
     fireEvent.click(await screen.findByRole("checkbox", { name: /select all/i }));
     rerender(ui(client, { search: "passport" }));
 
-    fireEvent.click(screen.getByRole("button", { name: "Delete forever" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
     fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: /delete/i }));
 
     await waitFor(() => expect(batchDocumentsAction).toHaveBeenCalledWith({ operation: "purge", ids: ["d2"] }));
@@ -53,13 +53,13 @@ describe("PersonalDocumentsTrash", () => {
     render(ui(new QueryClient()));
     fireEvent.click(await screen.findByRole("checkbox", { name: /select all/i }));
 
-    fireEvent.click(screen.getByRole("button", { name: "Delete forever" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
     fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: /delete/i }));
 
     expect(await within(screen.getByRole("alertdialog")).findByText("One is out for signature.")).toBeInTheDocument();
   });
 
-  it("offers Restore and Delete forever only for the files that are the reader's to change", async () => {
+  it("offers Restore and Delete only for the files that are the reader's to change", async () => {
     render(ui(new QueryClient(), { canRestore: mine, canPurge: mine }));
 
     const theirs = (await screen.findByText(/Contract/)).closest("tr") as HTMLElement;

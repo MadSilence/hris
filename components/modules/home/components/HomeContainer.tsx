@@ -1,19 +1,24 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { DashboardSquare01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { ErrorBoundary } from "@/components/feedback/ErrorBoundary";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import { useRetryWhatFailed } from "@/components/feedback/useRetryWhatFailed";
+import { Button } from "@/components/desact/button";
+import { Illustration } from "@/components/illustrations";
 import { useAccess } from "@/components/auth/useAccess";
 import { useUserSettings } from "@/components/modules/firstRun/hooks";
+import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
+import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
 import { cn } from "@/lib/cn";
 import type { HomeHeaderStyle } from "@/models/home";
 import { homeRoleOf } from "@/components/modules/home/widgets";
 import { homeWidgetsFor, seesReports } from "@/components/modules/home/widgets/report";
 import { arrangeHome } from "@/components/modules/home/layout";
 import { EditHome } from "@/components/modules/home/edit";
+import { WidgetFailedContext } from "./WidgetCard";
 import { WidgetCell, WidgetGrid } from "./WidgetGrid";
 import { Greeting, HomeBand, ProfileMenu } from "./HomeHeader";
 import { AiBox } from "./AiBox";
@@ -27,7 +32,9 @@ import { MyProcessBlock } from "./MyProcessBlock";
  */
 export const HomeContainer: React.FC = () => {
   const t = useTranslations("home");
-  const { access, loading, unavailable, error, refresh } = useAccess();
+  const tCommon = useTranslations("common");
+  const { access, loading, unavailable, refresh } = useAccess();
+  const retryWhatFailed = useRetryWhatFailed();
   const settings = useUserSettings();
   const [editing, setEditing] = useState(false);
   const [askOpen, setAskOpen] = useState(false);
@@ -35,8 +42,26 @@ export const HomeContainer: React.FC = () => {
   const role = homeRoleOf(access);
   const stored = useMemo(() => settings.data?.homeLayout ?? [], [settings.data?.homeLayout]);
   const attendanceTracked = settings.data?.attendanceTracked;
-  const available = useMemo(() => homeWidgetsFor(access, stored, { attendanceTracked }), [access, stored, attendanceTracked]);
+  const { userId } = useCurrentUser();
+  const balances = useEmployeeTimeOffBalancesByUser({ userId: userId ?? "" });
+  const hasTimeOffPolicy = balances.data ? balances.data.length > 0 : undefined;
+  const available = useMemo(
+    () => homeWidgetsFor(access, stored, { attendanceTracked, hasTimeOffPolicy }),
+    [access, stored, attendanceTracked, hasTimeOffPolicy],
+  );
   const placed = useMemo(() => arrangeHome(available, stored, role), [available, stored, role]);
+  // Every widget showing its error is one failure, told once. It stays until Try again: the one card takes the
+  // widgets, and their errors, off the page.
+  const failures = useRef(0);
+  const [nothingLoaded, setNothingLoaded] = useState(false);
+  const widgetCount = placed.length;
+  const widgetFailed = useCallback(() => {
+    failures.current += 1;
+    if (widgetCount > 1 && failures.current >= widgetCount) setNothingLoaded(true);
+    return () => {
+      failures.current -= 1;
+    };
+  }, [widgetCount]);
   // The person's own header, else the company's default from Appearance — the backend has already decided which.
   const header: HomeHeaderStyle = settings.data?.homeHeader === "LIGHT" ? "LIGHT" : "COLOUR";
   const headerDefault: HomeHeaderStyle = settings.data?.homeHeaderDefault === "LIGHT" ? "LIGHT" : "COLOUR";
@@ -62,10 +87,13 @@ export const HomeContainer: React.FC = () => {
 
   // `isFetched`, not `isLoading`: a widget that mounts asks for the settings again, and after a failed read that would
   // take the grid down, mount it and ask again for as long as the server is away.
-  const ready = !loading && settings.isFetched;
+  // The balances decide whether Next time off has a place, so the grid waits for their first answer, not for retries.
+  const ready = !loading && settings.isFetched && !(balances.isLoading && balances.failureCount === 0);
   const retry = () => {
+    retryWhatFailed();
     void refresh();
     void settings.refetch();
+    setNothingLoaded(false);
   };
 
   return (
@@ -90,23 +118,32 @@ export const HomeContainer: React.FC = () => {
           <div className="mt-10">
             {/* The person's own onboarding or offboarding comes first, above every widget. */}
             <MyProcessBlock />
-            {unavailable ? (
-              // On a card: the band ends behind it.
-              <div className="rounded-card border border-divider bg-card">
-                <ErrorState error={error} compact onRetry={retry} />
+            {unavailable || nothingLoaded ? (
+              <div
+                role="alert"
+                className="flex h-[344px] flex-col items-center justify-center gap-2 rounded-widget bg-card p-6 text-center shadow-widget"
+              >
+                <Illustration scene="something-broke" size="s" keepSmall className="h-20 w-32" />
+                <p className="text-section-title text-primary">{t("loadFailed")}</p>
+                <p className="text-body text-secondary">{tCommon("errorState.line")}</p>
+                <Button type="button" variant="secondary" onClick={retry}>
+                  {t("card.tryAgain")}
+                </Button>
               </div>
             ) : !ready ? (
               <div aria-hidden className="h-[344px]" />
             ) : (
+              <WidgetFailedContext.Provider value={widgetFailed}>
               <WidgetGrid>
                 {placed.map(({ widget, size, col, row }) => (
                   <WidgetCell key={widget.id} size={size} col={col} row={row}>
-                    <ErrorBoundary>
+                    <ErrorBoundary compact>
                       <widget.Component size={size} />
                     </ErrorBoundary>
                   </WidgetCell>
                 ))}
               </WidgetGrid>
+              </WidgetFailedContext.Provider>
             )}
           </div>
 

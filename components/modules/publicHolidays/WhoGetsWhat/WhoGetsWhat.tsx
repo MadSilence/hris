@@ -4,11 +4,14 @@ import { useState, type FC } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
 import { FieldError } from "@/components/desact/field-error";
+import { useLeaveGuard } from "@/components/hooks/useLeaveGuard";
+import { useSavedElsewhere } from "@/components/hooks/useSavedElsewhere";
 import { AskForAddressDialog } from "@/components/modules/publicHolidays/AskForAddressDialog";
 import { CalendarField, useCalendarReader } from "@/components/modules/publicHolidays/CalendarField";
 import { useHolidayMutation, useHolidayWay, useHolidayWayPreview } from "@/components/modules/publicHolidays/data";
 import { HeadquartersMark } from "@/components/modules/settings/modules/office/components/HeadquartersMark";
 import {
+  SavedElsewhere,
   SettingsLoadError,
   SettingsSaveRow,
   SettingsSection,
@@ -16,14 +19,16 @@ import {
 } from "@/components/modules/settings/shared/SettingsSheet";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { messageForError } from "@/lib/errors/errorMessages";
+import { saveRefusal } from "@/lib/errors/savedElsewhere";
 import type { CalendarChoice, HolidayWay, HolidayWaySettings } from "@/models/publicHolidays/holidayCalendars";
 import { GiveRow, GiveRows, SectionHint } from "./GiveRow";
 import { MixLines } from "./MixLines";
 import { PickedByHand } from "./PickedByHand";
 import { SwitchWayDialog } from "./SwitchWayDialog";
-import { useLeaveGuard } from "./useLeaveGuard";
 import { WAY_ICONS, WayCards } from "./WayCards";
-import { asksForRegion, draftOf, isComplete, requestOf, rowId, signature, type DraftRow, type WayDraft } from "./wayDraft";
+import {
+  asksForRegion, changeCount, draftOf, isComplete, moveOnto, requestOf, rowId, signature, type DraftRow, type WayDraft,
+} from "./wayDraft";
 
 /** The one way the company gives out holiday calendars, and the people whose calendar was picked by hand. */
 export const WhoGetsWhat: FC = () => {
@@ -39,21 +44,23 @@ const WayForm: FC<{ settings: HolidayWaySettings; way: HolidayWay }> = ({ settin
   const read = useCalendarReader();
   const keyOf = (choice: CalendarChoice) => read(choice).key;
   const save = useHolidayMutation("saveHolidayWayAction");
-  const [edited, setEdited] = useState<WayDraft | null>(null);
+  const [edited, setEdited] = useState<{ draft: WayDraft; from: WayDraft } | null>(null);
   const [tried, setTried] = useState(false);
   const [switching, setSwitching] = useState<HolidayWay | null>(null);
   const [asking, setAsking] = useState(false);
 
   const stored = draftOf(settings, way);
   // Right after a switch the edits still belong to the way before it.
-  const draft = edited?.way === way ? edited : stored;
+  const draft = edited?.draft.way === way ? edited.draft : stored;
   const dirty = draft !== stored && signature(draft, keyOf) !== signature(stored, keyOf);
   const guard = useLeaveGuard(dirty);
   const busy = save.isPending;
 
   // The version stays the one the first change was made over, so a colleague's save in between is refused.
   const change = (part: Partial<Pick<WayDraft, "companyCalendar" | "everyoneElse" | "rows" | "picked">>) =>
-    setEdited((before) => ({ ...(before ?? stored), ...part }));
+    setEdited((before) => ({ from: before?.from ?? stored, draft: { ...(before?.draft ?? stored), ...part } }));
+  const elsewhere = useSavedElsewhere(draft.version, settings.version, () =>
+    setEdited((before) => (before?.draft.way === way ? { from: stored, draft: moveOnto(stored, before.from, before.draft) } : null)));
   const changeRow = (row: DraftRow, choice: CalendarChoice) =>
     change({ rows: draft.rows.map((one) => (one === row ? { ...row, choice, touched: true } : one)) });
 
@@ -80,8 +87,10 @@ const WayForm: FC<{ settings: HolidayWaySettings; way: HolidayWay }> = ({ settin
       await save.mutateAsync([requestOf(draft, stored, keyOf)]);
       setEdited(null);
       setTried(false);
+      elsewhere.clear();
       return true;
-    } catch {
+    } catch (refusal) {
+      elsewhere.refused(refusal);
       return false;
     }
   };
@@ -100,6 +109,7 @@ const WayForm: FC<{ settings: HolidayWaySettings; way: HolidayWay }> = ({ settin
       setEdited(null);
       setTried(false);
       setSwitching(null);
+      elsewhere.clear();
     } catch {
       // The refusal shows in the window.
     }
@@ -155,6 +165,7 @@ const WayForm: FC<{ settings: HolidayWaySettings; way: HolidayWay }> = ({ settin
 
   return (
     <>
+      {dirty && elsewhere.shown && <SavedElsewhere />}
       <SettingsSheet>
         <div className="flex flex-col gap-3 px-[34px] pt-[26px] pb-[22px]">
           <WayCards
@@ -184,7 +195,7 @@ const WayForm: FC<{ settings: HolidayWaySettings; way: HolidayWay }> = ({ settin
             <GiveRows>
               {draft.rows.map(row)}
               {settings.withoutOffice > 0 && (
-                <GiveRow name={t("offices.without")} people={settings.withoutOffice}>
+                <GiveRow oneLine name={t("offices.without")} people={settings.withoutOffice}>
                   <span className="flex min-h-9 items-center gap-2.5 pl-[13px] text-body text-primary">
                     {company?.mark}
                     {tField("companyCalendar")}
@@ -200,7 +211,7 @@ const WayForm: FC<{ settings: HolidayWaySettings; way: HolidayWay }> = ({ settin
             <GiveRows>
               {draft.rows.map(row)}
               {settings.withoutAddress.length > 0 && (
-                <GiveRow name={t("countries.noAddress")} people={settings.withoutAddress.length}>
+                <GiveRow oneLine name={t("countries.noAddress")} people={settings.withoutAddress.length}>
                   <span className="flex min-h-9 items-center gap-2.5 pl-[13px] text-body text-primary">
                     {company?.mark}
                     <span className="min-w-0 flex-1 break-words">{company ? company.label : tField("noHolidays")}</span>
@@ -251,7 +262,7 @@ const WayForm: FC<{ settings: HolidayWaySettings; way: HolidayWay }> = ({ settin
         <SettingsSaveRow
           dirty={dirty}
           saving={busy && !switching}
-          error={dirty && !switching ? error : null}
+          error={dirty && !switching ? saveRefusal(save.error) : null}
           onSave={() => void submit()}
         />
       </SettingsSheet>
@@ -274,6 +285,7 @@ const WayForm: FC<{ settings: HolidayWaySettings; way: HolidayWay }> = ({ settin
         onCancelAction={guard.stay}
         onConfirmAction={guard.leave}
         onSaveAction={submit}
+        changes={dirty ? changeCount(draft, stored, keyOf) : undefined}
       />
     </>
   );

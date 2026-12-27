@@ -6,7 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import {
-  ArrowLeft01Icon, CalendarLock01Icon, CancelCircleIcon, CheckmarkCircle02Icon, Delete02Icon, Link01Icon, UserSettings01Icon, UserSwitchIcon,
+  ArrowLeft01Icon, CalendarLock01Icon, CancelCircleIcon, CheckmarkCircle02Icon, Delete02Icon, Link01Icon, PencilEdit02Icon, UserSettings01Icon, UserSwitchIcon,
 } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
@@ -14,13 +14,13 @@ import { InlineAlert } from "@/components/desact/alert";
 import { Progress } from "@/components/desact/progress";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import BackLink from "@/components/layout/BackLink/BackLink";
-import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
-import { showActionError, showSuccess } from "@/lib/errors/errorToast";
+import { RowAction, RowActionDestructive, RowActionSeparator, RowActionsMenu } from "@/components/ui/RowActionsMenu";
+import { showActionError, showError, showSuccess } from "@/lib/errors/errorToast";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import type { ActionResult } from "@/lib/errors/withActionError";
-import { dateToISO } from "@/lib/date";
+import { isoToday } from "@/lib/date";
 import { copyWhenReady } from "@/lib/clipboard";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { useAssistantPageFacts } from "@/components/modules/assistant";
@@ -43,24 +43,28 @@ import {
   moveProcessTasksAction,
   pickLeaverTasksAction,
   reissuePreboardingLinkAction,
+  updateProcessLinkPageAction,
   updateProcessTaskAction,
 } from "@/components/modules/lifecycle/actions/lifecycleActions";
 import {
   useInvalidateLifecycle,
   useLifecycleProcess,
   useProcessDeleteImpact,
+  useProcessLinkPage,
   useProcessLinkPreview,
 } from "@/components/modules/lifecycle/hooks";
+import { LinkPageWindow } from "@/components/modules/lifecycle/linkPage";
 import type { Process, Task } from "@/models/lifecycle";
 import { ProcessStatusBadge } from "./ProcessStatusBadge";
 import { ProcessBoard } from "./ProcessBoard";
+import { MessageWaits } from "./MessageWaits";
 import { ProcessLinkLine } from "./ProcessLinkLine";
 import { progressOf } from "./boardRows";
 import {
   CancelProcessDialog, ChangePersonDialog, CopyLinkDialog, DeleteProcessDialog, FinishProcessDialog, ManualLinkDialog,
 } from "./ProcessDialogs";
 
-type Open = "finish" | "cancel" | "delete" | "manager" | "mentor" | "copy" | "add" | null;
+type Open = "finish" | "cancel" | "delete" | "manager" | "mentor" | "copy" | "add" | "linkPage" | null;
 
 const BAR: Record<Process["type"], string> = {
   ONBOARDING: "*:bg-process-onboarding",
@@ -78,7 +82,7 @@ export function ProcessDetailContainer({ processId }: { processId: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const today = dateToISO(new Date());
+  const today = isoToday();
   const { data: process, isLoading, error, refetch } = useLifecycleProcess(processId);
   const invalidate = useInvalidateLifecycle();
   const actions = useTaskActions(today);
@@ -88,6 +92,13 @@ export function ProcessDetailContainer({ processId }: { processId: string }) {
   const [taskId, setTaskId] = React.useState<string | null>(null);
   const previewing = params.get("linkPreview") === "1";
   const impact = useProcessDeleteImpact(processId, open === "delete");
+  const linkPage = useProcessLinkPage(processId, open === "linkPage");
+  const linkPageError = linkPage.error;
+  React.useEffect(() => {
+    if (!linkPageError) return;
+    showError(linkPageError);
+    setOpen((now) => (now === "linkPage" ? null : now));
+  }, [linkPageError]);
   const target = useUser(process?.link ? process.target.id : "");
 
   const title = process ? t("process.title", { type: process.type, name: process.target.name ?? "" }) : null;
@@ -185,17 +196,9 @@ export function ProcessDetailContainer({ processId }: { processId: string }) {
               <h1 className="font-heading text-page-title-lg text-primary">{title}</h1>
               {hasMenu && (
                 <RowActionsMenu label={t("process.menu.label")} align="start">
-                  {can.canFinish && openCount > 0 && (
-                    <RowAction icon={<Icon icon={CheckmarkCircle02Icon} size="sm" className="text-tertiary" />} onClick={() => setOpen("finish")}>
-                      {t("process.finishProcess")}
-                    </RowAction>
-                  )}
-                  <RowAction icon={<Icon icon={UserSettings01Icon} size="sm" className="text-tertiary" />} onClick={() => setOpen("manager")}>
-                    {t("process.menu.changeManager", { type: process.type })}
-                  </RowAction>
-                  {onboarding && (
-                    <RowAction icon={<Icon icon={UserSwitchIcon} size="sm" className="text-tertiary" />} onClick={() => setOpen("mentor")}>
-                      {t("process.menu.changeMentor")}
+                  {onboarding && process.link && (
+                    <RowAction icon={<Icon icon={PencilEdit02Icon} size="sm" className="text-tertiary" />} onClick={() => setOpen("linkPage")}>
+                      {t("process.menu.editLinkPage")}
                     </RowAction>
                   )}
                   {onboarding && process.link && (
@@ -209,6 +212,20 @@ export function ProcessDetailContainer({ processId }: { processId: string }) {
                       }}
                     >
                       {t("process.menu.sendLink", { name: firstName })}
+                    </RowAction>
+                  )}
+                  {onboarding && process.link && <RowActionSeparator />}
+                  {can.canFinish && openCount > 0 && (
+                    <RowAction icon={<Icon icon={CheckmarkCircle02Icon} size="sm" className="text-tertiary" />} onClick={() => setOpen("finish")}>
+                      {t("process.finishProcess")}
+                    </RowAction>
+                  )}
+                  <RowAction icon={<Icon icon={UserSettings01Icon} size="sm" className="text-tertiary" />} onClick={() => setOpen("manager")}>
+                    {t("process.menu.changeManager", { type: process.type })}
+                  </RowAction>
+                  {onboarding && (
+                    <RowAction icon={<Icon icon={UserSwitchIcon} size="sm" className="text-tertiary" />} onClick={() => setOpen("mentor")}>
+                      {t("process.menu.changeMentor")}
                     </RowAction>
                   )}
                   <RowAction icon={<Icon icon={CancelCircleIcon} size="sm" className="text-tertiary" />} onClick={() => setOpen("cancel")}>
@@ -326,6 +343,7 @@ export function ProcessDetailContainer({ processId }: { processId: string }) {
             onCopy={can.canEdit ? () => setOpen("copy") : undefined}
           />
         )}
+        {running && onboarding && <MessageWaits process={process} />}
       </div>
 
       {process.tasks.length === 0 ? (
@@ -380,6 +398,14 @@ export function ProcessDetailContainer({ processId }: { processId: string }) {
           return problem;
         }}
       />
+
+      {open === "linkPage" && linkPage.data && (
+        <LinkPageWindow
+          of={{ kind: "process", value: linkPage.data, firstName }}
+          onDone={(page) => act(updateProcessLinkPageAction({ id: process.id, page }), t("process.toast.saved"))}
+          onClose={() => setOpen(null)}
+        />
+      )}
 
       <FinishProcessDialog
         open={open === "finish"}

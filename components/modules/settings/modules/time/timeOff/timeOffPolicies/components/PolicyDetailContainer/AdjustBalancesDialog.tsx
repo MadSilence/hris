@@ -9,13 +9,14 @@ import { Dialog, DialogCancel, DialogContent, DialogFooter, DialogTitle } from "
 import { Input } from "@/components/desact/input";
 import { FormError } from "@/components/feedback/FormError";
 import { useAdjustPolicyBalances } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useAdjustPolicyBalances";
+import { belowAllowed } from "@/components/modules/timeOff/lib/leaveWords";
 import { SettingsField } from "@/components/modules/settings/shared/SettingsSheet";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { DecimalInput } from "@/components/ui/DecimalInput";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { dateToISO } from "@/lib/date";
+import { isoToday } from "@/lib/date";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { showSuccess } from "@/lib/errors/errorToast";
 
@@ -32,19 +33,22 @@ export const AdjustBalancesDialog: FC<{
   const t = useTranslations("timeOff.policyPeople.adjust");
   const tPeople = useTranslations("timeOff.policyPeople");
   const tCommon = useTranslations("common");
+  const tLeave = useTranslations("leave");
   const adjust = useAdjustPolicyBalances();
   const [sign, setSign] = useState<"plus" | "minus">("plus");
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
-  const [date, setDate] = useState(() => dateToISO(new Date()));
+  const [today] = useState(() => isoToday());
+  const [date, setDate] = useState(today);
   const [tried, setTried] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
   const days = Number(amount) || 0;
   const change = sign === "plus" ? days : -days;
+  const changes = [amount !== "", reason !== "", date !== today].filter(Boolean).length;
   const close = () => {
     if (adjust.isPending) return;
-    if (amount || reason) setLeaving(true);
+    if (changes > 0) setLeaving(true);
     else onClose();
   };
 
@@ -116,9 +120,17 @@ export const AdjustBalancesDialog: FC<{
                 {people.map((one) => {
                   const left = one.balance?.left;
                   const known = left !== null && left !== undefined;
+                  const below = known ? belowAllowed(left + change, change, one.balance?.lowestAllowed) : 0;
                   return (
                     <tr key={one.id} className="border-t border-divider">
-                      <td className="max-w-0 truncate py-2.5 text-primary">{one.person?.name ?? tPeople("unnamed")}</td>
+                      <td className="max-w-0 py-2.5 pr-3 text-primary">
+                        <span className="block truncate">{one.person?.name ?? tPeople("unnamed")}</span>
+                        {below > 0 && (
+                          <span role="status" className="block text-hint text-status-pending-text">
+                            {tLeave("belowAllowed", { count: below, unit: unit === TimeOffPolicyUnit.Hours ? "hours" : "days" })}
+                          </span>
+                        )}
+                      </td>
                       <td className="py-2.5 text-right text-secondary tabular-nums">{known ? tPeople("amount", { count: left, unit }) : "—"}</td>
                       <td className="py-2.5 text-right font-medium text-primary tabular-nums">{known ? tPeople("amount", { count: left + change, unit }) : "—"}</td>
                     </tr>
@@ -134,7 +146,13 @@ export const AdjustBalancesDialog: FC<{
           </form>
         </DialogContent>
       </Dialog>
-      <ConfirmCancelModal isOpen={leaving} onCancelAction={() => setLeaving(false)} onConfirmAction={onClose} />
+      <ConfirmCancelModal
+        isOpen={leaving}
+        changes={changes}
+        onCancelAction={() => setLeaving(false)}
+        onConfirmAction={onClose}
+        onSaveAction={() => void save()}
+      />
     </>
   );
 };

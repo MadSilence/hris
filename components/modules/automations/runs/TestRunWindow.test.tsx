@@ -201,7 +201,7 @@ describe("the test run window", () => {
     show();
     await screen.findByLabelText("Try it on");
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Run test" })));
-    expect(await screen.findByText("Would be created: Book a chat with Manager")).toBeInTheDocument();
+    expect(await screen.findByText("Would be created: Book a chat with Line manager")).toBeInTheDocument();
     expect(screen.queryByText(/\{managerName\}/)).not.toBeInTheDocument();
   });
 

@@ -1,11 +1,11 @@
 import { postHref } from "@/lib/navigation/postLink";
 import type { useTranslations } from "next-intl";
-import { formatShortDate, formatShortRange, formatTimeOfDay } from "@/lib/date";
+import { formatShortDate, formatShortRange, formatTimeOfDay, localToday } from "@/lib/date";
 import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
 import { Alert02Icon, Briefcase01Icon, Clock01Icon, CalendarLock01Icon, CancelCircleIcon, CheckListIcon, CheckmarkCircle02Icon, FileTextIcon, FlashIcon, Location01Icon, Task01Icon, Notification01Icon, ShieldCheckIcon, SquareLock02Icon, TaskDone01Icon, UserGroupIcon } from "@hugeicons/core-free-icons";
 import { HELD_ACTION_KINDS } from "@/api/modules/heldActions/dto";
 import type { Notification } from "@/models/notifications";
-import { waitingOnPolicyHref } from "@/components/modules/calendar/lib/calendarUrlState";
+import { belowLimitHref } from "@/components/modules/calendar/lib/calendarUrlState";
 import { requestOnHome } from "@/components/modules/timeOff/lib/requestLink";
 import { hasMessageForCode, messageForCode } from "@/lib/errors/errorMessages";
 import { isLanguage } from "@/i18n/locales";
@@ -156,7 +156,6 @@ const heldTargetHref = (kind: string, targetId: string): string | null => {
       return `/reports/${targetId}`;
     case "AUTOMATION_TURN_ON":
     case "AUTOMATION_TURN_OFF":
-    case "AUTOMATION_ARCHIVE":
       return `/automations/${targetId}`;
     case "SIGNING_REMIND":
       return "/documents";
@@ -1251,6 +1250,19 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         href: str(p.userId) ? `/organization/people/${str(p.userId)}` : null,
       };
     }
+    case "TEAM_MEMBERS_MOVED":
+      return {
+        title: t("presenter.teamMembersMoved.title"),
+        message: t("presenter.teamMembersMoved.message", {
+          hasLeaver: has(p.leaverName),
+          leaver: str(p.leaverName),
+          hasPerson: has(p.personName),
+          person: str(p.personName),
+          count: Number(p.count) || 1,
+        }),
+        icon: UserGroupIcon,
+        href: str(p.userId) ? `/organization/people/${str(p.userId)}` : "/organization/people",
+      };
     case "LIFECYCLE_PROCESS_COMPLETED": {
       const processId = str(p.processId);
       return {
@@ -1287,7 +1299,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           count: Number(p.count) || 1,
         }),
         icon: Alert02Icon,
-        href: policyId ? waitingOnPolicyHref(policyId) : null,
+        href: policyId ? belowLimitHref(policyId) : null,
       };
     }
     case "TIMEOFF_CARRYOVER_EXPIRING": {
@@ -1325,7 +1337,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       return {
         title: t("presenter.heldActionFailed.title", { kind: HELD_KINDS.has(kind) && target ? kind : "other", target }),
         message: hasMessageForCode(code)
-          ? messageForCode(code, undefined, undefined, isLanguage(language) ? language : undefined)
+          ? messageForCode(code, undefined, Array.isArray(p.failureParams) ? p.failureParams.map(String) : undefined, isLanguage(language) ? language : undefined)
           : t("presenter.heldActionFailed.noReason"),
         icon: Alert02Icon,
         href: heldTargetHref(kind, str(n.targetId) || str(p.targetId)),
@@ -1370,8 +1382,7 @@ export const dateGroup = (iso: string): DateGroup => {
   const then = new Date(iso);
   if (Number.isNaN(then.getTime())) return { key: "earlier", order: 3 };
 
-  const startOfToday = new Date();
-  startOfToday.setHours(0, 0, 0, 0);
+  const startOfToday = localToday();
   const dayMs = 24 * 60 * 60 * 1000;
   const diffDays = Math.floor((startOfToday.getTime() - then.getTime()) / dayMs);
 

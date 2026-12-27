@@ -350,6 +350,8 @@
   "overview": {
     "empty": {
       "title": "No review cycles yet",
+      "allClosedTitle": "No active review cycles",
+      "allClosed": "All of them are closed",
       "description": "Most teams start with a 3-month probation review.",
       "archived": "No closed review cycles."
     },
@@ -446,6 +448,7 @@
     "addForm": "Add form",
     "empty": {
       "title": "No review forms yet",
+      "allArchivedTitle": "No active review forms",
       "description": "A form is the set of questions a reviewer answers — about themselves, a colleague, a report or their manager."
     },
     "row": {
@@ -535,7 +538,7 @@
     "tabs": {
       "questions": "Questions"
     },
-    "unsaved": "You have unsaved changes.",
+    "unsaved": "You have unsaved changes",
     "archived": "This form is archived and cannot be changed or chosen for a review cycle.",
     "archivedManage": "This form is archived and cannot be changed or chosen for a review cycle. Unarchive it to edit it.",
     "introduction": "Introduction",

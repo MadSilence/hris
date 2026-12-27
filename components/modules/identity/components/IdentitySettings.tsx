@@ -650,7 +650,9 @@ const GroupsPanel: React.FC = () => {
     busy,
     onClose: () => setEditing(null),
     onSave: save,
-    changedName: editing?.displayName,
+    changes: editing
+      ? new Set([...picked, ...editing.roles.map((r) => r.id)]).size - editing.roles.filter((r) => picked.has(r.id)).length
+      : 0,
   });
 
   return (

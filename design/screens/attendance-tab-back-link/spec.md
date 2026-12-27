@@ -49,5 +49,5 @@ None.
 - **Where to see it:** Open a person from a row of Attendance: "‹ Attendance" over the profile header (`profile/BackToAttendance.tsx`, drawn by `ProfileShell`).
 - **Differs from the design:**
   - It is the product's back link, so it returns to the page as it was left; its colour is the frame's secondary, not the back link's accent elsewhere.
-  - Shown on the Attendance tab only: going to another tab of the profile drops it, as the previous screen is then the tab.
+  - Shown on the Attendance tab only; on any other tab the link says "Organization", as on every profile.
 - **Images of the real screen:** none yet.

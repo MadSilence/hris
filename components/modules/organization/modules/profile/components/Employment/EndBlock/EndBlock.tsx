@@ -168,6 +168,7 @@ export const EndBlock: React.FC<{
               options={LEAVING_TYPES.map((type) => ({ value: type, label: t(`profile.employment.leavingTypes.${type}`) }))}
               value={values.type}
               onChange={set("type")}
+              onClear={() => set("type")(null)}
             />
           </EditRow>
           <EditRow label={t("profile.employment.fields.canBeRehired")}>
@@ -180,6 +181,7 @@ export const EndBlock: React.FC<{
               ]}
               value={values.canBeRehired === null ? null : values.canBeRehired ? YES : NO}
               onChange={(v) => set("canBeRehired")(v === YES)}
+              onClear={() => set("canBeRehired")(null)}
             />
           </EditRow>
           <EditRow label={t("profile.employment.fields.leavingReason")}>

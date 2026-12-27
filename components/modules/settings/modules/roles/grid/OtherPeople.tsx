@@ -149,7 +149,13 @@ export const OtherPeopleDialog: React.FC<{
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <ConfirmCancelModal isOpen={leaving} onCancelAction={() => setLeaving(false)} onConfirmAction={onClose} />
+      <ConfirmCancelModal
+        isOpen={leaving}
+        onSaveAction={done}
+        onCancelAction={() => setLeaving(false)}
+        onConfirmAction={onClose}
+        changes={draft.filter((one, at) => JSON.stringify(one) !== JSON.stringify(value[at]) || unfinished.has(at)).length}
+      />
     </>
   );
 };

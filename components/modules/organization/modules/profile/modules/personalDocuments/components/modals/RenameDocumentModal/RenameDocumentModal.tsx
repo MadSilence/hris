@@ -41,7 +41,7 @@ export const RenameDocumentModal: FC<RenameDocumentModalProps> = ({
   }, [isOpen, documentName]);
 
   const trimmed = name.trim();
-  const discard = useConfirmDiscard({ dirty: name !== (documentName ?? ""), busy: isLoading, onClose: onCancelAction });
+  const discard = useConfirmDiscard({ dirty: name !== (documentName ?? ""), busy: isLoading, onClose: onCancelAction, changes: 1 });
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();

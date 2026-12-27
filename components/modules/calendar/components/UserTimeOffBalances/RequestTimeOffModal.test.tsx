@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { partialMock } from "@/test/types";
-import type { EmployeeTimeOffBalance, TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
+import type { EmployeeTimeOffBalance, TimeOffApproverPreview, TimeOffPolicy, TimeOffRequest, TimeOffRequestDuration } from "@/models/timeOff";
+import { ActionError } from "@/lib/errors/ActionError";
 import { TimeOffPolicyCountingMode, TimeOffPolicyStatus, TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { TimeOffDayPart, TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { TimeOffRequestUnit } from "@/api/modules/timeOff/timeOffPolicyRequestRules/dto";
@@ -9,6 +10,8 @@ import type { TimeOffBusyDayDTO } from "@/api/modules/timeOff/timeOffBusyTimes/d
 import { RequestTimeOffModal } from "./RequestTimeOffModal";
 
 let mockMe = "u1";
+let mockApprovers: TimeOffApproverPreview | undefined;
+let mockApproversAnyway: TimeOffApproverPreview | undefined;
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({
   useCurrentUser: () => ({ userId: mockMe }),
 }));
@@ -27,7 +30,9 @@ jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/ho
   useEditTimeOffRequest: () => ({ isPending: false, mutateAsync: editRequest }),
 }));
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffApproverPreview", () => ({
-  useTimeOffApproverPreview: () => ({ data: undefined }),
+  useTimeOffApproverPreview: (assignmentId: string | undefined, against?: boolean) => ({
+    data: assignmentId ? (against ? mockApproversAnyway : mockApprovers) : undefined,
+  }),
 }));
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffRequestsByUser", () => ({
   useTimeOffRequestsByUser: () => ({ data: [] }),
@@ -206,6 +211,10 @@ describe("RequestTimeOffModal", () => {
             { balanceId: "b1", periodStart: "2026-01-01", periodEnd: "2026-12-31", ...thisYear },
             { balanceId: null, periodStart: "2027-01-01", periodEnd: "2027-12-31", ...nextYear },
           ],
+          brokenRules: [{ year: "2026", ...thisYear }, { year: "2027", ...nextYear }].filter((p) => p.amount > p.available).map((p) => ({
+            rule: "BALANCE" as const, limit: 0, actual: p.amount, available: p.available, unit: "DAYS" as const,
+            periodStart: `${p.year}-01-01`, periodEnd: `${p.year}-12-31`,
+          })),
         },
         isError: false,
       }),
@@ -235,14 +244,16 @@ describe("RequestTimeOffModal", () => {
     expect(rows[0]).toHaveTextContent("−1");
   });
 
-  it("turns the one row red and says by how much when next year is the short one", () => {
+  it("turns the one row red and says why when next year is the short one, this year's figure as it is", () => {
     acrossNewYear({ amount: 1, available: 10 }, { amount: 2, available: 1 });
     open({ initialStartDate: "2026-12-31", initialEndDate: "2027-01-04" });
 
     const rows = document.querySelectorAll(".rounded-tint");
     expect(rows).toHaveLength(1);
-    expect(rows[0]).toHaveAttribute("data-short", "true");
-    expect(rows[0]).toHaveTextContent("2 of them come from 2027, which is 1 day short");
+    expect(rows[0]).toHaveAttribute("data-broken", "true");
+    expect(rows[0]).not.toHaveAttribute("data-short");
+    expect(rows[0]).toHaveTextContent("2 of them come from 2027");
+    expect(rows[0]).toHaveTextContent("You have 1 day left in 2027. This request needs 2");
     expect(rows[0]).toHaveTextContent("9");
   });
 
@@ -254,6 +265,10 @@ describe("RequestTimeOffModal", () => {
           countingMode: TimeOffPolicyCountingMode.WorkingDays,
           halfDayHolidays: [],
           periods: periods.map(({ year, ...p }) => ({ ...p, periodStart: `${year}-01-01`, periodEnd: `${year}-12-31` })),
+          brokenRules: periods.filter((p) => p.amount > p.available).map(({ year, amount, available }) => ({
+            rule: "BALANCE" as const, limit: 0, actual: amount, available, unit: "DAYS" as const,
+            periodStart: `${year}-01-01`, periodEnd: `${year}-12-31`,
+          })),
         },
         isError: false,
       }),
@@ -278,10 +293,120 @@ describe("RequestTimeOffModal", () => {
     open({ initialStartDate: "2026-12-30", initialEndDate: "2028-02-10" });
 
     const row = document.querySelector(".rounded-tint");
-    expect(row).toHaveAttribute("data-short", "true");
+    expect(row).toHaveAttribute("data-broken", "true");
     expect(row).toHaveTextContent("260 of them come from 2027");
-    expect(row).toHaveTextContent("30 of them come from 2028, which is 5 days short");
+    expect(row).toHaveTextContent("30 of them come from 2028");
+    expect(row).toHaveTextContent("You have 25 days left in 2028. This request needs 30");
     expect(row).toHaveTextContent("days left in 2026");
+  });
+
+  describe("a rule of the policy is broken", () => {
+    const short = { rule: "BALANCE" as const, limit: 0, actual: 21, available: 18, unit: "DAYS" as const };
+    const late = { rule: "NOTICE" as const, limit: 14, actual: 4, unit: "DAYS" as const };
+    const long = { rule: "LONGEST" as const, limit: 10, actual: 21, unit: "DAYS" as const };
+    const answer = (over: Partial<TimeOffRequestDuration>): TimeOffRequestDuration => ({
+      amount: 21,
+      countingMode: TimeOffPolicyCountingMode.WorkingDays,
+      halfDayHolidays: [],
+      periods: [{ balanceId: "b1", periodStart: "2026-01-01", periodEnd: null, amount: 21, available: 18 }],
+      ruleBreaks: "ASK_ANYWAY",
+      asksAnyway: true,
+      ...over,
+    });
+    const counts = (over: Partial<TimeOffRequestDuration>) => duration.mockReturnValue(partialMock({ data: answer(over), isError: false }));
+    const lena = { userId: "m", name: "Lena Novak", avatarUrl: null };
+
+    beforeEach(() => {
+      createRequest.mockReset().mockResolvedValue({});
+      editRequest.mockReset().mockResolvedValue({});
+      mockApprovers = { deciders: [lena], steps: [lena], ordered: true };
+      mockApproversAnyway = mockApprovers;
+    });
+    afterEach(() => {
+      mockApprovers = undefined;
+      mockApproversAnyway = undefined;
+    });
+
+    it("says it in the balance box and sends it as asked anyway", async () => {
+      counts({ brokenRules: [short] });
+      open();
+      expect(screen.getByText("You have 18 days left. This request needs 21")).toBeInTheDocument();
+      expect(document.querySelector("[data-short]")).toHaveTextContent("−3");
+      expect(screen.getByText("Lena Novak").closest("p")).toHaveTextContent("Goes to Lena Novak");
+      fireEvent.click(screen.getByRole("button", { name: "Request anyway" }));
+      await waitFor(() => expect(createRequest).toHaveBeenCalledWith(expect.objectContaining({ askAnyway: true })));
+    });
+
+    it("gives every rule a line and leaves the figure alone when the balance covers it", () => {
+      counts({ brokenRules: [late, long], periods: [{ balanceId: "b1", periodStart: "2026-01-01", periodEnd: null, amount: 21, available: 32 }] });
+      open();
+      expect(screen.getByText("Asked 4 days ahead, the rule is 14")).toBeInTheDocument();
+      expect(screen.getByText("21 days in a row, the rule is 10")).toBeInTheDocument();
+      expect(document.querySelector("[data-broken]")).toHaveTextContent("11");
+      expect(document.querySelector("[data-short]")).toBeNull();
+    });
+
+    it("says the rules the way a floor, a wait and somebody else's leave need", () => {
+      counts({
+        brokenRules: [
+          { ...short, limit: -2 },
+          { rule: "WAITING_PERIOD", limit: 3, unit: "MONTHS", date: "2027-03-12" },
+        ],
+      });
+      open({ forName: "Rūta" });
+      expect(screen.getByText("Rūta has 18 days left and can go 2 days below zero. This request needs 21")).toBeInTheDocument();
+      expect(screen.getByText(/^Rūta can ask from 12 Mar.*, after 3 months$/)).toBeInTheDocument();
+    });
+
+    it("sends nothing where the policy stops it, and says so in the box, not at the bottom", () => {
+      counts({ brokenRules: [short], ruleBreaks: "STOP" });
+      open();
+      fireEvent.click(screen.getByRole("button", { name: "Request 21 days" }));
+      expect(createRequest).not.toHaveBeenCalled();
+      expect(screen.getAllByRole("alert")).toHaveLength(1);
+      expect(screen.getByRole("alert")).toHaveTextContent("You have 18 days left. This request needs 21");
+    });
+
+    it("names who answers it on a policy that asks nobody", () => {
+      mockApprovers = { deciders: [], steps: [], ordered: false };
+      counts({ brokenRules: [short] });
+      open();
+      expect(screen.getByText("Lena Novak").closest("p")).toHaveTextContent("Against the policy, so it goes to Lena Novak");
+    });
+
+    it("does not go red over a balance the policy lets go below zero", () => {
+      counts({ brokenRules: [], asksAnyway: false });
+      open();
+      expect(document.querySelector("[data-short], [data-broken]")).toBeNull();
+      expect(screen.getByRole("button", { name: "Request 21 days" })).toBeInTheDocument();
+    });
+
+    it("lets the box say what the server refused before the count came", async () => {
+      const refetch = jest.fn().mockResolvedValue({ data: answer({ brokenRules: [short] }) });
+      duration.mockReturnValue(partialMock({ data: undefined, isError: false, refetch }));
+      createRequest.mockRejectedValue(new ActionError({ code: "TORQ00009", errorMessage: "Not enough days" }));
+      open();
+      fireEvent.click(screen.getByRole("button", { name: "Request time off" }));
+      await waitFor(() => expect(refetch).toHaveBeenCalled());
+      expect(screen.queryByText("Not enough days")).not.toBeInTheDocument();
+    });
+
+    it("asks of an edit only about what the new dates add", async () => {
+      const editing = partialMock<TimeOffRequest>({
+        id: "r1", assignmentId: "a1", balanceId: "b1", startDate: "2026-11-20", endDate: "2026-11-24",
+        status: TimeOffRequestStatus.Pending, requestedAmount: 21, reason: null,
+      });
+      counts({ brokenRules: [late], asksAnyway: false });
+      const { unmount } = open({ editing });
+      expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
+      unmount();
+
+      counts({ brokenRules: [late, long], asksAnyway: true });
+      open({ editing });
+      fireEvent.click(screen.getByRole("button", { name: "Save anyway" }));
+      await waitFor(() => expect(editRequest).toHaveBeenCalledWith(expect.objectContaining({ askAnyway: true })));
+      expect(duration).toHaveBeenLastCalledWith("a1", "2026-11-20", "2026-11-24", expect.anything(), undefined, "r1");
+    });
   });
 
   it("says the count failed rather than shimmering for ever", () => {

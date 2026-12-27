@@ -1,4 +1,5 @@
 import { TimeOffRequestUnit } from "./TimeOffRequestUnit";
+import { TimeOffRuleBreaks } from "./TimeOffRuleBreaks";
 import { TimeOffCertificateRequirementType } from "./TimeOffCertificateRequirementType";
 
 export interface UpdateTimeOffPolicyRequestRulesRequest {
@@ -16,4 +17,6 @@ export interface UpdateTimeOffPolicyRequestRulesRequest {
 
   certificateRequirementType: TimeOffCertificateRequirementType;
   certificateRequiredFromDuration: number | null;
+
+  ruleBreaks: TimeOffRuleBreaks;
 }

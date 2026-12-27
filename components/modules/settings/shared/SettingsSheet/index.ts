@@ -10,4 +10,6 @@ export {
 } from "./SettingsSheet";
 export { SettingsCell, SettingsList, SettingsRow, SettingsTable, useSettingsCellRole, useSettingsTracks, type SettingsColumn } from "./SettingsList";
 export { SettingsLoadError } from "./SettingsLoadError";
+export { SavedElsewhere } from "./SavedElsewhere";
+export { SettingsNotFound } from "./SettingsNotFound";
 export { SettingsTabs, type SettingsTab } from "./SettingsTabs";

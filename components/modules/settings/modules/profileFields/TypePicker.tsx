@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { Icon } from "@/components/desact/icon";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
 import { cn } from "@/lib/cn";
-import type { AttributeType } from "@/models/attribute";
+import { AttributeType } from "@/models/attribute";
 import { FIELD_TYPES, TYPE_ICONS, useFieldLook } from "./fieldKinds";
 
 /** The kind of a field: every kind at once, in a grid. */
@@ -21,6 +21,26 @@ export const TypePicker: React.FC<{
   const t = useTranslations("settings.profileFields");
   const { typeName } = useFieldLook();
   const [open, setOpen] = React.useState(false);
+  const hintId = React.useId();
+  const option = (type: AttributeType) => (
+    <button
+      key={type}
+      type="button"
+      aria-pressed={type === value}
+      aria-describedby={type === AttributeType.OBJECT ? hintId : undefined}
+      onClick={() => {
+        onChange(type);
+        setOpen(false);
+      }}
+      className={cn(
+        "flex h-[38px] min-w-0 items-center gap-2 rounded-popover px-2.5 text-body outline-none focus-visible:shadow-focus",
+        type === value ? "bg-accent-subtle text-accent-text" : "text-primary hover:bg-mist",
+      )}
+    >
+      <Icon icon={TYPE_ICONS[type]} className={cn("size-[18px] shrink-0", type === value ? "" : "text-tertiary")} />
+      <span className="truncate">{typeName(type)}</span>
+    </button>
+  );
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -39,24 +59,13 @@ export const TypePicker: React.FC<{
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" className="grid w-[480px] max-w-[calc(100vw-32px)] grid-cols-3 gap-1 p-2">
-        {types.map((type) => (
-          <button
-            key={type}
-            type="button"
-            aria-pressed={type === value}
-            onClick={() => {
-              onChange(type);
-              setOpen(false);
-            }}
-            className={cn(
-              "flex h-[38px] min-w-0 items-center gap-2 rounded-control px-2.5 text-body outline-none focus-visible:shadow-focus",
-              type === value ? "bg-accent-subtle text-accent-text" : "text-primary hover:bg-mist",
-            )}
-          >
-            <Icon icon={TYPE_ICONS[type]} className={cn("size-[18px] shrink-0", type === value ? "" : "text-tertiary")} />
-            <span className="truncate">{typeName(type)}</span>
-          </button>
-        ))}
+        {types.filter((type) => type !== AttributeType.OBJECT).map(option)}
+        {types.includes(AttributeType.OBJECT) && (
+          <div className="col-span-3 mt-[13px] flex min-w-0 items-center gap-3">
+            {option(AttributeType.OBJECT)}
+            <span id={hintId} className="min-w-0 text-hint text-tertiary">{t("groupTypeHint")}</span>
+          </div>
+        )}
       </PopoverContent>
     </Popover>
   );

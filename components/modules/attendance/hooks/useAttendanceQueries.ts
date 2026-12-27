@@ -17,6 +17,7 @@ import type {
   WorkSchedule,
 } from "@/models/attendance";
 import type { FilterDTO } from "@/models/user/fields";
+import { salaryQueryKeys } from "@/components/modules/salary/hooks/salaryQueryKeys";
 import { attendanceQueryKeys } from "./attendanceQueryKeys";
 
 const REPORT_PAGE = 50;
@@ -149,8 +150,14 @@ export const useAttendanceNotLogging = (enabled = true) => {
   });
 };
 
-/** Everything an attendance write can have changed (a day, totals, the overview, the norm) — so the whole module is refetched. */
+/**
+ * Everything an attendance write can have changed (a day, totals, the overview, the norm) — so the whole module is refetched,
+ * and Salary with it: hours, schedules and the period's first day are what a pay period is counted from.
+ */
 export const useInvalidateAttendance = () => {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: attendanceQueryKeys.root });
+  return () => Promise.all([
+    queryClient.invalidateQueries({ queryKey: attendanceQueryKeys.root }),
+    queryClient.invalidateQueries({ queryKey: salaryQueryKeys.root }),
+  ]);
 };

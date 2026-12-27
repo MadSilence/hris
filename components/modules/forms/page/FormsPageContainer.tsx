@@ -184,6 +184,7 @@ export function FormsPageContainer() {
             scene="forms"
             title={t("page.empty.title")}
             description={t("page.empty.description")}
+            allArchived={archive.data?.length ? { title: t("page.empty.allArchivedTitle") } : undefined}
             onCreate={() => router.push(newFormHref(category))}
             createLabel={t("addForm")}
             createAccess={{ resource: "FORMS.FORM", action: "EDIT" }}

@@ -28,7 +28,7 @@
     "everyYearHint": "Turn on for birthdays and work anniversaries.",
     "passed": "If the date has already passed",
     "runLate": "Run it late",
-    "runLateHint": "For people whose date passed before this was turned on, or while it was paused.",
+    "runLateHint": "For people whose date passed before this was turned on, or while it was off.",
     "skip": "Skip it",
     "lateWindow": "Run late for up to",
     "runsOnce": "Runs once: {date}"
@@ -237,9 +237,7 @@
     }
   },
   "tokens": {
-    "fields": "Fields",
-    "insert": "Insert a field",
-    "typeAt": "Type @ to insert a field."
+    "type": "Type / to insert a field"
   },
   "notify": {
     "who": "Who gets it",

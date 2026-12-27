@@ -17,6 +17,7 @@ import {
   parseMoment,
   parseTypedDate,
   readerDateStyle,
+  isoToday,
   resetDisplayPreferences,
   setDisplayPreferences,
   threeLetterMonths,
@@ -430,5 +431,22 @@ describe("a moment from the API", () => {
   it("names the reader's day of a moment", () => {
     const at = new Date(Date.UTC(2026, 11, 11, 23, 43));
     expect(momentDay("2026-12-11T23:43:00")).toBe(dateToISO(at));
+  });
+});
+
+describe("isoToday", () => {
+  afterEach(() => resetDisplayPreferences());
+  const now = new Date("2026-12-26T23:30:00Z");
+
+  it("turns the page at the reader's midnight, or the company's when they have no zone", () => {
+    setDisplayPreferences({ timeZone: null, companyTimeZone: "Pacific/Kiritimati" });
+    expect(isoToday(now)).toBe("2026-12-27");
+    setDisplayPreferences({ timeZone: "America/New_York" });
+    expect(isoToday(now)).toBe("2026-12-26");
+  });
+
+  it("falls back to the browser's day for a zone nobody knows", () => {
+    setDisplayPreferences({ timeZone: "Nowhere/Land" });
+    expect(isoToday(now)).toMatch(/^2026-12-2[67]$/);
   });
 });

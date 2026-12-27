@@ -16,7 +16,8 @@ import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import { showSuccess } from "@/lib/errors/errorToast";
-import { dateToISO } from "@/lib/date";
+import { messageForError } from "@/lib/errors/errorMessages";
+import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import { useSalaryDate } from "../lib/useSalaryDate";
 import { cn } from "@/lib/cn";
 import type { SalaryBasis, SalaryExtraDTO, SalaryReason, SalaryRowDTO, SalaryScheduledDTO } from "@/models/salary";
@@ -28,6 +29,7 @@ import { useCreateSalaryChange, useDeleteSalaryExtra, useUpdateSalaryChange, use
 import { salaryBefore } from "../lib/scheduled";
 import { OLD_CURRENCY_EXTRAS_CODE, dayBefore, endBefore, extrasInOtherCurrencyOn } from "./oldCurrencyExtras";
 import { ActionError } from "@/lib/errors/ActionError";
+import { changedFields } from "@/lib/changedFields";
 
 /** The seven reasons for a change, in that order. */
 export const SALARY_REASONS: SalaryReason[] = [
@@ -68,7 +70,7 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
   const t = useTranslations("salary");
   const formatDate = useSalaryDate();
   const { money, percent } = useMoney();
-  const today = dateToISO(new Date());
+  const today = useCompanyToday();
   const ids = { amount: useId(), from: useId(), why: useId(), note: useId() };
   const create = useCreateSalaryChange(userId);
   const update = useUpdateSalaryChange(userId);
@@ -170,7 +172,7 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
         setFieldErrors(error.fieldErrors);
         setOldCurrencyRefused(error.code === OLD_CURRENCY_EXTRAS_CODE);
       } else {
-        setServerError(error instanceof Error ? error.message : null);
+        setServerError(messageForError(error));
       }
     }
   };
@@ -191,7 +193,7 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
         setFieldErrors(({ currency: _gone, ...rest }) => rest);
       }
     } catch (error) {
-      setServerError(error instanceof Error ? error.message : null);
+      setServerError(messageForError(error));
     } finally {
       setEnding(null);
     }
@@ -382,6 +384,7 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
       <ConfirmCancelModal
         onSaveAction={() => submitFormIn(leaveFormRef)}
         isOpen={confirmClose}
+        changes={changedFields<object>(initial, { amount, currency, from, reason, note }).length}
         onCancelAction={() => setConfirmClose(false)}
         onConfirmAction={() => {
           setConfirmClose(false);

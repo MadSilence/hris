@@ -1,0 +1,138 @@
+"use client";
+
+import { useMemo } from "react";
+import { useTranslations } from "next-intl";
+import { useShortDates } from "@/lib/date";
+import { useDayAmount } from "@/models/timeOff/formatDayAmount";
+import { lengthOf } from "@/components/modules/timeOff/lib/leaveWords";
+import type { TimeOffBrokenRuleDTO } from "@/api/modules/timeOff/timeOffRequests/dto";
+import type { TimeOffDecisionContext } from "@/models/timeOff";
+import type { LeaveApproval } from "@/components/modules/timeOff/lib/useApproveLeave";
+
+/** The refusals the policy's own rules give: the ones the request window says in its balance box. */
+const RULE_REFUSALS: ReadonlySet<string> = new Set([
+  "TORQ00009", "TORQ00019", "TORQ00020", "TORQ00022", "TORQ00023", "TORQ00024", "TORQ00025", "TORQ00030", "TORQ00047",
+]);
+export const isRuleRefusal = (error: unknown): boolean =>
+  error instanceof Error && "code" in error && typeof error.code === "string" && RULE_REFUSALS.has(error.code);
+
+/** The balance the request takes lower than it may go; over several periods, the period's. */
+export const shortOf = (rules: TimeOffBrokenRuleDTO[], periodStart?: string): TimeOffBrokenRuleDTO | undefined =>
+  rules.find((one) => one.rule === "BALANCE" && (!one.periodStart || !periodStart || one.periodStart === periodStart));
+
+type Against = Pick<TimeOffDecisionContext, "shortBalance" | "brokenRules"> | null | undefined;
+
+/** The request goes against the policy, so approving it is "Approve anyway". */
+export const isAgainstPolicy = (context: Against): boolean =>
+  Boolean(context && (context.shortBalance || context.brokenRules?.length));
+
+/** What an approver who was shown the request agrees to. */
+export const acceptedOf = (context: Against): Pick<LeaveApproval, "acceptShortBalance" | "acceptRuleBreaks"> => ({
+  acceptShortBalance: context?.shortBalance === true,
+  acceptRuleBreaks: isAgainstPolicy(context),
+});
+
+/** The broken rules in words: to the person asking, to whoever decides, and in half a line. */
+export const useBrokenRuleWords = () => {
+  const t = useTranslations("leave");
+  const { format } = useDayAmount();
+  const dates = useShortDates();
+
+  return useMemo(() => {
+    const unitOf = (rule: TimeOffBrokenRuleDTO) => (rule.unit === "HOURS" ? "hours" : "days");
+    const length = (rule: TimeOffBrokenRuleDTO, value: number | null | undefined) =>
+      lengthOf(t, value ?? 0, unitOf(rule), (value ?? 0) < 0 ? "−" : "");
+    const limit = (rule: TimeOffBrokenRuleDTO) => format(rule.limit ?? 0);
+    /** What every sentence about the balance is made of. */
+    const balance = (rule: TimeOffBrokenRuleDTO, name: string | null | undefined) => {
+      const year = rule.periodStart?.slice(0, 4);
+      const isYear = Boolean(year) && rule.periodStart === `${year}-01-01` && rule.periodEnd === `${year}-12-31`;
+      return {
+        who: name ? "they" : "you",
+        name: name ?? "",
+        left: length(rule, rule.available),
+        needs: format(rule.actual ?? 0),
+        below: rule.limit ? "some" : "zero",
+        floor: length(rule, rule.limit),
+        period: !rule.periodStart ? "none" : isYear ? "year" : "date",
+        in: !rule.periodStart ? "" : isYear && year ? year : dates.date(rule.periodStart),
+      };
+    };
+    const waiting = (rule: TimeOffBrokenRuleDTO, name: string | null | undefined) =>
+      t("againstPolicy.waiting", {
+        who: name ? "they" : "you",
+        name: name ?? "",
+        date: rule.date ? dates.date(rule.date) : "",
+        known: rule.limit ? "yes" : "no",
+        unit: rule.unit ?? "DAYS",
+        count: rule.limit ?? 0,
+      });
+
+    /** Before it is sent. `name` when it is somebody else's leave. */
+    const asked = (rule: TimeOffBrokenRuleDTO, name?: string | null): string => {
+      switch (rule.rule) {
+        case "BALANCE":
+          return t("againstPolicy.asked.balance", { ...balance(rule, name), floor: length(rule, Math.abs(rule.limit ?? 0)) });
+        case "NOTICE":
+          return t("againstPolicy.asked.notice", { count: rule.actual ?? 0, limit: limit(rule) });
+        case "LONGEST":
+          return t("againstPolicy.asked.longest", { length: length(rule, rule.actual), limit: limit(rule) });
+        case "SHORTEST":
+          return t("againstPolicy.asked.shortest", { length: length(rule, rule.actual), limit: limit(rule) });
+        case "GAP":
+          return t("againstPolicy.asked.gap", { count: rule.actual ?? 0, limit: limit(rule) });
+        case "PAST_LIMIT":
+          return t("againstPolicy.asked.past", { count: rule.actual ?? 0, limit: limit(rule) });
+        case "PAST":
+          return t("againstPolicy.asked.noPast", { count: rule.actual ?? 0 });
+        case "WAITING_PERIOD":
+          return waiting(rule, name);
+      }
+    };
+
+    /** On the filed request. No `name` on the reader's own; `answered` once it no longer waits. */
+    const filed = (
+      rule: TimeOffBrokenRuleDTO,
+      { name, policy, answered = false }: { name?: string | null; policy: string; answered?: boolean },
+    ): string => {
+      switch (rule.rule) {
+        case "BALANCE":
+          return answered
+            ? t("againstPolicy.filed.balanceThen", balance(rule, name))
+            : t("againstPolicy.filed.balance", { ...balance(rule, name), policy });
+        case "NOTICE":
+          return t("againstPolicy.filed.notice", { count: rule.actual ?? 0, policy, limit: limit(rule) });
+        case "LONGEST":
+          return t("againstPolicy.filed.longest", { length: length(rule, rule.actual), policy, limit: limit(rule) });
+        case "SHORTEST":
+          return t("againstPolicy.filed.shortest", { length: length(rule, rule.actual), policy, limit: limit(rule) });
+        case "GAP":
+          return t("againstPolicy.filed.gap", { count: rule.actual ?? 0, policy, limit: limit(rule) });
+        case "PAST_LIMIT":
+          return t("againstPolicy.filed.past", { count: rule.actual ?? 0, policy, limit: limit(rule) });
+        case "PAST":
+          return t("againstPolicy.filed.noPast", { count: rule.actual ?? 0, policy });
+        case "WAITING_PERIOD":
+          return waiting(rule, name);
+      }
+    };
+
+    /** The first of them after "Against the policy ·", and how many more there are. */
+    const brief = (rules: TimeOffBrokenRuleDTO[], name: string): string | null => {
+      const [first] = rules;
+      if (!first) return null;
+      const words = first.rule === "BALANCE"
+        ? t("againstPolicy.brief.balance", {
+            length: length(first, (first.actual ?? 0) - ((first.available ?? 0) - (first.limit ?? 0))),
+            below: first.limit ? "some" : "zero",
+            name,
+          })
+        : first.rule === "NOTICE"
+          ? t("againstPolicy.brief.notice", { count: first.actual ?? 0, limit: limit(first) })
+          : asked(first, name);
+      return rules.length > 1 ? t("againstPolicy.brief.more", { first: words, count: rules.length - 1 }) : words;
+    };
+
+    return { asked, filed, brief };
+  }, [t, format, dates]);
+};

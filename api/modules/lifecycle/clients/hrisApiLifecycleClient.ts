@@ -4,6 +4,8 @@ import type {
   CompletedTasksPage,
   CreateTaskRequest,
   LifecycleFile,
+  LinkPage,
+  ProcessLinkPage,
   PersonProcessSummary,
   PersonTasks,
   TasksPage,
@@ -125,6 +127,12 @@ export class HrisApiLifecycleClient {
   /** The joiner's page as they see it, read-only. */
   linkPreview(id: string) {
     return hrisApiClient.get<JoinerPage>(`/lifecycle/processes/${id}/link/preview`);
+  }
+  processLinkPage(id: string) {
+    return hrisApiClient.get<ProcessLinkPage>(`/lifecycle/processes/${id}/link-page`);
+  }
+  updateProcessLinkPage(id: string, page: LinkPage) {
+    return hrisApiClient.post<ProcessLinkPage>(`/lifecycle/processes/${id}/link-page`, page as unknown as Record<string, unknown>);
   }
   reissueLink(id: string) {
     return hrisApiClient.post<Process>(`/lifecycle/processes/${id}/link/reissue`);

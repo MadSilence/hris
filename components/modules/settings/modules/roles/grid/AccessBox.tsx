@@ -15,6 +15,8 @@ type Props = {
   saved: AccessDraft;
   base: AccessDraft;
   readOnly: boolean;
+  /** Whether the role is Admin, which alone can be given some of the rows. */
+  admin?: boolean;
   onChange: (draft: AccessDraft) => void;
   /** Over the menu's levels — whose they are, where the page has no columns for it. */
   heading?: string;
@@ -25,12 +27,13 @@ type Props = {
 /** A box of the access grid and the menu that opens under it. */
 export const AccessBox: React.FC<Props> = (props) =>
   props.row.mute ? <MuteBox {...props} />
-    : props.row.ownerOnly && effectiveIn(props.draft, props.base, props.row, props.column).level === 0 ? <OwnersOwn />
+    : props.row.ownerOnly && effectiveIn(props.draft, props.base, props.row, props.column).level === 0 ? <NotGiven words="grid.ownerOnly" />
+    : props.row.adminOnly && !props.admin && effectiveIn(props.draft, props.base, props.row, props.column).level === 0 ? <NotGiven words="grid.adminOnly" />
     : <LevelBox {...props} />;
 
-/** Said, not offered: no role can be given it. */
-const OwnersOwn: React.FC = () => (
-  <span className="flex min-h-8 items-center text-hint text-tertiary">{useTranslations("roles")("grid.ownerOnly")}</span>
+/** Said, not offered: this role cannot be given it. */
+const NotGiven: React.FC<{ words: "grid.ownerOnly" | "grid.adminOnly" }> = ({ words }) => (
+  <span className="flex min-h-8 items-center text-hint text-tertiary">{useTranslations("roles")(words)}</span>
 );
 
 const LevelBox: React.FC<Props> = ({ row, column, draft, saved, base, readOnly, onChange, heading, name, text }) => {

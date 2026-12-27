@@ -51,6 +51,20 @@ beforeEach(() => {
 });
 
 describe("BulkEditModal", () => {
+  it("gives a Yes / No only once one of the two is picked", () => {
+    const car = partialMock<FieldDTO>({ ...city, id: "attr:car", key: "attr:car", label: "Has a car", type: AttributeType.CHECKBOX });
+    render(<BulkEditModal isOpen onClose={onClose} target={{ kind: "ids", userIds: ["u1"] }} count={1} fields={[car]} onApplied={jest.fn()} />);
+    fireEvent.change(screen.getByRole("combobox", { name: "Field" }), { target: { value: "attr:car" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+
+    expect(screen.getByText("This field is required")).toBeInTheDocument();
+    expect(mockMutate).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("radio", { name: "No" }));
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(mockMutate).toHaveBeenCalledWith(expect.objectContaining({ value: false }), expect.anything());
+  });
+
   it("says a refusal met after agreeing to leave people out", () => {
     const { rerender } = apply([outOfScope]);
     expect(screen.getByText("Ada Byron")).toBeInTheDocument();

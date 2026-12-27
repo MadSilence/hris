@@ -135,5 +135,8 @@ None in `QUESTIONS.md`. What the product must get for this screen is in `../../T
 
 ## Built
 - **Where to see it:** Settings › Time off › a policy. Code: `PolicyDetailContainer/`.
+- **Figures:** leave given once in calendar days reads in whole years (360 days) or weeks. Requests say what a broken rule does.
+- **Below the limit:** a note under the Balance rule says how many waiting requests go lower than the policy allows, with a link to those the reader may open.
 - **Differs from the design:** no *Turn off*, no page of a country’s policy. The archive window keeps the line that approved leave stands. The fallback role is still on the Approval tab. *Not live yet* is seen only by whoever may change the settings.
 - **Images of the real screen:** none yet.
+- *Approval*: Somebody else’s save in between: the banner "Somebody else saved this page. Your changes are kept below." above the card, the fields left alone take their values, and the next *Save* goes over theirs. The policy window: Leaving with changes asks *Save your changes?* · "You have {n} unsaved changes" · Don’t save · Save. A new policy is saved as a draft from there.

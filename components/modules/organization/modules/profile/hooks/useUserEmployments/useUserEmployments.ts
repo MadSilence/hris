@@ -4,9 +4,11 @@ import { useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSWRConfig } from "swr";
 import type { User } from "@/models/user/User";
-import type { CurrentEmployment, Employment, LeaveDates, RehireCancelPreview } from "@/models/user/Employment";
+import type { CurrentEmployment, EarlierService, Employment, LeaveDates, RehireCancelPreview } from "@/models/user/Employment";
 import type { PositionHistory } from "@/models/user/PositionHistory";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
+import { attendanceQueryKeys } from "@/components/modules/attendance/hooks";
+import { salaryQueryKeys } from "@/components/modules/salary/hooks";
 import { userScheduledChangesQueryKey } from "@/components/modules/organization/modules/profile/hooks/useUserScheduledChanges";
 
 export const USER_EMPLOYMENTS_QUERY_KEY = "USER_EMPLOYMENTS";
@@ -32,6 +34,18 @@ export const useCurrentEmployment = (userId: string) => {
     queryKey: [CURRENT_EMPLOYMENT_QUERY_KEY, userId],
     queryFn: () => internalApiClient.get<CurrentEmployment>(`/users/${userId}/employment`),
     enabled: Boolean(userId),
+  });
+};
+
+/** How much earlier service a re-hire may count. Read when the Re-hire window opens. */
+export const useEarlierService = (userId: string, enabled: boolean) => {
+  const { internalApiClient } = useAppDataContext();
+
+  return useQuery<EarlierService>({
+    queryKey: ["EARLIER_SERVICE", userId],
+    queryFn: () => internalApiClient.get<EarlierService>(`/users/${userId}/rehire/earlier-service`),
+    enabled: Boolean(userId) && enabled,
+    staleTime: 0,
   });
 };
 
@@ -72,7 +86,8 @@ export const usePositionHistory = (userId: string, enabled: boolean) => {
 
 /**
  * After anything that changes a person: the person, whose job and dates the profile draws, the Employment card's head
- * and earlier list, the position history, and the pending changes the header and the fields read.
+ * and earlier list, the position history, the pending changes the header and the fields read, and their pay and hours,
+ * which count the days they are employed.
  */
 export const useRefreshPerson = () => {
   const queryClient = useQueryClient();
@@ -86,6 +101,8 @@ export const useRefreshPerson = () => {
         queryClient.invalidateQueries({ queryKey: [USER_EMPLOYMENTS_QUERY_KEY, userId] }),
         queryClient.invalidateQueries({ queryKey: [POSITION_HISTORY_QUERY_KEY, userId] }),
         queryClient.invalidateQueries({ queryKey: userScheduledChangesQueryKey(userId) }),
+        queryClient.invalidateQueries({ queryKey: salaryQueryKeys.root }),
+        queryClient.invalidateQueries({ queryKey: attendanceQueryKeys.root }),
       ]);
       return person;
     },

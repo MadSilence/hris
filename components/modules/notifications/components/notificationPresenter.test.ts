@@ -49,6 +49,7 @@ const REGISTERED_TYPES = [
   "ROLE_ASSIGNMENT_CREATED",
   "ROLE_ASSIGNMENT_REMOVED",
   "MANAGER_CHANGED",
+  "TEAM_MEMBERS_MOVED",
   "ORG_UNIT_ASSIGNED",
   "ORG_UNIT_UNASSIGNED",
   "POSITION_CHANGED",
@@ -286,11 +287,11 @@ describe("presentNotification", () => {
   });
 });
 
-it("leads from requests over a changed limit to what waits on that policy", () => {
+it("leads from requests over a changed limit to those requests alone", () => {
   const view = presentNotification(notification({
     type: "TIMEOFF_REQUESTS_NOW_SHORT", params: { policyId: "p-1", leaveTypeId: "vac", policyName: "Vacation", count: 2 },
   }));
-  expect(view.href).toBe("/calendar?waitingOn=p-1");
+  expect(view.href).toBe("/calendar?waitingOn=p-1&belowLimit=1");
 });
 
 describe("an approval request leads to the request itself", () => {
@@ -402,17 +403,17 @@ describe("approvals for somebody else", () => {
     });
 
     it.each([
-      ["OWNER_LEFT", "Berlin calendar is paused: its owner left the company."],
-      ["OWNER_LACKS_RIGHT", "Berlin calendar is paused: its owner can't manage agents and flows any more."],
-      ["TARGET_GONE", "Berlin calendar is paused: it points to something that's gone."],
-      ["MANUAL", "Berlin calendar is paused: it was turned off by hand."],
-      ["SOMETHING_NEW", "Berlin calendar is paused: it can't run."],
+      ["OWNER_LEFT", "Berlin calendar is off: its owner left the company."],
+      ["OWNER_LACKS_RIGHT", "Berlin calendar is off: its owner can't manage agents and flows any more."],
+      ["TARGET_GONE", "Berlin calendar is off: it points to something that's gone."],
+      ["MANUAL", "Berlin calendar is off: it was turned off by hand."],
+      ["SOMETHING_NEW", "Berlin calendar is off: it can't run."],
     ])("says why an automation is paused (%s)", (reason, sentence) => {
       const view = presentNotification(
         notification({ type: "AUTOMATION_RULE_PAUSED", params: { automationRuleId: "r1", ruleName: "Berlin calendar", reason, detail: "calendar 42 archived" } }),
       );
 
-      expect(view.title).toBe("Flow paused");
+      expect(view.title).toBe("Flow off");
       expect(view.message).toBe(sentence);
       expect(view.href).toBe("/automations/r1");
     });
@@ -458,7 +459,7 @@ describe("approvals for somebody else", () => {
       );
 
       expect(view.title).toBe("Your approval of Anna Berg's leave wasn't applied");
-      expect(view.message).toBe("Somebody else changed this while you were working on it. Reload and try again.");
+      expect(view.message).toBe("Somebody else changed this while you were working on it. Open it again to see their changes.");
       expect(view.href).toBe(requestOnHome("r1"));
     });
 

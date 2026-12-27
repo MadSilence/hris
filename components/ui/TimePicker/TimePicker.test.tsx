@@ -81,6 +81,20 @@ describe("TimePicker", () => {
   });
 });
 
+describe("a TimePicker whose value a preset sets", () => {
+  it("keeps the new half while the time is retyped", () => {
+    dateStyle = "US";
+    const onChange = jest.fn();
+    const picker = (value: string) => <TimePicker value={value} ariaLabel="From" onChange={onChange} />;
+    const { rerender } = render(picker("09:00"));
+    rerender(picker("17:00"));
+    fireEvent.change(input(), { target: { value: "5:" } });
+    rerender(picker("5:"));
+    fireEvent.change(input(), { target: { value: "5:30" } });
+    expect(onChange).toHaveBeenLastCalledWith("17:30");
+  });
+});
+
 describe("what a typed time reads as", () => {
   it.each([
     ["9", false, "09:00"],

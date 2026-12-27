@@ -114,7 +114,12 @@ export type RehirePayload = {
   teamIds: string[];
   officeId: string | null;
   managerId: string | null;
+  /** Months of the earlier service that count towards long service days. */
+  earlierServiceMonths: number;
 };
+
+/** What somebody worked here before, in whole months; none, or no policy with long service days, is zero. */
+export type EarlierService = { months: number; from: string | null; to: string | null };
 
 /** What canceling a re-hire takes from the person: names of the roles and policies given since. */
 export type RehireCancelPreview = { roles: string[]; policies: string[] };

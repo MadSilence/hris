@@ -49,9 +49,7 @@ export const usePillSuffixText = () => {
       case "amount":
         return suffix.unit === "HOURS"
           ? t("pill.hours", { count: suffix.amount, amount: formatDayAmount(suffix.amount) })
-          : suffix.working
-            ? t("pill.workingDays", { count: suffix.amount, amount: formatDayAmount(suffix.amount) })
-            : t("pill.days", { count: suffix.amount, amount: formatDayAmount(suffix.amount) });
+          : t("pill.days", { count: suffix.amount, amount: formatDayAmount(suffix.amount) });
       case "dates":
         return spanText(suffix, { weekday: true, hideYear: true });
       default:

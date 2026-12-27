@@ -148,9 +148,9 @@ describe("the field-bound message", () => {
     });
 
     expect((await toActionError(error)).fieldErrors).toEqual({
-      building: "Fill this in.",
-      name: "Use 120 characters or fewer.",
-      days: "Must be 1 or more.",
+      building: "Fill this in",
+      name: "Use 120 characters or fewer",
+      days: "Must be 1 or more",
       ends: "Ends before it starts",
     });
   });

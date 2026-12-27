@@ -80,3 +80,4 @@ The sidebar in these frames is a stand-in: build with the product's real sidebar
 Not laid over the frames yet. Differences from the frames:
 - The company's description leaves the page.
 - The default holiday calendar can be read, not changed, by somebody without the right to change calendars.
+- Somebody else’s save in between: the banner "Somebody else saved this page. Your changes are kept below." above the card, the fields left alone take their values, and the next *Save* goes over theirs. Leaving with changes asks *Save your changes?* · "You have {n} unsaved changes" · Don’t save · Save.

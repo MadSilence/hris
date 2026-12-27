@@ -1,11 +1,21 @@
 import { render, screen } from "@testing-library/react";
 import { ErrorState } from "@/components/feedback/ErrorState";
-import { ForbiddenError, NotEntitledError, NotFoundError, ServerError } from "@/components/clients/exceptions";
+import { BackendUnavailableError, ConflictError, ForbiddenError, NotEntitledError, NotFoundError, ServerError } from "@/components/clients/exceptions";
 
 describe("ErrorState", () => {
   it("offers a retry for a failure that may pass", () => {
     render(<ErrorState error={new ServerError("boom", { status: 500, code: "E00500" })} onRetry={jest.fn()} />);
     expect(screen.getByRole("button", { name: /Try again/ })).toBeInTheDocument();
+  });
+
+  it("says one thing for every failure nobody meant, with no code, and keeps a refusal's own reason", () => {
+    const { rerender } = render(<ErrorState error={new ServerError("boom", { status: 500, code: "E00000" })} />);
+    for (const error of [new ServerError("boom", { status: 500, code: "E00000" }), new BackendUnavailableError(), new TypeError("x is undefined"), new Error("Minified React error 185")]) {
+      rerender(<ErrorState error={error} />);
+      expect(screen.getByRole("alert")).toHaveTextContent(/^We couldn’t load thisNothing is lost\. Try again in a moment\.Try again$/);
+    }
+    rerender(<ErrorState error={new ConflictError("busy", { status: 409, code: "E00409" })} />);
+    expect(screen.queryByText("Nothing is lost. Try again in a moment.")).not.toBeInTheDocument();
   });
 
   // A refusal of rights answers the same however often it is asked.

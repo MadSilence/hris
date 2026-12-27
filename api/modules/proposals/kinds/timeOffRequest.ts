@@ -2,6 +2,7 @@ import { hrisTimeOffRequestsService } from "@/api/modules/timeOff/timeOffRequest
 import { hrisEmployeeTimeOffBalancesService } from "@/api/modules/timeOff/employeeTimeOffBalances/services";
 import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersService";
 import { TimeOffRequestStatus, type TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto";
+import { TimeOffRuleBreaks } from "@/api/modules/timeOff/timeOffPolicyRequestRules/dto/TimeOffRuleBreaks";
 import { TimeOffPolicyCountingMode } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffPolicyCountingMode";
 import { policyNames } from "@/api/modules/operations/read/names";
 import { NOT_VISIBLE } from "@/api/modules/operations/operation";
@@ -81,6 +82,8 @@ export const timeOffRequestKind: ProposalKind<TimeOffRequestArgs> = {
       });
       if (after < 0) warnings.push(phrase("warning.belowZero"));
     }
+    if (duration.asksAnyway) warnings.push(phrase("warning.approveAgainstPolicy"));
+    const stopped = duration.ruleBreaks === TimeOffRuleBreaks.Stop && Boolean(duration.brokenRules?.length);
     if (duration.amount === 0) warnings.push(phrase("warning.nothingToTake"));
     // The overlap endpoint names colleagues only. Whether the halves meet and whether the policy allows it stays Java's
     // to decide at Apply; the card only says the dates are already taken.
@@ -96,8 +99,10 @@ export const timeOffRequestKind: ProposalKind<TimeOffRequestArgs> = {
       title: phrase("title.timeOffRequest", { hasPolicy, policy: policy ?? "", name: displayName(person) }),
       changes,
       warnings,
+      ...(stopped ? { blocked: "These days go against the policy, and it takes no such requests." } : {}),
       fingerprint: JSON.stringify({
         amount: duration.amount,
+        broken: (duration.brokenRules ?? []).map((one) => [one.rule, one.limit ?? null, one.actual ?? null]),
         charged: charged.sort(),
         overlaps: overlaps.map((o) => `${o.userId}:${o.startDate}:${o.endDate}:${o.status}`).sort(),
         clash,
@@ -105,6 +110,9 @@ export const timeOffRequestKind: ProposalKind<TimeOffRequestArgs> = {
     };
   },
   apply: async ({ assignmentId, startDate, endDate, startPart, endPart, fromHour, toHour, reason }) => {
+    // The card warned about it, and rules broken since then fail the fingerprint.
+    const parts = { startPart, endPart, ...hoursIn({ fromHour, toHour }) };
+    const { asksAnyway } = await hrisTimeOffRequestsService.previewDuration(assignmentId, startDate, endDate, parts);
     const created = await hrisTimeOffRequestsService.create({
       assignmentId,
       startDate,
@@ -113,8 +121,9 @@ export const timeOffRequestKind: ProposalKind<TimeOffRequestArgs> = {
       ...(startPart ? { startPart } : {}),
       ...(endPart ? { endPart } : {}),
       ...hoursIn({ fromHour, toHour }),
+      ...(asksAnyway ? { askAnyway: true } : {}),
     });
-    return { ...created, approverName: await firstApprover(assignmentId) };
+    return { ...created, approverName: await firstApprover(assignmentId, asksAnyway) };
   },
   edit: async ({ personId, assignmentId, startDate, endDate, startPart, endPart, fromHour, toHour, reason }) => {
     const person = await hrisApiUsersService.getUser(personId);
@@ -137,9 +146,9 @@ export const timeOffRequestKind: ProposalKind<TimeOffRequestArgs> = {
  * Who the request went to, the way the request window names them. The request is already filed when this is asked, so
  * a lookup that fails only leaves the record line without a name.
  */
-const firstApprover = async (assignmentId: string): Promise<string | null> => {
+const firstApprover = async (assignmentId: string, againstPolicy = false): Promise<string | null> => {
   try {
-    const preview = await hrisTimeOffRequestsService.previewApprovers(assignmentId);
+    const preview = await hrisTimeOffRequestsService.previewApprovers(assignmentId, againstPolicy);
     return preview.deciders[0]?.name ?? null;
   } catch {
     return null;

@@ -10,7 +10,7 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { FilterChip } from "@/components/ui/FilterChip";
 import { AiField, useControlledAiFieldState } from "@/components/modules/assistant";
-import { dateToISO, useDateFormatter } from "@/lib/date";
+import { useDateFormatter, isoToday } from "@/lib/date";
 import { chartHint, type ChartKind } from "../charts";
 import { useReportTemplates } from "../hooks";
 import { useReadyReports } from "../ready";
@@ -44,7 +44,7 @@ export const NewReportDialog: React.FC<{
   const promptState = useControlledAiFieldState(prompt, setPrompt);
   const promptId = React.useId();
   const formatDate = useDateFormatter();
-  const today = React.useMemo(() => dateToISO(new Date()), []);
+  const today = React.useMemo(() => isoToday(), []);
 
   React.useEffect(() => {
     if (!open) {

@@ -50,6 +50,7 @@ export function PlacesList<T extends Place>({
   kind, rows, error, onRetry, columns, cells, mark, searched, onAdd, restore, children,
 }: Props<T>) {
   const t = useTranslations("structure");
+  const tCommon = useTranslations("common");
   const { access } = useAccess();
   const place = PLACES[kind];
   const canEdit = canAccess({ access, resource: place.resource, action: "EDIT" });
@@ -129,7 +130,7 @@ export function PlacesList<T extends Place>({
           empty={
             rows !== undefined && shown.length === 0 && (
               <div className="border-t border-divider py-12">
-                <EmptyState scene="office" title={t("shared.archived.emptyTitle")} description={t("shared.archived.emptyText")} />
+                <EmptyState scene="office" title={t(`${kind}.list.allArchivedTitle`)} description={tCommon("emptyState.allArchived")} action={add} />
               </div>
             )
           }

@@ -51,7 +51,7 @@ export type SalariesRowDTO = {
   current: { amount: number; currency: string; basis: SalaryBasis; effectiveFrom: string };
   lastChange: { kind: SalaryChangeKind; percent: number | null } | null;
   since: string | null;
-  next: { amount: number; currency: string; effectiveFrom: string } | null;
+  next: { amount: number; currency: string; basis: SalaryBasis; effectiveFrom: string } | null;
 };
 
 /** Totals over MONTH-basis rows only: a month; a year is × 12 on the screen. */

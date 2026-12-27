@@ -3,7 +3,7 @@
     "title": "Reports",
     "newReport": "New report",
     "noAccess": "You do not have access to Reports",
-    "noAccessLine": "Ask an admin for access.",
+    "noAccessLine": "Ask an admin for access",
     "goHome": "Go to Home"
   },
   "tabs": {
@@ -124,7 +124,7 @@
     "pinnedToast": "Report pinned",
     "copySaved": "Copy saved to your reports",
     "failed": {
-      "title": "This report did not load",
+      "title": "We couldn’t load this report",
       "line": "The other reports are fine.",
       "retry": "Try again"
     },
@@ -239,7 +239,7 @@
     },
     "states": {
       "noDataTitle": "Nothing to show yet",
-      "errorTitle": "This report did not load",
+      "errorTitle": "We couldn’t load this report",
       "errorLine": "Nothing is lost. Try again in a moment.",
       "retry": "Try again",
       "nobodyTitle": "Nobody matches this view",

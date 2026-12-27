@@ -41,7 +41,7 @@ const renderSidebar = (topItems: NavItem[], onSearch = jest.fn()) =>
 
 /** The sidebar's rows in reading order: links by their name, group labels by their text. */
 const rows = () =>
-  Array.from(document.querySelectorAll("[data-slot='sidebar-content'] li"))
+  Array.from(document.querySelectorAll("[data-slot='sidebar-content'] :is(li, [data-slot='sidebar-group-label'])"))
     .map((li) => (li.getAttribute("data-slot") === "sidebar-group-label" ? `[${li.textContent}]` : li.querySelector("a")?.textContent?.replace(/\d+$/, "")))
     .filter(Boolean);
 
@@ -117,8 +117,16 @@ describe("Sidebar — one lit item", () => {
 
   it("keeps the inbox lit, and only the inbox, on a page opened from it", () => {
     window.sessionStorage.setItem("hris_back_trail", JSON.stringify([{ url: "/inbox?tab=all", label: "Inbox", scroll: 0 }]));
+    mockPathname = "/hub/handbook/00000000-0000-4000-8000-000000000003";
     renderSidebar(items);
     expect(litLinks()).toEqual(["Inbox"]);
+  });
+
+  it("lights the section itself when it is opened after the inbox", () => {
+    window.sessionStorage.setItem("hris_back_trail", JSON.stringify([{ url: "/inbox", label: "Inbox", scroll: 0 }]));
+    mockPathname = "/tasks";
+    renderSidebar(items);
+    expect(litLinks()).toEqual(["Tasks"]);
   });
 
   it("lights the inbox, not Forms, on a form to fill in opened from Home", () => {
@@ -142,5 +150,15 @@ describe("Sidebar — one lit item", () => {
     mockPathname = "/organization/people/00000000-0000-4000-8000-000000000002/personal-info";
     renderSidebar(items);
     expect(litLinks()).toEqual(["Organization"]);
+  });
+});
+
+describe("the lists of the sidebar", () => {
+  it("hold only list items, each group's list named by its label", () => {
+    renderSidebar(items);
+    document.querySelectorAll("[data-slot='sidebar-content'] ul").forEach((list) => {
+      expect(Array.from(list.children).every((child) => child.tagName === "LI" && !child.hasAttribute("role"))).toBe(true);
+    });
+    expect(screen.getByRole("list", { name: "Personal" })).toBeInTheDocument();
   });
 });

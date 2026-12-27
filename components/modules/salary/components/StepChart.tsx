@@ -67,7 +67,8 @@ export function StepChart({
   const t = useTranslations("salary");
   const locale = useDisplayLocale();
   const formatDate = useSalaryDate();
-  const { money, percent, hidden } = useMoney();
+  const { salary, percent, hidden } = useMoney();
+  const amountOf = (p: StepPoint) => salary({ amount: p.amount, currency: p.currency, basis: hourly ? "HOUR" : "MONTH" });
   const gradientId = useId();
   const boxRef = useRef<HTMLDivElement | null>(null);
   const [width, setWidth] = useState(640);
@@ -136,7 +137,7 @@ export function StepChart({
     : visibleLabels(xs, AMOUNT_W, last);
   const pctByRule = shown.map((p, i) => (all || p.percent === null ? null : percentLabelPlacement(xs, ys, i, ys[i] <= ys[i - 1])));
   const dotRadius = (i: number) => (all ? (i === last ? 3.5 : 2.5) : i === last ? 4.5 : 3.5);
-  const amountText = shown.map((p) => money({ amount: p.amount, currency: p.currency }));
+  const amountText = shown.map((p) => amountOf(p));
   const pctText = shown.map((p) => (p.percent === null ? "" : p.percent < 0 ? percent(p.percent) : `+${percent(p.percent)}`));
   const amountBox = (i: number): ChartBox | null => {
     if (!amountByRule[i]) return null;
@@ -178,9 +179,9 @@ export function StepChart({
   // Each change ahead is labelled at its dot when that clears the current amount and the labels placed before it.
   const aheadText = ahead.map((p) =>
     p.percent === null
-      ? t("history.scheduledPointPlain", { amount: money({ amount: p.amount, currency: p.currency }) })
+      ? t("history.scheduledPointPlain", { amount: amountOf(p) })
       : t("history.scheduledPoint", {
-          amount: money({ amount: p.amount, currency: p.currency }),
+          amount: amountOf(p),
           percent: p.percent < 0 ? percent(p.percent) : `+${percent(p.percent)}`,
         }),
   );
@@ -320,13 +321,13 @@ export function StepChart({
           className="pointer-events-none absolute z-10 max-w-60 -translate-x-1/2 rounded-popover border border-divider bg-overlay px-3 py-2 text-hint text-secondary shadow-popover"
           style={{ left: xs[hover], top: Math.max(0, ys[hover] - 72) }}
         >
-          <p className="font-medium text-primary">{unit(money({ amount: hovered.amount, currency: hovered.currency }))}</p>
+          <p className="font-medium text-primary">{unit(amountOf(hovered))}</p>
           {hover > 0 && hovered.percent !== null ? (
             <p className="flex items-center gap-1">
               <TrendArrow up={hovered.percent >= 0} />
               {t("history.tooltipChange", {
                 percent: percent(hovered.percent),
-                amount: money({ amount: shown[hover - 1].amount, currency: shown[hover - 1].currency }),
+                amount: amountOf(shown[hover - 1]),
               })}
             </p>
           ) : null}

@@ -7,6 +7,7 @@ import { holidayCalendarsService as service } from "./holidayCalendarsService";
 import * as actions from "./actions";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import type { CompanyDayOffInput, SaveHolidayWay } from "@/models/publicHolidays/holidayCalendars";
+import { isSavedElsewhere } from "@/lib/errors/savedElsewhere";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 /** Everything a calendar, a holiday or a company day off changes: these screens, and people's own days. */
@@ -93,5 +94,7 @@ export const useHolidayMutation = <K extends keyof Actions>(name: K) => {
       return unwrapAction(await action(...args));
     },
     onSuccess: () => invalidate(),
+    // The page keeps what was typed and needs what the colleague saved.
+    onError: (refusal) => (isSavedElsewhere(refusal) ? invalidate() : undefined),
   });
 };

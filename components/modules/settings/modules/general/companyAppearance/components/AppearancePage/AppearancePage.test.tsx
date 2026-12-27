@@ -4,6 +4,7 @@ import { AppearancePage } from "./AppearancePage";
 import type { CompanyAppearance } from "@/models/company/CompanyAppearance";
 import { ActionError } from "@/lib/errors/ActionError";
 
+jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }), usePathname: () => "/settings" }));
 jest.mock("@/components/modules/settings/modules/general/companyAppearance/actions/companyAppearanceActions", () => ({
   updateCompanyAppearanceAction: jest.fn(),
 }));
@@ -45,7 +46,7 @@ describe("Appearance", () => {
     renderPage();
 
     expect(ring("Wine")).toHaveAttribute("aria-checked", "true");
-    expect(screen.getByText("All changes are saved.")).toBeInTheDocument();
+    expect(screen.getByText("All changes are saved")).toBeInTheDocument();
     expect(screen.queryByText("Not saved yet")).not.toBeInTheDocument();
     expect(screen.getByText("Drop your logo here")).toBeInTheDocument();
     expect(screen.getByText(/Square PNG, JPEG or WebP/)).toBeInTheDocument();
@@ -65,7 +66,7 @@ describe("Appearance", () => {
     const { onSave } = renderPage();
 
     fireEvent.click(ring("Basil"));
-    expect(screen.getByText("You have unsaved changes.")).toBeInTheDocument();
+    expect(screen.getByText("You have unsaved changes")).toBeInTheDocument();
     expect(screen.getByText("Not saved yet")).toBeInTheDocument();
 
     await act(async () => {
@@ -87,7 +88,7 @@ describe("Appearance", () => {
       });
       expect(screen.getByRole("button", { name: /Sav/ })).toHaveTextContent("Saving…");
       expect(screen.queryByText("Saving…", { selector: "p, p *" })).not.toBeInTheDocument();
-      expect(screen.queryByText("You have unsaved changes.")).not.toBeInTheDocument();
+      expect(screen.queryByText("You have unsaved changes")).not.toBeInTheDocument();
       fireEvent.click(screen.getByRole("button", { name: /Sav/ }));
       expect(onSave).toHaveBeenCalledTimes(1);
 
@@ -125,7 +126,7 @@ describe("Appearance", () => {
         fireEvent.click(save());
       });
       expect(props.onSave).toHaveBeenCalledTimes(1);
-      expect(screen.getByText("All changes are saved.")).toBeInTheDocument();
+      expect(screen.getByText("All changes are saved")).toBeInTheDocument();
     } finally {
       jest.useRealTimers();
     }
@@ -140,7 +141,7 @@ describe("Appearance", () => {
     });
 
     expect(onSave).not.toHaveBeenCalled();
-    expect(screen.getByText("All changes are saved.")).toBeInTheDocument();
+    expect(screen.getByText("All changes are saved")).toBeInTheDocument();
   });
 
   it("sends the background only once somebody picked it", async () => {
@@ -168,12 +169,23 @@ describe("Appearance", () => {
     expect(screen.getByRole("radio", { name: "Your color" })).toHaveAttribute("aria-checked", "true");
   });
 
-  it("says when somebody else saved first, with Reload", () => {
-    renderPage({}, { saveError: new ActionError({ code: "E00409" }) });
+  it("says when somebody else saved first, and saves the picked color on their version", async () => {
+    const onSave = jest.fn().mockRejectedValueOnce(new ActionError({ code: "E00409" })).mockResolvedValue(saved);
+    const { view, ...props } = renderPage({}, { onSave });
     fireEvent.click(ring("Ocean"));
+    await act(async () => {
+      fireEvent.click(save());
+      await new Promise((resolve) => setTimeout(resolve, 600));
+    });
+    view.rerender(<AppearancePage {...props} appearance={{ ...saved, background: "LIGHT", backgroundChosen: true, version: 5 }} />);
 
-    expect(screen.getByText(/Someone else saved first/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Reload" })).toBeInTheDocument();
+    expect(screen.getByText("Somebody else saved this page. Your changes are kept below.")).toBeInTheDocument();
+    expect(ring("Ocean")).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("radio", { name: "Light" })).toHaveAttribute("aria-checked", "true");
+    await act(async () => {
+      fireEvent.click(save());
+    });
+    expect(onSave).toHaveBeenLastCalledWith({ accent: "ocean", version: 5 });
   });
 
   it("refuses a wrong colour code in its field and keeps the last good colour", () => {

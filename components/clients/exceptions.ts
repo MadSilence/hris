@@ -76,3 +76,6 @@ export class BackendUnavailableError extends ApiError {
     super(message, { code: BACKEND_UNAVAILABLE_CODE, ...init });
   }
 }
+
+/** The server did not answer in the time a person waits for a page. */
+export class RequestTimeoutError extends BackendUnavailableError {}

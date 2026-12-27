@@ -29,6 +29,30 @@ const Harness: React.FC<{ initial?: Pick | null; disabledOn?: boolean; onChange?
 };
 
 describe("SegmentedControl", () => {
+  it("offers Clear only once something is picked, and gives the focus back to the buttons", () => {
+    const Optional = () => {
+      const [value, setValue] = React.useState<Pick | null>(null);
+      return (
+        <SegmentedControl<Pick>
+          aria-label="When"
+          value={value}
+          onChange={setValue}
+          onClear={() => setValue(null)}
+          options={[{ value: "BEFORE", label: "Before" }, { value: "AFTER", label: "After" }]}
+        />
+      );
+    };
+    render(<Optional />);
+    expect(screen.queryByRole("button", { name: "Clear When" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("radio", { name: "After" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear When" }));
+
+    expect(screen.getByRole("radio", { name: "After" })).not.toBeChecked();
+    expect(screen.queryByRole("button", { name: "Clear When" })).not.toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Before" })).toHaveFocus();
+  });
+
   it("is a radio group with the picked segment checked and the only tab stop", () => {
     render(<Harness />);
     expect(screen.getByRole("radiogroup", { name: "When" })).toBeInTheDocument();

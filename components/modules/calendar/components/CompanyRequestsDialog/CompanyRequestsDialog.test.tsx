@@ -51,6 +51,13 @@ describe("CompanyRequestsDialog", () => {
     expect(useCompanyTimeOffRequests).toHaveBeenLastCalledWith({ q: "", policyId: "p1", status: "PENDING" });
   });
 
+  it("lists only the requests below the limit when it was opened on them", () => {
+    answer({});
+    render(<CompanyRequestsDialog open waitingOn="p1" belowLimit onOpenRequest={jest.fn()} onClose={jest.fn()} />);
+    expect(useCompanyTimeOffRequests).toHaveBeenLastCalledWith({ q: "", policyId: "p1", status: "PENDING", belowLimit: true });
+    expect(screen.getByText("Only requests that go below the policy’s limit")).toBeInTheDocument();
+  });
+
   it("asks the server for the typed name", () => {
     answer({ data: { pages: [{ rows: [], hasMore: false }] }, hasNextPage: false });
     render(<CompanyRequestsDialog open onOpenRequest={jest.fn()} onClose={jest.fn()} />);

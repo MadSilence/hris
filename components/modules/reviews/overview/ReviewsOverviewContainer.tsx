@@ -90,6 +90,7 @@ export function ReviewsOverviewContainer() {
           title={t("overview.empty.title")}
           description={t("overview.empty.description")}
           archivedDescription={t("overview.empty.archived")}
+          allArchived={closedCount > 0 ? { title: t("overview.empty.allClosedTitle"), description: t("overview.empty.allClosed") } : undefined}
           onCreate={() => router.push("/reviews/cycles/new")}
           createLabel={t("overview.addCycle")}
           createAccess={{ resource: "REVIEWS.CYCLE", action: "EDIT" }}

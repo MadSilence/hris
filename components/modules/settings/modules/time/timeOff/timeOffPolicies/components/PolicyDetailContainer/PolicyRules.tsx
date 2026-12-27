@@ -12,12 +12,14 @@ import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { LawChangeDialog } from "@/components/modules/settings/modules/time/timeOff/leaveLaw/components";
 import { useLeaveLawChanges } from "@/components/modules/settings/modules/time/timeOff/leaveLaw/hooks";
 import { newsOf } from "@/components/modules/settings/modules/time/timeOff/leaveLaw/lib";
+import { longLeaveOf } from "@/models/timeOff/longLeave";
 import { SettingsSheet } from "@/components/modules/settings/shared/SettingsSheet";
-import { useDisplayLocale, useShortDates } from "@/lib/date";
+import { momentDay, useDisplayLocale, useShortDates } from "@/lib/date";
 import type { TagColor } from "@/lib/theme/tags";
 import { useTimeOffPolicyLastChange } from "../../hooks/useTimeOffPolicyLastChange";
 import { Sentences, usePolicySentences, type SentencePart } from "../wizard/usePolicySentences";
 import type { PolicyWizardValues } from "../wizard";
+import { BelowLimitNote } from "./BelowLimitNote";
 import { PolicyHistoryDialog } from "./PolicyHistoryDialog";
 
 const ROWS: { part: SentencePart; icon: IconSvgElement }[] = [
@@ -78,6 +80,7 @@ export const PolicyRules: FC<{
                 ) : (
                   <div className="mt-1"><Sentences of={sentences[part]} /></div>
                 )}
+                {part === "balance" ? <BelowLimitNote policyId={policyId} unit={values.unit} /> : null}
               </div>
               {onChange && !(values.forHolidays && part === "days") ? (
                 <button
@@ -104,7 +107,9 @@ const monthsToUse = (v: PolicyWizardValues): number | null =>
 
 const Figures: FC<{ values: PolicyWizardValues; people: number }> = ({ values: v, people }) => {
   const t = useTranslations("timeOff.policyPage.figures");
+  const tAmount = useTranslations("timeOff.amount");
   const locale = useDisplayLocale();
+  const dates = useShortDates();
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
   const paidDays = v.paid ? Number(v.paidFirstDays) || 0 : 0;
   const paid = {
@@ -115,6 +120,7 @@ const Figures: FC<{ values: PolicyWizardValues; people: number }> = ({ values: v
   const carried = Number(v.carryoverLimit) || 0;
   const once = v.renewalType === TimeOffPolicyRenewalType.Manual;
   const months = monthsToUse(v);
+  const long = longLeaveOf(v, quota);
   const figures: { value: string; label: string; endless?: boolean }[] = v.forHolidays
     ? [
         { value: t("days", { count: 1 }), label: t("perHoliday") },
@@ -129,7 +135,7 @@ const Figures: FC<{ values: PolicyWizardValues; people: number }> = ({ values: v
         ...(v.headsUpAfterDays ? [{ value: t("days", { count: Number(v.headsUpAfterDays) || 0 }), label: t("thenAdminsHear") }] : []),
       ]
     : [
-        {
+        long ? { value: tAmount("long", long), label: tAmount("once") } : {
           value: number.format(quota),
           label: v.unit === TimeOffPolicyUnit.Hours
             ? t("hoursPer", { count: quota, period: once ? "ONCE" : v.period })
@@ -139,8 +145,7 @@ const Figures: FC<{ values: PolicyWizardValues; people: number }> = ({ values: v
           {
             value: v.renewalType === TimeOffPolicyRenewalType.Anniversary
               ? t("startDate")
-              : new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" })
-                  .format(new Date(2024, Number(v.renewalFixedMonth) - 1, Number(v.renewalFixedDay))),
+              : dates.date(new Date(2024, Number(v.renewalFixedMonth) - 1, Number(v.renewalFixedDay)), { hideYear: true }),
             label: t("yearStarts"),
           },
           {
@@ -195,7 +200,7 @@ const LastChange: FC<{ policyId: string; name: string; color: TagColor; canSeeHi
   if (!data?.at) return null;
   return (
     <div className="px-1 text-label font-normal text-tertiary">
-      {t("last", { date: dates.date(data.at.slice(0, 10)), hasPerson: data.byName ? "yes" : "no", person: data.byName ?? "" })}
+      {t("last", { date: dates.date(momentDay(data.at)), hasPerson: data.byName ? "yes" : "no", person: data.byName ?? "" })}
       {canSeeHistory ? (
         <>
           {" · "}

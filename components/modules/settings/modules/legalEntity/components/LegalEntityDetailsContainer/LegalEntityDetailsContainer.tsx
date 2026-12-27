@@ -5,7 +5,6 @@ import { useTranslations } from "next-intl";
 import { BankIcon, Location01Icon, SignatureIcon } from "@hugeicons/core-free-icons";
 import { useAccess } from "@/components/auth/useAccess";
 import { Input } from "@/components/desact/input";
-import { EmptyState } from "@/components/feedback/EmptyState";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { RegistrationFields } from "@/components/modules/settings/modules/legalEntity/components/RegistrationFields";
@@ -25,8 +24,10 @@ import {
   usePlaceDraft,
 } from "@/components/modules/settings/modules/places";
 import {
+  SavedElsewhere,
   SettingsField,
   SettingsLoadError,
+  SettingsNotFound,
   SettingsPage,
   SettingsSaveRow,
   SettingsSection,
@@ -39,7 +40,7 @@ import { useDocumentTemplates } from "@/components/modules/signing/hooks/useDocu
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { useDateFormatter, useDisplayLanguage } from "@/lib/date";
-import { messageForError } from "@/lib/errors/errorMessages";
+import { isSavedElsewhere, saveRefusal } from "@/lib/errors/savedElsewhere";
 import { canAccess } from "@/models/access";
 import { countryName } from "@/models/attribute/managedCatalogs";
 import type { LegalEntity } from "@/models/legalEntity";
@@ -65,9 +66,7 @@ export default function LegalEntityDetailsContainer({ legalEntityId }: { legalEn
   const entity = data?.find((one) => one.id === legalEntityId);
   if (entity) return <LegalEntityDetails key={entity.id} entity={entity} />;
   return data ? (
-    <SettingsPage title={t("legalEntities.details.notFound")} steps={steps}>
-      <EmptyState scene="office" title={t("legalEntities.details.notFound")} description={t("places.notFoundText")} />
-    </SettingsPage>
+    <SettingsNotFound scene="office" title={t("legalEntities.details.notFound")} steps={steps} openLabel={t("legalEntities.details.openAll")} />
   ) : (
     <SettingsPage title="" steps={steps}>
       <SettingsSheetSkeleton sections={[4, 3, 2]} />
@@ -114,7 +113,10 @@ const LegalEntityDetails: React.FC<{ entity: LegalEntity }> = ({ entity }) => {
         ...(templateId ? { defaultTemplateId: templateId } : { clearDefaultTemplate: true }),
         version: draft.version,
       });
-      if (result.status !== ActionStatus.SUCCESS) return false;
+      if (result.status !== ActionStatus.SUCCESS) {
+        draft.refused(result);
+        return false;
+      }
       draft.clear();
       setTried(false);
       return true;
@@ -140,6 +142,7 @@ const LegalEntityDetails: React.FC<{ entity: LegalEntity }> = ({ entity }) => {
         restore={restore}
         remove={remove}
       >
+        {draft.savedElsewhere && <SavedElsewhere />}
         <SettingsSheet>
           <SettingsSection icon={BankIcon} title={tPlaces("general")}>
             {canEdit ? (
@@ -222,7 +225,7 @@ const LegalEntityDetails: React.FC<{ entity: LegalEntity }> = ({ entity }) => {
             <SettingsSaveRow
               dirty={draft.dirty}
               saving={update.isPending}
-              error={draft.dirty ? (refused?.errorMessage ?? (update.error ? messageForError(update.error) : null)) : null}
+              error={draft.dirty ? (isSavedElsewhere(refused) ? null : (refused?.errorMessage ?? saveRefusal(update.error))) : null}
               onSave={() => void save()}
             />
           )}
@@ -234,7 +237,7 @@ const LegalEntityDetails: React.FC<{ entity: LegalEntity }> = ({ entity }) => {
         onCancelAction={guard.stay}
         onConfirmAction={guard.leave}
         onSaveAction={save}
-        changedName={entity.name}
+        changes={draft.changes}
       />
     </>
   );

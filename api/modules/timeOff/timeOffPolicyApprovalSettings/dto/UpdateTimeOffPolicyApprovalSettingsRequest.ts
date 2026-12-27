@@ -11,4 +11,6 @@ export interface UpdateTimeOffPolicyApprovalSettingsRequest {
   approvers: UpdateTimeOffPolicyApproverRequest[];
   /** Every rule for some people, in place of the ones there are; left out, they stay. */
   rules?: UpdateTimeOffApprovalRuleRequest[];
+  /** The version the page was opened with. */
+  version?: number;
 }

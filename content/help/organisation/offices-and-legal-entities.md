@@ -40,6 +40,6 @@ Both ask for an empty office or legal entity first. While somebody is in it, the
 
 **Archive** takes it out of lists and pickers; open **Archived** to bring it back. An archived office is no longer the headquarters, and its holiday calendar does not come back when you unarchive it, so set it again then.
 
-**Delete** removes it permanently and cannot be undone. Inactive people lose it from their profile.
+**Delete** removes it and can’t be undone. Inactive people lose it from their profile.
 
 People's offices and legal entities can also be changed on their profile or in bulk — see [Bulk edit](/help/bulk-edit). The company calendar can group people by office: see [Company calendar](/help/company-calendar). For departments and teams, see [Departments, teams and the org chart](/help/departments-and-teams).

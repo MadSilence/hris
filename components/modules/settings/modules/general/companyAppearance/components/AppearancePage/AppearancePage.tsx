@@ -8,7 +8,7 @@ import { Button } from "@/components/desact/button";
 import { Banner } from "@/components/desact/alert";
 import { Icon } from "@/components/desact/icon";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { AuthBack } from "@/components/modules/auth/layout";
+import SettingsTrail from "@/components/layout/SettingsTrail";
 import { accentAttributes, accentHex } from "@/lib/theme/accent";
 import type { CompanyAppearance, CompanyBackground } from "@/models/company/CompanyAppearance";
 import type { UpdateCompanyAppearanceRequest } from "@/api/modules/company/modules/appearance/dto";
@@ -19,14 +19,18 @@ import {
   sameAccent,
   startingBackground,
 } from "@/components/modules/settings/modules/general/companyAppearance/appearanceDraft";
-import { isConflict } from "@/components/modules/settings/modules/general/companyAppearance/hooks/useCompanyAppearance";
+import { SavedElsewhere } from "@/components/modules/settings/shared/SettingsSheet";
+import { useSavedElsewhere } from "@/components/hooks/useSavedElsewhere";
+import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
+import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
+import { isSavedElsewhere } from "@/lib/errors/savedElsewhere";
 import { ColorRings } from "@/components/modules/settings/modules/general/companyAppearance/components/ColorRings";
 import { LogoDropZone } from "@/components/modules/settings/modules/general/companyAppearance/components/LogoDropZone";
 import { AppearanceStage } from "@/components/modules/settings/modules/general/companyAppearance/components/AppearanceStage";
 
 /** "Saving…" stays at least this long: a save faster than the eye reads as a click that did nothing. */
 const MIN_SAVING_MS = 500;
-/** How long "Saved. Everyone … sees it now." stays before the line settles to "All changes are saved." */
+/** How long "Saved. Everyone … sees it now." stays before the line settles to "All changes are saved" */
 const SAVED_NOTE_MS = 4000;
 
 type Props = {
@@ -87,12 +91,19 @@ export function AppearancePage({
 
   const dirty = !sameAccent(accent, appearance.accent) || background !== appearance.background;
 
-  // The version the page was opened with, sent back on Save so a colleague's save in between is refused (E00409).
-  // It follows the latest read only while the page is clean; after this page's own save it holds what that produced.
-  const [version, setVersion] = React.useState(appearance.version);
+  // What the page was opened with, whose version goes back on Save so a colleague's save in between is refused. It
+  // follows the latest read only while the page is clean; after this page's own save it holds what that produced.
+  const [from, setFrom] = React.useState(appearance);
   React.useEffect(() => {
-    if (!dirty) setVersion(appearance.version);
-  }, [dirty, appearance.version]);
+    if (!dirty) setFrom(appearance);
+  }, [dirty, appearance]);
+  const elsewhere = useSavedElsewhere(from.version, appearance.version, () => {
+    // What was not picked here takes their choice.
+    if (sameAccent(accent, from.accent)) setAccentState(appearance.accent);
+    if (background === from.background) setBackgroundState(appearance.background);
+    setFrom(appearance);
+  });
+  const guard = useUnsavedChangesGuard(canEdit && dirty);
 
   // Auto-Light: a logo uploaded here that turns out to have two or three colours, in a company that never chose its
   // background, puts Light into the draft — unless somebody has picked a background on this page already.
@@ -123,16 +134,16 @@ export function AppearancePage({
     return () => window.clearTimeout(timer);
   }, [justSaved]);
 
-  const save = async () => {
-    if (holdingRef.current) return;
+  const save = async (): Promise<boolean> => {
+    if (holdingRef.current) return false;
     if (codeInvalid) {
       setPickerOpen(true);
-      return;
+      return false;
     }
     if (!dirty) {
       // Save is never disabled: pressed with nothing to save, it answers with the settled line.
       setJustSaved(false);
-      return;
+      return true;
     }
     holdingRef.current = true;
     setHolding(true);
@@ -140,17 +151,22 @@ export function AppearancePage({
       onSave({
         accent: accentToSave(accent),
         ...(backgroundInDraft ? { background } : {}),
-        version,
-      }).catch(() => undefined),
+        version: from.version,
+      }).catch((refusal: unknown) => {
+        elsewhere.refused(refusal);
+        return undefined;
+      }),
       new Promise((resolve) => window.setTimeout(resolve, MIN_SAVING_MS)),
     ]);
     holdingRef.current = false;
     setHolding(false);
-    if (!saved) return;
-    if (saved.version !== undefined) setVersion(saved.version);
+    if (!saved) return false;
+    setFrom(saved);
+    elsewhere.clear();
     setBackgroundInDraft(false);
     backgroundTouched.current = false;
     setJustSaved(true);
+    return true;
   };
 
   const upload = async (file: File) => {
@@ -171,20 +187,12 @@ export function AppearancePage({
   const status = (() => {
     // "Saving…" is read inside the button; a second copy beside it would say it twice.
     if (busy) return null;
-    if (saveError && dirty) {
+    if (saveError && !isSavedElsewhere(saveError) && dirty) {
       return (
         <span role="alert" className="flex items-start gap-1.5 text-status-declined-text">
           <Icon icon={Alert02Icon} size="sm" className="mt-px shrink-0" />
           <span>
-            {isConflict(saveError)
-              ? t.rich("status.conflict", {
-                  reload: (chunks) => (
-                    <button type="button" className="underline underline-offset-4" onClick={() => window.location.reload()}>
-                      {chunks}
-                    </button>
-                  ),
-                })
-              : t("status.failed")}
+            {t("status.failed")}
           </span>
         </span>
       );
@@ -208,6 +216,7 @@ export function AppearancePage({
           <AppearanceIntro companyName={companyName} tried={tried} />
 
           {!canEdit ? <Banner>{t("readOnly")}</Banner> : null}
+          {dirty && elsewhere.shown && <SavedElsewhere className="mb-0" />}
 
           <Step number={1} title={t("steps.logo")}>
             <LogoDropZone
@@ -279,16 +288,24 @@ export function AppearancePage({
         background={background}
         logoColors={appearance.logoColors}
       />
+      <ConfirmCancelModal
+        isOpen={guard.pendingHref !== null}
+        onCancelAction={guard.stay}
+        onConfirmAction={guard.leave}
+        onSaveAction={save}
+        changes={Number(!sameAccent(accent, appearance.accent)) + Number(background !== appearance.background)}
+      />
     </div>
   );
 }
 
-/** The back button, the heading — its second line in the colour being tried — and the lead; the loading state's too. */
+/** The trail, the heading — its second line in the colour being tried — and the lead; the loading state's too. */
 export function AppearanceIntro({ companyName, tried }: { companyName: string; tried?: string }) {
   const t = useTranslations("settings.appearance");
+  const tMenu = useTranslations("navigation.settingsMenu.items");
   return (
     <div className="appearance-intro">
-      <AuthBack href="/settings" variant="circle" />
+      <SettingsTrail current={tMenu("appearance")} />
       <h1
         className="appearance-heading text-primary"
         style={tried ? ({ "--appearance-tried": tried } as React.CSSProperties) : undefined}

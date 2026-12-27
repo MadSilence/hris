@@ -35,6 +35,10 @@ export const lengthOf = (t: LeaveT, value: number, unit: LeaveUnit, sign: "" | "
 export const signedLengthOf = (t: LeaveT, value: number, unit: LeaveUnit) =>
   lengthOf(t, value, unit, value < 0 ? "−" : "+");
 
+/** How far a change by hand takes a balance under what the policy allows; 0 when it does not, or only gives more. */
+export const belowAllowed = (after: number, change: number, lowest: number | null | undefined): number =>
+  lowest == null || change >= 0 ? 0 : Math.max(0, Math.round((lowest - after) * 100) / 100);
+
 /** What several requests took together: days and hours are never added to each other, "12 days · 6 hours". */
 export const takenWords = (t: LeaveT, taken: { amount: number; inHours: boolean }[]): string => {
   const sum = (inHours: boolean) => taken.filter((r) => r.inHours === inHours).reduce((s, r) => s + r.amount, 0);

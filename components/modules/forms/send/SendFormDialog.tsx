@@ -8,15 +8,15 @@ import { Checkbox } from "@/components/desact/checkbox";
 import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { FieldError } from "@/components/desact/field-error";
 import { Icon } from "@/components/desact/icon";
-import { Textarea } from "@/components/desact/textarea";
 import { FormError, referenceFor } from "@/components/feedback/FormError";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { OptionalMark } from "@/components/ui/RequiredLabel";
 import type { ActionResult } from "@/lib/errors/withActionError";
-import { dateToISO } from "@/lib/date";
+import { isoToday } from "@/lib/date";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import type { FormPerson } from "@/models/forms";
+import { brokenFields, MessageField } from "@/components/modules/textfields";
 import { useInvalidateForms } from "../hooks";
 import { FormPicker, type PickedForm } from "./FormPicker";
 import { SeeWhoList } from "./SeeWhoList";
@@ -43,8 +43,8 @@ const SendWindow: React.FC<{
   onPickAnother: (() => void) | null;
   onDone: () => void;
   onCancel: () => void;
-  /** What the window would lose if it closed now, and how its own Send runs — for the question asked on leaving. */
-  onChanged: (changed: boolean, send: () => void) => void;
+  /** Whether closing now would lose anything. */
+  onChanged: (changed: boolean) => void;
 }> = ({ form, person, onPickAnother, onDone, onCancel, onChanged }) => {
   const t = useTranslations("formsAnswers");
   const tCommon = useTranslations("common");
@@ -55,7 +55,7 @@ const SendWindow: React.FC<{
   const [busy, setBusy] = React.useState(false);
   const [refusal, setRefusal] = React.useState<ActionResult<unknown> | null>(null);
   const [seeingWho, setSeeingWho] = React.useState(false);
-  const today = dateToISO(new Date());
+  const today = isoToday();
   const messageId = React.useId();
   const dueId = React.useId();
 
@@ -64,6 +64,9 @@ const SendWindow: React.FC<{
   const count = hasAudience(draft) ? preview.data?.count : undefined;
 
   const problem = sendProblem(draft, today) ?? (count === 0 ? "nobody" : null);
+  const fields = hasAudience(draft) ? (preview.data?.fields ?? null) : null;
+  const holes = brokenFields(draft.message, fields).length > 0;
+  const onePerson = !draft.everyone && draft.userIds.length === 1 && draft.filters.length === 0;
   const nobodyRefused = refusal?.code === SEND_NOBODY;
   const toError = (tried && problem === "nobody") || nobodyRefused ? t("send.nobody") : null;
   const dueError = tried && problem === "pastDue" ? t("send.pastDue") : null;
@@ -77,7 +80,7 @@ const SendWindow: React.FC<{
 
   const send = async () => {
     setTried(true);
-    if (problem || count === undefined) return;
+    if (problem || holes || count === undefined) return;
     const only = count === 1 ? firstNameOf(preview.data?.people[0]) : null;
     setBusy(true);
     try {
@@ -98,10 +101,8 @@ const SendWindow: React.FC<{
 
   const shownRefusal = refusal && !nobodyRefused ? refusal : null;
 
-  const sendRef = React.useRef(send);
-  sendRef.current = send;
   const changed = !sameSendDraft(draft, emptyDraft(person));
-  React.useEffect(() => onChanged(changed, () => void sendRef.current()), [changed, onChanged]);
+  React.useEffect(() => onChanged(changed), [changed, onChanged]);
 
   if (seeingWho && preview.data) return <SeeWhoList preview={preview.data} onBack={() => setSeeingWho(false)} />;
 
@@ -143,19 +144,19 @@ const SendWindow: React.FC<{
       </div>
 
       <div className="flex flex-col gap-2">
-        <label htmlFor={messageId} className="text-label font-medium text-primary">
+        <label id={messageId} className="text-label font-medium text-primary">
           {t("send.message")}
           <OptionalMark />
         </label>
-        <Textarea
-          id={messageId}
-          rows={3}
+        <MessageField
+          aria-labelledby={messageId}
+          readers={onePerson ? "one" : "people"}
+          coverage={fields}
           value={draft.message}
-          aria-invalid={Boolean(messageError) || undefined}
-          onChange={(e) => change({ message: e.target.value })}
+          error={messageError}
+          onChange={(message) => change({ message })}
           placeholder={t("send.messagePlaceholder")}
         />
-        <FieldError className="mt-0">{messageError}</FieldError>
       </div>
 
       <label className="flex cursor-pointer items-start gap-2.5">
@@ -225,14 +226,14 @@ export function SendFormDialog({
   const chosen = form ?? picked;
   const close = () => onOpenChange(false);
 
-  // A filled window asks before it closes; its Save is the window's own Send, which closes it once sent.
+  // A filled window asks before it closes. The question offers no Save: that would send the form.
   const [asking, setAsking] = React.useState(false);
-  const left = React.useRef<{ changed: boolean; send: () => void }>({ changed: false, send: () => undefined });
-  const onChanged = React.useCallback((changed: boolean, send: () => void) => {
-    left.current = { changed, send };
+  const left = React.useRef(false);
+  const onChanged = React.useCallback((changed: boolean) => {
+    left.current = changed;
   }, []);
   const requestClose = () => {
-    if (chosen && left.current.changed) setAsking(true);
+    if (chosen && left.current) setAsking(true);
     else close();
   };
 
@@ -257,7 +258,6 @@ export function SendFormDialog({
       </Dialog>
       <ConfirmCancelModal
         isOpen={asking}
-        onSaveAction={() => left.current.send()}
         onCancelAction={() => setAsking(false)}
         onConfirmAction={() => {
           setAsking(false);

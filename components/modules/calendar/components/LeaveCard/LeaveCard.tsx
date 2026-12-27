@@ -12,7 +12,7 @@ import { useLeaveName } from "@/components/modules/calendar/components/LeavePill
 import { backDay, requestSpan, type AlsoAway } from "@/components/modules/calendar/lib/leaveText";
 import { backAfter, isPartDayLeave } from "@/components/modules/timeOff/lib/dayParts";
 import { useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
-import { ShortBalanceWarning } from "@/components/modules/timeOff/ShortBalanceWarning";
+import { AgainstPolicyLine } from "@/components/modules/timeOff/AgainstPolicy";
 
 type Props = {
   absence: CompanyCalendarAbsence;
@@ -24,8 +24,8 @@ type Props = {
   /** Decline / Approve — given only to someone who can decide this request. */
   onApprove?: () => void;
   onDecline?: () => void;
-  /** Approving it takes the balance below zero: "Approve anyway" beside a warning. */
-  shortBalance?: boolean;
+  /** It breaks a rule of its policy: "Approve anyway" beside a mark that says so. */
+  againstPolicy?: boolean;
 };
 
 /**
@@ -33,7 +33,7 @@ type Props = {
  * only to the person and a holder of `PEOPLE.TIME_OFF` over them; everybody else sees the policy — or "Away" — and
  * the dates. Content only; the caller places it.
  */
-export const LeaveCard: FC<Props> = ({ absence, isNonWorkingDay, alsoAway, openFull, onApprove, onDecline, shortBalance }) => {
+export const LeaveCard: FC<Props> = ({ absence, isNonWorkingDay, alsoAway, openFull, onApprove, onDecline, againstPolicy }) => {
   const t = useTranslations("calendar");
   const { format: formatDayAmount } = useDayAmount();
   const shortDates = useShortDates();
@@ -49,9 +49,7 @@ export const LeaveCard: FC<Props> = ({ absence, isNonWorkingDay, alsoAway, openF
       ? null
       : absence.unit === "HOURS"
         ? t("card.hours", { count: absence.amount, amount: formatDayAmount(absence.amount) })
-        : absence.countingMode === "WORKING_DAYS"
-          ? t("card.workingDays", { count: absence.amount, amount: formatDayAmount(absence.amount) })
-          : t("card.days", { count: absence.amount, amount: formatDayAmount(absence.amount) });
+        : t("card.days", { count: absence.amount, amount: formatDayAmount(absence.amount) });
   const pending = absence.status !== "APPROVED";
   // A reader who may not see this time off — no length came, and they cannot open it — gets the policy (or
   // "Away"), the dates and the day they are back. No status, no comment, no ↗, no actions.
@@ -122,7 +120,7 @@ export const LeaveCard: FC<Props> = ({ absence, isNonWorkingDay, alsoAway, openF
         </p>
       ) : null}
 
-      {onApprove && shortBalance ? <ShortBalanceWarning /> : null}
+      {onApprove && againstPolicy ? <AgainstPolicyLine /> : null}
 
       {onApprove || onDecline ? (
         <div className="flex justify-end gap-2 pt-1">
@@ -133,7 +131,7 @@ export const LeaveCard: FC<Props> = ({ absence, isNonWorkingDay, alsoAway, openF
           ) : null}
           {onApprove ? (
             <Button type="button" variant="approve" size="sm" onClick={onApprove}>
-              {shortBalance ? t("card.approveAnyway") : t("card.approve")}
+              {againstPolicy ? t("card.approveAnyway") : t("card.approve")}
             </Button>
           ) : null}
         </div>

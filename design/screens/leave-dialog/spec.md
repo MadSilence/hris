@@ -13,8 +13,7 @@ Opens centred over the editor when the person leaves with changes not saved.
 
 ## What to build
 
-- It is the approved dialog (Analytics N65) with one addition: a quiet ghost button **Don’t save** on the left, set apart from the two buttons on the right.
-- Right: **Keep editing** (secondary) and **Save** (primary).
+- **Changed 26 Dec (SG2a, Ulia): two buttons, no Keep editing.** On the right a quiet ghost **Don’t save**, then **Save** (primary); × in the corner. The picture still shows three.
 - "Don’t save" is text-secondary, no fill, no border; it leaves without saving.
 
 ## Layout and values
@@ -28,7 +27,7 @@ The measurements win over the picture; this spec wins over the export.
 One state. If Save fails: the dialog stays and shows the editor’s usual save error.
 
 ## Actions
-Save — saves, then leaves. Keep editing / × / Esc — closes the dialog, stays in the editor. Don’t save — leaves, changes are dropped. No further confirm.
+Save — saves, then leaves. × / Esc / a click outside — closes the dialog, stays in the editor. Don’t save — leaves, changes are dropped. No further confirm.
 
 ## Words
 Product copy, sentence case, US spelling. `{…}` is data. Names, dates and numbers in the frames are sample data (all strings of the frames: `words.md`).
@@ -36,11 +35,10 @@ Product copy, sentence case, US spelling. `{…}` is data. Names, dates and numb
 - Save your changes?
 - You changed {name}. Save the changes before you leave.
 - Don’t save
-- Keep editing
 - Save
 
 ## Components
-Existing: Dialog 400, buttons (ghost, secondary, primary).
+Existing: Dialog 480, buttons (ghost, secondary, primary).
 
 ## Changes to SPEC
 None.
@@ -53,5 +51,5 @@ None.
 - **Save:** runs the form's own save. In a dialog the question closes and the form saves as its own button would: it closes on success; an invalid field or a refusal shows in the form, under the field — behind the question nobody could see it, so Save is never disabled. On a page left by a link the question stays open with Save busy, leaves when the save is through and goes back to the page when it is refused. The report editor keeps the question open on a failed save: its failure is a toast with Try again, which shows over it.
 - **Where Save goes through a review, so does this one:** a role's permissions and field access open their review instead of writing unseen.
 - **"You changed {name}"** names the thing where the form has a name (a report, a department, a team, a field, an office, a legal entity, a calendar, a post's title); elsewhere — a new item, the profile — the line is "Save the changes before you leave."
-- **Differs from the design:** Keep editing is the kit's secondary button (primary text, not the drawing's secondary text), as every secondary button in the product. No ×, as drawn; Esc keeps editing.
+- **While a save runs** the × goes and the ring stands in Save's place, so the window does not change its width.
 - **Left as *Discard changes?*, on purpose:** forms whose commit is an act rather than a save — request time off, end employment, bulk edit, change password, a question to the assistant, the time off policy wizard before its last step, the audience picker of a hub page or post (it only applies into the unsaved post). The automation editor asks nothing: it saves as it goes and sends what is pending on leaving; the template canvas asks only when that save failed.

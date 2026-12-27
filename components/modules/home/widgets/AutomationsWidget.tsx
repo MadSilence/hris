@@ -167,10 +167,15 @@ export const AutomationsWidget: React.FC<HomeWidgetProps> = ({ size, preview }) 
       </WidgetCard>
     );
   }
-  if (query.error || !week) {
+  const listFailed = quiet && agents.length === 0 && (Boolean(existing.error) || !existing.data);
+  if (query.error || !week || listFailed) {
     return (
       <WidgetCard title={title} size={size}>
-        <WidgetError size={size} message={t("card.couldNotLoad", { thing: "automations" })} onRetry={() => void query.refetch()} />
+        <WidgetError
+          size={size}
+          message={t("card.couldNotLoad", { thing: "automations" })}
+          onRetry={() => void (listFailed ? existing.refetch() : query.refetch())}
+        />
       </WidgetCard>
     );
   }

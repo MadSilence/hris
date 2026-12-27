@@ -8,7 +8,7 @@ import { Button } from "@/components/desact/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { cn } from "@/lib/cn";
-import { dateToISO, isoToDate, partsToISO, useShortDates, useWeekStartsOn } from "@/lib/date";
+import { dateToISO, isoToDate, partsToISO, useShortDates, useWeekStartsOn, localToday } from "@/lib/date";
 import { leaveClasses } from "@/lib/theme/leave";
 import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
 import type { TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
@@ -17,7 +17,7 @@ import { dayMovedByKey } from "@/components/modules/calendar/lib/dayKeys";
 import { useDayLabel } from "@/components/modules/calendar/hooks/useDayLabel";
 import { useRovingDay } from "@/components/modules/calendar/hooks/useRovingDay";
 import { backOn, inRange, monthWeeks, type DayRange, type MonthCell } from "@/components/modules/timeOff/lib/leaveDays";
-import { lengthOf, requestUnitOf } from "@/components/modules/timeOff/lib/leaveWords";
+import { balanceUnit, lengthOf, unitOf } from "@/components/modules/timeOff/lib/leaveWords";
 import { TimeOffRequestCard } from "./TimeOffRequestCard";
 import { backAfter, halfColumns, isPartDayLeave } from "@/components/modules/timeOff/lib/dayParts";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
@@ -161,7 +161,7 @@ export const TimeOffMonth: FC<Props> = ({ requests, policyMap, holidays, isNonWo
   const tCommon = useTranslations("common");
   const shortDates = useShortDates();
   const weekStartsOn = useWeekStartsOn();
-  const today = useMemo(() => new Date(), []);
+  const today = useMemo(() => localToday(), []);
   const todayISO = useMemo(() => dateToISO(today), [today]);
   const [cursor, setCursor] = useState({ year: today.getFullYear(), month: today.getMonth() });
   const weeks = useMemo(() => monthWeeks(cursor.year, cursor.month, weekStartsOn), [cursor, weekStartsOn]);
@@ -229,7 +229,7 @@ export const TimeOffMonth: FC<Props> = ({ requests, policyMap, holidays, isNonWo
     const policy = policyMap.get(r.policyId);
     const tail = r.startDate < gridStart || r.endDate > gridEnd
       ? t("month.pillBack", { date: backDate(r) })
-      : t("month.pillLength", { length: lengthOf(t, r.requestedAmount, requestUnitOf(policy, r.countingMode)) });
+      : t("month.pillLength", { length: lengthOf(t, r.requestedAmount, balanceUnit(unitOf(policy))) });
     return { name: policy?.name ?? tCalendar("balances.fallbackName"), tail };
   };
 
@@ -331,7 +331,7 @@ export const TimeOffMonth: FC<Props> = ({ requests, policyMap, holidays, isNonWo
                           ? "bg-accent font-semibold text-on-accent"
                           : bandEnd
                             ? "bg-accent-muted text-accent-text"
-                            : c.inMonth ? "text-secondary" : "text-disabled",
+                            : c.inMonth ? "text-secondary" : onPick ? "text-tertiary" : "text-disabled",
                       )}
                     >
                       {c.day}

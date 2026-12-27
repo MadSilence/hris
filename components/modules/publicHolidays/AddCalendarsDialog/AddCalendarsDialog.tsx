@@ -58,6 +58,7 @@ const Window: FC<{ onClose: () => void; onMakeOwn: () => void }> = ({ onClose, o
   };
   const { requestClose, confirmProps } = useConfirmDiscard({
     dirty: places.length > 0,
+    changes: places.length,
     busy: add.isPending,
     onClose,
     onSave: () => void submit(),

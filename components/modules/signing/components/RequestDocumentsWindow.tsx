@@ -10,7 +10,6 @@ import { Dialog, DialogCancel, DialogContent, DialogFooter, DialogHeader, Dialog
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
-import { Textarea } from "@/components/desact/textarea";
 import { FieldError } from "@/components/desact/field-error";
 import { FormError } from "@/components/feedback/FormError";
 import { DatePicker } from "@/components/ui/DatePicker";
@@ -20,12 +19,14 @@ import { PeoplePicker } from "@/components/modules/automations/settings";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { useDocumentsContent } from "@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/document/useDocumentsContent";
 import type { RecipientSpec } from "@/models/automations";
+import { givenName } from "@/models/user/personName";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { useShortDates } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import type { DocumentDTO } from "@/api/modules/documents/dto";
 import type { DocumentRequestPayload } from "@/api/modules/signing/dto";
-import { useInvalidateSigning } from "../hooks/useSigning";
+import { brokenFields, MessageField } from "@/components/modules/textfields";
+import { useInvalidateSigning, useNoteFields } from "../hooks/useSigning";
 import { ExpiryCell } from "./ExpiryPieces";
 import { FileTypeTile } from "./DocumentPieces";
 
@@ -67,8 +68,8 @@ export function RequestDocumentsWindow({
   // The root listing holds every document of the person, in folders or not.
   const fetched = useDocumentsContent({ userId: one ?? "", folderId: null });
   const choices = React.useMemo(() => (fetched.data?.documents ?? []).filter((d) => !d.signedAt), [fetched.data?.documents]);
-  const { data: oneUser } = useUser(one && one !== person?.id ? one : "");
-  const firstName = !one ? "" : one === person?.id ? firstNameOf(person.name) : (oneUser?.firstName?.trim() ?? "");
+  const { data: oneUser } = useUser(one ?? "");
+  const firstName = !one ? "" : oneUser ? givenName(oneUser) : one === person?.id ? firstNameOf(person.name) : "";
 
   // The ticks belong to one person: picking another starts from their flagged files.
   const [tickedFor, setTickedFor] = React.useState<{ owner: string; ids: Set<string> } | null>(null);
@@ -108,6 +109,7 @@ export function RequestDocumentsWindow({
     return t("requests.noteMany");
   })();
   const note = noteEdited ? noteText : suggested;
+  const fields = useNoteFields(ids.length > 0 ? { userIds: ids } : null);
 
   const invalidateSigning = useInvalidateSigning();
   const submit = async () => {
@@ -130,7 +132,7 @@ export function RequestDocumentsWindow({
     }
     if (ids.length === 0) setWhoError(t("requests.needWho"));
     else if (payloads.length === 0) setWhatError(t("requests.needWhat"));
-    if (payloads.length === 0) return;
+    if (payloads.length === 0 || brokenFields(note, fields).length > 0) return;
     setBusy(true);
     setFormError(null);
     // Held, so an Undo comes before anybody is asked. Several documents for one person are one answer.
@@ -138,7 +140,9 @@ export function RequestDocumentsWindow({
       kind: "DOCUMENT_REQUEST",
       targetId: ids[0],
       payload: { requests: payloads },
-      message: several ? t("requests.sentToMany", { count: ids.length }) : t("requests.sentTo", { name: firstName }),
+      message: several
+        ? t("requests.sentToMany", { count: ids.length, document: payloads[0].title ?? "" })
+        : t("requests.sentTo", { name: firstName, count: payloads.length, document: payloads[0].title ?? "" }),
       invalidate: invalidateSigning,
       quietRefusal: true,
       onRefused: (refused) => setFormError(refused.errorMessage ?? null),
@@ -197,6 +201,7 @@ export function RequestDocumentsWindow({
               <Input
                 id="request-many-what"
                 value={manyTitle}
+                placeholder={t("requests.whatDoYouNeedPlaceholder")}
                 aria-invalid={whatError ? true : undefined}
                 onChange={(e) => {
                   setManyTitle(e.target.value);
@@ -273,17 +278,19 @@ export function RequestDocumentsWindow({
             <DatePicker id="request-due" value={due} onChange={setDue} placeholder={t("requests.noDue")} />
           </div>
           <div className="flex min-w-0 flex-col gap-1.5">
-            <Label htmlFor="request-note">{t("requests.note")}<OptionalMark /></Label>
-            <Textarea
-              id="request-note"
-              className="h-[72px] min-h-[72px]"
+            <Label id="request-note">{t("requests.note")}<OptionalMark /></Label>
+            <MessageField
+              aria-labelledby="request-note"
+              readers={one ? "one" : "people"}
+              coverage={fields}
+              className="min-h-[72px]"
               value={note}
               placeholder={
                 one ? t("requests.notePlaceholder", { name: firstName }) : t("requests.notePlaceholderMany")
               }
-              onChange={(e) => {
+              onChange={(next) => {
                 setNoteEdited(true);
-                setNoteText(e.target.value);
+                setNoteText(next);
               }}
             />
           </div>

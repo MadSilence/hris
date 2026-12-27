@@ -112,6 +112,8 @@ None — every item here was decided by Ulia. Product changes are in `../../FIXE
   `components/modules/lifecycle/templates/editor` (`TemplateEditor`, `TemplateGrid`, `TemplateTaskCard`, `TaskWindow`,
   `AddTaskWindow`, `DraftsMenu`); the grid is `components/modules/lifecycle/shared/phaseGrid/PhaseGrid`, shared with the
   process page.
+- **Link page** (onboarding, next to *Saved*) opens `components/modules/lifecycle/linkPage/LinkPageWindow`, shared with
+  the process page; the button is not there on an archived template. Closing it with changes asks to save them.
 - **Differs from the design:**
   - **No "Not saved" line:** an unfinished task is saved as a draft (T-15), so the header says *Saved* and
     "{n} draft tasks" (Q-98). Only what the server refuses outright — no template name, a Sign task outside the person's

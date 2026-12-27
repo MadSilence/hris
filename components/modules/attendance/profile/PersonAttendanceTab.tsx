@@ -7,7 +7,7 @@ import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { messageForError } from "@/lib/errors/errorMessages";
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError, ForbiddenError } from "@/components/clients/exceptions";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
@@ -198,8 +198,12 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
   const press = useRef<string | null>(null);
 
   const workdayStart = log.data?.workdayStartMinutes ?? 540;
-  const dayNorm = picked.map((d) => byDate.get(d)?.normMinutes ?? 0).find((m) => m > 0)
-    ?? days.find((d) => d.normMinutes > 0)?.normMinutes ?? 480;
+  const normOf = useCallback(
+    (dates: string[]) => dates.map((d) => byDate.get(d)?.normMinutes ?? 0).find((m) => m > 0)
+      ?? days.find((d) => d.normMinutes > 0)?.normMinutes ?? 480,
+    [byDate, days],
+  );
+  const dayNorm = normOf(picked);
   const presets: Record<Preset, TimeRange> = {
     fullDay: { from: clock(workdayStart), to: clock(workdayStart + dayNorm) },
     halfDay: { from: clock(workdayStart), to: clock(workdayStart + Math.round(dayNorm / 2)) },
@@ -217,11 +221,13 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
 
   const openForm = useCallback((dates: string[]) => {
     setPicked(dates);
-    setRanges((current) => (current.length ? current : [{ from: clock(workdayStart), to: clock(workdayStart + dayNorm) }]));
+    // Always a fresh full day: times and a note left from an edit or another day are not this day's.
+    setRanges([{ from: clock(workdayStart), to: clock(workdayStart + normOf(dates)) }]);
+    setNote("");
     setFace({ kind: "log" });
     setError(null);
     setReplace(false);
-  }, [workdayStart, dayNorm]);
+  }, [workdayStart, normOf]);
 
   // Opened with a day to log (the page, the widget, a reminder): the form on that day, once the period is read.
   const opened = useRef(false);
@@ -237,7 +243,7 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
       messageForError(caught);
     const code = caught instanceof ActionError ? caught.code : caught instanceof ApiError ? caught.code : undefined;
     // An overlap is about the times typed, so it belongs to the From field.
-    return { message, onFrom: code === "ATD00002" };
+    return { message, onFrom: code === "ATD00002" || code === "ATD00013" };
   };
 
   // ── The strip ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -298,6 +304,12 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
     setPicked([]);
     setFace({ kind: "day", date, adding: false });
     setError(null);
+  }, []);
+
+  // The browser took the gesture over (a touch scroll): what was pressed is let go, not opened.
+  const onDragCancel = useCallback(() => {
+    drag.current = null;
+    press.current = null;
   }, []);
 
   /** Time off inside the picked range and not picked: the card says it is left out rather than leave a silent gap. */
@@ -556,7 +568,8 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
   if (face.kind === "edit") ringed.add(face.entry.workDate);
   const pickedSet = new Set(face.kind === "log" ? picked : face.kind === "copy" ? face.targets : []);
 
-  if (log.error || period.error) {
+  // A refetch that failed keeps what was read, and the form being filled over it; a refusal does not.
+  if ([log, period].some((read) => read.error && (!read.data || read.error instanceof ForbiddenError))) {
     return (
       <div className="flex min-h-80 items-center justify-center">
         <ErrorState error={log.error ?? period.error} onRetry={() => void (period.error ? period.refetch() : log.refetch())} />
@@ -600,6 +613,7 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
               onDayDown={onDayDown}
               onDayEnter={onDayEnter}
               onDragEnd={onDragEnd}
+              onDragCancel={onDragCancel}
             />
           )}
           <LoggedDays

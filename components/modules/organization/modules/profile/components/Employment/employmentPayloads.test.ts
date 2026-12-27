@@ -38,6 +38,8 @@ describe("the employment window", () => {
       employmentType: "FULL_TIME",
       probationEnd: "",
       contractEnd: "",
+      earlierService: "NONE",
+      earlierYears: null,
     });
   });
 
@@ -59,7 +61,7 @@ describe("the employment window", () => {
   });
 
   it("re-hires without a reason and with the teams as a list", () => {
-    const payload = toRehirePayload({ ...initialEmploymentValues(person), startDate: "2027-02-01", contractEnd: "2028-01-31" });
+    const payload = toRehirePayload({ ...initialEmploymentValues(person), startDate: "2027-02-01", contractEnd: "2028-01-31" }, 0);
     expect(payload).not.toHaveProperty("reason");
     expect(payload).toMatchObject({ startDate: "2027-02-01", teamIds: ["team-1", "team-2"], contractEnd: "2028-01-31" });
   });

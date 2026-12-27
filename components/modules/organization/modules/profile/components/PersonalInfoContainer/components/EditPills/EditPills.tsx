@@ -12,7 +12,7 @@ export const EditPill: React.FC<{ onClick: () => void }> = ({ onClick }) => {
       <button
         type="button"
         onClick={onClick}
-        className="absolute right-[calc(40px-var(--page-padding-narrow))] bottom-[calc(28px-var(--page-padding-y))] flex h-12 items-center gap-2 rounded-canvas-bar border border-field bg-card pr-[22px] pl-[18px] text-record font-medium text-primary shadow-dialog hover:bg-subtle xl:right-[calc(40px-var(--page-padding))]"
+        className="absolute right-[calc(40px-var(--page-padding-narrow))] bottom-[calc(28px-var(--page-padding-y))] flex h-12 items-center gap-2 rounded-canvas-bar border border-field bg-card pr-[22px] pl-[18px] text-record font-medium text-primary shadow-popover hover:bg-subtle xl:right-[calc(40px-var(--page-padding))]"
       >
         <Icon icon={PencilEdit02Icon} className="size-[18px]" />
         {tCommon("actions.edit")}

@@ -17,90 +17,81 @@ screen's spec, the package, or the owner's rules). The format is in `HANDOFF.md`
 
 **Blocks:** Overtime's page
 
-## Q-131 — Who may put people in a department · from Petr · 2026-12-25
-1. **Whoever may edit a department, team, office, entity or job may put people in it and take them out, without a right to their
-   profiles.** Your role rules said placing somebody is a change to the person. Built as Petr says; confirm it, or say what breaks.
+## Q-142 — Your package of 26 Dec · what could not be built without you · from code · 2026-12-26
+1. **FO-3.** Is it the form that is sent again, or the sending? Recommended: the sending. And the words of the window that asks why.
+
+**Blocks:** FO-3
+
+## Q-143 — Your package of 26 Dec · built with a default, please look · from code · 2026-12-26
+1. The demo card: *Go live* only for who may go live, the days left for everybody, the other states (going live, failed, read-only, the last
+   days) on the same card, folded the rocket alone. At 1280×800 the owner's menu now scrolls above the card.
+2. Job catalog: for an editor an unused cell shows its button on hover, or an unused level could not be opened.
+3. Departments: the chart icon stays in the header, as D1f draws it; `FIXES.md` puts it in the search row.
+4. "Company default" is plain accent text as `FIXES.md` says; the older export draws a tinted pill.
+5. *Probation status* in Profile fields shows no value pills. Employee ID loses its tag but still cannot be deleted.
+6. *Don't save* is the measured ghost button.
+
+**Blocks:** nothing.
+
+## Q-144 — Your evening package of 26 Dec · words to read · from code · 2026-12-27
+You wrote the words for the balance and the notice; these follow the same pattern. Change any.
+1. **Leave against the policy, to the person asking:** "{n} days, the rule is at least {m}"; "{n} days between requests, the rule is {m}"; "{n} days back, the
+   rule is {m}"; "You have {n} days left and can go {k} below zero. This request needs {m}"; "left in 2027"; "{Name} has / can ask from…" for somebody else's.
+2. **To the approver:** "{n} in a row. {Policy} allows up to {m}"; "{Policy} asks for at least {m}"; "{Policy} takes no past days". On Home: "asked 4 days ahead, the
+   rule is 14"; "{n} days more than the policy allows"; "…, and 1 more rule".
+3. **Buttons and lines:** "Save anyway"; "Against the policy, so it goes to {name}"; a quick approval that did not show the flag: "This request goes against the
+   policy. Open it to approve it anyway."
+4. **The joiner's page and the "/" fields:** "Keep it to {max} characters"; "Type a time, like 9:30"; "Add a time or turn it off"; "Your team lead"; "Your
+   onboarding manager"; "Remove {field}, you can’t see it for everyone chosen"; "The link page couldn’t be saved. Check what is switched on."
+5. **Logs and deleting a profile:** "became" for a salary change, "Attendance history", "This can’t be undone."
+6. **People and re-hire:** the chip "Show joining and inactive"; "Only requests that go below the policy’s limit"; "{n} drafts go away. You can add them again at any
+   time."; "Yearly allowance: 80% of 25 days, from 15 Mar 2026".
 
 **Blocks:** nothing
 
-## Q-132 — Handbook · a section card's menu · from Petr · 2026-12-25
-1. **The card's ⋯ has only *Delete section*;** renaming, the icon and the audience are in Manage hub. (a) Leave; (b) the same menu in both
-   places. Recommended: (b): the one action beside the card is the most dangerous one.
-
-**Blocks:** nothing; built as (a)
-
-## Q-133 — Re-hire · long service · from Petr · 2026-12-25
-1. **A policy gives more days after five years; somebody worked six, left and came back.** Today service counts from the new start.
-   (a) As today; (b) the re-hire window asks how much of the earlier service counts, from zero by default. A rare case, and maybe too much
-   for the window; no single rule fits every company. Nothing is built before your answer.
-
-**Blocks:** nothing; built as (a)
-
-## Q-134 — Time off · small differences in days · from Petr · 2026-12-25
-Each is as built; say which should change and how it looks.
-1. **Two ways to count a joiner's first year.** Somebody joins on 15 March on 25 days a year. When the days come month by month they get
-   18.75 (at the month's end) or 20.83 (at its start); when they come at once, 20. (a) Leave; (b) one share for both.
-2. **An administrator's own change may take a balance below the policy's limit** with nothing said. (a) Leave; (b) a warning in the window,
-   the change still allowed. Recommended: (b).
-3. **Carried-over days given back after they expired** (a leave cancelled in May, the days expired in March) come back and never expire
-   again. (a) Leave; (b) they come back with a new date, shown in the balance's history; (c) they are lost, and the window says so.
-   Recommended: (a).
+## Q-145 — Your evening package of 26 Dec · built with a default, please look · from code · 2026-12-27
+1. **Deleting a profile** follows your frame, but says the documents go to the trash, and keeps who takes over the approvals and why it is refused.
+2. **A flow that stopped by itself** is *Off* too, with its reason beside it; agents the same.
+3. **A range of dates** has no comma ("Mon 30 Nov – Fri 4 Dec"), as your own frames draw it.
+4. ***Change mentor*** stays in the process's menu, though the frame leaves it out; review forms keep their own "@" fields.
+5. **Six windows say "You have unsaved changes" without a number,** as they have no list of fields to count: change of schedule, Home's edit mode, upload of
+   documents, add a role, a role’s name, a report (one choice in it changes several parts at once). Recommended: leave.
+6. **Lists of people** open on those who work here; a role's, a policy's and a calendar's page no longer name joiners and leavers.
+7. **Home › This week** keeps a new joiner the whole week, so on Sunday somebody who started on Thursday stands under "Later this week" as "joins Thu". (a) A
+   past one goes; (b) it reads "joined Thu" under "Also this week". Recommended: (b). Left as it was.
 
 **Blocks:** nothing
 
-## Q-135 — Words to read · from code · 2026-12-25
-1. **Deleting an empty place**: "It is deleted for good. This can’t be undone.", "It is deleted at every level." for a job, and the line about
-   inactive people who lose it.
-2. **The template *Just the law***: "Unused days as the law says" and "Their manager approves". Your frame says unused days are gone and
-   no going below zero; laws differ on both.
+## Q-146 — Salary: moving somebody between monthly and hourly pay · salary-change · from code · 2026-12-27
+*Change salary* asks only for a new amount: *Paid by Month / Hour* is offered for the first salary and never again, so nobody can be moved
+to hourly pay or back. (a) The same *Paid by* switch in *Change salary*; (b) an item of its own in the salary panel; (c) as now, and such a move is a
+person re-hired. Recommended: (a). With it, *All changes* should say "an hour" beside an hourly amount: today "€24.35" stands between two monthly ones.
 
 **Blocks:** nothing
 
-## Q-136 — Turning on a flow · who "recent hires" are · from Petr · 2026-12-26
-1. **"Also run it now for {n} recent hires" counts everybody who has started, three years ago too,** while its line says *First day still
-   ahead*. The same for *Last working day*. (a) The last 30 days, "Started in the last 30 days"; (b) everybody, called "people already here".
-   Recommended: (a).
+## Q-147 — Which name a person is shown by · from code · 2026-12-27
+The rule today: the **preferred name** wherever people are listed or mentioned, the **legal name** for documents and signing, salary and pay
+periods, and the log. Margarita Petrova, who goes by Rita, in the product now:
 
-**Blocks:** nothing; built as it was
+| Where | Shows |
+|---|---|
+| People table, org chart, search results, Home, company calendar, tasks, onboarding, notes, forms, notifications and emails | Rita Petrova |
+| Documents, signing, Salary and its pay periods, exports of Attendance and Salary, the log | Margarita Petrova |
+| **People of a role, an office, a legal entity, a team or a department; who has two-step sign-in** | **Margarita Petrova** |
 
-## Q-137 — Who is told about a change in the structure · from Petr · 2026-12-26
-Petr thinks nobody should be: people hear it in person, and the inbox fills up.
-1. **Somebody becomes a team's lead or a department's head.** Today the lead gets the notice of a new role, the head nothing.
-   (a) As today; (b) neither is told (Petr); (c) both.
-2. **Somebody who already works here gets a new manager.** Today the person is told, the new manager is not. (a) As today (Petr); (b) the new
-   manager too.
-3. **Another system connected to noddo** hears of a new job or manager, not of a new department, team, office or entity. (a) As today
-   (Petr); (b) one event for the four. Recommended: (b): an outside staff directory goes stale unseen.
+1. The last row is against the rule. Recommended: the preferred name there too.
+2. Is the rest right as it is? Recommended: yes.
 
-**Blocks:** nothing; built as (a)
+**Blocks:** the names in the lists of the last row
 
-## Q-138 — A change that breaks an automation · from Petr · 2026-12-26
-1. **Nobody is shown beforehand which automations a change breaks.** The change happens, the automation is switched off, and whoever made or
-   edited it gets a notice; if they have all left, the admins do. The lists in the archive and delete windows go. Look at it, and at the
-   notice's words; say whether **Unarchive** should still list the automations left off.
+## Q-148 — Two small words: moving everyone to a copy, and the last payment · holidays, salary-change · from code · 2026-12-27
+1. ***Move everyone from Germany to the copy*** leaves some people behind without a word: those whose office or team is set to "the calendar of
+   the country they live in" stay on the official German calendar. Petr agrees that the window says so; please confirm it and the words.
+   Recommended: under the count, "12 people stay on Germany's calendar: their office gives the calendar of the country they live in", with the
+   office's name when there is only one.
+2. **An extra paid monthly as a percentage** says "€300 last year" about last month's payment. It becomes "last paid €300 · November".
 
-**Blocks:** nothing; to be built as Petr says
-
-## Q-139 — One field, different controls · from Petr · 2026-12-26
-1. **A long text is one line in bulk edit and tasks; several choices are ticks there and a list on the profile; a yes/no is a tick there
-   and "not answered / yes / no" on the profile.** (a) As built; (b) the profile's controls everywhere. Recommended: (b).
-
-**Blocks:** one shared field editor
-
-## Q-140 — Small things from Petr's answers · 2026-12-26
-1. **Clear on a choice shown as buttons and on Yes / No,** when the field is not required: draw where it stands.
-2. **Words to read:** the first-visit note with drafts of several countries, "Your policies are ready"; the drafts' window, "The drafts that
-   follow the law"; the limit's warning, "1 waiting request asks for more than this allows".
-
-**Blocks:** item 1
-
-## Q-141 — A copy of a country's calendar; one's own data · from Petr · 2026-12-26
-1. **The picture of a copy.** Frames 11–13 draw the country's flag, frame 39 an icon of one's own; the app shows the calendar icon.
-   (a) The flag; (b) the icon. Recommended: (b): the flag says noddo keeps it by the law, and a copy is the company's.
-2. **Everybody may now download their own data.** It is the last part of My preferences, "Your data": "What noddo keeps about you", "One
-   file, with your documents inside", *Download*. No frame shows it: say whether it stands there and reads right.
-
-**Blocks:** nothing; built as described
+**Blocks:** 1
 
 ---
 
@@ -136,11 +127,6 @@ Built without a drawing, or changed since you last looked. Nothing to answer unl
 
 # 4. Still to draw
 
-You are looking at these again; built as they were meanwhile:
-
-- **Time off** (Q-71): the length unit on the pill against the card, holiday names in the
-  month view.
-
 Waiting for your screens:
 
 - The document template editor: `briefs/DOCUMENTS_TEMPLATES_BRIEF.md`.
@@ -149,6 +135,4 @@ Waiting for your screens:
 - Approvals and Export in Settings: `briefs/SCREENS_BRIEF.md`.
 - **Balances by hand, and leave brought from another system**: `briefs/LEAVE_BALANCES_BRIEF.md`.
 - Your review of the demo banner, the *Sample* mark and Subscription: `briefs/DEMO_BRIEF.md`.
-- Home's *No time-off policy yet*: an administrator gets no next step there.
-- What the joiner's link page shows: the team, the plan for the first day, the welcome from HR.
 - The help and feedback screens.

@@ -19,6 +19,7 @@ type View = "can" | "everything";
 /** Everything a role can do and to whom: a row a thing, a column whose. */
 export const AccessGrid: React.FC<{
   role: string;
+  admin?: boolean;
   draft: AccessDraft;
   saved: AccessDraft;
   /** What everyone has, drawn grey. */
@@ -27,7 +28,7 @@ export const AccessGrid: React.FC<{
   /** Why nothing here can be changed. */
   note?: string;
   onChange: (draft: AccessDraft) => void;
-}> = ({ role, draft, saved, base, readOnly, note, onChange }) => {
+}> = ({ role, admin, draft, saved, base, readOnly, note, onChange }) => {
   const t = useTranslations("roles");
   const words = useGridWords();
   const fields = useUserFields();
@@ -41,19 +42,20 @@ export const AccessGrid: React.FC<{
     [words.label(row.id), words.about(row.id) ?? ""].some((text) => text.toLocaleLowerCase().includes(word));
   const adds = GRID_ROWS.filter((row) => addsTo(draft, base, row));
   const nothingYet = adds.length === 0 && !GRID_ROWS.some((row) => addsTo(saved, base, row));
+  // What everyone has, people with the role have too.
+  const has = GRID_ROWS.filter((row) => adds.includes(row) || everyoneHasSome(base, row));
   // A row stays while it is being emptied: it goes when that is saved.
-  const listed = GRID_ROWS.filter((row) =>
-    nothingYet ? everyoneHasSome(base, row) : adds.includes(row) || addsTo(saved, base, row));
+  const listed = GRID_ROWS.filter((row) => has.includes(row) || addsTo(saved, base, row));
   // A search looks everywhere: what is not here is what somebody comes to find.
   const flat = word ? GRID_ROWS.filter(found) : listed;
 
   const line = (row: GridRow, first: boolean) => {
-    const has = columnsOf(row);
+    const columns = columnsOf(row);
     return (
       <GridLine key={row.id} label={words.label(row.id)} about={words.about(row.id)} first={first}>
         {COLUMNS.map((column) => (
           <GridCell key={column}>
-            {!has.includes(column) ? null : column === "other" ? (
+            {!columns.includes(column) ? null : column === "other" ? (
               <OtherBox
                 row={row}
                 other={otherOf(draft, row)}
@@ -63,7 +65,7 @@ export const AccessGrid: React.FC<{
                 onClick={() => setOtherRow(row)}
               />
             ) : (
-              <AccessBox row={row} column={column} draft={draft} saved={saved} base={base} readOnly={readOnly} onChange={onChange} />
+              <AccessBox row={row} column={column} draft={draft} saved={saved} base={base} readOnly={readOnly} admin={admin} onChange={onChange} />
             )}
           </GridCell>
         ))}
@@ -106,7 +108,7 @@ export const AccessGrid: React.FC<{
               {t("grid.showEverything")}
             </Button>
           </>
-        ) : t("grid.foot", { count: adds.length, total: GRID_ROWS.length })}
+        ) : t("grid.foot", { count: has.length, total: GRID_ROWS.length })}
       >
         {view === "can" || word ? (
           <div role="rowgroup" className="border-t border-divider">{flat.map((row, at) => line(row, at === 0))}</div>
@@ -119,7 +121,7 @@ export const AccessGrid: React.FC<{
                 key={group}
                 icon={GROUP_ICON[group]}
                 title={title}
-                count={t("grid.ofGroup", { count: rows.filter((row) => adds.includes(row)).length, total: rows.length })}
+                count={t("grid.ofGroup", { count: rows.filter((row) => has.includes(row)).length, total: rows.length })}
                 folded={folded.has(group)}
                 foldLabel={t(folded.has(group) ? "grid.unfold" : "grid.fold", { group: title })}
                 onFold={() => setFolded((before) => {

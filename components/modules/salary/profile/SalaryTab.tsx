@@ -8,9 +8,10 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { AccessDenied } from "@/components/auth/AccessDenied";
 import { ForbiddenError } from "@/components/clients/exceptions";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
+import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { showSuccess } from "@/lib/errors/errorToast";
-import { dateToISO } from "@/lib/date";
+import { messageForError } from "@/lib/errors/errorMessages";
 import { useSalaryDate } from "../lib/useSalaryDate";
 import { cn } from "@/lib/cn";
 import type { SalaryExtraDTO, SalaryOverviewDTO, SalaryScheduledDTO } from "@/models/salary";
@@ -38,7 +39,8 @@ export function SalaryTab({ userId }: { userId: string }) {
   const firstName = person?.firstName ?? "";
 
   if (error instanceof ForbiddenError) return <AccessDenied compact />;
-  if (error) {
+  // A refetch that failed keeps the salary already read, and a dialog open over it.
+  if (error && !data) {
     return (
       <ErrorState error={error} title={t("error.title")} message={t("error.description")} onRetry={() => void refetch()} />
     );
@@ -58,8 +60,8 @@ function SalaryTabBody({
 }) {
   const t = useTranslations("salary");
   const formatDate = useSalaryDate();
-  const { money } = useMoney();
-  const today = dateToISO(new Date());
+  const { salary } = useMoney();
+  const today = useCompanyToday();
   const own = overview.view === "OWN";
   const [changeMode, setChangeMode] = useState<ChangeMode | null>(null);
   const [extraDialog, setExtraDialog] = useState<{ extra: SalaryExtraDTO | null } | null>(null);
@@ -96,6 +98,7 @@ function SalaryTabBody({
           firstName={firstName}
           extra={extraDialog.extra}
           current={overview.current}
+          history={overview.history}
           defaultCurrency={overview.defaultCurrency}
         />
       ) : null}
@@ -129,14 +132,14 @@ function SalaryTabBody({
             keeps
               ? t("cancelScheduled.description", {
                   name: firstName,
-                  amount: money({ amount: keeps.amount, currency: keeps.currency }),
+                  amount: salary(keeps),
                   date: formatDate(cancelling.effectiveFrom),
                 })
               : t("cancelScheduled.descriptionFirst", { name: firstName, date: formatDate(cancelling.effectiveFrom) })
           }
           confirmLabel={t("cancelScheduled.confirm")}
           isLoading={deleteChange.isPending}
-          errorMessage={deleteChange.error?.message ?? null}
+          errorMessage={deleteChange.error ? messageForError(deleteChange.error) : null}
           onCancelAction={() => {
             deleteChange.reset();
             setCancelling(null);
@@ -159,7 +162,7 @@ function SalaryTabBody({
         description={t(removing?.paid ? "onTop.paidDescription" : "onTop.removeDescription")}
         confirmLabel={t(ending ? "onTop.endConfirm" : "onTop.remove")}
         isLoading={deleteExtra.isPending}
-        errorMessage={deleteExtra.error?.message ?? null}
+        errorMessage={deleteExtra.error ? messageForError(deleteExtra.error) : null}
         onCancelAction={() => {
           deleteExtra.reset();
           setRemoving(null);

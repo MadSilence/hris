@@ -14,6 +14,7 @@ import { uploadLifecycleFileAction } from "@/components/modules/lifecycle/action
 import type { Material } from "@/models/lifecycle";
 import { FilePickButton } from "./FilePickButton";
 import { OptionalMark } from "@/components/ui/RequiredLabel";
+import { tooLargeToSend } from "@/lib/errors/tooLargeToSend";
 
 const isWebAddress = (url: string) => {
   try {
@@ -58,6 +59,11 @@ export function MaterialsEditor({ idPrefix, materials, disabled, required, onCha
   };
 
   const addFile = async (file: File) => {
+    const tooLarge = tooLargeToSend(file);
+    if (tooLarge) {
+      setError(tooLarge);
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -69,6 +75,8 @@ export function MaterialsEditor({ idPrefix, materials, disabled, required, onCha
       } else {
         setError(res.errorMessage ?? t("materials.uploadFailed"));
       }
+    } catch {
+      setError(t("materials.uploadFailed"));
     } finally {
       setBusy(false);
     }

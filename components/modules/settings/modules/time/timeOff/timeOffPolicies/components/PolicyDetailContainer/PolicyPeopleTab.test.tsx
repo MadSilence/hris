@@ -157,6 +157,34 @@ describe("PolicyPeopleTab", () => {
     })));
   });
 
+  it("asks to save a balance change that is closed with something typed", async () => {
+    render(tab);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select Anna Bell" }));
+    fireEvent.click(screen.getByRole("button", { name: "Adjust balance" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Days" }), { target: { value: "2" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Reason" }), { target: { value: "Office closed" } });
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    const question = screen.getByRole("alertdialog", { name: "Save your changes?" });
+    expect(question).toHaveTextContent("You have 2 unsaved changes");
+    fireEvent.click(within(question).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(mockAdjust).toHaveBeenCalledWith(expect.objectContaining({ adjustmentAmount: 2 })));
+  });
+
+  it("says under each person how far the change goes below the policy", () => {
+    mockPeople = [
+      person("Anna Bell", { balance: { left: 1, used: 0, waitsUntil: null, lowestAllowed: 0 } }),
+      person("Ben Cole", { balance: { left: 1, used: 0, waitsUntil: null, lowestAllowed: -5 } }),
+    ];
+    render(tab);
+    for (const name of ["Anna Bell", "Ben Cole"]) fireEvent.click(screen.getByRole("checkbox", { name: `Select ${name}` }));
+    fireEvent.click(screen.getByRole("button", { name: "Adjust balance" }));
+    const window = screen.getByRole("dialog");
+    fireEvent.click(within(window).getByRole("radio", { name: "−" }));
+    fireEvent.change(within(window).getByRole("textbox", { name: "Days" }), { target: { value: "2" } });
+    expect(within(window).getByRole("status")).toHaveTextContent("This goes 1 day below what the policy allows. You can still save it");
+    expect(within(window).getByText("Anna Bell").closest("tr")).toContainElement(within(window).getByRole("status"));
+  });
+
   it("gives a reader nothing to tick, add or remove", () => {
     mockRights = [];
     render(tab);

@@ -51,10 +51,10 @@ export const FIELD_TYPES: AttributeType[] = [
 type NameKey =
   | "workEmail" | "startDate" | "employmentType" | "probationEnd" | "contractEnd" | "job" | "level" | "department" | "team"
   | "manager" | "office" | "legalEntity" | "workSchedule" | "holidayCalendar" | "timeOffPolicies" | "firstName" | "lastName"
-  | "preferredName" | "pronouns" | "gender" | "dateOfBirth" | "status" | "roles" | "twoStep";
+  | "preferredName" | "probationStatus" | "teamLead" | "pronouns" | "gender" | "dateOfBirth" | "status" | "roles" | "twoStep";
 type SourceKey =
   | "jobCatalog" | "job" | "departments" | "teams" | "offices" | "legalEntities" | "attendance" | "calendars" | "timeOff"
-  | "roles" | "dateNoYear" | "person";
+  | "roles" | "dateNoYear" | "person" | "probationEnd";
 
 type BuiltIn = {
   name: NameKey;
@@ -91,6 +91,14 @@ const BUILT_IN: Record<string, BuiltIn> = {
   "sys:status": { name: "status", choices: "status" },
   "sys:role": { name: "roles", source: "roles", icon: UserShield01Icon },
   "sys:two_step": { name: "twoStep", source: "person" },
+  "derived:probation_status": { name: "probationStatus", source: "probationEnd", icon: Clock01Icon },
+  "derived:team_lead": { name: "teamLead", source: "teams", icon: UserGroupIcon },
+};
+
+/** What a profile shows under a field and works out itself, so it has no place of its own in the layout. */
+const UNDER_FIELD: Record<string, string> = {
+  "sys:probation_end": "derived:probation_status",
+  "sys:manager": "derived:team_lead",
 };
 
 export type Pill = { label: string; color: TagColor | null };
@@ -154,7 +162,11 @@ export const useFieldLook = () => {
       sensitive: field.sensitive,
     };
   };
-  return { look, typeName };
+  const under = (field: DraftField): FieldLook | null => {
+    const id = field.id && UNDER_FIELD[field.id];
+    return id ? builtInLook(id) : null;
+  };
+  return { look, under, typeName };
 };
 
 const PILL_GAP = 6;

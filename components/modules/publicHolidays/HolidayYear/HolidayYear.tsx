@@ -266,7 +266,6 @@ const DayOff: FC<DayOffProps> = ({ iso, number, days, weekend, onDayClick, cardA
 /** "Thursday, 24 June · Full day", and where the day was moved from. */
 export const useDescribeDay = () => {
   const t = useTranslations("holidays.year");
-  const locale = useDisplayLocale();
   const language = useDisplayLanguage();
   const dateStyle = useDateStyle();
 
@@ -274,7 +273,7 @@ export const useDescribeDay = () => {
     const count = datesOf(day.from, day.to).length;
     const date =
       count > 1
-        ? dayMonthRange(day.from, day.to, locale)
+        ? dayMonthRange(day.from, day.to, { language, dateStyle })
         : formatLongDate(day.from, { weekday: true, hideYear: true, language, dateStyle });
     const length = day.half ? t("length.half") : count > 1 ? t("length.days", { count }) : t("length.full");
     return {

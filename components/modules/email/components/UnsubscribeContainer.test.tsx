@@ -66,7 +66,7 @@ describe("UnsubscribeContainer", () => {
     unsubscribeEmailAction.mockResolvedValue({ status: ActionStatus.ERROR, code });
     render(<UnsubscribeContainer token="tok-1" />);
 
-    expect(await screen.findByText("We could not reach the server. Try again in a minute.")).toBeInTheDocument();
+    expect(await screen.findByText("Nothing is lost. Try again in a moment.")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "This link no longer works" })).not.toBeInTheDocument();
   });
 

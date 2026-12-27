@@ -67,6 +67,8 @@ None.
 ## Built
 
 - **Where to see it:** Everywhere a task opens.
+- An empty field in a process task's description is a button ("Add office") for whoever may set it, grey words for the
+  rest. Its list gets a search field when it is long; a line manager is picked from the people search.
 - **Differs from the design:**
   - A task about the reader themself reads "Who does it", as the spec's text says; some frames show "About {person}".
 - **Images of the real screen:** none yet.

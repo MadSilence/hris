@@ -97,6 +97,7 @@ None — every item here was decided by Ulia. Product changes are in `../../FIXE
 ## Built
 - **Where to see it:** Lifecycle › *Start a process*, and the profile's *Start onboarding* / *Start offboarding*. Code:
   `components/modules/lifecycle/start/StartProcessModal`.
+- The empty fields the welcome message uses are offered in two columns; only those the reader may edit.
 - **Differs from the design:**
   - The window is 760 wide (approved). The person search offers the start date from the
     person's hire date.

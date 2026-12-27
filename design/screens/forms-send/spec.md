@@ -61,6 +61,8 @@ None (the filter, people field and date picker are the product's own).
 Built 15 Dec, walked in the app.
 - **Where to see it:** any Send (a card's ⋯, the editor, Sent's Send a form, a profile). Code:
   `components/modules/forms/send/`.
+- The message takes profile fields after "/": only those everybody chosen has. Send stays pressable while one is
+  missing and says which.
 - **Differs from the design:** Everyone stands alone — picking it clears people and filters, and the reverse. Filter
   chips sit on their own row under To. Enter does not send (it would, from the filter builder or the people search).
   The toast's count comes from the preview.
@@ -70,7 +72,7 @@ Built 15 Dec, walked in the app.
 # 15 Dec 2026 — Send — additions to the 14 Dec spec
 
 Added 15 Dec 2026 — approved by Ulia (board "Forms", page "★ New — for review"). Two windows that were missing.
-
+- Closing a filled window asks *Discard changes?*: a Save there would send the form.
 
 ## P1 · "Send a form": pick which one
 Where: the **Send a form** button on the Sent tab and on a person's profile Forms tab (there the person is already filled in as the recipient).

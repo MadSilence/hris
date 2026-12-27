@@ -12,8 +12,9 @@ import {
 } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { TimeOffCertificateRequirementType } from "@/api/modules/timeOff/timeOffPolicyRequestRules/dto";
 import { TimeOffEligibilityReference } from "@/api/modules/timeOff/timeOffPolicyEligibility/dto";
-import { useDisplayLanguage, useDisplayLocale } from "@/lib/date";
+import { useDisplayLanguage, useShortDates } from "@/lib/date";
 import { TAG_COLOR_LABELS } from "@/lib/theme/tags";
+import { longLeaveOf } from "@/models/timeOff/longLeave";
 import { countryName } from "@/models/attribute/managedCatalogs";
 import { ownChangesOf } from "./PolicySteps";
 import { comesBitByBit, type PolicyWizardValues, type WizardStepId } from "./policyWizardTypes";
@@ -29,8 +30,9 @@ export function usePolicySentences(
   value: (step: SentencePart, words: ReactNode) => ReactNode,
 ): Record<SentencePart, ReactNode[]> {
   const t = useTranslations("timeOff.policySentences");
+  const tAmount = useTranslations("timeOff.amount");
   const tCommon = useTranslations("common");
-  const locale = useDisplayLocale();
+  const dates = useShortDates();
   const language = useDisplayLanguage();
   const { unit } = v;
   const num = (text: string) => Number(text) || 0;
@@ -47,7 +49,8 @@ export function usePolicySentences(
     days.push(t.rich("days.noLimit", { ...d, counting: v.countingMode }));
     if (v.headsUpAfterDays.trim()) days.push(t.rich("days.headsUp", { ...d, amount: num(v.headsUpAfterDays) }));
   } else {
-    const counted = unit === TimeOffPolicyUnit.Hours
+    const long = longLeaveOf(v, num(v.yearlyQuota));
+    const counted = long ? tAmount("long", long) : unit === TimeOffPolicyUnit.Hours
       ? amount(v.yearlyQuota)
       : t("counted", { amount: num(v.yearlyQuota), counting: v.countingMode });
     if (once) days.push(t.rich("days.once", { ...d, counted }));
@@ -59,8 +62,7 @@ export function usePolicySentences(
         ? t.rich("days.fromStart", d)
         : t.rich("days.fromDate", {
             ...d,
-            date: new Intl.DateTimeFormat(locale, { day: "numeric", month: "long" })
-              .format(new Date(2024, num(v.renewalFixedMonth) - 1, num(v.renewalFixedDay))),
+            date: dates.long(new Date(2024, num(v.renewalFixedMonth) - 1, num(v.renewalFixedDay)), { hideYear: true }),
           }));
     }
     if (unit === TimeOffPolicyUnit.Hours && calendar) days.push(t.rich("days.calendar", d));
@@ -126,6 +128,8 @@ export function usePolicySentences(
   if (v.reqCertificateRequirementType === TimeOffCertificateRequirementType.FromDuration) {
     requests.push(t.rich("requests.noteFrom", { ...r, unit, amount: num(v.reqCertificateRequiredFromDuration) }));
   }
+
+  requests.push(t.rich("requests.broken", { ...r, breaks: v.reqRuleBreaks }));
 
   const changes: ReactNode[] = [];
   const c = chip("changes");

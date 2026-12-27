@@ -3,7 +3,7 @@
 import { PersonName } from "@/components/ui/PersonName";
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Cancel01Icon, CloudUploadIcon, FileImportIcon, HourglassIcon, Upload01Icon } from "@hugeicons/core-free-icons";
+import { Alert02Icon, Cancel01Icon, CloudUploadIcon, FileImportIcon, HourglassIcon, Upload01Icon } from "@hugeicons/core-free-icons";
 
 import { Button } from "@/components/desact/button";
 import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
@@ -15,6 +15,7 @@ import { FormError } from "@/components/feedback/FormError";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { PersonAvatar } from "@/components/modules/automations/shared";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { messageForError } from "@/lib/errors/errorMessages";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { useShortDates } from "@/lib/date";
 import { cn } from "@/lib/cn";
@@ -23,6 +24,7 @@ import { uploadForRequestAction } from "../actions";
 import { FileTypeTile } from "./DocumentPieces";
 import { OptionalMark } from "@/components/ui/RequiredLabel";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
+import { isDocumentTooBig, MAX_DOCUMENT_MB } from "@/components/modules/organization/modules/profile/modules/personalDocuments/components/modals/UploadDocumentForm";
 import { MiddleTruncate } from "@/components/ui/MiddleTruncate";
 
 /** A request for a document: an open DOCUMENT task outside any process. */
@@ -141,7 +143,15 @@ function UploadForRequestDialog({
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
 
+  const tooBig = file !== null && isDocumentTooBig(file);
+  const pick = (picked: File | null) => {
+    setFile(picked);
+    setFileError(null);
+    setError(null);
+  };
+
   const submit = async () => {
+    if (busy || tooBig) return;
     if (!file) {
       setFileError(t("requests.upload.needFile"));
       return;
@@ -151,13 +161,17 @@ function UploadForRequestDialog({
     form.append("file", file);
     if (date) form.append("expiresOn", date);
     setBusy(true);
-    const r = await uploadForRequestAction(form);
-    setBusy(false);
-    if (r.status !== ActionStatus.SUCCESS) {
-      setError(r.errorMessage ?? null);
-      return;
+    setError(null);
+    try {
+      const r = await uploadForRequestAction(form);
+      if (r.status === ActionStatus.SUCCESS) onDoneAction(file.name);
+      else setError(r.errorMessage ?? null);
+    } catch (e) {
+      // A body the server would not take, or a lost connection, rejects the call itself.
+      setError(messageForError(e));
+    } finally {
+      setBusy(false);
     }
-    onDoneAction(file.name);
   };
 
   const asker = task.requestedBy?.name?.trim().split(/\s+/)[0] ?? null;
@@ -209,10 +223,7 @@ function UploadForRequestDialog({
                   e.preventDefault();
                   setDragging(false);
                   const dropped = e.dataTransfer.files?.[0];
-                  if (dropped) {
-                    setFile(dropped);
-                    setFileError(null);
-                  }
+                  if (dropped) pick(dropped);
                 }}
                 className={cn(
                   "flex min-h-[180px] cursor-pointer flex-col items-center justify-center gap-1 rounded-card border border-dashed p-6 text-center",
@@ -224,8 +235,7 @@ function UploadForRequestDialog({
                   type="file"
                   className="hidden"
                   onChange={(e) => {
-                    setFile(e.target.files?.[0] ?? null);
-                    setFileError(null);
+                    pick(e.target.files?.[0] ?? null);
                     e.currentTarget.value = "";
                   }}
                 />
@@ -233,18 +243,29 @@ function UploadForRequestDialog({
                   <Icon icon={CloudUploadIcon} />
                 </span>
                 <p className="text-body font-medium text-primary">{tOrg("documents.upload.dropHere")}</p>
-                <p className="text-body text-accent-text">{tOrg("documents.upload.orChoose")}</p>
+                <p className="text-hint text-tertiary">
+                  {tOrg.rich("documents.upload.orChooseUpTo", {
+                    maxMb: MAX_DOCUMENT_MB,
+                    link: (words) => <span className="font-medium">{words}</span>,
+                  })}
+                </p>
               </div>
               {file && (
                 <div className="flex items-center gap-3 rounded-control border border-divider px-3 py-2">
                   <FileTypeTile mimeType={file.type} name={file.name} />
                   <MiddleTruncate text={file.name} className="flex-1 text-body text-primary" />
+                  {tooBig && (
+                    <span role="alert" className="flex shrink-0 items-center gap-1 text-hint text-status-declined-text">
+                      <Icon icon={Alert02Icon} size="sm" className="size-3.5" />
+                      {tOrg("documents.upload.tooBig", { maxMb: MAX_DOCUMENT_MB })}
+                    </span>
+                  )}
                   <Button
                     type="button"
                     variant="ghost"
                     size="icon-sm"
                     aria-label={tOrg("documents.upload.removeFile", { name: file.name })}
-                    onClick={() => setFile(null)}
+                    onClick={() => pick(null)}
                   >
                     <Icon icon={Cancel01Icon} size="sm" />
                   </Button>

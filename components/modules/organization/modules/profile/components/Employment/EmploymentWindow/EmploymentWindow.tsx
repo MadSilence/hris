@@ -31,8 +31,11 @@ import {
   updatePlannedEmploymentAction,
 } from "@/components/modules/organization/modules/profile/actions/employmentActions";
 import { rehireAction } from "@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions";
-import { useRefreshPerson } from "@/components/modules/organization/modules/profile/hooks/useUserEmployments";
+import { useEarlierService, useRefreshPerson } from "@/components/modules/organization/modules/profile/hooks/useUserEmployments";
+import { changedFields } from "@/lib/changedFields";
+import { EarlierServiceSection } from "./EarlierServiceSection";
 import {
+  earlierMonthsOf,
   initialEmploymentValues,
   jobOptionsOf,
   toEmploymentPayload,
@@ -155,20 +158,30 @@ export const EmploymentWindow: React.FC<{
     if (!teamOptions.some((o) => o.value === team.id)) teamOptions.push({ value: team.id, label: team.name });
   }
 
+  const { data: earlier } = useEarlierService(user.id, open && mode === "rehire");
+  const earlierMonths = earlierMonthsOf(values, earlier?.months ?? 0);
+  const earlierError = fieldErrors.earlierServiceMonths
+    ?? (!tried
+      ? null
+      : earlierMonths === null || earlierMonths === 0 && values.earlierService === "PART"
+        ? t("profile.employment.earlierService.enterYears")
+        : earlierMonths > (earlier?.months ?? 0) ? t("profile.employment.earlierService.tooMany") : null);
+
   const dirty = !sameValues(values, initial);
-  const discard = useConfirmDiscard({ dirty, busy, onClose: onCloseAction });
 
   const startError = fieldErrors.startDate ?? (tried && !values.startDate ? t("profile.employment.startDateRequired") : null);
 
   const submit = async () => {
     setTried(true);
     if (!values.startDate || busy) return;
+    const counted = earlierMonths ?? 0;
+    if (values.earlierService === "PART" && (counted === 0 || counted > (earlier?.months ?? 0))) return;
     setBusy(true);
     setServerError(null);
     setFieldErrors({});
     try {
       const result = mode === "rehire"
-        ? await rehireAction({ userId: user.id, ...toRehirePayload(values) })
+        ? await rehireAction({ userId: user.id, ...toRehirePayload(values, counted) })
         : mode === "planned"
           ? await updatePlannedEmploymentAction({ userId: user.id, ...toEmploymentPayload(values), version: openedAtVersion })
           : await addEmploymentAction({ userId: user.id, ...toEmploymentPayload(values) });
@@ -198,6 +211,15 @@ export const EmploymentWindow: React.FC<{
       setBusy(false);
     }
   };
+
+  // An employment already planned is saved; starting one is an act, and only thrown away.
+  const discard = useConfirmDiscard({
+    dirty,
+    busy,
+    onClose: onCloseAction,
+    onSave: mode === "planned" ? () => void submit() : undefined,
+    changes: changedFields(initial, values).length,
+  });
 
   const remove = async () => {
     if (busy) return;
@@ -380,6 +402,19 @@ export const EmploymentWindow: React.FC<{
                 />
               </Field>
             </div>
+
+            {mode === "rehire" && earlier && earlier.months > 0 && (
+              <EarlierServiceSection
+                service={earlier}
+                firstName={firstName}
+                choice={values.earlierService}
+                years={values.earlierYears}
+                onChoice={set("earlierService")}
+                onYears={set("earlierYears")}
+                error={earlierError}
+                disabled={busy}
+              />
+            )}
 
             <div className="mt-9 flex items-center gap-2">
               {mode === "planned" && (

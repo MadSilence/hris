@@ -95,6 +95,7 @@ export function AddPlaceDialog<O extends Own>({
         isOpen={leaving}
         onSaveAction={() => submitFormIn(form)}
         onCancelAction={() => setLeaving(false)}
+        changes={[name, ...Object.values(own), ...Object.values(address)].filter((value) => value.trim()).length}
         onConfirmAction={onClose}
       />
     </>

@@ -18,7 +18,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useOptionalCompanyData } from "@/components/providers/CompanyDataProvider/companyDataContext";
 import { ToolWindowHeader } from "@/components/modules/automations/editor/frame/ToolBlock";
 import { showUndoToast } from "@/lib/feedback/undoToast";
-import { dateToISO } from "@/lib/date";
+import { isoToday } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import { buildChart, hasNoData, ReportChart } from "../charts";
 // Past the folder's index on purpose: it also carries the report window, and with it the server actions.
@@ -146,7 +146,7 @@ const EditorBody: React.FC<{
   const t = useTranslations("reportEditor");
   const tReports = useTranslations("reports");
   const company = useOptionalCompanyData()?.company?.name ?? "";
-  const today = React.useMemo(() => dateToISO(new Date()), []);
+  const today = React.useMemo(() => isoToday(), []);
   const data = useEditorDatasets(true);
   const saved = useReport(source.kind === "saved" ? source.id : null);
   const words = useEditorWords(data.datasets);
@@ -561,7 +561,6 @@ const EditorBody: React.FC<{
 
       <SaveBeforeLeavingDialog
         open={leaving}
-        name={shownName}
         saving={saving}
         onKeepEditing={() => setLeaving(false)}
         // Open until the save is through: the editor closes on success, and a failure's toast shows over it.

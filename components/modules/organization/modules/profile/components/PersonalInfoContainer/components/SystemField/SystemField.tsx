@@ -45,6 +45,8 @@ export const PROFILE_HIDDEN_SYSTEM_FIELDS = new Set([
   "sys:updated_at",
   "sys:calendar",
   "sys:policy",
+  // The Account section shows the account's own status; a second "Status" beside it reads as the same fact twice.
+  "sys:status",
   // The last day is the Employment card's end block, edited there.
   "sys:termination_date",
 ]);
@@ -186,6 +188,8 @@ export const SystemFieldEditor: React.FC<{
     case "sys:manager":
       return (
         <UserPickerField
+          aria-label={label}
+          aria-invalid={invalid}
           value={d.manager}
           placeholder={t("profile.fields.pickPerson")}
           onChange={(manager) => set({ manager })}

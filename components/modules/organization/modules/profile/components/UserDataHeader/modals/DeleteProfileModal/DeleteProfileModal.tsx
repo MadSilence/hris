@@ -4,6 +4,17 @@ import { FC, useId, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import {
+  Calendar03Icon,
+  Chart01Icon,
+  CheckListIcon,
+  Clock01Icon,
+  File02Icon,
+  Money03Icon,
+  Note01Icon,
+  StarIcon,
+} from "@hugeicons/core-free-icons";
+import type { IconSvgElement } from "@hugeicons/react";
+import {
   AlertDialog,
   AlertDialogCancel,
   AlertDialogContent,
@@ -13,6 +24,7 @@ import {
   AlertDialogTitle,
 } from "@/components/desact/alert-dialog";
 import { Button } from "@/components/desact/button";
+import { Icon } from "@/components/desact/icon";
 import { FieldError } from "@/components/desact/field-error";
 import { Label } from "@/components/desact/label";
 import { FormError } from "@/components/feedback/FormError";
@@ -33,13 +45,10 @@ type Props = {
   onClose: () => void;
 };
 
-/** What also goes with the profile, each said only when there is any. */
-const DELETED_COUNTS = [
-  "reviews", "notes", "attendanceEntries", "formAnswers", "fieldValues", "hubAgreements", "privateReports",
-] as const;
+type Line = { icon: IconSvgElement; text: string };
 
 /**
- * Delete removes the profile with its history. The dialog states what goes, stays and moves (counts from the server),
+ * Delete removes the profile with its history. The window says what goes with it, a line for each thing there is any of,
  * asks who takes the approval steps that name the person, and says up front when the delete will be refused (yourself,
  * the last System Owner).
  */
@@ -69,14 +78,16 @@ export const DeleteProfileModal: FC<Props> = ({
     onConfirm(asks ? (successor?.id ?? null) : null);
   };
 
-  // A profile with nothing attached has nothing to list: one line says what Delete does.
-  const empty = Boolean(impact) && !impact?.refusal && !asks && [
-    impact?.timeOffRequests, impact?.balances, impact?.policyAssignments, impact?.assignmentRecords,
-    impact?.jobHistoryEntries, impact?.documentsToTrash, impact?.processesDeleted, impact?.approvalsSignedForOthers,
-    impact?.directReports, impact?.salaryChanges, impact?.payPeriods,
-    impact?.reviews, impact?.notes, impact?.attendanceEntries, impact?.formAnswers, impact?.fieldValues,
-    impact?.hubAgreements, impact?.privateReports,
-  ].every((n) => !n);
+  const goes: Line[] = !impact ? [] : [
+    impact.documentsToTrash > 0 && { icon: File02Icon, text: t("profile.delete.documents", { count: impact.documentsToTrash }) },
+    impact.timeOffRequests > 0 && { icon: Calendar03Icon, text: t("profile.delete.timeOff", { count: impact.timeOffRequests }) },
+    ((impact.salaryChanges ?? 0) > 0 || (impact.payPeriods ?? 0) > 0) && { icon: Money03Icon, text: t("profile.delete.salary") },
+    impact.notes > 0 && { icon: Note01Icon, text: t("profile.delete.notes", { count: impact.notes }) },
+    impact.attendanceEntries > 0 && { icon: Clock01Icon, text: t("profile.delete.attendance") },
+    impact.reviews > 0 && { icon: StarIcon, text: t("profile.delete.reviews", { count: impact.reviews }) },
+    impact.formAnswers > 0 && { icon: CheckListIcon, text: t("profile.delete.formAnswers", { count: impact.formAnswers }) },
+    impact.privateReports > 0 && { icon: Chart01Icon, text: t("profile.delete.privateReports", { count: impact.privateReports }) },
+  ].filter((line): line is Line => Boolean(line));
 
   const refusal = impact?.refusal
     ? messageForCode(impact.refusal)
@@ -84,55 +95,35 @@ export const DeleteProfileModal: FC<Props> = ({
 
   return (
     <AlertDialog open={isOpen} onOpenChange={(open) => { if (!open && !isBusy) onClose(); }}>
-      <AlertDialogContent>
+      <AlertDialogContent className="sm:max-w-[400px]">
         <AlertDialogHeader>
-          <AlertDialogTitle>{t("profile.header.deleteProfile")}</AlertDialogTitle>
+          <AlertDialogTitle>{t("profile.delete.title", { name: fullName })}</AlertDialogTitle>
           <AlertDialogDescription>
-            {empty ? t("profile.delete.emptyDescription", { name: fullName }) : (
-              t.rich("profile.delete.description", { name: fullName, b: (chunks) => <strong>{chunks}</strong> })
-            )}
+            {t(!refusal && goes.length > 0 ? "profile.delete.lead" : "profile.delete.leadAlone")}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        {empty ? null : isLoading ? (
+        {isLoading ? (
           <p className="m-0 text-body text-tertiary">{t("profile.delete.checking")}</p>
-        ) : isError || !impact ? (
+        ) : isError ? (
           <p className="m-0 text-body text-tertiary">{t("profile.delete.checkFailed")}</p>
-        ) : (
-          <div className="space-y-2 text-body">
-            <p className="m-0 font-medium">{t("profile.delete.deletedTitle")}</p>
-            <ul className="m-0 list-disc space-y-0.5 pl-5 text-tertiary">
-              <li>{t("profile.delete.requestsAndBalances", { requests: impact.timeOffRequests, balances: impact.balances })}</li>
-              <li>
-                {t("profile.delete.assignments", {
-                  policyAssignments: impact.policyAssignments,
-                  assignmentRecords: impact.assignmentRecords,
-                  jobHistory: impact.jobHistoryEntries,
-                })}
+        ) : !refusal && goes.length > 0 ? (
+          <ul className="m-0 flex list-none flex-col gap-2.5 p-0 text-body text-primary">
+            {goes.map(({ icon, text }) => (
+              <li key={text} className="flex items-center gap-2">
+                <Icon icon={icon} size="sm" className="shrink-0 text-tertiary" />
+                {text}
               </li>
-              <li>{t("profile.delete.processes", { count: impact.processesDeleted })}</li>
-              {(impact.salaryChanges ?? 0) > 0 || (impact.payPeriods ?? 0) > 0 ? (
-                <li>{t("profile.delete.salary", { changes: impact.salaryChanges ?? 0, periods: impact.payPeriods ?? 0 })}</li>
-              ) : null}
-              {DELETED_COUNTS.filter((key) => impact[key] > 0).map((key) => (
-                <li key={key}>{t(`profile.delete.${key}`, { count: impact[key] })}</li>
-              ))}
-            </ul>
-            <p className="m-0 font-medium">{t("profile.delete.keptTitle")}</p>
-            <ul className="m-0 list-disc space-y-0.5 pl-5 text-tertiary">
-              <li>{t("profile.delete.documents", { count: impact.documentsToTrash })}</li>
-              <li>{t("profile.delete.approvals", { count: impact.approvalsSignedForOthers })}</li>
-              <li>{t("profile.delete.journal")}</li>
-            </ul>
-            {impact.directReports > 0 ? (
-              <p className="m-0 text-tertiary">
-                {impact.reportsMoveTo
-                  ? t("profile.delete.reportsMove", { count: impact.directReports, manager: impact.reportsMoveTo })
-                  : t("profile.delete.reportsLeft", { count: impact.directReports })}
-              </p>
-            ) : null}
-          </div>
-        )}
+            ))}
+          </ul>
+        ) : null}
+        {!refusal && impact && impact.directReports > 0 ? (
+          <p className="m-0 text-body text-tertiary">
+            {impact.reportsMoveTo
+              ? t("profile.delete.reportsMove", { count: impact.directReports, manager: impact.reportsMoveTo })
+              : t("profile.delete.reportsLeft", { count: impact.directReports })}
+          </p>
+        ) : null}
 
         {asks ? (
           <div className="rounded-card bg-mist p-4">
@@ -162,7 +153,7 @@ export const DeleteProfileModal: FC<Props> = ({
               disabled={isBusy || isLoading}
               onClick={confirm}
             >
-              {isBusy ? tCommon("actions.deleting") : tCommon("actions.delete")}
+              {isBusy ? tCommon("actions.deleting") : t("profile.header.deleteProfile")}
             </Button>
           )}
         </AlertDialogFooter>

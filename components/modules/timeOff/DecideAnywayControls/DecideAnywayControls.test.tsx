@@ -55,7 +55,7 @@ describe("DecideAnywayControls", () => {
           kind: "TIME_OFF_APPROVE_ANYWAY",
           targetId: "req-1",
           payload: { notifyApprovers: false },
-          message: "Time off approved",
+          message: "Approved Adaeze’s time off",
         }),
       ),
     );

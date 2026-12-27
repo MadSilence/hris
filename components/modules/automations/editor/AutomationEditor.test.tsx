@@ -381,7 +381,7 @@ describe("AutomationEditor — read mode", () => {
     fireEvent.click(screen.getByRole("button", { name: "Edit" }));
     expect(screen.queryByText(/This automation is on/)).not.toBeInTheDocument();
     expect(
-      screen.getByText("This flow is paused. Your changes go live for runs that start after it is turned on again."),
+      screen.getByText("This flow is off. Changes apply once it’s turned on again."),
     ).toBeInTheDocument();
   });
 });

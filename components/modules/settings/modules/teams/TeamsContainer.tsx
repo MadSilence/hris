@@ -30,6 +30,7 @@ import { findTeams, membersByTeam, TEAMS_HREF } from "./teamList";
 export default function TeamsContainer() {
   const t = useTranslations("structure.teams");
   const tShared = useTranslations("structure.shared");
+  const tCommon = useTranslations("common");
   const { access } = useAccess();
   const canEdit = canAccess({ access, resource: "ORG.TEAM", action: "EDIT" });
   const seesPeople = canAccess({ access, resource: "PEOPLE.PROFILE", action: "VIEW" });
@@ -96,7 +97,7 @@ export default function TeamsContainer() {
         empty={
           nothingYet && (
             <div className="border-t border-divider py-12">
-              <EmptyState scene="team-and-org" title={gone.length > 0 ? tShared("archived.emptyTitle") : t("list.emptyTitle")} description={gone.length > 0 ? tShared("archived.emptyText") : t("list.emptyDescription")} action={add} />
+              <EmptyState scene="team-and-org" title={t(gone.length > 0 ? "list.allArchivedTitle" : "list.emptyTitle")} description={gone.length > 0 ? tCommon("emptyState.allArchived") : t("list.emptyDescription")} action={add} />
             </div>
           )
         }

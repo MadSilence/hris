@@ -116,11 +116,12 @@
   },
   "amount": {
     "days": "{count, plural, one {{amount} day} other {{amount} days}}",
-    "hours": "{count, plural, one {{amount} hour} other {{amount} hours}}"
+    "hours": "{count, plural, one {{amount} hour} other {{amount} hours}}",
+    "long": "{unit, select, years {{count, plural, one {# year} other {# years}}} other {{count, plural, one {# week} other {# weeks}}}}",
+    "once": "once"
   },
   "settingsPages": {
     "attendance": {
-      "title": "Attendance",
       "description": "What Attendance expects of people. Everybody works the company week at the company's working-day length, unless they have a personal schedule: hours per weekday, from a date on. Leave is not charged for a day with no hours, and time logged beyond a day's hours is overtime."
     }
   },
@@ -213,12 +214,6 @@
     "saveDraft": "Save as draft",
     "turnOn": "Turn on",
     "useUsual": "Use usual settings for the rest",
-    "discard": {
-      "title": "Discard {count, plural, one {# change} other {# changes}}?",
-      "text": "You changed {steps}. If you close now, those changes are lost.",
-      "keep": "Keep editing",
-      "discard": "Discard"
-    },
     "save": {
       "title": "Save changes to <policy>{name}?</policy>",
       "people": "{count, plural, =0 {Nobody has this policy yet.} one {# person has this policy.} other {# people have this policy.}} Time off already booked stays as it is.",
@@ -376,6 +371,11 @@
       "hoursText": "A few hours of a day too",
       "hoursCaption": "Mon, 2 hours",
       "noRules": "No rules. People can ask for any days, at any time.",
+      "broken": "If a rule is broken",
+      "brokenAsk": "They can still ask",
+      "brokenStop": "Stop the request",
+      "brokenAskHint": "They can press Request anyway. The approver sees “Against the policy”",
+      "brokenStopHint": "A request that breaks a rule, or goes below zero, can’t be sent",
       "advance": "Ask in advance",
       "daysBefore": "{amount, plural, one {day} other {days}} before the first day off",
       "past": "Past days",
@@ -483,7 +483,6 @@
       },
       "conversion": "Saving turns this policy into {unit, select, HOURS {hours} other {days}}: the balances of {people, plural, one {# person} other {# people}} and {requests, plural, one {# request} other {# requests}}, each by that person’s own working schedule.",
       "days": "{unit, select, HOURS {{count, plural, one {{amount} hour} other {{amount} hours}}} other {{count, plural, one {{amount} day} other {{amount} days}}}}",
-      "nowShort": "{count, plural, one {# waiting request asks} other {# waiting requests ask}} for more than this allows",
       "finish": "{count, plural, one {# waiting request needs} other {# waiting requests need}} nobody else’s approval under the new chain",
       "finishHint": "Tick the ones to approve when you save. The rest keep waiting.",
       "finishAll": "Approve all of them",
@@ -520,6 +519,7 @@
     "ended": "Ended",
     "archived": "Archived {count, number}",
     "emptyTitle": "No policies in {name} yet",
+    "allArchivedTitle": "No active policies in {name}",
     "emptyText": "Add a policy so people can ask for this time off",
     "emptyUnpaidTitle": "No unpaid leave yet",
     "emptyUnpaidText": "Add a policy so people can ask for unpaid time off",
@@ -627,6 +627,7 @@
       "atMost": "A request is <v>up to {amount}</v>.",
       "gap": "Requests are <v>{amount, plural, one {# day} other {# days}} apart</v>.",
       "note": "They always need a <v>doctor’s note</v>.",
+      "broken": "If a rule is broken, {breaks, select, STOP {<v>the request is stopped</v>.} other {<v>they can still ask</v> and the approver sees it.}}",
       "noteFrom": "They need a <v>{unit, select, HOURS {doctor’s note from {amount, plural, one {# hour} other {# hours}}} other {doctor’s note from day {amount}}}</v>."
     },
     "changes": {
@@ -669,6 +670,11 @@
       "noCountries": "Small team, generous, unlimited…"
     }
   },
+  "belowLimit": {
+    "note": "{count, plural, one {# request waiting for approval goes} other {# requests waiting for approval go}} below {limit}",
+    "limit": "{unit, select, HOURS {{count, plural, one {{amount} hour} other {{amount} hours}}} other {{count, plural, one {{amount} day} other {{amount} days}}}}",
+    "see": "{count, plural, one {See request} other {See requests}}"
+  },
   "policyPage": {
     "timeOff": "Time off",
     "loadingTitle": "Policy",
@@ -703,7 +709,7 @@
     },
     "delete": {
       "title": "Delete <policy>{name}</policy>?",
-      "text": "This draft is deleted for good. Nobody has had it yet.",
+      "text": "This draft is deleted and can’t be undone. Nobody has had it yet.",
       "confirm": "Delete draft"
     },
     "duplicate": {
@@ -834,6 +840,7 @@
       "negativeBalanceCappedByQuota": "{value, select, true {Below zero by a year’s days at most} other {Not capped by a year’s days}}",
       "minRequestUnit": "{value, select, HALF_DAY {Half days} HOURS {Hours} other {Whole days}}",
       "allowPastRequests": "{value, select, true {Past days allowed} other {No past days}}",
+      "ruleBreaks": "{value, select, STOP {If a rule is broken, the request is stopped} other {If a rule is broken, they can still ask}}",
       "noticeRequiredEnabled": "{value, select, true {Asked in advance} other {No notice needed}}",
       "certificateRequirementType": "{value, select, ALWAYS {Always a doctor’s note} NEVER {No doctor’s note} other {Doctor’s note for longer time off}}",
       "employeeCanEditOwnRequests": "{value, select, true {People can change their time off} other {People can’t change their time off}}",
@@ -1053,8 +1060,9 @@
       "text": "{count, plural, one {# draft} other {# drafts, sorted by category}}. Open each one, check it, then turn it on. Nobody sees a draft.",
       "other": "Not what you need? <pick>Pick another country</pick> or <scratch>start from scratch</scratch>.",
       "removeTitle": "Remove {count, plural, one {# draft} other {# drafts}}?",
+      "removeTitleSeveral": "Drafts that follow the law",
       "removeText": "The drafts from {country}’s law go away. You can add them again at any time.",
-      "removeTextSeveral": "The drafts that follow the law go away. You can add them again at any time.",
+      "removeTextSeveral": "{count, plural, one {# draft goes} other {# drafts go}} away. You can add them again at any time.",
       "removeConfirm": "Remove"
     },
     "countries": {

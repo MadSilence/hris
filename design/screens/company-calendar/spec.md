@@ -84,7 +84,7 @@ Share opens a small window "Share this view": what the link keeps (view pill + f
 | Today / Week / Month | toolbar | scroll to today / switch scale | no |
 | Click a pill | timeline | leave card N04 | no |
 | ↗ on the card | card | opens the request in full (profile-time-off Q30) | no |
-| Decline / Approve | card (managers only) | decides; toast "Time off approved" / "Time off declined" | no; Decline may take an optional reason |
+| Decline / Approve | card (managers only) | decides; toast "Approved {name}’s time off" / "Time off declined" | no; Decline may take an optional reason |
 | Share | header | window N10c; Copy link → toast "Link copied" | no |
 | Print / Export | header | print the current view / export it | no |
 
@@ -143,6 +143,10 @@ What differs, and why:
   the leave ends on a morning); Decline's window too.
 - **Home's Who's out** names the half ("Annual leave · morning") but draws its lane a whole day wide — five columns,
   not ten; a half-width lane is a question for the designers if they want one.
+
+*2026-12-26, CU1 and CH1*, `handoffs/2026-12-26-evening/6-home-calendar-counter`. The pill and the card say "5 days" whatever the
+counting method, here and on the profile's Time off tab. Pointing at a holiday in Month shows its card; a holiday of several days has
+one card, centred under all of them, and two holidays on one day share it. Not yet looked at in a browser.
 
 
 

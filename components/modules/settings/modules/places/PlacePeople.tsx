@@ -43,7 +43,7 @@ export const PlacePeople: React.FC<{ kind: PlaceKind; place: Place; canEdit: boo
   const [history, setHistory] = React.useState(false);
   const [removing, setRemoving] = React.useState<AssignedUser | null>(null);
   const [sending, setSending] = React.useState(false);
-  const historyType = assignableTypeOf(basePath);
+  const historyType = kind === "offices" ? undefined : assignableTypeOf(basePath);
 
   if (isUnread(people)) return <PeopleUnread people={people} />;
   // The words in the field and those answered both: a cleared search has not been answered yet.

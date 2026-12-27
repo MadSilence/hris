@@ -26,7 +26,7 @@ jest.mock("next/navigation", () => ({
   usePathname: () => "/calendar",
   useRouter: () => ({ push: mockPush, replace: mockReplace }),
 }));
-jest.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({ invalidateQueries: jest.fn() }) }));
+jest.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({ getQueryData: () => undefined, invalidateQueries: jest.fn() }) }));
 jest.mock("@/components/modules/organization/modules/profile/hooks/useDebouncedValue", () => ({
   useDebouncedValue: (value: string) => value,
 }));
@@ -394,13 +394,13 @@ describe("CompanyCalendarBoardContainer", () => {
 
     it("holds an approval on the server with Undo, and keeps nothing back on the page", () => {
       const { unmount } = render(<CompanyCalendarBoardContainer />);
-      act(() => board!.decisions.approve({ requestId: "r1", version: 4, acceptShortBalance: true }));
+      act(() => board!.decisions.approve({ requestId: "r1", version: 4, acceptShortBalance: true, acceptRuleBreaks: true }));
 
       expect(holdWithUndo).toHaveBeenCalledTimes(1);
       expect(jest.mocked(holdWithUndo).mock.calls[0][0]).toMatchObject({
         kind: "TIME_OFF_APPROVE",
         targetId: "r1",
-        payload: { version: 4, acceptShortBalance: true },
+        payload: { version: 4, acceptShortBalance: true, acceptRuleBreaks: true },
         message: "Time off approved",
       });
       // Leaving the page sends nothing more: the answer is already on the server.

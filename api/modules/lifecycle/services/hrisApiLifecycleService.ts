@@ -4,9 +4,12 @@ import type { FileAnswer } from "@/models/forms";
 import type {
   CompletedTasksPage,
   CreateTaskRequest,
+  LinkPage,
+  LinkPagePerson,
   MyProcess,
   PersonTasks,
   Process,
+  ProcessLinkPage,
   ProcessStatus,
   Ref,
   Task,
@@ -17,6 +20,7 @@ import type {
   StartProcessRequest,
   TaskAddRequest,
   TaskUpdateRequest,
+  Template,
   TemplateWrite,
 } from "@/models/lifecycle";
 
@@ -34,6 +38,18 @@ const taskWithPhotos = (task: Task): Task => ({
 
 const completedWithPhotos = (page: CompletedTasksPage): CompletedTasksPage => ({ ...page, items: page.items.map(taskWithPhotos) });
 
+const facesWithPhotos = <T extends LinkPagePerson>(people: T[]): T[] =>
+  people.map((p) => ({ ...p, avatarUrl: p.avatarUrl ? resolveBackendAssetUrl(p.avatarUrl) ?? null : null }));
+
+const templateWithPhotos = (template: Template): Template =>
+  template.linkPage ? { ...template, linkPage: { ...template.linkPage, people: facesWithPhotos(template.linkPage.people) } } : template;
+
+const linkPageWithPhotos = (page: ProcessLinkPage): ProcessLinkPage => ({
+  ...page,
+  signedBy: page.signedBy ? facesWithPhotos([page.signedBy])[0] : null,
+  people: facesWithPhotos(page.people),
+});
+
 const processWithPhotos = (process: Process): Process => ({
   ...process,
   target: withPhoto(process.target),
@@ -48,7 +64,7 @@ const photos = async (call: Promise<Process>): Promise<Process> => processWithPh
 /** The seam for lifecycle processes: every transport — route handler, action, RSC — calls this. */
 export class HrisApiLifecycleService {
   listTemplates = (type?: ProcessType | null) => hrisApiLifecycleClient.listTemplates(type);
-  getTemplate = (id: string) => hrisApiLifecycleClient.getTemplate(id);
+  getTemplate = async (id: string) => templateWithPhotos(await hrisApiLifecycleClient.getTemplate(id));
   saveTemplate = (id: string | null, body: TemplateWrite) =>
     id ? hrisApiLifecycleClient.updateTemplate(id, body) : hrisApiLifecycleClient.createTemplate(body);
   archiveTemplate = (id: string) => hrisApiLifecycleClient.archiveTemplate(id);
@@ -81,6 +97,8 @@ export class HrisApiLifecycleService {
   reissueLink = (id: string) => photos(hrisApiLifecycleClient.reissueLink(id));
   revokeLink = (id: string) => photos(hrisApiLifecycleClient.revokeLink(id));
   copyLink = (id: string) => hrisApiLifecycleClient.copyLink(id);
+  processLinkPage = async (id: string) => linkPageWithPhotos(await hrisApiLifecycleClient.processLinkPage(id));
+  updateProcessLinkPage = async (id: string, page: LinkPage) => linkPageWithPhotos(await hrisApiLifecycleClient.updateProcessLinkPage(id, page));
   linkPreview = (id: string) => hrisApiLifecycleClient.linkPreview(id);
   deleteImpact = (id: string) => hrisApiLifecycleClient.deleteImpact(id);
   deleteProcess = (id: string) => hrisApiLifecycleClient.deleteProcess(id);

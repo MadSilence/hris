@@ -752,8 +752,11 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
         personName={isOwnSpace ? null : ownerName}
         defaultFolderId={(uploadFolderId === undefined ? currentFolderId : uploadFolderId) ?? undefined}
         errorMessage={uploads.error}
-        onCancelAction={() => setAddDocumentOpen(false)}
-        onConfirmAction={(values) => void uploads.upload(values)}
+        onCancelAction={() => {
+          uploads.stop();
+          setAddDocumentOpen(false);
+        }}
+        onConfirmAction={(values, current) => void uploads.upload(values, current)}
       />
 
       {/* The same dialog moves a selection: "Move 3 documents to another folder". */}

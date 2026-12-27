@@ -3,9 +3,10 @@
 import { useTranslations } from "next-intl";
 import { useRef, useState, type FC } from "react";
 import { Calendar04Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
+import { useFieldDescription } from "@/components/desact/field-error";
 import { Icon } from "@/components/desact/icon";
 
-import { dateToISO, isoToDate, useDateFormatter, useDateParser, useShortDates } from "@/lib/date";
+import { dateToISO, isoToDate, useDateFormatter, useDateParser, useShortDates, isoToday } from "@/lib/date";
 import { Calendar } from "@/components/desact/calendar";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/desact/popover";
 import { cn } from "@/lib/cn";
@@ -70,6 +71,7 @@ export const DatePicker: FC<Props> = ({
   className,
 }) => {
   const t = useTranslations("common");
+  const describedBy = useFieldDescription();
   const formatDisplayDate = useDateFormatter();
   const shortDates = useShortDates();
   const parse = useDateParser();
@@ -129,6 +131,7 @@ export const DatePicker: FC<Props> = ({
             aria-label={ariaLabel}
             aria-invalid={invalid || undefined}
             aria-haspopup="dialog"
+            aria-describedby={describedBy}
             value={typed ?? shown}
             placeholder={placeholder ?? t("datePicker.pickDate")}
             onChange={(e) => {
@@ -202,7 +205,7 @@ export const DatePicker: FC<Props> = ({
           }}
           isDisabled={min || max ? isDisabled : undefined}
           onToday={isDisabled(new Date()) ? undefined : () => {
-            commit(dateToISO(new Date()));
+            commit(isoToday());
             setOpen(false);
           }}
           onClear={clearable ? () => {

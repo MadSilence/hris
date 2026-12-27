@@ -130,7 +130,13 @@ export const AddTeamPeopleDialog: React.FC<{ team: Team; onClose: () => void }> 
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <ConfirmCancelModal isOpen={leaving} onCancelAction={() => setLeaving(false)} onConfirmAction={onClose} />
+      <ConfirmCancelModal
+        isOpen={leaving}
+        onSaveAction={() => add.mutate()}
+        onCancelAction={() => setLeaving(false)}
+        onConfirmAction={onClose}
+        changes={picked.size}
+      />
     </>
   );
 };

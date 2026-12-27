@@ -18,3 +18,4 @@ export * from "./TimeOffApprovalStepDTO";
 export * from "./TimeOffDayPart";
 export * from "./TimeOffOverlapChoice";
 export * from "./ApproveTimeOffRequestRequest";
+export * from "./TimeOffBrokenRuleDTO";

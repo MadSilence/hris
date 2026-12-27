@@ -6,6 +6,8 @@ export type ActivityLogEntry = {
   action: string;
   /** What the action says to a person — "Changed a person's manager", not `USER_MANAGER_CHANGED`. */
   actionLabel: string;
+  /** The whole act in one sentence, where the label alone would hide what matters. */
+  summary?: string | null;
   verb: string | null;
   /** Null for a background process, and for a person no longer in the company: `actorName` is kept on the row. */
   actorUserId: string | null;

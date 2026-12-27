@@ -1,6 +1,6 @@
 "use client";
 
-import { dateToISO, isoToDate, useDateFormatter } from "@/lib/date";
+import { dateToISO, isoToDate, useDateFormatter, localToday } from "@/lib/date";
 import { useDayAmount } from "@/models/timeOff/formatDayAmount";
 import { useShortDates } from "@/lib/date";
 import { FC, useMemo, useState } from "react";
@@ -59,6 +59,7 @@ import {
   WHOLE_DAYS,
   type DayParts,
 } from "@/components/modules/timeOff/lib/dayParts";
+import { isRuleRefusal, shortOf, useBrokenRuleWords } from "@/components/modules/timeOff/lib/brokenRules";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 
 type Props = {
@@ -118,6 +119,7 @@ export const RequestTimeOffModal: FC<Props> = ({
   const tTimeOff = useTranslations("timeOff");
   const tHolidays = useTranslations("holidays.person");
   const spanText = useLeaveSpanText();
+  const ruleWords = useBrokenRuleWords();
   const { company } = useCompanyData();
   const { userId: me } = useCurrentUser();
   const forSomeoneElse = Boolean(me) && me !== userId;
@@ -170,7 +172,7 @@ export const RequestTimeOffModal: FC<Props> = ({
   const [hovered, setHovered] = useState<string | null>(null);
   const [cursor, setCursor] = useState(() => {
     const first = editing?.startDate ?? initialStartDate;
-    const d = first ? isoToDate(first) : new Date();
+    const d = first ? isoToDate(first) : localToday();
     return { year: d.getFullYear(), month: d.getMonth() };
   });
   const [reason, setReason] = useState(editing?.reason ?? draft?.reason ?? "");
@@ -259,13 +261,14 @@ export const RequestTimeOffModal: FC<Props> = ({
   const offered = partsOffer(policy);
   const offer = editing && hoursOf(editing) ? "hours" : offered === "none" && editing && hasHalf(spanOf(editing)) ? "halves" : offered;
   const sent = sentDayParts(offer, oneDay, parts);
-  const { data: lastPreview, isError: countFailed, isPlaceholderData: recounting } = useTimeOffRequestDuration(
+  const { data: lastPreview, isError: countFailed, isPlaceholderData: recounting, refetch: recount } = useTimeOffRequestDuration(
     assignmentId || undefined,
     startDate,
     pickedEnd,
     sent,
     // Filed leave is moved, not filed anew: an edit onto booked days is refused when it is saved.
     editing ? undefined : onOverlap,
+    editing?.id,
   );
   const busyIn = (startDate: string, endDate: string) =>
     selected ? { userId, policyId: selected.policyId, startDate, endDate } : null;
@@ -310,20 +313,29 @@ export const RequestTimeOffModal: FC<Props> = ({
       ? later.reduce((rest, part) => rest - part.amount, editing.requestedAmount)
       : (later.find((part) => part.balanceId === balanceId)?.amount ?? 0);
   };
+  // The rules are the server's to judge: a policy may let the balance go below zero.
+  const brokenRules = picked ? (durationPreview?.brokenRules ?? []) : [];
+  const broken = brokenRules.map((rule) => ruleWords.asked(rule, forName));
+  const stops = durationPreview?.ruleBreaks === "STOP";
+  // An edit asks only about what the new dates add.
+  const freshlyBroken = brokenRules.length > 0 && (editing ? durationPreview?.asksAnyway === true : true);
+  const asksAnyway = freshlyBroken && !stops;
   const periodRows = (picked ? (durationPreview?.periods ?? []) : []).map((p) => {
     const own = ownShare(p.balanceId);
     const periodAfter = p.available + own - p.amount;
-    return { ...p, after: periodAfter, short: !unlimited && p.amount > 0 && periodAfter < 0 };
+    return { ...p, after: periodAfter, short: Boolean(shortOf(brokenRules, p.periodStart)) };
   });
   // Inside the period on show the row reads as it always does; over several, or in the next one, it names the period.
   const namesPeriod = periodRows.length > 1 || (periodRows.length === 1 && periodRows[0].periodStart !== selected?.periodStart);
   const available = !namesPeriod && periodRows.length === 1 ? periodRows[0].after + days : balanceNow;
   const after = available - days;
-  const short = periodRows.length > 0
-    ? periodRows.some((p) => p.short)
-    : !unlimited && days > 0 && after < 0;
+  const short = Boolean(shortOf(brokenRules));
 
-  const { data: approvers } = useTimeOffApproverPreview(assignmentId || undefined);
+  const { data: usualApprovers } = useTimeOffApproverPreview(assignmentId || undefined);
+  const { data: approversAnyway } = useTimeOffApproverPreview(asksAnyway ? assignmentId || undefined : undefined, true);
+  // A policy that asks nobody still has somebody answer leave that breaks its rules.
+  const onlyAsBroken = asksAnyway && usualApprovers?.steps.length === 0 && (approversAnyway?.steps.length ?? 0) > 0;
+  const approvers = onlyAsBroken ? approversAnyway : usualApprovers;
   const firstApprover = approvers?.deciders[0];
   const [firstStep, ...laterSteps] = approvers?.steps ?? [];
 
@@ -371,7 +383,14 @@ export const RequestTimeOffModal: FC<Props> = ({
     setFieldErrors(missing);
     if (missing.policy || missing.dates) return;
     setAwaitingEnd(false);
+    // The box says why; there is nothing to send.
+    if (freshlyBroken && stops) return;
     setError(null);
+    const refused = async (e: unknown) => {
+      // Sent before the count came, or the rules changed since: the box says it, not a line at the bottom.
+      if (isRuleRefusal(e) && (await recount()).data?.brokenRules?.length) return;
+      setError(e instanceof Error ? e.message : t("request.failed"));
+    };
     if (editing) {
       try {
         await editMutation.mutateAsync({
@@ -383,11 +402,12 @@ export const RequestTimeOffModal: FC<Props> = ({
           reason: reason.trim() || null,
           ...(mayRequestApprovals ? { requestApprovals } : {}),
           ...(forSomeoneElse ? { notifyPerson } : {}),
+          ...(asksAnyway ? { askAnyway: true } : {}),
         });
         showSuccess(requestApprovals ? t("request.datesChangedAsked") : t("request.datesChanged"));
         onCloseAction();
       } catch (e) {
-        setError(e instanceof Error ? e.message : t("request.failed"));
+        await refused(e);
       }
       return;
     }
@@ -400,6 +420,7 @@ export const RequestTimeOffModal: FC<Props> = ({
         reason: reason.trim() || null,
         onOverlap,
         ...(forSomeoneElse ? { notifyPerson } : {}),
+        ...(asksAnyway ? { askAnyway: true } : {}),
       });
       onSentAction?.(firstApprover?.name ?? null);
       // A policy set to WARN lets the request through and tells the person the days are thin.
@@ -413,7 +434,7 @@ export const RequestTimeOffModal: FC<Props> = ({
         : t("request.sent"));
       onCloseAction();
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("request.failed"));
+      await refused(e);
     }
   };
 
@@ -449,7 +470,13 @@ export const RequestTimeOffModal: FC<Props> = ({
     if (!selected || !picked || days <= 0) {
       return (
         <LeaveBalanceRow
-          change={<span className="font-normal text-secondary">{t("request.pickDays")}</span>}
+          change={
+            fieldErrors.dates ? (
+              <span role="alert" className="font-normal text-danger-text">{fieldErrors.dates}</span>
+            ) : (
+              <span className="font-normal text-secondary">{t("request.pickDays")}</span>
+            )
+          }
           noLimit={unlimited ? t("noLimit") : undefined}
           value={selected ? formatDayAmount(available) : undefined}
           unit={selected ? t("left", { unit: bUnit, count: available }) : undefined}
@@ -482,6 +509,7 @@ export const RequestTimeOffModal: FC<Props> = ({
           later={periodRows.slice(1)}
           unit={unit}
           noLimit={unlimited ? t("noLimit") : undefined}
+          broken={broken}
         />
       );
     }
@@ -492,8 +520,9 @@ export const RequestTimeOffModal: FC<Props> = ({
         note={hasPart(sentSpan) ? spanText(sentSpan, { weekday: oneDay }) : undefined}
         noLimit={unlimited ? t("noLimit") : undefined}
         short={short}
+        broken={broken}
         value={formatDayAmount(after)}
-        unit={short ? t("unitWord", { unit: bUnit, count: Math.abs(after) }) : t("leftAfter", { unit: bUnit, count: after })}
+        unit={after < 0 ? t("unitWord", { unit: bUnit, count: Math.abs(after) }) : t("leftAfter", { unit: bUnit, count: after })}
       />
     );
   })();
@@ -576,7 +605,6 @@ export const RequestTimeOffModal: FC<Props> = ({
                   ) : null}
                 </p>
               ) : null}
-              <FieldError>{fieldErrors.dates}</FieldError>
             </div>
 
             <span aria-hidden className="hidden bg-divider sm:block" />
@@ -745,7 +773,10 @@ export const RequestTimeOffModal: FC<Props> = ({
                     <AvatarFallback name={firstStep.name}>{firstStep.name.slice(0, 1)}</AvatarFallback>
                   </Avatar>
                   <span className="line-clamp-2">
-                    {t.rich("request.goesTo", {
+                    {onlyAsBroken ? t.rich("againstPolicy.goesTo", {
+                      name: firstStep.name,
+                      b: (chunks) => <span className="font-medium text-primary">{chunks}</span>,
+                    }) : t.rich("request.goesTo", {
                       more: laterSteps.length,
                       ordered: approvers?.ordered ? "yes" : "no",
                       name: firstStep.name,
@@ -768,9 +799,11 @@ export const RequestTimeOffModal: FC<Props> = ({
                     {editing
                       ? sending
                         ? tCommon("actions.saving")
-                        : tCommon("actions.save")
+                        : asksAnyway ? t("request.saveAnyway") : tCommon("actions.save")
                       : sending
                       ? t("request.sending")
+                      : asksAnyway
+                      ? t("request.submitAnyway")
                       : days > 0
                         ? t("request.submit", { unit: balanceUnit(unit), count: days, amount: formatDayAmount(days) })
                         : t("request.title")}

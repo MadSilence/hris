@@ -108,6 +108,7 @@ export function ReviewFormsContainer() {
           scene="forms"
           title={t("forms.empty.title")}
           description={t("forms.empty.description")}
+          allArchived={archivedCount > 0 ? { title: t("forms.empty.allArchivedTitle") } : undefined}
           onCreate={() => setAdding(true)}
           createLabel={t("forms.addForm")}
           createAccess={{ resource: "REVIEWS.FORM", action: "EDIT" }}

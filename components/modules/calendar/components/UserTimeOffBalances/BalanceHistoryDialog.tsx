@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import {
   Add01Icon,
+  Alert02Icon,
   ArrowRight02Icon,
   Calendar03Icon,
   Clock01Icon,
@@ -15,6 +16,7 @@ import {
   PlusSignIcon,
 } from "@hugeicons/core-free-icons";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
+import { InlineAlert } from "@/components/desact/alert";
 import { Button } from "@/components/desact/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/desact/dialog";
 import { Input } from "@/components/desact/input";
@@ -29,7 +31,7 @@ import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { cn } from "@/lib/cn";
-import { dateToISO, useShortDates } from "@/lib/date";
+import { useShortDates, isoToday } from "@/lib/date";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { useDayAmount } from "@/models/timeOff/formatDayAmount";
 import type { EmployeeTimeOffBalance, TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
@@ -38,7 +40,7 @@ import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto"
 import { getEmployeeTimeOffBalanceTransactionsQueryKey } from "@/components/modules/settings/modules/time/timeOff/utils";
 import { employeeTimeOffBalancesService } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/services/employeeTimeOffBalancesService";
 import { useAdjustEmployeeTimeOffBalance } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useAdjustEmployeeTimeOffBalance";
-import { balanceUnit, lengthOf, signedLengthOf, unitOf } from "@/components/modules/timeOff/lib/leaveWords";
+import { balanceUnit, belowAllowed, lengthOf, signedLengthOf, unitOf } from "@/components/modules/timeOff/lib/leaveWords";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 
 const ICON: Record<TimeOffBalanceTransactionType, IconSvgElement> = {
@@ -143,7 +145,14 @@ export const BalanceHistoryDialog: FC<{
       case TimeOffBalanceTransactionType.Carryover:
         return t("history.carriedOver", { year: String(balance.year - 1) });
       case TimeOffBalanceTransactionType.Accrual:
-        return reason ?? t("history.allowance");
+        return tx.wholeAmount && tx.amount > 0
+          ? t(tx.countedFrom ? "history.partOfFrom" : "history.partOf", {
+              reason: reason ?? t("history.allowance"),
+              share: tx.amount / tx.wholeAmount,
+              length: lengthOf(t, tx.wholeAmount, unit),
+              from: tx.countedFrom ? shortDates.date(tx.countedFrom) : "",
+            })
+          : reason ?? t("history.allowance");
       case TimeOffBalanceTransactionType.Expiry:
         return t("history.expiry");
       case TimeOffBalanceTransactionType.Reversal:
@@ -251,7 +260,7 @@ export const BalanceHistoryDialog: FC<{
                       {unlimited ? null : <span className="text-secondary">{lengthOf(t, row.running, unit, row.running < 0 ? "−" : "")}</span>}
                       <span className="flex min-w-0 items-center gap-2 text-primary">
                         <Icon icon={ICON[row.tx.type]} size="sm" className="shrink-0 text-tertiary" />
-                        <span className="truncate">{what(row, p.balance)}</span>
+                        <span className="min-w-0 break-words">{what(row, p.balance)}</span>
                       </span>
                     </div>
                   ))}
@@ -291,7 +300,7 @@ const AdjustForm: FC<{
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
   // Today by default, past or future: a past date takes its place in the history, a future one waits there.
-  const [effectiveDate, setEffectiveDate] = useState(() => dateToISO(new Date()));
+  const [effectiveDate, setEffectiveDate] = useState(() => isoToday());
   const [tried, setTried] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dateError, setDateError] = useState<string | null>(null);
@@ -300,6 +309,7 @@ const AdjustForm: FC<{
   const valid = amount.trim() !== "" && Number.isFinite(value) && value > 0;
   const delta = valid ? (sign === "add" ? value : -value) : 0;
   const after = balance.currentBalance + delta;
+  const below = belowAllowed(after, delta, balance.lowestAllowed);
 
   const save = async () => {
     if (adjust.isPending) return;
@@ -369,6 +379,9 @@ const AdjustForm: FC<{
           <FieldError>{tried && !reason.trim() ? t("history.reasonRequired") : null}</FieldError>
         </div>
       </div>
+      {below > 0 ? (
+        <InlineAlert tone="pending" icon={Alert02Icon}>{t("belowAllowed", { count: below, unit })}</InlineAlert>
+      ) : null}
       <FormError message={error} />
       <div className="flex items-center gap-2">
         <p className="mr-auto text-label font-normal text-secondary">

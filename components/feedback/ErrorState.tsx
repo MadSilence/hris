@@ -7,7 +7,8 @@ import { Illustration } from "@/components/illustrations/Illustration";
 import type { Scene } from "@/components/illustrations/scenes";
 import { Button } from "@/components/desact/button";
 import { ApiError, ForbiddenError, NotEntitledError, NotFoundError } from "@/components/clients/exceptions";
-import { isFallbackErrorMessage, messageForError } from "@/lib/errors/errorMessages";
+import { isFallbackErrorMessage, isUnexpectedCode, messageForError } from "@/lib/errors/errorMessages";
+import { useRetryWhatFailed } from "./useRetryWhatFailed";
 
 /**
  * A fetch that failed, shown where the data was going to be — a read failure belongs to the region that could not
@@ -18,10 +19,7 @@ export const ErrorState: React.FC<{
   title?: string;
   compact?: boolean;
   onRetry?: () => void;
-  /**
-   * Overrides the resolved text. The route boundary passes the generic sentence: an error that reached it is
-   * unexpected, and its message was written for a developer.
-   */
+  /** Overrides the line under the title. */
   message?: string;
 }> = ({ error, title, compact = false, onRetry, message: override }) => {
   const t = useTranslations("common");
@@ -29,12 +27,19 @@ export const ErrorState: React.FC<{
   const notEntitled = error instanceof NotEntitledError;
   // Nor is a record that is gone or not theirs to see: the caller's words are about a load that may yet work.
   const answered = error instanceof NotFoundError || error instanceof ForbiddenError;
-  const message = notEntitled || answered ? messageForError(error) : override ?? messageForError(error);
-  const apiError = error instanceof ApiError ? error : undefined;
-
-  // The code is shown only when the sentence says nothing specific — then it is what support can match on.
-  // The request id is never shown; it stays in the log.
-  const reference = isFallbackErrorMessage(message) ? apiError?.code : undefined;
+  // A failure nobody meant has no reason worth reading; a refusal keeps its own. Codes and ids stay in the log.
+  const message = notEntitled || answered
+    ? messageForError(error)
+    : override ?? (hasReason(error) ? messageForError(error) : t("errorState.line"));
+  const retryWhatFailed = useRetryWhatFailed();
+  const retry = () => {
+    if (!onRetry) {
+      window.location.reload();
+      return;
+    }
+    retryWhatFailed();
+    onRetry();
+  };
 
   const heading = answered || !title ? t(defaultHeading(error)) : title;
 
@@ -60,21 +65,21 @@ export const ErrorState: React.FC<{
         <p className="max-w-md text-body text-secondary">{message}</p>
       </div>
 
-      {reference && (
-        <p className="font-mono text-hint text-tertiary" data-testid="error-reference">
-          {reference}
-        </p>
-      )}
-
       {/* A record that is gone, a refusal of rights or a commercial one answers the same however often it is asked. */}
       {!answered && !notEntitled && (
-        <Button type="button" variant="secondary" size="sm" onClick={onRetry ?? (() => window.location.reload())}>
+        <Button type="button" variant="secondary" size="sm" onClick={retry}>
           <Icon icon={Refresh01Icon} size="sm" />
           {t("actions.retry")}
         </Button>
       )}
     </div>
   );
+};
+
+const hasReason = (error: unknown): boolean => {
+  if (!(error instanceof Error) || isFallbackErrorMessage(messageForError(error))) return false;
+  if (error instanceof ApiError) return !isUnexpectedCode(error.code) && (error.status ?? 500) < 500;
+  return error.name === "ActionError" && !isUnexpectedCode((error as { code?: string }).code);
 };
 
 const defaultHeading = (error: unknown) => {

@@ -9,15 +9,16 @@ import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
-import { EmptyState } from "@/components/feedback/EmptyState";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import { usePlaceDraft } from "@/components/modules/settings/modules/places";
 import { useTeams } from "@/components/modules/settings/modules/teams/hooks/useTeams/useTeams";
 import { useUpdateTeam } from "@/components/modules/settings/modules/teams/hooks/useUpdateTeam/useUpdateTeam";
 import { ArchivedPill } from "@/components/modules/settings/shared/ArchivedItems";
 import {
+  SavedElsewhere,
   SettingsField,
   SettingsLoadError,
+  SettingsNotFound,
   SettingsPage,
   SettingsSaveRow,
   SettingsSection,
@@ -28,7 +29,7 @@ import {
 import { UnitActions } from "@/components/modules/settings/shared/UnitActions";
 import { UserPickerField, type PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
-import { messageForError } from "@/lib/errors/errorMessages";
+import { saveRefusal } from "@/lib/errors/savedElsewhere";
 import { canAccess } from "@/models/access";
 import type { Team } from "@/models/teams";
 import { displayName } from "@/models/user/personName";
@@ -40,7 +41,6 @@ const valuesOf = (team: Team) => ({ name: team.name, lead: team.lead as PickedUs
 
 export default function TeamPageContainer({ teamId }: { teamId: string }) {
   const t = useTranslations("structure.teams");
-  const tPlaces = useTranslations("structure.places");
   const teams = useTeams();
 
   if (teams.isError && !teams.data) return <SettingsLoadError error={teams.error} onRetry={() => void teams.refetch()} />;
@@ -50,11 +50,7 @@ export default function TeamPageContainer({ teamId }: { teamId: string }) {
   }
   const team = teams.data.find((one) => one.id === teamId);
   if (!team) {
-    return (
-      <SettingsPage title={t("page.notFound")} steps={steps}>
-        <EmptyState scene="team-and-org" title={t("page.notFound")} description={tPlaces("notFoundText")} />
-      </SettingsPage>
-    );
+    return <SettingsNotFound scene="team-and-org" title={t("page.notFound")} steps={steps} openLabel={t("page.openAll")} />;
   }
   return <TeamPage key={team.id} team={team} all={teams.data} steps={steps} />;
 }
@@ -93,7 +89,8 @@ const TeamPage: React.FC<{ team: Team; all: Team[]; steps: { label: string; href
       draft.clear();
       setTried(false);
       return true;
-    } catch {
+    } catch (refusal) {
+      draft.refused(refusal);
       return false;
     }
   };
@@ -138,6 +135,7 @@ const TeamPage: React.FC<{ team: Team; all: Team[]; steps: { label: string; href
           </>
         }
       >
+        {draft.savedElsewhere && <SavedElsewhere />}
         <SettingsSheet>
           <SettingsSection icon={UserGroupIcon} title={tPlaces("general")}>
             {canEdit ? (
@@ -174,7 +172,7 @@ const TeamPage: React.FC<{ team: Team; all: Team[]; steps: { label: string; href
             <SettingsSaveRow
               dirty={draft.dirty}
               saving={update.isPending}
-              error={draft.dirty && update.error ? messageForError(update.error) : null}
+              error={draft.dirty ? saveRefusal(update.error) : null}
               onSave={() => void save()}
             />
           )}
@@ -186,7 +184,7 @@ const TeamPage: React.FC<{ team: Team; all: Team[]; steps: { label: string; href
         onCancelAction={guard.stay}
         onConfirmAction={guard.leave}
         onSaveAction={save}
-        changedName={team.name}
+        changes={draft.changes}
       />
     </>
   );

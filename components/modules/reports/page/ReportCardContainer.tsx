@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import type { ReportDefinition, ReportResult } from "@/api/modules/reports/dto";
 import { useAccess } from "@/components/auth";
 import { canAccess } from "@/models/access";
-import { dateToISO } from "@/lib/date";
+import { isoToday } from "@/lib/date";
 import { showUndoToast } from "@/lib/feedback/undoToast";
 import { buildChart, mainCurrency, hasNoData, measureColumns } from "../charts";
 import {
@@ -93,8 +93,8 @@ export const ReportCardContainer: React.FC<{
   }, [query, result, definition, category, access, t, noData]);
 
   const currency = result ? mainCurrency(result, measureColumns(result)[0]?.key ?? "") : null;
-  const line = words(periodOf(definition, result, dateToISO(new Date())), { finding, currency });
-  const onHome = useReportOnHome(pinId, { name: title, period: words(periodOf(definition, result, dateToISO(new Date()))), definition, result });
+  const line = words(periodOf(definition, result, isoToday()), { finding, currency });
+  const onHome = useReportOnHome(pinId, { name: title, period: words(periodOf(definition, result, isoToday())), definition, result });
 
   const actions: ReportCardActions = {
     pinned,

@@ -16,6 +16,7 @@ export class TimeOffRequestsRoutes {
         toHour: asHourOfDay(url.searchParams.get("toHour")),
       },
       asTimeOffOverlapChoice(url.searchParams.get("onOverlap")),
+      url.searchParams.get("requestId") ?? undefined,
     );
     return Response.json(data);
   }
@@ -23,7 +24,10 @@ export class TimeOffRequestsRoutes {
   public async previewApprovers(req: Request) {
     const url = new URL(req.url);
     return Response.json(
-      await hrisTimeOffRequestsService.previewApprovers(url.searchParams.get("assignmentId") ?? ""),
+      await hrisTimeOffRequestsService.previewApprovers(
+        url.searchParams.get("assignmentId") ?? "",
+        url.searchParams.get("againstPolicy") === "true",
+      ),
     );
   }
 
@@ -45,7 +49,10 @@ export class TimeOffRequestsRoutes {
   public async listCompany(req: Request) {
     const params = new URL(req.url).searchParams;
     return Response.json(await hrisTimeOffRequestsService.listCompany(
-      { status: params.get("status"), policyId: params.get("policyId"), q: params.get("q") ?? undefined },
+      {
+        status: params.get("status"), policyId: params.get("policyId"), q: params.get("q") ?? undefined,
+        belowLimit: params.get("belowLimit") === "true",
+      },
       Number(params.get("page")) || 0,
     ));
   }

@@ -81,6 +81,43 @@ describe("showUndoToast", () => {
     await waitFor(() => expect(showError).toHaveBeenCalledWith(boom));
   });
 
+  it("is one Tab away after an act on the keyboard, and Tab past it returns to the reader's place", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <button type="button" onClick={() => showUndoToast({ message: "Archived", onUndo: jest.fn() })}>Archive</button>
+        <button type="button">Next</button>
+        <Toaster />
+      </>,
+    );
+    await user.tab();
+    await user.keyboard("{Enter}");
+    const undo = await screen.findByRole("button", { name: "Undo" });
+    expect(screen.getByRole("button", { name: "Archive" })).toHaveFocus();
+
+    await user.tab();
+    expect(undo).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Archive" })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Next" })).toHaveFocus();
+  });
+
+  it("leaves Tab alone after a click", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <button type="button" onClick={() => showUndoToast({ message: "Archived", onUndo: jest.fn() })}>Archive</button>
+        <button type="button">Next</button>
+        <Toaster />
+      </>,
+    );
+    await user.click(screen.getByRole("button", { name: "Archive" }));
+    await screen.findByRole("button", { name: "Undo" });
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Next" })).toHaveFocus();
+  });
+
   it("is the designers' card: one text action, no close button, no bar", async () => {
     renderToaster();
     showUndoToast({ message: "Annual Leave archived", onUndo: jest.fn() });

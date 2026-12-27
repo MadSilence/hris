@@ -80,6 +80,20 @@ describe("PolicyWizardModal — the colour", () => {
   });
 });
 
+describe("PolicyWizardModal — how people get their days", () => {
+  it("only says it once people have the policy", () => {
+    open({ startStep: "days", initialValues: { ...values, grantingModeLocked: true } });
+    expect(screen.getByText("All at once")).toBeInTheDocument();
+    expect(screen.queryByRole("radio", { name: "All at once" })).toBeNull();
+    expect(screen.getByText("Can’t be changed once people have the policy")).toBeInTheDocument();
+  });
+
+  it("asks while nobody has it", () => {
+    open({ startStep: "days" });
+    expect(screen.getByRole("radio", { name: "All at once" })).toBeEnabled();
+  });
+});
+
 describe("PolicyWizardModal — a new policy", () => {
   it("does not go past a step that is not ready, and says why", () => {
     open({ mode: "create", initialValues: undefined, policyId: undefined });
@@ -141,6 +155,16 @@ describe("PolicyWizardModal — a new policy", () => {
   });
 });
 
+describe("PolicyWizardModal — a broken rule", () => {
+  it("asks what happens even with no rules, asking anyway the usual answer, and saves the other one", async () => {
+    const { onSave } = open({ startStep: "requests" });
+    expect(screen.getByRole("radio", { name: "They can still ask" })).toBeChecked();
+    fireEvent.click(screen.getByRole("radio", { name: "Stop the request" }));
+    press("Save");
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ reqRuleBreaks: "STOP" }), expect.anything()));
+  });
+});
+
 describe("PolicyWizardModal — the days for holidays", () => {
   const lieu = {
     ...values, name: "Days in lieu", forHolidays: true, takeLaterTerm: "LAW" as const, takeLaterLaw: { countryCode: "LU", months: 3, others: false },
@@ -184,14 +208,14 @@ describe("PolicyWizardModal — closing", () => {
     expect(first.onCancel).toHaveBeenCalled();
   });
 
-  it("names the changed steps", () => {
+  it("counts the changed steps", () => {
     const { onCancel } = open();
     rename("Yearly leave");
     press("Cancel");
     const question = screen.getByRole("alertdialog");
-    expect(question).toHaveTextContent("Discard 1 change?");
+    expect(question).toHaveTextContent("You have 1 unsaved change");
     expect(onCancel).not.toHaveBeenCalled();
-    fireEvent.click(within(question).getByRole("button", { name: "Discard" }));
+    fireEvent.click(within(question).getByRole("button", { name: "Don’t save" }));
     expect(onCancel).toHaveBeenCalled();
   });
 });

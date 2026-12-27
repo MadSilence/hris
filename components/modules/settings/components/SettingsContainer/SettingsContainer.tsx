@@ -107,7 +107,7 @@ const SettingsContainer: React.FC = () => {
     <div className="flex flex-col">
       <h1 className="mt-16 text-center text-settings-home text-accent-text">{t("hub.title")}</h1>
       <div className={cn("mx-auto mt-7 w-full", width)}>
-        <div className="overflow-hidden rounded-report border border-divider bg-card shadow-raised">
+        <div className="overflow-hidden rounded-report border border-divider bg-card shadow-popover">
           {loading ? (
             <LoadingSheet />
           ) : (
@@ -184,7 +184,7 @@ const Group: React.FC<{ group: (typeof settingsGroups)[number] }> = ({ group }) 
   const id = React.useId();
   const row = cn(
     "flex items-center gap-2.5 rounded-tint px-3.5",
-    group.feature ? "h-8 text-body text-secondary" : "h-[42px] text-record text-primary",
+    group.feature ? "h-8 text-body leading-[22px] text-secondary" : "h-[42px] text-record text-primary",
   );
   return (
     <section aria-labelledby={id} className={cn("bg-card px-5", group.feature ? "pt-4 pb-2.5" : "pt-[34px] pb-[30px]")}>

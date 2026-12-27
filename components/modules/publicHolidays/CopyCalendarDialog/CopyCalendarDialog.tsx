@@ -49,6 +49,7 @@ const Window: FC<{ calendar: HolidayCalendar; onClose: () => void }> = ({ calend
 
   const { requestClose, confirmProps } = useConfirmDiscard({
     dirty: (typed !== null && typed !== suggested) || move !== calendar.official,
+    changes: [typed !== null && typed !== suggested, move !== calendar.official].filter(Boolean).length,
     busy: copy.isPending,
     onClose,
     onSave: () => submitFormIn(box),

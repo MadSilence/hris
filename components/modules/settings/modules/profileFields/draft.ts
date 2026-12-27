@@ -13,6 +13,7 @@ import {
   type ObjectFieldDef,
 } from "@/models/attribute/objectFields";
 import type { ProfileFields, ProfileFieldsFieldRequest, ProfileFieldsRequest } from "@/models/attribute/profileFields";
+import { putListOver, putOver } from "@/lib/changedFields";
 import { isTagColor, type TagColor } from "@/lib/theme/tags";
 
 export type DraftOption = { key: string; id: string | null; value: string; color: TagColor | null };
@@ -349,6 +350,38 @@ export const changeCount = (draft: Draft, stored: Draft): number => {
     else count += section.fields.filter((field) => !fields.has(field.key)).length;
   }
   return count;
+};
+
+/** What was changed here, over what somebody else saved meanwhile. A field moved or changed here stays so. */
+export const moveOnto = (theirs: Draft, from: Draft, mine: Draft): Draft => {
+  const placed = (draft: Draft) =>
+    new Map(draft.sections.flatMap((section) => section.fields.map((field) => [field.key, { field, section: section.key }] as const)));
+  const [now, was, here] = [placed(theirs), placed(from), placed(mine)];
+  const bare = (section: DraftSection): DraftSection => ({ ...section, fields: [] });
+  const sections = putListOver(theirs.sections.map(bare), from.sections.map(bare), mine.sections.map(bare), (one) => one.key);
+  const homeOf = (key: string): string | undefined => {
+    const [old, own] = [was.get(key), here.get(key)];
+    if (own && old?.section !== own.section) return own.section;
+    return now.get(key)?.section;
+  };
+  const fieldsIn = (draft: Draft, key: string) => draft.sections.find((section) => section.key === key)?.fields ?? [];
+  return {
+    version: theirs.version,
+    sections: sections.map((section) => {
+      const own = fieldsIn(mine, section.key);
+      const fields = putListOver(fieldsIn(theirs, section.key), fieldsIn(from, section.key), own, (one) => one.key);
+      return {
+        ...section,
+        fields: fields.flatMap((field) => {
+          if (homeOf(field.key) !== section.key) return [];
+          const [their, old, mineNow] = [now.get(field.key)?.field, was.get(field.key)?.field, here.get(field.key)?.field];
+          // Dropped by them: there is nothing left to change.
+          if (old && !their) return [];
+          return their && old && mineNow ? putOver(their, old, mineNow) : field;
+        }),
+      };
+    }),
+  };
 };
 
 // ── What is wrong ──────────────────────────────────────────────────────────────────────────────

@@ -65,6 +65,9 @@ export const TaskSourceActions: FC<{ notification: Notification }> = ({ notifica
   const kind = typeof source.details?.kind === "string" ? source.details.kind : null;
   if (source.type !== "TASK" || !kind) return null;
 
+  const params = notification.params ?? {};
+  const text = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : null);
+
   const invalidate = () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: [NOTIFICATIONS_QUERY_KEY] }),
@@ -79,7 +82,11 @@ export const TaskSourceActions: FC<{ notification: Notification }> = ({ notifica
       kind: heldKind,
       targetId: source.id,
       ...(ticked ? { payload: { documentId: null } } : {}),
-      message: ticked ? t("actions.taskOutcomes.done") : t("actions.approvedToast"),
+      message: ticked ? t("actions.taskOutcomes.done") : t("actions.approvalSent", {
+        task: text(params.taskTitle) ?? t("fallback.aTask"),
+        hasPerson: text(params.personName) ? "yes" : "no",
+        person: text(params.personName) ?? "",
+      }),
       invalidate,
       onUndone: release,
       onSettled: release,
@@ -96,7 +103,7 @@ export const TaskSourceActions: FC<{ notification: Notification }> = ({ notifica
   if (answered) {
     return (
       <p className="mt-2 text-hint font-medium text-status-approved-text">
-        {answered === "done" ? t("actions.taskOutcomes.done") : t("actions.approvedToast")}
+        {answered === "done" ? t("actions.taskOutcomes.done") : t("actions.outcomes.approved")}
       </p>
     );
   }

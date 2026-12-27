@@ -86,6 +86,7 @@
     "copyName": "{name} (copy)",
     "empty": {
       "title": "No forms yet",
+      "allArchivedTitle": "No active forms",
       "description": "Make a form, then send it to the people who should fill it in."
     },
     "archive": {

@@ -12,8 +12,8 @@ const pathOf = (url: string) => url.split("?")[0];
 
 /**
  * The profile's way back. From another person's profile it names that person and returns to them on the tab they
- * were on; from the Organization lists it says "Organization" and returns to the list as it was left; from the
- * Attendance page (on the Attendance tab) it says "Attendance". Any other way in has none.
+ * were on; from the Attendance page (on the Attendance tab) it says "Attendance"; any other way in — a list of the
+ * Organization, Home, search, a link — says "Organization" and returns to the list as it was left.
  */
 export const ProfileBackLink: FC<{ userId: string }> = ({ userId }) => {
   const tNav = useTranslations("navigation");
@@ -25,12 +25,10 @@ export const ProfileBackLink: FC<{ userId: string }> = ({ userId }) => {
     update();
     return subscribeToTrail(update);
   }, []);
-  if (!previous) return null;
-
-  const fromPerson = profileOf(previous.url);
+  const fromPerson = previous ? profileOf(previous.url) : null;
   // A row of its own above the header: a negative margin lays it over the photo.
   const className = "mb-4 leading-4.5 text-secondary";
-  if (fromPerson && fromPerson !== userId.toLowerCase() && previous.label) {
+  if (fromPerson && fromPerson !== userId.toLowerCase() && previous?.label) {
     return (
       <BackLink
         parent={{ href: pathname, label: previous.label }}
@@ -39,9 +37,7 @@ export const ProfileBackLink: FC<{ userId: string }> = ({ userId }) => {
       />
     );
   }
-  const list = ORGANIZATION_LISTS.find((path) => pathOf(previous.url) === path);
-  if (list) {
-    return <BackLink parent={{ href: list, label: tNav("menu.organization") }} className={className} />;
-  }
-  return <BackToAttendance />;
+  if (previous && pathOf(previous.url) === "/attendance" && pathname.endsWith("/attendance")) return <BackToAttendance />;
+  const list = ORGANIZATION_LISTS.find((path) => previous && pathOf(previous.url) === path) ?? ORGANIZATION_LISTS[0];
+  return <BackLink parent={{ href: list, label: tNav("menu.organization") }} className={className} />;
 };

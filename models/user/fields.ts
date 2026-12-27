@@ -137,8 +137,9 @@ export type SampleVisibility = "ALL" | "ONLY" | "EXCLUDE";
  * Where people nobody has started yet stand in a people query: out of every list by default. `ONLY` is the
  * directory's Drafts segment, `INCLUDE` the "assign to" picker. The backend honours anything but `EXCLUDE` only for a
  * caller who may edit people company-wide — a narrower scope cannot reach somebody in no department, team or office.
+ * `WORKING`, open to everybody, is the people who work here now: no joiner, no leaver.
  */
-export type DraftVisibility = "EXCLUDE" | "INCLUDE" | "ONLY";
+export type DraftVisibility = "EXCLUDE" | "INCLUDE" | "ONLY" | "WORKING";
 
 export type UserRoleDTO = {
   id: string;

@@ -1,15 +1,14 @@
 "use client";
 
-import { useId, useState, type FC, type KeyboardEvent, type ReactNode } from "react";
+import { useId, type FC, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Briefcase01Icon, Calendar03Icon, Cancel01Icon, Delete02Icon, Download01Icon, Link02Icon } from "@hugeicons/core-free-icons";
+import { Briefcase01Icon, Calendar03Icon, Cancel01Icon, Delete02Icon, Link02Icon } from "@hugeicons/core-free-icons";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/desact/select";
 import { CALENDAR_ICONS } from "@/components/modules/publicHolidays/CalendarMark";
-import { ExportDataModal, triggerExportDownload } from "@/components/modules/settings/shared/ExportDataModal";
 import { SettingsSaveRow, SettingsSection, SettingsSheet } from "@/components/modules/settings/shared/SettingsSheet";
 import { cn } from "@/lib/cn";
 import { useDisplayLanguage, useDisplayLocale } from "@/lib/date";
@@ -33,52 +32,28 @@ export const DetailsTab: FC<{ calendar: HolidayCalendar; draft: DetailsDraft; on
   const t = useTranslations("holidays.details");
   const tCommon = useTranslations("common");
   const canRemove = useCanAccess("ORG.PUBLIC_HOLIDAY_CALENDAR", "MANAGE");
-  const [exporting, setExporting] = useState(false);
-  const [downloading, setDownloading] = useState(false);
 
   return (
-    <>
-      <SettingsSheet>
-        {calendar.official ? <CountryDetails calendar={calendar} /> : <OwnDetails draft={draft} />}
-        <SettingsSection wide icon={Link02Icon} title={t("app")}>
-          <FeedLinkRow calendarId={calendar.id} />
-        </SettingsSection>
-        <SettingsSection wide icon={Download01Icon} title={t("file")}>
-          <Line text={t("fileText")}>
-            <Button type="button" variant="secondary" onClick={() => setExporting(true)}>{tCommon("actions.export")}</Button>
+    <SettingsSheet>
+      {calendar.official ? <CountryDetails calendar={calendar} /> : <OwnDetails draft={draft} />}
+      <SettingsSection wide icon={Link02Icon} title={t("app")}>
+        <FeedLinkRow calendarId={calendar.id} />
+      </SettingsSection>
+      {canRemove && (
+        <SettingsSection wide icon={calendar.official ? Cancel01Icon : Delete02Icon} title={calendar.official ? t("remove") : t("delete")}>
+          <Line text={calendar.official ? t("removeText", { country: calendar.name }) : t("deleteText", { count: calendar.peopleCount ?? 0 })}>
+            {calendar.official ? (
+              <Button type="button" variant="secondary" onClick={onRemove}>{tCommon("actions.remove")}</Button>
+            ) : (
+              <Button type="button" variant="destructive" onClick={onRemove}>{tCommon("actions.delete")}</Button>
+            )}
           </Line>
         </SettingsSection>
-        {canRemove && (
-          <SettingsSection wide icon={calendar.official ? Cancel01Icon : Delete02Icon} title={calendar.official ? t("remove") : t("delete")}>
-            <Line text={calendar.official ? t("removeText", { country: calendar.name }) : t("deleteText", { count: calendar.peopleCount ?? 0 })}>
-              {calendar.official ? (
-                <Button type="button" variant="secondary" onClick={onRemove}>{tCommon("actions.remove")}</Button>
-              ) : (
-                <Button type="button" variant="destructive" onClick={onRemove}>{tCommon("actions.delete")}</Button>
-              )}
-            </Line>
-          </SettingsSection>
-        )}
-        {!calendar.official && (
-          <SettingsSaveRow dirty={draft.dirty} saving={draft.saving} error={draft.error} onSave={() => void draft.save()} />
-        )}
-      </SettingsSheet>
-      <ExportDataModal
-        isOpen={exporting}
-        isLoading={downloading}
-        title={t("exportTitle", { name: calendar.name })}
-        description={t("exportText")}
-        includedText={t("exportIncluded")}
-        onCancelAction={() => setExporting(false)}
-        onConfirmAction={({ format }) => {
-          setDownloading(true);
-          triggerExportDownload(`/api/public-holiday/calendars/${calendar.id}/export`, format)
-            // The download shows its own refusal; the window stays for another try.
-            .then(() => setExporting(false), () => undefined)
-            .finally(() => setDownloading(false));
-        }}
-      />
-    </>
+      )}
+      {!calendar.official && (
+        <SettingsSaveRow dirty={draft.dirty} saving={draft.saving} error={draft.error} onSave={() => void draft.save()} />
+      )}
+    </SettingsSheet>
   );
 };
 

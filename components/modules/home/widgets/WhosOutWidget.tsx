@@ -152,15 +152,16 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const spanText = useLeaveSpanText();
   const locale = useDisplayLocale();
   const [chosenAudience, setAudience] = useAudience();
-  // Somebody in no team, no department and with nobody reporting to them has no "my team": everyone, and no switch.
-  const [noTeam, setNoTeam] = useState(false);
-  const audience: WhosOutAudience = noTeam ? "EVERYONE" : chosenAudience;
   const weekStartsOn = useWeekStartsOn();
-  const query = useWhosOut(size === "L" ? "WEEK" : "TODAY", audience);
-  const hasTeam = query.data?.hasTeam;
-  useEffect(() => {
-    if (hasTeam !== undefined) setNoTeam(!hasTeam);
-  }, [hasTeam]);
+  const range = size === "L" ? "WEEK" : "TODAY";
+  const chosen = useWhosOut(range, chosenAudience);
+  // Somebody in no team, no department and with nobody reporting to them has no "my team": everyone, and no switch.
+  // Read from the chosen audience's answer alone: two cached answers can disagree, and following whichever is shown
+  // would flip between them without end.
+  const noTeam = chosen.data?.hasTeam === false;
+  const audience: WhosOutAudience = noTeam ? "EVERYONE" : chosenAudience;
+  const everyone = useWhosOut(range, "EVERYONE", noTeam);
+  const query = noTeam ? everyone : chosen;
   const title = t("widgets.whosOut.title");
   const away = t("whosOut.away");
   const calendarLink = <WidgetLink href="/calendar">{t("whosOut.calendar")}</WidgetLink>;

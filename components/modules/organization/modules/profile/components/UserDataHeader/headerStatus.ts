@@ -2,7 +2,7 @@ import type { StatusTone } from "@/components/ui/StatusBadge";
 import type { CompanyCalendarAbsenceSpan, CompanyCalendarAbsenceSummary } from "@/models/calendar";
 import type { User } from "@/models/user/User";
 import type { PersonProcessSummary } from "@/models/lifecycle";
-import { dateToISO, isoToDate } from "@/lib/date";
+import { dateToISO, isoToDate, localToday } from "@/lib/date";
 import { isActiveStatus, isProspectiveStatus } from "@/models/user/status";
 import { backOn } from "@/components/modules/timeOff/lib/leaveDays";
 import { nonWorkingDayTest } from "@/components/modules/calendar/lib/dateRange";
@@ -51,7 +51,7 @@ const runningOnboarding = (processes: PersonProcessSummary[]) =>
 export const nameStatusOf = (
   user: Pick<User, "status" | "hireDate" | "terminationDate">,
   absences: CompanyCalendarAbsenceSummary | null | undefined,
-  today: Date = new Date(),
+  today: Date = localToday(),
   returnDays: ReturnDays = { isNonWorking: nonWorkingDayTest(), holidays: new Set() },
   process?: HeaderProcessView,
 ): NameStatus | null => {

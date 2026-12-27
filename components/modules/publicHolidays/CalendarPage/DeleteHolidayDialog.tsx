@@ -8,7 +8,7 @@ import { useHolidayDeleteImpact, useHolidayMutation } from "@/components/modules
 import { datesOf, dayMonthRange } from "@/components/modules/publicHolidays/HolidayYear";
 import { EffectLines, EffectLinesSkeleton, strong } from "@/components/modules/publicHolidays/RemoveCalendarDialog";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
-import { formatLongDate, useDateStyle, useDisplayLanguage, useDisplayLocale } from "@/lib/date";
+import { formatLongDate, useDateStyle, useDisplayLanguage } from "@/lib/date";
 import { messageForError } from "@/lib/errors/errorMessages";
 import type { PublicHoliday } from "@/models/publicHolidays/holiday";
 import { isDayOff, toYearDay, useDaysOffWeek } from "./yearOfHolidays";
@@ -17,7 +17,6 @@ import { isDayOff, toYearDay, useDaysOffWeek } from "./yearOfHolidays";
 export const DeleteHolidayDialog: FC<{ holiday: PublicHoliday; onClose: () => void }> = ({ holiday, onClose }) => {
   const t = useTranslations("holidays.holidays.remove");
   const tCommon = useTranslations("common");
-  const locale = useDisplayLocale();
   const language = useDisplayLanguage();
   const dateStyle = useDateStyle();
   const daysOffWeek = useDaysOffWeek();
@@ -29,7 +28,7 @@ export const DeleteHolidayDialog: FC<{ holiday: PublicHoliday; onClose: () => vo
   const span = dates.length;
   const working = dates.filter((date) => !isDayOff(date, daysOffWeek)).length;
   const date = span > 1
-    ? dayMonthRange(day.from, day.to, locale)
+    ? dayMonthRange(day.from, day.to, { language, dateStyle })
     : formatLongDate(day.from, { weekday: true, language, dateStyle });
 
   const confirm = async () => {

@@ -8,7 +8,7 @@ import { FieldError } from "@/components/desact/field-error";
 import { Label } from "@/components/desact/label";
 import { FormError } from "@/components/feedback/FormError";
 import { DatePicker } from "@/components/ui/DatePicker";
-import { dateToISO } from "@/lib/date";
+import { isoToday } from "@/lib/date";
 
 /** Asks for the day a sent form closes itself. Mounted while open. */
 export const DueDateDialog: FC<{
@@ -54,7 +54,7 @@ export const DueDateDialog: FC<{
         >
           <div className="flex flex-col gap-2">
             <Label htmlFor="sending-due">{t("sent.dueDialog.label")}</Label>
-            <DatePicker id="sending-due" value={dueOn} onChange={setDueOn} min={dateToISO(new Date())} withWeekday clearable={false} />
+            <DatePicker id="sending-due" value={dueOn} onChange={setDueOn} min={isoToday()} withWeekday clearable={false} />
             <FieldError>{tried && !dueOn ? t("sent.dueDialog.required") : null}</FieldError>
           </div>
           <FormError message={error} />

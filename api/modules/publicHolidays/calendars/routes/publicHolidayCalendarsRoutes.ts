@@ -15,8 +15,6 @@ export class PublicHolidayCalendarsRoutes {
     Response.json(await service.previewWay((await req.json()) as SaveHolidayWay));
   public ofPerson = async (userId: string) => Response.json(await service.ofPerson(userId));
   public exportCalendars = async (req: Request) => streamBinary(await service.exportCalendars(formatOf(req)));
-  public exportCalendar = async (req: Request, id: string) =>
-    streamBinary(await service.exportCalendar(id, formatOf(req)));
 }
 
 export const publicHolidayCalendarsRoutes = new PublicHolidayCalendarsRoutes();

@@ -88,6 +88,8 @@ function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPr
         "[&_svg]:pointer-events-none",
         className,
       )}
+      // A tab that is a link opens a page, not a panel of this one: there is nothing here for it to point at.
+      {...(props.asChild ? { "aria-controls": undefined } : {})}
       {...props}
     />
   );

@@ -79,10 +79,8 @@ const TABS = [
 /** The frame of every Manage hub tab: the back link, the title with the tab's buttons, the tabs — each tab only with its right. */
 export const ManageFrame: React.FC<{
   actions?: React.ReactNode;
-  /** A quiet line at the end of the tabs' row. */
-  tabsAside?: React.ReactNode;
   children: React.ReactNode;
-}> = ({ actions, tabsAside, children }) => {
+}> = ({ actions, children }) => {
   const t = useTranslations("hub");
   const pathname = usePathname();
   const managesNews = useCanAccess("HUB.NEWS", "MANAGE");
@@ -115,7 +113,6 @@ export const ManageFrame: React.FC<{
           ))}
         </TabsList>
       </Tabs>
-      {tabsAside ? <span className="ml-auto">{tabsAside}</span> : null}
       </div>
       <div className="mt-8 flex flex-1 flex-col">{children}</div>
     </HubPage>

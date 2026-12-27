@@ -165,7 +165,6 @@ export const useAutomationWords = (definition?: Pick<AutomationDefinition, "step
   const listFormat = new Intl.ListFormat(locale, { type: "conjunction" });
   const orFormat = new Intl.ListFormat(locale, { type: "disjunction" });
   const weekdayFormat = new Intl.DateTimeFormat(locale, { weekday: "long" });
-  const dayMonthFormat = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long" });
 
   const names: NameBook = {
     role: (id) => catalog.roles.find((r) => r.id === id)?.name ?? nameIn(refs.roles, id),
@@ -199,6 +198,6 @@ export const useAutomationWords = (definition?: Pick<AutomationDefinition, "step
     list: (items) => listFormat.format(items),
     // ISO weekdays: 2024-01-01 was a Monday.
     weekday: (day) => weekdayFormat.format(new Date(2024, 0, day)),
-    dayOfMonth: (month, day) => dayMonthFormat.format(new Date(2024, month - 1, day)),
+    dayOfMonth: (month, day) => short.long(new Date(2024, month - 1, day), { hideYear: true }),
   });
 };

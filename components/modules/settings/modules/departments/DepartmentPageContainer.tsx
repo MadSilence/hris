@@ -8,7 +8,6 @@ import { useAccess } from "@/components/auth/useAccess";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
-import { EmptyState } from "@/components/feedback/EmptyState";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import { useDepartmentTree } from "@/components/modules/settings/modules/departments/hooks/useDepartmentTree/useDepartmentTree";
 import { useUpdateDepartment } from "@/components/modules/settings/modules/departments/hooks/useUpdateDepartment/useUpdateDepartment";
@@ -16,8 +15,10 @@ import { DEPARTMENTS_QUERY_KEY } from "@/components/modules/settings/modules/dep
 import { usePlaceDraft } from "@/components/modules/settings/modules/places";
 import { ArchivedPill } from "@/components/modules/settings/shared/ArchivedItems";
 import {
+  SavedElsewhere,
   SettingsField,
   SettingsLoadError,
+  SettingsNotFound,
   SettingsPage,
   SettingsSaveRow,
   SettingsSection,
@@ -32,7 +33,7 @@ import { UnitActions } from "@/components/modules/settings/shared/UnitActions";
 import { UserPickerField, type PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { useUrlState } from "@/components/utils/useUrlState";
-import { messageForError } from "@/lib/errors/errorMessages";
+import { saveRefusal } from "@/lib/errors/savedElsewhere";
 import { canAccess } from "@/models/access";
 import type { DepartmentTreeNode } from "@/models/departments";
 import { displayName } from "@/models/user/personName";
@@ -57,7 +58,6 @@ const valuesOf = (department: DepartmentTreeNode) => ({
 
 export default function DepartmentPageContainer({ departmentId }: { departmentId: string }) {
   const t = useTranslations("structure.departments");
-  const tPlaces = useTranslations("structure.places");
   const tree = useDepartmentTree(true);
 
   if (tree.isError && !tree.data) return <SettingsLoadError error={tree.error} onRetry={() => void tree.refetch()} />;
@@ -68,11 +68,7 @@ export default function DepartmentPageContainer({ departmentId }: { departmentId
   const way = wayTo(tree.data, departmentId);
   const department = way.at(-1);
   if (!department) {
-    return (
-      <SettingsPage title={t("page.notFound")} steps={steps}>
-        <EmptyState scene="team-and-org" title={t("page.notFound")} description={tPlaces("notFoundText")} />
-      </SettingsPage>
-    );
+    return <SettingsNotFound scene="team-and-org" title={t("page.notFound")} steps={steps} openLabel={t("page.openAll")} />;
   }
   return (
     <DepartmentPage
@@ -133,7 +129,8 @@ const DepartmentPage: React.FC<{
       draft.clear();
       setTried(false);
       return true;
-    } catch {
+    } catch (refusal) {
+      draft.refused(refusal);
       return false;
     }
   };
@@ -174,6 +171,7 @@ const DepartmentPage: React.FC<{
           </>
         }
       >
+        {tab !== "people" && draft.savedElsewhere && <SavedElsewhere />}
         {tab === "people" ? (
           <DepartmentPeople id={department.id} />
         ) : (
@@ -259,7 +257,7 @@ const DepartmentPage: React.FC<{
               <SettingsSaveRow
                 dirty={draft.dirty}
                 saving={update.isPending}
-                error={draft.dirty && update.error ? messageForError(update.error) : null}
+                error={draft.dirty ? saveRefusal(update.error) : null}
                 onSave={() => void save()}
               />
             )}
@@ -285,7 +283,7 @@ const DepartmentPage: React.FC<{
         onCancelAction={guard.stay}
         onConfirmAction={guard.leave}
         onSaveAction={save}
-        changedName={department.name}
+        changes={draft.changes}
       />
     </>
   );

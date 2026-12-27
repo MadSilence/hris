@@ -4,7 +4,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import type { FilterDTO } from "@/models/user/fields";
 import type { SalaryPayPeriodReportDTO, SalarySalariesReportDTO } from "@/models/salary";
-import { salaryQueryKeys } from "./useSalaryQueries";
+import { salaryQueryKeys } from "./salaryQueryKeys";
 
 /** What both tabs of the Salary page ask for: the search (two letters or more), the filters and the currency pill. */
 export type SalaryPageQuery = { q: string; filters: FilterDTO[]; currency: string | null };

@@ -69,9 +69,9 @@ export const MakeTaskDialog: React.FC<{
   };
 
   const [opened] = React.useState(() => ({ title, assignee }));
-  const dirty = title !== opened.title || assignee !== opened.assignee || due !== "";
+  const changes = [title !== opened.title, assignee !== opened.assignee, due !== ""].filter(Boolean).length;
   const leaveFormRef = React.useRef<HTMLDivElement>(null);
-  const discard = useConfirmDiscard({ dirty, busy, onClose, onSave: () => submitFormIn(leaveFormRef) });
+  const discard = useConfirmDiscard({ dirty: changes > 0, changes, busy, onClose, onSave: () => submitFormIn(leaveFormRef) });
 
   return (
     <>

@@ -6,6 +6,7 @@ import { Button } from "@/components/desact/button";
 import { Checkbox } from "@/components/desact/checkbox";
 import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
+import { useApprovedLeaveText } from "@/components/modules/timeOff/lib/useApproveLeave";
 import { useInvalidateLeaveAnswer } from "@/components/modules/timeOff/lib/useInvalidateLeaveAnswer";
 import { useDecideAnyway } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useDecideAnyway";
 import { DeclineLeaveDialog, type DeclineTarget } from "@/components/modules/timeOff/DeclineLeaveDialog";
@@ -20,8 +21,8 @@ type Props = {
   onDecided?: () => void | Promise<unknown>;
   /** A refusal of Approve, which has no window of its own to show it in. */
   onError?: (message: string) => void;
-  /** Approving takes the balance below zero: the main button says "Approve anyway". */
-  short?: boolean;
+  /** It breaks a rule of its policy: the main button says "Approve anyway". */
+  againstPolicy?: boolean;
   /** Set when the reader may also change the dates. */
   onEdit?: () => void;
 };
@@ -30,9 +31,10 @@ type Props = {
  * An administrator deciding instead of the approver waited on. Shown only where the backend said the reader may
  * (`canDecideAnyway`); the backend checks again and journals it as an override.
  */
-export const DecideAnywayControls: React.FC<Props> = ({ requestId, target, waitingOn, onDecided, onError, short = false, onEdit }) => {
+export const DecideAnywayControls: React.FC<Props> = ({ requestId, target, waitingOn, onDecided, onError, againstPolicy = false, onEdit }) => {
   const tLeave = useTranslations("leave");
   const decide = useDecideAnyway();
+  const approvedText = useApprovedLeaveText();
   const invalidateLeave = useInvalidateLeaveAnswer();
   const [holding, setHolding] = useState(false);
   const busy = decide.isPending || holding;
@@ -46,7 +48,7 @@ export const DecideAnywayControls: React.FC<Props> = ({ requestId, target, waiti
         kind: "TIME_OFF_APPROVE_ANYWAY",
         targetId: requestId,
         payload: { notifyApprovers },
-        message: tLeave("full.approvedToast"),
+        message: approvedText(target.firstName),
         invalidate: invalidateLeave,
         quietRefusal: true,
         onRefused: (refused) => onError?.(refused.errorMessage ?? fallbackErrorMessage()),
@@ -78,7 +80,7 @@ export const DecideAnywayControls: React.FC<Props> = ({ requestId, target, waiti
           {tLeave("full.decline")}
         </Button>
         <Button type="button" variant="approve" loading={busy && !declineOpen} onClick={() => void approve()}>
-          {short ? tLeave("full.approveAnyway") : tLeave("full.approve")}
+          {againstPolicy ? tLeave("full.approveAnyway") : tLeave("full.approve")}
         </Button>
       </span>
 

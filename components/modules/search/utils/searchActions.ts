@@ -1,15 +1,19 @@
 import type { IconSvgElement } from "@hugeicons/react";
-import { Calendar03Icon, SentIcon, TaskAdd01Icon, UserAdd01Icon, WorkflowSquare03Icon } from "@hugeicons/core-free-icons";
+import { BeachIcon, Calendar03Icon, SentIcon, TaskAdd01Icon, UserAdd01Icon, WorkflowSquare03Icon } from "@hugeicons/core-free-icons";
 import { canAccess, type EffectiveAccess } from "@/models/access";
 
-/** What search can do as well as find: each opens the same window as its button elsewhere. */
-export type SearchActionId = "requestTimeOff" | "addPerson" | "addTask" | "sendForm" | "startOnboarding";
+/** An action that opens the same window as its button elsewhere. */
+export type SearchWindowId = "requestTimeOff" | "addPerson" | "addTask" | "sendForm" | "startOnboarding";
+
+/** What search can do as well as find. "My time off" opens the reader's own page rather than a window. */
+export type SearchActionId = SearchWindowId | "myTimeOff";
 
 export type SearchAction = { id: SearchActionId; icon: IconSvgElement };
 
-/** In the order they are offered. Each window opens over any page, so each can be run from anywhere. */
+/** In the order they are offered. Each can be run from anywhere. */
 export const SEARCH_ACTIONS: readonly SearchAction[] = [
   { id: "requestTimeOff", icon: Calendar03Icon },
+  { id: "myTimeOff", icon: BeachIcon },
   { id: "addPerson", icon: UserAdd01Icon },
   { id: "addTask", icon: TaskAdd01Icon },
   { id: "sendForm", icon: SentIcon },
@@ -28,6 +32,8 @@ export const mayRunSearchAction = (
   switch (id) {
     case "requestTimeOff":
       return facts.hasLeaveBalance && canAccess({ access, resource: "PEOPLE.TIME_OFF", action: "EDIT" });
+    case "myTimeOff":
+      return canAccess({ access, resource: "PEOPLE.TIME_OFF", action: "VIEW" });
     case "addPerson":
       return canAccess({ access, resource: "PEOPLE.PROFILE", action: "EDIT" });
     case "addTask":

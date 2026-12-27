@@ -23,7 +23,7 @@ const props = (overrides: Partial<PeopleExportProps> = {}): PeopleExportProps =>
   ],
   filters: [{ field: "sys:department", op: "in", values: ["d1"] }],
   query: "  an ",
-  showingDrafts: false,
+  drafts: null,
   sort: { fieldId: "email", dir: "desc" },
   ...overrides,
 });
@@ -43,7 +43,7 @@ const openAndExport = async (toggleAll = false) => {
 
 describe("buildPeopleExportRequest", () => {
   it("sends the view: shown columns in order, filters, search term, sort and segment", () => {
-    expect(buildPeopleExportRequest(props({ showingDrafts: true }), false, "csv")).toEqual({
+    expect(buildPeopleExportRequest(props({ drafts: "ONLY" }), false, "csv")).toEqual({
       q: "an",
       sortField: "email",
       sortDir: "desc",

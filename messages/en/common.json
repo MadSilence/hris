@@ -26,6 +26,7 @@
     "keepEditing": "Keep editing",
     "dontSave": "Don’t save",
     "clear": "Clear",
+    "clearField": "Clear {field}",
     "reset": "Reset",
     "submit": "Submit",
     "copy": "Copy",
@@ -129,33 +130,38 @@
   "access": {
     "private": "This is private",
     "pagePrivate": "This page is private",
-    "askAdmin": "Ask an admin for access.",
+    "askAdmin": "Ask an admin for access",
     "checking": "Checking your access…",
-    "permissionsDidNotLoad": "Permissions did not load"
+    "permissionsDidNotLoad": "We couldn’t load your permissions"
   },
   "fieldErrors": {
-    "required": "Fill this in.",
-    "tooLong": "Use {0} characters or fewer.",
-    "between": "Must be between {0} and {1} long.",
-    "atLeast": "Must be {0} or more.",
-    "atMost": "Must be {0} or less.",
-    "aboveZero": "Must be more than 0.",
-    "email": "Enter a valid email address.",
-    "notValid": "This value isn’t valid."
+    "required": "Fill this in",
+    "tooLong": "Use {0} characters or fewer",
+    "between": "Must be between {0} and {1} long",
+    "atLeast": "Must be {0} or more",
+    "atMost": "Must be {0} or less",
+    "aboveZero": "Must be more than 0",
+    "email": "Enter a valid email address",
+    "notValid": "This value isn’t valid"
   },
   "errorState": {
     "notFound": "We can't find this",
-    "didNotLoad": "This didn't load",
-    "unreachable": "We could not reach the server. Try again in a minute.",
+    "didNotLoad": "We couldn’t load this",
+    "line": "Nothing is lost. Try again in a moment.",
     "errorId": "Error ID {reference}"
   },
   "emptyState": {
     "nothingArchived": "Nothing archived",
     "archivedDescription": "Archived records will appear here.",
+    "allArchived": "All of them are archived",
     "noResultsHint": "Try a different word.",
     "nothingCalled": "Nothing called “{query}”",
     "tryFewerFilters": "Try fewer filters.",
     "clearAll": "Clear all"
+  },
+  "charCount": {
+    "shown": "{count} / {max}",
+    "said": "{count} of {max} characters"
   },
   "toggles": {
     "archived": "Archived",
@@ -282,8 +288,8 @@
   },
   "leaveDialog": {
     "title": "Save your changes?",
-    "line": "You changed {name}. Save the changes before you leave.",
-    "lineUnnamed": "Save the changes before you leave."
+    "line": "You have {count, plural, one {# unsaved change} other {# unsaved changes}}",
+    "lineUncounted": "You have unsaved changes"
   },
   "confirmCancel": {
     "title": "Discard changes?",
@@ -340,11 +346,11 @@
       "EMPLOYMENT": "{name}: move planned for {date}. Everything else planned for that day stays."
     },
     "restoreTitle": "Unarchive {name}?",
-    "restoreBody": "It comes back, and what was paused with it stays paused.",
+    "restoreBody": "It comes back, and what was turned off with it stays off.",
     "unarchive": "Unarchive",
-    "restoreChecking": "Checking which flows stay paused…",
-    "restoreUnchecked": "Which flows stay paused could not be checked. Flows the archive paused are not turned back on.",
-    "staysPaused": "{count, plural, one {This flow stays paused. It works again only once you turn it on:} other {These flows stay paused. Each works again only once you turn it on:}}",
+    "restoreChecking": "Checking which flows stay off…",
+    "restoreUnchecked": "We couldn’t check which flows stay off. Flows the archive turned off are not turned back on.",
+    "staysPaused": "{count, plural, one {This flow stays off. It works again only once you turn it on:} other {These flows stay off. Each works again only once you turn it on:}}",
     "ruleWouldReach": "{name} — {count, plural, one {would act for # person} other {would act for # people}}{people, select, none {} other {: {people}}}",
     "ruleOnEvent": "{name} — acts when its trigger next fires",
     "ruleBroken": "{name} — cannot be turned on until fixed: {reason}"
@@ -489,5 +495,22 @@
     "loadingMore": "Loading more…",
     "onLeaveUntil": "· on leave until {date}",
     "onLeave": "· on leave"
+  },
+  "textFields": {
+    "hint": "Type / to insert a field",
+    "list": "Fields",
+    "example": {
+      "firstName": "Anna",
+      "lastName": "Miller",
+      "fullName": "Anna Miller",
+      "jobTitle": "Product designer",
+      "department": "Design",
+      "office": "London",
+      "managerName": "Peter Clark",
+      "companyName": "Acme"
+    },
+    "remove": "{count, plural, offset:2 =1 {Remove {field}, {first} doesn’t have one} =2 {Remove {field}, {first} and {second} don’t have one} other {Remove {field}, {first}, {second} and # more don’t have one}}",
+    "removeHidden": "Remove {field}, you can’t see it for everyone chosen",
+    "cantUse": "{count, plural, offset:2 =1 {You can’t use {field}, {first} doesn’t have one} =2 {You can’t use {field}, {first} and {second} don’t have one} other {You can’t use {field}, {first}, {second} and # more don’t have one}}"
   }
 }

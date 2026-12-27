@@ -9,7 +9,7 @@ import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { cn } from "@/lib/cn";
-import { dateToISO, useShortDates } from "@/lib/date";
+import { useShortDates, isoToday } from "@/lib/date";
 
 type Props = {
   note: TimeOffNoteDTO;
@@ -30,7 +30,7 @@ export const LeaveNote: FC<Props> = ({ note, userId, own, firstName, policyName 
   const toUpload = own && note.state === "WAITING" && note.taskId !== null;
 
   const text = {
-    AHEAD: t("ahead", { day, soon: (note.askedOn ?? "") <= dateToISO(new Date()) ? "yes" : "no", date: on(note.askedOn) }),
+    AHEAD: t("ahead", { day, soon: (note.askedOn ?? "") <= isoToday() ? "yes" : "no", date: on(note.askedOn) }),
     WAITING: toUpload ? t("neededFrom", { day, policy: policyName }) : t("notYet", { name: firstName, date: on(note.askedOn) }),
     UPLOADED: t("uploadedOn", {
       date: note.uploadedAt ? dates.date(note.uploadedAt, { weekday: true, hideYear: true }) : "",

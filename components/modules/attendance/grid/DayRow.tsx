@@ -70,6 +70,8 @@ export type DayRowProps = {
   onDayClick?: (day: AttendanceLogDay) => void;
   onDayPointerDown?: (day: AttendanceLogDay, event: { shiftKey: boolean }) => void;
   onDayPointerEnter?: (day: AttendanceLogDay) => void;
+  /** The day pressed with no pointer — Enter, Space, a screen reader — where the pointer has its own handlers. */
+  onDayKeyPress?: (day: AttendanceLogDay, event: { shiftKey: boolean }) => void;
   /** The hours of each week, under its Monday to Friday; the Missing hours tab writes them only under a week with a gap. */
   weekLabel?: (week: WeekCells) => ReactNode;
   /**
@@ -114,6 +116,7 @@ export const DayRow: FC<DayRowProps> = ({
   onDayClick,
   onDayPointerDown,
   onDayPointerEnter,
+  onDayKeyPress,
   weekLabel,
   size = "row",
 }) => {
@@ -233,8 +236,12 @@ export const DayRow: FC<DayRowProps> = ({
           // The row under it opens the person; a day decides for itself, so the click stops here.
           event.stopPropagation();
           onDayClick(day);
+        } : onDayKeyPress ? (event) => {
+          // A click with no pointer behind it counts zero presses; the pointer's own was answered on its way down.
+          if (event.detail === 0) onDayKeyPress(day, { shiftKey: event.shiftKey });
         } : undefined}
         onPointerDown={onDayPointerDown ? (event) => {
+          if (event.button !== 0) return;
           event.preventDefault();
           onDayPointerDown(day, { shiftKey: event.shiftKey });
         } : undefined}

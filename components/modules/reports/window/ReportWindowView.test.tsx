@@ -113,7 +113,7 @@ describe("ReportWindow", () => {
   it("fails in its body, keeps the header and offers to try again", () => {
     const onRetry = jest.fn();
     renderWindow({ body: { state: "error", error: new Error("x"), onRetry } });
-    expect(screen.getByText("This report did not load")).toBeInTheDocument();
+    expect(screen.getByText("We couldn’t load this report")).toBeInTheDocument();
     expect(screen.getByText("Headcount by department")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "How it is counted" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));

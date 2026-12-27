@@ -19,7 +19,7 @@ type HomeWidgetName = keyof Messages["home"]["widgets"];
 export type HomeWidgetTextKey = `widgets.${HomeWidgetName}.${"title" | "description"}`;
 
 /** What the reader's own settings say of them beyond their rights; a fact not known yet hides nothing. */
-export type HomeReader = { attendanceTracked?: boolean };
+export type HomeReader = { attendanceTracked?: boolean; hasTimeOffPolicy?: boolean };
 
 /** What every widget is drawn with: its size, and whether it is a preview in Edit home's panel (nothing acts). */
 export type HomeWidgetProps = { size: HomeWidgetSize; preview?: boolean };
@@ -84,7 +84,7 @@ export const HOME_WIDGETS: HomeWidgetDefinition[] = [
     category: "FOR_ME",
     sizes: ["S", "M"],
     defaultSize: "S",
-    isAvailable: can("PEOPLE.TIME_OFF", "VIEW"),
+    isAvailable: (access, reader) => can("PEOPLE.TIME_OFF", "VIEW")(access) && reader.hasTimeOffPolicy !== false,
     Component: NextTimeOffWidget,
   },
   {

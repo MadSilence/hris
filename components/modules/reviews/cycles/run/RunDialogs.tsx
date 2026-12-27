@@ -198,11 +198,10 @@ export function EditDatesDialog({ cycle, open, onCloseAction, onDoneAction }: {
     setError(null);
   }, [open, cycle]);
   const releases = cycle.sharingMode === "RELEASED_ON_DATE" && !cycle.releasedAt;
-  const dirty =
-    open &&
-    Object.keys(dates).length > 0 &&
-    (cycle.kinds.some((k) => (dates[k.kind]?.opensOn ?? "") !== (k.opensOn ?? "") || (dates[k.kind]?.dueOn ?? "") !== (k.dueOn ?? "")) ||
-      release !== (cycle.releaseDate ?? ""));
+  const changes = !open || Object.keys(dates).length === 0 ? 0 : [
+    ...cycle.kinds.flatMap((k) => [(dates[k.kind]?.opensOn ?? "") !== (k.opensOn ?? ""), (dates[k.kind]?.dueOn ?? "") !== (k.dueOn ?? "")]),
+    release !== (cycle.releaseDate ?? ""),
+  ].filter(Boolean).length;
 
   const save = async () => {
     setBusy(true);
@@ -227,7 +226,7 @@ export function EditDatesDialog({ cycle, open, onCloseAction, onDoneAction }: {
     }
   };
 
-  const discard = useConfirmDiscard({ dirty, busy, onClose: onCloseAction, onSave: () => void save() });
+  const discard = useConfirmDiscard({ dirty: changes > 0, changes, busy, onClose: onCloseAction, onSave: () => void save() });
 
   return (
     <>

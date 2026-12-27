@@ -16,14 +16,18 @@ import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import { showSuccess } from "@/lib/errors/errorToast";
-import { dateToISO, isoToDate, useDisplayLanguage } from "@/lib/date";
+import { messageForError } from "@/lib/errors/errorMessages";
+import { useCompanyToday } from "@/components/hooks/useCompanyToday";
+import { isoToDate, useDisplayLanguage } from "@/lib/date";
 import { cn } from "@/lib/cn";
-import type { ExtraFrequency, ExtraPercentOf, SalaryExtraDTO, SalaryRowDTO } from "@/models/salary";
+import type { ExtraFrequency, ExtraPercentOf, SalaryExtraDTO, SalaryHistoryPointDTO, SalaryRowDTO } from "@/models/salary";
 import { useMoney } from "../hideAmounts";
 import { MoneyInput, parseAmount } from "../components/MoneyInput";
 import { SalaryDialogHeader } from "../components/SalaryDialogHeader";
+import { salaryOn } from "../lib/scheduled";
 import { useCreateSalaryExtra, useUpdateSalaryExtra } from "../hooks/useSalaryQueries";
 import { ActionError } from "@/lib/errors/ActionError";
+import { changedFields } from "@/lib/changedFields";
 
 export const FREQUENCIES: ExtraFrequency[] = ["MONTH", "QUARTER", "YEAR", "ONCE"];
 
@@ -50,6 +54,8 @@ type Props = {
   /** The row being edited; none to add. */
   extra: SalaryExtraDTO | null;
   current: SalaryRowDTO | null;
+  /** Every salary of the person, scheduled ones too: the extra is paid in the currency in force on its start. */
+  history: SalaryHistoryPointDTO[];
   defaultCurrency: string | null;
 };
 
@@ -59,9 +65,10 @@ type Props = {
  * salary's in force on the extra's start (SAL00020 refuses any other). A percentage needs a monthly salary
  * (SAL00016), so it is offered only then.
  */
-export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, current, defaultCurrency }: Props) {
+export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, current, history, defaultCurrency }: Props) {
   const t = useTranslations("salary");
   const language = useDisplayLanguage();
+  const today = useCompanyToday();
   const { money } = useMoney();
   const ids = { name: useId(), detail: useId(), amount: useId(), from: useId(), until: useId() };
   const create = useCreateSalaryExtra(userId);
@@ -75,13 +82,12 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
       frequency: extra?.frequency ?? ("MONTH" as ExtraFrequency),
       usePercent: extra ? extra.percent !== null : false,
       amount: extra?.amount != null ? String(extra.amount) : "",
-      currency: extra?.currency ?? current?.currency ?? defaultCurrency,
       percent: extra?.percent != null ? String(extra.percent) : "",
       percentOf: extra?.percentOf ?? ("YEARLY" as ExtraPercentOf),
-      from: extra?.from ?? dateToISO(new Date()),
+      from: extra?.from ?? today,
       until: extra?.until ?? "",
     }),
-    [extra, current, defaultCurrency],
+    [extra, today],
   );
 
   const [form, setForm] = useState(initial);
@@ -99,6 +105,7 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
   }, [open, initial]);
 
   const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => setForm((f) => ({ ...f, [key]: value }));
+  const currency = salaryOn({ current, history }, form.from || today)?.currency ?? defaultCurrency;
   const amount = parseAmount(form.amount);
   const percent = parsePercent(form.percent);
   const once = form.frequency === "ONCE";
@@ -108,7 +115,7 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
   const errors = {
     name: tried && !form.name.trim() ? t("extra.enterName") : fieldErrors.name,
     detail: fieldErrors.detail,
-    amount: form.usePercent ? undefined : tried && (amount === null || !form.currency) ? t("extra.enterAmount") : fieldErrors.amount ?? fieldErrors.currency,
+    amount: form.usePercent ? undefined : tried && (amount === null || !currency) ? t("extra.enterAmount") : fieldErrors.amount ?? fieldErrors.currency,
     percent: form.usePercent ? (tried && percent === null ? t("extra.enterPercent") : fieldErrors.percent) : undefined,
     from: tried && !form.from ? t("extra.pickDate") : fieldErrors.from,
     until: fieldErrors.until,
@@ -118,15 +125,16 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
   const month = form.from ? new Intl.DateTimeFormat(language, { month: "long" }).format(isoToDate(form.from)) : "";
   const hint = (() => {
     if (form.usePercent) {
-      if (percent === null || !current || current.basis !== "MONTH") return null;
-      const payment = percentPayment(percent, form.percentOf, current.amount);
+      const salary = salaryOn({ current, history }, form.from > today ? form.from : today);
+      if (percent === null || salary?.basis !== "MONTH") return null;
+      const payment = percentPayment(percent, form.percentOf, salary.amount);
       const sum = once ? payment : payment * PAYMENTS_A_YEAR[form.frequency];
-      return t("extra.hintPercent", { amount: money({ amount: sum, currency: current.currency }), name: firstName });
+      return t("extra.hintPercent", { amount: money({ amount: sum, currency: salary.currency }), name: firstName });
     }
-    if (amount === null || !form.currency) return null;
-    if (once) return t("extra.hintOnce", { amount: money({ amount, currency: form.currency }, { cents: true }), name: firstName, month });
+    if (amount === null || !currency) return null;
+    if (once) return t("extra.hintOnce", { amount: money({ amount, currency }, { cents: true }), name: firstName, month });
     return t("extra.hintYearly", {
-      amount: money({ amount: amount * PAYMENTS_A_YEAR[form.frequency], currency: form.currency }),
+      amount: money({ amount: amount * PAYMENTS_A_YEAR[form.frequency], currency }),
       name: firstName,
       month,
     });
@@ -143,7 +151,7 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
     setServerError(null);
     setFieldErrors({});
     if (!form.name.trim() || !form.from) return;
-    if (form.usePercent ? percent === null : amount === null || !form.currency) return;
+    if (form.usePercent ? percent === null : amount === null || !currency) return;
     const body = {
       name: form.name.trim(),
       detail: form.detail.trim() || null,
@@ -169,7 +177,7 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
       if (error instanceof ActionError && error.fieldErrors && Object.keys(error.fieldErrors).length > 0) {
         setFieldErrors(error.fieldErrors);
       } else {
-        setServerError(error instanceof Error ? error.message : null);
+        setServerError(messageForError(error));
       }
     }
   };
@@ -261,7 +269,7 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
                     id={ids.amount}
                     amount={form.amount}
                     onAmountChange={(v) => set("amount", v)}
-                    currency={form.currency}
+                    currency={currency}
                     invalid={Boolean(errors.amount)}
                     currencyLabel={t("currency.label")}
                   />
@@ -311,6 +319,7 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
       <ConfirmCancelModal
         onSaveAction={() => submitFormIn(leaveFormRef)}
         isOpen={confirmClose}
+        changes={changedFields(initial, form).length}
         onCancelAction={() => setConfirmClose(false)}
         onConfirmAction={() => {
           setConfirmClose(false);

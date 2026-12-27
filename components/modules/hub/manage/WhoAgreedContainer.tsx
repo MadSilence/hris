@@ -17,7 +17,7 @@ import { SearchBox } from "@/components/ui/SearchBox";
 import { SelectionBar } from "@/components/ui/SelectionBar";
 import type { AgreedPerson, AgreementTab } from "@/models/hub";
 import { cn } from "@/lib/cn";
-import { dateToISO, parseMoment } from "@/lib/date";
+import { parseMoment, isoToday } from "@/lib/date";
 import { useInvalidateHub, useWhoAgreed } from "../hooks";
 import { HubBreadcrumbs, HubLoadError, HubPage, HubSegmented, HubTitle, LoadingBlock, PersonAvatar, ProgressBar, SkeletonRows, TruncatedTitle, useHubDates } from "../shared";
 import { useRemind } from "./remind";
@@ -160,7 +160,7 @@ export const WhoAgreedContainer: React.FC<{ id: string }> = ({ id }) => {
           {data && (
             <p className="text-body text-secondary">
               {/* Past its date, Overdue shows once, here; the rows carry no mark of their own. */}
-              {data.dueOn && data.notYet > 0 && data.dueOn < dateToISO(new Date())
+              {data.dueOn && data.notYet > 0 && data.dueOn < isoToday()
                 ? t.rich("agreed.subtitleOverdue", {
                     page: data.title,
                     date: dates.short(data.dueOn),

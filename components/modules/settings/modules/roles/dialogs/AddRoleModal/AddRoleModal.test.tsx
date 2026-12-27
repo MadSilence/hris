@@ -197,7 +197,7 @@ describe("AddRoleModal", () => {
       screen.getByRole("heading", { name: "Save your changes?" }),
     ).toBeInTheDocument();
 
-    expect(screen.getByText("Save the changes before you leave.")).toBeInTheDocument();
+    expect(screen.getByText("You have unsaved changes")).toBeInTheDocument();
   });
 
   it("keeps modal open when confirm cancel is cancelled", () => {
@@ -210,7 +210,7 @@ describe("AddRoleModal", () => {
     });
 
     fireEvent.click(screen.getByRole("button", { name: /cancel/i }));
-    fireEvent.click(screen.getByRole("button", { name: /keep editing/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
 
     expect(onCancelAction).not.toHaveBeenCalled();
 

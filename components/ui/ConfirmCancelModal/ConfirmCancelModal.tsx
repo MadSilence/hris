@@ -29,8 +29,8 @@ type ConfirmCancelModalProps = {
    * and hands over to the form's own submit, which closes the form on success.
    */
   onSaveAction?: () => void | Promise<boolean>;
-  /** What was changed, named in the save question. */
-  changedName?: string;
+  /** How many fields differ, said in the save question. */
+  changes?: number;
 };
 
 export const ConfirmCancelModal: FC<ConfirmCancelModalProps> = ({
@@ -42,7 +42,7 @@ export const ConfirmCancelModal: FC<ConfirmCancelModalProps> = ({
   onCancelAction,
   onConfirmAction,
   onSaveAction,
-  changedName,
+  changes,
 }) => {
   const t = useTranslations("common");
   const [saving, setSaving] = useState(false);
@@ -68,7 +68,7 @@ export const ConfirmCancelModal: FC<ConfirmCancelModalProps> = ({
     return (
       <SaveBeforeLeavingDialog
         open={isOpen}
-        name={changedName}
+        changes={changes}
         saving={saving}
         onKeepEditing={onCancelAction}
         onDontSave={onConfirmAction}

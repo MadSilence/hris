@@ -31,6 +31,10 @@
         "label": "Request time off",
         "hint": "Opens the request"
       },
+      "myTimeOff": {
+        "label": "My time off",
+        "hint": "Your balance and requests"
+      },
       "addPerson": {
         "label": "Add person",
         "hint": "To Organization"

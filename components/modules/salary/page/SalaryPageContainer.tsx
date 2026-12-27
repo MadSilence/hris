@@ -531,7 +531,7 @@ function SalariesTab({
       <NumberCell start className={r.since ? "text-secondary" : "text-tertiary"}>{r.since ? formatDate(r.since) : t("none")}</NumberCell>
       <NumberCell start className={r.next ? "text-secondary" : "text-tertiary"}>
         {r.next
-          ? t("page.nextOn", { amount: scaled(r.next.amount, r.next.currency, r.current.basis), date: formatDate(r.next.effectiveFrom) })
+          ? t("page.nextOn", { amount: scaled(r.next.amount, r.next.currency, r.next.basis), date: formatDate(r.next.effectiveFrom) })
           : t("none")}
       </NumberCell>
     </Link>

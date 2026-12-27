@@ -8,7 +8,7 @@ import type { ReportDefinition, ReportResult } from "@/api/modules/reports/dto";
 import { Button } from "@/components/desact/button";
 import { ForbiddenError, NotFoundError } from "@/components/clients/exceptions";
 import { cn } from "@/lib/cn";
-import { dateToISO } from "@/lib/date";
+import { isoToday } from "@/lib/date";
 import type { HomeWidgetSize } from "@/models/home";
 import {
   buildChart,
@@ -290,7 +290,7 @@ export const ReportWidget: React.FC<{
   const router = useRouter();
   const words = usePeriodWords();
   const report = useWidgetReport(reportId);
-  const today = React.useMemo(() => dateToISO(new Date()), []);
+  const today = React.useMemo(() => isoToday(), []);
 
   let body: ReportWidgetBody;
   if (report.gone) body = { state: "gone", onRemove };

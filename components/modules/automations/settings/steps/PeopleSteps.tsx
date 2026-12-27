@@ -7,7 +7,7 @@ import { Input } from "@/components/desact/input";
 import type { NoAnswer } from "@/models/automations";
 import { CompactPick } from "../conditions/chrome";
 import { PeoplePicker } from "../people/PeoplePicker";
-import { InsertFieldLink, TokenTextField, type TokenTextFieldHandle } from "../tokens/TokenTextField";
+import { TokenTextField } from "../tokens/TokenTextField";
 import { DaysInput, Field, FieldStack, MistNote } from "../parts/parts";
 import { errorFor } from "../parts/problems";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
@@ -25,7 +25,7 @@ export const NotifyFields: React.FC<StepPartProps> = ({ step, catalog, problems,
         <PeoplePicker aria-labelledby={ids.who} value={step.recipients ?? []} onChange={(recipients) => onStep({ recipients })}
           catalog={catalog} event={event} invalid={Boolean(errorFor(t, problems, "recipients"))} />
       </Field>
-      <Field label={t("notify.message")} labelId={ids.message} required error={errorFor(t, problems, "text")} hint={t("tokens.typeAt")}>
+      <Field label={t("notify.message")} labelId={ids.message} required error={errorFor(t, problems, "text")} hint={t("tokens.type")}>
         <TokenTextField multiline aria-labelledby={ids.message} value={step.text ?? ""} onChange={(text) => onStep({ text })}
           placeholders={placeholders} invalid={Boolean(errorFor(t, problems, "text"))} />
       </Field>
@@ -37,7 +37,6 @@ export const NotifyFields: React.FC<StepPartProps> = ({ step, catalog, problems,
 export const EmailFields: React.FC<StepPartProps> = ({ step, catalog, problems, onStep, event, placeholders }) => {
   const t = useTranslations("automationsSettings");
   const ids = { to: React.useId(), subject: React.useId(), body: React.useId() };
-  const bodyRef = React.useRef<TokenTextFieldHandle>(null);
   return (
     <FieldStack>
       <Field label={t("email.to")} labelId={ids.to} required error={errorFor(t, problems, "recipients")}>
@@ -49,8 +48,8 @@ export const EmailFields: React.FC<StepPartProps> = ({ step, catalog, problems, 
           placeholders={placeholders} invalid={Boolean(errorFor(t, problems, "subject"))} />
       </Field>
       <Field label={t("email.message")} labelId={ids.body} required error={errorFor(t, problems, "body")}
-        labelAction={<InsertFieldLink onClick={() => bodyRef.current?.openList()} />}>
-        <TokenTextField ref={bodyRef} multiline aria-labelledby={ids.body} value={step.body ?? ""} onChange={(body) => onStep({ body })}
+        hint={t("tokens.type")}>
+        <TokenTextField multiline aria-labelledby={ids.body} value={step.body ?? ""} onChange={(body) => onStep({ body })}
           placeholders={placeholders} invalid={Boolean(errorFor(t, problems, "body"))} />
       </Field>
     </FieldStack>
@@ -81,7 +80,7 @@ export const TaskFields: React.FC<StepPartProps> = ({ step, catalog, problems, o
         <TokenTextField aria-labelledby={ids.title} value={step.title ?? ""} onChange={(title) => onStep({ title })}
           placeholders={placeholders} invalid={Boolean(errorFor(t, problems, "title"))} />
       </Field>
-      <Field label={t("task.description")} labelId={ids.description} error={errorFor(t, problems, "description")}>
+      <Field label={t("task.description")} labelId={ids.description} error={errorFor(t, problems, "description")} hint={t("tokens.type")}>
         <TokenTextField multiline aria-labelledby={ids.description} value={step.description ?? ""}
           onChange={(description) => onStep({ description: description || null })} placeholders={placeholders} />
       </Field>

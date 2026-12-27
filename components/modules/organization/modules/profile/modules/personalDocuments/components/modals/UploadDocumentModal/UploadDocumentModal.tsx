@@ -28,7 +28,7 @@ export interface UploadDocumentModalProps {
   /** Kept in the dialog rather than the console — a failed upload is otherwise silent. */
   errorMessage?: string | null;
   onCancelAction: () => void;
-  onConfirmAction: (values: UploadDocumentFormValues) => void;
+  onConfirmAction: (values: UploadDocumentFormValues, current: () => UploadDocumentFormValues) => void;
   /** Whose documents — "To Reza Karimi's documents"; null on one's own tab ("To your documents"). */
   personName?: string | null;
   /** "Hidden from Reza" / "Visible to Reza". */
@@ -55,8 +55,9 @@ export const UploadDocumentModal: FC<UploadDocumentModalProps> = ({
   const [isDirty, setIsDirty] = useState(false);
   const leaveFormRef = useRef<HTMLDivElement>(null);
   const discard = useConfirmDiscard({ dirty: isDirty, onClose: onCancelAction });
-  // Cancel stays live while files go up — what is in stays in, the rest is not sent; only a draft not yet sent asks.
-  const requestClose = isLoading ? onCancelAction : discard.requestClose;
+  // What is in stays in, the rest is not sent: only a draft that was never sent asks before it goes.
+  const sent = Object.keys(statuses ?? {}).length > 0;
+  const requestClose = isLoading || sent ? onCancelAction : discard.requestClose;
 
   return (
     <>

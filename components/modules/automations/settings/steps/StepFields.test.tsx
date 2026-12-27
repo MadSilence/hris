@@ -77,7 +77,7 @@ describe("StepFields", () => {
     renderStep({ id: "s1", type: "NOTIFY", recipients: [{ kind: "PERSON" }], text: "Hi {firstName}" });
     const message = screen.getByRole("textbox", { name: "Message" });
     expect(message.querySelector('[data-token="firstName"]')).toHaveTextContent("First name");
-    expect(screen.getByText("Type @ to insert a field.")).toBeInTheDocument();
+    expect(screen.getByText("Type / to insert a field")).toBeInTheDocument();
   });
 
   it("Create a task: the due days and the assignee", () => {

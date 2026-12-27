@@ -21,6 +21,7 @@ jest.mock("@/components/modules/timeOff/lib/requestQuery", () => ({
   useLeaveRequestContext: () => ({ isLoading: false, error: null, data: mockContext, refetch: jest.fn() }),
 }));
 jest.mock("@tanstack/react-query", () => ({
+  ...jest.requireActual("@tanstack/react-query"),
   useQueryClient: () => ({ invalidateQueries: jest.fn(), fetchQuery: jest.fn().mockResolvedValue(null) }),
 }));
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies", () => ({
@@ -203,6 +204,8 @@ describe("LeaveRequestDialog — the request in full", () => {
       canDecideAnyway: true,
       balance: partialMock<NonNullable<TimeOffDecisionContext["balance"]>>({ currentBalance: 3, pendingBalance: 5, availableBalance: -2 }),
       steps: [step({ askedUserId: "boss", askedUserName: "Jean Luc Petit", state: "NOW" })],
+      shortBalance: true,
+      brokenRules: [{ rule: "BALANCE", limit: 0, actual: 5, unit: "DAYS", available: 3 }],
     });
     open();
     expect(screen.getByText("Ana María has 3 days left")).toBeInTheDocument();
@@ -285,26 +288,76 @@ describe("LeaveRequestDialog — the request in full", () => {
     mockContext = context({
       awaitingYou: true,
       balance: partialMock<NonNullable<TimeOffDecisionContext["balance"]>>({ currentBalance: 0, pendingBalance: 7, availableBalance: -7 }),
+      shortBalance: true,
+      brokenRules: [{ rule: "BALANCE", limit: 0, actual: 5, unit: "DAYS", available: -2 }],
     });
     open();
     expect(screen.getByText("Rūta has −2 days left")).toBeInTheDocument();
   });
 
-  it("turns the balance row red and the button into Approve anyway when the balance is short", () => {
+  it("says on top what goes against the policy, keeps the balance grey, and approves anyway", () => {
     mockContext = context({
       awaitingYou: true,
       balance: partialMock<NonNullable<TimeOffDecisionContext["balance"]>>({ currentBalance: 3, pendingBalance: 5, availableBalance: -2 }),
+      shortBalance: true,
+      policyName: "Annual leave",
+      brokenRules: [{ rule: "BALANCE", limit: 0, actual: 5, unit: "DAYS", available: 3 }],
     });
     open();
-    expect(screen.getByText("Waiting for you")).toBeInTheDocument();
+    expect(screen.getByText("Against the policy")).toBeInTheDocument();
+    expect(screen.getByText("Rūta has 3 days left. This request needs 5, and Annual leave can’t go below zero")).toBeInTheDocument();
+    // The red block stands where the quiet one would.
+    expect(screen.queryByText("Waiting for you")).not.toBeInTheDocument();
+    expect(document.querySelector("[data-short], [data-broken]")).toBeNull();
     expect(screen.getByText("Rūta has 3 days left")).toBeInTheDocument();
     expect(screen.getByText("−2")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Decline" }));
     expect(screen.getByTestId("decline")).toHaveTextContent("decline Rūta");
     fireEvent.click(screen.getByRole("button", { name: "Approve anyway" }));
     expect(mockHold).toHaveBeenCalledWith(expect.objectContaining({
-      kind: "TIME_OFF_APPROVE", targetId: "r1", payload: expect.objectContaining({ acceptShortBalance: true }),
+      kind: "TIME_OFF_APPROVE", targetId: "r1", payload: expect.objectContaining({ acceptShortBalance: true, acceptRuleBreaks: true }),
     }));
+  });
+
+  it("says every other broken rule the same way, and accepts no short balance nobody saw", () => {
+    mockContext = context({
+      awaitingYou: true,
+      policyName: "Annual leave",
+      brokenRules: [
+        { rule: "NOTICE", limit: 14, actual: 4, unit: "DAYS" },
+        { rule: "LONGEST", limit: 3, actual: 5, unit: "DAYS" },
+      ],
+    });
+    open();
+    expect(screen.getByText("Asked 4 days ahead. Annual leave asks for at least 14")).toBeInTheDocument();
+    expect(screen.getByText("5 days in a row. Annual leave allows up to 3")).toBeInTheDocument();
+    expect(screen.getByText("Rūta has 18 days left")).toBeInTheDocument();
+    expect(screen.getByText("days left after")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Approve anyway" }));
+    expect(mockHold).toHaveBeenCalledWith(expect.objectContaining({
+      payload: expect.objectContaining({ acceptShortBalance: false, acceptRuleBreaks: true }),
+    }));
+  });
+
+  it("asks nothing where the policy lets the balance go below zero", () => {
+    mockContext = context({
+      awaitingYou: true,
+      balance: partialMock<NonNullable<TimeOffDecisionContext["balance"]>>({ currentBalance: 3, pendingBalance: 5, availableBalance: -2 }),
+    });
+    open();
+    expect(screen.getByText("−2")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Approve" })).toBeInTheDocument();
+    expect(screen.queryByText("Against the policy")).not.toBeInTheDocument();
+  });
+
+  it("keeps saying it on approved leave, in the past tense, and to the person themselves", () => {
+    mockMe = "ruta";
+    mockContext = context({
+      status: "APPROVED",
+      brokenRules: [{ rule: "BALANCE", limit: 0, actual: 5, unit: "DAYS", available: 3 }],
+    });
+    open();
+    expect(screen.getByText("You had 3 days left. This request needed 5")).toBeInTheDocument();
   });
 
   it("draws one balance row for a request across the period boundary, as the window does", () => {
@@ -337,8 +390,14 @@ describe("LeaveRequestDialog — the request in full", () => {
       laterBalances: [partialMock<NonNullable<TimeOffDecisionContext["balance"]>>({
         currentBalance: 0, availableBalance: -2, periodStart: "2027-01-01", periodEnd: "2027-12-31",
       })],
+      shortBalance: true,
+      policyName: "Annual leave",
+      brokenRules: [{
+        rule: "BALANCE", limit: 0, actual: 2, unit: "DAYS", available: 0, periodStart: "2027-01-01", periodEnd: "2027-12-31",
+      }],
     });
     open();
+    expect(screen.getByText("Rūta has 0 days left in 2027. This request needs 2, and Annual leave can’t go below zero")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Approve anyway" })).toBeInTheDocument();
   });
 

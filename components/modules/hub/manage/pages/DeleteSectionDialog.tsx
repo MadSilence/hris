@@ -106,7 +106,7 @@ export const DeleteSectionDialog: React.FC<{
         <FormError message={error} className="mt-4" />
         <DialogFooter className="mt-7">
           <DialogCancel onClick={() => !busy && onClose()} />
-          <Button type="button" variant="destructive" loading={busy} onClick={() => void run()}>
+          <Button type="button" variant="destructive-confirm" loading={busy} onClick={() => void run()}>
             {t(moving ? "manage.confirm.moveAndDelete" : "manage.menu.deleteSection")}
           </Button>
         </DialogFooter>

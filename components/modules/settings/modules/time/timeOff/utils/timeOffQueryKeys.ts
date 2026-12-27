@@ -80,6 +80,13 @@ export const getPeopleWithoutProbationEndQueryKey = (policyId: string) => [
   "withoutProbationEnd",
 ];
 
+export const getTimeOffPolicyBelowLimitQueryKey = (policyId: string) => [
+  TIME_OFF_QUERY_KEY,
+  "policies",
+  policyId,
+  "belowLimit",
+];
+
 export const getTimeOffPolicyArchiveImpactQueryKey = (policyId: string) => [
   TIME_OFF_QUERY_KEY,
   "policies",
@@ -166,6 +173,7 @@ export const getCompanyTimeOffRequestsQueryKey = (filters: TimeOffRequestListFil
   filters.status ?? null,
   filters.policyId ?? null,
   filters.q ?? "",
+  filters.belowLimit ?? false,
 ];
 
 export const getTimeOffRequestsAwaitingMeQueryKey = () => [

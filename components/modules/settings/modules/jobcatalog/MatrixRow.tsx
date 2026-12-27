@@ -13,36 +13,30 @@ import { JOB_CATALOG_HREF, type RoleRow } from "./catalogRows";
 
 export const MATRIX_ROW = "relative grid min-h-[52px] items-center gap-x-4 border-t border-divider px-[34px] text-body text-primary";
 
-/** A level the role is not open at: a dot, and for somebody who may change the role the button that opens it. */
-export const LevelDot: React.FC<{ label: string; picked?: boolean; busy?: boolean; onClick?: () => void }> = ({ label, picked, busy, onClick }) => {
-  const dot = (
+/** A level the role is not open at: a dot in a button that opens it; `quiet` shows it only under the pointer or the focus. */
+export const LevelDot: React.FC<{ label: string; picked?: boolean; busy?: boolean; quiet?: boolean; onClick: () => void }> = ({ label, picked, busy, quiet, onClick }) => (
+  <button
+    type="button"
+    aria-label={label}
+    aria-pressed={picked}
+    aria-busy={busy || undefined}
+    disabled={busy}
+    // The name being typed beside it keeps the focus.
+    onMouseDown={(event) => event.preventDefault()}
+    onClick={onClick}
+    className={cn(
+      "group/dot relative z-1 mx-auto flex h-7 w-10 items-center justify-center rounded-control outline-none hover:bg-accent-subtle focus-visible:shadow-focus",
+      busy ? "opacity-50" : quiet && "opacity-0 hover:opacity-100 focus-visible:opacity-100 touch:opacity-100",
+    )}
+  >
     <span
       aria-hidden
-      className={cn("size-1.5 rounded-pill bg-divider", picked && "size-2.5 bg-accent", onClick && !picked && "group-hover/dot:size-2.5 group-hover/dot:bg-accent")}
+      className={cn("size-1.5 rounded-pill bg-divider", picked ? "size-2.5 bg-accent" : "group-hover/dot:size-2.5 group-hover/dot:bg-accent")}
     />
-  );
-  if (!onClick) return <span className="mx-auto flex h-7 w-10 items-center justify-center">{dot}</span>;
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      aria-pressed={picked}
-      aria-busy={busy || undefined}
-      disabled={busy}
-      // The name being typed beside it keeps the focus.
-      onMouseDown={(event) => event.preventDefault()}
-      onClick={onClick}
-      className={cn(
-        "group/dot relative z-1 mx-auto flex h-7 w-10 items-center justify-center rounded-control outline-none hover:bg-accent-subtle focus-visible:shadow-focus",
-        busy && "opacity-50",
-      )}
-    >
-      {dot}
-    </button>
-  );
-};
+  </button>
+);
 
-/** A role: how many people are on each level it is open at, a dot on the others. */
+/** A role: how many people are on each level it is open at, nothing on the others. */
 export const MatrixRow: React.FC<{
   role: RoleRow;
   levels: JobLevel[];
@@ -76,14 +70,20 @@ export const MatrixRow: React.FC<{
         const people = role.byLevel.get(level.id);
         return (
           <span role="cell" key={level.id} className="text-center">
-            {people === undefined ? (
+            {people === undefined ? onOpenLevel && (
               <LevelDot
+                quiet
                 label={t("openLevel", { level: level.name, role: role.name })}
                 busy={busyLevel === level.id}
-                onClick={onOpenLevel && (() => onOpenLevel(level.id))}
+                onClick={() => onOpenLevel(level.id)}
               />
             ) : (
-              <span className="mx-auto flex h-7 w-10 items-center justify-center rounded-control bg-accent-subtle text-label font-semibold text-accent-text tabular-nums">
+              <span
+                className={cn(
+                  "mx-auto flex h-7 w-10 items-center justify-center rounded-control text-label font-semibold tabular-nums",
+                  people > 0 ? "bg-accent-subtle text-accent-text" : "border border-field bg-card text-secondary",
+                )}
+              >
                 <span aria-hidden>{people}</span>
                 <span className="sr-only">{t("onLevel", { level: level.name, count: people })}</span>
               </span>

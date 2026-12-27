@@ -49,8 +49,10 @@ describe("an error's sentence", () => {
   /** A name in camelCase, a constant or a class is the developer's word for something the reader calls otherwise. */
   it("names nothing in code", () => {
     const technical = /\b(?:[a-z]+[A-Z]\w*|[A-Z]{2,}_[A-Z_]+|null|non-negative|regular expression|regex)\b/;
+    // A select's own keys are never read by a person.
+    const keys = /\b\w+(?= \{)/g;
     const brands = /\b(?:iCal|iPhone|eIDAS|macOS|LinkedIn)\b/g;
-    expect(Object.entries(errors).filter(([, text]) => technical.test(text.replace(brands, "")))).toEqual([]);
+    expect(Object.entries(errors).filter(([, text]) => technical.test(text.replace(keys, "").replace(brands, "")))).toEqual([]);
   });
 
   it("ends as a sentence does", () => {

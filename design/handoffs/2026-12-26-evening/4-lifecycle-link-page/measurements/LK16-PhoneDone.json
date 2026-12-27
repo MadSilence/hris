@@ -1,0 +1,899 @@
+{
+ "title": "Phone, all tasks done: the first day moves above the tasks",
+ "els": [
+  {
+   "sel": "div.lc-xb > div",
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 2100,
+   "bg": "rgb(247, 247, 248) (--surface-subtle)"
+  },
+  {
+   "sel": "div.lc-xb > div > span.lc-xlg",
+   "x": 16,
+   "y": 16,
+   "w": 95,
+   "h": 36,
+   "text": "Acme",
+   "font": "Inter Tight 18px/24px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)",
+   "gap": "12px"
+  },
+  {
+   "sel": "div > span.lc-xlg > span.lc-xlt",
+   "x": 16,
+   "y": 16,
+   "w": 36,
+   "h": 36,
+   "text": "A",
+   "font": "Inter Tight 18px/24px 700",
+   "color": "rgb(255, 255, 255) (--text-inverse)",
+   "bg": "rgb(110, 22, 48) (--accent)",
+   "radius": "12px"
+  },
+  {
+   "sel": "div.lc-xb > div > span",
+   "x": 300,
+   "y": 24,
+   "w": 74,
+   "h": 20,
+   "text": "Anna Miller",
+   "font": "Inter 14px/20px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div.lc-xb > div > div",
+   "x": 16,
+   "y": 68,
+   "w": 358,
+   "h": 110,
+   "bg": "rgb(110, 22, 48) (--accent)",
+   "radius": "28px",
+   "padding": "20px 24px"
+  },
+  {
+   "sel": "div > div > div",
+   "x": 40,
+   "y": 88,
+   "w": 310,
+   "h": 42,
+   "text": "Welcome, Anna",
+   "font": "Inter Tight 36px/42px 600",
+   "ls": "-1.08px",
+   "color": "rgb(255, 255, 255) (--text-inverse)"
+  },
+  {
+   "sel": "div > div > div",
+   "x": 40,
+   "y": 136,
+   "w": 310,
+   "h": 22,
+   "text": "A few things to do before you start at Acme",
+   "font": "Inter Tight 15px/22px 500",
+   "color": "rgb(255, 255, 255) (--text-inverse)"
+  },
+  {
+   "sel": "div.lc-xb > div > div",
+   "x": 16,
+   "y": 190,
+   "w": 358,
+   "h": 96,
+   "bg": "rgb(248, 243, 244)",
+   "radius": "28px",
+   "padding": "20px 24px",
+   "gap": "16px"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 40,
+   "y": 210,
+   "w": 56,
+   "h": 56,
+   "text": "12",
+   "font": "Inter Tight 64px/56px 600",
+   "ls": "-3.2px",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 112,
+   "y": 218,
+   "w": 36,
+   "h": 40,
+   "text": "days to go",
+   "font": "Inter Tight 16px/20px 600",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div > div > div",
+   "x": 223,
+   "y": 218,
+   "w": 127,
+   "h": 18,
+   "text": "Your first day",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div > div > div",
+   "x": 223,
+   "y": 236,
+   "w": 127,
+   "h": 22,
+   "text": "Mon, 7 December",
+   "font": "Inter Tight 16px/22px 600",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div.lc-xb > div > div",
+   "x": 16,
+   "y": 298,
+   "w": 358,
+   "h": 200,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "radius": "28px",
+   "padding": "20px",
+   "gap": "16px"
+  },
+  {
+   "sel": "div > div > div",
+   "x": 36,
+   "y": 318,
+   "w": 318,
+   "h": 100,
+   "text": "Hi Anna, we’re so happy you’re joining us. On your first day I’ll meet you at the front desk, and we’ll start the day with a coffee. See you",
+   "font": "Inter Tight 17px/25px 500",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 36,
+   "y": 434,
+   "w": 44,
+   "h": 44,
+   "text": "PC",
+   "font": "Inter 15px/15px 600",
+   "color": "rgb(10, 76, 81) (--tag-teal-text)",
+   "bg": "rgb(226, 237, 238) (--tag-teal-bg)",
+   "radius": "50%"
+  },
+  {
+   "sel": "div > span > b",
+   "x": 92,
+   "y": 435,
+   "w": 93,
+   "h": 22,
+   "text": "Peter Clark",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > span > span.lc-wsm",
+   "x": 92,
+   "y": 458,
+   "w": 93,
+   "h": 17,
+   "text": "Your manager",
+   "font": "Inter 14px/18px 400",
+   "color": "rgb(118, 118, 124)"
+  },
+  {
+   "sel": "div.lc-xb > div > div",
+   "x": 16,
+   "y": 510,
+   "w": 358,
+   "h": 372,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "radius": "28px",
+   "padding": "20px"
+  },
+  {
+   "sel": "div > div > b",
+   "x": 36,
+   "y": 530,
+   "w": 318,
+   "h": 28,
+   "text": "Your first day",
+   "font": "Inter Tight 20px/28px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > div > b",
+   "x": 36,
+   "y": 580,
+   "w": 64,
+   "h": 24,
+   "text": "9:30",
+   "font": "Inter Tight 17px/24px 600",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div > span > b",
+   "x": 100,
+   "y": 571,
+   "w": 254,
+   "h": 22,
+   "text": "Come to the office",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > span > span.lc-wsm",
+   "x": 100,
+   "y": 595,
+   "w": 148,
+   "h": 16,
+   "text": "12 King Street, 2nd floor",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(118, 118, 124)"
+  },
+  {
+   "sel": "div > div > div",
+   "x": 36,
+   "y": 622,
+   "w": 318,
+   "h": 60,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0"
+  },
+  {
+   "sel": "div > div > b",
+   "x": 36,
+   "y": 641,
+   "w": 64,
+   "h": 24,
+   "text": "10:00",
+   "font": "Inter Tight 17px/24px 600",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div > span > b",
+   "x": 100,
+   "y": 632,
+   "w": 254,
+   "h": 22,
+   "text": "Coffee with your manager",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > span > span.lc-wsm",
+   "x": 100,
+   "y": 656,
+   "w": 47,
+   "h": 16,
+   "text": "Kitchen",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(118, 118, 124)"
+  },
+  {
+   "sel": "div > div > div",
+   "x": 36,
+   "y": 682,
+   "w": 318,
+   "h": 60,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0"
+  },
+  {
+   "sel": "div > div > b",
+   "x": 36,
+   "y": 701,
+   "w": 64,
+   "h": 24,
+   "text": "11:00",
+   "font": "Inter Tight 17px/24px 600",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div > span > b",
+   "x": 100,
+   "y": 692,
+   "w": 254,
+   "h": 22,
+   "text": "Set up your laptop",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > span > span.lc-wsm",
+   "x": 100,
+   "y": 716,
+   "w": 45,
+   "h": 16,
+   "text": "IT desk",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(118, 118, 124)"
+  },
+  {
+   "sel": "div > div > div",
+   "x": 36,
+   "y": 742,
+   "w": 318,
+   "h": 60,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0"
+  },
+  {
+   "sel": "div > div > b",
+   "x": 36,
+   "y": 761,
+   "w": 64,
+   "h": 24,
+   "text": "13:00",
+   "font": "Inter Tight 17px/24px 600",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div > span > b",
+   "x": 100,
+   "y": 752,
+   "w": 254,
+   "h": 22,
+   "text": "Lunch with the team",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > span > span.lc-wsm",
+   "x": 100,
+   "y": 776,
+   "w": 117,
+   "h": 16,
+   "text": "The café next door",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(118, 118, 124)"
+  },
+  {
+   "sel": "div > div > div",
+   "x": 36,
+   "y": 802,
+   "w": 318,
+   "h": 60,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0"
+  },
+  {
+   "sel": "div > div > b",
+   "x": 36,
+   "y": 821,
+   "w": 64,
+   "h": 24,
+   "text": "15:00",
+   "font": "Inter Tight 17px/24px 600",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div > span > b",
+   "x": 100,
+   "y": 812,
+   "w": 254,
+   "h": 22,
+   "text": "Meet your mentor",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > span > span.lc-wsm",
+   "x": 100,
+   "y": 836,
+   "w": 97,
+   "h": 16,
+   "text": "Meeting room 2",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(118, 118, 124)"
+  },
+  {
+   "sel": "div.lc-xb > div > div",
+   "x": 16,
+   "y": 894,
+   "w": 358,
+   "h": 328,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "radius": "28px",
+   "padding": "20px"
+  },
+  {
+   "sel": "div > div > b",
+   "x": 36,
+   "y": 914,
+   "w": 318,
+   "h": 28,
+   "text": "Who you’ll meet",
+   "font": "Inter Tight 20px/28px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 36,
+   "y": 956,
+   "w": 44,
+   "h": 44,
+   "text": "PC",
+   "font": "Inter 15px/15px 600",
+   "color": "rgb(10, 76, 81) (--tag-teal-text)",
+   "bg": "rgb(226, 237, 238) (--tag-teal-bg)",
+   "radius": "50%"
+  },
+  {
+   "sel": "div > span > b",
+   "x": 94,
+   "y": 957,
+   "w": 86,
+   "h": 22,
+   "text": "Peter Clark",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > span > span.lc-wsm",
+   "x": 94,
+   "y": 981,
+   "w": 86,
+   "h": 16,
+   "text": "Your manager",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(118, 118, 124)"
+  },
+  {
+   "sel": "div > div > div",
+   "x": 36,
+   "y": 1010,
+   "w": 318,
+   "h": 64,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "gap": "14px"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 36,
+   "y": 1021,
+   "w": 44,
+   "h": 44,
+   "text": "EB",
+   "font": "Inter 15px/15px 600",
+   "color": "rgb(92, 59, 6)",
+   "bg": "rgb(241, 234, 224)",
+   "radius": "50%"
+  },
+  {
+   "sel": "div > span > b",
+   "x": 94,
+   "y": 1022,
+   "w": 95,
+   "h": 22,
+   "text": "Emma Brown",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > span > span.lc-wsm",
+   "x": 94,
+   "y": 1046,
+   "w": 75,
+   "h": 16,
+   "text": "Your mentor",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(118, 118, 124)"
+  },
+  {
+   "sel": "div > div > div",
+   "x": 36,
+   "y": 1074,
+   "w": 318,
+   "h": 64,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "gap": "14px"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 36,
+   "y": 1085,
+   "w": 44,
+   "h": 44,
+   "text": "KT",
+   "font": "Inter 15px/15px 600",
+   "color": "rgb(20, 66, 107) (--tag-ocean-text)",
+   "bg": "rgb(228, 235, 242) (--tag-ocean-bg)",
+   "radius": "50%"
+  },
+  {
+   "sel": "div > span > b",
+   "x": 94,
+   "y": 1086,
+   "w": 105,
+   "h": 22,
+   "text": "Kate Taylor",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > span > span.lc-wsm",
+   "x": 94,
+   "y": 1110,
+   "w": 105,
+   "h": 16,
+   "text": "Product designer",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(118, 118, 124)"
+  },
+  {
+   "sel": "div > div > div",
+   "x": 36,
+   "y": 1138,
+   "w": 318,
+   "h": 64,
+   "border": "T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0",
+   "gap": "14px"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 36,
+   "y": 1149,
+   "w": 44,
+   "h": 44,
+   "text": "JD",
+   "font": "Inter 15px/15px 600",
+   "color": "rgb(68, 31, 86) (--tag-plum-text)",
+   "bg": "rgb(236, 230, 239) (--tag-plum-bg)",
+   "radius": "50%"
+  },
+  {
+   "sel": "div > span > b",
+   "x": 94,
+   "y": 1150,
+   "w": 80,
+   "h": 22,
+   "text": "John Davis",
+   "font": "Inter 15px/22px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > span > span.lc-wsm",
+   "x": 94,
+   "y": 1174,
+   "w": 73,
+   "h": 16,
+   "text": "IT specialist",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(118, 118, 124)"
+  },
+  {
+   "sel": "div.lc-xb > div > div",
+   "x": 16,
+   "y": 1234,
+   "w": 358,
+   "h": 300,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "radius": "28px",
+   "padding": "24px 20px"
+  },
+  {
+   "sel": "div > div > svg",
+   "x": 67,
+   "y": 1258,
+   "w": 256,
+   "h": 160,
+   "icon": true,
+   "iconName": "custom",
+   "color": "rgb(110, 22, 48) (--accent)",
+   "stroke": "4"
+  },
+  {
+   "sel": "div > div > div",
+   "x": 36,
+   "y": 1430,
+   "w": 318,
+   "h": 32,
+   "text": "You’re all done. Thank you!",
+   "font": "Inter Tight 24px/32px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > div > div",
+   "x": 36,
+   "y": 1466,
+   "w": 318,
+   "h": 44,
+   "text": "Everything is ready. We can’t wait to see you at Acme.",
+   "font": "Inter 15px/22px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)"
+  },
+  {
+   "sel": "div > div > b",
+   "x": 16,
+   "y": 1562,
+   "w": 244,
+   "h": 28,
+   "text": "Everything before you start",
+   "font": "Inter Tight 20px/28px 600",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div > div > b",
+   "x": 16,
+   "y": 1602,
+   "w": 75,
+   "h": 22,
+   "text": "5 of 5 done",
+   "font": "Inter Tight 15px/22px 600",
+   "color": "rgb(110, 22, 48) (--accent)"
+  },
+  {
+   "sel": "div > div > div",
+   "x": 103,
+   "y": 1607,
+   "w": 271,
+   "h": 12,
+   "bg": "rgb(233, 220, 224)",
+   "radius": "12px"
+  },
+  {
+   "sel": "div > div > div",
+   "x": 103,
+   "y": 1607,
+   "w": 271,
+   "h": 12,
+   "bg": "rgb(110, 22, 48) (--accent)",
+   "radius": "12px"
+  },
+  {
+   "sel": "div.lc-xb > div > div",
+   "x": 16,
+   "y": 1636,
+   "w": 358,
+   "h": 72,
+   "bg": "rgb(230, 244, 236) (--status-approved-bg)",
+   "radius": "24px",
+   "padding": "14px 16px",
+   "gap": "14px"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 32,
+   "y": 1650,
+   "w": 44,
+   "h": 44,
+   "bg": "rgb(75, 174, 118)",
+   "radius": "50%"
+  },
+  {
+   "sel": "div > span > svg",
+   "x": 44,
+   "y": 1662,
+   "w": 20,
+   "h": 20,
+   "icon": true,
+   "iconName": "Tick02Icon",
+   "color": "rgb(255, 255, 255) (--text-inverse)"
+  },
+  {
+   "sel": "div > div > b",
+   "x": 90,
+   "y": 1651,
+   "w": 268,
+   "h": 22,
+   "text": "Sign your employment contract",
+   "font": "Inter Tight 16px/22px 600",
+   "color": "rgb(30, 92, 59)"
+  },
+  {
+   "sel": "div > div > span.lc-wsm",
+   "x": 90,
+   "y": 1675,
+   "w": 32,
+   "h": 16,
+   "text": "Done",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(30, 122, 79) (--success)"
+  },
+  {
+   "sel": "div.lc-xb > div > div",
+   "x": 16,
+   "y": 1720,
+   "w": 358,
+   "h": 72,
+   "bg": "rgb(230, 244, 236) (--status-approved-bg)",
+   "radius": "24px",
+   "padding": "14px 16px",
+   "gap": "14px"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 32,
+   "y": 1734,
+   "w": 44,
+   "h": 44,
+   "bg": "rgb(75, 174, 118)",
+   "radius": "50%"
+  },
+  {
+   "sel": "div > span > svg",
+   "x": 44,
+   "y": 1746,
+   "w": 20,
+   "h": 20,
+   "icon": true,
+   "iconName": "Tick02Icon",
+   "color": "rgb(255, 255, 255) (--text-inverse)"
+  },
+  {
+   "sel": "div > div > b",
+   "x": 90,
+   "y": 1735,
+   "w": 268,
+   "h": 22,
+   "text": "Fill in your details",
+   "font": "Inter Tight 16px/22px 600",
+   "color": "rgb(30, 92, 59)"
+  },
+  {
+   "sel": "div > div > span.lc-wsm",
+   "x": 90,
+   "y": 1759,
+   "w": 32,
+   "h": 16,
+   "text": "Done",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(30, 122, 79) (--success)"
+  },
+  {
+   "sel": "div.lc-xb > div > div",
+   "x": 16,
+   "y": 1804,
+   "w": 358,
+   "h": 72,
+   "bg": "rgb(230, 244, 236) (--status-approved-bg)",
+   "radius": "24px",
+   "padding": "14px 16px",
+   "gap": "14px"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 32,
+   "y": 1818,
+   "w": 44,
+   "h": 44,
+   "bg": "rgb(75, 174, 118)",
+   "radius": "50%"
+  },
+  {
+   "sel": "div > span > svg",
+   "x": 44,
+   "y": 1830,
+   "w": 20,
+   "h": 20,
+   "icon": true,
+   "iconName": "Tick02Icon",
+   "color": "rgb(255, 255, 255) (--text-inverse)"
+  },
+  {
+   "sel": "div > div > b",
+   "x": 90,
+   "y": 1819,
+   "w": 268,
+   "h": 22,
+   "text": "Upload your ID",
+   "font": "Inter Tight 16px/22px 600",
+   "color": "rgb(30, 92, 59)"
+  },
+  {
+   "sel": "div > div > span.lc-wsm",
+   "x": 90,
+   "y": 1843,
+   "w": 32,
+   "h": 16,
+   "text": "Done",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(30, 122, 79) (--success)"
+  },
+  {
+   "sel": "div.lc-xb > div > div",
+   "x": 16,
+   "y": 1888,
+   "w": 358,
+   "h": 72,
+   "bg": "rgb(230, 244, 236) (--status-approved-bg)",
+   "radius": "24px",
+   "padding": "14px 16px",
+   "gap": "14px"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 32,
+   "y": 1902,
+   "w": 44,
+   "h": 44,
+   "bg": "rgb(75, 174, 118)",
+   "radius": "50%"
+  },
+  {
+   "sel": "div > span > svg",
+   "x": 44,
+   "y": 1914,
+   "w": 20,
+   "h": 20,
+   "icon": true,
+   "iconName": "Tick02Icon",
+   "color": "rgb(255, 255, 255) (--text-inverse)"
+  },
+  {
+   "sel": "div > div > b",
+   "x": 90,
+   "y": 1903,
+   "w": 268,
+   "h": 22,
+   "text": "Read the security policy",
+   "font": "Inter Tight 16px/22px 600",
+   "color": "rgb(30, 92, 59)"
+  },
+  {
+   "sel": "div > div > span.lc-wsm",
+   "x": 90,
+   "y": 1927,
+   "w": 32,
+   "h": 16,
+   "text": "Done",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(30, 122, 79) (--success)"
+  },
+  {
+   "sel": "div.lc-xb > div > div",
+   "x": 16,
+   "y": 1972,
+   "w": 358,
+   "h": 72,
+   "bg": "rgb(230, 244, 236) (--status-approved-bg)",
+   "radius": "24px",
+   "padding": "14px 16px",
+   "gap": "14px"
+  },
+  {
+   "sel": "div > div > span",
+   "x": 32,
+   "y": 1986,
+   "w": 44,
+   "h": 44,
+   "bg": "rgb(75, 174, 118)",
+   "radius": "50%"
+  },
+  {
+   "sel": "div > span > svg",
+   "x": 44,
+   "y": 1998,
+   "w": 20,
+   "h": 20,
+   "icon": true,
+   "iconName": "Tick02Icon",
+   "color": "rgb(255, 255, 255) (--text-inverse)"
+  },
+  {
+   "sel": "div > div > b",
+   "x": 90,
+   "y": 1987,
+   "w": 268,
+   "h": 22,
+   "text": "Welcome survey",
+   "font": "Inter Tight 16px/22px 600",
+   "color": "rgb(30, 92, 59)"
+  },
+  {
+   "sel": "div > div > span.lc-wsm",
+   "x": 90,
+   "y": 2011,
+   "w": 32,
+   "h": 16,
+   "text": "Done",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(30, 122, 79) (--success)"
+  },
+  {
+   "sel": "div.lc-xb > div > div",
+   "x": 16,
+   "y": 2068,
+   "w": 358,
+   "h": 20,
+   "text": "Made with",
+   "font": "Inter 12px/20px 400",
+   "color": "rgb(118, 118, 124)",
+   "gap": "6px"
+  }
+ ]
+}

@@ -37,6 +37,8 @@ export type RoleGrid<T> = {
   save: () => Promise<void>;
   saving: boolean;
   saveError: unknown;
+  /** A save met somebody else's: the draft stands on theirs. */
+  savedElsewhere: boolean;
 };
 
 const ownTeams = (role: Role, permissions: readonly RolePermissionDTO[]) => (role.isTeamLead ? swapTeams(permissions) : [...permissions]);
@@ -69,11 +71,17 @@ export const useRoleAccessGrid = (role: Role, everyone: Role | undefined): RoleG
     change: draft.change,
     drop: draft.drop,
     save: async () => {
-      await grants.save({ permissions: ownTeams(role, permissionsOf(draft.value)), version: draft.version });
+      try {
+        await grants.save({ permissions: ownTeams(role, permissionsOf(draft.value)), version: draft.version });
+      } catch (refusal) {
+        draft.refused(refusal);
+        throw refusal;
+      }
       draft.drop();
     },
     saving: grants.saving,
     saveError: grants.saveError,
+    savedElsewhere: draft.savedElsewhere,
   };
 };
 
@@ -125,11 +133,17 @@ export const useRoleFieldsGrid = (role: Role, everyone: Role | undefined) => {
     change: draft.change,
     drop: draft.drop,
     save: async () => {
-      await grants.save(buildFieldAccessBody(draft.value, list, draft.version, kept));
+      try {
+        await grants.save(buildFieldAccessBody(draft.value, list, draft.version, kept));
+      } catch (refusal) {
+        draft.refused(refusal);
+        throw refusal;
+      }
       draft.drop();
     },
     saving: grants.saving,
     saveError: grants.saveError,
+    savedElsewhere: draft.savedElsewhere,
   };
   return { grid, sections };
 };

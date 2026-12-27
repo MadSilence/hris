@@ -14,6 +14,7 @@ import { useDayAmount } from "@/models/timeOff/formatDayAmount";
 import { useShortDates } from "@/lib/date";
 import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import { useLeaveRequestContext } from "@/components/modules/timeOff/lib/requestQuery";
+import { acceptedOf, isAgainstPolicy } from "@/components/modules/timeOff/lib/brokenRules";
 import { useApproveLeave } from "@/components/modules/timeOff/lib/useApproveLeave";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import { isOverdueRequest } from "@/components/modules/timeOff/lib/overdue";
@@ -22,7 +23,7 @@ const NOT_NOW_KEY = "hris:waitingOnYou:notNow";
 
 type Common = { id: string; sortKey: string; module: string; icon: IconSvgElement; details: string };
 type Strip =
-  | (Common & { kind: "decision"; requestId: string; version?: number | null; approvedText: string; overdue: boolean })
+  | (Common & { kind: "decision"; requestId: string; version?: number | null; overdue: boolean })
   | (Common & { kind: "input"; href: string });
 
 const noSubscribe = () => () => {};
@@ -81,8 +82,6 @@ export const WaitingOnYou: FC<{ userId: string; firstName: string }> = ({ userId
             amount: formatDayAmount(r.requestedAmount),
             count: r.requestedAmount,
           }),
-          // Not "{name}'s off": an approval may be one step of a chain, and the request still waits on the next.
-          approvedText: t("profile.waiting.approved"),
         };
       });
     const inputs: Strip[] = (myReviews?.toWrite ?? [])
@@ -105,7 +104,7 @@ export const WaitingOnYou: FC<{ userId: string; firstName: string }> = ({ userId
   const open = strips.filter((s) => !hidden.includes(s.id) && !sending.includes(s.id));
   const strip = open[0];
   const asked = useLeaveRequestContext(strip?.kind === "decision" ? strip.requestId : null, { staleTime: 30_000 });
-  const short = asked.data?.shortBalance === true;
+  const against = isAgainstPolicy(asked.data);
   if (!inBrowser || !strip) return null;
 
   const notNow = (id: string) => {
@@ -121,8 +120,7 @@ export const WaitingOnYou: FC<{ userId: string; firstName: string }> = ({ userId
   const holdApproval = (strip: Extract<Strip, { kind: "decision" }>) => {
     setSending((now) => [...now, strip.id]);
     void approveLeave(
-      { requestId: strip.requestId, version: strip.version, acceptShortBalance: short },
-      { message: strip.approvedText },
+      { requestId: strip.requestId, version: strip.version, ...acceptedOf(asked.data), name: firstName },
     ).finally(() => setSending((now) => now.filter((id) => id !== strip.id)));
   };
 
@@ -141,7 +139,9 @@ export const WaitingOnYou: FC<{ userId: string; firstName: string }> = ({ userId
       <Icon icon={strip.icon} size="sm" className="shrink-0 text-accent" />
       <p className="min-w-0 flex-1 truncate text-primary">
         <span className="font-semibold">{strip.module}</span>
-        {strip.kind === "decision" && strip.overdue ? (
+        {strip.kind === "decision" && against ? (
+          <span className="font-medium text-status-declined-text">{" · "}{tLeave("againstPolicy.title")}</span>
+        ) : strip.kind === "decision" && strip.overdue ? (
           <span className="font-medium text-status-declined-text">{" · "}{tLeave("status.overdue")}</span>
         ) : null}
         {" · "}{strip.details}
@@ -152,7 +152,7 @@ export const WaitingOnYou: FC<{ userId: string; firstName: string }> = ({ userId
         </Button>
         {strip.kind === "decision" ? (
           <Button type="button" variant="approve" size="sm" onClick={() => holdApproval(strip)}>
-            {short ? t("profile.waiting.approveAnyway") : t("profile.waiting.approve")}
+            {against ? t("profile.waiting.approveAnyway") : t("profile.waiting.approve")}
           </Button>
         ) : (
           <Button asChild size="sm">

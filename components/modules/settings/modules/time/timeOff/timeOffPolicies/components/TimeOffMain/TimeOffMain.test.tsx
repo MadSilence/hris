@@ -75,6 +75,22 @@ describe("TimeOffMain", () => {
     expect(study).toHaveTextContent("Draft20working days a year—nobody yetStart datetheir year starts");
   });
 
+  it("reads long leave given once in years and weeks, and a yearly amount in days", () => {
+    const long = { countingMode: TimeOffPolicyCountingMode.CalendarDays, renewalType: TimeOffPolicyRenewalType.Manual };
+    mockPolicies = [
+      policy("Parental", "Vacation", { ...long, yearlyQuota: 1080 }),
+      policy("Maternity", "Vacation", { ...long, yearlyQuota: 98 }),
+      policy("Paternity", "Vacation", { ...long, yearlyQuota: 15 }),
+      policy("Annual", "Vacation", { countingMode: TimeOffPolicyCountingMode.CalendarDays, yearlyQuota: 28 }),
+    ];
+    render(<TimeOffMain />);
+    const row = (name: string) => screen.getByRole("link", { name }).closest("li");
+    expect(row("Parental")).toHaveTextContent("3 yearsonce");
+    expect(row("Maternity")).toHaveTextContent("14 weeksonce");
+    expect(row("Paternity")).toHaveTextContent("15days once");
+    expect(row("Annual")).toHaveTextContent("28days a year");
+  });
+
   it("shows a policy without a limit as taken when needed", () => {
     render(<TimeOffMain category="Sick" />);
     expect(screen.getByRole("listitem")).toHaveTextContent("No limittaken when needed");
@@ -138,7 +154,8 @@ describe("TimeOffMain", () => {
     render(<TimeOffMain />);
     expect(screen.getByText("Your policies are ready")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "start from scratch" }));
-    expect(screen.getByText("The drafts that follow the law go away. You can add them again at any time.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Drafts that follow the law" })).toBeInTheDocument();
+    expect(screen.getByText("2 drafts go away. You can add them again at any time.")).toBeInTheDocument();
   });
 
   it("offers the ways to start while there is no policy, a country's law only when one is ready", () => {

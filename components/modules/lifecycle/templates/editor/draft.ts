@@ -7,6 +7,7 @@ import {
   type AssigneeProblem,
   type Material,
   type DueKind,
+  type LinkPage,
   type ProcessType,
   type TaskKind,
   type Template,
@@ -50,6 +51,8 @@ export type TemplateDraft = {
   name: string;
   description: string;
   items: DraftItem[];
+  /** What the joiner's page shows beside the tasks; null for an offboarding. */
+  linkPage?: LinkPage | null;
 };
 
 let newKeySeq = 0;
@@ -58,6 +61,7 @@ export const newItemKey = () => `new-${++newKeySeq}`;
 export const draftFromTemplate = (template: Template): TemplateDraft => ({
   name: template.name,
   description: template.description ?? "",
+  linkPage: template.linkPage?.page ?? null,
   items: template.items.map((i) => ({
     key: i.id,
     kind: i.kind,
@@ -125,9 +129,11 @@ const configOf = (i: DraftItem): TemplateItemWrite["config"] => {
   }
 };
 
+export const sameLinkPage = (a: TemplateDraft, b: TemplateDraft) => JSON.stringify(a.linkPage ?? null) === JSON.stringify(b.linkPage ?? null);
+
 /** Two drafts say the same thing — what the dirty guard asks. */
 export const sameDraft = (a: TemplateDraft, b: TemplateDraft) =>
-  JSON.stringify(draftToWrite("ONBOARDING", a)) === JSON.stringify(draftToWrite("ONBOARDING", b));
+  sameLinkPage(a, b) && JSON.stringify(draftToWrite("ONBOARDING", a)) === JSON.stringify(draftToWrite("ONBOARDING", b));
 
 // ── rows ─────────────────────────────────────────────────────────────────────────────────────
 

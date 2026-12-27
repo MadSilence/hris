@@ -12,10 +12,10 @@ import { useInvalidateTasks } from "@/components/modules/tasks/hooks/useTasksQue
 import { SendFormDialog } from "@/components/modules/forms/send";
 import { StartProcessModal } from "@/components/modules/lifecycle/start/StartProcessModal";
 import { displayName, givenName } from "@/models/user/personName";
-import type { SearchActionId } from "@/components/modules/search/utils";
+import type { SearchWindowId } from "@/components/modules/search/utils";
 
 /** The window an action from search opens — the very one its button opens elsewhere, over whatever page is shown. */
-export default function SearchActionWindow({ action, onClose }: { action: SearchActionId; onClose: () => void }) {
+export default function SearchActionWindow({ action, onClose }: { action: SearchWindowId; onClose: () => void }) {
   switch (action) {
     case "requestTimeOff":
       return <RequestTimeOff onClose={onClose} />;

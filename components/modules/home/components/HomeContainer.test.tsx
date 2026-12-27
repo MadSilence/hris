@@ -18,6 +18,10 @@ jest.mock("@/components/modules/firstRun/hooks", () => ({ useUserSettings: jest.
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: jest.fn() }));
 jest.mock("@/components/modules/auth/hooks/useSignOut", () => ({ useSignOut: () => jest.fn() }));
 jest.mock("@/components/modules/search/hooks", () => ({ useGlobalSearch: () => ({ groups: [], isLoading: false }) }));
+const mockBalances = jest.fn();
+jest.mock("@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser", () => ({
+  useEmployeeTimeOffBalancesByUser: () => mockBalances(),
+}));
 jest.mock("@/components/modules/home/hooks", () => ({
   useSaveHomeSettings: () => ({ mutate: jest.fn(), isPending: false }),
   homeQueryKeys: { root: ["HOME"] },
@@ -29,9 +33,15 @@ jest.mock("./HomeRequestTimeOff", () => ({
   useRequestTimeOff: () => null,
 }));
 
+let mockFailing: string[] = [];
 // A declaration, not a const: the mocks below are hoisted above everything else in the file.
 function mockStub(name: string) {
-  const Stub = ({ size }: { size: string }) => <div>{`${name} body ${size}`}</div>;
+  const Stub = ({ size }: { size: "S" | "M" | "L" }) => {
+    const { WidgetError } = jest.requireActual<typeof import("./WidgetCard")>("./WidgetCard");
+    return mockFailing.includes(name) || mockFailing.includes("*")
+      ? <WidgetError size={size} message={`${name} failed`} onRetry={() => undefined} />
+      : <div>{`${name} body ${size}`}</div>;
+  };
   return Stub;
 }
 jest.mock("@/components/modules/home/widgets/WaitingOnYouWidget", () => ({ WaitingOnYouWidget: mockStub("Waiting on you") }));
@@ -71,13 +81,27 @@ const given = (access: EffectiveAccess | null, homeLayout: HomeWidgetPlacement[]
 };
 
 beforeEach(() => {
+  mockFailing = [];
   assistantShown = true;
+  mockBalances.mockReturnValue({ isLoading: false, failureCount: 0, data: [{ id: "b1" }] });
   jest.mocked(useCurrentUser).mockReturnValue(partialMock<ReturnType<typeof useCurrentUser>>({
     userId: "me", user: partialMock({ firstName: "Anna", lastName: "Lee" }),
   }));
 });
 
 describe("HomeContainer", () => {
+  it("leaves Next time off out for a person without a time off policy, and draws no grid until that is known", () => {
+    given(EMPLOYEE);
+    mockBalances.mockReturnValue({ isLoading: true, failureCount: 0, data: undefined });
+    const { rerender } = render(<HomeContainer />);
+    expect(screen.queryByText(/^Waiting on you body/)).not.toBeInTheDocument();
+
+    mockBalances.mockReturnValue({ isLoading: false, failureCount: 0, data: [] });
+    rerender(<HomeContainer />);
+    expect(screen.getByText(/^Time off body/)).toBeInTheDocument();
+    expect(screen.queryByText(/^Next time off body/)).not.toBeInTheDocument();
+  });
+
   it("greets the reader by name, with My profile and the AI box", () => {
     given(EMPLOYEE);
     render(<HomeContainer />);
@@ -172,6 +196,29 @@ describe("HomeContainer", () => {
     expect(screen.getByText("Waiting on you body L")).toBeInTheDocument();
   });
 
+  it("answers once when no widget loaded, and brings the widgets back on Try again", () => {
+    mockFailing = ["*"];
+    given(EMPLOYEE);
+    jest.mocked(useAccess).mockReturnValue(partialMock<ReturnType<typeof useAccess>>({ access: EMPLOYEE, loading: false, refresh: jest.fn() }));
+    jest.mocked(useUserSettings).mockReturnValue(partialMock<ReturnType<typeof useUserSettings>>({ isFetched: true, refetch: jest.fn() }));
+    render(<HomeContainer />);
+
+    expect(screen.getAllByRole("alert")).toHaveLength(1);
+    expect(screen.getByText("We couldn’t load your home")).toBeInTheDocument();
+    mockFailing = [];
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(screen.getByText("Waiting on you body L")).toBeInTheDocument();
+  });
+
+  it("leaves one failed widget its own card", () => {
+    mockFailing = ["My tasks"];
+    given(EMPLOYEE);
+    render(<HomeContainer />);
+
+    expect(screen.getByRole("alert")).toHaveTextContent("My tasks failedNothing is lost. Try again in a moment.");
+    expect(screen.queryByText("We couldn’t load your home")).not.toBeInTheDocument();
+  });
+
   it("says it did not load when the permissions could not be read, and asks again", () => {
     given(null);
     const refresh = jest.fn();
@@ -182,7 +229,7 @@ describe("HomeContainer", () => {
     jest.mocked(useUserSettings).mockReturnValue(partialMock<ReturnType<typeof useUserSettings>>({ isLoading: false, isFetched: true, refetch }));
     render(<HomeContainer />);
 
-    expect(screen.getByRole("alert")).toHaveTextContent("We could not reach the server");
+    expect(screen.getByRole("alert")).toHaveTextContent("We couldn’t load your home");
     expect(screen.queryByText(/ body /)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(refresh).toHaveBeenCalled();

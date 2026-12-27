@@ -87,8 +87,10 @@ export const FieldRow: React.FC<FieldRowProps> = ({ look, required, hidden, syst
   const row = (
     <span className="flex min-w-0 flex-1 items-center gap-4">
       <span className="flex w-[200px] shrink-0 items-center gap-1.5 text-record text-primary @max-[760px]/page:w-[38%]">
-        <span className="min-w-0 truncate" title={look.name}><Marked text={look.name} find={find} /></span>
-        {required && <RequiredMark />}
+        <span className="flex min-w-0">
+          <span className="min-w-0 truncate" title={look.name}><Marked text={look.name} find={find} /></span>
+          {required && <RequiredMark className="ml-0.5 shrink-0" />}
+        </span>
         {look.sensitive && <SensitiveLock />}
       </span>
       <span className="flex min-w-0 flex-1 items-center gap-2 text-record text-tertiary">

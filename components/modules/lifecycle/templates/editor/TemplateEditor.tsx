@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Archive02Icon, ArchiveArrowUpIcon, Copy01Icon, Delete02Icon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { Archive02Icon, ArchiveArrowUpIcon, Copy01Icon, Delete02Icon, Link01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { NodRing } from "@/components/desact/nod";
 import { Button } from "@/components/desact/button";
@@ -35,7 +35,8 @@ import { ArchiveTemplateDialog, DeleteTemplateDialog, DuplicateTemplateDialog } 
 import type { Phase } from "@/components/modules/lifecycle/shared/phaseGrid";
 import { FormPlaceContext } from "@/components/modules/forms/shared";
 import { displayName } from "@/models/user/personName";
-import type { EditableTaskKind, ProcessType } from "@/models/lifecycle";
+import { EMPTY_PAGE, LinkPageWindow } from "@/components/modules/lifecycle/linkPage";
+import type { EditableTaskKind, LinkPagePerson, ProcessType } from "@/models/lifecycle";
 import {
   assigneeOfLane,
   deriveLanes,
@@ -46,6 +47,7 @@ import {
   newItemKey,
   removeItem,
   sameDraft,
+  sameLinkPage,
   type DraftItem,
   type Lane,
   type TemplateDraft,
@@ -102,6 +104,9 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
   const [confirmArchive, setConfirmArchive] = useState(false);
   const [confirmDuplicate, setConfirmDuplicate] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [linkPageOpen, setLinkPageOpen] = useState(false);
+  // Those the page names, kept for somebody picked here: the draft holds only their ids.
+  const [linkPeople, setLinkPeople] = useState<LinkPagePerson[] | null>(null);
   const [saveState, setSaveState] = useState<SaveState>("saved");
   const [saveError, setSaveError] = useState<string | null>(null);
   const saving = useRef(false);
@@ -177,12 +182,19 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
    * One save of the draft as it was when the save began. The draft is not replaced by the answer: the template gives
    * its items new ids on every save, and swapping them in would close the task window under the reader's cursor.
    */
-  const save = useCallback(async (sent: TemplateDraft) => {
+  const save = useCallback(async (sent: TemplateDraft, before: TemplateDraft) => {
     if (saving.current) return;
     saving.current = true;
     setSaveState("saving");
     try {
-      const res = await saveTemplateAction({ id: templateId, body: draftToWrite(type, sent, version) });
+      const res = await saveTemplateAction({
+        id: templateId,
+        body: {
+          ...draftToWrite(type, sent, version),
+          // Sent only when it changed: a page naming somebody who has left must not hold back a save of the tasks.
+          ...(sent.linkPage && !sameLinkPage(sent, before) ? { linkPage: sent.linkPage } : {}),
+        },
+      });
       if (res.status !== ActionStatus.SUCCESS || !res.data) {
         setSaveState("failed");
         setSaveError(res.errorMessage ?? fallbackErrorMessage());
@@ -209,7 +221,7 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
       return;
     }
     setSaveState((state) => (state === "blocked" ? "saved" : state));
-    const timer = setTimeout(() => void save(draft), AUTOSAVE_DELAY_MS);
+    const timer = setTimeout(() => void save(draft, baseline), AUTOSAVE_DELAY_MS);
     return () => clearTimeout(timer);
   }, [draft, baseline, readOnly, save, t]);
 
@@ -296,6 +308,12 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
           <span className="flex-1" />
           {!readOnly && <DraftsMenu drafts={drafts} onOpenAction={setOpenKey} />}
           {!readOnly && <SaveStatus state={shownState} />}
+          {!readOnly && type === "ONBOARDING" && (
+            <Button type="button" variant="secondary" onClick={() => setLinkPageOpen(true)}>
+              <Icon icon={Link01Icon} size="sm" />
+              {t("linkPage.title")}
+            </Button>
+          )}
           {archived && canManage && (
             <Button type="button" variant="secondary" size="sm" className="gap-1.5" disabled={restoreFlow.isPending}
               onClick={() => void restoreFlow.start({ id: templateId, name: draft.name })}>
@@ -345,6 +363,18 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
           onCloseAction={() => setOpenKey(null)}
         />
       </FormPlaceContext.Provider>
+
+      {linkPageOpen && (
+        <LinkPageWindow
+          of={{ kind: "template", value: { page: draft.linkPage ?? EMPTY_PAGE, people: linkPeople ?? template.linkPage?.people ?? [] } }}
+          onDone={async (linkPage, people) => {
+            setLinkPeople(people);
+            setDraft((d) => (d ? { ...d, linkPage } : d));
+            return null;
+          }}
+          onClose={() => setLinkPageOpen(false)}
+        />
+      )}
 
       {restoreFlow.dialog}
       <DuplicateTemplateDialog

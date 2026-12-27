@@ -1,3 +1,4 @@
+import { ActionError } from "@/lib/errors/ActionError";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { TimeOffPolicyApproverType } from "@/api/modules/timeOff/timeOffPolicyApprovalSettings/dto";
 import type { SaveTimeOffPolicyRequest } from "@/api/modules/timeOff/timeOffPolicies/dto";
@@ -15,11 +16,16 @@ const mockPeople = [
   { id: "u2", firstName: "Peter", lastName: "Brown", email: "peter@acme.test" },
 ];
 
+jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }), usePathname: () => "/settings" }));
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyApprovalSettings/hooks/useTimeOffPolicyApprovalSettings", () => ({
   useTimeOffPolicyApprovalSettings: () => ({ data: mockSettings, error: null, dataUpdatedAt: 1 }),
+  useInvalidateTimeOffPolicyApprovalSettingsQuery: () => async () => undefined,
 }));
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyApprovalSettings/hooks/useUpdateTimeOffPolicyApprovalSettings", () => ({
   useUpdateTimeOffPolicyApprovalSettings: () => ({ mutateAsync: mockUpdate, isPending: false }),
+}));
+jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies", () => ({
+  useInvalidateTimeOffPoliciesQuery: () => async () => undefined,
 }));
 jest.mock("../../../hooks/useSaveTimeOffPolicy", () => ({
   useSaveTimeOffPolicy: () => ({ mutateAsync: mockSaveWhole, isPending: false }),
@@ -41,7 +47,7 @@ jest.mock("./useApprovalWords", () => ({
 const manager = { id: "s1", approverType: TimeOffPolicyApproverType.Manager, approverUserId: null, approvalOrder: 1 };
 const settings = (over: Partial<TimeOffPolicyApprovalSettings> = {}): TimeOffPolicyApprovalSettings => ({
   policyId: "p1", configured: true, approvalRequired: true, approvalMode: "SEQUENTIAL", requiredApprovalsCount: null,
-  approvers: [manager], rules: [], ...over,
+  approvers: [manager], rules: [], version: 1, ...over,
 });
 const rules = partialMock<SaveTimeOffPolicyRequest>({ version: 3 });
 const policy = { policyId: "p1", name: "Annual leave", color: "ocean", rules };
@@ -73,6 +79,22 @@ describe("ApprovalTab", () => {
         { approverType: "SPECIFIC_USER", approverUserId: "u2", approvalOrder: 2 },
       ],
     });
+  });
+
+  it("moves onto what somebody else saved first and keeps the approver added here", async () => {
+    mockUpdate.mockImplementationOnce(async () => {
+      mockSettings = settings({ version: 2, approvalMode: "ALL" });
+      throw new ActionError({ code: "E00409" });
+    });
+    const { rerender } = render(<ApprovalTab {...policy} canEdit />);
+    press("Add a person");
+    press(/Peter Brown/);
+    press("Save");
+    expect(await screen.findByText("Somebody else saved this page. Your changes are kept below.")).toBeInTheDocument();
+    rerender(<ApprovalTab {...policy} canEdit />);
+    press("Save");
+    await waitFor(() => expect(mockUpdate).toHaveBeenCalledTimes(2));
+    expect(sent()).toMatchObject({ version: 2, approvers: [{ approverType: "MANAGER" }, { approverUserId: "u2" }] });
   });
 
   it("asks about waiting requests a shorter chain leaves with nobody to approve them", async () => {

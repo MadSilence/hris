@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useShortDates } from "@/lib/date";
 import { useDayAmount } from "@/models/timeOff/formatDayAmount";
-import { balanceUnit, lengthOf, type LeaveUnit } from "@/components/modules/timeOff/lib/leaveWords";
+import { balanceUnit, type LeaveUnit } from "@/components/modules/timeOff/lib/leaveWords";
 import { LeaveBalanceRow } from "./LeaveBalanceRow";
 
 /** One period's share of a request, and what that period has left after it. */
@@ -21,8 +21,7 @@ const signed = (n: number, format: (value: number) => string) => (n < 0 ? `−${
 /**
  * A request is one row whatever periods it runs over: the whole change on the left, how much of it each later period
  * gives under it, and on the right what the starting period keeps, named — people want the balance they end up with, not
- * several ledgers. A later period's own figure is never shown; when it is the short one, the row turns red and says by
- * how much.
+ * several ledgers. A later period's own figure is never shown; when it is the short one, `broken` says so.
  */
 export const SplitBalanceRow: React.FC<{
   change: React.ReactNode;
@@ -30,8 +29,9 @@ export const SplitBalanceRow: React.FC<{
   later: SplitPart[];
   unit: LeaveUnit;
   noLimit?: string;
+  broken?: string[];
   className?: string;
-}> = ({ change, current, later, unit, noLimit, className }) => {
+}> = ({ change, current, later, unit, noLimit, broken, className }) => {
   const t = useTranslations("leave");
   const { format: formatDayAmount } = useDayAmount();
   const shortDates = useShortDates();
@@ -40,16 +40,9 @@ export const SplitBalanceRow: React.FC<{
   const noteOf = (part: SplitPart) => {
     const year = yearOf(part);
     const share = { count: part.amount, amount: formatDayAmount(part.amount) };
-    const missing = lengthOf(t, Math.abs(part.after), bUnit);
-    const date = shortDates.date(part.periodStart);
-    if (year) {
-      return part.short
-        ? t("request.split.fromYearShort", { ...share, year, missing })
-        : t("request.split.fromYear", { ...share, year });
-    }
-    return part.short
-      ? t("request.split.fromDateShort", { ...share, date, missing })
-      : t("request.split.fromDate", { ...share, date });
+    return year
+      ? t("request.split.fromYear", { ...share, year })
+      : t("request.split.fromDate", { ...share, date: shortDates.date(part.periodStart) });
   };
   return (
     <LeaveBalanceRow
@@ -59,10 +52,11 @@ export const SplitBalanceRow: React.FC<{
         ? later.map((part) => <span key={part.periodStart} className="block">{noteOf(part)}</span>)
         : undefined}
       noLimit={noLimit}
-      short={current.short || later.some((part) => part.short)}
+      short={current.short}
+      broken={broken}
       value={signed(current.after, formatDayAmount)}
       unit={
-        current.short
+        current.after < 0
           ? t("unitWord", { unit: bUnit, count: Math.abs(current.after) })
           : currentYear
             ? t("request.split.leftIn", { unit: bUnit, count: current.after, year: currentYear })

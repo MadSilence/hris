@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import type { PersonDeleteImpactDTO } from "@/api/modules/users/clients/hrisApiUsersClient";
@@ -45,33 +45,44 @@ const nothing: PersonDeleteImpactDTO = {
 };
 
 describe("DeleteProfileModal", () => {
-  it("does not call a profile empty when only a note goes with it, and names what goes", async () => {
-    mockImpact = Promise.resolve({ ...nothing, notes: 1, privateReports: 2 });
+  it("names what goes with the profile, a line each and no zeros or internal words", async () => {
+    mockImpact = Promise.resolve({
+      ...nothing, documentsToTrash: 4, timeOffRequests: 1, salaryChanges: 2, notes: 3, assignmentRecords: 5, fieldValues: 9,
+    });
     open();
-    expect(await screen.findByText("1 note about them")).toBeInTheDocument();
-    expect(screen.getByText("2 reports only they can see")).toBeInTheDocument();
-    expect(screen.queryByText(/review/)).not.toBeInTheDocument();
-    expect(screen.getByText(/cannot be undone/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Delete Ada Lovelace?" })).toBeInTheDocument();
+    expect(await screen.findByText("This can’t be undone. These go with the profile:")).toBeInTheDocument();
+    expect(screen.getAllByRole("listitem").map((line) => line.textContent)).toEqual([
+      "4 documents go to the trash", "1 time off request", "Salary history", "3 notes",
+    ]);
   });
 
   it("asks who takes the approval steps before it deletes a named approver", async () => {
     mockImpact = Promise.resolve({ ...nothing, approverInPolicies: ["Annual leave", "Sick leave"], approverRequestsWaiting: 3 });
     open();
     expect(await screen.findByText("A step in Annual leave and Sick leave · 3 requests are waiting")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete profile" }));
     expect(screen.getByText("Pick who takes these steps.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Pick Ada" }));
-    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete profile" }));
     expect(onConfirm).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Pick Ben" }));
-    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete profile" }));
     expect(onConfirm).toHaveBeenCalledWith("u2");
   });
 
-  it("says only what Delete does when nothing is attached to the profile", async () => {
+  it("lists nothing when nothing is attached to the profile", async () => {
     mockImpact = Promise.resolve(nothing);
     open();
-    expect(await screen.findByText("This deletes Ada Lovelace. It can't be undone.")).toBeInTheDocument();
-    expect(screen.queryByText("Kept")).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Delete profile" })).toBeEnabled());
+    expect(screen.getByText("This can’t be undone.")).toBeInTheDocument();
+    expect(screen.queryByRole("listitem")).toBeNull();
+  });
+
+  it("says why it is refused, with no Delete to press", async () => {
+    mockImpact = Promise.resolve({ ...nothing, notes: 2, refusal: "U00041" });
+    open();
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Delete profile" })).toBeNull());
+    expect(screen.queryByText("2 notes")).toBeNull();
   });
 });

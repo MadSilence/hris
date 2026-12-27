@@ -60,7 +60,7 @@ export function SalaryPanel({
 }: Props) {
   const t = useTranslations("salary");
   const formatDate = useSalaryDate();
-  const { money, percent } = useMoney();
+  const { money, salary, percent } = useMoney();
   const units = unitsFor(overview, own);
   const [unit, setUnit] = useState<SalaryUnit>(units[0]);
   const picked = units.includes(unit) ? unit : units[0];
@@ -75,11 +75,11 @@ export function SalaryPanel({
   return (
     <section
       className={cn(
-        "relative flex gap-10 rounded-panel bg-accent-subtle px-7 py-6",
+        "relative flex gap-10 rounded-panel bg-accent-subtle px-7 py-6 max-sm:flex-col max-sm:gap-5 max-sm:px-5",
         full ? (withCard ? "min-h-88" : "min-h-71") : "",
       )}
     >
-      <div className="absolute top-4.5 right-5">
+      <div className="absolute top-4.5 right-5 max-sm:static max-sm:self-start">
         <HideAmountsToggle />
       </div>
 
@@ -87,7 +87,7 @@ export function SalaryPanel({
         <UnitSwitch units={units} value={picked} onChange={setUnit} />
         <div className="mt-4.5 flex items-baseline gap-2.5">
           <span className="font-heading text-number font-semibold text-primary tabular-nums">
-            {money(value)}
+            {money(value, { cents: picked === "HOUR" })}
           </span>
           <span className="text-body text-secondary">{t(`per.${picked}`)}</span>
         </div>
@@ -114,7 +114,7 @@ export function SalaryPanel({
                 <>
                   <ScheduledPill
                     label={t("panel.scheduledOn", {
-                      amount: money({ amount: next.amount, currency: next.currency }),
+                      amount: salary(next),
                       date: formatDate(next.effectiveFrom),
                     })}
                     canEdit={canEdit}
@@ -134,7 +134,7 @@ export function SalaryPanel({
                   />
                   <span className="text-tertiary">
                     {t("panel.nextScheduled", {
-                      amount: money({ amount: next.amount, currency: next.currency }),
+                      amount: salary(next),
                       date: formatDate(next.effectiveFrom),
                     })}
                   </span>
@@ -155,7 +155,7 @@ export function SalaryPanel({
 
       {withCard ? (
         <OnTopCard
-          className="mt-11 w-153 shrink-0 self-start"
+          className="mt-11 w-153 shrink-0 self-start max-sm:mt-0 max-sm:w-full"
           extras={extras}
           yearly={overview.extrasYearly ?? []}
           canEdit={canEdit}
@@ -258,13 +258,13 @@ function ScheduledListPill({
 }) {
   const t = useTranslations("salary");
   const formatDate = useSalaryDate();
-  const { money, percent } = useMoney();
+  const { salary, percent } = useMoney();
   const change = (c: SalaryScheduledDTO, before: SalaryRowDTO | null): string | null => {
     if (c.kind === "NEW_CURRENCY") return t("panel.newCurrency");
     if (c.percent === null || !before) return null;
     return t("panel.scheduledPercent", {
       percent: c.percent < 0 ? percent(c.percent) : `+${percent(c.percent)}`,
-      amount: money({ amount: before.amount, currency: before.currency }),
+      amount: salary(before),
     });
   };
   return (
@@ -287,7 +287,7 @@ function ScheduledListPill({
               {i > 0 ? <DropdownMenuSeparator className="mx-0.5 my-2" /> : null}
               <div className="flex flex-col px-2.5 pt-1.5 pb-1">
                 <span className="truncate text-body font-semibold text-primary tabular-nums">
-                  {money({ amount: c.amount, currency: c.currency })}{" "}
+                  {salary(c)}{" "}
                   <span className="font-normal text-secondary">{t("panel.scheduledFrom", { date: formatDate(c.effectiveFrom) })}</span>
                 </span>
                 {line ? <span className="truncate text-hint text-tertiary tabular-nums">{line}</span> : null}

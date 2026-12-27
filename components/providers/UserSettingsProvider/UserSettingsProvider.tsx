@@ -17,6 +17,7 @@ export const UserSettingsProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const { company } = useCompanyData();
 
   const timeZone = data?.timeZone ?? null;
+  const companyTimeZone = data?.companyTimeZone ?? null;
   const dateFormat = data?.dateFormat ?? null;
   const timeFormat = data?.timeFormat ?? null;
   const weekStart = data?.weekStart ?? null;
@@ -27,8 +28,8 @@ export const UserSettingsProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const dateStyle = readerDateStyle(dateStyleOf(company?.dateStyle), personal);
 
   React.useEffect(() => {
-    setDisplayPreferences({ timeZone, dateStyle });
-  }, [timeZone, dateStyle]);
+    setDisplayPreferences({ timeZone, companyTimeZone, dateStyle });
+  }, [timeZone, companyTimeZone, dateStyle]);
 
   return <PersonalFormatContext.Provider value={personal}>{children}</PersonalFormatContext.Provider>;
 };

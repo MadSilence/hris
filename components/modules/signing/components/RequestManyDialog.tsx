@@ -6,7 +6,8 @@ import { Button } from "@/components/desact/button";
 import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
-import { Textarea } from "@/components/desact/textarea";
+import { brokenFields, MessageField } from "@/components/modules/textfields";
+import { useNoteFields } from "../hooks/useSigning";
 import { FieldError } from "@/components/desact/field-error";
 import { FormError } from "@/components/feedback/FormError";
 import { DatePicker } from "@/components/ui/DatePicker";
@@ -54,15 +55,20 @@ export function RequestManyDialog({
   const category = (categories ?? []).find((c) => c.id === categoryId) ?? null;
   const title = what.trim() || category?.name || "";
 
+  const to =
+    target.kind === "ids"
+      ? { userIds: target.userIds }
+      : { segment: { filters: target.filters, q: target.q ?? null, drafts: target.drafts ?? null, samples: target.samples ?? null, excludeUserIds: [], includeInactive: false } };
+  const fields = useNoteFields(to);
+
   const submit = async () => {
     if (!title) {
       setWhatError(t("requests.needWhat"));
       return;
     }
+    if (brokenFields(note, fields).length > 0) return;
     const payload: DocumentRequestPayload = {
-      ...(target.kind === "ids"
-        ? { userIds: target.userIds }
-        : { segment: { filters: target.filters, q: target.q ?? null, drafts: target.drafts ?? null, samples: target.samples ?? null, excludeUserIds: [], includeInactive: false } }),
+      ...to,
       categoryId,
       title,
       note: note.trim() || null,
@@ -172,8 +178,14 @@ export function RequestManyDialog({
             <DatePicker id="request-many-due" value={due} onChange={setDue} placeholder={t("requests.noDue")} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="request-many-note">{t("requests.note")}<OptionalMark /></Label>
-            <Textarea id="request-many-note" value={note} onChange={(e) => setNote(e.target.value)} />
+            <Label id="request-many-note">{t("requests.note")}<OptionalMark /></Label>
+            <MessageField
+              aria-labelledby="request-many-note"
+              readers={target.kind === "ids" && target.userIds.length === 1 ? "one" : "people"}
+              coverage={fields}
+              value={note}
+              onChange={setNote}
+            />
           </div>
           <FormError message={formError} />
           <DialogFooter className="items-center sm:justify-between">

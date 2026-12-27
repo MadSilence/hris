@@ -27,6 +27,7 @@ import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { DateRangePicker } from "@/components/ui/DatePicker";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { cn } from "@/lib/cn";
+import { changedFields } from "@/lib/changedFields";
 import { useBusyTimeWords } from "../BusyTimesList";
 import { behaviorOf, emptyBusyTime, missingIn, requestOf, valuesOf, type BusyTimeKind, type BusyTimeValues } from "./busyTimeForm";
 import { UnitsField } from "./UnitsField";
@@ -331,6 +332,7 @@ export const BusyTimeDialog: FC<Props> = ({ busyTime, initial, onClose }) => {
       </Dialog>
       <ConfirmCancelModal
         isOpen={asking === "leave"}
+        changes={changedFields(start, values).length}
         onCancelAction={() => setAsking(null)}
         onConfirmAction={onClose}
         onSaveAction={() => {

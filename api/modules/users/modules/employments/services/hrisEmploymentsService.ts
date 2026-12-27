@@ -1,5 +1,5 @@
 import { hrisApiEmploymentsClient } from "@/api/modules/users/modules/employments/clients";
-import type { CurrentEmployment, Employment, EmploymentPayload, LeaveDates, PlannedEmploymentPayload, RehireCancelPreview, RehirePayload } from "@/models/user/Employment";
+import type { CurrentEmployment, EarlierService, Employment, EmploymentPayload, LeaveDates, PlannedEmploymentPayload, RehireCancelPreview, RehirePayload } from "@/models/user/Employment";
 import type { PositionHistory } from "@/models/user/PositionHistory";
 
 export class HrisEmploymentsService {
@@ -29,6 +29,10 @@ export class HrisEmploymentsService {
 
   public async rehire(userId: string, payload: RehirePayload): Promise<void> {
     return hrisApiEmploymentsClient.rehire(userId, payload);
+  }
+
+  public async earlierService(userId: string): Promise<EarlierService> {
+    return hrisApiEmploymentsClient.earlierService(userId);
   }
 
   public async cancelRehirePreview(userId: string): Promise<RehireCancelPreview> {

@@ -110,7 +110,7 @@ describe("Profile fields", () => {
     expect(bank.getByText("IBAN")).toBeInTheDocument();
     expect(bank.queryByRole("button", { name: "Add a field" })).not.toBeInTheDocument();
     fireEvent.click(bank.getByRole("button", { name: "Hidden" }));
-    expect(screen.getByText("All changes are saved.")).toBeInTheDocument();
+    expect(screen.getByText("All changes are saved")).toBeInTheDocument();
     fireEvent.click(bank.getByRole("button", { name: "Edit Bank details" }));
     fireEvent.click(bank.getByRole("button", { name: "Hide section" }));
     save();
@@ -155,6 +155,45 @@ describe("Profile fields", () => {
     expect(added.fields[0].name).toBe("Laptop (Equipment 2)");
   });
 
+  it("says what to pick when Add is pressed with nothing picked", () => {
+    render(<ProfileFieldsContainer />);
+    fireEvent.click(screen.getByRole("button", { name: "Templates" }));
+    const dialog = within(screen.getByRole("dialog"));
+    fireEvent.click(dialog.getByRole("button", { name: "Add section" }));
+    expect(dialog.getByRole("alert")).toHaveTextContent("Pick a section first");
+    fireEvent.click(dialog.getByRole("radio", { name: "Fields" }));
+    expect(dialog.queryByRole("alert")).not.toBeInTheDocument();
+    fireEvent.click(dialog.getByRole("button", { name: "Add fields" }));
+    expect(dialog.getByRole("alert")).toHaveTextContent("Pick at least one field");
+    fireEvent.click(dialog.getAllByRole("checkbox")[0]);
+    expect(dialog.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("sets a group of fields apart from the plain types, and keeps Document", () => {
+    render(<ProfileFieldsContainer />);
+    fireEvent.click(within(section("Equipment")).getByRole("button", { name: "Add a field" }));
+    fireEvent.click(screen.getByRole("button", { name: /type: Text$/ }));
+    expect(screen.getByRole("button", { name: "Document" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Group of fields" })).toHaveAccessibleDescription("Fields that repeat, like Emergency contact");
+  });
+
+  it("lists what a profile shows under a field, found by its own name and with nothing to open", () => {
+    render(<ProfileFieldsContainer />);
+    expect(section("Employment")).toHaveTextContent("Probation status");
+    expect(screen.queryByRole("button", { name: "Open Probation status" })).not.toBeInTheDocument();
+    fireEvent.change(screen.getByRole("textbox", { name: "Find a field" }), { target: { value: "probation status" } });
+    expect(section("Employment")).toHaveTextContent("Probation status");
+    expect(screen.queryByRole("button", { name: "Open Probation end" })).not.toBeInTheDocument();
+  });
+
+  it("does not tag the employee ID as noddo's own", () => {
+    mockPage.sections[0].systemFields = [];
+    mockPage.sections[0].attributes = [attribute("eid", "Employee ID", { isSystem: true, systemKey: "EMPLOYEE_ID" })];
+    render(<ProfileFieldsContainer />);
+    expect(section("Employment")).toHaveTextContent("Employee ID");
+    expect(section("Employment")).not.toHaveTextContent("System");
+  });
+
   it("changes what an emergency contact holds", async () => {
     render(<ProfileFieldsContainer />);
     fireEvent.click(within(section("Emergency contacts")).getByRole("button", { name: "Add a field to the group" }));
@@ -189,7 +228,7 @@ describe("Profile fields", () => {
     fireEvent.click(screen.getByRole("switch", { name: "Required" }));
     expect(screen.getByText("1 change")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("switch", { name: "Required" }));
-    expect(screen.getByText("All changes are saved.")).toBeInTheDocument();
+    expect(screen.getByText("All changes are saved")).toBeInTheDocument();
   });
 
   it("finds fields in their sections, and says when there are none", () => {
@@ -219,7 +258,7 @@ describe("Profile fields", () => {
     fireEvent.click(screen.getByRole("button", { name: "Open Laptop" }));
     fireEvent.click(screen.getByRole("switch", { name: "Required" }));
     act(() => screen.getByRole("button", { name: "Cancel" }).click());
-    expect(screen.getByText("All changes are saved.")).toBeInTheDocument();
+    expect(screen.getByText("All changes are saved")).toBeInTheDocument();
   });
 
   it("saves a name typed into Add a field without Enter", async () => {

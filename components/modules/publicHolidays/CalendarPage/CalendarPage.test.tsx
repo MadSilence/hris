@@ -87,6 +87,15 @@ beforeEach(() => {
   hold.mockReset().mockResolvedValue(true);
 });
 
+describe("the Details tab", () => {
+  it("offers no file to download", () => {
+    tab = "details";
+    open();
+    expect(screen.getByText("In a calendar app")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Export" })).toBeNull();
+  });
+});
+
 describe("the Holidays tab", () => {
   it("opens on the company's year and counts it against the working week", () => {
     store.years[2027] = [aHoliday(), aHoliday({ id: "h2", name: "New Year", holidayDate: "2027-05-01", endDate: "2027-05-01" })];
@@ -308,5 +317,5 @@ describe("the Details tab", () => {
 it("says so when there is no such calendar", () => {
   store = { ...store, calendar: undefined, error: new NotFoundError("gone") };
   open();
-  expect(screen.getAllByText("There is no such calendar").length).toBeGreaterThan(0);
+  expect(screen.getAllByText("Calendar not found").length).toBeGreaterThan(0);
 });

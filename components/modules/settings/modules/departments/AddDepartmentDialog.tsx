@@ -101,6 +101,7 @@ export const AddDepartmentDialog: React.FC<Props> = ({ tree, parentId: given, on
         isOpen={leaving}
         onSaveAction={() => submitFormIn(form)}
         onCancelAction={() => setLeaving(false)}
+        changes={[name.trim(), lead, parentId !== given].filter(Boolean).length}
         onConfirmAction={onClose}
       />
     </>

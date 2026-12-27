@@ -47,7 +47,7 @@
         "job-roles": "Leave them without a job",
         "job-family": "Leave them without a job"
       },
-      "targetsUnread": "The list could not be loaded. Close this window and try again.",
+      "targetsUnread": "We couldn’t load the list. Close this window and try again.",
       "departmentsFollow": "{count, plural, one {Its # department moves with its people} other {Its # departments move with their people}}",
       "departmentsRise": "{count, plural, one {Its # department keeps its people and moves to the top level} other {Its # departments keep their people and move to the top level}}",
       "levelsKept": "Everyone keeps their level. If {job} doesn’t have it, they take the nearest one it has, the lower of two.",
@@ -56,8 +56,8 @@
       "archiveTitle": "Archive {name}?",
       "archiveText": "{jobs, plural, =0 {It leaves} one {It and its # job leave} other {It and its # jobs leave}} lists and pickers. You can bring it back from Archived.",
       "deleteTitle": "Delete {name}?",
-      "deleteText": "{jobs, plural, =0 {It is} one {It and its # job are} other {It and its # jobs are}} deleted for good. This can’t be undone.",
-      "deleteJobText": "It is deleted at every level. This can’t be undone.",
+      "deleteText": "{jobs, plural, =0 {It’s} one {It and its # job are} other {It and its # jobs are}} deleted and can’t be undone.",
+      "deleteJobText": "It’s deleted at every level and can’t be undone.",
       "inactiveLose": "{count, plural, one {# inactive person loses} other {# inactive people lose}} it from their profile."
     },
     "archived": {
@@ -65,15 +65,14 @@
       "on": "{place, select, after {{about} · archived {date}} other {Archived {date}}}",
       "by": "{place, select, after {{about} · archived {date} by {name}} other {Archived {date} by {name}}}",
       "undated": "Archived",
-      "unarchiveNamed": "Unarchive {name}",
-      "emptyTitle": "Everything here is archived",
-      "emptyText": "Open Archived to bring something back, or add a new one."
+      "unarchiveNamed": "Unarchive {name}"
     }
   },
   "teams": {
     "page": {
       "title": "Teams",
-      "notFound": "This team is not here"
+      "notFound": "Team not found",
+      "openAll": "Open teams"
     },
     "create": {
       "title": "Add team",
@@ -111,6 +110,7 @@
       "people": "{count, plural, one {# person} other {# people}}",
       "nothingHint": "Try a different word, or a person’s name.",
       "emptyTitle": "No teams yet",
+      "allArchivedTitle": "No active teams",
       "emptyDescription": "Bring people from different departments together."
     },
     "menu": {
@@ -122,7 +122,8 @@
   "departments": {
     "page": {
       "title": "Departments",
-      "notFound": "This department is not here"
+      "notFound": "Department not found",
+      "openAll": "Open departments"
     },
     "labels": {
       "parent": "Parent department"
@@ -166,6 +167,7 @@
       "dragOver": "{name} will go inside {parent}.",
       "moved": "{name} is now inside {parent}",
       "emptyTitle": "No departments yet",
+      "allArchivedTitle": "No active departments",
       "emptyDescription": "Add the first one, then put others inside it."
     },
     "menu": {
@@ -192,8 +194,7 @@
     "legalEntity": "Legal entity",
     "office": "Office",
     "pickCountry": "Pick a country",
-    "findCountry": "Find a country",
-    "notFoundText": "It may have been deleted."
+    "findCountry": "Find a country"
   },
   "offices": {
     "page": {
@@ -202,6 +203,7 @@
     "phone": "Phone",
     "details": {
       "notFound": "Office not found",
+      "openAll": "Open offices",
       "contact": "Contact",
       "exportDescription": "Export this office's details and its assigned users.",
       "exportIncluded": "Two sheets — General Information (name, email, phone, address, assigned people, created by, created at) and Assigned Users (first name, last name, email, job)."
@@ -210,6 +212,7 @@
       "export": "Export offices",
       "add": "Add office",
       "emptyTitle": "No offices yet",
+      "allArchivedTitle": "No active offices",
       "emptyDescription": "Add the places your people work from.",
       "rowActions": "Office actions",
       "exportDescription": "Export all offices with their address, assigned people, and creation details.",
@@ -248,12 +251,14 @@
     "details": {
       "exportDescription": "Export this legal entity's details and its assigned users.",
       "exportIncluded": "Two sheets — General Information (name, registration number, tax ID, registration date, address, assigned people, created by, created at) and Assigned Users (first name, last name, email, job).",
-      "notFound": "Legal entity not found"
+      "notFound": "Legal entity not found",
+      "openAll": "Open legal entities"
     },
     "list": {
       "export": "Export legal entities",
       "add": "Add legal entity",
       "emptyTitle": "No legal entities yet",
+      "allArchivedTitle": "No active legal entities",
       "emptyDescription": "Add the company your people are employed by.",
       "rowActions": "Legal entity actions",
       "exportDescription": "Export all legal entities with their address, assigned people, and creation details.",
@@ -285,7 +290,8 @@
     "page": {
       "title": "Job catalog",
       "addFamily": "Add family",
-      "notFound": "There is no such job"
+      "notFound": "Role not found",
+      "openAll": "Open job catalog"
     },
     "start": {
       "levelsTitle": "Set your levels",
@@ -329,6 +335,7 @@
       "onLevel": "{level}: {count, plural, one {# person} other {# people}}",
       "pickLevel": "Open {level} for the new job",
       "emptyTitle": "No families yet",
+      "allArchivedTitle": "No active families",
       "emptyText": "A family holds jobs that belong together, such as Engineering."
     },
     "family": {

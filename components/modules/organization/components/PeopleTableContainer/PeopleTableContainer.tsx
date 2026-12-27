@@ -23,7 +23,6 @@ import {
 import PeopleTable, { PeopleGrid, PeopleSelectableContext, PeopleSkeletonRow, type PeopleColumn } from "@/components/modules/organization/components/PeopleTable/PeopleTable";
 import { PeopleSkillsFilterContext } from "@/components/modules/organization/components/PeopleTable/PeopleCell";
 import { skillsFilterOf, withSkillsColumn } from "@/components/modules/organization/components/PeopleTable/skillsColumn";
-import { isNotInactive, NOT_INACTIVE } from "@/components/modules/publicProfile/lib";
 import { useSkillsFieldId } from "@/components/modules/publicProfile/hooks";
 import { SYSTEM_FIELD_KEYS } from "@/models/user/fieldLabels";
 import {
@@ -45,6 +44,7 @@ import type { ColumnItem } from "@/models/userTable";
 import type { PeopleView, ViewPayload } from "@/models/peopleView";
 import { usePeopleSearchInfinite } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearchInfinite";
 import { usePeopleSearchCount } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearchCount";
+import { filtersByStatus, peopleHeld } from "@/components/modules/organization/hooks/usePeopleSearch/peopleHeld";
 import { bulkTargetFor, heldCountFor, offersAllMatching, shownSelection } from "./selection";
 import { useLastHeight } from "./useLastHeight";
 import { arrangeColumns, usePeopleColumnsPreference } from "./peopleColumnsPreference";
@@ -150,6 +150,7 @@ const PeopleTableContainer: React.FC = () => {
    * and its total never quietly grow by people nobody has started.
    */
   const [showDrafts, setShowDrafts] = useState(false);
+  const [everyone, setEveryone] = useState(false);
   // A demo's directory can hide its sample people; a live company has none to hide.
   const isDemo = useIsDemo();
   const [hideSamples, setHideSamples] = useState(false);
@@ -281,10 +282,10 @@ const PeopleTableContainer: React.FC = () => {
       sortDir: sort?.dir ?? null,
       selectedFields: selectedAttrFields.length ? selectedAttrFields : null,
       filters: filters.length ? filters : null,
-      drafts: showDrafts ? "ONLY" : null,
+      drafts: showDrafts ? "ONLY" : peopleHeld(filters, everyone),
       samples: isDemo && hideSamples ? "EXCLUDE" : null,
     }),
-    [qForApi, sort?.fieldId, sort?.dir, selectedAttrFields, filters, showDrafts, isDemo, hideSamples],
+    [qForApi, sort?.fieldId, sort?.dir, selectedAttrFields, filters, showDrafts, everyone, isDemo, hideSamples],
   );
 
   // A link that carries filters is read once the fields arrive, and its words settle a moment later: nothing is asked
@@ -346,6 +347,7 @@ const PeopleTableContainer: React.FC = () => {
       [savedViews, visibleFields, fieldsData],
     ),
     params.samples,
+    everyone,
   );
 
   const tableDefaults = useMemo<TableStateDefaults>(
@@ -399,14 +401,10 @@ const PeopleTableContainer: React.FC = () => {
     setActiveView(next.length === 0 ? EVERYONE : null);
   }, []);
 
-  // A skill's list leaves the inactive out; the chip brings them back. Any other status filter is the reader's own.
-  const inactive =
-    skillsFilter && !filters.some((f) => f.field === NOT_INACTIVE.field && !isNotInactive(f))
-      ? {
-          showing: !filters.some(isNotInactive),
-          onChange: (show: boolean) =>
-            changeFilters(show ? filters.filter((f) => !isNotInactive(f)) : [...filters, NOT_INACTIVE]),
-        }
+  // A status filter says itself who is listed, and the difference would tell the status to a reader who may not see it.
+  const others =
+    !showDrafts && !filtersByStatus(filters) && columns.some((c) => c.id === "sys:status")
+      ? { showing: everyone, onChange: setEveryone }
       : undefined;
 
   const saveView = (name: string) =>
@@ -462,6 +460,7 @@ const PeopleTableContainer: React.FC = () => {
     setQuery(state.q);
     setLinkQuery(true);
     setShowDrafts(state.drafts);
+    setEveryone(state.everyone);
     setActiveView(state.view ?? (state.filters.length ? null : EVERYONE));
     setLinkedView(state.view);
   }, [fieldsData, columnsSettled, searchParams, applyConfig, tableDefaults]);
@@ -482,12 +481,13 @@ const PeopleTableContainer: React.FC = () => {
           sort,
           q: debouncedQ,
           drafts: showDrafts,
+          everyone,
           view: activeView === EVERYONE ? null : activeView,
           grouping,
         },
         tableDefaults,
       ),
-    [visibleColumns, filters, sort, debouncedQ, showDrafts, activeView, grouping, tableDefaults],
+    [visibleColumns, filters, sort, debouncedQ, showDrafts, everyone, activeView, grouping, tableDefaults],
   );
 
   useEffect(() => {
@@ -499,6 +499,7 @@ const PeopleTableContainer: React.FC = () => {
         sort,
         q: debouncedQ,
         drafts: showDrafts,
+        everyone,
         view: activeView === EVERYONE ? null : activeView,
         grouping,
       },
@@ -509,7 +510,7 @@ const PeopleTableContainer: React.FC = () => {
     if (next === current) return;
     ownAddresses.current.push(next);
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${next ? `?${next}` : ""}`);
-  }, [urlReady, fieldsData, visibleColumns, filters, sort, debouncedQ, showDrafts, activeView, grouping, tableDefaults]);
+  }, [urlReady, fieldsData, visibleColumns, filters, sort, debouncedQ, showDrafts, everyone, activeView, grouping, tableDefaults]);
 
   // ── Bulk actions ──
   const [bulkOpen, setBulkOpen] = useState(false);
@@ -718,7 +719,7 @@ const PeopleTableContainer: React.FC = () => {
               groupingLoading={fieldsLoading}
               onGroupingChangeAction={changeGrouping}
               drafts={{ count: draftCount?.count, showing: showDrafts, onChange: setShowDrafts }}
-              inactive={inactive}
+              others={others}
               samples={isDemo ? { hiding: hideSamples, onChange: setHideSamples } : undefined}
             />
           </div>
@@ -815,7 +816,7 @@ const PeopleTableContainer: React.FC = () => {
         columns={exportColumns}
         filters={filters}
         query={query}
-        showingDrafts={showDrafts}
+        drafts={params.drafts}
         hidingSamples={params.samples === "EXCLUDE"}
         sort={sort}
       />

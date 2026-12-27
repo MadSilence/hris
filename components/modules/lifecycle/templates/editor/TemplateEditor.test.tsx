@@ -48,6 +48,18 @@ jest.mock("@/components/ui/RowActionsMenu", () => ({
   RowActionDestructive: ({ children, onClick }: { children: React.ReactNode; onClick: () => void }) => <button type="button" onClick={onClick}>{children}</button>,
 }));
 
+const EDITED = {
+  welcome: { on: true, text: "Hi {firstName}", signedBy: { role: "COMPANY" as const } },
+  firstDay: { on: false, rows: [] },
+  meet: { on: false, people: [] },
+};
+jest.mock("@/components/modules/lifecycle/linkPage", () => ({
+  EMPTY_PAGE: {},
+  LinkPageWindow: ({ onDone }: { onDone: (page: object, people: object[]) => Promise<string | null> }) => (
+    <button type="button" onClick={() => void onDone(EDITED, [])}>Keep the page</button>
+  ),
+}));
+
 const template: Template = {
   id: "t1", type: "ONBOARDING", name: "Onboarding essentials", description: null, archivedAt: null, version: 4, deletable: false,
   items: [
@@ -144,6 +156,29 @@ describe("TemplateEditor", () => {
     const body = (saveTemplateAction as jest.Mock).mock.calls[0][0].body as Template & { items: { title: string; kind: string; draft?: boolean; offsetDays: number }[] };
     const added = body.items.find((i) => i.kind === "QUESTIONNAIRE");
     expect(added).toMatchObject({ title: "", draft: true, offsetDays: 1 });
+  });
+
+  it("saves the link page only when it was changed", async () => {
+    jest.useFakeTimers();
+    mocked({ ...template, linkPage: { page: { ...EDITED, welcome: { ...EDITED.welcome, on: false } }, people: [] } });
+    render(<TemplateEditor templateId="t1" />);
+    fireEvent.click(screen.getByRole("button", { name: "Link page" }));
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Keep the page" })); });
+    await act(async () => { await jest.advanceTimersByTimeAsync(5000); });
+    expect(saveTemplateAction).toHaveBeenCalledTimes(1);
+    expect(jest.mocked(saveTemplateAction).mock.calls[0][0].body.linkPage).toEqual(EDITED);
+
+    fireEvent.click(card("Order a laptop"));
+    fireEvent.change(screen.getByLabelText("Task title"), { target: { value: "Order a big laptop" } });
+    await act(async () => { await jest.advanceTimersByTimeAsync(5000); });
+    expect(saveTemplateAction).toHaveBeenCalledTimes(2);
+    expect(jest.mocked(saveTemplateAction).mock.calls[1][0].body).not.toHaveProperty("linkPage");
+  });
+
+  it("has no Link page on an offboarding", () => {
+    mocked({ ...template, type: "OFFBOARDING" });
+    render(<TemplateEditor templateId="t1" />);
+    expect(screen.queryByRole("button", { name: "Link page" })).not.toBeInTheDocument();
   });
 
   it("shows an archived template read-only, with Unarchive", () => {

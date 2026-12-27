@@ -220,6 +220,7 @@ export const EndEmploymentWindow: React.FC<{
                 options={LEAVING_TYPES.map((type) => ({ value: type, label: t(`profile.employment.leavingTypes.${type}`) }))}
                 value={values.type}
                 onChange={set("type")}
+                onClear={() => set("type")(null)}
                 disabled={busy}
               />
             </div>
@@ -235,6 +236,7 @@ export const EndEmploymentWindow: React.FC<{
                 ]}
                 value={values.canBeRehired === null ? null : values.canBeRehired ? YES : NO}
                 onChange={(v) => set("canBeRehired")(v === YES)}
+                onClear={() => set("canBeRehired")(null)}
                 disabled={busy}
               />
             </div>

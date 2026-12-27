@@ -27,12 +27,13 @@ export class HrisTimeOffRequestsService {
     endDate: string,
     parts: TimeOffDayParts = {},
     onOverlap?: TimeOffOverlapChoice,
+    requestId?: string,
   ): Promise<TimeOffRequestDurationDTO> {
-    return hrisApiTimeOffRequestsClient.previewDuration(assignmentId, startDate, endDate, parts, onOverlap);
+    return hrisApiTimeOffRequestsClient.previewDuration(assignmentId, startDate, endDate, parts, onOverlap, requestId);
   }
 
-  public async previewApprovers(assignmentId: string): Promise<TimeOffApproverPreviewDTO> {
-    return hrisApiTimeOffRequestsClient.previewApprovers(assignmentId);
+  public async previewApprovers(assignmentId: string, againstPolicy = false): Promise<TimeOffApproverPreviewDTO> {
+    return hrisApiTimeOffRequestsClient.previewApprovers(assignmentId, againstPolicy);
   }
 
   public async listOverlaps(

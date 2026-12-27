@@ -2,7 +2,7 @@ import {
   InternalApiClient,
   sessionNavigation,
 } from "@/components/clients/apiClient/internalApiClient";
-import { BackendUnavailableError, ForbiddenError, NotFoundError, UnauthorizedError } from "@/components/clients/exceptions";
+import { BackendUnavailableError, ForbiddenError, NotFoundError, RequestTimeoutError, UnauthorizedError } from "@/components/clients/exceptions";
 
 // jsdom refuses to touch window.location, so the redirect is observed on the wrapper the client calls.
 let assign: jest.SpyInstance;
@@ -50,6 +50,18 @@ describe("InternalApiClient", () => {
     fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
     await expect(client.get("/x")).rejects.toBeInstanceOf(BackendUnavailableError);
     await expect(client.fetch("/x")).rejects.toMatchObject({ code: "E00503" });
+  });
+
+  it("gives a read a time limit and says it ran out, but not a search sent as a POST or a write", async () => {
+    fetchMock.mockRejectedValueOnce(new DOMException("timed out", "TimeoutError"));
+    await expect(client.get("/things")).rejects.toBeInstanceOf(RequestTimeoutError);
+    expect(fetchMock.mock.calls[0][1].signal).toBeDefined();
+
+    fetchMock.mockResolvedValue(jsonResponse(200));
+    await client.query("/things/search", {});
+    await client.put("/things/1", {});
+    expect(fetchMock.mock.calls[1][1].signal).toBeUndefined();
+    expect(fetchMock.mock.calls[2][1].signal).toBeUndefined();
   });
 
   it("maps 404 and 403 to their own errors", async () => {

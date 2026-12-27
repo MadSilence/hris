@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 
 import type { AttendanceEntry, AttendanceLogDay } from "@/models/attendance";
 import { partialMock } from "@/test/types";
-import { CopyFace, LogFace, runsOf } from "./AttendanceSideCard";
+import { CopyFace, DayFace, LogFace, runsOf } from "./AttendanceSideCard";
 
 const entry = (date: string, startTime: string, endTime: string, minutes: number): AttendanceEntry =>
   partialMock<AttendanceEntry>({ id: `${date}-${startTime}`, workDate: date, startTime, endTime, minutes, description: null });
@@ -137,5 +137,19 @@ describe("runsOf", () => {
       ["2026-11-18", "2026-11-20"],
       ["2026-11-23", "2026-11-23"],
     ]);
+  });
+});
+
+describe("a day left with no entries", () => {
+  const dayFace = (loggedMinutes: number) => (
+    <DayFace day={day("2026-11-18", loggedMinutes)} canLog onClose={jest.fn()} onEdit={jest.fn()} onAddTime={jest.fn()} onCopy={jest.fn()} />
+  );
+
+  it("offers Add time but nothing to copy", () => {
+    const { rerender } = render(dayFace(480));
+    expect(screen.getByRole("button", { name: "Copy to other days" })).toBeInTheDocument();
+    rerender(dayFace(0));
+    expect(screen.queryByRole("button", { name: "Copy to other days" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add time" })).toBeInTheDocument();
   });
 });

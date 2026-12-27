@@ -37,6 +37,7 @@ import {
   searchItemHref,
   type SearchActionId,
   type SearchPage,
+  type SearchWindowId,
 } from "@/components/modules/search/utils";
 import { useOptionalCurrentUserId } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
@@ -97,16 +98,18 @@ export const QuickSearchDialog: React.FC<Props> = ({ open, onOpenChange, appPage
   const actions = useMemo(
     () =>
       matchSearchActions(
-        SEARCH_ACTIONS.filter((action) => mayRunSearchAction(action.id, access, { hasLeaveBalance })).map((action) => ({
+        SEARCH_ACTIONS.filter(
+          (action) => mayRunSearchAction(action.id, access, { hasLeaveBalance }) && (action.id !== "myTimeOff" || Boolean(userId)),
+        ).map((action) => ({
           ...action,
           label: t(`do.actions.${action.id}.label`),
           hint: t(`do.actions.${action.id}.hint`),
         })),
         term,
       ),
-    [access, hasLeaveBalance, t, term],
+    [access, hasLeaveBalance, userId, t, term],
   );
-  const [running, setRunning] = useState<SearchActionId | null>(null);
+  const [running, setRunning] = useState<SearchWindowId | null>(null);
 
   const reset = () => {
     setTerm("");
@@ -119,15 +122,16 @@ export const QuickSearchDialog: React.FC<Props> = ({ open, onOpenChange, appPage
     onOpenChange(next);
   };
 
-  const run = (action: SearchActionId) => {
-    handleOpenChange(false);
-    setRunning(action);
-  };
-
   const go = (href: string) => {
     handleOpenChange(false);
     // A post opens in a dialog over the page one was on, which keeps its scroll (company-hub-post-dialog).
     router.push(href, navigationOptions(href));
+  };
+
+  const run = (action: SearchActionId) => {
+    if (action === "myTimeOff") return go(`/organization/people/${userId}/time-off`);
+    handleOpenChange(false);
+    setRunning(action);
   };
 
   const handleTermChange = (value: string) => {
@@ -148,7 +152,7 @@ export const QuickSearchDialog: React.FC<Props> = ({ open, onOpenChange, appPage
     return (
       <CommandGroup key={group.kind} heading={t(SEARCH_KIND_LABELS[group.kind])}>
         {group.items.map((item) => {
-          const href = searchItemHref(group.kind, item, { skillsFieldId });
+          const href = searchItemHref(group.kind, item, { skillsFieldId, userId });
           // A hit with nowhere to open is left out rather than listed greyed out.
           if (!href) return null;
           return (

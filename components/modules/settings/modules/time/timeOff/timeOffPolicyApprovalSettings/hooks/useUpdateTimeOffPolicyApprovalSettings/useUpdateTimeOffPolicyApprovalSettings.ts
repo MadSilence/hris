@@ -23,9 +23,9 @@ export const useUpdateTimeOffPolicyApprovalSettings = () => {
       return result;
     },
     onSuccess: (_, variables) => {
-      invalidateApprovalSettings(variables.policyId);
       // The next save sends the policy's version back.
       invalidatePolicies();
+      return invalidateApprovalSettings(variables.policyId);
     },
   });
 };

@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { partialMock } from "@/test/types";
 import type { EmployeeTimeOffBalance, TimeOffPolicy } from "@/models/timeOff";
+import { TimeOffBalanceTransactionType, type EmployeeTimeOffBalanceTransactionDTO } from "@/api/modules/timeOff/employeeTimeOffBalances/dto";
 import { BalanceHistoryDialog } from "./BalanceHistoryDialog";
 
 const mockList = jest.fn();
@@ -53,7 +54,7 @@ describe("BalanceHistoryDialog", () => {
   it("says the history did not load, not that nothing was taken, and asks again", async () => {
     mockList.mockImplementation((id: string) => (id === "b25" ? Promise.reject(new Error("down")) : Promise.resolve([])));
     open();
-    expect(await screen.findByRole("alert")).toHaveTextContent("This didn't load");
+    expect(await screen.findByRole("alert")).toHaveTextContent("We couldn’t load this");
     expect(screen.queryByText("Nothing taken yet")).not.toBeInTheDocument();
 
     mockList.mockResolvedValue([]);
@@ -70,5 +71,34 @@ describe("BalanceHistoryDialog", () => {
     await user.type(screen.getByLabelText("Reason"), "Overtime{Enter}");
     await waitFor(() => expect(mockAdjust).toHaveBeenCalledTimes(1));
     expect(mockAdjust.mock.calls[0][0]).toMatchObject({ balanceId: "b26", adjustmentAmount: 2, reason: "Overtime" });
+  });
+
+  it("warns that an adjustment goes below what the policy allows, and still saves it", async () => {
+    const user = userEvent.setup();
+    current.lowestAllowed = 0;
+    open();
+    await user.click(screen.getByRole("button", { name: "Adjust balance" }));
+    await user.type(document.querySelector<HTMLInputElement>("#adjust-days")!, "22");
+    await user.type(screen.getByLabelText("Reason"), "Correction");
+    expect(screen.queryByText(/below what the policy allows/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole("radio", { name: "Deduct" }));
+    expect(screen.getByText("This goes 2 days below what the policy allows. You can still save it")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(mockAdjust).toHaveBeenCalledWith(expect.objectContaining({ adjustmentAmount: -22 })));
+  });
+
+  it("says what a part of a year's days is a part of, and from which day it is counted", async () => {
+    mockList.mockImplementation((id: string) => Promise.resolve(id !== "b26" ? [] : [
+      partialMock<EmployeeTimeOffBalanceTransactionDTO>({
+        id: "t1", type: TimeOffBalanceTransactionType.Accrual, amount: 20, effectiveDate: "2026-03-15",
+        reason: "YEARLY_ALLOWANCE", wholeAmount: 25, countedFrom: "2026-03-15",
+      }),
+      partialMock<EmployeeTimeOffBalanceTransactionDTO>({
+        id: "t2", type: TimeOffBalanceTransactionType.Accrual, amount: 25, effectiveDate: "2026-04-15", reason: "YEARLY_ALLOWANCE",
+      }),
+    ]));
+    open();
+    expect(await screen.findByText(/^Yearly allowance: 80% of 25 days, from .*15 Mar/)).toBeInTheDocument();
+    expect(screen.getByText("Yearly allowance")).toBeInTheDocument();
   });
 });

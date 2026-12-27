@@ -9,8 +9,8 @@ import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 type ProfileEditGuardValue = {
   /** True while the open tab holds an unsaved draft. */
   isDirty: boolean;
-  /** `save` lets the question offer Save; it answers whether the draft was saved. */
-  setDirty: (dirty: boolean, save?: () => Promise<boolean>) => void;
+  /** `save` lets the question offer Save; it answers whether the draft was saved. `changes`: how many fields differ. */
+  setDirty: (dirty: boolean, save?: () => Promise<boolean>, changes?: number) => void;
   /** For a way out that is no link (a menu item): asks first while a draft is unsaved, else goes there. */
   leaveTo: (href: string) => void;
 };
@@ -24,14 +24,17 @@ const ProfileEditGuardContext = createContext<ProfileEditGuardValue | null>(null
  */
 export function ProfileEditGuardProvider({ children }: { children: React.ReactNode }) {
   const [isDirty, setIsDirty] = useState(false);
+  const [changes, setChanges] = useState<number | undefined>(undefined);
   const saveRef = useRef<(() => Promise<boolean>) | undefined>(undefined);
   const { pendingHref, leaveTo, stay, leave } = useUnsavedChangesGuard(isDirty);
   const leaveToRef = useRef(leaveTo);
   leaveToRef.current = leaveTo;
 
-  const setDirty = useCallback((dirty: boolean, save?: () => Promise<boolean>) => {
+  const setDirty = useCallback((dirty: boolean, save?: () => Promise<boolean>, count?: number) => {
     saveRef.current = dirty ? save : undefined;
     setIsDirty(dirty);
+    // Leaving takes the draft away while the question still closes: its count stays as it was.
+    if (dirty) setChanges(count);
   }, []);
 
   const value = useMemo(
@@ -47,6 +50,7 @@ export function ProfileEditGuardProvider({ children }: { children: React.ReactNo
         onSaveAction={() => saveRef.current?.() ?? Promise.resolve(false)}
         onCancelAction={stay}
         onConfirmAction={leave}
+        changes={changes}
       />
     </ProfileEditGuardContext.Provider>
   );

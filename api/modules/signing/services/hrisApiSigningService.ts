@@ -3,6 +3,7 @@ import { resolveBackendAssetUrl } from "@/api/modules/users/mappers/userMapper/r
 import type {
   EnvelopeDTO,
   DocumentRequestPayload,
+  NoteFieldsPayload,
   SectionDocumentsQuery,
   SectionFilterQuery,
   SendForSignatureRequest,
@@ -93,6 +94,7 @@ export class HrisApiSigningService {
     hrisApiSigningClient.updateDetails(documentId, body);
   templates = () => hrisApiSigningClient.templates();
   request = (body: DocumentRequestPayload) => hrisApiSigningClient.request(body);
+  noteFields = (body: NoteFieldsPayload) => hrisApiSigningClient.noteFields(body);
   uploadForRequest = (taskId: string, file: File, expiresOn: string | null) =>
     hrisApiSigningClient.uploadForRequest(taskId, file, expiresOn);
 }

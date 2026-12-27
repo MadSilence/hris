@@ -59,7 +59,7 @@ import { useAccess, useCanAccess, useCanAny } from "@/components/auth/useAccess"
 import { ACCESS_SCOPES, hasReports, type AccessCheck } from "@/models/access";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import { showError } from "@/lib/errors/errorToast";
-import { isoToDate, useShortDates, useWeekStartsOn } from "@/lib/date";
+import { isoToDate, useShortDates, useWeekStartsOn, localToday } from "@/lib/date";
 import type { CalendarView } from "@/models/calendarView";
 import type {
   CompanyCalendarAbsence,
@@ -81,6 +81,7 @@ import {
   type BoardScale,
 } from "@/components/modules/calendar/lib/boardGeometry";
 import {
+  BELOW_LIMIT_PARAM,
   BUILT_IN_VIEWS,
   calendarUrlQuery,
   parseCalendarUrl,
@@ -119,7 +120,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
   // The address is read once, on load; from then on the board writes it.
   const [initial] = useState(() => parseCalendarUrl(searchParams ?? new URLSearchParams()));
   const weekStartsOn = useWeekStartsOn();
-  const todayISO = toISO(new Date());
+  const todayISO = toISO(localToday());
   const queryClient = useQueryClient();
 
   const [scale, setScale] = useState<BoardScale>(initial.scale);
@@ -135,11 +136,11 @@ export const CompanyCalendarBoardContainer: FC = () => {
 
   // ── The days: a run that grows at either end as the reader scrolls ──
   const [range, setRange] = useState(() =>
-    initialRange(initial.from ? isoToDate(initial.from) : new Date(), weekStartsOn),
+    initialRange(initial.from ? isoToDate(initial.from) : localToday(), weekStartsOn),
   );
   // `?from=` is the first day on screen, exactly as a link carried it; without it the board lands on today.
   const [target, setTarget] = useState(() => ({
-    iso: initial.from ?? toISO(landingDay(new Date(), weekStartsOn, initial.scale)),
+    iso: initial.from ?? toISO(landingDay(localToday(), weekStartsOn, initial.scale)),
     nonce: 0,
   }));
   const [visible, setVisible] = useState({ first: target.iso, last: target.iso });
@@ -149,9 +150,9 @@ export const CompanyCalendarBoardContainer: FC = () => {
     setRange((r) => extendRange(r, direction, days));
   }, []);
   const goToday = () => {
-    const landing = landingDay(new Date(), weekStartsOn, scale);
+    const landing = landingDay(localToday(), weekStartsOn, scale);
     if (landing < range.start || landing > rangeEnd(range))
-      setRange(initialRange(new Date(), weekStartsOn));
+      setRange(initialRange(localToday(), weekStartsOn));
     setTarget((t0) => ({ iso: toISO(landing), nonce: t0.nonce + 1 }));
   };
   const changeScale = (next: BoardScale) => {
@@ -283,6 +284,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
     if (!waitingOn) return;
     const params = new URLSearchParams(searchParams?.toString() ?? "");
     params.delete(WAITING_ON_PARAM);
+    params.delete(BELOW_LIMIT_PARAM);
     const rest = params.toString();
     router.replace(rest ? `/calendar?${rest}` : "/calendar", { scroll: false });
   };
@@ -297,7 +299,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
     () => ({
       canDecide: (a: CompanyCalendarAbsence) =>
         Boolean(a.awaitingYou && a.status === "PENDING" && a.requestId),
-      approve: (approval) => void approveLeave(approval, { message: t("card.approvedToast") }),
+      approve: (approval) => void approveLeave(approval),
       decline: (a: CompanyCalendarAbsence, name?: string) =>
         a.requestId &&
         setDeclining({
@@ -442,7 +444,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
       // The board where it lands on today leaves `from` out, so a plain `/calendar` — reloaded tomorrow, or shared —
       // opens on that day's today rather than on a day that has since gone by.
       from:
-        visible.first === toISO(landingDay(new Date(), weekStartsOn, scale)) ? null : visible.first,
+        visible.first === toISO(landingDay(localToday(), weekStartsOn, scale)) ? null : visible.first,
       person,
     }),
     [activeView, filters, effectiveGrouping, scale, visible.first, person, weekStartsOn],
@@ -452,7 +454,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
       // What is open over the board stays in the address while the board rewrites the rest.
       const current = new URLSearchParams(window.location.search);
       const params = new URLSearchParams(calendarUrlQuery(urlState));
-      for (const key of [WAITING_ON_PARAM, REQUEST_PARAM]) {
+      for (const key of [WAITING_ON_PARAM, BELOW_LIMIT_PARAM, REQUEST_PARAM]) {
         const open = current.get(key);
         if (open) params.set(key, open);
       }
@@ -681,6 +683,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
         <CompanyRequestsDialog
           key={waitingOn ?? "all"}
           waitingOn={waitingOn}
+          belowLimit={Boolean(waitingOn && searchParams?.get(BELOW_LIMIT_PARAM))}
           open={!searchParams?.get(REQUEST_PARAM)}
           onOpenRequest={(id) => router.push(leaveHref(id), { scroll: false })}
           onClose={closeListing}

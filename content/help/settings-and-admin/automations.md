@@ -28,7 +28,7 @@ An approval or a split divides the flow into paths, each with its own steps.
 
 ## The owner
 
-Every flow has an owner, and its emails, tasks and requests come from them. A flow can only do what its owner could do by hand. If the owner leaves or loses that right, or something a step points to is archived or deleted, the flow pauses and the owner is told. Use **Change owner** or **Make me the owner** to hand it on.
+Every flow has an owner, and its emails, tasks and requests come from them. A flow can only do what its owner could do by hand. If the owner leaves or loses that right, or something a step points to is archived or deleted, the flow turns off and the owner is told. Use **Change owner** or **Make me the owner** to hand it on.
 
 ## Following what ran
 

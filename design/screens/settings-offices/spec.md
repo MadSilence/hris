@@ -82,6 +82,7 @@ The sidebar in these frames is a stand-in: build with the product's real sidebar
 
 ## Built
 Not laid over the frames yet. Differences from the frames:
-- Archive, Delete, Export, history and the archived list are drawn in `settings-archive-delete`: ⋯ on the page and on the list.
+- Archive, Delete, Export and the archived list are drawn in `settings-archive-delete`: ⋯ on the page and on the list. An office's people have no *History*.
 - The count of people who will inherit another calendar is not shown before Save.
 - A legal entity's default signer and contract template are stored; nothing offers them on a new contract by itself yet.
+- **26 Dec, not found (ONF2):** `SettingsNotFound` for an office, legal entity, department, team, role, holiday calendar and, the same way, a job (*Role not found* · *Open job catalog*).

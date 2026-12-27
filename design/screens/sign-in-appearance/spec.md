@@ -163,3 +163,4 @@ Page 1512 × 982. Left column 420, gap 56 to the stage; heading 44/46; rings 44 
     the web app, and the page's image policy is `'self'`; an email's logo is the company's address too. Not yet seen in
     a browser. Not done: the hydration warning #418 the
     designers saw on this page was not traced — it needs the page open in a browser.
+- Somebody else’s save in between: the banner "Somebody else saved this page. Your changes are kept below." above the card, the fields left alone take their values, and the next *Save* goes over theirs. Leaving with changes asks *Save your changes?* · "You have {n} unsaved changes" · Don’t save · Save.

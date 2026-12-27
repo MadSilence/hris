@@ -85,7 +85,7 @@ describe("UploadDocumentForm", () => {
 
     fireEvent.change(name, { target: { value: "Salaries" } });
     fireEvent.click(screen.getByRole("button", { name: /^upload$/i }));
-    expect(onSubmitAction).toHaveBeenCalledWith(expect.objectContaining({ newFolderName: "Salaries", folderId: undefined }));
+    expect(onSubmitAction.mock.calls[0][0]).toMatchObject({ newFolderName: "Salaries", folderId: undefined });
   });
 
   it("goes back to the existing folders from a new one", () => {
@@ -101,7 +101,7 @@ describe("UploadDocumentForm", () => {
     expect(screen.getByLabelText(/^files$/i)).toBeInTheDocument();
     // The area itself is the button — no label above it, no button inside it.
     expect(screen.getByText(/^drop files here$/i)).toBeInTheDocument();
-    expect(screen.getByText(/^or choose them$/i)).toBeInTheDocument();
+    expect(getUploadZone()).toHaveTextContent("or choose them · up to 20 MB each");
     expect(screen.queryByRole("button", { name: /choose files/i })).not.toBeInTheDocument();
     expect(folderSelect()).toHaveValue("folder-1");
     expect(screen.getByRole("button", { name: /^upload$/i })).toBeEnabled();
@@ -301,12 +301,11 @@ describe("UploadDocumentForm", () => {
     expect(onCancelAction).toHaveBeenCalledTimes(1);
   });
 
-  it("holds the fields while loading, and keeps Cancel live", () => {
+  it("keeps the fields live while loading, and Cancel too", () => {
     renderForm({ isLoading: true });
 
-    expect(screen.getByLabelText(/^files$/i)).toBeDisabled();
-    expect(folderSelect()).toBeDisabled();
-    expect(getUploadZone()).toHaveClass("cursor-not-allowed");
+    expect(screen.getByLabelText(/^files$/i)).toBeEnabled();
+    expect(folderSelect()).toBeEnabled();
     expect(screen.getByRole("button", { name: /^cancel$/i })).toBeEnabled();
     expect(screen.getByRole("button", { name: /^upload$/i })).toHaveAttribute("data-loading", "true");
   });
@@ -325,14 +324,27 @@ describe("UploadDocumentForm", () => {
     expect(screen.getByLabelText("Uploaded")).toBeInTheDocument();
   });
 
-  it("names the limit at a file that is over it, and does not send", () => {
+  it("promises only the files that will go", () => {
+    renderForm();
+    const tooBig = new File(["x"], "video.pdf", { type: "application/pdf" });
+    Object.defineProperty(tooBig, "size", { value: 27 * 1024 * 1024 });
+    fireEvent.change(screen.getByLabelText(/^files$/i), { target: { files: [file, secondFile, tooBig] } });
+    expect(screen.getByRole("button", { name: "Upload 2 files" })).toBeInTheDocument();
+  });
+
+  it("names the limit at a file that is over it, counts it, and sends the others", () => {
     const big = new File(["x"], "scan.pdf", { type: "application/pdf" });
     Object.defineProperty(big, "size", { value: 21 * 1024 * 1024 });
     const onSubmitAction = jest.fn();
-    const { container } = renderForm({ initialFiles: [big], onSubmitAction });
+    const { container } = renderForm({ initialFiles: [file, big], onSubmitAction });
 
-    expect(screen.getByText("This file is too big. Files can be up to 20 MB.")).toBeInTheDocument();
+    expect(screen.getByText("Over 20 MB — not added")).toBeInTheDocument();
+    expect(screen.getByText("2 files")).toHaveTextContent("2 files· 1 can’t be uploaded");
     fireEvent.submit(container.querySelector("form")!);
-    expect(onSubmitAction).not.toHaveBeenCalled();
+    expect(onSubmitAction.mock.calls[0][0].files).toEqual([file]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Remove contract.pdf" }));
+    fireEvent.submit(container.querySelector("form")!);
+    expect(onSubmitAction).toHaveBeenCalledTimes(1);
   });
 });

@@ -16,6 +16,7 @@ import { HubSegmented, PersonAvatar, useCompanyName } from "../../shared";
 import { canApplyAudience, normalizeAudience, sameAudience } from "./audienceDraft";
 import { HubPeopleField } from "./HubPeopleField";
 import { OptionalMark } from "@/components/ui/RequiredLabel";
+import { changedFields } from "@/lib/changedFields";
 
 /** "See who": the people the audience reaches, with search. */
 const SeeWho: React.FC<{ audience: HubAudience }> = ({ audience }) => {
@@ -119,6 +120,10 @@ export const AudienceDialog: React.FC<{
   const dirty = !sameAudience(audience, value);
   const applicable = canApplyAudience(resolved.data?.total, resolved.isFetching && !resolved.data);
 
+  const apply = () => {
+    onApply(audience, resolved.data);
+    onOpenChange(false);
+  };
   const close = () => (dirty ? setConfirmClose(true) : onOpenChange(false));
 
   const title = subject === "post" ? t("audience.titlePost") : subject === "section" ? t("audience.titleSection") : t("audience.titlePage");
@@ -183,10 +188,7 @@ export const AudienceDialog: React.FC<{
             {applicable && (
               <Button
                 type="button"
-                onClick={() => {
-                  onApply(audience, resolved.data);
-                  onOpenChange(false);
-                }}
+                onClick={apply}
               >
                 {t("actions.apply")}
               </Button>
@@ -196,10 +198,9 @@ export const AudienceDialog: React.FC<{
       </Dialog>
       <ConfirmCancelModal
         isOpen={confirmClose}
-        title={t("audience.discardTitle")}
-        description={t("audience.discardLine")}
-        cancelText={t("actions.keepEditing")}
-        confirmText={t("actions.discard")}
+        // An audience that reaches nobody cannot be applied: it is only thrown away.
+        onSaveAction={applicable ? apply : undefined}
+        changes={changedFields(value, audience).length}
         onCancelAction={() => setConfirmClose(false)}
         onConfirmAction={() => {
           setConfirmClose(false);

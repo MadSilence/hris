@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 
 /*
- * What stays usable while a centred dialog is open: noddo's tab and panel. A Radix dialog is modal — it takes the
+ * What stays usable while a centred dialog is open: noddo's tab and panel, and the toasts. A Radix dialog is modal — it takes the
  * pointer, holds the focus, stops the wheel and hides the rest from a screen reader — so each of the four is let
  * through here for what is marked `data-beside-dialogs`.
  */
@@ -48,6 +49,20 @@ export const BesideDialogs: React.FC<React.ComponentProps<"div"> & { width: stri
       {/* `aria-live="off"` announces nothing: it is how the library that hides the page behind a dialog spares a part. */}
       <div {...{ [MARK]: "" }} aria-live="off" {...props} />
     </InsideContext.Provider>
+  );
+};
+
+/** The toasts: at the end of the page, so no part of it holds them under a dialog's dim, and as usable as the strip. */
+export const OverDialogs: React.FC<React.PropsWithChildren> = ({ children }) => {
+  useLetThrough();
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => setMounted(true), []);
+  if (!mounted) return null;
+  return createPortal(
+    <div {...{ [MARK]: "" }} className="pointer-events-auto">
+      {children}
+    </div>,
+    document.body,
   );
 };
 

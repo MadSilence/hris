@@ -1,6 +1,6 @@
 import type { MockedFormProps } from "@/test/types";
 import type { ComponentProps } from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 
 import { UploadDocumentModal } from "./UploadDocumentModal";
 
@@ -141,6 +141,14 @@ describe("UploadDocumentModal", () => {
     fireEvent.click(screen.getByRole("button", { name: /cancel/i }));
 
     expect(onCancelAction).toHaveBeenCalledTimes(1);
+  });
+
+  it("closes at the first press after a failure, without asking", () => {
+    const { props } = renderModal({ statuses: { "contract.pdf:7:0": { state: "failed", message: "no" } } });
+    act(() => mockUploadDocumentForm.mock.lastCall[0].onDirtyChangeAction(true));
+
+    fireEvent.click(screen.getByRole("button", { name: /cancel/i }));
+    expect(props.onCancelAction).toHaveBeenCalledTimes(1);
   });
 
   it("does not close while loading", () => {

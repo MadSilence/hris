@@ -7,7 +7,7 @@ import { Button } from "@/components/desact/button";
 import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Label } from "@/components/desact/label";
 import { DatePicker } from "@/components/ui/DatePicker";
-import { dateToISO } from "@/lib/date";
+import { isoToday } from "@/lib/date";
 import { askHubPageAgainAction } from "../actions";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
 
@@ -67,7 +67,7 @@ export const AskAgainDialog: React.FC<{
               id="hub-ask-again-by"
               value={agreeBy ?? ""}
               onChange={(v) => setAgreeBy(v || null)}
-              min={dateToISO(new Date())}
+              min={isoToday()}
               ariaLabel={t("editor.agreeBy")}
               clearable
             />

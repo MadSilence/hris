@@ -33,7 +33,7 @@ const freshLast = (roles: RoleRow[], fresh: readonly string[]): RoleRow[] => [
 /** Settings › Job catalog: families, their roles and the levels each is open at. */
 export default function JobCatalogContainer() {
   const t = useTranslations("structure.jobCatalog");
-  const tShared = useTranslations("structure.shared.archived");
+  const tCommon = useTranslations("common");
   const { access } = useAccess();
   const may = (resource: "JOBS.FAMILY" | "JOBS.TITLE" | "JOBS.LEVEL", action: "VIEW" | "EDIT" | "MANAGE") =>
     canAccess({ access, resource, action });
@@ -163,7 +163,7 @@ export default function JobCatalogContainer() {
         empty={
           nothingYet && (
             <div className="border-t border-divider py-12">
-              <EmptyState scene="team-and-org" title={gone.length > 0 ? tShared("emptyTitle") : t("list.emptyTitle")} description={gone.length > 0 ? tShared("emptyText") : t("list.emptyText")} action={add} />
+              <EmptyState scene="team-and-org" title={t(gone.length > 0 ? "list.allArchivedTitle" : "list.emptyTitle")} description={gone.length > 0 ? tCommon("emptyState.allArchived") : t("list.emptyText")} action={add} />
             </div>
           )
         }

@@ -1,6 +1,9 @@
+"use client";
+
 import * as React from "react";
 
 import { cn } from "@/lib/cn";
+import { useFieldDescription } from "./field-error";
 
 /* Field chrome shared by every text-like control. An invalid field gets the red border; the message is the caller's. */
 export const fieldClasses = cn(
@@ -16,12 +19,14 @@ export const fieldClasses = cn(
 
 export type InputProps = React.InputHTMLAttributes<HTMLInputElement>;
 
-const Input = React.forwardRef<HTMLInputElement, InputProps>(({ className, type, ...props }, ref) => {
+const Input = React.forwardRef<HTMLInputElement, InputProps>(({ className, type, "aria-describedby": describedBy, ...props }, ref) => {
+  const description = useFieldDescription(describedBy);
   return (
     <input
       ref={ref}
       type={type}
       data-slot="input"
+      aria-describedby={description}
       className={cn(
         fieldClasses,
         "h-9 px-3",

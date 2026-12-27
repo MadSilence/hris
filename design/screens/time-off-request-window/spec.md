@@ -38,5 +38,6 @@ None.
 
 ## Built
 - **Where to see it:** Profile › Time off › Request time off.
+- **Against the policy:** each broken rule is a red line in the balance box and the button says *Request anyway* (*Save anyway* for an edit); a policy that stops such requests sends nothing. On a policy that asks nobody the line under it says who answers.
 - **Differs from the design:** filing or moving somebody else's leave has a *Notify {name}* box, off by default, which the design does not draw.
 - **Images of the real screen:** none yet.

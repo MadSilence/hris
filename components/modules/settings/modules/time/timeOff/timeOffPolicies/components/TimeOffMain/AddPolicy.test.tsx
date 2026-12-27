@@ -70,6 +70,7 @@ beforeEach(() => {
 describe("AddPolicy", () => {
   it("starts a sick policy hidden from colleagues and approved by the manager, and keeps how far a draft got", async () => {
     const onClose = open(sick);
+    fireEvent.click(screen.getByRole("radio", { name: /From scratch/ }));
     press("Next");
     expect(start()).toEqual({ hiddenFromEmployees: true });
     press("save window");
@@ -124,6 +125,7 @@ describe("AddPolicy", () => {
     mockActivateIt = true;
     mockSave.mockRejectedValueOnce(new Error("down"));
     const onClose = open();
+    fireEvent.click(screen.getByRole("radio", { name: /From scratch/ }));
     press("Next");
     press("save window");
     await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(1));
@@ -152,7 +154,10 @@ describe("AddPolicy", () => {
 
   it("opens with the way to start in focus, not with the list of categories open", () => {
     open();
-    expect(screen.getByRole("radio", { name: /From scratch/ })).toHaveFocus();
+    const ways = screen.getAllByRole("radio");
+    expect(ways[0]).toHaveAccessibleName(/From a template/);
+    expect(ways[0]).toBeChecked();
+    expect(ways[0]).toHaveFocus();
     expect(screen.queryByRole("option")).toBeNull();
   });
 

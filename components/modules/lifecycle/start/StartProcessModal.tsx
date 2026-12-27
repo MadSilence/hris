@@ -18,7 +18,7 @@ import { DatePicker } from "@/components/ui/DatePicker";
 import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { cn } from "@/lib/cn";
-import { dateToISO } from "@/lib/date";
+import { isoToday } from "@/lib/date";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { PersonAvatar } from "@/components/modules/automations/shared/PersonAvatar";
 import type { PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
@@ -28,6 +28,7 @@ import { previewStartAction, startProcessAction } from "@/components/modules/lif
 import { useInvalidateLifecycle, useLifecycleTemplates } from "@/components/modules/lifecycle/hooks";
 import { assigneeKindText } from "@/components/modules/lifecycle/i18n";
 import { phaseOfOffset, phasesOf, type Phase } from "@/components/modules/lifecycle/shared/phaseGrid";
+import { answersFor, MessageFields, type MessageAnswers } from "./MessageFields";
 import type { ItemOverride, MentorTasks, PlannedTask, ProcessType, StartPreview, StartProcessRequest } from "@/models/lifecycle";
 import { emptySegment, type Segment, type UserRefDTO } from "@/models/segment/Segment";
 import { EndEmploymentWindow } from "@/components/modules/organization/modules/profile/components/Employment/EndEmploymentWindow";
@@ -99,6 +100,8 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
   const [email, setEmail] = React.useState("");
   const [mentorTasks, setMentorTasks] = React.useState<MentorTasks>("GIVE_TO_MANAGER");
   const [mentorAsked, setMentorAsked] = React.useState(false);
+  /** What the welcome message lacks and was given here; written to the profile with the start. */
+  const [answers, setAnswers] = React.useState<MessageAnswers>({});
   const [edits, setEdits] = React.useState<Record<string, Edit>>({});
   const [openPhase, setOpenPhase] = React.useState<Phase | null>(null);
   const [tried, setTried] = React.useState(false);
@@ -131,6 +134,7 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
   // A new person or process starts the plan over; the manager follows the person's line manager.
   React.useEffect(() => {
     setTemplateId("");
+    setAnswers({});
     setEdits({});
     setOpenPhase(null);
     setPreview(null);
@@ -162,6 +166,8 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
       lastDay: null,
       mentorUserId: type === "ONBOARDING" ? mentor?.id ?? null : null,
       mentorTasks: type === "ONBOARDING" && !mentor ? mentorTasks : null,
+      // The plan does not depend on them, so only the start carries them.
+      profile: withOverrides ? answersFor(preview?.emptyFields, answers) : null,
       items: Object.entries(edits)
         .filter(([, edit]) => withOverrides || edit.removed)
         .map(([templateItemId, edit]): ItemOverride => ({
@@ -171,7 +177,7 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
           assigneeUserId: edit.assignee?.id ?? null,
         })),
     }),
-    [type, templateId, manager, hireDate, email, mentor, mentorTasks, edits],
+    [type, templateId, manager, hireDate, email, mentor, mentorTasks, edits, preview?.emptyFields, answers],
   );
 
   // The plan is asked again whenever what decides it changes; an answer to an older question is dropped.
@@ -277,6 +283,7 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
     hireDate !== "" ||
     email.trim() !== "" ||
     mentorTasks !== "GIVE_TO_MANAGER" ||
+    Object.keys(answers).length > 0 ||
     Object.keys(edits).length > 0;
   const discard = useConfirmDiscard({ dirty, busy, onClose: onCloseAction });
 
@@ -286,7 +293,7 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
   const personLine = person
     ? type === "OFFBOARDING"
       ? person.terminationDate ? t("startWindow.lastDayOn", { date: dates.card(person.terminationDate) }) : person.jobName ?? null
-      : person.hireDate && person.hireDate.slice(0, 10) >= dateToISO(new Date())
+      : person.hireDate && person.hireDate.slice(0, 10) >= isoToday()
         ? t("startWindow.startsOn", { date: dates.card(person.hireDate) })
         : person.jobName ?? null
     : null;
@@ -310,7 +317,7 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
                 include={PEOPLE_EXTRAS}
                 shows={canStart}
                 subtitle={(u) => {
-                  const starts = startAhead(u, dateToISO(new Date()));
+                  const starts = startAhead(u, isoToday());
                   if (!starts) return placeOf(u);
                   return [jobOf(u), t("startWindow.startsOn", { date: dates.card(starts) })].filter(Boolean).join(" · ");
                 }}
@@ -489,6 +496,10 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
                     />
                   </div>
                 </>
+              )}
+
+              {type === "ONBOARDING" && (preview?.emptyFields?.length ?? 0) > 0 && (
+                <MessageFields personId={personId} fields={preview?.emptyFields ?? []} answers={answers} onChange={setAnswers} fieldClass={FIELD} />
               )}
 
               {hireDateMissing && (

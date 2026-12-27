@@ -63,7 +63,7 @@ Each widget has a board with its sizes (S / M / L), its states and its edge case
 | Read · failed automation (HR) | Automation didn’t run | Time off approval | "The approver has left the company." (Error text) | Mark as read · Fix it — Mark as read takes that run out of this person's deck for good |
 
 - Rules: no "Open" and no "Later" buttons. Clicking the card opens its page, and Skip is "later". A hover over any avatar or name shows a light tooltip with the full name and job title.
-- **Approve, in motion (LW01c, 6 s loop on the board).** Hover: the button darkens (`accent-hover`, 100 ms) and the ring dips. Press: `accent-strong`. Then "Approving…" with the ring nodding (`NodRing`, 1.1 s loop); the width does not change. On success it nods once (600 ms). The card leaves to the **right**, tilting, and fades (240 ms). The deck moves forward (300 ms). The counter becomes "2 of 3" and one card fewer is behind. Toast "Time off approved" + Undo (5 s). Reduced motion: no nod, the card just fades (SPEC § 11).
+- **Approve, in motion (LW01c, 6 s loop on the board).** Hover: the button darkens (`accent-hover`, 100 ms) and the ring dips. Press: `accent-strong`. Then "Approving…" with the ring nodding (`NodRing`, 1.1 s loop); the width does not change. On success it nods once (600 ms). The card leaves to the **right**, tilting, and fades (240 ms). The deck moves forward (300 ms). The counter becomes "2 of 3" and one card fewer is behind. Toast "Approved Ada’s time off" + Undo (5 s). Reduced motion: no nod, the card just fades (SPEC § 11).
 - **Skip, in motion (LW01d).** Skip darkens on hover (text only). On click the card leaves to the **left** (−5°, 300 ms, no pause) and drops under the deck as the back card, its text fading (330 ms), while the next card moves forward at the same time. The counter does **not** change (nothing was answered) and there is no toast. Skip only changes the order for this person.
 - **States:** loading (LW01), empty "All caught up" / "Nothing waits for your answer." (**all-caught-up**), error "Couldn’t load requests". A long name is one line with … and the full name in a tooltip.
 
@@ -203,7 +203,7 @@ Every product string is written in the sections above, in English, sentence case
 | Automations | 1 run · 1 failed | 128 runs this week |
 | Deck counter | 1 of 1 | 1 of 3 |
 
-The numbers keep their word on the same line (a non-breaking space, `PRODUCT-RULES.md`). Toasts: "Time off approved" / "Expense approved" / "Correction approved" + Undo; "Task done" + Undo; "Marked as read" + Undo; "Day finished" + Undo. Errors: "Couldn’t load requests / time off / your time / who’s out / celebrations / documents / tasks / processes / automations" + "Check your connection." + "Try again". `words.md` lists every string in the boards, including the example data.
+The numbers keep their word on the same line (a non-breaking space, `PRODUCT-RULES.md`). Toasts: "Approved Ada’s time off" / "Expense approved" / "Correction approved" + Undo; "Task done" + Undo; "Marked as read" + Undo; "Day finished" + Undo. Errors: "Couldn’t load requests / time off / your time / who’s out / celebrations / documents / tasks / processes / automations" + "Check your connection." + "Try again". `words.md` lists every string in the boards, including the example data.
 
 ## Values
 - Card, grid and type: § System above. The page around them: `home`.
@@ -259,6 +259,10 @@ Q-5 (where the Skip order is kept), Q-6 (the per-day automation read) — asked 
   - **My team / Everyone** is remembered in the browser, not on the server.
   - **Next time off Small** shows the countdown at 44; the calendar leaf sits where the title's link would.
 - **Images of the real screen:** none yet.
+
+*2026-12-26, Time off without a policy (HT1–HT3)*, `handoffs/2026-12-26-evening/6-home-calendar-counter`. Built as drawn, in three
+sizes: *Set up time off*, *Assign policy* or the words alone, by what the reader may do; Next time off and the AI box's chip are left
+out. A company whose policies are all drafts, off or archived counts as not set up. Not yet looked at in a browser.
 
 ### The designers' fixes, round 1 (2026-11-18)
 

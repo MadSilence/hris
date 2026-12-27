@@ -87,6 +87,9 @@ export class HrisApiAutomationsClient {
   save(id: string, request: SaveAutomationRequest) {
     return hrisApiClient.post<SaveAutomationResult>(`/automations/${id}/versions`, body(request));
   }
+  archive(id: string) {
+    return hrisApiClient.post<Automation>(`/automations/${id}/archive`);
+  }
   unarchive(id: string) {
     return hrisApiClient.post<Automation>(`/automations/${id}/unarchive`);
   }

@@ -39,6 +39,8 @@ import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/settings/
 import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import { useInvalidateLeaveAnswer } from "@/components/modules/timeOff/lib/useInvalidateLeaveAnswer";
 import { useApproveLeave } from "@/components/modules/timeOff/lib/useApproveLeave";
+import { acceptedOf, isAgainstPolicy, shortOf } from "@/components/modules/timeOff/lib/brokenRules";
+import { AgainstPolicyBlock } from "@/components/modules/timeOff/AgainstPolicy";
 import { useCancelTimeOffRequest } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useCancelTimeOffRequest";
 import { useDecideCancellation } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useDecideCancellation";
 import { useInvalidateNotifications } from "@/components/modules/notifications/hooks/useNotifications";
@@ -88,9 +90,8 @@ export const splitRows = (input: {
   laterBalances?: EmployeeTimeOffBalance[];
   pending: boolean;
   answeringCancel: boolean;
-  unlimited: boolean;
 }): SplitRow[] | null => {
-  const { request, balance, laterBalances = [], pending, answeringCancel, unlimited } = input;
+  const { request, balance, laterBalances = [], pending, answeringCancel } = input;
   const later = request.laterParts ?? [];
   if (later.length === 0 || !balance || laterBalances.length !== later.length) return null;
   const row = (b: EmployeeTimeOffBalance, amount: number): SplitRow => {
@@ -99,7 +100,7 @@ export const splitRows = (input: {
       : answeringCancel
         ? b.currentBalance + amount
         : b.currentBalance;
-    return { periodStart: b.periodStart, periodEnd: b.periodEnd, amount, after, short: pending && !unlimited && after < 0 };
+    return { periodStart: b.periodStart, periodEnd: b.periodEnd, amount, after, short: false };
   };
   const first = later.reduce((rest, part) => rest - part.amount, request.requestedAmount);
   return [row(balance, first), ...later.map((part, i) => row(laterBalances[i], part.amount))];
@@ -257,7 +258,12 @@ const LeaveRequestBody: React.FC<{
 
   // A waiting request is not in the balance: left after = balance minus every waiting request, this one included
   // (`availableBalance`). An approved one is already counted.
-  const leftAfter = balance
+  const brokenRules = data.brokenRules ?? [];
+  const shortRule = pending ? shortOf(brokenRules) : undefined;
+  const leftAfter = shortRule && !shortRule.periodStart
+    // The figure the sentence on top is about, whatever was asked for since.
+    ? (shortRule.available ?? 0) - (shortRule.actual ?? 0)
+    : balance
     ? pending
       ? balance.availableBalance ?? balance.currentBalance - request.requestedAmount
       : answeringCancel
@@ -266,12 +272,9 @@ const LeaveRequestBody: React.FC<{
     : undefined;
   // Other waiting requests can already have taken the balance below zero; the note says so rather than a bare size.
   const leftBefore = (value: number) => lengthOf(t, value, bUnit, value < 0 ? "−" : "");
-  // Over several periods the request is a part on each one's own balance; any of them short makes it
-  // "Approve anyway".
-  const periodParts = splitRows({ request, balance, laterBalances, pending, answeringCancel, unlimited });
-  const short = periodParts
-    ? periodParts.some((p) => p.short)
-    : pending && !unlimited && leftAfter !== undefined && leftAfter < 0;
+  // Over several periods the request is a part on each one's own balance.
+  const periodParts = splitRows({ request, balance, laterBalances, pending, answeringCancel });
+  const against = pending && isAgainstPolicy(data);
 
   const refresh = async () => {
     invalidateNotifications();
@@ -413,10 +416,10 @@ const LeaveRequestBody: React.FC<{
           </Button>
           <Button type="button" variant="approve" loading={holding}
                   onClick={() => void hold((refusal) => approveLeave(
-                    { requestId: request.id, version: request.version, acceptShortBalance: short || data.shortBalance },
-                    { message: t("full.approvedToast"), alsoInvalidate: refresh, ...refusal },
+                    { requestId: request.id, version: request.version, ...acceptedOf(data), name: firstName },
+                    { alsoInvalidate: refresh, ...refusal },
                   ))}>
-            {short || data.shortBalance ? t("full.approveAnyway") : t("full.approve")}
+            {against ? t("full.approveAnyway") : t("full.approve")}
           </Button>
         </span>
       );
@@ -459,7 +462,7 @@ const LeaveRequestBody: React.FC<{
           requestId={request.id}
           target={{ version: request.version, startDate: request.startDate, endDate: request.endDate, startPart: request.startPart, endPart: request.endPart, fromHour: request.fromHour, toHour: request.toHour, policyName: policy?.name, policyColor: policy?.color, firstName }}
           waitingOn={(waitingApprover ? givenName(waitingApprover) : "") || waitingName}
-          short={short}
+          againstPolicy={against}
           onEdit={edit}
           onError={setError}
           onDecided={async () => {
@@ -516,12 +519,23 @@ const LeaveRequestBody: React.FC<{
         </p>
       )}
 
+      {counted && brokenRules.length > 0 ? (
+        <AgainstPolicyBlock
+          className="mt-4"
+          rules={brokenRules}
+          name={own ? null : firstName}
+          policy={data.policyName ?? policy?.name ?? tCalendar("balances.fallbackName")}
+          answered={!pending}
+        />
+      ) : null}
+
       {showsSteps ? (
         <ApprovalSteps data={data} me={me} meName={meUser ? displayName(meUser) : null} meAvatar={meUser?.avatarUrl} />
-      ) : statusBlock ? (
+      ) : statusBlock && !(against && awaitingYou) ? (
         <div
           className={cn(
-            "mt-8 flex items-center gap-3 rounded-card px-4 py-3",
+            "flex items-center gap-3 rounded-card px-4 py-3",
+            counted && brokenRules.length > 0 ? "mt-3" : "mt-8",
             statusBlock.tone === "pending" && "bg-status-pending-bg/50",
             statusBlock.tone === "approved" && "bg-status-approved-bg/50",
             statusBlock.tone === "declined" && "bg-status-declined-bg/50",
@@ -557,11 +571,10 @@ const LeaveRequestBody: React.FC<{
       ) : counted ? (
         <LeaveBalanceRow
           className="mt-3"
-          short={short}
           change={answeringCancel
             ? t("full.changeBack", { length: lengthOf(t, request.requestedAmount, unit, "+") })
             : lengthOf(t, request.requestedAmount, unit, "−")}
-          note={short && balance
+          note={against && !unlimited && leftAfter !== undefined
             ? own
               ? t("full.youHave", { length: leftBefore(leftAfter! + request.requestedAmount) })
               : t("full.hasLeft", { name: firstName ?? "", length: leftBefore(leftAfter! + request.requestedAmount) })
@@ -569,7 +582,7 @@ const LeaveRequestBody: React.FC<{
           noLimit={unlimited ? t("noLimit") : undefined}
           value={leftAfter !== undefined ? (leftAfter < 0 ? `−${formatDayAmount(-leftAfter)}` : formatDayAmount(leftAfter)) : undefined}
           unit={leftAfter !== undefined
-            ? short
+            ? leftAfter < 0
               ? t("unitWord", { unit: bUnit, count: Math.abs(leftAfter) })
               : t("leftAfter", { unit: bUnit, count: leftAfter })
             : undefined}

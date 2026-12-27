@@ -52,6 +52,14 @@ describe("home's catalogue", () => {
     expect(tracked(undefined)).toBe(true);
   });
 
+  it("leaves Next time off out for a person without a time off policy, and keeps it while that is unknown", () => {
+    const offered = (hasTimeOffPolicy?: boolean) =>
+      availableWidgets(DEFAULT_USER, { hasTimeOffPolicy }).some((widget) => widget.id === "next-time-off");
+    expect(offered(true)).toBe(true);
+    expect(offered(false)).toBe(false);
+    expect(offered(undefined)).toBe(true);
+  });
+
   it("offers HR the processes and the automations", () => {
     expect(ids(HR)).toEqual(expect.arrayContaining(["processes", "automations"]));
   });

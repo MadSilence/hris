@@ -23,6 +23,7 @@ import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import type { FilterDTO } from "@/models/user/fields";
 import { emptySegment, hasConditions, type Segment } from "@/models/segment/Segment";
 import { displayName } from "@/models/user/personName";
+import { changedFields } from "@/lib/changedFields";
 import { Choice, StepBar } from "../../wizard/parts";
 import { newHow, problemOf, withFilters, type RuleDraft } from "./approvalDraft";
 import { HowFields } from "./HowFields";
@@ -179,7 +180,13 @@ export const ApprovalRuleDialog: FC<{ rule: RuleDraft | null; onSave: (rule: Rul
           </div>
         </DialogContent>
       </Dialog>
-      <ConfirmCancelModal isOpen={leaving} onCancelAction={() => setLeaving(false)} onConfirmAction={onClose} />
+      <ConfirmCancelModal
+        isOpen={leaving}
+        onSaveAction={save}
+        onCancelAction={() => setLeaving(false)}
+        onConfirmAction={onClose}
+        changes={changedFields(opened, draft).length}
+      />
     </>
   );
 };

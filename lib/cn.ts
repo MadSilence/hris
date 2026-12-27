@@ -10,7 +10,7 @@ const twMerge = extendTailwindMerge({
     theme: {
       // Every size `styles/globals.css` declares (`--text-*`); one missing here is dropped beside a colour.
       text: [
-        "greeting", "settings-home", "settings-title", "settings-find", "window-question", "page-title", "page-title-lg", "dialog-title", "section-title", "card-title", "body", "label", "hint", "micro", "number", "code", "avatar-xs", "avatar-s", "initials", "step-mark",
+        "greeting", "settings-home", "settings-title", "settings-find", "settings-search", "window-question", "page-title", "page-title-lg", "dialog-title", "section-title", "card-title", "body", "label", "hint", "micro", "number", "code", "avatar-xs", "avatar-s", "initials", "step-mark",
         "auth-display", "auth-lead", "auth-title", "deck-line", "widget-title",
         "hero-s", "hero-m", "hero-l", "hero-xl", "hero-xxl",
         "home-badge-day", "home-day", "home-greeting", "home-input", "home-micro", "home-pill",
@@ -21,7 +21,7 @@ const twMerge = extendTailwindMerge({
         "status-tile", "status-line", "record", "record-title",
         "profile-card-name", "profile-card-name-long", "profile-about", "profile-heading", "profile-time",
         "report-title", "report-section", "report-hero", "report-hero-m", "report-plaque", "report-state", "chart-total", "chart-small",
-        "joiner-welcome", "joiner-welcome-phone", "joiner-days", "joiner-days-phone", "joiner-days-label", "joiner-lead",
+        "joiner-welcome", "joiner-welcome-phone", "joiner-days", "joiner-days-phone", "joiner-days-label", "joiner-lead", "joiner-message-phone",
         "joiner-first-day", "joiner-section", "joiner-section-phone", "joiner-next", "joiner-tile", "joiner-button",
         "joiner-button-s", "joiner-read-title", "joiner-reading", "joiner-moved",
         "form-title", "form-average", "form-answer",

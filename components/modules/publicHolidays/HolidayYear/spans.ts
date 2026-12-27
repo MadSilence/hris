@@ -1,4 +1,4 @@
-import { dateToISO, isoToDate } from "@/lib/date";
+import { dateToISO, formatShortRange, isoToDate, type DateStyle } from "@/lib/date";
 
 /** A stretch without an end nobody could have entered; it only stops a broken date from looping. */
 const MAX_DAYS = 400;
@@ -16,10 +16,10 @@ export const datesOf = (from: string, to: string): string[] => {
   return out.length > 0 ? out : [from];
 };
 
-/** "2–13 August" in the order the locale writes it. */
-export const dayMonthRange = (from: string, to: string, locale: string | undefined): string => {
+/** "2–13 August", in the company's order. */
+export const dayMonthRange = (from: string, to: string, options: { language: string; dateStyle: DateStyle }): string => {
   const start = isoToDate(from);
   const end = isoToDate(to);
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return "";
-  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long" }).formatRange(start, end);
+  return formatShortRange(start, end, { ...options, hideYear: true, longMonths: true });
 };

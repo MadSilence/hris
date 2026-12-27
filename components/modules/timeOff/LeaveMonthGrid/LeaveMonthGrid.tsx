@@ -7,7 +7,7 @@ import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { cn } from "@/lib/cn";
-import { dateToISO, isoToDate, partsToISO, useWeekStartsOn } from "@/lib/date";
+import { isoToDate, partsToISO, useWeekStartsOn, isoToday } from "@/lib/date";
 import { MONTH_KEYS, WEEKDAY_KEYS } from "@/components/modules/calendar/lib/dateRange";
 import { dayMovedByKey } from "@/components/modules/calendar/lib/dayKeys";
 import { useDayLabel } from "@/components/modules/calendar/hooks/useDayLabel";
@@ -160,7 +160,7 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
   const letters = useWeekdayLetters();
   const weekStartsOn = useWeekStartsOn();
   const weeks = React.useMemo(() => monthWeeks(year, month, weekStartsOn), [year, month, weekStartsOn]);
-  const todayISO = dateToISO(new Date());
+  const todayISO = isoToday();
   const pickable = Boolean(onDayClick);
   const labelOfDay = useDayLabel();
   const { gridRef, tabStop, setFocusedDay, moveFocusTo } = useRovingDay(partsToISO(year, month, 1).slice(0, 7), [

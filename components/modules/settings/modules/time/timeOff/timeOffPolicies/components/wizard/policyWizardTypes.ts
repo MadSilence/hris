@@ -21,6 +21,7 @@ import {
 import {
   TimeOffCertificateRequirementType,
   TimeOffRequestUnit,
+  TimeOffRuleBreaks,
   type TimeOffPolicyRequestRulesDTO,
   type UpdateTimeOffPolicyRequestRulesRequest,
 } from "@/api/modules/timeOff/timeOffPolicyRequestRules/dto";
@@ -127,6 +128,8 @@ export type PolicyWizardValues = {
   reqDefaultNoticeDays: string;
   reqCertificateRequirementType: TimeOffCertificateRequirementType;
   reqCertificateRequiredFromDuration: string;
+  /** What happens to a request that breaks a rule, the balance and the waiting period included. */
+  reqRuleBreaks: TimeOffRuleBreaks;
 
   // Eligibility (eligibility)
   eligEnabled: boolean;
@@ -242,6 +245,7 @@ export const defaultPolicyWizardValues: PolicyWizardValues = {
   reqDefaultNoticeDays: "14",
   reqCertificateRequirementType: TimeOffCertificateRequirementType.None,
   reqCertificateRequiredFromDuration: "",
+  reqRuleBreaks: TimeOffRuleBreaks.AskAnyway,
 
   eligEnabled: false,
   eligDelayValue: "",
@@ -299,7 +303,7 @@ const STEP_KEYS: Record<Exclude<WizardStepId, "check">, readonly (keyof PolicyWi
   requests: [
     "reqMinRequestUnit", "reqMinDurationPerRequest", "reqMaxDurationPerRequest", "reqMinGapBetweenRequests",
     "reqAllowPastRequests", "reqPastLimitDays", "reqNoticeRequiredEnabled", "reqDefaultNoticeDays",
-    "reqCertificateRequirementType", "reqCertificateRequiredFromDuration",
+    "reqCertificateRequirementType", "reqCertificateRequiredFromDuration", "reqRuleBreaks",
   ],
   changes: [
     "editEmployeeCanEditOwn", "editAllowEditApproved", "editAllowEditDuringActiveLeave", "editRequiresReapproval",
@@ -573,6 +577,7 @@ export function buildRequestRulesRequest(
     certificateRequiredFromDuration: isFromDuration
       ? toNumber(v.reqCertificateRequiredFromDuration)
       : null,
+    ruleBreaks: v.reqRuleBreaks,
   };
 }
 
@@ -757,6 +762,7 @@ export function policyToWizardValues(
     reqCertificateRequirementType:
       requestRules?.certificateRequirementType ?? d.reqCertificateRequirementType,
     reqCertificateRequiredFromDuration: numToStr(requestRules?.certificateRequiredFromDuration),
+    reqRuleBreaks: requestRules?.ruleBreaks ?? d.reqRuleBreaks,
 
     // Eligibility
     eligEnabled: eligibility?.eligibilityDelayEnabled ?? d.eligEnabled,

@@ -4,6 +4,16 @@ Newest first, one or two lines per round: what was built and what is shared acro
 differently from its drawing is only in its spec's "Built"; the product-wide differences from SPEC are
 `rules/DESIGN_SYSTEM.md` § 7. The longer text of older entries is in git.
 
+**2026-12-27**
+- Your evening package of 26 Dec built, with your answers to Q-131 … Q-141. Shared across the product: "/" puts a profile field into a message
+  (`TokenTextField`), *Save your changes?* says how many, a banner instead of a lost draft when two people save one page, one standard line for a
+  failed read, *Off* for every stopped flow, the 36 × 22 switch, and lists of people that open on those who work here. What to read and look at: Q-144, Q-145.
+
+**2026-12-26**
+- Your package of 26 Dec built, except what waits for an answer (Q-142, Q-143). Shared across the product: `DemoCard` in the sidebar in place of the demo
+  bar, *Save your changes?* with two buttons, `SettingsNotFound`, one chevron and *Clear* inside the list of a person field, no
+  full stop on the save row, "Approved Ada’s time off" on every approval, and one "today" by the reader's clock.
+
 **2026-12-23**
 - Built: `policy-off`, `time-off-save-changes`, `requests-in-hours`, `approver-names`, `category-archive-two-policies`, `delete-approver`,
   `days-in-lieu` and `time-off-fixes`.

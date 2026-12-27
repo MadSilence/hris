@@ -14,4 +14,5 @@ export interface TimeOffPolicyApprovalSettingsDTO {
   approvers: TimeOffPolicyApproverDTO[];
   /** The oldest first. */
   rules: TimeOffApprovalRuleDTO[];
+  version: number;
 }

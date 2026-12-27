@@ -126,6 +126,7 @@ function AddSessionDialog({ cycleId, open, onCloseAction }: { cycleId: string; o
   const leaveFormRef = useRef<HTMLDivElement>(null);
   const discard = useConfirmDiscard({
     dirty: open && (name.trim() !== "" || filters.length > 0),
+    changes: (name.trim() === "" ? 0 : 1) + filters.length,
     busy,
     onClose: onCloseAction,
     onSave: () => submitFormIn(leaveFormRef),

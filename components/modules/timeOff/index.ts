@@ -5,5 +5,5 @@ export * from "./DecideAnywayControls";
 export * from "./LeaveBalanceRow";
 export * from "./LeaveMonthGrid";
 export * from "./DayPartToggle";
-export * from "./ShortBalanceWarning";
+export * from "./AgainstPolicy";
 export * from "./RequestFilterMenu";

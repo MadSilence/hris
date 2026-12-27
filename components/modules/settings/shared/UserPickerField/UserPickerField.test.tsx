@@ -108,3 +108,12 @@ describe("selfFirst", () => {
     expect(selfFirst(people, "nobody").map((p) => p.id)).toEqual(["a", "me", "g"]);
   });
 });
+
+it("offers clearing inside the open list, not on the field", async () => {
+  const onChange = jest.fn();
+  render(<UserPickerField value={people[0]} onChange={onChange} />);
+  expect(screen.queryByRole("button", { name: "Clear" })).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: /Ada Lovelace/ }));
+  await userEvent.click(screen.getByRole("button", { name: "Clear" }));
+  expect(onChange).toHaveBeenCalledWith(null);
+});

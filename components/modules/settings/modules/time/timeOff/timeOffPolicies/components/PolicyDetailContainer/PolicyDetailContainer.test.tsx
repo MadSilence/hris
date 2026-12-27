@@ -74,6 +74,8 @@ jest.mock("../../hooks/useTimeOffPolicyLastChange", () => ({ useTimeOffPolicyLas
 jest.mock("@/components/modules/settings/modules/time/timeOff/leaveLaw/hooks", () => ({
   useLeaveLawChanges: () => ({ data: mockLawChanges }),
 }));
+let mockBelow = { limit: 0, count: 0, shown: 0 };
+jest.mock("../../hooks/useTimeOffPolicyBelowLimit", () => ({ useTimeOffPolicyBelowLimit: () => ({ data: mockBelow }) }));
 jest.mock("../../hooks/useTurnOffTimeOffPolicy", () => ({ useTurnOffTimeOffPolicy: () => ({ isPending: false, mutateAsync: mockTurnOff }) }));
 jest.mock("../../hooks/useTimeOffPolicyPlannedChange", () => ({
   useTimeOffPolicyPlannedChange: () => mockRead("planned", { planned: mockPlanned }),
@@ -126,6 +128,25 @@ beforeEach(() => {
 });
 
 describe("PolicyDetailContainer — the rules", () => {
+  it("counts the waiting requests that go below the limit, and leads to those the reader may open", () => {
+    mockBelow = { limit: -5, count: 2, shown: 1 };
+    const { unmount } = page();
+    const balance = screen.getByRole("region", { name: "Balance" });
+    expect(balance).toHaveTextContent("2 requests waiting for approval go below −5 days");
+    expect(within(balance).getByRole("link", { name: "See request" })).toHaveAttribute("href", "/calendar?waitingOn=p1&belowLimit=1");
+    unmount();
+
+    mockBelow = { limit: -5, count: 1, shown: 0 };
+    const unseen = page();
+    expect(screen.getByText("1 request waiting for approval goes below −5 days")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "See request" })).toBeNull();
+    unseen.unmount();
+
+    mockBelow = { limit: 0, count: 0, shown: 0 };
+    page();
+    expect(screen.queryByText(/waiting for approval/)).toBeNull();
+  });
+
   it("opens the window on the part whose row was pressed", async () => {
     page();
     expect(screen.getByRole("heading", { name: "Annual leave" })).toBeInTheDocument();

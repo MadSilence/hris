@@ -178,6 +178,8 @@ export const LevelsDialog: React.FC<{ levels: JobLevel[]; version?: string; onCl
         isOpen={leaving}
         onSaveAction={() => submitFormIn(form)}
         onCancelAction={() => setLeaving(false)}
+        changes={rows.filter((row) => JSON.stringify(row) !== JSON.stringify(opened.find((one) => one.key === row.key)) && (row.id || row.name.trim())).length
+          + opened.filter((one) => !rows.some((row) => row.key === one.key)).length || 1}
         onConfirmAction={onClose}
       />
     </>

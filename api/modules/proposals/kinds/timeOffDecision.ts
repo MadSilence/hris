@@ -51,7 +51,11 @@ export const timeOffDecisionKind: ProposalKind<TimeOffDecisionArgs> = {
       const name = phrase("row.balanceFrom", { hasPolicy: "no", policy: "", date: { date: balance.periodStart } });
       changes.push(balanceRow(name, balance, later[i]?.amount ?? 0, decision));
     });
-    const warnings = decision === "APPROVE" && ctx.shortBalance ? [phrase("warning.approveBelowZero")] : [];
+    const otherRules = (ctx.brokenRules ?? []).some((one) => one.rule !== "BALANCE");
+    const warnings = decision !== "APPROVE" ? [] : [
+      ...(ctx.shortBalance ? [phrase("warning.approveBelowZero")] : []),
+      ...(otherRules ? [phrase("warning.approveAgainstPolicy")] : []),
+    ];
     return {
       title: phrase("title.timeOffDecision", {
         decision,
@@ -69,6 +73,7 @@ export const timeOffDecisionKind: ProposalKind<TimeOffDecisionArgs> = {
         dates: [request.startDate, request.endDate, request.startPart, request.endPart, request.fromHour ?? null, request.toHour ?? null],
         amount: request.requestedAmount,
         awaitingYou: ctx.awaitingYou,
+        broken: (ctx.brokenRules ?? []).map((one) => [one.rule, one.limit ?? null, one.actual ?? null]),
         balance: ctx.balance ? [ctx.balance.currentBalance, ctx.balance.pendingBalance] : null,
         laterBalances: (ctx.laterBalances ?? []).map((b) => [b.currentBalance, b.pendingBalance]),
       }),
@@ -76,9 +81,11 @@ export const timeOffDecisionKind: ProposalKind<TimeOffDecisionArgs> = {
   },
   apply: async ({ requestId, decision, comment }) => {
     if (decision === "REJECT") return hrisTimeOffRequestsService.reject(requestId, comment ? { comment } : {});
-    // The card warned about the balance, and a request changed since it was drawn fails the fingerprint.
-    const { request, shortBalance } = await hrisTimeOffRequestsService.getDecisionContext(requestId);
-    return hrisTimeOffRequestsService.approve(requestId, { version: request.version, acceptShortBalance: shortBalance });
+    // The card warned about each of them, and a request changed since it was drawn fails the fingerprint.
+    const { request, shortBalance, brokenRules } = await hrisTimeOffRequestsService.getDecisionContext(requestId);
+    return hrisTimeOffRequestsService.approve(requestId, {
+      version: request.version, acceptShortBalance: shortBalance, acceptRuleBreaks: shortBalance || Boolean(brokenRules?.length),
+    });
   },
   // Approving takes no comment on the approve endpoint, so only a rejection offers the field.
   edit: async ({ decision, comment }) => (decision === "REJECT" ? { kind: "comment", text: comment ?? "" } : null),

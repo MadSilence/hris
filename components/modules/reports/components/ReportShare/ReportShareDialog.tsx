@@ -48,6 +48,7 @@ import { showError, showSuccess } from "@/lib/errors/errorToast";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { showUndoToast } from "@/lib/feedback/undoToast";
 import { dateToISO, useDateFormatter } from "@/lib/date";
+import { displayName } from "@/models/user/personName";
 import {
   candidatesOf,
   fieldsOfDefinition,
@@ -255,7 +256,7 @@ const OwnAccessNote: React.FC = () => {
 /** The people half before the copy exists: the field, and the reader alone as its owner-to-be. */
 const ReadyPeople: React.FC<{ busy: boolean; onPick: (candidate: ShareCandidate) => void }> = ({ busy, onPick }) => {
   const { user, userId } = useCurrentUser();
-  const name = user ? `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim() : "";
+  const name = user ? displayName(user) : "";
   return (
     <>
       <ShareGranteeField

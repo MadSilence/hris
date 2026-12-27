@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/
 import { rolesQueryKeys } from "@/components/modules/settings/modules/roles/utils/rolesQueryKeys";
 import { useInvalidateAccessQuery } from "@/components/auth/useAccess";
 import { UnauthorizedError } from "@/components/clients/exceptions";
+import { isSavedElsewhere } from "@/lib/errors/savedElsewhere";
 import { withStepUp } from "@/components/modules/mfa/stepUp";
 
 /** One of a role's two grids: loaded, and saved as a full replace. */
@@ -39,6 +40,8 @@ export function useRoleGrants<Grants, Save extends object>(roleId: string, path:
       if (error instanceof UnauthorizedError) {
         await invalidateAccess();
       }
+      // The page keeps what was changed and needs what the colleague saved.
+      if (isSavedElsewhere(error)) await queryClient.invalidateQueries({ queryKey });
     },
   });
 

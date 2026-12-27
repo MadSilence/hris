@@ -1,0 +1,550 @@
+# Words — every string on each frame
+
+English, as on the board. A board label line (frame title) is not product text.
+
+## Q26-05b-RehireChoice
+_noddo · Ответы Пете 12 Dec › Вопросы 26 Dec · нарисовать_
+
+- Attendance
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Inactive
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Forms
+- Reviews
+- Tasks
+- Notes
+- 15 Nov – 14 Dec
+- S
+- 15
+- M
+- 16
+- T
+- 17
+- W
+- 18
+- 19
+- F
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- 26
+- 27
+- 28
+- 29
+- 30
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 40:00
+- 24:00
+- 16:00
+- Logged days
+- Day
+- Hours
+- Note
+- Tue, 8 Dec
+- 8:00
+- —
+- Mon, 7 Dec
+- Fri, 4 Dec
+- Thu, 3 Dec
+- Wed, 2 Dec
+- Fri, 27 Nov
+- Thu, 26 Nov
+- Wed, 25 Nov
+- Tue, 24 Nov
+- Mon, 23 Nov
+- Fri, 20 Nov
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Log hours
+- Logged this period
+- 120:00
+- of 144:00
+- 3 days with no hours
+- Mon–Fri · 8:00 a day
+- Work schedule
+- Change schedule
+- Re-hire Oliver
+- A new employment starts. The earlier one stays in their history.
+- Start date
+- *
+- Mon, 4 Jan 2027
+- Probation end
+- Pick a date
+- Employment type
+- Full-time
+- Legal entity
+- Acme Ltd
+- Job
+- Level
+- Not set
+- Department
+- Product
+- Office
+- London
+- Earlier service that counts
+- None
+- All 6 years
+- Part of it
+- Oliver worked here before, from Mar 2018 to Feb 2024. What counts here adds to long service days
+- Cancel
+- Re-hire
+
+## Q26-05c-RehireChoicePart
+_noddo · Ответы Пете 12 Dec › Вопросы 26 Dec · нарисовать_
+
+- Attendance
+- OH
+- Oliver Hill
+- UX researcher
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 2y 1m
+- Inactive
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Forms
+- Reviews
+- Tasks
+- Notes
+- 15 Nov – 14 Dec
+- S
+- 15
+- M
+- 16
+- T
+- 17
+- W
+- 18
+- 19
+- F
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- 26
+- 27
+- 28
+- 29
+- 30
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 40:00
+- 24:00
+- 16:00
+- Logged days
+- Day
+- Hours
+- Note
+- Tue, 8 Dec
+- 8:00
+- —
+- Mon, 7 Dec
+- Fri, 4 Dec
+- Thu, 3 Dec
+- Wed, 2 Dec
+- Fri, 27 Nov
+- Thu, 26 Nov
+- Wed, 25 Nov
+- Tue, 24 Nov
+- Mon, 23 Nov
+- Fri, 20 Nov
+- Thu, 19 Nov
+- Research report, first draft
+- Wed, 18 Nov
+- Tue, 17 Nov
+- Interviews with the sales team
+- Mon, 16 Nov
+- Log hours
+- Logged this period
+- 120:00
+- of 144:00
+- 3 days with no hours
+- Mon–Fri · 8:00 a day
+- Work schedule
+- Change schedule
+- Re-hire Oliver
+- A new employment starts. The earlier one stays in their history.
+- Start date
+- *
+- Mon, 4 Jan 2027
+- Probation end
+- Pick a date
+- Employment type
+- Full-time
+- Legal entity
+- Acme Ltd
+- Job
+- Level
+- Not set
+- Department
+- Product
+- Office
+- London
+- Earlier service that counts
+- None
+- All 6 years
+- Part of it
+- years
+- Oliver worked here before, from Mar 2018 to Feb 2024. What counts here adds to long service days
+- Cancel
+- Re-hire
+
+## Q26-13b-TaskAsProfile
+_noddo · Ответы Пете 12 Dec › Вопросы 26 Dec · нарисовать_
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Kinds of fields · 1
+- Text
+- Wilson
+- Long text
+- Works from Vilnius, in the office on Tuesdays and Thursdays. Prefers messages to calls.
+- Number
+- 30
+- Date
+- 12 Jun 2023
+- Date and time
+- Today, 09:12
+- Single choice
+- Permanent
+- Multiple choice
+- Climbing
+- Ceramics
+- Yes / No
+- Yes
+- No
+- Status
+- Passed
+- Kinds of fields · 2
+- Person
+- Country
+- Lithuania
+- Currency
+- EUR
+- Phone
+- +370 612 34 567
+- Email
+- kate.w@gmail.com
+- Link
+- linkedin.com/in/katewilson
+- Address
+- Gedimino pr. 9, apt. 14
+- Vilnius
+- 01103
+- File
+- residence-permit.pdf
+- 1.2 MB
+- Hidden value
+- LT12 7300 0101 2345 4471
+- Empty
+- Cancel
+- Save
+
+## Q26-14a-ClearAfter
+_noddo · Ответы Пете 12 Dec › Вопросы 26 Dec · нарисовать_
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Kinds of fields · 1
+- Text
+- Wilson
+- Long text
+- Works from Vilnius, in the office on Tuesdays and Thursdays. Prefers messages to calls.
+- Number
+- 30
+- Date
+- 12 Jun 2023
+- Date and time
+- Today, 09:12
+- Single choice
+- Permanent
+- Multiple choice
+- Climbing
+- Ceramics
+- T-shirt size
+- S
+- M
+- L
+- XL
+- Clear
+- Has a car
+- Yes
+- No
+- Days in the office
+- 1
+- 2
+- 3
+- 4
+- 5
+- Remote work
+- Status
+- Passed
+- Kinds of fields · 2
+- Person
+- Country
+- Lithuania
+- Currency
+- EUR
+- Phone
+- +370 612 34 567
+- Email
+- kate.w@gmail.com
+- Link
+- linkedin.com/in/katewilson
+- Address
+- Gedimino pr. 9, apt. 14
+- Vilnius
+- 01103
+- File
+- residence-permit.pdf
+- 1.2 MB
+- Hidden value
+- LT12 7300 0101 2345 4471
+- Empty
+- Cancel
+- Save
+
+## Q26-16-YourData
+_noddo · Ответы Пете 12 Dec › Вопросы 26 Dec · нарисовать_
+
+- Home
+- My preferences
+- Language and time
+- Language
+- English
+- Time zone
+- Vilnius, UTC+02:00
+- Date format
+- 16 Dec 2026
+- Time format
+- 24-hour
+- Week starts on
+- Monday
+- Birthday
+- Show my birthday to colleagues
+- The day and month
+- Show the year too
+- Delegate approvals
+- Delegate my approvals while I’m on leave
+- Delegate to
+- While you are on leave, requests waiting on you also go to this person
+- Peter Clark
+- PC
+- Notifications
+- In the app
+- By email
+- Approvals
+- Requests that wait for your answer, and answers to yours
+- Tasks
+- Tasks given to you and reminders about them
+- Documents
+- Documents to sign, requested from you or about to expire
+- Org changes
+- A new manager, team or job — yours or your people’s
+- Policies
+- Time off balances and public holidays
+- Company news
+- New posts in Company hub
+- System
+- Login security, and things noddo could not do for you
+- Always on
+- Daily email
+- Updates that don’t need you right away come in one email a day, on working days
+- At 9:00
+- Calendar
+- Your time off in your own calendar
+- It shows up next to your meetings and follows every change
+- Add my team’s time off
+- Add public holidays
+- https://acme.noddo.so/cal/anna-brown-7f3k2
+- Copy link
+- Anyone with this link can see what’s in it.
+- Reset link
+- Google Calendar
+- Outlook
+- Apple Calendar
+- 1
+- Copy the link
+- 2
+- In Google Calendar, press + next to “Other calendars” and pick “From URL”
+- 3
+- Paste the link and press “Add calendar”
+- Google can take up to a day to show a change
+- Use an AI assistant with your calendar? Send it the link and ask:
+- “Add this calendar to my calendar”
+- Ways to log in
+- Password
+- Change password
+- Google
+- alexandra.konstantinopoulou-whitfield@acme-international-holdings.com
+- Disconnect
+- Two-step login
+- Authenticator app
+- Off
+- Set up
+- Logged-in sessions
+- Chrome on macOS
+- Active now
+- This browser
+- Safari on iPhone
+- Last active yesterday
+- Log out
+- Firefox on Windows
+- Last active 2 Dec
+- Microsoft Edge on Windows
+- Last active 30 Nov
+- Samsung Internet on Android
+- Last active 28 Nov
+- A browser
+- Last active 14 Nov
+- Claude · claude.ai
+- Outside AI client · last active 12 Nov
+- Log out everywhere else
+- Your data
+- What noddo keeps about you
+- One file, with your documents inside
+- Download
+
+## Q26-19c-CountPlain
+_noddo · Ответы Пете 12 Dec › Вопросы 26 Dec · нарисовать_
+
+- Settings
+- Time off
+- Annual leave
+- On
+- Turn off
+- Rules
+- Approval
+- People
+- 34
+- 20
+- working days a year
+- Start date
+- their year starts
+- 5 days
+- carry over
+- Paid
+- time off
+- Days
+- People get  , . Their year starts on .
+- 20 working days
+- a year
+- bit by bit, every month
+- their start date
+- Change
+- Balance
+- move to the next period and . Their balance can go .
+- Up to 5 days
+- expire after 3 months
+- down to −5 days
+- 1 request waiting for approval goes below −5 days
+- See request
+- Requests
+- They ask in ,
+- half days
+- at least 14 days ahead
+- Changes
+- They can change time off . their team’s time off.
+- while it’s waiting
+- Managers can change
+- Time at work
+- New people wait . Long service adds .
+- 3 months
+- 1 day a year, up to 5
+- Name and look
+- . Colleagues see .
+- Berry

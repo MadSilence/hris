@@ -11,6 +11,7 @@ import { Textarea } from "@/components/desact/textarea";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useUserSettings } from "@/components/modules/firstRun/hooks";
+import { CharCount } from "@/components/ui/CharCount";
 import { FloatingSaveBar } from "@/components/ui/FloatingSaveBar";
 import { EditPill } from "@/components/modules/organization/modules/profile/components/PersonalInfoContainer/components/EditPills";
 import { useProfileEditGuard } from "@/components/modules/organization/modules/profile/context/ProfileEditGuard";
@@ -66,7 +67,6 @@ const fieldLabel = "text-label text-secondary";
 export const PublicProfileContainer: React.FC<{ userId: string }> = ({ userId }) => {
   const t = useTranslations("publicProfile");
   const tOrg = useTranslations("organization");
-  const tCommon = useTranslations("common");
   const query = usePublicProfile(userId);
   const profile = query.data;
   const queryClient = useQueryClient();
@@ -109,7 +109,7 @@ export const PublicProfileContainer: React.FC<{ userId: string }> = ({ userId })
 
   const saveRef = React.useRef<() => Promise<boolean>>(async () => true);
   React.useEffect(() => {
-    setGuardDirty(changeCount > 0, () => saveRef.current());
+    setGuardDirty(changeCount > 0, () => saveRef.current(), changeCount);
     return () => setGuardDirty(false);
   }, [changeCount, setGuardDirty]);
 
@@ -307,14 +307,9 @@ export const PublicProfileContainer: React.FC<{ userId: string }> = ({ userId })
     <div className="record-fields flex flex-col gap-5">
       {editable.has("about") && (
         <div className="flex flex-col gap-1.5">
-          <div className="flex items-baseline justify-between">
-            <label htmlFor="pp-about" className={fieldLabel}>
-              {t("edit.about")}
-            </label>
-            <span className="text-label font-normal text-tertiary">
-              {t("edit.aboutCount", { count: draft.about.length, max: ABOUT_MAX })}
-            </span>
-          </div>
+          <label htmlFor="pp-about" className={fieldLabel}>
+            {t("edit.about")}
+          </label>
           <Textarea
             id="pp-about"
             autoFocus={focusPart === "about"}
@@ -323,7 +318,9 @@ export const PublicProfileContainer: React.FC<{ userId: string }> = ({ userId })
             rows={3}
             onChange={(e) => patch({ about: e.target.value.slice(0, ABOUT_MAX) })}
             className="min-h-24 resize-none"
+            aria-describedby="pp-about-count"
           />
+          <CharCount id="pp-about-count" count={draft.about.length} max={ABOUT_MAX} />
         </div>
       )}
       <div className="grid grid-cols-[168px_183px_minmax(0,229px)] items-start gap-4 @max-[1320px]/page:grid-cols-2">
@@ -472,10 +469,8 @@ export const PublicProfileContainer: React.FC<{ userId: string }> = ({ userId })
 
       <ConfirmCancelModal
         isOpen={isAskingDiscard}
-        title={tOrg("profile.record.discardTitle", { count: changeCount })}
-        description={tOrg("profile.record.discardText", { count: changeCount })}
-        cancelText={tCommon("actions.keepEditing")}
-        confirmText={tCommon("actions.discard")}
+        onSaveAction={save}
+        changes={changeCount}
         onCancelAction={() => setIsAskingDiscard(false)}
         onConfirmAction={() => {
           setIsAskingDiscard(false);

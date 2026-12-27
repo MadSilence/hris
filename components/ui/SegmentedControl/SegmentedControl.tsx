@@ -2,6 +2,8 @@
 
 import * as React from "react";
 
+import { useTranslations } from "next-intl";
+import { useFieldDescription } from "@/components/desact/field-error";
 import { cn } from "@/lib/cn";
 
 export type SegmentedOption<T extends string> = {
@@ -15,6 +17,8 @@ type Props<T extends string> = {
   /** Null while nothing is picked — every segment then looks unpicked, and Tab lands on the first. */
   value: T | null;
   onChange: (value: T) => void;
+  /** A choice that may be left open: *Clear* stands after the buttons once something is picked. */
+  onClear?: () => void;
   "aria-label"?: string;
   "aria-labelledby"?: string;
   disabled?: boolean;
@@ -42,6 +46,7 @@ export function SegmentedControl<T extends string>({
   options,
   value,
   onChange,
+  onClear,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
   disabled = false,
@@ -51,6 +56,8 @@ export function SegmentedControl<T extends string>({
   tone = "mist",
   className,
 }: Props<T>) {
+  const t = useTranslations("common");
+  const describedBy = useFieldDescription();
   const small = size === "sm";
   const inWindow = size === "window";
   const pill = size === "pill";
@@ -93,12 +100,13 @@ export function SegmentedControl<T extends string>({
     pickAt(next);
   };
 
-  return (
+  const control = (
     <div
       role="radiogroup"
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy}
       aria-disabled={disabled || undefined}
+      aria-describedby={describedBy}
       className={cn(
         "inline-flex items-stretch gap-0.5 p-0.5",
         small ? "h-7 rounded-pill" : pill ? "h-9 rounded-pill p-[3px]" : inGroup ? "h-7 rounded-control" : "h-8 rounded-control",
@@ -142,6 +150,27 @@ export function SegmentedControl<T extends string>({
           </button>
         );
       })}
+    </div>
+  );
+  if (!onClear) return control;
+  return (
+    <div className={cn("flex items-center gap-3", !fill && "w-fit max-w-full")}>
+      {control}
+      {pickedIndex >= 0 && !disabled && (
+        <button
+          type="button"
+          // Several fields can offer it at once, so to a screen reader it names its own.
+          aria-label={ariaLabel ? t("actions.clearField", { field: ariaLabel }) : undefined}
+          onClick={() => {
+            onClear();
+            // The button is about to go, and the focus with it.
+            refs.current[enabled[0]]?.focus();
+          }}
+          className="shrink-0 rounded-tag text-hint font-medium text-accent-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          {t("actions.clear")}
+        </button>
+      )}
     </div>
   );
 }

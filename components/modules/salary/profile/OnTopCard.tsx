@@ -13,7 +13,7 @@ import {
 import { ScrollFade } from "@/components/ui/ScrollFade";
 import { TruncatedText } from "@/components/ui/DataTable";
 import { cn } from "@/lib/cn";
-import { dateToISO } from "@/lib/date";
+import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import type { Money, SalaryExtraDTO } from "@/models/salary";
 import { useMoney } from "../hideAmounts";
 import { useSalaryDate } from "../lib/useSalaryDate";
@@ -62,9 +62,10 @@ export function OnTopCard({
   const t = useTranslations("salary");
   const { money } = useMoney();
   const formatDate = useSalaryDate();
+  const today = useCompanyToday();
   return (
     <section aria-label={t("onTop.title")} className={cn("flex flex-col rounded-card bg-card px-4.5 pt-3.5 pb-2.5 shadow-card", className)}>
-      <header className="flex h-8 items-center gap-2">
+      <header className="flex h-8 items-center gap-2 max-sm:h-auto max-sm:flex-wrap">
         <h3 className="text-body font-semibold text-primary">{t("onTop.title")}</h3>
         <span className="text-label font-normal text-tertiary tabular-nums">{extras.length}</span>
         <span className="flex-1" />
@@ -82,15 +83,15 @@ export function OnTopCard({
       <ScrollFade className="mt-1.5 max-h-50">
         {extras.map((extra) => {
           const value = extraValue(extra);
-          const from = startsOn(extra, dateToISO(new Date()));
+          const from = startsOn(extra, today);
           return (
-            <div key={extra.id} className="group/extra flex h-10 items-center gap-2.5 border-t border-divider">
+            <div key={extra.id} className="group/extra flex h-10 items-center gap-2.5 border-t border-divider max-sm:h-auto max-sm:min-h-10 max-sm:flex-wrap max-sm:gap-y-0.5 max-sm:py-2">
               <span className="flex size-6 shrink-0 items-center justify-center rounded-control bg-subtle text-secondary">
                 <Icon icon={extra.kind === "BONUS" ? GiftIcon : Home01Icon} size="sm" className="size-3.5" />
               </span>
               <TruncatedText text={extra.name} className="max-w-65 shrink-0 text-body font-medium text-primary" />
               <TruncatedText text={extra.detail ?? ""} className="min-w-0 flex-1 text-label font-normal text-tertiary" />
-              <span className="shrink-0 text-right text-body font-semibold text-primary tabular-nums">
+              <span className="shrink-0 text-right text-body font-semibold text-primary tabular-nums max-sm:order-last max-sm:basis-full max-sm:pl-8.5 max-sm:text-left">
                 {money(value.money)}{" "}
                 <span className="text-label font-normal text-tertiary">
                   {value.per === "ONCE" ? t("onTop.onceOn", { date: formatDate(extra.from) }) : t(`per.${value.per}`)}

@@ -39,18 +39,19 @@
       }
     },
     "validation": {
-      "cannotClear": "This field cannot be cleared.",
-      "number": "Must be a number.",
-      "positive": "Must be a positive number.",
+      "addWorkEmail": "Add a work email",
+      "addField": "Add {field}",
+      "number": "Must be a number",
+      "positive": "Must be a positive number",
       "email": "Enter an email like name@example.com",
-      "url": "Enter a valid URL (starting with http:// or https://).",
-      "phone": "Enter a valid phone number.",
-      "minSelect": "Select at least {count}.",
-      "maxSelect": "Select at most {count}.",
-      "partRequired": "Fill in {name}.",
-      "partNumber": "{name} must be a number.",
-      "whole": "Must be a whole number.",
-      "decimals": "Use at most {count, plural, one {# decimal} other {# decimals}}."
+      "url": "Enter a valid URL (starting with http:// or https://)",
+      "phone": "Enter a valid phone number",
+      "minSelect": "Select at least {count}",
+      "maxSelect": "Select at most {count}",
+      "partRequired": "Fill in {name}",
+      "partNumber": "{name} must be a number",
+      "whole": "Must be a whole number",
+      "decimals": "Use at most {count, plural, one {# decimal} other {# decimals}}"
     },
     "system": {
       "firstName": "First name",
@@ -134,28 +135,21 @@
       "mfaText": "{name} sets it up again the next time they log in."
     },
     "delete": {
-      "description": "This deletes <b>{name}</b> and their history, and cannot be undone.",
+      "title": "Delete {name}?",
+      "lead": "This can’t be undone. These go with the profile:",
+      "leadAlone": "This can’t be undone.",
       "checking": "Checking what is attached to this profile…",
       "checkFailed": "What is attached to this profile could not be checked.",
-      "deletedTitle": "Deleted with the profile",
-      "requestsAndBalances": "{requests, plural, one {# leave request} other {# leave requests}}, {balances, plural, one {# balance} other {# balances}} and their history",
-      "assignments": "{policyAssignments, plural, one {# policy assignment} other {# policy assignments}}, {assignmentRecords, plural, one {# assignment record} other {# assignment records}}, {jobHistory, plural, one {# job history entry} other {# job history entries}}",
-      "processes": "{count, plural, one {# onboarding or offboarding process} other {# onboarding and offboarding processes}} run for them",
-      "salary": "{changes, plural, one {# salary change} other {# salary changes}} and {periods, plural, one {# pay period} other {# pay periods}}",
-      "reviews": "{count, plural, one {# review about them} other {# reviews about them}}",
-      "notes": "{count, plural, one {# note about them} other {# notes about them}}",
-      "attendanceEntries": "{count, plural, one {# attendance entry} other {# attendance entries}}",
-      "formAnswers": "{count, plural, one {# answered form} other {# answered forms}}, by them or about them",
-      "fieldValues": "{count, plural, one {# filled-in profile field} other {# filled-in profile fields}}",
-      "hubAgreements": "{count, plural, one {# record} other {# records}} of agreeing to hub pages",
+      "timeOff": "{count, plural, one {# time off request} other {# time off requests}}",
+      "salary": "Salary history",
+      "attendance": "Attendance history",
+      "reviews": "{count, plural, one {# review} other {# reviews}}",
+      "notes": "{count, plural, one {# note} other {# notes}}",
+      "formAnswers": "{count, plural, one {# answered form} other {# answered forms}}",
       "privateReports": "{count, plural, one {# report} other {# reports}} only they can see",
-      "keptTitle": "Kept",
-      "documents": "{count, plural, one {# document goes} other {# documents go}} to the trash, not straight to erasure",
-      "approvals": "{count, plural, one {# approval they signed} other {# approvals they signed}} in other people's requests, with their name",
-      "journal": "The journal of what they did",
+      "documents": "{count, plural, one {# document goes to the trash} other {# documents go to the trash}}",
       "reportsMove": "{count, plural, one {# direct report moves} other {# direct reports move}} to {manager}.",
       "reportsLeft": "{count, plural, one {# direct report is} other {# direct reports are}} left without a manager.",
-      "emptyDescription": "This deletes {name}. It can't be undone.",
       "stepsTitle": "{name} approves time off for others",
       "stepsTo": "Who takes these steps",
       "stepsIn": "{waiting, plural, =0 {A step in {policies}} one {A step in {policies} · # request is waiting} other {A step in {policies} · # requests are waiting}}",
@@ -195,7 +189,7 @@
       "removeDescription": "This action will remove the profile picture for <b>{name}</b>. The profile will use initials instead.",
       "thisUser": "this user",
       "warning": "Warning",
-      "warningText": "The current avatar will be permanently removed.",
+      "warningText": "The current avatar is removed and can’t be undone.",
       "pickFile": "Choose an image to upload."
     },
     "waiting": {
@@ -205,7 +199,6 @@
       "notNow": "Not now",
       "approve": "Approve",
       "giveInput": "Give input",
-      "approved": "Time off approved",
       "head": "Waiting on you",
       "moduleTimeOff": "Time off",
       "moduleReview": "Review",
@@ -346,10 +339,8 @@
       "clash": "Somebody else changed this to <theirs></theirs>",
       "clashNoValue": "Somebody else changed this too",
       "takeTheirs": "Use theirs",
-      "savedMeanwhile": "{clashes, plural, =0 {Somebody else saved this profile while you were editing. Their changes are here and yours are kept. Save again.} one {Somebody else saved this profile while you were editing. You both changed # field: check it and save again.} other {Somebody else saved this profile while you were editing. You both changed # fields: check them and save again.}}",
+      "savedMeanwhile": "Somebody else saved this page. Your changes are kept below.{clashes, plural, =0 {} one { You both changed # field: check it and save again.} other { You both changed # fields: check them and save again.}}",
       "addField": "Add {field}",
-      "discardTitle": "{count, plural, one {Discard # change?} other {Discard # changes?}}",
-      "discardText": "{count, plural, one {It won’t be saved.} other {They won’t be saved.}}",
       "saved": "Changes saved",
       "showBank": "Show bank details",
       "hideBank": "Hide bank details",
@@ -508,6 +499,17 @@
       "rehireTitle": "Re-hire {name}",
       "rehireLine": "A new employment starts. The one that ended stays under Earlier.",
       "rehireSubmit": "Re-hire",
+      "earlierService": {
+        "label": "Earlier service that counts",
+        "none": "None",
+        "all": "All {shape, select, months {{months, plural, one {# month} other {# months}}} both {{years, plural, one {# year} other {# years}} {months, plural, one {# month} other {# months}}} other {{years, plural, one {# year} other {# years}}}}",
+        "part": "Part of it",
+        "years": "years",
+        "yearsLabel": "Years that count",
+        "hint": "{name} worked here before, from {from} to {to}. What counts here adds to long service days",
+        "enterYears": "Enter how many years count",
+        "tooMany": "That is more than they worked here. Enter less"
+      },
       "from": "From {date}",
       "open": "Open",
       "plannedSummary": "<b>From {date}</b> · {what}",
@@ -666,12 +668,12 @@
     },
     "trash": {
       "restoreFailed": "Failed to restore",
-      "purgeFailed": "Failed to delete permanently",
+      "purgeFailed": "We couldn’t delete it",
       "unavailable": "Trash unavailable",
       "emptyTitle": "Nothing in the trash",
       "emptyDescription": "Deleted files wait here.\nYou can restore them any time.",
-      "deleteForever": "Delete forever",
-      "hint": "Restore puts a file back where it was. Delete forever removes it for good.",
+      "deleteForever": "Delete",
+      "hint": "Restore puts a file back where it was. Delete takes it out of the trash, and that can’t be undone.",
       "wasIn": "Was in",
       "movedToTrash": "Moved to trash"
     },
@@ -736,8 +738,8 @@
       "expired": "Expired on {date}"
     },
     "purge": {
-      "title": "Delete forever",
-      "description": "<b>{name}</b> and the stored file will be erased. This cannot be undone.",
+      "title": "Delete {name}?",
+      "description": "{many, select, true {They’re} other {It’s}} deleted and can’t be undone.",
       "noTrashTitle": "There is no trash after this",
       "noTrashBody": "Leaving the document where it is deletes it automatically once the retention period ends."
     },
@@ -767,9 +769,11 @@
       "toOwn": "To your documents",
       "toPerson": "To {name}’s documents",
       "dropHere": "Drop files here",
-      "orChoose": "or choose them",
+      "orChooseUpTo": "or <link>choose them</link> · up to {maxMb} MB each",
+      "fileCount": "{count, plural, one {# file} other {# files}}",
+      "cantUpload": "· {count, number} can’t be uploaded",
       "dropMore": "Drop more files",
-      "tooBig": "This file is too big. Files can be up to {maxMb} MB.",
+      "tooBig": "Over {maxMb} MB — not added",
       "noCategory": "No category",
       "needsDate": "Your company asks for an expiry date on {category}.",
       "newFolder": "New folder…",
@@ -841,8 +845,6 @@
     "selectStatus": "Select status",
     "selectValue": "Select value",
     "selectRole": "Select role",
-    "checked": "Checked",
-    "unchecked": "Unchecked",
     "operation": {
       "SET": "Set",
       "CLEAR": "Clear",
@@ -882,9 +884,9 @@
     "department": "Department",
     "adding": "Adding…",
     "validation": {
-      "firstName": "Enter a first name.",
-      "lastName": "Enter a last name.",
-      "email": "Enter a valid email address."
+      "firstName": "Enter a first name",
+      "lastName": "Enter a last name",
+      "email": "Enter a valid email address"
     }
   },
   "table": {
@@ -922,7 +924,7 @@
   },
   "topbar": {
     "columns": "Columns",
-    "showInactive": "Show inactive"
+    "showOthers": "Show joining and inactive"
   },
   "layout": {
     "title": "Organization",

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Cancel01Icon, UserGroupIcon, UserMultiple02Icon } from "@hugeicons/core-free-icons";
 import { unassignUserAction } from "@/components/audience/assignment/actions/assignmentActions";
-import { AssignmentHistoryList, HistoryToggle } from "@/components/audience/assignment/history/AssignmentHistory";
 import { useAssignedUsers } from "@/components/audience/assignment/hooks/useAssignedUsers";
 import { useInvalidateAssignments } from "@/components/audience/assignment/hooks/useInvalidateAssignments";
 import { Button } from "@/components/desact/button";
@@ -37,7 +36,6 @@ export const TeamMembers: React.FC<{ teamId: string; canEdit: boolean }> = ({ te
   const refreshAssigned = useInvalidateAssignments();
   const refresh = useInvalidateTeamsQuery();
   const people = useAssignedUsers("/teams", teamId, "");
-  const [history, setHistory] = React.useState(false);
   const [removing, setRemoving] = React.useState<AssignedUser | null>(null);
   const [sending, setSending] = React.useState(false);
 
@@ -62,22 +60,15 @@ export const TeamMembers: React.FC<{ teamId: string; canEdit: boolean }> = ({ te
       icon={UserMultiple02Icon}
       title={t("list.members")}
       action={
-        <div className="flex items-center gap-2">
-          <HistoryToggle showing={history} onChange={setHistory} />
-          <Button asChild variant="secondary" size="sm">
-            <Link href={unitPeopleHref("sys:team", teamId)}>
-              <Icon icon={UserGroupIcon} size="sm" className="text-accent-text" />
-              {t("openInPeople")}
-            </Link>
-          </Button>
-        </div>
+        <Button asChild variant="secondary" size="sm">
+          <Link href={unitPeopleHref("sys:team", teamId)}>
+            <Icon icon={UserGroupIcon} size="sm" className="text-accent-text" />
+            {t("openInPeople")}
+          </Link>
+        </Button>
       }
     >
-      {history ? (
-        <div className="border-t border-divider px-[34px] py-6">
-          <AssignmentHistoryList assignableType="TEAM" assignableId={teamId} />
-        </div>
-      ) : isUnread(people) ? (
+      {isUnread(people) ? (
         <div className="border-t border-divider py-8"><PeopleUnread people={people} /></div>
       ) : nobody ? (
         <p className="border-t border-divider px-[34px] py-6 text-body text-tertiary">
@@ -123,7 +114,7 @@ export const TeamMembers: React.FC<{ teamId: string; canEdit: boolean }> = ({ te
           ))}
         </SettingsTable>
       )}
-      {!history && <MorePeople people={people} />}
+      <MorePeople people={people} />
       <ConfirmActionModal
         isOpen={removing !== null}
         title={t("people.removeTitle")}

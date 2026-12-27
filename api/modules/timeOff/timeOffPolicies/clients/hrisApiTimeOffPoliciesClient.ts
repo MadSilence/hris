@@ -4,7 +4,7 @@ import type {
   TimeOffPolicyDTO,
   SaveTimeOffPolicyRequest,
   TimeOffGrantChoice,
-  TimeOffPolicyArchiveImpactDTO,
+  TimeOffBelowLimitDTO, TimeOffPolicyArchiveImpactDTO,
   TimeOffPolicyChangeImpactDTO,
   TimeOffPolicyHistoryEntryDTO,
   TimeOffPolicyLastChangeDTO,
@@ -76,6 +76,10 @@ export class HrisApiTimeOffPoliciesClient {
 
   public async archiveImpact(id: string): Promise<TimeOffPolicyArchiveImpactDTO> {
     return hrisApiClient.get<TimeOffPolicyArchiveImpactDTO>(`${this.BASE_PATH}/${id}/archive-impact`);
+  }
+
+  public async belowLimit(id: string): Promise<TimeOffBelowLimitDTO> {
+    return hrisApiClient.get<TimeOffBelowLimitDTO>(`${this.BASE_PATH}/${id}/below-limit`);
   }
 
   /** What saving this body would do to requests already filed. Writes nothing. */

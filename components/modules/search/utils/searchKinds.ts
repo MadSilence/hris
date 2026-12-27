@@ -21,7 +21,7 @@ export const SEARCH_KIND_LABELS = {
 export const searchItemHref = (
   kind: SearchKind,
   item: SearchItem,
-  context?: { skillsFieldId?: string | null },
+  context?: { skillsFieldId?: string | null; userId?: string | null },
 ): string | null => {
   switch (kind) {
     case "PEOPLE":
@@ -39,7 +39,9 @@ export const searchItemHref = (
     case "JOB":
       return `/settings/general/job-catalog/${item.id}`;
     case "TIME_OFF_POLICY":
-      return item.parentId ? `/settings/time/leave-type/${item.parentId}/policies/${item.id}` : null;
+      // Without a leave type it is the reader's own policy, and settings would refuse them.
+      if (item.parentId) return `/settings/time/leave-type/${item.parentId}/policies/${item.id}`;
+      return context?.userId ? `/organization/people/${context.userId}/time-off` : null;
     case "ROLE":
       return `/settings/people/roles/${item.id}`;
     case "HUB_PAGE":

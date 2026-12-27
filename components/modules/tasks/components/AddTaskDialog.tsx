@@ -19,6 +19,7 @@ import { UserPickerField, type PickedUser } from "@/components/modules/settings/
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { addProcessTaskAction, createTaskAction } from "@/components/modules/lifecycle/actions/lifecycleActions";
 import type { Process } from "@/models/lifecycle";
+import { changedFields } from "@/lib/changedFields";
 
 /** A person the window starts from: the profile's person, or the reader. */
 export type AddTaskPerson = { id: string; name: string; firstName?: string | null; avatarUrl?: string | null };
@@ -280,6 +281,7 @@ export const AddTaskDialog: React.FC<{
       <ConfirmCancelModal
         onSaveAction={() => submitFormIn(leaveFormRef)}
         isOpen={confirming}
+        changes={changedFields(formik.initialValues, formik.values).length}
         onCancelAction={() => setConfirming(false)}
         onConfirmAction={() => {
           setConfirming(false);

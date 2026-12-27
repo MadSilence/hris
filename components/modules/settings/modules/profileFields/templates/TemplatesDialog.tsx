@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
 import { Checkbox } from "@/components/desact/checkbox";
 import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogTitle } from "@/components/desact/dialog";
+import { FieldError } from "@/components/desact/field-error";
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { NoResults } from "@/components/feedback/EmptyState";
@@ -45,6 +46,7 @@ export const TemplatesDialog: React.FC<TemplatesDialogProps> = ({ sections, onCl
   const [category, setCategory] = React.useState<TemplateCategory | null>(null);
   const [section, setSection] = React.useState<TemplateSection | null>(null);
   const [picked, setPicked] = React.useState<ReadonlyMap<SingleTemplate, string>>(new Map());
+  const [asked, setAsked] = React.useState(false);
 
   const open = sections.filter((one) => !isFixedSection(one) && !one.hidden);
   const homeOf = (field: SingleTemplate) => (open.find((one) => one.systemKey === field.home) ?? open[0])?.key ?? "";
@@ -68,7 +70,9 @@ export const TemplatesDialog: React.FC<TemplatesDialogProps> = ({ sections, onCl
     if (!next.delete(field)) next.set(field, homeOf(field));
     setPicked(next);
   };
+  const chosen = tab === "sections" ? section !== null : picked.size > 0;
   const add = () => {
+    if (!chosen) return setAsked(true);
     if (tab === "sections") {
       if (!section) return;
       onAddSection({
@@ -99,7 +103,7 @@ export const TemplatesDialog: React.FC<TemplatesDialogProps> = ({ sections, onCl
               fill={false}
               aria-label={t("title")}
               value={tab}
-              onChange={setTab}
+              onChange={(next) => { setTab(next); setAsked(false); }}
               options={[{ value: "sections", label: t("tabs.sections") }, { value: "fields", label: t("tabs.fields") }]}
             />
             <div className="relative w-[280px]">
@@ -116,7 +120,7 @@ export const TemplatesDialog: React.FC<TemplatesDialogProps> = ({ sections, onCl
             ))}
           </div>
         </div>
-        <div className="min-h-[320px] flex-1 overflow-y-auto px-8 pb-6">
+        <div className={cn("min-h-0 flex-1 overflow-y-auto px-8", tab === "sections" && "pb-6")}>
           {nothing ? (
             <NoResults variant="panel" />
           ) : tab === "sections" ? (
@@ -151,7 +155,7 @@ export const TemplatesDialog: React.FC<TemplatesDialogProps> = ({ sections, onCl
                 const place = picked.get(field);
                 const name = nameOf(field);
                 return (
-                  <li key={field.name} className="flex min-h-12 items-center gap-3 border-b border-divider">
+                  <li key={field.name} className="flex min-h-12 items-center gap-3 border-b border-divider last:border-b-0 md:[&:nth-child(odd):nth-last-child(2)]:border-b-0">
                     <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
                       <Checkbox checked={place !== undefined} onCheckedChange={() => toggle(field)} />
                       <span className="min-w-0 truncate text-body text-primary">{name}</span>
@@ -176,11 +180,15 @@ export const TemplatesDialog: React.FC<TemplatesDialogProps> = ({ sections, onCl
             </ul>
           )}
         </div>
-        <div className="flex items-center justify-between gap-4 border-t border-divider px-8 py-4">
-          <span role="status" className="min-w-0 truncate text-body text-secondary">{summary || null}</span>
+        <div className="flex items-center justify-between gap-4 border-t border-divider px-7 pt-4 pb-6">
+          {asked && !chosen ? (
+            <FieldError className="mt-0 min-w-0">{t(tab === "sections" ? "pickSection" : "pickField")}</FieldError>
+          ) : (
+            <span role="status" className="min-w-0 truncate text-body text-secondary">{summary || null}</span>
+          )}
           <div className="flex shrink-0 gap-2">
             <DialogCancel onClick={onClose}>{tCommon("actions.cancel")}</DialogCancel>
-            <Button type="button" disabled={tab === "sections" ? !section : picked.size === 0} onClick={add}>
+            <Button type="button" onClick={add}>
               {tab === "sections" ? t("addSection") : t("addFields", { count: picked.size })}
             </Button>
           </div>

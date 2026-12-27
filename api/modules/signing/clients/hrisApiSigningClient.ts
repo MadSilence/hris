@@ -1,4 +1,5 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
+import type { TextFieldCoverage } from "@/models/textFields";
 import type {
   DocumentRequestPayload,
   DocumentRequestResult,
@@ -9,6 +10,7 @@ import type {
   DrawingPickup,
   EnvelopeDTO,
   GuestSigningView,
+  NoteFieldsPayload,
   SectionCounts,
   SectionDocumentsPage,
   SectionDocumentsQuery,
@@ -183,6 +185,9 @@ export class HrisApiSigningClient {
   // ── requests ──
   request(body: DocumentRequestPayload) {
     return hrisApiClient.post<DocumentRequestResult>(`/documents/requests`, body as Record<string, unknown>);
+  }
+  noteFields(body: NoteFieldsPayload) {
+    return hrisApiClient.post<TextFieldCoverage[]>(`/documents/requests/fields`, body as Record<string, unknown>);
   }
   uploadForRequest(taskId: string, file: File, expiresOn: string | null) {
     const form = new FormData();

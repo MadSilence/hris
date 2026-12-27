@@ -36,6 +36,7 @@ jest.mock("@/components/modules/lifecycle/hooks", () => ({
   useLifecycleProcess: jest.fn(),
   useInvalidateLifecycle: () => jest.fn(),
   useProcessDeleteImpact: () => ({ data: undefined, isLoading: false, isError: false }),
+  useProcessLinkPage: () => ({ data: undefined, error: null }),
   useProcessLinkPreview: () => ({ data: undefined, isError: false }),
 }));
 
@@ -137,6 +138,21 @@ describe("ProcessDetailContainer", () => {
     const linked = aProcess({
       link: { active: true, sentAt: "2026-11-23T09:00:00Z", openedAt: null, email: "anna@example.com" },
       tasks: [aTask({ assigneeKind: "TARGET", assignee: { id: "anna", name: "Anna Miller" }, dueKind: "BEFORE_START", dueDate: "2998-12-20" })],
+    });
+
+    it("puts the link's two actions first in the menu", async () => {
+      showing(linked);
+      render(<ProcessDetailContainer processId="proc1" />);
+      fireEvent.keyDown(screen.getByRole("button", { name: "Process actions" }), { key: "Enter" });
+      const items = (await screen.findAllByRole("menuitem")).map((item) => item.textContent);
+      expect(items.slice(0, 3)).toEqual(["Edit link page", "Send Anna the link again", "Finish process"]);
+    });
+
+    it("says which empty fields hold the welcome message back, and where to fill them in", () => {
+      showing({ ...linked, messageWaitsFor: ["office", "jobTitle"] });
+      render(<ProcessDetailContainer processId="proc1" />);
+      expect(screen.getByText("The welcome message isn’t on the page yet, Office and Job title are empty")).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Fill in" })).toHaveAttribute("href", expect.stringMatching(/\/organization\/people\/.+\/personal$/));
     });
 
     it("says where the person's tasks before day 1 are and whether the link was opened", () => {

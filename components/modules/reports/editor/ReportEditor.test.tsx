@@ -66,7 +66,7 @@ describe("ReportEditor", () => {
     const refetch = jest.fn();
     datasets({ error: new Error("down"), refetch });
     open();
-    expect(screen.getByText("This report did not load")).toBeInTheDocument();
+    expect(screen.getByText("We couldn’t load this report")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(refetch).toHaveBeenCalled();
   });

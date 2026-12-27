@@ -9,12 +9,15 @@ import { Illustration } from "@/components/illustrations/Illustration";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { joinerCompleteAction, joinerDocumentAction, joinerFieldsAction } from "@/components/modules/lifecycle/actions/joinerActions";
 import { saveBlob } from "@/lib/saveBlob";
+import { messageForError } from "@/lib/errors/errorMessages";
 import { showError } from "@/lib/errors/errorToast";
+import { tooLargeToSend } from "@/lib/errors/tooLargeToSend";
 import { cn } from "@/lib/cn";
 import { daysUntil, useShortDates } from "@/lib/date";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import type { HandbookPageView, JoinerPage, JoinerTask, Material } from "@/models/lifecycle";
 import { JoinerHandbookReader } from "./JoinerHandbookReader";
+import { FirstDayAndPeople, WelcomeCard } from "./JoinerExtras";
 import { JoinerMoved, JoinerShell, PillButton } from "./JoinerShell";
 import { JoinerTaskWindow, type JoinerActs } from "./JoinerTaskWindow";
 import { joinerTaskIcon, needsUpload, nextTask } from "./joinerTasks";
@@ -70,11 +73,18 @@ export function JoinerLinkPage({
       complete: async (taskId) => settle(await joinerCompleteAction({ token: live, taskId })),
       fields: async (taskId, values) => settle(await joinerFieldsAction({ token: live, taskId, values })),
       upload: async (taskId, file) => {
+        const tooLarge = tooLargeToSend(file);
+        if (tooLarge) return tooLarge;
         const form = new FormData();
         form.set("token", live);
         form.set("taskId", taskId);
         form.set("file", file);
-        return settle(await joinerDocumentAction(form));
+        try {
+          return settle(await joinerDocumentAction(form));
+        } catch (e) {
+          // A body the server would not take, or a lost connection, rejects the call itself.
+          return messageForError(e);
+        }
       },
       signHref: (taskId) => joinerHref.sign(live, taskId),
       formHref: (taskId) => joinerHref.form(live, taskId),
@@ -118,12 +128,18 @@ export function JoinerLinkPage({
     );
   }
 
+  const step = <NextStep page={page} tasks={tasks} onOpen={setOpenId} />;
+  const tiles = <TaskTiles tasks={tasks} onOpen={setOpenId} />;
+  const firstDay = <FirstDayAndPeople extras={page.extras} />;
+  // With nothing left to do, the day itself comes before the thanks.
+  const allDone = !nextTask(tasks);
+
   return shell(
     <>
       <BentoHead page={page} />
-      <NextStep page={page} tasks={tasks} onOpen={setOpenId} />
-      <TaskTiles tasks={tasks} onOpen={setOpenId} />
-      {nextTask(tasks) && <p className="mt-4 text-body text-tertiary">{t("page.comeBack")}</p>}
+      <WelcomeCard welcome={page.extras?.welcome ?? null} companyName={page.companyName} logoUrl={logoUrl} />
+      {allDone ? <>{firstDay}{step}{tiles}</> : <>{step}{tiles}{firstDay}</>}
+      {!allDone && <p className="mt-4 text-body text-tertiary">{t("page.comeBack")}</p>}
       <JoinerTaskWindow
         task={open}
         companyName={page.companyName}
@@ -151,12 +167,14 @@ const BentoHead: React.FC<{ page: JoinerPage }> = ({ page }) => {
         <h1 className="font-heading text-joiner-welcome-phone break-words sm:text-joiner-welcome">
           {page.firstName ? t("page.welcome", { name: page.firstName }) : t("page.welcomeNoName")}
         </h1>
-        <p className="font-heading text-task-body font-medium sm:text-joiner-lead">
-          {page.companyName ? t("page.intro", { company: page.companyName }) : t("page.introNoCompany")}
-        </p>
+        {(page.tasks?.length ?? 0) > 0 && (
+          <p className="font-heading text-task-body font-medium sm:text-joiner-lead">
+            {page.companyName ? t("page.intro", { company: page.companyName }) : t("page.introNoCompany")}
+          </p>
+        )}
       </section>
       {page.startDate && (
-        <section className="flex items-center justify-between gap-4 rounded-widget bg-accent-subtle px-6 py-5 text-accent-text sm:flex-col sm:items-start sm:rounded-joiner-hero sm:px-9 sm:py-8">
+        <section className="flex items-center justify-between gap-4 rounded-widget bg-joiner-tint px-6 py-5 text-accent-text sm:flex-col sm:items-start sm:rounded-joiner-hero sm:px-9 sm:py-8">
           {days !== null && days > 0 ? (
             <span className="flex items-end gap-3.5 font-heading">
               <span className="text-joiner-days-phone sm:text-joiner-days">{days}</span>
@@ -223,7 +241,7 @@ const NextStep: React.FC<{ page: JoinerPage; tasks: JoinerTask[]; onOpen: (id: s
       <h2 className="font-heading text-joiner-section-phone text-primary sm:text-joiner-section">{t("page.nextStep")}</h2>
       <div className="mt-3 flex flex-col gap-4 rounded-widget bg-card p-5 sm:mt-5 sm:min-h-55 sm:flex-row sm:items-center sm:gap-9 sm:rounded-joiner-hero sm:px-9 sm:py-8">
         <div className="flex items-center gap-3.5 sm:contents">
-          <span className="flex size-14 shrink-0 items-center justify-center rounded-pill bg-accent-subtle text-accent-text sm:size-22">
+          <span className="flex size-14 shrink-0 items-center justify-center rounded-pill bg-joiner-tint text-accent-text sm:size-22">
             <Icon icon={joinerTaskIcon(next)} className="size-6.5 sm:size-10" />
           </span>
           <div className="flex min-w-0 flex-col sm:hidden">
@@ -278,7 +296,7 @@ const TaskTiles: React.FC<{ tasks: JoinerTask[]; onOpen: (id: string) => void }>
               <span
                 className={cn(
                   "flex size-11 shrink-0 items-center justify-center rounded-pill",
-                  isDone ? "bg-process-onboarding text-on-tag" : isNext ? "bg-card text-accent-text" : "bg-accent-subtle text-accent-text",
+                  isDone ? "bg-process-onboarding text-on-tag" : isNext ? "bg-card text-accent-text" : "bg-joiner-tint text-accent-text",
                 )}
               >
                 <Icon icon={isDone ? Tick02Icon : joinerTaskIcon(task)} className={isDone ? "size-5" : "size-5.5"} />
@@ -293,7 +311,7 @@ const TaskTiles: React.FC<{ tasks: JoinerTask[]; onOpen: (id: string) => void }>
           );
           const tile = cn(
             "flex h-full w-full items-center gap-3.5 rounded-simple-dialog px-4 py-3.5 text-left sm:min-h-44 sm:flex-col sm:items-start sm:justify-between sm:rounded-widget sm:p-5",
-            isDone ? "bg-status-approved-bg" : isNext ? "bg-accent-subtle ring-2 ring-inset ring-accent" : "bg-card",
+            isDone ? "bg-status-approved-bg" : isNext ? "bg-joiner-tint ring-2 ring-inset ring-accent" : "bg-card",
           );
           return (
             <li key={task.id} data-test="joiner-task">

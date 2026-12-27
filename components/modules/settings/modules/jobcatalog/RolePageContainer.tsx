@@ -7,13 +7,14 @@ import { Briefcase01Icon } from "@hugeicons/core-free-icons";
 import { useAccess } from "@/components/auth/useAccess";
 import { NotFoundError } from "@/components/clients/exceptions";
 import { Input } from "@/components/desact/input";
-import { EmptyState } from "@/components/feedback/EmptyState";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import { usePlaceDraft } from "@/components/modules/settings/modules/places";
 import { ArchivedPill } from "@/components/modules/settings/shared/ArchivedItems";
 import {
+  SavedElsewhere,
   SettingsField,
   SettingsLoadError,
+  SettingsNotFound,
   SettingsPage,
   SettingsSaveRow,
   SettingsSection,
@@ -23,7 +24,7 @@ import {
 } from "@/components/modules/settings/shared/SettingsSheet";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
-import { messageForError } from "@/lib/errors/errorMessages";
+import { saveRefusal } from "@/lib/errors/savedElsewhere";
 import { canAccess } from "@/models/access";
 import type { JobFamily, JobLevel, JobRole } from "@/models/job";
 import { AddRolePeople } from "./AddRolePeople";
@@ -46,7 +47,6 @@ const versionsOf = (role: JobRole): Record<string, number> =>
 /** One role: its name, its family and the levels it is open at. */
 export default function RolePageContainer({ roleId }: { roleId: string }) {
   const t = useTranslations("structure.jobCatalog");
-  const tPlaces = useTranslations("structure.places");
   const { access } = useAccess();
   const seesLevels = canAccess({ access, resource: "JOBS.LEVEL", action: "VIEW" });
   const role = useJobRole(roleId);
@@ -55,11 +55,7 @@ export default function RolePageContainer({ roleId }: { roleId: string }) {
   const steps = [{ label: t("page.title"), href: JOB_CATALOG_HREF }];
 
   if (role.error instanceof NotFoundError) {
-    return (
-      <SettingsPage title={t("page.notFound")} steps={steps}>
-        <EmptyState scene="team-and-org" title={t("page.notFound")} description={tPlaces("notFoundText")} />
-      </SettingsPage>
-    );
+    return <SettingsNotFound scene="team-and-org" title={t("page.notFound")} steps={steps} openLabel={t("page.openAll")} />;
   }
   const failed = [role, families, ladder].find((one) => one.isError && one.data === undefined);
   if (failed) {
@@ -120,7 +116,8 @@ const RolePage: React.FC<{
       // The position in the address may have been folded into another.
       if (!saved.positions.some((position) => position.id === pageId)) router.replace(`${JOB_CATALOG_HREF}/${saved.id}`);
       return true;
-    } catch {
+    } catch (refusal) {
+      draft.refused(refusal);
       return false;
     }
   };
@@ -138,6 +135,7 @@ const RolePage: React.FC<{
           </>
         }
       >
+        {draft.savedElsewhere && <SavedElsewhere />}
         <SettingsSheet>
           <SettingsSection icon={Briefcase01Icon} title={tPlaces("general")}>
             {canEdit ? (
@@ -185,7 +183,7 @@ const RolePage: React.FC<{
             <SettingsSaveRow
               dirty={draft.dirty}
               saving={save.isPending}
-              error={draft.dirty && save.error ? messageForError(save.error) : null}
+              error={draft.dirty ? saveRefusal(save.error) : null}
               onSave={() => void submit()}
             />
           )}
@@ -196,7 +194,7 @@ const RolePage: React.FC<{
         onCancelAction={guard.stay}
         onConfirmAction={guard.leave}
         onSaveAction={submit}
-        changedName={role.name}
+        changes={draft.changes}
       />
     </>
   );

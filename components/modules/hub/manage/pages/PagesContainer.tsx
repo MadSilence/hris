@@ -41,10 +41,10 @@ import { useInvalidateHub, usePageTree } from "../../hooks";
 import { HUB_COLORS, HubLoadError, HubState, LoadingBlock, SkeletonRows } from "../../shared";
 import { useNewPage } from "../../reader/useNewPage";
 import { AudienceDialog } from "../audience";
-import { IconColorPicker } from "../IconColorPicker";
 import { ManageFrame } from "../ManageFrame";
 import { DeleteSectionDialog } from "./DeleteSectionDialog";
 import { PageTree, type PageTreeHandlers } from "./PageTree";
+import { SectionAppearanceDialog } from "./SectionMenu";
 import { filterTree, nextFreeColor, type PageMove } from "./treeOps";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
 
@@ -272,7 +272,9 @@ export const PagesContainer: React.FC = () => {
         />
       ) : sections.length === 0 ? (
         <EmptyState
-          scene="policies"
+          // The frame already fills the page, so the state grows with it to sit in the middle.
+          className="flex-1"
+          scene="documents"
           title={t("manage.pages.emptyTitle")}
           description={t("manage.pages.emptyLine")}
           action={
@@ -335,26 +337,16 @@ export const PagesContainer: React.FC = () => {
       )}
 
       {pending?.kind === "appearance" && (
-        <Dialog open onOpenChange={(open) => !open && setPending(null)}>
-          <DialogContent size="sm" className="w-auto">
-            <DialogHeader>
-              <DialogTitle>{t("manage.menu.iconColour")}</DialogTitle>
-              <DialogDescription className="sr-only">{pending.section.name}</DialogDescription>
-            </DialogHeader>
-            <IconColorPicker
-              icon={pending.section.icon}
-              color={pending.section.color}
-              onChange={(next) => {
-                const section = pending.section;
-                setSections((all) => all.map((s) => (s.id === section.id ? { ...s, ...next } : s)));
-                setPending({ kind: "appearance", section: { ...section, ...next } });
-                void act(() =>
-                  updateHubSectionAction({ id: section.id, write: next }),
-                );
-              }}
-            />
-          </DialogContent>
-        </Dialog>
+        <SectionAppearanceDialog
+          section={pending.section}
+          onClose={() => setPending(null)}
+          onChange={(next) => {
+            const section = pending.section;
+            setSections((all) => all.map((s) => (s.id === section.id ? { ...s, ...next } : s)));
+            setPending({ kind: "appearance", section: { ...section, ...next } });
+            void act(() => updateHubSectionAction({ id: section.id, write: next }));
+          }}
+        />
       )}
       {pending?.kind === "audience" && (
         <AudienceDialog

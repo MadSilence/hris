@@ -1,7 +1,7 @@
 "use client";
 
 import { PasswordRuleTicks } from "@/components/modules/auth/password/PasswordRuleTicks";
-import React, { FormEvent, useEffect, useState } from "react";
+import React, { FormEvent, useEffect, useRef, useState } from "react";
 import { setNestedObjectValues, useFormik } from "formik";
 import * as yup from "yup";
 import { useTranslations } from "next-intl";
@@ -18,13 +18,14 @@ import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { FormError } from "@/components/feedback/FormError";
-import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal/ConfirmCancelModal";
+import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { clearPermissionsStorage } from "@/components/auth/permissionsStorage";
 import { type AuthTranslator, newPasswordSchema } from "@/components/modules/auth/password/passwordRules";
 import { changePasswordAction } from "@/components/modules/auth/actions/changePasswordAction";
 import { useLogoutAction } from "@/components/modules/auth/hooks/useLogoutAction";
 import { FieldError } from "@/components/desact/field-error";
+import { changedFields } from "@/lib/changedFields";
 
 export type ChangePasswordValues = { currentPassword: string; password: string };
 
@@ -107,6 +108,7 @@ export function ChangePasswordModal({ open, onCloseAction, onRemovePasswordActio
 
   const busy = formik.isSubmitting;
 
+  const box = useRef<HTMLDivElement>(null);
   const requestClose = () => {
     if (busy) return;
     if (formik.dirty) {
@@ -152,7 +154,7 @@ export function ChangePasswordModal({ open, onCloseAction, onRemovePasswordActio
   return (
     <>
       <Dialog open={open} onOpenChange={(v) => { if (!v) requestClose(); }}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent ref={box} className="sm:max-w-md">
           <form method="post" onSubmit={handleSubmit} noValidate>
             <DialogHeader>
               <DialogTitle>{t("changePassword.title")}</DialogTitle>
@@ -189,6 +191,8 @@ export function ChangePasswordModal({ open, onCloseAction, onRemovePasswordActio
 
       <ConfirmCancelModal
         isOpen={isDiscardOpen}
+        onSaveAction={() => submitFormIn(box)}
+        changes={changedFields(formik.initialValues, formik.values).length}
         onCancelAction={() => setIsDiscardOpen(false)}
         onConfirmAction={() => {
           setIsDiscardOpen(false);

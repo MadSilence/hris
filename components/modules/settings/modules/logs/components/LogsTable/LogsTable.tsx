@@ -7,6 +7,7 @@ import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
 import { ChangesDiff } from "@/components/modules/settings/modules/logs/components/ChangesDiff/ChangesDiff";
+import { SALARY_KEYS, salaryFacts, SalaryLine } from "@/components/modules/settings/modules/logs/components/ChangesDiff/SalaryLine";
 import { Button } from "@/components/desact/button";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
 import {
@@ -24,6 +25,7 @@ import type { ActivityLogEntry } from "@/models/activityLog";
 import { ERASED, useKeptValue } from "@/components/modules/settings/modules/logs/utils/erasedValue";
 import { hasMessageForCode, messageForCode } from "@/lib/errors/errorMessages";
 import { NodRing } from "@/components/desact/nod";
+import { cn } from "@/lib/cn";
 
 const COLUMNS = 6;
 
@@ -86,15 +88,15 @@ export const LogsTable: React.FC<{
 
   return (
     <div ref={scroller} className="min-h-0 flex-1 overflow-auto">
-      <Table stickyHeader>
+      <Table stickyHeader className="min-w-[760px] table-fixed">
         <TableHeader className="sticky top-0 z-10 bg-page">
           <TableRow>
-            <TableHead className="w-[9rem]">{t("when")}</TableHead>
-            <TableHead className="w-[14rem]">{t("who")}</TableHead>
+            <TableHead className="w-[8.5rem]">{t("when")}</TableHead>
+            <TableHead className="w-[21%]">{t("who")}</TableHead>
             <TableHead>{t("what")}</TableHead>
-            <TableHead className="w-[16rem]">{t("onWhat")}</TableHead>
-            <TableHead className="w-[14rem]">{t("aboutWhom")}</TableHead>
-            <TableHead className="w-10"/>
+            <TableHead className="w-[17%]">{t("onWhat")}</TableHead>
+            <TableHead className="w-[19%]">{t("aboutWhom")}</TableHead>
+            <TableHead className="w-14"/>
           </TableRow>
         </TableHeader>
 
@@ -123,12 +125,12 @@ export const LogsTable: React.FC<{
                       {formatWhen(row.createdAt, shortDates.date, time)}
                     </TableCell>
 
-                    <TableCell>
+                    <TableCell className="whitespace-normal">
                       <Actor row={row}/>
                     </TableCell>
 
-                    <TableCell>
-                      <span className="text-body text-primary">{row.actionLabel}</span>
+                    <TableCell className="whitespace-normal">
+                      <span className="text-body text-primary [overflow-wrap:anywhere]">{row.summary ?? row.actionLabel}</span>
                       {row.module && (
                         <Badge variant="neutral" className="ml-2 font-normal">
                           {words.module(row.module)}
@@ -136,9 +138,9 @@ export const LogsTable: React.FC<{
                       )}
                     </TableCell>
 
-                    <TableCell className="text-body">
+                    <TableCell className="text-body whitespace-normal [overflow-wrap:anywhere]">
                       {row.objectName ? (
-                        <span className="text-primary">{kept(row.objectName)}</span>
+                        <span className={row.objectName === ERASED ? "text-tertiary" : "text-primary"}>{kept(row.objectName)}</span>
                       ) : (
                         <span className="text-tertiary">{words.entity(row.objectType)}</span>
                       )}
@@ -176,8 +178,8 @@ export const LogsTable: React.FC<{
 
                   {open && (
                     <TableRow className="hover:bg-transparent">
-                      <TableCell colSpan={COLUMNS} className="bg-mist/30">
-                        <RowDetail row={row}/>
+                      <TableCell colSpan={COLUMNS} className="bg-mist/30 whitespace-normal">
+                        <RowDetail row={row} when={formatWhen(row.createdAt, shortDates.date, time)}/>
                       </TableCell>
                     </TableRow>
                   )}
@@ -228,69 +230,85 @@ export function useSourceLabel(): (source: string) => string {
 
 const capitalised = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
 
+/** Who did it, in words; `process` when no person did. */
+const useWho = () => {
+  const t = useTranslations("settings.logs.table");
+  const sourceLabel = useSourceLabel();
+  return (row: ActivityLogEntry): { name: string; process: boolean } => {
+    if (!row.actorName && (row.actorType === "SYSTEM" || row.actorType === "INTEGRATION")) {
+      const nameless = row.actorType === "SYSTEM" ? t("system") : t("integration");
+      return { name: row.source ? capitalised(sourceLabel(row.source)) : nameless, process: true };
+    }
+    const person = row.actorName ?? t("unknownPerson");
+    return {
+      name: row.impersonatedBy ? t("actingAs", { admin: row.impersonatedByName ?? t("unknownPerson"), person }) : person,
+      process: false,
+    };
+  };
+};
+
 const Actor: React.FC<{ row: ActivityLogEntry }> = ({ row }) => {
   const t = useTranslations("settings.logs.table");
   const sourceLabel = useSourceLabel();
-  if (!row.actorName && (row.actorType === "SYSTEM" || row.actorType === "INTEGRATION")) {
-    const nameless = row.actorType === "SYSTEM" ? t("system") : t("integration");
-    return (
-      <span className="text-body text-tertiary">
-        {row.source ? capitalised(sourceLabel(row.source)) : nameless}
-      </span>
-    );
-  }
+  const who = useWho()(row);
+  if (who.process) return <span className="text-body text-tertiary">{who.name}</span>;
 
   return (
     <div className="min-w-0">
-      <UserChip id={row.actorUserId} name={row.actorName ?? t("unknownPerson")} avatarUrl={row.actorAvatarUrl}/>
+      {/* Two people in one line: a photo or a link would say it was only one of them. */}
+      {row.impersonatedBy ? (
+        <span className="text-body font-medium text-primary [overflow-wrap:anywhere]">{who.name}</span>
+      ) : (
+        <UserChip id={row.actorUserId} name={who.name} avatarUrl={row.actorAvatarUrl}/>
+      )}
       {/* Decided by a person, applied by a process — the same shape impersonation uses. */}
       {row.source && (
-        <div className="pl-8 text-hint text-tertiary">{t("appliedBy", { source: sourceLabel(row.source) })}</div>
+        <div className={cn("text-hint text-tertiary", !row.impersonatedBy && "pl-8")}>{t("appliedBy", { source: sourceLabel(row.source) })}</div>
       )}
-      {row.via === "mcp" && <div className="pl-8 text-hint text-tertiary">{t("viaAssistant")}</div>}
-      {row.impersonatedBy && (
-        <div className="pl-8 text-hint text-status-pending-text">
-          {row.impersonatedByName ? t("impersonatedBy", { name: row.impersonatedByName }) : t("impersonated")}
-        </div>
-      )}
+      {row.via === "mcp" && <div className={cn("text-hint text-tertiary", !row.impersonatedBy && "pl-8")}>{t("viaAssistant")}</div>}
     </div>
   );
 };
 
-const RowDetail: React.FC<{ row: ActivityLogEntry }> = ({ row }) => {
+const RowDetail: React.FC<{ row: ActivityLogEntry; when: string }> = ({ row, when }) => {
   const t = useTranslations("settings.logs.detail");
+  const tTable = useTranslations("settings.logs.table");
+  const who = useWho();
   const tCommon = useTranslations("common");
   const metadata = (row.metadata ?? {}) as Record<string, unknown>;
   const kept = useKeptValue();
   const changes = row.changes ?? [];
   const exported = exportFacts(metadata);
-  const shown = [...DIFF_KEYS, ...(exported ? EXPORT_KEYS : []), ...(metadata.bulk === true ? BULK_KEYS : [])];
+  const salary = salaryFacts(row);
+  const shown = [
+    ...DIFF_KEYS,
+    ...(exported ? EXPORT_KEYS : []),
+    ...(metadata.bulk === true ? BULK_KEYS : []),
+    ...(salary ? SALARY_KEYS : []),
+  ];
   const rest = Object.fromEntries(
-    Object.entries(metadata).filter(([key]) => key !== "traceId" && !shown.includes(key)),
+    // A line said whole has its counts in the sentence.
+    Object.entries(metadata).filter(([key, value]) =>
+      key !== "traceId" && !shown.includes(key) && !(row.summary && (typeof value === "number" || key === "name"))),
   );
   const failure = failureSentence(metadata);
 
   return (
     <div className="space-y-4 py-2">
-      {changes.length > 0 && <ChangesDiff changes={changes}/>}
+      <dl className="grid grid-cols-3 gap-x-8 gap-y-1">
+        <Fact label={tTable("what")} value={row.summary ?? row.actionLabel}/>
+        <Fact label={tTable("who")} value={who(row).name}/>
+        <Fact label={tTable("when")} value={when}/>
+      </dl>
+
+      {salary ? <SalaryLine facts={salary}/> : changes.length > 0 && <ChangesDiff changes={changes}/>}
 
       {failure && (
         <div className="text-body">
           <span className="text-tertiary">{t("error")}: </span>
-          <span className="text-primary">{kept(failure)}</span>
+          <span className={failure === ERASED ? "text-tertiary" : "text-primary"}>{kept(failure)}</span>
         </div>
       )}
-
-      <dl className="grid grid-cols-2 gap-x-8 gap-y-1 text-hint text-tertiary md:grid-cols-4">
-        <Fact label={t("action")} value={row.action}/>
-        <Fact label={t("actorRole")} value={row.actorRole}/>
-        <Fact label={t("actorType")} value={row.actorType}/>
-        <Fact label={t("objectType")} value={row.objectType}/>
-        <Fact label={t("ipAddress")} value={row.ipAddress}/>
-        <Fact label={t("reference")} value={row.traceId}/>
-        <Fact label={t("objectId")} value={row.objectId}/>
-        <Fact label={t("device")} value={row.userAgent}/>
-      </dl>
 
       {exported && (
         <dl className="grid grid-cols-2 gap-x-8 gap-y-1 text-hint text-tertiary md:grid-cols-4">
@@ -306,8 +324,8 @@ const RowDetail: React.FC<{ row: ActivityLogEntry }> = ({ row }) => {
         <dl className="grid grid-cols-1 gap-x-8 gap-y-1 text-hint sm:grid-cols-2">
           {row.mentions.map((m) => (
             <div key={m.key} className="min-w-0">
-              <dt className="text-hint text-tertiary/70">{mentionLabel(m.key, t)}</dt>
-              <dd className="truncate text-primary" title={m.id}>
+              <dt className="text-hint text-tertiary">{mentionLabel(m.key, t)}</dt>
+              <dd className="text-primary [overflow-wrap:anywhere]" title={m.id}>
                 {m.name ? kept(m.name) : tCommon("values.unknown")}
                 {m.gone && <span className="text-tertiary"> · {t("deletedSince")}</span>}
               </dd>
@@ -316,14 +334,24 @@ const RowDetail: React.FC<{ row: ActivityLogEntry }> = ({ row }) => {
         </dl>
       )}
 
-      {Object.keys(rest).length > 0 && (
-        <details className="text-hint">
-          <summary className="cursor-pointer text-tertiary">{t("rest")}</summary>
+      <details className="text-hint">
+        <summary className="w-fit cursor-pointer rounded-control text-tertiary outline-none focus-visible:shadow-focus">{t("technical")}</summary>
+        <dl className="mt-2 grid grid-cols-2 gap-x-8 gap-y-1 text-hint text-tertiary md:grid-cols-4">
+          <Fact label={t("action")} value={row.action}/>
+          <Fact label={t("actorRole")} value={row.actorRole}/>
+          <Fact label={t("actorType")} value={row.actorType}/>
+          <Fact label={t("objectType")} value={row.objectType}/>
+          <Fact label={t("ipAddress")} value={row.ipAddress}/>
+          <Fact label={t("reference")} value={row.traceId}/>
+          <Fact label={t("objectId")} value={row.objectId}/>
+          <Fact label={t("device")} value={row.userAgent}/>
+        </dl>
+        {Object.keys(rest).length > 0 && (
           <pre className="mt-2 overflow-auto rounded-tag bg-page p-3 text-hint leading-relaxed">
             {JSON.stringify(rest, (_key, value: unknown) => (value === ERASED ? kept(ERASED) : value), 2)}
           </pre>
-        </details>
-      )}
+        )}
+      </details>
     </div>
   );
 };
@@ -345,8 +373,8 @@ export const failureSentence = (metadata: Record<string, unknown>): string | nul
 const Fact: React.FC<{ label: string; value: string | null }> = ({ label, value }) =>
   value ? (
     <div className="min-w-0">
-      <dt className="text-hint text-tertiary/70">{label}</dt>
-      <dd className="truncate text-primary" title={value}>
+      <dt className="text-hint text-tertiary">{label}</dt>
+      <dd className="text-primary [overflow-wrap:anywhere]">
         {value}
       </dd>
     </div>

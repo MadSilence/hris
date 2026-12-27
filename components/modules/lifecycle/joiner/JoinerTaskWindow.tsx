@@ -90,7 +90,7 @@ const WindowBody: React.FC<{
   if (needsUpload(task)) {
     return (
       <>
-        <UploadArea onPick={acts ? (file) => void once(() => acts.upload(task.id, file)) : null} />
+        <UploadArea onPick={acts ? (file) => once(() => acts.upload(task.id, file)) : null} />
         <FormError message={error} className="mt-4" />
       </>
     );
@@ -124,15 +124,16 @@ const WindowBody: React.FC<{
 };
 
 /** Drop a file or choose one; picking it uploads it, which closes the task. */
-const UploadArea: React.FC<{ onPick: ((file: File) => void) | null }> = ({ onPick }) => {
+const UploadArea: React.FC<{ onPick: ((file: File) => Promise<unknown>) | null }> = ({ onPick }) => {
   const t = useTranslations("joiner");
   const input = React.useRef<HTMLInputElement>(null);
   const [over, setOver] = React.useState(false);
   const [picked, setPicked] = React.useState<string | null>(null);
-  const take = (file: File | undefined) => {
+  const take = async (file: File | undefined) => {
     if (!file || !onPick) return;
     setPicked(file.name);
-    onPick(file);
+    await onPick(file);
+    setPicked(null);
   };
   return (
     <div
@@ -149,7 +150,7 @@ const UploadArea: React.FC<{ onPick: ((file: File) => void) | null }> = ({ onPic
       onDrop={(e) => {
         e.preventDefault();
         setOver(false);
-        take(e.dataTransfer.files[0]);
+        void take(e.dataTransfer.files[0]);
       }}
     >
       <span className="flex size-14 shrink-0 items-center justify-center rounded-pill bg-card text-accent-text">
@@ -161,7 +162,11 @@ const UploadArea: React.FC<{ onPick: ((file: File) => void) | null }> = ({ onPic
       </div>
       {onPick && (
         <>
-          <input ref={input} type="file" className="hidden" onChange={(e) => take(e.target.files?.[0])} data-test="joiner-file" />
+          <input ref={input} type="file" className="hidden" onChange={(e) => {
+            void take(e.target.files?.[0]);
+            // The same file can be chosen again after a refusal.
+            e.target.value = "";
+          }} data-test="joiner-file" />
           <PillButton className="w-full sm:w-auto" onClick={() => input.current?.click()}>{t("action.chooseFile")}</PillButton>
         </>
       )}

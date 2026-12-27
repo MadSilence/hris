@@ -22,4 +22,5 @@ export * from "./TimeOffRequestPage";
 export * from "./TimeOffOverlap";
 export * from "./TimeOffApproverPreview";
 export * from "./formatDayAmount";
+export * from "./longLeave";
 export * from "./TimeOffDecisionContext";

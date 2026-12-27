@@ -14,7 +14,7 @@ const ANY = "__any__";
 /**
  * The filters over what a row is actually stored by. The action list is grouped by module — there are close
  * to two hundred actions. Deliberately no free-text filter over the metadata, which varies by event; the search
- * matches the three names snapshotted on the row.
+ * matches the three names snapshotted on the row. No box of its own: the filters wrap together with the search.
  */
 export const LogsFilters: React.FC<{
   catalog: ActivityCatalog | undefined;
@@ -42,7 +42,7 @@ export const LogsFilters: React.FC<{
     Boolean(value.module || value.action || value.verb || value.actorType || value.via || value.from || value.to);
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="contents">
       <DatePicker
         value={value.from?.slice(0, 10) ?? ""}
         onChange={(date) => set({ from: date ? `${date}T00:00:00` : undefined })}
@@ -69,7 +69,7 @@ export const LogsFilters: React.FC<{
         }}
         findLabel={t("findModule")}
         clearable={false}
-        className="w-[11rem]"
+        className="w-[10rem]"
       />
 
       <SearchableSelect
@@ -84,7 +84,7 @@ export const LogsFilters: React.FC<{
         onChange={(next) => set({ action: !next || next === ANY ? undefined : next })}
         findLabel={t("findAction")}
         clearable={false}
-        className="w-[15rem]"
+        className="w-[14rem]"
       />
 
       <SearchableSelect
@@ -97,7 +97,7 @@ export const LogsFilters: React.FC<{
         onChange={(next) => set({ verb: !next || next === ANY ? undefined : next })}
         findLabel={t("findKind")}
         clearable={false}
-        className="w-[11rem]"
+        className="w-[9rem]"
       />
 
       <SearchableSelect
@@ -112,7 +112,7 @@ export const LogsFilters: React.FC<{
         onChange={(next) => set({ actorType: !next || next === ANY ? undefined : next })}
         findLabel={t("findDoneBy")}
         clearable={false}
-        className="w-[11rem]"
+        className="w-[9.5rem]"
       />
 
       <SearchableSelect
@@ -125,7 +125,7 @@ export const LogsFilters: React.FC<{
         onChange={(next) => set({ via: !next || next === ANY ? undefined : next })}
         findLabel={t("findThrough")}
         clearable={false}
-        className="w-[13rem]"
+        className="w-[11rem]"
       />
 
       {active && (

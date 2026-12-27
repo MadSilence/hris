@@ -72,7 +72,7 @@ describe("Settings › Offices", () => {
     mayEdit = false;
     answer = { data: [offices[2]], error: null };
     render(<OfficeContainer />);
-    expect(screen.getByText("Everything here is archived")).toBeInTheDocument();
+    expect(screen.getByText("No active offices")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Archived\s*1/ }));
     expect(screen.getByRole("link", { name: "Riga office" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Unarchive/ })).toBeNull();

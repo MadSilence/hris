@@ -56,16 +56,19 @@ export type SectionBlockProps = {
 /** What is set elsewhere is found by its name alone. */
 const named = (look: FieldLook, find: string) => look.name.toLowerCase().includes(find.toLowerCase());
 
+const foundUnder = (look: FieldLook | null, find: string) => look !== null && named(look, find);
+
 /** A section found by its own name is shown whole. */
 const sectionNamed = (section: DraftSection, find: string) => section.name.toLowerCase().includes(find.toLowerCase());
 
 /** Whether the search finds the section, or a field in it: by its name, its kind or one of its options. */
 export const useFieldMatch = () => {
-  const { look } = useFieldLook();
+  const { look, under } = useFieldLook();
   const payroll = usePayrollLooks();
   const subLook = useSubFieldLook();
   const matches = (field: DraftField, find: string) =>
     lookHas(look(field), find) ||
+    foundUnder(under(field), find) ||
     (field.systemKey === "EMERGENCY_CONTACTS" && field.subFields.some((one) => lookHas(subLook(one), find)));
   return (section: DraftSection, find: string): boolean =>
     !find ||
@@ -81,7 +84,7 @@ export const SectionBlock: React.FC<SectionBlockProps> = ({
   const t = useTranslations("settings.profileFields");
   const id = React.useId();
   const find = sectionNamed(section, word) ? "" : word;
-  const { look } = useFieldLook();
+  const { look, under } = useFieldLook();
   const payroll = usePayrollLooks();
   const fixed = isFixedSection(section);
   const still = fixed || section.hidden;
@@ -89,13 +92,13 @@ export const SectionBlock: React.FC<SectionBlockProps> = ({
 
   const contacts = section.systemKey === "EMERGENCY" ? section.fields.find((field) => field.systemKey === "EMERGENCY_CONTACTS") : undefined;
   const shown = section.fields.filter((field) => {
-    return field !== contacts && (!find || lookHas(look(field), find));
+    return field !== contacts && (!find || lookHas(look(field), find) || foundUnder(under(field), find));
   });
   const staticRows = section.systemKey === "PAYROLL" ? payroll.filter((one) => !find || named(one, find)) : [];
   const isNewEmpty = editing && !section.id && section.fields.length === 0;
 
   const canOpen = (field: DraftField) => canEdit && !section.hidden && (!fixed || field.systemKey === "SKILLS");
-  const row = (field: DraftField, sortable?: SortableApi) =>
+  const line = (field: DraftField, sortable?: SortableApi) =>
     openField === field.key ? (
       <FieldCard
         field={field}
@@ -112,13 +115,25 @@ export const SectionBlock: React.FC<SectionBlockProps> = ({
         look={look(field)}
         required={field.required}
         hidden={field.hidden}
-        system={field.builtIn}
+        system={field.builtIn && field.systemKey !== "EMPLOYEE_ID"}
         fresh={fresh.has(field.key)}
         find={find}
         sortable={sortable}
         onOpen={canOpen(field) ? () => onOpenField(field.key) : undefined}
       />
     );
+
+  const row = (field: DraftField, sortable?: SortableApi) => {
+    const below = under(field);
+    if (!below) return line(field, sortable);
+    // Dragged as one: the two always stand together on a profile.
+    return (
+      <div ref={sortable?.setNodeRef} style={sortable?.style}>
+        {(!find || lookHas(look(field), find)) && line(field, sortable && { ...sortable, setNodeRef: () => undefined, style: {} })}
+        {(!find || named(below, find)) && <FieldRow look={below} system hidden={field.hidden} find={find} />}
+      </div>
+    );
+  };
 
   const divider = (index: number) =>
     index > 0 && shown[index].block !== shown[index - 1].block && <div aria-hidden className="my-1.5 h-px bg-divider" />;

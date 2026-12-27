@@ -34,7 +34,7 @@ export const RenameDocumentsFolderModal: FC<
 
   const [isDirty, setIsDirty] = useState(false);
   const leaveFormRef = useRef<HTMLDivElement>(null);
-  const discard = useConfirmDiscard({ dirty: isDirty, busy: isLoading, onClose: onCancelAction });
+  const discard = useConfirmDiscard({ dirty: isDirty, busy: isLoading, onClose: onCancelAction, changes: 1 });
   const requestClose = discard.requestClose;
 
   return (

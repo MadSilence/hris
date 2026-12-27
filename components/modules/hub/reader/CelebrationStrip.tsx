@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { ForbiddenError } from "@/components/clients/exceptions";
 import { useCelebrations } from "@/components/modules/home/hooks";
-import { dateToISO } from "@/lib/date";
+import { isoToday } from "@/lib/date";
 import type { Celebration } from "@/models/home";
 import type { HubCelebrations } from "@/models/hub";
 import { cn } from "@/lib/cn";
@@ -54,7 +54,7 @@ const Tile: React.FC<{ tint: string; href?: string; children: React.ReactNode }>
 export const CelebrationStrip: React.FC<{ flags: HubCelebrations }> = ({ flags }) => {
   const t = useTranslations("hub");
   const query = useCelebrations(true, flags.enabled);
-  const today = dateToISO(new Date());
+  const today = isoToday();
 
   if (!flags.enabled) return null;
   if (query.isLoading) {

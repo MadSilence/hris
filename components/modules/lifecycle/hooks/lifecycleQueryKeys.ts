@@ -9,6 +9,7 @@ export const lifecycleQueryKeys = {
   processRoot: ["LIFECYCLE_PROCESS"] as const,
   deleteImpact: (id: string) => ["LIFECYCLE_PROCESS_DELETE_IMPACT", id] as const,
   linkPreview: (id: string) => ["LIFECYCLE_PROCESS", id, "LINK_PREVIEW"] as const,
+  linkPage: (id: string) => ["LIFECYCLE_PROCESS", id, "LINK_PAGE"] as const,
   myTasks: (includeDone: boolean) => ["MY_TASKS", includeDone] as const,
   myTasksRoot: ["MY_TASKS"] as const,
   // Under My tasks' root: whatever ticks one of the person's tasks refreshes Home's block with it.

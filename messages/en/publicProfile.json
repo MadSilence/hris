@@ -49,7 +49,6 @@
   },
   "edit": {
     "about": "About",
-    "aboutCount": "{count} / {max}",
     "pronouns": "Pronouns",
     "basedIn": "Based in",
     "basedInPlaceholder": "Type a city",

@@ -1,0 +1,58 @@
+Settings
+Profile fields
+Templates
+Add section
+Find a field
+Employment
+Employee ID
+*
+Text
+System
+Start date
+Date
+Employment type
+Full-time
+Part-time
+Contractor
++2
+Probation end
+Laptop returned
+Long text
+Number
+Money
+Select
+Multi select
+Checkbox
+Email
+Phone
+Link
+Address
+Country
+Language
+Time zone
+Currency
+Person
+Group of fields
+Fields that repeat, like Emergency contact
+Press Enter to add it, then type the next one. The type is picked from the name.
+Contract end
+Notice period
+Job
+From Job catalog
+Level
+From the job
+Department
+From Departments
+Team
+From Teams
+Manager
+Office
+From Offices
+Legal entity
+From Legal entities
+Holiday calendar
+From Holiday calendars
+Time off policies
+From Time off
+You have unsaved changes
+Save

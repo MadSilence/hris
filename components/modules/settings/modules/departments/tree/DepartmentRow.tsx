@@ -58,7 +58,7 @@ export const DepartmentRow: React.FC<Props> = ({ row: { node, depth, inside, ope
   );
   const top = depth === 0 && !nested;
   const name = <HighlightedLabel text={node.name} query={query} />;
-  const nameClass = cn("truncate", top || inside > 0 ? "font-semibold text-primary" : "text-secondary");
+  const nameClass = cn("truncate", inside > 0 ? "text-record font-medium text-primary" : top ? "font-medium text-primary" : "text-secondary");
 
   return (
     <div
@@ -118,7 +118,7 @@ export const DepartmentRow: React.FC<Props> = ({ row: { node, depth, inside, ope
           </Link>
         )}
         {inside > 0 && (
-          <span className="ml-2 shrink-0 rounded-pill bg-mist px-2 py-0.5 text-hint text-secondary">
+          <span className="ml-2 shrink-0 rounded-pill bg-mist px-2 text-hint font-medium text-secondary">
             {t("list.inside", { count: inside })}
           </span>
         )}

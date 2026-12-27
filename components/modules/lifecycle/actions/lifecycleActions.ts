@@ -9,6 +9,8 @@ import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 import type {
   CreateTaskRequest,
   LifecycleFile,
+  LinkPage,
+  ProcessLinkPage,
   Process,
   TaskAddRequest,
   TaskComment,
@@ -86,6 +88,9 @@ export async function pickLeaverTasksAction(
   input: { id: string; fromUserId: string; toUserId: string },
 ): Promise<ActionResult<Process>> {
   return run("pickLeaverTasksAction", () => hrisApiLifecycleService.pickLeaverTasks(input.id, input.fromUserId, input.toUserId));
+}
+export async function updateProcessLinkPageAction(input: { id: string; page: LinkPage }): Promise<ActionResult<ProcessLinkPage>> {
+  return run("updateProcessLinkPageAction", () => hrisApiLifecycleService.updateProcessLinkPage(input.id, input.page));
 }
 export async function copyJoinerLinkAction(id: string): Promise<ActionResult<{ url: string }>> {
   return run("copyJoinerLinkAction", () => hrisApiLifecycleService.copyLink(id));

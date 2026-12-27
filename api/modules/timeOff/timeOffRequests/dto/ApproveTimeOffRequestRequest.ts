@@ -4,4 +4,6 @@ export interface ApproveTimeOffRequestRequest {
   version?: number | null;
   /** They were told the balance does not cover it, and approve anyway. */
   acceptShortBalance?: boolean;
+  /** They were told it goes against the policy, and approve anyway. */
+  acceptRuleBreaks?: boolean;
 }

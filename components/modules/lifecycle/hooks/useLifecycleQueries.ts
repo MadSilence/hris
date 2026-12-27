@@ -8,6 +8,7 @@ import type {
   MyProcess,
   Process,
   ProcessDeleteImpact,
+  ProcessLinkPage,
   ProcessSummary,
   ProcessType,
   Task,
@@ -83,6 +84,17 @@ export const useProcessLinkPreview = (id: string, enabled: boolean) => {
     queryKey: lifecycleQueryKeys.linkPreview(id),
     queryFn: () => internalApiClient.get<JoinerPage>(`/lifecycle/processes/${id}/link/preview`),
     enabled,
+  });
+};
+
+/** What one process's page shows beside the tasks, read anew each time its window opens. */
+export const useProcessLinkPage = (id: string, enabled: boolean) => {
+  const { internalApiClient } = useAppDataContext();
+  return useQuery<ProcessLinkPage>({
+    queryKey: lifecycleQueryKeys.linkPage(id),
+    queryFn: () => internalApiClient.get<ProcessLinkPage>(`/lifecycle/processes/${id}/link-page`),
+    enabled,
+    gcTime: 0,
   });
 };
 

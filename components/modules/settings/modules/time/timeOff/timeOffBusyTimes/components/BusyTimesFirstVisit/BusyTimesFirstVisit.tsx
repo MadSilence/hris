@@ -16,14 +16,18 @@ const CLOSED_FROM = 28;
 const EXAMPLE_YEAR = 2027;
 const AT_WORK = ["JK", "LN", "MS", "OL"];
 
-/** Shown until the first busy time is added. */
+/**
+ * Shown until the first busy time is added. Centred on the page, not on what the title and the tabs leave of it: the
+ * block reaches up under them (156 px), and its upper spacer never lets the content climb onto them.
+ */
 export const BusyTimesFirstVisit: FC<{ onPick: (kind: BusyTimeKind) => void }> = ({ onPick }) => {
   const t = useTranslations("timeOff.busyTimes.first");
   const dates = useShortDates();
   const { ask } = useAssistant();
   const assistant = useAssistantShown();
   return (
-    <div className="flex flex-1 flex-col items-center justify-center py-8">
+    <div className="pointer-events-none -mt-[156px] flex flex-1 flex-col items-center *:pointer-events-auto">
+      <div aria-hidden className="pointer-events-none! min-h-[180px] flex-1" />
       <h2 className="text-center font-heading text-form-title text-primary">{t("title")}</h2>
       <p className="mt-2 mb-7 text-center text-record text-secondary">{t("text")}</p>
       <div className="grid w-full max-w-[760px] grid-cols-1 gap-5 @min-[640px]/page:grid-cols-2">
@@ -80,6 +84,7 @@ export const BusyTimesFirstVisit: FC<{ onPick: (kind: BusyTimeKind) => void }> =
           {t("ask")}
         </Button>
       )}
+      <div aria-hidden className="pointer-events-none! flex-1" />
     </div>
   );
 };

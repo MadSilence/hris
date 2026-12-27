@@ -16,6 +16,15 @@
     "next": "Next",
     "comeBack": "This link stays valid, so you can come back.",
     "madeWith": "Made with",
+    "message": "Welcome message",
+    "everyoneAt": "Everyone at {company}",
+    "whoYouMeet": "Who you’ll meet",
+    "role": {
+      "LINE_MANAGER": "Your manager",
+      "MENTOR": "Your mentor",
+      "TEAM_LEAD": "Your team lead",
+      "ONBOARDING_MANAGER": "Your onboarding manager"
+    },
     "allDoneTitle": "You’re all done. Thank you!",
     "allDoneBody": "Everything is ready. We can’t wait to see you at {company}.",
     "allDoneBodyNoCompany": "Everything is ready. We can’t wait to see you.",

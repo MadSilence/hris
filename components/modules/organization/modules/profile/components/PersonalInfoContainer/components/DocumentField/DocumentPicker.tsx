@@ -308,8 +308,11 @@ export const DocumentPicker: React.FC<Props> = ({ rawValue, onChange, owner, lab
           personName={isOwn ? null : owner?.name}
           defaultFolderId={folderId ?? undefined}
           errorMessage={uploads.error}
-          onCancelAction={() => setUploadOpen(false)}
-          onConfirmAction={(values) => void uploads.upload(values)}
+          onCancelAction={() => {
+            uploads.stop();
+            setUploadOpen(false);
+          }}
+          onConfirmAction={(values, current) => void uploads.upload(values, current)}
         />
       )}
     </>

@@ -12,8 +12,8 @@ export type SettingsTrailStep = { label: string; href: string };
 type SettingsTrailProps = {
   /** The pages between Settings and this one, outermost first. */
   steps?: SettingsTrailStep[];
-  /** This page. */
-  current: string;
+  /** This page; a page whose thing is not there has none, and the trail ends at its list. */
+  current?: string;
   className?: string;
 };
 
@@ -23,15 +23,17 @@ export default function SettingsTrail({ steps = [], current, className }: Settin
   const path = [{ label: t("menu.settings"), href: "/settings" }, ...steps];
   return (
     <nav aria-label={t("settingsMenu.trail")} className={cn("flex min-w-0 items-center gap-1.5 text-label", className)}>
-      {path.map((step) => (
+      {path.map((step, index) => (
         <Fragment key={step.href}>
           <Link href={step.href} className="shrink-0 text-tertiary no-underline hover:text-primary hover:underline">
             {step.label}
           </Link>
-          <Icon icon={ArrowRight01Icon} className="size-3.5 shrink-0 text-tertiary" aria-hidden />
+          {(current !== undefined || index < path.length - 1) && (
+            <Icon icon={ArrowRight01Icon} className="size-3.5 shrink-0 text-tertiary" aria-hidden />
+          )}
         </Fragment>
       ))}
-      <span aria-current="page" className="min-w-0 truncate text-secondary">{current}</span>
+      {current !== undefined && <span aria-current="page" className="min-w-0 truncate text-secondary">{current}</span>}
     </nav>
   );
 }

@@ -7,6 +7,7 @@ import type {
   HolidayWaySettings,
   SaveHolidayWay,
 } from "@/models/publicHolidays/holidayCalendars";
+import { putListOver, putOver } from "@/lib/changedFields";
 
 /** A row being edited; `choice: null` waits for a calendar. */
 export type DraftRow = Omit<HolidayWayRow, "choice" | "people"> & {
@@ -85,6 +86,25 @@ export const signature = (draft: WayDraft, keyOf: KeyOf): string => {
     draft.rows.map((row) => [rowId(row), asksForRegion(row) ? "region" : key(row.choice)]),
     draft.picked.map((one) => [one.person.id, key(one.choice)]).sort(),
   ]);
+};
+
+/** What was changed here, over what somebody else saved meanwhile. */
+export const moveOnto = (theirs: WayDraft, from: WayDraft, mine: WayDraft): WayDraft => ({
+  ...putOver(theirs, from, mine),
+  version: theirs.version,
+  rows: putListOver(theirs.rows, from.rows, mine.rows, rowId),
+  picked: putListOver(theirs.picked, from.picked, mine.picked, (one) => one.person.id),
+});
+
+/** How many things differ: a calendar given, a line added, dropped or moved, a person picked. */
+export const changeCount = (draft: WayDraft, stored: WayDraft, keyOf: KeyOf): number => {
+  const [was, now] = [stored, draft].map((one) => JSON.parse(signature(one, keyOf)) as [unknown, unknown, [string, unknown][], [string, unknown][]]);
+  const listed = (before: [string, unknown][], after: [string, unknown][]) => {
+    const [old, next] = [new Map(before), new Map(after)];
+    const differ = [...new Set([...old.keys(), ...next.keys()])].filter((key) => old.get(key) !== next.get(key)).length;
+    return differ || (JSON.stringify(before) === JSON.stringify(after) ? 0 : 1);
+  };
+  return Number(was[0] !== now[0]) + Number(was[1] !== now[1]) + listed(was[2], now[2]) + listed(was[3], now[3]);
 };
 
 export const isComplete = (draft: WayDraft) =>

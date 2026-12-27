@@ -13,7 +13,7 @@ import { HubLoadError, HubPage, HubState, HubTitle, LoadingBlock, NewsRow, Pinne
 import { useFeedScope } from "./HomeParts";
 import { FeedScopeSwitch } from "./HubHomeContainer";
 import BackLink from "@/components/layout/BackLink";
-import { parseMoment } from "@/lib/date";
+import { parseMoment, localToday } from "@/lib/date";
 
 type MonthGroup = { key: string; posts: PostCard[] };
 
@@ -62,7 +62,7 @@ export const NewsContainer: React.FC = () => {
     return () => observer.disconnect();
   }, [posts]);
 
-  const now = new Date();
+  const now = localToday();
   const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
   const monthTitle = (group: MonthGroup) => {
     if (group.key === thisMonth) return t("news.thisMonth");

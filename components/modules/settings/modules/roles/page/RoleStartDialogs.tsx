@@ -9,7 +9,7 @@ import { Label } from "@/components/desact/label";
 import { FormError } from "@/components/feedback/FormError";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { DatePicker } from "@/components/ui/DatePicker";
-import { dateToISO, useDateFormatter } from "@/lib/date";
+import { dateToISO, useDateFormatter, localToday } from "@/lib/date";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { showSuccess } from "@/lib/errors/errorToast";
 import type { Role } from "@/models/role/Role";
@@ -27,7 +27,7 @@ export const MoveRoleStartDialog: React.FC<Props> = ({ role, start, onClose }) =
   const [from, setFrom] = React.useState(start.from);
   const [tried, setTried] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-  const tomorrow = new Date();
+  const tomorrow = localToday();
   tomorrow.setDate(tomorrow.getDate() + 1);
 
   const save = async () => {

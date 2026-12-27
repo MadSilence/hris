@@ -50,8 +50,8 @@ export const LawDraftsNote: FC<{ countryCode?: string; count: number; onPickCoun
       </p>
       <ConfirmActionModal
         isOpen={asking}
-        title={t("removeTitle", { count })}
-        description={country ? t("removeText", { country }) : t("removeTextSeveral")}
+        title={country ? t("removeTitle", { count }) : t("removeTitleSeveral")}
+        description={country ? t("removeText", { country }) : t("removeTextSeveral", { count })}
         confirmLabel={t("removeConfirm")}
         destructive
         onCancelAction={() => setAsking(false)}

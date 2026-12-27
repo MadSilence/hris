@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { setLogsHoursAction, type SetLogsHoursInput } from "@/components/modules/attendance/actions";
 import { mutate } from "swr";
 import { USER_SETTINGS_QK } from "@/components/modules/firstRun/hooks";
+import { salaryQueryKeys } from "@/components/modules/salary/hooks/salaryQueryKeys";
 import { attendanceQueryKeys } from "./attendanceQueryKeys";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
 
@@ -25,6 +26,7 @@ export const useSetLogsHours = () => {
       // The profile's tab row reads the person from SWR's cache, keyed as `useUser` keys it.
       await mutate(`/api/users/${input.userId}`);
       void queryClient.invalidateQueries({ queryKey: attendanceQueryKeys.root });
+      void queryClient.invalidateQueries({ queryKey: salaryQueryKeys.root });
       void queryClient.invalidateQueries({ queryKey: USER_SETTINGS_QK });
     },
   });

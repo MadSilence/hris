@@ -8,7 +8,7 @@ import { Icon } from "@/components/desact/icon";
 import { TruncatedText } from "@/components/ui/DataTable";
 import { PersonAvatar } from "@/components/modules/automations/shared/PersonAvatar";
 import { useTaskDates } from "@/components/modules/tasks/lib/taskDates";
-import { dateToISO } from "@/lib/date";
+import { isoToday } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import type { ProcessSummary } from "@/models/lifecycle";
 import { doneOf } from "./ongoingModel";
@@ -24,7 +24,7 @@ export const ProcessCard: React.FC<{ process: ProcessSummary; showWhy?: boolean 
   const dates = useTaskDates();
   const done = doneOf(p);
   const percent = p.taskCount > 0 ? Math.round((done / p.taskCount) * 100) : 0;
-  const today = dateToISO(new Date());
+  const today = isoToday();
   const day = dates.due(p.anchorDate);
   const when = p.type === "OFFBOARDING"
     ? t("lifecyclePage.card.lastDay", { date: day })

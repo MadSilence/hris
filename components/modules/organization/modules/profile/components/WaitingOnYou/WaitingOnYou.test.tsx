@@ -1,4 +1,5 @@
 import { act, render, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import userEvent from "@testing-library/user-event";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { WaitingOnYou } from "./WaitingOnYou";
@@ -40,7 +41,10 @@ jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/ho
 }));
 jest.mock("@/components/modules/reviews/hooks", () => ({ useMyReviews: () => ({ data: { toWrite: [] } }) }));
 
-const renderBar = () => render(<WaitingOnYou userId="anna" firstName="Anna" />);
+const withQueries = ({ children }: { children: React.ReactNode }) => (
+  <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>
+);
+const renderBar = () => render(<WaitingOnYou userId="anna" firstName="Anna" />, { wrapper: withQueries });
 
 /** A hold the test answers when it chooses. */
 const pendingHold = () => {
@@ -83,14 +87,13 @@ describe("WaitingOnYou", () => {
 
     await user.click(screen.getByRole("button", { name: "Approve" }));
     expect(screen.getByRole("heading", { name: /Waiting on you\s*2/ })).toBeInTheDocument();
-    expect(holdWithUndo).toHaveBeenCalledWith({
+    expect(holdWithUndo).toHaveBeenCalledWith(expect.objectContaining({
       kind: "TIME_OFF_APPROVE",
       targetId: "r1",
-      payload: { version: 4, acceptShortBalance: false },
-      // Not "Anna's off …": an approval may be one step of a chain.
-      message: "Time off approved",
+      payload: { version: 4, acceptShortBalance: false, acceptRuleBreaks: false },
+      message: "Approved Anna’s time off",
       invalidate: invalidateLeave,
-    });
+    }));
 
     await answer(true);
     unmount();
@@ -103,7 +106,7 @@ describe("WaitingOnYou", () => {
     renderBar();
     await user.click(screen.getByRole("button", { name: "Approve anyway" }));
     expect(holdWithUndo).toHaveBeenCalledWith(
-      expect.objectContaining({ payload: { version: 4, acceptShortBalance: true } }),
+      expect.objectContaining({ payload: { version: 4, acceptShortBalance: true, acceptRuleBreaks: true } }),
     );
   });
 

@@ -15,10 +15,7 @@ import {
   DialogTitle,
 } from "@/components/desact/dialog";
 import { Button } from "@/components/desact/button";
-import { Input } from "@/components/desact/input";
-import { DatePicker } from "@/components/ui/DatePicker";
-import { DecimalInput } from "@/components/ui/DecimalInput";
-import { Checkbox } from "@/components/desact/checkbox";
+import { FieldValueInput } from "@/components/ui/FieldValueInput";
 
 import { getCatalogOptions, isManagedCatalogType } from "@/models/attribute/managedCatalogs";
 import { useAllowedCurrencies } from "@/components/modules/currencies/hooks";
@@ -92,7 +89,6 @@ export default function BulkEditModal({ isOpen, onClose, target, count, fields, 
   const [operation, setOperation] = useState<BulkOperation>("SET");
   const [single, setSingle] = useState<string>("");
   const [multi, setMulti] = useState<string[]>([]);
-  const [bool, setBool] = useState<boolean>(false);
   const [confirming, setConfirming] = useState(false);
   const [jobId, setJobId] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
@@ -122,7 +118,6 @@ export default function BulkEditModal({ isOpen, onClose, target, count, fields, 
     setOperation(field?.operations[0] ?? "SET");
     setSingle("");
     setMulti([]);
-    setBool(false);
     setConfirming(false);
   }, [fieldKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -149,15 +144,13 @@ export default function BulkEditModal({ isOpen, onClose, target, count, fields, 
   const buildValue = (): unknown => {
     if (isClear) return undefined;
     if (field?.kind === "attr" && field.attrType === "MULTI_SELECT") return multi;
-    if (field?.kind === "attr" && field.attrType === "CHECKBOX") return bool;
-    if (field?.kind === "attr" && field.attrType === "NUMBER") return single;
+    if (field?.kind === "attr" && field.attrType === "CHECKBOX") return single === "true";
     return single;
   };
 
   const valueReady =
     isClear ||
     (field?.kind === "attr" && field.attrType === "MULTI_SELECT" ? multi.length > 0 : false) ||
-    (field?.kind === "attr" && field.attrType === "CHECKBOX" ? true : false) ||
     single.trim().length > 0;
 
   const doSubmit = (confirmPartial = false) => {
@@ -304,8 +297,6 @@ export default function BulkEditModal({ isOpen, onClose, target, count, fields, 
                     setSingle={setSingle}
                     multi={multi}
                     setMulti={setMulti}
-                    bool={bool}
-                    setBool={setBool}
                   />
                   <FieldError>{tried && !valueReady ? tCommon("validation.required") : null}</FieldError>
                 </div>
@@ -381,16 +372,12 @@ function ValueEditor({
   setSingle,
   multi,
   setMulti,
-  bool,
-  setBool,
 }: {
   field: EditField;
   single: string;
   setSingle: (v: string) => void;
   multi: string[];
   setMulti: (v: string[]) => void;
-  bool: boolean;
-  setBool: (v: boolean) => void;
 }) {
   const t = useTranslations("organization");
   const tCommon = useTranslations("common");
@@ -419,43 +406,6 @@ function ValueEditor({
   }
 
   const type = field.attrType;
-  if (type === "SELECT") {
-    return <SelectOne value={single} onChange={setSingle} options={field.options ?? []} placeholder={t("bulkEdit.selectValue")} findLabel={t("bulkEdit.findValue")} />;
-  }
-  if (type === "MULTI_SELECT") {
-    return (
-      <div role="group" aria-label={field.label} className="flex max-h-48 flex-col gap-1 overflow-y-auto rounded-control border p-2">
-        {(field.options ?? []).map((o) => {
-          const checked = multi.includes(o.id);
-          return (
-            <label key={o.id} className="flex items-center gap-2 text-body">
-              <Checkbox
-                checked={checked}
-                onCheckedChange={(v) =>
-                  setMulti(v === true ? [...multi, o.id] : multi.filter((x) => x !== o.id))
-                }
-              />
-              {o.label}
-            </label>
-          );
-        })}
-      </div>
-    );
-  }
-  if (type === "CHECKBOX") {
-    return (
-      <label className="flex items-center gap-2 text-body">
-        <Checkbox checked={bool} onCheckedChange={(v) => setBool(v === true)} />
-        {bool ? t("bulkEdit.checked") : t("bulkEdit.unchecked")}
-      </label>
-    );
-  }
-  if (type === "NUMBER") {
-    return <DecimalInput value={single} onValueChange={setSingle} className="h-9" aria-label={t("bulkEdit.value")} />;
-  }
-  if (type === "DATE") {
-    return <DatePicker value={single} onChange={setSingle} ariaLabel={t("bulkEdit.value")} />;
-  }
   if (type && isManagedCatalogType(type)) {
     return (
       <SelectOne
@@ -467,12 +417,15 @@ function ValueEditor({
       />
     );
   }
+  const several = type === "MULTI_SELECT";
   return (
-    <Input
+    <FieldValueInput
+      type={type ?? null}
+      options={field.options}
+      value={several ? multi : single}
+      onChange={(v) => (several ? setMulti(v as string[]) : setSingle(v == null ? "" : String(v)))}
       aria-label={t("bulkEdit.value")}
-      value={single}
-      onChange={(e) => setSingle(e.target.value)}
-      className="h-9"
+      required
     />
   );
 }

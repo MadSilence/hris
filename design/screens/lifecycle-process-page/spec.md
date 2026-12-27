@@ -130,6 +130,8 @@ None — every item here was decided by Ulia. Product changes are in `../../FIXE
 - **Where to see it:** Lifecycle › a process, `/processes/{id}`. Code: `components/modules/lifecycle/processes`
   (`ProcessDetailContainer`, `ProcessBoard`, `ProcessLinkLine`, `ProcessDialogs`); the task window is
   `components/modules/tasks/components/TaskDialog`.
+- The menu starts with *Edit link page* and *Send {name} the link again*, both only while there is a link. Under the
+  link line, an amber line names the empty fields that hold the welcome message back, with *Fill in*.
 - **Differs from the design:**
   - The row is "Mentor", not "Buddy" (Q-92); *Change mentor* is in the process menu.
   - **Open the page** is a read-only preview in HR's own session; **Copy link** warns that whoever has it acts as the

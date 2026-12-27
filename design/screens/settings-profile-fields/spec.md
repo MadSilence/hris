@@ -124,3 +124,4 @@ Not laid over the frames yet. Differences from the frames:
 - *Document* in a template is a Link until there is a File type.
 - The options of the templates' lists, the section icons, two of the gender options and the relationships are ours.
 - A person field is not offered inside a group.
+- **26 Dec, the type menu (SG1c):** *Group of fields* on a last row of its own with its hint; Document stays in the grid.

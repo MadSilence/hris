@@ -31,6 +31,7 @@ import { PersonMenu } from "./PersonMenu";
 import { PROCESS_VISUALS } from "./processVisuals";
 import { SOURCE_ICON, firstNameOf, useSourceLabel } from "./TaskPieces";
 import { SendReminderButton, TaskResult, useResultPill } from "./TaskResult";
+import { TaskDescription } from "./TaskDescription";
 
 /** What the reader may change about the task here; a process passes its capabilities, elsewhere the task's own. */
 export type TaskWindowCan = { moveDue: boolean; reassign: boolean; cancel: boolean };
@@ -319,7 +320,7 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({
         </div>
       )}
       {task.description && (
-        <DialogDescription className="mt-2 text-task-body whitespace-pre-wrap text-secondary">{task.description}</DialogDescription>
+        <DialogDescription className="mt-2 text-task-body whitespace-pre-wrap text-secondary"><TaskDescription task={task} onFilled={onChanged} /></DialogDescription>
       )}
 
       <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-body leading-6 text-tertiary">

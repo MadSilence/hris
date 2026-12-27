@@ -12,9 +12,11 @@ import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
 import type { TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
 import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { useLeaveStatus } from "@/components/modules/timeOff/LeaveRequestDialog";
+import { AgainstPolicyLine } from "@/components/modules/timeOff/AgainstPolicy";
+import { acceptedOf, isAgainstPolicy } from "@/components/modules/timeOff/lib/brokenRules";
 import { useApproveLeave } from "@/components/modules/timeOff/lib/useApproveLeave";
 import { useLeaveRequestContext } from "@/components/modules/timeOff/lib/requestQuery";
-import { lengthOf, requestUnitOf } from "@/components/modules/timeOff/lib/leaveWords";
+import { balanceUnit, lengthOf, unitOf } from "@/components/modules/timeOff/lib/leaveWords";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 
 /**
@@ -42,7 +44,8 @@ export const TimeOffRequestCard: FC<{
   const [holding, setHolding] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const decides = awaitingYou && request.status === TimeOffRequestStatus.Pending;
-  const short = useLeaveRequestContext(decides ? request.id : null, { staleTime: 30_000 }).data?.shortBalance === true;
+  const context = useLeaveRequestContext(decides ? request.id : null, { staleTime: 30_000 }).data;
+  const against = decides && isAgainstPolicy(context);
 
   return (
     <div className="flex w-[300px] flex-col gap-1">
@@ -60,10 +63,11 @@ export const TimeOffRequestCard: FC<{
       <p className="text-card-title text-primary">{spanText(spanOf(request), { weekday: true })}</p>
       <p className="text-body text-secondary">
         {backDate
-          ? t("lengthBack", { length: lengthOf(t, request.requestedAmount, requestUnitOf(policy, request.countingMode)), date: backDate })
-          : lengthOf(t, request.requestedAmount, requestUnitOf(policy, request.countingMode))}
+          ? t("lengthBack", { length: lengthOf(t, request.requestedAmount, balanceUnit(unitOf(policy))), date: backDate })
+          : lengthOf(t, request.requestedAmount, balanceUnit(unitOf(policy)))}
       </p>
       {request.reason ? <p className="mt-1 text-body text-primary">{request.reason}</p> : null}
+      {against ? <AgainstPolicyLine className="mt-2" /> : null}
       {error ? <FormError message={error} className="mt-2" /> : null}
       {decides ? (
         <div className="mt-3 flex justify-end gap-2">
@@ -75,9 +79,8 @@ export const TimeOffRequestCard: FC<{
                     setError(null);
                     setHolding(true);
                     const held = await approveLeave(
-                      { requestId: request.id, version: request.version, acceptShortBalance: short },
+                      { requestId: request.id, version: request.version, ...acceptedOf(context) },
                       {
-                        message: t("full.approvedToast"),
                         quietRefusal: true,
                         onRefused: (refused) => setError(refused.errorMessage ?? fallbackErrorMessage()),
                       },
@@ -85,7 +88,7 @@ export const TimeOffRequestCard: FC<{
                     setHolding(false);
                     if (held) onDone();
                   }}>
-            {short ? t("full.approveAnyway") : t("full.approve")}
+            {against ? t("full.approveAnyway") : t("full.approve")}
           </Button>
         </div>
       ) : null}

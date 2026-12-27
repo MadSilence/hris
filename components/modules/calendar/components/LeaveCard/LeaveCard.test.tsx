@@ -15,9 +15,9 @@ const leave = (over: Partial<CompanyCalendarAbsence> = {}): CompanyCalendarAbsen
 });
 
 describe("the board's leave card", () => {
-  it("says working days by the request's counting method", () => {
+  it("says a length in days, never in working days", () => {
     render(<LeaveCard absence={leave({ requestId: "r1", amount: 5, unit: "DAYS", countingMode: "WORKING_DAYS" })} isNonWorkingDay={weekend} />);
-    expect(screen.getByText(/^5 working days · back/)).toBeInTheDocument();
+    expect(screen.getByText(/^5 days · back/)).toBeInTheDocument();
     expect(screen.getByText("Approved")).toBeInTheDocument();
   });
 
@@ -34,15 +34,15 @@ describe("the board's leave card", () => {
     expect(screen.getByText("Away")).toBeInTheDocument();
   });
 
-  it("says Approve anyway beside a warning when approving takes the balance below zero", () => {
+  it("says Approve anyway beside a mark when it goes against the policy", () => {
     const { rerender } = render(
-      <LeaveCard absence={leave({ requestId: "r1", amount: 5, unit: "DAYS", status: "PENDING" })} isNonWorkingDay={weekend} onApprove={jest.fn()} shortBalance />,
+      <LeaveCard absence={leave({ requestId: "r1", amount: 5, unit: "DAYS", status: "PENDING" })} isNonWorkingDay={weekend} onApprove={jest.fn()} againstPolicy />,
     );
     expect(screen.getByRole("button", { name: "Approve anyway" })).toBeInTheDocument();
-    expect(screen.getByText("Approving it takes the balance below zero")).toBeInTheDocument();
+    expect(screen.getByText("Against the policy")).toBeInTheDocument();
 
     rerender(<LeaveCard absence={leave({ requestId: "r1", amount: 5, unit: "DAYS", status: "PENDING" })} isNonWorkingDay={weekend} onApprove={jest.fn()} />);
     expect(screen.getByRole("button", { name: "Approve" })).toBeInTheDocument();
-    expect(screen.queryByText("Approving it takes the balance below zero")).not.toBeInTheDocument();
+    expect(screen.queryByText("Against the policy")).not.toBeInTheDocument();
   });
 });

@@ -20,9 +20,10 @@ import {
 } from "@hugeicons/core-free-icons";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/desact/popover";
-import { showActionError } from "@/lib/errors/errorToast";
+import { showActionError, showError } from "@/lib/errors/errorToast";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { cn } from "@/lib/cn";
+import { tooLargeToSend } from "@/lib/errors/tooLargeToSend";
 import { uploadHubFileAction } from "../actions";
 import { HandbookPagePicker } from "./HandbookPagePicker";
 import { insertPageLink } from "./PostEditor";
@@ -45,14 +46,22 @@ export const HUB_IMAGE_ACCEPT = "image/png,image/jpeg,image/gif,image/webp";
 
 /** Uploads one image and answers its hub file id; a refusal is shown as a card and answers null. */
 export const uploadHubImage = async (file: File): Promise<string | null> => {
-  const form = new FormData();
-  form.append("file", file);
-  const result = await uploadHubFileAction(form);
-  if (result.status === ActionStatus.ERROR || !result.data) {
-    showActionError(result);
+  const tooLarge = tooLargeToSend(file);
+  if (tooLarge) {
+    showError(new Error(tooLarge));
     return null;
   }
-  return result.data.id;
+  const form = new FormData();
+  form.append("file", file);
+  try {
+    const result = await uploadHubFileAction(form);
+    if (result.status === ActionStatus.SUCCESS && result.data) return result.data.id;
+    showActionError(result);
+  } catch (e) {
+    // A body the server would not take, or a lost connection, rejects the call itself.
+    showError(e);
+  }
+  return null;
 };
 
 /** What ProseMirror reads while a block is dragged (`EditorView.dragging`). */

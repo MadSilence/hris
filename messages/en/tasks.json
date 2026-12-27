@@ -163,6 +163,11 @@
     "emptyTitle": "Nothing on your list",
     "emptyDescription": "Tasks you need to do show up here — from onboarding, offboarding, documents and the ones you add."
   },
+  "description": {
+    "add": "{field, select, jobTitle {Add job title} department {Add department} office {Add office} managerName {Add line manager} other {Add}}",
+    "none": "{field, select, firstName {no first name yet} lastName {no last name yet} fullName {no name yet} jobTitle {no job title yet} department {no department yet} office {no office yet} startDate {no start date yet} managerName {no line manager yet} other {nothing yet}}",
+    "notLoaded": "We couldn’t load the list"
+  },
   "facts": {
     "due": "Due",
     "who": "Who does it",

@@ -232,6 +232,7 @@ export function AddReviewFormDialog({ open, onCloseAction, onAddedAction, existi
       <ConfirmCancelModal
         onSaveAction={() => submitFormIn(leaveFormRef)}
         isOpen={confirmingCancel}
+        changes={1}
         onCancelAction={() => setConfirmingCancel(false)}
         onConfirmAction={() => {
           setConfirmingCancel(false);

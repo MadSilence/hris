@@ -170,7 +170,7 @@ describe("archiving or deleting what people belong to", () => {
   it("says what a delete takes besides", () => {
     inside(0, 0, { inactive: 2, assignmentRuleCount: 1, automations: [] });
     show("job-family", "delete", { jobs: 3 });
-    expect(said()).toHaveTextContent("It and its 3 jobs are deleted for good. This can’t be undone.");
+    expect(said()).toHaveTextContent("It and its 3 jobs are deleted and can’t be undone.");
     expect(said()).toHaveTextContent("2 inactive people lose it from their profile.");
     expect(said()).toHaveTextContent("1 assignment rule will be removed.");
   });

@@ -68,6 +68,9 @@ export type HandbookSection = {
   pages: HandbookPageRow[];
   /** The reader made it, or manages the handbook. */
   canChange: boolean;
+  /** Who sees it and which version this is: only for whoever may change it. */
+  audience: HubAudience | null;
+  version: string | null;
 };
 
 export type Handbook = { pageCount: number; sectionCount: number; sections: HandbookSection[] };
@@ -424,7 +427,7 @@ export type HandbookSettings = {
 };
 
 /** Each half only for whoever manages it. */
-export type HubSettings = { celebrations: HubCelebrations | null; handbook: HandbookSettings | null };
+export type HubSettings = { celebrations: HubCelebrations | null; handbook: HandbookSettings | null; version: number };
 
 /** A partial save: every field optional. `clearReminder` says "Don't remind" (null cannot). */
 export type HubSettingsWrite = Partial<{
@@ -436,6 +439,8 @@ export type HubSettingsWrite = Partial<{
   celebrateBirthdays: boolean;
   celebrateAnniversaries: boolean;
   celebrateJoiners: boolean;
+  /** The version the page was opened with. */
+  version: number;
 }>;
 
 // ── the audience dialog ─────────────────────────────────────────────────────────────────────────────

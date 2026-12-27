@@ -24,8 +24,8 @@ export const ListToolbar: React.FC<{
   primary?: React.ReactNode;
   className?: string;
 }> = ({ search, filter, archived, secondary, primary, className }) => (
-  <div className={`flex items-center justify-between gap-4 ${className ?? ""}`}>
-    <div className="flex min-w-0 items-center gap-2">
+  <div className={`flex items-center justify-between gap-4 max-sm:flex-wrap max-sm:gap-y-2 ${className ?? ""}`}>
+    <div className="flex min-w-0 items-center gap-2 max-sm:flex-wrap">
       <div className="shrink-0">
         <SearchBox value={search.value} onChange={search.onChange} size={search.size} searchIn={search.searchIn} />
       </div>
@@ -34,7 +34,7 @@ export const ListToolbar: React.FC<{
       {filter ? <div className="scroll-thumb -m-1 flex min-w-0 items-center overflow-x-auto p-1">{filter}</div> : null}
     </div>
 
-    <div className="flex shrink-0 items-center gap-3">
+    <div className="flex shrink-0 items-center gap-3 max-sm:shrink max-sm:flex-wrap">
       {archived && (
         <ArchivedToggle
           count={archived.count}

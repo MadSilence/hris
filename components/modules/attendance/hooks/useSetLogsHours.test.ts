@@ -40,6 +40,7 @@ describe("useSetLogsHours", () => {
 
     personRead();
     await done;
-    expect(invalidateQueries).toHaveBeenCalled();
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ["ATTENDANCE"] });
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ["SALARY"] });
   });
 });

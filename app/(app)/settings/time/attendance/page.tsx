@@ -9,17 +9,23 @@ import {
   WorkScheduleSettingsContainer,
 } from "@/components/modules/attendance/schedule";
 
+export async function generateMetadata() {
+  const t = await getTranslations("navigation.settingsMenu.items");
+  return { title: t("attendance") };
+}
+
 /**
  * Attendance settings: whether the company counts hours at all, how long a working day is, the personal schedules that
  * override it, and the people whose hours are not counted.
  */
 const AttendanceSettingsPage = async () => {
   const t = await getTranslations("timeOff");
+  const tMenu = await getTranslations("navigation.settingsMenu.items");
   return (
   <PageGate resource="PEOPLE.PROFILE" action="VIEW">
     <div className="space-y-6">
       <div className="space-y-4">
-        <SettingsPageHeader title={t("settingsPages.attendance.title")} backHref="/settings"/>
+        <SettingsPageHeader title={tMenu("attendance")} backHref="/settings"/>
 
         <PageDescription className="text-body text-tertiary/90">
           {t("settingsPages.attendance.description")}

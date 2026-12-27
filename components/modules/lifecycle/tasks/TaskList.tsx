@@ -35,6 +35,7 @@ import { TaskComments } from "./TaskComments";
 import { explain } from "@/lib/feedback/explainToast";
 import { TaskFieldInput, canFillInPlace, homeAddressFirst, lacksCountry } from "./TaskFieldInput";
 import { FilePickButton } from "@/components/modules/lifecycle/shared/FilePickButton";
+import { TaskDescription } from "@/components/modules/tasks/components/TaskDescription";
 
 
 type Props = {
@@ -161,7 +162,7 @@ function TaskListRow({
             </Badge>
           )}
         </div>
-        {task.description && <p className="mt-1 whitespace-pre-wrap text-body text-tertiary">{task.description}</p>}
+        {task.description && <p className="mt-1 whitespace-pre-wrap text-body text-tertiary"><TaskDescription task={task} /></p>}
         {signing && signing.status === "DECLINED" && (() => {
           const who = signing.signers.find((s) => s.status === "DECLINED");
           return (

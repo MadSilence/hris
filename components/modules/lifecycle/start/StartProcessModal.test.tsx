@@ -63,6 +63,13 @@ jest.mock("@/components/desact/choice-menu", () => ({
   ),
 }));
 
+jest.mock("@/components/hooks/useReferenceOptions", () => ({ useReferenceOptions: () => ({ options: [{ id: "o1", label: "Berlin" }] }) }));
+jest.mock("@/components/ui/SearchableSelect", () => ({
+  SearchableSelect: ({ onChange, ...props }: { onChange: (v: string | null) => void; "aria-label"?: string }) => (
+    <button type="button" aria-label={props["aria-label"]} onClick={() => onChange("o1")} />
+  ),
+}));
+
 const preview = (over: Partial<StartPreview> = {}): StartPreview => ({
   type: "ONBOARDING",
   target: { id: "p1", name: "Sophie Turner" },
@@ -150,6 +157,28 @@ describe("StartProcessModal", () => {
       expect.objectContaining({ templateItemId: "i2", removed: false, assigneeKind: "SPECIFIC_USER", assigneeUserId: "u-new" }),
     ]);
     await waitFor(() => expect(push).toHaveBeenCalledWith("/processes/proc1"));
+  });
+
+  it("asks for the fields the welcome message lacks, requires none, and sends what was picked", async () => {
+    (previewStartAction as jest.Mock).mockResolvedValue({
+      status: ActionStatus.SUCCESS, data: { ...healthy(), emptyFields: ["office", "jobTitle", "managerName"] },
+    });
+    await openWindow();
+    expect(screen.getByText("The welcome message uses these. You can fill them in later.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Department" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Office" }));
+    fireEvent.click(startButton());
+    await waitFor(() => expect(startProcessAction).toHaveBeenCalled());
+    expect(sent().profile).toEqual({ jobId: null, departmentId: null, officeId: "o1", managerId: null });
+    expect((previewStartAction as jest.Mock).mock.calls.every(([call]) => call.body.profile === null)).toBe(true);
+  });
+
+  it("sends nothing for the profile when nothing was asked for", async () => {
+    (previewStartAction as jest.Mock).mockResolvedValue({ status: ActionStatus.SUCCESS, data: healthy() });
+    await openWindow();
+    fireEvent.click(startButton());
+    await waitFor(() => expect(startProcessAction).toHaveBeenCalled());
+    expect(sent().profile).toBeNull();
   });
 
   it("can remove the task instead", async () => {

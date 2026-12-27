@@ -6,7 +6,6 @@ import { Building03Icon, Calendar03Icon, Location01Icon, Mail01Icon } from "@hug
 import { useAccess } from "@/components/auth/useAccess";
 import { Input } from "@/components/desact/input";
 import { Switch } from "@/components/desact/switch";
-import { EmptyState } from "@/components/feedback/EmptyState";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { CalendarField } from "@/components/modules/publicHolidays/CalendarField";
@@ -29,8 +28,10 @@ import {
   usePlaceDraft,
 } from "@/components/modules/settings/modules/places";
 import {
+  SavedElsewhere,
   SettingsField,
   SettingsLoadError,
+  SettingsNotFound,
   SettingsPage,
   SettingsSaveRow,
   SettingsSection,
@@ -41,7 +42,7 @@ import {
 import { UserPickerField } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { useDisplayLanguage } from "@/lib/date";
-import { messageForError } from "@/lib/errors/errorMessages";
+import { isSavedElsewhere, saveRefusal } from "@/lib/errors/savedElsewhere";
 import { canAccess } from "@/models/access";
 import { countryName } from "@/models/attribute/managedCatalogs";
 import type { Office } from "@/models/office";
@@ -102,11 +103,7 @@ export default function OfficeDetailsContainer({ officeId }: { officeId: string 
   const steps = [{ label: t("places.title"), href: PLACES.offices.href }];
   const office = offices.data?.find((one) => one.id === officeId);
   if (offices.data && !office) {
-    return (
-      <SettingsPage title={t("offices.details.notFound")} steps={steps}>
-        <EmptyState scene="office" title={t("offices.details.notFound")} description={t("places.notFoundText")} />
-      </SettingsPage>
-    );
+    return <SettingsNotFound scene="office" title={t("offices.details.notFound")} steps={steps} openLabel={t("offices.details.openAll")} />;
   }
   if (!office || (seesCalendars && (!(way.data ?? given.data) || !calendars.data))) {
     return (
@@ -171,7 +168,10 @@ const OfficeDetails: React.FC<{
         ...(picked && !sameChoice(picked, draft.from.calendar) && { holidayCalendar: picked }),
         version: draft.version,
       });
-      if (result.status !== ActionStatus.SUCCESS) return false;
+      if (result.status !== ActionStatus.SUCCESS) {
+        draft.refused(result);
+        return false;
+      }
       draft.clear();
       setTried(false);
       return true;
@@ -199,6 +199,7 @@ const OfficeDetails: React.FC<{
         remove={remove}
         archiveNote={[office.headquarters && t("archive.headquarters"), t("archive.holidays")].filter(Boolean).join(" ")}
       >
+        {draft.savedElsewhere && <SavedElsewhere />}
         <SettingsSheet>
           <SettingsSection icon={Building03Icon} title={tPlaces("general")}>
             {canEdit ? (
@@ -320,7 +321,7 @@ const OfficeDetails: React.FC<{
             <SettingsSaveRow
               dirty={draft.dirty}
               saving={update.isPending}
-              error={draft.dirty ? (refused?.errorMessage ?? (update.error ? messageForError(update.error) : null)) : null}
+              error={draft.dirty ? (isSavedElsewhere(refused) ? null : (refused?.errorMessage ?? saveRefusal(update.error))) : null}
               onSave={() => void save()}
             />
           )}
@@ -332,7 +333,7 @@ const OfficeDetails: React.FC<{
         onCancelAction={guard.stay}
         onConfirmAction={guard.leave}
         onSaveAction={save}
-        changedName={office.name}
+        changes={draft.changes}
       />
     </>
   );

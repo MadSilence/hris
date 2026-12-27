@@ -108,6 +108,8 @@ const digitsChosen = (shape: NumericShape): boolean => shape === "SLASH" || shap
 type DisplayPreferences = {
   /** IANA zone, or null to use the browser's. */
   timeZone: string | null;
+  /** The company's zone: which day is today for a reader with no zone of their own. */
+  companyTimeZone: string | null;
   /** The company's order with the reader's own choices, set by `UserSettingsProvider`. */
   dateStyle: DateStyle;
   /**
@@ -117,7 +119,7 @@ type DisplayPreferences = {
   language: string | null;
 };
 
-const DEFAULT_PREFERENCES: DisplayPreferences = { timeZone: null, dateStyle: DEFAULT_DATE_STYLE, language: null };
+const DEFAULT_PREFERENCES: DisplayPreferences = { timeZone: null, companyTimeZone: null, dateStyle: DEFAULT_DATE_STYLE, language: null };
 
 let preferences: DisplayPreferences = DEFAULT_PREFERENCES;
 
@@ -131,6 +133,27 @@ export const setDisplayPreferences = (next: Partial<DisplayPreferences>): void =
 export const resetDisplayPreferences = (): void => {
   preferences = DEFAULT_PREFERENCES;
 };
+
+/**
+ * Today, `yyyy-MM-dd`, by the reader's clock: their own zone, else the company's. The browser's only while neither is
+ * known, or the screens would turn the page at different midnights. Where the server judges by the company's day
+ * (leave, going out sick), use `useCompanyToday`.
+ */
+export const isoToday = (now: Date = new Date()): string => {
+  const timeZone = preferences.timeZone ?? preferences.companyTimeZone;
+  if (!timeZone) return dateToISO(now);
+  try {
+    const parts = new Intl.DateTimeFormat("en-GB", { timeZone, year: "numeric", month: "numeric", day: "numeric" }).formatToParts(now);
+    const part = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((p) => p.type === type)?.value);
+    return partsToISO(part("year"), part("month") - 1, part("day"));
+  } catch {
+    // A stored zone that has left the tz database must not break the page.
+    return dateToISO(now);
+  }
+};
+
+/** The same day as a local date, for the calendar maths that takes one. */
+export const localToday = (): Date => isoToDate(isoToday());
 
 /**
  * The application's language: what `LocaleBridge` set, or — before it has run — the page's own `<html lang>`,
@@ -407,7 +430,7 @@ export const formatShortDate = (value: string | Date | null | undefined, options
   const date = toCalendarDate(value);
   if (Number.isNaN(date.getTime())) return typeof value === "string" ? value : "";
   const { mf, locale } = shapes(options);
-  const thisYear = (options?.today ?? new Date()).getFullYear();
+  const thisYear = (options?.today ?? localToday()).getFullYear();
   const dm = mf ? `${monthName(date, locale)} ${date.getDate()}` : `${date.getDate()} ${monthName(date, locale)}`;
   const dropYear = options?.hideYear || date.getFullYear() === thisYear;
   const digits = dropYear ? null : inDigits(date, options);
@@ -419,12 +442,12 @@ export const formatShortDate = (value: string | Date | null | undefined, options
 /**
  * A span of days in the short style. One day reads as one date; a span inside a month shares it ("25–27 Nov",
  * "Nov 25–27"); a span across months or years writes both ends ("30 Nov – 2 Dec", "Dec 28, 2026 – Jan 3, 2027").
- * With weekdays every end carries its own ("Wed 25 – Fri 27 Nov").
+ * With weekdays every end carries its own ("Wed 25 – Fri 27 Nov"); with `longMonths`, "25–27 November".
  */
 export const formatShortRange = (
   start: string | Date | null | undefined,
   end: string | Date | null | undefined,
-  options?: ShortDateOptions,
+  options?: ShortDateOptions & { longMonths?: boolean },
 ): string => {
   if (start == null || start === "") return "";
   if (end == null || end === "") return formatShortDate(start, options);
@@ -434,7 +457,8 @@ export const formatShortRange = (
   if (dateToISO(a) === dateToISO(b)) return formatShortDate(a, options);
 
   const { mf, locale, afterWeekday } = shapes(options);
-  const thisYear = (options?.today ?? new Date()).getFullYear();
+  const width = options?.longMonths ? "long" : "short";
+  const thisYear = (options?.today ?? localToday()).getFullYear();
   const crossesYear = a.getFullYear() !== b.getFullYear();
   const yearless = options?.hideYear || (!crossesYear && a.getFullYear() === thisYear);
   const weekday = Boolean(options?.weekday) && yearless;
@@ -448,13 +472,13 @@ export const formatShortRange = (
       !options?.hideYear && (crossesYear || (isEnd && a.getFullYear() !== thisYear)) ? d.getFullYear() : null;
     const one = (d: Date, isEnd: boolean) => {
       const y = yearOn(d, isEnd);
-      const dm = mf ? `${monthName(d, locale)} ${d.getDate()}` : `${d.getDate()} ${monthName(d, locale)}`;
+      const dm = mf ? `${monthName(d, locale, width)} ${d.getDate()}` : `${d.getDate()} ${monthName(d, locale, width)}`;
       return `${wd(d)}${y == null ? dm : mf ? `${dm}, ${y}` : `${dm} ${y}`}`;
     };
     return `${one(a, false)} – ${one(b, true)}`;
   }
 
-  const month = monthName(a, locale);
+  const month = monthName(a, locale, width);
   const year = options?.hideYear || a.getFullYear() === thisYear ? null : a.getFullYear();
   if (weekday) {
     // Each end its weekday: "Wed 25 – Fri 27 Nov", "Wed, Nov 25 – Fri, Nov 27".
@@ -466,6 +490,10 @@ export const formatShortRange = (
   const dm = mf ? `${month} ${days}` : `${days} ${month}`;
   return year == null ? dm : mf ? `${dm}, ${year}` : `${dm} ${year}`;
 };
+
+/** A month of a year: "Mar 2018". */
+export const formatMonthYear = (iso: string, language: string): string =>
+  threeLetterMonths(new Intl.DateTimeFormat(displayLocale(language), { month: "short", year: "numeric" }).format(isoToDate(iso)));
 
 /**
  * One date in the long style, the year always unless `hideYear`: "18 November 2026", "November 18, 2026"; with its
@@ -506,7 +534,7 @@ const calendarDaysBetween = (from: Date, to: Date): number =>
   Math.round((dayStart(to).getTime() - dayStart(from).getTime()) / 86_400_000);
 
 /** Whole calendar days from `today` to `value`: 0 on the day itself, negative once it has passed. */
-export const daysUntil = (value: string | Date, today: Date = new Date()): number =>
+export const daysUntil = (value: string | Date, today: Date = localToday()): number =>
   calendarDaysBetween(today, toCalendarDate(value));
 
 /**
@@ -525,7 +553,7 @@ export const formatDayThisWeek = (value: string | Date | null | undefined, optio
   if (value == null || value === "") return "";
   const date = toCalendarDate(value);
   if (Number.isNaN(date.getTime())) return typeof value === "string" ? value : "";
-  const today = dayStart(options?.today ?? new Date());
+  const today = dayStart(options?.today ?? localToday());
   if (options?.todayLabel && calendarDaysBetween(today, date) === 0) return options.todayLabel;
   const weekStartsOn = options?.weekStartsOn ?? 1;
   const weekStart = new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() - weekStartsOn + 7) % 7));
@@ -679,7 +707,7 @@ export const parseTypedDate = (
 ): Date | null => {
   const raw = text.trim().toLowerCase().replace(/,/g, " ").replace(/\s+/g, " ");
   if (!raw) return null;
-  const thisYear = (options?.today ?? new Date()).getFullYear();
+  const thisYear = (options?.today ?? localToday()).getFullYear();
   const make = (y: number, m: number, d: number): Date | null => {
     const year = y < 100 ? 2000 + y : y;
     const date = new Date(year, m, d);

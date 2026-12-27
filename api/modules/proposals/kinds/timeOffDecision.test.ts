@@ -36,6 +36,7 @@ const context = (over: Partial<TimeOffDecisionContext> = {}) =>
     balance: partialMock<EmployeeTimeOffBalance>({ currentBalance: 10, pendingBalance: 2, availableBalance: 8 }),
     awaitingYou: true,
     shortBalance: false,
+    brokenRules: [],
     ...over,
   });
 
@@ -74,6 +75,19 @@ describe("propose_time_off_decision", () => {
     expect(preview.blocked).toBe("This request is not waiting for your decision.");
   });
 
+  it("warns about every rule it goes against, and approves only what the card said", async () => {
+    getDecisionContext.mockResolvedValue(context());
+    const clean = await shownPreview({ requestId: "r1", decision: "APPROVE" });
+    getDecisionContext.mockResolvedValue(context({ brokenRules: [{ rule: "NOTICE", limit: 14, actual: 4, unit: "DAYS" }] }));
+    const flagged = await shownPreview({ requestId: "r1", decision: "APPROVE" });
+    expect(clean.warnings).toEqual([]);
+    expect(flagged.warnings).toEqual(["The request goes against the policy."]);
+    expect(flagged.fingerprint).not.toBe(clean.fingerprint);
+    expect((await shownPreview({ requestId: "r1", decision: "REJECT" })).warnings).toEqual([]);
+    await timeOffDecisionKind.apply({ requestId: "r1", decision: "APPROVE" });
+    expect(approve).toHaveBeenLastCalledWith("r1", expect.objectContaining({ acceptShortBalance: false, acceptRuleBreaks: true }));
+  });
+
   it("goes stale when the request was answered meanwhile", async () => {
     getDecisionContext.mockResolvedValue(context());
     const before = (await shownPreview({ requestId: "r1", decision: "APPROVE" })).fingerprint;
@@ -87,7 +101,7 @@ describe("propose_time_off_decision", () => {
     const asked = context();
     getDecisionContext.mockResolvedValue({ ...asked, request: { ...asked.request, version: 7 }, shortBalance: true });
     await timeOffDecisionKind.apply({ requestId: "r1", decision: "APPROVE" });
-    expect(approve).toHaveBeenCalledWith("r1", { version: 7, acceptShortBalance: true });
+    expect(approve).toHaveBeenCalledWith("r1", { version: 7, acceptShortBalance: true, acceptRuleBreaks: true });
     await timeOffDecisionKind.apply({ requestId: "r1", decision: "REJECT", comment: "Busy week" });
     expect(reject).toHaveBeenCalledWith("r1", { comment: "Busy week" });
   });

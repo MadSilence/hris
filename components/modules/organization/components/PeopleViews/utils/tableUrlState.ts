@@ -13,11 +13,13 @@ export type TableUrlState = {
   sort: ViewSort | undefined;
   q: string;
   drafts: boolean;
+  /** Joiners and those who have left shown beside the people who work here. */
+  everyone: boolean;
   view: string | null;
   grouping: PeopleGrouping | null;
 };
 
-export const TABLE_URL_PARAMS = ["cols", "f", "sort", "q", "drafts", "view", "group"] as const;
+export const TABLE_URL_PARAMS = ["cols", "f", "sort", "q", "drafts", "all", "view", "group"] as const;
 
 type ReadableParams = Pick<URLSearchParams, "get">;
 
@@ -42,6 +44,7 @@ export function encodeTableState(
     sort: ViewSort;
     q: string;
     drafts: boolean;
+    everyone?: boolean;
     view?: string | null;
     grouping?: PeopleGrouping | null;
   },
@@ -59,6 +62,7 @@ export function encodeTableState(
   const q = state.q.trim();
   if (q) params.set("q", q);
   if (state.drafts) params.set("drafts", "1");
+  if (state.everyone) params.set("all", "1");
   if (state.view) params.set("view", state.view);
   if (state.grouping) params.set("group", state.grouping);
   return params.toString();
@@ -108,6 +112,7 @@ export function decodeTableState(params: ReadableParams): TableUrlState {
     sort,
     q: params.get("q") ?? "",
     drafts: params.get("drafts") === "1",
+    everyone: params.get("all") === "1",
     view: params.get("view") || null,
     grouping: parseGrouping(params.get("group")),
   };

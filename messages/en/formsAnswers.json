@@ -38,7 +38,6 @@
     "seeWhoNoMatch": "Nobody matches “{query}”"
   },
   "answers": {
-    "back": "Back to Sent",
     "anonymous": "Anonymous",
     "download": "Download",
     "stats": {
@@ -48,7 +47,6 @@
       "people": "{count, plural, one {person} other {people}}",
       "due": "Due",
       "noDue": "No due date",
-      "noDueLine": "Open until closed",
       "today": "Today",
       "tomorrow": "Tomorrow",
       "inDays": "{count, plural, one {In # day} other {In # days}}",

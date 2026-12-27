@@ -16,7 +16,9 @@ import { SortableRow } from "@/components/utils/SortableRow";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { FloatingSaveBar } from "@/components/ui/FloatingSaveBar";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { SavedElsewhere } from "@/components/modules/settings/shared/SettingsSheet";
 import { messageForError } from "@/lib/errors/errorMessages";
+import { isSavedElsewhere } from "@/lib/errors/savedElsewhere";
 import { showSuccess } from "@/lib/errors/errorToast";
 import type { Role } from "@/models/role/Role";
 import { AccessBox } from "../grid/AccessBox";
@@ -66,10 +68,10 @@ const Reader: React.FC<{ role: Role; everyone?: Role; onGrid: (id: string, grid:
   const grid = useRoleAccessGrid(role, everyone);
   const latest = React.useRef(grid);
   latest.current = grid;
-  const { saved, draft, base, ready, error, dirty, saving, saveError } = grid;
+  const { saved, draft, base, ready, error, dirty, saving, saveError, savedElsewhere } = grid;
   React.useEffect(() => {
     onGrid(role.id, latest.current);
-  }, [onGrid, role.id, saved, draft, base, ready, error, dirty, saving, saveError]);
+  }, [onGrid, role.id, saved, draft, base, ready, error, dirty, saving, saveError, savedElsewhere]);
   return null;
 };
 
@@ -112,6 +114,12 @@ const Compared: React.FC<{ compared: Role[]; offered: Role[]; grids: Shown; onPi
       try {
         await grids[role.id].save();
       } catch (refusal) {
+        // Said above the grid, where what is about to be saved can be read again.
+        if (isSavedElsewhere(refusal)) {
+          setSaving(false);
+          setReviewing(false);
+          return;
+        }
         setError(`${t("review.savedPart", { role: role.name })}: ${messageForError(refusal)}`);
         setSaving(false);
         return;
@@ -124,6 +132,7 @@ const Compared: React.FC<{ compared: Role[]; offered: Role[]; grids: Shown; onPi
 
   return (
     <>
+      {changed.some((role) => grids[role.id].savedElsewhere) && <SavedElsewhere className="max-w-[1160px]" />}
       <DndContext
         accessibility={dragWords}
         sensors={sensors}
@@ -272,6 +281,7 @@ const Compared: React.FC<{ compared: Role[]; offered: Role[]; grids: Shown; onPi
         onCancelAction={guard.stay}
         onConfirmAction={guard.leave}
         onSaveAction={() => setReviewing(true)}
+        changes={changed.reduce((sum, role) => sum + grids[role.id].changes, 0)}
       />
     </>
   );
@@ -301,6 +311,7 @@ const Cell: React.FC<{ row: GridRow; role: Role; grid: RoleGrid<AccessDraft>; re
       saved={saved}
       base={base}
       readOnly={readOnly}
+      admin={role.isAdmin}
       onChange={grid.change}
       heading={row.people ? words.whose(column) : undefined}
       name={label((row.mute ? words.muted(draft) : text) ?? t("levels.none"))}

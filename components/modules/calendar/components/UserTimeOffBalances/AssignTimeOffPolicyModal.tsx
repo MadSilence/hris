@@ -25,10 +25,12 @@ import { DatePicker } from "@/components/ui/DatePicker";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { cn } from "@/lib/cn";
-import { dateToISO } from "@/lib/date";
+import { isoToday } from "@/lib/date";
 import { showSuccess } from "@/lib/errors/errorToast";
 import type { EmployeeTimeOffBalance, TimeOffPolicy } from "@/models/timeOff";
 import { useDayAmount } from "@/models/timeOff/formatDayAmount";
+import { longLeaveOf } from "@/models/timeOff/longLeave";
+import { TimeOffPolicyRenewalType } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffPolicyRenewalType";
 import { pronounSelect } from "@/models/user/pronouns";
 
 /** More than these do not fit the window: they get a search and stand under their categories. */
@@ -55,7 +57,7 @@ export const AssignTimeOffPolicyModal: FC<Props> = ({ userId, firstName, pronoun
   // UX only: the button leads to a page this right opens.
   const maySeeSettings = useCanAccess("PEOPLE.TIME_OFF_POLICIES", "VIEW");
 
-  const [today] = useState(() => dateToISO(new Date()));
+  const [today] = useState(() => isoToday());
   const [policyId, setPolicyId] = useState<string | null>(null);
   const [effectiveFrom, setEffectiveFrom] = useState(today);
   const [grant, setGrant] = useState<TimeOffGrantChoice | null>(null);
@@ -97,8 +99,10 @@ export const AssignTimeOffPolicyModal: FC<Props> = ({ userId, firstName, pronoun
   };
 
   const form = useRef<HTMLDivElement>(null);
+  const changes = [policyId !== null, effectiveFrom !== today, grant !== null, move !== null].filter(Boolean).length;
   const discard = useConfirmDiscard({
-    dirty: policyId !== null || effectiveFrom !== today || grant !== null || move !== null,
+    dirty: changes > 0,
+    changes,
     busy: create.isPending,
     onClose: onCloseAction,
     onSave: () => submitFormIn(form),
@@ -184,8 +188,10 @@ export const AssignTimeOffPolicyModal: FC<Props> = ({ userId, firstName, pronoun
 const PolicyChoice: FC<{ policy: TimeOffPolicy; already: boolean; category: string }> = ({ policy, already, category }) => {
   const t = useTranslations("calendar.assign");
   const tMain = useTranslations("timeOff.main");
+  const tAmount = useTranslations("timeOff.amount");
   const { format } = useDayAmount();
   const quota = policy.yearlyQuota ?? 0;
+  const long = longLeaveOf(policy, quota);
   return (
     <label
       className={cn(
@@ -200,8 +206,12 @@ const PolicyChoice: FC<{ policy: TimeOffPolicy; already: boolean; category: stri
         <span className="truncate text-label font-normal text-tertiary">
           {t("line", {
             limit: policy.unlimitedQuota ? "none" : "set",
-            amount: format(quota),
-            what: tMain("amountUnit", { unit: unitOf(policy), count: quota, period: policy.period }),
+            amount: long ? tAmount("long", long) : format(quota),
+            what: long ? tAmount("once") : tMain("amountUnit", {
+              unit: unitOf(policy),
+              count: quota,
+              period: policy.renewalType === TimeOffPolicyRenewalType.Manual ? "ONCE" : policy.period,
+            }),
             paid: policy.paid ? "yes" : "no",
           })}
         </span>

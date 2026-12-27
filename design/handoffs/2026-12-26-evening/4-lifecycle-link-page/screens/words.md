@@ -1,0 +1,1697 @@
+# Words — every string on each frame
+
+English, as on the board. A board label line (frame title) is not product text.
+
+## LK1-Page
+_Lifecycle › 5 · Preboarding page_
+
+- Acme
+- A
+- Anna Miller
+- Welcome, Anna
+- A few things to do before you start at Acme
+- 12
+- days to go
+- Your first day
+- Monday, 7 December
+- Hi Anna, we’re so happy you’re joining us. On your first day I’ll meet you at the front desk, and we’ll start the day with a coffee. See you
+- PC
+- Peter Clark
+- Your manager
+- Your next step
+- by Wed, 2 Dec
+- Upload your ID
+- A photo or a scan of your passport or ID card. It goes straight to your file at Acme.
+- Upload a file
+- Everything before you start
+- 2 of 5 done
+- Sign your employment contract
+- Done
+- Fill in your details
+- Next · by Wed, 2 Dec
+- Read the security policy
+- by Fri, 4 Dec
+- Welcome survey
+- 9:30
+- Come to the office
+- 12 King Street, 2nd floor
+- 10:00
+- Coffee with your manager
+- Kitchen
+- 11:00
+- Set up your laptop
+- IT desk
+- 13:00
+- Lunch with the team
+- The café next door
+- 15:00
+- Meet your mentor
+- Meeting room 2
+- Who you’ll meet
+- EB
+- Emma Brown
+- Your mentor
+- KT
+- Kate Taylor
+- Product designer
+- JD
+- John Davis
+- IT specialist
+- This link stays valid, so you can come back.
+- Made with
+
+## LK2-NoPeople
+_Lifecycle › 5 · Preboarding page_
+
+- Acme
+- A
+- Anna Miller
+- Welcome, Anna
+- A few things to do before you start at Acme
+- 12
+- days to go
+- Your first day
+- Monday, 7 December
+- Hi Anna, we’re so happy you’re joining us. On your first day come to the front desk, and we’ll show you around. See you soon!
+- Everyone at Acme
+- Your next step
+- by Wed, 2 Dec
+- Upload your ID
+- A photo or a scan of your passport or ID card. It goes straight to your file at Acme.
+- Upload a file
+- Everything before you start
+- 2 of 5 done
+- Sign your employment contract
+- Done
+- Fill in your details
+- Next · by Wed, 2 Dec
+- Read the security policy
+- by Fri, 4 Dec
+- Welcome survey
+- 9:30
+- Come to the office
+- 12 King Street, 2nd floor
+- 10:00
+- Coffee with your manager
+- Kitchen
+- 11:00
+- Set up your laptop
+- IT desk
+- 13:00
+- Lunch with the team
+- The café next door
+- 15:00
+- Meet your mentor
+- Meeting room 2
+- This link stays valid, so you can come back.
+- Made with
+
+## LK3-NoPlan
+_Lifecycle › 5 · Preboarding page_
+
+- Acme
+- A
+- Anna Miller
+- Welcome, Anna
+- A few things to do before you start at Acme
+- 12
+- days to go
+- Your first day
+- Monday, 7 December
+- Hi Anna, we’re so happy you’re joining us. On your first day I’ll meet you at the front desk, and we’ll start the day with a coffee. See you
+- PC
+- Peter Clark
+- Your manager
+- Your next step
+- by Wed, 2 Dec
+- Upload your ID
+- A photo or a scan of your passport or ID card. It goes straight to your file at Acme.
+- Upload a file
+- Everything before you start
+- 2 of 5 done
+- Sign your employment contract
+- Done
+- Fill in your details
+- Next · by Wed, 2 Dec
+- Read the security policy
+- by Fri, 4 Dec
+- Welcome survey
+- Who you’ll meet
+- EB
+- Emma Brown
+- Your mentor
+- KT
+- Kate Taylor
+- Product designer
+- JD
+- John Davis
+- IT specialist
+- This link stays valid, so you can come back.
+- Made with
+
+## LK4-MessageOnly
+_Lifecycle › 5 · Preboarding page_
+
+- Acme
+- A
+- Anna Miller
+- Welcome, Anna
+- A few things to do before you start at Acme
+- 12
+- days to go
+- Your first day
+- Monday, 7 December
+- Hi Anna, we’re so happy you’re joining us. On your first day come to the front desk, and we’ll show you around. See you soon!
+- Everyone at Acme
+- Your next step
+- by Wed, 2 Dec
+- Upload your ID
+- A photo or a scan of your passport or ID card. It goes straight to your file at Acme.
+- Upload a file
+- Everything before you start
+- 2 of 5 done
+- Sign your employment contract
+- Done
+- Fill in your details
+- Next · by Wed, 2 Dec
+- Read the security policy
+- by Fri, 4 Dec
+- Welcome survey
+- This link stays valid, so you can come back.
+- Made with
+
+## LK5-AllDone
+_Lifecycle › 5 · Preboarding page_
+
+- Acme
+- A
+- Anna Miller
+- Welcome, Anna
+- A few things to do before you start at Acme
+- 12
+- days to go
+- Your first day
+- Monday, 7 December
+- Hi Anna, we’re so happy you’re joining us. On your first day I’ll meet you at the front desk, and we’ll start the day with a coffee. See you
+- PC
+- Peter Clark
+- Your manager
+- 9:30
+- Come to the office
+- 12 King Street, 2nd floor
+- 10:00
+- Coffee with your manager
+- Kitchen
+- 11:00
+- Set up your laptop
+- IT desk
+- 13:00
+- Lunch with the team
+- The café next door
+- 15:00
+- Meet your mentor
+- Meeting room 2
+- Who you’ll meet
+- EB
+- Emma Brown
+- Your mentor
+- KT
+- Kate Taylor
+- Product designer
+- JD
+- John Davis
+- IT specialist
+- You’re all done. Thank you!
+- Everything is ready. We can’t wait to see you at Acme.
+- Everything before you start
+- 5 of 5 done
+- Sign your employment contract
+- Done
+- Fill in your details
+- Upload your ID
+- Read the security policy
+- Welcome survey
+- Made with
+
+## LK6-Phone
+_Lifecycle › 5 · Preboarding page_
+
+- Acme
+- A
+- Anna Miller
+- Welcome, Anna
+- A few things to do before you start at Acme
+- 12
+- days to go
+- Your first day
+- Mon, 7 December
+- Hi Anna, we’re so happy you’re joining us. On your first day I’ll meet you at the front desk, and we’ll start the day with a coffee. See you
+- PC
+- Peter Clark
+- Your manager
+- Your next step
+- by Wed, 2 Dec
+- Upload your ID
+- A photo or a scan of your passport or ID card. It goes straight to your file at Acme.
+- Upload a file
+- Everything before you start
+- 2 of 5 done
+- Sign your employment contract
+- Done
+- Fill in your details
+- Next · by Wed, 2 Dec
+- Read the security policy
+- by Fri, 4 Dec
+- Welcome survey
+- 9:30
+- Come to the office
+- 12 King Street, 2nd floor
+- 10:00
+- Coffee with your manager
+- Kitchen
+- 11:00
+- Set up your laptop
+- IT desk
+- 13:00
+- Lunch with the team
+- The café next door
+- 15:00
+- Meet your mentor
+- Meeting room 2
+- Who you’ll meet
+- EB
+- Emma Brown
+- Your mentor
+- KT
+- Kate Taylor
+- Product designer
+- JD
+- John Davis
+- IT specialist
+- This link stays valid, so you can come back.
+- Made with
+
+## LK7-Editor
+_Lifecycle › 2 · Template editor_
+
+- Templates
+- Standard onboarding
+- Onboarding
+- Link page
+- Saved
+- Before start
+- Day 1
+- Week 1
+- 1–6 days after
+- Month 1
+- 7–30 days after
+- Later
+- More than 30 days after
+- NP
+- The new person
+- Anna Miller in a preview
+- Sign: Employment contract
+- 10 days before
+- On the link page
+- Fill in your details
+- By the start day
+- Read the handbook
+- First month check-in
+- 26 days after
+- OM
+- Onboarding manager
+- Line manager by default
+- Welcome lunch
+- 30-day review
+- 30 days after
+- Waits for First month check-in
+- JD
+- John Davis
+- IT
+- Order a laptop
+- 7 days before
+- Set up accounts
+- 1 day before
+- Waits for Order a laptop
+- MT
+- Mentor
+- Picked when a process starts
+- Lunch with your mentor
+- 3 days after
+- Add person
+
+## LK8-WindowOff
+_Lifecycle › 2 · Template editor_
+
+- Templates
+- Standard onboarding
+- Onboarding
+- Link page
+- Saved
+- Before start
+- Day 1
+- Week 1
+- 1–6 days after
+- Month 1
+- 7–30 days after
+- Later
+- More than 30 days after
+- NP
+- The new person
+- Anna Miller in a preview
+- Sign: Employment contract
+- 10 days before
+- On the link page
+- Fill in your details
+- By the start day
+- Read the handbook
+- First month check-in
+- 26 days after
+- OM
+- Onboarding manager
+- Line manager by default
+- Welcome lunch
+- 30-day review
+- 30 days after
+- Waits for First month check-in
+- JD
+- John Davis
+- IT
+- Order a laptop
+- 7 days before
+- Set up accounts
+- 1 day before
+- Waits for Order a laptop
+- MT
+- Mentor
+- Picked when a process starts
+- Lunch with your mentor
+- 3 days after
+- Add person
+- What a new person sees before the first day, next to their tasks
+- Welcome message
+- A few warm words at the top of the page
+- First-day plan
+- What happens on the first day, and when
+- Who you’ll meet
+- Only names and roles, no contacts
+- Done
+
+## LK9-WindowOn
+_Lifecycle › 2 · Template editor_
+
+- Templates
+- Standard onboarding
+- Onboarding
+- Link page
+- Saved
+- Before start
+- Day 1
+- Week 1
+- 1–6 days after
+- Month 1
+- 7–30 days after
+- Later
+- More than 30 days after
+- NP
+- The new person
+- Anna Miller in a preview
+- Sign: Employment contract
+- 10 days before
+- On the link page
+- Fill in your details
+- By the start day
+- Read the handbook
+- First month check-in
+- 26 days after
+- OM
+- Onboarding manager
+- Line manager by default
+- Welcome lunch
+- 30-day review
+- 30 days after
+- Waits for First month check-in
+- JD
+- John Davis
+- IT
+- Order a laptop
+- 7 days before
+- Set up accounts
+- 1 day before
+- Waits for Order a laptop
+- MT
+- Mentor
+- Picked when a process starts
+- Lunch with your mentor
+- 3 days after
+- Add person
+- What a new person sees before the first day, next to their tasks
+- Welcome message
+- A few warm words at the top of the page
+- Hi , we’re so happy you’re joining us. On your first day I’ll meet you at the front desk, and we’ll start the day with a coffee. See you soo
+- First name
+- Type / to insert a field
+- 152 / 300
+- Signed by
+- Line manager
+- First-day plan
+- What happens on the first day, and when
+- 9:30
+- Come to the office
+- 12 King Street, 2nd floor
+- 10:00
+- Coffee with your manager
+- Kitchen
+- 11:00
+- Set up your laptop
+- IT desk
+- 13:00
+- Lunch with the team
+- The café next door
+- 15:00
+- Meet your mentor
+- Meeting room 2
+- Add time
+- Who you’ll meet
+- Only names and roles, no contacts
+- Team lead
+- Teammates
+- Add
+- Done
+
+## LK10-SignedBy
+_Lifecycle › 2 · Template editor_
+
+- Templates
+- Standard onboarding
+- Onboarding
+- Link page
+- Saved
+- Before start
+- Day 1
+- Week 1
+- 1–6 days after
+- Month 1
+- 7–30 days after
+- Later
+- More than 30 days after
+- NP
+- The new person
+- Anna Miller in a preview
+- Sign: Employment contract
+- 10 days before
+- On the link page
+- Fill in your details
+- By the start day
+- Read the handbook
+- First month check-in
+- 26 days after
+- OM
+- Onboarding manager
+- Line manager by default
+- Welcome lunch
+- 30-day review
+- 30 days after
+- Waits for First month check-in
+- JD
+- John Davis
+- IT
+- Order a laptop
+- 7 days before
+- Set up accounts
+- 1 day before
+- Waits for Order a laptop
+- MT
+- Mentor
+- Picked when a process starts
+- Lunch with your mentor
+- 3 days after
+- Add person
+- What a new person sees before the first day, next to their tasks
+- Welcome message
+- A few warm words at the top of the page
+- Hi , we’re so happy you’re joining us. On your first day I’ll meet you at the front desk, and we’ll start the day with a coffee. See you soo
+- First name
+- Type / to insert a field
+- 152 / 300
+- Signed by
+- Find a person or a role
+- First-day plan
+- What happens on the first day, and when
+- 9:30
+- Come to the office
+- 12 King Street, 2nd floor
+- 10:00
+- Coffee with your manager
+- Kitchen
+- 11:00
+- Set up your laptop
+- IT desk
+- 13:00
+- Lunch with the team
+- The café next door
+- 15:00
+- Meet your mentor
+- Meeting room 2
+- Add time
+- Who you’ll meet
+- Only names and roles, no contacts
+- Line manager
+- Team lead
+- Teammates
+- Add
+- Done
+- Roles
+- People
+- AB
+- Amy Bell
+- EB
+- Emma Brown
+- KT
+- Kate Taylor
+- PC
+- Peter Clark
+- A
+- Everyone at Acme
+
+## LK11-AddPeople
+_Lifecycle › 2 · Template editor_
+
+- Templates
+- Standard onboarding
+- Onboarding
+- Link page
+- Saved
+- Before start
+- Day 1
+- Week 1
+- 1–6 days after
+- Month 1
+- 7–30 days after
+- Later
+- More than 30 days after
+- NP
+- The new person
+- Anna Miller in a preview
+- Sign: Employment contract
+- 10 days before
+- On the link page
+- Fill in your details
+- By the start day
+- Read the handbook
+- First month check-in
+- 26 days after
+- OM
+- Onboarding manager
+- Line manager by default
+- Welcome lunch
+- 30-day review
+- 30 days after
+- Waits for First month check-in
+- JD
+- John Davis
+- IT
+- Order a laptop
+- 7 days before
+- Set up accounts
+- 1 day before
+- Waits for Order a laptop
+- MT
+- Mentor
+- Picked when a process starts
+- Lunch with your mentor
+- 3 days after
+- Add person
+- What a new person sees before the first day, next to their tasks
+- Welcome message
+- A few warm words at the top of the page
+- Hi , we’re so happy you’re joining us. On your first day I’ll meet you at the front desk, and we’ll start the day with a coffee. See you soo
+- First name
+- Type / to insert a field
+- 152 / 300
+- Signed by
+- Line manager
+- First-day plan
+- What happens on the first day, and when
+- 9:30
+- Come to the office
+- 12 King Street, 2nd floor
+- 10:00
+- Coffee with your manager
+- Kitchen
+- 11:00
+- Set up your laptop
+- IT desk
+- 13:00
+- Lunch with the team
+- The café next door
+- 15:00
+- Meet your mentor
+- Meeting room 2
+- Add time
+- Who you’ll meet
+- Only names and roles, no contacts
+- Team lead
+- Teammates
+- Find a person or a role
+- Done
+- Roles
+- People
+- AB
+- Amy Bell
+- EB
+- Emma Brown
+- KT
+- Kate Taylor
+- PC
+- Peter Clark
+
+## LK12-JustOn
+_Lifecycle › 2 · Template editor_
+
+- Templates
+- Standard onboarding
+- Onboarding
+- Link page
+- Saved
+- Before start
+- Day 1
+- Week 1
+- 1–6 days after
+- Month 1
+- 7–30 days after
+- Later
+- More than 30 days after
+- NP
+- The new person
+- Anna Miller in a preview
+- Sign: Employment contract
+- 10 days before
+- On the link page
+- Fill in your details
+- By the start day
+- Read the handbook
+- First month check-in
+- 26 days after
+- OM
+- Onboarding manager
+- Line manager by default
+- Welcome lunch
+- 30-day review
+- 30 days after
+- Waits for First month check-in
+- JD
+- John Davis
+- IT
+- Order a laptop
+- 7 days before
+- Set up accounts
+- 1 day before
+- Waits for Order a laptop
+- MT
+- Mentor
+- Picked when a process starts
+- Lunch with your mentor
+- 3 days after
+- Add person
+- What a new person sees before the first day, next to their tasks
+- Welcome message
+- A few warm words at the top of the page
+- Say hello and what to expect on the first day
+- Type / to insert a field
+- 0 / 300
+- Signed by
+- Line manager
+- First-day plan
+- What happens on the first day, and when
+- 9:00
+- What happens
+- Where
+- Add time
+- Who you’ll meet
+- Only names and roles, no contacts
+- Team lead
+- Teammates
+- Add
+- Done
+
+## LK13-Errors
+_Lifecycle › 2 · Template editor_
+
+- Templates
+- Standard onboarding
+- Onboarding
+- Link page
+- Saved
+- Before start
+- Day 1
+- Week 1
+- 1–6 days after
+- Month 1
+- 7–30 days after
+- Later
+- More than 30 days after
+- NP
+- The new person
+- Anna Miller in a preview
+- Sign: Employment contract
+- 10 days before
+- On the link page
+- Fill in your details
+- By the start day
+- Read the handbook
+- First month check-in
+- 26 days after
+- OM
+- Onboarding manager
+- Line manager by default
+- Welcome lunch
+- 30-day review
+- 30 days after
+- Waits for First month check-in
+- JD
+- John Davis
+- IT
+- Order a laptop
+- 7 days before
+- Set up accounts
+- 1 day before
+- Waits for Order a laptop
+- MT
+- Mentor
+- Picked when a process starts
+- Lunch with your mentor
+- 3 days after
+- Add person
+- What a new person sees before the first day, next to their tasks
+- Welcome message
+- A few warm words at the top of the page
+- Say hello and what to expect on the first day
+- Write a message or turn it off
+- 0 / 300
+- Signed by
+- Line manager
+- First-day plan
+- What happens on the first day, and when
+- 9:30
+- Come to the office
+- 12 King Street, 2nd floor
+- 10:00
+- Coffee with your manager
+- Kitchen
+- 11:00
+- What happens
+- IT desk
+- Say what happens at this time
+- Add time
+- Who you’ll meet
+- Only names and roles, no contacts
+- Add
+- Add someone or turn it off
+- Done
+
+## LK14-WindowLong
+_Lifecycle › 2 · Template editor_
+
+- Templates
+- Standard onboarding
+- Onboarding
+- Link page
+- Saved
+- Before start
+- Day 1
+- Week 1
+- 1–6 days after
+- Month 1
+- 7–30 days after
+- Later
+- More than 30 days after
+- NP
+- The new person
+- Anna Miller in a preview
+- Sign: Employment contract
+- 10 days before
+- On the link page
+- Fill in your details
+- By the start day
+- Read the handbook
+- First month check-in
+- 26 days after
+- OM
+- Onboarding manager
+- Line manager by default
+- Welcome lunch
+- 30-day review
+- 30 days after
+- Waits for First month check-in
+- JD
+- John Davis
+- IT
+- Order a laptop
+- 7 days before
+- Set up accounts
+- 1 day before
+- Waits for Order a laptop
+- MT
+- Mentor
+- Picked when a process starts
+- Lunch with your mentor
+- 3 days after
+- Add person
+- What a new person sees before the first day, next to their tasks
+- Welcome message
+- A few warm words at the top of the page
+- Hi , we’re so happy you’re joining us. Your first day will be easy: we’ll show you around the office, set up your laptop, have lunch togethe
+- First name
+- Type / to insert a field
+- 283 / 300
+- Signed by
+- Line manager
+- First-day plan
+- What happens on the first day, and when
+- 9:30
+- Come to the office
+- 12 King Street, 2nd floor
+- 9:45
+- Pick up your badge and get to know the office
+- Reception and the second floor
+- 10:00
+- Coffee with your manager
+- Kitchen
+- 11:00
+- Set up your laptop
+- IT desk
+- 12:00
+- Meet the people team and go through the paperwork together
+- Meeting room 4, third floor
+- 13:00
+- Lunch with the team
+- The café next door
+- 15:00
+- Meet your mentor
+- Meeting room 2
+- 16:30
+- Questions and a short talk about your first week
+- Add time
+- Who you’ll meet
+- Only names and roles, no contacts
+- Team lead
+- Teammates
+- Emma Brown
+- EB
+- Amy Bell
+- AB
+- Add
+- Done
+
+## LK15-PageLong
+_Lifecycle › 5 · Preboarding page_
+
+- Acme
+- A
+- Anna Miller
+- Welcome, Anna
+- A few things to do before you start at Acme
+- 12
+- days to go
+- Your first day
+- Monday, 7 December
+- Hi Anna, we’re so happy you’re joining us. Your first day will be easy: we’ll show you around the office, set up your laptop, have lunch tog
+- PC
+- Peter Clark
+- Your manager
+- Your next step
+- by Wed, 2 Dec
+- Upload your ID
+- A photo or a scan of your passport or ID card. It goes straight to your file at Acme.
+- Upload a file
+- Everything before you start
+- 2 of 5 done
+- Sign your employment contract
+- Done
+- Fill in your details
+- Next · by Wed, 2 Dec
+- Read the security policy
+- by Fri, 4 Dec
+- Welcome survey
+- 9:30
+- Come to the office
+- 12 King Street, 2nd floor
+- 9:45
+- Pick up your badge and get to know the office
+- Reception and the second floor
+- 10:00
+- Coffee with your manager
+- Kitchen
+- 11:00
+- Set up your laptop
+- IT desk
+- 12:00
+- Meet the people team and go through the paperwork together
+- Meeting room 4, third floor
+- 13:00
+- Lunch with the team
+- The café next door
+- 15:00
+- Meet your mentor
+- Meeting room 2
+- 16:30
+- Questions and a short talk about your first week
+- Who you’ll meet
+- EB
+- Emma Brown
+- Your mentor
+- KT
+- Kate Taylor
+- Product designer
+- JD
+- John Davis
+- IT specialist
+- AM
+- Alexandra Montgomery-Williams
+- Senior people operations partner
+- OW
+- Olivia White
+- Office manager
+- This link stays valid, so you can come back.
+- Made with
+
+## LK16-PhoneDone
+_Lifecycle › 5 · Preboarding page_
+
+- Acme
+- A
+- Anna Miller
+- Welcome, Anna
+- A few things to do before you start at Acme
+- 12
+- days to go
+- Your first day
+- Mon, 7 December
+- Hi Anna, we’re so happy you’re joining us. On your first day I’ll meet you at the front desk, and we’ll start the day with a coffee. See you
+- PC
+- Peter Clark
+- Your manager
+- 9:30
+- Come to the office
+- 12 King Street, 2nd floor
+- 10:00
+- Coffee with your manager
+- Kitchen
+- 11:00
+- Set up your laptop
+- IT desk
+- 13:00
+- Lunch with the team
+- The café next door
+- 15:00
+- Meet your mentor
+- Meeting room 2
+- Who you’ll meet
+- EB
+- Emma Brown
+- Your mentor
+- KT
+- Kate Taylor
+- Product designer
+- JD
+- John Davis
+- IT specialist
+- You’re all done. Thank you!
+- Everything is ready. We can’t wait to see you at Acme.
+- Everything before you start
+- 5 of 5 done
+- Sign your employment contract
+- Done
+- Fill in your details
+- Upload your ID
+- Read the security policy
+- Welcome survey
+- Made with
+
+## LK17-InsertField
+_Lifecycle › 2 · Template editor_
+
+- Templates
+- Standard onboarding
+- Onboarding
+- Link page
+- Saved
+- Before start
+- Day 1
+- Week 1
+- 1–6 days after
+- Month 1
+- 7–30 days after
+- Later
+- More than 30 days after
+- NP
+- The new person
+- Anna Miller in a preview
+- Sign: Employment contract
+- 10 days before
+- On the link page
+- Fill in your details
+- By the start day
+- Read the handbook
+- First month check-in
+- 26 days after
+- OM
+- Onboarding manager
+- Line manager by default
+- Welcome lunch
+- 30-day review
+- 30 days after
+- Waits for First month check-in
+- JD
+- John Davis
+- IT
+- Order a laptop
+- 7 days before
+- Set up accounts
+- 1 day before
+- Waits for Order a laptop
+- MT
+- Mentor
+- Picked when a process starts
+- Lunch with your mentor
+- 3 days after
+- Add person
+- What a new person sees before the first day, next to their tasks
+- Welcome message
+- A few warm words at the top of the page
+- Hi , we’re so happy you’re joining us. Your first day is /
+- First name
+- Type / to insert a field
+- 68 / 300
+- Signed by
+- Line manager
+- First-day plan
+- What happens on the first day, and when
+- 9:30
+- Come to the office
+- 12 King Street, 2nd floor
+- 10:00
+- Coffee with your manager
+- Kitchen
+- 11:00
+- Set up your laptop
+- IT desk
+- 13:00
+- Lunch with the team
+- The café next door
+- 15:00
+- Meet your mentor
+- Meeting room 2
+- Add time
+- Who you’ll meet
+- Only names and roles, no contacts
+- Team lead
+- Teammates
+- Add
+- Done
+- Anna
+- Last name
+- Miller
+- Full name
+- Anna Miller
+- Job title
+- Product designer
+- Department
+- Design
+- Office
+- London
+- Start date
+- 7 December 2026
+- Peter Clark
+- Company
+- Acme
+
+## LK18-TaskField
+_Lifecycle › 2 · Template editor_
+
+- Templates
+- Standard onboarding
+- Onboarding
+- Link page
+- Saved
+- Before start
+- Day 1
+- Week 1
+- 1–6 days after
+- Month 1
+- 7–30 days after
+- Later
+- More than 30 days after
+- NP
+- The new person
+- Anna Miller in a preview
+- Sign: Employment contract
+- 10 days before
+- On the link page
+- Fill in your details
+- By the start day
+- Read the handbook
+- First month check-in
+- 26 days after
+- OM
+- Onboarding manager
+- Line manager by default
+- Welcome lunch
+- 30-day review
+- 30 days after
+- Waits for First month check-in
+- JD
+- John Davis
+- IT
+- Order a laptop
+- 7 days before
+- Set up accounts
+- 1 day before
+- Waits for Order a laptop
+- MT
+- Mentor
+- Picked when a process starts
+- Lunch with your mentor
+- 3 days after
+- Add person
+- To-do
+- Email, Slack and the HR system for . Send the logins to /man
+- Full name
+- Type / to insert a field
+- When
+- 1
+- day
+- before
+- the start day
+- Who does it
+- · IT
+- Waits for
+- Add
+- Requires a file
+- Closes only with a file attached
+- Delete task
+- Done
+- Line manager
+- Peter Clark
+
+## LK19-ProcessEdit
+_Lifecycle › 4 · A process_
+
+- Lifecycle
+- Onboarding for Anna Miller
+- Standard onboarding Starts Mon, 7 Dec Peter Clark, onboarding manager
+- ·
+- PC
+- Anna’s tasks before day 1 are on her link page
+- Sent Mon, 23 Nov
+- Opened Tue, 24 Nov
+- Planned
+- Add task
+- done
+- 0 of 12
+- Before start
+- Day 1
+- Week 1
+- Month 1
+- Later
+- AM
+- Anna Miller
+- The new person
+- Sign: Employment contract
+- Fri, 27 Nov
+- On the link page
+- Fill in your details
+- Mon, 30 Nov
+- Read the security policy
+- Thu, 10 Dec
+- Meet the team
+- Fri, 11 Dec
+- Welcome survey
+- Mon, 14 Dec
+- Peter Clark
+- Onboarding manager
+- Order a laptop
+- Set up accounts
+- Fri, 4 Dec
+- Set up the laptop
+- Book a 1:1 with Anna
+- Mon, 21 Dec
+- First month check-in
+- Wed, 6 Jan
+- Probation review
+- Mon, 8 Mar
+- EB
+- Emma Brown
+- Mentor
+- Show Anna around the office
+- Mon, 7 Dec
+- Edit link page
+- Send Anna the link again
+- Finish process
+- Change onboarding manager
+- Cancel process
+- Delete process
+
+## LK20-ProcessPeople
+_Lifecycle › 4 · A process_
+
+- Lifecycle
+- Onboarding for Anna Miller
+- Standard onboarding Starts Mon, 7 Dec Peter Clark, onboarding manager
+- ·
+- PC
+- Anna’s tasks before day 1 are on her link page
+- Sent Mon, 23 Nov
+- Opened Tue, 24 Nov
+- Planned
+- Add task
+- done
+- 0 of 12
+- Before start
+- Day 1
+- Week 1
+- Month 1
+- Later
+- AM
+- Anna Miller
+- The new person
+- Sign: Employment contract
+- Fri, 27 Nov
+- On the link page
+- Fill in your details
+- Mon, 30 Nov
+- Read the security policy
+- Thu, 10 Dec
+- Meet the team
+- Fri, 11 Dec
+- Welcome survey
+- Mon, 14 Dec
+- Peter Clark
+- Onboarding manager
+- Order a laptop
+- Set up accounts
+- Fri, 4 Dec
+- Set up the laptop
+- Book a 1:1 with Anna
+- Mon, 21 Dec
+- First month check-in
+- Wed, 6 Jan
+- Probation review
+- Mon, 8 Mar
+- EB
+- Emma Brown
+- Mentor
+- Show Anna around the office
+- Mon, 7 Dec
+- Link page
+- What Anna sees before the first day, next to the tasks
+- Welcome message
+- A few warm words at the top of the page
+- Hi Anna, we’re so happy you’re joining us. On your first day I’ll meet you at the front desk, and we’ll start the day with a coffee. See you
+- 146 / 300
+- Signed by
+- First-day plan
+- What happens on the first day, and when
+- 9:30
+- Come to the office
+- 12 King Street, 2nd floor
+- 10:00
+- Coffee with your manager
+- Kitchen
+- 11:00
+- Set up your laptop
+- IT desk
+- 13:00
+- Lunch with the team
+- The café next door
+- 15:00
+- Meet your mentor
+- Meeting room 2
+- Add time
+- Who you’ll meet
+- Only names and roles, no contacts
+- line manager
+- mentor
+- Olivia White
+- OW
+- team lead
+- Kate Taylor
+- KT
+- teammate
+- Amy Bell
+- AB
+- John Davis
+- JD
+- IT specialist
+- Add
+- Done
+
+## LK21-StartEmpty
+_Lifecycle › 3 · Start a process_
+
+- Lifecycle
+- Start a process
+- Ongoing
+- 6
+- Templates
+- 4
+- Search
+- All
+- Mine
+- Filter
+- Finished
+- Onboarding
+- 5
+- AM
+- Anna Miller
+- Product designer · Design
+- 1 overdue
+- Standard onboarding
+- Started Mon, 7 Dec
+- 4 of 12
+- PC
+- Peter Clark
+- Onboarding manager
+- LG
+- Lucy Green
+- Account executive · Sales
+- 2 overdue
+- Sales onboarding
+- Started Tue, 1 Dec
+- 9 of 14
+- EB
+- Emma Brown
+- JS
+- Jack Scott
+- Support specialist · Support
+- Planned
+- Starts Mon, 11 Jan
+- 0 of 8
+- TH
+- Tom Hall
+- Backend engineer · Engineering
+- Engineer onboarding
+- Starts Mon, 4 Jan
+- 1 of 5
+- NW
+- Nina Ward
+- Data analyst · Data
+- Starts Mon, 18 Jan
+- 0 of 5
+- KT
+- Kate Taylor
+- Offboarding
+- 1
+- Office manager · Operations
+- Standard offboarding
+- Last day Wed, 23 Dec
+- 2 of 7
+- John Smith
+- Offboarding manager
+- Person
+- Sophie Turner
+- ST
+- · starts Thu, 24 Dec
+- Process
+- Sophie hasn’t logged in yet. Her tasks before the first day are on a page behind a link. Once she logs in, what’s left moves to her Tasks in
+- Template
+- · 8 tasks
+- John Davis
+- JD
+- · Head of design
+- Mentor
+- · Office manager
+- Job title
+- Pick one
+- Department
+- Office
+- Line manager
+- The welcome message uses these. You can fill them in later.
+- Tasks
+- 3
+- Before start
+- Day 1
+- 2
+- Month 1
+- Cancel
+- Start onboarding
+
+## LK23-ProcessWaits
+_Lifecycle › 4 · A process_
+
+- Lifecycle
+- Onboarding for Anna Miller
+- Standard onboarding Starts Mon, 7 Dec Peter Clark, onboarding manager
+- ·
+- PC
+- Anna’s tasks before day 1 are on her link page
+- Sent Mon, 23 Nov
+- Opened Tue, 24 Nov
+- The welcome message isn’t on the page yet, Office and Job title are empty
+- Fill in
+- Planned
+- Add task
+- done
+- 0 of 12
+- Before start
+- Day 1
+- Week 1
+- Month 1
+- Later
+- AM
+- Anna Miller
+- The new person
+- Sign: Employment contract
+- Fri, 27 Nov
+- On the link page
+- Fill in your details
+- Mon, 30 Nov
+- Read the security policy
+- Thu, 10 Dec
+- Meet the team
+- Fri, 11 Dec
+- Welcome survey
+- Mon, 14 Dec
+- Peter Clark
+- Onboarding manager
+- Order a laptop
+- Set up accounts
+- Fri, 4 Dec
+- Set up the laptop
+- Book a 1:1 with Anna
+- Mon, 21 Dec
+- First month check-in
+- Wed, 6 Jan
+- Probation review
+- Mon, 8 Mar
+- EB
+- Emma Brown
+- Mentor
+- Show Anna around the office
+- Mon, 7 Dec
+
+## LK24-TaskEmpty
+_Lifecycle › 4 · A process_
+
+- Lifecycle
+- Onboarding for Anna Miller
+- Standard onboarding Started Mon, 7 Dec Peter Clark, onboarding manager
+- ·
+- PC
+- In progress
+- Add task
+- Finish process
+- done
+- 4 of 12
+- 1 overdue
+- Before start
+- Day 1
+- Week 1
+- Month 1
+- Later
+- AM
+- Anna Miller
+- The new person
+- Sign: Employment contract
+- Fri, 27 Nov
+- Fill in your details
+- Mon, 30 Nov
+- Read the security policy
+- Thu, 10 Dec
+- Meet the team
+- Fri, 11 Dec
+- Welcome survey
+- Mon, 14 Dec
+- Peter Clark
+- Onboarding manager
+- Order a laptop
+- Set up accounts
+- Fri, 4 Dec
+- Set up the laptop
+- Book a 1:1 with Anna
+- Mon, 21 Dec
+- First month check-in
+- Wed, 6 Jan
+- Probation review
+- Mon, 8 Mar
+- EB
+- Emma Brown
+- Mentor
+- Show Anna around the office
+- Overdue · Mon, 7 Dec
+- Onboarding
+- Meet Anna at the entrance, . Then show the desk, the kitchen and the meeting rooms.
+- Add office
+- Due
+- Mon, 7 Dec
+- 2 days late
+- Who does it
+- Cancel task
+- Mark done
+
+## LK25-TaskFill
+_Lifecycle › 4 · A process_
+
+- Lifecycle
+- Onboarding for Anna Miller
+- Standard onboarding Started Mon, 7 Dec Peter Clark, onboarding manager
+- ·
+- PC
+- In progress
+- Add task
+- Finish process
+- done
+- 4 of 12
+- 1 overdue
+- Before start
+- Day 1
+- Week 1
+- Month 1
+- Later
+- AM
+- Anna Miller
+- The new person
+- Sign: Employment contract
+- Fri, 27 Nov
+- Fill in your details
+- Mon, 30 Nov
+- Read the security policy
+- Thu, 10 Dec
+- Meet the team
+- Fri, 11 Dec
+- Welcome survey
+- Mon, 14 Dec
+- Peter Clark
+- Onboarding manager
+- Order a laptop
+- Set up accounts
+- Fri, 4 Dec
+- Set up the laptop
+- Book a 1:1 with Anna
+- Mon, 21 Dec
+- First month check-in
+- Wed, 6 Jan
+- Probation review
+- Mon, 8 Mar
+- EB
+- Emma Brown
+- Mentor
+- Show Anna around the office
+- Overdue · Mon, 7 Dec
+- Onboarding
+- Meet Anna at the entrance, . Then show the desk, the kitchen and the meeting rooms.
+- Add office
+- Due
+- Mon, 7 Dec
+- 2 days late
+- Who does it
+- Cancel task
+- Mark done
+- Berlin
+- London
+- Vilnius
+
+## SWA-Prefs
+_Lifecycle › 2 · Template editor_
+
+- Home
+- My preferences
+- Language and time
+- Language
+- English
+- Time zone
+- Vilnius, UTC+02:00
+- Date format
+- 16 Dec 2026
+- Time format
+- 24-hour
+- Week starts on
+- Monday
+- Birthday
+- Show my birthday to colleagues
+- The day and month
+- Delegate approvals
+- Delegate my approvals while I’m on leave
+- Notifications
+- In the app
+- By email
+- Approvals
+- Requests that wait for your answer, and answers to yours
+- Managed by your organization
+- Tasks
+- Tasks given to you and reminders about them
+- Documents
+- Documents to sign, requested from you or about to expire
+- Org changes
+- A new manager, team or job — yours or your people’s
+- Policies
+- Time off balances and public holidays
+- Company news
+- New posts in Company hub
+- System
+- Login security, and things noddo could not do for you
+- Always on
+- Daily email
+- Updates that don’t need you right away come in one email a day, on working days
+- Calendar
+- Your time off in your own calendar
+- It shows up next to your meetings and follows every change
+- Add my team’s time off
+- Add public holidays
+- https://acme.noddo.so/cal/anna-brown-7f3k2
+- Copy link
+- Anyone with this link can see what’s in it.
+- Reset link
+- Google Calendar
+- Outlook
+- Apple Calendar
+- 1
+- Copy the link
+- 2
+- In Google Calendar, press + next to “Other calendars” and pick “From URL”
+- 3
+- Paste the link and press “Add calendar”
+- Google can take up to a day to show a change
+- Use an AI assistant with your calendar? Send it the link and ask:
+- “Add this calendar to my calendar”
+- Ways to log in
+- Password
+- Change password
+- Google
+- anna.brown@acme.com
+- Disconnect
+- Two-step login
+- Authenticator app
+- Off
+- Set up
+- Logged-in sessions
+- Chrome on macOS
+- Active now
+- This browser
+- Safari on iPhone
+- Last active yesterday
+- Log out
+- Firefox on Windows
+- Last active 2 Dec
+- Log out everywhere else

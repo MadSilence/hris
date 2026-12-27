@@ -20,16 +20,19 @@ export interface PurgeDocumentModalProps {
   isOpen: boolean;
   isLoading?: boolean;
   documentName?: string;
+  /** Several files at once, named by their count. */
+  many?: boolean;
   errorMessage?: string | null;
   onRequestCloseAction: () => void;
   onConfirmAction: () => void;
 }
 
-/** Confirmation for **Delete forever** — the one action in the documents module that cannot be undone. */
+/** Asks before a file leaves the trash — the one action in the documents module that cannot be undone. */
 export const PurgeDocumentModal: FC<PurgeDocumentModalProps> = ({
   isOpen,
   isLoading = false,
   documentName,
+  many = false,
   errorMessage,
   onRequestCloseAction,
   onConfirmAction,
@@ -48,14 +51,11 @@ export const PurgeDocumentModal: FC<PurgeDocumentModalProps> = ({
         <AlertDialogHeader>
           <AlertDialogTitle className="flex items-center gap-2">
             <Icon icon={Delete02Icon} />
-            {t("documents.purge.title")}
+            {t("documents.purge.title", { name: documentName ?? t("documents.deleteDocument.untitled") })}
           </AlertDialogTitle>
 
           <AlertDialogDescription>
-            {t.rich("documents.purge.description", {
-              name: documentName ?? t("documents.deleteDocument.untitled"),
-              b: (chunks) => <strong>{chunks}</strong>,
-            })}
+            {t("documents.purge.description", { many: String(many) })}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
@@ -85,7 +85,7 @@ export const PurgeDocumentModal: FC<PurgeDocumentModalProps> = ({
             }}
             destructive
           >
-            {t("documents.purge.title")}
+            {t("documents.purge.title", { name: documentName ?? t("documents.deleteDocument.untitled") })}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

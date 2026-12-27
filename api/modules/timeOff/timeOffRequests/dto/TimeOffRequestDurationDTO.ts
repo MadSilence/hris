@@ -1,3 +1,5 @@
+import type { TimeOffRuleBreaks } from "@/api/modules/timeOff/timeOffPolicyRequestRules/dto/TimeOffRuleBreaks";
+import type { TimeOffBrokenRuleDTO } from "./TimeOffBrokenRuleDTO";
 import type { TimeOffDayPart } from "./TimeOffDayPart";
 import type { TimeOffRequestStatus } from "./TimeOffRequestStatus";
 import type { TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffPolicyUnit";
@@ -31,6 +33,12 @@ export type TimeOffRequestDurationDTO = {
   booked?: TimeOffBookedDaysDTO[];
   /** What would be filed once the booked days that stay are out, a request each. */
   filed?: TimeOffFiledSpanDTO[];
+  /** What the policy does with a request that breaks a rule. */
+  ruleBreaks?: `${TimeOffRuleBreaks}` | null;
+  /** The rules of the policy these days go against. */
+  brokenRules?: TimeOffBrokenRuleDTO[];
+  /** Some of them nobody has agreed to yet: sending needs an "anyway". */
+  asksAnyway?: boolean;
 };
 
 export type TimeOffFiledSpanDTO = {

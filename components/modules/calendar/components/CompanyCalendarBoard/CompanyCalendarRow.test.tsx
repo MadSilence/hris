@@ -184,11 +184,19 @@ describe("the leave card", () => {
     expect(within(card).getByText(/Urs Baumann is also away/)).toBeInTheDocument();
 
     fireEvent.click(within(card).getByRole("button", { name: "Approve anyway" }));
-    expect(decisions.approve).toHaveBeenCalledWith({ requestId: "r1", version: 4, acceptShortBalance: true });
+    expect(decisions.approve).toHaveBeenCalledWith({ requestId: "r1", version: 4, acceptShortBalance: true, acceptRuleBreaks: true });
   });
 });
 
 describe("a row", () => {
+  it("shows a holiday's card on hover in the month view", async () => {
+    const { container } = renderInBoard(<CompanyCalendarRow user={user} marks={[holiday({ dayPart: "HALF_DAY" })]} />);
+    fireEvent.pointerMove(container.querySelector("[data-holiday='Founders Day']")!, { pointerType: "mouse" });
+    const card = await screen.findByRole("tooltip");
+    expect(within(card).getByText("Founders Day")).toBeInTheDocument();
+    expect(within(card).getByText(/^Thursday, 5 November · Half/)).toBeInTheDocument();
+  });
+
   it("tints the person's public holiday and names it in the week view", () => {
     const { container, rerender } = renderInBoard(<CompanyCalendarRow user={user} marks={[holiday()]} />);
     expect(container.querySelector("[data-holiday='Founders Day']")).not.toBeNull();

@@ -118,3 +118,4 @@ At `/organization/people/[id]/personal`, laid over the frames at 1710 and 1440. 
 - **No Account currency** in Bank details and no file field for the right-to-work document: the product has neither kind of field.
 - **The discard button is the kit's red**, not the accent; one change reads “It won’t be saved.”
 - **A flag is the kit's rectangle**, not an 18 circle.
+- Cancel with changes: Leaving with changes asks *Save your changes?* · "You have {n} unsaved changes" · Don’t save · Save. It replaces "Discard {n} changes?".

@@ -51,7 +51,7 @@ export function PhaseGrid({
 }: {
   columns: PhaseGridColumn[];
   rows: PhaseGridRow[];
-  /** Which anchor colour: Day 1 green, the last day amber; the template editor marks it in a grey cell per row. */
+  /** Which anchor colour: Day 1 green, the last day amber; the template editor marks it in a tinted cell per row. */
   tone?: ProcessType | "ACCENT";
   ariaLabel?: string;
   className?: string;
@@ -110,7 +110,7 @@ export function PhaseGrid({
                   )}
                 >
                   {column.anchor && anchorPerRow ? (
-                    <div className="flex flex-1 flex-col gap-2 rounded-control bg-subtle p-1.5">{row.cells[column.key]}</div>
+                    <div className="flex flex-1 flex-col gap-2 rounded-card bg-phase-day-one-draft p-1.5">{row.cells[column.key]}</div>
                   ) : (
                     row.cells[column.key]
                   )}

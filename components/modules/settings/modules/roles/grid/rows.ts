@@ -47,6 +47,8 @@ export type GridRow = {
   mute?: boolean;
   /** No role can be given it. */
   ownerOnly?: boolean;
+  /** Admin's own: no other role can be given it. */
+  adminOnly?: boolean;
 };
 
 const level = (id: LevelId, ...grants: Grant[]): Level => ({ id, grants });
@@ -117,7 +119,7 @@ export const GRID_ROWS: readonly GridRow[] = [
   company("integrations", "admin", [level("manages", ["SETTINGS.INTEGRATIONS", "MANAGE"])]),
   company("aiClients", "admin", [level("uses", ["ASSISTANT.MCP", "VIEW"])]),
   company("assistant", "admin", [level("uses", ["ASSISTANT.CHAT", "VIEW"])]),
-  company("impersonation", "admin", [level("manages", ["SETTINGS.IMPERSONATION", "MANAGE"])]),
+  company("impersonation", "admin", [level("manages", ["SETTINGS.IMPERSONATION", "MANAGE"])], { adminOnly: true }),
   company("mute", "admin", [], { mute: true }),
 ];
 

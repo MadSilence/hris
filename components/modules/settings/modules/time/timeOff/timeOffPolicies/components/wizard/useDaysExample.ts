@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { TimeOffPolicyPeriod, TimeOffPolicyRenewalType } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { TimeOffAccrualFrequency, TimeOffAccrualTiming } from "@/api/modules/timeOff/timeOffPolicyAccrual/dto";
-import { useDisplayLocale } from "@/lib/date";
+import { useShortDates } from "@/lib/date";
 import { comesBitByBit, type PolicyWizardValues } from "./policyWizardTypes";
 
 const STEPS_A_YEAR: Partial<Record<TimeOffAccrualFrequency, number>> = {
@@ -13,7 +13,7 @@ const STEPS_A_YEAR: Partial<Record<TimeOffAccrualFrequency, number>> = {
   [TimeOffAccrualFrequency.HalfYearly]: 2,
   [TimeOffAccrualFrequency.Annually]: 1,
 };
-const PERIODS_A_YEAR: Record<TimeOffPolicyPeriod, number> = {
+export const PERIODS_A_YEAR: Record<TimeOffPolicyPeriod, number> = {
   [TimeOffPolicyPeriod.Year]: 1,
   [TimeOffPolicyPeriod.HalfYear]: 2,
   [TimeOffPolicyPeriod.Quarter]: 4,
@@ -23,12 +23,11 @@ const PERIODS_A_YEAR: Record<TimeOffPolicyPeriod, number> = {
 /** One person's days said out loud, so that the settings above can be checked at a glance. */
 export function useDaysExample(values: PolicyWizardValues): string | undefined {
   const t = useTranslations("timeOff.policyWizard.days.example");
-  const locale = useDisplayLocale();
+  const dates = useShortDates();
   const amount = Number(values.yearlyQuota);
   if (!amount || values.unlimitedQuota) return undefined;
   const { unit, period } = values;
-  const day = (month: number, date: number) =>
-    new Intl.DateTimeFormat(locale, { day: "numeric", month: "long" }).format(new Date(2024, month - 1, date));
+  const day = (month: number, date: number) => dates.long(new Date(2024, month - 1, date), { hideYear: true });
 
   if (values.renewalType === TimeOffPolicyRenewalType.Manual) return t("once", { amount, unit });
   const onDate = values.renewalType === TimeOffPolicyRenewalType.YearlyFixedDate;

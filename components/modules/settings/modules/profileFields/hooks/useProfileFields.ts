@@ -31,6 +31,6 @@ export const useSaveProfileFields = () => {
       void client.invalidateQueries({ queryKey: automationQueryKeys.catalog });
     },
     // A refusal can mean a colleague saved first. The draft keeps its own copy, so Cancel then shows what they saved.
-    onError: () => void client.invalidateQueries({ queryKey: PROFILE_FIELDS_QK }),
+    onError: () => client.invalidateQueries({ queryKey: PROFILE_FIELDS_QK }),
   });
 };

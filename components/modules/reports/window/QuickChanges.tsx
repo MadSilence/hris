@@ -9,7 +9,7 @@ import { ChoiceMenu } from "@/components/desact/choice-menu";
 import { Icon } from "@/components/desact/icon";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { cn } from "@/lib/cn";
-import { dateToISO, useDateFormatter, useDisplayLocale } from "@/lib/date";
+import { useDateFormatter, useDisplayLocale, isoToday } from "@/lib/date";
 import { DATE_CHOICES, isViewChanged, RANGE_CHOICES, type DateChoice, type RangeChoice, type ReportView } from "./reportView";
 
 type DateKey = (typeof DATE_CHOICES)[number] | "PICK";
@@ -127,7 +127,7 @@ export const QuickChanges: React.FC<{
         {options.date && picking ? (
           <DatePicker
             value={view.date && typeof view.date !== "string" ? view.date.date : ""}
-            max={dateToISO(new Date())}
+            max={isoToday()}
             ariaLabel={t("dates.PICK")}
             clearable={false}
             onChange={(date) => {

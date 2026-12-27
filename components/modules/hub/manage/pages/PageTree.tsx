@@ -37,7 +37,6 @@ import {
   DragDropVerticalIcon,
   PencilEdit02Icon,
   UnavailableIcon,
-  UserGroupIcon,
   ArrowTurnBackwardIcon,
   CheckmarkCircle02Icon,
 } from "@hugeicons/core-free-icons";
@@ -57,6 +56,7 @@ import {
   TruncatedTitle,
   useHubDates,
 } from "../../shared";
+import { SectionMenu, SectionName } from "./SectionMenu";
 import {
   dropDragId,
   movePage,
@@ -264,45 +264,6 @@ const PageRow: React.FC<{
   );
 };
 
-const SectionName: React.FC<{
-  section: TreeSection;
-  renaming: boolean;
-  onRename: (name: string | null) => void;
-}> = ({ section, renaming, onRename }) => {
-  const t = useTranslations("hub");
-  const [value, setValue] = React.useState(section.name);
-  const field = React.useRef<HTMLInputElement>(null);
-  React.useEffect(() => setValue(section.name), [section.name, renaming]);
-  // Focused after the render that closed the section menu: `autoFocus` fires while the menu still holds focus.
-  React.useEffect(() => {
-    if (!renaming) return;
-    const id = window.setTimeout(() => field.current?.focus(), 0);
-    return () => window.clearTimeout(id);
-  }, [renaming]);
-  if (!renaming)
-    return (
-      <span className="min-w-0 flex-1 truncate text-body font-semibold text-primary">
-        {section.name}
-      </span>
-    );
-  return (
-    <input
-      ref={field}
-      autoFocus
-      aria-label={t("manage.pages.sectionName")}
-      value={value}
-      onChange={(e) => setValue(e.target.value)}
-      onFocus={(e) => e.currentTarget.select()}
-      onKeyDown={(e) => {
-        if (e.key === "Enter") onRename(value.trim() || null);
-        if (e.key === "Escape") onRename(null);
-      }}
-      onBlur={() => onRename(value.trim() || null)}
-      className="h-7 min-w-0 flex-1 rounded-control border border-accent bg-card px-2 text-body font-semibold text-primary outline-none shadow-focus"
-    />
-  );
-};
-
 /** A section's row as it floats under the cursor while dragged. */
 const SectionOverlayRow: React.FC<{ section: TreeSection }> = ({ section }) => {
   const t = useTranslations("hub");
@@ -352,8 +313,6 @@ const SectionBlock: React.FC<{
   const sortable = useSortable({ id: sectionDragId(section.id) });
   const drop = useDroppable({ id: dropDragId(section.id) });
   const pages = all ? section.pages : section.pages.slice(0, 3);
-  // Rename from the menu: the menu must not take focus back to its kebab from the name's field.
-  const renameRequested = React.useRef(false);
 
   return (
     // The hairline under the group: under a closed section's row, or under the last row of an open one.
@@ -381,13 +340,15 @@ const SectionBlock: React.FC<{
         </button>
         <IconTile icon={hubIcon(section.icon)} color={section.color} size={24} />
         <SectionName
-          section={section}
+          name={section.name}
           renaming={renaming}
           onRename={(name) => {
             setRenaming(null);
             if (name && name !== section.name) handlers.onRenameSection(section, name);
           }}
-        />
+        >
+          <span className="min-w-0 flex-1 truncate text-body font-semibold text-primary">{section.name}</span>
+        </SectionName>
         <span className={cn(OWNER, "text-hint text-tertiary")}>
           {t("handbook.pages", { count: section.pages.length })}
         </span>
@@ -413,42 +374,16 @@ const SectionBlock: React.FC<{
             </TooltipTrigger>
             <TooltipContent>{t("manage.pages.addToSection")}</TooltipContent>
           </Tooltip>
-          {section.canChange && <RowActionsMenu
-            label={t("manage.pages.sectionOptions")}
-            onCloseAutoFocus={(event) => {
-              if (!renameRequested.current) return;
-              renameRequested.current = false;
-              event.preventDefault();
-            }}
-          >
-            <RowAction
-              icon={<Icon icon={PencilEdit02Icon} size="sm" />}
-              onClick={() => {
-                renameRequested.current = true;
-                setRenaming(section.id);
-              }}
-            >
-              {t("manage.menu.rename")}
-            </RowAction>
-            <RowAction
-              icon={<Icon icon={hubIcon(section.icon)} size="sm" />}
-              onClick={() => handlers.onSectionAppearance(section)}
-            >
-              {t("manage.menu.iconColour")}
-            </RowAction>
-            <RowAction
-              icon={<Icon icon={UserGroupIcon} size="sm" />}
-              onClick={() => handlers.onSectionAudience(section)}
-            >
-              {t("manage.menu.sectionAudience")}
-            </RowAction>
-            <RowActionDestructive
-              icon={<Icon icon={Delete02Icon} size="sm" />}
-              onClick={() => handlers.onDeleteSection(section)}
-            >
-              {t("manage.menu.deleteSection")}
-            </RowActionDestructive>
-          </RowActionsMenu>}
+          {section.canChange && (
+            <SectionMenu
+              label={t("manage.pages.sectionOptions")}
+              icon={section.icon}
+              onRename={() => setRenaming(section.id)}
+              onAppearance={() => handlers.onSectionAppearance(section)}
+              onAudience={() => handlers.onSectionAudience(section)}
+              onDelete={() => handlers.onDeleteSection(section)}
+            />
+          )}
         </span>
       </div>
       {expanded && (

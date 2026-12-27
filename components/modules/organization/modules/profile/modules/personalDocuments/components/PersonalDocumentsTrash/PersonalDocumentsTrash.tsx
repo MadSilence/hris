@@ -253,7 +253,7 @@ export const PersonalDocumentsTrash: FC<{
                   {shortDates.date(document.deletedAt ?? document.createdAt)}
                 </TableCell>
                 <TableCell className="text-right">
-                  {/* Restore on hover, and always to the keyboard; Delete forever in ⋯, confirmed. */}
+                  {/* Restore on hover, and always to the keyboard; Delete in ⋯, confirmed. */}
                   <div className="flex items-center justify-end gap-1">
                     {canRestore(document) && (
                       <Button
@@ -292,6 +292,7 @@ export const PersonalDocumentsTrash: FC<{
       {/* Erasing is irreversible: a selection is confirmed like a single file. */}
       <PurgeDocumentModal
         isOpen={purgeMany}
+        many
         isLoading={batchBusy}
         errorMessage={batchError}
         documentName={t("documents.moveDocument.nDocuments", { count: pickedRows.length })}

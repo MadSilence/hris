@@ -1,0 +1,101 @@
+Settings
+Roles and access
+Manager
+Duplicate
+Add people
+Access
+Profile fields
+People
+6
+Find something
+What Manager can do
+Everything
+Own
+Direct reports
+Same team
+Same department
+Whole company
+Other
+3 of 4
+Profiles
+Changes
+Sees
+Documents
+Notes
+About a person, on their profile
+Writes
+Salary
+Pay, its history, changes ahead, bonuses
+Time
+3 of 3
+Time off
+Everyone requests their own
+Requests
+Requests · Vilnius
+Company calendar
+Who is away, public holidays
+Attendance
+Timesheets
+Logs time
+Lifecycle
+1 of 2
+Processes
+Onboarding and offboarding
+Templates
+Task lists processes start from
+Reviews
+0 of 2
+Review cycles and forms
+Review results
+What reviewers wrote, and the rating
+Forms
+Surveys and questionnaires
+Form answers
+In Forms and on a profile; anonymous answers never show by name
+Company hub
+Company news
+Everyone reads what is meant for them
+Handbook
+Company
+2 of 7
+Departments
+Teams
+Offices
+Legal entities
+Public holidays
+Job catalog
+Families, level groups, levels, titles
+Reports
+What a report shows still follows access to people
+Publishes
+Admin
+2 of 15
+Company settings
+Company profile, appearance
+Sections and custom fields
+Time off policies
+Document categories
+Document templates
+Templates and who signs them
+Agents and flows
+A flow only does what its author may do
+Logs
+Who did what, who logged in
+Billing
+Take the company live, pay for it
+Login and SSO
+Ways to log in, two-step login, SSO
+Integrations
+Assistant, outside AI clients and webhooks switches
+Outside AI clients
+Connect Claude or ChatGPT to one’s own account
+Assistant
+Ask noddo in the app
+Uses
+Log in as someone else
+For support
+Mute notifications
+Which notifications people may turn off
+Cancel
+2 changes
+Save

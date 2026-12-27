@@ -41,7 +41,7 @@ export const usePayLines = () => {
     [language],
   );
   /**
-   * "Thu 12, Fri 13 Nov": each day with its weekday, the month once at the end. A US company's order writes each
+   * "Thu 12, Fri 13 Nov": each day with its weekday, a month once after the last of its days ("Mon 30 Nov, Tue 1 Dec"). A US company's order writes each
    * date whole ("Thu, Nov 12 · Fri, Nov 13"), since the month leads there.
    */
   const days = useCallback(
@@ -50,8 +50,13 @@ export const usePayLines = () => {
       if (isMonthFirst(dateStyle, language)) return dates.map((d) => day(d, true)).join(" · ");
       const wd = new Intl.DateTimeFormat(language, { weekday: "short" });
       const mon = new Intl.DateTimeFormat(language, { month: "short" });
-      const parts = dates.map((d) => `${wd.format(isoToDate(d)).replace(/\.$/, "")} ${isoToDate(d).getDate()}`);
-      return `${parts.join(", ")} ${mon.format(isoToDate(dates[dates.length - 1])).replace(/\.$/, "")}`;
+      return dates
+        .map((d, i) => {
+          const text = `${wd.format(isoToDate(d)).replace(/\.$/, "")} ${isoToDate(d).getDate()}`;
+          const monthGoesOn = dates[i + 1]?.slice(0, 7) === d.slice(0, 7);
+          return monthGoesOn ? text : `${text} ${mon.format(isoToDate(d)).replace(/\.$/, "")}`;
+        })
+        .join(", ");
     },
     [day, dateStyle, language],
   );

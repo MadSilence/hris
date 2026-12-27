@@ -126,6 +126,7 @@ export const AddTeamDialog: React.FC<{ onClose: () => void }> = ({ onClose }) =>
         isOpen={leaving}
         onSaveAction={() => submitFormIn(form)}
         onCancelAction={() => setLeaving(false)}
+        changes={[name.trim(), lead, memberIds.length > 0].filter(Boolean).length}
         onConfirmAction={onClose}
       />
     </>

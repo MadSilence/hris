@@ -95,7 +95,7 @@ describe("DeleteRoleModal", () => {
   it("says the impact is unknown when it could not be read", () => {
     renderModal({ impact: null, impactError: new BackendUnavailableError("boom") });
 
-    expect(screen.getByText(/could not reach the server/i)).toBeInTheDocument();
+    expect(screen.getByText(/couldn’t reach the server/i)).toBeInTheDocument();
     expect(screen.getByText(/unknown/i)).toBeInTheDocument();
     expect(
       screen.queryByText(/people who have this role may lose access/i),

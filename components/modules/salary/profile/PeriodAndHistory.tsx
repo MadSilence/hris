@@ -31,7 +31,7 @@ export function SalaryCard({
 }) {
   return (
     <section className={cn("flex min-w-0 flex-col gap-4 rounded-card border border-divider bg-card p-5 shadow-card", className)}>
-      <header className="flex h-5.5 items-center gap-2">
+      <header className="flex h-5.5 items-center gap-2 max-sm:h-auto max-sm:flex-wrap">
         <h3 className="text-card-title text-primary">{title}</h3>
         {aside}
         <span className="flex-1" />

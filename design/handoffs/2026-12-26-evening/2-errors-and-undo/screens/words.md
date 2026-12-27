@@ -1,0 +1,342 @@
+# Words — every string on each frame
+
+English, as on the board. A board label line (frame title) is not product text.
+
+## UP-Big-B
+_noddo · Documents › ★ New — for review_
+
+- MA
+- Meryem Alaoui
+- Manager
+- Team
+- With us
+- Senior product designer
+- Tomas Petrauskas
+- TP
+- Design
+- 2 y 4 m
+- Edit
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Search
+- Trash
+- Add
+- Folders
+- 4
+- Contracts
+- 4 files
+- Identity
+- 3 files
+- Payslips
+- 28 files
+- Training
+- 2 files
+- Not in a folder
+- 7
+- All documents
+- 44
+- Starred
+- Name
+- Category
+- Who can see
+- Uploaded
+- Passport.pdf
+- Visible
+- 3 Feb 2024
+- Employment contract.pdf
+- 14 Jul 2024
+- Offer letter.docx
+- 2 Jul 2024
+- Equipment handover.xlsx
+- —
+- Hidden
+- 15 Jul 2024
+- Photo for the badge.jpg
+- 10 Jul 2024
+- Confirmation of completed onboarding training — information security and data protection 2026.pdf
+- 20 Jul 2024
+- Old certificates.zip
+- Certificates
+- 9 Sep 2025
+- Upload documents
+- To Meryem Alaoui’s documents
+- Drop more files
+- or · up to 20 MB each
+- choose them
+- · 1 can’t be uploaded
+- Visa 2026.pdf
+- 1.1 MB
+- Residence card — both sides.jpg
+- Signed contracts.pdf
+- Over 20 MB — not added
+- Folder
+- (optional)
+- No category
+- Hidden from Meryem
+- Visible to Meryem
+- Only people with access to Meryem’s documents see them.
+- Cancel
+- Uploading…
+
+## HE-B
+_Home dashboard › ★ New — for review_
+
+- My profile
+- UT
+- Tuesday, 10 November
+- Good afternoon, Ulia
+- ✦
+- Ask, search or tell noddo what to do
+- Request time off
+- We couldn’t load your home
+- Nothing is lost. Try again in a moment.
+- Try again
+
+## SC-A
+_noddo · Settings › ★ New · for review_
+
+- Settings
+- Company
+- Somebody else saved this page. Your changes are kept below.
+- Company identity
+- Company name
+- Acme Group
+- Website
+- acme.com
+- Login address
+- acme.noddo.so
+- Copy
+- Language and time
+- Language
+- English
+- The language noddo speaks to everybody in the company: screens, emails and exports.
+- Timezone
+- (UTC+01:00) Berlin
+- Week starts on
+- Monday
+- Working days
+- Mon
+- Tue
+- Wed
+- Thu
+- Fri
+- Sat
+- Sun
+- Public holidays
+- Holiday calendar
+- Lithuania
+- Everyone gets these, unless their office or they have another calendar.
+- You have unsaved changes
+- Save
+
+## SG2a-TwoButtons
+_noddo · Settings › ★ New · for review_
+
+- Settings
+- Roles and access
+- Manager
+- Duplicate
+- Add people
+- Access
+- Profile fields
+- People
+- 6
+- Find something
+- What Manager can do
+- Everything
+- Own
+- Direct reports
+- Same team
+- Same department
+- Whole company
+- Other
+- 3 of 4
+- Profiles
+- Changes
+- Sees
+- Documents
+- Notes
+- About a person, on their profile
+- Writes
+- Salary
+- Pay, its history, changes ahead, bonuses
+- Time
+- 3 of 3
+- Time off
+- Everyone requests their own
+- Requests
+- Requests · Vilnius
+- Company calendar
+- Who is away, public holidays
+- Attendance
+- Timesheets
+- Logs time
+- Lifecycle
+- 1 of 2
+- Processes
+- Onboarding and offboarding
+- Templates
+- Task lists processes start from
+- Reviews
+- 0 of 2
+- Review cycles and forms
+- Review results
+- What reviewers wrote, and the rating
+- Forms
+- Surveys and questionnaires
+- Form answers
+- In Forms and on a profile; anonymous answers never show by name
+- Company hub
+- Company news
+- Everyone reads what is meant for them
+- Handbook
+- Company
+- 2 of 7
+- Departments
+- Teams
+- Offices
+- Legal entities
+- Public holidays
+- Job catalog
+- Families, level groups, levels, titles
+- Reports
+- What a report shows still follows access to people
+- Publishes
+- Admin
+- 2 of 15
+- Company settings
+- Company profile, appearance
+- Sections and custom fields
+- Time off policies
+- Document categories
+- Document templates
+- Templates and who signs them
+- Agents and flows
+- A flow only does what its author may do
+- Logs
+- Who did what, who logged in
+- Billing
+- Take the company live, pay for it
+- Login and SSO
+- Ways to log in, two-step login, SSO
+- Integrations
+- Assistant, outside AI clients and webhooks switches
+- Outside AI clients
+- Connect Claude or ChatGPT to one’s own account
+- Assistant
+- Ask noddo in the app
+- Uses
+- Log in as someone else
+- For support
+- Mute notifications
+- Which notifications people may turn off
+- Cancel
+- 2 changes
+- Save
+
+## DP-A
+_noddo · Profile › ★ New · for review_
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Employment
+- Employee ID
+- EMP-0142
+- Job
+- Level
+- Senior
+- Department
+- Product
+- Design system
+- Office
+- Vilnius
+- Legal entity
+- Acme UAB
+- Start date
+- 12 Jun 2023
+- (3y 5m)
+- Employment type
+- Full-time
+- Contract end
+- Add
+- Work schedule
+- Mon–Fri, 40 h a week
+- Status
+- Probation end
+- 12 Dec 2023
+- Probation status
+- Passed
+- Notice period
+- 30 days
+- Work email
+- kate.wilson@acme.com
+- Personal
+- First name
+- Kate
+- Last name
+- Wilson
+- Date of birth
+- 14 Mar 1994
+- Personal email
+- kate.w@gmail.com
+- Mobile phone
+- +370 612 34 567
+- Home address
+- Gedimino pr. 9, apt. 14 01103 Vilnius Lithuania
+- Nationality
+- Lithuania
+- Work permit / visa
+- Valid
+- Visa expiry date
+- 30 Sep 2027
+- Right to work document
+- residence-permit.pdf
+- 1.2 MB
+- T-shirt size
+- Dietary needs
+- Vegetarian
+- Hobbies
+- Climbing
+- Ceramics
+- Trail running
+- Emergency contacts
+- Payroll
+- Bank details
+- Qualifications
+- Account
+- Edit
+- Delete Kate Wilson?
+- This can’t be undone. These go with the profile:
+- 12 documents
+- 4 time off requests
+- Salary history
+- 3 notes
+- Cancel
+- Delete profile

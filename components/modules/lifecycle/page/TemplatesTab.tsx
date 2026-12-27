@@ -89,7 +89,9 @@ export const TemplatesTab: React.FC<{ templates: Query }> = ({ templates }) => {
       // Without a search the list is empty because of the archive switch, and there is no word to quote.
       return q
         ? <NoResults title={tCommon("emptyState.nothingCalled", { query: query.trim() })} />
-        : <NoResults title={t(showArchived ? "lifecyclePage.templateCard.noneArchived" : "lifecyclePage.templateCard.allArchived")} hint="" />;
+        : showArchived
+          ? <NoResults title={t("lifecyclePage.templateCard.noneArchived")} hint="" />
+          : <EmptyState scene="templates" title={t("lifecyclePage.templateCard.allArchived")} description={tCommon("emptyState.allArchived")} />;
     }
     return (
       <Columns>

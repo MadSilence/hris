@@ -8,7 +8,6 @@
 
 export const NOT_FOUND_MOVING = (
   <>
-      <path data-role="baseline" d="M30 136 H210" strokeWidth="3" style={{ stroke: "var(--illustration-baseline)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <g strokeWidth="7" strokeLinecap="round" strokeLinejoin="round">
       <animateTransform attributeName="transform" type="translate" values="56 -170; 56 -170; 39 0; 31 -10; 22 0; 0 0; 0 0" keyTimes="0; 0.0; 0.18; 0.24; 0.3; 0.45; 1" dur="3.6s" begin="0s" fill="freeze"/>
       <animate attributeName="opacity" values="0; 0; 1; 1" keyTimes="0; 0.0; 0.04; 1" dur="3.6s" begin="0s" fill="freeze"/>
@@ -39,7 +38,6 @@ export const NOT_FOUND_MOVING = (
 
 export const NOT_FOUND_STILL = (
   <>
-      <path data-role="baseline" d="M30 136 H210" strokeWidth="3" style={{ stroke: "var(--illustration-baseline)", fill: "none" }} strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="ink" cx="64" cy="122" r="10" strokeWidth="5" style={{ stroke: "var(--illustration-ink)", fill: "var(--illustration-knockout)" }} strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="ink" cx="96" cy="117" r="15" strokeWidth="5" style={{ stroke: "var(--illustration-ink)", fill: "var(--illustration-knockout)" }} strokeLinecap="round" strokeLinejoin="round"/>
       <circle data-role="ring" cx="132" cy="118" r="14" strokeWidth="5" stroke="currentColor" style={{ fill: "var(--illustration-knockout)" }} strokeLinecap="round" strokeLinejoin="round"/>

@@ -12,7 +12,7 @@ import { Input } from "@/components/desact/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/desact/select";
 import { FormError } from "@/components/feedback/FormError";
 import { useHolidayMutation } from "@/components/modules/publicHolidays/data";
-import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
+import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import { DateRangePicker, type IsoRange } from "@/components/ui/DatePicker";
 import { messageForError } from "@/lib/errors/errorMessages";
 
@@ -45,6 +45,7 @@ export const AddHolidaysDialog: FC<{
   ]);
   const [tried, setTried] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
   const add = useHolidayMutation("addHolidaysAction");
 
   const filled = lines.filter((line) => !isBlank(line));
@@ -82,7 +83,7 @@ export const AddHolidaysDialog: FC<{
   return (
     <>
       <Dialog open onOpenChange={(open) => !open && close()}>
-        <DialogContent frame="simple" className="sm:max-w-[720px]" aria-describedby={undefined}>
+        <DialogContent ref={box} frame="simple" className="sm:max-w-[720px]" aria-describedby={undefined}>
           <form onSubmit={(event) => void submit(event)} noValidate>
             <DialogHeader>
               <DialogTitle>{t("addTitle")}</DialogTitle>
@@ -180,7 +181,13 @@ export const AddHolidaysDialog: FC<{
           </form>
         </DialogContent>
       </Dialog>
-      <ConfirmCancelModal isOpen={leaving} onCancelAction={() => setLeaving(false)} onConfirmAction={onClose} />
+      <ConfirmCancelModal
+        isOpen={leaving}
+        onSaveAction={() => submitFormIn(box)}
+        onCancelAction={() => setLeaving(false)}
+        onConfirmAction={onClose}
+        changes={filled.length}
+      />
     </>
   );
 };

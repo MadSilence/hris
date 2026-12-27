@@ -13,11 +13,12 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/pop
 import { Skeleton } from "@/components/desact/skeleton";
 import { Switch } from "@/components/desact/switch";
 import { DatePicker } from "@/components/ui/DatePicker";
-import { dateToISO } from "@/lib/date";
+import { isoToday } from "@/lib/date";
 import { TAG_CLASSES, toTagColor } from "@/lib/theme/tags";
 import { cn } from "@/lib/cn";
 import type { DraftWrite, HubAudience, PageEdit } from "@/models/hub";
 import { discardHubPageDraftAction, saveHubPageDraftAction, updateHubPagePropsAction } from "../../actions";
+import { explain } from "@/lib/feedback/explainToast";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { showError } from "@/lib/errors/errorToast";
 import { PageBodyEditor } from "../../document";
@@ -120,6 +121,9 @@ const useAutosave = (id: string, initialVersion: number, onSaved: (savedAt: stri
   return { state, schedule, flush };
 };
 
+/** Refused because the page changed since it was read. */
+const isConflict = (error: unknown) => typeof error === "object" && error !== null && (error as { code?: unknown }).code === "E00409";
+
 const PropertyRow: React.FC<{ label: string; children: React.ReactNode; htmlFor?: string; className?: string }> = ({
   label,
   children,
@@ -176,21 +180,40 @@ const Editor: React.FC<{
   const propsVersion = React.useRef(page.propsVersion);
   const propsQueue = React.useRef<Promise<void>>(Promise.resolve());
   const saveProps = (write: { sectionId?: string | null; ownerUserId?: string | null; audience?: HubAudience | null }) => {
+    const send = async () => {
+      const saved = unwrapAction(
+        await updateHubPagePropsAction({
+          id: page.id,
+          write: {
+            sectionId: write.sectionId ?? null,
+            ownerUserId: write.ownerUserId ?? null,
+            audience: write.audience ?? null,
+            version: propsVersion.current,
+          },
+        }),
+      );
+      propsVersion.current = saved.propsVersion;
+      void queryClient.invalidateQueries({ queryKey: hubQueryKeys.tree });
+    };
     propsQueue.current = propsQueue.current.then(async () => {
       try {
-        const saved = unwrapAction(
-          await updateHubPagePropsAction({
-            id: page.id,
-            write: {
-              sectionId: write.sectionId ?? null,
-              ownerUserId: write.ownerUserId ?? null,
-              audience: write.audience ?? null,
-              version: propsVersion.current,
-            },
-          }),
-        );
-        propsVersion.current = saved.propsVersion;
-        void queryClient.invalidateQueries({ queryKey: hubQueryKeys.tree });
+        try {
+          await send();
+        } catch (error) {
+          const now = isConflict(error) ? await onReread().catch(() => undefined) : undefined;
+          if (!now) throw error;
+          // Somebody else saved the page first: theirs come in beside this pick, and the pick is saved over them.
+          propsVersion.current = now.propsVersion;
+          setProps((mine) => ({
+            sectionId: write.sectionId ? mine.sectionId : now.sectionId,
+            sectionName: write.sectionId ? mine.sectionName : now.sectionName,
+            owner: write.ownerUserId ? mine.owner : now.owner,
+            audience: write.audience ? mine.audience : now.audience,
+            audienceLabel: write.audience ? mine.audienceLabel : now.audienceLabel,
+          }));
+          await send();
+          explain(t("editor.keptOverTheirs"));
+        }
       } catch (error) {
         showError(error);
         // Not saved: the rows go back to what the server holds. The text being written is not touched.
@@ -453,7 +476,7 @@ const Editor: React.FC<{
                 <DatePicker
                   value={draft.agreeBy ?? ""}
                   onChange={(v) => change({ agreeBy: v || null })}
-                  min={dateToISO(new Date())}
+                  min={isoToday()}
                   ariaLabel={t("editor.agreeBy")}
                   clearable
                   className="h-8 text-hub-small"

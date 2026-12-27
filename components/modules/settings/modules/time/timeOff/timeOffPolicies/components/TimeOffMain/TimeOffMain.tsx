@@ -29,6 +29,7 @@ import { StartCards, type StartFrom } from "./StartCards";
 /** Settings › Time off: the policies by category. `category` comes from the address. */
 export const TimeOffMain: FC<{ category?: string }> = ({ category }) => {
   const t = useTranslations("timeOff.main");
+  const tCommon = useTranslations("common");
   const tLaw = useTranslations("timeOff.law");
   const types = useLeaveTypes();
   const policies = useTimeOffPolicies();
@@ -130,11 +131,13 @@ export const TimeOffMain: FC<{ category?: string }> = ({ category }) => {
       ) : (
         <SettingsSheet className="max-w-[1000px]">
           <EmptyState
-            compact
+            inCard
             scene="time-off"
-            className="py-16"
-            title={unpaid ? t("emptyUnpaidTitle") : t("emptyTitle", { name: current?.name ?? "" })}
-            description={t(unpaid ? "emptyUnpaidText" : "emptyText")}
+            className="pt-16 pb-18"
+            title={archived.length > 0
+              ? t("allArchivedTitle", { name: current?.name ?? "" })
+              : unpaid ? t("emptyUnpaidTitle") : t("emptyTitle", { name: current?.name ?? "" })}
+            description={archived.length > 0 ? tCommon("emptyState.allArchived") : t(unpaid ? "emptyUnpaidText" : "emptyText")}
             onCreate={canManage && current ? () => setAdding("ask") : undefined}
             createLabel={t("add")}
           />

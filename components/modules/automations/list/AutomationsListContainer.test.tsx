@@ -25,6 +25,7 @@ jest.mock("@/components/modules/assistant", () => ({
 
 jest.mock("@/components/modules/automations/actions/automationActions", () => ({
   duplicateAutomationAction: jest.fn(),
+  archiveAutomationAction: jest.fn(),
   unarchiveAutomationAction: jest.fn(),
   deleteAutomationAction: jest.fn(),
   changeAutomationOwnerAction: jest.fn(),
@@ -166,10 +167,10 @@ describe("the cards", () => {
     expect(within(cardOf("New hire: first week")).getByText("Active")).toBeInTheDocument();
     expect(within(cardOf("New hire: first week")).getByText("Last run")).toBeInTheDocument();
     expect(within(cardOf("New hire: first week")).getByText("312 runs")).toBeInTheDocument();
-    expect(menuOf("New hire: first week")).toEqual(["Edit", "Duplicate", "Pause", "History", "Change owner", "Archive"]);
+    expect(menuOf("New hire: first week")).toEqual(["Edit", "Duplicate", "Turn off", "History", "Change owner", "Archive"]);
 
     const paused = cardOf("Probation review reminder");
-    expect(within(paused).getAllByText("Paused")).toHaveLength(2);
+    expect(within(paused).getAllByText("Off")).toHaveLength(2);
     expect(within(paused).getByText("Marta Nowak left the company, so it can’t run.")).toBeInTheDocument();
     expect(menuOf("Probation review reminder")).toContain("Turn on");
 
@@ -225,9 +226,9 @@ describe("the filters", () => {
   it("narrow by status from the Status menu, which names the status picked", () => {
     renderList();
 
-    fireEvent.click(screen.getByRole("menuitemradio", { name: "Paused" }));
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Off" }));
     expect(screen.getAllByTestId("automation-card")).toHaveLength(2);
-    expect(screen.getByRole("button", { name: "Paused" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Off" })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("menuitemradio", { name: "Draft" }));
     expect(screen.getAllByTestId("automation-card")).toHaveLength(1);
@@ -305,13 +306,21 @@ describe("the states", () => {
     archivedList = [summary({ id: "a", name: "Old welcome email", owner: { id: "viewer", name: "Me" } })];
     render(<AutomationsListContainer canManage onOpenNew={jest.fn()} scope="mine" companyHasSome />);
 
-    expect(screen.getByText("You have no agents or flows yet")).toBeInTheDocument();
+    expect(screen.getByText("No active agents or flows")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Archived 1" })).toBeInTheDocument();
   });
 
   it("the owner's face on Company only", () => {
     renderList();
     expect(within(cardOf("Probation review reminder")).getByLabelText("Owner: Marta Nowak")).toBeInTheDocument();
+  });
+
+  it("everything archived — says none is active, not that none was ever made", () => {
+    list = [];
+    archivedCount = 2;
+    renderList();
+    expect(screen.getByText("No active agents or flows")).toBeInTheDocument();
+    expect(screen.getByText("All of them are archived")).toBeInTheDocument();
   });
 
   it("nothing yet — the AI field and the two ways, no toolbar", () => {
@@ -350,8 +359,8 @@ describe("the dialogs", () => {
     expect(showSuccess).toHaveBeenCalledWith("Flow duplicated");
   });
 
-  it("Archive counts what waits and is held: the card goes at once, and Undo brings it back as it was", async () => {
-    mocked(holdWithUndo).mockResolvedValue(true);
+  it("Archive counts what waits, and is sent at once with no Undo", async () => {
+    mocked(actions.archiveAutomationAction).mockResolvedValue(ok());
     list[0] = summary({ ...list[0], waiting: 3 });
     renderList();
 
@@ -360,19 +369,14 @@ describe("the dialogs", () => {
     const confirm = screen.getByRole("button", { name: "Archive" });
     await act(async () => fireEvent.click(confirm));
 
-    const held = mocked(holdWithUndo).mock.lastCall![0];
-    expect(held).toMatchObject({ kind: "AUTOMATION_ARCHIVE", targetId: "a1", message: "Flow archived" });
-    expect(screen.queryByText("New hire: first week")).not.toBeInTheDocument();
-    act(() => held.onUndone?.());
-    expect(screen.getByText("New hire: first week")).toBeInTheDocument();
+    expect(actions.archiveAutomationAction).toHaveBeenCalledWith("a1");
+    expect(holdWithUndo).not.toHaveBeenCalled();
+    expect(showSuccess).toHaveBeenCalledWith("Flow archived");
   });
 
 
   it("Archive keeps the dialog open with the refusal when it fails", async () => {
-    mocked(holdWithUndo).mockImplementation(async ({ onRefused }) => {
-      onRefused?.({ status: ActionStatus.ERROR, errorMessage: "Something went wrong. Try again." });
-      return false;
-    });
+    mocked(actions.archiveAutomationAction).mockResolvedValue({ status: ActionStatus.ERROR, errorMessage: "Something went wrong. Try again." });
     renderList();
 
     fireEvent.click(within(cardOf("New hire: first week")).getByRole("menuitem", { name: "Archive" }));
@@ -394,14 +398,14 @@ describe("the dialogs", () => {
     expect(showSuccess).toHaveBeenCalledWith("Flow deleted");
   });
 
-  it("Pause is held: its waiting runs are canceled only once Undo has passed", async () => {
+  it("Turn off is held: its waiting runs are canceled only once Undo has passed", async () => {
     mocked(holdWithUndo).mockResolvedValue(true);
     renderList();
 
-    await act(async () => fireEvent.click(within(cardOf("New hire: first week")).getByRole("menuitem", { name: "Pause" })));
+    await act(async () => fireEvent.click(within(cardOf("New hire: first week")).getByRole("menuitem", { name: "Turn off" })));
 
-    expect(mocked(holdWithUndo).mock.lastCall![0]).toMatchObject({ kind: "AUTOMATION_TURN_OFF", targetId: "a1", message: "Flow paused" });
-    expect(within(cardOf("New hire: first week")).queryByRole("menuitem", { name: "Pause" })).not.toBeInTheDocument();
+    expect(mocked(holdWithUndo).mock.lastCall![0]).toMatchObject({ kind: "AUTOMATION_TURN_OFF", targetId: "a1", message: "Flow turned off" });
+    expect(within(cardOf("New hire: first week")).queryByRole("menuitem", { name: "Turn off" })).not.toBeInTheDocument();
   });
 
 

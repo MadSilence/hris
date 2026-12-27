@@ -2,6 +2,7 @@ import * as React from "react";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { RequiredMark } from "@/components/ui/RequiredLabel";
 import { cn } from "@/lib/cn";
+import { FieldErrorProvider } from "@/components/desact/field-error";
 
 /**
  * One section of a person's record: a header band in the company's tint with the section's icon and name, then its
@@ -85,9 +86,13 @@ export const RecordRow: React.FC<{
         {label}
         {editing && required && <RequiredMark className="ml-2" />}
       </span>
-      <div className={cn("min-w-0 font-medium text-primary [overflow-wrap:anywhere]", editing ? "record-fields font-normal" : "py-[11px]")}>
-        {children}
-      </div>
+      {editing ? (
+        <div className="record-fields min-w-0 font-normal text-primary [overflow-wrap:anywhere]">
+          <FieldErrorProvider shown={invalid}>{children}</FieldErrorProvider>
+        </div>
+      ) : (
+        <div className="min-w-0 py-[11px] font-medium text-primary [overflow-wrap:anywhere]">{children}</div>
+      )}
     </div>
   );
 };

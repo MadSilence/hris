@@ -1,5 +1,7 @@
 import { TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto";
-import { panelOrder, type PolicyStanding } from "./TimeOffSidePanel";
+import { partialMock } from "@/test/types";
+import type { EmployeeTimeOffBalance, TimeOffPolicy } from "@/models/timeOff";
+import { panelOrder, standingsOf, type PolicyStanding } from "./TimeOffSidePanel";
 
 const standing = (over: Partial<PolicyStanding>): PolicyStanding => ({
   policyId: over.name ?? "p",
@@ -37,5 +39,24 @@ describe("panelOrder — the owner's order of a person's balances", () => {
       standing({ name: "Parental", unlimited: true, used: 0 }),
     ]);
     expect(order.map((s) => s.name)).toEqual(["Sick", "Training", "Parental"]);
+  });
+});
+
+describe("standingsOf — long leave", () => {
+  const policy = partialMock<TimeOffPolicy>({
+    id: "p", name: "Parental leave", yearlyQuota: 1080, unlimitedQuota: false,
+    unit: "DAYS" as TimeOffPolicy["unit"], countingMode: "CALENDAR_DAYS" as TimeOffPolicy["countingMode"],
+    renewalType: "MANUAL" as TimeOffPolicy["renewalType"],
+  });
+  const longOf = (currentBalance: number, usedBalance: number) =>
+    standingsOf(
+      [partialMock<EmployeeTimeOffBalance>({ policyId: "p", periodStart: "2026-01-01", periodEnd: null, currentBalance, usedBalance })],
+      new Map([["p", policy]]), "2026-06-01", "",
+    )[0].long;
+
+  it("reads in years while whole, in days once part of it is used or the amount is another", () => {
+    expect(longOf(1080, 0)).toEqual({ unit: "years", count: 3 });
+    expect(longOf(720, 360)).toBeNull();
+    expect(longOf(714, 0)).toBeNull();
   });
 });

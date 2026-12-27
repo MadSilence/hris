@@ -107,7 +107,7 @@ None.
 
 - **Where:** `hris/components/modules/demo/trial/` — `SubscriptionContainer` (the page), `AskWindow` (the window's four
   views), `TrialCard`, `PersonCard`, `TipCards`, `NeetoCalEmbed`; `components/ui/StatusHero` (the top block, its tile,
-  date tile and avatar); the banner is `components/modules/demo/DemoBanner`. Route `app/(app)/settings/admin/subscription`.
+  date tile and avatar); the banner is a card at the foot of the sidebar, `components/modules/demo/DemoCard`. Route `app/(app)/settings/admin/subscription`.
 - **Go live** stays on the same page, under the trial, as a section "Go live" (the existing `GoLiveContainer`). Outside a
   trial (a live or comped company) the page is Go live alone, as before.
 - **The banner** shows only to billing admins, only in the last 5 days of a running trial. Its link opens the page with

@@ -10,7 +10,9 @@ import { Button } from "@/components/desact/button";
 import { FieldError } from "@/components/desact/field-error";
 import { Icon } from "@/components/desact/icon";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { messageForError } from "@/lib/errors/errorMessages";
 import { showActionError } from "@/lib/errors/errorToast";
+import { tooLargeToSend } from "@/lib/errors/tooLargeToSend";
 import { issueAvatarUploadTokenAction } from "@/components/modules/firstRun/actions";
 import { uploadUserAvatarAction } from "@/components/modules/organization/modules/profile/actions/uploadUserAvatarAction";
 import { SkipButton } from "./FirstRunPieces";
@@ -103,9 +105,15 @@ export function PhotoStep({
 
   const upload = async (file: File | undefined) => {
     if (!file) return;
-    setRefused(null);
+    const tooLarge = tooLargeToSend(file);
+    setRefused(tooLarge);
+    if (tooLarge) return;
     setUploading(true);
-    const res = await uploadUserAvatarAction({ userId, file });
+    // A lost connection rejects the call itself: the step has to stop waiting then too.
+    const res = await uploadUserAvatarAction({ userId, file }).catch((e: unknown) => ({
+      status: ActionStatus.ERROR,
+      errorMessage: messageForError(e),
+    }));
     setUploading(false);
     if (res.status !== ActionStatus.SUCCESS) {
       // A refused file is the drop zone's own error, beside it — not a card that slides away.

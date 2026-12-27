@@ -86,3 +86,4 @@ None. (What Chat becomes is the next AI design round; until then the coming soon
     labels.
   - The built icons stay, as the spec allows (Home `Home01Icon`, Attendance `Clock01Icon`, Documents `File01Icon`,
     Settings `Settings01Icon`); Chat's `AiMagicIcon` is new.
+- **26 Dec, the demo card (DB4):** `components/modules/demo/DemoCard` above Settings; there is no bar on top. *Go live* only for who may go live; going live, a failure, read-only and the trial's last days use the same card; folded, the rocket alone with the words in its tooltip. At 1280×800 the owner's menu scrolls above the card.

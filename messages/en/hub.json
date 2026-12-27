@@ -17,8 +17,8 @@
     "news": "News",
     "manage": "Manage hub",
     "celebrations": "Celebrations",
-    "celebrationsError": "Couldn't load celebrations",
-    "newsError": "Couldn't load the news",
+    "celebrationsError": "We couldn’t load celebrations",
+    "newsError": "We couldn’t load the news",
     "birthday": "Happy birthday, {name}",
     "today": "Today",
     "todayTeam": "Today · {team}",
@@ -62,7 +62,7 @@
     "search": "Search news",
     "thisMonth": "This month",
     "empty": "No news yet",
-    "error": "Couldn't load the news",
+    "error": "We couldn’t load the news",
     "noMatch": "No news matches this",
     "forMeEmptyTitle": "Nothing just for you yet",
     "forMeEmptyAction": "See everything",
@@ -84,7 +84,7 @@
     "empty": "No handbook pages yet",
     "emptyLine": "Pages your company adds will show up here.",
     "addPage": "Add a page",
-    "error": "Couldn't load the handbook",
+    "error": "We couldn’t load the handbook",
     "leadEmpty": "How things work at {company}",
     "leadSections": "How things work at {company} · {sections, plural, one {# section} other {# sections}}",
     "emptyManage": "Your handbook is empty",
@@ -107,7 +107,7 @@
     "noSection": "No such section",
     "noSections": "There are no sections yet. Make one first.",
     "pickSection": "Pick a section",
-    "sectionsError": "The sections could not be loaded."
+    "sectionsError": "We couldn’t load the sections"
   },
   "toAgree": {
     "title": "Pages need your yes",
@@ -132,7 +132,7 @@
     "agreedEmpty": "Nothing agreed yet",
     "waiting": "Waiting",
     "agreed": "Agreed",
-    "error": "Couldn't load pages"
+    "error": "We couldn’t load pages"
   },
   "page": {
     "breadcrumb": "Breadcrumb",
@@ -177,9 +177,7 @@
     "alsoAdd": "Also add",
     "searchPeopleRoles": "Search people or roles",
     "seeWho": "See who",
-    "noOne": "No one matches these filters",
-    "discardTitle": "Discard changes?",
-    "discardLine": "The changes to who sees it will be lost."
+    "noOne": "No one matches these filters"
   },
   "editor": {
     "bold": "Bold",
@@ -226,6 +224,7 @@
     "preview": "Preview",
     "publish": "Publish",
     "publishChanges": "Publish changes",
+    "keptOverTheirs": "Somebody else saved this page. Your changes are kept below",
     "pagePublished": "Page published",
     "viewPage": "View page",
     "publishedTo": "Published · {audience}",
@@ -234,7 +233,7 @@
     "discardLine": "The page goes back to what people see now. Your unpublished changes are lost.",
     "conflict": "This page was edited elsewhere. Reload it to see the latest draft.",
     "reload": "Reload",
-    "loadError": "Couldn't load this page",
+    "loadError": "We couldn’t load this page",
     "chooseOwner": "Choose an owner"
   },
   "post": {
@@ -413,7 +412,7 @@
       "noDraftsLine": "Posts you start and don’t publish wait here.",
       "noScheduled": "No scheduled posts",
       "noPublished": "Nothing published yet",
-      "error": "Couldn't load posts",
+      "error": "We couldn’t load posts",
       "allLabel": "All",
       "draftsLabel": "Drafts"
     },
@@ -436,9 +435,9 @@
       "newSection": "New section",
       "emptyTitle": "No pages yet",
       "emptyLine": "Start with a section, then add pages.",
-      "error": "Couldn't load pages"
+      "error": "We couldn’t load pages"
     },
-    "overviewError": "We couldn't load the overview",
+    "overviewError": "We couldn’t load the overview",
     "overviewErrorLine": "Your posts and pages are safe."
   },
   "agreed": {
@@ -477,7 +476,7 @@
     "range": "{from}–{to} of {total}",
     "previous": "Previous",
     "next": "Next",
-    "error": "We couldn't load who agreed",
+    "error": "We couldn’t load who agreed",
     "errorLine": "Every yes is saved."
   },
   "settings": {
@@ -498,14 +497,12 @@
     "birthdays": "Birthdays",
     "anniversaries": "Work anniversaries",
     "joiners": "New joiners",
-    "celebrationsHint": "People can still hide their own birthday in their preferences.",
-    "autosave": "Changes save automatically.",
-    "saveFailed": "Couldn't save. Try again",
-    "error": "Couldn't load settings"
+    "celebrationsHint": "People can still hide their own birthday in their preferences",
+    "error": "We couldn’t load settings"
   },
   "errors": {
     "privateTitle": "This page is private",
-    "privateLine": "Ask an admin for access.",
+    "privateLine": "Ask an admin for access",
     "goneTitle": "This page is gone",
     "goneLine": "It was removed or unpublished.",
     "goToHub": "Go to Company hub",

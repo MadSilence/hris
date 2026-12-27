@@ -7,16 +7,16 @@ import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { Skeleton } from "@/components/desact/skeleton";
-import { Delete02Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
-import { RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
+import { PlusSignIcon } from "@hugeicons/core-free-icons";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { showError } from "@/lib/errors/errorToast";
 import { cn } from "@/lib/cn";
 import { useCanAccess } from "@/components/auth";
-import type { HandbookSection } from "@/models/hub";
-import { createHubSectionAction } from "../actions";
+import type { HandbookSection, SectionWrite } from "@/models/hub";
+import { createHubSectionAction, updateHubSectionAction } from "../actions";
 import { useHandbook, useInvalidateHub } from "../hooks";
-import { DeleteSectionDialog, nextFreeColor } from "../manage/pages";
+import { AudienceDialog } from "../manage/audience";
+import { DeleteSectionDialog, nextFreeColor, SectionAppearanceDialog, SectionMenu, SectionName } from "../manage/pages";
 import {
   HUB_COLORS,
   HubSearchBox,
@@ -41,15 +41,19 @@ export const orderSectionPages = <T extends { waiting: boolean }>(pages: T[]): T
   ...pages.filter((p) => !p.waiting),
 ];
 
+type SectionAsk = "appearance" | "audience" | "delete";
+
 /** One section: its header, three pages and "{n} more" that opens in place; for who manages the hub, its drafts and New page. */
 const SectionCardView: React.FC<{
   section: HandbookSection;
   manage: boolean;
   onNewPage: (sectionId: string) => void;
-  onDelete: (section: HandbookSection) => void;
-}> = ({ section, manage, onNewPage, onDelete }) => {
+  onAsk: (what: SectionAsk, section: HandbookSection) => void;
+  onRename: (section: HandbookSection, name: string) => void;
+}> = ({ section, manage, onNewPage, onAsk, onRename }) => {
   const t = useTranslations("hub");
   const [open, setOpen] = React.useState(false);
+  const [renaming, setRenaming] = React.useState(false);
   const pages = orderSectionPages(section.pages);
   const shown = open ? pages : pages.slice(0, 3);
   const waits = section.toAgree > 0;
@@ -64,15 +68,28 @@ const SectionCardView: React.FC<{
         dot={waits}
         menu={
           section.canChange && (
-            <RowActionsMenu label={t("manage.pageMenu", { title: section.name })}>
-              <RowActionDestructive icon={<Icon icon={Delete02Icon} size="sm" />} onClick={() => onDelete(section)}>
-                {t("manage.menu.deleteSection")}
-              </RowActionDestructive>
-            </RowActionsMenu>
+            <SectionMenu
+              label={t("manage.pageMenu", { title: section.name })}
+              icon={section.icon}
+              onRename={() => setRenaming(true)}
+              onAppearance={() => onAsk("appearance", section)}
+              onAudience={() => onAsk("audience", section)}
+              onDelete={() => onAsk("delete", section)}
+            />
           )
         }
       >
-        <h2 className="line-clamp-2 text-card-title text-primary">{section.name}</h2>
+        <SectionName
+          name={section.name}
+          renaming={renaming}
+          className="w-full"
+          onRename={(name) => {
+            setRenaming(false);
+            if (name && name !== section.name) onRename(section, name);
+          }}
+        >
+          <h2 className="line-clamp-2 text-card-title text-primary">{section.name}</h2>
+        </SectionName>
         <span className="text-hint text-tertiary">
           {pages.length === 0 && manage
             ? t("manage.pages.emptyTitle")
@@ -258,9 +275,18 @@ export const HandbookContainer: React.FC = () => {
   const canPost = useCanAccess("HUB.NEWS", "EDIT");
   const invalidate = useInvalidateHub();
   const [making, setMaking] = React.useState(false);
-  const [deleting, setDeleting] = React.useState<HandbookSection | null>(null);
+  const [asked, setAsked] = React.useState<{ what: SectionAsk; section: HandbookSection } | null>(null);
   const newPage = useNewPage(() => setMaking(true));
   const data = handbook.data;
+
+  const change = async (id: string, write: SectionWrite) => {
+    try {
+      unwrapAction(await updateHubSectionAction({ id, write }));
+    } catch (error) {
+      showError(error);
+    }
+    void invalidate();
+  };
 
   // A page started where the hub has no section lands here asking for the section first, in its own card.
   React.useEffect(() => {
@@ -369,7 +395,8 @@ export const HandbookContainer: React.FC = () => {
                 section={section}
                 manage={canEdit}
                 onNewPage={(sectionId) => void newPage.create(sectionId)}
-                onDelete={setDeleting}
+                onAsk={(what, one) => setAsked({ what, section: one })}
+                onRename={(one, name) => void change(one.id, { name, version: one.version ?? undefined })}
               />
             ))}
             {canEdit && (
@@ -384,13 +411,32 @@ export const HandbookContainer: React.FC = () => {
           </div>
         )}
       </div>
-      {deleting && data && (
+      {asked?.what === "appearance" && (
+        <SectionAppearanceDialog
+          section={asked.section}
+          onClose={() => setAsked(null)}
+          onChange={(next) => {
+            setAsked({ ...asked, section: { ...asked.section, ...next } });
+            void change(asked.section.id, next);
+          }}
+        />
+      )}
+      {asked?.what === "audience" && asked.section.audience && (
+        <AudienceDialog
+          open
+          subject="section"
+          value={asked.section.audience}
+          onOpenChange={(open) => !open && setAsked(null)}
+          onApply={(audience) => void change(asked.section.id, { audience, version: asked.section.version ?? undefined })}
+        />
+      )}
+      {asked?.what === "delete" && data && (
         <DeleteSectionDialog
-          section={deleting}
-          others={data.sections.filter((s) => s.id !== deleting.id)}
-          onClose={() => setDeleting(null)}
+          section={asked.section}
+          others={data.sections.filter((s) => s.id !== asked.section.id)}
+          onClose={() => setAsked(null)}
           onDone={() => {
-            setDeleting(null);
+            setAsked(null);
             void invalidate();
           }}
         />

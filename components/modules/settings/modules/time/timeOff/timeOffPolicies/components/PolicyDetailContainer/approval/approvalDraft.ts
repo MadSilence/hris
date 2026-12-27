@@ -6,6 +6,7 @@ import {
   type UpdateTimeOffPolicyApprovalSettingsRequest,
 } from "@/api/modules/timeOff/timeOffPolicyApprovalSettings/dto";
 import type { FilterDTO } from "@/models/user/fields";
+import { changedFields, putListOver, putOver } from "@/lib/changedFields";
 import { emptySegment, type Segment } from "@/models/segment/Segment";
 
 /** `key` names a line while it is edited: a new one has no id. */
@@ -63,6 +64,18 @@ export const draftOf = (settings: TimeOffPolicyApprovalSettings): ApprovalDraft 
     how: howOf(rule),
   })),
 });
+
+/** What was changed here, over what somebody else saved meanwhile. */
+export const moveOnto = (theirs: ApprovalDraft, from: ApprovalDraft, mine: ApprovalDraft): ApprovalDraft => ({
+  how: putOver(theirs.how, from.how, mine.how),
+  rules: putListOver(theirs.rules, from.rules, mine.rules, (rule) => rule.key),
+});
+
+/** How many things differ: each part of how everyone is approved, and each rule once. */
+export const changeCount = (draft: ApprovalDraft, stored: ApprovalDraft): number => {
+  const rules = ({ rules: all }: ApprovalDraft) => Object.fromEntries(all.map((rule) => [rule.key, rule]));
+  return changedFields(stored.how, draft.how).length + changedFields(rules(stored), rules(draft)).length;
+};
 
 /** What is missing before it can be saved, as a key of `timeOff.approval.problems`. */
 export type HowProblem = "noOne" | "count";

@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowUp01Icon, Cancel01Icon, Search01Icon, Tick02Icon, UnfoldMoreIcon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, ArrowUp01Icon, Cancel01Icon, Search01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { useFieldDescription } from "@/components/desact/field-error";
 import { Icon } from "@/components/desact/icon";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
@@ -36,6 +37,9 @@ type Props = {
   allowClear?: boolean;
   disabled?: boolean;
   id?: string;
+  /** The field's name where no `<label>` points at `id`. */
+  "aria-label"?: string;
+  "aria-invalid"?: boolean;
   /**
    * A read route that answers `?q=` with people, used instead of the directory's search — for a picker an ordinary
    * employee must be able to use whatever their directory rights (the Nominate Peers page).
@@ -64,10 +68,13 @@ export function UserPickerField({
   allowClear = true,
   disabled,
   id,
+  "aria-label": ariaLabel,
+  "aria-invalid": invalid,
   searchPath,
   noteFor,
 }: Props) {
   const t = useTranslations("common");
+  const describedBy = useFieldDescription();
   const selfId = useOptionalCurrentUserId();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -145,6 +152,9 @@ export function UserPickerField({
                 aria-expanded={open}
                 aria-controls={listId}
                 aria-autocomplete="list"
+                aria-label={ariaLabel}
+                aria-invalid={invalid || undefined}
+                aria-describedby={describedBy}
                 value={query}
                 placeholder={t("userPicker.find")}
                 onChange={(e) => setQuery(e.currentTarget.value)}
@@ -170,6 +180,8 @@ export function UserPickerField({
               ref={buttonRef}
               id={id}
               type="button"
+              aria-labelledby={ariaLabel ? [`${listId}-label`, `${listId}-value`].join(" ") : undefined}
+              aria-describedby={describedBy}
               disabled={disabled}
               onClick={() => openWith("")}
               onKeyDown={(e) => {
@@ -187,37 +199,23 @@ export function UserPickerField({
               }}
               className={cn(
                 "flex h-9 w-full items-center justify-between gap-2 rounded-control border border-strong bg-card px-3 text-body outline-none transition-colors hover:bg-subtle focus-visible:shadow-focus disabled:cursor-not-allowed disabled:opacity-50",
+                invalid && "border-danger",
               )}
             >
+              {ariaLabel && <span id={`${listId}-label`} className="sr-only">{ariaLabel}</span>}
               {value ? (
                 <span className="flex min-w-0 items-center gap-2">
                   <Avatar className="h-5 w-5 shrink-0">
                     {value.avatarUrl ? <AvatarImage src={value.avatarUrl} alt="" /> : null}
                     <AvatarFallback name={displayName(value) || value.email}>{initialsOf(displayName(value) || value.email)}</AvatarFallback>
                   </Avatar>
-                  <span className="truncate text-primary">{fullName(value)}</span>
+                  <span id={`${listId}-value`} className="truncate text-primary">{fullName(value)}</span>
                 </span>
               ) : (
-                <span className="text-tertiary">{placeholder ?? t("userPicker.placeholder")}</span>
+                <span id={`${listId}-value`} className="text-tertiary">{placeholder ?? t("userPicker.placeholder")}</span>
               )}
 
-              <span className="flex flex-none items-center gap-1 text-tertiary">
-                {value && allowClear && !disabled && (
-                  <span
-                    role="button"
-                    tabIndex={-1}
-                    aria-label={t("userPicker.clear")}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onChange(null);
-                    }}
-                    className="rounded-control p-0.5 hover:bg-mist hover:text-secondary"
-                  >
-                    <Icon icon={Cancel01Icon} size="sm" />
-                  </span>
-                )}
-                <Icon icon={UnfoldMoreIcon} size="sm" className="opacity-60" />
-              </span>
+              <Icon icon={ArrowDown01Icon} size="sm" className="flex-none text-tertiary" />
             </button>
           )}
         </div>
@@ -285,6 +283,22 @@ export function UserPickerField({
             <p className="px-2 py-2 text-center text-hint text-tertiary">{t("userPicker.loadingMore")}</p>
           )}
         </div>
+        {value && allowClear && (
+          <div className="border-t border-divider p-1">
+            <button
+              type="button"
+              onClick={() => {
+                onChange(null);
+                close();
+                requestAnimationFrame(() => buttonRef.current?.focus());
+              }}
+              className="flex h-9 w-full items-center gap-2 rounded-control px-2 text-left text-body text-secondary outline-none transition-colors hover:bg-subtle focus-visible:bg-subtle"
+            >
+              <Icon icon={Cancel01Icon} size="sm" className="mx-1 flex-none text-tertiary" />
+              {t("userPicker.clear")}
+            </button>
+          </div>
+        )}
       </PopoverContent>
     </Popover>
   );

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { dateToISO, isoToDate } from "@/lib/date";
+import { isoToDate, isoToday } from "@/lib/date";
 import type { AgreementRow } from "@/models/hub";
 import { useMyAgreements } from "../hooks";
 import { HubLoadError, HubPage, HubSegmented, HubState, HubTitle, hubIcon, IconTile, LoadingBlock, SkeletonRows, useHubDates } from "../shared";
@@ -102,7 +102,7 @@ export const ToAgreeContainer: React.FC = () => {
   const agreements = useMyAgreements();
   const waiting = agreements.data?.waiting ?? [];
   const agreed = [...(agreements.data?.agreed ?? [])].sort((a, b) => (b.agreedAt ?? "").localeCompare(a.agreedAt ?? ""));
-  const groups = groupWaiting(waiting, isoToDate(dateToISO(new Date())));
+  const groups = groupWaiting(waiting, isoToDate(isoToday()));
   // Counts only once they are known: never "· 0" over a wait or an error.
   const loaded = Boolean(agreements.data);
 

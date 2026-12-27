@@ -69,15 +69,16 @@ export interface UploadDocumentFormProps {
   /** Visible to the person unless the uploader switches it off. */
   defaultVisibility?: DocumentVisibility;
   onCancelAction: () => void;
-  onSubmitAction: (values: UploadDocumentFormValues) => void | Promise<void>;
+  /** `current` reads the window as it is now: files added and fields changed while the upload runs are taken in. */
+  onSubmitAction: (values: UploadDocumentFormValues, current: () => UploadDocumentFormValues) => void | Promise<void>;
   /** "Visible to Reza"; absent on one's own tab, where there is no one to hide the files from. */
   personFirstName?: string | null;
   onDirtyChangeAction?: (isDirty: boolean) => void;
 }
 
 /** The backend's `DocumentUploadValidator` limit: said when the file is picked, not after it has travelled. */
-const MAX_FILE_MB = 20;
-const isTooBig = (file: File) => file.size > MAX_FILE_MB * 1024 * 1024;
+export const MAX_DOCUMENT_MB = 20;
+export const isDocumentTooBig = (file: File) => file.size > MAX_DOCUMENT_MB * 1024 * 1024;
 
 const ROOT_FOLDER_ID = "root";
 const NO_CATEGORY_ID = "none";
@@ -116,8 +117,22 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
     onDirtyChangeAction?.(dirty);
   }, [dirty, onDirtyChangeAction]);
   const needsDate = categories.find((c) => c.id === categoryId)?.requiresExpiry === true;
-  // Past a few files the drop area is one row and the list takes the room.
-  const compactZone = files.length > 3;
+  const fitting = files.filter((f) => !isDocumentTooBig(f));
+  // Once there are files the drop area is one row and the list takes the room.
+  const compactZone = files.length > 0;
+
+  const values: UploadDocumentFormValues = {
+    files: fitting,
+    folderId: newFolder?.trim() || folderId === ROOT_FOLDER_ID ? undefined : folderId,
+    newFolderName: newFolder?.trim() || undefined,
+    categoryId: categoryId === NO_CATEGORY_ID ? undefined : categoryId,
+    visibility,
+    expiresOn: expiresOn || undefined,
+  };
+  const latest = useRef(values);
+  useEffect(() => {
+    latest.current = values;
+  });
 
   const addFiles = (incoming: FileList | null) => {
     if (!incoming || incoming.length === 0) return;
@@ -155,21 +170,14 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
           ? t("documents.upload.folderExists", { name: newFolderName })
           : null;
     setFolderError(folderProblem);
-    if (files.length === 0 || folderProblem || files.some(isTooBig)) return;
+    if (fitting.length === 0 || folderProblem) return;
     if (needsDate && !expiresOn) {
       const category = categories.find((c) => c.id === categoryId);
       setDateError(t("documents.upload.needsDate", { category: (category?.name ?? "").toLowerCase() }));
       return;
     }
 
-    void onSubmitAction({
-      files,
-      folderId: newFolderName || folderId === ROOT_FOLDER_ID ? undefined : folderId,
-      newFolderName: newFolderName || undefined,
-      categoryId: categoryId === NO_CATEGORY_ID ? undefined : categoryId,
-      visibility,
-      expiresOn: expiresOn || undefined,
-    });
+    void onSubmitAction(values, () => latest.current);
   };
 
   return (
@@ -181,18 +189,16 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
           <div
             role="button"
             tabIndex={0}
-            onClick={() => {
-              if (!isLoading) inputRef.current?.click();
-            }}
+            onClick={() => inputRef.current?.click()}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
-                if (!isLoading) inputRef.current?.click();
+                inputRef.current?.click();
               }
             }}
             onDragOver={(e) => {
               e.preventDefault();
-              if (!isLoading) setIsDragging(true);
+              setIsDragging(true);
             }}
             onDragLeave={(e) => {
               e.preventDefault();
@@ -201,15 +207,13 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
             onDrop={(e) => {
               e.preventDefault();
               setIsDragging(false);
-              if (isLoading) return;
               addFiles(e.dataTransfer.files);
             }}
             className={cn(
-              "flex rounded-card border border-dashed transition-colors",
+              "flex cursor-pointer rounded-card border border-dashed transition-colors hover:border-field-hover",
               compactZone
                 ? "items-center gap-3.5 px-4 py-4 text-left"
                 : "h-[200px] flex-col items-center justify-center gap-2 px-4 py-7 text-center",
-              isLoading ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:border-field-hover",
               isDragging ? "border-accent-ring bg-accent-subtle" : "border-field bg-subtle",
             )}
           >
@@ -219,7 +223,6 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
               type="file"
               multiple
               className="hidden"
-              disabled={isLoading}
               onChange={(e) => {
                 addFiles(e.currentTarget.files);
                 e.currentTarget.value = "";
@@ -238,16 +241,31 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
               <span className="text-body font-medium text-primary">
                 {files.length > 0 ? t("documents.upload.dropMore") : t("documents.upload.dropHere")}
               </span>
-              <span className="text-hint text-secondary">{t("documents.upload.orChoose")}</span>
+              <span className="text-hint text-tertiary">
+                {t.rich("documents.upload.orChooseUpTo", {
+                  maxMb: MAX_DOCUMENT_MB,
+                  link: (words) => <span className="font-medium">{words}</span>,
+                })}
+              </span>
             </span>
           </div>
 
           {files.length > 0 && (
+            <p className="flex gap-2 text-label text-primary">
+              {t("documents.upload.fileCount", { count: files.length })}
+              {fitting.length < files.length && (
+                <span className="font-normal text-tertiary">
+                  {t("documents.upload.cantUpload", { count: files.length - fitting.length })}
+                </span>
+              )}
+            </p>
+          )}
+
+          {files.length > 0 && (
             <ul className="max-h-[304px] overflow-y-auto rounded-card border border-divider">
               {files.map((file, index) => {
-                const status: UploadFileStatus | undefined = isTooBig(file)
-                  ? { state: "failed", message: t("documents.upload.tooBig", { maxMb: MAX_FILE_MB }) }
-                  : statuses[uploadFileKey(file)];
+                const tooBig = isDocumentTooBig(file);
+                const status = tooBig ? undefined : statuses[uploadFileKey(file)];
                 return (
                 <li
                   key={`${file.name}-${file.size}-${file.lastModified}`}
@@ -260,24 +278,30 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
                       <span className="text-hint text-status-declined-text">{status.message}</span>
                     )}
                   </span>
+                  {tooBig ? (
+                    <span className="flex shrink-0 items-center gap-1 text-hint text-status-declined-text">
+                      <Icon icon={Alert02Icon} size="sm" className="size-3.5" />
+                      {t("documents.upload.tooBig", { maxMb: MAX_DOCUMENT_MB })}
+                    </span>
+                  ) : (
                   <span className="shrink-0 text-hint text-tertiary">
                     {status?.state === "uploading" ? t("documents.upload.uploading")
                       : status?.state === "waiting" ? t("documents.upload.waiting")
                       : formatBytes(file.size)}
                   </span>
+                  )}
                   {status?.state === "uploading" && <NodRing size="sm" />}
                   {status?.state === "done" && (
                     <Icon icon={CheckmarkCircle02Icon} size="sm" className="shrink-0 text-status-approved-icon" label={t("documents.upload.done")} />
                   )}
                   {status?.state === "failed" && <Icon icon={Alert02Icon} size="sm" className="shrink-0 text-status-declined-icon" />}
-                  {(!status || status.state === "failed") && (
+                  {(!status || status.state === "failed" || status.state === "waiting") && (
                   <Button
                     type="button"
                     variant="ghost"
                     size="icon"
                     className="h-7 w-7 shrink-0 text-tertiary"
                     aria-label={t("documents.upload.removeFile", { name: file.name })}
-                    disabled={isLoading}
                     onClick={() => removeFile(index)}
                   >
                     <Icon icon={Cancel01Icon} size="sm" />
@@ -289,7 +313,7 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
             </ul>
           )}
 
-          <FieldError>{tried && files.length === 0 ? t("documents.upload.chooseAtLeastOne") : null}</FieldError>
+          <FieldError>{tried && fitting.length === 0 ? t("documents.upload.chooseAtLeastOne") : null}</FieldError>
         </div>
 
         {/* Folder · Category (optional) · Valid until · Visible to {first name}. */}
@@ -307,7 +331,6 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
               value={folderId || null}
               onChange={(v) => setFolderId(v ?? ROOT_FOLDER_ID)}
               placeholder={t("documents.selectFolder")}
-              disabled={isLoading}
               clearable={false}
               footer={{
                 label: t("documents.upload.newFolder"),
@@ -338,7 +361,6 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
                   autoFocus
                   value={newFolder}
                   maxLength={120}
-                  disabled={isLoading}
                   aria-invalid={Boolean(folderError) || undefined}
                   onChange={(e) => {
                     setNewFolder(e.target.value);
@@ -353,7 +375,6 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
                 <button
                   type="button"
                   className="font-medium text-accent-text hover:underline"
-                  disabled={isLoading}
                   onClick={() => {
                     setNewFolder(null);
                     setFolderError(null);
@@ -385,7 +406,6 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
                 setDateError(null);
               }}
               placeholder={t("documents.upload.selectCategory")}
-              disabled={isLoading}
               clearable={false}
             />
           </div>
@@ -403,7 +423,6 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
               setExpiresOn(v);
               setDateError(null);
             }}
-            disabled={isLoading}
           />
           {/* A category that needs a date says so under this field, not under the file. */}
           <FieldError>{dateError}</FieldError>
@@ -415,7 +434,6 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
             <Switch
               id="upload-visible-to"
               checked={visibility === "VISIBLE_TO_EMPLOYEE"}
-              disabled={isLoading}
               onCheckedChange={(on) => setVisibility(on ? "VISIBLE_TO_EMPLOYEE" : "HR_ONLY")}
             />
             <label htmlFor="upload-visible-to" className="text-body font-medium text-primary">
@@ -433,7 +451,7 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
 
         <Button type="submit" loading={isLoading}>
           <Icon icon={Upload01Icon} size="sm" />
-          {t("documents.upload.submit", { count: files.length })}
+          {t("documents.upload.submit", { count: fitting.length })}
         </Button>
       </DialogFooter>
     </form>

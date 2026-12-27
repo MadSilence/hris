@@ -1,6 +1,6 @@
 "use client";
 
-import { FC, useEffect, useMemo, useRef, useState, type ComponentProps } from "react";
+import { FC, useEffect, useMemo, useRef, useState, type ComponentProps, type ReactElement } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { Skeleton } from "@/components/desact/skeleton";
 import { PersonName } from "@/components/ui/PersonName";
@@ -20,8 +20,10 @@ import { alsoAway, pillSuffix, requestSpan } from "@/components/modules/calendar
 import { halfColumns, pillBox } from "@/components/modules/timeOff/lib/dayParts";
 import { LeavePill, usePillSuffixText } from "@/components/modules/calendar/components/LeavePill";
 import { LeaveCard } from "@/components/modules/calendar/components/LeaveCard";
+import { acceptedOf, isAgainstPolicy } from "@/components/modules/timeOff/lib/brokenRules";
 import type { LeaveApproval } from "@/components/modules/timeOff/lib/useApproveLeave";
 import { useLeaveRequestContext } from "@/components/modules/timeOff/lib/requestQuery";
+import { useDescribeDay } from "@/components/modules/publicHolidays/HolidayYear";
 import { displayName, useBoard } from "@/components/modules/calendar/components/CompanyCalendarBoard/boardContext";
 
 /**
@@ -238,7 +240,7 @@ export const CompanyCalendarRow: FC<RowProps> = ({ user: u, marks, absences = NO
           const everywhere = Array.from({ length: endCol - startCol + 1 }, (_, i) => startCol + i).every((c) =>
             columnHolidays.has(c),
           );
-          return (
+          const tint = (
             <div
               key={`${mark.id}-${mark.calendarId}-${mark.startDate}`}
               data-holiday={mark.name}
@@ -263,6 +265,17 @@ export const CompanyCalendarRow: FC<RowProps> = ({ user: u, marks, absences = NO
                 </Tooltip>
               ) : null}
             </div>
+          );
+          // The month has no room for a name in the cell; the week writes it there.
+          return scale === "month" ? (
+            <HolidayWithCard
+              key={`${mark.id}-${mark.calendarId}-${mark.startDate}`}
+              marks={marks.filter((m) => m.startDate <= mark.endDate && m.endDate >= mark.startDate)}
+            >
+              {tint}
+            </HolidayWithCard>
+          ) : (
+            tint
           );
         })}
 
@@ -296,6 +309,36 @@ export const CompanyCalendarRow: FC<RowProps> = ({ user: u, marks, absences = NO
         })}
       </div>
     </div>
+  );
+};
+
+/** A holiday's days and, on hover, its card. Two calendars' holidays on one day share the card. */
+const HolidayWithCard: FC<{ marks: CompanyCalendarMark[]; children: ReactElement }> = ({ marks, children }) => {
+  const describe = useDescribeDay();
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent side="bottom" align="center" className="flex w-[268px] max-w-[268px] flex-col gap-3 rounded-card px-4.5 py-3.5">
+        {marks.map((mark) => {
+          const { when, moved } = describe({
+            id: mark.id,
+            name: mark.name,
+            from: mark.startDate,
+            to: mark.endDate,
+            half: mark.dayPart === "HALF_DAY",
+            companyDay: false,
+            movedFrom: mark.nominalDate && mark.nominalDate !== mark.startDate ? mark.nominalDate : undefined,
+          });
+          return (
+            <div key={`${mark.id}-${mark.calendarId}`}>
+              <p className="text-card-title text-primary">{mark.name}</p>
+              <p className="text-label font-normal text-secondary">{when}</p>
+              {moved && <p className="mt-0.5 text-hint text-tertiary">{moved}</p>}
+            </div>
+          );
+        })}
+      </TooltipContent>
+    </Tooltip>
   );
 };
 
@@ -390,20 +433,19 @@ export const CompanyCalendarSkeletonRow: FC<{ index: number }> = ({ index }) => 
 
 /**
  * The board's leave card for someone who can decide it: reads the request's decision context to know whether
- * approving takes the balance below zero, and approves the version read there.
+ * it goes against its policy, and approves the version read there.
  */
 const DecidableLeaveCard: FC<Omit<ComponentProps<typeof LeaveCard>, "onApprove"> & {
   requestId: string | null;
   onApprove?: (approval: LeaveApproval) => void;
 }> = ({ requestId, onApprove, ...card }) => {
   const context = useLeaveRequestContext(requestId, { staleTime: 30_000 });
-  const short = context.data?.shortBalance === true;
   return (
     <LeaveCard
       {...card}
-      shortBalance={short}
+      againstPolicy={isAgainstPolicy(context.data)}
       onApprove={onApprove && requestId
-        ? () => onApprove({ requestId, version: context.data?.request.version, acceptShortBalance: short })
+        ? () => onApprove({ requestId, version: context.data?.request.version, ...acceptedOf(context.data) })
         : undefined}
     />
   );

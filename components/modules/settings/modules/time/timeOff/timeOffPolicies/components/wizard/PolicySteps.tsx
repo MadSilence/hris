@@ -17,7 +17,7 @@ import {
 } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { TimeOffAccrualFrequency, TimeOffAccrualTiming } from "@/api/modules/timeOff/timeOffPolicyAccrual/dto";
 import { TimeOffEligibilityDelayUnit, TimeOffEligibilityReference } from "@/api/modules/timeOff/timeOffPolicyEligibility/dto";
-import { TimeOffCertificateRequirementType, TimeOffRequestUnit } from "@/api/modules/timeOff/timeOffPolicyRequestRules/dto";
+import { TimeOffCertificateRequirementType, TimeOffRequestUnit, TimeOffRuleBreaks } from "@/api/modules/timeOff/timeOffPolicyRequestRules/dto";
 import { Button } from "@/components/desact/button";
 import { FieldError } from "@/components/desact/field-error";
 import { Input } from "@/components/desact/input";
@@ -254,16 +254,21 @@ export const DaysStep: FC<RuleProps & { onUnit: (unit: TimeOffPolicyUnit) => voi
                   />
                 </Row>
                 <Row label={t("days.theyGet")} hint={values.grantingModeLocked ? t("days.grantingLocked") : undefined}>
-                  <Choice
-                    label={t("days.theyGet")}
-                    disabled={values.grantingModeLocked}
-                    value={values.entitlementGrantingMode}
-                    onChange={(entitlementGrantingMode) => patch({ entitlementGrantingMode })}
-                    options={[
-                      { value: TimeOffPolicyEntitlementMode.Upfront, label: t("days.atOnce") },
-                      { value: TimeOffPolicyEntitlementMode.Accrued, label: t("days.bitByBit") },
-                    ]}
-                  />
+                  {values.grantingModeLocked ? (
+                    <span className="text-body text-primary">
+                      {values.entitlementGrantingMode === TimeOffPolicyEntitlementMode.Accrued ? t("days.bitByBit") : t("days.atOnce")}
+                    </span>
+                  ) : (
+                    <Choice
+                      label={t("days.theyGet")}
+                      value={values.entitlementGrantingMode}
+                      onChange={(entitlementGrantingMode) => patch({ entitlementGrantingMode })}
+                      options={[
+                        { value: TimeOffPolicyEntitlementMode.Upfront, label: t("days.atOnce") },
+                        { value: TimeOffPolicyEntitlementMode.Accrued, label: t("days.bitByBit") },
+                      ]}
+                    />
+                  )}
                 </Row>
                 {values.renewalType === TimeOffPolicyRenewalType.YearlyFixedDate ? (
                   <Row label={t("days.whichDate")}>
@@ -381,13 +386,16 @@ const Rules: FC<{
   offered: { id: PolicyRuleId; label: string }[];
   added: readonly PolicyRuleId[];
   onAdd: (rule: PolicyRuleId) => void;
+  /** A setting about the rules themselves: over them, and there with none added. */
+  first?: ReactNode;
   children: ReactNode;
-}> = ({ none, offered, added, onAdd, children }) => {
+}> = ({ none, offered, added, onAdd, first, children }) => {
   const t = useT();
   const anyAdded = offered.some((one) => added.includes(one.id));
   const left = offered.filter((one) => !added.includes(one.id));
   return (
     <Group title={t("rules")}>
+      {first ? <div className="border-b border-divider pb-4">{first}</div> : null}
       {anyAdded ? null : <p className="-mt-1.5 text-label font-normal text-tertiary">{none}</p>}
       {children}
       {anyAdded && left.length > 0 ? <p className="text-hint text-tertiary">{t("addRule")}</p> : null}
@@ -690,7 +698,29 @@ export const RequestsStep: FC<RuleProps> = ({ values, patch, onAddRule, onRemove
             : []),
         ]}
       />
-      <Rules none={t("requests.noRules")} offered={offered} added={rules} onAdd={onAddRule}>
+      <Rules
+        none={t("requests.noRules")}
+        offered={offered}
+        added={rules}
+        onAdd={onAddRule}
+        first={
+          <Row
+            label={t("requests.broken")}
+            wide
+            hint={values.reqRuleBreaks === TimeOffRuleBreaks.Stop ? t("requests.brokenStopHint") : t("requests.brokenAskHint")}
+          >
+            <Choice
+              label={t("requests.broken")}
+              value={values.reqRuleBreaks}
+              onChange={(reqRuleBreaks) => patch({ reqRuleBreaks })}
+              options={[
+                { value: TimeOffRuleBreaks.AskAnyway, label: t("requests.brokenAsk") },
+                { value: TimeOffRuleBreaks.Stop, label: t("requests.brokenStop") },
+              ]}
+            />
+          </Row>
+        }
+      >
         {offered.filter((one) => rules.includes(one.id)).map((one) => <div key={one.id}>{row[one.id]}</div>)}
       </Rules>
     </div>

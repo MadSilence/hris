@@ -9,14 +9,15 @@ import { ForbiddenError, NotFoundError } from "@/components/clients/exceptions";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
-import { EmptyState } from "@/components/feedback/EmptyState";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import { CalendarMark } from "@/components/modules/publicHolidays/CalendarMark";
 import { CopyCalendarDialog } from "@/components/modules/publicHolidays/CopyCalendarDialog";
 import { useHolidayCalendar } from "@/components/modules/publicHolidays/data";
 import { RemoveCalendarDialog } from "@/components/modules/publicHolidays/RemoveCalendarDialog";
 import {
+  SavedElsewhere,
   SettingsLoadError,
+  SettingsNotFound,
   SettingsPage,
   SettingsSheetSkeleton,
   SettingsTabs,
@@ -49,11 +50,7 @@ export const CalendarPage: FC<{ calendarId: string }> = ({ calendarId }) => {
   const steps = [{ label: t("list"), href: LIST_HREF }];
 
   if (error instanceof NotFoundError) {
-    return (
-      <SettingsPage title={t("notFound")} steps={steps}>
-        <EmptyState scene="calendar" title={t("notFound")} description={t("notFoundText")} />
-      </SettingsPage>
-    );
+    return <SettingsNotFound scene="calendar" title={t("notFound")} steps={steps} openLabel={t("openAll")} />;
   }
   if (error instanceof ForbiddenError) return <AccessDenied />;
   if (error && !calendar) return <SettingsLoadError error={error} onRetry={() => void refetch()} />;
@@ -134,6 +131,7 @@ const Loaded: FC<{ calendar: HolidayCalendar; steps: { label: string; href: stri
           />
         )}
         {tab === "people" && <PeopleTab calendar={calendar} />}
+        {tab === "details" && draft.savedElsewhere && <SavedElsewhere />}
         {tab === "details" && <DetailsTab calendar={calendar} draft={draft} onRemove={() => setOpened({ kind: "remove" })} />}
       </SettingsPage>
 
@@ -168,7 +166,7 @@ const Loaded: FC<{ calendar: HolidayCalendar; steps: { label: string; href: stri
         onCancelAction={guard.stay}
         onConfirmAction={guard.leave}
         onSaveAction={draft.save}
-        changedName={calendar.name}
+        changes={draft.changes}
       />
     </>
   );

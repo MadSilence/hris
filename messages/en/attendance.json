@@ -135,6 +135,7 @@
     "description": "When a company working day starts, and how long it is. Attendance expects the length of everybody without a personal schedule — anything beyond it is overtime — and Log hours' Full day and Half day start at this time.",
     "length": "Length",
     "invalid": "Enter the length of a working day as 8:00 or 7.5, up to 24:00.",
+    "startInvalid": "Enter a start time, for example 9:00.",
     "saved": "Working day saved",
     "startsAt": "Workday starts at"
   },

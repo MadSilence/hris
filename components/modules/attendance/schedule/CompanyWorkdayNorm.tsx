@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
+import { FieldError } from "@/components/desact/field-error";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
 import { Skeleton } from "@/components/desact/skeleton";
@@ -17,7 +18,7 @@ import {
   useCompanySettings,
   useUpdateCompanySettings,
 } from "@/components/modules/settings/modules/general/companyProfile/hooks/useCompanySettings";
-import { parseDuration } from "@/components/modules/attendance/lib";
+import { minutesOfDay, parseDuration } from "@/components/modules/attendance/lib";
 import { useInvalidateAttendance } from "@/components/modules/attendance/hooks";
 
 const DEFAULT_NORM = 480;
@@ -25,10 +26,6 @@ const DEFAULT_START = 540;
 
 const toClock = (minutes: number) =>
   `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
-const fromClock = (clock: string): number | null => {
-  const m = /^(\d{2}):(\d{2})$/.exec(clock);
-  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
-};
 
 /**
  * When a company working day starts and how long it is — the norm for anybody without a personal schedule, and where
@@ -44,6 +41,7 @@ export const CompanyWorkdayNorm: React.FC = () => {
   const [draft, setDraft] = useState<string | null>(null);
   const [startDraft, setStartDraft] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [startError, setStartError] = useState<string | null>(null);
 
   if (settings.error) {
     return <ErrorState error={settings.error} compact onRetry={() => void settings.refetch()}/>;
@@ -54,12 +52,16 @@ export const CompanyWorkdayNorm: React.FC = () => {
   const parsed = parseDuration(value);
   const storedStart = settings.data?.workdayStartMinutes ?? DEFAULT_START;
   const startValue = startDraft ?? toClock(storedStart);
-  const parsedStart = fromClock(startValue);
+  const parsedStart = minutesOfDay(startValue);
   const dirty = (draft !== null && parsed !== stored) || (startDraft !== null && parsedStart !== storedStart);
 
   const save = async () => {
     // Saving what is already stored is a no-op, not a request.
     if (!settings.data || !dirty) return;
+    if (parsedStart === null) {
+      setStartError(t("workday.startInvalid"));
+      return;
+    }
     if (parsed === null || parsed < 1 || parsed > 24 * 60) {
       setError(t("workday.invalid"));
       return;
@@ -71,7 +73,7 @@ export const CompanyWorkdayNorm: React.FC = () => {
         workingDays: settings.data.workingDays,
         weekStartDay: settings.data.weekStartDay,
         dailyNormMinutes: parsed,
-        workdayStartMinutes: parsedStart ?? storedStart,
+        workdayStartMinutes: parsedStart,
         version: settings.data.version,
       });
       setDraft(null);
@@ -79,7 +81,7 @@ export const CompanyWorkdayNorm: React.FC = () => {
       void invalidateAttendance();
       showSuccess(t("workday.saved"));
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : messageForError(caught));
+      setError(messageForError(caught));
     }
   };
 
@@ -109,6 +111,7 @@ export const CompanyWorkdayNorm: React.FC = () => {
               disabled={!canEdit || update.isPending}
               onChange={(next) => {
                 setStartDraft(next);
+                setStartError(null);
                 setError(null);
               }}
             />
@@ -133,6 +136,7 @@ export const CompanyWorkdayNorm: React.FC = () => {
           )}
         </form>
       )}
+      <FieldError>{startError}</FieldError>
       {error && <FormError message={error}/>}
     </section>
   );

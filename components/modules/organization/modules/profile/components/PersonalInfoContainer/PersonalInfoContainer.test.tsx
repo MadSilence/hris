@@ -14,7 +14,6 @@ import { partialMock } from "@/test/types";
 import { terminateUserAction } from "@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
-import { dateToISO } from "@/lib/date";
 import type { CalendarFieldProps } from "@/components/modules/publicHolidays/CalendarField";
 import type { PersonHolidayCalendar } from "@/models/publicHolidays/holidayCalendars";
 import type { PersonOvertime } from "@/models/salary";
@@ -441,11 +440,11 @@ describe("PersonalInfoContainer — one Edit, one Save", () => {
     render(<PersonalInfoContainer user={bothEditable()}/>);
 
     edit();
-    expect(mockSetDirty).toHaveBeenLastCalledWith(false, expect.any(Function));
+    expect(mockSetDirty).toHaveBeenLastCalledWith(false, expect.any(Function), expect.any(Number));
 
     fireEvent.change(screen.getByDisplayValue("Berlin"), { target: { value: "Hamburg" } });
     expect(screen.getByText("1 change")).toBeInTheDocument();
-    expect(mockSetDirty).toHaveBeenLastCalledWith(true, expect.any(Function));
+    expect(mockSetDirty).toHaveBeenLastCalledWith(true, expect.any(Function), expect.any(Number));
     expect(screen.getByText("Berlin").tagName).toBe("SPAN");
     expect(screen.getByText("Berlin").closest("s")).not.toBeNull();
 
@@ -489,12 +488,12 @@ describe("PersonalInfoContainer — one Edit, one Save", () => {
 
     edit();
     change();
-    expect(mockSetDirty).toHaveBeenLastCalledWith(true, expect.any(Function));
+    expect(mockSetDirty).toHaveBeenLastCalledWith(true, expect.any(Function), expect.any(Number));
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
     expect(await screen.findByRole("button", { name: "Edit" })).toBeInTheDocument();
     expect(mockInvalidateEmployment).toHaveBeenCalledWith("u1");
-    expect(mockSetDirty).toHaveBeenLastCalledWith(false, expect.any(Function));
+    expect(mockSetDirty).toHaveBeenLastCalledWith(false, expect.any(Function), expect.any(Number));
   });
 
   it("counts no change when a yes/no is put back", () => {
@@ -529,12 +528,12 @@ describe("PersonalInfoContainer — one Edit, one Save", () => {
     fireEvent.change(screen.getByDisplayValue("Berlin"), { target: { value: "Hamburg" } });
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
 
-    expect(screen.getByText("Discard 1 change?")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Keep editing" }));
+    expect(screen.getByText("You have 1 unsaved change")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(screen.getByDisplayValue("Hamburg")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    fireEvent.click(screen.getByRole("button", { name: "Discard" }));
+    fireEvent.click(screen.getByRole("button", { name: "Don’t save" }));
     expect(screen.getByText("Berlin")).toBeInTheDocument();
     expect(screen.queryByDisplayValue("Hamburg")).not.toBeInTheDocument();
     expect(updateUserAction).not.toHaveBeenCalled();
@@ -549,7 +548,7 @@ describe("PersonalInfoContainer — one Edit, one Save", () => {
     edit();
 
     fireEvent.change(screen.getByDisplayValue("Berlin"), { target: { value: "" } });
-    expect(screen.getByText("This field cannot be cleared.")).toBeInTheDocument();
+    expect(screen.getByText("Add city")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(updateUserAction).not.toHaveBeenCalled();
   });
@@ -693,7 +692,7 @@ describe("PersonalInfoContainer — system fields in the same save", () => {
     fireEvent.change(screen.getByDisplayValue("Ada"), { target: { value: "" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
-    expect(screen.getByText("This field cannot be cleared.")).toBeInTheDocument();
+    expect(screen.getByText("Add first name")).toBeInTheDocument();
     expect(updateUserAction).not.toHaveBeenCalled();
   });
 });
@@ -748,7 +747,8 @@ describe("PersonalInfoContainer — Payroll and the values noddo works out", () 
     await waitFor(() => expect(updatePersonOvertimeAction).toHaveBeenCalledWith({
       userId: "u1",
       terms: { eligible: true, paidAs: "MONEY", payKind: "RATE", payValue: 2, timeOffRatio: null, leaveTypeId: null },
-      from: dateToISO(new Date()),
+      // The company's today, not this browser's.
+      from: "2026-12-25",
     }));
     expect(updateUserAction).not.toHaveBeenCalled();
     await waitFor(() => expect(showSuccess).toHaveBeenCalledWith("Changes saved"));

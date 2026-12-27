@@ -66,6 +66,8 @@ type SidebarProps = {
   topItems: NavItem[];
   /** The groups' labels, "Personal" and "Company". A label whose items are all hidden is not drawn. */
   groupLabels?: Record<NavGroup, string>;
+  /** Above the bottom items: what the company as a whole has to say, a demo's card. */
+  footer?: React.ReactNode;
   bottomItems: NavItem[];
   profile: SidebarProfile;
   company?: Company;
@@ -114,6 +116,7 @@ const AppSidebar: FC<SidebarProps> = ({
   onToggle,
   topItems,
   groupLabels,
+  footer,
   bottomItems,
   profile,
   company,
@@ -149,8 +152,10 @@ const AppSidebar: FC<SidebarProps> = ({
   }, [pathname]);
   // One's own profile is reached from the profile block, not from Organization: no item is lit there.
   const onOwnProfile = Boolean(profile.id) && profileOf(pathname) === profile.id.toLowerCase();
+  // A section's own address is the section, whatever screen it was reached from.
+  const onSection = [...topItems, ...bottomItems].some((item) => item.href === pathname);
   const isActive = (href: string) =>
-    !onOwnProfile && (openedFrom ? href === openedFrom : pathname === href || pathname.startsWith(`${href}/`));
+    !onOwnProfile && (openedFrom && !onSection ? href === openedFrom : pathname === href || pathname.startsWith(`${href}/`));
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (nextOpen === folded) {
@@ -258,27 +263,30 @@ const AppSidebar: FC<SidebarProps> = ({
         </SidebarHeader>
 
         <SidebarContent>
-          <SidebarMenu>
-            {ungrouped.map(renderItem)}
+          <div className="flex flex-col gap-1">
+            {ungrouped.length > 0 && <SidebarMenu>{ungrouped.map(renderItem)}</SidebarMenu>}
             {groups.map(({ group, items }) => (
               <React.Fragment key={group}>
                 {groupLabels && (
-                  <li
-                    role="presentation"
+                  <p
+                    id={`sidebar-group-${group}`}
                     data-slot="sidebar-group-label"
                     className="mt-3 truncate px-2 text-hint font-medium text-tertiary group-data-[state=collapsed]:hidden"
                   >
                     {groupLabels[group]}
-                  </li>
+                  </p>
                 )}
-                {items.map(renderItem)}
+                <SidebarMenu aria-labelledby={groupLabels ? `sidebar-group-${group}` : undefined}>{items.map(renderItem)}</SidebarMenu>
               </React.Fragment>
             ))}
-          </SidebarMenu>
+          </div>
         </SidebarContent>
 
         <SidebarFooter className="gap-3 group-data-[state=collapsed]:pb-5">
-          <SidebarMenu>{bottomItems.map(renderItem)}</SidebarMenu>
+          <div className="flex flex-col gap-2">
+            {footer}
+            <SidebarMenu>{bottomItems.map(renderItem)}</SidebarMenu>
+          </div>
 
           {/* No noddo wordmark here, unlike the design system: inside the app the company is the brand. */}
           <SidebarSeparator className="-mx-3 w-auto" />

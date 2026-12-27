@@ -60,7 +60,7 @@ describe("ReportCard", () => {
   it("fails alone and tries again", () => {
     const onRetry = jest.fn();
     render(<ReportCard title="Turnover" line="Last 12 months" body={{ state: "failed", onRetry }} />);
-    expect(screen.getByText("This report did not load")).toBeInTheDocument();
+    expect(screen.getByText("We couldn’t load this report")).toBeInTheDocument();
     expect(screen.getByText("The other reports are fine.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(onRetry).toHaveBeenCalledTimes(1);

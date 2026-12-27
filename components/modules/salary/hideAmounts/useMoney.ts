@@ -3,6 +3,7 @@
 import { useCallback } from "react";
 import { useDisplayLocale } from "@/lib/date";
 import { formatMoney, formatPercent, hiddenMoney, HIDDEN_PERCENT, type MoneyValue } from "../lib/money";
+import type { SalaryBasis } from "@/models/salary";
 import { useAmountsHidden } from "./HideAmounts";
 
 /**
@@ -20,9 +21,14 @@ export const useMoney = () => {
     },
     [hidden, locale],
   );
+  /** A salary as it is agreed: an hourly rate keeps its cents, a monthly amount is whole. */
+  const salary = useCallback(
+    (value: MoneyValue & { basis: SalaryBasis }): string => money(value, { cents: value.basis === "HOUR" }),
+    [money],
+  );
   const percent = useCallback(
     (value: number | null | undefined): string => (value == null ? "" : hidden ? HIDDEN_PERCENT : formatPercent(value, locale)),
     [hidden, locale],
   );
-  return { money, percent, hidden, locale };
+  return { money, salary, percent, hidden, locale };
 };

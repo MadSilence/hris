@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useHolidayMutation } from "@/components/modules/publicHolidays/data";
 import { usePlaceDraft } from "@/components/modules/settings/modules/places";
-import { messageForError } from "@/lib/errors/errorMessages";
+import { saveRefusal } from "@/lib/errors/savedElsewhere";
 import type { HolidayCalendar } from "@/models/publicHolidays/holidayCalendars";
 import { ActionError } from "@/lib/errors/ActionError";
 
@@ -34,7 +34,8 @@ export const useDetailsDraft = (calendar: HolidayCalendar) => {
           version: draft.version ?? calendar.version,
         },
       ]);
-    } catch {
+    } catch (refusal) {
+      draft.refused(refusal);
       return false;
     }
     draft.clear();
@@ -45,6 +46,8 @@ export const useDetailsDraft = (calendar: HolidayCalendar) => {
   return {
     values,
     dirty: draft.dirty,
+    changes: draft.changes,
+    savedElsewhere: draft.savedElsewhere,
     change: (part: Partial<typeof values>) => {
       if (update.error) update.reset();
       draft.change(part);
@@ -52,7 +55,7 @@ export const useDetailsDraft = (calendar: HolidayCalendar) => {
     save,
     saving: update.isPending,
     nameError: tried && !values.name.trim() ? t("nameRequired") : refusedName,
-    error: update.error && !refusedName ? messageForError(update.error) : null,
+    error: refusedName ? null : saveRefusal(update.error),
   };
 };
 

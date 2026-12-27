@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import * as React from "react";
 import { ArrowDown01Icon, ArrowUp01Icon, Cancel01Icon, Search01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 
+import { useFieldDescription } from "@/components/desact/field-error";
 import { Icon } from "@/components/desact/icon";
 import { fieldClasses } from "@/components/desact/input";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/desact/popover";
@@ -188,6 +189,7 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
     onOpenChange,
   } = props;
   const t = useTranslations("common");
+  const describedBy = useFieldDescription();
   const [openInside, setOpenInside] = React.useState(defaultOpen);
   const open = (openFromOutside ?? openInside) && !disabled && !onLocked;
   const [query, setQueryInside] = React.useState("");
@@ -449,6 +451,7 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
             aria-label={ariaLabel}
             aria-labelledby={labelledBy}
             aria-invalid={invalid || undefined}
+            aria-describedby={describedBy}
             disabled={disabled}
             readOnly={onLocked !== undefined}
             value={open || chips || fitted ? query : (shown ?? "")}

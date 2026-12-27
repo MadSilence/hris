@@ -6,6 +6,8 @@ export interface TimeOffAssignmentBalance {
   used: number | null;
   /** The first day the person can use the policy, while they still wait for it. */
   waitsUntil: string | null;
+  /** How low the policy lets the balance go; null when there is no limit. */
+  lowestAllowed?: number | null;
 }
 
 export interface TimeOffPolicyAssignmentDTO {

@@ -10,14 +10,11 @@ import { InlineAlert } from "@/components/desact/alert";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { cn } from "@/lib/cn";
 
-/** One screen back. `circle` is the settings page's back (Appearance); the login screens keep the ghost. */
-export function AuthBack({ href, onClick, variant = "ghost" }: { href?: string; onClick?: () => void; variant?: "ghost" | "circle" }) {
+/** One screen back. */
+export function AuthBack({ href, onClick }: { href?: string; onClick?: () => void }) {
   const t = useTranslations("common");
-  const className =
-    variant === "circle"
-      ? "inline-flex size-10 shrink-0 items-center justify-center rounded-pill border border-divider bg-card text-primary hover:bg-subtle active:bg-mist"
-      : "inline-flex size-9 items-center justify-center rounded-control text-secondary hover:bg-mist active:bg-divider";
-  const icon = <Icon icon={ArrowLeft01Icon} size={variant === "circle" ? "sm" : "md"} />;
+  const className = "inline-flex size-9 items-center justify-center rounded-control text-secondary hover:bg-mist active:bg-divider";
+  const icon = <Icon icon={ArrowLeft01Icon} size="md" />;
   return (
     <Tooltip>
       <TooltipTrigger asChild>

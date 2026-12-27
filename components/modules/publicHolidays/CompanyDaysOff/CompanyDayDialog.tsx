@@ -62,11 +62,13 @@ export const CompanyDayDialog: FC<CompanyDayDialogProps> = ({
   const nameError = tried && !name.trim() ? t("nameRequired") : error?.fieldErrors?.name;
   const dateError = tried && !days ? t("dateRequired") : error?.fieldErrors?.from;
 
-  const dirty = day
-    ? name !== day.name || moved || dayPart !== day.dayPart || repeatsYearly !== day.repeatsYearly
-    : name.trim() !== "" || repeatsYearly || dayPart !== PublicHolidayDayPart.FullDay || (days?.from ?? date) !== date || days?.to !== date;
+  const changes = (day
+    ? [name !== day.name, moved, dayPart !== day.dayPart, repeatsYearly !== day.repeatsYearly]
+    : [name.trim() !== "", repeatsYearly, dayPart !== PublicHolidayDayPart.FullDay, (days?.from ?? date) !== date || days?.to !== date]
+  ).filter(Boolean).length;
   const { requestClose, confirmProps } = useConfirmDiscard({
-    dirty,
+    dirty: changes > 0,
+    changes,
     busy: saving,
     onClose,
     onSave: () => submitFormIn(box),

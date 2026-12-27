@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Download01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
-import { ListToolbar } from "@/components/ui/ListToolbar";
+import { SearchBox } from "@/components/ui/SearchBox";
 import { Button } from "@/components/desact/button";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { LogsFilters } from "@/components/modules/settings/modules/logs/components/LogsFilters/LogsFilters";
@@ -37,24 +37,23 @@ export const LogsContainer: React.FC = () => {
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
-      <ListToolbar
-        search={{ searchIn: "logs", value: search, onChange: setSearch }}
-        filter={
+      <div className="flex items-start justify-between gap-4">
+        {/* More filters than one line holds: they wrap, where the toolbar of a list would scroll them out of sight. */}
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <SearchBox searchIn="logs" value={search} onChange={setSearch} />
           <LogsFilters
             catalog={catalog.data}
             value={filters}
             onChange={(next) => setFilters({ ...next, search: search || undefined })}
           />
-        }
-        secondary={
-          <Button variant="secondary" size="sm" asChild>
-            <a href={`/api/activity-logs/export${exportQuery(filters)}`}>
-              <Icon icon={Download01Icon} size="sm" />
-              {tCommon("actions.export")}
-            </a>
-          </Button>
-        }
-      />
+        </div>
+        <Button variant="secondary" size="sm" asChild className="shrink-0">
+          <a href={`/api/activity-logs/export${exportQuery(filters)}`}>
+            <Icon icon={Download01Icon} size="sm" />
+            {tCommon("actions.export")}
+          </a>
+        </Button>
+      </div>
 
       <LogsTable
         items={logs.items}

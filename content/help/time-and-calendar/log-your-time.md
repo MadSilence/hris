@@ -5,7 +5,7 @@ summary: Record the hours you worked on the Attendance tab of your profile, copy
 audience: [employee, manager]
 routes: ["/organization/people/*/attendance"]
 keywords: [attendance, timesheet, hours, log hours, overtime, copy day, time tracking, pay period]
-updated: 2026-12-11
+updated: 2026-12-26
 ---
 
 Attendance in noddo is a timesheet: you write down when you worked, from when to when, and optionally what on. There is no clock-in button and nothing to submit for approval — an entry counts as soon as you save it.
@@ -16,16 +16,18 @@ Open **My profile** from your account menu and go to the **Attendance** tab, or 
 
 ## Log hours
 
-1. Press **Log hours**, or pick a day on the row — drag across several to log the same hours on each. Weekends, holidays and leave are skipped when you drag.
+1. Press **Log hours**, or pick a day on the row — drag across several to log the same hours on each. Weekends, holidays and leave are skipped when you drag, except the day you end on. Click a picked day again to drop it; Shift-click or drag to add a range.
 2. Enter **From** and **To**. **Full day**, **Half day** and **1 h** fill in a span that starts at your company's working-day start and runs for your normal day, half of it, or one hour.
 3. **Add time** adds another span to the same day — a morning and an afternoon with a break between. Each day gets every span.
 4. Add a **Note** if you like, and press the button, which says how much time you are logging (for example "Log 40 hours").
+
+If some of the picked days already have hours, choose **Keep their hours** — only the empty days are logged — or **Replace them**, and those days get the new times instead.
 
 Spans on the same day cannot overlap, and an entry cannot run past midnight — log a night shift as two entries on two dates. If any picked day would get overlapping time, nothing is logged and the form says which day.
 
 ## Copy a day
 
-Click a logged day, then **Copy to other days** and pick the days on the row — only days with nothing logged yet can be picked. Each of them gets that day's entries, notes included.
+Click a logged day, then **Copy to other days** and pick the days on the row. Each of them gets that day's entries, notes included. Days that already have hours can be picked too: **Keep their hours** leaves them as they are, **Replace them** puts the copied times in their place.
 
 ## What counts as overtime
 

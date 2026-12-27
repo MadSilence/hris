@@ -30,7 +30,7 @@ describe("the report widget's states", () => {
   it("failed: says so, and Try again runs it again", () => {
     const onRetry = jest.fn();
     view({ state: "failed", onRetry });
-    expect(screen.getByText("Couldn’t load the report")).toBeInTheDocument();
+    expect(screen.getByText("We couldn’t load the report")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(onRetry).toHaveBeenCalled();
   });

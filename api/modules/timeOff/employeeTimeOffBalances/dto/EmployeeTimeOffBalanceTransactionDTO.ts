@@ -13,4 +13,8 @@ export interface EmployeeTimeOffBalanceTransactionDTO {
   createdBy: string | null;
   /** "Adjusted by {full name}"; null for the system's own lines. */
   createdByName: string | null;
+  /** On a line that gives a part of a period's days: what the whole period gives. */
+  wholeAmount?: number | null;
+  /** The day that part is counted from, when it is not the period's own start. */
+  countedFrom?: string | null;
 }

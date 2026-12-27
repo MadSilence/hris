@@ -25,33 +25,24 @@ export const PartDivider: React.FC = () => <div role="separator" className="-mx-
 
 /**
  * A label over a control, the hint under it; the error replaces the hint. `required` is kept for the
- * callers' sake and draws nothing. `labelAction` sits at the right of the label's row ("Insert a field").
+ * callers' sake and draws nothing.
  */
 export const Field: React.FC<{
   label?: React.ReactNode;
   htmlFor?: string;
   labelId?: string;
   required?: boolean;
-  labelAction?: React.ReactNode;
   hint?: React.ReactNode;
   error?: string | null;
   children: React.ReactNode;
   className?: string;
-}> = ({ label, htmlFor, labelId, labelAction, hint, error, children, className }) => (
+}> = ({ label, htmlFor, labelId, hint, error, children, className }) => (
   <div className={cn("flex min-w-0 flex-col gap-2", className)}>
-    {label != null &&
-      (labelAction ? (
-        <div className="flex items-center justify-between gap-2">
-          <Label htmlFor={htmlFor} className="mb-0 text-label">
-            <span id={labelId}>{label}</span>
-          </Label>
-          {labelAction}
-        </div>
-      ) : (
-        <Label htmlFor={htmlFor} className="mb-0 text-label">
-          <span id={labelId}>{label}</span>
-        </Label>
-      ))}
+    {label != null && (
+      <Label htmlFor={htmlFor} className="mb-0 text-label">
+        <span id={labelId}>{label}</span>
+      </Label>
+    )}
     {children}
     {error ? <FieldError className="mt-0">{error}</FieldError> : hint ? <Hint>{hint}</Hint> : null}
   </div>

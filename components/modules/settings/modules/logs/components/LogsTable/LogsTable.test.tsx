@@ -67,7 +67,7 @@ const show = (over: Partial<ActivityLogEntry>) =>
 
 describe("an opened line", () => {
   it("opens by its button and says so to a screen reader", () => {
-    show({ changes: [{ field: "firstName", before: "Anna", after: null }] });
+    show({ changes: [{ field: "First name", before: "Anna", after: null }] });
     const button = screen.getByRole("button", { name: "Details: Updated a person" });
     expect(button).toHaveAttribute("aria-expanded", "false");
 
@@ -75,21 +75,70 @@ describe("an opened line", () => {
 
     expect(button).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText("First name")).toBeInTheDocument();
-    expect(screen.getByText("Anna")).toBeInTheDocument();
+    expect(screen.getByText("First name").closest("li")).toHaveTextContent("First name · Anna became —");
+  });
+
+  it("keeps what only support reads under Details, closed", () => {
+    show({ actorName: "Anna Smith", objectType: "TEAM", ipAddress: "10.0.0.1", traceId: "trace-1", userAgent: "Mozilla/5.0" });
+    fireEvent.click(screen.getByText("Updated a person"));
+
+    const details = screen.getByText("Details").closest("details");
+    expect(details).not.toHaveAttribute("open");
+    for (const machine of ["USER_UPDATED", "TEAM", "10.0.0.1", "trace-1", "Mozilla/5.0"]) {
+      expect(details).toContainElement(screen.getByText(machine));
+    }
+    expect(details).not.toContainElement(screen.getByText("Anna Smith"));
   });
 
   it("says a removed value in words, everywhere the row carries it", () => {
     show({
       objectName: "@erased",
-      changes: [{ field: "homeCity", before: null, after: "@erased" }],
+      changes: [
+        { field: "Home city", before: null, after: "@erased" },
+        { field: "Email", before: "@erased", after: "@erased" },
+        { field: "Team", before: "Core", after: "Web" },
+      ],
       metadata: { valuesErased: true, changes: { homeCity: { old: null, new: "@erased" } }, note: "@erased" },
     });
     fireEvent.click(screen.getByText("Updated a person"));
 
-    expect(screen.getByText("Home city")).toBeInTheDocument();
+    expect(screen.getByText("Home city, Email").closest("li")).toHaveTextContent("Home city, Email · Removed with the person's data");
     expect(screen.getAllByText("Removed with the person's data")).toHaveLength(2);
     expect(screen.getByText(/"note": "Removed with the person's data"/)).toBeInTheDocument();
     expect(screen.queryByText(/@erased|valuesErased/)).not.toBeInTheDocument();
+  });
+});
+
+describe("lines said in a sentence", () => {
+  it("says a salary change whole", () => {
+    show({
+      module: "SALARY", actionLabel: "Changed a salary",
+      changes: [{ field: "Amount", before: "6170 EUR", after: "5600 EUR" }],
+      metadata: {
+        amount: "5600", currency: "EUR", basis: "MONTH", effectiveFrom: "2026-12-26", reason: "CORRECTION", percent: "-9.2",
+        previous: { amount: "6170", currency: "EUR", basis: "MONTH" },
+      },
+    });
+    fireEvent.click(screen.getByText("Changed a salary"));
+    expect(screen.getByText(/^Salary · €6,170 → €5,600 a month \(−9\.2%\) from .*26.* · Correction$/)).toBeInTheDocument();
+    expect(screen.queryByText("Amount")).toBeNull();
+    expect(screen.queryByText(/"amount"/)).toBeNull();
+  });
+
+  it("says a first salary with nothing before it", () => {
+    show({ module: "SALARY", actionLabel: "Changed a salary", metadata: { amount: "20", currency: "EUR", basis: "HOUR", effectiveFrom: "2026-12-26" } });
+    fireEvent.click(screen.getByText("Changed a salary"));
+    expect(screen.getByText(/^Salary · €20 an hour from .*26[^·]*$/)).toBeInTheDocument();
+  });
+
+  it("says what went with a deleted profile, with no counts left as JSON", () => {
+    show({
+      actionLabel: "Deleted a person", summary: "Deleted Former employee 3F2A's profile · 17 fields",
+      metadata: { name: "@erased", fieldValuesDeleted: 17, notesDeleted: 0 },
+    });
+    const line = screen.getByText("Deleted Former employee 3F2A's profile · 17 fields");
+    fireEvent.click(line);
+    expect(screen.queryByText(/notesDeleted/)).toBeNull();
   });
 });
 
@@ -99,9 +148,10 @@ describe("who did it", () => {
     chips.length = 0;
   });
 
-  it("names whoever was logged in as this person", () => {
+  it("names both people when somebody was logged in as another", () => {
     show({ actorUserId: "a", actorName: "Anna Smith", impersonatedBy: "o", impersonatedByName: "Olga Owner" });
-    expect(screen.getByText("by Olga Owner, logged in as this person")).toBeInTheDocument();
+    expect(screen.getByText("Olga Owner as Anna Smith")).toBeInTheDocument();
+    expect(names()).toEqual([]);
   });
 
   it("says a line came through an outside assistant", () => {

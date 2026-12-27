@@ -1,0 +1,92 @@
+# Words on each frame
+
+Every visible string, in page order, sidebar included. Product strings are in sentence case; sample names, numbers and answers are examples. A line of one sentence has no period (rule of 22 Dec).
+
+## FO-UX-NoDue
+
+- Answers: like Reports, with a thin answered bar
+- A
+- Acme
+- Search
+- ⌘K
+- Home
+- Chat
+- Personal
+- Inbox
+- 3
+- Tasks
+- Company
+- Organization
+- Calendar
+- Attendance
+- Salary
+- Company hub
+- Documents
+- Forms
+- Lifecycle
+- Reviews
+- Reports
+- Agents & flows
+- Settings
+- KT
+- Kate Taylor
+- kate.taylor@acme.com
+- Team pulse · December
+- Anonymous
+- Remind 46 people
+- Answered
+- 96
+- of 142
+- 68%
+- Waiting
+- 46
+- people
+- Due
+- —
+- No due date
+- Sent to
+- All company
+- on Tue, 1 Dec
+- Summary
+- People
+- 142
+- How do you feel about work this month?
+- Scale 1 to 5 · 96 answers
+- 3.8
+- average of 5
+- 1
+- 8
+- 2
+- 21
+- 41
+- 4
+- 23
+- 5
+- Do you have what you need to do your job?
+- Yes or no · 96 answers
+- Yes
+- 78
+- 81%
+- No
+- 18
+- 19%
+- Which office are you in?
+- Profile field · 96 answers
+- Vilnius
+- 40
+- 42%
+- Berlin
+- 22
+- 23%
+- Lisbon
+- 19
+- 20%
+- Remote
+- 15
+- 16%
+- What went well this month?
+- Long answer · 64 answers
+- The new onboarding buddy system made my first weeks much easier.
+- We shipped the billing update on time and the team really pulled together.
+- Friday demos are great, I finally see what other teams are working on.
+- See all 64 answers

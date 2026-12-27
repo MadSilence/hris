@@ -78,7 +78,7 @@ describe("WhoGetsWhat", () => {
     expect(screen.getByText("Holidays there depend on the region")).toBeInTheDocument();
     pick("Germany", "National holidays only");
     expect(screen.queryByText("Holidays there depend on the region")).not.toBeInTheDocument();
-    expect(screen.getByText("You have unsaved changes.")).toBeInTheDocument();
+    expect(screen.getByText("You have unsaved changes")).toBeInTheDocument();
     await press("Save");
     expect(save).toHaveBeenCalledWith([{
       way: "BY_COUNTRY",
@@ -95,9 +95,9 @@ describe("WhoGetsWhat", () => {
     settings = { ...SETTINGS, way: "EVERYONE" };
     render(<WhoGetsWhat />);
     pick("All people", "Estonia");
-    expect(screen.getByText("You have unsaved changes.")).toBeInTheDocument();
+    expect(screen.getByText("You have unsaved changes")).toBeInTheDocument();
     pick("All people", "Lithuania");
-    expect(screen.getByText("All changes are saved.")).toBeInTheDocument();
+    expect(screen.getByText("All changes are saved")).toBeInTheDocument();
     await press("Save");
     expect(save).not.toHaveBeenCalled();
   });

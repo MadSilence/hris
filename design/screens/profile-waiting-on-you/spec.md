@@ -55,4 +55,5 @@ None.
 
 ## Built
 - **Where to see it:** Someone else's profile, between the header and the tabs, while something about them waits on you. Code: `components/modules/organization/modules/profile/components/WaitingOnYou/`, placed by `UserDataHeader`.
+- **Against the policy:** a red mark by the request and *Approve anyway* in place of Approve.
 - **Differs from the design:** Never on your own profile. A review to write about the person is a strip too ("Review · …", with Give input in place of Approve); decisions come first, the oldest first. Not now hides an item for the browser session, not only until the next visit. Approve is held with Undo.

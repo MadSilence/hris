@@ -49,3 +49,4 @@ Hand over a deleted person's approval steps and waiting requests.
 ## Built
 - **Where to see it:** a person's profile › Delete, for somebody who approves time off.
 - No picture yet: not compared with the frames in the running app.
+- The window is "Delete {full name}?" · "This can’t be undone. These go with the profile:" with a line and an icon for each thing there is; documents go to the trash; the block that hands the approval steps over and a refusal stay as built. *Delete profile*, then "{full name} deleted", no Undo.

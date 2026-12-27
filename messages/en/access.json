@@ -30,7 +30,7 @@
     },
     "settingsAutomations": {
       "label": "Agents & flows",
-      "description": "Read flows and their run log (View); create, publish, turn on and pause them (Manage). A flow can only do what its author may do by hand."
+      "description": "Read flows and their run log (View); create, publish and turn them on or off (Manage). A flow can only do what its author may do by hand."
     },
     "settingsIntegrations": {
       "label": "Integrations",

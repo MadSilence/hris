@@ -108,3 +108,4 @@ Not laid over the frames yet. Differences from the frames:
 - Job, level, department and team are separate rows on Profile fields: each is granted on its own.
 - The person's own tab of "what they can see" is gone; the window lists their roles.
 - Time off · Manages also decides a request over the chain, and its line says so (`(claude)/NEED_TO_DISCUSS.md` § 122).
+- Somebody else’s save in between: the banner "Somebody else saved this page. Your changes are kept below." above the card, the fields left alone take their values, and the next *Save* goes over theirs. Leaving with changes asks *Save your changes?* · "You have {n} unsaved changes" · Don’t save · Save.

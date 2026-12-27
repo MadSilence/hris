@@ -119,8 +119,8 @@
     },
     "delete": {
       "title": "Delete role",
-      "body": "This action cannot be undone. This will permanently delete <b>{name}</b>.",
-      "bodyUnnamed": "This action cannot be undone. This will permanently delete <b>the selected role</b>.",
+      "body": "<b>{name}</b> is deleted and can’t be undone.",
+      "bodyUnnamed": "<b>The selected role</b> is deleted and can’t be undone.",
       "affects": "What this affects",
       "checking": "Checking what depends on this role…",
       "impactUnknown": "{error} Until then, how many people this affects is unknown.",
@@ -332,8 +332,7 @@
       "emptyDescription": "Every change people make will show up here.",
       "system": "System",
       "appliedBy": "applied by {source}",
-      "impersonated": "while acting as somebody else",
-      "impersonatedBy": "by {name}, logged in as this person",
+      "actingAs": "{admin} as {person}",
       "viaAssistant": "through an outside AI assistant",
       "sources": {
         "AssignmentJobRecovery": "the assignment recovery",
@@ -411,7 +410,9 @@
       "device": "Device",
       "deletedSince": "deleted since",
       "erasedValue": "Removed with the person's data",
-      "rest": "Everything else the row carries",
+      "became": "became",
+      "salary": "Salary · {changed, select, yes {{before} → } other {}}{after}{compared, select, yes { ({percent})} other {}} from {date}{explained, select, yes { · {reason}} other {}}",
+      "technical": "Details",
       "export": {
         "format": "Format",
         "rows": "Rows",
@@ -480,10 +481,12 @@
       }
     }
   },
+  "savedElsewhere": "Somebody else saved this page. Your changes are kept below.",
   "saveRow": {
-    "saved": "All changes are saved.",
-    "unsaved": "You have unsaved changes."
+    "saved": "All changes are saved",
+    "unsaved": "You have unsaved changes"
   },
+  "maybeDeleted": "It may have been deleted",
   "hub": {
     "title": "Settings",
     "find": "Find a setting",
@@ -789,12 +792,11 @@
     },
     "save": "Save",
     "status": {
-      "saved": "All changes are saved.",
-      "dirty": "You have unsaved changes.",
+      "saved": "All changes are saved",
+      "dirty": "You have unsaved changes",
       "saving": "Saving…",
       "justSaved": "Saved. Everyone at {company} sees it now.",
-      "failed": "We couldn’t save your changes. Try again.",
-      "conflict": "Someone else saved first. <reload>Reload</reload> to see their changes, then make yours."
+      "failed": "We couldn’t save your changes. Try again."
     },
     "stage": {
       "region": "Preview",
@@ -962,6 +964,7 @@
     "removeNamed": "Remove {name}",
     "noColor": "No color",
     "documentHint": "People attach any file from their Documents, or upload a new one",
+    "groupTypeHint": "Fields that repeat, like Emergency contact",
     "groupTitle": "Fields in the group",
     "groupHint": "People can fill it in more than once on a profile",
     "copyOf": "{name} copy",
@@ -994,12 +997,14 @@
       "startDate": "Start date",
       "employmentType": "Employment type",
       "probationEnd": "Probation end",
+      "probationStatus": "Probation status",
       "contractEnd": "Contract end",
       "job": "Job",
       "level": "Level",
       "department": "Department",
       "team": "Team",
       "manager": "Manager",
+      "teamLead": "Team lead",
       "office": "Office",
       "legalEntity": "Legal entity",
       "workSchedule": "Work schedule",
@@ -1029,6 +1034,7 @@
       "salary": "From Salary settings",
       "person": "Set by the person",
       "dateNoYear": "Date · year optional",
+      "probationEnd": "From Probation end",
       "basedIn": "City or Nomad"
     },
     "notes": {
@@ -1109,6 +1115,8 @@
       "fieldCount": "{count, plural, one {# field} other {# fields}}",
       "toPlace": "{count} to {name}",
       "placeOf": "Section for {name}",
+      "pickSection": "Pick a section first",
+      "pickField": "Pick at least one field",
       "addSection": "Add section",
       "addFields": "{count, plural, =0 {Add fields} one {Add # field} other {Add # fields}}",
       "sections": {

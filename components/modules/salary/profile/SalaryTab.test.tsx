@@ -21,6 +21,9 @@ jest.mock("@/components/hooks/useUser/useUser", () => ({
   useUser: () => ({ data: { id: "kate", firstName: "Kate", lastName: "Wilson" } }),
 }));
 
+let mockToday = "2026-12-12";
+jest.mock("@/components/hooks/useCompanyToday", () => ({ useCompanyToday: () => mockToday }));
+
 type OverviewResult = { data?: SalaryOverviewDTO; isLoading: boolean; error: unknown; refetch: () => void };
 let overviewResult: OverviewResult;
 const idle = { mutateAsync: jest.fn(), isPending: false, error: null, reset: jest.fn() };
@@ -153,6 +156,43 @@ describe("Profile › Salary", () => {
     overviewResult = { isLoading: false, error: new Error("boom"), refetch: jest.fn() };
     render(<SalaryTab userId="kate" />);
     expect(screen.getByText("We couldn’t load the salary")).toBeInTheDocument();
+  });
+
+  it("keeps the salary already read when reading it again fails", () => {
+    overviewResult = { data: full(), isLoading: false, error: new Error("boom"), refetch: jest.fn() };
+    render(<SalaryTab userId="kate" />);
+    expect(screen.getByText("Salary history")).toBeInTheDocument();
+  });
+
+  it("writes an hourly rate with its cents wherever it stands", () => {
+    const rate = { ...row, amount: 24.25, basis: "HOUR" as const };
+    show(full({
+      current: rate, hourly: { amount: 24.25, currency: "EUR" }, monthly: { amount: 4203.33, currency: "EUR" },
+      scheduled: [{ ...rate, id: "a1", amount: 26.75, effectiveFrom: "2027-04-01", kind: "RAISE", percent: 10.3 }],
+      history: [
+        { effectiveFrom: "2026-04-01", amount: 24.25, currency: "EUR", basis: "HOUR", kind: "START", percent: null, scheduled: false },
+        { effectiveFrom: "2027-04-01", amount: 26.75, currency: "EUR", basis: "HOUR", kind: "RAISE", percent: 10.3, scheduled: true },
+      ],
+    }));
+    fireEvent.click(screen.getByRole("button", { name: "Show amounts" }));
+    // The panel and the chart.
+    expect(screen.getAllByText("€24.25")).toHaveLength(2);
+    expect(screen.getByText("€26.75 from 1 Apr 2027")).toBeInTheDocument();
+    expect(screen.getByText(/€26.75 scheduled/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "Month" }));
+    expect(screen.getByText("€4,203")).toBeInTheDocument();
+  });
+
+  it("says an extra is still to start by the company's day, not the browser's", () => {
+    const lunch = { ...full().extras[0], from: "2030-05-02" };
+    mockToday = "2030-05-01";
+    const { unmount } = show(full({ extras: [lunch] }));
+    expect(screen.getByText(/from 2 May 2030/)).toBeInTheDocument();
+    unmount();
+    mockToday = "2030-05-02";
+    show(full({ extras: [lunch] }));
+    expect(screen.queryByText(/from 2 May 2030/)).not.toBeInTheDocument();
+    mockToday = "2026-12-12";
   });
 
   it("answers a refusal as a refusal, not a failure", () => {

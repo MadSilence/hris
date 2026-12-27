@@ -14,6 +14,7 @@ import { TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { LeaveTypeCategory } from "@/api/modules/timeOff/leaveTypes/dto";
 import type { EmployeeTimeOffBalance, TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
 import { useDayAmount } from "@/models/timeOff/formatDayAmount";
+import { longLeaveOf } from "@/models/timeOff/longLeave";
 import { lengthOf, unitOf } from "@/components/modules/timeOff/lib/leaveWords";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 
@@ -28,6 +29,8 @@ export type PolicyStanding = {
   unit: TimeOffPolicyUnit;
   left: number;
   used: number;
+  /** Long leave nobody has taken from yet, in weeks or years; once part of it is used, days say it better. */
+  long?: ReturnType<typeof longLeaveOf>;
   /** A VACATION-category policy leads. */
   vacation: boolean;
 };
@@ -64,6 +67,7 @@ export const standingsOf = (
       unit: policy?.unit ?? TimeOffPolicyUnit.Days,
       left: b.currentBalance,
       used: b.usedBalance,
+      long: b.usedBalance === 0 && b.currentBalance === policy?.yearlyQuota ? longLeaveOf(policy, b.currentBalance) : null,
       vacation: policy?.leaveTypeCategory === LeaveTypeCategory.Vacation,
     };
   });
@@ -102,7 +106,7 @@ const BalanceRow: FC<{ standing: PolicyStanding; onOpen: () => void }> = ({ stan
   const t = useTranslations("leave");
   const { format: formatDayAmount } = useDayAmount();
   const unit = standing.unit === TimeOffPolicyUnit.Hours ? "hours" : "days";
-  const value = standing.unlimited ? standing.used : standing.left;
+  const value = standing.unlimited ? standing.used : standing.long?.count ?? standing.left;
   return (
     <button
       type="button"
@@ -114,7 +118,7 @@ const BalanceRow: FC<{ standing: PolicyStanding; onOpen: () => void }> = ({ stan
       <span className="flex shrink-0 flex-col items-end @min-[700px]/page:flex-row @min-[700px]/page:items-baseline @min-[700px]/page:gap-1.5 @min-[1300px]/page:flex-col @min-[1300px]/page:items-end @min-[1300px]/page:gap-0">
         <span className="font-heading text-leave-balance tabular-nums text-primary">{formatDayAmount(value)}</span>
         <span className="text-hint text-tertiary">
-          {standing.unlimited ? t("taken", { unit, count: value }) : t("left", { unit, count: value })}
+          {standing.unlimited ? t("taken", { unit, count: value }) : t("left", { unit: standing.long?.unit ?? unit, count: value })}
         </span>
       </span>
     </button>

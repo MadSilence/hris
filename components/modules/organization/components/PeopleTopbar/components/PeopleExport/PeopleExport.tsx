@@ -29,8 +29,8 @@ export type PeopleExportProps = {
   columns: ColumnItem[];
   filters: FilterDTO[];
   query: string;
-  /** Whether the Drafts segment is the one open. */
-  showingDrafts: boolean;
+  /** Whom the table holds: the Drafts segment, the people at work, or everyone. */
+  drafts: PeopleExportRequest["drafts"];
   /** Whether *Hide samples* is on: the file holds the rows the table shows. */
   hidingSamples?: boolean;
   /**
@@ -64,7 +64,7 @@ export const buildPeopleExportRequest = (
     sortField: sort.fieldId,
     sortDir: sort.dir,
     filters: props.filters.length ? props.filters : null,
-    drafts: props.showingDrafts ? "ONLY" : null,
+    drafts: props.drafts ?? null,
     samples: props.hidingSamples ? "EXCLUDE" : null,
     columns: ids,
     allColumns,

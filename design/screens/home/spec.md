@@ -121,6 +121,7 @@ Every string in the frames, including example data, is in `words.md`.
 *Filled by the code side when the screen is built.*
 
 - **Where to see it:** `/dashboard` — `components/modules/home/components/HomeContainer.tsx` (`HomeHeader`, `AiBox`,
+- **Waiting on you, against the policy:** the red line with the first broken rule stands under the dates in place of the chips, and the button says *Approve anyway*.
   `WidgetGrid`, `WidgetCard`). Built 2026-11-11, walked with the window hidden that day and in the pane with the designers' round 1 (2026-11-18).
 - **Differs from the design:**
   - **My time is not built** (the owner: clock-in is not something the product does) — so it is not in the role

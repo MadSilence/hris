@@ -38,16 +38,17 @@ export const SettingsList: React.FC<{
   instead?: React.ReactNode;
   /** The list's own width; a list beside a page's other tabs keeps the sheet's. */
   wide?: boolean;
+  className?: string;
   /** The table scrolls sideways under this width; many columns need more than the usual. */
   minWidth?: number;
   /** Its rows hold others and unfold. */
   nested?: boolean;
   after?: React.ReactNode;
   children: React.ReactNode;
-}> = ({ find, query, onQuery, tools, bar, columns, nothingFound, nothingHint, empty, loading, instead, wide = true, minWidth, nested, after, children }) => {
+}> = ({ find, query, onQuery, tools, bar, columns, nothingFound, nothingHint, empty, loading, instead, wide = true, className, minWidth, nested, after, children }) => {
   const t = useTranslations("common");
   return (
-    <SettingsSheet className={cn("overflow-hidden", wide && "max-w-[1100px]")}>
+    <SettingsSheet className={cn("overflow-hidden", wide && "max-w-[1100px]", className)}>
       {bar ?? <div className="flex h-16 items-center gap-4 px-[34px]">
         <Icon icon={Search01Icon} size="md" className="shrink-0 text-tertiary" />
         <input
@@ -57,7 +58,7 @@ export const SettingsList: React.FC<{
           onChange={(event) => onQuery(event.target.value)}
           placeholder={find}
           aria-label={find}
-          className="min-w-0 flex-1 bg-transparent text-record text-primary outline-none placeholder:text-tertiary"
+          className="min-w-0 flex-1 bg-transparent text-settings-search text-primary outline-none placeholder:text-tertiary"
         />
         {tools}
         {query && (

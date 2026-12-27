@@ -67,8 +67,8 @@ You can also ask the assistant: "give Maria the Payroll role", "who may see sala
 
 Before you archive or delete a role, the confirmation lists everyone who has it, the flows that give it and the leave policies that ask it. Nobody is notified.
 
-- **Archiving** leaves the role with its people but it stops giving them anything. Their profiles show it as archived. Nobody new can get it, starts planned for later are canceled, and the flows that give it are paused. A leave policy that asked this role when nobody in its chain could answer asks Admin from then on.
-- **Restoring** gives everyone who still has the role its access back at once: the confirmation says how many people that is. You can restore a role only if it allows nothing you cannot do yourself. Its flows stay paused: the confirmation shows, for each, who it would give the role to today, or why it cannot be turned on yet. Turn each one on yourself when it is right.
+- **Archiving** leaves the role with its people but it stops giving them anything. Their profiles show it as archived. Nobody new can get it, starts planned for later are canceled, and the flows that give it are turned off. A leave policy that asked this role when nobody in its chain could answer asks Admin from then on.
+- **Restoring** gives everyone who still has the role its access back at once: the confirmation says how many people that is. You can restore a role only if it allows nothing you cannot do yourself. Its flows stay off: the confirmation shows, for each, who it would give the role to today, or why it cannot be turned on yet. Turn each one on yourself when it is right.
 - **Deleting** takes the role from everyone, and cannot be undone.
 
 Related: [Custom attributes](/help/custom-attributes), [Logs](/help/logs).

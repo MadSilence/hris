@@ -2,7 +2,7 @@
   "title": "Roles and access",
   "fallbackName": "Role",
   "notFound": "Role not found",
-  "notFoundText": "This role no longer exists. It may have been deleted.",
+  "openAll": "Open roles",
   "tabs": {
     "roles": "Roles",
     "compare": "Compare",
@@ -715,6 +715,7 @@
     "everyoneHas": "Everyone has this",
     "companyHas": "Whole company already gives this",
     "ownerOnly": "Only the System owner",
+    "adminOnly": "Only Admin and the System owner",
     "conditions": "{levels} · {count}",
     "someone": "{level} · {names}"
   },

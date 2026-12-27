@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type FC } from "react";
 import { useTranslations } from "next-intl";
-import { Copy01Icon, DashboardSquare01Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
+import { Copy01Icon, DashboardSquare02Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
 import type { UpdateTimeOffPolicyApprovalSettingsRequest } from "@/api/modules/timeOff/timeOffPolicyApprovalSettings/dto";
 import { LeaveTypeCategory } from "@/api/modules/timeOff/leaveTypes/dto";
 import { Button } from "@/components/desact/button";
@@ -114,12 +114,12 @@ const StartWindow: FC<{
   const t = useTranslations("timeOff.newPolicy");
   const tCommon = useTranslations("common");
   const { data: countries } = useLeaveLawCountries(true);
-  const [from, setFrom] = useState<From>("scratch");
+  const [from, setFrom] = useState<From>("template");
   const [source, setSource] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
   const options: { value: From; icon: typeof Copy01Icon }[] = [
+    { value: "template", icon: DashboardSquare02Icon },
     ...(policies.length > 0 ? [{ value: "copy" as const, icon: Copy01Icon }] : []),
-    { value: "template", icon: DashboardSquare01Icon },
     { value: "scratch", icon: PlusSignIcon },
   ];
   return (
@@ -156,13 +156,13 @@ const StartWindow: FC<{
           </div>
           <div className="flex flex-col gap-2">
             <span id="new-policy-from" className="text-label text-primary">{t("from")}</span>
-            <RadioGroup aria-labelledby="new-policy-from" value={from} onValueChange={(next) => setFrom(next as From)} className={cn("grid gap-3", options.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
+            <RadioGroup aria-labelledby="new-policy-from" value={from} onValueChange={(next) => setFrom(next as From)} className="grid gap-3 sm:grid-cols-2">
               {options.map(({ value, icon }) => (
                 <label
                   key={value}
                   className={cn(
                     "relative flex cursor-pointer flex-col rounded-panel border p-4.5 has-[:focus-visible]:shadow-focus",
-                    from === value ? "border-accent bg-accent-subtle" : "border-divider bg-card",
+                    from === value ? "border-accent bg-accent-subtle" : "border-field bg-card",
                   )}
                 >
                   <RadioGroupItem value={value} className="sr-only" />

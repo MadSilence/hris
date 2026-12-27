@@ -116,7 +116,7 @@
       },
       "BY_COUNTRY": {
         "title": "By country",
-        "text": "Everyone gets the calendar of the country they live in. Some countries, like Germany, also need a region."
+        "text": "Everyone gets the calendar of the country they live in."
       },
       "MIX": {
         "title": "Custom mix",
@@ -207,8 +207,8 @@
       "people": "People",
       "details": "Details"
     },
-    "notFound": "There is no such calendar",
-    "notFoundText": "It may have been removed or deleted."
+    "notFound": "Calendar not found",
+    "openAll": "Open calendars"
   },
   "holidays": {
     "view": {
@@ -367,11 +367,6 @@
     "copy": "Copy",
     "copied": "Link copied",
     "copyFailed": "Could not copy. Select the link and copy it by hand.",
-    "file": "In a file",
-    "fileText": "Download the holidays of this calendar.",
-    "exportTitle": "Export {name}",
-    "exportText": "Choose the format of the file.",
-    "exportIncluded": "Every holiday of this calendar: its name, dates and length.",
     "delete": "Delete calendar",
     "deleteText": "{count, plural, =0 {Nobody has this calendar.} one {Its # person gets their usual calendar again.} other {Its # people get their usual calendar again.}}",
     "remove": "Remove calendar",
@@ -460,6 +455,6 @@
     "usualTeam": "Same as the {team} team",
     "usualCompany": "Same as the company",
     "usual": "Their usual calendar",
-    "notMarked": "Public holidays could not be loaded, so they are not marked on these days."
+    "notMarked": "We couldn’t load public holidays, so they are not marked on these days."
   }
 }

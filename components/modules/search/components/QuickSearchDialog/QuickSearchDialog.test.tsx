@@ -15,7 +15,7 @@ jest.mock("next/navigation", () => ({
 
 const access: EffectiveAccess = {
   systemOwner: false, admin: false,
-  permissions: { "ROLES.ROLE": { VIEW: ["COMPANY"] } },
+  permissions: { "ROLES.ROLE": { VIEW: ["COMPANY"] }, "PEOPLE.TIME_OFF": { VIEW: ["SELF"] } },
   fields: {},
   moduleSummary: {},
   accessHash: "hash",
@@ -24,6 +24,14 @@ jest.mock("@/components/auth", () => ({
   useAccess: () => ({ access }),
 }));
 
+jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({
+  ...jest.requireActual<object>("@/components/providers/CurrentUserProvider/CurrentUserProvider"),
+  useOptionalCurrentUserId: () => "me",
+}));
+jest.mock(
+  "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser",
+  () => ({ useEmployeeTimeOffBalancesByUser: () => ({ data: [] }) }),
+);
 jest.mock("@/components/modules/publicProfile/hooks", () => ({ useSkillsFieldId: () => "attr:skills-field" }));
 
 jest.mock("@/components/modules/search/services", () => ({
@@ -207,6 +215,17 @@ describe("QuickSearchDialog", () => {
     expect(within(group).getByText("Add task")).toBeInTheDocument();
     expect(within(group).queryByText("Add person")).not.toBeInTheDocument();
   });
+
+  it("opens the reader's own time off, offered even without a balance to request from", async () => {
+    renderShell();
+    openWithKeyboard();
+    typeTerm("time off");
+
+    const group = await screen.findByRole("group", { name: "Do" });
+    expect(within(group).queryByText("Request time off")).not.toBeInTheDocument();
+    fireEvent.click(within(group).getByText("My time off"));
+    expect(push).toHaveBeenCalledWith("/organization/people/me/time-off", undefined);
+  });
 });
 
 describe("QuickSearchDialog — skills", () => {
@@ -230,7 +249,7 @@ describe("QuickSearchDialog — skills", () => {
     expect(screen.getByText("6 people")).toBeInTheDocument();
 
     fireEvent.click(screen.getByText("Figma"));
-    const filters = [{ field: "attr:skills-field", op: "has_any", values: ["opt:s-figma"] }, { field: "sys:status", op: "neq", value: "ARCHIVED" }];
+    const filters = [{ field: "attr:skills-field", op: "has_any", values: ["opt:s-figma"] }];
     expect(push).toHaveBeenCalledWith(`/organization/people?f=${encodeURIComponent(JSON.stringify(filters))}`, undefined);
   });
 });

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Skeleton } from "@/components/desact/skeleton";
-import { dateToISO, useShortDates } from "@/lib/date";
+import { useShortDates, isoToday } from "@/lib/date";
 import type { Sending } from "@/models/forms";
 import { dueWhen, percent } from "./answersMath";
 
@@ -20,11 +20,11 @@ export const AnswersStats: React.FC<{ sending: Sending }> = ({ sending }) => {
   const dates = useShortDates();
   const { row, waiting } = sending;
   const share = percent(row.answered, row.recipients);
-  const today = dateToISO(new Date());
+  const today = isoToday();
 
   let dueLine: string;
   if (row.closedAt) dueLine = t("closed", { date: dates.date(row.closedAt) });
-  else if (!row.dueOn) dueLine = t("noDueLine");
+  else if (!row.dueOn) dueLine = t("noDue");
   else {
     const when = dueWhen(row.dueOn, today);
     dueLine = when.kind === "inDays" ? t("inDays", { count: when.days }) : t(when.kind);
@@ -68,7 +68,7 @@ export const AnswersStats: React.FC<{ sending: Sending }> = ({ sending }) => {
         <span className={KEY}>{t("due")}</span>
         <div className="flex min-w-0 items-baseline gap-2 py-1.5">
           <b className="truncate text-report-section font-medium text-primary">
-            {row.dueOn ? dates.date(row.dueOn, { weekday: true }) : t("noDue")}
+            {row.dueOn ? dates.date(row.dueOn, { weekday: true }) : "—"}
           </b>
           <span className="shrink-0 text-hint text-tertiary">{dueLine}</span>
         </div>

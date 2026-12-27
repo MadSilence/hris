@@ -1,6 +1,7 @@
 import type { TimeOffBusyDayDTO } from "@/api/modules/timeOff/timeOffBusyTimes/dto";
 import type { EmployeeTimeOffBalance } from "./EmployeeTimeOffBalance";
 import type { TimeOffCancelOutcome } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffRequestDTO";
+import type { TimeOffBrokenRuleDTO } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffBrokenRuleDTO";
 import type { TimeOffNoteDTO } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffNoteDTO";
 import type { TimeOffRequest } from "./TimeOffRequest";
 import type { TimeOffOverlapDTO } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffOverlapDTO";
@@ -18,6 +19,8 @@ import type {
 export interface TimeOffDecisionContext {
   request: TimeOffRequest;
   requesterName: string | null;
+  /** What the requester goes by, for a sentence about them. */
+  requesterGivenName?: string | null;
   balance: EmployeeTimeOffBalance | null;
   otherLeave: TimeOffRequest[];
   peersAway: TimeOffOverlapDTO[];
@@ -35,10 +38,16 @@ export interface TimeOffDecisionContext {
   /** The balances of the later periods the request runs into, in the order of `request.laterParts`. */
   laterBalances?: EmployeeTimeOffBalance[];
   /**
-   * Approving it, as it stands, takes a balance it draws on below zero: a quick Approve reads "Approve anyway" beside
-   * a warning. The request's window draws its own rows from the balances.
+   * Approving it, as it stands, takes a balance it draws on lower than the policy lets it go. Among `brokenRules` too.
    */
   shortBalance: boolean;
+  /**
+   * Every rule of the policy it goes against: any of them makes Approve an "Approve anyway". Of a request that waits as
+   * things stand now, of an answered one as it was answered.
+   */
+  brokenRules: TimeOffBrokenRuleDTO[];
+  /** The policy's own name. */
+  policyName?: string | null;
   /** The policy is private: a text that leaves the screen does not name the type. */
   privateLeave?: boolean;
   /** The policy's settings changed since it was filed, by name; the request keeps its own. Empty for the requester. */

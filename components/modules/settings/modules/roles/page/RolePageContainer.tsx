@@ -10,15 +10,15 @@ import { AssignPeopleModal } from "@/components/audience/assignment/AssignPeople
 import { useCanAccess } from "@/components/auth/useAccess";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
-import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import { ArchivedPill, UnarchiveButton } from "@/components/modules/settings/shared/ArchivedItems";
-import { SettingsLoadError, SettingsPage, SettingsTabs } from "@/components/modules/settings/shared/SettingsSheet";
+import { SavedElsewhere, SettingsLoadError, SettingsNotFound, SettingsPage, SettingsTabs } from "@/components/modules/settings/shared/SettingsSheet";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { FloatingSaveBar } from "@/components/ui/FloatingSaveBar";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { messageForError } from "@/lib/errors/errorMessages";
+import { isSavedElsewhere } from "@/lib/errors/savedElsewhere";
 import { showSuccess } from "@/lib/errors/errorToast";
 import type { Role } from "@/models/role/Role";
 import { mandatoryKind } from "@/models/role/roleTraits";
@@ -52,11 +52,7 @@ export default function RolePageContainer({ roleId }: { roleId: string }) {
   }
   const role = roles.data.find((one) => one.id === roleId);
   if (!role) {
-    return (
-      <SettingsPage title={t("notFound")} steps={steps}>
-        <EmptyState scene="policies" title={t("notFound")} description={t("notFoundText")} />
-      </SettingsPage>
-    );
+    return <SettingsNotFound scene="policies" title={t("notFound")} steps={steps} openLabel={t("openAll")} />;
   }
   return <RolePage key={role.id} role={role} roles={roles.data} steps={steps} />;
 }
@@ -89,8 +85,10 @@ const RolePage: React.FC<{ role: Role; roles: Role[]; steps: { label: string; hr
       await review.save();
       setReviewing(null);
       showSuccess(t("review.saved"));
-    } catch {
-      // Said inside the review, which stays open with the draft.
+    } catch (refusal) {
+      // Said inside the review, which stays open with the draft; a colleague's save is said above the grid, where the
+      // review can be read again.
+      if (isSavedElsewhere(refusal)) setReviewing(null);
     }
   };
 
@@ -126,6 +124,7 @@ const RolePage: React.FC<{ role: Role; roles: Role[]; steps: { label: string; hr
           />
         }
       >
+        {current?.savedElsewhere && <SavedElsewhere className={tab === "permissions" ? "max-w-[1120px]" : "max-w-[800px]"} />}
         {tab === "people" ? (
           <RolePeople role={role} />
         ) : current?.error ? (
@@ -136,6 +135,7 @@ const RolePage: React.FC<{ role: Role; roles: Role[]; steps: { label: string; hr
           <LedTeams.Provider value={role.isTeamLead}>
             <AccessGrid
               role={role.name}
+              admin={role.isAdmin}
               draft={access.draft}
               saved={access.saved}
               base={access.base}
@@ -196,7 +196,7 @@ const RolePage: React.FC<{ role: Role; roles: Role[]; steps: { label: string; hr
         onConfirmAction={guard.leave}
         // Leaving saves through the review too: a change to access is read before it is sent.
         onSaveAction={() => setReviewing(access.dirty ? "access" : "fields")}
-        changedName={role.name}
+        changes={access.changes + fields.changes}
       />
     </>
   );
@@ -211,14 +211,18 @@ const MoreActions: React.FC<{ role: Role; onPick: (kind: RoleDialog) => void }> 
   const { mayAdd, mayChange } = useRoleRights();
   const own = mandatoryKind(role) === null && mayChange(role);
   if (!mayAdd && !own) return null;
+  // A menu of one action is that action.
+  if (!own) {
+    return <Button type="button" variant="secondary" onClick={() => onPick("duplicate")}>{tCommon("actions.duplicate")}</Button>;
+  }
   return (
     <RowActionsMenu label={tSettings("roles.table.rowActions")} trigger="secondary">
-      {own && <RowAction icon={<Icon icon={PencilEdit02Icon} size="sm" />} onClick={() => onPick("rename")}>{t("edit")}</RowAction>}
+      <RowAction icon={<Icon icon={PencilEdit02Icon} size="sm" />} onClick={() => onPick("rename")}>{t("edit")}</RowAction>
       {mayAdd && <RowAction icon={<Icon icon={Copy01Icon} size="sm" />} onClick={() => onPick("duplicate")}>{tCommon("actions.duplicate")}</RowAction>}
-      {own && canManage && !role.archived && (
+      {canManage && !role.archived && (
         <RowAction icon={<Icon icon={Archive02Icon} size="sm" />} onClick={() => onPick("archive")}>{t("archive")}</RowAction>
       )}
-      {own && canManage && (
+      {canManage && (
         <RowActionDestructive icon={<Icon icon={Delete02Icon} size="sm" />} onClick={() => onPick("delete")}>{t("delete")}</RowActionDestructive>
       )}
     </RowActionsMenu>

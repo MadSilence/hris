@@ -15,7 +15,7 @@ const LogsSettingsPage: React.FC = () => {
         <div className="space-y-2 shrink-0">
           <SettingsPageHeader title={t("title")} backHref="/settings"/>
 
-          <PageDescription className="text-body text-tertiary/90">
+          <PageDescription className="text-body text-tertiary">
             {t("description")}
           </PageDescription>
         </div>

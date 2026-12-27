@@ -23,6 +23,7 @@ import { FormError } from "@/components/feedback/FormError";
 import { formatMinutes, WEEKDAY_FIELDS, type WeekdayHoursKey, type WorkSchedule, type WorkScheduleWriteRequest } from "@/models/attendance";
 import { parseDuration } from "@/components/modules/attendance/lib";
 import { FieldError } from "@/components/desact/field-error";
+import { changedFields } from "@/lib/changedFields";
 
 /** The schedule is stored in hours; a day may be typed as `7:30` or `7.5`. */
 const hoursOf = (value: string): number | null => {
@@ -180,6 +181,7 @@ export const AddWorkScheduleModal: React.FC<Props> = ({ isOpen, current, editing
       <ConfirmCancelModal
         onSaveAction={() => submitFormIn(leaveFormRef)}
         isOpen={confirmCancel}
+        changes={changedFields(formik.initialValues, formik.values).length}
         onCancelAction={() => setConfirmCancel(false)}
         onConfirmAction={() => {
           setConfirmCancel(false);

@@ -19,7 +19,7 @@ import { SettingsLoadError, SettingsPage, SettingsTabs } from "@/components/modu
 import { LawFlag } from "@/components/modules/settings/modules/time/timeOff/leaveLaw/components";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { StatusBadge, type EntityStatus } from "@/components/ui/StatusBadge";
-import { useDateFormatter, useDisplayLanguage } from "@/lib/date";
+import { useDateFormatter, useDisplayLanguage, momentDay } from "@/lib/date";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
@@ -426,7 +426,7 @@ const ArchivedLine: FC<{ policy: TimeOffPolicy }> = ({ policy }) => {
   return (
     <Note icon={Archive02Icon}>
       {t("archivedNote", {
-        date: policy.archivedAt ? formatDate(policy.archivedAt.slice(0, 10), { style: "medium" }) : "",
+        date: policy.archivedAt ? formatDate(momentDay(policy.archivedAt), { style: "medium" }) : "",
         hasPerson: person ? "yes" : "no",
         person: person ? displayName(person) : "",
       })}

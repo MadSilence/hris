@@ -66,7 +66,7 @@ None.
 *Filled by the code side when the screen is built.*
 
 - **Where to see it:** Company hub › Handbook, signed in as somebody who manages the hub (`HandbookContainer`).
-- **Differs from the design:** the section card's "…" menu is not on the Handbook — sections are renamed, recoloured
-  and deleted in Manage hub › Pages. "New page" in the header of a handbook with no section asks for one in the New
+- **The section card's "…"** is the same menu as in Manage hub › Pages (`SectionMenu`).
+- **Differs from the design:** "New page" in the header of a handbook with no section asks for one in the New
   section dialog, as Manage hub does, since a page needs a section. The Draft tag is the product's one Draft badge,
   with its pencil. The page sits under the demo company's banner, so everything is lower by the banner's height.

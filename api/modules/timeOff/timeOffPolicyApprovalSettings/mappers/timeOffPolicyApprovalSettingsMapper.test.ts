@@ -7,6 +7,7 @@ import { TimeOffPolicyApproverType } from "@/api/modules/timeOff/timeOffPolicyAp
 describe("TimeOffPolicyApprovalSettingsMapper", () => {
   const dto: TimeOffPolicyApprovalSettingsDTO = {
     policyId: "policy-id",
+    version: 2,
     configured: true,
     approvalRequired: true,
     approvalMode: "ALL" as const,
@@ -34,6 +35,7 @@ describe("TimeOffPolicyApprovalSettingsMapper", () => {
 
     expect(result).toEqual({
       policyId: "policy-id",
+      version: 2,
       rules: [],
       configured: true,
       approvalRequired: true,

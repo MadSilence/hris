@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type FC, type FormEvent } from "react";
+import { useId, useRef, useState, type FC, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { PublicHolidayDayPart } from "@/api/modules/publicHolidays/holidays/dto";
 import { Button } from "@/components/desact/button";
@@ -9,13 +9,14 @@ import { Input } from "@/components/desact/input";
 import { FormError } from "@/components/feedback/FormError";
 import { useHolidayMutation } from "@/components/modules/publicHolidays/data";
 import { SettingsField } from "@/components/modules/settings/shared/SettingsSheet";
-import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
+import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import { DateRangePicker, type IsoRange } from "@/components/ui/DatePicker";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { messageForError } from "@/lib/errors/errorMessages";
 import type { PublicHoliday } from "@/models/publicHolidays/holiday";
 import { MAX_HOLIDAY_DAYS, MAX_HOLIDAY_NAME } from "./AddHolidaysDialog";
 import { ActionError } from "@/lib/errors/ActionError";
+import { changedFields } from "@/lib/changedFields";
 
 /** Mounted while open. The dates are the holiday's own, not the ones the weekend rule moved it to. */
 export const EditHolidayDialog: FC<{
@@ -31,6 +32,7 @@ export const EditHolidayDialog: FC<{
   const [dayPart, setDayPart] = useState(holiday.dayPart);
   const [tried, setTried] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
   const update = useHolidayMutation("updateHolidayAction");
 
   const dirty =
@@ -69,7 +71,7 @@ export const EditHolidayDialog: FC<{
   return (
     <>
       <Dialog open onOpenChange={(open) => !open && close()}>
-        <DialogContent frame="simple" aria-describedby={undefined}>
+        <DialogContent ref={box} frame="simple" aria-describedby={undefined}>
           <form onSubmit={(event) => void save(event)} noValidate>
             <DialogHeader>
               <DialogTitle>{t("editTitle")}</DialogTitle>
@@ -127,7 +129,16 @@ export const EditHolidayDialog: FC<{
           </form>
         </DialogContent>
       </Dialog>
-      <ConfirmCancelModal isOpen={leaving} onCancelAction={() => setLeaving(false)} onConfirmAction={onClose} />
+      <ConfirmCancelModal
+        isOpen={leaving}
+        onSaveAction={() => submitFormIn(box)}
+        onCancelAction={() => setLeaving(false)}
+        onConfirmAction={onClose}
+        changes={changedFields(
+          { name: holiday.name, from: holiday.holidayDate, to: holiday.endDate, dayPart: holiday.dayPart },
+          { name, from: range.start, to: range.end, dayPart },
+        ).length}
+      />
     </>
   );
 };

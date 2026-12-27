@@ -92,7 +92,7 @@ Opens from a balance row. 800 dialog: header = marker + policy (no person name �
 | Adjust balance | Balance history (admins) | Q21; toast "Balance adjusted" | no |
 | All requests › | card | Q29 | no |
 | Cancel request | full request (own pending) / hover icon in All requests | confirm Q31; toast "Request canceled" | **yes** |
-| Decline / Approve | card or full request (manager) | toast "Time off declined" / "Time off approved"; a decline reason is **optional** | no |
+| Decline / Approve | card or full request (manager) | toast "Time off declined" / "Approved Ada’s time off"; a decline reason is **optional** | no |
 | + Assign policy | under the card (right holders) | the Assign policy dialog — **not drawn in this round**, keep today's | — |
 | ‹ › Today | calendar header | month back / forward / this month | no |
 
@@ -149,6 +149,9 @@ None blocking.
   calendar's ↗. The requester sees **"Waiting for approval" with nobody named** (the owner's rule; AQ-04 asks for a
   redraw); the approver "Waiting for you / You approve {name}'s time off"; approved "Approved by {name}" with the date
   when the reader may see the approval steps, else "Approved". One, two or many months as drawn.
+- **Against the policy** — a request that breaks a rule opens with a red block naming each one, in place of "Waiting for you";
+  the balance box stays grey and the button says *Approve anyway*. The block stays after the answer.
+- **Long leave** — a balance nobody has used yet reads in years or weeks, then in days.
 - **Q31** — `CancelLeaveRequestDialog` (440); the text does not name the approver, for the same rule ("Nobody will need
   to approve it anymore…").
 - **Q20, Q21, Q22, Q32** — `BalanceHistoryDialog` (800): every period under its year's tag, Date · Change · Balance ·

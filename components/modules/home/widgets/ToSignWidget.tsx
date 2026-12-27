@@ -9,7 +9,7 @@ import { Button } from "@/components/desact/button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { useWaitingOnMe } from "@/components/modules/notifications/hooks/useWaitingOnMe";
-import { dateToISO, useShortDates } from "@/lib/date";
+import { useShortDates, isoToday } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import {
   BigNumber,
@@ -35,7 +35,7 @@ export const ToSignWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const waiting = useWaitingOnMe();
   const rows = toSignOf(waiting.data);
   const title = t("widgets.toSign.title");
-  const today = dateToISO(new Date());
+  const today = isoToday();
   const all = userId ? `/organization/people/${userId}/documents` : "/organization/people";
   const link = <WidgetLink href={all}>{t("toSign.all")}</WidgetLink>;
   const tab = preview ? -1 : undefined;
@@ -47,7 +47,7 @@ export const ToSignWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
       </WidgetCard>
     );
   }
-  if (waiting.error) {
+  if (waiting.error || !waiting.data) {
     return (
       <WidgetCard title={title} size={size} aside={link}>
         <WidgetError size={size} message={t("toSign.couldNotLoad")} onRetry={() => void waiting.refetch()} />

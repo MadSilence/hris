@@ -107,7 +107,7 @@ export const Greeting: React.FC<{ style: HomeHeaderStyle; faded?: boolean }> = (
   const now = new Date();
   const companyZone = settings.data?.companyTimeZone ?? null;
   const hour = hourInZone(now, settings.data?.timeZone ?? companyZone);
-  const today = isoDateInZone(now, companyZone);
+  const today = isoDateInZone(now, settings.data?.timeZone ?? companyZone);
   const name = givenName(user ?? {}) || undefined;
 
   return (

@@ -344,19 +344,19 @@ const CategoryFormModal: FC<{
     });
   };
 
-  const dirty =
-    name !== (category?.name ?? "") ||
-    requiresExpiry !== (category?.requiresExpiry ?? false) ||
-    remind !== (category ? category.remindDaysBefore != null : true) ||
-    remindDays !== String(category?.remindDaysBefore ?? 30) ||
-    defaultVisibility !== (category?.defaultVisibility ?? "");
+  const changes = [
+    name !== (category?.name ?? ""),
+    requiresExpiry !== (category?.requiresExpiry ?? false),
+    remind !== (category ? category.remindDaysBefore != null : true) || remindDays !== String(category?.remindDaysBefore ?? 30),
+    defaultVisibility !== (category?.defaultVisibility ?? ""),
+  ].filter(Boolean).length;
   const leaveFormRef = useRef<HTMLDivElement>(null);
   const discard = useConfirmDiscard({
-    dirty,
+    dirty: changes > 0,
     busy: isLoading,
     onClose: onCancelAction,
     onSave: () => submitFormIn(leaveFormRef),
-    changedName: category?.name,
+    changes,
   });
 
   return (

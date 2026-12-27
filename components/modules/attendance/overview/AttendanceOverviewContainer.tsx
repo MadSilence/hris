@@ -91,7 +91,8 @@ export const AttendanceOverviewContainer: React.FC = () => {
   const report = useAttendanceReport({ ...question, missingOnly: view.tab === "missing" }, Boolean(payWindow));
   const rows = useMemo(() => (report.data?.pages ?? []).flatMap((page) => page.items), [report.data]);
   const firstPage = report.data?.pages[0];
-  const missingTotal = view.tab === "missing" ? firstPage?.total ?? null : firstPage?.missingTotal ?? null;
+  // Never the page's `total`: while a tab loads, the rows shown are the other tab's and their total counts everyone.
+  const missingTotal = firstPage?.missingTotal ?? null;
   const narrowed = view.query.trim().length >= 2 || view.filters.length > 0;
 
   // ── Saved views ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -175,7 +176,7 @@ export const AttendanceOverviewContainer: React.FC = () => {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
-      <section className="flex flex-none items-start gap-3">
+      <section className="flex flex-none items-start gap-3 max-sm:flex-wrap">
         <PageTitle>{t("page.title")}</PageTitle>
         <span className="flex-1" />
         <ShareViewButton
@@ -297,7 +298,7 @@ export const AttendanceOverviewContainer: React.FC = () => {
         }
       />
 
-      {report.error || period.error ? (
+      {(report.error && !report.data) || (period.error && !period.data) ? (
         <ErrorState
           error={report.error ?? period.error}
           onRetry={() => void (period.error ? period.refetch() : report.refetch())}
@@ -311,7 +312,8 @@ export const AttendanceOverviewContainer: React.FC = () => {
           variant={view.tab}
           isLoading={report.isLoading || period.isLoading}
           refreshing={report.isPlaceholderData || period.isPlaceholderData}
-          hasNextPage={Boolean(report.hasNextPage)}
+          // After a page that failed the list stops asking by itself: Try again under it does.
+          hasNextPage={Boolean(report.hasNextPage) && !report.isFetchNextPageError}
           isFetchingNextPage={report.isFetchingNextPage}
           onLoadMore={() => void report.fetchNextPage()}
           onOpen={(row) => openPerson(row)}
@@ -321,6 +323,11 @@ export const AttendanceOverviewContainer: React.FC = () => {
           reminding={reminding}
           empty={empty}
         />
+      )}
+      {report.isFetchNextPageError && (
+        <div className="flex-none">
+          <ErrorState compact error={report.error} onRetry={() => void report.fetchNextPage()} />
+        </div>
       )}
 
       {payWindow && (

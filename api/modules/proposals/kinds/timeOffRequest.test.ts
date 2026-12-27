@@ -109,7 +109,26 @@ describe("propose_time_off_request", () => {
     expect((await shownPreview(args)).fingerprint).not.toBe(before);
   });
 
+  it("warns that the days go against the policy, and sends them as asked anyway", async () => {
+    const broken = { brokenRules: [{ rule: "NOTICE", limit: 14, actual: 4, unit: "DAYS" }] };
+    getUser.mockResolvedValue(partialMock<User>({ id: "ann", firstName: "Ann", lastName: "Lee" }));
+    listOverlaps.mockResolvedValue([]);
+    listRequests.mockResolvedValue([]);
+    listByUserId.mockResolvedValue([balance(20)]);
+    previewDuration.mockResolvedValue({ amount: 5, countingMode: "WORKING_DAYS", ruleBreaks: "ASK_ANYWAY", asksAnyway: true, ...broken });
+    expect((await shownPreview(args)).warnings).toEqual(["The request goes against the policy."]);
+    create.mockResolvedValue({ id: "new" });
+    previewApprovers.mockResolvedValue({ deciders: [] });
+    await timeOffRequestKind.apply(args);
+    expect(create).toHaveBeenLastCalledWith(expect.objectContaining({ askAnyway: true }));
+    expect(previewApprovers).toHaveBeenLastCalledWith("assignment", true);
+
+    previewDuration.mockResolvedValue({ amount: 5, countingMode: "WORKING_DAYS", ruleBreaks: "STOP", asksAnyway: false, ...broken });
+    expect((await shownPreview(args)).blocked).toBeTruthy();
+  });
+
   it("applies through the create endpoint with the stored arguments", async () => {
+    previewDuration.mockResolvedValue({ amount: 5, countingMode: "WORKING_DAYS" });
     await timeOffRequestKind.apply({ ...args, startPart: TimeOffDayPart.SecondHalf, reason: "Summer" });
     expect(create).toHaveBeenCalledWith({
       assignmentId: "assignment",
@@ -121,6 +140,7 @@ describe("propose_time_off_request", () => {
   });
 
   it("says whom the sent request went to, and only leaves the name out when that cannot be read", async () => {
+    previewDuration.mockResolvedValue({ amount: 5, countingMode: "WORKING_DAYS" });
     create.mockResolvedValue({ id: "new", coverageWarningDays: [] });
     previewApprovers.mockResolvedValue({ deciders: [{ userId: "s", name: "Sarah Wilson", avatarUrl: null }] });
     expect(await timeOffRequestKind.apply(args)).toEqual({ id: "new", coverageWarningDays: [], approverName: "Sarah Wilson" });

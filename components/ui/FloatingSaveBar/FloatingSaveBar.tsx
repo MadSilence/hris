@@ -58,7 +58,7 @@ export const FloatingSaveBar: React.FC<FloatingSaveBarProps> = ({
           {t("saveBar.changes", { count: changeCount })}
         </span>
       )}
-      <Button type="button" onClick={onSave} loading={isSaving} loadingLabel={t("actions.saving")}>
+      <Button type="button" onClick={onSave} loading={isSaving} loadingLabel={<span className="sr-only">{t("actions.saving")}</span>}>
         {t("actions.save")}
       </Button>
     </div>
@@ -75,7 +75,7 @@ export const FloatingSaveBar: React.FC<FloatingSaveBarProps> = ({
           "[mask-image:linear-gradient(to_bottom,transparent,black_60%)]",
         )}
       />
-      <div className="pointer-events-none absolute inset-x-0 bottom-[calc(28px-var(--page-padding-y))]">
+      <div className="pointer-events-none absolute inset-x-0 bottom-[calc(24px-var(--page-padding-y))]">
         {frame ? frame(bar) : <div className="flex justify-center">{bar}</div>}
       </div>
     </FloatingBarDock>

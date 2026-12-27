@@ -19,10 +19,11 @@ import { hubIcon } from "@/components/modules/hub/shared";
 import { cn } from "@/lib/cn";
 import { useDisplayLocale, useShortDates, momentDay } from "@/lib/date";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
-import { dayAmountArgs, type TimeOffRequest } from "@/models/timeOff";
+import { dayAmountArgs, type TimeOffDecisionContext, type TimeOffRequest } from "@/models/timeOff";
 import { DeclineLeaveDialog } from "@/components/modules/timeOff/DeclineLeaveDialog";
-import { ShortBalanceWarning } from "@/components/modules/timeOff/ShortBalanceWarning";
-import { useLeaveRequestContext } from "@/components/modules/timeOff/lib/requestQuery";
+import { AgainstPolicyLine } from "@/components/modules/timeOff/AgainstPolicy";
+import { acceptedOf, isAgainstPolicy, useBrokenRuleWords } from "@/components/modules/timeOff/lib/brokenRules";
+import { timeOffDecisionQueryKey, useLeaveRequestContext } from "@/components/modules/timeOff/lib/requestQuery";
 import { useLeaveRequestHref } from "@/components/modules/timeOff/lib/useLeaveRequestHref";
 import { useInvalidateLeaveAnswer } from "@/components/modules/timeOff/lib/useInvalidateLeaveAnswer";
 import { useApproveLeave } from "@/components/modules/timeOff/lib/useApproveLeave";
@@ -53,6 +54,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { halfOf, hasPart, hoursOf } from "@/components/modules/timeOff/lib/dayParts";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
 import { displayName, givenName } from "@/models/user/personName";
+import { TaskDescription } from "@/components/modules/tasks/components/TaskDescription";
 
 /** The most dashes under the title; past it, the counter alone. */
 const MAX_DASHES = 9;
@@ -151,28 +153,34 @@ const useAnswers = () => {
     ]);
 
   return {
-    approve: (card: DeckCard, short: boolean, release: () => void): Promise<boolean> => {
+    approve: (card: DeckCard, accepted: ReturnType<typeof acceptedOf>, release: () => void): Promise<boolean> => {
       // Undone, or its moment passed: the deck is the server's again, so an answer refused at its moment is back.
       const back = { onUndone: release, onSettled: release };
       switch (card.kind) {
         case "TIME_OFF":
           return approveLeave(
-            { requestId: card.request.id, version: card.request.version, acceptShortBalance: short },
-            { message: t("waitingOnYou.toasts.approved"), ...back },
+            { requestId: card.request.id, version: card.request.version, ...accepted },
+            back,
           );
-        case "CANCELLATION":
+        case "CANCELLATION": {
+          const asked = queryClient.getQueryData<TimeOffDecisionContext>(timeOffDecisionQueryKey(card.request.id));
           return holdWithUndo({
             kind: "TIME_OFF_CANCELLATION_CONFIRM",
             targetId: card.request.id,
-            message: t("waitingOnYou.toasts.cancellationApproved"),
+            message: t("waitingOnYou.toasts.cancellationApproved", { name: asked?.requesterGivenName || asked?.requesterName || t("card.unnamed") }),
             ...back,
             invalidate: invalidateLeave,
           });
+        }
         case "AUTOMATION":
           return holdWithUndo({
             kind: "AUTOMATION_APPROVAL_APPROVE",
             targetId: card.task.id,
-            message: t("waitingOnYou.toasts.automationApproved"),
+            message: t("waitingOnYou.toasts.automationApproved", {
+              task: card.task.title,
+              hasPerson: card.task.subject?.name ? "yes" : "no",
+              person: card.task.subject?.name ?? "",
+            }),
             ...back,
             invalidate: invalidateApproval,
           });
@@ -267,8 +275,8 @@ const DecisionCard: React.FC<{
   card: DeckCard;
   leaving: "approve" | "skip" | null;
   preview?: boolean;
-  /** `short`: the button said "Approve anyway", the balance does not cover it. */
-  onApprove: (short: boolean) => void;
+  /** What the button's "Approve anyway" agreed to; nothing where it said "Approve". */
+  onApprove: (accepted: ReturnType<typeof acceptedOf>) => void;
   /** Absent for the only card: there is nothing to skip to. */
   onSkip?: () => void;
   onDone: () => void;
@@ -282,6 +290,7 @@ const DecisionCard: React.FC<{
   const dates = useShortDates();
   const spanText = useLeaveSpanText();
   const words = useRunWords();
+  const ruleWords = useBrokenRuleWords();
   const { userId } = useCurrentUser();
   const today = useCompanyToday();
   const context = useDecisionContext(card.kind === "TIME_OFF" || card.kind === "CANCELLATION" ? card.request.id : null);
@@ -362,14 +371,14 @@ const DecisionCard: React.FC<{
         </>
       );
     }
-    // Approving it takes the balance below zero: the button stays, says "anyway", and a mark says why.
-    const short = card.kind === "TIME_OFF" && context.data?.shortBalance === true;
-    if (short) {
+    // Why the button says "anyway" is the one thing said under the dates; the rest is on the request itself.
+    const against = card.kind === "TIME_OFF" && isAgainstPolicy(context.data);
+    if (against) {
       under = (
-        <>
-          {under}
-          <ShortBalanceWarning className="mt-1.5" />
-        </>
+        <AgainstPolicyLine
+          className="mt-1"
+          detail={ruleWords.brief(context.data?.brokenRules ?? [], context.data?.requesterGivenName || name)}
+        />
       );
     }
     actions = (
@@ -383,10 +392,10 @@ const DecisionCard: React.FC<{
         >
           {t("waitingOnYou.decline")}
         </Button>
-        <Button type="button" variant="approve" size="sm" tabIndex={tab} loading={leaving === "approve"} onClick={() => onApprove(short)}>
+        <Button type="button" variant="approve" size="sm" tabIndex={tab} loading={leaving === "approve"} onClick={() => onApprove(acceptedOf(context.data))}>
           {leaving === "approve"
             ? t("waitingOnYou.approving")
-            : short
+            : against
               ? t("waitingOnYou.approveAnyway")
               : t("waitingOnYou.approve")}
         </Button>
@@ -401,7 +410,7 @@ const DecisionCard: React.FC<{
         <Button type="button" variant="secondary" size="sm" tabIndex={tab} onClick={() => router.push("/tasks")}>
           {t("waitingOnYou.decline")}
         </Button>
-        <Button type="button" variant="approve" size="sm" tabIndex={tab} loading={leaving === "approve"} onClick={() => onApprove(false)}>
+        <Button type="button" variant="approve" size="sm" tabIndex={tab} loading={leaving === "approve"} onClick={() => onApprove(acceptedOf(null))}>
           {leaving === "approve" ? t("waitingOnYou.approving") : t("waitingOnYou.approve")}
         </Button>
       </>
@@ -475,7 +484,7 @@ const DecisionCard: React.FC<{
         </span>
       ) : null;
     } else if (note && task.description) {
-      under = <p className="mt-0.5 line-clamp-2 text-label font-normal text-tertiary">{task.description}</p>;
+      under = <p className="mt-0.5 line-clamp-2 text-label font-normal text-tertiary"><TaskDescription task={task} /></p>;
     } else if (task.requestedBy?.name && !signTask) {
       under = <p className="mt-0.5 truncate text-label font-normal text-tertiary">{t("waitingOnYou.assignedBy", { name: task.requestedBy.name })}</p>;
     }
@@ -646,7 +655,7 @@ const DecisionCard: React.FC<{
                 fromHour: card.request.fromHour,
                 toHour: card.request.toHour,
                 policyName,
-                firstName: context.data?.requesterName ?? null,
+                firstName: context.data?.requesterGivenName ?? context.data?.requesterName ?? null,
               }
             : null}
           onClose={() => setDeclining(false)}
@@ -718,10 +727,10 @@ const DecisionDeck: React.FC<{
             card={front}
             preview={preview}
             leaving={leaving?.key === front.key ? leaving.how : null}
-            onApprove={(short) =>
+            onApprove={(accepted) =>
               leave("approve", async () => {
                 const key = front.key;
-                if (await answers.approve(front, short, () => onUndone(key))) onAnswered(key);
+                if (await answers.approve(front, accepted, () => onUndone(key))) onAnswered(key);
               })
             }
             onDone={() => leave("approve", () => answers.markDone(front))}

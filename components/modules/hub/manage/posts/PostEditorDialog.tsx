@@ -23,7 +23,7 @@ import { useUserFields } from "@/components/modules/organization/hooks/useUserFi
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import { FormError } from "@/components/feedback/FormError";
 import { messageForError } from "@/lib/errors/errorMessages";
-import { dateToISO, useTimeFormatter } from "@/lib/date";
+import { useTimeFormatter, isoToday } from "@/lib/date";
 import type { AudienceResolved, HubAudience } from "@/models/hub";
 import { saveHubPostAction, scheduleHubPostAction } from "../../actions";
 import { PostEditor } from "../../document";
@@ -44,6 +44,7 @@ import {
   type PostErrors,
 } from "./postDraft";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
+import { changedFields } from "@/lib/changedFields";
 
 type Then = "DRAFT" | "PUBLISH" | "SCHEDULE";
 
@@ -161,7 +162,7 @@ const SchedulePopover: React.FC<{ busy: boolean; publishAt: string | null; onSch
         <div className="flex gap-2">
           <label className="flex min-w-0 flex-1 flex-col gap-1 text-label text-secondary">
             {t("post.date")}
-            <DatePicker value={date} onChange={setDate} min={dateToISO(new Date())} ariaLabel={t("post.date")} />
+            <DatePicker value={date} onChange={setDate} min={isoToday()} ariaLabel={t("post.date")} />
           </label>
           <label className="flex w-28 flex-col gap-1 text-label text-secondary">
             {t("post.time")}
@@ -425,7 +426,7 @@ export const PostForm: React.FC<{
       />
       <ConfirmCancelModal
         onSaveAction={() => void submit("DRAFT")}
-        changedName={draft.title.trim() || undefined}
+        changes={changedFields(initial, draft).length}
         isOpen={confirmDiscard}
         onCancelAction={() => setConfirmDiscard(false)}
         onConfirmAction={() => {

@@ -45,6 +45,6 @@ A family's menu and a role's page both offer **Archive** and **Delete**.
 Both ask for a role nobody works in. While somebody does, the window says how many and offers **Move people**: pick another role, or leave them without one. Everyone keeps their level, or takes the nearest one the new role has.
 
 - **Archive** takes the role or family out of lists and pickers. Open **Archived** to bring it back. Archiving a family archives its roles too.
-- **Delete** removes it for good. Inactive people who held it lose it from their profile, and the change stays in their job history.
+- **Delete** deletes it, and it can’t be undone. Inactive people who held it lose it from their profile, and the change stays in their job history.
 
 To give many people a role at once, see [Bulk edit](/help/bulk-edit) or [Import people](/help/import-people). To use a role in a rule, see [Agents & flows](/help/automations).

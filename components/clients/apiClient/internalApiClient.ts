@@ -6,6 +6,7 @@ import {
   NotEntitledError,
   ForbiddenError,
   NotFoundError,
+  RequestTimeoutError,
   ServerError,
   UnauthorizedError,
   ValidationError,
@@ -18,12 +19,16 @@ import {
  */
 const SESSION_PROBE_PATH = "/api/me/access";
 
+/** How long a read may keep its skeleton before the region says it did not load. */
+const READ_TIMEOUT_MS = 10_000;
+
 /** A fetch that never got an answer rejects with the browser's own words ("Failed to fetch"), written for nobody. */
 const reach = async (url: string, init: RequestInit): Promise<Response> => {
   try {
     return await fetch(url, init);
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") throw error;
+    if (error instanceof DOMException && error.name === "TimeoutError") throw new RequestTimeoutError(`No answer in time from ${url}`);
     throw new BackendUnavailableError(`Could not reach ${url}`);
   }
 };
@@ -179,6 +184,8 @@ export class InternalApiClient {
         headers,
         body: hasBody ? JSON.stringify(body) : undefined,
         credentials: "same-origin",
+        // A read sent as a POST is a search or a report's run, which may honestly take longer.
+        ...(method === "GET" ? { signal: AbortSignal.timeout(READ_TIMEOUT_MS) } : {}),
       });
 
     let response = await send();

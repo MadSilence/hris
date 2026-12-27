@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { momentDay } from "@/lib/date";
 import { useTranslations } from "next-intl";
 import { Copy01Icon, Link01Icon, LinkSquare02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
@@ -53,12 +54,12 @@ export function ProcessLinkLine({
       {link.sentAt && (
         <>
           {dot}
-          <span className="text-tertiary">{t("process.link.sent", { date: dates.due(link.sentAt.slice(0, 10)) })}</span>
+          <span className="text-tertiary">{t("process.link.sent", { date: dates.due(momentDay(link.sentAt)) })}</span>
         </>
       )}
       {dot}
       <span className="text-tertiary">
-        {link.openedAt ? t("process.link.opened", { date: dates.due(link.openedAt.slice(0, 10)) }) : t("process.link.notOpened")}
+        {link.openedAt ? t("process.link.opened", { date: dates.due(momentDay(link.openedAt)) }) : t("process.link.notOpened")}
       </span>
       <span className="flex items-center gap-0.5">
         <IconButton label={t("process.link.open")} icon={LinkSquare02Icon} onClick={onOpen} />

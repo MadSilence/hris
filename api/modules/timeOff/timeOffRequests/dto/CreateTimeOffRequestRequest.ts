@@ -16,4 +16,6 @@ export interface CreateTimeOffRequestRequest {
   onOverlap?: TimeOffOverlapChoice;
   /** Filing or changing somebody else's leave: tell them. Absent, they are not told. */
   notifyPerson?: boolean;
+  /** The sender was shown the rules it breaks, and sends it all the same. */
+  askAnyway?: boolean;
 }

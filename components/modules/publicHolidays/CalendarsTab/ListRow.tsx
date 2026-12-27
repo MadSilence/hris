@@ -62,6 +62,11 @@ export const ListRow: FC<{
   </li>
 );
 
+/** Plain words beside the name: which calendar is the company's own. */
+export const ChipText: FC<{ children: ReactNode }> = ({ children }) => (
+  <span className="shrink-0 text-hint font-medium text-accent-text">{children}</span>
+);
+
 export const Chip: FC<{ children: ReactNode }> = ({ children }) => (
   <span className="inline-flex h-[22px] shrink-0 items-center rounded-pill bg-accent-subtle px-2 text-hint font-medium text-accent-text">
     {children}

@@ -1,8 +1,13 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render as renderBare, screen, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import userEvent from "@testing-library/user-event";
 import type { Notification, NotificationSourceProjection } from "@/models/notifications";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { NotificationActions } from "./NotificationActions";
+
+const queryClient = new QueryClient();
+const render = (ui: React.ReactElement) =>
+  renderBare(ui, { wrapper: ({ children }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider> });
 
 const hold = jest.mocked(holdWithUndo);
 const decideMutateAsync = jest.fn();
@@ -127,7 +132,7 @@ describe("NotificationActions — a closed question shows its outcome", () => {
     ["APPROVED", "Approved"],
     ["APPROVED_BY_YOU", "You approved · waiting for the rest of the chain"],
     ["CANCELLATION_PENDING", "Approved"],
-    ["REJECTED", "Rejected"],
+    ["REJECTED", "Declined"],
     ["CANCELLED", "Canceled"],
     ["REPLACED", "Asked again in a newer request"],
   ])("an approval request in %s reads as %s", (status, text) => {
@@ -163,7 +168,7 @@ describe("NotificationActions — approving and declining a request", () => {
     await userEvent.click(screen.getByRole("button", { name: "Approve" }));
 
     expect(hold).toHaveBeenCalledWith(
-      expect.objectContaining({ kind: "TIME_OFF_APPROVE", targetId: "req-1", payload: { acceptShortBalance: false } }),
+      expect.objectContaining({ kind: "TIME_OFF_APPROVE", targetId: "req-1", payload: { acceptShortBalance: false, acceptRuleBreaks: false } }),
     );
     await waitFor(() => expect(markRead).toHaveBeenCalledWith("n-1"));
     expect(screen.queryByRole("button", { name: "Approve" })).not.toBeInTheDocument();
@@ -272,19 +277,26 @@ describe("NotificationActions — answering a cancellation", () => {
   });
 });
 
-describe("NotificationActions — a short balance", () => {
-  it("keeps the quick Approve, says anyway, and marks that the balance goes below zero", async () => {
+describe("NotificationActions — against the policy", () => {
+  it("keeps the quick Approve, says anyway, and marks that it goes against the policy", async () => {
     render(<NotificationActions notification={notification({ source: source({ details: { shortBalance: true } }) })} />);
 
-    expect(screen.getByText("Approving it takes the balance below zero")).toBeInTheDocument();
+    expect(screen.getByText("Against the policy")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Approve anyway" }));
-    expect(hold).toHaveBeenCalledWith(expect.objectContaining({ payload: { acceptShortBalance: true } }));
+    expect(hold).toHaveBeenCalledWith(expect.objectContaining({ payload: { acceptShortBalance: true, acceptRuleBreaks: true } }));
   });
 
-  it("says plain Approve, with no mark, when the balance covers it", () => {
+  it("says the same of any other rule, and accepts no short balance", async () => {
+    render(<NotificationActions notification={notification({ source: source({ details: { againstPolicy: true, shortBalance: false } }) })} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Approve anyway" }));
+    expect(hold).toHaveBeenCalledWith(expect.objectContaining({ payload: { acceptShortBalance: false, acceptRuleBreaks: true } }));
+  });
+
+  it("says plain Approve, with no mark, when it breaks nothing", () => {
     render(<NotificationActions notification={notification()} />);
 
     expect(screen.getByRole("button", { name: "Approve" })).toBeInTheDocument();
-    expect(screen.queryByText("Approving it takes the balance below zero")).not.toBeInTheDocument();
+    expect(screen.queryByText("Against the policy")).not.toBeInTheDocument();
   });
 });

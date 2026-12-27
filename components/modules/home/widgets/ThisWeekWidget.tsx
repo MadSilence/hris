@@ -71,6 +71,10 @@ export const lastDayOfWeek = (today: string, weekStartDay: string | null | undef
   return date.toISOString().slice(0, 10);
 };
 
+/** The rest of the reader's week. The read also holds who joined earlier in the week, for the hub's welcome. */
+export const restOfWeek = (items: Celebration[], today: string, weekEnd: string): Celebration[] =>
+  items.filter((item) => item.date >= today && item.date <= weekEnd);
+
 const keyOf = (item: Celebration) => `${item.kind}-${item.userId}`;
 const profileOf = (item: Celebration) => `/organization/people/${item.userId}/personal`;
 
@@ -227,9 +231,7 @@ export const ThisWeekWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => 
   }
 
   const day = query.data.from;
-  // The read is the next seven days; the widget is this week, to the reader's last day of it.
-  const weekEnd = lastDayOfWeek(day, weekStartDay);
-  const items = query.data.items.filter((item) => item.date <= weekEnd);
+  const items = restOfWeek(query.data.items, day, lastDayOfWeek(day, weekStartDay));
   const today = items.filter((item) => item.date === day);
   const later = items.filter((item) => item.date !== day);
   const confetti = today.length > 0 && <Confetti />;

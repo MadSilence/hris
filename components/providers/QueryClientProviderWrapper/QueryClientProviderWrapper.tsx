@@ -2,7 +2,7 @@
 
 import React from "react";
 import { focusManager, MutationCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError, RequestTimeoutError } from "@/components/clients/exceptions";
 import { getWaitingOnMeQueryKey } from "@/components/modules/notifications/utils/notificationsQueryKeys";
 
 type QueryClientProviderWrapperProps = {
@@ -43,12 +43,15 @@ const QueryClientProviderWrapper: React.FC<QueryClientProviderWrapperProps> = ({
                Reads that must always be fresh (impact counts before a delete, …) set their own 0. */
             staleTime: 10_000,
             /* A refusal is an answer: retrying a 404 or 403 only delays the state that explains it. Server faults are
-               still worth retrying. */
+               still worth retrying, but a read that ran out of time has already kept the person waiting. */
             retry: (failureCount, error) => {
+              if (error instanceof RequestTimeoutError) return false;
               const status = error instanceof ApiError ? error.status : undefined;
               if (status !== undefined && status < 500) return false;
-              return failureCount < 3;
+              return failureCount < 2;
             },
+            /* A browser that believes it is offline would hold a read for ever, and a held read looks like an empty list. */
+            networkMode: "always",
           },
         },
       });

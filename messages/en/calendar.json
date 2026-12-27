@@ -84,7 +84,7 @@
     "gotIt": "Got it"
   },
   "boardRequest": {
-    "loadFailed": "Time off for {name} could not be loaded.",
+    "loadFailed": "We couldn’t load time off for {name}",
     "noAccess": "You cannot see {name}'s time off, so you cannot request it for them.",
     "noPolicy": "{name} has no time-off policy assigned, so there is nothing to request against."
   },
@@ -144,8 +144,7 @@
   "pill": {
     "back": "back {date}",
     "days": "{count, plural, one {{amount} day} other {{amount} days}}",
-    "hours": "{count, plural, one {{amount} hour} other {{amount} hours}}",
-    "workingDays": "{count, plural, one {{amount} working day} other {{amount} working days}}"
+    "hours": "{count, plural, one {{amount} hour} other {{amount} hours}}"
   },
   "card": {
     "status": {
@@ -161,9 +160,7 @@
     "alsoAway": "{others, plural, =0 {{name} is also away} one {{name} and # more are also away} other {{name} and # more are also away}}",
     "approve": "Approve",
     "approveAnyway": "Approve anyway",
-    "decline": "Decline",
-    "approvedToast": "Time off approved",
-    "workingDays": "{count, plural, one {{amount} working day} other {{amount} working days}}"
+    "decline": "Decline"
   },
   "states": {
     "noResultsTitle": "No one found",

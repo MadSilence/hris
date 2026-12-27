@@ -53,6 +53,8 @@ export const TimePicker: FC<Props> = ({
       setHalf(parsed.half);
       onChange(parsed.value);
     } else {
+      // The value may have been set from outside since: the half on screen is the one to keep.
+      setHalf(shownHalf);
       onChange(typed.trim());
     }
   };

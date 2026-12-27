@@ -10,6 +10,8 @@ import type {
 /** New employment, a planned one opened again, or Re-hire: one window, three doors. */
 export type EmploymentWindowMode = "new" | "planned" | "rehire";
 
+export type EarlierServiceChoice = "NONE" | "ALL" | "PART";
+
 export type EmploymentFormValues = {
   startDate: string;
   reason: PickableEmploymentReason | null;
@@ -22,6 +24,9 @@ export type EmploymentFormValues = {
   employmentType: string | null;
   probationEnd: string;
   contractEnd: string;
+  /** Re-hire only: how much of the earlier service counts, and the years when it is a part. */
+  earlierService: EarlierServiceChoice;
+  earlierYears: number | null;
 };
 
 /** A job read for the window: a title at a level, the level following the job. */
@@ -53,6 +58,8 @@ export const initialEmploymentValues = (user: User, planned?: PlannedEmployment 
       employmentType: planned.employmentType ?? null,
       probationEnd: planned.probationEnd ?? "",
       contractEnd: planned.contractEnd ?? "",
+      earlierService: "NONE",
+      earlierYears: null,
     }
     : {
       startDate: "",
@@ -66,6 +73,8 @@ export const initialEmploymentValues = (user: User, planned?: PlannedEmployment 
       employmentType: user.employmentType ?? null,
       probationEnd: "",
       contractEnd: "",
+      earlierService: "NONE",
+      earlierYears: null,
     };
 
 export const toEmploymentPayload = (values: EmploymentFormValues): EmploymentPayload => ({
@@ -82,10 +91,17 @@ export const toEmploymentPayload = (values: EmploymentFormValues): EmploymentPay
   contractEnd: values.contractEnd || null,
 });
 
+/** The months that count, of the whole earlier service. Null while a part has no number yet. */
+export const earlierMonthsOf = (values: EmploymentFormValues, allMonths: number): number | null => {
+  if (values.earlierService === "NONE") return 0;
+  if (values.earlierService === "ALL") return allMonths;
+  return values.earlierYears && values.earlierYears > 0 ? Math.round(values.earlierYears * 12) : null;
+};
+
 /** A re-hire never asks why: its reason is always Re-hired. */
-export const toRehirePayload = (values: EmploymentFormValues): RehirePayload => {
+export const toRehirePayload = (values: EmploymentFormValues, earlierMonths: number): RehirePayload => {
   const { reason: _reason, ...rest } = toEmploymentPayload(values);
-  return rest;
+  return { ...rest, earlierServiceMonths: earlierMonths };
 };
 
 /** Every job once, by name; an archived one only if the person holds it. */

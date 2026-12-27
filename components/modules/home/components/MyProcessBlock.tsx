@@ -15,7 +15,7 @@ import { TaskDialog, useTasksPage } from "@/components/modules/tasks";
 import { useTaskActions } from "@/components/modules/tasks/hooks/useTaskActions";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider";
 import { cn } from "@/lib/cn";
-import { dateToISO, daysUntil, useShortDates } from "@/lib/date";
+import { daysUntil, useShortDates, isoToday } from "@/lib/date";
 import type { MyProcess, TaskKind } from "@/models/lifecycle";
 
 /** The kinds the block draws its own way; the rest wear the product's kind icon. */
@@ -75,7 +75,7 @@ const MyProcessCard: React.FC<{ mine: MyProcess }> = ({ mine }) => {
   const offboarding = mine.type === "OFFBOARDING";
   const days = mine.anchorDate ? daysUntil(mine.anchorDate) : null;
   const long = mine.anchorDate ? dates.long(mine.anchorDate, { weekday: true, hideYear: true }) : null;
-  const today = dateToISO(new Date());
+  const today = isoToday();
   const isLate = (dueDate: string | null) => Boolean(dueDate) && (dueDate ?? "") < today;
   const next = [...mine.next].sort((a, b) => Number(isLate(b.dueDate)) - Number(isLate(a.dueDate)));
   const oneHelper = !offboarding && mine.manager && mine.mentor && mine.manager.id === mine.mentor.id;

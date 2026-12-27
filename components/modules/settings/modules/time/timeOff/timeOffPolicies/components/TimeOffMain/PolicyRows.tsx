@@ -4,7 +4,7 @@ import type { FC, ReactNode } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
-import type { TimeOffPolicy } from "@/models/timeOff";
+import { longLeaveOf, type TimeOffPolicy } from "@/models/timeOff";
 import { TimeOffPolicyRenewalType, TimeOffPolicyStatus } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { Icon } from "@/components/desact/icon";
 import { unitOf } from "@/components/modules/timeOff/lib/leaveWords";
@@ -29,9 +29,22 @@ const Figure: FC<{ value: ReactNode; label: ReactNode; wrap?: boolean }> = ({ va
 /** The policies of one category; the whole row opens the policy. */
 export const PolicyRows: FC<{ policies: TimeOffPolicy[] }> = ({ policies }) => {
   const t = useTranslations("timeOff.main");
+  const tAmount = useTranslations("timeOff.amount");
   const { format } = useDayAmount();
   const shortDates = useShortDates();
   const formatDate = useDateFormatter();
+
+  const amount = (policy: TimeOffPolicy) => {
+    const days = policy.yearlyQuota ?? 0;
+    const long = longLeaveOf(policy, days);
+    if (long) return <Figure value={tAmount("long", long)} label={tAmount("once")} />;
+    return (
+      <Figure
+        value={format(days)}
+        label={t("amountUnit", { unit: unitOf(policy), count: days, period: policy.renewalType === TimeOffPolicyRenewalType.Manual ? "ONCE" : policy.period })}
+      />
+    );
+  };
 
   const renews = (policy: TimeOffPolicy) => {
     if (policy.forHolidays) {
@@ -76,12 +89,7 @@ export const PolicyRows: FC<{ policies: TimeOffPolicy[] }> = ({ policies }) => {
               <Figure value={t("oneDay")} label={t("perHoliday")} wrap />
             ) : policy.unlimitedQuota ? (
               <Figure value={t("noLimit")} label={t("whenNeeded")} />
-            ) : (
-              <Figure
-                value={format(policy.yearlyQuota ?? 0)}
-                label={t("amountUnit", { unit: unitOf(policy), count: policy.yearlyQuota ?? 0, period: policy.renewalType === TimeOffPolicyRenewalType.Manual ? "ONCE" : policy.period })}
-              />
-            )}
+            ) : amount(policy)}
             <Figure
               value={policy.people ? policy.people : "—"}
               label={policy.people || policy.status === TimeOffPolicyStatus.Archived

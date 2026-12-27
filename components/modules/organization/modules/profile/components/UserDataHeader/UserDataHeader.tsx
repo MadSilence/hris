@@ -321,7 +321,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
       <header className="pb-10">
         {/* One row (the product-wide header): the photo, the name with one status beside it over the job title,
             the facts with their round marks, the account pill and the actions on the right. */}
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-6 max-sm:flex-wrap max-sm:gap-y-4">
           {/* Own photo is always editable; someone else's needs profile EDIT. The pencil shows on hover and
               focus only; on a touch screen, which has no hover, it stays as a small badge in the corner. */}
           {isErased || !(isOwnProfile || rights.includes("EDIT")) ? <ProfileAvatar url={avatarUrl} fullName={fullName} /> : (
@@ -347,7 +347,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
             </button>
           )}
 
-          <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-12 gap-y-3 @max-[1240px]/page:gap-x-8 @max-[1000px]/page:flex-nowrap @max-[1000px]/page:gap-x-8">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-12 gap-y-3 @max-[1240px]/page:gap-x-8 @max-[1000px]/page:flex-nowrap @max-[1000px]/page:gap-x-8 max-sm:order-last max-sm:basis-full max-sm:flex-col max-sm:items-start">
             {/* On a narrow page the name takes what is left and is the one to cut; the folded facts keep their width. */}
             <div className="min-w-0 @max-[1000px]/page:flex-1">
               {/* The marks may go under the name there: the 96 avatar sets the height, so the header does not grow. */}
@@ -366,7 +366,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
             </div>
 
             {/* On a narrow page the facts fold into a short list, so the header keeps one line and its height. */}
-            <div className="flex min-w-0 items-center gap-12 @max-[1240px]/page:gap-8 @max-[1000px]/page:max-w-[45%] @max-[1000px]/page:flex-none @max-[1000px]/page:flex-col @max-[1000px]/page:items-start @max-[1000px]/page:gap-1.5">
+            <div className="flex min-w-0 items-center gap-12 @max-[1240px]/page:gap-8 @max-[1000px]/page:max-w-[45%] @max-[1000px]/page:flex-none @max-[1000px]/page:flex-col @max-[1000px]/page:items-start @max-[1000px]/page:gap-1.5 max-sm:max-w-full!">
               {user.manager && (
                 <HeaderFact
                   label={t("profile.header.manager")}
@@ -429,7 +429,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
             The account pill, then the actions — only those with something behind them (Share and "Set a reminder" were
             stubs, removed on purpose). No Edit: editing stays per tab.
           */}
-          <div className="flex shrink-0 items-center gap-6 lg:ml-8">
+          <div className="flex shrink-0 items-center gap-6 max-sm:ml-auto lg:ml-8">
             {accountPill && <AccountPillMark pill={accountPill} />}
 
             <div className="flex items-center gap-2">

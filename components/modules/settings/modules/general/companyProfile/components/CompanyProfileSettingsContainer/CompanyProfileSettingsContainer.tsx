@@ -12,6 +12,7 @@ import { useHolidayCalendars } from "@/components/modules/publicHolidays/data";
 import { SettingsLoadError, SettingsPage, SettingsSheetSkeleton } from "@/components/modules/settings/shared/SettingsSheet";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import type { UpdateCompanyGeneralRequest } from "@/api/modules/company/dto/CompanyDTO";
+import { isSavedElsewhere, saveRefusal } from "@/lib/errors/savedElsewhere";
 import { canAccess } from "@/models/access";
 
 export default function CompanyProfileSettingsContainer() {
@@ -46,7 +47,11 @@ export default function CompanyProfileSettingsContainer() {
   }
 
   const save = async (body: UpdateCompanyGeneralRequest) => {
-    const saved = await update.mutateAsync(body);
+    const saved = await update.mutateAsync(body).catch(async (refusal: unknown) => {
+      // The page keeps what was typed and needs what the colleague saved.
+      if (isSavedElsewhere(refusal)) await Promise.all([refreshCompany(), settings.refetch()]);
+      throw refusal;
+    });
     await refreshCompany();
     // The language is decided on the server for the whole page: a new one needs the server components and the
     // catalogue rendered again, which a client-side cache update cannot do.
@@ -63,7 +68,7 @@ export default function CompanyProfileSettingsContainer() {
       canEditCalendar={canAccess({ access, resource: "ORG.PUBLIC_HOLIDAY_CALENDAR", action: "EDIT" })}
       onSave={save}
       saving={update.isPending}
-      error={update.error instanceof Error ? update.error.message : null}
+      error={saveRefusal(update.error)}
     />
   );
 }

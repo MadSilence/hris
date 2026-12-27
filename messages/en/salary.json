@@ -51,7 +51,7 @@
     "description": "{name} keeps {amount}. The change from {date} is not made.",
     "descriptionFirst": "{name} has no salary until another is added. The salary from {date} is not added.",
     "confirm": "Cancel change",
-    "toast": "Scheduled change cancelled"
+    "toast": "Scheduled change canceled"
   },
   "onTop": {
     "title": "On top of salary",
@@ -63,7 +63,7 @@
     "remove": "Remove",
     "removeTitle": "Remove {name}?",
     "removeDescription": "It has not been paid, and it will not be.",
-    "paidDescription": "It is not paid from the next pay period. What was paid stays in the pay periods.",
+    "paidDescription": "It is not paid from this pay period on. What was paid before stays. To stop it later, choose Edit and set Until.",
     "end": "End {name}",
     "endTitle": "End {name}?",
     "endConfirm": "End",
@@ -87,7 +87,7 @@
     "unpaidLeave": "Unpaid leave",
     "overtimeHours": "{hours} h overtime",
     "overtime": "Overtime",
-    "weekendWork": "Weekend work",
+    "weekendWork": "Work on a day off",
     "dayAndHours": "{date} · {hours} h",
     "correction": "Correction",
     "salary": "Salary",
@@ -106,7 +106,7 @@
       "MISSING_DAYS": "missing days",
       "UNPAID_LEAVE": "unpaid leave",
       "OVERTIME": "overtime",
-      "DAY_OFF_WORK": "weekend work",
+      "DAY_OFF_WORK": "work on a day off",
       "EXTRA": "extras",
       "CORRECTION": "correction"
     }
@@ -175,7 +175,7 @@
     "toastScheduled": "Change scheduled",
     "toastAdded": "Salary added",
     "editTitle": "Edit scheduled change",
-    "enterAmount": "Enter an amount",
+    "enterAmount": "Enter an amount above zero, with at most two decimals",
     "pickCurrency": "Pick a currency",
     "pickDate": "Pick a date",
     "oldCurrencyExtras": {
@@ -220,8 +220,8 @@
     "toastAdded": "{name} added",
     "toastSaved": "Saved",
     "enterName": "Enter a name",
-    "enterAmount": "Enter an amount",
-    "enterPercent": "Enter a percentage",
+    "enterAmount": "Enter an amount above zero, with at most two decimals",
+    "enterPercent": "Enter a percentage above zero, with at most two decimals",
     "pickDate": "Pick a date"
   },
   "currency": {
@@ -305,7 +305,6 @@
     "exported": "Export ready"
   },
   "settings": {
-    "title": "Salary",
     "description": "How the company's pay periods run.",
     "payPeriodStart": "Pay period starts on day",
     "payPeriodStartHint": "A pay period runs from this day of the month to the day before it in the next month.",

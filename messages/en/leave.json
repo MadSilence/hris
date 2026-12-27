@@ -1,7 +1,35 @@
 {
-  "shortBalance": "Approving it takes the balance below zero",
+  "againstPolicy": {
+    "title": "Against the policy",
+    "goesTo": "Against the policy, so it goes to <b>{name}</b>",
+    "waiting": "{who, select, you {You} other {{name}}} can ask from {date}{known, select, yes {, after {unit, select, YEARS {{count, plural, one {# year} other {# years}}} MONTHS {{count, plural, one {# month} other {# months}}} other {{count, plural, one {# day} other {# days}}}}} other {}}",
+    "asked": {
+      "balance": "{who, select, you {You have} other {{name} has}} {left} left{period, select, year { in {in}} date { in the period from {in}} other {}}{below, select, zero {} other { and can go {floor} below zero}}. This request needs {needs}",
+      "notice": "Asked {count, plural, one {# day} other {# days}} ahead, the rule is {limit}",
+      "longest": "{length} in a row, the rule is {limit}",
+      "shortest": "{length}, the rule is at least {limit}",
+      "gap": "{count, plural, one {# day} other {# days}} between requests, the rule is {limit}",
+      "past": "{count, plural, one {# day} other {# days}} back, the rule is {limit}",
+      "noPast": "{count, plural, one {# day} other {# days}} back, the rule is no past days"
+    },
+    "filed": {
+      "balance": "{who, select, you {You have} other {{name} has}} {left} left{period, select, year { in {in}} date { in the period from {in}} other {}}. This request needs {needs}, and {policy} can’t go below {below, select, zero {zero} other {{floor}}}",
+      "balanceThen": "{who, select, you {You had} other {{name} had}} {left} left{period, select, year { in {in}} date { in the period from {in}} other {}}. This request needed {needs}",
+      "notice": "Asked {count, plural, one {# day} other {# days}} ahead. {policy} asks for at least {limit}",
+      "longest": "{length} in a row. {policy} allows up to {limit}",
+      "shortest": "{length}. {policy} asks for at least {limit}",
+      "gap": "{count, plural, one {# day} other {# days}} between requests. {policy} asks for at least {limit}",
+      "past": "{count, plural, one {# day} other {# days}} back. {policy} allows up to {limit}",
+      "noPast": "{count, plural, one {# day} other {# days}} back. {policy} takes no past days"
+    },
+    "brief": {
+      "balance": "{below, select, zero {{length} more than {name} has} other {{length} more than the policy allows}}",
+      "notice": "asked {count, plural, one {# day} other {# days}} ahead, the rule is {limit}",
+      "more": "{first}, and {count, plural, one {# more rule} other {# more rules}}"
+    }
+  },
   "amount": "{unit, select, hours {{count, plural, one {{amount} hour} other {{amount} hours}}} working {{count, plural, one {{amount} working day} other {{amount} working days}}} other {{count, plural, one {{amount} day} other {{amount} days}}}}",
-  "left": "{unit, select, hours {{count, plural, one {hour left} other {hours left}}} other {{count, plural, one {day left} other {days left}}}}",
+  "left": "{unit, select, hours {{count, plural, one {hour left} other {hours left}}} weeks {{count, plural, one {week left} other {weeks left}}} years {{count, plural, one {year left} other {years left}}} other {{count, plural, one {day left} other {days left}}}}",
   "leftAfter": "{unit, select, hours {{count, plural, one {hour left after} other {hours left after}}} other {{count, plural, one {day left after} other {days left after}}}}",
   "taken": "{unit, select, hours {{count, plural, one {hour taken} other {hours taken}}} other {{count, plural, one {day taken} other {days taken}}}}",
   "unitWord": "{unit, select, hours {{count, plural, one {hour} other {hours}}} other {{count, plural, one {day} other {days}}}}",
@@ -41,9 +69,7 @@
     "appliesFrom": "{policy} applies from {date}.",
     "split": {
       "fromYear": "{count, plural, one {{amount} of them comes from {year}} other {{amount} of them come from {year}}}",
-      "fromYearShort": "{count, plural, one {{amount} of them comes from {year}, which is {missing} short} other {{amount} of them come from {year}, which is {missing} short}}",
       "fromDate": "{count, plural, one {{amount} of them comes from the period starting {date}} other {{amount} of them come from the period starting {date}}}",
-      "fromDateShort": "{count, plural, one {{amount} of them comes from the period starting {date}, which is {missing} short} other {{amount} of them come from the period starting {date}, which is {missing} short}}",
       "leftIn": "{unit, select, hours {{count, plural, one {hour left in {year}} other {hours left in {year}}}} other {{count, plural, one {day left in {year}} other {days left in {year}}}}}",
       "leftUntil": "{unit, select, hours {{count, plural, one {hour left until {date}} other {hours left until {date}}}} other {{count, plural, one {day left until {date}} other {days left until {date}}}}}"
     },
@@ -52,6 +78,8 @@
     "notePlaceholder": "Anything your manager should know",
     "pickDays": "Pick the days on the calendar",
     "goesTo": "{ordered, select, yes {{more, plural, =0 {Goes to <b>{name}</b>} =1 {Goes to <b>{name}</b>, then <b>{second}</b>} other {Goes to <b>{name}</b>, then <b>{second}</b>, then <b>{rest}</b>}}} other {{more, plural, =0 {Goes to <b>{name}</b>} =1 {Goes to <b>{name}</b> and <b>{second}</b>} other {Goes to <b>{name}</b>, <b>{second}</b>, <b>{rest}</b>}}}}",
+    "submitAnyway": "Request anyway",
+    "saveAnyway": "Save anyway",
     "submit": "{unit, select, hours {{count, plural, one {Request {amount} hour} other {Request {amount} hours}}} other {{count, plural, one {Request {amount} day} other {Request {amount} days}}}}",
     "sending": "Sending…",
     "sentTo": "Request sent to {name}",
@@ -128,6 +156,8 @@
     "decline": "Decline",
     "approve": "Approve",
     "approvedToast": "Time off approved",
+    "approvedNamed": "Approved {name}’s time off",
+    "alreadyAnswered": "{name}’s request was already {answer, select, declined {declined} approved {approved} other {canceled}}",
     "declinedToast": "Time off declined",
     "loadError": "We couldn’t load this request",
     "editDates": "Edit dates",
@@ -226,6 +256,7 @@
       "done": "Time off removed"
     }
   },
+  "belowAllowed": "{unit, select, hours {{count, plural, one {This goes # hour below what the policy allows. You can still save it} other {This goes # hours below what the policy allows. You can still save it}}} other {{count, plural, one {This goes # day below what the policy allows. You can still save it} other {This goes # days below what the policy allows. You can still save it}}}}",
   "history": {
     "adjust": "Adjust balance",
     "days": "Days",
@@ -251,6 +282,8 @@
     "adjustment": "Adjusted: {reason}",
     "adjustmentPlain": "Adjusted",
     "allowance": "Yearly allowance",
+    "partOf": "{reason}: {share, number, percent} of {length}",
+    "partOfFrom": "{reason}: {share, number, percent} of {length}, from {from}",
     "reasons": {
       "YEARLY_ALLOWANCE": "Yearly allowance",
       "ACCRUED": "Accrued",
@@ -291,6 +324,7 @@
     "adjustedByPlain": "Adjusted by {name}"
   },
   "all": {
+    "belowLimit": "Only requests that go below the policy’s limit",
     "title": "All requests",
     "policy": "Policy",
     "status": "Status",
@@ -301,7 +335,7 @@
     "hasNote": "Has a note",
     "empty": "No time off requests yet",
     "emptyFiltered": "No requests match these filters",
-    "loadFailed": "Couldn’t load the requests"
+    "loadFailed": "We couldn’t load the requests"
   },
   "decline": {
     "title": "Decline {name}’s time off?",

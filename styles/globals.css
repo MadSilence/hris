@@ -328,6 +328,10 @@
   --color-link-page-text: var(--link-page-text);
   /* The public profile's stage: the company colour at 5 % on white. */
   --color-profile-stage: color-mix(in srgb, var(--accent) 5%, var(--surface-card));
+  /* The joiner's page: the day count and the icon circles, the company colour at 5 % on white. */
+  --color-joiner-tint: color-mix(in srgb, var(--accent) 5%, var(--surface-card));
+  /* The template editor's Day 1: lighter still, so the cards stay readable on it. */
+  --color-phase-day-one-draft: color-mix(in srgb, var(--accent) 3%, var(--surface-card));
   --color-phase-day-one-bg: var(--phase-day-one-bg);
   --color-phase-day-one-text: var(--phase-day-one-text);
   --color-phase-last-day-bg: var(--phase-last-day-bg);
@@ -464,6 +468,8 @@
   --text-settings-title--font-weight: 600;
   --text-settings-find: 18px;
   --text-settings-find--line-height: 26px;
+  --text-settings-search: 16px;
+  --text-settings-search--line-height: 24px;
   --text-greeting: 32px;
   --text-greeting--line-height: 40px;
   --text-greeting--letter-spacing: -0.02em;
@@ -715,6 +721,9 @@
   --text-joiner-lead: 22px;
   --text-joiner-lead--line-height: 32px;
   --text-joiner-lead--font-weight: 500;
+  --text-joiner-message-phone: 17px;
+  --text-joiner-message-phone--line-height: 25px;
+  --text-joiner-message-phone--font-weight: 500;
   --text-joiner-first-day: 24px;
   --text-joiner-first-day--line-height: 32px;
   --text-joiner-first-day--font-weight: 600;

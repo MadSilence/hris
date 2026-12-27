@@ -7,6 +7,7 @@ import { RequestTimeOffModal } from "@/components/modules/calendar/components/Us
 import { BoardRequestTimeOff } from "@/components/modules/calendar/components/CompanyCalendarBoardContainer/BoardRequestTimeOff";
 
 jest.mock("@tanstack/react-query", () => ({
+  ...jest.requireActual("@tanstack/react-query"),
   useQueryClient: () => ({ invalidateQueries: jest.fn() }),
 }));
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({

@@ -77,8 +77,8 @@ type PeopleTopbarProps = {
   drafts?: { count: number | undefined; showing: boolean; onChange: (showDrafts: boolean) => void };
   /** A demo's *Hide samples*. Omitted outside a demo. */
   samples?: { hiding: boolean; onChange: (hide: boolean) => void };
-  /** *Show inactive*, while the table is filtered by a skill: the list opens on those who still work here. */
-  inactive?: { showing: boolean; onChange: (show: boolean) => void };
+  /** The list opens on the people who work here; this brings the joiners and those who have left. */
+  others?: { showing: boolean; onChange: (show: boolean) => void };
 };
 
 /**
@@ -102,7 +102,7 @@ export default function PeopleTopbar({
   onGroupingChangeAction,
   drafts,
   samples,
-  inactive,
+  others,
 }: PeopleTopbarProps) {
   const tDemo = useTranslations("demo.sample");
   const t = useTranslations("organization");
@@ -126,9 +126,9 @@ export default function PeopleTopbar({
         <GroupControl grouping={grouping} options={groupingOptions} onChange={onGroupingChangeAction} />
       ) : null}
 
-      {inactive ? (
-        <FilterChip selected={inactive.showing} onClick={() => inactive.onChange(!inactive.showing)} className="shrink-0">
-          {t("topbar.showInactive")}
+      {others ? (
+        <FilterChip selected={others.showing} onClick={() => others.onChange(!others.showing)} className="shrink-0">
+          {t("topbar.showOthers")}
         </FilterChip>
       ) : null}
 

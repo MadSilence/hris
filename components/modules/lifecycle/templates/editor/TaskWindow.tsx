@@ -20,6 +20,8 @@ import { ASSIGNEE_KINDS, type ProcessType, type TemplateAssigneeKind } from "@/m
 import { wouldCreateCycle, type DraftItem } from "./draft";
 import { directionOf, draftReasonOf, dueText, onLinkPage, timingOf, type Direction } from "./editorModel";
 import { TaskKindConfigFields } from "./TaskKindConfigFields";
+import { TokenText } from "@/components/modules/automations/settings/tokens";
+import { MessageField } from "@/components/modules/textfields";
 import { TASK_KIND_ICON } from "./TaskKindIcon";
 
 /** A field that reads as text until it is pointed at or typed in. */
@@ -113,17 +115,19 @@ function TaskWindowBody({ item, items, type, readOnly, onChangeAction, onDeleteA
             className={cn(INLINE, "min-h-0 resize-none py-0 text-dialog-title text-primary [field-sizing:content]")}
           />
         </DialogTitle>
-        {describing || item.description ? (
-          <Textarea
+        {readOnly ? (
+          item.description && <TokenText value={item.description} className="px-2 py-0.5 text-body text-secondary" />
+        ) : describing || item.description ? (
+          <MessageField
+            readers="template"
             id={`${id}-description`}
             aria-label={t("templateEditor.description")}
             value={item.description}
-            disabled={readOnly}
             autoFocus={describing && !item.description}
-            onChange={(e) => onChangeAction({ description: e.target.value })}
-            className={cn(INLINE, "min-h-0 resize-none py-0.5 text-body text-secondary [field-sizing:content]")}
+            onChange={(description) => onChangeAction({ description })}
+            className="min-h-0 border-transparent bg-transparent px-2 py-1 text-secondary hover:border-divider hover:bg-transparent focus:bg-card"
           />
-        ) : !readOnly && (
+        ) : (
           <button type="button" onClick={() => setDescribing(true)}
             className="flex w-fit items-center gap-1 rounded-control px-2 py-0.5 text-body text-tertiary hover:bg-subtle">
             <Icon icon={PlusSignIcon} size="sm" />

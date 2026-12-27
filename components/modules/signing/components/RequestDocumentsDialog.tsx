@@ -16,6 +16,7 @@ import { DatePicker } from "@/components/ui/DatePicker";
 import { PeoplePicker } from "@/components/modules/automations/settings";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import type { RecipientSpec } from "@/models/automations";
+import { givenName } from "@/models/user/personName";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { useShortDates } from "@/lib/date";
 import { cn } from "@/lib/cn";
@@ -65,7 +66,8 @@ export function RequestDocumentsDialog({
   const [noteText, setNoteText] = React.useState("");
   const [formError, setFormError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
-  const firstName = firstNameOf(person.name);
+  const { data: personUser } = useUser(person.id);
+  const firstName = (personUser && givenName(personUser)) || firstNameOf(person.name);
 
   // The note follows the file until the reader writes their own.
   const suggested =
@@ -76,7 +78,7 @@ export function RequestDocumentsDialog({
       : t("requests.noteDefault");
   const note = noteEdited ? noteText : suggested;
 
-  const uploaderFirst = otherUploaderId ? firstNameOf(uploaderUser?.firstName ?? "") || firstName : firstName;
+  const uploaderFirst = otherUploaderId ? (uploaderUser && givenName(uploaderUser)) || firstName : firstName;
   const whoValue: RecipientSpec[] = uploaderId ? [{ kind: "USER", userId: uploaderId }] : [];
 
   const invalidateSigning = useInvalidateSigning();
@@ -105,7 +107,7 @@ export function RequestDocumentsDialog({
       kind: "DOCUMENT_REQUEST",
       targetId: person.id,
       payload: { requests: [payload] },
-      message: t("requests.sentTo", { name: uploaderFirst }),
+      message: t("requests.sentTo", { name: uploaderFirst, count: 1, document: payload.title ?? "" }),
       invalidate: invalidateSigning,
       quietRefusal: true,
       onRefused: (refused) => setFormError(refused.errorMessage ?? null),

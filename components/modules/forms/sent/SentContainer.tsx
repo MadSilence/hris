@@ -13,7 +13,7 @@ import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { showUndoToast } from "@/lib/feedback/undoToast";
 import { showActionError, showSuccess } from "@/lib/errors/errorToast";
 import { messageForError } from "@/lib/errors/errorMessages";
-import { dateToISO, useDisplayLocale, useShortDates } from "@/lib/date";
+import { useDisplayLocale, useShortDates, isoToday, localToday } from "@/lib/date";
 import type { SendingRow } from "@/models/forms";
 import { closeSendingAction, moveSendingDueAction, reopenSendingAction } from "../actions";
 import { useInvalidateForms, useSendings } from "../hooks";
@@ -40,7 +40,7 @@ export function SentContainer() {
   const all = useMemo(() => data ?? [], [data]);
   const openCount = all.filter(isOpen).length;
   const groups = useMemo(() => groupByMonth(filterSendings(all, filter, query)), [all, filter, query]);
-  const today = new Date();
+  const today = localToday();
 
   // Many languages write a month in lower case on its own; a heading starts with a capital.
   const monthTitle = (month: string) => {
@@ -85,7 +85,7 @@ export function SentContainer() {
   };
 
   const reopen = async (row: SendingRow) => {
-    if (needsNewDate(row, dateToISO(new Date()))) {
+    if (needsNewDate(row, isoToday())) {
       setDating({ row, reopen: true });
       return;
     }

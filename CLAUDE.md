@@ -139,7 +139,7 @@ A company lives at `<subdomain>.<root>`. Read the host through `lib/companyAddre
   lock) and `FeatureGate` (gate 2, a module the company's plan does not give — `BIL00001`; one plan gives every module
   today) in Java answer "has this company paid, is its trial still running, does its plan include this" — no actor, no
   role, the same answer for everyone in the company — and
-  refuse with 402 (`NotEntitledError`), never 403. The demo banner and the hidden invite button are UX on top of it
+  refuse with 402 (`NotEntitledError`), never 403. The demo card and the hidden invite button are UX on top of it
   (`(claude)/technical_documentation/DEMO_AND_GO_LIVE.md`).
 
 ---
@@ -217,7 +217,7 @@ now, the only one (`(claude)/technical_documentation/I18N.md`):
 - **Binary upload/download is a server action + BFF service** — no route handler for avatars or the
   company logo. Document up/download is the exception and keeps its route handler: it streams.
 - **Shared helpers live in `lib/`.** `lib/date.ts` (`dateToISO` / `isoToDate` / `partsToISO` — all
-  local-time, never `toISOString()`), `lib/formatBytes.ts`, `models/timeOff/formatDayAmount.ts`.
+  local-time, never `toISOString()`; **today is `isoToday()` / `localToday()`**, the reader's zone and not the browser's), `lib/formatBytes.ts`, `models/timeOff/formatDayAmount.ts`.
   Check there before writing another one-line formatter.
 - **`@typescript-eslint/no-unused-vars` is an `error`.** A binding that is deliberately unused gets a
   leading underscore.

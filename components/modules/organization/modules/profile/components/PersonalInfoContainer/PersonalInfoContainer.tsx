@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { ViewIcon, ViewOffSlashIcon } from "@hugeicons/core-free-icons";
 import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
 import { showActionError, showSuccess } from "@/lib/errors/errorToast";
-import { dateToISO } from "@/lib/date";
+import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import { AttributeType, choicesToIds } from "@/models/attribute";
 import type { FieldDTO } from "@/models/user/fields";
 import type { Attribute } from "@/models/attribute/Attribute";
@@ -54,8 +54,10 @@ import type { CalendarChoice } from "@/models/publicHolidays/holidayCalendars";
 import { cancelPlannedOvertimeAction, updatePersonOvertimeAction } from "@/components/modules/salary/actions/salaryActions";
 import {
   EditValue,
+  NamedGroup,
   ViewValue,
   attributeFieldError,
+  clearedFieldError,
   isAttributeEmpty,
   isEmptyValue,
   resolveMultiOptions,
@@ -210,7 +212,8 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
   const [endServerError, setEndServerError] = useState<string | null>(null);
   /** The person's overtime terms as edited; null outside Edit or for a reader who may not change their pay. */
   const [overtimeDraft, setOvertimeDraft] = useState<OvertimeDraft | null>(null);
-  const [overtimeFrom, setOvertimeFrom] = useState(() => dateToISO(new Date()));
+  const today = useCompanyToday();
+  const [overtimeFrom, setOvertimeFrom] = useState(today);
   const [overtimeServerErrors, setOvertimeServerErrors] = useState<Partial<Record<OvertimeField, string>>>({});
   /** The holiday calendar as picked; null outside Edit or for a reader who may not change calendars. */
   const [holidayDraft, setHolidayDraft] = useState<CalendarChoice | null>(null);
@@ -388,7 +391,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     if (!isEditing || !user) return out;
     for (const field of systemFields) {
       const problem = systemFieldProblem(user, systemDraft, field.id, requiredFields);
-      if (problem) out.set(field.id, t(problem === "email" ? "profile.validation.email" : "profile.validation.cannotClear"));
+      if (problem) out.set(field.id, problem === "email" ? t("profile.validation.email") : clearedFieldError(t, field.label, field.id === "sys:email"));
       else if (systemServerErrors[field.id]) out.set(field.id, systemServerErrors[field.id]);
     }
     return out;
@@ -422,9 +425,9 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
 
   const saveRef = useRef<() => Promise<boolean>>(async () => false);
   useEffect(() => {
-    setGuardDirty(hasUnsavedDraft, () => saveRef.current());
+    setGuardDirty(hasUnsavedDraft, () => saveRef.current(), changeCount);
     return () => setGuardDirty(false);
-  }, [hasUnsavedDraft, setGuardDirty]);
+  }, [hasUnsavedDraft, changeCount, setGuardDirty]);
 
   useEffect(() => {
     if (!hasUnsavedDraft) return;
@@ -449,7 +452,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     setEndDraft(isEnding && mayManageEmployment ? endValuesOf(user) : null);
     setEndServerError(null);
     setOvertimeDraft(mayEditPay && overtime ? overtimeDraftOf(overtime.effective) : null);
-    setOvertimeFrom(dateToISO(new Date()));
+    setOvertimeFrom(today);
     setOvertimeServerErrors({});
     setHolidayDraft(mayEditHolidays && holidayCalendar ? holidayChoiceOf(holidayCalendar) : null);
     setSystemServerErrors({});
@@ -735,11 +738,13 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     const onChange = (v: unknown) => setDraftValues((d) => ({ ...d, [attribute.id]: v }));
     if (attribute.systemKey === "EDUCATION" || attribute.systemKey === "CERTIFICATES") {
       return (
-        <EntryListEditor
-          kind={attribute.systemKey === "EDUCATION" ? "education" : "certificates"}
-          value={draftValues[attribute.id]}
-          onChange={onChange}
-        />
+        <NamedGroup name={attribute.name}>
+          <EntryListEditor
+            kind={attribute.systemKey === "EDUCATION" ? "education" : "certificates"}
+            value={draftValues[attribute.id]}
+            onChange={onChange}
+          />
+        </NamedGroup>
       );
     }
     return (
@@ -1025,10 +1030,8 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
 
       <ConfirmCancelModal
         isOpen={isAskingDiscard}
-        title={t("profile.record.discardTitle", { count: changeCount })}
-        description={t("profile.record.discardText", { count: changeCount })}
-        cancelText={tCommon("actions.keepEditing")}
-        confirmText={tCommon("actions.discard")}
+        onSaveAction={onSave}
+        changes={changeCount}
         onCancelAction={() => setIsAskingDiscard(false)}
         onConfirmAction={() => {
           setIsAskingDiscard(false);

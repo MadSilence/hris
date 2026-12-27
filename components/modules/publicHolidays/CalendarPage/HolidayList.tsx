@@ -45,7 +45,7 @@ export const HolidayList: FC<{
           >
             <span role="cell">
               {several
-                ? dayMonthRange(day.from, day.to, locale)
+                ? dayMonthRange(day.from, day.to, { language, dateStyle })
                 : formatLongDate(day.from, { hideYear: true, language, dateStyle })}
             </span>
             <span role="cell" className="min-w-0 break-words">

@@ -41,6 +41,8 @@ type Props = {
   onDayEnter: (day: AttendanceLogDay) => void;
   /** The pointer is released anywhere: ends a drag, or opens a logged day pressed without moving. */
   onDragEnd: () => void;
+  /** The browser cancels the gesture: nothing opens. */
+  onDragCancel: () => void;
 };
 
 const LEGEND = [
@@ -86,7 +88,7 @@ const LegendMenu: FC = () => {
 /** The period as one row of days, the hours of each week under it; drag across it to pick days. */
 export const AttendanceStrip: FC<Props> = ({
   from, to, today, days, loading, picked, ringed, copying, canLog, picking, onPrevious, onNext, onDayDown, onDayEnter,
-  onDragEnd,
+  onDragEnd, onDragCancel,
 }) => {
   const t = useTranslations("attendance");
   const shortDates = useShortDates();
@@ -94,9 +96,14 @@ export const AttendanceStrip: FC<Props> = ({
 
   useEffect(() => {
     const end = () => onDragEnd();
+    const cancel = () => onDragCancel();
     window.addEventListener("pointerup", end);
-    return () => window.removeEventListener("pointerup", end);
-  }, [onDragEnd]);
+    window.addEventListener("pointercancel", cancel);
+    return () => {
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", cancel);
+    };
+  }, [onDragEnd, onDragCancel]);
 
   const weeks = weeksOf(days, today);
   return (
@@ -155,6 +162,10 @@ export const AttendanceStrip: FC<Props> = ({
               )}
               onDayPointerDown={(day, event) => onDayDown(day, event.shiftKey)}
               onDayPointerEnter={onDayEnter}
+              onDayKeyPress={(day, event) => {
+                onDayDown(day, event.shiftKey);
+                onDragEnd();
+              }}
               weekLabel={weekHours}
               size="strip"
             />

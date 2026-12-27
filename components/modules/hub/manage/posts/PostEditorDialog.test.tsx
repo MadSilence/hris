@@ -102,7 +102,7 @@ describe("New post", () => {
     fireEvent.change(screen.getByLabelText("Text body"), { target: { value: "Tickets are open" } });
     fireEvent.keyDown(screen.getByLabelText("Title"), { key: "Escape" });
     expect(screen.getByText("Save your changes?")).toBeInTheDocument();
-    expect(screen.getByText("Save the changes before you leave.")).toBeInTheDocument();
+    expect(screen.getByText("You have 1 unsaved change")).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Don’t save" }));
     expect(onClose).toHaveBeenCalled();

@@ -8,7 +8,8 @@ import { RequestDocumentsDialog } from "./RequestDocumentsDialog";
 jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: jest.fn() }));
 jest.mock("../hooks/useSigning", () => ({ useInvalidateSigning: () => jest.fn() }));
 jest.mock("@/components/audience/hooks/useSegmentResolve", () => jest.requireActual("@/test/automationSettingsMocks").segmentResolve);
-const NAMES: Record<string, { firstName: string; lastName: string }> = {
+const NAMES: Record<string, { firstName: string; lastName: string; preferredName?: string }> = {
+  "u-abby": { firstName: "Abigail", lastName: "Okoro", preferredName: "Abby" },
   "u-reza": { firstName: "Reza", lastName: "Karimi" },
   "u-marta": { firstName: "Marta", lastName: "Nowak" },
 };
@@ -32,11 +33,11 @@ const passport = partialMock<DocumentDTO>({
   signedAt: null,
 });
 
-const renderDialog = () =>
+const renderDialog = (person = { id: "u-reza", name: "Reza Karimi" }) =>
   render(
     <RequestDocumentsDialog
       open
-      person={{ id: "u-reza", name: "Reza Karimi" }}
+      person={person}
       replacing={passport}
       onCloseAction={jest.fn()}
       onSentAction={jest.fn()}
@@ -63,7 +64,13 @@ describe("RequestDocumentsDialog — who uploads it", () => {
     fireEvent.click(screen.getByRole("button", { name: "Send request" }));
     await waitFor(() => expect(hold).toHaveBeenCalled());
     expect(asked()[0]).toMatchObject({ userIds: ["u-reza"], uploaderId: null });
-    expect(hold).toHaveBeenCalledWith(expect.objectContaining({ message: "Request sent to Reza" }));
+    expect(hold).toHaveBeenCalledWith(expect.objectContaining({ message: "Asked Reza for Passport" }));
+  });
+
+  it("calls the person by the name they go by", async () => {
+    renderDialog({ id: "u-abby", name: "Abigail Okoro" });
+    fireEvent.click(screen.getByRole("button", { name: "Send request" }));
+    await waitFor(() => expect(hold).toHaveBeenCalledWith(expect.objectContaining({ message: "Asked Abby for Passport" })));
   });
 
   it("opens with The person first, named, then People; typing in the field is the search", () => {
@@ -90,7 +97,7 @@ describe("RequestDocumentsDialog — who uploads it", () => {
     fireEvent.click(screen.getByRole("button", { name: "Send request" }));
     await waitFor(() => expect(hold).toHaveBeenCalled());
     expect(asked()[0]).toMatchObject({ uploaderId: "u-marta" });
-    expect(hold).toHaveBeenCalledWith(expect.objectContaining({ message: "Request sent to Marta" }));
+    expect(hold).toHaveBeenCalledWith(expect.objectContaining({ message: "Asked Marta for Passport" }));
   });
 
   it("removing the chip clears the field, and sending then asks who uploads it", async () => {

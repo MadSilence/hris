@@ -100,6 +100,9 @@ None — every item here was decided by Ulia. Product changes are in `../../FIXE
   signing pages `/joining/form/{taskId}` and `/joining/sign/{taskId}`; HR's read-only preview from the process page.
   Code: `components/modules/lifecycle/joiner`.
 - **Differs from the design:**
+  - Beside the tasks it shows what the company switched on: the welcome message, the first day, who they'll meet. Faces
+    are initials, never photos. With no tasks the line "A few things to do before you start" is left out.
+  - The tint of the day count and the icon circles is the company colour at 5 %, so it follows another brand colour.
   - It holds only the joiner's own tasks due before day 1, matching the "On the link page" chip (Q-93).
   - Pill buttons on this page only (approved); the chip and the line are the tokens
     `--link-page-bg` / `--link-page-text`.

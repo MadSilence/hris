@@ -40,7 +40,7 @@ export const ExpiringDocumentsWidget: React.FC<HomeWidgetProps> = ({ size, previ
       </WidgetCard>
     );
   }
-  if (query.error) {
+  if (query.error || !query.data) {
     return (
       <WidgetCard title={title} size={size}>
         <WidgetError size={size} message={t("expiringDocuments.couldNotLoad")} onRetry={() => void query.refetch()} />

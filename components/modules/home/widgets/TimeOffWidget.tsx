@@ -1,18 +1,21 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { CheckmarkCircle02Icon, HourglassIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
+import { useCanAccess } from "@/components/auth/useAccess";
+import { AssignTimeOffPolicyModal } from "@/components/modules/calendar/components/UserTimeOffBalances/AssignTimeOffPolicyModal";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { useUserSettings } from "@/components/modules/firstRun/hooks";
 import { cn } from "@/lib/cn";
 import { useShortDates } from "@/lib/date";
 import {
   useDayAmount,
+  TimeOffPolicyStatus,
   TimeOffPolicyUnit,
   type EmployeeTimeOffBalance,
   type TimeOffPolicy,
@@ -115,6 +118,53 @@ const RequestRow: React.FC<{ request: TimeOffRequest }> = ({ request }) => {
 };
 
 /**
+ * The reader has no policy: whoever can put that right gets the button that does it — setting time off up where the
+ * company has no policy in use, else giving themself one.
+ */
+const NoPolicyCard: React.FC<HomeWidgetProps & { userId: string; policies: TimeOffPolicy[]; balances: EmployeeTimeOffBalance[] }> = ({
+  size, preview, userId, policies, balances,
+}) => {
+  const t = useTranslations("home");
+  const [assigning, setAssigning] = useState(false);
+  const canManage = useCanAccess("PEOPLE.TIME_OFF_POLICIES", "MANAGE");
+  const canAssign = useCanAccess("PEOPLE.TIME_OFF_POLICIES", "EDIT");
+  const inUse = policies.some((policy) => policy.status === TimeOffPolicyStatus.Active);
+  const step = !inUse && canManage ? "setUp" : inUse && canAssign ? "assign" : null;
+  const title = t(step === "setUp" ? "timeOff.setUpTitle" : "timeOff.emptyTitle");
+  const line = t(step === "setUp" ? "timeOff.setUpLine" : step === "assign" ? "timeOff.assignLine" : "timeOff.emptyLine");
+
+  const look = { size: size === "S" ? ("sm" as const) : ("md" as const), className: size === "S" ? "w-full leading-5" : "mt-2" };
+  const tabIndex = preview ? -1 : undefined;
+  const action =
+    step === "setUp" ? (
+      <Button asChild {...look}>
+        <Link href="/settings/time/time-off" tabIndex={tabIndex}>{t("timeOff.setUp")}</Link>
+      </Button>
+    ) : step === "assign" ? (
+      <Button type="button" {...look} tabIndex={tabIndex} onClick={() => setAssigning(true)}>
+        {t("timeOff.assignPolicy")}
+      </Button>
+    ) : null;
+
+  return (
+    <WidgetCard title={t("widgets.timeOff.title")} size={size} bare>
+      {size === "S" ? (
+        <>
+          <p className="text-label leading-5 text-tertiary">{t("timeOff.label")}</p>
+          <p className="text-card-title text-primary">{title}</p>
+          <div className="mt-auto">{action ?? <p className="text-label font-normal text-secondary">{line}</p>}</div>
+        </>
+      ) : (
+        <WidgetEmpty size={size} scene="time-off-s" title={title} line={line} lineClassName="max-w-[234px]" action={action} />
+      )}
+      {assigning && (
+        <AssignTimeOffPolicyModal userId={userId} firstName={null} policies={policies} balances={balances} onCloseAction={() => setAssigning(false)} />
+      )}
+    </WidgetCard>
+  );
+};
+
+/**
  * The reader's own time off: what is left of the main type as the hero, the other types as a list, the nearest request
  * and "+N" for the rest. Only what is left — never "of N", a total or "used"; a type without a limit says "No limit".
  */
@@ -138,14 +188,15 @@ export const TimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
       </WidgetCard>
     );
   }
-  const error = balances.error ?? requests.error;
-  if (error) {
+  // Without the policies "none" and "not read" look the same, and only the first may offer to set time off up.
+  const failed = [balances, requests, policies].filter((read) => read.error);
+  if (failed.length > 0) {
     return (
       <WidgetCard title={title} size={size}>
         <WidgetError
           size={size}
           message={t("card.couldNotLoad", { thing: "timeOff" })}
-          onRetry={() => void (balances.error ? balances.refetch() : requests.refetch())}
+          onRetry={() => failed.forEach((read) => void read.refetch())}
         />
       </WidgetCard>
     );
@@ -158,11 +209,7 @@ export const TimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
     (a, b) => (order.get(a.policyId) ?? 99) - (order.get(b.policyId) ?? 99),
   );
   if (current.length === 0) {
-    return (
-      <WidgetCard title={title} size={size} aside={<WidgetLink href={myTimeOff}>{t("timeOff.link")}</WidgetLink>}>
-        <WidgetEmpty size={size} scene="time-off-s" title={t("timeOff.emptyTitle")} line={t("timeOff.emptyLine")} />
-      </WidgetCard>
-    );
+    return <NoPolicyCard size={size} preview={preview} userId={userId} policies={policies.data ?? []} balances={balances.data ?? []} />;
   }
 
   const [main, ...others] = current;

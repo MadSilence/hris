@@ -19,7 +19,7 @@ import {
   useUpdateCompanySettings,
 } from "@/components/modules/settings/modules/general/companyProfile/hooks/useCompanySettings";
 import { USER_SETTINGS_QK } from "@/components/modules/firstRun/hooks";
-import { useAttendanceNotLogging, useSetLogsHours } from "@/components/modules/attendance/hooks";
+import { useAttendanceNotLogging, useInvalidateAttendance, useSetLogsHours } from "@/components/modules/attendance/hooks";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { displayName } from "@/models/user/personName";
@@ -37,6 +37,7 @@ export const CompanyAttendanceSwitch: React.FC = () => {
   const settings = useCompanySettings();
   const update = useUpdateCompanySettings();
   const queryClient = useQueryClient();
+  const invalidateAttendance = useInvalidateAttendance();
   const canEdit = useCanAccess("SETTINGS.GENERAL", "EDIT");
   const [error, setError] = useState<string | null>(null);
 
@@ -57,10 +58,10 @@ export const CompanyAttendanceSwitch: React.FC = () => {
       });
       // The sidebar, the widget and the menu item read the reader's settings.
       void queryClient.invalidateQueries({ queryKey: USER_SETTINGS_QK });
-      void queryClient.invalidateQueries({ queryKey: ["ATTENDANCE"] });
+      void invalidateAttendance();
       showSuccess(next ? t("switches.company.turnedOn") : t("switches.company.turnedOff"));
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : messageForError(caught));
+      setError(messageForError(caught));
     }
   };
 

@@ -2,11 +2,14 @@
 
 import { FC } from "react";
 import { useTranslations } from "next-intl";
+import { Alert02Icon } from "@hugeicons/core-free-icons";
 import { Checkbox } from "@/components/desact/checkbox";
 import { InlineAlert } from "@/components/desact/alert";
 import { ChoiceRows } from "@/components/ui/ChoiceRows";
 import { useShortDates } from "@/lib/date";
 import { useDayAmount } from "@/models/timeOff/formatDayAmount";
+import { useLimitWords } from "../useLimitWords";
+import { PERIODS_A_YEAR } from "./useDaysExample";
 import type {
   TimeOffGrantChoice,
   TimeOffPolicyChangeImpactDTO,
@@ -33,6 +36,16 @@ export const NO_CHOICES: PolicyChangeChoices = {
 const QUOTA_CHOICES = ["NEXT_PERIOD", "PRORATED", "WHOLE_PERIOD"] as const;
 const RENEWAL_CHOICES = ["PRORATED", "WHOLE_PERIOD", "NEXT_PERIOD"] as const;
 
+/** How low the edited policy lets a full year's balance go. */
+const limitOf = (policy: UpdateTimeOffPolicyRequest): number => {
+  if (!policy.allowNegativeBalance) return 0;
+  const bounds = [
+    policy.negativeBalanceCappedByQuota ? (policy.yearlyQuota ?? 0) * PERIODS_A_YEAR[policy.period] : null,
+    policy.maxNegativeBalance ?? null,
+  ].filter((n): n is number => n !== null);
+  return bounds.length > 0 ? -Math.min(...bounds.map(Math.abs)) : 0;
+};
+
 /** The questions an edited policy leaves open: when a new number of days counts, and what waits on them. */
 export const PolicyChangeList: FC<{
   impact: TimeOffPolicyChangeImpactDTO;
@@ -42,6 +55,8 @@ export const PolicyChangeList: FC<{
   onChange: (choices: PolicyChangeChoices) => void;
 }> = ({ impact, edited, was, choices, onChange }) => {
   const t = useTranslations("timeOff.policyWizard.changesList");
+  const tBelow = useTranslations("timeOff.belowLimit");
+  const limitWords = useLimitWords();
   const { format } = useDayAmount();
   const { completed, conversion, notShown, peopleOnPolicy, shortPeriods } = impact;
   const nowShort = impact.nowShort[choices.quotaChange] ?? 0;
@@ -80,7 +95,9 @@ export const PolicyChangeList: FC<{
         />
       ) : null}
 
-      {nowShort > 0 ? <InlineAlert tone="pending">{t("nowShort", { count: nowShort })}</InlineAlert> : null}
+      {nowShort > 0 ? (
+        <InlineAlert tone="pending" icon={Alert02Icon}>{tBelow("note", { count: nowShort, limit: limitWords(limitOf(edited), edited.unit) })}</InlineAlert>
+      ) : null}
 
       {shortPeriods > 0 ? (
         <ChoiceRows

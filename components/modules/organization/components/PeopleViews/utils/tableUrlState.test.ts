@@ -25,6 +25,7 @@ describe("tableUrlState", () => {
       sort: { fieldId: "attr:1234", dir: "desc" as const },
       q: "  anna ",
       drafts: true,
+      everyone: true,
       view: "v-1",
       grouping: "TEAM" as const,
     };

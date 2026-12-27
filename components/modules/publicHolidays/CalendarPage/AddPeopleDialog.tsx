@@ -147,7 +147,13 @@ export const AddPeopleDialog: FC<{ calendar: HolidayCalendar; onClose: () => voi
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <ConfirmCancelModal isOpen={leaving} onCancelAction={() => setLeaving(false)} onConfirmAction={onClose} />
+      <ConfirmCancelModal
+        isOpen={leaving}
+        onSaveAction={() => void add()}
+        onCancelAction={() => setLeaving(false)}
+        onConfirmAction={onClose}
+        changes={picked.size}
+      />
     </>
   );
 };

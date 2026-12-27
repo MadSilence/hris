@@ -264,10 +264,12 @@ export const DayFace: FC<{
             <Icon icon={AddIcon} size="sm" />
             {t("tab.form.addTime")}
           </Button>
-          <Button type="button" className="w-full" onClick={onCopy}>
-            <Icon icon={Copy01Icon} size="sm" />
-            {t("tab.day.copy")}
-          </Button>
+          {day.entries.length > 0 && (
+            <Button type="button" className="w-full" onClick={onCopy}>
+              <Icon icon={Copy01Icon} size="sm" />
+              {t("tab.day.copy")}
+            </Button>
+          )}
         </>
       )}
     </Shell>

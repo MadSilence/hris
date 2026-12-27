@@ -28,13 +28,16 @@ describe("tokens", () => {
 });
 
 describe("TokenTextField", () => {
-  const Harness: React.FC<{ initial: string; onChange: (v: string) => void; multiline?: boolean }> = ({ initial, onChange, multiline }) => {
+  const Harness: React.FC<{ initial: string; onChange: (v: string) => void; multiline?: boolean; maxLength?: number }> = ({ initial, onChange, multiline, maxLength }) => {
     const [value, setValue] = React.useState(initial);
     return (
       <TokenTextField
         aria-label="Message"
         multiline={multiline}
-        insertButton
+        maxLength={maxLength}
+        exampleOf={(name) => (name === "firstName" ? "Anna" : undefined)}
+        unavailable={[{ name: "jobTitle", why: "You can’t use Job title, Bob doesn’t have one" }]}
+        broken={{ lastName: "Bob Stone" }}
         value={value}
         placeholders={["firstName", "leaveStart"]}
         onChange={(v) => {
@@ -76,29 +79,84 @@ describe("TokenTextField", () => {
     expect(field.querySelector("[data-token]")).toBeNull();
   });
 
-  it("Insert a field adds the pick as a token at the end", () => {
-    const onChange = jest.fn();
-    render(<Harness initial="Off from " onChange={onChange} multiline />);
-    fireEvent.click(screen.getByRole("button", { name: "Insert a field" }));
-    fireEvent.click(screen.getByRole("option", { name: "First day off" }));
-    expect(onChange).toHaveBeenLastCalledWith("Off from {leaveStart}");
-  });
-
-  it("\"@\" after a space: the token takes the \"@\"'s place and the space stays before it", () => {
-    // "Hi @" + First name must not read "Hi" + chip + " ": the live range has already moved back.
-    const onChange = jest.fn();
-    render(<Harness initial="" onChange={onChange} />);
+  /** Types `text` after what the field holds, the caret at its end. */
+  const type = (text: string) => {
     const field = screen.getByRole("textbox", { name: "Message" });
-    const text = document.createTextNode("Hi @");
-    field.appendChild(text);
+    const last = field.lastChild;
+    const node = last instanceof Text ? last : field.appendChild(document.createTextNode(""));
+    node.data += text;
     const range = document.createRange();
-    range.setStart(text, 4);
+    range.setStart(node, node.length);
     range.collapse(true);
     window.getSelection()?.removeAllRanges();
     window.getSelection()?.addRange(range);
     fireEvent.input(field);
-    fireEvent.click(screen.getByRole("option", { name: "First name" }));
+    return field;
+  };
+
+  it("\"/\" after a space offers the fields, typing narrows them, Enter puts the token in the slash's place", () => {
+    const onChange = jest.fn();
+    render(<Harness initial="" onChange={onChange} />);
+    type("Hi /");
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["First nameAnna", "First day off"]);
+    const field = type("first n");
+    expect(screen.getAllByRole("option")).toHaveLength(1);
+    fireEvent.keyDown(field, { key: "Enter" });
     expect(onChange).toHaveBeenLastCalledWith("Hi {firstName}");
+    expect(screen.queryByRole("option")).toBeNull();
+  });
+
+  it("the arrows move the choice and a click picks", () => {
+    const onChange = jest.fn();
+    render(<Harness initial="" onChange={onChange} />);
+    const field = type("/");
+    fireEvent.keyDown(field, { key: "ArrowDown" });
+    expect(screen.getByRole("option", { name: "First day off" })).toHaveAttribute("aria-selected", "true");
+    fireEvent.click(screen.getByRole("option", { name: /First name/ }));
+    expect(onChange).toHaveBeenLastCalledWith("{firstName}");
+  });
+
+  it("a slash inside a word, or \"@\", is plain text", () => {
+    render(<Harness initial="" onChange={jest.fn()} />);
+    type("and/or");
+    expect(screen.queryByRole("option")).toBeNull();
+    type(" @");
+    expect(screen.queryByRole("option")).toBeNull();
+  });
+
+  it("Escape leaves the slash as text, and typing on does not ask again", () => {
+    const onChange = jest.fn();
+    render(<Harness initial="" onChange={onChange} />);
+    const field = type("/f");
+    fireEvent.keyDown(field, { key: "Escape" });
+    expect(screen.queryByRole("option")).toBeNull();
+    type("i");
+    expect(screen.queryByRole("option")).toBeNull();
+    expect(onChange).toHaveBeenLastCalledWith("/fi");
+  });
+
+  it("typing for a field somebody lacks says who, with nothing to pick", () => {
+    render(<Harness initial="" onChange={jest.fn()} />);
+    type("/job");
+    expect(screen.queryByRole("option")).toBeNull();
+    expect(screen.getByText("You can’t use Job title, Bob doesn’t have one")).toBeInTheDocument();
+  });
+
+  it("a token somebody lacks is marked, with their name on it", () => {
+    render(<Harness initial="{firstName} {lastName}" onChange={jest.fn()} />);
+    expect(screen.getByText("Last name")).toHaveClass("text-status-declined-text");
+    expect(screen.getByText("Last name")).toHaveAttribute("title", "Bob Stone");
+    expect(screen.getByText("First name")).toHaveClass("text-accent-text");
+  });
+
+  it("typing stops at the limit, where a token counts by its label", () => {
+    const onChange = jest.fn();
+    render(<Harness initial="{firstName}" onChange={onChange} maxLength={12} />);
+    type("ab");
+    expect(onChange).toHaveBeenLastCalledWith("{firstName}ab");
+    const field = type("c");
+    expect(onChange).toHaveBeenLastCalledWith("{firstName}ab");
+    expect(field).toHaveTextContent("First nameab");
   });
 
   it("one line: Enter adds no line", () => {

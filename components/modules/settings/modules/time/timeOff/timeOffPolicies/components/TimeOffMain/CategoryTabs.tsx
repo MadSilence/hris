@@ -46,7 +46,7 @@ export const CategoryTabs: FC<{ types: LeaveType[]; current: string; countOf: (i
         <DropdownMenu>
           <DropdownMenuTrigger
             className={cn(
-              "flex h-9 items-center gap-2 rounded-pill px-4 text-label outline-none focus-visible:shadow-focus",
+              "flex h-9 items-center gap-2 rounded-pill px-4 text-body font-medium outline-none focus-visible:shadow-focus",
               inRest ? "bg-accent-subtle text-accent-text" : "text-secondary hover:bg-subtle hover:text-primary",
             )}
           >

@@ -20,7 +20,7 @@ const CHOSEN = [
   "allowPastRequests", "noticeRequiredEnabled", "certificateRequirementType", "employeeCanEditOwnRequests",
   "managerCanEditTeamRequests", "allowEditApprovedRequests", "allowEditDuringActiveLeave", "editRequiresReapproval",
   "cancelRequiresApproval", "eligibilityDelayEnabled", "eligibilityDelayUnit", "eligibilityReference", "approvalRequired", "approvalMode",
-  "takeLaterTerm",
+  "takeLaterTerm", "ruleBreaks",
 ] as const;
 
 /** Too long or too deep for a line: only that it changed. */

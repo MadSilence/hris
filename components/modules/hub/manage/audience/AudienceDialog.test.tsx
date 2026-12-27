@@ -59,7 +59,7 @@ describe("AudienceDialog", () => {
     renderDialog();
     fireEvent.click(screen.getByRole("radio", { name: "Choose people" }));
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    expect(screen.getByText("Discard changes?")).toBeInTheDocument();
+    expect(screen.getByText("Save your changes?")).toBeInTheDocument();
   });
 });
 

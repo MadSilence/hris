@@ -9,6 +9,7 @@ export class TimeOffRequestsService {
     endDate: string,
     parts: TimeOffDayParts = {},
     onOverlap?: TimeOffOverlapChoice,
+    requestId?: string,
   ): Promise<TimeOffRequestDuration> {
     const qs = new URLSearchParams({
       assignmentId,
@@ -19,12 +20,13 @@ export class TimeOffRequestsService {
       ...(parts.fromHour !== undefined ? { fromHour: String(parts.fromHour) } : {}),
       ...(parts.toHour !== undefined ? { toHour: String(parts.toHour) } : {}),
       ...(onOverlap ? { onOverlap } : {}),
+      ...(requestId ? { requestId } : {}),
     }).toString();
     return internalApiClient.get<TimeOffRequestDuration>(`/time-off/requests/duration?${qs}`);
   }
 
-  public async previewApprovers(assignmentId: string): Promise<TimeOffApproverPreview> {
-    const qs = new URLSearchParams({ assignmentId }).toString();
+  public async previewApprovers(assignmentId: string, againstPolicy = false): Promise<TimeOffApproverPreview> {
+    const qs = new URLSearchParams({ assignmentId, ...(againstPolicy ? { againstPolicy: "true" } : {}) }).toString();
     return internalApiClient.get<TimeOffApproverPreview>(`/time-off/requests/approvers?${qs}`);
   }
 
@@ -43,6 +45,7 @@ export class TimeOffRequestsService {
     if (filters.status) qs.set("status", filters.status);
     if (filters.policyId) qs.set("policyId", filters.policyId);
     if (filters.q) qs.set("q", filters.q);
+    if (filters.belowLimit) qs.set("belowLimit", "true");
     return internalApiClient.get<TimeOffRequestPage>(`/time-off/requests?${qs}`);
   }
 

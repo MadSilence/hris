@@ -1,8 +1,9 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { internalApiClient } from "@/components/clients/apiClient";
-import type { EnvelopeDTO, SigningHistoryEvent } from "@/api/modules/signing/dto";
+import type { EnvelopeDTO, NoteFieldsPayload, SigningHistoryEvent } from "@/api/modules/signing/dto";
+import type { TextFieldCoverage } from "@/models/textFields";
 
 export const signingQueryKeys = {
   person: (userId: string) => ["SIGNING", "PERSON", userId] as const,
@@ -23,6 +24,18 @@ export const useSigningHistory = (documentId: string | null) =>
     queryFn: () => internalApiClient.get<SigningHistoryEvent[]>(`/signing/history?documentId=${encodeURIComponent(documentId ?? "")}`),
     enabled: Boolean(documentId),
   });
+
+/** Which profile fields a note to these people may use; null while nobody is chosen. */
+export const useNoteFields = (to: NoteFieldsPayload | null): TextFieldCoverage[] | null => {
+  const { data } = useQuery<TextFieldCoverage[]>({
+    queryKey: ["SIGNING", "NOTE_FIELDS", JSON.stringify(to)],
+    queryFn: () => internalApiClient.query<TextFieldCoverage[]>("/documents/requests/fields", { ...to }),
+    enabled: to !== null,
+    placeholderData: keepPreviousData,
+    staleTime: 30_000,
+  });
+  return to === null ? null : (data ?? null);
+};
 
 /** After a send, a remind or a cancel: every signing list and history refetched. */
 export const useInvalidateSigning = () => {

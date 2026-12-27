@@ -40,7 +40,7 @@ export const isLongLeave = (a: CompanyCalendarAbsence): boolean => {
 /** The pill's second part, by what the reader was sent and the scale. */
 export type PillSuffix =
   | { kind: "back"; date: string }
-  | { kind: "amount"; amount: number; unit: "DAYS" | "HOURS"; working?: boolean }
+  | { kind: "amount"; amount: number; unit: "DAYS" | "HOURS" }
   | ({ kind: "dates" } & LeaveSpan)
   | { kind: "none" };
 
@@ -52,7 +52,7 @@ export const pillSuffix = (
   const span = requestSpan(a);
   if (isLongLeave(a)) return { kind: "back", date: backAfter(span, (endISO) => backDay(endISO, isNonWorkingDay)) };
   if (scale === "week") return { kind: "dates", ...span };
-  if (a.amount !== undefined && a.amount !== null) return { kind: "amount", amount: a.amount, unit: a.unit ?? "DAYS", ...(a.countingMode === "WORKING_DAYS" ? { working: true } : {}) };
+  if (a.amount !== undefined && a.amount !== null) return { kind: "amount", amount: a.amount, unit: a.unit ?? "DAYS" };
   return { kind: "none" };
 };
 

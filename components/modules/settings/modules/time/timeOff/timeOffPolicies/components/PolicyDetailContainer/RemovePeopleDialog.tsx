@@ -7,7 +7,7 @@ import { useEndTimeOffPolicyAssignment } from "@/components/modules/settings/mod
 import { SettingsField } from "@/components/modules/settings/shared/SettingsSheet";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { DatePicker } from "@/components/ui/DatePicker";
-import { dateToISO } from "@/lib/date";
+import { isoToday } from "@/lib/date";
 import { messageForError } from "@/lib/errors/errorMessages";
 
 /** Takes people off the policy after a last day; whom it has not started for, at once. Mounted while open. */
@@ -20,8 +20,8 @@ export const RemovePeopleDialog: FC<{
 }> = ({ policyId, policyName, people, onDone, onClose }) => {
   const t = useTranslations("timeOff.policyPeople");
   const end = useEndTimeOffPolicyAssignment();
-  const [lastDay, setLastDay] = useState(() => dateToISO(new Date()));
-  const today = dateToISO(new Date());
+  const [lastDay, setLastDay] = useState(() => isoToday());
+  const today = isoToday();
   const startsLater = (one: TimeOffPolicyAssignment) => one.effectiveFrom > today;
   /** Whom a run that stopped half-way has left. */
   const [left, setLeft] = useState(people);

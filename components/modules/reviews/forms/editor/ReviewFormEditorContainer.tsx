@@ -42,6 +42,7 @@ import { MentionField } from "./MentionField";
 import { FormPreview } from "./FormPreview";
 import { FieldError } from "@/components/desact/field-error";
 import { Illustration } from "@/components/illustrations";
+import { changedFields } from "@/lib/changedFields";
 
 const FORMS_HREF = "/reviews/forms";
 
@@ -365,6 +366,7 @@ export function ReviewFormEditorContainer({ formId }: { formId: string }) {
         onCancelAction={guard.stay}
         onConfirmAction={guard.leave}
         onSaveAction={save}
+        changes={draft && baseline ? changedFields(baseline, draft).length : undefined}
       />
     </Tabs>
   );

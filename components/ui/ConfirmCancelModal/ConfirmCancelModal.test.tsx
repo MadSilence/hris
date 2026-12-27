@@ -89,15 +89,17 @@ describe("ConfirmCancelModal", () => {
   });
 
   describe("when the form can be saved from here", () => {
-    it("asks to save, names what changed, and sets Don’t save apart", () => {
-      renderModal({ onSaveAction: jest.fn(), changedName: "Engineering" });
+    it("asks to save, counts what changed, and stays on the form by its corner cross", () => {
+      const { props } = renderModal({ onSaveAction: jest.fn(), changes: 3 });
 
       expect(screen.getByRole("heading", { name: "Save your changes?" })).toBeInTheDocument();
-      expect(screen.getByText("You changed Engineering. Save the changes before you leave.")).toBeInTheDocument();
-      const [dontSave, keepEditing, save] = screen.getAllByRole("button");
-      expect(dontSave).toHaveAccessibleName("Don’t save");
-      expect(keepEditing).toHaveAccessibleName("Keep editing");
-      expect(save).toHaveAccessibleName("Save");
+      expect(screen.getByText("You have 3 unsaved changes")).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Keep editing" })).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Don’t save" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Close" }));
+      expect(props.onCancelAction).toHaveBeenCalledTimes(1);
+      expect(props.onConfirmAction).not.toHaveBeenCalled();
     });
 
     it("Don’t save leaves without saving", () => {

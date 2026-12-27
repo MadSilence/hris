@@ -59,6 +59,44 @@ const byKeyboard = (element: Element): boolean => {
   }
 };
 
+/** Whether the last thing the reader did was on the keyboard: a card that answers it is then one Tab away. */
+let lastByKeyboard = false;
+if (typeof window !== "undefined") {
+  window.addEventListener("keydown", () => { lastByKeyboard = true; }, true);
+  window.addEventListener("pointerdown", () => { lastByKeyboard = false; }, true);
+}
+
+/**
+ * The cards are the last thing in the page, dozens of Tabs away. After an act on the keyboard the first Tab goes to Undo,
+ * and Tab past the card returns to where the reader was. The focus does not move by itself: a second Enter would undo.
+ */
+const useFirstTabOnUndo = (card: React.RefObject<HTMLDivElement | null>, undo: React.RefObject<HTMLButtonElement | null>) => {
+  React.useEffect(() => {
+    if (!lastByKeyboard) return;
+    let reached = false;
+    let returnTo: HTMLElement | null = null;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Tab" || e.defaultPrevented) return;
+      const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      if (!reached) {
+        // An open window keeps the focus inside itself.
+        if (e.shiftKey || active?.closest("[role='dialog'],[role='alertdialog']") || !undo.current) return;
+        reached = true;
+        returnTo = active === document.body ? null : active;
+        e.preventDefault();
+        undo.current.focus();
+        return;
+      }
+      if (!e.shiftKey && active === undo.current && card.current && returnTo?.isConnected) {
+        e.preventDefault();
+        returnTo.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [card, undo]);
+};
+
 /** Five seconds, as every toast. Named so a caller widening it has to say so. */
 export const UNDO_WINDOW_MS = 5000;
 
@@ -76,6 +114,8 @@ export const UndoCard: React.FC<{
 }> = ({ message, onUndo, action, onKeyboardFocus }) => {
   const t = useTranslations("common");
   const card = React.useRef<HTMLDivElement>(null);
+  const undo = React.useRef<HTMLButtonElement>(null);
+  useFirstTabOnUndo(card, undo);
   const report = React.useRef(onKeyboardFocus);
   React.useEffect(() => {
     report.current = onKeyboardFocus;
@@ -119,6 +159,7 @@ export const UndoCard: React.FC<{
         </button>
       )}
       <button
+        ref={undo}
         type="button"
         onClick={onUndo}
         className="ml-auto shrink-0 rounded-control px-2 py-1 text-body font-medium text-accent-text hover:bg-accent-subtle"

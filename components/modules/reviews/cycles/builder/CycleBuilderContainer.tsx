@@ -63,6 +63,7 @@ import { LaunchDialog } from "./LaunchDialog";
 import { RepeatCycleDialog, useCycleCopies } from "../CycleCopyActions";
 import { FieldError } from "@/components/desact/field-error";
 import { displayName } from "@/models/user/personName";
+import { changedFields } from "@/lib/changedFields";
 
 const MIN_POINTS = 3;
 const MAX_POINTS = 7;
@@ -373,6 +374,7 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
         onCancelAction={guard.stay}
         onConfirmAction={guard.leave}
         onSaveAction={save}
+        changes={changedFields(baseline, draft).length}
       />
     </div>
   );

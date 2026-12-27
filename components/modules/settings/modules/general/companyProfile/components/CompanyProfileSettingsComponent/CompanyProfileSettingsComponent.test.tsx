@@ -1,3 +1,4 @@
+import { ActionError } from "@/lib/errors/ActionError";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 
 import type { CalendarFieldProps } from "@/components/modules/publicHolidays/CalendarField";
@@ -8,6 +9,7 @@ import { partialMock } from "@/test/types";
 import { CompanyProfileSettingsComponent } from "./CompanyProfileSettingsComponent";
 
 // The field's own list is its test.
+jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }), usePathname: () => "/settings" }));
 jest.mock("@/components/modules/publicHolidays/CalendarField", () => ({
   CalendarField: ({ id, value, onChange }: CalendarFieldProps) => (
     <button type="button" id={id} role="combobox" aria-expanded={false} aria-controls="list" onClick={() => onChange({ kind: "COUNTRY", countryCode: "PL", regionCode: null })}>
@@ -62,10 +64,10 @@ const pickPoland = () => fireEvent.click(screen.getByLabelText("Holiday calendar
 describe("Settings › Company", () => {
   it("always offers Save, and says whether anything waits for it", async () => {
     renderPage();
-    expect(screen.getByRole("status")).toHaveTextContent("All changes are saved.");
+    expect(screen.getByRole("status")).toHaveTextContent("All changes are saved");
 
     fireEvent.change(nameInput(), { target: { value: "Seven Software" } });
-    expect(screen.getByRole("status")).toHaveTextContent("You have unsaved changes.");
+    expect(screen.getByRole("status")).toHaveTextContent("You have unsaved changes");
   });
 
   it("sends only what changed, with the versions the form was opened with", async () => {
@@ -99,7 +101,7 @@ describe("Settings › Company", () => {
     renderPage();
     pickPoland();
     await save();
-    expect(screen.getByRole("status")).toHaveTextContent("All changes are saved.");
+    expect(screen.getByRole("status")).toHaveTextContent("All changes are saved");
   });
 
   it("follows a calendar the save has added once the read answers, with nothing left to save", async () => {
@@ -108,7 +110,7 @@ describe("Settings › Company", () => {
     await save();
     rerender(<CompanyProfileSettingsComponent {...props} calendars={[calendar("lt", "Lithuania"), calendar("pl", "Poland", true)]} />);
     expect(screen.getByLabelText("Holiday calendar")).toHaveTextContent('{"kind":"CALENDAR","calendarId":"pl"}');
-    expect(screen.getByRole("status")).toHaveTextContent("All changes are saved.");
+    expect(screen.getByRole("status")).toHaveTextContent("All changes are saved");
   });
 
   it("holds the version once edited, so a colleague's save in between is refused", async () => {
@@ -117,6 +119,18 @@ describe("Settings › Company", () => {
     rerender(<CompanyProfileSettingsComponent {...props} company={{ ...company, website: "changed.example", version: 5 }} />);
     await save();
     expect(props.onSave).toHaveBeenCalledWith({ company: expect.objectContaining({ version: 4 }) });
+  });
+
+  it("puts what was typed over the colleague's save it was refused for", async () => {
+    const onSave = jest.fn().mockRejectedValueOnce(new ActionError({ code: "E00409" })).mockResolvedValue({});
+    const { props, rerender } = renderPage({ onSave });
+    fireEvent.change(nameInput(), { target: { value: "Seven Software" } });
+    await save();
+    rerender(<CompanyProfileSettingsComponent {...props} company={{ ...company, website: "changed.example", version: 5 }} />);
+    expect(screen.getByText("Somebody else saved this page. Your changes are kept below.")).toBeInTheDocument();
+    expect(nameInput()).toHaveValue("Seven Software");
+    await save();
+    expect(onSave).toHaveBeenLastCalledWith({ company: expect.objectContaining({ name: "Seven Software", website: "changed.example", version: 5 }) });
   });
 
   it("names what is missing after Save, and sends nothing", async () => {

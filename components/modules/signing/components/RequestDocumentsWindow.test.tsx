@@ -7,7 +7,8 @@ import { partialMock } from "@/test/types";
 import { RequestDocumentsWindow } from "./RequestDocumentsWindow";
 
 jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: jest.fn() }));
-jest.mock("../hooks/useSigning", () => ({ useInvalidateSigning: () => jest.fn() }));
+const mockFields = jest.fn();
+jest.mock("../hooks/useSigning", () => ({ useInvalidateSigning: () => jest.fn(), useNoteFields: () => mockFields() }));
 // The people field is its own component with its own tests; here it only says who is in it.
 jest.mock("@/components/modules/automations/settings", () => ({
   PeoplePicker: ({ value, onChange }: { value: RecipientSpec[]; onChange: (v: RecipientSpec[]) => void }) => (
@@ -19,7 +20,8 @@ jest.mock("@/components/modules/automations/settings", () => ({
     </div>
   ),
 }));
-const NAMES: Record<string, { firstName: string; lastName: string }> = {
+const NAMES: Record<string, { firstName: string; lastName: string; preferredName?: string }> = {
+  "u-abby": { firstName: "Abigail", lastName: "Okoro", preferredName: "Abby" },
   "u-reza": { firstName: "Reza", lastName: "Karimi" },
   "u-marta": { firstName: "Marta", lastName: "Nowak" },
 };
@@ -60,29 +62,35 @@ const renderWindow = (person: { id: string; name: string } | null = null) =>
 describe("RequestDocumentsWindow", () => {
   beforeEach(() => {
     hold.mockReset().mockResolvedValue(true);
+    mockFields.mockReset().mockReturnValue(null);
   });
 
   it("opened from a person: they are in the field, their flagged file is ticked, the note follows it", async () => {
     renderWindow({ id: "u-reza", name: "Reza Karimi" });
     expect(screen.getByTestId("who")).toHaveTextContent("u-reza");
     expect(screen.getByText("What should Reza upload")).toBeInTheDocument();
-    expect((screen.getByLabelText(/^Note/) as HTMLTextAreaElement).value).toMatch(/^Your passport expires on/);
+    expect(screen.getByLabelText(/^Note/).textContent).toMatch(/^Your passport expires on/);
 
     fireEvent.click(screen.getByRole("button", { name: "Send request" }));
     await waitFor(() => expect(hold).toHaveBeenCalled());
     expect(asked()).toEqual([
       expect.objectContaining({ userIds: ["u-reza"], title: "Passport", replacesDocumentId: "d-passport" }),
     ]);
-    expect(hold).toHaveBeenCalledWith(expect.objectContaining({ message: "Request sent to Reza" }));
+    expect(hold).toHaveBeenCalledWith(expect.objectContaining({ message: "Asked Reza for Passport" }));
+  });
+
+  it("calls the person by the name they go by", () => {
+    renderWindow({ id: "u-abby", name: "Abigail Okoro" });
+    expect(screen.getByText("What should Abby upload")).toBeInTheDocument();
   });
 
   it("with nothing ticked the note is empty, with its placeholder; Something else asks what", async () => {
     renderWindow();
     expect(screen.queryByText(/What should .* upload/)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "add Marta" }));
-    const note = screen.getByLabelText(/^Note/) as HTMLTextAreaElement;
-    expect(note.value).toBe("");
-    expect(note.placeholder).toBe("Add anything Marta should know");
+    const note = screen.getByLabelText(/^Note/);
+    expect(note).toHaveTextContent(/^$/);
+    expect(note).toHaveAttribute("aria-placeholder", "Add anything Marta should know");
 
     fireEvent.click(screen.getByRole("button", { name: "Send request" }));
     expect(await screen.findByText("Pick a document or say what you need.")).toBeInTheDocument();
@@ -101,7 +109,7 @@ describe("RequestDocumentsWindow", () => {
     fireEvent.click(screen.getByRole("button", { name: "add Marta" }));
     expect(screen.queryByText("Replace a document")).not.toBeInTheDocument();
     expect(screen.getByText("Each of them gets a task. It closes when they upload the file.")).toBeInTheDocument();
-    expect((screen.getByLabelText(/^Note/) as HTMLTextAreaElement).placeholder).toBe("Add anything they should know");
+    expect(screen.getByLabelText(/^Note/)).toHaveAttribute("aria-placeholder", "Add anything they should know");
 
     fireEvent.change(screen.getByLabelText("What should they upload"), { target: { value: "Signed NDA" } });
     fireEvent.click(screen.getByRole("button", { name: "Send 2 requests" }));
@@ -109,7 +117,21 @@ describe("RequestDocumentsWindow", () => {
     expect(asked()).toEqual([
       expect.objectContaining({ userIds: ["u-reza", "u-marta"], title: "Signed NDA" }),
     ]);
-    expect(hold).toHaveBeenCalledWith(expect.objectContaining({ message: "Requests sent to 2 people" }));
+    expect(hold).toHaveBeenCalledWith(expect.objectContaining({ message: "Asked 2 people for Signed NDA" }));
+  });
+
+  it("a field one of them lacks keeps the requests back and says who", () => {
+    mockFields.mockReturnValue([{ name: "office", visible: true, missingCount: 1, missing: ["Tomas Berg"] }]);
+    renderWindow();
+    fireEvent.click(screen.getByText("add Marta"));
+    fireEvent.click(screen.getByText("add Tomas"));
+    fireEvent.change(screen.getByLabelText("What should they upload"), { target: { value: "Visa" } });
+    const note = screen.getByLabelText(/^Note/);
+    note.textContent = "Bring it to {office}";
+    fireEvent.input(note);
+    expect(screen.getByText("Remove Office, Tomas Berg doesn’t have one")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Send 2 requests/ }));
+    expect(hold).not.toHaveBeenCalled();
   });
 
   it("asks who should upload it when the field is empty", async () => {

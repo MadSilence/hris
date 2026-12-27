@@ -7,6 +7,7 @@ import type { PeopleView, ViewPayload } from "@/models/peopleView";
 import type { FilterDTO, UsersSearchRequest } from "@/models/user/fields";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
 import { peopleCountQuery } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearchCount";
+import { peopleHeld } from "@/components/modules/organization/hooks/usePeopleSearch/peopleHeld";
 import {
   createViewAction,
   renameViewAction,
@@ -73,11 +74,12 @@ export const usePeopleViewMutations = () => {
 export const usePeopleViewCounts = (
   views: { id: string; filters: FilterDTO[] | null }[],
   samples: UsersSearchRequest["samples"],
+  everyStatus = false,
 ): Record<string, number | null> => {
   const { internalApiClient } = useAppDataContext();
   const results = useQueries({
     queries: views.map((view) => ({
-      ...peopleCountQuery(internalApiClient, { filters: view.filters, samples }),
+      ...peopleCountQuery(internalApiClient, { filters: view.filters, samples, drafts: peopleHeld(view.filters, everyStatus) }),
       enabled: view.filters !== null,
       staleTime: 60_000,
     })),

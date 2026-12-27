@@ -38,6 +38,7 @@ export class HrisApiTimeOffRequestsClient {
     endDate: string,
     parts: TimeOffDayParts = {},
     onOverlap?: TimeOffOverlapChoice,
+    requestId?: string,
   ): Promise<TimeOffRequestDurationDTO> {
     // The halves ride only when there are some: absent is a whole day on the server too.
     const qs = new URLSearchParams({
@@ -49,12 +50,13 @@ export class HrisApiTimeOffRequestsClient {
       ...(parts.fromHour !== undefined ? { fromHour: String(parts.fromHour) } : {}),
       ...(parts.toHour !== undefined ? { toHour: String(parts.toHour) } : {}),
       ...(onOverlap ? { onOverlap } : {}),
+      ...(requestId ? { requestId } : {}),
     }).toString();
     return hrisApiClient.get<TimeOffRequestDurationDTO>(`${this.REQUESTS_PATH}/duration?${qs}`);
   }
 
-  public async previewApprovers(assignmentId: string): Promise<TimeOffApproverPreviewDTO> {
-    const qs = new URLSearchParams({ assignmentId }).toString();
+  public async previewApprovers(assignmentId: string, againstPolicy = false): Promise<TimeOffApproverPreviewDTO> {
+    const qs = new URLSearchParams({ assignmentId, ...(againstPolicy ? { againstPolicy: "true" } : {}) }).toString();
     return hrisApiClient.get<TimeOffApproverPreviewDTO>(`${this.REQUESTS_PATH}/approvers?${qs}`);
   }
 
@@ -74,6 +76,7 @@ export class HrisApiTimeOffRequestsClient {
     return {
       request: timeOffRequestMapper.mapTimeOffRequestDTO(dto.request),
       requesterName: dto.requesterName,
+      requesterGivenName: dto.requesterGivenName ?? null,
       balance: dto.balance ? employeeTimeOffBalanceMapper.mapEmployeeTimeOffBalanceDTO(dto.balance) : null,
       otherLeave: timeOffRequestMapper.mapTimeOffRequestDTOs(dto.otherLeave),
       peersAway: dto.peersAway,
@@ -88,6 +91,8 @@ export class HrisApiTimeOffRequestsClient {
       chain: dto.chain ?? null,
       laterBalances: (dto.laterBalances ?? []).map((b) => employeeTimeOffBalanceMapper.mapEmployeeTimeOffBalanceDTO(b)),
       shortBalance: dto.shortBalance ?? false,
+      brokenRules: dto.brokenRules ?? [],
+      policyName: dto.policyName ?? null,
       privateLeave: dto.privateLeave ?? false,
       settingsChangedSince: dto.settingsChangedSince ?? [],
       note: dto.note ?? null,
@@ -107,6 +112,7 @@ export class HrisApiTimeOffRequestsClient {
     if (filters.status) qs.set("status", filters.status);
     if (filters.policyId) qs.set("policyId", filters.policyId);
     if (filters.q) qs.set("q", filters.q);
+    if (filters.belowLimit) qs.set("belowLimit", "true");
     const dto = await hrisApiClient.get<TimeOffRequestPageDTO>(`${this.REQUESTS_PATH}?${qs}`);
     return {
       rows: dto.rows.map((row) => ({ request: timeOffRequestMapper.mapTimeOffRequestDTO(row.request), person: row.person })),

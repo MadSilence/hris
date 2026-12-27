@@ -9,8 +9,8 @@ describe("AutomationStatusBadge", () => {
     ["ACTIVE", "Active", "approved"],
     ["DRAFT", "Draft", "draft"],
     ["ARCHIVED", "Archived", "archived"],
-    ["PAUSED", "Paused", "inactive"],
-  ] as const)("%s reads %s in the %s tone (Q-7: Paused is inactive)", (status, word, tone) => {
+    ["PAUSED", "Off", "inactive"],
+  ] as const)("%s reads %s in the %s tone", (status, word, tone) => {
     const { container } = render(<AutomationStatusBadge status={status} />);
 
     expect(screen.getByText(word)).toBeInTheDocument();

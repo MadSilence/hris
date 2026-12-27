@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
-import { FieldError } from "@/components/desact/field-error";
+import { FieldError, FieldErrorProvider } from "@/components/desact/field-error";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import SettingsTrail, { type SettingsTrailStep } from "@/components/layout/SettingsTrail";
 import { RequiredMark } from "@/components/ui/RequiredLabel";
@@ -45,7 +45,7 @@ export const SettingsPage: React.FC<{
 export const SettingsSheet: React.FC<React.ComponentProps<"div">> = ({ className, ...props }) => (
   <div
     {...props}
-    className={cn("mx-auto w-full max-w-[920px] rounded-report border border-divider bg-card shadow-raised", className)}
+    className={cn("mx-auto w-full max-w-[920px] rounded-report border border-divider bg-card shadow-popover", className)}
   />
 );
 
@@ -62,7 +62,7 @@ export const SettingsSection: React.FC<{
     <section
       aria-labelledby={id}
       className={cn(
-        "grid gap-x-12 gap-y-6 border-t border-divider px-[34px] py-8 first:border-t-0",
+        "grid gap-x-12 gap-y-6 border-t border-divider px-[34px] py-7 first:border-t-0",
         wide ? "@min-[860px]/page:grid-cols-[260px_minmax(0,1fr)]" : "@min-[860px]/page:grid-cols-[260px_minmax(0,520px)]",
       )}
     >
@@ -116,8 +116,10 @@ export const SettingsField: React.FC<{
       {label}
       {required && <RequiredMark />}
     </label>
-    {children}
-    {error ? <FieldError>{error}</FieldError> : hint ? <p className="text-hint text-tertiary">{hint}</p> : null}
+    <FieldErrorProvider shown={Boolean(error)}>
+      {children}
+      {error ? <FieldError>{error}</FieldError> : hint ? <p className="text-hint text-tertiary">{hint}</p> : null}
+    </FieldErrorProvider>
   </div>
 );
 
@@ -140,7 +142,7 @@ export const SettingsSheetSkeleton: React.FC<{ sections: number[] }> = ({ sectio
       {sections.map((fields, section) => (
         <div
           key={section}
-          className="grid gap-x-12 gap-y-6 border-t border-divider px-[34px] py-8 first:border-t-0 @min-[860px]/page:grid-cols-[260px_minmax(0,520px)]"
+          className="grid gap-x-12 gap-y-6 border-t border-divider px-[34px] py-7 first:border-t-0 @min-[860px]/page:grid-cols-[260px_minmax(0,520px)]"
         >
           <div className="flex h-10 items-center gap-3">
             <span className="shimmer size-10 rounded-pill bg-mist" />
@@ -167,11 +169,20 @@ export const SettingsSaveRow: React.FC<{
   /** What the server refused, in the place of the status line. */
   error?: string | null;
   onSave: () => void;
-}> = ({ dirty, saving, error, onSave }) => {
+  /** Under cards rather than at the foot of a sheet: a hairline as wide as they are, no side padding. */
+  bare?: boolean;
+  className?: string;
+}> = ({ dirty, saving, error, onSave, bare, className }) => {
   const t = useTranslations("settings");
   const tCommon = useTranslations("common");
   return (
-    <div className="flex min-h-[73px] items-center justify-between gap-4 border-t border-divider px-[34px] py-[18px]">
+    <div
+      className={cn(
+        "flex items-center justify-between gap-4 border-t border-divider",
+        bare ? "pt-[18px]" : "min-h-[73px] px-[34px] py-[18px]",
+        className,
+      )}
+    >
       {error && !saving ? (
         <FieldError className="mt-0 min-w-0">{error}</FieldError>
       ) : (
