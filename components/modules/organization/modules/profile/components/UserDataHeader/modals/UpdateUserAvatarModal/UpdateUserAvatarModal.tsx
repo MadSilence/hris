@@ -32,6 +32,7 @@ import { Alert02Icon, Cancel01Icon, CloudUploadIcon, Delete02Icon, ImageAdd01Ico
 import { Icon } from "@/components/desact/icon";
 import { MiddleTruncate } from "@/components/ui/MiddleTruncate";
 import { Loader } from "@/components/ui/Loader";
+import { initialsOf } from "@/models/user/personName";
 
 export type UpdateUserAvatarSubmission =
   | {
@@ -402,17 +403,6 @@ const DeleteUserAvatarModal: FC<DeleteUserAvatarModalProps> = ({
     </AlertDialog>
   );
 };
-
-function initialsOf(name: string) {
-  const initials = name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((s) => s[0]?.toUpperCase())
-    .join("");
-
-  return initials || "?";
-}
 
 
 /**

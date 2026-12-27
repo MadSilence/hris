@@ -1,5 +1,6 @@
 "use client";
 
+import { isSavedElsewhere } from "@/lib/errors/savedElsewhere";
 import * as React from "react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -45,8 +46,6 @@ import {
   type JobOption,
 } from "./employmentForm";
 
-/** Somebody else changed the planned employment while this window was open. */
-const VERSION_CONFLICT = "E00409";
 
 const sameValues = (a: EmploymentFormValues, b: EmploymentFormValues) =>
   JSON.stringify({ ...a, manager: a.manager?.id ?? null }) === JSON.stringify({ ...b, manager: b.manager?.id ?? null });
@@ -189,7 +188,7 @@ export const EmploymentWindow: React.FC<{
         if (result.fieldErrors && Object.keys(result.fieldErrors).length > 0) setFieldErrors(result.fieldErrors);
         else setServerError(result.errorMessage ?? fallbackErrorMessage());
         // The window keeps what was typed; opened again, it shows what the other person saved.
-        if (result.code === VERSION_CONFLICT) void refreshPerson(user.id);
+        if (isSavedElsewhere(result)) void refreshPerson(user.id);
         return;
       }
       // By what the server did, not by the window: a plan moved to today takes effect at once.

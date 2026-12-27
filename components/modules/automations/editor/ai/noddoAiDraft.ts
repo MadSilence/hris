@@ -1,3 +1,4 @@
+import { errorCodes } from "@/lib/errors/codes";
 import type { AutomationDefinition } from "@/models/automations";
 import { messageForCode } from "@/lib/errors/errorMessages";
 import { draftInEditorAction } from "./noddoAiActions";
@@ -30,7 +31,7 @@ export const noddoAiDraft = async (
   if (reply.kind === "drafted" && conversation) conversation.id = reply.conversationId;
   if (reply.kind === "failed") return { kind: "error" };
   if (reply.kind === "refused") {
-    if (reply.code === "AST00002") return { kind: "notConnected" };
+    if (reply.code === errorCodes.assistant.UNAVAILABLE) return { kind: "notConnected" };
     return { kind: "cantDo", message: messageForCode(reply.code, undefined, reply.params), definition, changedSteps: 0 };
   }
   const { draft } = reply;

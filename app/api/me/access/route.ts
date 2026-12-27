@@ -1,6 +1,6 @@
+import { errorCodes } from "@/lib/errors/codes";
 import { NextRequest } from "next/server";
 import { cookies } from "next/headers";
-import { BACKEND_UNAVAILABLE_CODE } from "@/components/clients/exceptions";
 import { ACCESS_COOKIE } from "@/config/security/sessionCookieNames";
 
 export const dynamic = "force-dynamic";
@@ -59,7 +59,7 @@ export async function GET(req: NextRequest) {
       {
         status: 503,
         error: "BackendUnavailableError",
-        code: BACKEND_UNAVAILABLE_CODE,
+        code: errorCodes.web.BACKEND_UNAVAILABLE,
         message: `Cannot reach the API at ${process.env.BACKEND_URL} — is the backend running?`,
         ...(isDev ? { detail: String(err) } : {}),
       },

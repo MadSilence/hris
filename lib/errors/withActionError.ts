@@ -1,3 +1,4 @@
+import { errorCodes } from "@/lib/errors/codes";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { ApiError, BackendUnavailableError, UnauthorizedError } from "@/components/clients/exceptions";
 import { getLocale } from "next-intl/server";
@@ -21,8 +22,6 @@ export type ActionResult<T = unknown> = {
   requestId?: string;
 };
 
-/** The code of a request the backend's bean validation refused. */
-const VALIDATION_CODE = "V00001";
 
 /**
  * The field-bound half of the answer, in the dictionary's words. For a domain error naming a field, the backend fills
@@ -33,7 +32,7 @@ const VALIDATION_CODE = "V00001";
 const translateBoundField = (error: ApiError, locale: AppLocale): Record<string, string> | undefined => {
   const fieldErrors = error.fieldErrors;
   if (!fieldErrors || !error.code) return fieldErrors;
-  if (error.code === VALIDATION_CODE) {
+  if (error.code === errorCodes.validation.VALIDATION_ERROR) {
     return Object.fromEntries(Object.entries(fieldErrors).map(([field, text]) => [field, messageForFieldRule(text, locale)]));
   }
 
@@ -82,7 +81,7 @@ const sessionEndedRedirect = async (): Promise<never> => {
   redirect(`/login?${new URLSearchParams({ next, reason: "ended" }).toString()}`);
 };
 
-/** Turns a caught error into the answer a caller reads. Exported for actions that cannot be wrapped. */
+/** Turns a caught error into the answer a caller reads. Exported for an action that answers more than its body returns. */
 export const toActionError = async (error: unknown, context?: string): Promise<ActionResult<never>> => {
   if (error instanceof UnauthorizedError && error.code && SESSION_GONE.has(error.code)) await sessionEndedRedirect();
   const locale = await requestLocale();
@@ -115,16 +114,13 @@ export const toActionError = async (error: unknown, context?: string): Promise<A
 };
 
 /**
- * The middle for mutations — the mirror of `withErrorMiddleware`. A server action cannot reach a toast or a boundary,
- * so its error is decided here. Wrap the body; do not catch inside it — anything that throws comes back in one shape.
+ * The body of a server action, answered in the one shape — the mirror of `withErrorMiddleware`. A server action cannot
+ * reach a toast or a boundary, so its error is decided here: do not catch inside the body.
  */
-export const withActionError =
-  <A extends unknown[], R>(run: (...args: A) => Promise<R>, context?: string) =>
-    async (...args: A): Promise<ActionResult<R>> => {
-      try {
-        const data = await run(...args);
-        return { status: ActionStatus.SUCCESS, data };
-      } catch (error) {
-        return toActionError(error, context);
-      }
-    };
+export const runAction = async <T>(context: string, body: () => Promise<T>): Promise<ActionResult<T>> => {
+  try {
+    return { status: ActionStatus.SUCCESS, data: await body() };
+  } catch (error) {
+    return toActionError(error, context);
+  }
+};

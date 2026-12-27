@@ -58,7 +58,7 @@ All new feature code should use TanStack Query:
 - `useQuery` for reads
 - `useMutation` for mutations
 - Centralize query keys per module (e.g. `publicHolidaysQueryKeys.ts`)
-- Expose cache invalidation as a standalone hook (e.g. `useInvalidateDepartmentsQuery`)
+- Expose cache invalidation as a standalone hook (e.g. `useInvalidateHolidays`)
 - Do not fetch data directly inside components if a hook exists
 
 ## Global providers → SWR (legacy)
@@ -152,23 +152,21 @@ A company lives at `<subdomain>.<root>`. Read the host through `lib/companyAddre
   the react-query hook that wraps the action, not in the action itself (see
   `lib/errors/unwrapAction.ts` — it turns an ERROR envelope into an `ActionError` and a rejected
   mutation, which is what react-query needs).
-- **Do not write your own error handling.** `toActionError(error)` from `lib/errors/withActionError`
+- **Do not write your own error handling.** `runAction` from `lib/errors/withActionError`
   is the middle for mutations, the mirror of `withErrorMiddleware` on the read path. Every export of a
   `"use server"` file must be a declared `async function`, so the shape is:
 
 ```ts
 export async function archiveOfficeAction(input: ArchiveOfficeActionInput): Promise<ActionResult<void>> {
-  try {
-    return { status: ActionStatus.SUCCESS, data: await officeService.archive(input) };
-  } catch (error) {
-    return toActionError(error, "archiveOfficeAction");
-  }
+  return runAction("archiveOfficeAction", () => officeService.archive(input));
 }
 ```
 
-- **`export const x = withActionError(...)` does not work in a `"use server"` file.** tsc, eslint
+- **An exported `const` does not work in a `"use server"` file,** however it is made. tsc, eslint
   and jest all pass it; Next refuses it at request time with "Server Actions must be async
   functions", and the page importing it answers 500.
+- **A code a screen branches on is named in `lib/errors/codes.ts`,** by the backend's own constant — never a bare
+  `"E00409"`. "Somebody else saved first" is `isSavedElsewhere(refusal)`.
 
 - The envelope it returns is the old one plus `code`, `fieldErrors` and `requestId`. The extra
   fields are optional, so a caller that only reads `status` and `errorMessage` keeps working.

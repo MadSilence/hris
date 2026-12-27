@@ -2,6 +2,7 @@
  * Everything the backend can tell us about a refusal. `code` is what the user-facing dictionary looks up; `message`
  * is the backend's technical English and is never rendered as-is. `requestId` is the `X-Request-Id` quoted to support.
  */
+import { errorCodes } from "@/lib/errors/codes";
 export type ApiErrorInit = ErrorOptions & {
   status?: number;
   code?: string;
@@ -34,7 +35,7 @@ export class ApiError extends Error {
   }
 }
 
-/** 500 and friends, or a response we could not parse. */
+/** 500 and friends, a response we could not parse, or a status with no class of its own; `status` tells them apart. */
 export class ServerError extends ApiError {}
 
 export class NotFoundError extends ApiError {}
@@ -64,8 +65,6 @@ export class ForbiddenError extends ApiError {}
  */
 export class NotEntitledError extends ApiError {}
 
-/** Code for a failure that never reached the backend, so the backend has no code for it. */
-export const BACKEND_UNAVAILABLE_CODE = "E00503";
 
 /**
  * The backend could not be reached at all. Distinct from ServerError: "the API is down" leaves no trace in the
@@ -73,9 +72,31 @@ export const BACKEND_UNAVAILABLE_CODE = "E00503";
  */
 export class BackendUnavailableError extends ApiError {
   public constructor(message?: string, init: ApiErrorInit = {}) {
-    super(message, { code: BACKEND_UNAVAILABLE_CODE, ...init });
+    super(message, { code: errorCodes.web.BACKEND_UNAVAILABLE, ...init });
   }
 }
 
 /** The server did not answer in the time a person waits for a page. */
 export class RequestTimeoutError extends BackendUnavailableError {}
+
+/** The class of a refusal by the status it came with, on the server and in the browser alike. Anything unlisted keeps its status. */
+export const errorForStatus = (message: string, init: ApiErrorInit & { status: number }): ApiError => {
+  switch (init.status) {
+    case 400:
+      return new BadRequestError(message, init);
+    case 401:
+      return new UnauthorizedError(message, init);
+    case 402:
+      return new NotEntitledError(message, init);
+    case 403:
+      return new ForbiddenError(message, init);
+    case 404:
+      return new NotFoundError(message, init);
+    case 409:
+      return new ConflictError(message, init);
+    case 422:
+      return new ValidationError(message, init);
+    default:
+      return new ServerError(message, init);
+  }
+};

@@ -12,11 +12,6 @@ import { CalendarField } from "@/components/modules/publicHolidays/CalendarField
 import { CalendarMark } from "@/components/modules/publicHolidays/CalendarMark";
 import { useHolidayCalendars, useHolidayWay, useOfficeHolidayCalendar } from "@/components/modules/publicHolidays/data";
 import { HeadquartersMark } from "@/components/modules/settings/modules/office/components/HeadquartersMark";
-import {
-  useArchiveOfficeAction,
-  useRestoreOfficeAction,
-} from "@/components/modules/settings/modules/office/hooks/useArchiveOfficeAction";
-import { useDeleteOfficeAction } from "@/components/modules/settings/modules/office/hooks/useDeleteOfficeAction";
 import { useOffice } from "@/components/modules/settings/modules/office/hooks/useOffice";
 import { useUpdateOfficeAction } from "@/components/modules/settings/modules/office/hooks/useUpdateOfficeAction";
 import {
@@ -142,9 +137,6 @@ const OfficeDetails: React.FC<{
   const canEdit = canAccess({ access, resource: "ORG.OFFICE", action: "EDIT" }) && !office.archived;
 
   const update = useUpdateOfficeAction();
-  const archive = useArchiveOfficeAction();
-  const restore = useRestoreOfficeAction();
-  const remove = useDeleteOfficeAction();
   const draft = usePlaceDraft(valuesOf(office, calendar), office.version);
   const { values, change } = draft;
   const [tried, setTried] = React.useState(false);
@@ -194,9 +186,6 @@ const OfficeDetails: React.FC<{
         kind="offices"
         place={office}
         mark={office.headquarters && <HeadquartersMark size="lg" />}
-        archive={archive}
-        restore={restore}
-        remove={remove}
         archiveNote={[office.headquarters && t("archive.headquarters"), t("archive.holidays")].filter(Boolean).join(" ")}
       >
         {draft.savedElsewhere && <SavedElsewhere />}

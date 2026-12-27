@@ -1,5 +1,6 @@
 "use client";
 
+import { isSavedElsewhere } from "@/lib/errors/savedElsewhere";
 import * as React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -53,17 +54,17 @@ import { sameChoice } from "@/models/publicHolidays/calendarChoice";
 import type { CalendarChoice } from "@/models/publicHolidays/holidayCalendars";
 import { cancelPlannedOvertimeAction, updatePersonOvertimeAction } from "@/components/modules/salary/actions/salaryActions";
 import {
-  EditValue,
+  AttributeFieldInput,
+  AttributeFieldView,
   NamedGroup,
-  ViewValue,
   attributeFieldError,
   clearedFieldError,
   isAttributeEmpty,
-  isEmptyValue,
-  resolveMultiOptions,
   valueToSave,
   writtenValueError,
-} from "./components/PersonalInfoAttributesRow";
+} from "@/components/modules/attributeField/profile";
+import { resolveMultiOptions } from "@/components/modules/attributeField/reading";
+import { isEmptyValue } from "@/models/attribute/attributeValue";
 import {
   PROFILE_HIDDEN_SYSTEM_FIELDS,
   isSystemFieldRequired,
@@ -164,8 +165,6 @@ const SERVER_FIELD_ROWS: Record<string, string> = {
   employmentType: "sys:employment_type",
 };
 
-/** Someone else saved the record while it was being edited. */
-const VERSION_CONFLICT = "E00409";
 
 type OvertimeField = Exclude<OvertimeProblem, null> | "from";
 const OVERTIME_FIELDS: OvertimeField[] = ["payKind", "payValue", "timeOffRatio", "leaveTypeId", "from"];
@@ -617,7 +616,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
         showSuccess(t("profile.record.saved"));
         return true;
       }
-      if (res.code === VERSION_CONFLICT && await takeInTheirs()) return false;
+      if (isSavedElsewhere(res) && await takeInTheirs()) return false;
       // The draft stays exactly as it was typed, so a refusal can be corrected rather than retyped.
       const onRows = Object.entries(res.fieldErrors ?? {}).filter(([field]) => SERVER_FIELD_ROWS[field]);
       if (onRows.length > 0) {
@@ -731,7 +730,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     if (attribute.type === AttributeType.MULTI_SELECT) {
       return <RecordTags values={resolveMultiOptions(attribute, value).map((o) => ({ id: o.key, name: o.label }))}/>;
     }
-    return <ViewValue attribute={attribute} rawValue={value}/>;
+    return <AttributeFieldView attribute={attribute} rawValue={value}/>;
   };
 
   const attributeEditor = (attribute: Attribute) => {
@@ -748,7 +747,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
       );
     }
     return (
-      <EditValue
+      <AttributeFieldInput
         attribute={attribute}
         rawValue={draftValues[attribute.id]}
         onChange={onChange}
@@ -777,7 +776,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
           {changedAttrIds.has(attribute.id) && (
             <ChangedFieldNote
               clash={clashes.has(id)}
-              was={isList || isAttributeEmpty(attribute, was) ? null : <ViewValue attribute={attribute} rawValue={was}/>}
+              was={isList || isAttributeEmpty(attribute, was) ? null : <AttributeFieldView attribute={attribute} rawValue={was}/>}
               onUndo={() => setDraftValues((d) => ({ ...d, [attribute.id]: initialValues[attribute.id] }))}
             />
           )}

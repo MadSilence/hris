@@ -1,3 +1,4 @@
+import { errorCodes } from "@/lib/errors/codes";
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { setMfaChallengeCookie, setSessionCookies } from "@/api/modules/auth/services/sessionCookies";
@@ -9,8 +10,6 @@ import publicConfig from "@/config/publicConfig";
 import { PROVIDER_BACK_COOKIE, PROVIDER_ORIGIN_COOKIE, SIGNUP_PROVIDER_COOKIE, TRUSTED_DEVICE_COOKIE } from "@/config/security/sessionCookieNames";
 import { parseHost, requestHost, safeReturnPath, requestOrigin } from "@/lib/companyAddress";
 
-/** `IdentityBusinessError.PROVIDER_ACCOUNT_IN_USE`: the account is somebody else's here. */
-const ACCOUNT_IN_USE = "IDN00013";
 
 /**
  * Back on the origin. With a handoff, Java spends it only here and only with
@@ -61,6 +60,6 @@ export const GET = async (req: NextRequest) => {
     if (host.kind === "company") rememberCompany(res, host.subdomain);
     return res;
   } catch (error) {
-    return failed(error instanceof ApiError && error.code === ACCOUNT_IN_USE);
+    return failed(error instanceof ApiError && error.code === errorCodes.identity.PROVIDER_ACCOUNT_IN_USE);
   }
 };

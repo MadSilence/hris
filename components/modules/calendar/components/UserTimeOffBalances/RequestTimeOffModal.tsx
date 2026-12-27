@@ -61,6 +61,7 @@ import {
 } from "@/components/modules/timeOff/lib/dayParts";
 import { isRuleRefusal, shortOf, useBrokenRuleWords } from "@/components/modules/timeOff/lib/brokenRules";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
+import { initialsOf } from "@/models/user/personName";
 
 type Props = {
   isOpen: boolean;
@@ -770,7 +771,7 @@ export const RequestTimeOffModal: FC<Props> = ({
                 <p className="mr-auto flex min-w-0 items-center gap-2 text-label font-normal text-secondary">
                   <Avatar className="size-5">
                     {firstStep.avatarUrl ? <AvatarImage src={firstStep.avatarUrl} alt="" /> : null}
-                    <AvatarFallback name={firstStep.name}>{firstStep.name.slice(0, 1)}</AvatarFallback>
+                    <AvatarFallback name={firstStep.name}>{initialsOf(firstStep.name)}</AvatarFallback>
                   </Avatar>
                   <span className="line-clamp-2">
                     {onlyAsBroken ? t.rich("againstPolicy.goesTo", {

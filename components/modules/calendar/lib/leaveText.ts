@@ -58,7 +58,7 @@ export const pillSuffix = (
 
 /**
  * Somebody else away while a request waits (the amber line): who, and the days they overlap it — with the half of an
- * edge where that edge is their own leave's ("Anna is away too · 11 Dec, morning").
+ * edge where that edge is their own leave's ("Anna is away too · 11 Dec, first half").
  */
 export type AlsoAway = LeaveSpan & { first: string; others: number; start: string; end: string };
 

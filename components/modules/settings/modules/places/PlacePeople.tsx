@@ -12,8 +12,6 @@ import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { useInvalidateLegalEntityQuery } from "@/components/modules/settings/modules/legalEntity/hooks/useLegalEntity";
-import { useInvalidateOfficeQuery } from "@/components/modules/settings/modules/office/hooks/useOffice";
 import { useDebouncedValue } from "@/components/modules/organization/modules/profile/hooks/useDebouncedValue";
 import { isUnread, MorePeople, PeopleUnread } from "@/components/modules/settings/shared/AssignedPeople";
 import { SettingsCell, SettingsList, SettingsRow } from "@/components/modules/settings/shared/SettingsSheet";
@@ -24,6 +22,7 @@ import type { AssignedUser } from "@/models/assignedUser";
 import type { Place } from "@/models/place";
 import { displayName } from "@/models/user/personName";
 import { PLACES, type PlaceKind } from "./places";
+import { useRefreshUnits } from "@/components/modules/settings/shared/unitLifecycle";
 
 const nameOf = (person: AssignedUser) => displayName(person) || person.email;
 
@@ -35,8 +34,7 @@ export const PlacePeople: React.FC<{ kind: PlaceKind; place: Place; canEdit: boo
   const tCommon = useTranslations("common");
   const basePath = `/${PLACES[kind].api}`;
   const refreshAssigned = useInvalidateAssignments();
-  const refreshOffices = useInvalidateOfficeQuery();
-  const refreshEntities = useInvalidateLegalEntityQuery();
+  const refresh = useRefreshUnits(PLACES[kind].api);
   const [query, setQuery] = React.useState("");
   const typed = useDebouncedValue(query.trim(), 300);
   const people = useAssignedUsers(basePath, place.id, typed.length >= 2 ? typed : "");
@@ -68,7 +66,7 @@ export const PlacePeople: React.FC<{ kind: PlaceKind; place: Place; canEdit: boo
       else {
         await Promise.all([
           refreshAssigned(basePath),
-          kind === "offices" ? refreshOffices() : refreshEntities(),
+          refresh(),
         ]);
       }
     } finally {

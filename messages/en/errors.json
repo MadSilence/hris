@@ -392,7 +392,6 @@
   "TORQ00037": "This policy does not allow an approved request to be edited.",
   "TORQ00038": "This policy does not allow an absence to be edited once it has started.",
   "TORQ00040": "Only a pending or approved request can be edited.",
-  "U00001": "Someone with this email already exists.",
   "U00002": "That person could not be found.",
   "U00003": "That manager could not be found.",
   "U00004": "A person cannot report to themselves.",

@@ -58,7 +58,7 @@ const unitOf = (policy: TimeOffPolicy | undefined) => (policy?.unit === TimeOffP
 
 /**
  * A request's days as Home writes them: a span ("4–7 Dec"), or one day with its weekday ("Fri, 4 Dec"); no year.
- * A half is named ("Fri, 4 Dec, morning", "4 Dec afternoon – 7 Dec").
+ * A half is named ("Fri, 4 Dec, first half", "4 Dec second half – 7 Dec").
  */
 const useRequestDays = () => {
   const dates = useShortDates();

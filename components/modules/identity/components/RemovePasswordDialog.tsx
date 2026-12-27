@@ -1,5 +1,6 @@
 "use client";
 
+import { errorCodes } from "@/lib/errors/codes";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 
@@ -11,8 +12,6 @@ import { PasswordField } from "@/components/modules/auth/components/PasswordFiel
 import { withStepUpAction } from "@/components/modules/mfa/stepUp";
 import { removePasswordAction } from "../actions/personalSignInActions";
 
-/** The refusal for a wrong current password; the backend binds it to `currentPassword`. */
-const CURRENT_PASSWORD_WRONG = "AUTH00004";
 
 type Props = {
   open: boolean;
@@ -56,7 +55,7 @@ export function RemovePasswordDialog({ open, provider, onClose, onDone }: Props)
       return;
     }
     const onCurrent = res.fieldErrors?.currentPassword
-      ?? (res.code === CURRENT_PASSWORD_WRONG ? res.errorMessage : undefined);
+      ?? (res.code === errorCodes.auth.CURRENT_PASSWORD_WRONG ? res.errorMessage : undefined);
     if (onCurrent) setFieldError(onCurrent);
     else setError(res.errorMessage ?? null);
   };

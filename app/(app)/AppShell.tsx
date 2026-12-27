@@ -1,5 +1,6 @@
 "use client";
 
+import { errorCodes } from "@/lib/errors/codes";
 import React, { ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import Sidebar, { NavItem } from "@/components/layout/Sidebar/Sidebar";
@@ -93,7 +94,7 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
       const refusal = detail instanceof ForbiddenError ? detail : undefined;
       // A refusal with a code of its own keeps it; a bare 403 reads as the generic E00403.
       showError(new ForbiddenError(refusal?.message, {
-        code: refusal?.code ?? "E00403",
+        code: refusal?.code ?? errorCodes.common.ACCESS_DENIED,
         status: 403,
         params: refusal?.params,
         requestId: refusal?.requestId,

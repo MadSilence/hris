@@ -22,7 +22,7 @@ type DateWriters = {
 export const clockOfHour = (hour: number): string => `${String(hour).padStart(2, "0")}:00`;
 
 /**
- * A leave's dates with its halves: "11 Dec, morning", "11 Dec afternoon – 13 Dec", "9 Dec – 11 Dec morning". Without a
+ * A leave's dates with its halves: "11 Dec, first half", "11 Dec second half – 13 Dec", "9 Dec – 11 Dec first half". Without a
  * half it is the plain range; a shared month ("9–11 Dec") is shortened only when no end names a half.
  */
 export const leaveSpanText = (span: LeaveSpan, dates: DateWriters, say: SpanSentences): string => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { errorCodes } from "@/lib/errors/codes";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -20,14 +21,13 @@ type TemplateBlock = Extract<AnswerBlock, { kind: "templateDraft" }>;
 
 /** Stages drawn before the rest are counted. */
 const MAP_STAGES = 6;
-const NAME_TAKEN = "LC00003";
 /** Names tried before the refusal is shown. */
 const NAME_TRIES = 5;
 
 /** Creates the template; a taken name gets a number, since the chat has nowhere to type another. */
 const createTemplate = async (draft: TemplateDraft) => {
   let result = await saveTemplateAction({ id: null, body: templateWriteOf(draft) });
-  for (let n = 2; n <= NAME_TRIES && result.status !== ActionStatus.SUCCESS && result.code === NAME_TAKEN; n++) {
+  for (let n = 2; n <= NAME_TRIES && result.status !== ActionStatus.SUCCESS && result.code === errorCodes.lifecycle.TEMPLATE_NAME_TAKEN; n++) {
     result = await saveTemplateAction({ id: null, body: templateWriteOf(draft, `${draft.name} (${n})`) });
   }
   return result;

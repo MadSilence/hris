@@ -1,3 +1,4 @@
+import { errorCodes } from "@/lib/errors/codes";
 import Anthropic from "@anthropic-ai/sdk";
 import type {
   ContentBlock,
@@ -219,7 +220,7 @@ export const runTurn = async (input: TurnInput, emit: Emit, signal: AbortSignal)
         unstored = [];
       } catch (error) {
         const refused = refusedBy(error);
-        if (refused?.code === "AST00010") end("turnSpent");
+        if (refused?.code === errorCodes.assistant.TURN_SPENT) end("turnSpent");
         else if (refused) {
           emit({ type: "refused", ...refused });
           end("turnSpent");

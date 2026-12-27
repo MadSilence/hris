@@ -1,10 +1,10 @@
 import { useMutation } from "@tanstack/react-query";
 import type { UpdateLegalEntityActionInput } from "@/components/modules/settings/modules/legalEntity/actions/updateLegalEntityAction";
 import { updateLegalEntityAction } from "@/components/modules/settings/modules/legalEntity/actions/updateLegalEntityAction";
-import { useInvalidateLegalEntityQuery } from "@/components/modules/settings/modules/legalEntity/hooks/useLegalEntity";
+import { useRefreshUnits } from "@/components/modules/settings/shared/unitLifecycle";
 
 export const useUpdateLegalEntityAction = () => {
-  const invalidate = useInvalidateLegalEntityQuery();
+  const invalidate = useRefreshUnits("legal-entities");
 
   return useMutation({
     mutationFn: (payload: UpdateLegalEntityActionInput) =>

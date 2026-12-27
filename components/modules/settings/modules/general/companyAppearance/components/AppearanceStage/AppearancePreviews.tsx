@@ -12,6 +12,7 @@ import { useDisplayLocale, useShortDates } from "@/lib/date";
 import { AuthHeading, AuthOr, AuthSplit, RingGrid } from "@/components/modules/auth/layout";
 import { HomeBand } from "@/components/modules/home/components";
 import type { CompanyBackground } from "@/models/company/CompanyAppearance";
+import { initialsOf } from "@/models/user/personName";
 
 /*
  * The three previews of Appearance's stage: drawn at their true size and zoomed into a window, in the draft colour.
@@ -172,9 +173,6 @@ function Initials({ children, className }: { children: string; className?: strin
   );
 }
 
-const initialsOf = (name: string) =>
-  name.split(/[\s·]+/).filter(Boolean).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join("");
-
 /** Inside noddo: the app's frame and the top of Home, with sample people. *My time* is not on Home and not here. */
 export function AppPreview({ companyName, logoUrl, background, address, viewerName }: PreviewProps & { address: string; viewerName?: string }) {
   const t = useTranslations("settings.appearance.stage.app");
@@ -300,7 +298,7 @@ export function AppPreview({ companyName, logoUrl, background, address, viewerNa
                 ].map((pill) => (
                   <div key={pill.text} className="grid grid-cols-5">
                     <span className={cn("flex h-7 items-center gap-1.5 truncate rounded-pill pr-3 pl-1 text-label", pill.className)}>
-                      <Initials className="size-5 bg-card">{initialsOf(pill.text)}</Initials>
+                      <Initials className="size-5 bg-card">{initialsOf(pill.text.split("·")[0])}</Initials>
                       {pill.text}
                     </span>
                   </div>
@@ -312,7 +310,7 @@ export function AppPreview({ companyName, logoUrl, background, address, viewerNa
                 <span className="text-deck-line text-primary">{t("birthday")}</span>
                 {[t("anniversary"), t("joiner")].map((line) => (
                   <span key={line} className="flex items-center gap-2 text-body text-secondary">
-                    <Initials>{initialsOf(line)}</Initials>
+                    <Initials>{initialsOf(line.split("·")[0])}</Initials>
                     {line}
                   </span>
                 ))}

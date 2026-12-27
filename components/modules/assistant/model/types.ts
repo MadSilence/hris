@@ -45,7 +45,6 @@ export type AnswerPerson = {
 /** Where a drafted message lands. */
 export type DraftChannel = "inbox" | "email";
 
-/** A change drafted for a few rows: who, from what, to what. */
 /** A row of a change card. A proposal's rows are keys the reader's catalogue words; a drafted one's are text. */
 export type DraftChange = ProposalChange;
 

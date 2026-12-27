@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { withErrorMiddleware } from "./errorMiddleware";
-import { BackendUnavailableError, ConflictError, ServerError } from "@/components/clients/exceptions";
+import { BackendUnavailableError, BadRequestError, ConflictError, errorForStatus, ServerError } from "@/components/clients/exceptions";
 import { reportError } from "@/lib/monitoring/reportError";
 
 // `next/server` needs the Fetch API's globals, which jsdom lacks; the middleware only calls `NextResponse.json`.
@@ -63,6 +63,19 @@ describe("withErrorMiddleware", () => {
     const res = await run(new ServerError("Too many", { status: 429, code: "AUTH00002" }));
     expect(res.status).toBe(429);
     expect((await res.json()).code).toBe("AUTH00002");
+  });
+
+  it("answers the status the backend gave, one with no class of its own included", async () => {
+    for (const status of [405, 413, 415]) {
+      const res = await run(errorForStatus("Refused", { status, code: "E00413" }));
+      expect(res.status).toBe(status);
+      expect((await res.json()).code).toBe("E00413");
+    }
+    expect(reportError).not.toHaveBeenCalled();
+  });
+
+  it("answers 400 to a payload the route itself could not read", async () => {
+    expect((await run(new BadRequestError("Invalid segment payload."))).status).toBe(400);
   });
 
   it("answers a real server failure 500", async () => {

@@ -28,7 +28,8 @@ import { AskWindow, type AskView } from "./AskWindow";
 import { PersonCard } from "./PersonCard";
 import { TipCards } from "./TipCards";
 import { TrialCard } from "./TrialCard";
-import { callIcs, callMinutes, downloadText, firstName, initialsOf, isoDayIn, videoKind } from "./trialFormat";
+import { callIcs, callMinutes, downloadText, firstName, isoDayIn, videoKind } from "./trialFormat";
+import { initialsOf } from "@/models/user/personName";
 
 const ASK_VIEWS: readonly AskView[] = ["call", "note"];
 

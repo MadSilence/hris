@@ -1,3 +1,4 @@
+import { errorCodes } from "@/lib/errors/codes";
 import { internalApiClient } from "@/components/clients/apiClient";
 import { ApiError } from "@/components/clients/exceptions";
 import { messageForCode } from "@/lib/errors/errorMessages";
@@ -153,10 +154,10 @@ const withConversation = (block: Extract<AnswerBlock, { kind: "change" }>, conve
   block.edit?.kind === "report" ? { ...block, edit: { ...block.edit, conversationId: conversationId ?? null } } : block;
 
 /** The refusals that mean "no assistant here" rather than "not this question". */
-const NOT_HERE = new Set(["AST00002"]);
+const NOT_HERE = new Set<string>([errorCodes.assistant.UNAVAILABLE]);
 
 /** The refusals that are a limit with a day it lifts: said as when the person can ask again. */
-export const LIMIT_CODES = new Set(["AST00004", "AST00005", "AST00006", "AST00007", "AST00015", "AST00016"]);
+export const LIMIT_CODES = new Set<string>([errorCodes.assistant.HOURLY_LIMIT, errorCodes.assistant.DAILY_LIMIT, errorCodes.assistant.PERSONAL_LIMIT, errorCodes.assistant.BUDGET_SPENT, errorCodes.assistant.TRIAL_PERSONAL_LIMIT, errorCodes.assistant.TRIAL_BUDGET_SPENT]);
 
 /** A limit reached: the refusal's code and its values, as the note above the field says them. */
 export type LimitReached = { code: string; params?: string[] };
@@ -166,7 +167,7 @@ export type LimitReached = { code: string; params?: string[] };
  * hourly window and a trial's pool carry none.
  */
 export const limitLiftsAt = ({ code, params }: LimitReached): number | null => {
-  const at = code === "AST00005" ? params?.[1] : code === "AST00006" || code === "AST00007" ? params?.[0] : undefined;
+  const at = code === errorCodes.assistant.DAILY_LIMIT ? params?.[1] : code === errorCodes.assistant.PERSONAL_LIMIT || code === errorCodes.assistant.BUDGET_SPENT ? params?.[0] : undefined;
   const ms = at ? Date.parse(at) : NaN;
   return Number.isFinite(ms) ? ms : null;
 };

@@ -30,6 +30,7 @@ import {
 import { AccountMenuItems } from "./AccountMenuItems";
 import { Company } from "@/models/company";
 import { previousScreen, profileOf, subscribeToTrail } from "@/lib/navigation/backTrail";
+import { initialsOf } from "@/models/user/personName";
 
 export type NavGroup = "personal" | "company";
 
@@ -87,16 +88,6 @@ type SidebarProps = {
    */
   peekOnHover?: boolean;
 };
-
-const initialsOf = (name: string) =>
-  name
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((word) => word[0])
-    .join("")
-    .toUpperCase()
-    .slice(0, 2);
 
 /** "⌘K" on Apple keyboards, "Ctrl K" elsewhere — read after mount, so the server's render and the first client render agree. */
 const useSearchShortcutLabel = () => {

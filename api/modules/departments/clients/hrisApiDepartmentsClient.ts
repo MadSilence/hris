@@ -5,8 +5,6 @@ import type {
   CreateDepartmentRequest,
   UpdateDepartmentRequest,
   MoveDepartmentRequest,
-  ActivateDepartmentRequest,
-  DepartmentRestoreImpactDTO,
 } from "@/api/modules/departments/dto";
 import { departmentMapper } from "@/api/modules/departments/mappers";
 import type { CreateResponse, UpdateResponse } from "@/api/models/misc";
@@ -46,42 +44,6 @@ export class HrisApiDepartmentsClient {
       body as unknown as Record<string, unknown>,
     );
   }
-
-  public async archive(id: string): Promise<UpdateResponse> {
-    return hrisApiClient.post<UpdateResponse>(`${this.BASE_PATH}/${id}/archive`);
-  }
-
-  public async activate(id: string, body?: ActivateDepartmentRequest): Promise<UpdateResponse> {
-    // No body at all when nothing is chosen: the backend reads that as "the department alone".
-    return hrisApiClient.post<UpdateResponse>(
-      `${this.BASE_PATH}/${id}/unarchive`,
-      body?.restoreUnitIds?.length || body?.placement
-        ? { ...body, restoreUnitIds: body.restoreUnitIds ?? [] }
-        : undefined,
-    );
-  }
-
-  /** The archived sub-units that could come back with this department, in tree order. */
-  public async restoreImpact(id: string): Promise<DepartmentRestoreImpactDTO> {
-    return hrisApiClient.get<DepartmentRestoreImpactDTO>(`${this.BASE_PATH}/${id}/restore-impact`);
-  }
-
-  public async delete(id: string): Promise<void> {
-    return hrisApiClient.post<void>(`${this.BASE_PATH}/${id}/delete`);
-  }
-
-  public async exportTree(
-    id: string,
-    opts: { format: "csv" | "xlsx"; includeSubNodes: boolean; includePeople: boolean },
-  ): Promise<Response> {
-    const params = new URLSearchParams({
-      format: opts.format,
-      includeSubNodes: String(opts.includeSubNodes),
-      includePeople: String(opts.includePeople),
-    });
-    return hrisApiClient.fetch(`${this.BASE_PATH}/${id}/export?${params}`);
-  }
-
 }
 
 export const hrisApiDepartmentsClient = new HrisApiDepartmentsClient();

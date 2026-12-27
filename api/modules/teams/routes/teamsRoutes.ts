@@ -11,26 +11,6 @@ export class TeamsRoutes {
     const data = await hrisTeamsService.people();
     return Response.json(data);
   }
-
-  public async restoreImpact(_req: Request, id: string) {
-    const data = await hrisTeamsService.restoreImpact(id);
-    return Response.json(data);
-  }
-
-  public async exportTree(req: Request, id: string) {
-    const url = new URL(req.url);
-    const backendResponse = await hrisTeamsService.exportTree(id, {
-      format: url.searchParams.get("format") === "csv" ? "csv" : "xlsx",
-      includePeople: url.searchParams.get("includePeople") === "true",
-    });
-    return new Response(backendResponse.body, {
-      status: backendResponse.status,
-      headers: {
-        "Content-Type": backendResponse.headers.get("content-type") ?? "application/octet-stream",
-        "Content-Disposition": backendResponse.headers.get("content-disposition") ?? "attachment",
-      },
-    });
-  }
 }
 
 export const teamsRoutes = new TeamsRoutes();

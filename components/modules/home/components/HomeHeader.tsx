@@ -13,12 +13,9 @@ import { cn } from "@/lib/cn";
 import { useShortDates } from "@/lib/date";
 import type { HomeHeaderStyle } from "@/models/home";
 import { greetingFor, hourInZone, isoDateInZone } from "@/components/modules/home/utils/zonedTime";
-import { displayName, givenName } from "@/models/user/personName";
+import { displayName, givenName, initialsOf } from "@/models/user/personName";
 
 const noSubscribe = () => () => {};
-
-const initialsOf = (name: string) =>
-  name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join("") || "?";
 
 /**
  * The band behind the top of Home: the company accent as a gradient with one quiet ring — or, with the Light header,

@@ -1,5 +1,5 @@
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { toActionError, withActionError } from "@/lib/errors/withActionError";
+import { runAction, toActionError } from "@/lib/errors/withActionError";
 import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
 import {
   BackendUnavailableError,
@@ -70,7 +70,7 @@ describe("toActionError", () => {
   });
 });
 
-describe("withActionError", () => {
+describe("runAction", () => {
   beforeEach(() => {
     jest.spyOn(console, "error").mockImplementation(() => undefined);
   });
@@ -80,29 +80,18 @@ describe("withActionError", () => {
   });
 
   it("returns SUCCESS with what the body resolved to", async () => {
-    const action = withActionError(async (id: string) => ({ id }));
-
-    await expect(action("42")).resolves.toEqual({
+    await expect(runAction("test", async () => ({ id: "42" }))).resolves.toEqual({
       status: ActionStatus.SUCCESS,
       data: { id: "42" },
     });
   });
 
-  it("passes every argument through", async () => {
-    const body = jest.fn().mockResolvedValue(undefined);
-    const action = withActionError(body as (a: string, b: number) => Promise<void>);
-
-    await action("a", 2);
-
-    expect(body).toHaveBeenCalledWith("a", 2);
-  });
-
   it("catches whatever the body throws", async () => {
-    const action = withActionError(async () => {
+    const answer = runAction("test", async () => {
       throw new ConflictError("Role name already exists", { code: "R00001", status: 409 });
     });
 
-    await expect(action()).resolves.toMatchObject({
+    await expect(answer).resolves.toMatchObject({
       status: ActionStatus.ERROR,
       code: "R00001",
       errorMessage: "A role with this name already exists.",

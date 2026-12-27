@@ -1,3 +1,4 @@
+import { errorCodes } from "@/lib/errors/codes";
 import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
 import { BackendUnavailableError, ValidationError } from "@/components/clients/exceptions";
@@ -10,7 +11,7 @@ const backendUrl = (): string => process.env.BACKEND_URL || new URL(publicConfig
 const PROXY_CEILING_BYTES = 26 * 1024 * 1024;
 
 const codeForBroken = (req: NextRequest): string =>
-  Number(req.headers.get("content-length") ?? 0) > PROXY_CEILING_BYTES ? "E00413" : "E00414";
+  Number(req.headers.get("content-length") ?? 0) > PROXY_CEILING_BYTES ? errorCodes.common.UPLOAD_TOO_LARGE : errorCodes.common.UPLOAD_UNREADABLE;
 
 /**
  * A multipart upload passed through as it comes, so the browser can show progress — which a server action cannot

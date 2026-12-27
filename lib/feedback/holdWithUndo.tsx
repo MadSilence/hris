@@ -1,5 +1,6 @@
 "use client";
 
+import { errorCodes } from "@/lib/errors/codes";
 import { toast } from "sonner";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { withStepUpAction } from "@/components/modules/mfa/stepUp/stepUp";
@@ -14,12 +15,6 @@ import {
 } from "@/components/modules/heldActions/actions";
 import { UndoCard, UNDO_WINDOW_MS } from "./undoToast";
 
-/**
- * The backend's code for an Undo that came too late — `DELETE /held-actions/{id}` answering 409 because the action is
- * already applied (`HeldActionBusinessError.ALREADY_APPLIED`). Its words are `messages/<lang>/errors.json` under the
- * same key.
- */
-export const HELD_ACTION_ALREADY_APPLIED = "HELD00001";
 
 /**
  * After the moment has passed, how long until the lists the action changes are read again: the server's worker claims
@@ -52,7 +47,7 @@ const refresh = async (invalidate: Invalidate) => {
 };
 
 const refusedOtherThanTooLate = (result: ActionResult<unknown> | null) =>
-  result !== null && result.status !== ActionStatus.SUCCESS && result.code !== HELD_ACTION_ALREADY_APPLIED;
+  result !== null && result.status !== ActionStatus.SUCCESS && result.code !== errorCodes.heldAction.ALREADY_APPLIED;
 
 /**
  * An answer with Undo **held on the server**: the server checks it at once (a refusal shows as a direct call's

@@ -1,5 +1,6 @@
 "use client";
 
+import { errorCodes } from "@/lib/errors/codes";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { SentIcon } from "@hugeicons/core-free-icons";
@@ -34,8 +35,6 @@ import {
   type SendDraft,
 } from "./sendDraft";
 
-/** The code the server answers when the audience reaches nobody; it is the To field's own error. */
-const SEND_NOBODY = "FO00011";
 
 const SendWindow: React.FC<{
   form: PickedForm;
@@ -67,7 +66,7 @@ const SendWindow: React.FC<{
   const fields = hasAudience(draft) ? (preview.data?.fields ?? null) : null;
   const holes = brokenFields(draft.message, fields).length > 0;
   const onePerson = !draft.everyone && draft.userIds.length === 1 && draft.filters.length === 0;
-  const nobodyRefused = refusal?.code === SEND_NOBODY;
+  const nobodyRefused = refusal?.code === errorCodes.form.SEND_NOBODY;
   const toError = (tried && problem === "nobody") || nobodyRefused ? t("send.nobody") : null;
   const dueError = tried && problem === "pastDue" ? t("send.pastDue") : null;
   const messageError = problem === "messageTooLong" ? t("send.messageTooLong", { max: MESSAGE_MAX }) : null;

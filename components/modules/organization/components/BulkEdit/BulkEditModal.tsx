@@ -17,9 +17,8 @@ import {
 import { Button } from "@/components/desact/button";
 import { FieldValueInput } from "@/components/ui/FieldValueInput";
 
-import { getCatalogOptions, isManagedCatalogType } from "@/models/attribute/managedCatalogs";
-import { useAllowedCurrencies } from "@/components/modules/currencies/hooks";
-import { useDisplayLanguage } from "@/lib/date";
+import { isManagedCatalogType } from "@/models/attribute/managedCatalogs";
+import { CatalogSelect } from "@/components/modules/attributeField/profile";
 import { explain } from "@/lib/feedback/explainToast";
 import { USER_STATUSES, formatUserStatus } from "@/models/user/status";
 import { useRoles } from "@/components/modules/settings/modules/roles/hooks/useRoles";
@@ -381,8 +380,6 @@ function ValueEditor({
 }) {
   const t = useTranslations("organization");
   const tCommon = useTranslations("common");
-  const language = useDisplayLanguage();
-  useAllowedCurrencies();
   if (field.kind === "status") {
     return (
       <SelectOne
@@ -408,12 +405,15 @@ function ValueEditor({
   const type = field.attrType;
   if (type && isManagedCatalogType(type)) {
     return (
-      <SelectOne
+      <CatalogSelect
+        type={type}
         value={single}
-        onChange={setSingle}
-        options={getCatalogOptions(type, language).map((o) => ({ id: o.value, label: o.label }))}
+        onChange={(v) => setSingle(v ?? "")}
+        aria-label={t("bulkEdit.value")}
         placeholder={t("bulkEdit.selectValue")}
         findLabel={t("bulkEdit.findValue")}
+        clearable={false}
+        className="h-9"
       />
     );
   }

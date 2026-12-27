@@ -27,8 +27,7 @@ import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leave
 export const TimeOffRequestCard: FC<{
   request: TimeOffRequest;
   policy: TimeOffPolicy | undefined;
-  /** "Mon 7 Dec" — the first working day after it. */
-  /** None for a half day off: the person is in that same day. */
+  /** "Mon 7 Dec", the first working day after it; null for a half day off, when the person is in that same day. */
   backDate: string | null;
   awaitingYou: boolean;
   onOpenFull: () => void;

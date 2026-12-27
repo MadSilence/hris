@@ -45,7 +45,7 @@ export const isValidDayParts = (oneDay: boolean, parts: DayParts): boolean =>
 
 /**
  * The halves kept when the picked days change. A change of shape (one day ↔ range) resets to whole days, so a
- * one-day "Morning" never silently becomes a range's "Morning only"; within one shape an invalid pair resets too.
+ * one-day first half never silently becomes a range's last half; within one shape an invalid pair resets too.
  */
 export const keepDayParts = (wasOneDay: boolean, isOneDay: boolean, parts: DayParts): DayParts =>
   wasOneDay !== isOneDay || !isValidDayParts(isOneDay, parts) ? WHOLE_DAYS : parts;
@@ -94,7 +94,7 @@ export const drawnHalf = (
 };
 
 /**
- * Where a bar sits on a row of day columns, in half days (a morning is the left half of its cell). `from` inclusive,
+ * Where a bar sits on a row of day columns, in half days (a first half is the left half of its cell). `from` inclusive,
  * `to` exclusive. An edge keeps its half only while it is the leave's own edge (`startIsEdge` / `endIsEdge`) — a bar
  * cut to the loaded days is whole at the cut.
  */

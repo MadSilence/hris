@@ -1,9 +1,10 @@
+import { errorCodes } from "@/lib/errors/codes";
 import * as React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 import { InviteUserModal } from "./InviteUserModal";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { STEP_UP_REQUIRED, registerStepUpDialog } from "@/components/modules/mfa/stepUp";
+import { registerStepUpDialog } from "@/components/modules/mfa/stepUp";
 import { inviteUserAction } from "@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions";
 import { showActionError, showSuccess } from "@/lib/errors/errorToast";
 
@@ -121,7 +122,7 @@ describe("InviteUserModal", () => {
   it("asks to confirm it is you for a protected account, and then sends", async () => {
     registerStepUpDialog((resolve) => resolve(true));
     (inviteUserAction as jest.Mock)
-      .mockResolvedValueOnce({ status: ActionStatus.ERROR, code: STEP_UP_REQUIRED, errorMessage: "Confirm it is you." })
+      .mockResolvedValueOnce({ status: ActionStatus.ERROR, code: errorCodes.auth.STEP_UP_REQUIRED, errorMessage: "Confirm it is you." })
       .mockResolvedValue({ status: ActionStatus.SUCCESS });
     const { onClose } = renderModal();
 

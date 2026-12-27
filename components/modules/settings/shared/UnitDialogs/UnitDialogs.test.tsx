@@ -4,7 +4,7 @@ import type { UnitKind, UnitNode } from "./unitKind";
 
 const mockRestore = jest.fn();
 let mockRestoreImpact: object;
-jest.mock("./useUnitMutations", () => ({
+jest.mock("@/components/modules/settings/shared/unitLifecycle", () => ({
   useRestoreUnit: () => ({ mutateAsync: mockRestore }),
   useUnitRestoreImpact: () => ({ data: mockRestoreImpact, isFetching: false, isError: false, error: null }),
 }));

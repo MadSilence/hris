@@ -1,8 +1,6 @@
 import { dateToISO, isoToDate } from "@/lib/date";
 import type { SalaryExtraDTO, SalaryExtraWrite } from "@/models/salary";
 
-/** The refusal of a new currency while an amount extra in another is still paid on the change's date. */
-export const OLD_CURRENCY_EXTRAS_CODE = "SAL00021";
 
 /**
  * The amount extras the server refuses a new currency over: in another currency, and still paid on or after the

@@ -1,3 +1,4 @@
+import { errorCodes } from "@/lib/errors/codes";
 import type {
   AutomationCheck,
   AutomationDefinition,
@@ -173,13 +174,12 @@ export type NeedsKey =
   | "placeholder"
   | "other";
 
-const UNKNOWN_PLACEHOLDER_CODE = "AU00005";
 
 /** The "Add …" / "Choose …" line a card shows for a problem, by the field the check names. */
 export const needsKey = (problem: AutomationProblem, step: StepSpec | null): NeedsKey => {
   if (!problem.stepId) return "trigger";
   // The text is there; a field in it is not one the flow knows, so "Add a title" would send the author looking for a hole.
-  if (problem.code === UNKNOWN_PLACEHOLDER_CODE) return "placeholder";
+  if (problem.code === errorCodes.automation.UNKNOWN_PLACEHOLDER) return "placeholder";
   switch (problem.field) {
     case "assignee":
       return step?.type === "REQUEST_APPROVAL" ? "approver" : "assignee";

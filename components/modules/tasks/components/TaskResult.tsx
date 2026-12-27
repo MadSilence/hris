@@ -10,7 +10,7 @@ import { Button } from "@/components/desact/button";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { formatBytes } from "@/lib/formatBytes";
 import { useEnvelopesForPerson, useInvalidateSigning } from "@/components/modules/signing/hooks/useSigning";
-import { AttributeValue } from "@/components/modules/organization/components/PeopleTable/PeopleCell";
+import { AttributeValue } from "@/components/modules/attributeField/reading";
 import { isBlank, useAnswerText } from "@/components/modules/forms/answers";
 import { requiresFile, type Task, type TaskResult as Produced } from "@/models/lifecycle";
 import { useTaskResult } from "../hooks/useTasksQueries";

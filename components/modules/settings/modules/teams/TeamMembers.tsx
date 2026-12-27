@@ -11,7 +11,6 @@ import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { unitPeopleHref } from "@/components/modules/organization/orgChart/utils/chartView";
-import { useInvalidateTeamsQuery } from "@/components/modules/settings/modules/teams/hooks/useInvalidateTeamsQuery/useInvalidateTeamsQuery";
 import { isUnread, MorePeople, PeopleUnread } from "@/components/modules/settings/shared/AssignedPeople";
 import {
   SettingsCell,
@@ -24,6 +23,7 @@ import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { showActionError } from "@/lib/errors/errorToast";
 import type { AssignedUser } from "@/models/assignedUser";
 import { displayName } from "@/models/user/personName";
+import { useRefreshUnits } from "@/components/modules/settings/shared/unitLifecycle";
 
 const nameOf = (person: AssignedUser) => displayName(person) || person.email;
 
@@ -34,7 +34,7 @@ export const TeamMembers: React.FC<{ teamId: string; canEdit: boolean }> = ({ te
   const tPanel = useTranslations("settings.shared.assignedPanel");
   const tCommon = useTranslations("common");
   const refreshAssigned = useInvalidateAssignments();
-  const refresh = useInvalidateTeamsQuery();
+  const refresh = useRefreshUnits("teams");
   const people = useAssignedUsers("/teams", teamId, "");
   const [removing, setRemoving] = React.useState<AssignedUser | null>(null);
   const [sending, setSending] = React.useState(false);

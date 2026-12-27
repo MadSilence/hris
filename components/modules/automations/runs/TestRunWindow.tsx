@@ -45,8 +45,8 @@ import type {
   TestSendRequest,
   TestSent,
 } from "@/models/automations";
-import { initialsOf } from "./runWords";
 import { SegmentedControl, tokensAsWords, useAutomationWords, usePlaceholderLabel } from "./seams";
+import { initialsOf } from "@/models/user/personName";
 
 const PICKS: ApprovalPick[] = ["APPROVES", "DECLINES", "NO_ANSWER"];
 

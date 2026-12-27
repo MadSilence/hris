@@ -17,7 +17,7 @@ import { useScrollFade } from "@/components/ui/ScrollFade";
 import { PersonAvatar } from "../../shared";
 import { ListError, ListLoading } from "../parts/parts";
 import { addRecipient, recipientKey, removeRecipient, roleChoices, splitMatch, includesRecipient } from "./recipients";
-import { displayName } from "@/models/user/personName";
+import { displayName, initialsOf } from "@/models/user/personName";
 
 export type PeoplePickerProps = {
   value: RecipientSpec[];
@@ -53,15 +53,6 @@ export type PeoplePickerProps = {
 const fullName = (u: { firstName?: string | null; lastName?: string | null; email?: string | null }) =>
   displayName(u) || u.email || "";
 
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((p) => p[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase() || "?";
-
 type OrgRef = { id: string; name: string };
 /** A row reads office and job. */
 export const PEOPLE_EXTRAS = ["office", "job"];
@@ -90,7 +81,7 @@ export const PersonOptionBody: React.FC<{ person: UserRefDTO; query?: string }> 
     <>
       <Avatar className="size-7 shrink-0">
         {person.avatarUrl ? <AvatarImage src={person.avatarUrl} alt="" /> : null}
-        <AvatarFallback name={name}>{initials(name)}</AvatarFallback>
+        <AvatarFallback name={name}>{initialsOf(name)}</AvatarFallback>
       </Avatar>
       <span className="flex min-w-0 flex-col">
         <span className="truncate">

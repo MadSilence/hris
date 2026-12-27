@@ -12,11 +12,10 @@ import { ExportOrgTreeModal, type ExportOrgTreeNode } from "@/components/modules
 import {
   branchIds,
   RestoreUnit,
-  useArchiveUnit,
-  useDeleteUnit,
   type UnitKind,
   type UnitNode,
 } from "@/components/modules/settings/shared/UnitDialogs";
+import { useArchiveUnit, useDeleteUnit } from "@/components/modules/settings/shared/unitLifecycle";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { canAccess } from "@/models/access";
 

@@ -39,7 +39,6 @@ export type AssignmentSkipReason =
   | "HAND_OVERRIDE"
   /** Another live rule already sets this single-valued field for the person. */
   | "RULE_CONFLICT"
-  /** A time-off policy: the person holds one of this leave type already. */
   /** A time-off policy that is still a draft. */
   | "POLICY_DRAFT"
   /** An anniversary time-off policy, for someone with no hire date. */

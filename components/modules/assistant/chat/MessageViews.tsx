@@ -46,11 +46,9 @@ import {
   useAnswerWords,
   type WorkingStepView,
 } from "./answers";
+import { initialsOf } from "@/models/user/personName";
 
 const HelpArticleDialog = dynamic(() => import("./HelpArticleDialog").then((m) => m.HelpArticleDialog), { ssr: false });
-
-const initialsOf = (name: string) =>
-  name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join("") || "?";
 
 /** The moment, as the product writes a time — kept as text on the block, so it is written when it happens. */
 const hhmm = () => formatTime(new Date());

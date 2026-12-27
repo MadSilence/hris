@@ -121,7 +121,6 @@ export const usePeriodLabel = () => {
   );
 };
 
-/** "Other · {n}", the folded rows' name. */
 /** A group's second line in the reader's language: a doer's parts in the tasks, "Manager, Named in the task". */
 export const useGroupDetail = () => {
   const t = useTranslations("reports.chart.taskParts");

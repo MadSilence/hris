@@ -1,5 +1,6 @@
 "use client";
 
+import { errorCodes } from "@/lib/errors/codes";
 import { useEffect, useId, useMemo, useState, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowDown01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
@@ -27,7 +28,7 @@ import { SalaryDialogHeader } from "../components/SalaryDialogHeader";
 import { TrendArrow } from "../components/TrendArrow";
 import { useCreateSalaryChange, useDeleteSalaryExtra, useUpdateSalaryChange, useUpdateSalaryExtra } from "../hooks/useSalaryQueries";
 import { salaryBefore } from "../lib/scheduled";
-import { OLD_CURRENCY_EXTRAS_CODE, dayBefore, endBefore, extrasInOtherCurrencyOn } from "./oldCurrencyExtras";
+import { dayBefore, endBefore, extrasInOtherCurrencyOn } from "./oldCurrencyExtras";
 import { ActionError } from "@/lib/errors/ActionError";
 import { changedFields } from "@/lib/changedFields";
 
@@ -170,7 +171,7 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
     } catch (error) {
       if (error instanceof ActionError && error.fieldErrors && Object.keys(error.fieldErrors).length > 0) {
         setFieldErrors(error.fieldErrors);
-        setOldCurrencyRefused(error.code === OLD_CURRENCY_EXTRAS_CODE);
+        setOldCurrencyRefused(error.code === errorCodes.salary.CURRENCY_CHANGE_WITH_EXTRAS);
       } else {
         setServerError(messageForError(error));
       }

@@ -47,8 +47,8 @@ type Segment = {
   fadeRight: boolean;
   lane: number;
   /**
-   * Where the pill sits in half days of the row, `from` inclusive, `to` exclusive: a morning
-   * off is the left half of its cell, a leave from an afternoon starts mid-day. Whole at a cut — the row's edge, or
+   * Where the pill sits in half days of the row, `from` inclusive, `to` exclusive: a first half
+   * off is the left half of its cell, a leave from a second half starts mid-day. Whole at a cut — the row's edge, or
    * the gap left for "+N more".
    */
   halves: { from: number; to: number };
@@ -80,7 +80,7 @@ export const layoutWeek = (
       halves: halfColumns(s.startCol, s.endCol, s.request, { startIsEdge: !s.fromLeft, endIsEdge: !s.toRight }),
     }));
 
-  // Packed by half days: a morning and an afternoon on one day share a lane.
+  // Packed by half days: a first half and a second half on one day share a lane.
   const lanes: boolean[][] = [week.flatMap((c) => [holidays.has(c.iso), holidays.has(c.iso)])];
   const laid = raw.map((s) => {
     const { from: start, to: end } = s.halves;
@@ -222,7 +222,7 @@ export const TimeOffMonth: FC<Props> = ({ requests, policyMap, holidays, isNonWo
     });
 
   const holidaySet = useMemo(() => new Set(holidays.keys()), [holidays]);
-  // A leave ending on a morning is back the same afternoon.
+  // A leave ending on a first half is back the same day.
   const backDate = (r: TimeOffRequest) =>
     shortDates.date(backAfter(spanOf(r), (endISO) => backOn(endISO, isNonWorking, holidaySet)), { weekday: true });
   const pillText = (r: TimeOffRequest) => {

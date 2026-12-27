@@ -1,3 +1,4 @@
+import { errorCodes } from "@/lib/errors/codes";
 import { withProposal } from "@/api/clients/hrisApiClient/proposalScope";
 import { ApiError } from "@/components/clients/exceptions";
 import { hrisApiProposalsClient } from "../clients";
@@ -69,21 +70,20 @@ export class HrisApiProposalsService {
     } catch (error) {
       // "Confirm it is you" puts the proposal back: the card asks, and applies it once more.
       const code = codeOf(error);
-      const outcome = code === STEP_UP_REQUIRED ? "PROPOSED" : "FAILED";
+      const outcome = code === errorCodes.auth.STEP_UP_REQUIRED ? "PROPOSED" : "FAILED";
       await hrisApiProposalsClient.result(id, outcome, code, null).catch(() => undefined);
       throw error;
     }
   };
 }
 
-const STEP_UP_REQUIRED = "AUTH00009";
 
 const SETTLED: ReadonlySet<string> = new Set(["APPLIED", "DISMISSED"]);
 
 /** As long as the comment the decline window takes. */
 const COMMENT_MAX = 1000;
 
-const codeOf = (error: unknown): string => (error instanceof ApiError && error.code ? error.code : "E00500");
+const codeOf = (error: unknown): string => (error instanceof ApiError && error.code ? error.code : errorCodes.web.SERVER_ERROR);
 
 /** What the domain answered, kept only when it is small: an id, a status. */
 const small = (value: unknown): unknown => {

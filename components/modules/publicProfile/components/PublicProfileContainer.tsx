@@ -1,5 +1,6 @@
 "use client";
 
+import { errorCodes } from "@/lib/errors/codes";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useSWRConfig } from "swr";
@@ -164,12 +165,12 @@ export const PublicProfileContainer: React.FC<{ userId: string }> = ({ userId })
     setSaveError(null);
     const fail = (result: ActionResult<unknown>) => {
       const field = result.fieldErrors ? Object.keys(result.fieldErrors)[0] : undefined;
-      if (result.code === "PP00008" && field === "linkedin") {
+      if (result.code === errorCodes.publicProfile.LINK_INVALID && field === "linkedin") {
         setServerLinkError({ linkedin: true });
         return false;
       }
       // The server counts the links it was sent — the filled rows, in order — and names the one it refused.
-      const refused = result.code === "PP00008" ? /^links\[(\d+)]$/.exec(field ?? "") : null;
+      const refused = result.code === errorCodes.publicProfile.LINK_INVALID ? /^links\[(\d+)]$/.exec(field ?? "") : null;
       const row = refused ? draft.links.filter((r) => normalizeLink(r.value))[Number(refused[1])] : undefined;
       if (row) {
         setServerLinkError({ row: row.key });

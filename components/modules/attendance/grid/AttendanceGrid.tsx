@@ -7,7 +7,7 @@ import { Notification01Icon, UserIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { GroupBandLabel } from "@/components/ui/Grouping";
-import { PersonAvatar } from "@/components/modules/organization/components/PeopleTable/PeopleCell";
+import { PersonAvatar } from "@/components/modules/attributeField/reading";
 import { cn } from "@/lib/cn";
 import { useShortDates } from "@/lib/date";
 import { formatMinutes, type AttendanceLogDay, type AttendanceReportRow } from "@/models/attendance";

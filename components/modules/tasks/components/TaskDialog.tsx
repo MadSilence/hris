@@ -21,6 +21,7 @@ import { documentService } from "@/components/modules/organization/modules/profi
 import { updateUserAttributesAction } from "@/components/modules/organization/modules/profile/actions/updateUserAttributesAction";
 import { decideAutomationApprovalAction } from "@/components/modules/automations/actions/automationActions";
 import { FilePickButton } from "@/components/modules/lifecycle/shared/FilePickButton";
+import { isEmptyValue } from "@/models/attribute/attributeValue";
 import { TaskFieldInput, canFillInPlace, homeAddressFirst, lacksCountry } from "@/components/modules/lifecycle/tasks/TaskFieldInput";
 import { TaskMaterials } from "@/components/modules/lifecycle/tasks/TaskMaterials";
 import { openFile } from "@/components/modules/lifecycle/tasks/TaskList";
@@ -150,7 +151,7 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({
                   grouped={fields.length > 1}
                   error={tried && lacksCountry(f, values[f.id]) ? t("window.pickCountry") : null}
                 />
-                <FieldError>{tried && !lacksCountry(f, values[f.id]) && f.isRequired && isEmpty(values[f.id]) ? t("window.fillThis") : null}</FieldError>
+                <FieldError>{tried && !lacksCountry(f, values[f.id]) && f.isRequired && isEmptyValue(values[f.id]) ? t("window.fillThis") : null}</FieldError>
               </div>
             ))}
           </div>
@@ -162,7 +163,7 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({
             loading={working}
             onClick={() => {
               setTried(true);
-              if (fields.some((f) => lacksCountry(f, values[f.id]) || (f.isRequired && isEmpty(values[f.id]))) || Object.keys(values).length === 0) return;
+              if (fields.some((f) => lacksCountry(f, values[f.id]) || (f.isRequired && isEmptyValue(values[f.id]))) || Object.keys(values).length === 0) return;
               void run(async () => {
                 const res = await updateUserAttributesAction({ userId: task.subject.id, values });
                 if (res.status !== ActionStatus.SUCCESS) {
@@ -444,5 +445,3 @@ export const ResultPill: React.FC<{ tone: "late" | "done" | "waiting" | "neutral
     {children}
   </span>
 );
-
-const isEmpty = (v: unknown) => v === undefined || v === null || v === "" || (Array.isArray(v) && v.length === 0);

@@ -1,5 +1,6 @@
 "use client";
 
+import { errorCodes } from "@/lib/errors/codes";
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { useShortDates } from "@/lib/date";
@@ -10,8 +11,8 @@ import type { TimeOffDecisionContext } from "@/models/timeOff";
 import type { LeaveApproval } from "@/components/modules/timeOff/lib/useApproveLeave";
 
 /** The refusals the policy's own rules give: the ones the request window says in its balance box. */
-const RULE_REFUSALS: ReadonlySet<string> = new Set([
-  "TORQ00009", "TORQ00019", "TORQ00020", "TORQ00022", "TORQ00023", "TORQ00024", "TORQ00025", "TORQ00030", "TORQ00047",
+const RULE_REFUSALS: ReadonlySet<string> = new Set<string>([
+  errorCodes.timeOffRequest.INSUFFICIENT_BALANCE, errorCodes.timeOffRequest.MIN_DURATION_NOT_MET, errorCodes.timeOffRequest.MAX_DURATION_EXCEEDED, errorCodes.timeOffRequest.NOTICE_PERIOD_NOT_MET, errorCodes.timeOffRequest.PAST_REQUEST_NOT_ALLOWED, errorCodes.timeOffRequest.PAST_LIMIT_EXCEEDED, errorCodes.timeOffRequest.MIN_GAP_NOT_MET, errorCodes.timeOffRequest.NOT_YET_ELIGIBLE, errorCodes.timeOffRequest.INSUFFICIENT_BALANCE_ACROSS_PERIODS,
 ]);
 export const isRuleRefusal = (error: unknown): boolean =>
   error instanceof Error && "code" in error && typeof error.code === "string" && RULE_REFUSALS.has(error.code);

@@ -1,5 +1,6 @@
 "use client";
 
+import { errorCodes } from "@/lib/errors/codes";
 import { PasswordRuleTicks } from "@/components/modules/auth/password/PasswordRuleTicks";
 import React, { FormEvent, useEffect, useRef, useState } from "react";
 import { setNestedObjectValues, useFormik } from "formik";
@@ -31,8 +32,6 @@ export type ChangePasswordValues = { currentPassword: string; password: string }
 
 const EMPTY: ChangePasswordValues = { currentPassword: "", password: "" };
 
-/** The refusal for a wrong current password; the backend binds it to `currentPassword`. */
-const CURRENT_PASSWORD_WRONG = "AUTH00004";
 
 /** The new password follows the one rule (12 characters, no composition, no confirm); the current one only has to be there. */
 export const buildChangePasswordSchema = (t: AuthTranslator) => yup.object({
@@ -80,7 +79,7 @@ export function ChangePasswordModal({ open, onCloseAction, onRemovePasswordActio
 
       if (res.status !== ActionStatus.SUCCESS) {
         const onCurrent = res.fieldErrors?.currentPassword
-          ?? (res.code === CURRENT_PASSWORD_WRONG ? res.errorMessage : undefined);
+          ?? (res.code === errorCodes.auth.CURRENT_PASSWORD_WRONG ? res.errorMessage : undefined);
         if (onCurrent) helpers.setFieldError("currentPassword", onCurrent);
         else setError(res.errorMessage ?? null);
         return;

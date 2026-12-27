@@ -11,7 +11,6 @@ import { Input } from "@/components/desact/input";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import { useDepartmentTree } from "@/components/modules/settings/modules/departments/hooks/useDepartmentTree/useDepartmentTree";
 import { useUpdateDepartment } from "@/components/modules/settings/modules/departments/hooks/useUpdateDepartment/useUpdateDepartment";
-import { DEPARTMENTS_QUERY_KEY } from "@/components/modules/settings/modules/departments/utils/departmentQueryKeys";
 import { usePlaceDraft } from "@/components/modules/settings/modules/places";
 import { ArchivedPill } from "@/components/modules/settings/shared/ArchivedItems";
 import {
@@ -49,6 +48,7 @@ import {
   useDepartmentColumns,
   wayTo,
 } from "./tree";
+import { UNIT_LIST } from "@/components/modules/settings/shared/unitLifecycle";
 
 const valuesOf = (department: DepartmentTreeNode) => ({
   name: department.name,
@@ -273,7 +273,7 @@ const DepartmentPage: React.FC<{
         assignableName={department.name}
         kind="department"
         semantics="replace"
-        invalidateKeys={[[DEPARTMENTS_QUERY_KEY]]}
+        invalidateKeys={[[UNIT_LIST.departments]]}
       />
       {addingInside && (
         <AddDepartmentDialog tree={live} parentId={department.id} onClose={() => setAddingInside(false)} onAdded={() => {}} />

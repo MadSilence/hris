@@ -1,12 +1,5 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
-import type {
-  TeamDTO,
-  TeamPersonDTO,
-  CreateTeamRequest,
-  UpdateTeamRequest,
-  ActivateTeamRequest,
-  TeamRestoreImpactDTO,
-} from "@/api/modules/teams/dto";
+import type { TeamDTO, TeamPersonDTO, CreateTeamRequest, UpdateTeamRequest } from "@/api/modules/teams/dto";
 import { teamMapper } from "@/api/modules/teams/mappers";
 import type { CreateResponse, UpdateResponse } from "@/api/models/misc";
 import type { Team, TeamPerson } from "@/models/teams";
@@ -34,40 +27,6 @@ export class HrisApiTeamsClient {
 
   public async update(id: string, body: UpdateTeamRequest): Promise<UpdateResponse> {
     return hrisApiClient.patch<UpdateResponse>(`${this.BASE_PATH}/${id}`, { ...body });
-  }
-
-  public async archive(id: string): Promise<UpdateResponse> {
-    return hrisApiClient.post<UpdateResponse>(`${this.BASE_PATH}/${id}/archive`);
-  }
-
-  public async activate(id: string, body?: ActivateTeamRequest): Promise<UpdateResponse> {
-    // No body at all when nothing is chosen: the backend reads that as "the team alone".
-    return hrisApiClient.post<UpdateResponse>(
-      `${this.BASE_PATH}/${id}/unarchive`,
-      body?.restoreUnitIds?.length || body?.placement
-        ? { ...body, restoreUnitIds: body.restoreUnitIds ?? [] }
-        : undefined,
-    );
-  }
-
-  /** The archived sub-units that could come back with this team, in tree order. */
-  public async restoreImpact(id: string): Promise<TeamRestoreImpactDTO> {
-    return hrisApiClient.get<TeamRestoreImpactDTO>(`${this.BASE_PATH}/${id}/restore-impact`);
-  }
-
-  public async delete(id: string): Promise<void> {
-    return hrisApiClient.post<void>(`${this.BASE_PATH}/${id}/delete`);
-  }
-
-  public async exportTree(
-    id: string,
-    opts: { format: "csv" | "xlsx"; includePeople: boolean },
-  ): Promise<Response> {
-    const params = new URLSearchParams({
-      format: opts.format,
-      includePeople: String(opts.includePeople),
-    });
-    return hrisApiClient.fetch(`${this.BASE_PATH}/${id}/export?${params}`);
   }
 }
 

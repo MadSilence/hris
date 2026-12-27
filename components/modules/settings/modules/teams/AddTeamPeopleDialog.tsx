@@ -15,7 +15,6 @@ import { NodRing } from "@/components/desact/nod";
 import { NoResults } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
-import { useInvalidateTeamsQuery } from "@/components/modules/settings/modules/teams/hooks/useInvalidateTeamsQuery/useInvalidateTeamsQuery";
 import { useTeamPeople } from "@/components/modules/settings/modules/teams/hooks/useTeamPeople/useTeamPeople";
 import { PersonFace } from "@/components/modules/settings/shared/PersonLine";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
@@ -25,6 +24,7 @@ import { unwrapAction } from "@/lib/errors/unwrapAction";
 import type { Team } from "@/models/teams";
 import { displayName } from "@/models/user/personName";
 import { isCalled } from "./teamList";
+import { useRefreshUnits } from "@/components/modules/settings/shared/unitLifecycle";
 
 /** Mounted while open. Whoever is in the team already is listed, so nobody looks for them in vain. */
 export const AddTeamPeopleDialog: React.FC<{ team: Team; onClose: () => void }> = ({ team, onClose }) => {
@@ -32,7 +32,7 @@ export const AddTeamPeopleDialog: React.FC<{ team: Team; onClose: () => void }> 
   const tPlaces = useTranslations("structure.places");
   const tCommon = useTranslations("common");
   const refreshAssigned = useInvalidateAssignments();
-  const refresh = useInvalidateTeamsQuery();
+  const refresh = useRefreshUnits("teams");
   const people = useTeamPeople();
   const [query, setQuery] = React.useState("");
   const [picked, setPicked] = React.useState<ReadonlySet<string>>(new Set());

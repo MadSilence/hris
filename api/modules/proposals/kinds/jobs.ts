@@ -1,3 +1,4 @@
+import { errorCodes } from "@/lib/errors/codes";
 import { hrisApiAssignmentsService } from "@/api/modules/assignments/services/hrisAssignmentsService";
 import { jobFamilyService } from "@/api/modules/jobfamily/services/jobFamilyService";
 import { jobLevelsService } from "@/api/modules/jobLevels/services";
@@ -188,7 +189,7 @@ const preview = async (args: JobsArgs): Promise<ProposalPreview> => {
   };
 };
 
-const codeOf = (error: unknown) => (error instanceof ApiError && error.code ? error.code : "E99999");
+const codeOf = (error: unknown) => (error instanceof ApiError && error.code ? error.code : errorCodes.common.UNSPECIFIED_BUSINESS_ERROR);
 
 const apply = async (args: JobsArgs): Promise<{ refused: ProposalRefusal[] } | null> => {
   const plan = await planOf(args);
@@ -259,9 +260,9 @@ const apply = async (args: JobsArgs): Promise<{ refused: ProposalRefusal[] } | n
         });
         done += result.created.length;
         for (const user of result.skipped.filter((u) => u.reason !== "DUPLICATE")) {
-          refuse(user.reason === "OUT_OF_SCOPE" ? "E00403" : "E99999", displayName(user) || user.email);
+          refuse(user.reason === "OUT_OF_SCOPE" ? errorCodes.common.ACCESS_DENIED : errorCodes.common.UNSPECIFIED_BUSINESS_ERROR, displayName(user) || user.email);
         }
-        for (const user of result.failed) refuse("E99999", user.email);
+        for (const user of result.failed) refuse(errorCodes.common.UNSPECIFIED_BUSINESS_ERROR, user.email);
       } catch (error) {
         firstError ??= error;
         for (const id of userIds) refuse(codeOf(error), (await personOf(id)).name);

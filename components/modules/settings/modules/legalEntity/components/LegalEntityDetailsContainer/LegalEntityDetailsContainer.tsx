@@ -8,11 +8,6 @@ import { Input } from "@/components/desact/input";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { RegistrationFields } from "@/components/modules/settings/modules/legalEntity/components/RegistrationFields";
-import {
-  useArchiveLegalEntityAction,
-  useRestoreLegalEntityAction,
-} from "@/components/modules/settings/modules/legalEntity/hooks/useArchiveLegalEntityAction";
-import { useDeleteLegalEntityAction } from "@/components/modules/settings/modules/legalEntity/hooks/useDeleteLegalEntityAction";
 import { useLegalEntity } from "@/components/modules/settings/modules/legalEntity/hooks/useLegalEntity";
 import { useUpdateLegalEntityAction } from "@/components/modules/settings/modules/legalEntity/hooks/useUpdateLegalEntityAction";
 import {
@@ -86,9 +81,6 @@ const LegalEntityDetails: React.FC<{ entity: LegalEntity }> = ({ entity }) => {
   const templates = useDocumentTemplates(canEdit);
 
   const update = useUpdateLegalEntityAction();
-  const archive = useArchiveLegalEntityAction();
-  const restore = useRestoreLegalEntityAction();
-  const remove = useDeleteLegalEntityAction();
   const draft = usePlaceDraft(valuesOf(entity), entity.version);
   const { values, change } = draft;
   const [tried, setTried] = React.useState(false);
@@ -138,9 +130,6 @@ const LegalEntityDetails: React.FC<{ entity: LegalEntity }> = ({ entity }) => {
       <PlacePage
         kind="legalEntities"
         place={entity}
-        archive={archive}
-        restore={restore}
-        remove={remove}
       >
         {draft.savedElsewhere && <SavedElsewhere />}
         <SettingsSheet>

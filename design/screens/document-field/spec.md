@@ -55,7 +55,7 @@ None.
 A Document field type that keeps a link to a document of the person.
 
 ## Built
-- **Where:** Settings › Profile fields, the type "Document"; the field on a profile (`PersonalInfoContainer/components/DocumentField`).
+- **Where:** Settings › Profile fields, the type "Document"; the field on a profile (`components/modules/attributeField`).
   "Right to work document" is there from the start for a new company, after "Visa expiry date".
 - **Differs from the design:** folders with no files are not listed; typing searches every folder; a filled field that is not
   required has a ✕. "Upload a new one" shows only to who may add to that person's documents; of several files uploaded

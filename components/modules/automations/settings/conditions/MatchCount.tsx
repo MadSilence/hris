@@ -5,14 +5,9 @@ import { useTranslations } from "next-intl";
 import { Avatar, AvatarFallback } from "@/components/desact/avatar";
 import { Button } from "@/components/desact/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
+import { initialsOf } from "@/models/user/personName";
 
 type Count = { matching: number; people: { id: string | null; name: string | null }[] };
-
-export const initialsOf = (name: string | null): string => {
-  const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
-  const two = (parts[0]?.[0] ?? "") + (parts.length > 1 ? parts[parts.length - 1][0] : "");
-  return two.toUpperCase() || "?";
-};
 
 /**
  * "48 people match · See who": the first three faces, overlapping, the count in bold, and a popover with the people

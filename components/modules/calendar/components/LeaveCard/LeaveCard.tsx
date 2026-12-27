@@ -40,7 +40,7 @@ export const LeaveCard: FC<Props> = ({ absence, isNonWorkingDay, alsoAway, openF
   const name = useLeaveName()(absence);
   const spanText = useLeaveSpanText();
   const span = requestSpan(absence);
-  // A leave ending on a morning is back the same afternoon; a half day off has no "back" at all.
+  // A leave ending on a first half is back the same day; a half day off has no "back" at all.
   const back = isPartDayLeave(span)
     ? null
     : shortDates.date(backAfter(span, (endISO) => backDay(endISO, isNonWorkingDay)), { weekday: true, hideYear: true });

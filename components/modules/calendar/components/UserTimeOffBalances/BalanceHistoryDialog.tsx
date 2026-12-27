@@ -1,5 +1,6 @@
 "use client";
 
+import { errorCodes } from "@/lib/errors/codes";
 import { FC, ReactNode, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
@@ -331,7 +332,7 @@ const AdjustForm: FC<{
     } catch (e) {
       const message = e instanceof Error ? e.message : tCalendar("adjustment.failed");
       // A date outside the balance's period is the date's own fault: said under it (ETOBB00010).
-      if (codeOf(e) === "ETOBB00010") setDateError(message);
+      if (codeOf(e) === errorCodes.employeeTimeOffBalance.ADJUSTMENT_DATE_OUTSIDE_PERIOD) setDateError(message);
       else setError(message);
     }
   };

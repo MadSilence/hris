@@ -63,7 +63,7 @@ const sentenceDate = (value: unknown, language?: string): string =>
 
 /**
  * A leave's dates in a sentence, with its halves when the event carries them — the server writes `startPart` /
- * `endPart` only for a part of a day: "Thu, 11 Dec, morning", "Thu, 11 Dec afternoon – Sat, 13 Dec".
+ * `endPart` only for a part of a day: "Thu, 11 Dec, first half", "Thu, 11 Dec second half – Sat, 13 Dec".
  */
 const dates = (p: Params, t: NotificationsTranslator, language?: string): string => {
   if (!str(p.startDate)) return "";

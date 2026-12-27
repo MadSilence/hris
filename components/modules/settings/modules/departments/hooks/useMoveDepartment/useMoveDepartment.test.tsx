@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { act, renderHook } from "@testing-library/react";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { DEPARTMENTS_QUERY_KEY } from "@/components/modules/settings/modules/departments/utils/departmentQueryKeys";
 import { useMoveDepartment } from "./useMoveDepartment";
+import { UNIT_LIST } from "@/components/modules/settings/shared/unitLifecycle";
 
 const mockAnswer = jest.fn();
 jest.mock("@/components/modules/settings/modules/departments/actions/moveDepartmentAction", () => ({ moveDepartmentAction: () => mockAnswer() }));
@@ -14,7 +14,7 @@ it("reads the tree again after a refusal: somebody else may have changed it", as
   const read = jest.fn().mockResolvedValueOnce([]).mockResolvedValue([]);
   const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
   const { result } = renderHook(() => {
-    useQuery({ queryKey: [DEPARTMENTS_QUERY_KEY, "list"], queryFn: read });
+    useQuery({ queryKey: [UNIT_LIST.departments, "list"], queryFn: read });
     return useMoveDepartment();
   }, { wrapper });
   await act(async () => undefined);

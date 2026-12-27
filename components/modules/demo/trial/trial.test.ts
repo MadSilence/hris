@@ -1,11 +1,9 @@
 import { isBookingMessage } from "./NeetoCalEmbed";
-import { callIcs, callMinutes, firstName, initialsOf, isoDayIn, videoKind, zoneCity } from "./trialFormat";
+import { callIcs, callMinutes, firstName, isoDayIn, videoKind, zoneCity } from "./trialFormat";
 
 describe("the trial's formatting", () => {
-  it("names the person by first name and initials", () => {
+  it("names the person by first name", () => {
     expect(firstName("Ulia Smirnova")).toBe("Ulia");
-    expect(initialsOf("Ulia Smirnova")).toBe("US");
-    expect(initialsOf("Ulia")).toBe("U");
   });
 
   it("reads the call's day in the call's own zone", () => {

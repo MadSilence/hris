@@ -16,16 +16,9 @@ import { tooLargeToSend } from "@/lib/errors/tooLargeToSend";
 import { issueAvatarUploadTokenAction } from "@/components/modules/firstRun/actions";
 import { uploadUserAvatarAction } from "@/components/modules/organization/modules/profile/actions/uploadUserAvatarAction";
 import { SkipButton } from "./FirstRunPieces";
+import { initialsOf } from "@/models/user/personName";
 
 const ACCEPT = "image/png,image/jpeg,image/webp";
-
-const initialsOf = (name: string): string =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("") || "—";
 
 type Mode =
   | { kind: "pick" }

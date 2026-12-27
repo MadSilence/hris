@@ -1,17 +1,12 @@
 "use client";
 
+import { errorCodes } from "@/lib/errors/codes";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 
 import { ApiError } from "@/components/clients/exceptions";
 import { messageForError } from "@/lib/errors/errorMessages";
 
-/** The refusal of a code that ran out (`AuthBusinessError.EMAIL_CODE_EXPIRED`). */
-export const CODE_EXPIRED = "AUTH00023";
-/** A wrong code (`AuthBusinessError.EMAIL_CODE_WRONG`). */
-export const CODE_WRONG = "AUTH00022";
-/** The fifth wrong try, which spends the code (`EmailCodeService.check` → `TOO_MANY_REQUESTS`). */
-export const CODE_TOO_MANY = "AUTH00031";
 
 /**
  * What a code step shows under its field: the refusal's sentence; for a wrong code the sentence and a separate *Send a
@@ -31,9 +26,9 @@ export type CodeError =
  */
 export const codeErrorOf = (err: unknown, usedUp = false): CodeError => {
   const code = err instanceof ApiError ? err.code : undefined;
-  if (code === CODE_TOO_MANY || (usedUp && code === CODE_EXPIRED)) return { kind: "tooMany" };
-  if (code === CODE_EXPIRED) return { kind: "expired" };
-  if (code === CODE_WRONG) return { kind: "wrong" };
+  if (code === errorCodes.auth.TOO_MANY_REQUESTS || (usedUp && code === errorCodes.auth.EMAIL_CODE_EXPIRED)) return { kind: "tooMany" };
+  if (code === errorCodes.auth.EMAIL_CODE_EXPIRED) return { kind: "expired" };
+  if (code === errorCodes.auth.EMAIL_CODE_WRONG) return { kind: "wrong" };
   return { kind: "text", message: messageForError(err) };
 };
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { errorCodes } from "@/lib/errors/codes";
 import { useCallback, useEffect, useMemo, useRef, useState, type FC } from "react";
 import { useTranslations } from "next-intl";
 import { PencilEdit02Icon } from "@hugeicons/core-free-icons";
@@ -263,7 +264,7 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
       messageForError(caught);
     const code = caught instanceof ActionError ? caught.code : caught instanceof ApiError ? caught.code : undefined;
     // An overlap is about the times typed, so it belongs to the From field.
-    return { message, onFrom: code === "ATD00002" || code === "ATD00013" };
+    return { message, onFrom: code === errorCodes.attendance.SPAN_OVERLAPS || code === errorCodes.attendance.PIECES_OVERLAP };
   };
 
   // ── The strip ──────────────────────────────────────────────────────────────────────────────────────────────────

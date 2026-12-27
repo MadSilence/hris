@@ -98,8 +98,7 @@ export interface TimeOffPolicy {
   /** The policy's leave type by name ("Vacation") — what Home writes, never the policy's own name. */
   leaveTypeName?: string | null;
   /**
-   * The smallest piece a request may take: `HALF_DAY` (and `HOURS`, which behaves as half days until hours exist)
-   * lets the request window offer Morning and Afternoon. Sent with the policy list only, `FULL_DAY` for a policy with
+   * The smallest piece a request may take, which is what the request window offers: a day, half of one, or hours. Sent with the policy list only, `FULL_DAY` for a policy with
    * no request rules; absent from a single policy's read.
    */
   minRequestUnit?: TimeOffRequestUnit | null;

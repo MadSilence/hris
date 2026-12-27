@@ -3,16 +3,7 @@
 import * as React from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { cn } from "@/lib/cn";
-
-export const initialsOf = (name: string | null | undefined): string =>
-  (name ?? "")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((word) => word[0])
-    .join("")
-    .toUpperCase()
-    .slice(0, 2);
+import { initialsOf } from "@/models/user/personName";
 
 const SIZES = {
   20: "size-5",

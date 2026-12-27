@@ -1,15 +1,4 @@
-import {
-  ApiErrorInit,
-  BackendUnavailableError,
-  BadRequestError,
-  ConflictError,
-  NotEntitledError,
-  ForbiddenError,
-  NotFoundError,
-  ServerError,
-  UnauthorizedError,
-  ValidationError,
-} from "@/components/clients/exceptions";
+import { BackendUnavailableError, errorForStatus } from "@/components/clients/exceptions";
 import { scopedBearer } from "./bearerScope";
 import { PROPOSAL_HEADER, scopedProposal } from "./proposalScope";
 import { cookies, headers as nextHeaders } from "next/headers";
@@ -389,7 +378,7 @@ export class HrisApiClient {
       ? await response.json().catch(() => ({}))
       : {};
 
-    const init: ApiErrorInit = {
+    const init = {
       status: response.status,
       code: body?.code ?? undefined,
       fieldErrors: body?.fieldErrors ?? undefined,
@@ -399,24 +388,7 @@ export class HrisApiClient {
     };
     const message = body?.message ?? `HTTP ${response.status}`;
 
-    switch (response.status) {
-      case 400:
-        throw new BadRequestError(message, init);
-      case 401:
-        throw new UnauthorizedError(message, init);
-      case 403:
-        throw new ForbiddenError(message, init);
-      case 404:
-        throw new NotFoundError(message, init);
-      case 402:
-        throw new NotEntitledError(message, init);
-      case 409:
-        throw new ConflictError(message, init);
-      case 422:
-        throw new ValidationError(message, init);
-      default:
-        throw new ServerError(message, init);
-    }
+    throw errorForStatus(message, init);
   }
 }
 

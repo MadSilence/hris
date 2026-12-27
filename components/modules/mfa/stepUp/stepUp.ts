@@ -1,8 +1,7 @@
+import { errorCodes } from "@/lib/errors/codes";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import type { ActionResult } from "@/lib/errors/withActionError";
 
-/** The backend's "confirm it is you": a 403 the step-up dialog answers. */
-export const STEP_UP_REQUIRED = "AUTH00009";
 
 type Listener = (resolve: (proved: boolean) => void) => void;
 let listener: Listener | null = null;
@@ -28,7 +27,7 @@ export const requestStepUp = (): Promise<boolean> =>
  */
 export async function withStepUpAction<T>(run: () => Promise<ActionResult<T>>): Promise<ActionResult<T>> {
   const first = await run();
-  if (first.status === ActionStatus.ERROR && first.code === STEP_UP_REQUIRED) {
+  if (first.status === ActionStatus.ERROR && first.code === errorCodes.auth.STEP_UP_REQUIRED) {
     if (await requestStepUp()) return run();
   }
   return first;
@@ -40,7 +39,7 @@ export async function withStepUp<T>(run: () => Promise<T>): Promise<T> {
     return await run();
   } catch (error) {
     const code = (error as { code?: string } | null)?.code;
-    if (code === STEP_UP_REQUIRED && (await requestStepUp())) return run();
+    if (code === errorCodes.auth.STEP_UP_REQUIRED && (await requestStepUp())) return run();
     throw error;
   }
 }

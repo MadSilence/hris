@@ -22,9 +22,7 @@ import { useDisplayLocale } from "@/lib/date";
 import type { DataBlock, PeopleRow } from "../../model/blocks";
 import { BarChart, DonutChart, LineChart } from "./AnswerCharts";
 import { PEOPLE_SHOWN, useAnswerWords, type AnswerWords } from "./useAnswerWords";
-
-const initialsOf = (name: string) =>
-  name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join("") || "?";
+import { initialsOf } from "@/models/user/personName";
 
 export const Face: React.FC<{ name: string; url?: string | null; className?: string }> = ({ name, url, className }) => (
   <Avatar className={cn("size-8 shrink-0", className)}>

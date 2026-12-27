@@ -1,6 +1,3 @@
-import { apiRequestWrapper } from "@/api/utils/apiRequestWrapper";
-import { legalEntityRoutes } from "@/api/modules/legalEntity/routes/legalEntityRoutes";
+import { unitListExportRoute } from "@/api/modules/placement/routes";
 
-export const GET = apiRequestWrapper(async (req: Request) => {
-  return legalEntityRoutes.exportLegalEntities(req);
-});
+export const GET = unitListExportRoute("legal-entities");

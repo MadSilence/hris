@@ -1,5 +1,7 @@
 "use client";
 
+import { isSavedElsewhere } from "@/lib/errors/savedElsewhere";
+import { errorCodes } from "@/lib/errors/codes";
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
@@ -82,7 +84,7 @@ const useAutosave = (id: string, initialVersion: number, onSaved: (savedAt: stri
         setState(pending.current ? "saving" : "saved");
         onSavedRef.current(saved.savedAt);
       } catch (error) {
-        if (error instanceof ActionError && error.code === "HB00009") {
+        if (error instanceof ActionError && error.code === errorCodes.hub.HUB_DRAFT_CONFLICT) {
           stopped.current = true;
           setState("conflict");
           return;
@@ -122,7 +124,6 @@ const useAutosave = (id: string, initialVersion: number, onSaved: (savedAt: stri
 };
 
 /** Refused because the page changed since it was read. */
-const isConflict = (error: unknown) => typeof error === "object" && error !== null && (error as { code?: unknown }).code === "E00409";
 
 const PropertyRow: React.FC<{ label: string; children: React.ReactNode; htmlFor?: string; className?: string }> = ({
   label,
@@ -200,7 +201,7 @@ const Editor: React.FC<{
         try {
           await send();
         } catch (error) {
-          const now = isConflict(error) ? await onReread().catch(() => undefined) : undefined;
+          const now = isSavedElsewhere(error) ? await onReread().catch(() => undefined) : undefined;
           if (!now) throw error;
           // Somebody else saved the page first: theirs come in beside this pick, and the pick is saved over them.
           propsVersion.current = now.propsVersion;

@@ -69,7 +69,7 @@ import { useUserScheduledChanges } from "@/components/modules/organization/modul
 import { ScheduledChangesPanel } from "@/components/modules/organization/modules/profile/components/ScheduledChanges";
 import { useProfileEditGuard } from "@/components/modules/organization/modules/profile/context/ProfileEditGuard";
 import { isProspectiveStatus } from "@/models/user/status";
-import { displayName, givenName } from "@/models/user/personName";
+import { displayName, givenName, initialsOf } from "@/models/user/personName";
 import { pronounsBesideName } from "@/models/user/pronouns";
 import { TruncatedText } from "@/components/ui/DataTable";
 
@@ -910,17 +910,6 @@ function ProfileAvatar({ url, fullName }: { url: string | null; fullName: string
       <AvatarFallback name={fullName} className="text-greeting">{initialsOf(fullName)}</AvatarFallback>
     </Avatar>
   );
-}
-
-function initialsOf(name: string) {
-  const initials = name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((s) => s[0]?.toUpperCase())
-    .join("");
-
-  return initials || "?";
 }
 
 function withCacheBust(url: string, version: number) {

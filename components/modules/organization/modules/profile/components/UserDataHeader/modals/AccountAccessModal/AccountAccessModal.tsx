@@ -1,5 +1,6 @@
 "use client";
 
+import { errorCodes } from "@/lib/errors/codes";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Textarea } from "@/components/desact/textarea";
@@ -25,8 +26,6 @@ import { OptionalMark } from "@/components/ui/RequiredLabel";
  */
 export type AccountAccessKind = "BLOCK" | "UNBLOCK" | "UNLOCK" | "RESET_MFA";
 
-/** The tick was not ticked. */
-const NOT_VERIFIED = "AUTH00032";
 
 type Props = {
   /** Which window is open; null when none is. */
@@ -185,7 +184,7 @@ function ResetTwoStepWindow({
         onCloseAction();
         showSuccess(t("profile.access.mfaReset"));
         await onChangedAction();
-      } else if (res.code === NOT_VERIFIED) {
+      } else if (res.code === errorCodes.auth.MFA_RESET_NOT_VERIFIED) {
         setTickError(res.errorMessage ?? null);
       } else {
         setError(res.errorMessage ?? null);

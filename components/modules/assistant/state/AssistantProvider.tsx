@@ -14,7 +14,6 @@ export type PageFacts = { count?: number | null; name?: string | null };
 
 type Selection = { origin: ChatOrigin; count: number; noun: SelectionNoun; ids?: string[] };
 
-/** Something to send as soon as the panel shows a chat: "Draft with AI", a card's link on the Chat start. */
 /** A question waiting to be asked, and who asks it: the panel, or the Chat screen it was handed to. */
 type Pending = { text: string; files?: AttachedFile[]; context?: ChatContext | null; for: "panel" | "chat" };
 

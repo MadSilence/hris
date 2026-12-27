@@ -2,11 +2,11 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import type { UpdateOfficeActionInput } from "@/components/modules/settings/modules/office/actions/updateOfficeAction";
 import { updateOfficeAction } from "@/components/modules/settings/modules/office/actions/updateOfficeAction";
-import { useInvalidateOfficeQuery } from "@/components/modules/settings/modules/office/hooks/useOffice";
+import { useRefreshUnits } from "@/components/modules/settings/shared/unitLifecycle";
 
 export const useUpdateOfficeAction = () => {
   const queryClient = useQueryClient();
-  const invalidate = useInvalidateOfficeQuery();
+  const invalidate = useRefreshUnits("offices");
 
   return useMutation({
     mutationFn: (payload: UpdateOfficeActionInput) =>

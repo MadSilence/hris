@@ -27,11 +27,11 @@ export type WhosOutPerson = {
   firstDay?: string | null;
   /** The leave's own last working day, not clipped to the window (Today's card cuts `endDate` to today). */
   lastDay?: string | null;
-  /** The person's next working day after the leave — "back Mon"; the same day when it ends on a morning. */
+  /** The person's next working day after the leave — "back Mon"; the same day when it ends on a first half. */
   backOn?: string | null;
   /**
    * The half of the row's first and last day, already cut to the row: present only where that day is the leave's own
-   * edge — "Anna · morning". Absent is a whole day.
+   * edge — "Anna · first half". Absent is a whole day.
    */
   startPart?: TimeOffDayPart;
   endPart?: TimeOffDayPart;

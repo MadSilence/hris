@@ -1,3 +1,4 @@
+import { errorCodes } from "@/lib/errors/codes";
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { assignedUsersAction } from "@/components/audience/assignment/actions/assignmentActions";
@@ -14,12 +15,10 @@ export const assignedUsersRootKey = (basePath: string) => ["assignedUsers", base
 export const assignedUsersQueryKey = (basePath: string, id: string) =>
   [...assignedUsersRootKey(basePath), id] as const;
 
-/** The code of a read the server refused for want of a right. */
-const ACCESS_DENIED = "E00403";
 
 /** An action answers with an envelope, so the refusal is made a `ForbiddenError` again for the lists that tell it apart. */
 function unwrap(result: ActionResult<AssignedUsersPage>): AssignedUsersPage {
-  if (result.status === ActionStatus.ERROR && result.code === ACCESS_DENIED) {
+  if (result.status === ActionStatus.ERROR && result.code === errorCodes.common.ACCESS_DENIED) {
     throw new ForbiddenError(result.errorMessage ?? "");
   }
   return unwrapAction(result);

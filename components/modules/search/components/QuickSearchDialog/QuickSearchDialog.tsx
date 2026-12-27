@@ -45,6 +45,7 @@ import { isActiveStatus } from "@/models/user/status";
 import type { SearchGroup, SearchItem, SearchKind } from "@/models/search";
 import { NodRing } from "@/components/desact/nod";
 import { useSkillsFieldId } from "@/components/modules/publicProfile/hooks";
+import { initialsOf } from "@/models/user/personName";
 
 const DEBOUNCE_MS = 200;
 
@@ -57,9 +58,6 @@ type Props = {
   /** The app's own destinations, as the sidebar offers them to this reader. */
   appPages: SearchPage[];
 };
-
-const initials = (name: string) =>
-  name.split(/\s+/).filter(Boolean).map((word) => word[0]).join("").toUpperCase().slice(0, 2) || "?";
 
 /**
  * The quick-search window (no results page). Built from the command kit's parts, not `CommandDialog`, which cannot
@@ -291,7 +289,7 @@ const PersonHit: React.FC<{ item: SearchItem }> = ({ item }) => (
   <>
     <Avatar className="size-7 shrink-0">
       <AvatarImage src={item.avatarUrl ?? undefined} alt=""/>
-      <AvatarFallback name={item.title}>{initials(item.title)}</AvatarFallback>
+      <AvatarFallback name={item.title}>{initialsOf(item.title)}</AvatarFallback>
     </Avatar>
     <span className="flex min-w-0 flex-col">
       <span className="truncate">{item.title}</span>

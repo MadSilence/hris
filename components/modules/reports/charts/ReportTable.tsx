@@ -7,16 +7,7 @@ import { TruncatedText } from "@/components/ui/DataTable";
 import { cn } from "@/lib/cn";
 import { useDateFormatter } from "@/lib/date";
 import { CHART_SIZES, type ChartSize, type ChartTable } from "./chartModel";
-
-const initialsOf = (name: string) =>
-  name
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((word) => word[0])
-    .join("")
-    .toUpperCase()
-    .slice(0, 2);
+import { initialsOf } from "@/models/user/personName";
 
 /**
  * A list of people, or numbers better read than drawn: the person (avatar 24 + name) first, then the columns. A card

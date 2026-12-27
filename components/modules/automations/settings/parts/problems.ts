@@ -1,14 +1,11 @@
+import { errorCodes } from "@/lib/errors/codes";
 import type { useTranslations } from "next-intl";
 import type { AutomationProblem, AutomationStepType } from "@/models/automations";
 
 export type SettingsTranslator = ReturnType<typeof useTranslations<"automationsSettings">>;
 
-/** The backend's error codes the windows word differently (hris-api `AutomationBusinessError`). */
-const UNKNOWN_PLACEHOLDER = "AU00005";
-const TARGET_GONE = "AU00006";
 /** Who it runs for, a step's "Only if" and a split's paths. */
 const CONDITION_FIELDS: readonly string[] = ["conditions", "condition", "paths"];
-const UNSUPPORTED_TARGET = "AU00015";
 
 /** The first problem about one field: a step's own (`title`), or the trigger's (`trigger.days`). */
 export const problemAt = (problems: AutomationProblem[], field: string): AutomationProblem | null =>
@@ -78,14 +75,14 @@ export const problemText = (
 ): string | null => {
   if (!problem) return null;
   // A form or a policy can come back by unarchiving, so it says so; the rest say what this pointed to is gone.
-  if (problem.code === TARGET_GONE) {
+  if (problem.code === errorCodes.automation.TARGET_GONE) {
     if (problem.field === "formId") return t("problems.formGone");
     if (problem.field === "policyId") return t("problems.policyGone");
     if (CONDITION_FIELDS.includes(problem.field ?? "")) return t("problems.conditionGone");
     return t("problems.removed");
   }
-  if (problem.code === UNKNOWN_PLACEHOLDER) return t("problems.unknownField", { fields: problem.message });
-  if (problem.code === UNSUPPORTED_TARGET) return t("problems.unsupported");
+  if (problem.code === errorCodes.automation.UNKNOWN_PLACEHOLDER) return t("problems.unknownField", { fields: problem.message });
+  if (problem.code === errorCodes.automation.UNSUPPORTED_TARGET) return t("problems.unsupported");
   const field = problem.field ?? "";
   if (field.startsWith("trigger.")) {
     const f = field.slice("trigger.".length);

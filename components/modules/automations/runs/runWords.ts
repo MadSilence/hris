@@ -63,15 +63,6 @@ const num = (value: unknown): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 
-/** An avatar's letters: "Lena Kowalska" → "LK". */
-export const initialsOf = (name: string | null | undefined): string =>
-  (name ?? "")
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("") || "?";
-
 /** The day a run row shows under its status: the next date of one still to come, else when it finished or began. */
 export const runDay = (run: AutomationRun): string | null =>
   run.status === "SCHEDULED" && run.nextDate ? run.nextDate : run.finishedAt ?? run.createdAt;

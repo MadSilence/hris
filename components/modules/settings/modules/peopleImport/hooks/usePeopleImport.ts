@@ -1,5 +1,6 @@
 "use client";
 
+import { errorCodes } from "@/lib/errors/codes";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import type { ActionResult } from "@/lib/errors/withActionError";
@@ -60,8 +61,6 @@ export const usePeopleImportRows = (id: string | undefined, errorsOnly: boolean,
   });
 };
 
-/** Somebody else's save or check came first: the page is stale. */
-const IMPORT_CHANGED = "IMP00113";
 
 /**
  * Every step answers the whole import; it becomes the page's state at once, and its rows are re-read. A step
@@ -76,7 +75,7 @@ const useStepMutation = <V,>(run: (variables: V) => Promise<ActionResult<PeopleI
       void queryClient.invalidateQueries({ queryKey: ["PEOPLE_IMPORT", dto.id] });
     },
     onError: (error) => {
-      if (error instanceof ActionError && error.code === IMPORT_CHANGED) {
+      if (error instanceof ActionError && error.code === errorCodes.peopleImport.IMPORT_CHANGED) {
         void queryClient.invalidateQueries({ queryKey: ["PEOPLE_IMPORT"] });
       }
     },

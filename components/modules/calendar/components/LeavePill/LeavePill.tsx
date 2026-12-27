@@ -36,7 +36,7 @@ export const useLeaveName = () => {
     a.policyName ?? a.leaveTypeName ?? t("board.away");
 };
 
-/** The pill's second part in words — "9 days", "back Mon 4 Jan", "Wed 18 – Thu 19 Nov", "Wed 18 Nov afternoon – Thu 19 Nov". */
+/** The pill's second part in words — "9 days", "back Mon 4 Jan", "Wed 18 – Thu 19 Nov", "Wed 18 Nov second half – Thu 19 Nov". */
 export const usePillSuffixText = () => {
   const t = useTranslations("calendar");
   const { format: formatDayAmount } = useDayAmount();

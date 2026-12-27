@@ -17,6 +17,7 @@ import { useCurrentUser } from "@/components/providers/CurrentUserProvider";
 import { cn } from "@/lib/cn";
 import { daysUntil, useShortDates, isoToday } from "@/lib/date";
 import type { MyProcess, TaskKind } from "@/models/lifecycle";
+import { initialsOf } from "@/models/user/personName";
 
 /** The kinds the block draws its own way; the rest wear the product's kind icon. */
 const ROW_ICON: Partial<Record<TaskKind, IconSvgElement>> = {
@@ -25,14 +26,11 @@ const ROW_ICON: Partial<Record<TaskKind, IconSvgElement>> = {
   QUESTIONNAIRE: Note01Icon,
 };
 
-const initials = (name: string) =>
-  name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? "").join("");
-
 const Person: React.FC<{ person: { id: string; name: string; avatarUrl: string | null }; line: string }> = ({ person, line }) => (
   <span className="flex min-w-0 items-center gap-2 text-body text-secondary">
     <Avatar className="size-6 shrink-0">
       {person.avatarUrl && <AvatarImage src={person.avatarUrl} alt="" />}
-      <AvatarFallback name={person.name} className="text-avatar-xs">{initials(person.name)}</AvatarFallback>
+      <AvatarFallback name={person.name} className="text-avatar-xs">{initialsOf(person.name)}</AvatarFallback>
     </Avatar>
     <PersonName id={person.id} name={line} className="truncate" />
   </span>

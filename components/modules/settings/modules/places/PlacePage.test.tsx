@@ -1,5 +1,4 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { ActionStatus } from "@/components/models/ActionStatus";
 import type { Place } from "@/models/place";
 import { PlacePage } from "./PlacePage";
 
@@ -18,6 +17,12 @@ jest.mock("./PlacePeople", () => ({
   PlacePeople: ({ canEdit }: { canEdit: boolean }) => <div>{canEdit ? "people, editable" : "people, read"}</div>,
 }));
 jest.mock("@/components/modules/archive", () => ({ useRestoreAsking: () => ({ start: (one: unknown) => mockStart(one), isPending: false, dialog: null }) }));
+jest.mock("@/components/modules/settings/shared/unitLifecycle", () => ({
+  ...jest.requireActual("@/components/modules/settings/shared/unitLifecycle"),
+  useArchiveUnit: () => ({ mutateAsync: jest.fn() }),
+  useRestoreUnit: () => ({ mutateAsync: jest.fn() }),
+  useDeleteUnit: () => ({ mutateAsync: (input: unknown) => mockRemove(input) }),
+}));
 let granted: string[] = [];
 jest.mock("@/components/auth/useAccess", () => ({ useAccess: () => ({ access: {} }) }));
 jest.mock("@/models/access", () => ({
@@ -40,15 +45,12 @@ jest.mock("@/components/modules/settings/shared/EndPlace", () => ({
 const mockRefused = jest.fn();
 
 const place: Place = { id: "vno", name: "Vilnius office", archived: false, assignedUsersCount: 31 };
-const remove = jest.fn();
+const mockRemove = jest.fn();
 const show = (over: Partial<Place> = {}) => {
   render(
     <PlacePage
       kind="offices"
       place={{ ...place, ...over }}
-      archive={{ mutateAsync: jest.fn() }}
-      restore={{ mutateAsync: jest.fn() }}
-      remove={{ mutateAsync: remove }}
     >
       details
     </PlacePage>,
@@ -76,11 +78,11 @@ describe("the page of an office or a legal entity", () => {
     menu();
     fireEvent.click(await screen.findByRole("menuitem", { name: "Delete office" }));
     const end = screen.getByText("delete, to Riga office");
-    remove.mockResolvedValueOnce({ status: ActionStatus.ERROR, errorMessage: "People are still in it." });
+    mockRemove.mockRejectedValueOnce(new Error("People are still in it."));
     await act(async () => { fireEvent.click(end); });
     expect(mockRefused).toHaveBeenCalled();
     expect(push).not.toHaveBeenCalled();
-    remove.mockResolvedValueOnce({ status: ActionStatus.SUCCESS });
+    mockRemove.mockResolvedValueOnce(undefined);
     await act(async () => { fireEvent.click(end); });
     expect(push).toHaveBeenCalledWith("/settings/general/offices");
   });

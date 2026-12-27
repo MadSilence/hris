@@ -10,32 +10,23 @@ import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { useReferenceOptions } from "@/components/hooks/useReferenceOptions";
 import { useUrlState } from "@/components/utils/useUrlState";
-import { ActionStatus } from "@/components/models/ActionStatus";
 import { useRestoreAsking } from "@/components/modules/archive";
 import { ArchivedPill, UnarchiveButton } from "@/components/modules/settings/shared/ArchivedItems";
 import { EndPlace } from "@/components/modules/settings/shared/EndPlace";
 import { ExportDataModal, triggerExportDownload } from "@/components/modules/settings/shared/ExportDataModal";
 import { SettingsPage, SettingsTabs } from "@/components/modules/settings/shared/SettingsSheet";
-import { LEGAL_ENTITIES_QUERY_KEY } from "@/components/modules/settings/modules/legalEntity/hooks/useLegalEntity/useLegalEntity";
-import { OFFICES_QUERY_KEY } from "@/components/modules/settings/modules/office/hooks/useOffice/useOffice";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
-import { unwrapAction } from "@/lib/errors/unwrapAction";
 import { reportError } from "@/lib/monitoring/reportError";
 import { canAccess } from "@/models/access";
 import type { Place } from "@/models/place";
 import { PlacePeople } from "./PlacePeople";
 import { PLACES, type PlaceKind } from "./places";
-
-type Outcome = { status: ActionStatus; errorMessage?: string };
-type Sending = { mutateAsync: (value: { id: string }) => Promise<Outcome> };
+import { UNIT_LIST, useArchiveUnit, useDeleteUnit, useRestoreUnit } from "@/components/modules/settings/shared/unitLifecycle";
 
 type Props = {
   kind: PlaceKind;
   place: Place;
   mark?: React.ReactNode;
-  archive: Sending;
-  restore: { mutateAsync: (id: string) => Promise<Outcome> };
-  remove: Sending;
   /** What else its archive takes. */
   archiveNote?: string;
   /** The Details tab. */
@@ -44,19 +35,22 @@ type Props = {
 
 /** One office or legal entity: its details, its people, and what can be done with the whole of it. */
 export const PlacePage: React.FC<Props> = ({
-  kind, place, mark, archive, restore, remove, archiveNote, children,
+  kind, place, mark, archiveNote, children,
 }) => {
   const t = useTranslations("structure");
   const tCommon = useTranslations("common");
   const router = useRouter();
   const { access } = useAccess();
   const { href, api, resource } = PLACES[kind];
+  const archive = useArchiveUnit(api);
+  const restore = useRestoreUnit(api);
+  const remove = useDeleteUnit(api);
   const canEdit = canAccess({ access, resource, action: "EDIT" });
   const canDelete = canAccess({ access, resource, action: "MANAGE" });
   const { params } = useUrlState();
   const tab = params.get("tab") === "people" ? "people" : "details";
   const [open, setOpen] = React.useState<"assign" | "archive" | "delete" | "export" | null>(null);
-  const restoring = useRestoreAsking({ resource: api, restore: (id) => restore.mutateAsync(id) });
+  const restoring = useRestoreAsking({ resource: api, restore: (id) => restore.mutateAsync({ id }) });
   const page = `${href}/${place.id}`;
   const others = useReferenceOptions(kind, open === "archive" || open === "delete");
 
@@ -114,7 +108,7 @@ export const PlacePage: React.FC<Props> = ({
         assignableName={place.name}
         kind={kind === "offices" ? "office" : "legalEntity"}
         semantics="replace"
-        invalidateKeys={[[kind === "offices" ? OFFICES_QUERY_KEY : LEGAL_ENTITIES_QUERY_KEY]]}
+        invalidateKeys={[[UNIT_LIST[api]]]}
       />
       {(open === "archive" || open === "delete") && (
         <EndPlace
@@ -130,7 +124,7 @@ export const PlacePage: React.FC<Props> = ({
           canMove={canEdit}
           archiveNote={archiveNote}
           onEndAction={async () => {
-            unwrapAction(await (open === "archive" ? archive : remove).mutateAsync({ id: place.id }));
+            await (open === "archive" ? archive : remove).mutateAsync({ id: place.id });
             if (open === "archive") setOpen(null);
             else router.push(href);
           }}

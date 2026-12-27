@@ -1,10 +1,8 @@
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { InternalApiClient } from "@/components/clients/apiClient";
-import { REFERENCE_OPTIONS_QK } from "@/components/hooks/useReferenceOptions";
+import { UNIT_LIST } from "@/components/modules/settings/shared/unitLifecycle";
 import { LegalEntity } from "@/models/legalEntity";
-
-export const LEGAL_ENTITIES_QUERY_KEY = "LEGAL_ENTITIES_QUERY_KEY";
 
 const getLegalEntities = async (
   apiClient: InternalApiClient
@@ -15,19 +13,8 @@ export const useLegalEntity = (enabled = true) => {
   const { internalApiClient } = useAppDataContext();
 
   return useQuery<LegalEntity[]>({
-    queryKey: [LEGAL_ENTITIES_QUERY_KEY],
+    queryKey: [UNIT_LIST["legal-entities"]],
     queryFn: () => getLegalEntities(internalApiClient),
     enabled,
   });
-};
-
-export const useInvalidateLegalEntityQuery = () => {
-  const queryClient = useQueryClient();
-
-  /** Settles when the open lists have the new rows, so a form that waits for it never shows the old ones. */
-  return () =>
-    Promise.all([
-      queryClient.invalidateQueries({ queryKey: [LEGAL_ENTITIES_QUERY_KEY] }),
-      queryClient.invalidateQueries({ queryKey: [REFERENCE_OPTIONS_QK, "legalEntities"] }),
-    ]);
 };

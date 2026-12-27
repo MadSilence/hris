@@ -1,5 +1,6 @@
 "use client";
 
+import { errorCodes } from "@/lib/errors/codes";
 import * as React from "react";
 import QRCode from "qrcode";
 import { useTranslations } from "next-intl";
@@ -22,7 +23,7 @@ import { confirmMfaReplacementAction, startMfaReplacementAction } from "@/compon
  * the signed-in replacement; the old phone keeps working until the new one's first code is right.
  */
 
-const CODE_WRONG = new Set(["AUTH00006", "AUTH00008"]);
+const CODE_WRONG = new Set<string>([errorCodes.auth.MFA_CODE_INVALID, errorCodes.auth.MFA_CODE_WRONG]);
 
 type Enrolment = { otpauthUri: string; secret: string };
 /** A confirm's outcome, whichever way it went: the codes, or the code of the refusal and its sentence. */

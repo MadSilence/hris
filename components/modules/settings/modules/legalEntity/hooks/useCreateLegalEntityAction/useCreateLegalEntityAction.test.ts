@@ -3,7 +3,7 @@ import { act, renderHook } from "@testing-library/react";
 import { useMutation } from "@tanstack/react-query";
 import type { CreateLegalEntityActionInput } from "@/components/modules/settings/modules/legalEntity/actions/createLegalEntityAction";
 import { createLegalEntityAction, } from "@/components/modules/settings/modules/legalEntity/actions/createLegalEntityAction";
-import { useInvalidateLegalEntityQuery, } from "@/components/modules/settings/modules/legalEntity/hooks/useLegalEntity";
+import { useRefreshUnits, } from "@/components/modules/settings/shared/unitLifecycle";
 import { useCreateLegalEntityAction } from "./useCreateLegalEntityAction";
 
 jest.mock("@tanstack/react-query", () => ({
@@ -18,9 +18,9 @@ jest.mock(
 );
 
 jest.mock(
-  "@/components/modules/settings/modules/legalEntity/hooks/useLegalEntity",
+  "@/components/modules/settings/shared/unitLifecycle",
   () => ({
-    useInvalidateLegalEntityQuery: jest.fn(),
+    useRefreshUnits: jest.fn(),
   })
 );
 
@@ -43,7 +43,7 @@ describe("useCreateLegalEntityAction", () => {
 
     const mockRevalidate = jest.fn();
 
-    (useInvalidateLegalEntityQuery as jest.Mock).mockReturnValue(
+    (useRefreshUnits as jest.Mock).mockReturnValue(
       mockRevalidate
     );
     (createLegalEntityAction as jest.Mock).mockResolvedValue({ id: "1" });

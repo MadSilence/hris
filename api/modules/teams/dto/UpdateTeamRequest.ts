@@ -1,6 +1,6 @@
 export interface UpdateTeamRequest {
   name?: string;
   leadId?: string | null;
-  /** The version the dialog was opened with. */
+  /** The version the page was opened with. */
   version?: number;
 }

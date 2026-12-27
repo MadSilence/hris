@@ -3,7 +3,7 @@ import { act, renderHook } from "@testing-library/react";
 import { useMutation } from "@tanstack/react-query";
 import type { CreateOfficeActionInput } from "@/components/modules/settings/modules/office/actions/createOfficeAction";
 import { createOfficeAction } from "@/components/modules/settings/modules/office/actions/createOfficeAction";
-import { useInvalidateOfficeQuery } from "@/components/modules/settings/modules/office/hooks/useOffice";
+import { useRefreshUnits } from "@/components/modules/settings/shared/unitLifecycle";
 import { useCreateOfficeAction } from "./useCreateOfficeAction";
 
 jest.mock("@tanstack/react-query", () => ({
@@ -18,9 +18,9 @@ jest.mock(
 );
 
 jest.mock(
-  "@/components/modules/settings/modules/office/hooks/useOffice",
+  "@/components/modules/settings/shared/unitLifecycle",
   () => ({
-    useInvalidateOfficeQuery: jest.fn(),
+    useRefreshUnits: jest.fn(),
   })
 );
 
@@ -43,7 +43,7 @@ describe("useCreateOfficeAction", () => {
 
     const mockRevalidate = jest.fn();
 
-    (useInvalidateOfficeQuery as jest.Mock).mockReturnValue(mockRevalidate);
+    (useRefreshUnits as jest.Mock).mockReturnValue(mockRevalidate);
     (createOfficeAction as jest.Mock).mockResolvedValue({ id: "1" });
 
     let capturedOpts!: CapturedReactQueryOptions;

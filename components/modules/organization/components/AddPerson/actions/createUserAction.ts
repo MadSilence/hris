@@ -1,6 +1,6 @@
 "use server";
 
-// Every export is an explicit `async function`: `export const x = withActionError(...)` compiles under tsc but fails
+// Every export is an explicit `async function`: an exported `const` compiles under tsc but fails
 // at request time ("Server Actions must be async functions"), so the body catches with `toActionError`.
 
 import { ActionStatus } from "@/components/models/ActionStatus";

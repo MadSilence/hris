@@ -1,7 +1,8 @@
+import { errorCodes } from "@/lib/errors/codes";
 import type { CapturedReactQueryOptions } from "@/test/types";
 import { renderHook } from "@testing-library/react";
 import { useMutation } from "@tanstack/react-query";
-import { registerStepUpDialog, STEP_UP_REQUIRED } from "@/components/modules/mfa/stepUp";
+import { registerStepUpDialog } from "@/components/modules/mfa/stepUp";
 import { useRoleFieldAccess } from "./useRoleFieldAccess";
 
 const put = jest.fn();
@@ -29,7 +30,7 @@ describe("useRoleFieldAccess save", () => {
   afterEach(() => registerStepUpDialog(null));
 
   it("asks once and saves again when the server wants confirmation", async () => {
-    put.mockRejectedValueOnce(Object.assign(new Error("confirm"), { code: STEP_UP_REQUIRED })).mockResolvedValueOnce(undefined);
+    put.mockRejectedValueOnce(Object.assign(new Error("confirm"), { code: errorCodes.auth.STEP_UP_REQUIRED })).mockResolvedValueOnce(undefined);
     const ask = jest.fn((resolve: (proved: boolean) => void) => resolve(true));
     registerStepUpDialog(ask);
 

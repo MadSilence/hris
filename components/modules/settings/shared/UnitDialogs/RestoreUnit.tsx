@@ -6,8 +6,8 @@ import {
   RestoreWithChildrenModal,
   useRestoreWithChildren,
 } from "@/components/modules/settings/shared/RestoreWithChildrenModal";
+import { useRestoreUnit, useUnitRestoreImpact } from "@/components/modules/settings/shared/unitLifecycle";
 import { branchIds, type UnitKind, type UnitNode } from "./unitKind";
-import { useRestoreUnit, useUnitRestoreImpact } from "./useUnitMutations";
 
 type Props = {
   kind: UnitKind;

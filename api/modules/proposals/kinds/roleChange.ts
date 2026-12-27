@@ -1,3 +1,4 @@
+import { errorCodes } from "@/lib/errors/codes";
 import { whyNotByHand } from "@/models/role/roleTraits";
 import { hrisApiRolesService } from "@/api/modules/roles/services/hrisRolesService/hrisApiRolesService";
 import { hrisUserRolesService } from "@/api/modules/roles/services/hrisUserRolesService/hrisUserRolesService";
@@ -28,7 +29,6 @@ const nameOf = async (id: string): Promise<string> => {
   return (user && (displayName(user) || user.email)) || id;
 };
 
-const STEP_UP_REQUIRED = "AUTH00009";
 
 const names = (roles: Role[]): Words => roles.map((role) => role.name).sort().join(", ") || phrase("value.noRoles");
 
@@ -115,7 +115,7 @@ export const roleChangeKind: ProposalKind<RoleChangeArgs> = {
         await hrisUserRolesService.changeRoles(step.personId, step.give, step.take);
         changed += 1;
       } catch (error) {
-        if (changed === 0 && error instanceof ApiError && error.code === STEP_UP_REQUIRED) throw error;
+        if (changed === 0 && error instanceof ApiError && error.code === errorCodes.auth.STEP_UP_REQUIRED) throw error;
         failures.push({ personId: step.personId, error });
       }
     }
@@ -124,7 +124,7 @@ export const roleChangeKind: ProposalKind<RoleChangeArgs> = {
     if (changed === 0) throw failures[0].error;
     const refused = new Map<string, string[]>();
     for (const { personId, error } of failures) {
-      const code = error instanceof ApiError && error.code ? error.code : "E00500";
+      const code = error instanceof ApiError && error.code ? error.code : errorCodes.web.SERVER_ERROR;
       refused.set(code, [...(refused.get(code) ?? []), await nameOf(personId)]);
     }
     return { refused: [...refused].map(([code, names]): ProposalRefusal => ({ code, names })) };

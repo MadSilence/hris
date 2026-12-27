@@ -14,7 +14,7 @@ import { useRetryWhatFailed } from "@/components/feedback/useRetryWhatFailed";
 import { cn } from "@/lib/cn";
 import type { HomeWidgetSize } from "@/models/home";
 import { ScrollFade } from "@/components/ui/ScrollFade";
-import { displayName, type NameParts } from "@/models/user/personName";
+import { displayName, type NameParts, initialsOf } from "@/models/user/personName";
 
 /**
  * One widget on Home. **It never grows with its content**: it fills its grid cell, and a long list scrolls inside
@@ -224,14 +224,6 @@ export const WidgetError: React.FC<{ message: string; onRetry: () => void; size:
     </div>
   );
 };
-
-const initialsOf = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
-    .join("") || "?";
 
 /** The name the person goes by, or "" when they have none. */
 export const fullName = (person: NameParts) => displayName(person);

@@ -1,7 +1,6 @@
-export const TEAMS_QUERY_KEY = "teams";
+import { UNIT_LIST } from "@/components/modules/settings/shared/unitLifecycle";
 
 export const teamQueryKeys = {
-  list: () => [TEAMS_QUERY_KEY, "list"] as const,
-  people: () => [TEAMS_QUERY_KEY, "people"] as const,
-  restoreImpact: (id: string | null) => [TEAMS_QUERY_KEY, "restore-impact", id] as const,
+  list: () => [UNIT_LIST.teams, "list"] as const,
+  people: () => [UNIT_LIST.teams, "people"] as const,
 };

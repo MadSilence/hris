@@ -1,5 +1,6 @@
 "use client";
 
+import { errorCodes } from "@/lib/errors/codes";
 import * as React from "react";
 import { notFound } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -54,7 +55,7 @@ import {
 import { useReportOnHome } from "@/components/modules/home/widgets/report";
 
 /** The engine's "too big to count": too many people or too long a period, or a run that took too long. */
-const TOO_BIG = new Set(["RP00010", "RP00011"]);
+const TOO_BIG = new Set<string>([errorCodes.report.TOO_LARGE, errorCodes.report.TIMED_OUT]);
 
 type Opened = {
   title: string;

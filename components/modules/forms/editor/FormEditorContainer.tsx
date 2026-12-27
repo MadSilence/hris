@@ -1,5 +1,6 @@
 "use client";
 
+import { isSavedElsewhere } from "@/lib/errors/savedElsewhere";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -44,7 +45,6 @@ import { CARD, FoldedQuestionCard, OpenQuestionCard } from "./QuestionCard";
 import { QuestionList } from "./QuestionList";
 import { AddQuestionButton, TypeGrid } from "./TypeGrid";
 
-const CONFLICT = "E00409";
 const AUTOSAVE_MS = 800;
 
 const COLUMN = "mx-auto flex w-full max-w-198 flex-col gap-3 px-4 pt-8 pb-24";
@@ -171,7 +171,7 @@ export function FormEditorContainer({ formId: initialId }: { formId: string | nu
           : await createFormAction(toWrite(current, null));
         if (result.status !== ActionStatus.SUCCESS || !result.data) {
           // Saving again would only be refused again: the editor keeps what is typed and says so.
-          if (result.code === CONFLICT) setConflict(true);
+          if (isSavedElsewhere(result)) setConflict(true);
           else {
             showActionError(result);
             setFailed(true);

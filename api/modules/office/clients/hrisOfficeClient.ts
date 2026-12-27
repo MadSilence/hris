@@ -1,11 +1,6 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import { CreateResponse, UpdateResponse } from "@/api/models/misc";
-import {
-  CreateOfficeRequest,
-  DeleteOfficeRequest,
-  OfficeDTO,
-  UpdateOfficeRequest,
-} from "@/api/modules/office/dto";
+import { CreateOfficeRequest, OfficeDTO, UpdateOfficeRequest } from "@/api/modules/office/dto";
 
 class HrisOfficeClient {
   private readonly BASE_PATH: string = "/offices";
@@ -14,32 +9,12 @@ class HrisOfficeClient {
     return hrisApiClient.get<OfficeDTO[]>(`${this.BASE_PATH}?includeArchived=true`);
   }
 
-  public async archiveOffice(id: string) {
-    return hrisApiClient.post<UpdateResponse>(`${this.BASE_PATH}/${id}/archive`)
-  }
-
-  public async restoreOffice(id: string) {
-    return hrisApiClient.post<UpdateResponse>(`${this.BASE_PATH}/${id}/unarchive`)
-  }
-
   public async createOffice(payload: CreateOfficeRequest) {
     return hrisApiClient.post<CreateResponse>(`${this.BASE_PATH}/create`, payload)
   }
 
   public async updateOffice({ id, ...body }: UpdateOfficeRequest) {
     return hrisApiClient.patch<UpdateResponse>(`${this.BASE_PATH}/${id}`, body);
-  }
-
-  public async deleteOffice(payload: DeleteOfficeRequest) {
-    return hrisApiClient.post<Response>(`${this.BASE_PATH}/${payload.id}/delete`)
-  }
-
-  public async exportOffices(format: "csv" | "xlsx"): Promise<Response> {
-    return hrisApiClient.fetch(`${this.BASE_PATH}/export?format=${format}`);
-  }
-
-  public async exportOffice(id: string, format: "csv" | "xlsx"): Promise<Response> {
-    return hrisApiClient.fetch(`${this.BASE_PATH}/${id}/export?format=${format}`);
   }
 }
 

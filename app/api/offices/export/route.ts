@@ -1,6 +1,3 @@
-import { apiRequestWrapper } from "@/api/utils/apiRequestWrapper";
-import { officeRoutes } from "@/api/modules/office/routes/officeRoutes";
+import { unitListExportRoute } from "@/api/modules/placement/routes";
 
-export const GET = apiRequestWrapper(async (req: Request) => {
-  return officeRoutes.exportOffices(req);
-});
+export const GET = unitListExportRoute("offices");

@@ -9,7 +9,8 @@ import { DatePicker } from "@/components/ui/DatePicker";
 import { DecimalInput } from "@/components/ui/DecimalInput";
 import { useDateFormatter } from "@/lib/date";
 import type { ObjectFieldDef, ObjectRecord } from "@/models/attribute/objectFields";
-import { GroupFieldEditor, useGroupFieldText } from "../PersonalInfoAttributesRow/GroupField";
+import { GroupFieldEditor } from "@/components/modules/attributeField/profile";
+import { useGroupFieldText } from "@/components/modules/attributeField/reading";
 import { RecordRow, SectionGroupLine } from "../SectionCard";
 
 /*

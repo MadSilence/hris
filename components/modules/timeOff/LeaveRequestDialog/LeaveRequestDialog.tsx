@@ -56,7 +56,7 @@ import { CancelLeaveRequestDialog } from "@/components/modules/timeOff/CancelLea
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import { isOverdueRequest } from "@/components/modules/timeOff/lib/overdue";
 import { backAfter, isPartDayLeave } from "@/components/modules/timeOff/lib/dayParts";
-import { displayName, givenName } from "@/models/user/personName";
+import { displayName, givenName, initialsOf } from "@/models/user/personName";
 
 type StatusKey = "status.pending" | "status.approved" | "status.cancellationPending" | "status.rejected" | "status.cancelled";
 
@@ -115,19 +115,10 @@ export const useLeaveStatus = () => {
   });
 };
 
-const initials = (name: string | null | undefined) =>
-  (name ?? "")
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0])
-    .join("")
-    .toUpperCase();
-
 const Face: React.FC<{ name: string | null | undefined; url?: string | null; className: string }> = ({ name, url, className }) => (
   <Avatar className={className}>
     {url ? <AvatarImage src={url} alt="" /> : null}
-    <AvatarFallback name={name}>{initials(name)}</AvatarFallback>
+    <AvatarFallback name={name}>{initialsOf(name)}</AvatarFallback>
   </Avatar>
 );
 
@@ -243,7 +234,7 @@ const LeaveRequestBody: React.FC<{
     start: request.startDate, end: request.endDate, startPart: request.startPart, endPart: request.endPart,
     fromHour: request.fromHour, toHour: request.toHour,
   };
-  // A leave ending on a morning is back the same afternoon.
+  // A leave ending on a first half is back the same day.
   const back = backAfter(spanOf(request), (endISO) => backOn(endISO, isNonWorking, holidays));
   const unlimited = policy?.unlimitedQuota ?? false;
   // A chain of several, as an approver sees it, takes the status block's place.
@@ -784,11 +775,11 @@ const ApprovalSteps: React.FC<{
   );
 };
 
-/** In place of a face when nobody is named: a clock on the card. */
 /** Whom a step waits for: the person it was handed to, else whoever was asked, else the role that answers. */
 const askedOf = (step: TimeOffDecisionContext["steps"][number]): string | null =>
   step.reassignedToName ?? step.askedUserName ?? step.askedRoleName;
 
+/** In place of a face when nobody is named. */
 const ClockFace: React.FC = () => (
   <span className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-card text-status-pending-icon">
     <Icon icon={Clock01Icon} size="sm" />

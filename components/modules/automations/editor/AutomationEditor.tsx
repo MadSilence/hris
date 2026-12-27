@@ -1,5 +1,6 @@
 "use client";
 
+import { isSavedElsewhere } from "@/lib/errors/savedElsewhere";
 import * as React from "react";
 import { FormPlaceContext } from "@/components/modules/forms/shared";
 import { hasConditions } from "@/models/segment/Segment";
@@ -138,9 +139,6 @@ export type AutomationEditorInitial = {
 };
 
 type Selection = { kind: "step"; id: string } | { kind: "trigger" } | null;
-/** The backend's refusal of a save over somebody else's. */
-const EDITED_ELSEWHERE = "E00409";
-const codeOf = (error: unknown) => (error as { code?: string } | null)?.code;
 
 type SaveOutcome = "saved" | "dialog" | "held" | "failed";
 
@@ -612,7 +610,7 @@ export const AutomationEditor: React.FC<{
         return true;
       } catch (error) {
         // Somebody else saved it meanwhile: what is on screen stays, and nothing more is sent over theirs.
-        if (codeOf(error) === EDITED_ELSEWHERE) {
+        if (isSavedElsewhere(error)) {
           setEditedElsewhere(true);
           setTurnOnError(t("banners.editedElsewhere"));
           return false;

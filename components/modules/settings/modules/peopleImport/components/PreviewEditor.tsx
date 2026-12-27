@@ -1,5 +1,6 @@
 "use client";
 
+import { errorCodes } from "@/lib/errors/codes";
 import { useShortDates } from "@/lib/date";
 import React, { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -19,8 +20,6 @@ import {
   usePeopleImportRows,
 } from "@/components/modules/settings/modules/peopleImport/hooks";
 
-/** The error a lead nobody has yet gets — what *Clear Unknown Leads* empties. */
-const LEAD_NOT_FOUND = "IMP00229";
 
 type Props = { anImport: PeopleImportDTO };
 
@@ -79,7 +78,7 @@ export const PreviewEditor: React.FC<Props> = ({ anImport }) => {
   const list = rows.data ?? [];
   const unknownLeads = list.flatMap((row) =>
     row.errors
-      .filter((e) => e.code === LEAD_NOT_FOUND && e.column !== null)
+      .filter((e) => e.code === errorCodes.peopleImport.LEAD_NOT_FOUND && e.column !== null)
       .map((e) => ({ rowNumber: row.rowNumber, column: e.column as number, value: null })),
   );
 

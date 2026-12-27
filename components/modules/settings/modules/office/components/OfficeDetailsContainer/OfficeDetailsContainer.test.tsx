@@ -15,11 +15,12 @@ jest.mock("@/components/modules/settings/modules/office/hooks/useOffice", () => 
   useOffice: () => ({ data: [office], isError: false }),
 }));
 jest.mock("@/components/modules/settings/modules/office/hooks/useUpdateOfficeAction", () => ({ useUpdateOfficeAction: () => update }));
-jest.mock("@/components/modules/settings/modules/office/hooks/useArchiveOfficeAction", () => ({
-  useArchiveOfficeAction: () => sending,
-  useRestoreOfficeAction: () => sending,
+jest.mock("@/components/modules/settings/shared/unitLifecycle", () => ({
+  ...jest.requireActual("@/components/modules/settings/shared/unitLifecycle"),
+  useArchiveUnit: () => sending,
+  useRestoreUnit: () => sending,
+  useDeleteUnit: () => sending,
 }));
-jest.mock("@/components/modules/settings/modules/office/hooks/useDeleteOfficeAction", () => ({ useDeleteOfficeAction: () => sending }));
 const row = (over: Partial<HolidayWayRow> = {}) =>
   partialMock<HolidayWayRow>({ kind: "OFFICE", ref: "vno", choice: { kind: "CALENDAR", calendarId: "lt" }, decided: true, ...over });
 let way: HolidayWaySettings;

@@ -1,3 +1,4 @@
+import { errorCodes } from "@/lib/errors/codes";
 import type { ReportDefinition } from "@/api/modules/reports/dto";
 import { messageForCode } from "@/lib/errors/errorMessages";
 import { draftReportInEditorAction } from "./reportAiActions";
@@ -24,7 +25,7 @@ export const reportAiDraft = async (
   const answer = await draftReportInEditorAction(prompt, definition, conversationId);
   if (answer.kind === "failed") return { reply: { kind: "error" }, conversationId };
   if (answer.kind === "refused") {
-    if (answer.code === "AST00002") return { reply: { kind: "notConnected" }, conversationId };
+    if (answer.code === errorCodes.assistant.UNAVAILABLE) return { reply: { kind: "notConnected" }, conversationId };
     return { reply: { kind: "cantDo", definition: null, message: messageForCode(answer.code, undefined, answer.params) }, conversationId };
   }
   const { draft } = answer;

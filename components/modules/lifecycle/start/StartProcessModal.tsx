@@ -1,5 +1,6 @@
 "use client";
 
+import { errorCodes } from "@/lib/errors/codes";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -47,8 +48,7 @@ type Props = {
 type Edit = { assignee?: PickedUser | null; removed?: boolean };
 
 /** Refusals that end the window: nothing to start for this person and this process. */
-const REFUSAL_CODES = new Set(["LC00011"]);
-const NEEDS_TERMINATION = "LC00050";
+const REFUSAL_CODES = new Set<string>([errorCodes.lifecycle.ONBOARDING_ALREADY_EXISTS]);
 
 // Drafts too: an onboarding is usually started before the person's first day.
 // A joiner is PROSPECTIVE, which only the inactive statuses reach; somebody who left starts neither process.
@@ -193,7 +193,7 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
         setPreview(res.data);
         setRefusal(null);
         setNeedsEnd(false);
-      } else if (res.code === NEEDS_TERMINATION) {
+      } else if (res.code === errorCodes.lifecycle.OFFBOARDING_NEEDS_TERMINATION) {
         setPreview(null);
         setNeedsEnd(true);
       } else if (res.code && REFUSAL_CODES.has(res.code)) {
@@ -257,7 +257,7 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
     try {
       const res = await startProcessAction({ userId: who, body: request(true) });
       if (res.status !== ActionStatus.SUCCESS || !res.data) {
-        if (res.code === NEEDS_TERMINATION) {
+        if (res.code === errorCodes.lifecycle.OFFBOARDING_NEEDS_TERMINATION) {
           setNeedsEnd(true);
           setEnding(true);
         } else if (res.code && REFUSAL_CODES.has(res.code)) setRefusal({ code: res.code, message: res.errorMessage ?? "" });

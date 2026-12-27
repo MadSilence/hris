@@ -21,14 +21,12 @@ import {
   useVoice,
   type AttachedFile,
 } from "@/components/modules/assistant";
+import { initialsOf } from "@/models/user/personName";
 
 /** Six lines of 26 px, then the text scrolls inside. */
 const MAX_TEXT_HEIGHT = 156;
 
 type Row = { key: string; group: "people" | "do" | "ask"; label: string; detail?: string | null; avatarUrl?: string | null; run: () => void };
-
-const initialsOf = (name: string) =>
-  name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join("") || "?";
 
 /**
  * The box next to the greeting: ask, search or tell noddo what to do. Focused, it takes the whole greeting row and

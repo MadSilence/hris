@@ -16,10 +16,11 @@ import type { RunHistoryWindowProps } from "@/components/modules/automations/con
 import type { AutomationRun, RunChip, RunCounts } from "@/models/automations";
 import { cn } from "@/lib/cn";
 import { RunStatusBadge } from "./RunStatusBadge";
-import { initialsOf, runDay, useRunWords } from "./runWords";
+import { runDay, useRunWords } from "./runWords";
 import { ToolWindow, WindowEmpty } from "./ToolWindow";
 import { useAutomationWords } from "./seams";
 import { showThumbWhileScrolling } from "./scrollThumb";
+import { initialsOf } from "@/models/user/personName";
 
 /** The chips of a run history, in the frame's order, with the count each reads. */
 const CHIPS: { chip: Exclude<RunChip, "NEXT_7_DAYS">; count: keyof RunCounts }[] = [

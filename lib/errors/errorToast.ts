@@ -1,5 +1,6 @@
 "use client";
 
+import { errorCodes } from "@/lib/errors/codes";
 import { toast } from "sonner";
 import { fallbackErrorMessage, isFallbackErrorMessage, isUnexpectedCode, messageForCode, messageForError } from "@/lib/errors/errorMessages";
 import type { ActionResult } from "@/lib/errors/withActionError";
@@ -20,7 +21,7 @@ const show = (message: string, { reference, code, status }: { reference?: string
     isUnexpectedCode(code) ||
     (status !== undefined && status >= 500) ||
     isFallbackErrorMessage(message) ||
-    message === messageForCode("E00503");
+    message === messageForCode(errorCodes.web.BACKEND_UNAVAILABLE);
 
   if (reference) {
     console.warn(`[error] ${message} (request ${reference})`);

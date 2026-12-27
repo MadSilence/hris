@@ -1,11 +1,6 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import { CreateResponse, UpdateResponse } from "@/api/models/misc";
-import {
-  CreateLegalEntityRequest,
-  DeleteLegalEntityRequest,
-  LegalEntityDTO,
-  UpdateLegalEntityRequest
-} from "@/api/modules/legalEntity/dto";
+import { CreateLegalEntityRequest, LegalEntityDTO, UpdateLegalEntityRequest } from "@/api/modules/legalEntity/dto";
 
 class HrisLegalEntityClient {
   private readonly BASE_PATH: string = "/legal-entities";
@@ -14,32 +9,12 @@ class HrisLegalEntityClient {
     return hrisApiClient.get<LegalEntityDTO[]>(`${this.BASE_PATH}?includeArchived=true`);
   }
 
-  public async archiveLegalEntity(id: string) {
-    return hrisApiClient.post<UpdateResponse>(`${this.BASE_PATH}/${id}/archive`)
-  }
-
-  public async restoreLegalEntity(id: string) {
-    return hrisApiClient.post<UpdateResponse>(`${this.BASE_PATH}/${id}/unarchive`)
-  }
-
   public async createLegalEntity(payload: CreateLegalEntityRequest) {
     return hrisApiClient.post<CreateResponse>(`${this.BASE_PATH}/create`, payload)
   }
 
   public async updateLegalEntity({ id, ...body }: UpdateLegalEntityRequest) {
     return hrisApiClient.patch<UpdateResponse>(`${this.BASE_PATH}/${id}`, body);
-  }
-
-  public async deleteLegalEntity(payload: DeleteLegalEntityRequest) {
-    return hrisApiClient.post<Response>(`${this.BASE_PATH}/${payload.id}/delete`)
-  }
-
-  public async exportLegalEntities(format: "csv" | "xlsx"): Promise<Response> {
-    return hrisApiClient.fetch(`${this.BASE_PATH}/export?format=${format}`);
-  }
-
-  public async exportLegalEntity(id: string, format: "csv" | "xlsx"): Promise<Response> {
-    return hrisApiClient.fetch(`${this.BASE_PATH}/${id}/export?format=${format}`);
   }
 }
 

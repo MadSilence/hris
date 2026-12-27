@@ -3,15 +3,6 @@ import type { TrialCall } from "@/models/demo";
 /** The person's first name — "Ana", as the words speak to the reader. */
 export const firstName = (name: string): string => name.trim().split(/\s+/)[0] ?? name;
 
-/** "Ana Morales" → "AM"; one word gives one letter. */
-export const initialsOf = (name: string): string =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toLocaleUpperCase() ?? "")
-    .join("");
-
 /** "Europe/Vilnius" → "Vilnius" — how a booking names its zone to a person. */
 export const zoneCity = (timeZone: string | null | undefined): string | null => {
   if (!timeZone) return null;

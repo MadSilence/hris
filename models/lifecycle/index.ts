@@ -30,9 +30,9 @@ export const isReviewTaskKind = (k: TaskKind): k is ReviewTaskKind => (REVIEW_TA
 /** The kinds a template or a running process may be given. */
 export type EditableTaskKind = Exclude<TaskKind, ReviewTaskKind | "APPROVE_AUTOMATION">;
 export type DueKind = "OFFSET" | "BEFORE_START";
-/** LINE_MANAGER: a task an automation gave to "the manager" — it follows the reporting line; never in a template. */
 /** MENTOR: the process's mentor, whoever that is at the time; with none, as picked at the start. */
 export type TemplateAssigneeKind = "TARGET" | "ONBOARDING_MANAGER" | "MENTOR" | "SPECIFIC_USER";
+/** LINE_MANAGER: a task an automation gave to "the manager" — it follows the reporting line; never in a template. */
 export type AssigneeKind = TemplateAssigneeKind | "LINE_MANAGER";
 /** WAITING: waits for other tasks of its process; its assignee is not told and does not see it yet. */
 export type TaskStatus = "WAITING" | "OPEN" | "DONE" | "CANCELLED";

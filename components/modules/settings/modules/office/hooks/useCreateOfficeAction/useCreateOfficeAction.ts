@@ -1,10 +1,10 @@
 import { useMutation } from "@tanstack/react-query";
 import type { CreateOfficeActionInput } from "@/components/modules/settings/modules/office/actions/createOfficeAction";
 import { createOfficeAction } from "@/components/modules/settings/modules/office/actions/createOfficeAction";
-import { useInvalidateOfficeQuery } from "@/components/modules/settings/modules/office/hooks/useOffice";
+import { useRefreshUnits } from "@/components/modules/settings/shared/unitLifecycle";
 
 export const useCreateOfficeAction = () => {
-  const invalidate = useInvalidateOfficeQuery();
+  const invalidate = useRefreshUnits("offices");
 
   return useMutation({
     mutationFn: (payload: CreateOfficeActionInput) =>

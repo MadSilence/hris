@@ -1,15 +1,11 @@
+import { errorCodes } from "@/lib/errors/codes";
 import {
-  ApiErrorInit,
   BackendUnavailableError,
-  BadRequestError,
-  ConflictError,
-  NotEntitledError,
+  errorForStatus,
   ForbiddenError,
-  NotFoundError,
   RequestTimeoutError,
   ServerError,
   UnauthorizedError,
-  ValidationError,
 } from "@/components/clients/exceptions";
 
 /**
@@ -35,8 +31,6 @@ const reach = async (url: string, init: RequestInit): Promise<Response> => {
 let sessionProbe: Promise<boolean> | null = null;
 
 const REFRESH_PATH = "/api/auth/refresh";
-/** The backend's "confirm it is you" — a 403 that the step-up dialog answers. */
-export const STEP_UP_REQUIRED = "AUTH00009";
 let refreshInFlight: Promise<boolean> | null = null;
 
 /**
@@ -237,7 +231,7 @@ export class InternalApiClient {
     }
 
     const friendly = message || `HTTP ${response.status} while fetching ${path}`;
-    const init: ApiErrorInit = {
+    const init = {
       status: response.status,
       code,
       fieldErrors,
@@ -246,47 +240,28 @@ export class InternalApiClient {
       offerPasswordReset,
     };
 
-    switch (response.status) {
-      case 400:
-        throw new BadRequestError(friendly, init);
-      case 404:
-        throw new NotFoundError(friendly, init);
-      case 401: {
-        // Redirect only if the session is really dead (see SESSION_PROBE_PATH). A stale in-flight request
-        // still throws, so the caller can refetch with the current token.
-        //
-        // An impersonated session whose subject is blocked ends at the login too: the only refresh token the
-        // browser holds is the subject's — the actor's was deliberately replaced when impersonation started.
-        const onLoginPage =
-          typeof window === "undefined" || window.location.pathname.startsWith("/login");
-        const isProbe = path === SESSION_PROBE_PATH.replace("/api", "");
-        if (!onLoginPage && !isProbe && !(await isSessionAlive())) {
-          sessionNavigation.redirectToLogin();
-        }
-        throw new UnauthorizedError(friendly, init);
+    const failure = errorForStatus(friendly, init);
+
+    if (failure instanceof UnauthorizedError) {
+      // Redirect only if the session is really dead (see SESSION_PROBE_PATH). A stale in-flight request
+      // still throws, so the caller can refetch with the current token.
+      //
+      // An impersonated session whose subject is blocked ends at the login too: the only refresh token the
+      // browser holds is the subject's — the actor's was deliberately replaced when impersonation started.
+      const onLoginPage = typeof window === "undefined" || window.location.pathname.startsWith("/login");
+      const isProbe = path === SESSION_PROBE_PATH.replace("/api", "");
+      if (!onLoginPage && !isProbe && !(await isSessionAlive())) {
+        sessionNavigation.redirectToLogin();
       }
-      case 403: {
-        // The error travels with the event, code included, so a refusal with its own sentence (U00037) keeps it.
-        const forbidden = new ForbiddenError(friendly, init);
-        // "Confirm it is you" (AUTH00009) is a question, not a refusal: the step-up dialog answers it and
-        // the call is replayed. Dispatched as a refusal it would paint "Access denied".
-        if (typeof window !== "undefined" && !isRead && init.code !== STEP_UP_REQUIRED) {
-          window.dispatchEvent(new CustomEvent("hris:forbidden", { detail: forbidden }));
-        }
-        throw forbidden;
-      }
-      case 402:
-        throw new NotEntitledError(friendly, init);
-      case 409:
-        throw new ConflictError(friendly, init);
-      case 422:
-        throw new ValidationError(friendly, init);
-      case 429:
-      case 500:
-      case 502:
-      case 503:
-      default:
-        throw new ServerError(friendly, init);
     }
+
+    // "Confirm it is you" is a question, not a refusal: the step-up dialog answers it and the call is replayed.
+    // Dispatched as a refusal it would paint "Access denied". The error travels with the event, code included, so a
+    // refusal with its own sentence keeps it.
+    if (failure instanceof ForbiddenError && typeof window !== "undefined" && !isRead && init.code !== errorCodes.auth.STEP_UP_REQUIRED) {
+      window.dispatchEvent(new CustomEvent("hris:forbidden", { detail: failure }));
+    }
+
+    throw failure;
   }
 }

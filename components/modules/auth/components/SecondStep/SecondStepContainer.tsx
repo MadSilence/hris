@@ -1,5 +1,6 @@
 "use client";
 
+import { errorCodes } from "@/lib/errors/codes";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { CheckmarkCircle02Icon, Clock01Icon, Alert02Icon } from "@hugeicons/core-free-icons";
@@ -21,8 +22,6 @@ import { SetUpTwoStepContainer } from "./SetUpTwoStepContainer";
  * it, or a System Owner).
  */
 
-const CHALLENGE_GONE = "AUTH00007";
-const CODE_WRONG = "AUTH00006";
 
 export function SecondStepContainer({ brand, returnTo }: { brand: AuthBrand; returnTo: string }) {
   const t = useTranslations("auth");
@@ -46,7 +45,7 @@ export function SecondStepContainer({ brand, returnTo }: { brand: AuthBrand; ret
     auth.describeMfaChallenge()
       .then((v) => setRememberDays(v.rememberDays))
       .catch((e: unknown) => {
-        if (e instanceof ApiError && e.code === CHALLENGE_GONE) setTimedOut(true);
+        if (e instanceof ApiError && e.code === errorCodes.auth.MFA_CHALLENGE_INVALID) setTimedOut(true);
       });
   }, [auth]);
 
@@ -69,8 +68,8 @@ export function SecondStepContainer({ brand, returnTo }: { brand: AuthBrand; ret
       }
       open();
     } catch (error) {
-      if (error instanceof ApiError && error.code === CHALLENGE_GONE) setTimedOut(true);
-      else if (error instanceof ApiError && error.code === CODE_WRONG) setFieldError(useBackup ? t("secondStep.wrongBackup") : t("secondStep.wrongCode"));
+      if (error instanceof ApiError && error.code === errorCodes.auth.MFA_CHALLENGE_INVALID) setTimedOut(true);
+      else if (error instanceof ApiError && error.code === errorCodes.auth.MFA_CODE_INVALID) setFieldError(useBackup ? t("secondStep.wrongBackup") : t("secondStep.wrongCode"));
       else setFieldError(messageForError(error));
     } finally {
       setBusy(false);

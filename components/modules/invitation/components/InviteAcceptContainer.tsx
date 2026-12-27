@@ -1,5 +1,6 @@
 "use client";
 
+import { errorCodes } from "@/lib/errors/codes";
 import { FormEvent, useState } from "react";
 import { useTranslations } from "next-intl";
 
@@ -34,7 +35,6 @@ type Props = {
   failure?: { provider: SharedProvider; usedElsewhere: boolean } | null;
 };
 
-const PASSWORD_TOO_COMMON = "AUTH00021";
 
 export function InviteAcceptContainer({ brand, token, firstName, email, ssoProvider, providers, failure = null }: Props) {
   const t = useTranslations("auth");
@@ -58,7 +58,7 @@ export function InviteAcceptContainer({ brand, token, firstName, email, ssoProvi
       window.location.assign(res.next);
     } catch (err) {
       setBusy(false);
-      if (err instanceof ApiError && err.code === PASSWORD_TOO_COMMON) setFieldError(messageForError(err));
+      if (err instanceof ApiError && err.code === errorCodes.auth.PASSWORD_TOO_COMMON) setFieldError(messageForError(err));
       else setError(messageForError(err));
     }
   };

@@ -1,5 +1,6 @@
 "use client";
 
+import { errorCodes } from "@/lib/errors/codes";
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -34,11 +35,10 @@ import { PdfViewer } from "@/components/ui/PdfViewer";
 import { StepList, type StepListPerson } from "@/components/ui/StepList";
 import { SignatureInput, type SignatureValue } from "./SignatureInput";
 import { CompanyBand, GuestFooter, type GuestBrand } from "@/components/ui/GuestPage";
+import { initialsOf } from "@/models/user/personName";
 
 type Step = "read" | "code" | "signature" | "signed" | "declining" | "declined";
 
-/** The code's refusal (D00044): wrong, old, or never sent — one answer for all three. */
-const CODE_INVALID = "D00044";
 
 const browserToken = (): string => {
   try {
@@ -166,7 +166,7 @@ export function SigningScreen({
       return;
     }
     setCodeInvalid(true);
-    setCodeError(r.code === CODE_INVALID ? t("code.wrong") : (r.errorMessage ?? t("code.wrong")));
+    setCodeError(r.code === errorCodes.document.ENVELOPE_CODE_INVALID ? t("code.wrong") : (r.errorMessage ?? t("code.wrong")));
   };
 
   const finish = async () => {
@@ -181,7 +181,7 @@ export function SigningScreen({
       setStep("signed");
       return;
     }
-    if (r.code === CODE_INVALID) {
+    if (r.code === errorCodes.document.ENVELOPE_CODE_INVALID) {
       // The code went stale while the signature was being drawn: back to a fresh one.
       setCodeInvalid(true);
       setCodeError(t("code.wrong"));
@@ -583,18 +583,10 @@ function SignerAvatar({ signer }: { signer: EnvelopeSignerDTO }) {
   ) : (
     <Avatar className="size-6 shrink-0">
       {signer.avatarUrl ? <AvatarImage src={signer.avatarUrl} alt="" /> : null}
-      <AvatarFallback name={signer.name}>{initials(signer.name)}</AvatarFallback>
+      <AvatarFallback name={signer.name}>{initialsOf(signer.name)}</AvatarFallback>
     </Avatar>
   );
 }
-
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() ?? "")
-    .join("") || "—";
 
 /** The signers grouped by their step, in order: the people of one step sign at the same time. */
 function signingSteps(signers: EnvelopeSignerDTO[]): EnvelopeSignerDTO[][] {

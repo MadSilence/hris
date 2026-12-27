@@ -17,11 +17,12 @@ jest.mock("@/components/modules/settings/modules/legalEntity/hooks/useLegalEntit
 jest.mock("@/components/modules/settings/modules/legalEntity/hooks/useUpdateLegalEntityAction", () => ({
   useUpdateLegalEntityAction: () => ({ ...sending, mutateAsync }),
 }));
-jest.mock("@/components/modules/settings/modules/legalEntity/hooks/useArchiveLegalEntityAction", () => ({
-  useArchiveLegalEntityAction: () => sending,
-  useRestoreLegalEntityAction: () => sending,
+jest.mock("@/components/modules/settings/shared/unitLifecycle", () => ({
+  ...jest.requireActual("@/components/modules/settings/shared/unitLifecycle"),
+  useArchiveUnit: () => sending,
+  useRestoreUnit: () => sending,
+  useDeleteUnit: () => sending,
 }));
-jest.mock("@/components/modules/settings/modules/legalEntity/hooks/useDeleteLegalEntityAction", () => ({ useDeleteLegalEntityAction: () => sending }));
 jest.mock("@/components/modules/signing/hooks/useDocumentsSection", () => ({
   useDocumentTemplates: () => ({
     data: [{ id: "new", name: "Employment contract", isActive: true }, { id: "gone", name: "Retired", isActive: false }],

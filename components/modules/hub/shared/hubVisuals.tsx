@@ -24,6 +24,7 @@ import { TAG_CLASSES, toTagColor, type TagColor } from "@/lib/theme/tags";
 import { hubFileUrl, type PersonRef } from "@/models/hub";
 import { cn } from "@/lib/cn";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { initialsOf } from "@/models/user/personName";
 
 /** The icons a section or page may carry: Hugeicons, never emoji. Stored by key; an unknown key is drawn as a page. */
 export const HUB_ICONS = {
@@ -101,9 +102,6 @@ export const PostTile: React.FC<{ coverFileId: string | null; size: 48 | 56; alt
       <Icon icon={Megaphone01Icon} size="md" />
     </span>
   );
-
-const initialsOf = (name: string) =>
-  name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join("") || "?";
 
 export const PersonAvatar: React.FC<{ person: Pick<PersonRef, "name" | "avatarUrl"> | null; size?: 20 | 22 | 26 | 28 | 32 | 40; className?: string }> = ({
   person,

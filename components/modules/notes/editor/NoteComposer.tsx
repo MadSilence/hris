@@ -1,5 +1,6 @@
 "use client";
 
+import { errorCodes } from "@/lib/errors/codes";
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
@@ -174,8 +175,8 @@ export const NoteComposer: React.FC<{
         .then((stored) => update({ id: stored.id, progress: 100, upload: null }))
         .catch((error: unknown) => {
           const code = (error as { code?: string })?.code;
-          update({ error: code === "PN00004" ? t("composer.tooLarge") : t("composer.notAdded"), upload: null });
-          if (code !== "PN00004") showError(error);
+          update({ error: code === errorCodes.personNote.NOTE_FILE_TOO_LARGE ? t("composer.tooLarge") : t("composer.notAdded"), upload: null });
+          if (code !== errorCodes.personNote.NOTE_FILE_TOO_LARGE) showError(error);
         });
       setPending((p) => [...p, { key, name: file.name, size: file.size, id: null, progress: 0, error: null, upload }]);
     }

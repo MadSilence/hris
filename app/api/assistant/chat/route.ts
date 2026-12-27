@@ -1,3 +1,4 @@
+import { errorCodes } from "@/lib/errors/codes";
 import { withBearer } from "@/api/clients/hrisApiClient/bearerScope";
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import { runTurn, type ChatEvent, type TurnInput } from "@/api/modules/assistant";
@@ -37,7 +38,7 @@ const inputOf = (body: unknown): TurnInput | null => {
  */
 export async function POST(request: Request): Promise<Response> {
   const input = inputOf(await request.json().catch(() => null));
-  if (!input) return Response.json({ code: "AST00012" }, { status: 400 });
+  if (!input) return Response.json({ code: errorCodes.assistant.MALFORMED }, { status: 400 });
   const token = await hrisApiClient.freshSessionToken(MIN_TOKEN_SECONDS);
   if (!token) return Response.json({ code: "TOKEN_INVALID" }, { status: 401 });
 

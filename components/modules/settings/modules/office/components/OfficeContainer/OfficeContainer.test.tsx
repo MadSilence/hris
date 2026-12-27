@@ -22,8 +22,9 @@ jest.mock("@/components/modules/settings/modules/legalEntity/hooks/useLegalEntit
   useLegalEntity: () => ({ data: [] }),
 }));
 const mockRestore = jest.fn();
-jest.mock("@/components/modules/settings/modules/office/hooks/useArchiveOfficeAction", () => ({
-  useRestoreOfficeAction: () => ({ mutateAsync: mockRestore }),
+jest.mock("@/components/modules/settings/shared/unitLifecycle", () => ({
+  ...jest.requireActual("@/components/modules/settings/shared/unitLifecycle"),
+  useRestoreUnit: () => ({ mutateAsync: mockRestore }),
 }));
 const mockImpact = jest.fn();
 jest.mock("@/components/clients/apiClient", () => ({ internalApiClient: { get: (path: string) => mockImpact(path) } }));
@@ -65,7 +66,7 @@ describe("Settings › Offices", () => {
     expect(within(window).getByText("Latvia · archived 3 Nov 2025 by Lena Novak")).toBeInTheDocument();
     expect(within(window).getByRole("link", { name: "Riga office" })).toHaveAttribute("href", "/settings/general/offices/old");
     await act(async () => void fireEvent.click(within(window).getByRole("button", { name: "Unarchive Riga office" })));
-    expect(mockRestore).toHaveBeenCalledWith("old");
+    expect(mockRestore).toHaveBeenCalledWith({ id: "old" });
   });
 
   it("shows who reads only what is archived, with nothing to press", () => {

@@ -1,6 +1,7 @@
+import { errorCodes } from "@/lib/errors/codes";
 import { createTranslator } from "next-intl";
 
-import { ApiError, BACKEND_UNAVAILABLE_CODE } from "@/components/clients/exceptions";
+import { ApiError } from "@/components/clients/exceptions";
 import { type AppLocale, DEFAULT_LOCALE, LOCALES } from "@/i18n/locales";
 import { catalogueFor } from "@/i18n/catalogue";
 import { displayLocale, formatDisplayDate } from "@/lib/date";
@@ -136,7 +137,7 @@ const readableMoney = (locale: AppLocale, amount: number, currency: string): str
 };
 
 /** The codes of a failure nobody meant: the server broke, or was out of reach. A refusal has any other code. */
-const UNEXPECTED_CODES = new Set<string>(["E00000", "E00001", BACKEND_UNAVAILABLE_CODE]);
+const UNEXPECTED_CODES = new Set<string>([errorCodes.common.UNSPECIFIED_ERROR, errorCodes.common.GENERAL, errorCodes.web.BACKEND_UNAVAILABLE]);
 export const isUnexpectedCode = (code: string | undefined): boolean => !!code && UNEXPECTED_CODES.has(code);
 
 /** A server action's own request that got no answer: each browser words its `TypeError` differently. */
@@ -162,7 +163,7 @@ const isWrittenForPeople = (error: Error): boolean =>
 export const messageForError = (error: unknown): string => {
   if (error instanceof ApiError) return messageForCode(error.code, error.message, error.params);
   if (error instanceof Error) {
-    if (isUnreachable(error)) return messageForCode(BACKEND_UNAVAILABLE_CODE);
+    if (isUnreachable(error)) return messageForCode(errorCodes.web.BACKEND_UNAVAILABLE);
     if (isWrittenForPeople(error)) return error.message;
   }
   return fallbackErrorMessage();

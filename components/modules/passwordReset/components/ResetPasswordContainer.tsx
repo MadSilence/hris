@@ -1,5 +1,6 @@
 "use client";
 
+import { errorCodes } from "@/lib/errors/codes";
 import { FormEvent, useState } from "react";
 import { useTranslations } from "next-intl";
 import { CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
@@ -57,8 +58,8 @@ export function ResetPasswordContainer({ brand, token, email, codeRequired, conn
       setDone(true);
       return;
     }
-    if (res.fieldErrors?.code || res.code === "AUTH00008" || res.code === "AUTH00006") setErrors({ code: t("reset.wrongCode") });
-    else if (res.fieldErrors?.password || res.code === "AUTH00021") setErrors({ password: res.errorMessage ?? undefined });
+    if (res.fieldErrors?.code || res.code === errorCodes.auth.MFA_CODE_WRONG || res.code === errorCodes.auth.MFA_CODE_INVALID) setErrors({ code: t("reset.wrongCode") });
+    else if (res.fieldErrors?.password || res.code === errorCodes.auth.PASSWORD_TOO_COMMON) setErrors({ password: res.errorMessage ?? undefined });
     else setRefusal(res.errorMessage ?? null);
   };
 

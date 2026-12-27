@@ -1,5 +1,6 @@
 "use client";
 
+import { errorCodes } from "@/lib/errors/codes";
 import { useCallback } from "react";
 import { useTranslations } from "next-intl";
 import { useAppFrame } from "@/components/layout/AppFrame";
@@ -16,7 +17,7 @@ import { FormFillSkeleton } from "./FormFillSkeleton";
 import { FormPageBar } from "./FormPageBar";
 
 /** A refusal that means the form changed under the person: reading it again shows the end it reached. */
-const SETTLED = new Set(["FO00013", "FO00021"]);
+const SETTLED = new Set<string>([errorCodes.form.SENDING_CLOSED, errorCodes.form.ANSWERED_ALREADY]);
 
 /** A form one was sent, answered on its own page. The server refuses anybody it was not sent to. */
 export function FormAnswerPage({ recipientId }: { recipientId: string }) {

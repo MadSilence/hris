@@ -11,16 +11,7 @@ import type { RecipientKind, StepExample, StepSpec } from "@/models/automations"
 import { hasConditions } from "@/models/segment/Segment";
 import { usePlaceholderLabel } from "../seams";
 import { OTHERWISE } from "@/components/modules/automations/model/tree";
-
-const initials = (name: string | null | undefined) =>
-  (name ?? "")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((w) => w[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
+import { initialsOf } from "@/models/user/personName";
 
 const firstName = (name: string | null | undefined) => (name ?? "").trim().split(/\s+/)[0] ?? "";
 
@@ -44,7 +35,7 @@ const Place: React.FC<{ icon: IconSvgElement; label: string; sender?: string | n
     <div className="flex flex-col gap-2 rounded-popover border border-divider bg-card p-3">
       {sender != null && (
         <span aria-hidden className="inline-flex size-6 shrink-0 items-center justify-center rounded-pill bg-mist text-hint leading-5 font-medium text-secondary">
-          {initials(sender)}
+          {initialsOf(sender)}
         </span>
       )}
       {children}
@@ -118,7 +109,7 @@ export const WhoSeesWhat: React.FC<{
               {/* The request comes from the company: its tile. */}
               <div className="flex items-start gap-2.5">
                 <span aria-hidden className="inline-flex size-6 shrink-0 items-center justify-center rounded-tag bg-accent text-hint font-semibold text-on-accent">
-                  {initials(companyName).slice(0, 1)}
+                  {initialsOf(companyName).slice(0, 1)}
                 </span>
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <p className="text-body font-medium text-primary">{t("whoSeesWhat.signRequested")}</p>
@@ -242,7 +233,7 @@ const WhoGoesWhere: React.FC<{ step: StepSpec; example: StepExample | null | und
       {routes.map((r) => (
         <div key={r.person.id + ":" + r.path} className="flex items-center gap-2.5 rounded-popover border border-divider bg-card px-2.5 py-2">
           <span aria-hidden className="inline-flex size-6 shrink-0 items-center justify-center rounded-pill bg-mist text-hint leading-5 font-medium text-secondary">
-            {initials(r.person.name)}
+            {initialsOf(r.person.name)}
           </span>
           <div className="flex min-w-0 flex-1 flex-col">
             <span className="truncate text-body text-primary">{r.person.name}</span>

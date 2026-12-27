@@ -1,50 +1,32 @@
 "use server";
 
-import { ActionStatus } from "@/components/models/ActionStatus";
-import { toActionError } from "@/lib/errors/withActionError";
+import { runAction, type ActionResult } from "@/lib/errors/withActionError";
 import { hrisNotificationsService } from "@/api/modules/notifications/services";
 import type { NotificationChannel } from "@/models/notifications";
 
-type ActionResult = {
-  status: ActionStatus;
-  errorMessage?: string;
-  code?: string;
-  requestId?: string;
-};
-
-/** `context` is only a label for the log; what a person reads comes from the error code via the dictionary. */
-const run = async (fn: () => Promise<unknown>, context: string): Promise<ActionResult> => {
-  try {
-    await fn();
-    return { status: ActionStatus.SUCCESS };
-  } catch (error) {
-    return toActionError(error, context);
-  }
-};
-
 export async function markNotificationReadAction(id: string): Promise<ActionResult> {
-  return run(() => hrisNotificationsService.markRead(id), "markNotificationReadAction");
+  return runAction("markNotificationReadAction", () => hrisNotificationsService.markRead(id));
 }
 
 export async function markAllNotificationsReadAction(): Promise<ActionResult> {
-  return run(() => hrisNotificationsService.markAllRead(), "markAllNotificationsReadAction");
+  return runAction("markAllNotificationsReadAction", () => hrisNotificationsService.markAllRead());
 }
 
 export async function markAllNotificationsSeenAction(): Promise<ActionResult> {
-  return run(() => hrisNotificationsService.markAllSeen(), "markAllNotificationsSeenAction");
+  return runAction("markAllNotificationsSeenAction", () => hrisNotificationsService.markAllSeen());
 }
 
 export async function setNotificationStarredAction(id: string, starred: boolean): Promise<ActionResult> {
-  return run(() => hrisNotificationsService.setStarred(id, starred), "setNotificationStarredAction");
+  return runAction("setNotificationStarredAction", () => hrisNotificationsService.setStarred(id, starred));
 }
 
 export async function deleteNotificationAction(id: string): Promise<ActionResult> {
-  return run(() => hrisNotificationsService.remove(id), "deleteNotificationAction");
+  return runAction("deleteNotificationAction", () => hrisNotificationsService.remove(id));
 }
 
 /** Undo of a delete (a reversal: the delete tells nobody, so it is sent at once and this puts it back). */
 export async function restoreNotificationAction(id: string): Promise<ActionResult> {
-  return run(() => hrisNotificationsService.restore(id), "restoreNotificationAction");
+  return runAction("restoreNotificationAction", () => hrisNotificationsService.restore(id));
 }
 
 export async function setNotificationPreferenceAction(
@@ -52,8 +34,7 @@ export async function setNotificationPreferenceAction(
   enabled: boolean,
   channel: NotificationChannel = "IN_APP",
 ): Promise<ActionResult> {
-  return run(
-    () => hrisNotificationsService.setPreference(category, enabled, channel),
-    "setNotificationPreferenceAction",
+  return runAction("setNotificationPreferenceAction", () =>
+    hrisNotificationsService.setPreference(category, enabled, channel),
   );
 }

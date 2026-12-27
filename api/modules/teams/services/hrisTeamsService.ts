@@ -1,11 +1,7 @@
 import { hrisApiTeamsClient } from "@/api/modules/teams/clients";
-import type {
-  CreateTeamRequest,
-  UpdateTeamRequest,
-  ActivateTeamRequest,
-} from "@/api/modules/teams/dto";
+import type { CreateTeamRequest, UpdateTeamRequest } from "@/api/modules/teams/dto";
 import type { CreateResponse, UpdateResponse } from "@/api/models/misc";
-import type { Team, TeamPerson, TeamRestoreImpact } from "@/models/teams";
+import type { Team, TeamPerson } from "@/models/teams";
 
 export class HrisTeamsService {
   public async list(includeArchived = false): Promise<Team[]> {
@@ -26,34 +22,6 @@ export class HrisTeamsService {
 
   public async update(id: string, body: UpdateTeamRequest): Promise<UpdateResponse> {
     return hrisApiTeamsClient.update(id, body);
-  }
-
-  public async archive(id: string): Promise<UpdateResponse> {
-    return hrisApiTeamsClient.archive(id);
-  }
-
-  public async activate(id: string, body?: ActivateTeamRequest): Promise<UpdateResponse> {
-    return hrisApiTeamsClient.activate(id, body);
-  }
-
-  public async restoreImpact(id: string): Promise<TeamRestoreImpact> {
-    const dto = await hrisApiTeamsClient.restoreImpact(id);
-    return {
-      archivedUnits: dto.archivedUnits.map((unit) => ({ ...unit })),
-      pausedRules: dto.pausedRules,
-      archivedParents: dto.archivedParents,
-    };
-  }
-
-  public async delete(id: string): Promise<void> {
-    return hrisApiTeamsClient.delete(id);
-  }
-
-  public async exportTree(
-    id: string,
-    opts: { format: "csv" | "xlsx"; includePeople: boolean },
-  ): Promise<Response> {
-    return hrisApiTeamsClient.exportTree(id, opts);
   }
 }
 

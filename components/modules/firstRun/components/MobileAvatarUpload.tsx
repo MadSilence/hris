@@ -11,6 +11,7 @@ import { Progress } from "@/components/desact/progress";
 import { uploadAvatarByTokenAction } from "@/components/modules/firstRun/actions";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { tooLargeToSend } from "@/lib/errors/tooLargeToSend";
+import { initialsOf } from "@/models/user/personName";
 
 /**
  * The phone's side of the code: one big button that opens the phone's gallery (the input asks for an image, not the
@@ -59,7 +60,7 @@ export const MobileAvatarUpload: React.FC<{ token: string; firstName: string | n
     setState(res?.status === ActionStatus.SUCCESS ? "done" : "failed");
   };
 
-  const initials = [firstName, lastName].map((part) => part?.trim()[0]?.toUpperCase() ?? "").join("") || "—";
+  const initials = initialsOf([firstName, lastName].filter(Boolean).join(" "));
 
   if (state === "done" || state === "failed") {
     const key = state === "done" ? "done" : "failed";

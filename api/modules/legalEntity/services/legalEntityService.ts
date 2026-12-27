@@ -1,7 +1,7 @@
 import { NewEntity, UpdatedEntity } from "@/models/misc";
 import { hrisLegalEntityClient } from "@/api/modules/legalEntity/clients";
 import { LegalEntity } from "@/models/legalEntity";
-import { CreateLegalEntityRequest, DeleteLegalEntityRequest, UpdateLegalEntityRequest } from "@/api/modules/legalEntity/dto";
+import { CreateLegalEntityRequest, UpdateLegalEntityRequest } from "@/api/modules/legalEntity/dto";
 import { legalEntityMapper } from "@/api/modules/legalEntity/mappers";
 
 export class LegalEntityService {
@@ -26,28 +26,6 @@ export class LegalEntityService {
     payload: UpdateLegalEntityRequest
   ): Promise<UpdatedEntity> {
     return hrisLegalEntityClient.updateLegalEntity(payload);
-  }
-
-  public async deleteLegalEntity(
-    payload: DeleteLegalEntityRequest
-  ): Promise<Response> {
-    return hrisLegalEntityClient.deleteLegalEntity(payload);
-  }
-
-  public async archiveLegalEntity(id: string): Promise<UpdatedEntity> {
-    return hrisLegalEntityClient.archiveLegalEntity(id);
-  }
-
-  public async restoreLegalEntity(id: string): Promise<UpdatedEntity> {
-    return hrisLegalEntityClient.restoreLegalEntity(id);
-  }
-
-  public async exportLegalEntities(format: "csv" | "xlsx"): Promise<Response> {
-    return hrisLegalEntityClient.exportLegalEntities(format);
-  }
-
-  public async exportLegalEntity(id: string, format: "csv" | "xlsx"): Promise<Response> {
-    return hrisLegalEntityClient.exportLegalEntity(id, format);
   }
 }
 

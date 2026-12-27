@@ -21,6 +21,7 @@ import {
   SettingsTabs,
   type SettingsColumn,
 } from "@/components/modules/settings/shared/SettingsSheet";
+import { useRestoreUnit } from "@/components/modules/settings/shared/unitLifecycle";
 import { useDisplayLanguage } from "@/lib/date";
 import { reportError } from "@/lib/monitoring/reportError";
 import { canAccess } from "@/models/access";
@@ -41,13 +42,12 @@ type Props<T extends Place> = {
   /** What the search looks through, besides the name. */
   searched: (row: T) => (string | null | undefined)[];
   onAdd: () => void;
-  restore: { mutateAsync: (id: string) => Promise<unknown> };
   children?: React.ReactNode;
 };
 
 /** Settings › Offices and legal entities: one of the two lists, with the other a tab away. */
 export function PlacesList<T extends Place>({
-  kind, rows, error, onRetry, columns, cells, mark, searched, onAdd, restore, children,
+  kind, rows, error, onRetry, columns, cells, mark, searched, onAdd, children,
 }: Props<T>) {
   const t = useTranslations("structure");
   const tCommon = useTranslations("common");
@@ -59,7 +59,8 @@ export function PlacesList<T extends Place>({
   const [query, setQuery] = React.useState("");
   const [exporting, setExporting] = React.useState(false);
   const language = useDisplayLanguage();
-  const restoring = useRestoreAsking({ resource: place.api, restore: (id) => restore.mutateAsync(id) });
+  const restore = useRestoreUnit(place.api);
+  const restoring = useRestoreAsking({ resource: place.api, restore: (id) => restore.mutateAsync({ id }) });
 
   if (error && !rows) return <SettingsLoadError error={error} onRetry={onRetry} />;
 

@@ -1,3 +1,4 @@
+import { errorCodes } from "@/lib/errors/codes";
 import { ConflictError } from "@/components/clients/exceptions";
 import type { ModelUsage, StoredMessage, TurnOutcome, TurnStart } from "../turns";
 
@@ -46,7 +47,7 @@ export class FakeJava {
 
   reserve(model: string, append: StoredMessage[]) {
     if (this.reservations >= this.capAfter) {
-      return Promise.reject(new ConflictError("The answer reached its limit", { status: 409, code: "AST00010" }));
+      return Promise.reject(new ConflictError("The answer reached its limit", { status: 409, code: errorCodes.assistant.TURN_SPENT }));
     }
     this.reservations++;
     this.stored.push(...append);

@@ -17,6 +17,7 @@ import {
 } from "@/components/desact/dropdown-menu";
 import { ScrollFade } from "@/components/ui/ScrollFade";
 import { cn } from "@/lib/cn";
+import { initialsOf } from "@/models/user/personName";
 
 export type ShareGranteeKind = "PERSON" | "TEAM" | "DEPARTMENT" | "ROLE";
 export type ShareRole = "VIEW" | "EDIT";
@@ -49,14 +50,6 @@ export type ShareCandidate = {
 const MIN_QUERY = 2;
 /** Loading shows skeleton rows only when it is slow — a quick answer never flickers. */
 const SKELETON_AFTER_MS = 2000;
-
-const initialsOf = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
 
 const GranteeAvatar: React.FC<{ name: string; avatarUrl?: string | null }> = ({ name, avatarUrl }) => (
   <Avatar className="size-8">

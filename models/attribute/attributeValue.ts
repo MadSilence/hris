@@ -16,6 +16,16 @@ export function parseCheckboxValue(raw: unknown): boolean {
   return false;
 }
 
+/** Nothing is written: no value, blank words or an empty list. */
+export function isEmptyValue(raw: unknown): boolean {
+  return (
+    raw === null ||
+    raw === undefined ||
+    (typeof raw === "string" && raw.trim() === "") ||
+    (Array.isArray(raw) && raw.length === 0)
+  );
+}
+
 /**
  * A SELECT value: the option's id, and its text for reading. A MULTI_SELECT is a list of these.
  *

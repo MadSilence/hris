@@ -325,12 +325,12 @@ const DecisionCard: React.FC<{
       />
     );
     when = dates.ago(card.request.createdAt);
-    // "Thu 19 → Sat 21 Nov", or with a half "Thu 19 Nov afternoon → Sat 21 Nov".
+    // "Thu 19 → Sat 21 Nov", or with a half "Thu 19 Nov second half → Sat 21 Nov".
     main = spanText(spanOf(card.request), { weekday: true, hideYear: true }).replace(" – ", " → ");
     const peer = context.data?.peersAway?.[0];
     if (peer) {
       const peerName = displayName(peer);
-      // The first day both are away, with the colleague's half when that day is an edge of theirs ("11 Dec, morning").
+      // The first day both are away, with the colleague's half when that day is an edge of theirs ("11 Dec, first half").
       const day = peer.startDate > card.request.startDate ? peer.startDate : card.request.startDate;
       const part = (day === peer.startDate ? halfOf(peer.startPart) : undefined) ?? (day === peer.endDate ? halfOf(peer.endPart) : undefined);
       const date = spanText(

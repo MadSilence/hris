@@ -11,7 +11,7 @@ export interface TimeOffOverlapDTO {
   avatarUrl: string | null;
   startDate: string;
   endDate: string;
-  /** The half of the leave's first and last day, so "Also off" can say "morning". */
+  /** The half of the leave's first and last day, so "Also off" can say "first half". */
   startPart: TimeOffDayPart;
   endPart: TimeOffDayPart;
   /** The hours of leave taken by the hour. */

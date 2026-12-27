@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar"
 import { Icon } from "@/components/desact/icon";
 import { TruncatedText } from "@/components/ui/DataTable";
 import type { TrialPerson } from "@/models/demo";
-import { initialsOf } from "./trialFormat";
+import { initialsOf } from "@/models/user/personName";
 
 const LINK =
   "inline-flex items-center gap-1.5 text-label text-accent-text hover:underline focus-visible:outline-none focus-visible:shadow-focus rounded-control";

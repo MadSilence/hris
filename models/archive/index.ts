@@ -51,3 +51,18 @@ export interface UnitRestoreConsequences extends RestoreConsequences {
   /** Outermost first; empty when the parent is active or there is none. */
   archivedParents: ArchivedParent[];
 }
+
+/** An archived department or team that may come back with the one above it. */
+export interface ArchivedUnit {
+  id: string;
+  name: string;
+  parentId: string | null;
+  /** 1 = directly under the one being restored. */
+  depth: number;
+  archivedAt: string | null;
+}
+
+export interface UnitRestoreImpact extends UnitRestoreConsequences {
+  /** Parents before their children. */
+  archivedUnits: ArchivedUnit[];
+}

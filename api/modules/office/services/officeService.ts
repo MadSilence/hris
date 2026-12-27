@@ -1,7 +1,7 @@
 import { NewEntity, UpdatedEntity } from "@/models/misc";
 import { hrisOfficeClient } from "@/api/modules/office/clients";
 import { Office } from "@/models/office";
-import { CreateOfficeRequest, DeleteOfficeRequest, UpdateOfficeRequest, } from "@/api/modules/office/dto";
+import { CreateOfficeRequest, UpdateOfficeRequest } from "@/api/modules/office/dto";
 import { officeMapper } from "@/api/modules/office/mappers/officeMapper";
 
 export class OfficeService {
@@ -26,28 +26,6 @@ export class OfficeService {
     payload: UpdateOfficeRequest
   ): Promise<UpdatedEntity> {
     return hrisOfficeClient.updateOffice(payload);
-  }
-
-  public async deleteOffice(
-    payload: DeleteOfficeRequest
-  ): Promise<Response> {
-    return hrisOfficeClient.deleteOffice(payload);
-  }
-
-  public async archiveOffice(id: string): Promise<UpdatedEntity> {
-    return hrisOfficeClient.archiveOffice(id);
-  }
-
-  public async restoreOffice(id: string): Promise<UpdatedEntity> {
-    return hrisOfficeClient.restoreOffice(id);
-  }
-
-  public async exportOffices(format: "csv" | "xlsx"): Promise<Response> {
-    return hrisOfficeClient.exportOffices(format);
-  }
-
-  public async exportOffice(id: string, format: "csv" | "xlsx"): Promise<Response> {
-    return hrisOfficeClient.exportOffice(id, format);
   }
 }
 

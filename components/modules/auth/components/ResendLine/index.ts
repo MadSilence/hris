@@ -1,2 +1,2 @@
 export { ResendLine } from "./ResendLine";
-export { CODE_EXPIRED, CodeErrorMessage, codeErrorOf, type CodeError } from "./CodeErrorMessage";
+export { CodeErrorMessage, codeErrorOf, type CodeError } from "./CodeErrorMessage";

@@ -24,7 +24,8 @@ import { cn } from "@/lib/cn";
 import type { TrialCall, TrialView } from "@/models/demo";
 import { sendTrialNoteAction, trialCallLinkAction } from "../actions/trialActions";
 import { NeetoCalEmbed } from "./NeetoCalEmbed";
-import { firstName, initialsOf, isoDayIn, videoKind, zoneCity } from "./trialFormat";
+import { firstName, isoDayIn, videoKind, zoneCity } from "./trialFormat";
+import { initialsOf } from "@/models/user/personName";
 
 export type AskView = "call" | "note" | "booked" | "sent";
 

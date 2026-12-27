@@ -20,14 +20,7 @@ import {
 } from "@/models/publicProfile";
 import { nextBirthday, peopleBySkillHref, peopleByTeamHref, publicProfileHref, spanOf, untilOf } from "../../lib";
 import { DateItem } from "./DateItem";
-
-const initialsOf = (name: string): string =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]!.toUpperCase())
-    .join("");
+import { initialsOf } from "@/models/user/personName";
 
 export const ColumnHeading: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <h3 className="mb-[18px] font-heading text-profile-heading text-primary">{children}</h3>

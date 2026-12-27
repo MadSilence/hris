@@ -1,16 +1,7 @@
 import { hrisApiDepartmentsClient } from "@/api/modules/departments/clients";
-import type {
-  CreateDepartmentRequest,
-  UpdateDepartmentRequest,
-  MoveDepartmentRequest,
-  ActivateDepartmentRequest,
-} from "@/api/modules/departments/dto";
+import type { CreateDepartmentRequest, UpdateDepartmentRequest, MoveDepartmentRequest } from "@/api/modules/departments/dto";
 import type { CreateResponse, UpdateResponse } from "@/api/models/misc";
-import type {
-  Department,
-  DepartmentTreeNode,
-  DepartmentRestoreImpact,
-} from "@/models/departments";
+import type { Department, DepartmentTreeNode } from "@/models/departments";
 
 export class HrisDepartmentsService {
   public async list(): Promise<Department[]> {
@@ -31,34 +22,6 @@ export class HrisDepartmentsService {
 
   public async move(id: string, body: MoveDepartmentRequest): Promise<UpdateResponse> {
     return hrisApiDepartmentsClient.move(id, body);
-  }
-
-  public async archive(id: string): Promise<UpdateResponse> {
-    return hrisApiDepartmentsClient.archive(id);
-  }
-
-  public async activate(id: string, body?: ActivateDepartmentRequest): Promise<UpdateResponse> {
-    return hrisApiDepartmentsClient.activate(id, body);
-  }
-
-  public async restoreImpact(id: string): Promise<DepartmentRestoreImpact> {
-    const dto = await hrisApiDepartmentsClient.restoreImpact(id);
-    return {
-      archivedUnits: dto.archivedUnits.map((unit) => ({ ...unit })),
-      pausedRules: dto.pausedRules,
-      archivedParents: dto.archivedParents,
-    };
-  }
-
-  public async delete(id: string): Promise<void> {
-    return hrisApiDepartmentsClient.delete(id);
-  }
-
-  public async exportTree(
-    id: string,
-    opts: { format: "csv" | "xlsx"; includeSubNodes: boolean; includePeople: boolean },
-  ): Promise<Response> {
-    return hrisApiDepartmentsClient.exportTree(id, opts);
   }
 }
 

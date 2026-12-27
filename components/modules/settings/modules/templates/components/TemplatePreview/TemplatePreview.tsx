@@ -1,5 +1,6 @@
 "use client";
 
+import { errorCodes } from "@/lib/errors/codes";
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -97,9 +98,9 @@ export const TemplatePreview: React.FC<{ templateKey: string }> = ({ templateKey
       setAppliedId(result.data.id);
       return;
     }
-    if (result.code === "TPL00002") {
+    if (result.code === errorCodes.template.TEMPLATE_PREVIEW_STALE) {
       // The company moved since this preview was computed: show the new one, keep the choices.
-      setNotice(messageForCode("TPL00002"));
+      setNotice(messageForCode(errorCodes.template.TEMPLATE_PREVIEW_STALE));
       await preview.refetch();
       return;
     }

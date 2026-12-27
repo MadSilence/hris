@@ -1,5 +1,6 @@
 "use client";
 
+import { errorCodes } from "@/lib/errors/codes";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Mail01Icon, CheckmarkCircle02Icon, Clock01Icon } from "@hugeicons/core-free-icons";
@@ -20,6 +21,7 @@ import { useTrialService } from "@/components/modules/trial/hooks/useTrialServic
 import { messageForError } from "@/lib/errors/errorMessages";
 import { isEmail } from "@/lib/email";
 import type { ProviderDraft } from "@/api/modules/auth/services/hrisAuthSessionService";
+import { initialsOf } from "@/models/user/personName";
 
 /*
  * Registering a company. Email first; names, the company and a password come after the address is proved by a code
@@ -33,8 +35,6 @@ type Step =
   | { kind: "details"; email: string }
   | { kind: "provider"; draft: ProviderDraft };
 
-const DRAFT_EXPIRED = "AUTH00025";
-const PASSWORD_TOO_COMMON = "AUTH00021";
 
 export type Provider = "GOOGLE" | "MICROSOFT";
 
@@ -216,8 +216,8 @@ function DetailsStep({ email, onExpired }: { email: string; onExpired: () => voi
       window.location.assign(to);
     } catch (err) {
       setBusy(false);
-      if (err instanceof ApiError && err.code === DRAFT_EXPIRED) return onExpired();
-      if (err instanceof ApiError && err.code === PASSWORD_TOO_COMMON) return setErrors({ password: messageForError(err) });
+      if (err instanceof ApiError && err.code === errorCodes.auth.SIGNUP_DRAFT_EXPIRED) return onExpired();
+      if (err instanceof ApiError && err.code === errorCodes.auth.PASSWORD_TOO_COMMON) return setErrors({ password: messageForError(err) });
       setError(messageForError(err));
     }
   };
@@ -269,7 +269,7 @@ function ProviderDetailsStep({ draft, onExpired }: { draft: ProviderDraft; onExp
   const [busy, setBusy] = React.useState(false);
   const providerName = draft.provider === "GOOGLE" ? "Google" : "Microsoft";
   const fullName = [draft.firstName, draft.lastName].filter(Boolean).join(" ");
-  const initials = (fullName || draft.email).split(/\s+/).map((w) => w.charAt(0)).join("").slice(0, 2).toUpperCase();
+  const initials = initialsOf(fullName || draft.email);
 
   const set = (name: keyof typeof values) => (value: string) => {
     setValues((v) => ({ ...v, [name]: value }));
@@ -298,7 +298,7 @@ function ProviderDetailsStep({ draft, onExpired }: { draft: ProviderDraft; onExp
       window.location.assign(to);
     } catch (err) {
       setBusy(false);
-      if (err instanceof ApiError && err.code === DRAFT_EXPIRED) return onExpired();
+      if (err instanceof ApiError && err.code === errorCodes.auth.SIGNUP_DRAFT_EXPIRED) return onExpired();
       setError(messageForError(err));
     }
   };

@@ -1,5 +1,6 @@
 "use client";
 
+import { errorCodes } from "@/lib/errors/codes";
 import { useCallback } from "react";
 import { useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
@@ -26,7 +27,7 @@ export type LeaveApproval = {
 };
 
 /** The request is not pending any more, or changed since it was read. */
-const ANSWERED_ELSEWHERE = new Set(["TORQ00011", "TORQ00057"]);
+const ANSWERED_ELSEWHERE = new Set<string>([errorCodes.timeOffRequest.REQUEST_NOT_PENDING, errorCodes.timeOffRequest.REQUEST_CHANGED]);
 
 /** "Approved Kanya’s time off", or without a name when nobody told us one. */
 export const useApprovedLeaveText = () => {

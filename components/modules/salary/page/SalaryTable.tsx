@@ -9,7 +9,7 @@ import { Icon } from "@/components/desact/icon";
 import { TruncatedText } from "@/components/ui/DataTable";
 import { GroupBandLabel } from "@/components/ui/Grouping";
 import { fittedTrack, useMeasuredColumns, type ColumnFit } from "@/components/ui/FittedColumns";
-import { PersonAvatar } from "@/components/modules/organization/components/PeopleTable/PeopleCell";
+import { PersonAvatar } from "@/components/modules/attributeField/reading";
 import { cn } from "@/lib/cn";
 import type { SalaryPersonDTO } from "@/models/salary";
 

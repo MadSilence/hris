@@ -1,5 +1,6 @@
 "use client";
 
+import { errorCodes } from "@/lib/errors/codes";
 import * as React from "react";
 import { LinkLoadFailed } from "@/components/feedback/LinkLoadFailed";
 import { isRefusal } from "@/lib/errors/isRefusal";
@@ -137,7 +138,7 @@ export function PhoneDraw({
     const r = await uploadPhoneDrawingAction(token, png);
     setBusy(false);
     if (r.status === ActionStatus.SUCCESS) setState("sent");
-    else if (r.code === "D00051") setState("expired");
+    else if (r.code === errorCodes.document.SIGNATURE_DRAW_LINK_INVALID) setState("expired");
     else setError(r.errorMessage ?? null);
   };
 

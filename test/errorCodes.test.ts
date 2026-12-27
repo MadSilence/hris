@@ -6,6 +6,7 @@
 import fs from "fs";
 import path from "path";
 
+import { errorCodes } from "@/lib/errors/codes";
 import errors from "@/messages/en/errors.json";
 
 const ENUMS = path.resolve(__dirname, "../../hris-api/src/main/java/com/example/core/errors/businessError");
@@ -42,6 +43,36 @@ const backendCodes = (): Map<string, { name: string; params: number }> => {
 
   it("are the only ones with a sentence", () => {
     expect(Object.keys(words).filter((code) => ![...OWN, ...FROM_CONTROLLER].includes(code) && !codes.has(code))).toEqual([]);
+  });
+});
+
+(besideBackend ? describe : describe.skip)("the codes the screens tell apart (needs hris-api beside hris)", () => {
+  const { web: _web, ...areas } = errorCodes;
+  const capital = (area: string) => `${area[0].toUpperCase()}${area.slice(1)}BusinessError.java`;
+
+  it.each(Object.entries(areas))("%s says what its enum says", (area, codes) => {
+    const source = fs.readFileSync(path.join(ENUMS, capital(area)), "utf8");
+    const theirs = Object.fromEntries([...source.matchAll(/\b([A-Z][A-Z0-9_]+)\(\s*"([A-Z]+\d+)"/g)].map(([, name, code]) => [name, code]));
+    expect(theirs).toMatchObject(codes);
+  });
+});
+
+describe("a code in the web app", () => {
+  it("is named in lib/errors/codes.ts and nowhere else", () => {
+    const root = path.resolve(__dirname, "..");
+    const bare: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (/\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name)) {
+          const file = path.relative(root, full).split(path.sep).join("/");
+          if (file !== "lib/errors/codes.ts" && /["'][A-Z]{1,5}\d{5}["']/.test(fs.readFileSync(full, "utf8"))) bare.push(file);
+        }
+      }
+    };
+    ["api", "app", "components", "lib"].forEach((dir) => walk(path.join(root, dir)));
+    expect(bare).toEqual([]);
   });
 });
 

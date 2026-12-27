@@ -1,3 +1,4 @@
+import { errorCodes } from "@/lib/errors/codes";
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { hrisAuthSessionService } from "@/api/modules/auth/services/hrisAuthSessionService";
@@ -34,7 +35,7 @@ export const GET = async (req: NextRequest) => {
     rememberCompany(res, host.subdomain);
     return res;
   } catch (error) {
-    const otherBrowser = error instanceof ApiError && error.code === "AUTH00024";
+    const otherBrowser = error instanceof ApiError && error.code === errorCodes.auth.EMAIL_CODE_OTHER_BROWSER;
     return to(otherBrowser ? "/login?code=other-browser" : "/login?code=expired");
   }
 };

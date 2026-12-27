@@ -17,7 +17,7 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { ScrollFade } from "@/components/ui/ScrollFade";
 import { TruncatedText } from "@/components/ui/DataTable";
-import { PersonAvatar } from "@/components/modules/organization/components/PeopleTable/PeopleCell";
+import { PersonAvatar } from "@/components/modules/attributeField/reading";
 import { useSalaryDate } from "../lib/useSalaryDate";
 import { cn } from "@/lib/cn";
 import type { SalaryChangeItemDTO, SalaryScheduledDTO } from "@/models/salary";

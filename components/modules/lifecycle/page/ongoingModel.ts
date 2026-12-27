@@ -17,17 +17,19 @@ export const filterFields = (rows: ProcessSummary[], labels: { team: string; sta
 };
 
 const matchesOne = (value: string | null | undefined, filter: FilterDTO, compare: "text" | "date"): boolean => {
-  const v = value ?? null;
-  const values = filter.values ?? [];
+  // Words match whatever their case.
+  const v = value?.toLowerCase() ?? null;
+  const asked = filter.value?.toLowerCase();
+  const values = (filter.values ?? []).map((one) => one.toLowerCase());
   switch (filter.op) {
     case "is_empty":
       return v === null;
     case "is_not_empty":
       return v !== null;
     case "eq":
-      return v !== null && v === filter.value;
+      return v !== null && v === asked;
     case "neq":
-      return v === null ? Boolean(filter.includeEmpty) : v !== filter.value;
+      return v === null ? Boolean(filter.includeEmpty) : v !== asked;
     case "in":
       return v !== null && values.includes(v);
     case "not_in":

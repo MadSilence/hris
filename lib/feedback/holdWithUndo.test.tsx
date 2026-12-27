@@ -1,3 +1,4 @@
+import { errorCodes } from "@/lib/errors/codes";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { toast, Toaster } from "sonner";
@@ -9,7 +10,7 @@ import {
   holdActionAction,
   waitHeldActionAction,
 } from "@/components/modules/heldActions/actions";
-import { APPLIED_SETTLE_MS, HELD_ACTION_ALREADY_APPLIED, holdWithUndo } from "./holdWithUndo";
+import { APPLIED_SETTLE_MS, holdWithUndo } from "./holdWithUndo";
 
 jest.mock("@/components/modules/heldActions/actions", () => ({
   holdActionAction: jest.fn(),
@@ -128,8 +129,8 @@ describe("holdWithUndo", () => {
   it("says it was already applied when the Undo came too late (409)", async () => {
     jest.mocked(cancelHeldActionAction).mockResolvedValue({
       status: ActionStatus.ERROR,
-      code: HELD_ACTION_ALREADY_APPLIED,
-      errorMessage: messageForCode(HELD_ACTION_ALREADY_APPLIED),
+      code: errorCodes.heldAction.ALREADY_APPLIED,
+      errorMessage: messageForCode(errorCodes.heldAction.ALREADY_APPLIED),
     });
     const user = userEvent.setup();
     render(<Toaster />);

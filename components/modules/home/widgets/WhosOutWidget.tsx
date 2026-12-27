@@ -30,7 +30,7 @@ import type { HomeWidgetProps } from "./catalogue";
 import { halfOf, hoursOf } from "@/components/modules/timeOff/lib/dayParts";
 import { clockOfHour, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import { calendarPersonHref } from "@/components/modules/calendar/lib/calendarUrlState";
-import { givenName } from "@/models/user/personName";
+import { givenName, initialsOf } from "@/models/user/personName";
 
 const PENDING = new Set(["PENDING", "CANCELLATION_PENDING"]);
 const AUDIENCE_KEY = "home.whosOut.audience";
@@ -137,9 +137,6 @@ const LaneFace: React.FC<{ name: string; avatarUrl: string | null; ink: string }
     </AvatarFallback>
   </Avatar>
 );
-
-const initialsOf = (name: string) =>
-  name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join("") || "?";
 
 /**
  * Who is away: today as a count (Small) or a list (Medium), the week as lanes (Large). What is said about the leave is

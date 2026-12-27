@@ -17,15 +17,13 @@ import type { DelegationPersonRef, DelegationsDTO } from "@/api/modules/delegati
 import type { UserSettingsDTO } from "@/api/modules/firstRun/dto";
 import { useShortDates } from "@/lib/date";
 import { PreferenceRow, PreferencesPart, useSaveFailed, useSaveSetting, useSavedMark } from "./sheet";
+import { initialsOf } from "@/models/user/personName";
 
 const toPicked = (ref: DelegationPersonRef | null): PickedUser | null => {
   if (!ref) return null;
   const [firstName, ...rest] = (ref.name ?? "").split(" ");
   return { id: ref.id, firstName: firstName || null, lastName: rest.join(" ") || null };
 };
-
-const initialsOf = (name: string | null): string =>
-  (name ?? "").split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("");
 
 /**
  * Who decides for this person while they are on leave: one person for every leave, their line manager until they

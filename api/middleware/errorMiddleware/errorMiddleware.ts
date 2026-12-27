@@ -1,18 +1,7 @@
 import { NextRequestHandler } from "@/api/utils/apiRequestWrapper";
 import { NextRequest, NextResponse } from "next/server";
 import { UnauthorizedError as JwtUnauthorizedError } from "@/api/modules/auth/services/jwtService";
-import { HttpStatusCode } from "@/api/models/http";
-import {
-  ApiError,
-  BackendUnavailableError,
-  BadRequestError,
-  ConflictError,
-  NotFoundError,
-  UnauthorizedError,
-  ForbiddenError,
-  NotEntitledError,
-  ValidationError,
-} from "@/components/clients/exceptions";
+import { ApiError, BackendUnavailableError, BadRequestError } from "@/components/clients/exceptions";
 import { reportError } from "@/lib/monitoring/reportError";
 
 /**
@@ -20,7 +9,7 @@ import { reportError } from "@/lib/monitoring/reportError";
  * technical English, for logs and diagnosis.
  */
 export type ErrorResponse = {
-  status: HttpStatusCode;
+  status: number;
   error?: string;
   code?: string;
   message?: string;
@@ -45,21 +34,21 @@ export const withErrorMiddleware =
             e instanceof Error ? e.message : "", response.requestId ? `requestId=${response.requestId}` : "");
         }
         return NextResponse.json(response, {
-          status: response.status.valueOf(),
+          status: response.status,
           headers: response.requestId ? { "X-Request-Id": response.requestId } : undefined,
         });
       }
     };
 
 /** Something broke, on the far side or here — a refusal is an answer and is not reported. */
-const isFault = (e: unknown, status: HttpStatusCode): boolean => status.valueOf() >= 500 && !(e instanceof JwtUnauthorizedError);
+const isFault = (e: unknown, status: number): boolean => status >= 500 && !(e instanceof JwtUnauthorizedError);
 
 /**
  * The backend's own words for a refusal, and nothing else: a fault's text names our code or an inner address, and
  * belongs to the log.
  */
-const refusalText = (e: unknown, status: HttpStatusCode): string | undefined =>
-  e instanceof ApiError && status.valueOf() < 500 ? e.message : undefined;
+const refusalText = (e: unknown, status: number): string | undefined =>
+  e instanceof ApiError && status < 500 ? e.message : undefined;
 
 const getErrorResponse = (e: unknown): ErrorResponse => ({
   status: getStatusCode(e),
@@ -72,16 +61,10 @@ const getErrorResponse = (e: unknown): ErrorResponse => ({
   offerPasswordReset: e instanceof ApiError ? e.offerPasswordReset : undefined,
 });
 
-const getStatusCode = (e: unknown): HttpStatusCode => {
-  if (e instanceof JwtUnauthorizedError || e instanceof UnauthorizedError) return HttpStatusCode.UNAUTHORIZED;
-  if (e instanceof ForbiddenError) return HttpStatusCode.FORBIDDEN;
-  if (e instanceof NotEntitledError) return HttpStatusCode.PAYMENT_REQUIRED;
-  if (e instanceof NotFoundError) return HttpStatusCode.NOT_FOUND;
-  if (e instanceof ConflictError) return HttpStatusCode.CONFLICT;
-  if (e instanceof ValidationError) return HttpStatusCode.UNPROCESSABLE_ENTITY;
-  if (e instanceof BadRequestError) return HttpStatusCode.BAD_REQUEST;
-  if (e instanceof BackendUnavailableError) return HttpStatusCode.SERVICE_UNAVAILABLE;
-  // A refusal for asking too often stays 429 (the fifth wrong code, a resend too soon), not a 500.
-  if (e instanceof ApiError && e.status === HttpStatusCode.TOO_MANY_REQUESTS) return HttpStatusCode.TOO_MANY_REQUESTS;
-  return HttpStatusCode.INTERNAL_SERVER_ERROR;
-}
+/** The status the backend answered with, whatever its class; an error that never came from it has its own. */
+const getStatusCode = (e: unknown): number => {
+  if (e instanceof JwtUnauthorizedError) return 401;
+  if (e instanceof BackendUnavailableError) return 503;
+  if (e instanceof ApiError && e.status !== undefined && e.status >= 400) return e.status;
+  return e instanceof BadRequestError ? 400 : 500;
+};

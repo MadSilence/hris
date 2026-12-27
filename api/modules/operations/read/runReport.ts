@@ -1,3 +1,4 @@
+import { errorCodes } from "@/lib/errors/codes";
 import { hrisApiReportsService } from "@/api/modules/reports/services";
 import { UnauthorizedError } from "@/components/clients/exceptions";
 import { toActionError } from "@/lib/errors/withActionError";
@@ -170,7 +171,7 @@ export const runReport: Operation<ReportArgs> = {
 };
 
 /** Refusals of a measure — unknown to the dataset, or of the wrong kind for the shape. */
-const MEASURE_REFUSALS = new Set(["RP00002", "RP00005"]);
+const MEASURE_REFUSALS = new Set<string>([errorCodes.report.INVALID_DEFINITION, errorCodes.report.UNKNOWN_MEASURE]);
 
 /**
  * The dataset's measures beside the refusal: without them a model guesses another name and is refused again, three
