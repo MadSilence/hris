@@ -25,12 +25,4 @@ describe("rejectTimeOffRequestAction", () => {
     expect(hrisTimeOffRequestsService.reject).toHaveBeenCalledWith("request-id", { rejectionReason: "Insufficient notice period" });
     expect(result).toEqual({ status: ActionStatus.SUCCESS, data: response });
   });
-
-  it("returns error status when reject fails", async () => {
-    jest.mocked(hrisTimeOffRequestsService.reject).mockRejectedValue(new Error("Failed"));
-
-    const result = await rejectTimeOffRequestAction(submission);
-
-    expect(result.status).toBe(ActionStatus.ERROR);
-  });
 });

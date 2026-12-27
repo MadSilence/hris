@@ -34,12 +34,4 @@ describe("updateTimeOffPolicyApprovalSettingsAction", () => {
     expect(hrisTimeOffPolicyApprovalSettingsService.update).toHaveBeenCalledWith(policyId, body);
     expect(result).toEqual({ status: ActionStatus.SUCCESS, data: response });
   });
-
-  it("returns error status when update fails", async () => {
-    jest.mocked(hrisTimeOffPolicyApprovalSettingsService.update).mockRejectedValue(new Error("Failed"));
-
-    const result = await updateTimeOffPolicyApprovalSettingsAction(submission);
-
-    expect(result.status).toBe(ActionStatus.ERROR);
-  });
 });

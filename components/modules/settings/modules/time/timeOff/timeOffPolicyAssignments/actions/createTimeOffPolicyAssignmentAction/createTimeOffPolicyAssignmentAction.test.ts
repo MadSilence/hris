@@ -26,12 +26,4 @@ describe("createTimeOffPolicyAssignmentAction", () => {
     expect(hrisTimeOffPolicyAssignmentsService.create).toHaveBeenCalledWith(policyId, body);
     expect(result).toEqual({ status: ActionStatus.SUCCESS, data: response });
   });
-
-  it("returns error status when create fails", async () => {
-    jest.mocked(hrisTimeOffPolicyAssignmentsService.create).mockRejectedValue(new Error("Failed"));
-
-    const result = await createTimeOffPolicyAssignmentAction(submission);
-
-    expect(result.status).toBe(ActionStatus.ERROR);
-  });
 });

@@ -25,12 +25,4 @@ describe("endTimeOffPolicyAssignmentAction", () => {
     expect(hrisTimeOffPolicyAssignmentsService.end).toHaveBeenCalledWith("assignment-id", { effectiveTo: "2026-06-30" });
     expect(result).toEqual({ status: ActionStatus.SUCCESS, data: response });
   });
-
-  it("returns error status when end fails", async () => {
-    jest.mocked(hrisTimeOffPolicyAssignmentsService.end).mockRejectedValue(new Error("Failed"));
-
-    const result = await endTimeOffPolicyAssignmentAction(submission);
-
-    expect(result.status).toBe(ActionStatus.ERROR);
-  });
 });

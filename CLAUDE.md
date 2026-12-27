@@ -281,6 +281,9 @@ Two things that are easy to get wrong:
 
 Jest + React Testing Library.
 
+- **A test guards behaviour.** One that mocks the only thing the code calls and checks it was called restates the
+  code: do not write it for a pass-through service, route, action or mutation hook.
+
 - **No `any`, in tests either.** `test/types.ts` covers the usual mock boundaries:
   `CapturedReactQueryOptions` (the options a hook hands react-query), `MockedFormProps` (a form
   double), and `partialMock<T>({...})` for a stand-in that fills in only the fields under test —

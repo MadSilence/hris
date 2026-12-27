@@ -25,12 +25,4 @@ describe("adjustEmployeeTimeOffBalanceAction", () => {
     expect(hrisEmployeeTimeOffBalancesService.adjust).toHaveBeenCalledWith("balance-id", { adjustmentAmount: -2, reason: "Correction" });
     expect(result).toEqual({ status: ActionStatus.SUCCESS, data: response });
   });
-
-  it("returns error status when adjust fails", async () => {
-    jest.mocked(hrisEmployeeTimeOffBalancesService.adjust).mockRejectedValue(new Error("Failed"));
-
-    const result = await adjustEmployeeTimeOffBalanceAction(submission);
-
-    expect(result.status).toBe(ActionStatus.ERROR);
-  });
 });

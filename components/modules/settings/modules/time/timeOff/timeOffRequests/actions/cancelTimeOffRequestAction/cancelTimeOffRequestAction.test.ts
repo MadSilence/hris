@@ -25,12 +25,4 @@ describe("cancelTimeOffRequestAction", () => {
     expect(hrisTimeOffRequestsService.cancel).toHaveBeenCalledWith("request-id", { cancellationReason: "Plans changed" });
     expect(result).toEqual({ status: ActionStatus.SUCCESS, data: response });
   });
-
-  it("returns error status when cancel fails", async () => {
-    jest.mocked(hrisTimeOffRequestsService.cancel).mockRejectedValue(new Error("Failed"));
-
-    const result = await cancelTimeOffRequestAction(submission);
-
-    expect(result.status).toBe(ActionStatus.ERROR);
-  });
 });

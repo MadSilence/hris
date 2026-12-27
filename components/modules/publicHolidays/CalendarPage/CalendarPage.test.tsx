@@ -76,7 +76,15 @@ jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: () => manages })
 
 const hold = holdWithUndo as jest.MockedFunction<typeof holdWithUndo>;
 const open = () => render(<CalendarPage calendarId="cal" />);
-const press = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
+/** By its label or its text: working out the accessible name of every day of a year takes seconds under load. */
+const press = (name: string | RegExp) => {
+  const found = [...document.querySelectorAll("button")].filter((button) => {
+    const label = button.getAttribute("aria-label") ?? button.textContent?.trim() ?? "";
+    return typeof name === "string" ? label === name : name.test(label);
+  });
+  expect(found.map((button) => button.textContent)).toHaveLength(1);
+  fireEvent.click(found[0]);
+};
 
 beforeEach(() => {
   tab = "";
