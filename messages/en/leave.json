@@ -219,7 +219,9 @@
       "minGapBetweenRequests": "the gap between requests",
       "allowPastRequests": "requests in the past",
       "defaultNoticeDays": "the notice period",
-      "certificateRequirementType": "the certificate"
+      "certificateRequirementType": "the certificate",
+      "paidFirstDays": "how many days are paid",
+      "ruleBreaks": "what happens when a rule is broken"
     },
     "removeTimeOff": "Remove time off",
     "keepTimeOff": "Keep this time off",

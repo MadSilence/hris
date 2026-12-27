@@ -46,7 +46,6 @@ import {
   cancelInviteAction,
   deleteUserAction,
   setActiveAction,
-  setInactiveAction,
 } from "@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { PersonDelegateDialog } from "@/components/modules/organization/modules/profile/components/UserDataHeader/modals/PersonDelegateDialog";
@@ -64,6 +63,7 @@ import {
 } from "@/components/modules/organization/modules/profile/components/UserDataHeader/modals/UpdateUserAvatarModal";
 import { useUploadUserAvatar } from "@/components/modules/organization/modules/profile/hooks/useUploadUserAvatar";
 import { useDeleteUserAvatar } from "@/components/modules/organization/modules/profile/hooks/useDeleteUserAvatar";
+import { useSetInactive } from "@/components/modules/organization/modules/profile/hooks/useSetInactive";
 import { useRefreshPerson } from "@/components/modules/organization/modules/profile/hooks/useUserEmployments";
 import { useUserScheduledChanges } from "@/components/modules/organization/modules/profile/hooks/useUserScheduledChanges";
 import { ScheduledChangesPanel } from "@/components/modules/organization/modules/profile/components/ScheduledChanges";
@@ -106,6 +106,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   const [avatarError, setAvatarError] = useState<string | null>(null);
   const [isLifecycleBusy, setIsLifecycleBusy] = useState(false);
   const [lifecycleError, setLifecycleError] = useState<string | null>(null);
+  const inactive = useSetInactive(user?.id ?? userId, user ? givenName(user) : "");
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
 
   // Above the early return: hooks are counted per render.
@@ -664,26 +665,25 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
           ? t(setActiveDescriptionKey(user), { name: firstName })
           : t("profile.setInactive.description", { name: firstName })}
         confirmLabel={statusChange === "active" ? t("profile.header.setActive") : t("profile.header.setInactive")}
-        isLoading={isLifecycleBusy}
-        errorMessage={lifecycleError}
+        isLoading={isLifecycleBusy || inactive.isBusy}
+        errorMessage={statusChange === "inactive" ? inactive.error : lifecycleError}
         onCancelAction={() => {
           setStatusChange(null);
           setLifecycleError(null);
+          inactive.clearError();
         }}
         onConfirmAction={async () => {
-          const to = statusChange;
-          if (!to) return;
+          if (statusChange === "inactive") {
+            if (await inactive.setInactive()) setStatusChange(null);
+            return;
+          }
           setIsLifecycleBusy(true);
           setLifecycleError(null);
           try {
-            const res = to === "active"
-              ? await setActiveAction({ userId: user.id })
-              : await setInactiveAction({ userId: user.id });
+            const res = await setActiveAction({ userId: user.id });
             if (res.status === ActionStatus.SUCCESS) {
               setStatusChange(null);
-              showSuccess(to === "active"
-                ? t("profile.setActive.done", { name: firstName })
-                : t("profile.setInactive.done", { name: firstName }));
+              showSuccess(t("profile.setActive.done", { name: firstName }));
               await refreshUser(user.id);
             } else {
               setLifecycleError(res.errorMessage ?? null);

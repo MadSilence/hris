@@ -5,8 +5,10 @@ import { useTranslations } from "next-intl";
 import { internalApiClient } from "@/components/clients/apiClient";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { fallbackErrorMessage, messageForError } from "@/lib/errors/errorMessages";
+import { ActionError } from "@/lib/errors/ActionError";
+import { messageForError } from "@/lib/errors/errorMessages";
 import { showError } from "@/lib/errors/errorToast";
+import type { ActionResult } from "@/lib/errors/withActionError";
 import type { PausedRule, RestoreConsequences } from "@/models/archive";
 import { PausedRulesNotice } from "./PausedRulesNotice";
 
@@ -28,7 +30,7 @@ type Params = {
   restore: (id: string) => Promise<unknown>;
 };
 
-const isRefusal = (result: unknown): result is { status: ActionStatus; errorMessage?: string } =>
+const isRefusal = (result: unknown): result is ActionResult<never> =>
   typeof result === "object" && result !== null && "status" in result && result.status === ActionStatus.ERROR;
 
 /**
@@ -44,7 +46,7 @@ export const useRestoreAsking = ({ resource, restore }: Params) => {
 
   const run = async (id: string) => {
     const result = await restore(id);
-    if (isRefusal(result)) throw new Error(result.errorMessage ?? fallbackErrorMessage());
+    if (isRefusal(result)) throw new ActionError(result);
   };
 
   const start = async (target: Target) => {

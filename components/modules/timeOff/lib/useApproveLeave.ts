@@ -10,7 +10,7 @@ import { showActionError } from "@/lib/errors/errorToast";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import type { TimeOffDecisionContext } from "@/models/timeOff";
 import { timeOffDecisionQueryKey } from "./requestQuery";
-import { useInvalidateLeaveAnswer } from "./useInvalidateLeaveAnswer";
+import { useInvalidateLeave } from "./useInvalidateLeave";
 
 type HoldOptions = Omit<Parameters<typeof holdWithUndo>[0], "kind" | "targetId" | "payload" | "invalidate" | "message">;
 
@@ -39,7 +39,7 @@ export const useApprovedLeaveText = () => {
 export const useApproveLeave = () => {
   const t = useTranslations("leave");
   const queryClient = useQueryClient();
-  const invalidateLeave = useInvalidateLeaveAnswer();
+  const invalidateLeave = useInvalidateLeave();
   const approvedText = useApprovedLeaveText();
 
   return useCallback(

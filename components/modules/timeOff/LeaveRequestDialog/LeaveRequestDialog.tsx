@@ -37,7 +37,7 @@ import { RequestTimeOffModal } from "@/components/modules/calendar/components/Us
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
 import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
 import { useCompanyToday } from "@/components/hooks/useCompanyToday";
-import { useInvalidateLeaveAnswer } from "@/components/modules/timeOff/lib/useInvalidateLeaveAnswer";
+import { useInvalidateLeave } from "@/components/modules/timeOff/lib/useInvalidateLeave";
 import { useApproveLeave } from "@/components/modules/timeOff/lib/useApproveLeave";
 import { acceptedOf, isAgainstPolicy, shortOf } from "@/components/modules/timeOff/lib/brokenRules";
 import { AgainstPolicyBlock } from "@/components/modules/timeOff/AgainstPolicy";
@@ -71,7 +71,7 @@ const STATUS: Record<TimeOffRequestStatus, { tone: StatusTone; key: StatusKey }>
 const CHANGED_SETTINGS = [
   "countingMode", "minRequestUnit", "minDurationPerRequest", "maxDurationPerRequest",
   "minGapBetweenRequests", "allowPastRequests",
-  "defaultNoticeDays", "certificateRequirementType",
+  "defaultNoticeDays", "certificateRequirementType", "paidFirstDays", "ruleBreaks",
 ] as const;
 type ChangedSetting = (typeof CHANGED_SETTINGS)[number];
 const isChangedSetting = (key: string): key is ChangedSetting => (CHANGED_SETTINGS as readonly string[]).includes(key);
@@ -174,7 +174,7 @@ const LeaveRequestBody: React.FC<{
   );
 
   const today = useCompanyToday();
-  const invalidateLeave = useInvalidateLeaveAnswer();
+  const invalidateLeave = useInvalidateLeave();
   const approveLeave = useApproveLeave();
   const cancel = useCancelTimeOffRequest();
   const decideCancellation = useDecideCancellation();

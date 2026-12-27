@@ -63,6 +63,7 @@ jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/ho
   useTimeOffPolicies: () => ({ data: undefined }),
 }));
 jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn() }));
+jest.mock("@/components/modules/organization/modules/profile/hooks/useSetInactive", () => ({ useSetInactive: () => ({ isBusy: false, error: null }) }));
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({
   useCurrentUser: () => ({ userId: "reader", impersonating: false }),
 }));

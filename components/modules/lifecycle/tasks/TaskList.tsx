@@ -1,5 +1,6 @@
 "use client";
 
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 import { useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -319,7 +320,7 @@ function TaskBody({ task, mine, canComplete, busy, preview, onCompleteAction, on
     if (!mine || preview) return null;
     const decide = (approve: boolean) => run(async () => {
       const result = await decideAutomationApprovalAction({ taskId: task.id, approve });
-      if (result.status === ActionStatus.ERROR) throw new Error(result.errorMessage ?? t("taskList.decisionNotSaved"));
+      unwrapAction(result);
       await onChangedAction?.();
     });
     return (

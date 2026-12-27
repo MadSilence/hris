@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionError } from "@/lib/errors/ActionError";
 import { useMemo } from "react";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { ActionStatus } from "@/components/models/ActionStatus";
@@ -30,7 +31,7 @@ const postForBlob = async (path: string, token: string): Promise<Blob> => {
 export const tokenSource = (token: string): JoinerLinkSource => ({
   handbookPage: async (pageId) => {
     const res = await joinerHandbookPageAction({ token, pageId });
-    if (res.status !== ActionStatus.SUCCESS || !res.data) throw new Error(res.errorMessage ?? "");
+    if (res.status !== ActionStatus.SUCCESS || !res.data) throw new ActionError(res);
     return res.data;
   },
   handbookImage: (pageId, fileId) => postForBlob(`/api/public/preboarding/pages/${pageId}/files/${fileId}`, token),

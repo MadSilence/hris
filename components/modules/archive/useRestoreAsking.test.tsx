@@ -68,10 +68,10 @@ describe("useRestoreAsking", () => {
   });
 
   it("reads an action's refusal: on the card without the dialog, inside it with one", async () => {
-    restore.mockResolvedValue({ status: ActionStatus.ERROR, errorMessage: "Not yours to restore" });
+    restore.mockResolvedValue({ status: ActionStatus.ERROR, errorMessage: "Not yours to restore", code: "X1", requestId: "r1" });
     get.mockResolvedValue({ pausedRules: [] });
     await start();
-    expect(showError).toHaveBeenCalledWith(expect.objectContaining({ message: "Not yours to restore" }));
+    expect(showError).toHaveBeenCalledWith(expect.objectContaining({ message: "Not yours to restore", code: "X1", requestId: "r1" }));
 
     get.mockResolvedValue({ pausedRules: [rule] });
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "start" })); });

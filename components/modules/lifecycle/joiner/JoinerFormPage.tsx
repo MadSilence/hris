@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionError } from "@/lib/errors/ActionError";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { ActionStatus } from "@/components/models/ActionStatus";
@@ -36,7 +37,7 @@ export function JoinerFormPage({
     body.set("file", file);
     const res = await joinerFormFileAction(body);
     if (res.status === ActionStatus.SUCCESS && res.data) return res.data;
-    throw new Error(res.errorMessage ?? tLifecycle("shared.answersNotSent"));
+    throw new ActionError({ ...res, errorMessage: res.errorMessage ?? tLifecycle("shared.answersNotSent") });
   };
 
   const submit = async (answers: Record<string, unknown>) => {

@@ -2,8 +2,6 @@
 
 import * as React from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
-import { COMPANY_CALENDAR_ABSENCES_QUERY_KEY } from "@/components/modules/calendar/hooks/useCompanyCalendar";
 import { LeaveRequestDialog } from "@/components/modules/timeOff/LeaveRequestDialog";
 import { REQUEST_PARAM } from "@/components/modules/timeOff/lib/requestLink";
 
@@ -15,7 +13,6 @@ const Host: React.FC = () => {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
-  const queryClient = useQueryClient();
   const requestId = searchParams?.get(REQUEST_PARAM) || null;
 
   const close = () => {
@@ -23,8 +20,6 @@ const Host: React.FC = () => {
     params.delete(REQUEST_PARAM);
     const rest = params.toString();
     router.replace(rest ? `${pathname}?${rest}` : (pathname ?? "/"), { scroll: false });
-    // What the request was answered from may show it: the board's bars and cards.
-    void queryClient.invalidateQueries({ queryKey: [COMPANY_CALENDAR_ABSENCES_QUERY_KEY] });
   };
 
   return <LeaveRequestDialog requestId={requestId} onClose={close} />;

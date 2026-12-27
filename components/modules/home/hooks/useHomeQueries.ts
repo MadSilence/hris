@@ -1,5 +1,6 @@
 "use client";
 
+import { WHOS_OUT_QUERY_KEY } from "@/components/modules/home/hooks/whosOutQueryKey";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
@@ -12,7 +13,7 @@ import type { UserPublicHoliday } from "@/models/publicHolidays/userHoliday";
 
 export const homeQueryKeys = {
   root: ["HOME"] as const,
-  whosOut: (range: WhosOutRange, audience: WhosOutAudience) => ["HOME", "WHOS_OUT", range, audience] as const,
+  whosOut: (range: WhosOutRange, audience: WhosOutAudience) => [...WHOS_OUT_QUERY_KEY, range, audience] as const,
   celebrations: (upcoming: boolean) => ["HOME", "CELEBRATIONS", upcoming] as const,
   holidays: (userId: string) => ["HOME", "HOLIDAYS", userId] as const,
   automationsWeek: ["HOME", "AUTOMATIONS_WEEK"] as const,

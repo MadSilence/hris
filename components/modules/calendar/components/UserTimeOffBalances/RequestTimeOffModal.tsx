@@ -273,11 +273,13 @@ export const RequestTimeOffModal: FC<Props> = ({
   );
   const busyIn = (startDate: string, endDate: string) =>
     selected ? { userId, policyId: selected.policyId, startDate, endDate } : null;
+  // The days it already holds stay its own: only new ones are asked about.
+  const sameDays = Boolean(editing) && startDate === editing?.startDate && pickedEnd === editing?.endDate;
   // The month on show with its neighbours' days, and the picked days, which may lie in other months.
   const { data: heldOnMonth } = useTimeOffBusyDays(
     busyIn(dateToISO(new Date(cursor.year, cursor.month, -6)), dateToISO(new Date(cursor.year, cursor.month + 1, 14))),
   );
-  const { data: heldPicked } = useTimeOffBusyDays(picked ? busyIn(startDate, pickedEnd) : null);
+  const { data: heldPicked } = useTimeOffBusyDays(picked && !sameDays ? busyIn(startDate, pickedEnd) : null);
   const held = useMemo(() => {
     const byDay = new Map<string, { stops: boolean; tip: string }>();
     for (const d of heldOnMonth ?? []) {

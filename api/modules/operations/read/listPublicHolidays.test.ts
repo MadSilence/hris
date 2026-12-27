@@ -133,10 +133,10 @@ describe("list_public_holidays", () => {
     });
   });
 
-  it("never ends a holiday before the day it is taken on", async () => {
+  it("moves the end of a holiday with its first day", async () => {
     listCalendars.mockResolvedValue([calendar(PL, "Poland")]);
-    listHolidays.mockResolvedValue([{ ...holiday(PL, "Constitution Day", "2026-05-03", "2026-05-04"), endDate: "2026-05-03" }]);
+    listHolidays.mockResolvedValue([{ ...holiday(PL, "Spring days", "2026-05-02", "2026-05-04"), endDate: "2026-05-03" }]);
     const result = (await runOperation("mcp", "list_public_holidays", { year: 2026, calendarId: PL })) as { items: unknown[] };
-    expect(result.items[0]).toMatchObject({ date: "2026-05-04", endDate: null });
+    expect(result.items[0]).toMatchObject({ date: "2026-05-04", endDate: "2026-05-05" });
   });
 });

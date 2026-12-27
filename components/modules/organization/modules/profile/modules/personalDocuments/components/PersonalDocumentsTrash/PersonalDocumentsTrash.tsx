@@ -1,5 +1,6 @@
 "use client";
 
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 import { Checkbox } from "@/components/desact/checkbox";
 import { SelectionBar } from "@/components/ui/SelectionBar";
 import { useAskAboutSelection } from "@/components/modules/assistant";
@@ -85,9 +86,7 @@ export const PersonalDocumentsTrash: FC<{
   const restore = useMutation({
     mutationFn: async (documentId: string) => {
       const result = await restoreDocumentAction({ userId, documentId });
-      if (result.status === ActionStatus.ERROR) {
-        throw new Error(result.errorMessage || t("documents.trash.restoreFailed"));
-      }
+      unwrapAction(result);
       return result;
     },
     onSuccess: refresh,
@@ -96,9 +95,7 @@ export const PersonalDocumentsTrash: FC<{
   const purge = useMutation({
     mutationFn: async (documentId: string) => {
       const result = await purgeDocumentAction({ userId, documentId });
-      if (result.status === ActionStatus.ERROR) {
-        throw new Error(result.errorMessage || t("documents.trash.purgeFailed"));
-      }
+      unwrapAction(result);
       return result;
     },
     onSuccess: refresh,

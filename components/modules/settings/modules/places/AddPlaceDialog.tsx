@@ -65,7 +65,7 @@ export function AddPlaceDialog<O extends Own>({
                 <Input
                   id={`${id}-name`}
                   value={name}
-                  maxLength={200}
+                  maxLength={255}
                   onChange={(event) => setName(event.target.value)}
                   aria-required
                   aria-invalid={Boolean(nameError) || undefined}

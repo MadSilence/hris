@@ -140,7 +140,7 @@ const LegalEntityDetails: React.FC<{ entity: LegalEntity }> = ({ entity }) => {
                   <Input
                     id={`${id}-name`}
                     value={values.name}
-                    maxLength={200}
+                    maxLength={255}
                     onChange={(event) => change({ name: event.target.value })}
                     aria-invalid={Boolean(nameError) || undefined}
                     disabled={update.isPending}

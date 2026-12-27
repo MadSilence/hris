@@ -29,6 +29,7 @@ export type TaskField = {
  */
 export const INLINE_FIELD_TYPES = new Set([
   "TEXT", "LONG_TEXT", "NUMBER", "EMAIL", "URL", "PHONE", "DATE", "CHECKBOX", "SELECT", "MULTI_SELECT",
+  "COUNTRY", "LANGUAGE", "TIMEZONE", "CURRENCY",
 ]);
 
 type Asked = Pick<TaskField, "type" | "systemKey" | "value">;

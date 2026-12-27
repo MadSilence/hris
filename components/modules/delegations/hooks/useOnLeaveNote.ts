@@ -1,5 +1,6 @@
 "use client";
 
+import { WHOS_OUT_QUERY_KEY } from "@/components/modules/home/hooks/whosOutQueryKey";
 import { useCallback, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
@@ -21,7 +22,7 @@ export const useOnLeaveNote = (enabled = true): ((userId: string) => string | nu
   const { internalApiClient } = useAppDataContext();
   // Home's own key, so the two share one answer; Home's hook is not imported because its module pulls in server actions.
   const query = useQuery<WhosOut>({
-    queryKey: ["HOME", "WHOS_OUT", "TODAY", "EVERYONE"],
+    queryKey: [...WHOS_OUT_QUERY_KEY, "TODAY", "EVERYONE"],
     queryFn: () => internalApiClient.get<WhosOut>("/home/whos-out?range=TODAY&audience=EVERYONE"),
     enabled: enabled && canSee,
     staleTime: 60_000,

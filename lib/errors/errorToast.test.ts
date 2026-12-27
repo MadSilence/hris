@@ -1,4 +1,5 @@
 import { ApiError } from "@/components/clients/exceptions";
+import { ActionError } from "@/lib/errors/ActionError";
 import { messagesFor } from "@/i18n/messages";
 
 const mockCard = jest.fn();
@@ -79,6 +80,12 @@ describe("how long a card stays", () => {
     expect(duration((tab) => tab.showActionError({ errorMessage: "We could not reach it.", code: "E00503" }))).toBe(Infinity);
     expect(duration((tab) => tab.showError(Object.assign(new Error("It broke."), { status: 502 })))).toBe(Infinity);
     expect(duration((tab) => tab.showError(new TypeError("x is not a function")))).toBe(Infinity);
+  });
+
+  it("until closed when the action says so, though its code has a sentence of its own", () => {
+    const broke = { errorMessage: "The file could not be stored.", code: "D00004", unexpected: true as const };
+    expect(duration((tab) => tab.showActionError(broke))).toBe(Infinity);
+    expect(duration((tab) => tab.showError(new ActionError(broke)))).toBe(Infinity);
   });
 
   it("the usual time for a refusal", () => {

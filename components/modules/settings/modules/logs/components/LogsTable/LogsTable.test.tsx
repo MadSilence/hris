@@ -197,6 +197,12 @@ describe("failureSentence", () => {
     );
   });
 
+  it("says a held answer's refusal with its values", () => {
+    expect(failureSentence({ failureCode: "DEPT017", failureParams: ["Sales"] })).toBe(
+      "The department above it is archived: Sales. Choose where this one goes.",
+    );
+  });
+
   it("falls back to the recorded text for a failure that was not a refusal", () => {
     expect(failureSentence({ error: "Connection refused" })).toBe("Connection refused");
   });

@@ -6,6 +6,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Search01Icon } from "@hugeicons/core-free-icons";
 import { assignmentApplyAction } from "@/components/audience/assignment/actions/assignmentActions";
 import { useInvalidateAssignments } from "@/components/audience/assignment/hooks/useInvalidateAssignments";
+import { describeSkips } from "@/components/audience/assignment/assignmentSkips";
 import { Button } from "@/components/desact/button";
 import { Checkbox } from "@/components/desact/checkbox";
 import { Dialog, DialogCancel, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
@@ -23,7 +24,7 @@ import { messageForError } from "@/lib/errors/errorMessages";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
 import type { Team } from "@/models/teams";
 import { displayName } from "@/models/user/personName";
-import { isCalled } from "./teamList";
+import { isCalled, mayJoin } from "./teamList";
 import { useRefreshUnits } from "@/components/modules/settings/shared/unitLifecycle";
 
 /** Mounted while open. Whoever is in the team already is listed, so nobody looks for them in vain. */
@@ -31,6 +32,7 @@ export const AddTeamPeopleDialog: React.FC<{ team: Team; onClose: () => void }> 
   const t = useTranslations("structure.teams");
   const tPlaces = useTranslations("structure.places");
   const tCommon = useTranslations("common");
+  const tAccess = useTranslations("access");
   const refreshAssigned = useInvalidateAssignments();
   const refresh = useRefreshUnits("teams");
   const people = useTeamPeople();
@@ -45,18 +47,20 @@ export const AddTeamPeopleDialog: React.FC<{ team: Team; onClose: () => void }> 
           targetPayload: { userIds: [...picked] },
         }),
       ),
-    onSuccess: () => {
+    onSuccess: (result) => {
       void refresh();
       void refreshAssigned("/teams");
-      onClose();
+      if (!result?.skipped?.length) onClose();
     },
   });
+  // Stays to be read: a person who left since the list was opened is passed over, not refused.
+  const skipped = add.isSuccess ? describeSkips(add.data?.skipped ?? [], tAccess) : null;
 
   const words = query.trim().toLowerCase();
-  const shown = (people.data ?? []).filter((person) => isCalled(person, words));
+  const shown = (people.data ?? []).filter((person) => mayJoin(person) && isCalled(person, words));
   const close = () => {
     if (add.isPending) return;
-    if (picked.size > 0) setLeaving(true);
+    if (picked.size > 0 && !add.isSuccess) setLeaving(true);
     else onClose();
   };
   const toggle = (id: string) =>
@@ -73,6 +77,7 @@ export const AddTeamPeopleDialog: React.FC<{ team: Team; onClose: () => void }> 
           <DialogHeader>
             <DialogTitle>{t("addPeople.title", { team: team.name })}</DialogTitle>
           </DialogHeader>
+          {skipped ? <p className="m-0 text-body text-primary">{skipped}</p> : <>
           <div className="relative">
             <Icon icon={Search01Icon} size="sm" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-primary" />
             <Input
@@ -120,13 +125,16 @@ export const AddTeamPeopleDialog: React.FC<{ team: Team; onClose: () => void }> 
             )}
           </div>
           <FormError message={add.error ? messageForError(add.error) : null} />
+          </>}
           <DialogFooter>
+            {skipped ? <Button type="button" onClick={onClose}>{tCommon("actions.done")}</Button> : <>
             <DialogCancel type="button" variant="secondary" disabled={add.isPending} onClick={close}>
               {tCommon("actions.cancel")}
             </DialogCancel>
             <Button type="button" disabled={picked.size === 0} loading={add.isPending} onClick={() => add.mutate()}>
               {picked.size === 0 ? t("addPeople.button") : t("addPeople.submit", { count: picked.size })}
             </Button>
+            </>}
           </DialogFooter>
         </DialogContent>
       </Dialog>

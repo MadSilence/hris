@@ -3,6 +3,7 @@ import { hrisPublicHolidaysService } from "@/api/modules/publicHolidays/holidays
 import { hrisUserPublicHolidaysService } from "@/api/modules/publicHolidays/userHolidays/services";
 import { ForbiddenError } from "@/components/clients/exceptions";
 import type { HolidayCalendar } from "@/models/publicHolidays/holidayCalendars";
+import { daysOffOf } from "@/models/publicHolidays/daysOff";
 import type { PublicHoliday } from "@/models/publicHolidays/holiday";
 import { cut, NOT_VISIBLE, type Operation } from "../operation";
 
@@ -21,9 +22,8 @@ const calendarList = async (): Promise<HolidayCalendar[] | null> => {
 const dayView = (h: PublicHoliday, calendarName: string) => ({
   name: h.name,
   // The day people are off; the legal date beside it only when the two differ.
-  date: h.observedDate ?? h.holidayDate,
-  // The period's end is on the legal calendar too: moved past it, the holiday is the day off alone.
-  endDate: h.endDate && h.endDate >= (h.observedDate ?? h.holidayDate) ? h.endDate : null,
+  date: daysOffOf(h).from,
+  endDate: h.endDate ? daysOffOf(h).to : null,
   nominalDate: h.observedDate ? h.holidayDate : null,
   dayPart: h.dayPart,
   type: h.type,

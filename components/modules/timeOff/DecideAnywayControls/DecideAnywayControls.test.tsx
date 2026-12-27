@@ -8,7 +8,7 @@ const mutateAsync = jest.fn();
 const showSuccess = jest.fn();
 
 jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: jest.fn() }));
-jest.mock("@/components/modules/timeOff/lib/useInvalidateLeaveAnswer", () => ({ useInvalidateLeaveAnswer: () => jest.fn() }));
+jest.mock("@/components/modules/timeOff/lib/useInvalidateLeave", () => ({ useInvalidateLeave: () => jest.fn() }));
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useDecideAnyway", () => ({
   useDecideAnyway: () => ({ mutateAsync, isPending: false }),
 }));
@@ -32,7 +32,7 @@ beforeEach(() => {
   mutateAsync.mockResolvedValue({ status: "SUCCESS" });
 });
 
-const target = { startDate: "2026-12-08", endDate: "2026-12-10", policyName: "Annual leave", firstName: "Adaeze" };
+const target = { startDate: "2026-12-08", endDate: "2026-12-10", policyName: "Annual leave", firstName: "Adaeze", version: 3 };
 
 describe("DecideAnywayControls", () => {
   it("names the approver waited on and never says Reject", () => {
@@ -54,7 +54,7 @@ describe("DecideAnywayControls", () => {
         expect.objectContaining({
           kind: "TIME_OFF_APPROVE_ANYWAY",
           targetId: "req-1",
-          payload: { notifyApprovers: false },
+          payload: { notifyApprovers: false, version: 3 },
           message: "Approved Adaeze’s time off",
         }),
       ),
@@ -73,7 +73,7 @@ describe("DecideAnywayControls", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Decline" }));
 
     await waitFor(() =>
-      expect(mutateAsync).toHaveBeenCalledWith({ requestId: "req-1", decision: "REJECT", comment: "Too short notice" }),
+      expect(mutateAsync).toHaveBeenCalledWith({ requestId: "req-1", decision: "REJECT", comment: "Too short notice", version: 3 }),
     );
     await waitFor(() => expect(showSuccess).toHaveBeenCalledWith("Time off declined"));
   });

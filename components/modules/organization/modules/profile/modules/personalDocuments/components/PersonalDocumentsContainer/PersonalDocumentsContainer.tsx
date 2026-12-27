@@ -1,5 +1,7 @@
 "use client";
 
+import { givenName } from "@/models/user/personName";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import {
@@ -28,7 +30,7 @@ import { PersonalDocumentsFoldersSection } from "../PersonalDocumentsFoldersSect
 import { PersonalDocumentsFilesTable } from "../PersonalDocumentsFilesTable/PersonalDocumentsFilesTable";
 import { PersonalDocumentsSkeleton } from "../PersonalDocumentsSkeleton/PersonalDocumentsSkeleton";
 import { documentService } from "../../services/documentService/documentService";
-import { useCanAccess } from "@/components/auth/useAccess";
+import { useDocumentRights } from "@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/useDocumentRights";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import {
   usePersonalDocuments,
@@ -44,7 +46,7 @@ import {
   UploadDocumentModal,
 } from "@/components/modules/organization/modules/profile/modules/personalDocuments/components/modals/UploadDocumentModal";
 import { showUndoToast } from "@/lib/feedback/undoToast";
-import { showError, showSuccess } from "@/lib/errors/errorToast";
+import { showActionError, showError, showSuccess } from "@/lib/errors/errorToast";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useQueryClient } from "@tanstack/react-query";
 import { restoreDocumentAction } from "@/components/modules/organization/modules/profile/modules/personalDocuments/actions/document/trashActions";
@@ -155,24 +157,14 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
 
   const { data: categories } = useDocumentCategories();
 
-  // Mirrors what the backend allows: your own document space is always yours to manage, anyone
-  // else's needs the role permission. Pure UX — the storage authorization layer is the real gate.
   const { userId: currentUserId } = useCurrentUser();
-  const isOwnSpace = currentUserId === userId;
-  const hasEditPermission = useCanAccess("PEOPLE.DOCUMENTS", "EDIT");
-  const hasManagePermission = useCanAccess("PEOPLE.DOCUMENTS", "MANAGE");
   // The drop overlay says whose documents a file lands in.
   const { data: owner } = useUser(userId);
-  // An erased leaver's record takes no write, whatever the reader's role.
-  const isErased = Boolean(owner?.erasedAt);
-  const canEdit = !isErased && (isOwnSpace || hasEditPermission);
-  // A file somebody else filed is MANAGE's to change, in one's own space over the whole company.
-  const managesCompany = useCanAccess("PEOPLE.DOCUMENTS", "MANAGE", "COMPANY");
-  const managesHere = isOwnSpace ? managesCompany : hasManagePermission;
-  const canChange = (document: DocumentDTO) => canEdit && (managesHere || document.uploadedBy === currentUserId);
-  const newFolder = !isErased && (isOwnSpace || hasManagePermission) ? () => setCreateFolderOpen(true) : undefined;
+  const { isOwnSpace, canEdit, canAddFolders, managesFiles, asksOwner, changesVisibility } = useDocumentRights(userId, owner);
+  const canChange = (document: DocumentDTO) => canEdit && (managesFiles || document.uploadedBy === currentUserId);
+  const newFolder = canAddFolders ? () => setCreateFolderOpen(true) : undefined;
   const isDemo = useIsDemo();
-  const ownerFirstName = owner?.firstName?.trim() || null;
+  const ownerFirstName = (owner && givenName(owner)) || null;
   const router = useRouter();
   const searchParams = useSearchParams();
   // The Home card's Upload lands here with `?request=`: its upload opens at once.
@@ -190,8 +182,8 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
     ? t("documents.container.dropToFolder", { folder: breadcrumbs[breadcrumbs.length - 1].name })
     : isOwnSpace
       ? t("documents.container.dropToOwn")
-      : owner?.firstName
-        ? t("documents.container.dropToPerson", { name: owner.firstName })
+      : ownerFirstName
+        ? t("documents.container.dropToPerson", { name: ownerFirstName })
         : t("documents.container.dropToThese");
 
   const isFiltered = search.trim() !== "";
@@ -207,7 +199,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
   // The folder open now, for its tile in the trail.
   const [openedFolder, setOpenedFolder] = useState<DocumentFolderDTO | null>(null);
   const categoryOf = (id: string | null | undefined) => (id ? categories?.find((c) => c.id === id) ?? null : null);
-  const showVisibility = hasManagePermission || !isOwnSpace;
+  const showVisibility = changesVisibility || !isOwnSpace;
   const [lookState, setLookState] = useState<DocumentFolderDTO | null>(null);
   const [uploadFolderId, setUploadFolderId] = useState<string | null | undefined>(undefined);
   // What was dropped before the window opened, each file's progress, and a key that gives each opening a fresh form.
@@ -255,7 +247,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
       ),
       onUndo: async () => {
         const result = await restoreDocumentAction({ userId, documentId: document.id });
-        if (result.status === ActionStatus.ERROR) throw new Error(result.errorMessage);
+        unwrapAction(result);
         refreshAll();
       },
     });
@@ -282,7 +274,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
     const ids = selectedIds;
     const result = await batchDocumentsAction({ operation, ids, targetUserId: userId, starred: true, ...extra });
     if (result.status === ActionStatus.ERROR) {
-      showError(new Error(result.errorMessage ?? t("documents.table.batchFailed")));
+      showActionError(result);
       return false;
     }
     refreshAll();
@@ -297,7 +289,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
       message: t("documents.table.movedManyToTrash", { count: ids.length }),
       onUndo: async () => {
         const result = await batchDocumentsAction({ operation: "restore", ids });
-        if (result.status === ActionStatus.ERROR) throw new Error(result.errorMessage);
+        unwrapAction(result);
         refreshAll();
       },
     });
@@ -310,7 +302,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
     if (moving.length === 0) return;
     const result = await batchDocumentsAction({ operation: "move", ids: moving, targetUserId: userId, folderId: folder.id });
     if (result.status === ActionStatus.ERROR) {
-      showError(new Error(result.errorMessage ?? t("documents.table.batchFailed")));
+      showActionError(result);
       return;
     }
     clearSelection();
@@ -322,7 +314,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
         moving.forEach((id) => back.set(from.get(id) ?? null, [...(back.get(from.get(id) ?? null) ?? []), id]));
         for (const [folderId, group] of back) {
           const undone = await batchDocumentsAction({ operation: "move", ids: group, targetUserId: userId, folderId });
-          if (undone.status === ActionStatus.ERROR) throw new Error(undone.errorMessage);
+          unwrapAction(undone);
         }
         refreshAll();
       },
@@ -335,7 +327,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
     if (visibility === document.visibility) return;
     const result = await changeDocumentVisibilityAction({ documentId: document.id, visibility });
     if (result.status === ActionStatus.ERROR) {
-      showError(new Error(result.errorMessage ?? t("documents.table.visibilityFailed")));
+      showActionError(result);
       return;
     }
     // The change says itself — "Visible to Reza" / "Hidden from Reza".
@@ -460,7 +452,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
                 onUploadFromLocal={() => openUpload(undefined)}
                 onCreateFolder={newFolder}
                 canEdit={canEdit && !showTrash}
-                onRequest={hasEditPermission && !isOwnSpace && !showTrash ? () => setRequestState({ replacing: null }) : undefined}
+                onRequest={asksOwner && !showTrash ? () => setRequestState({ replacing: null }) : undefined}
                 onOpenTrash={canEdit && !showTrash ? () => { clearSelection(); setShowTrash(true); } : undefined}
               />
             </div>
@@ -628,15 +620,15 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
                   onToggleStar={toggleStar}
                   onDelete={(document) => void deleteWithUndo(document)}
                   canChange={canChange}
-                  onChangeVisibility={hasManagePermission ? (document, next) => void changeVisibility(document, next) : undefined}
+                  onChangeVisibility={changesVisibility ? (document, next) => void changeVisibility(document, next) : undefined}
                   personFirstName={isOwnSpace ? null : ownerFirstName}
                   onMove={canEdit ? (document) => setMoveDocumentState(document) : undefined}
                   onRename={canEdit ? (document) => setRenameDocumentState(document) : undefined}
                   onPreview={(document) => setPreviewState(document)}
                   signingOf={(document) => signingByDocument.get(document.id)}
-                  onSendForSignature={hasEditPermission && !isOwnSpace ? (document) => setSendState({ document, again: null }) : undefined}
+                  onSendForSignature={asksOwner ? (document) => setSendState({ document, again: null }) : undefined}
                   onOpenSigning={(document) => setSigningState(document)}
-                  onRequestNew={hasEditPermission && !isOwnSpace ? (document) => setRequestState({ replacing: document }) : undefined}
+                  onRequestNew={asksOwner ? (document) => setRequestState({ replacing: document }) : undefined}
                   requestNewOnRow={atRoot && !isFiltered && view === "EXPIRING"}
                   onEditExpiry={canEdit ? (document) => setExpiryState(document) : undefined}
                   getDownloadUrl={documentService.getPersonalDocumentDownloadUrl}
@@ -870,7 +862,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
           {signingState && signingByDocument.get(signingState.id) && (
             <SigningPanel
               envelope={signingByDocument.get(signingState.id)!}
-              canSend={hasEditPermission && !isOwnSpace}
+              canSend={asksOwner}
               managerId={owner?.manager?.id ?? null}
               signedCopy={signedCopyOf(signingByDocument.get(signingState.id)!)}
               onOpenSignedAction={(id) => openSigned(id, () => setSigningState(null))}
@@ -895,7 +887,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
         showVisibility={showVisibility}
         personFirstName={isOwnSpace ? null : ownerFirstName}
         folderName={previewState?.folderId ? folderNames.get(previewState.folderId) ?? null : null}
-        footerAction={previewState && signingByDocument.get(previewState.id)?.status === "SENT" && hasEditPermission && !isOwnSpace ? (
+        footerAction={previewState && signingByDocument.get(previewState.id)?.status === "SENT" && asksOwner ? (
           <CancelSigningButton envelope={signingByDocument.get(previewState.id)!} onDoneAction={() => void invalidateSigning()} />
         ) : undefined}
         onRenameAction={previewState && canChange(previewState) && !previewState.signedAt && signingByDocument.get(previewState.id)?.status !== "SENT"
@@ -922,7 +914,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
         aside={previewState && signingByDocument.get(previewState.id) ? (
           <SigningPanel
             envelope={signingByDocument.get(previewState.id)!}
-            canSend={hasEditPermission && !isOwnSpace}
+            canSend={asksOwner}
             cancelInFooter
             managerId={owner?.manager?.id ?? null}
             signedCopy={signedCopyOf(signingByDocument.get(previewState.id)!)}

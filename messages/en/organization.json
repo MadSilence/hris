@@ -561,8 +561,7 @@
         "endsOn": "Employment ends on {date}",
         "lastDayRemoved": "Last day removed",
         "rehired": "{name} is re-hired",
-        "rehireCanceled": "Re-hire canceled",
-        "inactive": "{name} is inactive"
+        "rehireCanceled": "Re-hire canceled"
       }
     },
     "overtime": {
@@ -651,7 +650,6 @@
       "actions": "Document actions",
       "move": "Move",
       "movedToTrash": "<cut>{name}</cut> moved to trash",
-      "visibilityFailed": "Could not change who can see it.",
       "selectAll": "Select all",
       "select": "Select {name}",
       "batchFailed": "Could not do that to the selection.",
@@ -667,8 +665,6 @@
       "moveTo": "Move to…"
     },
     "trash": {
-      "restoreFailed": "Failed to restore",
-      "purgeFailed": "We couldn’t delete it",
       "unavailable": "Trash unavailable",
       "emptyTitle": "Nothing in the trash",
       "emptyDescription": "Deleted files wait here.\nYou can restore them any time.",

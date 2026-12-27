@@ -9,6 +9,9 @@ import type { PositionHistory } from "@/models/user/PositionHistory";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { attendanceQueryKeys } from "@/components/modules/attendance/hooks";
 import { salaryQueryKeys } from "@/components/modules/salary/hooks";
+import { assignmentProvenanceQueryKeys } from "@/components/modules/automations/hooks/automationQueryKeys";
+import { holidayKeys } from "@/components/modules/publicHolidays/data/keys";
+import { personAbsenceSummaryQueryKey } from "@/components/modules/organization/modules/profile/hooks/usePersonAbsenceSummary";
 import { userScheduledChangesQueryKey } from "@/components/modules/organization/modules/profile/hooks/useUserScheduledChanges";
 
 export const USER_EMPLOYMENTS_QUERY_KEY = "USER_EMPLOYMENTS";
@@ -86,8 +89,8 @@ export const usePositionHistory = (userId: string, enabled: boolean) => {
 
 /**
  * After anything that changes a person: the person, whose job and dates the profile draws, the Employment card's head
- * and earlier list, the position history, the pending changes the header and the fields read, and their pay and hours,
- * which count the days they are employed.
+ * and earlier list, the position history, the pending changes the header and the fields read, their pay and hours,
+ * which count the days they are employed, what a rule gave them, the absence beside their name and their holidays.
  */
 export const useRefreshPerson = () => {
   const queryClient = useQueryClient();
@@ -103,6 +106,9 @@ export const useRefreshPerson = () => {
         queryClient.invalidateQueries({ queryKey: userScheduledChangesQueryKey(userId) }),
         queryClient.invalidateQueries({ queryKey: salaryQueryKeys.root }),
         queryClient.invalidateQueries({ queryKey: attendanceQueryKeys.root }),
+        queryClient.invalidateQueries({ queryKey: assignmentProvenanceQueryKeys.provenance(userId) }),
+        queryClient.invalidateQueries({ queryKey: personAbsenceSummaryQueryKey(userId) }),
+        queryClient.invalidateQueries({ queryKey: holidayKeys.person(userId) }),
       ]);
       return person;
     },

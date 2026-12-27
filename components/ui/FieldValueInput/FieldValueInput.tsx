@@ -4,11 +4,13 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/desact/input";
 import { Textarea } from "@/components/desact/textarea";
+import { CatalogOptionsSelect } from "@/components/ui/CatalogOptionsSelect";
 import { Combobox } from "@/components/ui/Combobox";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { DecimalInput } from "@/components/ui/DecimalInput";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import type { AttributeType } from "@/models/attribute/AttributeType";
 import { parseCheckboxValue, sameOptionId } from "@/models/attribute/attributeValue";
 
 /** A single choice of this many options or fewer is a segmented control, not a dropdown. */
@@ -43,6 +45,23 @@ export const FieldValueInput: React.FC<Props> = ({ type, options = [], value, on
   switch (type) {
     case "LONG_TEXT":
       return <Textarea {...common} value={text} onChange={(e) => onChange(e.currentTarget.value)} className="min-h-24" />;
+
+    case "COUNTRY":
+    case "LANGUAGE":
+    case "TIMEZONE":
+    case "CURRENCY":
+      return (
+        <CatalogOptionsSelect
+          id={id}
+          type={type as AttributeType}
+          value={text}
+          onChange={(v) => onChange(v ?? "")}
+          aria-label={label}
+          invalid={invalid}
+          disabled={disabled}
+          clearable={!required}
+        />
+      );
 
     case "NUMBER":
       return <DecimalInput {...common} value={text} onValueChange={onChange} />;

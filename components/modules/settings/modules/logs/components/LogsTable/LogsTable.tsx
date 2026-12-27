@@ -365,8 +365,10 @@ const BULK_KEYS = ["bulk", "field", "fieldName", "value", "valueText"];
  * catalogue when the row carries its code, otherwise the technical text as it was recorded.
  */
 export const failureSentence = (metadata: Record<string, unknown>): string | null => {
-  const code = typeof metadata.errorCode === "string" ? metadata.errorCode : undefined;
-  if (hasMessageForCode(code)) return messageForCode(code);
+  // A held answer names its refusal `failureCode`, a scheduled change `errorCode`.
+  const code = [metadata.failureCode, metadata.errorCode].find((value): value is string => typeof value === "string");
+  const params = Array.isArray(metadata.failureParams) ? metadata.failureParams.map(String) : undefined;
+  if (hasMessageForCode(code)) return messageForCode(code, undefined, params);
   return typeof metadata.error === "string" && metadata.error ? metadata.error : null;
 };
 

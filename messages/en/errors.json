@@ -467,7 +467,7 @@
   "TOBT00004": "At least one person, or 1 to 100 percent, can be away.",
   "TOBT00005": "Pick at least one team or department.",
   "TOBT00006": "Pick at least one category, and not sick leave.",
-  "TORQ00041": "Leave cannot be taken on {0}: {1}.",
+  "TORQ00041": "Leave cannot be taken on {0}{1, plural, =0 {} one { and # more day} other { and # more days}}: {2}.",
   "TORQ00042": "Only somebody who manages this person's time off can decide over the approval chain.",
   "TORQ00043": "Choose somebody else who works here and can log in.",
   "TORQ00046": "This policy has no balance period after {0}, so the request has to end by then.",

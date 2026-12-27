@@ -35,6 +35,7 @@ describe("createTimeOffPolicyAction", () => {
     expect(result).toEqual({
       status: ActionStatus.ERROR,
       errorMessage: "An error occurred. Please try again.",
+      unexpected: true,
     });
   });
 });

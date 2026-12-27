@@ -18,6 +18,7 @@ import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelM
 import { messageForError } from "@/lib/errors/errorMessages";
 import { canAccess } from "@/models/access";
 import { displayName, legalName } from "@/models/user/personName";
+import { mayJoin } from "./teamList";
 
 /** Mounted while open. */
 export const AddTeamDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
@@ -41,7 +42,7 @@ export const AddTeamDialog: React.FC<{ onClose: () => void }> = ({ onClose }) =>
 
   const options = React.useMemo(
     () =>
-      (people.data ?? []).map((person) => ({
+      (people.data ?? []).filter(mayJoin).map((person) => ({
         value: person.id,
         label: displayName(person) || person.email,
         keywords: legalName(person),

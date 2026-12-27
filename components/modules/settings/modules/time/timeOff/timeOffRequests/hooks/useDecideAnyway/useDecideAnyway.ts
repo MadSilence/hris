@@ -1,7 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
-import { useInvalidateTimeOffRequestsQuery } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffRequestsByUser";
-import { useInvalidateEmployeeTimeOffBalancesQuery } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
+import { useInvalidateLeave } from "@/components/modules/timeOff/lib/useInvalidateLeave";
 import {
   decideAnywayTimeOffRequestAction,
   type DecideAnywayActionInput,
@@ -9,8 +8,7 @@ import {
 
 /** Approve Anyway / Reject Anyway. A rejection gives the days back, so balances are refreshed too. */
 export const useDecideAnyway = () => {
-  const invalidateRequests = useInvalidateTimeOffRequestsQuery();
-  const invalidateBalances = useInvalidateEmployeeTimeOffBalancesQuery();
+  const invalidateLeave = useInvalidateLeave();
 
   return useMutation({
     mutationFn: async (payload: DecideAnywayActionInput) => {
@@ -18,9 +16,7 @@ export const useDecideAnyway = () => {
       unwrapAction(result);
       return result;
     },
-    onSuccess: () => {
-      invalidateRequests();
-      invalidateBalances();
-    },
+    // Not waited for: the window that sent it closes at once.
+    onSuccess: () => { void invalidateLeave(); },
   });
 };

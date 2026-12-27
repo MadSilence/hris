@@ -1,7 +1,6 @@
 "use client";
 
 import { FC, useMemo } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import {
   Dialog,
@@ -18,7 +17,6 @@ import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/settings/
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { RequestTimeOffModal } from "@/components/modules/calendar/components/UserTimeOffBalances/RequestTimeOffModal";
-import { COMPANY_CALENDAR_ABSENCES_QUERY_KEY } from "@/components/modules/calendar/hooks/useCompanyCalendar";
 
 export type BoardRequest = { userId: string; name: string; start: string; end: string };
 
@@ -34,19 +32,12 @@ type Props = {
 export const BoardRequestTimeOff: FC<Props> = ({ request, onClose }) => {
   const t = useTranslations("calendar");
   const tCommon = useTranslations("common");
-  const queryClient = useQueryClient();
   const { userId: me } = useCurrentUser();
   const { data: balances, isLoading, isError, error, refetch } = useEmployeeTimeOffBalancesByUser({
     userId: request.userId,
   });
   const { data: policies } = useTimeOffPolicies();
   const policyMap = useMemo(() => new Map((policies ?? []).map((p) => [p.id, p])), [policies]);
-
-  const close = () => {
-    // The new request is a pill on the board.
-    void queryClient.invalidateQueries({ queryKey: [COMPANY_CALENDAR_ABSENCES_QUERY_KEY] });
-    onClose();
-  };
 
   if (isLoading) return null;
 
@@ -83,7 +74,7 @@ export const BoardRequestTimeOff: FC<Props> = ({ request, onClose }) => {
       initialEndDate={request.end}
       // Otherwise a colleague's request looks like one's own, with their balance easy to misread as yours.
       forName={request.userId === me ? undefined : request.name}
-      onCloseAction={close}
+      onCloseAction={onClose}
     />
   );
 };

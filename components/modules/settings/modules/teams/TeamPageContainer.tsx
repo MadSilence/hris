@@ -82,8 +82,8 @@ const TeamPage: React.FC<{ team: Team; all: Team[]; steps: { label: string; href
       await update.mutateAsync({
         id: team.id,
         name: values.name.trim(),
-        // Sent only when changed: somebody who has not started reads as no lead here, and a rename must not drop them.
-        ...(values.lead?.id !== team.lead?.id && { leadId: values.lead?.id ?? null }),
+        // Sent only when changed here: a lead who has not started reads as none until they do, and a rename must not drop them.
+        ...(values.lead?.id !== draft.from.lead?.id && { leadId: values.lead?.id ?? null }),
         version: draft.version,
       });
       draft.clear();

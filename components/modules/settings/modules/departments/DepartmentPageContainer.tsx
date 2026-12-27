@@ -121,9 +121,9 @@ const DepartmentPage: React.FC<{
       await update.mutateAsync({
         id: department.id,
         name: values.name.trim(),
-        // Sent only when changed: somebody who has not started reads as no lead here, and a rename must not drop them.
-        ...(values.lead?.id !== department.lead?.id && { leadId: values.lead?.id ?? null }),
-        ...(values.parentId !== department.parentId && { parentId: values.parentId }),
+        // Sent only when changed here: a lead who has not started reads as none until they do, and a rename must not drop them.
+        ...(values.lead?.id !== draft.from.lead?.id && { leadId: values.lead?.id ?? null }),
+        ...(values.parentId !== draft.from.parentId && { parentId: values.parentId }),
         version: draft.version,
       });
       draft.clear();

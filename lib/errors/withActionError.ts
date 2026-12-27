@@ -20,6 +20,8 @@ export type ActionResult<T = unknown> = {
   code?: string;
   fieldErrors?: Record<string, string>;
   requestId?: string;
+  /** Nobody meant this failure: the server broke or was out of reach. A refusal does not carry it. */
+  unexpected?: true;
 };
 
 
@@ -88,7 +90,8 @@ export const toActionError = async (error: unknown, context?: string): Promise<A
   if (error instanceof ApiError) {
     // A 4xx is a refusal the backend meant and the user reads; only a failure on the far side is a fault worth
     // reporting. The user gets the dictionary either way.
-    if (error instanceof BackendUnavailableError || (error.status ?? 500) >= 500) {
+    const unexpected = error instanceof BackendUnavailableError || (error.status ?? 500) >= 500;
+    if (unexpected) {
       reportError(error, context ?? "action");
       // Sentry is off without a DSN; the server log keeps the request id the backend printed as its traceId.
       console.error(`${context ?? "action"} failed:`, error.code ?? error.name, error.message,
@@ -103,6 +106,7 @@ export const toActionError = async (error: unknown, context?: string): Promise<A
       // Only worth showing for a failure nobody expected; a refused business rule has nothing to
       // look up. BackendUnavailableError never has one — nothing on the far side issued it.
       requestId: error instanceof BackendUnavailableError ? undefined : error.requestId,
+      ...(unexpected && { unexpected }),
     };
   }
 
@@ -110,7 +114,7 @@ export const toActionError = async (error: unknown, context?: string): Promise<A
   // code to look up and nothing useful to tell the user beyond the generic sentence.
   reportError(error, context ?? "action");
   console.error(`${context ?? "action"} failed with a non-API error:`, error);
-  return { status: ActionStatus.ERROR, errorMessage: fallbackErrorMessage(locale) };
+  return { status: ActionStatus.ERROR, errorMessage: fallbackErrorMessage(locale), unexpected: true };
 };
 
 /**

@@ -1,15 +1,13 @@
 import { useMutation } from "@tanstack/react-query";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
-import { useInvalidateTimeOffRequestsQuery } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffRequestsByUser";
-import { useInvalidateEmployeeTimeOffBalancesQuery } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
+import { useInvalidateLeave } from "@/components/modules/timeOff/lib/useInvalidateLeave";
 import {
   createTimeOffRequestAction,
   type CreateTimeOffRequestActionInput,
 } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/actions/createTimeOffRequestAction";
 
 export const useCreateTimeOffRequest = () => {
-  const invalidateRequests = useInvalidateTimeOffRequestsQuery();
-  const invalidateBalances = useInvalidateEmployeeTimeOffBalancesQuery();
+  const invalidateLeave = useInvalidateLeave();
 
   return useMutation({
     mutationFn: async (payload: CreateTimeOffRequestActionInput) => {
@@ -19,9 +17,7 @@ export const useCreateTimeOffRequest = () => {
 
       return result;
     },
-    onSuccess: () => {
-      invalidateRequests();
-      invalidateBalances();
-    },
+    // Not waited for: the window that sent it closes at once.
+    onSuccess: () => { void invalidateLeave(); },
   });
 };

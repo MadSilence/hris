@@ -26,7 +26,7 @@ type DeclineProps = {
 const declineOpenedFor = jest.fn();
 
 jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: jest.fn() }));
-jest.mock("@/components/modules/timeOff/lib/useInvalidateLeaveAnswer", () => ({ useInvalidateLeaveAnswer: () => jest.fn() }));
+jest.mock("@/components/modules/timeOff/lib/useInvalidateLeave", () => ({ useInvalidateLeave: () => jest.fn() }));
 jest.mock("@/components/modules/timeOff/DeclineLeaveDialog", () => ({
   DeclineLeaveDialog: ({ target, onClose, onDeclined }: DeclineProps) => {
     if (!target) return null;

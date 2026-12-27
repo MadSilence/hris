@@ -143,6 +143,10 @@ describe("the tab's rules", () => {
     expect(changePercent(4200, 4500)).toBe(7.1);
     expect(changePercent(3800, 4200)).toBe(10.5);
     expect(changePercent(3500, 3300)).toBe(-5.7);
+    // Half up by size, a cut as a raise: the server says -2.3 too.
+    expect(changePercent(4000, 3910)).toBe(-2.3);
+    expect(changePercent(4000, 4090)).toBe(2.3);
+    expect(changePercent(4000, 3999.99)).toBe(0);
   });
 
   it("sums an extra a year and works out a percentage at today's salary", () => {

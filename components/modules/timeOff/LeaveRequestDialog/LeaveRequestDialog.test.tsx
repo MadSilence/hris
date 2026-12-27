@@ -40,7 +40,7 @@ jest.mock("@/components/providers/CompanyDataProvider/CompanyDataProvider", () =
 }));
 jest.mock("@/components/modules/calendar/hooks/useUserPublicHolidays", () => ({ useUserPublicHolidays: () => ({ data: [] }) }));
 jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: (args: unknown) => mockHold(args) }));
-jest.mock("@/components/modules/timeOff/lib/useInvalidateLeaveAnswer", () => ({ useInvalidateLeaveAnswer: () => jest.fn() }));
+jest.mock("@/components/modules/timeOff/lib/useInvalidateLeave", () => ({ useInvalidateLeave: () => jest.fn() }));
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useCancelTimeOffRequest", () => ({
   useCancelTimeOffRequest: () => ({ mutateAsync: mockCancel, isPending: false }),
 }));

@@ -1,5 +1,6 @@
 "use client";
 
+import { givenName } from "@/models/user/personName";
 import * as React from "react";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -91,7 +92,7 @@ export function ManageAccountDialog({ open, onCloseAction, user, fullName, onCha
     if (!open) setView("main");
   }, [open]);
 
-  const firstName = user.firstName?.trim() || fullName;
+  const firstName = givenName(user) || fullName;
 
   const refresh = async () => {
     await Promise.all([invalidate(user.id), onChangedAction()]);

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 
-import { TaskFieldInput, type TaskField } from "./TaskFieldInput";
+import { canFillInPlace, TaskFieldInput, type TaskField } from "./TaskFieldInput";
 
 const field = (over: Partial<TaskField>): TaskField => ({
   id: "f1", name: "Has a car", type: "CHECKBOX", isRequired: false, isFilled: false, options: [], ...over,
@@ -28,6 +28,18 @@ describe("TaskFieldInput", () => {
   it("gives a long text a large field", () => {
     render(<TaskFieldInput field={field({ name: "Notes", type: "LONG_TEXT" })} value="" onChange={jest.fn()} disabled={false} />);
     expect(screen.getByRole("textbox", { name: /Notes/ }).tagName).toBe("TEXTAREA");
+  });
+
+  it("offers a country from the list, the way a profile keeps it", () => {
+    const onChange = jest.fn();
+    render(<TaskFieldInput field={field({ name: "Nationality", type: "COUNTRY" })} value="" onChange={onChange} disabled={false} />);
+    fireEvent.click(screen.getByRole("combobox", { name: /Nationality/ }));
+    fireEvent.click(screen.getByRole("option", { name: /Germany/ }));
+    expect(onChange).toHaveBeenCalledWith("Germany");
+  });
+
+  it.each(["COUNTRY", "LANGUAGE", "TIMEZONE", "CURRENCY"])("asks for a %s in place", (type) => {
+    expect(canFillInPlace([field({ type })])).toBe(true);
   });
 
   it("shows several choices as chips in one list", () => {

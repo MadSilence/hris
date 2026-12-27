@@ -1,7 +1,8 @@
 import { PublicHolidayDayPart } from "@/api/modules/publicHolidays/holidays/dto";
 import { datesOf, type YearDay } from "@/components/modules/publicHolidays/HolidayYear";
 import { useOptionalCompanyData } from "@/components/providers/CompanyDataProvider/companyDataContext";
-import { DEFAULT_WORKING_DAYS, dateToISO, isoToDate } from "@/lib/date";
+import { DEFAULT_WORKING_DAYS, isoToDate } from "@/lib/date";
+import { daysOffOf } from "@/models/publicHolidays/daysOff";
 import type { PublicHoliday } from "@/models/publicHolidays/holiday";
 
 /** Sunday first, as `Date.getDay()` counts. */
@@ -16,14 +17,12 @@ export const useDaysOffWeek = (): string[] => {
 
 /** A holiday by the days people are off: a moved one keeps its length. */
 export const toYearDay = (holiday: PublicHoliday): YearDay => {
-  const from = holiday.observedDate ?? holiday.holidayDate;
-  const end = isoToDate(from);
-  end.setDate(end.getDate() + datesOf(holiday.holidayDate, holiday.endDate).length - 1);
+  const { from, to } = daysOffOf(holiday);
   return {
     id: holiday.id,
     name: holiday.name,
     from,
-    to: dateToISO(end),
+    to,
     half: holiday.dayPart === PublicHolidayDayPart.HalfDay,
     companyDay: false,
     movedFrom: from === holiday.holidayDate ? undefined : holiday.holidayDate,

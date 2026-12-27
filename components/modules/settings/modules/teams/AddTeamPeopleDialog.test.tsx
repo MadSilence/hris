@@ -13,6 +13,7 @@ jest.mock("@/components/modules/settings/modules/teams/hooks/useTeamPeople/useTe
     data: [
       { id: "1", firstName: "Anna", lastName: "Berg", email: "a@x", departmentName: "Finance", teamIds: [] },
       { id: "2", firstName: "Bob", lastName: "Lind", email: "b@x", departmentName: "Sales", teamIds: ["t"] },
+      { id: "3", firstName: "Gone", lastName: "Person", email: "g@x", departmentName: null, status: "ARCHIVED", teamIds: [] },
     ],
   }),
 }));
@@ -39,8 +40,23 @@ describe("adding people to a team", () => {
     expect(mockApply).toHaveBeenCalledWith("/teams", "t", expect.objectContaining({ targetPayload: { userIds: ["1"] } }));
   });
 
-  it("lists a member as one, with nothing to tick", () => {
+  it("says who was passed over, and why, before it closes", async () => {
+    mockApply.mockResolvedValue({
+      status: ActionStatus.SUCCESS,
+      data: { skipped: [{ userId: "1", firstName: "Anna", lastName: "Berg", email: "a@x", reason: "USER_ARCHIVED" }] },
+    });
+    const onClose = show();
+    fireEvent.click(screen.getByRole("checkbox", { name: /Anna Berg/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Add 1 person" }));
+    expect(await screen.findByText(/Anna Berg was not added/)).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it("lists a member as one, with nothing to tick, and nobody who left", () => {
     show();
+    expect(screen.queryByText("Gone Person")).not.toBeInTheDocument();
     expect(screen.getByText("Already in this team")).toBeInTheDocument();
     expect(screen.getAllByRole("checkbox")).toHaveLength(1);
   });

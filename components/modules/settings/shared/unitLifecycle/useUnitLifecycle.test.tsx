@@ -73,11 +73,14 @@ describe.each(kinds)("one of the %s", (kind, options) => {
   });
 });
 
-it.each([["archived", useArchiveUnit], ["deleted", useDeleteUnit]] as const)(
-  "an office that is %s has who gets which calendar read again", async (_what, useHook) => {
+it.each([
+  ["office", "archived", "offices", useArchiveUnit], ["office", "deleted", "offices", useDeleteUnit],
+  ["team", "archived", "teams", useArchiveUnit], ["team", "deleted", "teams", useDeleteUnit],
+] as const)(
+  "%s that is %s has who gets which calendar read again", async (_one, _what, kind, useHook) => {
     const { client, wrapper, reread } = setUp();
     client.setQueryData(holidayKeys.way(), { way: "BY_OFFICE" });
-    const { result } = renderHook(() => useHook("offices"), { wrapper });
+    const { result } = renderHook(() => useHook(kind), { wrapper });
     await act(async () => { await result.current.mutateAsync({ id: "u1" }); });
     expect(reread(holidayKeys.way())).toBe(true);
   });

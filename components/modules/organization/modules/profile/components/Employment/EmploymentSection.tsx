@@ -22,13 +22,14 @@ import { messageForError } from "@/lib/errors/errorMessages";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { SectionCard } from "@/components/modules/organization/modules/profile/components/PersonalInfoContainer/components/SectionCard";
-import { cancelRehireAction, setInactiveAction } from "@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions";
+import { cancelRehireAction } from "@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions";
 import {
   useCurrentEmployment,
   useRefreshPerson,
   useRehireCancelPreview,
   useUserEmployments,
 } from "@/components/modules/organization/modules/profile/hooks/useUserEmployments";
+import { useSetInactive } from "@/components/modules/organization/modules/profile/hooks/useSetInactive";
 import type { Employment } from "@/models/user/Employment";
 import type { User } from "@/models/user/User";
 import { EmploymentWindow, type EmploymentWindowMode } from "./EmploymentWindow";
@@ -88,10 +89,9 @@ export const EmploymentSection = React.forwardRef<
   const [windowMode, setWindowMode] = useState<EmploymentWindowMode | null>(null);
   const [isEnding, setIsEnding] = useState(false);
   const [isShowingHistory, setIsShowingHistory] = useState(false);
-  const [isSettingInactive, setIsSettingInactive] = useState(false);
+  const inactive = useSetInactive(user.id, firstName);
   /** Inactive is an archive: asked first, as from the header's menu. */
   const [isAskingInactive, setIsAskingInactive] = useState(false);
-  const [inactiveError, setInactiveError] = useState<string | null>(null);
 
   const [isCancelingRehire, setIsCancelingRehire] = useState(false);
   const rehireTakes = useRehireCancelPreview(user.id, isCancelingRehire);
@@ -125,21 +125,7 @@ export const EmploymentSection = React.forwardRef<
   ) : null;
 
   const setInactive = async () => {
-    if (isSettingInactive) return;
-    setIsSettingInactive(true);
-    setInactiveError(null);
-    try {
-      const result = await setInactiveAction({ userId: user.id });
-      if (result.status !== ActionStatus.SUCCESS) {
-        setInactiveError(result.errorMessage ?? null);
-        return;
-      }
-      setIsAskingInactive(false);
-      showSuccess(t("profile.employment.toast.inactive", { name: firstName }));
-      await refreshPerson(user.id);
-    } finally {
-      setIsSettingInactive(false);
-    }
+    if (await inactive.setInactive()) setIsAskingInactive(false);
   };
 
   const plannedWhat = planned
@@ -364,11 +350,11 @@ export const EmploymentSection = React.forwardRef<
         title={t("profile.setInactive.title", { name: firstName })}
         description={t("profile.setInactive.description", { name: firstName })}
         confirmLabel={t("profile.header.setInactive")}
-        isLoading={isSettingInactive}
-        errorMessage={inactiveError}
+        isLoading={inactive.isBusy}
+        errorMessage={inactive.error}
         onCancelAction={() => {
           setIsAskingInactive(false);
-          setInactiveError(null);
+          inactive.clearError();
         }}
         onConfirmAction={setInactive}
       />

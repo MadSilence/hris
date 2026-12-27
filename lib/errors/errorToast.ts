@@ -11,13 +11,18 @@ import type { ActionResult } from "@/lib/errors/withActionError";
  */
 export const toastText = (message: string): string => message.replace(/(?<!\.)\.\s*$/, "");
 
+/** What a failure says of itself beside its text. */
+type Facts = { reference?: string; code?: string; status?: number; unexpected?: boolean };
+
 /**
  * The sliding card, for failures with nowhere else to go (the action's context is closed). Never for input
  * validation. An unexpected failure does not auto-dismiss; its request id goes to the console, not the person.
  */
-const show = (message: string, { reference, code, status }: { reference?: string; code?: string; status?: number } = {}) => {
+const show = (message: string, facts: Facts = {}) => {
+  const { reference, code, status } = facts;
   // By what failed, not by its words: a server error with a sentence of its own is still nobody's refusal.
   const unexpected =
+    facts.unexpected ||
     isUnexpectedCode(code) ||
     (status !== undefined && status >= 500) ||
     isFallbackErrorMessage(message) ||
@@ -50,8 +55,12 @@ const remember = (reference: string) => {
 export const recentRequestIds = (): string[] => [...recent];
 
 /** For the result of a server action. */
-export const showActionError = (result: Pick<ActionResult, "errorMessage" | "requestId" | "code">) =>
-  show(result.errorMessage ?? fallbackErrorMessage(), { reference: result.requestId, code: result.code });
+export const showActionError = (result: Pick<ActionResult, "errorMessage" | "requestId" | "code" | "unexpected">) =>
+  show(result.errorMessage ?? fallbackErrorMessage(), {
+    reference: result.requestId,
+    code: result.code,
+    unexpected: result.unexpected,
+  });
 
 /** For an error caught on the client — a mutation hook, a drag handler. */
 export const showError = (error: unknown) => show(messageForError(error), factsOf(error));
@@ -60,12 +69,13 @@ export const showError = (error: unknown) => show(messageForError(error), factsO
 export const showSuccess = (message: string) => toast.success(toastText(message));
 
 /** What a caught error says of itself beside its text; `unwrapAction` carries the code and the id over from an action. */
-const factsOf = (error: unknown): { reference?: string; code?: string; status?: number } => {
+const factsOf = (error: unknown): Facts => {
   if (typeof error !== "object" || error === null) return {};
-  const { requestId, code, status } = error as { requestId?: unknown; code?: unknown; status?: unknown };
+  const { requestId, code, status, unexpected } = error as Partial<Record<"requestId" | "code" | "status" | "unexpected", unknown>>;
   return {
     reference: typeof requestId === "string" ? requestId : undefined,
     code: typeof code === "string" ? code : undefined,
     status: typeof status === "number" ? status : undefined,
+    unexpected: unexpected === true,
   };
 };

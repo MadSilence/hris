@@ -29,7 +29,7 @@ jest.mock("@/components/modules/notifications/hooks/useWaitingOnMe", () => ({
 }));
 jest.mock("@/components/modules/timeOff/lib/requestQuery", () => ({ useLeaveRequestContext: () => ({ data: mockContext }) }));
 jest.mock("@/components/modules/timeOff/lib/useLeaveRequestHref", () => ({ useLeaveRequestHref: () => (id: string) => `/leave/${id}` }));
-jest.mock("@/components/modules/timeOff/lib/useInvalidateLeaveAnswer", () => ({ useInvalidateLeaveAnswer: () => jest.fn() }));
+jest.mock("@/components/modules/timeOff/lib/useInvalidateLeave", () => ({ useInvalidateLeave: () => jest.fn() }));
 jest.mock("@/components/modules/timeOff/lib/useApproveLeave", () => ({ useApproveLeave: () => mockApprove }));
 jest.mock("@/components/modules/timeOff/DeclineLeaveDialog", () => ({ DeclineLeaveDialog: () => null }));
 jest.mock("@/components/modules/automations/runs", () => ({ useRunWords: () => ({}) }));

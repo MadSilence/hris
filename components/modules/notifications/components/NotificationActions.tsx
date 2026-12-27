@@ -15,7 +15,7 @@ import { useInvalidateNotifications } from "@/components/modules/notifications/h
 import { useMarkNotificationRead } from "@/components/modules/notifications/hooks/useNotificationMutations";
 import { showError } from "@/lib/errors/errorToast";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
-import { useInvalidateLeaveAnswer } from "@/components/modules/timeOff/lib/useInvalidateLeaveAnswer";
+import { useInvalidateLeave } from "@/components/modules/timeOff/lib/useInvalidateLeave";
 import { useApproveLeave } from "@/components/modules/timeOff/lib/useApproveLeave";
 import { TASK_SOURCE_TYPES, TaskSourceActions } from "@/components/modules/notifications/components/TaskSourceActions";
 import { DeclineLeaveDialog } from "@/components/modules/timeOff/DeclineLeaveDialog";
@@ -72,7 +72,7 @@ export const NotificationActions: FC<{ notification: Notification }> = ({ notifi
   const t = useTranslations("notifications");
   const invalidateNotifications = useInvalidateNotifications();
   const markRead = useMarkNotificationRead();
-  const invalidateLeave = useInvalidateLeaveAnswer();
+  const invalidateLeave = useInvalidateLeave();
   const approveLeave = useApproveLeave();
   const decideCancellation = useDecideCancellation();
 

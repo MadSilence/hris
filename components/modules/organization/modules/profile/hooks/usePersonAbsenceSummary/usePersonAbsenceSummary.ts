@@ -4,7 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import type { CompanyCalendarAbsenceSummary } from "@/models/calendar";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 
-export const personAbsenceSummaryQueryKey = (userId: string) => ["PERSON_ABSENCE_SUMMARY", userId] as const;
+export const PERSON_ABSENCE_SUMMARY_QUERY_KEY = "PERSON_ABSENCE_SUMMARY";
+export const personAbsenceSummaryQueryKey = (userId: string) => [PERSON_ABSENCE_SUMMARY_QUERY_KEY, userId] as const;
 
 /**
  * A person's absence today and their next one, for the profile header's "Off until" and next leave. Read only

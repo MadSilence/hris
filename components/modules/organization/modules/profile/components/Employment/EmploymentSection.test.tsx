@@ -12,7 +12,6 @@ let mockPreview: object = {};
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ userId: "me" }) }));
 jest.mock("@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions", () => ({
   cancelRehireAction: jest.fn(),
-  setInactiveAction: jest.fn(),
 }));
 jest.mock("@/components/modules/organization/modules/profile/hooks/useUserEmployments", () => ({
   useCurrentEmployment: () => ({ data: mockCurrent }),
@@ -20,6 +19,7 @@ jest.mock("@/components/modules/organization/modules/profile/hooks/useUserEmploy
   useRehireCancelPreview: () => mockPreview,
   useUserEmployments: () => ({ data: [] }),
 }));
+jest.mock("@/components/modules/organization/modules/profile/hooks/useSetInactive", () => ({ useSetInactive: () => ({ isBusy: false, error: null }) }));
 jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn() }));
 jest.mock("./EmploymentWindow", () => ({ EmploymentWindow: () => null }));
 jest.mock("./EndEmploymentWindow", () => ({ EndEmploymentWindow: () => null }));

@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionError } from "@/lib/errors/ActionError";
 import { useTranslations } from "next-intl";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import type { GuestBrand } from "@/components/ui/GuestPage";
@@ -22,7 +23,7 @@ export function FormLinkPage({ token, personName, form, brand }: {
     body.set("file", file);
     const res = await formLinkFileAction(body);
     if (res.status === ActionStatus.SUCCESS && res.data) return res.data;
-    throw new Error(res.errorMessage ?? t("link.notSent"));
+    throw new ActionError({ ...res, errorMessage: res.errorMessage ?? t("link.notSent") });
   };
 
   const submit = async (answers: Answers): Promise<string | null> => {

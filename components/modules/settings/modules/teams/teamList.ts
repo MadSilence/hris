@@ -16,6 +16,9 @@ export const membersByTeam = (people: TeamPerson[]): Map<string, TeamPerson[]> =
   return out;
 };
 
+/** Somebody who may be put in a team: a joiner ahead of their first day too, a person who left not. */
+export const mayJoin = (person: TeamPerson): boolean => person.status !== "ARCHIVED";
+
 /** Both the name a person goes by and the one in their documents: a colleague may know either. */
 export const isCalled = (person: TeamPerson, words: string): boolean =>
   [displayName(person), legalName(person)].some((name) => name.toLowerCase().includes(words));

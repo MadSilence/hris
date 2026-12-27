@@ -44,7 +44,11 @@ export const SALARY_REASONS: SalaryReason[] = [
 ];
 
 /** A change's percentage against the salary it follows, rounded half-up to one decimal — as the server does. */
-export const changePercent = (before: number, after: number): number => Math.round(((after - before) / before) * 1000) / 10;
+export const changePercent = (before: number, after: number): number => {
+  // By size, so a cut rounds as a raise does: `Math.round` alone takes a half towards zero below it.
+  const tenths = Math.round((Math.abs(after - before) * 1000) / before);
+  return (after < before && tenths > 0 ? -tenths : tenths) / 10;
+};
 
 export type ChangeMode = { kind: "new" } | { kind: "first" } | { kind: "edit"; change: SalaryScheduledDTO };
 

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogTitle } from "@/components/desact/dialog";
 import { Button } from "@/components/desact/button";
 import { Label } from "@/components/desact/label";
@@ -25,7 +25,6 @@ import type { User } from "@/models/user/User";
 import { LEAVING_TYPES, type LeavingType } from "@/models/user/Employment";
 import { terminateUserAction } from "@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions";
 import { useRefreshPerson } from "@/components/modules/organization/modules/profile/hooks/useUserEmployments";
-import { personAbsenceSummaryQueryKey } from "@/components/modules/organization/modules/profile/hooks/usePersonAbsenceSummary";
 import {
   DEFAULT_HANDOVER,
   HandoverRow,
@@ -55,7 +54,6 @@ export const EndEmploymentWindow: React.FC<{
   const formatDate = useDateFormatter();
   const today = useCompanyToday();
   const { internalApiClient } = useAppDataContext();
-  const queryClient = useQueryClient();
   const refreshPerson = useRefreshPerson();
 
   const [values, setValues] = useState<EndValues>(EMPTY_END);
@@ -110,11 +108,7 @@ export const EndEmploymentWindow: React.FC<{
       showSuccess(t("profile.employment.toast.endsOn", { date: formatDate(values.lastDay, { style: "medium" }) }));
       onCloseAction();
       onSavedAction?.();
-      await Promise.all([
-        refreshPerson(user.id),
-        // Leave past the last day is cut or cancelled, which "Back …" beside the name reads.
-        queryClient.invalidateQueries({ queryKey: personAbsenceSummaryQueryKey(user.id) }),
-      ]);
+      await refreshPerson(user.id);
     } catch (error) {
       setServerError(messageForError(error));
     } finally {

@@ -9,8 +9,8 @@ jest.mock("@/components/hooks/useCompanyToday", () => ({
 }));
 jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: jest.fn() }));
 const invalidateLeave = jest.fn();
-jest.mock("@/components/modules/timeOff/lib/useInvalidateLeaveAnswer", () => ({
-  useInvalidateLeaveAnswer: () => invalidateLeave,
+jest.mock("@/components/modules/timeOff/lib/useInvalidateLeave", () => ({
+  useInvalidateLeave: () => invalidateLeave,
 }));
 
 let mockShort = false;

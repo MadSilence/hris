@@ -24,11 +24,11 @@ export const useUnitMutation = <TInput, TResult>(kind: CompanyUnitKind, { send, 
   });
 };
 
-/** An office that goes takes its line out of who gets which holidays, and its people have another calendar. */
+/** A unit that goes takes its line out of who gets which holidays, and its people may have another calendar. */
 const useRefreshEnded = (kind: CompanyUnitKind) => {
   const refresh = useRefreshUnits(kind);
   const refreshHolidays = useInvalidateHolidays();
-  return () => Promise.all([refresh(), kind === "offices" && refreshHolidays()]);
+  return () => Promise.all([refresh(), refreshHolidays()]);
 };
 
 export const useArchiveUnit = (kind: CompanyUnitKind) => {

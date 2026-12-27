@@ -25,7 +25,7 @@ import { AgainstPolicyLine } from "@/components/modules/timeOff/AgainstPolicy";
 import { acceptedOf, isAgainstPolicy, useBrokenRuleWords } from "@/components/modules/timeOff/lib/brokenRules";
 import { timeOffDecisionQueryKey, useLeaveRequestContext } from "@/components/modules/timeOff/lib/requestQuery";
 import { useLeaveRequestHref } from "@/components/modules/timeOff/lib/useLeaveRequestHref";
-import { useInvalidateLeaveAnswer } from "@/components/modules/timeOff/lib/useInvalidateLeaveAnswer";
+import { useInvalidateLeave } from "@/components/modules/timeOff/lib/useInvalidateLeave";
 import { useApproveLeave } from "@/components/modules/timeOff/lib/useApproveLeave";
 import { NEEDS_ACTION_INBOX_HREF } from "@/components/modules/notifications/utils/inboxFilters";
 import { getWaitingOnMeQueryKey } from "@/components/modules/notifications/utils/notificationsQueryKeys";
@@ -142,7 +142,7 @@ const useDeck = () => {
 const useAnswers = () => {
   const t = useTranslations("home");
   const queryClient = useQueryClient();
-  const invalidateLeave = useInvalidateLeaveAnswer();
+  const invalidateLeave = useInvalidateLeave();
   const approveLeave = useApproveLeave();
   const tickTask = useTickTask();
   // An automation's approval is a task: the one list and the reader's tasks.

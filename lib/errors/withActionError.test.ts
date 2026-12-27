@@ -2,6 +2,7 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { runAction, toActionError } from "@/lib/errors/withActionError";
 import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
 import {
+  ApiError,
   BackendUnavailableError,
   ConflictError,
   ServerError,
@@ -66,7 +67,15 @@ describe("toActionError", () => {
   it("falls back for an error that never came from the API", async () => {
     const result = await toActionError(new Error("boom"));
 
-    expect(result).toEqual({ status: ActionStatus.ERROR, errorMessage: fallbackErrorMessage() });
+    expect(result).toEqual({ status: ActionStatus.ERROR, errorMessage: fallbackErrorMessage(), unexpected: true });
+  });
+
+  it("says which failures nobody meant, and not of a refusal", async () => {
+    const failed = await toActionError(new ApiError("Storage is down", { code: "D00004", status: 500 }));
+    const refused = await toActionError(new ConflictError("Taken", { code: "R00001", status: 409 }));
+
+    expect(failed.unexpected).toBe(true);
+    expect(refused).not.toHaveProperty("unexpected");
   });
 });
 

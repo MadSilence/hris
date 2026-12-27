@@ -7,7 +7,7 @@ import { Checkbox } from "@/components/desact/checkbox";
 import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { useApprovedLeaveText } from "@/components/modules/timeOff/lib/useApproveLeave";
-import { useInvalidateLeaveAnswer } from "@/components/modules/timeOff/lib/useInvalidateLeaveAnswer";
+import { useInvalidateLeave } from "@/components/modules/timeOff/lib/useInvalidateLeave";
 import { useDecideAnyway } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useDecideAnyway";
 import { DeclineLeaveDialog, type DeclineTarget } from "@/components/modules/timeOff/DeclineLeaveDialog";
 
@@ -35,7 +35,7 @@ export const DecideAnywayControls: React.FC<Props> = ({ requestId, target, waiti
   const tLeave = useTranslations("leave");
   const decide = useDecideAnyway();
   const approvedText = useApprovedLeaveText();
-  const invalidateLeave = useInvalidateLeaveAnswer();
+  const invalidateLeave = useInvalidateLeave();
   const [holding, setHolding] = useState(false);
   const busy = decide.isPending || holding;
   const [declineOpen, setDeclineOpen] = useState(false);
@@ -47,7 +47,7 @@ export const DecideAnywayControls: React.FC<Props> = ({ requestId, target, waiti
       const held = await holdWithUndo({
         kind: "TIME_OFF_APPROVE_ANYWAY",
         targetId: requestId,
-        payload: { notifyApprovers },
+        payload: { notifyApprovers, version: target.version ?? undefined },
         message: approvedText(target.firstName),
         invalidate: invalidateLeave,
         quietRefusal: true,

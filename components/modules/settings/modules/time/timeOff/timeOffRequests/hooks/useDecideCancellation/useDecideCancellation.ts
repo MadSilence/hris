@@ -1,7 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
-import { useInvalidateTimeOffRequestsQuery } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffRequestsByUser";
-import { useInvalidateEmployeeTimeOffBalancesQuery } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
+import { useInvalidateLeave } from "@/components/modules/timeOff/lib/useInvalidateLeave";
 import {
   decideCancellationAction,
   type DecideCancellationActionInput,
@@ -12,8 +11,7 @@ import {
  * outcomes change a balance and both invalidate it.
  */
 export const useDecideCancellation = () => {
-  const invalidateRequests = useInvalidateTimeOffRequestsQuery();
-  const invalidateBalances = useInvalidateEmployeeTimeOffBalancesQuery();
+  const invalidateLeave = useInvalidateLeave();
 
   return useMutation({
     mutationFn: async (payload: DecideCancellationActionInput) => {
@@ -23,9 +21,7 @@ export const useDecideCancellation = () => {
 
       return result;
     },
-    onSuccess: () => {
-      invalidateRequests();
-      invalidateBalances();
-    },
+    // Not waited for: the window that sent it closes at once.
+    onSuccess: () => { void invalidateLeave(); },
   });
 };
