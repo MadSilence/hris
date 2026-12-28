@@ -1,5 +1,5 @@
 import type { FormQuestion } from "./index";
-import { missingAnswers, visibleQuestions } from "./questions";
+import { visibleQuestions } from "./questions";
 
 const q = (id: string, rest: Partial<FormQuestion> = {}): FormQuestion => ({ id, type: "SHORT_TEXT", label: id, ...rest });
 
@@ -19,10 +19,5 @@ describe("visibleQuestions", () => {
 
   it("matches one of several choices", () => {
     expect(visibleQuestions(questions, { tools: ["PC", "Mac"] }).map((x) => x.id)).toContain("mac");
-  });
-
-  it("names only the required questions shown and blank", () => {
-    expect(missingAnswers(questions, { happy: true, tools: [] }).map((x) => x.id)).toEqual(["tools"]);
-    expect(missingAnswers([q("a", { required: false })], {})).toEqual([]);
   });
 });

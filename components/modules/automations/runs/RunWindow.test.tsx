@@ -194,6 +194,14 @@ describe("the run window", () => {
     expect(actions.restoreAutomationRunAction).toHaveBeenCalledWith("run-1");
   });
 
+  it("says once why the steps left were canceled, and gives them no day ahead", () => {
+    const canceled = { reason: "REHIRED", effectiveDate: "2026-11-09" };
+    show(runOf("CANCELLED", [step("s1", "DONE"), step("s2", "CANCELLED", canceled), step("s3", "CANCELLED", canceled)]));
+
+    expect(screen.getAllByText("It was canceled: the person was hired again.")).toHaveLength(1);
+    expect(screen.queryByText(/9 Nov/)).not.toBeInTheDocument();
+  });
+
   it("shows a viewer the run with no actions", () => {
     show(runOf("FAILED", [step("s2", "FAILED", { reason: "NO_ASSIGNEE" })]), false);
     expect(screen.queryByRole("button", { name: "Skip this step" })).not.toBeInTheDocument();

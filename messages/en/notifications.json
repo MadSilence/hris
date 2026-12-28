@@ -252,16 +252,12 @@
       "title": "A task is overdue",
       "message": "\"{task}\" in {target}'s {kind, select, offboarding {offboarding} other {onboarding}} was due {hasDue, select, yes {{due}} other {three days ago}}.{hasAssignee, select, yes { {assignee} has not done it yet.} other {}}"
     },
-    "taskCommented": {
-      "title": "A new comment",
-      "message": "{author} commented on \"{task}\" in {target}'s {kind, select, offboarding {offboarding} other {onboarding}}."
-    },
     "tasksAssigned": {
       "oneTitle": "A task for you",
       "title": "{count, plural, one {A task for you} other {Tasks for you}}",
       "assigned": "\"{task}\" in {target}'s {kind, select, offboarding {offboarding} other {onboarding}} is yours now.{hasDue, select, yes { It is due {due}.} other {}}",
       "opened": "\"{task}\" in {target}'s {kind, select, offboarding {offboarding} other {onboarding}} is ready: what it waited for is done.{hasDue, select, yes { It is due {due}.} other {}}",
-      "started": "{target}'s {kind, select, offboarding {offboarding} other {onboarding}} started, and {count, plural, one {1 task is} other {# tasks are}} yours.{hasDue, select, yes { The first is due {due}.} other {}}"
+      "started": "{target}'s {kind, select, offboarding {offboarding} other {onboarding}} started, and {count, plural, one {1 task is} other {# tasks are}} yours.{hasDue, select, yes { {count, plural, one {It is due {due}.} other {The first is due {due}.}}} other {}}"
     },
     "stepFailed": {
       "title": "A {kind, select, offboarding {offboarding} other {onboarding}} step failed",
@@ -416,6 +412,10 @@
     "taskDueMoved": {
       "title": "A due date moved",
       "message": "{author} moved “{task}”{hasPerson, select, yes { about {person}} other {}} {hasPrevious, select, yes {from {previous} } other {}}to {hasDue, select, yes {{due}} other {another day}}."
+    },
+    "tasksHandedOver": {
+      "title": "{count, plural, one {A task is yours now} other {# tasks are yours now}}",
+      "message": "{reason, select, MANAGER {{count, plural, one {A task} other {# tasks}} about {person} came to you with the change of manager.} other {{person} has left, and {count, plural, one {a task} other {# tasks}} of theirs came to you.}}{hasDue, select, yes { {count, plural, one {It is due {due}.} other {The first is due {due}.}}} other {}}"
     },
     "noteTask": {
       "title": "A task for you",

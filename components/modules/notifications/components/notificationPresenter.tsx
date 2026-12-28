@@ -671,20 +671,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         href: processId ? `/processes/${processId}` : "/tasks",
       };
     }
-    case "LIFECYCLE_TASK_COMMENTED": {
-      const processId = str(p.processId);
-      return {
-        title: t("presenter.taskCommented.title"),
-        message: t("presenter.taskCommented.message", {
-          author: str(p.authorName) || t("fallback.somebody"),
-          task: str(p.taskTitle) || t("fallback.aTask"),
-          target: person,
-          kind: processKind(p),
-        }),
-        icon: CheckListIcon,
-        href: p.forAssignee === true || !processId ? "/tasks" : `/processes/${processId}`,
-      };
-    }
     case "LIFECYCLE_TASKS_ASSIGNED": {
       const count = Number(p.taskCount) || 0;
       const kind = processKind(p);
@@ -1213,6 +1199,18 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           ...dueOn(p.dueDate, language),
           hasPrevious: has(p.previousDueDate),
           previous: sentenceDate(p.previousDueDate, language),
+        }),
+        icon: CheckListIcon,
+        href: "/tasks",
+      };
+    case "TASKS_HANDED_OVER":
+      return {
+        title: t("presenter.tasksHandedOver.title", { count: Number(p.taskCount) || 1 }),
+        message: t("presenter.tasksHandedOver.message", {
+          reason: str(p.reason) || "LEAVER",
+          person: str(p.personName) || t("fallback.somebody"),
+          count: Number(p.taskCount) || 1,
+          ...dueOn(p.firstDueDate, language),
         }),
         icon: CheckListIcon,
         href: "/tasks",

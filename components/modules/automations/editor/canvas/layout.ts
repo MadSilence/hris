@@ -232,9 +232,6 @@ export const layoutTree = (definition: Pick<AutomationDefinition, "steps" | "tri
 export const plusY = (source: Pick<LaidNode, "y" | "height">, target: Pick<LaidNode, "y">, intoPath: boolean): number =>
   intoPath ? target.y - 18 : (source.y + source.height + target.y) / 2;
 
-/** Where a branch's pill sits, on the path's own segment under the bar. */
-export const pillY = (sourceBottom: number): number => sourceBottom + BAR_DROP + 22;
-
 /** The spot nearest to a point, within `reach`. */
 export const nearestSpot = (spots: DropSpot[], point: { x: number; y: number }, reach = 120): DropSpot | null => {
   let best: DropSpot | null = null;

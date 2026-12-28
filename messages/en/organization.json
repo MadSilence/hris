@@ -727,6 +727,7 @@
     "preview": {
       "readOnly": "Read-only preview.",
       "downloadInstead": "Download instead",
+      "noPreview": "This type of file can’t be shown here.",
       "renamed": "Renamed",
       "validUntil": "Valid until {date}",
       "inFolder": "In the {folder} folder",

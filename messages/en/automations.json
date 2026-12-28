@@ -198,6 +198,7 @@
     "RULE_ARCHIVED": "It was canceled: the flow was archived.",
     "RULE_PAUSED": "It was canceled: the flow stopped and is off.",
     "PERSON_LEFT": "It was canceled: the person left.",
+    "REHIRED": "It was canceled: the person was hired again.",
     "CANCELLED_BY_HAND": "It was canceled by hand.",
     "TERMINATION_CANCELLED": "It was canceled: the termination was canceled.",
     "NO_RECIPIENT": "It was skipped: there was nobody to send it to.",

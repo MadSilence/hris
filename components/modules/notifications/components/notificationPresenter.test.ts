@@ -57,7 +57,6 @@ const REGISTERED_TYPES = [
   "LIFECYCLE_TASKS_ASSIGNED",
   "LIFECYCLE_TASK_DUE",
   "LIFECYCLE_TASK_OVERDUE",
-  "LIFECYCLE_TASK_COMMENTED",
   "INVITATION_FAILED",
   "TIMEOFF_POLICY_CHANGE_FAILED",
   "DATED_ROLE_FAILED",
@@ -107,6 +106,7 @@ const REGISTERED_TYPES = [
   "PERSON_NOTE_TASK_ASSIGNED",
   "TASK_ASSIGNED",
   "TASK_DUE_MOVED",
+  "TASKS_HANDED_OVER",
   "HOME_ADDRESS_ASKED",
 ];
 
@@ -121,6 +121,14 @@ describe("presentNotification", () => {
 
     expect(view.title).not.toBe(type.replaceAll("_", " ").toLowerCase());
     expect(view.message).not.toBe("");
+  });
+
+  it.each([
+    [1, "Sana Khan has left, and a task of theirs came to you. It is due "],
+    [3, "Sana Khan has left, and 3 tasks of theirs came to you. The first is due "],
+  ])("says when the work handed over is due, %s of it", (taskCount, text) => {
+    const params = { reason: "LEAVER", personName: "Sana Khan", taskCount, firstDueDate: "2026-12-30" };
+    expect(presentNotification(notification({ type: "TASKS_HANDED_OVER", params })).message).toContain(text);
   });
 
   it.each([

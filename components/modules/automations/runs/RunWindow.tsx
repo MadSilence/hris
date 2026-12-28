@@ -40,6 +40,12 @@ import { ToolWindow } from "./ToolWindow";
 import { useAutomationWords } from "./seams";
 import { showThumbWhileScrolling } from "./scrollThumb";
 
+/** Canceling a run cancels every step left for one reason: it is said once. */
+const cancelledWithTheOneBefore = (steps: AutomationRunStep[], index: number) =>
+  steps[index].status === "CANCELLED" &&
+  steps[index - 1]?.status === "CANCELLED" &&
+  steps[index - 1].reason === steps[index].reason;
+
 export type StepState = "DONE" | "WAITING" | "FAILED" | "NOT_STARTED" | "SKIPPED";
 
 /** A run step's state as the window draws it. Steps on a path the run did not take are not drawn at all. */
@@ -53,6 +59,7 @@ export const stepState = (step: AutomationRunStep): StepState | null => {
     case "FAILED":
       return "FAILED";
     case "SKIPPED":
+    case "CANCELLED":
       return "SKIPPED";
     default:
       return "NOT_STARTED";
@@ -263,7 +270,7 @@ const RunSteps: React.FC<RunStepsProps> = ({
   return (
     <ol className="m-0 flex list-none flex-col gap-3 p-0">
       <StepLine state="DONE" title={triggerTitle} time={words.moment(run.createdAt)} />
-      {steps.map((step) => {
+      {steps.map((step, index) => {
         const state = stepState(step);
         if (!state) return null;
         const spec = findStep(definition, step.stepId);
@@ -291,7 +298,7 @@ const RunSteps: React.FC<RunStepsProps> = ({
               words={words}
               signing={spec ? automationWords.signingWaitedOnTitle(spec, definition) : null}
             />
-          ) : state === "FAILED" || state === "SKIPPED" ? (
+          ) : (state === "FAILED" || state === "SKIPPED") && !cancelledWithTheOneBefore(steps, index) ? (
             words.reason(step.reason)
           ) : null;
 

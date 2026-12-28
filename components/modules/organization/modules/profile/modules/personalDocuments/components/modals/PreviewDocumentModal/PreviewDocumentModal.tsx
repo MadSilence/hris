@@ -12,6 +12,7 @@ import { useShortDates } from "@/lib/date";
 import { FileTypeTile } from "@/components/modules/signing/components/DocumentPieces";
 import { Button } from "@/components/desact/button";
 import type { DocumentDTO } from "@/api/modules/documents/dto";
+import { isPreviewable } from "@/components/modules/organization/modules/profile/modules/personalDocuments/utils/isPreviewable";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { NodRing } from "@/components/desact/nod";
 import { FormError } from "@/components/feedback/FormError";
@@ -67,8 +68,10 @@ export const PreviewDocumentModal: FC<PreviewDocumentModalProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
+  const previewable = isPreviewable(document?.mimeType);
+
   useEffect(() => {
-    if (!isOpen || !document) return;
+    if (!isOpen || !document || !previewable) return;
 
     let cancelled = false;
     let created: string | null = null;
@@ -98,7 +101,7 @@ export const PreviewDocumentModal: FC<PreviewDocumentModalProps> = ({
     };
     // Keyed by the id: a rename hands in a new object for the same file, which needs no second fetch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, document?.id, fetchDocument]);
+  }, [isOpen, document?.id, previewable, fetchDocument]);
 
   const isImage = document?.mimeType?.startsWith("image/") ?? false;
 
@@ -171,6 +174,15 @@ export const PreviewDocumentModal: FC<PreviewDocumentModalProps> = ({
 
         <div className={cn("flex gap-4", aside ? "flex-col lg:flex-row" : "flex-col")}>
         <div className="flex min-h-[24rem] min-w-0 flex-1 items-center justify-center overflow-hidden rounded-card bg-subtle">
+          {document && !previewable && (
+            <div className="space-y-3 p-6 text-center">
+              <p className="text-body text-secondary">{t("documents.preview.noPreview")}</p>
+              <Button variant="secondary" size="sm" asChild>
+                <a href={getDownloadUrl(document.id)} download>{t("documents.preview.downloadInstead")}</a>
+              </Button>
+            </div>
+          )}
+
           {isLoading && <NodRing size="md" />}
 
           {!isLoading && error && (
@@ -197,20 +209,7 @@ export const PreviewDocumentModal: FC<PreviewDocumentModalProps> = ({
             ) : document.mimeType === "application/pdf" ? (
               // Our own viewer: the same in every browser, and readable on a phone.
               <PdfViewer src={objectUrl} title={document.name} className="h-[70vh] w-full" />
-            ) : (
-              <iframe
-                src={objectUrl}
-                title={document.name}
-                className="h-[70vh] w-full"
-                // A key pressed inside the frame stays in the frame's own document, so Esc would never reach the
-                // dialog. The blob is ours (same origin), so its window can be listened to.
-                onLoad={(event) => {
-                  event.currentTarget.contentWindow?.addEventListener("keydown", (key) => {
-                    if (key.key === "Escape") onCloseAction();
-                  });
-                }}
-              />
-            )
+            ) : null
           )}
         </div>
         {aside && <aside className="w-full shrink-0 lg:w-[340px]">{aside}</aside>}

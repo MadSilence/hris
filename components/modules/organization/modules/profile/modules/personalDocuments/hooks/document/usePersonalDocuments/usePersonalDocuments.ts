@@ -256,24 +256,20 @@ export function usePersonalDocuments({ userId }: UsePersonalDocumentsParams) {
     renameDocument,
     toggleStar,
 
-    isCreatingFolder: createFolderMutation.isPending,
     isRenamingFolder: updateFolderMutation.isPending,
     isDeletingFolder: deleteFolderMutation.isPending,
-    isDeletingDocument: deleteDocumentMutation.isPending,
     isMovingDocument: moveDocumentMutation.isPending,
     isRenamingDocument: renameDocumentMutation.isPending,
 
     createFolderError: createFolderMutation.error,
     renameFolderError: updateFolderMutation.error,
     deleteFolderError: deleteFolderMutation.error,
-    deleteDocumentError: deleteDocumentMutation.error,
     moveDocumentError: moveDocumentMutation.error,
     renameDocumentError: renameDocumentMutation.error,
 
     resetCreateFolder: createFolderMutation.reset,
     resetRenameFolder: updateFolderMutation.reset,
     resetDeleteFolder: deleteFolderMutation.reset,
-    resetDeleteDocument: deleteDocumentMutation.reset,
     resetMoveDocument: moveDocumentMutation.reset,
     resetRenameDocument: renameDocumentMutation.reset,
   };

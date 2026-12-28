@@ -54,10 +54,6 @@ export const visibleQuestions = (questions: FormQuestion[], answers: Answers): F
   return out;
 };
 
-/** The required questions shown and left blank — what Submit names. */
-export const missingAnswers = (questions: FormQuestion[], answers: Answers): FormQuestion[] =>
-  visibleQuestions(questions, answers).filter((q) => isRequired(q) && isBlank(answers[q.id]));
-
 /** The answers a condition may name on this question. */
 export const conditionAnswers = (q: FormQuestion): string[] =>
   answerShape(q) === "YES_NO" ? ["YES", "NO"] : (q.options ?? []).filter((o) => o.trim() !== "");
