@@ -28,7 +28,7 @@ export interface PausedRule {
   /** How many people its conditions hold today; null when it waits for an event instead. */
   wouldGive: number | null;
   firstPeople: string[];
-  /** Why it cannot be turned on yet; null when it can. */
+  /** The code of why it cannot be turned on yet; null when it can. */
   broken: string | null;
 }
 

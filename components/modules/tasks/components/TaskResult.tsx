@@ -105,7 +105,7 @@ export const TaskResult: React.FC<{ task: Task; viewerOwns: boolean }> = ({ task
         title={file.name}
         line={
           file.uploadedAt
-            ? t("window.uploadedLine", { size: formatBytes(file.sizeBytes), date: dates.due(file.uploadedAt) })
+            ? t("window.uploadedLine", { size: formatBytes(file.sizeBytes), date: dates.due(momentDay(file.uploadedAt)) })
             : formatBytes(file.sizeBytes)
         }
         href={`/organization/people/${subject.id}/documents`}

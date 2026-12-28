@@ -155,7 +155,7 @@ beforeEach(() => {
       id: "a5",
       name: "Expiring vacation days",
       status: "PAUSED",
-      pause: { reason: "TARGET_GONE", by: null, at: null, detail: null, stepId: "s4" },
+      pause: { reason: "TARGET_GONE", by: null, at: null, detail: "TEAM_GONE", stepId: "s4" },
     }),
   ];
 });

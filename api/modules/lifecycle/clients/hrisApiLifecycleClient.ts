@@ -15,7 +15,6 @@ import type {
   JoinerPage,
   MyProcess,
   TaskAddRequest,
-  TaskComment,
   TaskResult,
   TaskUpdateRequest,
   Process,
@@ -137,9 +136,6 @@ export class HrisApiLifecycleClient {
   reissueLink(id: string) {
     return hrisApiClient.post<Process>(`/lifecycle/processes/${id}/link/reissue`);
   }
-  revokeLink(id: string) {
-    return hrisApiClient.post<Process>(`/lifecycle/processes/${id}/link/revoke`);
-  }
   deleteImpact(id: string) {
     return hrisApiClient.get<ProcessDeleteImpact>(`/lifecycle/processes/${id}/delete-impact`);
   }
@@ -176,12 +172,6 @@ export class HrisApiLifecycleClient {
   }
   moveTaskDue(id: string, dueDate: string) {
     return hrisApiClient.patch<Task>(`/tasks/${id}/due`, { dueDate });
-  }
-  taskComments(id: string) {
-    return hrisApiClient.get<TaskComment[]>(`/tasks/${id}/comments`);
-  }
-  addTaskComment(id: string, body: string) {
-    return hrisApiClient.post<TaskComment[]>(`/tasks/${id}/comments`, { body });
   }
 
   // material and answers

@@ -5,6 +5,8 @@ import { partialMock } from "@/test/types";
 
 const row = partialMock<SectionDocumentRow>({
   personName: "Kevin Pinas",
+  mayAsk: true,
+  outForSignature: false,
   document: partialMock<SectionDocumentRow["document"]>({
     id: "d1",
     name: "walk-contract.pdf",
@@ -14,16 +16,30 @@ const row = partialMock<SectionDocumentRow>({
   }),
 });
 
+const named = (name: string, over: Partial<SectionDocumentRow>) =>
+  partialMock<SectionDocumentRow>({ ...row, ...over, document: { ...row.document, id: name, name } });
+const mockRows = [
+  row,
+  named("already-out.pdf", { outForSignature: true }),
+  named("not-mine-to-send.pdf", { mayAsk: false }),
+];
+
 jest.mock("../hooks/useDocumentsSection", () => ({
   useSectionDocuments: () => ({
     isLoading: false,
     isError: false,
-    data: { pages: [{ rows: [row] }] },
+    data: { pages: [{ rows: mockRows }] },
     hasNextPage: false,
   }),
 }));
 
 describe("PickDocumentDialog", () => {
+  it("offers only the files the reader may send now", () => {
+    render(<PickDocumentDialog onCloseAction={jest.fn()} onNextAction={jest.fn()} />);
+    expect(screen.getAllByRole("radio")).toHaveLength(1);
+    expect(screen.getByRole("radio", { name: /walk-contract\.pdf/ })).toBeInTheDocument();
+  });
+
   it("draws a row's box without a button inside the row's button, so the markup is valid", () => {
     render(<PickDocumentDialog onCloseAction={jest.fn()} onNextAction={jest.fn()} />);
     const option = screen.getByRole("radio", { name: /walk-contract\.pdf/ });

@@ -22,9 +22,9 @@ export async function unsubscribeEmailAction(token: string): Promise<ActionResul
   }
 }
 
-export async function undoUnsubscribeEmailAction(token: string): Promise<ActionResult<UnsubscribeResult>> {
+export async function undoUnsubscribeEmailAction(token: string, categories: string[]): Promise<ActionResult<UnsubscribeResult>> {
   try {
-    return { status: ActionStatus.SUCCESS, data: await hrisApiEmailService.undoUnsubscribe(token) };
+    return { status: ActionStatus.SUCCESS, data: await hrisApiEmailService.undoUnsubscribe(token, categories) };
   } catch (error) {
     return toActionError(error, "undoUnsubscribeEmailAction");
   }

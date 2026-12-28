@@ -1,8 +1,6 @@
 export const NOTIFICATIONS_QUERY_KEY = "notifications";
 
-export const getNotificationsQueryKey = () => [NOTIFICATIONS_QUERY_KEY, "list"] as const;
-
-/** One filter's pages of the inbox — under the list key, so invalidating the list refetches every filter. */
+/** One filter's pages of the inbox — under the notifications prefix, so invalidating that refetches every filter. */
 export const getNotificationPagesQueryKey = (status: string, category: string | null) =>
   [NOTIFICATIONS_QUERY_KEY, "list", status, category ?? "all"] as const;
 

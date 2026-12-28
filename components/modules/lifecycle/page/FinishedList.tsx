@@ -9,7 +9,7 @@ import { useTaskDates } from "@/components/modules/tasks/lib/taskDates";
 import { ProcessStatusBadge } from "@/components/modules/lifecycle/processes/ProcessStatusBadge";
 import { TruncatedText } from "@/components/ui/DataTable";
 import { fittedTrack, headWidthKey, useMeasuredColumns, type ColumnFit } from "@/components/ui/FittedColumns";
-import { useDisplayLocale } from "@/lib/date";
+import { momentDay, useDisplayLocale } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import type { ProcessSummary } from "@/models/lifecycle";
 import { doneOf, groupByMonth } from "./ongoingModel";
@@ -112,7 +112,7 @@ export const FinishedList: React.FC<{ rows: ProcessSummary[] }> = ({ rows }) => 
                   </span>
                   <TruncatedText className="pl-3.5 text-hint text-tertiary" text={p.templateName} />
                 </span>
-                <span role="cell" className="text-body whitespace-nowrap text-primary">{p.closedAt ? dates.due(p.closedAt) : ""}</span>
+                <span role="cell" className="text-body whitespace-nowrap text-primary">{p.closedAt ? dates.due(momentDay(p.closedAt)) : ""}</span>
                 <span role="cell" className="flex min-w-0 items-center gap-2">
                   {p.manager ? (
                     <>

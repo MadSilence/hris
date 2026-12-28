@@ -117,7 +117,9 @@ export const HomeContainer: React.FC = () => {
 
           <div className="mt-10">
             {/* The person's own onboarding or offboarding comes first, above every widget. */}
-            <MyProcessBlock />
+            <ErrorBoundary compact>
+              <MyProcessBlock />
+            </ErrorBoundary>
             {unavailable || nothingLoaded ? (
               <div
                 role="alert"

@@ -14,8 +14,9 @@ export class HrisApiEmailClient {
     return hrisApiClient.post<UnsubscribeResult>(`/public/email/unsubscribe?token=${encodeURIComponent(token)}`);
   }
 
-  public async undoUnsubscribe(token: string): Promise<UnsubscribeResult> {
-    return hrisApiClient.post<UnsubscribeResult>(`/public/email/unsubscribe/undo?token=${encodeURIComponent(token)}`);
+  public async undoUnsubscribe(token: string, categories: string[]): Promise<UnsubscribeResult> {
+    const query = new URLSearchParams({ token, categories: categories.join(",") });
+    return hrisApiClient.post<UnsubscribeResult>(`/public/email/unsubscribe/undo?${query}`);
   }
 
   public async personEmails(userId: string, page?: number, size?: number): Promise<PersonEmails> {

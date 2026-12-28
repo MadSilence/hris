@@ -104,6 +104,8 @@
     "left": "Left {date}",
     "leftUndated": "Left",
     "leftPick": "{name} has left the company. Pick who does it now.",
+    "blocked": "Account blocked",
+    "blockedPick": "{name}’s account is blocked. Pick who does it now.",
     "movedFrom": "Moved from {date}: a day off for {name}",
     "cancelTask": "Cancel task",
     "doneOn": "Done · {date}",

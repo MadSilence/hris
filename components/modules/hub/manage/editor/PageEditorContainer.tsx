@@ -55,6 +55,7 @@ const draftOf = (page: PageEdit): Draft => ({
 /**
  * The draft's autosave: every change waits a pause, then goes up with the version it was based on. A newer version
  * elsewhere (HB00009) stops it — the author is told to reload rather than overwrite. Any other failure retries.
+ * `flush` answers why the author's words are not on the server, or null when they are.
  */
 const useAutosave = (id: string, initialVersion: number, onSaved: (savedAt: string) => void) => {
   const [state, setState] = React.useState<SaveState>("saved");
@@ -62,18 +63,19 @@ const useAutosave = (id: string, initialVersion: number, onSaved: (savedAt: stri
   const pending = React.useRef<Draft | null>(null);
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const inflight = React.useRef<Promise<void> | null>(null);
-  const stopped = React.useRef(false);
+  const stopped = React.useRef<ActionError | null>(null);
   const onSavedRef = React.useRef(onSaved);
   onSavedRef.current = onSaved;
 
-  const flush = React.useCallback(async (): Promise<void> => {
+  const flush = React.useCallback(async (): Promise<unknown> => {
     if (timer.current) {
       clearTimeout(timer.current);
       timer.current = null;
     }
-    if (inflight.current) await inflight.current;
+    while (inflight.current) await inflight.current;
     const draft = pending.current;
-    if (!draft || stopped.current) return;
+    if (stopped.current || !draft) return stopped.current;
+    let failure: unknown = null;
     pending.current = null;
     setState("saving");
     const write: DraftWrite = { ...draft, expectedVersion: version.current };
@@ -84,8 +86,9 @@ const useAutosave = (id: string, initialVersion: number, onSaved: (savedAt: stri
         setState(pending.current ? "saving" : "saved");
         onSavedRef.current(saved.savedAt);
       } catch (error) {
+        failure = error;
         if (error instanceof ActionError && error.code === errorCodes.hub.HUB_DRAFT_CONFLICT) {
-          stopped.current = true;
+          stopped.current = error;
           setState("conflict");
           return;
         }
@@ -98,6 +101,7 @@ const useAutosave = (id: string, initialVersion: number, onSaved: (savedAt: stri
     })();
     await inflight.current;
     if (pending.current && !timer.current && !stopped.current) timer.current = setTimeout(() => void flush(), AUTOSAVE_MS);
+    return failure;
   }, [id]);
 
   const schedule = React.useCallback(
@@ -235,7 +239,12 @@ const Editor: React.FC<{
 
   // One click: publishing keeps every agreement; asking everyone again is its own action, on Who agreed.
   const publish = async () => {
-    await autosave.flush();
+    const failure = await autosave.flush();
+    if (failure) {
+      // The server would publish an older draft. A conflict has its own alert on the page.
+      if (!(failure instanceof ActionError && failure.code === errorCodes.hub.HUB_DRAFT_CONFLICT)) showError(failure);
+      return;
+    }
     const before = { everPublished, unpublished };
     const request = buildPublishRequest({ firstPublish: !everPublished, mustRead: draft.mustRead, draftAgreeBy: draft.agreeBy });
     // Held on the server and written when the toast goes: Undo of a first publish leaves the page a draft.

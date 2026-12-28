@@ -25,4 +25,10 @@ describe("the Ongoing list", () => {
     ]);
     expect(groups.map((g) => g.month)).toEqual(["2026-12", "2026-11"]);
   });
+
+  it("puts a process finished around midnight in the reader's month", () => {
+    const groups = groupByMonth([new Date(2026, 11, 1, 0, 30), new Date(2026, 10, 30, 23, 30)].map((at, i) =>
+      aProcessSummary({ id: `p${i}`, closedAt: at.toISOString() })));
+    expect(groups.map((g) => g.month)).toEqual(["2026-12", "2026-11"]);
+  });
 });

@@ -12,7 +12,7 @@ jest.mock("../../hooks", () => ({
 }));
 
 const answered = (over: Partial<SectionDeleteImpact>) => {
-  mockImpact = { data: { pages: 0, agreedPages: 0, firstAgreedPage: null, ...over }, isLoading: false, isError: false };
+  mockImpact = { data: { pages: 0, agreedPages: 0, firstAgreedPage: null, othersPages: 0, ...over }, isLoading: false, isError: false };
 };
 const office = { id: "s2", name: "Office" };
 const onDone = jest.fn();
@@ -42,6 +42,14 @@ describe("DeleteSectionDialog", () => {
     await userEvent.click(screen.getByRole("radio", { name: "Keep the pages, move them to another section" }));
     await userEvent.click(screen.getByRole("button", { name: "Move pages and delete" }));
     expect(deleteHubSectionAction).toHaveBeenCalledWith({ id: "s1", request: { movePagesTo: "s2", deletePages: false } });
+  });
+
+  it("says why a section with other people's pages cannot be deleted", () => {
+    answered({ pages: 3, othersPages: 2 });
+    open();
+    expect(screen.getByText(/2 pages in it were made by other people/)).toBeInTheDocument();
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Delete section" })).toBeDisabled();
   });
 
   it("offers no move where there is nowhere to move to, or nothing to move", () => {

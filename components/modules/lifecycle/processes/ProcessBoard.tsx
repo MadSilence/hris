@@ -40,7 +40,7 @@ export function ProcessBoard({
         : late && date
           ? t("process.card.overdue", { date })
           : date;
-    const pick = Boolean(task.assignee?.left) && (task.status === "OPEN" || task.status === "WAITING") && process.capabilities.canReassign;
+    const pick = Boolean(task.assignee?.left || task.assignee?.blocked) && (task.status === "OPEN" || task.status === "WAITING") && process.capabilities.canReassign;
     const onLink = isOnLinkPage(process, task);
     return (
       <PhaseCard
@@ -69,7 +69,11 @@ export function ProcessBoard({
       rows={rows.map((row) => {
         const role = roleText(row);
         const sub = !row.left
-          ? role
+          ? row.blocked
+            ? role
+              ? t("process.row.roleBlocked", { role })
+              : t("process.row.blocked")
+            : role
           : row.leftOn
             ? role
               ? t("process.row.roleLeft", { role, date: dates.due(row.leftOn) })

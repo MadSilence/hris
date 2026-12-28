@@ -5,6 +5,7 @@ import { dateToISO, useShortDates, useTimeFormatter } from "@/lib/date";
 import { useOptionalCompanyData } from "@/components/providers/CompanyDataProvider/companyDataContext";
 import type { AutomationRun, AutomationRunStatus } from "@/models/automations";
 import type { Messages } from "@/i18n/messages";
+import { useBrokenWords } from "../brokenWords";
 
 type ReasonCode = keyof Messages["automations"]["reason"];
 
@@ -104,6 +105,7 @@ export const useRunWords = () => {
   const dates = useShortDates();
   const formatTime = useTimeFormatter();
   const fieldChange = useFieldChangeLine();
+  const brokenWords = useBrokenWords();
   // The company's zone, the one the lists count days in; outside the app shell, the browser's.
   const zone = knownZone(useOptionalCompanyData()?.company?.timeZone);
 
@@ -199,9 +201,15 @@ export const useRunWords = () => {
   };
 
   const reason = (value: string | null | undefined): string | null => {
-    const parsed = parseReason(value);
-    if (!parsed) return null;
-    const code = (parsed.code in reasons ? parsed.code : "UNKNOWN") as ReasonCode;
+    const outer = parseReason(value);
+    if (!outer) return null;
+    // A break of the flow itself carries its own code inside: the owner's trouble, or what is gone.
+    const inner = outer.code === "STRUCTURAL" ? parseReason(outer.detail) : null;
+    if (outer.code === "STRUCTURAL" && !(inner && inner.code in reasons)) {
+      return t("reason.STRUCTURAL", { what: brokenWords(inner?.code) });
+    }
+    const parsed = inner ?? outer;
+    const code = (parsed.code in reasons ? parsed.code : "UNKNOWN") as Exclude<ReasonCode, "STRUCTURAL">;
     return t(`reason.${code}`);
   };
 

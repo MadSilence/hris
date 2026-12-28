@@ -243,7 +243,7 @@ export type SectionWrite = {
 export type ReorderRequest = { sectionId: string | null; ids: string[] };
 
 /** `agreedPages` are the ones people agreed to: deleted with the section, they are archived. */
-export type SectionDeleteImpact = { pages: number; agreedPages: number; firstAgreedPage: string | null };
+export type SectionDeleteImpact = { pages: number; agreedPages: number; firstAgreedPage: string | null; othersPages: number };
 
 /** An archived page, or a page or post in the trash. */
 export type RemovedItem = {

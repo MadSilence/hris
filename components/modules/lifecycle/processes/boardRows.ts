@@ -11,6 +11,8 @@ export type BoardRow = {
   /** Somebody who has left; `leftOn` is their last working day when they have one. */
   left: boolean;
   leftOn: string | null;
+  /** Somebody who still works here and cannot sign in. */
+  blocked: boolean;
   cells: Partial<Record<Phase, Task[]>>;
 };
 
@@ -38,7 +40,7 @@ export const boardRows = (process: Pick<Process, "type" | "anchorDate" | "tasks"
   for (const task of process.tasks) {
     const role = roleOf(task, Boolean(process.mentor));
     const key = role === "OTHER" ? `person:${task.assignee?.id ?? "nobody"}` : role;
-    const row = rows.get(key) ?? { key, role, person: task.assignee, left: Boolean(task.assignee?.left), leftOn: task.assignee?.leftOn ?? null, cells: {} };
+    const row = rows.get(key) ?? { key, role, person: task.assignee, left: Boolean(task.assignee?.left), leftOn: task.assignee?.leftOn ?? null, blocked: Boolean(task.assignee?.blocked), cells: {} };
     if (!row.person && task.assignee) row.person = task.assignee;
     const phase = phaseOfDate(process.type, process.anchorDate, task.dueDate, task.dueKind);
     (row.cells[phase] ??= []).push(task);

@@ -12,7 +12,6 @@ import type {
   ProcessLinkPage,
   Process,
   TaskAddRequest,
-  TaskComment,
   TaskUpdateRequest,
   ProcessStatus,
   StartPreview,
@@ -89,9 +88,6 @@ export async function copyJoinerLinkAction(id: string): Promise<ActionResult<{ u
 export async function reissuePreboardingLinkAction(id: string): Promise<ActionResult<Process>> {
   return runAction("reissuePreboardingLinkAction", () => hrisApiLifecycleService.reissueLink(id));
 }
-export async function revokePreboardingLinkAction(id: string): Promise<ActionResult<Process>> {
-  return runAction("revokePreboardingLinkAction", () => hrisApiLifecycleService.revokeLink(id));
-}
 export async function deleteProcessAction(id: string): Promise<ActionResult<void>> {
   return runAction("deleteProcessAction", () => hrisApiLifecycleService.deleteProcess(id));
 }
@@ -103,9 +99,6 @@ export async function createTaskAction(input: CreateTaskRequest): Promise<Action
 }
 export async function moveTaskDueAction(input: { id: string; dueDate: string }): Promise<ActionResult<Task>> {
   return runAction("moveTaskDueAction", () => hrisApiLifecycleService.moveTaskDue(input.id, input.dueDate));
-}
-export async function addTaskCommentAction(input: { id: string; body: string }): Promise<ActionResult<TaskComment[]>> {
-  return runAction("addTaskCommentAction", () => hrisApiLifecycleService.addTaskComment(input.id, input.body));
 }
 
 // Material: a file HR attaches to a task. Multipart, so it travels as FormData.

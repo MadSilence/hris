@@ -28,6 +28,7 @@ import {
   PersonAvatar,
   triggerLineIcon,
 } from "@/components/modules/automations/shared";
+import { useBrokenWords } from "../brokenWords";
 import type { AutomationSummary } from "@/models/automations";
 import { formatShortDate, useDateStyle, useDisplayLanguage, parseMoment } from "@/lib/date";
 import { cn } from "@/lib/cn";
@@ -211,6 +212,7 @@ const PauseSentence: React.FC<{ automation: AutomationSummary; viewerId?: string
   const t = useTranslations("automations");
   const tList = useTranslations("automationsList");
   const language = useDisplayLanguage();
+  const broken = useBrokenWords();
   const pause = automation.pause!;
   const someone = tList("card.someone");
   const text = isPausedOwner(automation, viewerId)
@@ -218,7 +220,7 @@ const PauseSentence: React.FC<{ automation: AutomationSummary; viewerId?: string
     : pause.reason === "MANUAL"
       ? t("pause.MANUAL", { name: pause.by?.name ?? someone, date: formatShortDate(pause.at, { language }) })
       : pause.reason === "TARGET_GONE"
-        ? t("pause.TARGET_GONE")
+        ? t("pause.TARGET_GONE", { what: broken(pause.detail) })
         : t(`pause.${pause.reason}`, { name: automation.owner?.name ?? pause.by?.name ?? someone });
   return <p className="line-clamp-2 text-body text-primary">{text}</p>;
 };

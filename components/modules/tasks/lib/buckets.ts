@@ -1,5 +1,5 @@
 import type { Task } from "@/models/lifecycle";
-import type { WeekDayIndex } from "@/lib/date";
+import { momentDay, type WeekDayIndex } from "@/lib/date";
 
 /**
  * Where a task sits: four columns (Overdue, Today, Tomorrow, This week to Sunday), then Coming up grouped by next
@@ -120,7 +120,7 @@ export const comingUpCount = (groups: ComingUpGroup[]): number => groups.reduce(
 export const groupByMonth = (tasks: Task[]): { month: string; tasks: Task[] }[] => {
   const groups: { month: string; tasks: Task[] }[] = [];
   for (const task of tasks) {
-    const month = (task.completedAt ?? "").slice(0, 7);
+    const month = task.completedAt ? momentDay(task.completedAt).slice(0, 7) : "";
     const last = groups[groups.length - 1];
     if (last && last.month === month) last.tasks.push(task);
     else groups.push({ month, tasks: [task] });

@@ -24,7 +24,7 @@ import { FilePickButton } from "@/components/modules/lifecycle/shared/FilePickBu
 import { isEmptyValue } from "@/models/attribute/attributeValue";
 import { TaskFieldInput, canFillInPlace, homeAddressFirst, lacksCountry } from "@/components/modules/lifecycle/tasks/TaskFieldInput";
 import { TaskMaterials } from "@/components/modules/lifecycle/tasks/TaskMaterials";
-import { openFile } from "@/components/modules/lifecycle/tasks/TaskList";
+import { openMaterialFile } from "@/components/modules/lifecycle/tasks/openMaterialFile";
 import { daysBetween, isLate } from "../lib/buckets";
 import { useTaskDates } from "../lib/taskDates";
 import { MoveDueMenu } from "./MoveDueMenu";
@@ -95,12 +95,14 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({
 
   const allowed: TaskWindowCan = can ?? { moveDue: Boolean(task.canMoveDue), reassign: false, cancel: false };
   const mayMove = live && allowed.moveDue && Boolean(onMoveDue);
-  const mayReassign = live && allowed.reassign && Boolean(onReassign);
+  // Nobody signs for somebody else.
+  const mayReassign = live && task.kind !== "SIGN" && allowed.reassign && Boolean(onReassign);
   const mayCancel = live && allowed.cancel && Boolean(onCancelTask);
   const mineToDo = Boolean(task.canComplete) && !waiting && task.status === "OPEN";
   const own = Boolean(viewerId) && task.assignee?.id === viewerId;
   const left = Boolean(task.assignee?.left);
   const leftOn = task.assignee?.leftOn ?? null;
+  const blocked = Boolean(task.assignee?.blocked);
 
   const run = async (body: () => Promise<boolean | void>) => {
     setWorking(true);
@@ -133,10 +135,17 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({
     if (task.kind === "FILL_FIELDS") {
       const fields = homeAddressFirst((task.fields ?? []).filter((f) => !f.filled));
       if (!canFillInPlace(task.fields ?? [])) {
+        // Nothing required is left: the optional rest may stay blank.
+        const nothingOwed = fields.every((f) => !f.isRequired && f.systemKey !== "HOME_ADDRESS");
         primary = (
-          <Button asChild>
-            <Link href={`/organization/people/${task.subject.id}/personal`} className="no-underline">{tLifecycle("taskList.fillOnProfile")}</Link>
-          </Button>
+          <span className="flex gap-2">
+            <Button asChild variant={nothingOwed ? "secondary" : undefined}>
+              <Link href={`/organization/people/${task.subject.id}/personal`} className="no-underline">{tLifecycle("taskList.fillOnProfile")}</Link>
+            </Button>
+            {nothingOwed && (
+              <Button glyph="complete" type="button" loading={working} onClick={() => void markDone()}>{t("window.markDone")}</Button>
+            )}
+          </span>
         );
       } else {
         body = (
@@ -163,14 +172,22 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({
             loading={working}
             onClick={() => {
               setTried(true);
-              if (fields.some((f) => lacksCountry(f, values[f.id]) || (f.isRequired && isEmptyValue(values[f.id]))) || Object.keys(values).length === 0) return;
+              if (fields.some((f) => lacksCountry(f, values[f.id]) || (f.isRequired && isEmptyValue(values[f.id])))) return;
+              const leftBlank = fields.some((f) => isEmptyValue(values[f.id]));
               void run(async () => {
-                const res = await updateUserAttributesAction({ userId: task.subject.id, values });
-                if (res.status !== ActionStatus.SUCCESS) {
-                  setError(res.errorMessage ?? t("window.failed"));
-                  return;
+                if (Object.keys(values).length > 0) {
+                  const res = await updateUserAttributesAction({ userId: task.subject.id, values });
+                  if (res.status !== ActionStatus.SUCCESS) {
+                    setError(res.errorMessage ?? t("window.failed"));
+                    return;
+                  }
                 }
-                // Saving the fields is what closes the task (the server's listener) — there is nothing to undo here.
+                if (leftBlank) {
+                  const ok = await onComplete(task);
+                  if (ok) onClose();
+                  return ok;
+                }
+                // Every field given is what closes the task (the server's listener) — there is nothing to undo here.
                 showSuccess(t("toast.done"));
                 await onChanged();
                 onClose();
@@ -224,7 +241,7 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({
           {task.kind === "ACKNOWLEDGE" ? tLifecycle("shared.iHaveReadIt") : t("window.markDone")}
         </Button>
       );
-    } else if (task.kind === "QUESTIONNAIRE" && task.formRecipientId) {
+    } else if (task.kind === "QUESTIONNAIRE" && task.formRecipientId && own) {
       // The form has a page of its own, with room for every question; the task closes when it is submitted there.
       primary = (
         <Button asChild>
@@ -364,6 +381,7 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({
             {left && !own && (
               <ResultPill tone="neutral">{leftOn ? t("window.left", { date: dates.due(leftOn) }) : t("window.leftUndated")}</ResultPill>
             )}
+            {blocked && !own && <ResultPill tone="neutral">{t("window.blocked")}</ResultPill>}
           </span>
         </span>
         {goesTo && (
@@ -380,11 +398,14 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({
         {left && !own && live && (
           <span className="basis-full text-hint text-status-pending-text">{t("window.leftPick", { name: firstNameOf(task.assignee) })}</span>
         )}
+        {blocked && !own && mayReassign && (
+          <span className="basis-full text-hint text-status-pending-text">{t("window.blockedPick", { name: firstNameOf(task.assignee) })}</span>
+        )}
       </div>
 
       <TaskResult task={task} viewerOwns={own} />
       {(task.materials ?? []).length > 0 && (
-        <div className="mt-6"><TaskMaterials materials={task.materials} onOpenFile={openFile} /></div>
+        <div className="mt-6"><TaskMaterials materials={task.materials} onOpenFile={openMaterialFile} /></div>
       )}
       {waiting && firstWaitedFor && (
         <p className="mt-6 rounded-tint bg-mist px-3.5 py-3 text-body text-secondary">

@@ -27,7 +27,13 @@ jest.mock("@/components/modules/home/hooks", () => ({
   homeQueryKeys: { root: ["HOME"] },
 }));
 // The person's own process block reads its own query; its tests are beside it.
-jest.mock("./MyProcessBlock", () => ({ MyProcessBlock: () => null }));
+let mockProcessThrows = false;
+jest.mock("./MyProcessBlock", () => ({
+  MyProcessBlock: () => {
+    if (mockProcessThrows) throw new Error("process block");
+    return null;
+  },
+}));
 jest.mock("./HomeRequestTimeOff", () => ({
   HomeRequestTimeOffProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   useRequestTimeOff: () => null,
@@ -208,6 +214,18 @@ describe("HomeContainer", () => {
     mockFailing = [];
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(screen.getByText("Waiting on you body L")).toBeInTheDocument();
+  });
+
+  it("keeps the widgets when the person's own process block breaks", () => {
+    const silent = jest.spyOn(console, "error").mockImplementation(() => undefined);
+    mockProcessThrows = true;
+    mockFailing = [];
+    given(EMPLOYEE);
+    render(<HomeContainer />);
+
+    expect(screen.getByText("Waiting on you body L")).toBeInTheDocument();
+    mockProcessThrows = false;
+    silent.mockRestore();
   });
 
   it("leaves one failed widget its own card", () => {

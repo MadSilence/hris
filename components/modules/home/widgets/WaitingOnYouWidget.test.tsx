@@ -10,6 +10,8 @@ const request = partialMock<TimeOffRequest>({
 });
 let mockContext: TimeOffDecisionContext;
 const mockApprove = jest.fn();
+let mockRequests: TimeOffRequest[] = [request];
+let mockWeek: { data: undefined; isError: boolean; refetch: jest.Mock } = { data: undefined, isError: false, refetch: jest.fn() };
 
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }) }));
 jest.mock("@tanstack/react-query", () => ({
@@ -21,11 +23,11 @@ jest.mock("@/components/hooks/useCompanyToday", () => ({ useCompanyToday: () => 
 jest.mock("@/components/modules/firstRun/hooks", () => ({ useUserSettings: () => ({ data: {} }) }));
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ userId: "me" }) }));
 jest.mock("@/components/modules/home/hooks", () => ({
-  useAutomationsWeek: () => ({ data: undefined }),
+  useAutomationsWeek: () => mockWeek,
   useSaveHomeSettings: () => ({ mutate: jest.fn() }),
 }));
 jest.mock("@/components/modules/notifications/hooks/useWaitingOnMe", () => ({
-  useWaitingOnMe: () => ({ data: { requests: [request], tasks: [] }, isLoading: false, error: null }),
+  useWaitingOnMe: () => ({ data: { requests: mockRequests, tasks: [] }, isLoading: false, error: null }),
 }));
 jest.mock("@/components/modules/timeOff/lib/requestQuery", () => ({ useLeaveRequestContext: () => ({ data: mockContext }) }));
 jest.mock("@/components/modules/timeOff/lib/useLeaveRequestHref", () => ({ useLeaveRequestHref: () => (id: string) => `/leave/${id}` }));
@@ -45,6 +47,30 @@ const context = (over: Partial<TimeOffDecisionContext>) =>
     balance: partialMock<NonNullable<TimeOffDecisionContext["balance"]>>({ currentBalance: 3, pendingBalance: 5, availableBalance: -2 }),
     brokenRules: [], shortBalance: false, ...over,
   });
+
+describe("WaitingOnYouWidget — nothing in the deck", () => {
+  beforeEach(() => {
+    mockRequests = [];
+  });
+  afterEach(() => {
+    mockRequests = [request];
+    mockWeek = { data: undefined, isError: false, refetch: jest.fn() };
+  });
+
+  it("says all is caught up when everything was read", () => {
+    render(<WaitingOnYouWidget size="L" />);
+    expect(screen.getByText("Nothing waits for your answer.")).toBeInTheDocument();
+  });
+
+  it("says the failed runs could not be read, and reads them again", () => {
+    mockWeek = { data: undefined, isError: true, refetch: jest.fn() };
+    render(<WaitingOnYouWidget size="L" />);
+    expect(screen.getByText("We couldn’t load agents and flows")).toBeInTheDocument();
+    expect(screen.queryByText("Nothing waits for your answer.")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(mockWeek.refetch).toHaveBeenCalled();
+  });
+});
 
 describe("WaitingOnYouWidget — leave against the policy", () => {
   beforeEach(() => mockApprove.mockReset().mockResolvedValue(true));

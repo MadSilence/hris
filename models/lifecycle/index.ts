@@ -38,7 +38,7 @@ export type AssigneeKind = TemplateAssigneeKind | "LINE_MANAGER";
 export type TaskStatus = "WAITING" | "OPEN" | "DONE" | "CANCELLED";
 export type ProcessStatus = "PLANNED" | "IN_PROGRESS" | "COMPLETED" | "PARTIALLY_FAILED" | "CANCELLED";
 /** Why a named person cannot take a task. */
-export type AssigneeProblem = "MISSING" | "LEFT" | "NOT_STARTED_DRAFT";
+export type AssigneeProblem = "MISSING" | "LEFT" | "BLOCKED" | "NOT_STARTED_DRAFT";
 
 /** A person or a thing a task names. A person (subject, assignee, completedBy, requestedBy) also carries their first name and photo. */
 export type Ref = {
@@ -50,6 +50,8 @@ export type Ref = {
   left?: boolean | null;
   /** Their last working day; absent for somebody archived by hand. */
   leftOn?: string | null;
+  /** They still work here and cannot sign in, so their open tasks wait. */
+  blocked?: boolean | null;
 };
 
 /**
@@ -380,15 +382,6 @@ export type CreateTaskRequest = {
   assigneeUserId: string | null;
   dueDate: string;
   description?: string | null;
-};
-
-export type TaskComment = {
-  id: string;
-  author: Ref | null;
-  body: string;
-  createdAt: string;
-  /** Written by whoever is reading. */
-  mine: boolean;
 };
 
 /** A task added to a running process; its date is a calendar day. */

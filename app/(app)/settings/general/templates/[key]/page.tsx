@@ -14,6 +14,7 @@ export default function TemplatePage() {
         { resource: "ROLES.ROLE", action: "EDIT" },
         { resource: "PEOPLE.ATTRIBUTES", action: "EDIT" },
         { resource: "PEOPLE.LIFECYCLE_TEMPLATES", action: "EDIT" },
+        { resource: "REVIEWS.FORM", action: "EDIT" },
       ]}
     >
       <TemplatePreview templateKey={key}/>

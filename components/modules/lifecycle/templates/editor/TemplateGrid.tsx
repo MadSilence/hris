@@ -90,6 +90,7 @@ export function TemplateGrid({ type, items, lanes, readOnly, onOpenAction, onAdd
       return t(`templateEditor.rowSub.${lane.assigneeKind}`);
     }
     if (lane.assigneeKind === "SPECIFIC_USER" && lane.problem) {
+      if (lane.problem === "BLOCKED") return t("canvas.laneBlocked");
       return lane.problem === "LEFT" ? t("canvas.laneLeft") : lane.problem === "NOT_STARTED_DRAFT" ? t("canvas.laneNotStarted") : null;
     }
     return null;

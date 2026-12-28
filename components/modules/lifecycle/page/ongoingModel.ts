@@ -1,3 +1,4 @@
+import { momentDay } from "@/lib/date";
 import { AttributeType } from "@/models/attribute";
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import type { ProcessSummary, ProcessType } from "@/models/lifecycle";
@@ -86,7 +87,7 @@ export const groupByMonth = (rows: ProcessSummary[]): { month: string; rows: Pro
   const sorted = [...rows].sort((a, b) => (b.closedAt ?? "").localeCompare(a.closedAt ?? ""));
   const groups: { month: string; rows: ProcessSummary[] }[] = [];
   for (const row of sorted) {
-    const month = (row.closedAt ?? row.createdAt).slice(0, 7);
+    const month = momentDay(row.closedAt ?? row.createdAt).slice(0, 7);
     const last = groups[groups.length - 1];
     if (last && last.month === month) last.rows.push(row);
     else groups.push({ month, rows: [row] });

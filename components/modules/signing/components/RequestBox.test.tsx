@@ -5,6 +5,9 @@ import { RequestBoxes } from "./RequestBox";
 
 const mockUpload = jest.fn();
 jest.mock("../actions", () => ({ uploadForRequestAction: (form: FormData) => mockUpload(form) }));
+jest.mock("@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/useDocumentCategories", () => ({
+  useDocumentCategories: () => ({ data: [{ id: "passports", name: "Passports", requiresExpiry: true }] }),
+}));
 jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn() }));
 
 const task = partialMock<Task>({ id: "t", title: "Passport", kind: "DOCUMENT", status: "OPEN", processId: null, subject: { id: "me", name: "Aino" }, assignee: { id: "me", name: "Aino" } });
@@ -20,7 +23,7 @@ const send = () => act(async () => {
 
 beforeEach(() => mockUpload.mockReset());
 
-const open = () => render(<RequestBoxes tasks={[task]} openTaskId="t" onUploadedAction={jest.fn()} />);
+const open = (asked = task) => render(<RequestBoxes tasks={[asked]} openTaskId="t" onUploadedAction={jest.fn()} />);
 
 it("says a file is over the limit when it is added, and does not send it", async () => {
   open();
@@ -43,4 +46,13 @@ it("survives a call the server cut off: the window stays, says so and can be sen
   await send();
   expect(mockUpload).toHaveBeenCalledTimes(2);
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+});
+
+it("asks for the date when the category needs one, before anything is sent", async () => {
+  open({ ...task, category: { id: "passports", name: "Passports" } });
+  expect(screen.queryByText(/optional/i)).not.toBeInTheDocument();
+  pick(1024);
+  await send();
+  expect(screen.getByText("Your company asks for an expiry date on passports.")).toBeInTheDocument();
+  expect(mockUpload).not.toHaveBeenCalled();
 });

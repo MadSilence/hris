@@ -10,8 +10,8 @@ export class HrisApiEmailService {
     return hrisApiEmailClient.unsubscribe(token);
   }
 
-  public undoUnsubscribe(token: string): Promise<UnsubscribeResult> {
-    return hrisApiEmailClient.undoUnsubscribe(token);
+  public undoUnsubscribe(token: string, categories: string[]): Promise<UnsubscribeResult> {
+    return hrisApiEmailClient.undoUnsubscribe(token, categories);
   }
 
   public personEmails(userId: string, page?: number, size?: number): Promise<PersonEmails> {

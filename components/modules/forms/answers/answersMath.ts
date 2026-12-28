@@ -39,8 +39,8 @@ export const filterPeople = (people: SendingPerson[], chip: PeopleChip, query: s
   });
 };
 
-/** The answered people, in the list's order — the person window's pager walks them. */
-export const answeredOnly = (people: SendingPerson[]): SendingPerson[] => people.filter((p) => p.answered);
+/** The people whose answers this reader may open, in the list's order — the person window's pager walks them. */
+export const answeredOnly = (people: SendingPerson[]): SendingPerson[] => people.filter((p) => p.answered && p.mayRead);
 
 export type CardKind = "SCALE" | "SHARES" | "FILES" | "NUMBER" | "DATE" | "TEXT";
 

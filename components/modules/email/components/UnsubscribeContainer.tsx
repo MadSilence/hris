@@ -41,9 +41,9 @@ export function UnsubscribeContainer({ token, unanswered = false }: { token: str
     });
   }, [token]);
 
-  const undo = async () => {
+  const undo = async (changed: string[]) => {
     if (!token) return;
-    const res = await undoUnsubscribeEmailAction(token);
+    const res = await undoUnsubscribeEmailAction(token, changed);
     setState(res.status === ActionStatus.SUCCESS ? { kind: "undone" } : refusalOf(res));
   };
 
@@ -77,8 +77,8 @@ export function UnsubscribeContainer({ token, unanswered = false }: { token: str
               : t("unsubscribe.bodyNothing")}
           </p>
           <div className="flex gap-2">
-            {state.result.categories.length > 0 && (
-              <Button type="button" variant="secondary" onClick={() => void undo()}>{t("unsubscribe.undo")}</Button>
+            {state.result.changed.length > 0 && (
+              <Button type="button" variant="secondary" onClick={() => void undo(state.result.changed)}>{t("unsubscribe.undo")}</Button>
             )}
             <Button variant="ghost" asChild>
               <a href="/preferences">{t("unsubscribe.settings")}</a>

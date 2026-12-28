@@ -73,6 +73,7 @@ const REGISTERED_TYPES = [
   "DOCUMENT_SIGNATURE_COMPLETED",
   "DOCUMENT_SIGNATURE_DECLINED",
   "DOCUMENT_SIGNATURE_EXPIRED",
+  "DOCUMENT_SIGNER_UNAVAILABLE",
   "DOCUMENT_SIGNATURE_CANCELLED",
   "AUTOMATION_MESSAGE",
   "AUTOMATION_TASK_ASSIGNED",
@@ -519,12 +520,13 @@ describe("approvals for somebody else", () => {
 
     it("tells a manager about one miss by name, or counts several", () => {
       const one = presentNotification(
-        notification({ type: "HUB_AGREEMENT_MISSED", params: { count: 1, personName: "Bo", pageTitle: "Travel policy", pageCount: 1 } }),
+        notification({ type: "HUB_AGREEMENT_MISSED", params: { count: 1, userId: "u1", personName: "Bo", pageTitle: "Travel policy", pageCount: 1 } }),
       );
-      const many = presentNotification(notification({ type: "HUB_AGREEMENT_MISSED", params: { count: 4, pageCount: 2 } }));
+      const many = presentNotification(notification({ type: "HUB_AGREEMENT_MISSED", params: { count: 7, names: "Ann, Bo, Cy, Di, Ed", more: 2, pageCount: 2 } }));
       expect(one.message).toBe("Bo did not agree to “Travel policy” by the deadline.");
-      expect(many.message).toBe("4 people on your team missed the deadlines of 2 pages.");
-      expect(many.href).toBe("/hub/manage");
+      expect(many.message).toBe("Ann, Bo, Cy, Di, Ed and 2 more missed the deadlines of 2 pages.");
+      expect(one.href).toBe("/organization/people/u1");
+      expect(many.href).toBe("/organization/people");
     });
 
     it("opens a published post", () => {

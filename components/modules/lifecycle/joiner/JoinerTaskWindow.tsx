@@ -221,9 +221,12 @@ const FieldsBody: React.FC<{ task: JoinerTask; acts: JoinerActs | null }> = ({ t
   const [tried, setTried] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const busy = React.useRef(false);
+  // Only optional fields left: they may all stay blank.
+  const owed = (task.fields ?? []).some((f) => f.isRequired && !f.isFilled);
+  const nothingGiven = owed && Object.keys(values).length === 0;
   const save = async () => {
     setTried(true);
-    if (!acts || busy.current || Object.keys(values).length === 0) return;
+    if (!acts || busy.current || nothingGiven) return;
     busy.current = true;
     setError(null);
     try {
@@ -245,7 +248,7 @@ const FieldsBody: React.FC<{ task: JoinerTask; acts: JoinerActs | null }> = ({ t
           />
         ))}
       </div>
-      <FieldError>{tried && Object.keys(values).length === 0 ? t("window.fillSomething") : null}</FieldError>
+      <FieldError>{tried && nothingGiven ? t("window.fillSomething") : null}</FieldError>
       <FormError message={error} className="mt-4" />
       {acts && (
         <div className="mt-8 flex justify-end">

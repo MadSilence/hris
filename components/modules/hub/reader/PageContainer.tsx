@@ -30,9 +30,13 @@ import {
 import { AgreeBar } from "./AgreeBar";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
 
-/** Whether the reader sees What changed: they agreed to an older version, and the editor wrote points for this one. */
-export const showsWhatChanged = (page: Pick<HubPageModel, "agreement" | "versionNo" | "whatChanged">): boolean =>
-  page.agreement !== null && page.agreement.versionNo < page.versionNo && page.whatChanged.length > 0;
+type Changes = { points: string[]; blockIds: string[] };
+
+/** What is new to a reader who agreed to an older version: the editor's points, which may be none, and the changed blocks. */
+export const changesFor = (page: Pick<HubPageModel, "agreement" | "versionNo" | "whatChanged" | "changedBlockIds">): Changes =>
+  page.agreement !== null && page.agreement.versionNo < page.versionNo
+    ? { points: page.whatChanged, blockIds: page.changedBlockIds }
+    : { points: [], blockIds: [] };
 
 /** The bar is for a must-read page whose current version waits for this reader. */
 export const showsAgreeBar = (page: Pick<HubPageModel, "mustRead" | "request" | "preview" | "revisionId">): boolean =>
@@ -76,12 +80,12 @@ export const PageContainer: React.FC<{ id: string; preview?: boolean }> = ({ id,
   const invalidate = useInvalidateHub();
   const query = useHubPage(id, preview);
   const page = query.data;
-  // What changed stays until the reader leaves the page, even after they agree.
-  const [keepChanges, setKeepChanges] = React.useState<boolean | null>(null);
+  // Kept as first read until the reader leaves the page: once they agree, the server answers no changes.
+  const [changes, setChanges] = React.useState<Changes | null>(null);
   const [agreedNow, setAgreedNow] = React.useState<string | null>(null);
   React.useEffect(() => {
-    if (page && keepChanges === null) setKeepChanges(showsWhatChanged(page));
-  }, [page, keepChanges]);
+    if (page && changes === null) setChanges(changesFor(page));
+  }, [page, changes]);
 
   const breadcrumb = (
     <HubBreadcrumbs
@@ -168,11 +172,11 @@ export const PageContainer: React.FC<{ id: string; preview?: boolean }> = ({ id,
                 <TooltipContent>{audience(page.audienceLabel)}</TooltipContent>
               </Tooltip>
             </div>
-            {keepChanges && page.agreement && <WhatChanged points={page.whatChanged} />}
+            {changes && changes.points.length > 0 && <WhatChanged points={changes.points} />}
             <HubDocumentView
               className="mt-7"
               body={page.body}
-              changedBlockIds={keepChanges ? page.changedBlockIds : []}
+              changedBlockIds={changes?.blockIds ?? []}
               empty={<p className="mt-12 text-body text-tertiary">{t("page.emptyBody")}</p>}
             />
             {showsAgreeBar(page) && page.request && !agreedNow && <div aria-hidden className="h-12 shrink-0" />}

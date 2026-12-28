@@ -133,6 +133,19 @@ describe("TaskDialog", () => {
     await waitFor(() => expect(handlers.onClose).toHaveBeenCalled());
   });
 
+  it("offers a form's answers to its assignee only, not to whoever may close the task for them", () => {
+    const form = { kind: "QUESTIONNAIRE" as const, formRecipientId: "r1", canComplete: true };
+    open(aTask(form));
+    expect(screen.queryByRole("link", { name: "Answer" })).not.toBeInTheDocument();
+    open(aTask({ ...form, assignee: { id: "me", name: "Kate Taylor" } }));
+    expect(screen.getByRole("link", { name: "Answer" })).toHaveAttribute("href", "/forms/answer/r1");
+  });
+
+  it("gives nobody else a signature to do", () => {
+    open(aTask({ kind: "SIGN" }), { can: { moveDue: true, reassign: true, cancel: true } });
+    expect(screen.queryByRole("button", { name: "Change who does it" })).not.toBeInTheDocument();
+  });
+
   it("asks for a new person when the one doing it has left", () => {
     open(aTask({ assignee: { id: "peter", name: "Peter Clark", left: true, leftOn: "2999-01-02" } }), { can: { moveDue: true, reassign: true, cancel: true } });
     expect(screen.getByText(/^Left /)).toBeInTheDocument();
@@ -227,6 +240,31 @@ describe("TaskDialog", () => {
       expect(screen.getByRole("link", { name: /profile/i })).toBeInTheDocument();
       expect(screen.queryByLabelText("Country")).not.toBeInTheDocument();
     });
+  });
+
+  describe("optional fields", () => {
+    const save = updateUserAttributesAction as jest.Mock;
+    const nickname = { id: "nick", name: "Nickname", type: "TEXT", filled: false, isRequired: false, options: [] };
+    beforeEach(() => save.mockReset().mockResolvedValue({ status: "SUCCESS" }));
+
+    it("may stay blank: the task is marked done with nothing to save", async () => {
+      const handlers = open(aTask({ kind: "FILL_FIELDS", canComplete: true, fields: [nickname] }));
+      fireEvent.click(screen.getByRole("button", { name: "Save and mark done" }));
+      await waitFor(() => expect(handlers.onComplete).toHaveBeenCalled());
+      expect(save).not.toHaveBeenCalled();
+    });
+
+    it("a required one still has to be given", () => {
+      const handlers = open(aTask({ kind: "FILL_FIELDS", canComplete: true, fields: [{ ...nickname, isRequired: true }] }));
+      fireEvent.click(screen.getByRole("button", { name: "Save and mark done" }));
+      expect(screen.getByRole("alert")).toHaveTextContent("Fill this in");
+      expect(handlers.onComplete).not.toHaveBeenCalled();
+    });
+  });
+
+  it("says that whoever has the task is blocked", () => {
+    open(aTask({ assignee: { id: "peter", name: "Peter Clark", blocked: true } }), { can: { moveDue: true, reassign: true, cancel: true } });
+    expect(screen.getByText("Account blocked")).toBeInTheDocument();
   });
 
   it("quotes the first answers of a questionnaire", () => {

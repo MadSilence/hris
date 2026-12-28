@@ -32,5 +32,7 @@ export interface PersonEmails {
 /** What an unsubscribe link is about, and whether it has acted. */
 export interface UnsubscribeResult {
   categories: string[];
+  /** Those this very call switched: what Undo gives back, never a category already off before. */
+  changed: string[];
   done: boolean;
 }

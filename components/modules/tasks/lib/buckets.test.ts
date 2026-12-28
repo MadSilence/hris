@@ -147,4 +147,10 @@ describe("groupByMonth", () => {
       ["2025-12", ["d"]],
     ]);
   });
+
+  it("puts a task done around midnight in the reader's month", () => {
+    const done = [new Date(2026, 11, 1, 0, 30), new Date(2026, 10, 30, 23, 30)].map((at, i) =>
+      task(`t${i}`, null, { status: "DONE", completedAt: at.toISOString() }));
+    expect(groupByMonth(done).map((g) => g.month)).toEqual(["2026-12", "2026-11"]);
+  });
 });

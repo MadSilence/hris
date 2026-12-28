@@ -611,15 +611,17 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
     case "DOCUMENT_SIGNATURE_COMPLETED":
     case "DOCUMENT_SIGNATURE_DECLINED":
     case "DOCUMENT_SIGNATURE_EXPIRED":
+    case "DOCUMENT_SIGNER_UNAVAILABLE":
     case "DOCUMENT_SIGNATURE_CANCELLED": {
       const keys: Record<
         string,
-        "signatureRequested" | "signatureCompleted" | "signatureDeclined" | "signatureExpired" | "signatureCancelled"
+        "signatureRequested" | "signatureCompleted" | "signatureDeclined" | "signatureExpired" | "signerUnavailable" | "signatureCancelled"
       > = {
         DOCUMENT_SIGNATURE_REQUESTED: "signatureRequested",
         DOCUMENT_SIGNATURE_COMPLETED: "signatureCompleted",
         DOCUMENT_SIGNATURE_DECLINED: "signatureDeclined",
         DOCUMENT_SIGNATURE_EXPIRED: "signatureExpired",
+        DOCUMENT_SIGNER_UNAVAILABLE: "signerUnavailable",
         DOCUMENT_SIGNATURE_CANCELLED: "signatureCancelled",
       };
       const key = keys[n.type];
@@ -1139,11 +1141,12 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           single: yesNo(count === 1 && Boolean(str(p.personName)) && Boolean(str(p.pageTitle))),
           person: str(p.personName),
           page: str(p.pageTitle),
-          count,
+          names: str(p.personName) || str(p.names) || t("fallback.aPerson"),
+          more: Number(p.more) || 0,
           pageCount: Number(p.pageCount) || 1,
         }),
         icon: Alert02Icon,
-        href: "/hub/manage",
+        href: str(p.userId) ? `/organization/people/${str(p.userId)}` : "/organization/people",
       };
     }
     // Notes about a person: who and about whom, never the note's text.

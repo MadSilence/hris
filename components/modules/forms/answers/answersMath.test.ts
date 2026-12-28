@@ -10,6 +10,7 @@ const person = (name: string, answered: boolean, over: Partial<SendingPerson> = 
   answered,
   answeredAt: answered ? "2026-12-08T10:00:00Z" : null,
   remindable: !answered,
+  mayRead: answered,
   ...over,
 });
 
@@ -66,6 +67,9 @@ describe("filterPeople", () => {
   });
   it("pages only through those who answered", () => {
     expect(answeredOnly(people).map((p) => p.recipientId)).toEqual(["r-Anna Smith"]);
+  });
+  it("does not page to an answer whose person the reader may not read", () => {
+    expect(answeredOnly([person("Anna Smith", true), person("Ben Hill", true, { mayRead: false })]).map((p) => p.recipientId)).toEqual(["r-Anna Smith"]);
   });
 });
 

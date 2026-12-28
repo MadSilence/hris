@@ -95,7 +95,6 @@ export class HrisApiLifecycleService {
   pickLeaverTasks = (id: string, fromUserId: string, toUserId: string) =>
     photos(hrisApiLifecycleClient.pickLeaverTasks(id, fromUserId, toUserId));
   reissueLink = (id: string) => photos(hrisApiLifecycleClient.reissueLink(id));
-  revokeLink = (id: string) => photos(hrisApiLifecycleClient.revokeLink(id));
   copyLink = (id: string) => hrisApiLifecycleClient.copyLink(id);
   processLinkPage = async (id: string) => linkPageWithPhotos(await hrisApiLifecycleClient.processLinkPage(id));
   updateProcessLinkPage = async (id: string, page: LinkPage) => linkPageWithPhotos(await hrisApiLifecycleClient.updateProcessLinkPage(id, page));
@@ -121,8 +120,6 @@ export class HrisApiLifecycleService {
   createTask = (body: CreateTaskRequest) => hrisApiLifecycleClient.createTask(body);
   moveTaskDue = async (id: string, dueDate: string) => taskWithPhotos(await hrisApiLifecycleClient.moveTaskDue(id, dueDate));
   taskResult = (id: string) => hrisApiLifecycleClient.taskResult(id);
-  taskComments = (id: string) => hrisApiLifecycleClient.taskComments(id);
-  addTaskComment = (id: string, body: string) => hrisApiLifecycleClient.addTaskComment(id, body);
 
   uploadFile = (file: File) => hrisApiLifecycleClient.uploadFile(file);
   downloadFile = (id: string) => hrisApiLifecycleClient.downloadFile(id);

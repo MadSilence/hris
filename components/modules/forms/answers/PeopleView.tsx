@@ -19,7 +19,7 @@ import { filterPeople, type PeopleChip } from "./answersMath";
 
 /**
  * Who got the form, A–Z: answered or waiting. Remind on a waiting row that may be reminded today; See answers on an
- * answered one unless the sending is anonymous.
+ * answered one the reader may open, unless the sending is anonymous.
  */
 export const PeopleView: React.FC<{
   people: SendingPerson[] | undefined;
@@ -106,7 +106,7 @@ export const PeopleView: React.FC<{
                     <TableCell className="text-secondary tabular-nums">{p.answeredAt ? dates.date(p.answeredAt, { weekday: true }) : "—"}</TableCell>
                     <TableCell className="text-right">
                       <span className="opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-                        {p.answered && !anonymous && (
+                        {p.answered && !anonymous && p.mayRead && (
                           <Button type="button" variant="secondary" size="sm" aria-label={t("seeAnswersNamed", { name })} onClick={() => onSeeAnswers(p)}>
                             {t("seeAnswers")}
                           </Button>

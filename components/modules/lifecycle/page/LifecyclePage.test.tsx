@@ -13,6 +13,7 @@ jest.mock("next/navigation", () => ({
 }));
 
 let granted: string[] = [];
+jest.mock("@/components/hooks/useCompanyToday", () => ({ useCompanyToday: () => "2026-12-01" }));
 jest.mock("@/components/auth/useAccess", () => ({
   useCanAccess: (resource: ResourceCode, action: AccessAction) => granted.includes(`${resource}:${action}`),
 }));

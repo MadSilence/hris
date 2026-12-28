@@ -38,12 +38,15 @@ export const DeleteSectionDialog: React.FC<{
 
   const pages = impact.data?.pages ?? 0;
   // An answer that failed may hide pages, so the choice stays on offer.
-  const canChoose = others.length > 0 && (pages > 0 || impact.isError);
+  const othersPages = impact.data?.othersPages ?? 0;
+  const refused = othersPages > 0;
+  const canChoose = !refused && others.length > 0 && (pages > 0 || impact.isError);
   const moving = canChoose && choice === "move";
 
   const line = () => {
     if (impact.isLoading) return t("manage.confirm.deleteSectionChecking");
     if (impact.isError || !impact.data) return t("manage.confirm.deleteSectionUnchecked");
+    if (refused) return t("manage.confirm.deleteSectionOthers", { count: othersPages });
     const { agreedPages, firstAgreedPage } = impact.data;
     if (pages === 0) return t("manage.confirm.deleteSectionNoPages");
     const all = t("manage.confirm.deleteSectionPages", { count: pages });
@@ -58,7 +61,7 @@ export const DeleteSectionDialog: React.FC<{
   };
 
   const run = async () => {
-    if (busy || impact.isLoading) return;
+    if (busy || impact.isLoading || refused) return;
     setBusy(true);
     setError(null);
     try {
@@ -106,7 +109,7 @@ export const DeleteSectionDialog: React.FC<{
         <FormError message={error} className="mt-4" />
         <DialogFooter className="mt-7">
           <DialogCancel onClick={() => !busy && onClose()} />
-          <Button type="button" variant="destructive-confirm" loading={busy} onClick={() => void run()}>
+          <Button type="button" variant="destructive-confirm" loading={busy} disabled={refused} onClick={() => void run()}>
             {t(moving ? "manage.confirm.moveAndDelete" : "manage.menu.deleteSection")}
           </Button>
         </DialogFooter>

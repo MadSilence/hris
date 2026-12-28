@@ -11,7 +11,7 @@ const create = jest.fn();
 
 jest.mock("../hooks", () => ({
   useRemovedItems: (enabled: boolean) => ({ data: enabled ? removed : undefined }),
-  useSectionDeleteImpact: () => ({ data: { pages: 1, agreedPages: 0, firstAgreedPage: null }, isLoading: false, isError: false }),
+  useSectionDeleteImpact: () => ({ data: { pages: 1, agreedPages: 0, firstAgreedPage: null, othersPages: 0 }, isLoading: false, isError: false }),
   useHandbook: () => ({ data: book, isLoading: false, isError: false, refetch: jest.fn() }),
   useInvalidateHub: () => jest.fn(),
 }));

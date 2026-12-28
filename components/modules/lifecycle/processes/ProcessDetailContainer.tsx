@@ -20,7 +20,8 @@ import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import type { ActionResult } from "@/lib/errors/withActionError";
-import { isoToday } from "@/lib/date";
+import { momentDay } from "@/lib/date";
+import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import { copyWhenReady } from "@/lib/clipboard";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { useAssistantPageFacts } from "@/components/modules/assistant";
@@ -82,7 +83,7 @@ export function ProcessDetailContainer({ processId }: { processId: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const today = isoToday();
+  const today = useCompanyToday();
   const { data: process, isLoading, error, refetch } = useLifecycleProcess(processId);
   const invalidate = useInvalidateLifecycle();
   const actions = useTaskActions(today);
@@ -170,12 +171,12 @@ export function ProcessDetailContainer({ processId }: { processId: string }) {
 
   const statusDate = (() => {
     if (process.status === "CANCELLED" && process.closedAt) {
-      const date = dates.card(process.closedAt);
+      const date = dates.card(momentDay(process.closedAt));
       return process.cancelReason === "TERMINATION_WITHDRAWN"
         ? t("process.meta.canceledTakenBack", { date })
         : t("process.meta.canceled", { date });
     }
-    if (process.closedAt) return t("process.meta.finished", { date: dates.card(process.closedAt) });
+    if (process.closedAt) return t("process.meta.finished", { date: dates.card(momentDay(process.closedAt)) });
     if (!onboarding) return t("process.meta.lastDay", { date: dates.card(process.anchorDate) });
     return process.anchorDate.slice(0, 10) > today
       ? t("process.meta.starts", { date: dates.card(process.anchorDate) })
@@ -228,9 +229,11 @@ export function ProcessDetailContainer({ processId }: { processId: string }) {
                       {t("process.menu.changeMentor")}
                     </RowAction>
                   )}
-                  <RowAction icon={<Icon icon={CancelCircleIcon} size="sm" className="text-tertiary" />} onClick={() => setOpen("cancel")}>
-                    {t("process.menu.cancel")}
-                  </RowAction>
+                  {can.canFinish && (
+                    <RowAction icon={<Icon icon={CancelCircleIcon} size="sm" className="text-tertiary" />} onClick={() => setOpen("cancel")}>
+                      {t("process.menu.cancel")}
+                    </RowAction>
+                  )}
                   {can.canDelete && (
                     <RowActionDestructive icon={<Icon icon={Delete02Icon} size="sm" />} onClick={() => setOpen("delete")}>
                       {t("process.menu.delete")}

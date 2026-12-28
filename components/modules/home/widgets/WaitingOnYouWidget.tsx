@@ -129,8 +129,12 @@ const useDeck = () => {
     undo: (key: string) => setAnswered((keys) => keys.filter((k) => k !== key)),
     loading: waiting.isLoading,
     error: waiting.error,
+    runsUnread: week.isError && !week.data,
     refetch: () => {
       void waiting.refetch();
+    },
+    refetchRuns: () => {
+      void week.refetch();
     },
   };
 };
@@ -758,7 +762,7 @@ const DecisionDeck: React.FC<{
  */
 export const WaitingOnYouWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const t = useTranslations("home");
-  const { deck, skip, read, answer, undo, loading, error, refetch } = useDeck();
+  const { deck, skip, read, answer, undo, loading, error, refetch, runsUnread, refetchRuns } = useDeck();
   const title = t("widgets.waitingOnYou.title");
   const inbox = size === "S" ? undefined : <WidgetLink href={NEEDS_ACTION_INBOX_HREF}>{t("waitingOnYou.inbox")}</WidgetLink>;
 
@@ -773,6 +777,13 @@ export const WaitingOnYouWidget: React.FC<HomeWidgetProps> = ({ size, preview })
     return (
       <WidgetCard title={title} size={size} aside={inbox}>
         <WidgetError size={size} message={t("card.couldNotLoad", { thing: "requests" })} onRetry={refetch} />
+      </WidgetCard>
+    );
+  }
+  if (deck.length === 0 && runsUnread) {
+    return (
+      <WidgetCard title={title} size={size} aside={inbox}>
+        <WidgetError size={size} message={t("card.couldNotLoad", { thing: "automations" })} onRetry={refetchRuns} />
       </WidgetCard>
     );
   }

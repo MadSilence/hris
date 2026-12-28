@@ -387,6 +387,7 @@
       "deleteSectionAgreedOnly": "{page} has agreements, so it goes to Archived.",
       "deleteSectionAgreedOne": "One of them, {page}, has agreements, so it goes to Archived.",
       "deleteSectionAgreedMany": "{count, plural, one {# of them has agreements, so it goes} other {# of them have agreements, so they go}} to Archived.",
+      "deleteSectionOthers": "{count, plural, one {# page in it was made by somebody else} other {# pages in it were made by other people}}. Only somebody who manages the handbook can delete this section.",
       "deleteSectionChecking": "Checking what goes with this section…",
       "deleteSectionUnchecked": "What goes with this section could not be checked.",
       "deleteWithPages": "Delete the section and its pages",

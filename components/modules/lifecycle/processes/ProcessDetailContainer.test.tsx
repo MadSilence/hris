@@ -22,6 +22,8 @@ jest.mock("@/components/auth/PermissionGate", () => ({
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({
   useCurrentUser: () => ({ userId: "me" }),
 }));
+let mockToday = "2026-12-01";
+jest.mock("@/components/hooks/useCompanyToday", () => ({ useCompanyToday: () => mockToday }));
 jest.mock("@/components/hooks/useUser/useUser", () => ({ useUser: () => ({ data: { pronouns: "SHE" } }) }));
 jest.mock("@/components/modules/assistant", () => ({ useAssistantPageFacts: jest.fn() }));
 jest.mock("@/components/modules/lifecycle/joiner", () => ({
@@ -95,6 +97,27 @@ describe("ProcessDetailContainer", () => {
     expect(screen.queryByRole("button", { name: "Add task" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Finish process" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Process actions" })).not.toBeInTheDocument();
+  });
+
+  it("offers Cancel process only to a reader who may finish it", async () => {
+    showing(aProcess({ capabilities: { canEdit: true, canMoveDue: true, canReassign: true, canFinish: false, canDelete: false } }));
+    render(<ProcessDetailContainer processId="proc1" />);
+    fireEvent.keyDown(screen.getByRole("button", { name: "Process actions" }), { key: "Enter" });
+    const items = (await screen.findAllByRole("menuitem")).map((item) => item.textContent);
+    expect(items).not.toContain("Cancel process");
+    expect(items).toContain("Change mentor");
+  });
+
+  it("reads whether the person has started by the company's day", () => {
+    showing(aProcess({ anchorDate: "2026-12-07" }));
+    mockToday = "2026-12-06";
+    const { unmount } = render(<ProcessDetailContainer processId="proc1" />);
+    expect(screen.getByText(/^Starts .*7 Dec/)).toBeInTheDocument();
+    unmount();
+    mockToday = "2026-12-07";
+    render(<ProcessDetailContainer processId="proc1" />);
+    expect(screen.getByText(/^Started .*7 Dec/)).toBeInTheDocument();
+    mockToday = "2026-12-01";
   });
 
   describe("when the start date moved", () => {

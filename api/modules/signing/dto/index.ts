@@ -102,7 +102,15 @@ export type SignatureSubmission = { code: string; signedName: string; browserTok
 export type SectionSort = "NAME" | "PERSON" | "CATEGORY" | "EXPIRES" | "UPLOADED";
 
 /** A file and whose it is; the person's photo is null when they have none. */
-export type SectionDocumentRow = { document: DocumentDTO; personId: string; personName: string; personAvatarUrl?: string | null };
+export type SectionDocumentRow = {
+  document: DocumentDTO;
+  personId: string;
+  personName: string;
+  personAvatarUrl?: string | null;
+  /** The reader may send this person's files for signature and ask them for new ones. */
+  mayAsk: boolean;
+  outForSignature: boolean;
+};
 
 export type SectionDocumentsPage = { rows: SectionDocumentRow[]; total: number };
 
@@ -124,6 +132,7 @@ export type SectionSigningRow = {
   categoryId: string | null;
   /** The photo of the person the signing is about. */
   personAvatarUrl?: string | null;
+  mayAsk: boolean;
 };
 
 export type DocumentRequestStatus = "WAITING" | "OVERDUE" | "UPLOADED";
@@ -148,7 +157,7 @@ export type DocumentRequestRow = {
   askedByAvatarUrl?: string | null;
 };
 
-export type SectionCounts = { all: number; expiring: number; signing: number; requests: number };
+export type SectionCounts = { all: number; expiring: number; signing: number; requests: number; /** Somebody besides the reader may be asked. */ mayAsk: boolean };
 
 export type ExpiringRow = { document: DocumentDTO; personId: string; personName: string };
 
@@ -169,7 +178,7 @@ export type SectionFacet = {
 export type SectionFacets = { people: SectionFacet[]; categories: SectionFacet[] };
 
 /** An Expiring row of the section: with the day it was asked for again, while that request is open. */
-export type SectionExpiringRow = ExpiringRow & { askedOn: string | null; personAvatarUrl?: string | null };
+export type SectionExpiringRow = ExpiringRow & { askedOn: string | null; personAvatarUrl?: string | null; mayAsk: boolean };
 
 // ── requests ───────────────────────────────────────────────────────────────────────────────────────────
 

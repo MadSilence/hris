@@ -24,6 +24,7 @@ import { uploadForRequestAction } from "../actions";
 import { FileTypeTile } from "./DocumentPieces";
 import { OptionalMark } from "@/components/ui/RequiredLabel";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
+import { useDocumentCategories } from "@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/useDocumentCategories";
 import { isDocumentTooBig, MAX_DOCUMENT_MB } from "@/components/modules/organization/modules/profile/modules/personalDocuments/components/modals/UploadDocumentForm";
 import { MiddleTruncate } from "@/components/ui/MiddleTruncate";
 
@@ -121,7 +122,7 @@ export function RequestBoxes({
   );
 }
 
-/** Upload for a request: the drop zone with the file, and an optional Valid until. */
+/** Upload for a request: the drop zone with the file, and Valid until — required when the request's category needs one. */
 function UploadForRequestDialog({
   task,
   own,
@@ -140,8 +141,13 @@ function UploadForRequestDialog({
   const [date, setDate] = React.useState("");
   const [dragging, setDragging] = React.useState(false);
   const [fileError, setFileError] = React.useState<string | null>(null);
+  const [dateError, setDateError] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
+
+  const { data: categories } = useDocumentCategories();
+  const category = task.category ? categories?.find((c) => c.id === task.category?.id) : undefined;
+  const needsDate = category?.requiresExpiry === true;
 
   const tooBig = file !== null && isDocumentTooBig(file);
   const pick = (picked: File | null) => {
@@ -154,6 +160,10 @@ function UploadForRequestDialog({
     if (busy || tooBig) return;
     if (!file) {
       setFileError(t("requests.upload.needFile"));
+      return;
+    }
+    if (needsDate && !date) {
+      setDateError(tOrg("documents.upload.needsDate", { category: (category?.name ?? "").toLowerCase() }));
       return;
     }
     const form = new FormData();
@@ -275,9 +285,17 @@ function UploadForRequestDialog({
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="request-date">
-                {t("requests.upload.validUntil")}<OptionalMark />
+                {t("requests.upload.validUntil")}{!needsDate && <OptionalMark />}
               </Label>
-              <DatePicker id="request-date" value={date} onChange={setDate} />
+              <DatePicker
+                id="request-date"
+                value={date}
+                onChange={(v) => {
+                  setDate(v);
+                  setDateError(null);
+                }}
+              />
+              <FieldError>{dateError}</FieldError>
             </div>
           </div>
           <FormError message={error} />

@@ -12,9 +12,9 @@ jest.mock("@/components/modules/email/actions", () => ({
   undoUnsubscribeEmailAction: (...args: unknown[]) => undoUnsubscribeEmailAction(...args),
 }));
 
-const done = (categories: string[]): { status: ActionStatus; data: UnsubscribeResult } => ({
+const done = (categories: string[], changed = categories): { status: ActionStatus; data: UnsubscribeResult } => ({
   status: ActionStatus.SUCCESS,
-  data: { categories, done: true },
+  data: { categories, changed, done: true },
 });
 
 describe("UnsubscribeContainer", () => {
@@ -77,8 +77,26 @@ describe("UnsubscribeContainer", () => {
 
     await userEvent.click(await screen.findByRole("button", { name: "Undo" }));
 
-    expect(undoUnsubscribeEmailAction).toHaveBeenCalledWith("tok-1");
+    expect(undoUnsubscribeEmailAction).toHaveBeenCalledWith("tok-1", ["TASKS"]);
     expect(await screen.findByText("These emails are back on.")).toBeInTheDocument();
+  });
+
+  it("undoes only what this click switched off", async () => {
+    unsubscribeEmailAction.mockResolvedValue(done(["TASKS", "APPROVALS"], ["TASKS"]));
+    undoUnsubscribeEmailAction.mockResolvedValue(done(["TASKS"]));
+    render(<UnsubscribeContainer token="tok-1" />);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Undo" }));
+
+    expect(undoUnsubscribeEmailAction).toHaveBeenLastCalledWith("tok-1", ["TASKS"]);
+  });
+
+  it("offers no undo when everything was already off", async () => {
+    unsubscribeEmailAction.mockResolvedValue(done(["TASKS"], []));
+    render(<UnsubscribeContainer token="tok-1" />);
+
+    expect(await screen.findByText("Tasks emails are off. Your inbox still shows everything.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Undo" })).not.toBeInTheDocument();
   });
 
   it("says the link does not work when the undo is refused", async () => {

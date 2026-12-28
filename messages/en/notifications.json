@@ -220,6 +220,10 @@
       "title": "Not signed in time",
       "message": "{what} was not signed before its deadline."
     },
+    "signerUnavailable": {
+      "title": "A signer can no longer sign",
+      "message": "{who} can no longer sign {what}. Cancel the signing and send it again."
+    },
     "signatureCancelled": {
       "title": "Signing canceled",
       "message": "{who} canceled the signing of {what}.{hasReason, select, yes { “{reason}”} other {}}"
@@ -395,7 +399,7 @@
     },
     "hubAgreementMissed": {
       "title": "A must-read deadline was missed",
-      "message": "{single, select, yes {{person} did not agree to “{page}” by the deadline.} other {{count, plural, one {# person} other {# people}} on your team missed {pageCount, plural, one {the deadline of # page} other {the deadlines of # pages}}.}}"
+      "message": "{single, select, yes {{person} did not agree to “{page}” by the deadline.} other {{names}{more, plural, =0 {} other { and # more}} missed {pageCount, plural, one {the deadline of # page} other {the deadlines of # pages}}.}}"
     },
     "noteMention": {
       "title": "You were mentioned",

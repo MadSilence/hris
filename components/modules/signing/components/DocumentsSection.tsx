@@ -48,10 +48,10 @@ import {
   unstarPersonalDocumentAction,
 } from "@/components/modules/organization/modules/profile/modules/personalDocuments/actions/document/unstarPersonalDocumentAction";
 import { useIsDemo } from "@/components/modules/demo";
-import { useShortDates } from "@/lib/date";
+import { daysUntil, useShortDates } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import type { DocumentDTO } from "@/api/modules/documents/dto";
-import type { EnvelopeDTO, SectionDocumentRow, SectionFacet, SectionSort } from "@/api/modules/signing/dto";
+import type { EnvelopeDTO, SectionDocumentRow, SectionFacet, SectionSigningRow, SectionSort } from "@/api/modules/signing/dto";
 import {
   type SectionFilters,
   useSectionCounts,
@@ -65,7 +65,7 @@ import { useInvalidateSigning } from "../hooks/useSigning";
 import { CancelSigningButton, SigningPanel } from "./SigningPanel";
 import { RequestDocumentsDialog } from "./RequestDocumentsDialog";
 import { RequestDocumentsWindow } from "./RequestDocumentsWindow";
-import { SendForSignatureDialog } from "./SendForSignatureDialog";
+import { SendForSignatureDialog, stepsFrom } from "./SendForSignatureDialog";
 import { PickDocumentDialog } from "./PickDocumentDialog";
 import { ExpiryCell } from "./ExpiryPieces";
 import { DocumentName, FileTypeTile, SortHeader, ViewLabel, VisibilityCell, isRowClick } from "./DocumentPieces";
@@ -77,9 +77,6 @@ import { useFittedTable, type ColumnFit, type TableColumn } from "@/components/u
 
 type View = "all" | "expiring" | "signing" | "requests";
 const VIEWS: View[] = ["all", "expiring", "signing", "requests"];
-
-const DAY = 86_400_000;
-const daysFromToday = (iso: string) => Math.round((new Date(iso).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / DAY);
 
 /*
  * Every column fits its content (`FittedColumns`): the name and the people as People's Name and Manager, the dates
@@ -135,13 +132,20 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
   const [personIds, setPersonIds] = React.useState<string[]>([]);
   const [categoryIds, setCategoryIds] = React.useState<string[]>([]);
   const [sort, setSort] = React.useState<{ by: SectionSort; asc: boolean }>({ by: "UPLOADED", asc: false });
-  const [preview, setPreview] = React.useState<SectionDocumentRow | null>(null);
-  const [signing, setSigning] = React.useState<EnvelopeDTO | null>(null);
+  const [preview, setPreview] = React.useState<Pick<SectionDocumentRow, "document" | "personName"> | null>(null);
+  const [signing, setSigning] = React.useState<SectionSigningRow | null>(null);
   const [asking, setAsking] = React.useState<{ document: DocumentDTO; personId: string; personName: string } | null>(null);
   // The Request window, with the one picked person already in it, or nobody.
   const [requesting, setRequesting] = React.useState<{ person: { id: string; name: string } | null } | null>(null);
   const [picking, setPicking] = React.useState(false);
-  const [sending, setSending] = React.useState<SectionDocumentRow | null>(null);
+  const [sending, setSending] = React.useState<{
+    documentId: string;
+    fileName: string;
+    person: { id: string; name: string };
+    again?: EnvelopeDTO;
+  } | null>(null);
+  const sendRow = (r: SectionDocumentRow) =>
+    setSending({ documentId: r.document.id, fileName: r.document.name, person: { id: r.personId, name: r.personName } });
   const [selected, setSelected] = React.useState<Set<string>>(new Set());
   const askAboutSelected = useAskAboutSelection("documents", selected.size);
   const invalidate = useInvalidateSigning();
@@ -150,6 +154,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
 
   const filters: SectionFilters = React.useMemo(() => ({ q, personIds, categoryIds }), [q, personIds, categoryIds]);
   const counts = useSectionCounts(filters);
+  const mayAsk = counts.data?.mayAsk === true;
   const facets = useSectionFacets(personIds, categoryIds);
   const documents = useSectionDocuments(filters, sort.by, sort.asc);
   const signings = useSectionSignings(filters, view === "signing");
@@ -311,8 +316,8 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
                     <RowQuickActions
                       document={r.document}
                       onToggleStar={() => void toggleStar(r.document)}
-                      onSend={r.document.mimeType === "application/pdf" && !r.document.signedAt ? () => setSending(r) : undefined}
-                      onRequest={r.document.expiryState === "EXPIRING" || r.document.expiryState === "EXPIRED"
+                      onSend={r.mayAsk && !r.outForSignature && r.document.mimeType === "application/pdf" && !r.document.signedAt ? () => sendRow(r) : undefined}
+                      onRequest={r.mayAsk && (r.document.expiryState === "EXPIRING" || r.document.expiryState === "EXPIRED")
                         ? () => askFor(r.personId, r.personName, r.document)
                         : undefined}
                     />
@@ -370,7 +375,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
                       <Icon icon={CheckmarkCircle02Icon} size="sm" className="size-3.5 text-status-approved-icon" />
                       {t("section.askedOn", { date: dates.date(r.askedOn) })}
                     </span>
-                  ) : (
+                  ) : r.mayAsk && (
                     <Button
                       type="button"
                       variant="secondary"
@@ -393,7 +398,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
       const rows = signings.data ?? [];
       if (!signings.isLoading && rows.length === 0) {
         // Nothing out — and the way to send one, through the document picker.
-        return empty("signing", t("section.empty.signing"), t("section.empty.signingBody"), (
+        return empty("signing", t("section.empty.signing"), t("section.empty.signingBody"), mayAsk && (
           <Button type="button" variant="secondary" onClick={() => setPicking(true)}>
             <Icon icon={SignatureIcon} size="sm" />
             {t("menu.send")}
@@ -416,9 +421,9 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
               const e = r.envelope;
               const steps = [...new Set(e.signers.map((s) => s.order))].sort((a, b) => a - b);
               const turn = e.signers.find((s) => s.status === "PENDING");
-              const days = daysFromToday(e.expiresAt);
+              const days = daysUntil(e.expiresAt);
               return (
-                <TableRow key={e.id} className="group/row h-14 cursor-pointer" onClick={(ev) => isRowClick(ev) && setSigning(e)}>
+                <TableRow key={e.id} className="group/row h-14 cursor-pointer" onClick={(ev) => isRowClick(ev) && setSigning(r)}>
                   <TableCell {...stickyColumn("name")}>
                     <span className="flex min-w-0 items-center gap-3">
                       <FileTypeTile mimeType="application/pdf" name={e.title} />
@@ -476,7 +481,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
     const rows = requests.data ?? [];
     if (!requests.isLoading && rows.length === 0) {
       // No open requests — and Request, the same flow as the toolbar's.
-      return empty("requests", t("section.empty.requests"), t("section.empty.requestsBody"), (
+      return empty("requests", t("section.empty.requests"), t("section.empty.requestsBody"), mayAsk && (
         <Button type="button" variant="secondary" onClick={requestFromToolbar}>
           <Icon icon={FileImportIcon} size="sm" />
           {t("section.request")}
@@ -496,7 +501,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
         </TableHeader>
         <TableBody>
           {requests.isLoading ? <SkeletonRows /> : rows.map((r) => {
-            const days = r.dueDate ? daysFromToday(r.dueDate) : null;
+            const days = r.dueDate ? daysUntil(r.dueDate) : null;
             return (
               <TableRow key={r.taskId} className="group/row h-14 cursor-pointer" onClick={(e) => isRowClick(e) && router.push(`/organization/people/${r.personId}/documents`)}>
                 <TableCell {...stickyColumn("name")}>
@@ -586,10 +591,12 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
             {t("section.clearAll")}
           </Button>
         )}
-        <Button type="button" variant="secondary" className="ml-auto" onClick={requestFromToolbar}>
-          <Icon icon={FileImportIcon} size="sm" />
-          {t("section.request")}
-        </Button>
+        {mayAsk && (
+          <Button type="button" variant="secondary" className="ml-auto" onClick={requestFromToolbar}>
+            <Icon icon={FileImportIcon} size="sm" />
+            {t("section.request")}
+          </Button>
+        )}
       </div>
       {/* One person picked — a quiet strip with Open profile right after the name. */}
       {onePerson && (
@@ -642,18 +649,20 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
           onCloseAction={() => setPicking(false)}
           onNextAction={(row) => {
             setPicking(false);
-            setSending(row);
+            sendRow(row);
           }}
         />
       )}
       {sending && (
         <SendForSignatureDialog
           open
-          documentId={sending.document.id}
-          fileName={sending.document.name}
-          person={{ id: sending.personId, name: sending.personName }}
+          documentId={sending.documentId}
+          fileName={sending.fileName}
+          person={sending.person}
           manager={null}
           demo={isDemo}
+          initialSteps={sending.again ? stepsFrom(sending.again) : undefined}
+          initialTitle={sending.again?.title}
           onCloseAction={() => setSending(null)}
           onSentAction={() => {
             setSending(null);
@@ -663,23 +672,33 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
       )}
       <Dialog open={!!signing} onOpenChange={(next) => !next && setSigning(null)}>
         <DialogContent size="sm">
-          <DialogTitle className="sr-only">{signing?.title ?? ""}</DialogTitle>
+          <DialogTitle className="sr-only">{signing?.envelope.title ?? ""}</DialogTitle>
           {signing && (
             <>
               <SigningPanel
-                envelope={signing}
-                canSend
-                cancelInFooter={signing.status === "SENT"}
+                envelope={signing.envelope}
+                canSend={signing.mayAsk}
+                cancelInFooter={signing.envelope.status === "SENT"}
                 onChangedAction={() => {
                   setSigning(null);
                   void invalidate();
                 }}
-                onSendAgainAction={() => setSigning(null)}
+                onSendAgainAction={() => {
+                  const { envelope: again, personName: name } = signing;
+                  setSigning(null);
+                  if (!again.sourceDocumentId || !again.subjectUserId) return;
+                  setSending({
+                    documentId: again.sourceDocumentId,
+                    fileName: again.title,
+                    person: { id: again.subjectUserId, name },
+                    again,
+                  });
+                }}
               />
-              {signing.status === "SENT" && (
+              {signing.envelope.status === "SENT" && signing.mayAsk && (
                 <DialogFooter>
                   <CancelSigningButton
-                    envelope={signing}
+                    envelope={signing.envelope}
                     onDoneAction={() => {
                       setSigning(null);
                       void invalidate();

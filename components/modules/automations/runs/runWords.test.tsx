@@ -28,11 +28,18 @@ describe("a reason as a sentence", () => {
 
   it("says what happened, then why — the code's sentence, never the backend's detail", () => {
     const w = words();
-    expect(w.reason("NO_ASSIGNEE: Marta left the team")).toBe("We couldn’t create the task: there is nobody to give it to.");
+    expect(w.reason("NO_ASSIGNEE: Marta left the team")).toBe("It failed: there is nobody to give it to.");
     expect(w.reason("CONDITION_NOT_MET")).toBe("It was skipped: its “Only if” didn’t hold for this person.");
     expect(w.reason("RULE_PAUSED")).toBe("It was canceled: the flow stopped and is off.");
     expect(w.reason("NO_APPROVER: nobody to approve this for Anna")).toBe("It failed: there is nobody to approve it.");
     expect(w.reason("TIMED_OUT")).toBe("It waited as long as it may.");
+  });
+
+  it("names what is gone, or the owner's trouble, when the flow itself broke", () => {
+    const w = words();
+    expect(w.reason("STRUCTURAL: FORM_GONE")).toBe("It failed: the form it sends is gone.");
+    expect(w.reason("STRUCTURAL: AUTHOR_LEFT: Anna has left")).toBe("It failed: its owner left, so the flow is off.");
+    expect(w.reason("STRUCTURAL: SOMETHING_NEW")).toBe("It failed: something it uses is gone.");
   });
 
   it("falls back to a plain sentence for a code it does not know, and says nothing for no reason", () => {

@@ -50,7 +50,7 @@ export function PickDocumentDialog({
   const [missing, setMissing] = React.useState(false);
   const list = useSectionDocuments({ q: query, personIds: [], categoryIds: [] }, "NAME", true, { pdfOnly: true });
   // A signed copy is final and a file already out is being signed: neither can be sent again from here.
-  const rows = (list.data?.pages.flatMap((p) => p.rows) ?? []).filter((r) => !r.document.signedAt);
+  const rows = (list.data?.pages.flatMap((p) => p.rows) ?? []).filter((r) => r.mayAsk && !r.document.signedAt && !r.outForSignature);
 
   const next = () => {
     if (!picked) {

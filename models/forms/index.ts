@@ -169,6 +169,8 @@ export type SendingPerson = {
   answered: boolean;
   answeredAt: string | null;
   remindable: boolean;
+  /** The reader may open this person's answers. */
+  mayRead: boolean;
 };
 
 export type QuestionAnswer = { questionId: string; type: QuestionType; label: string; value: Answer };

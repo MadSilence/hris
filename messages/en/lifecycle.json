@@ -43,6 +43,7 @@
   "assigneeProblem": {
     "MISSING": "Nobody is assigned",
     "LEFT": "Has left the company",
+    "BLOCKED": "Their account is blocked",
     "NOT_STARTED_DRAFT": "Not an employee yet"
   },
   "assigneeKind": {
@@ -77,19 +78,15 @@
   },
   "shared": {
     "untitledTask": "Untitled task",
-    "anotherTask": "another task",
     "nobody": "nobody",
-    "itsAssignee": "its assignee",
     "field": "Field",
     "filled": "Filled",
     "file": "File",
     "selectPlaceholder": "Select…",
-    "done": "Done",
     "doneBy": "Done by",
     "kind": "Kind",
     "title": "Title",
     "addTask": "Add task",
-    "cancelTask": "Cancel task",
     "taskTitle": "Task title",
     "taskCount": "{count, plural, one {# task} other {# tasks}}",
     "waitsFor": "Waits for {names}",
@@ -98,13 +95,9 @@
     "templateActions": "Template actions",
     "namedProblem": "{name}: {problem}",
     "iHaveReadIt": "I have read it",
-    "markDone": "Mark done",
     "attachAndMarkDone": "Attach and mark done",
     "answersNotSent": "The answers could not be sent.",
-    "commentsCount": "Comments ({count})",
-    "pickFile": "Choose a file first.",
-    "fillSomething": "Fill in at least one field.",
-    "pickCountry": "Pick a country"
+    "pickFile": "Choose a file first."
   },
   "pages": {
     "processesTitle": "Lifecycle"
@@ -122,7 +115,6 @@
     "changeManager": "{leaving, select, yes {Change offboarding manager} other {Change onboarding manager}}",
     "sendNewLink": "Send a new link",
     "newLinkSent": "A new link was sent.",
-    "revokeLink": "Revoke link",
     "cancelProcess": "Cancel process",
     "drift": "{leaving, select, yes {The last working day} other {The hire date}} moved from {from} to {to}.",
     "datesRecalculated": "Dates recalculated.",
@@ -155,46 +147,13 @@
     "due": "Due"
   },
   "taskList": {
-    "waiting": "Waiting",
-    "cancelled": "Canceled",
-    "open": "Open",
-    "due": "Due",
-    "waitingFor": "Waiting for {names}",
-    "plannedFor": "Planned for {date}",
-    "dueOn": "Due {date}",
-    "about": "About {name}",
-    "doneBy": "Done by {name}",
-    "onBehalfOf": "For {name}, delegated to you today",
-    "doneOn": "Done {date}",
     "fileIn": "A file in {category}",
     "namedCategory": "the named category",
-    "seeReview": "See the review",
-    "seeAnswers": "See the answers",
-    "comment": "Comment",
-    "actions": "Task actions",
-    "editTask": "Edit task",
-    "writeReview": "Write the review",
     "decisionNotSaved": "The decision was not saved.",
     "approve": "Approve",
     "decline": "Decline",
-    "nominatePeers": "Nominate peers",
-    "approvePeers": "Approve peers",
-    "openReview": "Open the review",
-    "waitingRead": "Waiting for {name} to confirm they have read it.",
     "fillOnProfile": "Fill in on the profile",
-    "waitingAnswer": "Waiting for {name} to answer.",
-    "answer": "Answer",
-    "signingDeclined": "{name} declined to sign: “{comment}”",
-    "signingDeclinedNoComment": "{name} declined to sign"
-  },
-  "comments": {
-    "loadFailed": "We couldn’t load the comments",
-    "loading": "Loading comments…",
-    "empty": "No comments yet.",
-    "you": "You",
-    "somebody": "Somebody",
-    "byLine": "{author} · {date}",
-    "write": "Write a comment"
+    "answer": "Answer"
   },
   "filePick": {
     "chooseFile": "Choose file",
@@ -263,6 +222,7 @@
     "namedPerson": "Named person",
     "nobodyChosen": "Nobody chosen",
     "laneLeft": "Has left",
+    "laneBlocked": "Account blocked",
     "laneNotStarted": "Not started",
     "addTaskFor": "Add task for {lane}",
     "addPerson": "Add person",
@@ -383,8 +343,7 @@
     "untitledTemplate": "Untitled template",
     "sampleName": "Alex",
     "description": "The person's Tasks, as they will see them in the app. Dates count from an example {type, select, OFFBOARDING {last working day} other {start day}}, {date}. Fields and questions can be tried; nothing is sent.",
-    "nothingForPerson": "Nothing here is the person's to do: every task is for somebody else. Add one in their row of the timeline.",
-    "nothingSent": "This is a preview: nothing is sent"
+    "nothingForPerson": "Nothing here is the person's to do: every task is for somebody else. Add one in their row of the timeline."
   },
   "listView": {
     "emptyTitle": "No tasks yet",
@@ -453,6 +412,8 @@
       "roleLeftUndated": "{role} · left",
       "left": "Left {date}",
       "leftUndated": "Left",
+      "roleBlocked": "{role} · account blocked",
+      "blocked": "Account blocked",
       "nobody": "Nobody yet"
     },
     "messageWaits": "The welcome message isn’t on the page yet, {fields} {count, plural, one {is} other {are}} empty",
@@ -539,7 +500,7 @@
     "emailHint": "The link to {pronoun, select, she {her} he {his} other {their}} tasks before day 1 is sent here.",
     "tasks": "Tasks",
     "needs": "{count, plural, one {# task needs somebody} other {# tasks need somebody}}",
-    "needsLine": "{title} — {name} {problem, select, LEFT {has left the company.} NOT_STARTED_DRAFT {is not an employee yet.} other {cannot do it.}}",
+    "needsLine": "{title} — {name} {problem, select, LEFT {has left the company.} BLOCKED {has a blocked account.} NOT_STARTED_DRAFT {is not an employee yet.} other {cannot do it.}}",
     "needsNobody": "{title} — nobody does it yet.",
     "choosePerson": "Choose a person",
     "removeTask": "Remove the task",
