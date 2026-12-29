@@ -41,4 +41,14 @@ describe("check_time_off", () => {
     expect(out.days.items.reduce((sum, run) => sum + run.days * run.chargedEach, 0)).toBe(out.duration.amount);
     expect(out.duration).not.toHaveProperty("days");
   });
+
+  it("passes the hours of a stretch by the clock, midnight included", async () => {
+    previewDuration.mockResolvedValue({ amount: 2, unit: "HOURS", days: [] });
+    listOverlaps.mockResolvedValue([]);
+    await runOperation("panel", "check_time_off", {
+      personId: ANN, assignmentId: ASSIGNMENT, startDate: "2026-12-21", endDate: "2026-12-21", startPart: "HOURS", endPart: "HOURS", fromHour: 0, toHour: 2,
+    });
+
+    expect(previewDuration).toHaveBeenLastCalledWith(ASSIGNMENT, "2026-12-21", "2026-12-21", { startPart: "HOURS", endPart: "HOURS", fromHour: 0, toHour: 2 });
+  });
 });

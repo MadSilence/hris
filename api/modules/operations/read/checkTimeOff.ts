@@ -10,6 +10,8 @@ type Args = {
   endDate: string;
   startPart?: `${TimeOffDayPart}`;
   endPart?: `${TimeOffDayPart}`;
+  fromHour?: number;
+  toHour?: number;
 };
 
 type Run = { from: string; to: string; days: number; chargedEach: number; why: TimeOffChargedDayDTO["why"]; holiday?: string };
@@ -45,17 +47,21 @@ export const checkTimeOff: Operation<Args> = {
       assignmentId: { type: "string", format: "uuid", description: "The person's policy assignment, from get_time_off_balances." },
       startDate: { type: "string", format: "date" },
       endDate: { type: "string", format: "date" },
-      startPart: { type: "string", enum: Object.values(TimeOffDayPart), description: "Half of the first day, when not all of it." },
+      startPart: { type: "string", enum: Object.values(TimeOffDayPart), description: "Half of the first day, when not all of it. HOURS, on both parts of one day, only for a policy counted in hours." },
       endPart: { type: "string", enum: Object.values(TimeOffDayPart) },
+      fromHour: { type: "integer", minimum: 0, maximum: 23, description: "With both parts HOURS: the hour it starts." },
+      toHour: { type: "integer", minimum: 1, maximum: 24, description: "With both parts HOURS: the hour it ends." },
     },
     required: ["personId", "assignmentId", "startDate", "endDate"],
     additionalProperties: false,
   },
-  handler: async ({ personId, assignmentId, startDate, endDate, startPart, endPart }) => {
+  handler: async ({ personId, assignmentId, startDate, endDate, startPart, endPart, fromHour, toHour }) => {
     const [duration, overlaps] = await Promise.all([
       hrisTimeOffRequestsService.previewDuration(assignmentId, startDate, endDate, {
         ...(startPart ? { startPart: startPart as TimeOffDayPart } : {}),
         ...(endPart ? { endPart: endPart as TimeOffDayPart } : {}),
+        ...(fromHour === undefined ? {} : { fromHour }),
+        ...(toHour === undefined ? {} : { toHour }),
       }),
       hrisTimeOffRequestsService.listOverlaps(personId, startDate, endDate),
     ]);

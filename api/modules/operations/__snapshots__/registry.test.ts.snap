@@ -262,6 +262,12 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
           ],
           "type": "string",
         },
+        "fromHour": {
+          "description": "With both parts HOURS: the hour it starts.",
+          "maximum": 23,
+          "minimum": 0,
+          "type": "integer",
+        },
         "personId": {
           "format": "uuid",
           "type": "string",
@@ -271,7 +277,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
           "type": "string",
         },
         "startPart": {
-          "description": "Half of the first day, when not all of it.",
+          "description": "Half of the first day, when not all of it. HOURS, on both parts of one day, only for a policy counted in hours.",
           "enum": [
             "FULL_DAY",
             "FIRST_HALF",
@@ -279,6 +285,12 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
             "HOURS",
           ],
           "type": "string",
+        },
+        "toHour": {
+          "description": "With both parts HOURS: the hour it ends.",
+          "maximum": 24,
+          "minimum": 1,
+          "type": "integer",
         },
       },
       "required": [
