@@ -112,6 +112,13 @@ describe("TriggerFields", () => {
     expect(screen.queryByLabelText("From")).not.toBeInTheDocument();
   });
 
+  it("a field hidden from this reader is still named and asked for by its kind", () => {
+    renderTrigger({ ...defaultTrigger("FIELD_CHANGED"), field: "hireDate" });
+    expect(screen.queryByText(/no longer|removed|deleted/i)).not.toBeInTheDocument();
+    expect(screen.getByLabelText("To")).toHaveAttribute("aria-haspopup", "dialog");
+    expect(screen.getByLabelText("To")).toHaveAttribute("placeholder", "Any hire date");
+  });
+
   it("time off: the event, Only when as an EventCondition tree, and what step days count from", () => {
     const seen = renderTrigger(defaultTrigger("TIME_OFF_REQUESTED"));
     // Four events are a select, not a switch.

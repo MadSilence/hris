@@ -7,7 +7,7 @@ import { Button } from "@/components/desact/button";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { usePeopleSearchInfinite } from "@/components/modules/organization/hooks/usePeopleSearch";
-import { useDebouncedValue } from "@/components/modules/organization/modules/profile/hooks/useDebouncedValue";
+import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { PersonFace } from "@/components/modules/settings/shared/PersonLine";
 import { SettingsCell, SettingsList, SettingsRow } from "@/components/modules/settings/shared/SettingsSheet";
 import type { Role } from "@/models/role/Role";

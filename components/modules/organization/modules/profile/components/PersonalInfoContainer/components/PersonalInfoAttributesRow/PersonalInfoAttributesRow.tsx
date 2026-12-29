@@ -19,6 +19,8 @@ export type PersonalInfoAttributesRowProps = {
   wasFilled?: boolean;
   onChange?: (v: unknown) => void;
   onValidityChange?: (error: string | null) => void;
+  /** Why the server refused it; said while the value itself reads right. */
+  serverError?: string;
   /** In a narrow column (the welcome, *Finish your profile*): the label takes a share, not a fixed width. */
   compact?: boolean;
 };
@@ -30,6 +32,7 @@ export const PersonalInfoAttributesRow: React.FC<PersonalInfoAttributesRowProps>
   wasFilled = false,
   onChange,
   onValidityChange,
+  serverError,
   compact = false,
 }) => {
   const t = useTranslations("organization");
@@ -44,6 +47,8 @@ export const PersonalInfoAttributesRow: React.FC<PersonalInfoAttributesRowProps>
     onValidityChangeRef.current?.(error);
   }, [error]);
   React.useEffect(() => () => onValidityChangeRef.current?.(null), []);
+
+  const shown = error ?? serverError;
 
   return (
     <div className={rowLayout(compact)}>
@@ -62,9 +67,9 @@ export const PersonalInfoAttributesRow: React.FC<PersonalInfoAttributesRowProps>
         {!isEdit ? (
           <AttributeFieldView attribute={attribute} rawValue={rawValue}/>
         ) : (
-          <FieldErrorProvider shown={Boolean(error)}>
-            <AttributeFieldInput attribute={attribute} rawValue={rawValue} onChange={onChange!} invalid={Boolean(error)}/>
-            <FieldError>{error}</FieldError>
+          <FieldErrorProvider shown={Boolean(shown)}>
+            <AttributeFieldInput attribute={attribute} rawValue={rawValue} onChange={onChange!} invalid={Boolean(shown)}/>
+            <FieldError>{shown}</FieldError>
           </FieldErrorProvider>
         )}
       </div>

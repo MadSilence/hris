@@ -5,8 +5,6 @@ import { useTranslations } from "next-intl";
 import { BankIcon, Location01Icon, SignatureIcon } from "@hugeicons/core-free-icons";
 import { useAccess } from "@/components/auth/useAccess";
 import { Input } from "@/components/desact/input";
-import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
-import { ActionStatus } from "@/components/models/ActionStatus";
 import { RegistrationFields } from "@/components/modules/settings/modules/legalEntity/components/RegistrationFields";
 import { useLegalEntity } from "@/components/modules/settings/modules/legalEntity/hooks/useLegalEntity";
 import { useUpdateLegalEntityAction } from "@/components/modules/settings/modules/legalEntity/hooks/useUpdateLegalEntityAction";
@@ -16,7 +14,7 @@ import {
   addressValues,
   PlacePage,
   PLACES,
-  usePlaceDraft,
+  useUnitForm,
 } from "@/components/modules/settings/modules/places";
 import {
   SavedElsewhere,
@@ -35,7 +33,7 @@ import { useDocumentTemplates } from "@/components/modules/signing/hooks/useDocu
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { useDateFormatter, useDisplayLanguage } from "@/lib/date";
-import { isSavedElsewhere, saveRefusal } from "@/lib/errors/savedElsewhere";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 import { canAccess } from "@/models/access";
 import { countryName } from "@/models/attribute/managedCatalogs";
 import type { LegalEntity } from "@/models/legalEntity";
@@ -81,41 +79,22 @@ const LegalEntityDetails: React.FC<{ entity: LegalEntity }> = ({ entity }) => {
   const templates = useDocumentTemplates(canEdit);
 
   const update = useUpdateLegalEntityAction();
-  const draft = usePlaceDraft(valuesOf(entity), entity.version);
-  const { values, change } = draft;
-  const [tried, setTried] = React.useState(false);
-  const guard = useUnsavedChangesGuard(draft.dirty);
-
-  const refused = update.data?.status === ActionStatus.ERROR ? update.data : null;
-  const errors = refused?.fieldErrors ?? {};
-  const nameError = tried && !values.name.trim() ? t("validation.nameRequired") : errors.name;
-
-  const save = async (): Promise<boolean> => {
-    setTried(true);
-    if (!values.name.trim()) return false;
-    if (!draft.dirty) return true;
-    const { signer, templateId, registeredOn, name, ...rest } = values;
-    try {
-      const result = await update.mutateAsync({
+  const form = useUnitForm({
+    stored: valuesOf(entity),
+    version: entity.version,
+    nameRequired: t("validation.nameRequired"),
+    send: async ({ values: { signer, templateId, registeredOn, ...rest }, version }) =>
+      unwrapAction(await update.mutateAsync({
         id: entity.id,
         ...rest,
-        name: name.trim(),
         ...(registeredOn ? { registeredOn } : { clearRegisteredOn: true }),
         ...(signer ? { defaultSignerUserId: signer.id } : { clearDefaultSigner: true }),
         ...(templateId ? { defaultTemplateId: templateId } : { clearDefaultTemplate: true }),
-        version: draft.version,
-      });
-      if (result.status !== ActionStatus.SUCCESS) {
-        draft.refused(result);
-        return false;
-      }
-      draft.clear();
-      setTried(false);
-      return true;
-    } catch {
-      return false;
-    }
-  };
+        version,
+      })),
+  });
+  const { values, change, errors, saving } = form;
+  const nameError = form.nameError ?? errors.name;
 
   // The one already chosen stays readable for somebody who may not list templates, and after it is switched off.
   const templateOptions = (templates.data ?? [])
@@ -131,7 +110,7 @@ const LegalEntityDetails: React.FC<{ entity: LegalEntity }> = ({ entity }) => {
         kind="legalEntities"
         place={entity}
       >
-        {draft.savedElsewhere && <SavedElsewhere />}
+        {form.savedElsewhere && <SavedElsewhere />}
         <SettingsSheet>
           <SettingsSection icon={BankIcon} title={tPlaces("general")}>
             {canEdit ? (
@@ -143,10 +122,10 @@ const LegalEntityDetails: React.FC<{ entity: LegalEntity }> = ({ entity }) => {
                     maxLength={255}
                     onChange={(event) => change({ name: event.target.value })}
                     aria-invalid={Boolean(nameError) || undefined}
-                    disabled={update.isPending}
+                    disabled={saving}
                   />
                 </SettingsField>
-                <RegistrationFields value={values} onChange={change} errors={errors} disabled={update.isPending} />
+                <RegistrationFields value={values} onChange={change} errors={errors} disabled={saving} />
               </>
             ) : (
               <>
@@ -160,7 +139,7 @@ const LegalEntityDetails: React.FC<{ entity: LegalEntity }> = ({ entity }) => {
 
           <SettingsSection icon={Location01Icon} title={tPlaces("address")}>
             {canEdit ? (
-              <AddressFields value={values} onChange={change} errors={errors} disabled={update.isPending} />
+              <AddressFields value={values} onChange={change} errors={errors} disabled={saving} />
             ) : (
               <SettingsValue
                 label={tPlaces("address")}
@@ -182,7 +161,7 @@ const LegalEntityDetails: React.FC<{ entity: LegalEntity }> = ({ entity }) => {
                     id={`${id}-signer`}
                     value={values.signer}
                     onChange={(person) => change({ signer: person })}
-                    disabled={update.isPending}
+                    disabled={saving}
                   />
                 </SettingsField>
                 <SettingsField
@@ -198,7 +177,7 @@ const LegalEntityDetails: React.FC<{ entity: LegalEntity }> = ({ entity }) => {
                     onChange={(templateId) => change({ templateId })}
                     placeholder={t("contracts.templatePlaceholder")}
                     findLabel={t("contracts.findTemplate")}
-                    disabled={update.isPending}
+                    disabled={saving}
                   />
                 </SettingsField>
               </>
@@ -211,23 +190,12 @@ const LegalEntityDetails: React.FC<{ entity: LegalEntity }> = ({ entity }) => {
           </SettingsSection>
 
           {canEdit && (
-            <SettingsSaveRow
-              dirty={draft.dirty}
-              saving={update.isPending}
-              error={draft.dirty ? (isSavedElsewhere(refused) ? null : (refused?.errorMessage ?? saveRefusal(update.error))) : null}
-              onSave={() => void save()}
-            />
+            <SettingsSaveRow {...form.saveRow} />
           )}
         </SettingsSheet>
       </PlacePage>
 
-      <ConfirmCancelModal
-        isOpen={guard.pendingHref !== null}
-        onCancelAction={guard.stay}
-        onConfirmAction={guard.leave}
-        onSaveAction={save}
-        changes={draft.changes}
-      />
+      <ConfirmCancelModal {...form.leaving} />
     </>
   );
 };

@@ -16,6 +16,7 @@ import {
   type RestoreChild,
 } from "@/components/modules/settings/shared/RestoreWithChildrenModal";
 import { SettingsField } from "@/components/modules/settings/shared/SettingsSheet";
+import { useArchiveUnit, useDeleteUnit } from "@/components/modules/settings/shared/unitLifecycle";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { showSuccess } from "@/lib/errors/errorToast";
@@ -23,8 +24,6 @@ import { canAccess } from "@/models/access";
 import type { JobFamily, JobFamilyRestoreImpact } from "@/models/job";
 import {
   useActivateJobFamily,
-  useArchiveJobFamily,
-  useDeleteJobFamily,
   useJobFamilyRestoreImpact,
   useRenameJobFamily,
 } from "./hooks/useJobCatalog";
@@ -148,8 +147,8 @@ const RenameFamily: React.FC<{ family: JobFamily; onClose: () => void }> = ({ fa
 const EndFamily: React.FC<{ family: JobFamily; ending: "archive" | "delete"; canMove: boolean; onClose: () => void }> = ({
   family, ending, canMove, onClose,
 }) => {
-  const archive = useArchiveJobFamily();
-  const remove = useDeleteJobFamily();
+  const archive = useArchiveUnit("job-family");
+  const remove = useDeleteUnit("job-family");
   const targets = useJobMoveTargets({ familyId: family.id });
   const archiving = ending === "archive";
   return (
@@ -162,7 +161,7 @@ const EndFamily: React.FC<{ family: JobFamily; ending: "archive" | "delete"; can
       canMove={canMove}
       jobs={roleCount(archiving ? family.jobs.filter((job) => !job.archived) : family.jobs)}
       onEndAction={async () => {
-        await (archiving ? archive : remove).mutateAsync(family.id);
+        await (archiving ? archive : remove).mutateAsync({ id: family.id });
         onClose();
       }}
       onCloseAction={onClose}

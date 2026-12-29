@@ -8,7 +8,7 @@ import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
 import { useCanAccess } from "@/components/auth/useAccess";
-import { AssignTimeOffPolicyModal } from "@/components/modules/calendar/components/UserTimeOffBalances/AssignTimeOffPolicyModal";
+import { AssignTimeOffPolicyModal } from "@/components/modules/timeOff/AssignTimeOffPolicyModal";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { useUserSettings } from "@/components/modules/firstRun/hooks";
 import { cn } from "@/lib/cn";
@@ -35,24 +35,12 @@ import {
   WidgetSkeleton,
 } from "@/components/modules/home/components/WidgetCard";
 import type { HomeWidgetProps } from "./catalogue";
+import { currentPeriods, leftOf } from "@/components/modules/timeOff/lib/balances";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import { hasPart } from "@/components/modules/timeOff/lib/dayParts";
 import { useLeaveRequestHref } from "@/components/modules/timeOff/lib/useLeaveRequestHref";
 
 const HOLDING = new Set(["APPROVED", "PENDING", "CANCELLATION_PENDING"]);
-
-/** The balance a policy is spending today: the period that holds today, or else the latest one. */
-export const currentBalances = (balances: EmployeeTimeOffBalance[], today: string): EmployeeTimeOffBalance[] => {
-  const byPolicy = new Map<string, EmployeeTimeOffBalance>();
-  for (const balance of balances) {
-    const holds = (b: EmployeeTimeOffBalance) => b.periodStart <= today && (b.periodEnd === null || b.periodEnd >= today);
-    const kept = byPolicy.get(balance.policyId);
-    if (!kept || (holds(balance) && !holds(kept)) || (!holds(kept) && !holds(balance) && balance.periodStart > kept.periodStart)) {
-      byPolicy.set(balance.policyId, balance);
-    }
-  }
-  return [...byPolicy.values()];
-};
 
 const unitOf = (policy: TimeOffPolicy | undefined) => (policy?.unit === TimeOffPolicyUnit.Hours ? "hours" : "days");
 
@@ -205,7 +193,7 @@ export const TimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const today = isoDateInZone(new Date(), settings.data?.companyTimeZone);
   const order = new Map((policies.data ?? []).map((policy, i) => [policy.id, i]));
   const policyMap = new Map((policies.data ?? []).map((policy) => [policy.id, policy]));
-  const current = currentBalances(balances.data ?? [], today).sort(
+  const current = currentPeriods(balances.data ?? [], today, "home").sort(
     (a, b) => (order.get(a.policyId) ?? 99) - (order.get(b.policyId) ?? 99),
   );
   if (current.length === 0) {
@@ -218,8 +206,8 @@ export const TimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
     const policy = policyMap.get(balance.policyId);
     if (policy?.unlimitedQuota) return t("timeOff.noLimit");
     return t.rich("timeOff.left", {
-      amount: formatDayAmount(balance.availableBalance),
-      count: balance.availableBalance,
+      amount: formatDayAmount(leftOf(balance)),
+      count: leftOf(balance),
       unit: unitOf(policy),
       b: (chunks) => <span className="font-semibold text-primary">{chunks}</span>,
     });
@@ -231,11 +219,11 @@ export const TimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
     .sort((a, b) => a.startDate.localeCompare(b.startDate));
   const mainWord = t("timeOff.mainWord", {
     name: typeName(mainPolicy),
-    count: main.availableBalance,
+    count: leftOf(main),
     unit: unitOf(mainPolicy),
   });
   // A main type with no limit has no number to show; it says so in words.
-  const heroValue = mainPolicy?.unlimitedQuota ? t("timeOff.noLimit") : formatDayAmount(main.availableBalance);
+  const heroValue = mainPolicy?.unlimitedQuota ? t("timeOff.noLimit") : formatDayAmount(leftOf(main));
   const heroWord = mainPolicy?.unlimitedQuota ? typeName(mainPolicy) : mainWord;
   const requestButton = (wide: boolean, small?: boolean) =>
     requestTimeOff && (

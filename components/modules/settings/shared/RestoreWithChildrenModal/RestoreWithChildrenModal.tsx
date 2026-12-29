@@ -85,13 +85,13 @@ export function RestoreWithChildrenModal({
 
   const [placement, setPlacement] = useState<UnitPlacement["placement"]>("RESTORE_PARENTS");
   const [parentId, setParentId] = useState(TOP_LEVEL);
-  // Positions have no units above them, so only the unit kinds carry these words.
-  const placementKind = childKind === "positions" || archivedParents.length === 0 ? null : childKind;
+  // Only a department has a unit above it.
+  const asksPlace = childKind === "subDepartments" && archivedParents.length > 0;
 
   const submit = () => {
     if (isLoading) return;
     const restoreIds = items.filter((item) => selected.has(item.id)).map((item) => item.id);
-    if (!placementKind) {
+    if (!asksPlace) {
       onConfirmAction(restoreIds);
       return;
     }
@@ -126,9 +126,9 @@ export function RestoreWithChildrenModal({
           </DialogDescription>
         </DialogHeader>
 
-        {placementKind && (
+        {asksPlace && (
           <div className="space-y-2 text-body text-secondary">
-            <Label id="restore-placement">{t(`shared.restore.placement.${placementKind}.legend`)}</Label>
+            <Label id="restore-placement">{t("shared.restore.placement.subDepartments.legend")}</Label>
             <RadioGroup
               aria-labelledby="restore-placement"
               value={placement}
@@ -138,7 +138,7 @@ export function RestoreWithChildrenModal({
               <div className="flex items-start gap-2">
                 <RadioGroupItem value="RESTORE_PARENTS" id="restore-parents" className="mt-0.5" />
                 <Label htmlFor="restore-parents" className="mb-0 cursor-pointer font-normal">
-                  {t(`shared.restore.placement.${placementKind}.restoreParents`, {
+                  {t("shared.restore.placement.subDepartments.restoreParents", {
                     names: archivedParents.map((parent) => parent.name).join(" › "),
                   })}
                 </Label>
@@ -156,7 +156,7 @@ export function RestoreWithChildrenModal({
                 onChange={(value) => setParentId(value ?? TOP_LEVEL)}
                 disabled={isLoading}
                 clearable={false}
-                aria-label={t(`shared.restore.placement.${placementKind}.parent`)}
+                aria-label={t("shared.restore.placement.subDepartments.parent")}
                 options={[
                   { value: TOP_LEVEL, label: t("shared.restore.placement.topLevel") },
                   ...parentOptions.map((option) => ({ value: option.id, label: option.name })),

@@ -14,7 +14,7 @@ import { Icon } from "@/components/desact/icon";
 import { NodRing } from "@/components/desact/nod";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
 import { NoResults } from "@/components/feedback/EmptyState";
-import { useDebouncedValue } from "@/components/modules/organization/modules/profile/hooks/useDebouncedValue";
+import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { PersonFace } from "@/components/modules/settings/shared/PersonLine";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { SearchBox } from "@/components/ui/SearchBox";

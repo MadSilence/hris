@@ -95,8 +95,6 @@ export const PeopleCell: React.FC<{ row: UsersSearchItemDTO; colId: string; meta
         return date(row.createdAt);
       case "updated_at":
         return date(row.updatedAt);
-      case "last_name":
-        return <Text value={row.lastName} />;
       case "hire_date":
         return date(row.hireDate);
       case "employment_type":
@@ -119,7 +117,6 @@ export const PeopleCell: React.FC<{ row: UsersSearchItemDTO; colId: string; meta
         return <Text value={row.jobName} />;
       // Derived from the position the person holds — there is no grade on a person.
       case "level":
-      case "job_level":
         return <Text value={row.level?.name} />;
       case "department":
         return <Text value={row.department?.name} />;

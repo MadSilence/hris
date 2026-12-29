@@ -11,8 +11,8 @@ import { BackendUnavailableError, ConflictError } from "@/components/clients/exc
 
 describe("messageForCode", () => {
   it("prefers the dictionary over whatever the server wrote", () => {
-    expect(messageForCode("D00017", "Document folder is not empty")).toBe(
-      "This folder still has files in it. Empty it first.",
+    expect(messageForCode("D00026", "Built-in category")).toBe(
+      "Built-in categories cannot be deleted.",
     );
   });
 
@@ -102,9 +102,9 @@ describe("money in an error", () => {
 
 describe("messageForError", () => {
   it("reads the code off an ApiError", () => {
-    const error = new ConflictError("Document folder is not empty", { code: "D00017", status: 409 });
+    const error = new ConflictError("Built-in category", { code: "D00026", status: 409 });
 
-    expect(messageForError(error)).toBe("This folder still has files in it. Empty it first.");
+    expect(messageForError(error)).toBe("Built-in categories cannot be deleted.");
   });
 
   it("has wording for an unreachable backend", () => {
@@ -116,8 +116,8 @@ describe("messageForError", () => {
   it("keeps the message of a plain Error — a hook has already resolved it", () => {
     // useMutation wrappers throw `new Error(result.errorMessage)`, and that message came out of
     // toActionError. Re-resolving it would find no code and lose the reason.
-    expect(messageForError(new Error("This folder still has files in it. Empty it first."))).toBe(
-      "This folder still has files in it. Empty it first.",
+    expect(messageForError(new Error("Built-in categories cannot be deleted."))).toBe(
+      "Built-in categories cannot be deleted.",
     );
   });
 

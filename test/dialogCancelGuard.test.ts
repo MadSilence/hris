@@ -12,7 +12,7 @@ const SCANNED = ["app", "components"];
 
 const ALLOWED: Record<string, string> = {
   // The Cancel of the inline adjustment form inside the history window; the window itself is closed by its ✕.
-  "components/modules/calendar/components/UserTimeOffBalances/BalanceHistoryDialog.tsx": "inline form",
+  "components/modules/timeOff/BalanceHistoryDialog/BalanceHistoryDialog.tsx": "inline form",
   // "Cancel signing" is an action on the envelope, not a way out of a window.
   "components/modules/signing/components/SigningPanel.tsx": "an action",
 };

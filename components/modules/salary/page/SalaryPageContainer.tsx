@@ -36,7 +36,7 @@ import type { SalaryPayPeriodRowDTO, SalarySalariesRowDTO } from "@/models/salar
 import { HideAmountsToggle, useMoney } from "../hideAmounts";
 import { usePayLines } from "../lib/usePayLines";
 import { CurrencyPills, PILLS_SHOWN, byPeople, useWholeListCounts } from "../components/CurrencyPills";
-import { PinnedTotal } from "../components/PinnedTotal";
+import { PinnedTotal, type PinnedTotalRow } from "../components/PinnedTotal";
 import { BreakdownLink, RowBreakdown } from "../components/RowBreakdown";
 import { AmountText, PayPeriodsDialog } from "../payPeriods/PayPeriodsDialog";
 import { usePayPeriodReport, useSalariesReport } from "../hooks/useSalaryPage";
@@ -371,7 +371,6 @@ function PayPeriodTab({
 
   const groups = view.grouping ? groupSalaryRows(rows, view.grouping) : null;
   const totals = byPeople(data?.totals ?? []);
-  const shownTotals = totals.length > PILLS_SHOWN + 1 ? totals.slice(0, PILLS_SHOWN) : totals;
   const totalCells = (total: (typeof totals)[number]) => {
     const m = (amount: number, signed = false) => money({ amount, currency: total.currency }, { signed });
     return [
@@ -395,21 +394,14 @@ function PayPeriodTab({
           overlay={state.overlay}
           label={t("page.tabs.payPeriod")}
           footer={
-            data && totals.length > 0 ? (
-              <PinnedTotal
-                className="-mx-3"
-                gridTemplate={TOTAL_COLUMNS}
-                rows={shownTotals.map((total) => ({
-                  key: total.currency,
-                  label: t("page.total", { currency: total.currency }),
+            totals.length > 0 ? (
+              <CurrencyTotals
+                totals={totals}
+                line={(total) => ({
                   note: t("page.people", { count: total.people }),
                   cells: totalCells(total),
-                }))}
-                footer={
-                  shownTotals.length < totals.length ? (
-                    <BreakdownLink onClick={() => setAllTotals(true)}>{t("page.showAllCurrencies", { count: totals.length })}</BreakdownLink>
-                  ) : null
-                }
+                })}
+                onShowAll={() => setAllTotals(true)}
               />
             ) : null
           }
@@ -454,6 +446,36 @@ function PayPeriodTab({
         }}
       />
     </>
+  );
+}
+
+/** The totals pinned under either table: a line per currency, and past the first few a link to all of them. */
+function CurrencyTotals<T extends { currency: string }>({
+  totals,
+  line,
+  onShowAll,
+}: {
+  totals: T[];
+  line: (total: T) => Pick<PinnedTotalRow, "note" | "cells">;
+  onShowAll: () => void;
+}) {
+  const t = useTranslations("salary");
+  const shown = totals.length > PILLS_SHOWN + 1 ? totals.slice(0, PILLS_SHOWN) : totals;
+  return (
+    <PinnedTotal
+      className="-mx-3"
+      gridTemplate={TOTAL_COLUMNS}
+      rows={shown.map((total) => ({
+        key: total.currency,
+        label: t("page.total", { currency: total.currency }),
+        ...line(total),
+      }))}
+      footer={
+        shown.length < totals.length ? (
+          <BreakdownLink onClick={onShowAll}>{t("page.showAllCurrencies", { count: totals.length })}</BreakdownLink>
+        ) : null
+      }
+    />
   );
 }
 
@@ -540,7 +562,6 @@ function SalariesTab({
 
   const groups = view.grouping ? groupSalaryRows(rows, view.grouping) : null;
   const totals = byPeople(data?.totals ?? []);
-  const shownTotals = totals.length > PILLS_SHOWN + 1 ? totals.slice(0, PILLS_SHOWN) : totals;
 
   return (
     <>
@@ -554,13 +575,10 @@ function SalariesTab({
           overlay={state.overlay}
           label={t("page.tabs.salaries")}
           footer={
-            data && totals.length > 0 ? (
-              <PinnedTotal
-                className="-mx-3"
-                gridTemplate={TOTAL_COLUMNS}
-                rows={shownTotals.map((total) => ({
-                  key: total.currency,
-                  label: t("page.total", { currency: total.currency }),
+            totals.length > 0 ? (
+              <CurrencyTotals
+                totals={totals}
+                line={(total) => ({
                   note: t("page.monthlySalaries", { count: total.people }),
                   cells: [
                     <span key="s" className="block font-semibold text-primary tabular-nums">
@@ -570,12 +588,8 @@ function SalariesTab({
                     <span key="d" />,
                     <span key="n" />,
                   ],
-                }))}
-                footer={
-                  shownTotals.length < totals.length ? (
-                    <BreakdownLink onClick={() => setAllTotals(true)}>{t("page.showAllCurrencies", { count: totals.length })}</BreakdownLink>
-                  ) : null
-                }
+                })}
+                onShowAll={() => setAllTotals(true)}
               />
             ) : null
           }

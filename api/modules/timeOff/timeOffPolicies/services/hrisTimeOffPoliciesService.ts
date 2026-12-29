@@ -8,11 +8,11 @@ import type {
   TimeOffPolicyLastChangeDTO,
   TimeOffPolicyPart,
   TimeOffPolicyPlannedChangeDTO,
+  TimeOffPolicySettingsDTO,
 } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { CreateResponse, UpdateResponse } from "@/api/models/misc";
 import { hrisApiTimeOffPoliciesClient } from "@/api/modules/timeOff/timeOffPolicies/clients/";
 import { TimeOffPolicy } from "@/models/timeOff";
-import { timeOffPolicyMapper } from "@/api/modules/timeOff/timeOffPolicies/mappers";
 
 export class HrisTimeOffPoliciesService {
   public async create(
@@ -25,16 +25,24 @@ export class HrisTimeOffPoliciesService {
     return hrisApiTimeOffPoliciesClient.list();
   }
 
-  public async getById(id: string): Promise<TimeOffPolicy> {
-    return hrisApiTimeOffPoliciesClient.getById(id);
+  /** All or nothing: a window filled from a part of the settings would save the rest away. */
+  public async settings(id: string): Promise<TimeOffPolicySettingsDTO> {
+    const [policy, requestRules, editRules, eligibility, accrual, tenureRules] = await Promise.all([
+      hrisApiTimeOffPoliciesClient.getById(id),
+      hrisApiTimeOffPoliciesClient.requestRules(id),
+      hrisApiTimeOffPoliciesClient.editRules(id),
+      hrisApiTimeOffPoliciesClient.eligibility(id),
+      hrisApiTimeOffPoliciesClient.accrual(id),
+      hrisApiTimeOffPoliciesClient.tenureRules(id),
+    ]);
+    return { policy, requestRules, editRules, eligibility, accrual, tenureRules: { tenureRules } };
   }
 
   public async save(
     id: string,
     body: SaveTimeOffPolicyRequest
   ): Promise<TimeOffPolicy> {
-    const dto = await hrisApiTimeOffPoliciesClient.save(id, body);
-    return timeOffPolicyMapper.mapTimeOffPolicyDTO(dto);
+    return hrisApiTimeOffPoliciesClient.save(id, body);
   }
 
   public async duplicate(id: string, name: string): Promise<CreateResponse> {

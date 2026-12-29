@@ -23,17 +23,11 @@ import { cn } from "@/lib/cn";
 import type { DocumentDTO } from "@/api/modules/documents/dto";
 import type { DocumentRequestPayload } from "@/api/modules/signing/dto";
 import { useInvalidateSigning } from "../hooks/useSigning";
+import { firstNameOf, useFileNote } from "./askingForFile";
 import { OptionalMark } from "@/components/ui/RequiredLabel";
 
 /** The field offers "The person" above People, and no roles: a request is uploaded by one person. */
 const WHO_CATALOG = { recipientKinds: ["PERSON" as const], roles: [] };
-
-const firstNameOf = (name: string) => name.trim().split(/\s+/)[0] ?? name;
-
-/** What a file is called in a sentence — "your passport": its category, or its name without the extension. */
-const whatOf = (d: DocumentDTO) => (d.categoryName ?? d.name.replace(/\.[^.]+$/, "")).toLowerCase();
-
-const isFlagged = (d: DocumentDTO) => d.expiryState === "EXPIRING" || d.expiryState === "EXPIRED";
 
 /**
  * Request the new one for one file: who uploads, a due date and a note written from the file until the reader edits
@@ -70,13 +64,8 @@ export function RequestDocumentsDialog({
   const firstName = (personUser && givenName(personUser)) || firstNameOf(person.name);
 
   // The note follows the file until the reader writes their own.
-  const suggested =
-    replacing.expiresOn && isFlagged(replacing)
-      ? replacing.expiryState === "EXPIRED"
-        ? t("requests.noteExpired", { what: whatOf(replacing), date: shortDates.date(replacing.expiresOn) })
-        : t("requests.noteExpires", { what: whatOf(replacing), date: shortDates.date(replacing.expiresOn) })
-      : t("requests.noteDefault");
-  const note = noteEdited ? noteText : suggested;
+  const suggestedNote = useFileNote();
+  const note = noteEdited ? noteText : suggestedNote(replacing);
 
   const uploaderFirst = otherUploaderId ? (uploaderUser && givenName(uploaderUser)) || firstName : firstName;
   const whoValue: RecipientSpec[] = uploaderId ? [{ kind: "USER", userId: uploaderId }] : [];

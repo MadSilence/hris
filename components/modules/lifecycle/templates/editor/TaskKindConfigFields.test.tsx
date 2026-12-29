@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { TaskKindConfigFields } from "./TaskKindConfigFields";
 import { TooltipProvider } from "@/components/desact/tooltip";
-import { useDocumentCategories } from "@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/useDocumentCategories";
+import { useDocumentCategories } from "@/components/modules/personalDocuments/hooks/useDocumentCategories";
 
 jest.mock("@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups", () => ({
   useAttributeGroups: () => ({
@@ -14,7 +14,7 @@ jest.mock("@/components/modules/settings/modules/attributes/hooks/AttributeGroup
     }],
   }),
 }));
-jest.mock("@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/useDocumentCategories", () => ({
+jest.mock("@/components/modules/personalDocuments/hooks/useDocumentCategories", () => ({
   useDocumentCategories: jest.fn(),
 }));
 

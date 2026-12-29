@@ -1,9 +1,16 @@
 "use client";
 
+import { useCallback } from "react";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { internalApiClient } from "@/components/clients/apiClient";
 import type { EnvelopeDTO, NoteFieldsPayload, SigningHistoryEvent } from "@/api/modules/signing/dto";
 import type { TextFieldCoverage } from "@/models/textFields";
+import { lifecycleQueryKeys } from "@/components/modules/lifecycle/hooks/lifecycleQueryKeys";
+import { NOTIFICATIONS_QUERY_KEY } from "@/components/modules/notifications/utils/notificationsQueryKeys";
+import { timeOffDecisionsRoot } from "@/components/modules/timeOff/lib/requestQuery";
+
+/** The Documents section, the signings and Home's expiring list all sit under it. */
+export const SIGNING_QUERY_KEY = "SIGNING";
 
 export const signingQueryKeys = {
   person: (userId: string) => ["SIGNING", "PERSON", userId] as const,
@@ -37,10 +44,25 @@ export const useNoteFields = (to: NoteFieldsPayload | null): TextFieldCoverage[]
   return to === null ? null : (data ?? null);
 };
 
-/** After a send, a remind or a cancel: every signing list and history refetched. */
+/**
+ * What a signing, a request or a file may open or close: tasks and the processes they stand in, a leave's note, and
+ * the notifications with what waits on the reader.
+ */
+const ASKED_OF_PEOPLE = [
+  lifecycleQueryKeys.myTasksRoot,
+  lifecycleQueryKeys.processesRoot,
+  lifecycleQueryKeys.processRoot,
+  timeOffDecisionsRoot,
+  [NOTIFICATIONS_QUERY_KEY],
+];
+
+/** After a send, a remind, a cancel or a request: every signing list and history, and what people are asked to do. */
 export const useInvalidateSigning = () => {
   const client = useQueryClient();
-  return () => client.invalidateQueries({ queryKey: ["SIGNING"] });
+  return useCallback(
+    () => Promise.all([[SIGNING_QUERY_KEY], ...ASKED_OF_PEOPLE].map((queryKey) => client.invalidateQueries({ queryKey }))),
+    [client],
+  );
 };
 
 /** The latest signing of each file of the person's — what the row's pill and its panel show. */

@@ -35,18 +35,18 @@ import { FilterChip } from "@/components/ui/FilterChip";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { TagChip } from "@/components/ui/TagChip";
 import { SelectionBar } from "@/components/ui/SelectionBar";
-import { RowAction, RowActionsMenu } from "@/components/ui/RowActionsMenu";
+import { RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { EmptyState, NoResults } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { PersonAvatar } from "@/components/modules/automations/shared";
-import { PreviewDocumentModal } from "@/components/modules/organization/modules/profile/modules/personalDocuments/components/modals/PreviewDocumentModal";
-import { documentService } from "@/components/modules/organization/modules/profile/modules/personalDocuments/services/documentService";
+import { PreviewDocumentModal } from "@/components/modules/personalDocuments/components/modals/PreviewDocumentModal";
+import { documentService } from "@/components/modules/personalDocuments/services/documentService";
 import {
   starPersonalDocumentAction,
-} from "@/components/modules/organization/modules/profile/modules/personalDocuments/actions/document/starPersonalDocumentAction";
+} from "@/components/modules/personalDocuments/actions/document/starPersonalDocumentAction";
 import {
   unstarPersonalDocumentAction,
-} from "@/components/modules/organization/modules/profile/modules/personalDocuments/actions/document/unstarPersonalDocumentAction";
+} from "@/components/modules/personalDocuments/actions/document/unstarPersonalDocumentAction";
 import { useIsDemo } from "@/components/modules/demo";
 import { daysUntil, useShortDates } from "@/lib/date";
 import { cn } from "@/lib/cn";
@@ -62,6 +62,7 @@ import {
   useSectionSignings,
 } from "../hooks/useDocumentsSection";
 import { useInvalidateSigning } from "../hooks/useSigning";
+import { isFlagged, isSendable, RequestNewItem, SendForSignatureItem } from "./askingForFile";
 import { CancelSigningButton, SigningPanel } from "./SigningPanel";
 import { RequestDocumentsDialog } from "./RequestDocumentsDialog";
 import { RequestDocumentsWindow } from "./RequestDocumentsWindow";
@@ -316,8 +317,8 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
                     <RowQuickActions
                       document={r.document}
                       onToggleStar={() => void toggleStar(r.document)}
-                      onSend={r.mayAsk && !r.outForSignature && r.document.mimeType === "application/pdf" && !r.document.signedAt ? () => sendRow(r) : undefined}
-                      onRequest={r.mayAsk && (r.document.expiryState === "EXPIRING" || r.document.expiryState === "EXPIRED")
+                      onSend={r.mayAsk && isSendable(r.document, r.outForSignature) ? () => sendRow(r) : undefined}
+                      onRequest={r.mayAsk && isFlagged(r.document)
                         ? () => askFor(r.personId, r.personName, r.document)
                         : undefined}
                     />
@@ -726,7 +727,6 @@ function RowQuickActions({
   onSend?: () => void;
   onRequest?: () => void;
 }) {
-  const t = useTranslations("signing");
   const tOrg = useTranslations("organization");
   const tCommon = useTranslations("common");
   const url = documentService.getPersonalDocumentDownloadUrl(document.id);
@@ -759,14 +759,10 @@ function RowQuickActions({
       <span className="inline-flex opacity-0 group-hover/row:opacity-100 focus-within:opacity-100 has-[[data-state=open]]:opacity-100 touch:opacity-100">
       <RowActionsMenu label={tOrg("documents.table.actions")} stopPropagation>
         {onSend && (
-          <RowAction icon={<Icon icon={SignatureIcon} size="sm" />} onClick={onSend}>
-            {t("menu.send")}
-          </RowAction>
+          <SendForSignatureItem onClick={onSend} />
         )}
         {onRequest && (
-          <RowAction icon={<Icon icon={FileImportIcon} size="sm" />} onClick={onRequest}>
-            {t("requests.newOne")}
-          </RowAction>
+          <RequestNewItem onClick={onRequest} />
         )}
       </RowActionsMenu>
       </span>

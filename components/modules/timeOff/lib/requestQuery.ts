@@ -2,8 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import type { TimeOffDecisionContext } from "@/models/timeOff";
 
+export const timeOffDecisionsRoot = ["TIME_OFF_DECISION_CONTEXT"] as const;
+
 /** One request with what reading it needs — the request in full, Home's deck. */
-export const timeOffDecisionQueryKey = (id: string) => ["TIME_OFF_DECISION_CONTEXT", id] as const;
+export const timeOffDecisionQueryKey = (id: string) => [...timeOffDecisionsRoot, id] as const;
 
 /**
  * The request and what its decision needs (`GET /time-off/requests/{id}/decision-context`), which the requester, the

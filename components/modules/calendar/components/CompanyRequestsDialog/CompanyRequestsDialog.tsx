@@ -13,7 +13,7 @@ import { PersonAvatar } from "@/components/modules/automations/shared/PersonAvat
 import { ANY, RequestFilterMenu, useLeaveStatus } from "@/components/modules/timeOff";
 import { lengthOf, requestUnitOf } from "@/components/modules/timeOff/lib/leaveWords";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
-import { useDebouncedValue } from "@/components/modules/organization/modules/profile/hooks/useDebouncedValue";
+import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { useCompanyTimeOffRequests } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useCompanyTimeOffRequests";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
 import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";

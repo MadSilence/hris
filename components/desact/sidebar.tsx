@@ -191,9 +191,15 @@ function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<t
   );
 }
 
-/** The phone sheet's ×, in the place of the button that folds the column. */
+/**
+ * The phone sheet's ×, in the place of the button that folds the column. It asks the sidebar itself whether there is a
+ * sheet: the caller's own answer changes a moment apart while a window crosses the phone's width, and an × with no
+ * sheet around it throws.
+ */
 function SidebarClose({ className, ...props }: React.ComponentProps<typeof SheetClose>) {
   const t = useTranslations("common");
+  const { isMobile } = useSidebar();
+  if (!isMobile) return null;
   return (
     <SheetClose
       data-slot="sidebar-close"

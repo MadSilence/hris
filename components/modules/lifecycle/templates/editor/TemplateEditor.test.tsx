@@ -36,7 +36,7 @@ jest.mock("@/components/modules/hub/hooks", () => ({ useHandbook: () => ({ data:
 jest.mock("@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups", () => ({
   useAttributeGroups: () => ({ data: [] }),
 }));
-jest.mock("@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/useDocumentCategories", () => ({
+jest.mock("@/components/modules/personalDocuments/hooks/useDocumentCategories", () => ({
   useDocumentCategories: () => ({ data: [] }),
 }));
 jest.mock("@/components/modules/settings/shared/UserPickerField/UserPickerField", () => ({

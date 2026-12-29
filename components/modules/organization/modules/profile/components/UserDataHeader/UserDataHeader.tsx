@@ -12,7 +12,6 @@ import { PEOPLE_SEARCH_QK } from "@/components/modules/organization/hooks/usePeo
 import type { User } from "@/models/user/User";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
-import { canBeInvited } from "@/models/user/status";
 import { useDateFormatter, useShortDates } from "@/lib/date";
 import { tenureOf } from "@/components/modules/organization/modules/profile/lib/tenure";
 import { useRouter } from "next/navigation";
@@ -23,7 +22,6 @@ import { RowAction, RowActionDestructive, RowActionSeparator, RowActionsMenu } f
 import { Calendar03Icon, Cancel01Icon, HierarchyIcon, Delete02Icon, Key01Icon, Login03Icon, Logout03Icon, Mail01Icon, PencilEdit02Icon, Rocket01Icon, SentIcon, UnavailableIcon, UserAccountIcon, UserAdd01Icon, UserCheck01Icon, UserMultipleIcon, UserRemove01Icon, UserSwitchIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { useAccess, useCanAccess } from "@/components/auth/useAccess";
-import { mayChooseDelegateFor } from "@/models/access";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { cn } from "@/lib/cn";
@@ -34,7 +32,7 @@ import {
   usePersonAbsenceSummary,
 } from "@/components/modules/organization/modules/profile/hooks/usePersonAbsenceSummary";
 import { PROCESS_VISUALS, useProcessSummary } from "@/components/modules/tasks";
-import { accountPillOf, nameStatusOf, processStartsOf, setActiveDescriptionKey, type AccountPill, type MenuStatus, type NameStatus, type ReturnDays } from "./headerStatus";
+import { accountPillOf, headerActionsOf, isEmploymentEnded, menuStatusOf, nameStatusOf, setActiveDescriptionKey, type AccountPill, type NameStatus, type ReturnDays } from "./headerStatus";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import { useUserPublicHolidays } from "@/components/modules/calendar/hooks/useUserPublicHolidays";
 import { expandSpanToDays, nonWorkingDayTest } from "@/components/modules/calendar/lib/dateRange";
@@ -236,77 +234,21 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
     displayName(user) || user.email || t("profile.header.unnamed");
   const pronouns = pronounsBesideName(tCommon, user.pronouns);
   const isOwnProfile = currentUserId === user.id;
-  // The server's answer on this person: a right held over somebody else offers nothing here.
-  const rights = user.capabilities?.["PEOPLE.PROFILE"] ?? [];
-  const canManage = rights.includes("MANAGE");
-  const isArchived = (user.status ?? "").toUpperCase() === "ARCHIVED";
-  /*
-   * A termination date is written when the termination is *scheduled*, and the effects land the day after it, so the
-   * date alone does not mean terminated. Applied means archived; a date without that is pending.
-   */
-  const isTerminationPending = !!user.terminationDate && !isArchived && !user.employmentEnded;
-  // The last day has passed and the person is still active: nothing left to end, only to close or start again.
-  const isEmploymentEnded = Boolean(user.employmentEnded) && !isArchived;
-  /** A draft is a name in a table: no account, no employment, no history. What it can do is Invite, Edit and Delete. */
-  const isDraft = user.accountStatus === "DRAFT";
-  // Offered while nobody has set a password yet. The profile is the one place a draft is reachable.
-  // A demo invites nobody: its people are samples, and Java refuses it (BIL00010).
-  const mayInvite = canManage && !isOwnProfile && !isArchived && canBeInvited(user.accountStatus) && !isDemo;
+  const menuStatus = menuStatusOf(user);
+  const isArchived = menuStatus === "inactive";
   const isInvited = user.accountStatus === "INVITED";
   const firstName = givenName(user) || fullName;
-  /*
-   * The ⋯ per status: a person is Draft (not invited yet), Joining (invited), Active (also with a last
-   * day ahead) or Inactive (archived — by hand, or after the last day). Every item is shown only where it can act.
-   */
-  const menuStatus: MenuStatus =
-    isArchived ? "inactive" : isDraft ? "draft" : isInvited ? "joining" : "active";
-  // "Start …" follows PEOPLE.LIFECYCLE_PROCESSES EDIT on this person, not the profile right (processStartsOf).
-  const { onboarding: mayOnboard, offboarding: mayOffboard } = processStartsOf({
-    menuStatus, isOwnProfile, capabilities: user.capabilities, terminationDate: user.terminationDate,
-  }, processSummaries);
-  // BLOCK is scoped on the person, so the server's per-target answer decides — not "do I hold it anywhere". Never on
-  // the own profile: blocking yourself is refused (U00010). Everything sign-in lives in Manage account; a draft
-  // has no account to manage.
-  const mayManageAccount = !isOwnProfile && menuStatus !== "draft" && rights.includes("BLOCK");
-  // Only somebody with a password to sign in with can be impersonated: an Active person whose account is open. The
-  // server says whether every right of theirs is inside the reader's own.
-  const mayImpersonate = !isOwnProfile && menuStatus === "active" && user.accountStatus === "ACTIVE"
-    && (user.capabilities?.["SETTINGS.IMPERSONATION"] ?? []).includes("MANAGE");
-  // Never on the own profile: one's own delegate is picked in My preferences.
-  const mayChooseDelegate = !isOwnProfile && menuStatus === "active" &&
-    mayChooseDelegateFor(access, user.capabilities?.["PEOPLE.TIME_OFF"] ?? []);
-  // Employment is ended once: while a termination waits, Last day beside the name says so.
-  const mayTerminate = canManage && !isOwnProfile && menuStatus === "active" && !isTerminationPending
-    && !isEmploymentEnded;
-  // Set to inactive archives without a termination: a person who never worked, or was added by mistake.
-  const maySetInactive = canManage && !isOwnProfile && menuStatus === "active";
-  // Somebody who left comes back through Re-hire, whatever the eligible-for-re-hire mark says: a new employment, the
-  // ended one kept. Set to active is only for somebody made inactive without a last day — there is no employment
-  // to close.
-  // An erased leaver is nobody to bring back: the name, the contacts and the files are gone.
-  const isErased = Boolean(user.erasedAt);
-  const mayRehire = canManage && !isOwnProfile && !isErased && (menuStatus === "inactive" || isEmploymentEnded);
-  const maySetActive = mayRehire && menuStatus === "inactive" && !user.terminationDate;
-  // Delete is offered for a draft and for an inactive person.
-  const mayDelete = canManage && !isOwnProfile && !isErased && (menuStatus === "draft" || menuStatus === "inactive");
-  // A scheduled invitation is withdrawn; one already sent is revoked — its link stops working and the person is a
-  // draft again.
-  const mayCancelInvitation = canManage && !isOwnProfile && !isArchived &&
-    (Boolean(user.inviteScheduledFor) || isInvited);
-  // Your own password, on your own profile — and not while impersonating. The screen says "own profile" because the
-  // session is that person, but the human at the keyboard is somebody else, and the dialog would ask for a password
-  // they do not have and must not set. Your own data is exported from your preferences, not from here.
-  const mayChangeOwnPassword = isOwnProfile && !impersonating;
-  const secondGroup = (mayOnboard && menuStatus === "active") || mayOffboard || mayTerminate || maySetInactive ||
-    maySetActive || mayRehire || mayCancelInvitation;
+  const may = headerActionsOf(user, { isOwnProfile, impersonating, isDemo, access }, processSummaries);
+  const secondGroup = (may.startOnboarding && menuStatus === "active") || may.startOffboarding || may.terminate || may.setInactive ||
+    may.setActive || may.rehire || may.cancelInvitation;
   // View in org chart is always there, so the menu shows whenever anything else would.
-  const hasPersonActions = mayImpersonate || mayManageAccount || mayChooseDelegate || mayChangeOwnPassword || mayOnboard ||
-    secondGroup || mayDelete;
+  const hasPersonActions = may.impersonate || may.manageAccount || may.chooseDelegate || may.changeOwnPassword || may.startOnboarding ||
+    secondGroup || may.delete;
 
   // The second fact is the person's team — never the department. Several teams are counted, and named in the tooltip,
   // so the fact keeps its width however many there are.
   const teams = user.teams ?? [];
-  const tenure = tenureOf(t, user.hireDate, undefined, isArchived || isEmploymentEnded ? user.terminationDate : null);
+  const tenure = tenureOf(t, user.hireDate, undefined, isArchived || isEmploymentEnded(user) ? user.terminationDate : null);
   // Before the first day the fact reads "—", with no tooltip; with no start date at all it is not shown.
   const notStartedYet = !tenure && Boolean(user.hireDate);
   const nameStatus = nameStatusOf(user, absences, undefined, returnDays, { seesProcesses, processes: processSummaries ?? [] });
@@ -325,7 +267,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
         <div className="flex items-center gap-6 max-sm:flex-wrap max-sm:gap-y-4">
           {/* Own photo is always editable; someone else's needs profile EDIT. The pencil shows on hover and
               focus only; on a touch screen, which has no hover, it stays as a small badge in the corner. */}
-          {isErased || !(isOwnProfile || rights.includes("EDIT")) ? <ProfileAvatar url={avatarUrl} fullName={fullName} /> : (
+          {!may.changePhoto ? <ProfileAvatar url={avatarUrl} fullName={fullName} /> : (
             <button
               type="button"
               aria-label={t("profile.header.changePhoto")}
@@ -435,7 +377,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
 
             <div className="flex items-center gap-2">
               {/* The main button while the person has no account. */}
-              {mayInvite && (
+              {may.invite && (
                 <Button type="button" className="gap-1.5" onClick={() => setIsInviteOpen(true)}>
                   <Icon icon={SentIcon} size="sm" />
                   {isInvited ? t("profile.header.resendInvitation") : t("profile.header.invite")}
@@ -455,7 +397,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
                   >
                     {t("profile.header.viewInOrgChart")}
                   </RowAction>
-                  {mayImpersonate && (
+                  {may.impersonate && (
                     <RowAction
                       icon={<Icon icon={Login03Icon} size="sm" />}
                       onClick={() => { if (!startImpersonation.isPending) startImpersonation.mutate({ targetUserId: user.id }); }}
@@ -464,41 +406,41 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
                     </RowAction>
                   )}
                   {/* Sign-in, sessions, emails, the data export and blocking live in one dialog. */}
-                  {mayManageAccount && (
+                  {may.manageAccount && (
                     <RowAction icon={<Icon icon={UserAccountIcon} size="sm" />} onClick={() => setIsManageAccountOpen(true)}>
                       {t("profile.header.manageAccount")}
                     </RowAction>
                   )}
-                  {mayChooseDelegate && (
+                  {may.chooseDelegate && (
                     <RowAction icon={<Icon icon={UserSwitchIcon} size="sm" />} onClick={() => setIsDelegateOpen(true)}>
                       {t("profile.header.chooseDelegate")}
                     </RowAction>
                   )}
                   {/* In the kebab like every other action on a profile — the own one is no exception. */}
-                  {mayChangeOwnPassword && (
+                  {may.changeOwnPassword && (
                     <RowAction icon={<Icon icon={Key01Icon} size="sm" />} onClick={() => setIsChangePasswordOpen(true)}>
                       {t("profile.header.changePassword")}
                     </RowAction>
                   )}
-                  {mayOnboard && (menuStatus === "draft" || menuStatus === "joining") && (
+                  {may.startOnboarding && (menuStatus === "draft" || menuStatus === "joining") && (
                     <RowAction icon={<Icon icon={Rocket01Icon} size="sm" />} onClick={() => setStartType("ONBOARDING")}>
                       {t("profile.header.startOnboarding")}
                     </RowAction>
                   )}
 
                   {secondGroup && <RowActionSeparator />}
-                  {mayOnboard && menuStatus === "active" && (
+                  {may.startOnboarding && menuStatus === "active" && (
                     <RowAction icon={<Icon icon={Rocket01Icon} size="sm" />} onClick={() => setStartType("ONBOARDING")}>
                       {t("profile.header.startOnboarding")}
                     </RowAction>
                   )}
-                  {mayOffboard && (
+                  {may.startOffboarding && (
                     <RowAction icon={<Icon icon={Logout03Icon} size="sm" />} onClick={() => setStartType("OFFBOARDING")}>
                       {t("profile.header.startOffboarding")}
                     </RowAction>
                   )}
                   {/* Ink text with a red icon: it ends something, and it can be undone. */}
-                  {mayTerminate && (
+                  {may.terminate && (
                     <RowAction
                       icon={<Icon icon={UnavailableIcon} size="sm" className="text-danger-text" />}
                       onClick={() => setIsTerminateOpen(true)}
@@ -506,7 +448,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
                       {t("profile.header.terminate")}
                     </RowAction>
                   )}
-                  {maySetInactive && (
+                  {may.setInactive && (
                     <RowAction
                       icon={<Icon icon={UserRemove01Icon} size="sm" className="text-danger-text" />}
                       title={t("profile.header.setInactiveHint")}
@@ -515,17 +457,17 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
                       {t("profile.header.setInactive")}
                     </RowAction>
                   )}
-                  {mayRehire && (
+                  {may.rehire && (
                     <RowAction icon={<Icon icon={UserAdd01Icon} size="sm" />} onClick={() => setIsRehireOpen(true)}>
                       {t("profile.header.rehire")}
                     </RowAction>
                   )}
-                  {maySetActive && (
+                  {may.setActive && (
                     <RowAction icon={<Icon icon={UserCheck01Icon} size="sm" />} onClick={() => setStatusChange("active")}>
                       {t("profile.header.setActive")}
                     </RowAction>
                   )}
-                  {mayCancelInvitation && (
+                  {may.cancelInvitation && (
                     <RowAction
                       icon={<Icon icon={Cancel01Icon} size="sm" className="text-danger-text" />}
                       onClick={() => setIsCancelInviteOpen(true)}
@@ -533,7 +475,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
                       {t("profile.header.cancelInvitation")}
                     </RowAction>
                   )}
-                  {mayDelete && (
+                  {may.delete && (
                     <RowActionDestructive
                       icon={<Icon icon={Delete02Icon} size="sm" />}
                       onClick={() => setIsDeleteOpen(true)}
@@ -579,7 +521,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
         }}
       />
 
-      {mayManageAccount && (
+      {may.manageAccount && (
         <ManageAccountDialog
           open={isManageAccountOpen}
           onCloseAction={() => setIsManageAccountOpen(false)}
@@ -589,7 +531,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
         />
       )}
 
-      {mayChooseDelegate && (
+      {may.chooseDelegate && (
         <PersonDelegateDialog
           open={isDelegateOpen}
           userId={user.id}
@@ -638,7 +580,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
         }}
       />
 
-      {mayRehire && isRehireOpen && (
+      {may.rehire && isRehireOpen && (
         <EmploymentWindow
           open
           mode="rehire"

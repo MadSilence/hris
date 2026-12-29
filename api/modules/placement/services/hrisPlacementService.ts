@@ -18,7 +18,7 @@ export class HrisPlacementService {
     return hrisApiPlacementClient.deleteImpact(kind, id);
   }
 
-  public async archive(kind: CompanyUnitKind, id: string): Promise<void> {
+  public async archive(kind: PlacementKind, id: string): Promise<void> {
     await hrisApiPlacementClient.archive(kind, id);
   }
 
@@ -26,7 +26,7 @@ export class HrisPlacementService {
     await hrisApiPlacementClient.restore(kind, input);
   }
 
-  public remove(kind: CompanyUnitKind, id: string): Promise<void> {
+  public remove(kind: PlacementKind, id: string): Promise<void> {
     return hrisApiPlacementClient.remove(kind, id);
   }
 

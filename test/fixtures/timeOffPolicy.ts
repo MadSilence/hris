@@ -26,7 +26,6 @@ export const timeOffPolicyCreateRequest = (
   description: null,
   color: "ocean",
 
-  status: TimeOffPolicyStatus.Draft,
   unit: TimeOffPolicyUnit.Days,
 
   paid: true,
@@ -72,11 +71,10 @@ export const timeOffPolicyUpdateRequest = (
   overrides: Partial<UpdateTimeOffPolicyRequest> = {},
 ): UpdateTimeOffPolicyRequest => {
   // The update carries the name too: renaming is an ordinary save.
-  const { leaveTypeId, status, ...shared } = timeOffPolicyCreateRequest();
+  const { leaveTypeId, ...shared } = timeOffPolicyCreateRequest();
 
   // Referenced so the destructure reads as deliberate rather than as a mistake.
   void leaveTypeId;
-  void status;
 
   return { ...shared, ...overrides };
 };

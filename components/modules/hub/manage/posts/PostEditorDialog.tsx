@@ -196,11 +196,13 @@ const SchedulePopover: React.FC<{ busy: boolean; publishAt: string | null; onSch
  * draft, Schedule, Publish. A published post's footer is Cancel / Save changes. Closing with something written asks
  * first. Show on Home is not offered until the Company news widget exists.
  */
-export const PostEditorDialog: React.FC<{ open: boolean; onOpenChange: (open: boolean) => void; postId: string | null }> = ({
-  open,
-  onOpenChange,
-  postId,
-}) => {
+export const PostEditorDialog: React.FC<{
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  postId: string | null;
+  /** A new post's text written already, by the chat. */
+  written?: PostDraft | null;
+}> = ({ open, onOpenChange, postId, written = null }) => {
   const t = useTranslations("hub");
   const edit = usePostEdit(open ? postId : null);
   // A new post has no edit answer to carry "Unpins …", so the post pinned now comes from the hub's home.
@@ -230,6 +232,7 @@ export const PostEditorDialog: React.FC<{ open: boolean; onOpenChange: (open: bo
               key={postId ?? "new"}
               postId={postId}
               initial={edit.data ? draftFromEdit(edit.data) : emptyPostDraft()}
+              written={postId ? null : written}
               status={edit.data?.status ?? null}
               publishAt={edit.data?.publishAt ?? null}
               version={edit.data?.version ?? null}
@@ -250,6 +253,8 @@ export const PostEditorDialog: React.FC<{ open: boolean; onOpenChange: (open: bo
 export const PostForm: React.FC<{
   postId: string | null;
   initial: PostDraft;
+  /** What the form opens with in place of `initial`; closing asks about it as about anything typed. */
+  written?: PostDraft | null;
   status: "DRAFT" | "SCHEDULED" | "PUBLISHED" | null;
   /** When a scheduled post goes out: Schedule opens on it. */
   publishAt?: string | null;
@@ -259,11 +264,11 @@ export const PostForm: React.FC<{
   onClose: () => void;
   /** Hands the dialog this form's own close, which asks first when something is written. */
   registerClose?: (close: () => void) => void;
-}> = ({ postId, initial, status, publishAt = null, version = null, pinnedElsewhereTitle, onClose, registerClose }) => {
+}> = ({ postId, initial, written = null, status, publishAt = null, version = null, pinnedElsewhereTitle, onClose, registerClose }) => {
   const t = useTranslations("hub");
   const router = useRouter();
   const invalidate = useInvalidateHub();
-  const [draft, setDraft] = React.useState<PostDraft>(initial);
+  const [draft, setDraft] = React.useState<PostDraft>(written ?? initial);
   const [errors, setErrors] = React.useState<PostErrors>({});
   const [formError, setFormError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState<Then | null>(null);

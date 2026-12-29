@@ -21,6 +21,7 @@ import { StepList, type StepListState, type StepListStep, type StepListTone } fr
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { PayLine } from "@/components/modules/timeOff/PayLine";
 import { BusyDaysNote } from "@/components/modules/timeOff/BusyDaysNote";
+import { leftAfterRequest } from "@/components/modules/timeOff/lib/balances";
 import { busySpells } from "@/components/modules/timeOff/lib/busyDays";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import { cn } from "@/lib/cn";
@@ -33,7 +34,7 @@ import type { TimeOffDecisionContext, TimeOffPolicy } from "@/models/timeOff";
 import { TimeOffRequestStatus, type TimeOffApprovalStepDTO } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { nonWorkingDayTest, expandSpanToDays } from "@/components/modules/calendar/lib/dateRange";
 import { useUserPublicHolidays } from "@/components/modules/calendar/hooks/useUserPublicHolidays";
-import { RequestTimeOffModal } from "@/components/modules/calendar/components/UserTimeOffBalances/RequestTimeOffModal";
+import { RequestTimeOffModal } from "@/components/modules/timeOff/RequestTimeOffModal";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
 import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
 import { useCompanyToday } from "@/components/hooks/useCompanyToday";
@@ -95,14 +96,13 @@ export const splitRows = (input: {
   const { request, balance, laterBalances = [], pending, answeringCancel } = input;
   const later = request.laterParts ?? [];
   if (later.length === 0 || !balance || laterBalances.length !== later.length) return null;
-  const row = (b: EmployeeTimeOffBalance, amount: number): SplitRow => {
-    const after = pending
-      ? b.availableBalance ?? b.currentBalance - amount
-      : answeringCancel
-        ? b.currentBalance + amount
-        : b.currentBalance;
-    return { periodStart: b.periodStart, periodEnd: b.periodEnd, amount, after, short: false };
-  };
+  const row = (b: EmployeeTimeOffBalance, amount: number): SplitRow => ({
+    periodStart: b.periodStart,
+    periodEnd: b.periodEnd,
+    amount,
+    after: leftAfterRequest(b, amount, { pending, answeringCancel }),
+    short: false,
+  });
   const first = later.reduce((rest, part) => rest - part.amount, request.requestedAmount);
   return [row(balance, first), ...later.map((part, i) => row(laterBalances[i], part.amount))];
 };
@@ -257,11 +257,7 @@ const LeaveRequestBody: React.FC<{
     // The figure the sentence on top is about, whatever was asked for since.
     ? (shortRule.available ?? 0) - (shortRule.actual ?? 0)
     : balance
-    ? pending
-      ? balance.availableBalance ?? balance.currentBalance - request.requestedAmount
-      : answeringCancel
-        ? balance.currentBalance + request.requestedAmount
-        : balance.currentBalance
+    ? leftAfterRequest(balance, request.requestedAmount, { pending, answeringCancel })
     : undefined;
   // Other waiting requests can already have taken the balance below zero; the note says so rather than a bare size.
   const leftBefore = (value: number) => lengthOf(t, value, bUnit, value < 0 ? "−" : "");

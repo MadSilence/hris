@@ -21,13 +21,14 @@ import { useLeaveTypes } from "@/components/modules/settings/modules/time/timeOf
 import { TimeOffSwitch } from "@/components/modules/settings/modules/time/timeOff/timeOffBusyTimes/components/TimeOffSwitch";
 import { useTimeOffPolicies } from "../../hooks/useTimeOffPolicies";
 import { CountryPickerDialog, LawChangedNotes, LawDraftsNote } from "@/components/modules/settings/modules/time/timeOff/leaveLaw/components";
+import { policyValuesOf, takePolicyDraft } from "../policyDraftHandoff";
 import { AddPolicy } from "./AddPolicy";
 import { CategoryTabs } from "./CategoryTabs";
 import { PolicyRows, PolicyRowsSkeleton } from "./PolicyRows";
 import { StartCards, type StartFrom } from "./StartCards";
 
-/** Settings › Time off: the policies by category. `category` comes from the address. */
-export const TimeOffMain: FC<{ category?: string }> = ({ category }) => {
+/** Settings › Time off: the policies by category. `category` comes from the address, and so does the chat's `draft` of a new policy. */
+export const TimeOffMain: FC<{ category?: string; draft?: string }> = ({ category, draft }) => {
   const t = useTranslations("timeOff.main");
   const tCommon = useTranslations("common");
   const tLaw = useTranslations("timeOff.law");
@@ -38,6 +39,8 @@ export const TimeOffMain: FC<{ category?: string }> = ({ category }) => {
   const [archivedOf, setArchivedOf] = useState<string | null>(null);
   const [managing, setManaging] = useState(false);
   const [adding, setAdding] = useState<StartFrom | "ask" | null>(null);
+  const [closedDraft, setClosedDraft] = useState<string | null>(null);
+  const drafted = useMemo(() => (draft && draft !== closedDraft ? takePolicyDraft(draft) : null), [draft, closedDraft]);
   const [pickingCountry, setPickingCountry] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
@@ -156,6 +159,16 @@ export const TimeOffMain: FC<{ category?: string }> = ({ category }) => {
 
       {managing && types.data ? (
         <CategoriesDialog types={types.data} policies={policies.data ?? []} onClose={() => setManaging(false)} />
+      ) : null}
+      {drafted && canManage && current && !loading ? (
+        <AddPolicy
+          key={draft}
+          category={active.find((one) => one.id === drafted.categoryId) ?? current}
+          categories={active}
+          policies={(policies.data ?? []).filter((one) => one.status !== TimeOffPolicyStatus.Archived)}
+          written={policyValuesOf(drafted.policy)}
+          onClose={() => setClosedDraft(draft ?? null)}
+        />
       ) : null}
       {adding && current ? (
         <AddPolicy

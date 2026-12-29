@@ -65,7 +65,11 @@ jest.mock("../wizard", () => ({
     );
   },
 }));
-jest.mock("../../hooks/useTimeOffPolicy", () => ({ useTimeOffPolicy: () => mockRead("policy", mockPolicy) }));
+jest.mock("../../hooks/useTimeOffPolicySettings", () => ({
+  useTimeOffPolicySettings: () => mockRead("settings", {
+    policy: mockPolicy, requestRules: {}, editRules: {}, eligibility: {}, accrual: {}, tenureRules: { tenureRules: [] },
+  }),
+}));
 jest.mock("../../hooks/useTimeOffPolicies", () => ({
   useTimeOffPolicies: () => ({ data: [] }),
   useInvalidateTimeOffPoliciesQuery: () => jest.fn(),
@@ -93,21 +97,6 @@ jest.mock("../../hooks/useTimeOffPolicyArchiveImpact", () => ({
 }));
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffPolicyAssignments", () => ({
   useTimeOffPolicyAssignments: () => ({ data: [{ id: "a1", status: TimeOffPolicyAssignmentStatus.Active }] }),
-}));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyRequestRules/hooks/useTimeOffPolicyRequestRules", () => ({
-  useTimeOffPolicyRequestRules: () => mockRead("requestRules"),
-}));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyEditRules/hooks/useTimeOffPolicyEditRules", () => ({
-  useTimeOffPolicyEditRules: () => mockRead("editRules"),
-}));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyEligibility/hooks/useTimeOffPolicyEligibility", () => ({
-  useTimeOffPolicyEligibility: () => mockRead("eligibility"),
-}));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyAccrual/hooks/useTimeOffPolicyAccrual", () => ({
-  useTimeOffPolicyAccrual: () => mockRead("accrual"),
-}));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyTenureRules/hooks/useTimeOffPolicyTenureRules", () => ({
-  useTimeOffPolicyTenureRules: () => mockRead("tenureRules", []),
 }));
 
 const page = (tab?: string) => render(<PolicyDetailContainer leaveTypeId="t1" policyId="p1" tab={tab} />);
@@ -205,12 +194,12 @@ describe("PolicyDetailContainer — the rules", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
-  it("shows only the message when a part did not load, and asks for that part again", () => {
-    mockDown = "accrual";
+  it("shows only the message when the settings did not load, and asks for them again", () => {
+    mockDown = "settings";
     page();
     expect(screen.queryByRole("navigation", { name: "Policy" })).toBeNull();
     press(/try again/i);
-    expect(mockRefetch).toHaveBeenCalledWith("accrual");
+    expect(mockRefetch).toHaveBeenCalledWith("settings");
   });
 
   it("opens the tab of the address", () => {

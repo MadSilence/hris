@@ -25,6 +25,7 @@ const summary = (p: ProcessSummary) => ({
 });
 
 const openTask = (t: Task) => ({
+  taskId: t.id,
   title: t.title,
   assignee: named(t.assignee),
   ...(t.assignee?.left ? { assigneeLeft: true } : {}),

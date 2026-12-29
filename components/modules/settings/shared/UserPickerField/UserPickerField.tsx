@@ -9,7 +9,7 @@ import { Icon } from "@/components/desact/icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/desact/popover";
 import { cn } from "@/lib/cn";
-import { useDebouncedValue } from "@/components/modules/organization/modules/profile/hooks/useDebouncedValue/useDebouncedValue";
+import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { useSegmentResolve } from "@/components/audience/hooks/useSegmentResolve";
 import { emptySegment, type UserRefDTO } from "@/models/segment/Segment";
 import { useQuery } from "@tanstack/react-query";

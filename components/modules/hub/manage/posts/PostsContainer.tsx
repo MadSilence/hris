@@ -6,13 +6,14 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
 import { EmptyState, NoResults } from "@/components/feedback/EmptyState";
 import { SearchBox } from "@/components/ui/SearchBox";
-import { useDebouncedValue } from "@/components/modules/organization/modules/profile/hooks/useDebouncedValue";
+import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import type { ManagePostRow, PostStatusFilter } from "@/models/hub";
 import { useManagePosts } from "../../hooks";
 import { HubLoadError, HubSegmented, LoadingBlock, SkeletonRows } from "../../shared";
 import { ViewLabel } from "@/components/modules/signing/components/DocumentPieces";
 import { ManageFrame } from "../ManageFrame";
 import { ManagePostRowView } from "./PostRow";
+import { takePostDraft } from "./postDraftHandoff";
 import { PostEditorDialog } from "./PostEditorDialog";
 
 /** How many posts each status tab holds. */
@@ -33,11 +34,14 @@ export const usePostDialog = () => {
   const params = useSearchParams();
   const editId = params.get("edit");
   const isNew = params.get("new") === "1";
+  const draftId = isNew ? params.get("draft") : null;
+  const written = React.useMemo(() => (draftId ? takePostDraft(draftId) : null), [draftId]);
   const open = isNew || Boolean(editId);
   const set = (next: { edit?: string; new?: boolean } | null) => {
     const search = new URLSearchParams(params.toString());
     search.delete("edit");
     search.delete("new");
+    search.delete("draft");
     if (next?.edit) search.set("edit", next.edit);
     if (next?.new) search.set("new", "1");
     const text = search.toString();
@@ -46,6 +50,7 @@ export const usePostDialog = () => {
   return {
     open,
     postId: editId,
+    written,
     openNew: () => set({ new: true }),
     openEdit: (id: string) => set({ edit: id }),
     close: () => set(null),
@@ -114,7 +119,7 @@ export const PostsContainer: React.FC = () => {
           </ul>
         )}
       </div>
-      <PostEditorDialog open={dialog.open} postId={dialog.postId} onOpenChange={(open) => !open && dialog.close()} />
+      <PostEditorDialog open={dialog.open} postId={dialog.postId} written={dialog.written} onOpenChange={(open) => !open && dialog.close()} />
     </ManageFrame>
   );
 };

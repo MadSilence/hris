@@ -36,7 +36,7 @@ jest.mock("@/components/modules/assistant", () => ({ useAskAboutSelection: () =>
 jest.mock("@/components/modules/automations/shared", () => ({ PersonAvatar: () => null }));
 jest.mock("@/components/ui/PersonName", () => ({ PersonName: ({ name }: { name: string }) => <span>{name}</span> }));
 jest.mock(
-  "@/components/modules/organization/modules/profile/modules/personalDocuments/components/modals/PreviewDocumentModal",
+  "@/components/modules/personalDocuments/components/modals/PreviewDocumentModal",
   () => ({ PreviewDocumentModal: () => null }),
 );
 jest.mock("./RequestDocumentsDialog", () => ({ RequestDocumentsDialog: () => null }));
@@ -103,6 +103,19 @@ it("offers a file's Send menu only for a person the reader may ask, and not whil
     expect(screen.queryByRole("button", { name: label! })).not.toBeInTheDocument();
     next();
   }
+});
+
+it("offers to ask for a new copy of an expiring file, and nothing on a file that is neither signed nor renewed", () => {
+  const picture = (expiryState: "EXPIRING" | null) =>
+    row({ document: partialMock<SectionDocumentRow["document"]>({ id: "d2", name: "Visa.png", mimeType: "image/png", signedAt: null, expiryState, createdAt: "2026-11-14T09:40:00Z" }) });
+  mockRows = [picture("EXPIRING")];
+  const { unmount } = render(<DocumentsSection initialView="all" />);
+  expect(screen.getByRole("button", { name: /actions/i })).toBeInTheDocument();
+  unmount();
+
+  mockRows = [picture(null)];
+  render(<DocumentsSection initialView="all" />);
+  expect(screen.queryByRole("button", { name: /actions/i })).not.toBeInTheDocument();
 });
 
 it("Send again opens the send window with the same signers", () => {

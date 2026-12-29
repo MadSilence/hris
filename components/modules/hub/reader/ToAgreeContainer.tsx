@@ -30,7 +30,7 @@ const AgreementRowView: React.FC<{ row: AgreementRow; agreed?: boolean }> = ({ r
   const dates = useHubDates();
   const what =
     row.what === "CHANGED"
-      ? t("toAgree.changed", { count: row.changesCount })
+      ? t("toAgree.changed")
       : row.what === "OVERDUE" && row.agreedVersion !== null
         ? t("toAgree.agreedIn", { month: dates.month(row.previousAgreedAt) })
         : t("toAgree.new");

@@ -9,8 +9,7 @@ import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
-import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
-import { usePlaceDraft } from "@/components/modules/settings/modules/places";
+import { useUnitForm } from "@/components/modules/settings/modules/places";
 import { useTeams } from "@/components/modules/settings/modules/teams/hooks/useTeams/useTeams";
 import { useUpdateTeam } from "@/components/modules/settings/modules/teams/hooks/useUpdateTeam/useUpdateTeam";
 import { ArchivedPill } from "@/components/modules/settings/shared/ArchivedItems";
@@ -29,7 +28,6 @@ import {
 import { UnitActions } from "@/components/modules/settings/shared/UnitActions";
 import { UserPickerField, type PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
-import { saveRefusal } from "@/lib/errors/savedElsewhere";
 import { canAccess } from "@/models/access";
 import type { Team } from "@/models/teams";
 import { displayName } from "@/models/user/personName";
@@ -67,33 +65,21 @@ const TeamPage: React.FC<{ team: Team; all: Team[]; steps: { label: string; href
   const canEdit = canAccess({ access, resource: "ORG.TEAM", action: "EDIT" }) && !archived;
   const canPlace = canEdit || (canAccess({ access, resource: "PEOPLE.PROFILE", action: "EDIT" }) && !archived);
   const seesPeople = canAccess({ access, resource: "PEOPLE.PROFILE", action: "VIEW" });
-  const draft = usePlaceDraft(valuesOf(team), team.version);
-  const { values, change } = draft;
-  const guard = useUnsavedChangesGuard(draft.dirty);
-  const [tried, setTried] = React.useState(false);
-  const [adding, setAdding] = React.useState(false);
-  const nameError = tried && !values.name.trim() ? tShared("nameRequired") : null;
-
-  const save = async (): Promise<boolean> => {
-    setTried(true);
-    if (!values.name.trim()) return false;
-    if (!draft.dirty) return true;
-    try {
-      await update.mutateAsync({
+  const form = useUnitForm({
+    stored: valuesOf(team),
+    version: team.version,
+    nameRequired: tShared("nameRequired"),
+    send: ({ values, from, version }) =>
+      update.mutateAsync({
         id: team.id,
-        name: values.name.trim(),
+        name: values.name,
         // Sent only when changed here: a lead who has not started reads as none until they do, and a rename must not drop them.
-        ...(values.lead?.id !== draft.from.lead?.id && { leadId: values.lead?.id ?? null }),
-        version: draft.version,
-      });
-      draft.clear();
-      setTried(false);
-      return true;
-    } catch (refusal) {
-      draft.refused(refusal);
-      return false;
-    }
-  };
+        ...(values.lead?.id !== from.lead?.id && { leadId: values.lead?.id ?? null }),
+        version,
+      }),
+  });
+  const { values, change, nameError, saving } = form;
+  const [adding, setAdding] = React.useState(false);
 
   return (
     <>
@@ -135,7 +121,7 @@ const TeamPage: React.FC<{ team: Team; all: Team[]; steps: { label: string; href
           </>
         }
       >
-        {draft.savedElsewhere && <SavedElsewhere />}
+        {form.savedElsewhere && <SavedElsewhere />}
         <SettingsSheet>
           <SettingsSection icon={UserGroupIcon} title={tPlaces("general")}>
             {canEdit ? (
@@ -147,7 +133,7 @@ const TeamPage: React.FC<{ team: Team; all: Team[]; steps: { label: string; href
                     maxLength={255}
                     onChange={(event) => change({ name: event.target.value })}
                     aria-invalid={Boolean(nameError) || undefined}
-                    disabled={update.isPending}
+                    disabled={saving}
                   />
                 </SettingsField>
                 <SettingsField label={t("lead")} htmlFor={`${id}-lead`}>
@@ -156,7 +142,7 @@ const TeamPage: React.FC<{ team: Team; all: Team[]; steps: { label: string; href
                     value={values.lead}
                     placeholder={t("noLead")}
                     onChange={(lead) => change({ lead })}
-                    disabled={update.isPending}
+                    disabled={saving}
                   />
                 </SettingsField>
               </>
@@ -169,23 +155,12 @@ const TeamPage: React.FC<{ team: Team; all: Team[]; steps: { label: string; href
           </SettingsSection>
           <TeamMembers teamId={team.id} canEdit={canPlace} />
           {canEdit && (
-            <SettingsSaveRow
-              dirty={draft.dirty}
-              saving={update.isPending}
-              error={draft.dirty ? saveRefusal(update.error) : null}
-              onSave={() => void save()}
-            />
+            <SettingsSaveRow {...form.saveRow} />
           )}
         </SettingsSheet>
       </SettingsPage>
       {adding && <AddTeamPeopleDialog team={team} onClose={() => setAdding(false)} />}
-      <ConfirmCancelModal
-        isOpen={guard.pendingHref !== null}
-        onCancelAction={guard.stay}
-        onConfirmAction={guard.leave}
-        onSaveAction={save}
-        changes={draft.changes}
-      />
+      <ConfirmCancelModal {...form.leaving} />
     </>
   );
 };

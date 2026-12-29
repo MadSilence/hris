@@ -3,7 +3,8 @@ import type { CompanyCalendarAbsenceSpan, CompanyCalendarAbsenceSummary } from "
 import type { User } from "@/models/user/User";
 import type { PersonProcessSummary } from "@/models/lifecycle";
 import { dateToISO, isoToDate, localToday } from "@/lib/date";
-import { isActiveStatus, isProspectiveStatus } from "@/models/user/status";
+import { canBeInvited, isActiveStatus, isProspectiveStatus } from "@/models/user/status";
+import { type EffectiveAccess, mayChooseDelegateFor } from "@/models/access";
 import { backOn } from "@/components/modules/timeOff/lib/leaveDays";
 import { nonWorkingDayTest } from "@/components/modules/calendar/lib/dateRange";
 
@@ -136,5 +137,71 @@ export const processStartsOf = (
   return {
     onboarding: may && (s === "draft" || s === "joining" || s === "active") && !running("ONBOARDING"),
     offboarding: may && (s === "active" || s === "inactive") && Boolean(person.terminationDate) && !running("OFFBOARDING"),
+  };
+};
+
+type HeaderPerson = Pick<User, "status" | "accountStatus" | "terminationDate" | "employmentEnded" | "erasedAt" | "inviteScheduledFor" | "capabilities">;
+
+/** Who is looking: a right they hold over somebody else offers nothing on this person. */
+export type HeaderReader = {
+  isOwnProfile: boolean;
+  impersonating: boolean;
+  isDemo: boolean;
+  access: EffectiveAccess | null;
+};
+
+/** The ⋯ menu's status; Active also with a last day ahead, Inactive by hand or after the last day. */
+export const menuStatusOf = (user: Pick<User, "status" | "accountStatus">): MenuStatus => {
+  if ((user.status ?? "").toUpperCase() === "ARCHIVED") return "inactive";
+  if (user.accountStatus === "DRAFT") return "draft";
+  return user.accountStatus === "INVITED" ? "joining" : "active";
+};
+
+/** The last day has passed and the person is still active: nothing left to end, only to close or start again. */
+export const isEmploymentEnded = (user: Pick<User, "status" | "accountStatus" | "employmentEnded">): boolean =>
+  Boolean(user.employmentEnded) && menuStatusOf(user) !== "inactive";
+
+/** What the header offers this reader on this person: each only where it can act. */
+export const headerActionsOf = (
+  user: HeaderPerson,
+  { isOwnProfile, impersonating, isDemo, access }: HeaderReader,
+  processes: PersonProcessSummary[] = [],
+) => {
+  const status = menuStatusOf(user);
+  const inactive = status === "inactive";
+  const holds = (resource: string, action: "EDIT" | "MANAGE" | "BLOCK") =>
+    (user.capabilities?.[resource] ?? []).includes(action);
+  const erased = Boolean(user.erasedAt);
+  const manages = !isOwnProfile && holds("PEOPLE.PROFILE", "MANAGE");
+  const { onboarding, offboarding } = processStartsOf({
+    menuStatus: status, isOwnProfile, capabilities: user.capabilities, terminationDate: user.terminationDate,
+  }, processes);
+
+  // Whatever the eligible-for-re-hire mark says; an erased leaver is nobody to bring back.
+  const rehire = manages && !erased && (inactive || isEmploymentEnded(user));
+  return {
+    changePhoto: !erased && (isOwnProfile || holds("PEOPLE.PROFILE", "EDIT")),
+    // A demo's people are samples, and the server refuses to invite them.
+    invite: manages && !inactive && canBeInvited(user.accountStatus) && !isDemo,
+    // Somebody with an open account to log in to; the server says whether all their rights are inside the reader's.
+    impersonate: !isOwnProfile && status === "active" && user.accountStatus === "ACTIVE" && holds("SETTINGS.IMPERSONATION", "MANAGE"),
+    // A draft has no account to manage, and nobody may block themselves.
+    manageAccount: !isOwnProfile && status !== "draft" && holds("PEOPLE.PROFILE", "BLOCK"),
+    // One's own delegate is picked in one's preferences.
+    chooseDelegate: !isOwnProfile && status === "active" && mayChooseDelegateFor(access, user.capabilities?.["PEOPLE.TIME_OFF"] ?? []),
+    // While impersonating, the human at the keyboard has no password of this person's to type.
+    changeOwnPassword: isOwnProfile && !impersonating,
+    startOnboarding: onboarding,
+    startOffboarding: offboarding,
+    // Employment is ended once: a termination date is written when the ending is planned, and takes effect the day after it.
+    terminate: manages && status === "active" && !user.terminationDate && !user.employmentEnded,
+    // Archives without a termination: a person who never worked, or was added by mistake.
+    setInactive: manages && status === "active",
+    rehire,
+    // Only for somebody made inactive without a last day: there is no employment to close.
+    setActive: rehire && inactive && !user.terminationDate,
+    delete: manages && !erased && (status === "draft" || inactive),
+    // A planned invitation is withdrawn; one already sent stops working.
+    cancelInvitation: manages && !inactive && (Boolean(user.inviteScheduledFor) || status === "joining"),
   };
 };

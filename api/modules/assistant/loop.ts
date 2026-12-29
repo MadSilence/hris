@@ -18,6 +18,8 @@ import type { ProposalEdit } from "@/api/modules/proposals/dto";
 import type { AgentCard } from "@/api/modules/operations/propose/draftAgent";
 import type { FlowDraftCard } from "@/api/modules/operations/propose/draftAutomation";
 import { formDraftOf, type FormDraftCard } from "@/api/modules/operations/propose/draftForm";
+import { hubDraftOf, type HubDraftCard } from "@/api/modules/operations/propose/draftHub";
+import { policyDraftOf, type PolicyDraftCard } from "@/api/modules/operations/propose/draftPolicy";
 import { templateDraftOf, type TemplateDraftCard } from "@/api/modules/operations/propose/draftTemplate";
 import type { DataBlock } from "@/components/modules/assistant/model/blocks";
 import { withTurn } from "./turnScope";
@@ -60,6 +62,10 @@ export type ChatEvent =
   | { type: "formDraft"; form: FormDraftCard }
   /** A drafted Lifecycle template: created only when the card opens it in the template editor. */
   | { type: "templateDraft"; template: TemplateDraftCard }
+  /** A hub post or handbook page: published only by the person, in the hub's own editor. */
+  | { type: "hubDraft"; hub: HubDraftCard }
+  /** A leave policy: stored only when the person saves it in the policy window. */
+  | { type: "policyDraft"; policy: PolicyDraftCard }
   | { type: "stopped"; reason: StopReason }
   | { type: "refused"; code: string; params?: string[] }
   | { type: "failed"; requestId?: string }
@@ -134,6 +140,9 @@ const agentIn = (value: unknown): AgentCard | null => {
 /** The model reads a proposal in English words; the card's keys and the edit are the panel's. */
 const forModel = (raw: unknown): unknown => {
   const value = withoutFaces(raw);
+  const hub = hubDraftOf(value);
+  // Its text is in the model's own call already, and a long one would be paid for twice.
+  if (hub) return { drafted: hub.title, note: (value as { note?: unknown }).note };
   if (typeof value !== "object" || value === null || !("proposal" in value)) return value;
   const { proposal, ...rest } = value as { proposal: ProposalResult };
   const { card: _card, edit: _edit, flow: _flow, ...kept } = proposal ?? {};
@@ -366,6 +375,16 @@ export const runTurn = async (input: TurnInput, emit: Emit, signal: AbortSignal)
           if (template) {
             proposals++;
             emit({ type: "templateDraft", template });
+          }
+          const hub = hubDraftOf(value);
+          if (hub) {
+            proposals++;
+            emit({ type: "hubDraft", hub });
+          }
+          const policy = policyDraftOf(value);
+          if (policy) {
+            proposals++;
+            emit({ type: "policyDraft", policy });
           }
           const proposal = proposalIn(value);
           if (proposal) {

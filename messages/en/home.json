@@ -203,7 +203,6 @@
     "managerSeesAfter": "Your manager sees it after you send",
     "assignedBy": "Assigned by {name}",
     "wasUpdated": "was updated",
-    "whatChanged": "What changed: {points}",
     "readAndAgree": "Read and agree",
     "toSignFrom": "{hasSender, select, yes {from {sender} · to sign} other {to sign}}",
     "hours": {

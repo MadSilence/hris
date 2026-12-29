@@ -12,6 +12,7 @@ const names: NameBook = {
   processTemplate: () => null,
   dateAttribute: (id) => (id === "a-visa" ? "Visa expires" : null),
   changeableField: (v) => (v === "office" ? "Office" : v ?? null),
+  isDateField: (v) => v === "hireDate",
   assignable: (_type, id) => (id === "d-eng" ? "Engineering" : null),
   person: (id) => (id === "u-anna" ? "Anna Petrova" : null),
   fieldLabel: (f) => (f === "sys:office" ? "Office" : null),
@@ -26,7 +27,7 @@ const words = automationWords({
   t: translatorFor("automationsSettings") as unknown as SettingsTranslator,
   tA: translatorFor("automations") as unknown as AutomationsTranslator,
   names,
-  date: (iso) => iso,
+  date: (iso) => `day ${iso}`,
   list: (items) => new Intl.ListFormat("en", { type: "conjunction" }).format(items),
   weekday: (d) => ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][d],
   dayOfMonth: (m, d) => `${d} ${["", "January", "February", "March"][m] ?? m}`,
@@ -113,6 +114,7 @@ describe("the words of an automation", () => {
     expect(words.triggerSubtitle({ type: "DATE_OFFSET", field: "PROBATION_END", days: 14, direction: "BEFORE" })).toBe("Every person, once");
     expect(words.triggerTitle({ type: "FIELD_CHANGED", field: "office" })).toBe("Office changes");
     expect(words.triggerSubtitle({ type: "FIELD_CHANGED", field: "office" })).toBe("From any office to any office");
+    expect(words.triggerSubtitle({ type: "FIELD_CHANGED", field: "hireDate", to: "2026-03-02" })).toContain("day 2026-03-02");
     expect(words.triggerTitle({ type: "SCHEDULE", frequency: "MONTHLY", dayOfMonth: 15, at: "09:00" })).toBe("15th of every month, 09:00");
     expect(words.triggerTitle({ type: "SCHEDULE", frequency: "WEEKLY", weekdays: [1, 4], at: "09:00" })).toBe("Every Monday and Thursday, 09:00");
     expect(nb(words.triggerSubtitle({

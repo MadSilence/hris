@@ -3,7 +3,7 @@ import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersServi
 import { displayName } from "@/models/user/personName";
 import { cut, LIST_LIMIT, NOT_VISIBLE, type Operation } from "../operation";
 import { requestView } from "./listTimeOffRequests";
-import { policyNames } from "./names";
+import { policyNames, taskTitle } from "./names";
 
 /** Everything the inbox's Needs action holds, so the count said here is the count on the screen. */
 export const listWaitingOnMe: Operation = {
@@ -22,7 +22,7 @@ export const listWaitingOnMe: Operation = {
     return {
       total: waiting.count,
       timeOffRequests: cut(waiting.requests.map((r) => ({ ...requestView(r, policy), personName: people.get(r.userId) ?? NOT_VISIBLE }))),
-      tasks: cut(waiting.tasks.map((t) => ({ id: t.id, title: t.title, about: t.subject?.name ?? null, dueDate: t.dueDate }))),
+      tasks: cut(waiting.tasks.map((t) => ({ id: t.id, title: taskTitle(t), about: t.subject?.name ?? null, dueDate: t.dueDate }))),
       documentsToSign: cut(waiting.envelopes.map((e) => ({ title: e.title, sentBy: e.sentByName ?? null, dueOn: e.expiresAt, link: `/documents/sign/${e.id}` }))),
       pagesToAgree: cut(waiting.agreements.map((a) => ({ title: a.title, dueOn: a.dueOn, overdue: a.overdue, link: `/hub/handbook/${a.pageId}` }))),
       daysWithNoHours: waiting.hours?.days ?? [],

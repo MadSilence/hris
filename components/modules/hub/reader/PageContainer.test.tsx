@@ -42,7 +42,6 @@ const page = (over: Partial<HubPage>): HubPage =>
     revisionId: "r2",
     request: null,
     agreement: { versionNo: 1, agreedAt: "2026-11-01T09:00:00Z" },
-    whatChanged: [],
     changedBlockIds: ["b2"],
     preview: false,
     canChange: false,
@@ -50,11 +49,10 @@ const page = (over: Partial<HubPage>): HubPage =>
   });
 
 describe("What changed on a page", () => {
-  it("marks the changed blocks when the editor wrote no points, and keeps them after the reader agrees", () => {
+  it("marks the changed blocks and keeps them after the reader agrees", () => {
     mockPage.current = page({});
     const { rerender } = render(<PageContainer id="p1" />);
     expect(screen.getByLabelText("changed blocks")).toHaveTextContent("b2");
-    expect(screen.queryByText(/changed/i)).not.toBeInTheDocument();
 
     mockPage.current = page({ agreement: { versionNo: 2, agreedAt: "2026-12-01T09:00:00Z" }, changedBlockIds: [] });
     rerender(<PageContainer id="p1" />);

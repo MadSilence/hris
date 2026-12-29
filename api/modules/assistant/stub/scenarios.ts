@@ -88,6 +88,15 @@ const plusDays = (iso: string, n: number): string => {
   return d.toISOString().slice(0, 10);
 };
 
+/** One prepared draft or change, then its line — or why there is none. */
+const prepareThenSay = (name: string, input: Record<string, unknown>, words: string) => (turn: StubTurn): StubReply => {
+  const made = turn.results.find((r) => r.name === name);
+  if (!made) return call(name, input);
+  return say(made.isError ? `That couldn’t be prepared: ${errorText(made.content)}` : words);
+};
+
+const DECIDE_FOR = /^(approve|decline) (.+?)['’]s request/;
+const START_PROCESS = /^start (?:the |an )?(onboarding|offboarding) (?:of|for) ([^?.]+)/;
 const UNIT_PEOPLE = /who is in (?:the )?(.+?) (department|team)\b/;
 const MOVE_PERSON = /^move (.+?) to (?:the )?(.+?) (department|team|office)\b/;
 const ADD_JOB = /^add a job called (.+?) with levels (.+?) to the (.+?) family\b/i;
@@ -176,6 +185,150 @@ export const SCENARIOS: readonly Scenario[] = [
       if (!drafted) return call("draft_automation", {});
       if (drafted.isError) return say(`That couldn’t be drafted: ${errorText(drafted.content)}`);
       return say("Here’s a draft.");
+    },
+  },
+  {
+    name: "policy-draft",
+    matches: has("policy with", "draft a policy", "draft a time off policy", "политику отпусков"),
+    play: prepareThenSay(
+      "draft_time_off_policy",
+      { name: "Annual leave", category: "VACATION", days: "20", carryOver: "SOME", carryOverDays: "5" },
+      "Here’s a draft policy.",
+    ),
+  },
+  {
+    name: "hub-post",
+    matches: has("write a post", "draft a post", "напиши пост"),
+    play: prepareThenSay(
+      "draft_hub_post",
+      { title: "The office is closed on Friday", blocks: [{ type: "PARAGRAPH", text: "The lifts are being repaired." }, { type: "BULLETS", items: ["Work from home", "Back on Monday"] }] },
+      "Here’s a draft for the hub.",
+    ),
+  },
+  {
+    name: "hub-page",
+    matches: has("handbook page", "страницу справочника"),
+    play: prepareThenSay(
+      "draft_hub_page",
+      { title: "Working from home", blocks: [{ type: "HEADING", text: "When" }, { type: "PARAGRAPH", text: "Any two days a week." }] },
+      "Here’s a draft for the hub.",
+    ),
+  },
+  {
+    name: "my-pay",
+    matches: has("my pay", "my salary", "моя зарплата"),
+    play: (t) => {
+      const pay = t.results[0];
+      if (!pay) return call("get_my_pay", {});
+      if (pay.isError) return say(`That couldn’t be read: ${errorText(pay.content)}`);
+      const [last, before] = (parsed(pay.content) as { periods?: { toBePaid: number; currency: string }[] } | null)?.periods ?? [];
+      if (!last) return say("There is no pay period of yours yet.");
+      return say(`**${last.toBePaid} ${last.currency}** in the last period${before ? `, ${before.toBePaid} ${before.currency} in the one before` : ""}.`);
+    },
+  },
+  {
+    name: "missing-hours",
+    matches: has("missing hours", "missing days", "hasn't logged", "hasn’t logged", "не отметил"),
+    play: (t) => {
+      const found = t.results[0];
+      if (!found) return call("list_missing_hours", {});
+      if (found.isError) return say(`That couldn’t be read: ${errorText(found.content)}`);
+      return say(`**${countOf(found.content) ?? 0} people** have days without hours.`);
+    },
+  },
+  {
+    name: "attendance",
+    matches: has("my hours", "my attendance", "мои часы"),
+    play: (t) => {
+      const found = t.results[0];
+      if (!found) return call("get_attendance", { personId: t.personId });
+      if (found.isError) return say(`That couldn’t be read: ${errorText(found.content)}`);
+      const { logged, owed } = (parsed(found.content) ?? {}) as { logged?: number; owed?: number };
+      return say(`**${logged} of ${owed} hours** logged.`);
+    },
+  },
+  {
+    name: "days-a-leave-takes",
+    matches: has("days would"),
+    play: (t) => {
+      if (t.results.length === 0) return call("get_time_off_balances", { personId: t.personId });
+      const assignmentId = (parsed(t.results[0].content) as { items?: { assignmentId?: string }[] } | null)?.items?.[0]?.assignmentId;
+      if (!assignmentId) return say("No time off policy is set for you yet, so there’s nothing to count from.");
+      const checked = t.results.find((r) => r.name === "check_time_off");
+      if (!checked) return call("check_time_off", { personId: t.personId, assignmentId, startDate: "2026-12-21", endDate: "2026-12-28" });
+      if (checked.isError) return say(`That couldn’t be counted: ${errorText(checked.content)}`);
+      const { duration, days } = parsed(checked.content) as { duration: { amount: number }; days: { items: { holiday?: string; chargedEach: number }[] } };
+      const free = days.items.filter((run) => run.chargedEach === 0 && run.holiday).map((run) => run.holiday);
+      return say(`**${duration.amount} days**.${free.length ? ` Not counted: ${free.join(", ")}.` : ""}`);
+    },
+  },
+  {
+    name: "activity",
+    matches: has("who changed", "кто изменил"),
+    play: (t) => {
+      const found = t.results[0];
+      if (!found) return call("search_activity", {});
+      if (found.isError) return say(`That can’t be shown to you: ${errorText(found.content)}`);
+      const [last] = (parsed(found.content) as { items?: { what: string; by?: string }[] } | null)?.items ?? [];
+      return say(last ? `The latest change: ${last.what}, by ${last.by ?? "noddo"}.` : "Nothing was changed.");
+    },
+  },
+  {
+    name: "review-status",
+    matches: has("review cycle", "reviews are in", "цикл ревью"),
+    play: (t) => {
+      const found = t.results[0];
+      if (!found) return call("get_review_cycle_status", {});
+      if (found.isError) return say(`That can’t be shown to you: ${errorText(found.content)}`);
+      const [cycle] = (parsed(found.content) as { items?: { name: string; reviews: number; submitted: number }[] } | null)?.items ?? [];
+      return say(cycle ? `**${cycle.submitted} of ${cycle.reviews}** reviews are in for ${cycle.name}.` : "There is no review cycle you can see.");
+    },
+  },
+  {
+    name: "start-process",
+    matches: (q) => START_PROCESS.test(q),
+    play: (t) => {
+      const [, type = "onboarding", who = ""] = START_PROCESS.exec(t.question.toLowerCase()) ?? [];
+      const person = t.results.find((r) => r.name === "search_people");
+      if (!person) return call("search_people", { query: who });
+      const one = firstItem(person);
+      if (!one) return say("Nobody by that name is visible to you.");
+      return prepareThenSay(
+        "propose_process_start",
+        { type: type.toUpperCase(), personId: one.id },
+        `Starts the ${type} of ${one.name}. Nothing changes until you press Apply.`,
+      )(t);
+    },
+  },
+  {
+    name: "task-change",
+    matches: has("move the task", "move my task", "перенеси задачу"),
+    play: (t) => {
+      const tasks = t.results.find((r) => r.name === "list_my_tasks");
+      if (!tasks) return call("list_my_tasks", {});
+      const task = firstItem(tasks);
+      if (!task) return say("There is no open task to move.");
+      return prepareThenSay(
+        "propose_task_change",
+        { taskId: task.id, dueDate: nextMonday(t.today ?? "2026-01-01") },
+        "Moves the task to next Monday. Nothing changes until you press Apply.",
+      )(t);
+    },
+  },
+  {
+    name: "decide-for",
+    matches: (q) => DECIDE_FOR.test(q),
+    play: (t) => {
+      const waiting = t.results.find((r) => r.name === "list_requests_awaiting_me");
+      if (!waiting) return call("list_requests_awaiting_me", {});
+      const request = firstItem(waiting);
+      if (!request) return say("No request is waiting for you.");
+      const decline = /^decline/i.test(t.question);
+      return prepareThenSay(
+        "propose_time_off_decision",
+        { requestId: request.id, decision: decline ? "REJECT" : "APPROVE" },
+        `Nothing changes until you press ${decline ? "Decline" : "Approve"}.`,
+      )(t);
     },
   },
   {

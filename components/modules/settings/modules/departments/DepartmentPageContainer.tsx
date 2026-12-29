@@ -8,10 +8,9 @@ import { useAccess } from "@/components/auth/useAccess";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
-import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import { useDepartmentTree } from "@/components/modules/settings/modules/departments/hooks/useDepartmentTree/useDepartmentTree";
 import { useUpdateDepartment } from "@/components/modules/settings/modules/departments/hooks/useUpdateDepartment/useUpdateDepartment";
-import { usePlaceDraft } from "@/components/modules/settings/modules/places";
+import { useUnitForm } from "@/components/modules/settings/modules/places";
 import { ArchivedPill } from "@/components/modules/settings/shared/ArchivedItems";
 import {
   SavedElsewhere,
@@ -32,7 +31,6 @@ import { UnitActions } from "@/components/modules/settings/shared/UnitActions";
 import { UserPickerField, type PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { useUrlState } from "@/components/utils/useUrlState";
-import { saveRefusal } from "@/lib/errors/savedElsewhere";
 import { canAccess } from "@/models/access";
 import type { DepartmentTreeNode } from "@/models/departments";
 import { displayName } from "@/models/user/personName";
@@ -100,40 +98,28 @@ const DepartmentPage: React.FC<{
   const tab = params.get("tab") === "people" ? "people" : "details";
   const page = `${DEPARTMENTS_HREF}/${department.id}`;
 
-  const draft = usePlaceDraft(valuesOf(department), department.version);
-  const { values, change } = draft;
-  const guard = useUnsavedChangesGuard(draft.dirty);
-  const [tried, setTried] = React.useState(false);
+  const form = useUnitForm({
+    stored: valuesOf(department),
+    version: department.version,
+    nameRequired: tShared("nameRequired"),
+    send: ({ values, from, version }) =>
+      update.mutateAsync({
+        id: department.id,
+        name: values.name,
+        // Sent only when changed here: a lead who has not started reads as none until they do, and a rename must not drop them.
+        ...(values.lead?.id !== from.lead?.id && { leadId: values.lead?.id ?? null }),
+        ...(values.parentId !== from.parentId && { parentId: values.parentId }),
+        version,
+      }),
+  });
+  const { values, change, nameError, saving } = form;
   const [assigning, setAssigning] = React.useState(false);
   const [addingInside, setAddingInside] = React.useState(false);
   const [open, setOpen] = React.useState<ReadonlySet<string>>(new Set());
-  const nameError = tried && !values.name.trim() ? tShared("nameRequired") : null;
 
   const live = React.useMemo(() => liveTree(tree), [tree]);
   const parents = React.useMemo(() => liveTree(tree, department.id), [tree, department.id]);
   const inside = liveTree(department.children);
-
-  const save = async (): Promise<boolean> => {
-    setTried(true);
-    if (!values.name.trim()) return false;
-    if (!draft.dirty) return true;
-    try {
-      await update.mutateAsync({
-        id: department.id,
-        name: values.name.trim(),
-        // Sent only when changed here: a lead who has not started reads as none until they do, and a rename must not drop them.
-        ...(values.lead?.id !== draft.from.lead?.id && { leadId: values.lead?.id ?? null }),
-        ...(values.parentId !== draft.from.parentId && { parentId: values.parentId }),
-        version: draft.version,
-      });
-      draft.clear();
-      setTried(false);
-      return true;
-    } catch (refusal) {
-      draft.refused(refusal);
-      return false;
-    }
-  };
 
   return (
     <>
@@ -171,7 +157,7 @@ const DepartmentPage: React.FC<{
           </>
         }
       >
-        {tab !== "people" && draft.savedElsewhere && <SavedElsewhere />}
+        {tab !== "people" && form.savedElsewhere && <SavedElsewhere />}
         {tab === "people" ? (
           <DepartmentPeople id={department.id} />
         ) : (
@@ -186,7 +172,7 @@ const DepartmentPage: React.FC<{
                       maxLength={255}
                       onChange={(event) => change({ name: event.target.value })}
                       aria-invalid={Boolean(nameError) || undefined}
-                      disabled={update.isPending}
+                      disabled={saving}
                     />
                   </SettingsField>
                   <SettingsField label={t("lead")} htmlFor={`${id}-lead`}>
@@ -195,7 +181,7 @@ const DepartmentPage: React.FC<{
                       value={values.lead}
                       placeholder={t("noLead")}
                       onChange={(lead) => change({ lead })}
-                      disabled={update.isPending}
+                      disabled={saving}
                     />
                   </SettingsField>
                   <SettingsField label={t("labels.parent")} htmlFor={`${id}-parent`}>
@@ -204,7 +190,7 @@ const DepartmentPage: React.FC<{
                       tree={parents}
                       value={values.parentId}
                       onChange={(parentId) => change({ parentId })}
-                      disabled={update.isPending}
+                      disabled={saving}
                     />
                   </SettingsField>
                 </>
@@ -254,12 +240,7 @@ const DepartmentPage: React.FC<{
             )}
 
             {canEdit && (
-              <SettingsSaveRow
-                dirty={draft.dirty}
-                saving={update.isPending}
-                error={draft.dirty ? saveRefusal(update.error) : null}
-                onSave={() => void save()}
-              />
+              <SettingsSaveRow {...form.saveRow} />
             )}
           </SettingsSheet>
         )}
@@ -278,13 +259,7 @@ const DepartmentPage: React.FC<{
       {addingInside && (
         <AddDepartmentDialog tree={live} parentId={department.id} onClose={() => setAddingInside(false)} onAdded={() => {}} />
       )}
-      <ConfirmCancelModal
-        isOpen={guard.pendingHref !== null}
-        onCancelAction={guard.stay}
-        onConfirmAction={guard.leave}
-        onSaveAction={save}
-        changes={draft.changes}
-      />
+      <ConfirmCancelModal {...form.leaving} />
     </>
   );
 };

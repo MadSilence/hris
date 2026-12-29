@@ -16,7 +16,7 @@ import { ForbiddenError } from "@/components/clients/exceptions";
 import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-import { RequestTimeOffModal } from "@/components/modules/calendar/components/UserTimeOffBalances/RequestTimeOffModal";
+import { RequestTimeOffModal } from "@/components/modules/timeOff/RequestTimeOffModal";
 
 export type BoardRequest = { userId: string; name: string; start: string; end: string };
 

@@ -7,7 +7,8 @@ import { FieldError } from "@/components/desact/field-error";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { cn } from "@/lib/cn";
-import { rowKey, type LinkRow } from "../../lib";
+import { rowKey } from "@/lib/rowKey";
+import type { LinkRow } from "../../lib";
 
 const LinkField: React.FC<{
   icon: IconSvgElement;

@@ -5,8 +5,8 @@ import { useCurrentUser } from "@/components/providers/CurrentUserProvider/Curre
 import { useCanAccess } from "@/components/auth/useAccess";
 import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
-import { RequestTimeOffFailed } from "@/components/modules/calendar/components/UserTimeOffBalances/RequestTimeOffFailed";
-import { RequestTimeOffModal } from "@/components/modules/calendar/components/UserTimeOffBalances/RequestTimeOffModal";
+import { RequestTimeOffFailed } from "@/components/modules/timeOff/RequestTimeOffFailed";
+import { RequestTimeOffModal } from "@/components/modules/timeOff/RequestTimeOffModal";
 
 type OpenRequest = (() => void) | null;
 

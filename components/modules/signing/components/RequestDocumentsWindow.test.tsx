@@ -48,7 +48,7 @@ const DOCS: Record<string, DocumentDTO[]> = {
   "u-marta": [doc({ id: "d-visa", name: "Visa.pdf" })],
 };
 jest.mock(
-  "@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/document/useDocumentsContent",
+  "@/components/modules/personalDocuments/hooks/document/useDocumentsContent",
   () => ({ useDocumentsContent: ({ userId }: { userId: string }) => ({ data: userId ? { documents: DOCS[userId] ?? [], folders: [] } : undefined }) }),
 );
 

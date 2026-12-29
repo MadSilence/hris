@@ -103,7 +103,7 @@ None blocks this.
 *Filled by the code side when the screen is built.*
 
 - **Where to see it:** a person's profile → Documents —
-  `components/modules/organization/modules/profile/modules/personalDocuments` (`PersonalDocumentsContainer`,
+  `components/modules/personalDocuments` (`PersonalDocumentsContainer`,
   `PersonalDocumentsFolderCard` = FolderTile, `FolderLookDialog`, `PersonalDocumentsFilesTable`); the shared pieces
   `components/ui/ColumnPicker`, `components/ui/InlineRename`, `components/ui/SelectionBar`. Built 2026-11-18, walked in the built-in browser the same day (`(claude)/HISTORY.md` § "Documents").
 - **Differs from the design:**

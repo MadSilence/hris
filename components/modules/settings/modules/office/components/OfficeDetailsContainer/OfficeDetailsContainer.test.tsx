@@ -10,7 +10,7 @@ jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }) }))
 
 let office: Office;
 const sending = { mutate: jest.fn(), mutateAsync: jest.fn(), isPending: false, reset: jest.fn() };
-let update: typeof sending & { data?: unknown };
+let update: typeof sending;
 jest.mock("@/components/modules/settings/modules/office/hooks/useOffice", () => ({
   useOffice: () => ({ data: [office], isError: false }),
 }));
@@ -71,7 +71,7 @@ describe("Settings › an office", () => {
       managerUserId: "mia", manager: { id: "mia", firstName: "Mia", lastName: "Fischer" },
       country: "LT", city: "Vilnius", street: "Gedimino pr.", building: "20", postCode: "01103", email: "vilnius@acme.com",
     };
-    update = { ...sending, mutateAsync: jest.fn(async () => ({ status: ActionStatus.SUCCESS })), data: undefined };
+    update = { ...sending, mutateAsync: jest.fn(async () => ({ status: ActionStatus.SUCCESS })) };
   });
 
   it("saves the whole page at once, and leaves the calendar out while it is the same", async () => {
@@ -136,8 +136,7 @@ describe("Settings › an office", () => {
   });
 
   it("keeps what was typed when the save is refused, and says why", async () => {
-    update.mutateAsync = jest.fn(async () => ({ status: ActionStatus.ERROR }));
-    update.data = { status: ActionStatus.ERROR, errorMessage: "An office with this name already exists." };
+    update.mutateAsync = jest.fn(async () => ({ status: ActionStatus.ERROR, errorMessage: "An office with this name already exists." }));
     render(<OfficeDetailsContainer officeId="vno" />);
     fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Tallinn office" } });
     await save();

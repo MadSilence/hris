@@ -81,6 +81,9 @@ export async function deleteHubSectionAction(input: { id: string; request: Secti
 export async function createHubPageAction(sectionId: string | null): Promise<ActionResult<Created>> {
   return runAction("createHubPageAction", () => hrisApiHubService.createPage({ sectionId }));
 }
+export async function createHubPageFromDraftAction(input: { sectionId: string; title: string; body: string }): Promise<ActionResult<Created>> {
+  return runAction("createHubPageFromDraftAction", () => hrisApiHubService.createPageFrom(input));
+}
 export async function saveHubPageDraftAction(input: { id: string; write: DraftWrite }): Promise<ActionResult<DraftSaved>> {
   return runAction("saveHubPageDraftAction", () => hrisApiHubService.saveDraft(input.id, input.write));
 }

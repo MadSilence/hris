@@ -1,12 +1,11 @@
-import { isLanguageLevel, type LanguageLevel, type PublicProfile, type PublicProfilePart, type PublicProfileUpdate } from "@/models/publicProfile";
+import type { LanguageRow } from "@/components/modules/languages";
+import { rowKey } from "@/lib/rowKey";
+import { isLanguageLevel, type PublicProfile, type PublicProfilePart, type PublicProfileUpdate } from "@/models/publicProfile";
 import { linkForField, normalizeLink, normalizeLinkedin } from "./links";
 import { skillKey } from "./skills";
 
 /** A skill tag as edited: one of the company's list by id, or a new one by name only. */
 export type SkillTag = { id: string | null; name: string };
-
-/** A row of Speaks as edited; a row with either menu still on "Pick one" is not saved. */
-export type LanguageRow = { key: string; language: string | null; level: LanguageLevel | null };
 
 /** `saved` is the address as stored: the field shows it shortened, and an untouched row must go back as it was. */
 export type LinkRow = { key: string; value: string; saved?: string };
@@ -35,10 +34,6 @@ export type PublicProfileDraft = {
   showBirthday: boolean;
   recording: RecordingDraft;
 };
-
-let rowSeq = 0;
-/** A key for a row that lives only in the draft. */
-export const rowKey = (): string => `row-${++rowSeq}`;
 
 export function draftOf(profile: PublicProfile): PublicProfileDraft {
   const basedIn: BasedInDraft = profile.basedIn?.nomad

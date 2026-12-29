@@ -12,7 +12,7 @@ import { DaysInput, Field, FieldStack, MistNote } from "../parts/parts";
 import { errorFor } from "../parts/problems";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { useDocumentTemplates } from "@/components/modules/signing/hooks/useDocumentsSection";
-import { useDocumentCategories } from "@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/useDocumentCategories";
+import { useDocumentCategories } from "@/components/modules/personalDocuments/hooks/useDocumentCategories";
 import type { StepPartProps } from "./stepPartProps";
 
 /** Send a notification: who gets it, and the message with field tokens. */

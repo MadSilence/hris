@@ -12,7 +12,7 @@ jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () =
 jest.mock("@/components/modules/firstRun/hooks", () => ({ useUserSettings: () => ({ data: { companyTimeZone: "Europe/Warsaw" } }) }));
 jest.mock("@/components/modules/home/components/HomeRequestTimeOff", () => ({ useRequestTimeOff: () => null }));
 jest.mock("@/components/modules/timeOff/lib/useLeaveRequestHref", () => ({ useLeaveRequestHref: () => () => "/r" }));
-jest.mock("@/components/modules/calendar/components/UserTimeOffBalances/AssignTimeOffPolicyModal", () => ({
+jest.mock("@/components/modules/timeOff/AssignTimeOffPolicyModal", () => ({
   AssignTimeOffPolicyModal: ({ userId }: { userId: string }) => <div role="dialog">assign to {userId}</div>,
 }));
 jest.mock("@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser", () => ({

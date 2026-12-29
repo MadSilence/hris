@@ -150,5 +150,5 @@ export function useNameRecorder(onFinished: (recording: FinishedRecording) => vo
 
   useEffect(() => cancel, [cancel]);
 
-  return { state, elapsedMs, levels, start, stop, cancel, clearBlocked: () => setState("idle") };
+  return { state, elapsedMs, levels, start, stop, cancel };
 }

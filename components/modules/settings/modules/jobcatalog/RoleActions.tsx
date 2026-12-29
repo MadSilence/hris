@@ -9,11 +9,12 @@ import { Icon } from "@/components/desact/icon";
 import { useRestoreAsking } from "@/components/modules/archive";
 import { UnarchiveButton } from "@/components/modules/settings/shared/ArchivedItems";
 import { EndPlace } from "@/components/modules/settings/shared/EndPlace";
+import { useArchiveUnit, useDeleteUnit } from "@/components/modules/settings/shared/unitLifecycle";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { canAccess } from "@/models/access";
 import type { JobRole } from "@/models/job";
 import { JOB_CATALOG_HREF } from "./catalogRows";
-import { useActivateJobRole, useArchiveJobRole, useDeleteJobRole } from "./hooks/useJobCatalog";
+import { useActivateJobRole } from "./hooks/useJobCatalog";
 import { useJobMoveTargets } from "./useJobMoveTargets";
 
 /** What can be done with a role at all of its levels, on its own page. */
@@ -55,8 +56,8 @@ const EndRole: React.FC<{ role: JobRole; ending: "archive" | "delete"; canMove: 
   role, ending, canMove, onClose,
 }) => {
   const router = useRouter();
-  const archive = useArchiveJobRole(role.id);
-  const remove = useDeleteJobRole();
+  const archive = useArchiveUnit("job-roles");
+  const remove = useDeleteUnit("job-roles");
   const targets = useJobMoveTargets({ jobIds: role.positions.map((position) => position.id) });
   return (
     <EndPlace
@@ -68,10 +69,10 @@ const EndRole: React.FC<{ role: JobRole; ending: "archive" | "delete"; canMove: 
       canMove={canMove}
       onEndAction={async () => {
         if (ending === "archive") {
-          await archive.mutateAsync();
+          await archive.mutateAsync({ id: role.id });
           onClose();
         } else {
-          await remove.mutateAsync(role.id);
+          await remove.mutateAsync({ id: role.id });
           router.push(JOB_CATALOG_HREF);
         }
       }}

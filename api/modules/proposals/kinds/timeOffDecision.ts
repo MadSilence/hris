@@ -1,4 +1,7 @@
 import { hrisTimeOffRequestsService } from "@/api/modules/timeOff/timeOffRequests/services";
+import { WITHHELD } from "@/api/modules/operations/healthScope";
+import { NOT_VISIBLE } from "@/api/modules/operations/operation";
+import { policyNames } from "@/api/modules/operations/read/names";
 import type { EmployeeTimeOffBalance } from "@/models/timeOff";
 import { phrase } from "@/models/proposals/proposalWords";
 import type { ProposalChange } from "../dto";
@@ -24,8 +27,12 @@ const balanceRow = (
 export const timeOffDecisionKind: ProposalKind<TimeOffDecisionArgs> = {
   operation: "propose_time_off_decision",
   preview: async ({ requestId, decision }) => {
-    const ctx = await hrisTimeOffRequestsService.getDecisionContext(requestId);
+    const [ctx, policyName] = await Promise.all([hrisTimeOffRequestsService.getDecisionContext(requestId), policyNames()]);
     const { request } = ctx;
+    const policy = policyName(request.policyId);
+    // This text is kept with the conversation and read by the model: a private type stays on the approver's own
+    // screen, and so does a health-related one the company has not allowed, or one nobody can tell is not.
+    const type = ctx.privateLeave || policy === WITHHELD || policy === NOT_VISIBLE ? "" : ctx.leaveTypeName ?? "";
     const later = request.laterParts ?? [];
     const laterAmount = later.reduce((sum, part) => sum + part.amount, 0);
     const changes: ProposalChange[] = [
@@ -59,9 +66,8 @@ export const timeOffDecisionKind: ProposalKind<TimeOffDecisionArgs> = {
     return {
       title: phrase("title.timeOffDecision", {
         decision,
-        // A private type stays on the approver's own screen: this text is kept with the conversation.
-        hasType: ctx.leaveTypeName && !ctx.privateLeave ? "yes" : "no",
-        type: ctx.privateLeave ? "" : ctx.leaveTypeName ?? "",
+        hasType: type ? "yes" : "no",
+        type,
         hasName: ctx.requesterName ? "yes" : "no",
         name: ctx.requesterName ?? "",
       }),

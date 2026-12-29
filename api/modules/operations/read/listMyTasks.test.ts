@@ -7,6 +7,7 @@ jest.mock("@/api/modules/lifecycle/services", () => ({
   hrisApiLifecycleService: { tasksPage: (...args: unknown[]) => tasksPage(...args) },
 }));
 
+import { withHealthData } from "../healthScope";
 import { LIST_LIMIT, NOT_VISIBLE } from "../operation";
 import { runOperation } from "../registry";
 
@@ -44,6 +45,14 @@ describe("list_my_tasks", () => {
       processType: "ONBOARDING",
     });
     expect(result.items[1]).toMatchObject({ about: { id: "u1", name: "Anna Berg" } });
+  });
+
+  it("does not say that a leave's document is a doctor's note", async () => {
+    const note = { ...task(0), title: "Doctor’s note", timeOff: { requestId: "r1", policyName: "Sick leave", policyColor: null, startDate: "2026-12-14", endDate: "2026-12-15" } };
+    tasksPage.mockResolvedValue(partialMock<TasksPage>({ tasks: [note] }));
+    expect(await runOperation("mcp", "list_my_tasks", {})).toMatchObject({ items: [{ title: "Upload a document" }] });
+    const allowed = await withHealthData(true, () => runOperation("panel", "list_my_tasks", {}));
+    expect(allowed).toMatchObject({ items: [{ title: "Doctor’s note" }] });
   });
 
   it("answers a refusal as a result", async () => {

@@ -14,7 +14,7 @@ import { DatePicker } from "@/components/ui/DatePicker";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useShortDates } from "@/lib/date";
-import { useDocumentCategories } from "@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/useDocumentCategories";
+import { useDocumentCategories } from "@/components/modules/personalDocuments/hooks/useDocumentCategories";
 import type { DocumentRequestPayload, DocumentRequestResult } from "@/api/modules/signing/dto";
 import { requestDocumentsAction } from "../actions";
 import { OptionalMark } from "@/components/ui/RequiredLabel";

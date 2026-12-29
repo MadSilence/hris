@@ -1,6 +1,6 @@
 import {
   PersonalDocumentsContainer,
-} from "@/components/modules/organization/modules/profile/modules/personalDocuments/components/PersonalDocumentsContainer/PersonalDocumentsContainer";
+} from "@/components/modules/personalDocuments/components/PersonalDocumentsContainer/PersonalDocumentsContainer";
 import {
   ProfileCapabilityGate,
 } from "@/components/modules/organization/modules/profile/components/ProfileCapabilityGate";

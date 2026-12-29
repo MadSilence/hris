@@ -20,7 +20,7 @@ jest.mock("@/components/modules/publicHolidays/data", () =>
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies", () =>
   jest.requireActual("@/test/automationSettingsMocks").timeOffPolicies);
 
-jest.mock("@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/useDocumentCategories", () => ({
+jest.mock("@/components/modules/personalDocuments/hooks/useDocumentCategories", () => ({
   useDocumentCategories: () => ({ data: [{ id: "cat-contracts", name: "Contracts" }] }),
 }));
 jest.mock("@/components/modules/signing/hooks/useDocumentsSection", () => ({
@@ -232,6 +232,14 @@ describe("StepFields", () => {
   it("If it fails: not offered on a wait or a split", () => {
     renderStep({ id: "w1", type: "WAIT_UNTIL", until: "FIELD_FILLED", field: "hireDate", maxDays: 10 });
     expect(screen.queryByText("If it fails")).not.toBeInTheDocument();
+  });
+
+  it("a wait offers the fields the catalogue says, in its order, then the company's own", () => {
+    renderStep({ id: "w1", type: "WAIT_UNTIL", until: "FIELD_FILLED", field: "sys:hire_date", maxDays: 10 });
+    const offered = within(screen.getByLabelText("Field")).getAllByRole("option").map((o) => o.textContent);
+    expect(offered.filter(Boolean)).toEqual(expect.arrayContaining(["Hire date", "Date of birth", "Emergency contact"]));
+    expect(offered.indexOf("Legal entity")).toBeLessThan(offered.indexOf("Department"));
+    expect(offered).not.toContain("Team");
   });
 
   it("When: Later opens a day after the step before at 09:00, and Right away keeps it", () => {

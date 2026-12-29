@@ -41,6 +41,16 @@ export type TimeOffRequestDurationDTO = {
   brokenRules?: TimeOffBrokenRuleDTO[];
   /** Some of them nobody has agreed to yet: sending needs an "anyway". */
   asksAnyway?: boolean;
+  /** The days the amount is made of; their shares add up to it. */
+  days?: TimeOffChargedDayDTO[];
+};
+
+/** One day's share of the amount, in its unit, and why it is that. */
+export type TimeOffChargedDayDTO = {
+  date: string;
+  charged: number;
+  why: "COUNTED" | "PART" | "DAY_OFF" | "HOLIDAY" | "HALF_DAY_HOLIDAY";
+  holiday: string | null;
 };
 
 export type TimeOffFiledSpanDTO = {

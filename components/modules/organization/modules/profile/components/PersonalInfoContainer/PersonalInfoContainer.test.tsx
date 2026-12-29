@@ -34,6 +34,7 @@ jest.mock("@/components/modules/organization/modules/profile/hooks/useUserSchedu
 jest.mock("@/components/modules/automations/hooks", () => ({
   useAssignmentProvenance: () => ({ data: undefined }),
 }));
+jest.mock("@/components/hooks/useReferenceOptions", () => ({ useReferenceOptions: () => ({ options: [], isLoading: false }) }));
 jest.mock("@/components/auth/useAccess", () => ({
   ...jest.requireActual("@/components/auth/useAccess"),
   useCanAccess: (resource: string, action: string) => mockGranted.includes(`${resource}:${action}`),
@@ -907,5 +908,94 @@ describe("PersonalInfoContainer — the holiday calendar", () => {
     mockHolidayCalendar = { ...fromOffice, byHand: true, usualGivenBy: "COUNTRY", usualPlace: null };
     edit();
     expect(screen.getByRole("button", { name: "Their usual calendar" })).toBeInTheDocument();
+  });
+});
+
+describe("PersonalInfoContainer — four writes behind one Save", () => {
+  const rule = {
+    eligible: true, paidAs: "MONEY" as const, payKind: "RATE" as const, payValue: 1.5,
+    timeOffRatio: null, leaveTypeId: null, leaveTypeName: null,
+  };
+  const ok = { status: ActionStatus.SUCCESS };
+  const refused = (fieldErrors?: Record<string, string>) => ({ status: ActionStatus.ERROR, errorMessage: "Refused", fieldErrors });
+  let calls: string[];
+  const answers = (name: string, action: unknown, answer: unknown) =>
+    (action as jest.Mock).mockImplementation(async () => {
+      calls.push(name);
+      if (answer instanceof Error) throw answer;
+      return answer;
+    });
+
+  beforeEach(() => {
+    calls = [];
+    mockGranted = ["ORG.PUBLIC_HOLIDAY_CALENDAR:EDIT"];
+    mockHolidayCalendar = {
+      calendar: { id: "lt", name: "Lithuania", icon: null, countryCode: "LT", regionCode: null }, noHolidays: false, byHand: false,
+      usual: { id: "lt", name: "Lithuania", icon: null, countryCode: "LT", regionCode: null }, usualGivenBy: "OFFICE", usualPlace: "Vilnius",
+    };
+    mockOvertime = {
+      paySchedule: "MONTHLY", currency: "EUR", company: rule, own: null, effective: rule, followsCompany: true, earliestFrom: null, planned: null,
+    };
+    (useUserFields as jest.Mock).mockReturnValue({
+      data: [partialMock<FieldDTO>({ id: "sys:team", label: "Teams", isSystem: true, type: AttributeType.TEXT, level: "EDIT" })], isLoading: false,
+    });
+    mockGroups([group([attribute({ id: "a1", name: "City" })])]);
+    mockInvalidateEmployment.mockResolvedValue({ version: 5 });
+    answers("end", terminateUserAction, ok);
+    answers("overtime", updatePersonOvertimeAction, ok);
+    answers("holidays", mockSetHolidayCalendar, undefined);
+    answers("profile", updateUserAction, ok);
+  });
+
+  const typeEverywhere = () => {
+    render(
+      <PersonalInfoContainer
+        user={user({
+          version: 4, custom: { "attr:a1": "Berlin" }, fieldAccess: { "attr:a1": "EDIT", "sys:team": "EDIT" },
+          capabilities: { "PEOPLE.PROFILE": ["MANAGE"], "PEOPLE.SALARY": ["VIEW", "EDIT"] },
+          terminationDate: "2027-01-08", terminationReason: "VOLUNTARY",
+        })}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    fireEvent.change(screen.getByLabelText("Reason"), { target: { value: "Moving abroad" } });
+    fireEvent.change(screen.getByLabelText("Overtime pay"), { target: { value: "2" } });
+    fireEvent.click(screen.getByRole("button", { name: "Poland" }));
+    fireEvent.change(screen.getByDisplayValue("Berlin"), { target: { value: "Hamburg" } });
+  };
+  const save = () => fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+  it("sends the ending, the overtime, the calendar and the profile, in that order, and says so once", async () => {
+    typeEverywhere();
+    save();
+    await waitFor(() => expect(showSuccess).toHaveBeenCalledTimes(1));
+    expect(calls).toEqual(["end", "overtime", "holidays", "profile"]);
+    expect(updateUserAction).toHaveBeenCalledWith({ userId: "u1", version: 5, attributes: { a1: "Hamburg" } });
+    expect(mockInvalidateSalary).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("button", { name: "Edit" })).toBeInTheDocument();
+  });
+
+  it.each<[string, string[], () => void, string, string]>([
+    ["the last day", ["end"], () => answers("end", terminateUserAction, refused({ lastWorkingDay: "Too early" })), "Too early", "Last day"],
+    ["the ending", ["end"], () => answers("end", terminateUserAction, refused()), "Refused", ""],
+    ["an overtime field", ["end", "overtime"], () => answers("overtime", updatePersonOvertimeAction, refused({ payValue: "Too much" })), "Too much", "Overtime pay"],
+    ["the overtime", ["end", "overtime"], () => answers("overtime", updatePersonOvertimeAction, refused()), "Refused", ""],
+    ["the calendar", ["end", "overtime", "holidays"], () => answers("holidays", mockSetHolidayCalendar, new Error("It is gone")), "It is gone", ""],
+    ["a profile field", ["end", "overtime", "holidays", "profile"], () => answers("profile", updateUserAction, refused({ teamIds: "Keep one team" })), "Keep one team", "sys:team"],
+    ["the profile", ["end", "overtime", "holidays", "profile"], () => answers("profile", updateUserAction, refused()), "Refused", ""],
+  ])("stops at a refusal of %s, says it there and keeps what was typed", async (_what, sent, refuse, message, place) => {
+    refuse();
+    typeEverywhere();
+    save();
+
+    const said = await screen.findByText(message);
+    expect(calls).toEqual(sent);
+    const row = said.closest("[data-record-field]");
+    if (place.startsWith("sys:")) expect(row).toHaveAttribute("data-record-field", place);
+    // At its field, not in the save bar, whose words are an alert of their own.
+    if (place) expect(said.closest("[data-group-id]")).not.toBeNull();
+    else expect(said.closest("[data-group-id]")).toBeNull();
+    expect(screen.getByDisplayValue("Hamburg")).toBeInTheDocument();
+    expect(showSuccess).not.toHaveBeenCalled();
   });
 });

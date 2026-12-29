@@ -7,7 +7,7 @@ import { NodRing } from "@/components/desact/nod";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { useSegmentResolve } from "@/components/audience/hooks/useSegmentResolve";
-import { useDebouncedValue } from "@/components/modules/organization/modules/profile/hooks/useDebouncedValue/useDebouncedValue";
+import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { emptySegment } from "@/models/segment/Segment";
 import { PEOPLE_EXTRAS, PersonOptionBody } from "./seams";
 

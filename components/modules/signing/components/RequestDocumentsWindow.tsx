@@ -17,28 +17,20 @@ import { OptionalMark } from "@/components/ui/RequiredLabel";
 import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { PeoplePicker } from "@/components/modules/automations/settings";
 import { useUser } from "@/components/hooks/useUser/useUser";
-import { useDocumentsContent } from "@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/document/useDocumentsContent";
+import { useDocumentsContent } from "@/components/modules/personalDocuments/hooks/document/useDocumentsContent";
 import type { RecipientSpec } from "@/models/automations";
 import { givenName } from "@/models/user/personName";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
-import { useShortDates } from "@/lib/date";
 import { cn } from "@/lib/cn";
-import type { DocumentDTO } from "@/api/modules/documents/dto";
 import type { DocumentRequestPayload } from "@/api/modules/signing/dto";
 import { brokenFields, MessageField } from "@/components/modules/textfields";
 import { useInvalidateSigning, useNoteFields } from "../hooks/useSigning";
+import { firstNameOf, isFlagged, useFileNote } from "./askingForFile";
 import { ExpiryCell } from "./ExpiryPieces";
 import { FileTypeTile } from "./DocumentPieces";
 
 /** People only: whoever is in the field is asked, and uploads it themselves. */
 const WHO_CATALOG = { recipientKinds: [], roles: [] };
-
-const firstNameOf = (name: string) => name.trim().split(/\s+/)[0] ?? name;
-
-/** What a file is called in a sentence — "your passport": its category, or its name without the extension. */
-const whatOf = (d: DocumentDTO) => (d.categoryName ?? d.name.replace(/\.[^.]+$/, "")).toLowerCase();
-
-const isFlagged = (d: DocumentDTO) => d.expiryState === "EXPIRING" || d.expiryState === "EXPIRED";
 
 const userIdsOf = (value: RecipientSpec[]) =>
   value.flatMap((r) => (r.kind === "USER" && r.userId ? [r.userId] : []));
@@ -59,7 +51,7 @@ export function RequestDocumentsWindow({
   onSentAction: () => void;
 }) {
   const t = useTranslations("signing");
-  const shortDates = useShortDates();
+  const noteFor = useFileNote();
   const [who, setWho] = React.useState<RecipientSpec[]>(person ? [{ kind: "USER", userId: person.id }] : []);
   const ids = userIdsOf(who);
   const one = ids.length === 1 ? ids[0] : null;
@@ -96,17 +88,7 @@ export function RequestDocumentsWindow({
   const picked = one ? choices.filter((d) => ticked.has(d.id)) : [];
   const suggested = (() => {
     if (picked.length === 0) return "";
-    if (picked.length === 1 && !other) {
-      const d = picked[0];
-      if (d.expiresOn && isFlagged(d)) {
-        const date = shortDates.date(d.expiresOn);
-        return d.expiryState === "EXPIRED"
-          ? t("requests.noteExpired", { what: whatOf(d), date })
-          : t("requests.noteExpires", { what: whatOf(d), date });
-      }
-      return t("requests.noteDefault");
-    }
-    return t("requests.noteMany");
+    return picked.length === 1 && !other ? noteFor(picked[0]) : t("requests.noteMany");
   })();
   const note = noteEdited ? noteText : suggested;
   const fields = useNoteFields(ids.length > 0 ? { userIds: ids } : null);

@@ -9,32 +9,19 @@ import { UserPickerField } from "@/components/modules/settings/shared/UserPicker
 import { useReferenceOptions, withHeld } from "@/components/hooks/useReferenceOptions";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import type { ReferenceValueSource } from "@/models/user/fields";
-import type { AutomationCatalog } from "@/models/automations";
+import type { AutomationCatalog, WatchedField } from "@/models/automations";
+import type { Messages } from "@/i18n/messages";
 import { CompactPick } from "../conditions/chrome";
 import { Field, FieldStack, Hint, WindowSection } from "../parts/parts";
 import { errorFor, type SettingsTranslator } from "../parts/problems";
 import type { TriggerPartProps } from "./triggerPartProps";
 
-const SYSTEM_FIELDS = [
-  "hireDate",
-  "probationEnd",
-  "contractEnd",
-  "firstName",
-  "lastName",
-  "email",
-  "manager",
-  "job",
-  "department",
-  "office",
-  "legalEntity",
-  "team",
-  "status",
-] as const;
-type SystemField = (typeof SYSTEM_FIELDS)[number];
-const isSystemField = (v: string): v is SystemField => (SYSTEM_FIELDS as readonly string[]).includes(v);
+type FieldWord = keyof Messages["automations"]["changeableField"];
+
+const watched = (catalog: Pick<AutomationCatalog, "watchedFields">, key: string) => catalog.watchedFields.find((f) => f.key === key);
 
 /** Where an organisation field's values come from — the reference catalogues the profile picks from. */
-const REFERENCE: Partial<Record<SystemField, ReferenceValueSource>> = {
+const REFERENCE: Record<string, ReferenceValueSource | undefined> = {
   job: "jobs",
   department: "departments",
   office: "offices",
@@ -51,13 +38,14 @@ export const changeableFieldLabel = (
   value: string | null | undefined,
 ): string => {
   if (!value) return "";
-  if (isSystemField(value)) return tA(`changeableField.${value}`);
+  const word = `changeableField.${value as FieldWord}` as const;
+  if (tA.has(word)) return tA(word);
   return catalog.changeableFields.find((f) => f.value === value)?.label ?? value;
 };
 
 /** "Any office": the system's names lower-cased inside the sentence, the company's own left as written. */
 const anyOf = (t: SettingsTranslator, field: string, label: string) =>
-  t("fieldChange.any", { field: isSystemField(field) ? label.toLocaleLowerCase() : label });
+  t("fieldChange.any", { field: field.startsWith("attr:") ? label : label.toLocaleLowerCase() });
 
 /**
  * A field changes: which field, from what and to what (any, or a value — an organisation field's values from the
@@ -68,8 +56,9 @@ export const FieldChangeFields: React.FC<TriggerPartProps> = ({ trigger, catalog
   const tA = useTranslations("automations");
   const field = trigger.field ?? "";
   const label = changeableFieldLabel(tA, catalog, field);
+  const kind = watched(catalog, field)?.kind;
   const custom = field.startsWith("attr:");
-  const gone = Boolean(field) && !catalog.changeableFields.some((f) => f.value === field) && !isSystemField(field);
+  const gone = Boolean(field) && !catalog.changeableFields.some((f) => f.value === field) && !watched(catalog, field);
 
   const options = catalog.changeableFields.map((f) => ({
     value: f.value,
@@ -97,12 +86,12 @@ export const FieldChangeFields: React.FC<TriggerPartProps> = ({ trigger, catalog
             <Hint>{t("fieldChange.customFromHint")}</Hint>
           ) : (
             <Field label={t("fieldChange.from")} error={errorFor(t, problems, "trigger.from")}>
-              <ChangeValue field={field} label={label} value={trigger.from ?? null} onChange={(from) => onTrigger({ from })}
+              <ChangeValue field={field} kind={kind} label={label} value={trigger.from ?? null} onChange={(from) => onTrigger({ from })}
                 aria={t("fieldChange.from")} />
             </Field>
           )}
           <Field label={t("fieldChange.to")} error={errorFor(t, problems, "trigger.to")}>
-            <ChangeValue field={field} label={label} value={trigger.to ?? null} onChange={(to) => onTrigger({ to })}
+            <ChangeValue field={field} kind={kind} label={label} value={trigger.to ?? null} onChange={(to) => onTrigger({ to })}
               aria={t("fieldChange.to")} />
           </Field>
         </>
@@ -131,14 +120,15 @@ export const FieldChangeFields: React.FC<TriggerPartProps> = ({ trigger, catalog
 /** From / To: "Any {field}" or a value of the field's kind. Null is any. */
 const ChangeValue: React.FC<{
   field: string;
+  kind: WatchedField["kind"] | undefined;
   label: string;
   value: string | null;
   onChange: (value: string | null) => void;
   aria: string;
-}> = ({ field, label, value, onChange, aria }) => {
+}> = ({ field, kind, label, value, onChange, aria }) => {
   const t = useTranslations("automationsSettings");
   const tCommon = useTranslations("common");
-  const source = isSystemField(field) ? REFERENCE[field] : undefined;
+  const source = REFERENCE[field];
   const reference = useReferenceOptions(source, Boolean(source));
   const any = anyOf(t, field, label);
 
@@ -170,7 +160,7 @@ const ChangeValue: React.FC<{
     );
   }
   if (field === "manager") return <ManagerValue value={value} onChange={onChange} any={any} />;
-  if (field === "hireDate" || field === "probationEnd" || field === "contractEnd") {
+  if (kind === "DATE") {
     return <DatePicker value={value ?? ""} onChange={(v) => onChange(v || null)} placeholder={any} ariaLabel={aria} />;
   }
   // A typed value; empty is any — said in the field while it is empty, the one place this window does that.

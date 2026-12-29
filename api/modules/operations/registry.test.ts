@@ -28,6 +28,15 @@ describe("the operations registry", () => {
     for (const o of OPERATIONS) expect(o.inputSchema.additionalProperties).toBe(false);
   });
 
+  it.each(["get_my_pay", "search_activity", "get_review_cycle_status", "draft_time_off_policy", "draft_hub_post", "draft_hub_page"])(
+    "%s answers inside noddo only: the outside door neither lists nor runs it",
+    async (name) => {
+      expect(operationsFor("panel").map((o) => o.name)).toContain(name);
+      expect(operationsFor("mcp").map((o) => o.name)).not.toContain(name);
+      expect(await runOperation("mcp", name, {})).toMatchObject({ error: { code: "UNKNOWN_OPERATION" } });
+    },
+  );
+
   it("refuses an unknown operation and malformed arguments before any service is called", async () => {
     expect(await runOperation("mcp", "delete_everyone", {})).toEqual({
       error: { code: "UNKNOWN_OPERATION", message: expect.any(String) },

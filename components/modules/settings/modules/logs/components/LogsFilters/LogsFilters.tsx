@@ -39,7 +39,8 @@ export const LogsFilters: React.FC<{
     catalog?.modules.find((module) => module.code === code)?.label ?? code;
 
   const active =
-    Boolean(value.module || value.action || value.verb || value.actorType || value.via || value.from || value.to);
+    Boolean(value.module || value.action || value.verb || value.actorType || value.via || value.from || value.to
+      || value.actorUserId || value.targetUserId);
 
   return (
     <div className="contents">

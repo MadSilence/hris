@@ -135,3 +135,19 @@ describe("the post's rules", () => {
     expect(validateSchedule("2026-11-13", "09:00", now)).toBeUndefined();
   });
 });
+
+describe("PostForm on a text the chat wrote", () => {
+  it("opens with it, and closing asks before it is lost", () => {
+    const onClose = jest.fn();
+    render(
+      <Dialog open>
+        <DialogContent>
+          <PostForm postId={null} initial={emptyPostDraft()} written={{ ...emptyPostDraft(), title: "Party" }} status={null} pinnedElsewhereTitle={null} onClose={onClose} />
+        </DialogContent>
+      </Dialog>,
+    );
+    expect(screen.getByDisplayValue("Party")).toBeInTheDocument();
+    fireEvent.keyDown(screen.getByDisplayValue("Party"), { key: "Escape" });
+    expect(onClose).not.toHaveBeenCalled();
+  });
+});

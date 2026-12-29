@@ -52,6 +52,8 @@ const useLiveWords = (): LiveWords => {
       flowIntro: t("flowIntro"),
       formIntro: t("formIntro"),
       templateIntro: t("templateIntro"),
+      hubIntro: t("hubIntro"),
+      policyIntro: t("policyIntro"),
     }),
     [t],
   );

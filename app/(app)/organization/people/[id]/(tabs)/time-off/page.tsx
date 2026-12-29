@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { UserTimeOffCalendar } from "@/components/modules/calendar/components/UserTimeOffBalances/UserTimeOffCalendar";
+import { UserTimeOffCalendar } from "@/components/modules/timeOff/UserTimeOffCalendar";
 import { NoteRequests } from "@/components/modules/timeOff/NoteRequests";
 import {
   ProfileCapabilityGate,

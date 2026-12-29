@@ -18,6 +18,7 @@ import { EditPill } from "@/components/modules/organization/modules/profile/comp
 import { useProfileEditGuard } from "@/components/modules/organization/modules/profile/context/ProfileEditGuard";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
+import { LanguagesEditor, SpeaksColumn } from "@/components/modules/languages";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
 import { showSuccess } from "@/lib/errors/errorToast";
@@ -36,7 +37,7 @@ import {
   updateOf,
   type PublicProfileDraft,
 } from "../lib";
-import { CityPicker, LanguagesEditor, LinksEditor, NameRecordingField, SkillPicker } from "./edit";
+import { CityPicker, LinksEditor, NameRecordingField, SkillPicker } from "./edit";
 import {
   AddLink,
   BusinessCard,
@@ -49,7 +50,6 @@ import {
   ProfileColumnsRow,
   ProfileStage,
   PublicProfileSkeleton,
-  SpeaksColumn,
   WorksWithColumn,
   type NameSound,
 } from "./view";
@@ -113,15 +113,6 @@ export const PublicProfileContainer: React.FC<{ userId: string }> = ({ userId })
     setGuardDirty(changeCount > 0, () => saveRef.current(), changeCount);
     return () => setGuardDirty(false);
   }, [changeCount, setGuardDirty]);
-
-  React.useEffect(() => {
-    if (changeCount === 0) return;
-    const onBeforeUnload = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-    };
-    window.addEventListener("beforeunload", onBeforeUnload);
-    return () => window.removeEventListener("beforeunload", onBeforeUnload);
-  }, [changeCount]);
 
   const editable = React.useMemo(() => new Set(profile?.editable ?? []), [profile?.editable]);
   const mayEdit = !!profile && !profile.inactive && editable.size > 0;

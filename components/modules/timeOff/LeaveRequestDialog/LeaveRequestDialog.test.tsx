@@ -56,7 +56,7 @@ jest.mock("@/components/modules/timeOff/DeclineLeaveDialog", () => ({
 jest.mock("@/components/modules/timeOff/CancelLeaveRequestDialog", () => ({
   CancelLeaveRequestDialog: ({ request, kind }: { request: unknown; kind: string }) => (request ? <div data-test="cancel-confirm">{kind}</div> : null),
 }));
-jest.mock("@/components/modules/calendar/components/UserTimeOffBalances/RequestTimeOffModal", () => ({
+jest.mock("@/components/modules/timeOff/RequestTimeOffModal", () => ({
   RequestTimeOffModal: () => <div data-test="edit-dates" />,
 }));
 jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn() }));

@@ -7,7 +7,7 @@ import { NodRing } from "@/components/desact/nod";
 import { Combobox, type ComboboxOption } from "@/components/ui/Combobox";
 import { PersonAvatar } from "@/components/modules/automations/shared";
 import { useSegmentResolve } from "@/components/audience/hooks/useSegmentResolve";
-import { useDebouncedValue } from "@/components/modules/organization/modules/profile/hooks/useDebouncedValue";
+import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { emptySegment } from "@/models/segment/Segment";
 import { displayName } from "@/models/user/personName";
 import type { PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";

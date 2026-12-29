@@ -3,7 +3,7 @@ import type { useTranslations } from "next-intl";
 import { formatShortDate, formatShortRange, formatTimeOfDay, localToday } from "@/lib/date";
 import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
 import { Alert02Icon, Briefcase01Icon, Clock01Icon, CalendarLock01Icon, CancelCircleIcon, CheckListIcon, CheckmarkCircle02Icon, FileTextIcon, FlashIcon, Location01Icon, Task01Icon, Notification01Icon, ShieldCheckIcon, SquareLock02Icon, TaskDone01Icon, UserGroupIcon } from "@hugeicons/core-free-icons";
-import { HELD_ACTION_KINDS } from "@/api/modules/heldActions/dto";
+import { HELD_ACTION_KINDS, type HeldActionKind } from "@/api/modules/heldActions/dto";
 import type { Notification } from "@/models/notifications";
 import { belowLimitHref } from "@/components/modules/calendar/lib/calendarUrlState";
 import { requestOnHome } from "@/components/modules/timeOff/lib/requestLink";
@@ -137,62 +137,44 @@ const pauseReason = (reason: unknown): string =>
 const dueOn = (value: unknown, language?: string) => ({ hasDue: has(value), due: sentenceDate(value, language) });
 
 /** The kinds a held answer can be (`HeldActionKind`); anything else reads as "your answer". */
-const HELD_KINDS: ReadonlySet<string> = new Set(HELD_ACTION_KINDS);
+const isHeldKind = (kind: string): kind is HeldActionKind => (HELD_ACTION_KINDS as readonly string[]).includes(kind);
 
 /** Where a held answer that failed is mended: the request, the tasks, the page's place in the handbook. */
-const heldTargetHref = (kind: string, targetId: string): string | null => {
-  if (!targetId) return null;
-  switch (kind) {
-    case "TIME_OFF_APPROVE":
-    case "TIME_OFF_CANCELLATION_CONFIRM":
-    case "TIME_OFF_APPROVE_ANYWAY":
-    case "TIME_OFF_REQUEST_CANCEL":
-      return requestOnHome(targetId);
-    case "HUB_POST_PUBLISH":
-    case "HUB_POST_UNPUBLISH":
-      return "/hub/manage/posts";
-    case "DOCUMENT_REQUEST":
-      return `/organization/people/${targetId}/documents`;
-    case "REPORT_UNSHARE":
-      return `/reports/${targetId}`;
-    case "AUTOMATION_TURN_ON":
-    case "AUTOMATION_TURN_OFF":
-      return `/automations/${targetId}`;
-    case "SIGNING_REMIND":
-      return "/documents";
-    case "HOLIDAY_CALENDAR_REMOVE":
-    case "HOLIDAY_CALENDAR_PICK":
-      return "/settings/time/public-holidays";
-    case "AUTOMATION_APPROVAL_APPROVE":
-    case "TASK_COMPLETE":
-      return "/tasks";
-    case "HUB_PAGE_UNPUBLISH":
-      return "/hub/manage/pages";
-    case "HUB_PAGE_PUBLISH":
-      return `/hub/manage/pages/${targetId}/edit`;
-    case "HUB_REMIND":
-      return `/hub/manage/pages/${targetId}/agreed`;
-    case "USER_MANAGER_CHANGE":
-      return `/organization/chart?person=${encodeURIComponent(targetId)}`;
-    case "ATTENDANCE_REMIND":
-      return "/attendance";
-    case "FORM_SEND":
-      return `/forms/${targetId}`;
-    case "FORM_REMIND":
-      return `/forms/sent/${targetId}`;
-    case "TIME_OFF_POLICY_ARCHIVE":
-      // A policy's own page needs its leave type too, which the notice does not carry.
-      return "/settings/time/leave-type";
-    case "PEOPLE_VIEW_DELETE":
-      return "/organization/people";
-    case "CALENDAR_VIEW_DELETE":
-      return "/calendar";
-    case "ATTENDANCE_VIEW_DELETE":
-      return "/attendance";
-    default:
-      return null;
-  }
+const HELD_TARGET_HREF: Record<HeldActionKind, (targetId: string) => string | null> = {
+  TIME_OFF_APPROVE: requestOnHome,
+  TIME_OFF_CANCELLATION_CONFIRM: requestOnHome,
+  TIME_OFF_APPROVE_ANYWAY: requestOnHome,
+  TIME_OFF_REQUEST_CANCEL: requestOnHome,
+  HUB_POST_PUBLISH: () => "/hub/manage/posts",
+  HUB_POST_UNPUBLISH: () => "/hub/manage/posts",
+  DOCUMENT_REQUEST: (id) => `/organization/people/${id}/documents`,
+  REPORT_UNSHARE: (id) => `/reports/${id}`,
+  AUTOMATION_TURN_ON: (id) => `/automations/${id}`,
+  AUTOMATION_TURN_OFF: (id) => `/automations/${id}`,
+  SIGNING_REMIND: () => "/documents",
+  HOLIDAY_CALENDAR_REMOVE: () => "/settings/time/public-holidays",
+  HOLIDAY_CALENDAR_PICK: () => "/settings/time/public-holidays",
+  AUTOMATION_APPROVAL_APPROVE: () => "/tasks",
+  TASK_COMPLETE: () => "/tasks",
+  TASK_CANCEL: () => null,
+  HUB_PAGE_UNPUBLISH: () => "/hub/manage/pages",
+  HUB_PAGE_PUBLISH: (id) => `/hub/manage/pages/${id}/edit`,
+  HUB_REMIND: (id) => `/hub/manage/pages/${id}/agreed`,
+  USER_MANAGER_CHANGE: (id) => `/organization/chart?person=${encodeURIComponent(id)}`,
+  ATTENDANCE_REMIND: () => "/attendance",
+  ATTENDANCE_ENTRY_DELETE: () => null,
+  ATTENDANCE_DAYS_REPLACE: () => null,
+  FORM_SEND: (id) => `/forms/${id}`,
+  FORM_REMIND: (id) => `/forms/sent/${id}`,
+  // A policy's own page needs its leave type too, which the notice does not carry.
+  TIME_OFF_POLICY_ARCHIVE: () => "/settings/time/leave-type",
+  PEOPLE_VIEW_DELETE: () => "/organization/people",
+  CALENDAR_VIEW_DELETE: () => "/calendar",
+  ATTENDANCE_VIEW_DELETE: () => "/attendance",
 };
+
+const heldTargetHref = (kind: string, targetId: string): string | null =>
+  targetId && isHeldKind(kind) ? HELD_TARGET_HREF[kind](targetId) : null;
 
 /**
  * Turns a stored notification (type + params) into display text + a deep-link, rendered at read time
@@ -1345,7 +1327,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       const target = str(p.targetName);
       const code = str(p.failureCode);
       return {
-        title: t("presenter.heldActionFailed.title", { kind: HELD_KINDS.has(kind) && target ? kind : "other", target }),
+        title: t("presenter.heldActionFailed.title", { kind: isHeldKind(kind) && target ? kind : "other", target }),
         message: hasMessageForCode(code)
           ? messageForCode(code, undefined, Array.isArray(p.failureParams) ? p.failureParams.map(String) : undefined, isLanguage(language) ? language : undefined)
           : t("presenter.heldActionFailed.noReason"),

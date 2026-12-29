@@ -2,10 +2,8 @@ import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import type {
   CreateLeaveTypeRequest,
   LeaveTypeArchiveImpactDTO,
-  LeaveTypeDTO,
   UpdateLeaveTypeRequest,
 } from "@/api/modules/timeOff/leaveTypes/dto";
-import { leaveTypeMapper } from "@/api/modules/timeOff/leaveTypes/mappers/";
 import { CreateResponse, UpdateResponse } from "@/api/models/misc";
 import { LeaveType } from "@/models/timeOff";
 
@@ -20,15 +18,11 @@ export class HrisApiLeaveTypesClient {
   }
 
   public async list(includeArchived = true): Promise<LeaveType[]> {
-    const dtos = await hrisApiClient.get<LeaveTypeDTO[]>(
-      `${this.BASE_PATH}?includeArchived=${includeArchived}`
-    );
-    return leaveTypeMapper.mapLeaveTypeDTOs(dtos);
+    return hrisApiClient.get<LeaveType[]>(`${this.BASE_PATH}?includeArchived=${includeArchived}`);
   }
 
   public async getById(id: string): Promise<LeaveType> {
-    const dto = await hrisApiClient.get<LeaveTypeDTO>(`${this.BASE_PATH}/${id}`);
-    return leaveTypeMapper.mapLeaveTypeDTO(dto);
+    return hrisApiClient.get<LeaveType>(`${this.BASE_PATH}/${id}`);
   }
 
   public async update(

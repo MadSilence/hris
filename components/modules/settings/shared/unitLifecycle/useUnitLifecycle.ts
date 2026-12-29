@@ -1,10 +1,11 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { internalApiClient } from "@/components/clients/apiClient";
 import { useInvalidateHolidays } from "@/components/modules/publicHolidays/data";
+import { jobCatalogQueryKeys } from "@/components/modules/settings/modules/jobcatalog/jobCatalogQueryKeys";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import type { UnitRestoreImpact } from "@/models/archive";
-import type { CompanyUnitKind, RestoreUnitInput } from "@/models/placement";
+import type { CompanyUnitKind, PlacementKind, RestoreUnitInput } from "@/models/placement";
 import { UNIT_LIST, useRefreshUnits } from "./unitLists";
 import { archiveUnitAction, deleteUnitAction, restoreUnitAction } from "./unitLifecycleActions";
 
@@ -24,28 +25,40 @@ export const useUnitMutation = <TInput, TResult>(kind: CompanyUnitKind, { send, 
   });
 };
 
-/** A unit that goes takes its line out of who gets which holidays, and its people may have another calendar. */
-const useRefreshEnded = (kind: CompanyUnitKind) => {
+const isInCatalogue = (kind: PlacementKind) => kind === "job-roles" || kind === "job-family";
+
+export const useArchiveUnit = (kind: PlacementKind) => {
+  const client = useQueryClient();
   const refresh = useRefreshUnits(kind);
   const refreshHolidays = useInvalidateHolidays();
-  return () => Promise.all([refresh(), refreshHolidays()]);
-};
-
-export const useArchiveUnit = (kind: CompanyUnitKind) => {
-  const refresh = useRefreshEnded(kind);
   return useMutation({
     mutationFn: async ({ id }: { id: string }) => unwrapAction(await archiveUnitAction(kind, id)),
-    onSuccess: () => refresh(),
+    onSuccess: () => Promise.all([
+      refresh(),
+      // A unit that goes takes its line out of who gets which holidays, and its people may have another calendar.
+      isInCatalogue(kind) ? client.invalidateQueries({ queryKey: jobCatalogQueryKeys.roles }) : refreshHolidays(),
+    ]),
+    onError: isInCatalogue(kind) ? () => refresh() : undefined,
   });
 };
 
-export const useDeleteUnit = (kind: CompanyUnitKind) => {
+export const useDeleteUnit = (kind: PlacementKind) => {
+  const client = useQueryClient();
   const refresh = useRefreshUnits(kind);
   const refreshHolidays = useInvalidateHolidays();
   return useMutation({
     mutationFn: async ({ id }: { id: string }) => unwrapAction(await deleteUnitAction(kind, id)),
-    // The unit's own page still stands on the list: read again before it leaves, it would say the unit is not found.
-    onSuccess: () => { void refresh("none"); void refreshHolidays(); },
+    onSuccess: () => {
+      if (isInCatalogue(kind)) {
+        // The page of a deleted job is still open and must not ask for it again.
+        client.removeQueries({ queryKey: jobCatalogQueryKeys.roles, type: "inactive" });
+        return refresh();
+      }
+      // The unit's own page still stands on the list: read again before it leaves, it would say the unit is not found.
+      void refresh("none");
+      void refreshHolidays();
+    },
+    onError: isInCatalogue(kind) ? () => refresh() : undefined,
   });
 };
 

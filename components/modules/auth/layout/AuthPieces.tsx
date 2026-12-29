@@ -121,7 +121,8 @@ export function ProviderButton({
 
 /**
  * The six boxes a code is typed into. Paste fills all six; the sixth digit submits by itself; `one-time-code` lets the
- * phone offer the code.
+ * phone offer the code. The first digit typed over a full code empties the boxes after it, or each one retyped would
+ * send the code again and spend a try.
  */
 export function CodeInput({
   value,
@@ -165,7 +166,13 @@ export function CodeInput({
           disabled={disabled}
           autoFocus={autoFocus && i === 0}
           onChange={(e) => {
-            const typed = e.currentTarget.value.replace(/\D/g, "");
+            const all = e.currentTarget.value.replace(/\D/g, "");
+            const typed = all.length === 2 && digit ? all.replace(digit, "") : all;
+            if (typed.length === 1 && value.length === 6) {
+              set(value.slice(0, i) + typed);
+              refs.current[Math.min(i + 1, 5)]?.focus();
+              return;
+            }
             if (typed.length > 1) {
               // A paste, or the phone's one-time-code fill: the whole code at once.
               const clean = set(typed);

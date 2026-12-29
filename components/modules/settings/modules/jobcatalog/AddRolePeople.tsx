@@ -6,7 +6,7 @@ import { AssignPeopleModal } from "@/components/audience/assignment/AssignPeople
 import { Button } from "@/components/desact/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/desact/dropdown-menu";
 import type { JobRole, JobRolePosition } from "@/models/job";
-import { jobCatalogQueryKeys } from "./hooks/useJobCatalog";
+import { jobCatalogQueryKeys } from "./jobCatalogQueryKeys";
 
 /** "Add people": at one level at once, at several after saying which — people are put on a position, not on a role. */
 export const AddRolePeople: React.FC<{ role: JobRole }> = ({ role }) => {

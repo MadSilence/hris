@@ -8,7 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar"
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/desact/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { useSegmentResolve } from "@/components/audience/hooks/useSegmentResolve";
-import { useDebouncedValue } from "@/components/modules/organization/modules/profile/hooks/useDebouncedValue";
+import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { emptySegment, type UserRefDTO } from "@/models/segment/Segment";
 import type { AutomationCatalog, AutomationEventOption, RecipientSpec } from "@/models/automations";

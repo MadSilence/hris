@@ -140,8 +140,3 @@ export function useCanAny(checks: AccessCheck[]): boolean {
   const { access } = useAccess();
   return checks.some((check) => canAccess({ access, ...check }));
 }
-
-export function useCanAll(checks: AccessCheck[]): boolean {
-  const { access } = useAccess();
-  return checks.every((check) => canAccess({ access, ...check }));
-}

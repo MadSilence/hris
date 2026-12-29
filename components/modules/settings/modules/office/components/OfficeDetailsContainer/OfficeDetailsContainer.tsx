@@ -6,8 +6,6 @@ import { Building03Icon, Calendar03Icon, Location01Icon, Mail01Icon } from "@hug
 import { useAccess } from "@/components/auth/useAccess";
 import { Input } from "@/components/desact/input";
 import { Switch } from "@/components/desact/switch";
-import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
-import { ActionStatus } from "@/components/models/ActionStatus";
 import { CalendarField } from "@/components/modules/publicHolidays/CalendarField";
 import { CalendarMark } from "@/components/modules/publicHolidays/CalendarMark";
 import { useHolidayCalendars, useHolidayWay, useOfficeHolidayCalendar } from "@/components/modules/publicHolidays/data";
@@ -20,7 +18,7 @@ import {
   addressValues,
   PlacePage,
   PLACES,
-  usePlaceDraft,
+  useUnitForm,
 } from "@/components/modules/settings/modules/places";
 import {
   SavedElsewhere,
@@ -37,7 +35,7 @@ import {
 import { UserPickerField } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { useDisplayLanguage } from "@/lib/date";
-import { isSavedElsewhere, saveRefusal } from "@/lib/errors/savedElsewhere";
+import { unwrapAction } from "@/lib/errors/unwrapAction";
 import { canAccess } from "@/models/access";
 import { countryName } from "@/models/attribute/managedCatalogs";
 import type { Office } from "@/models/office";
@@ -137,40 +135,21 @@ const OfficeDetails: React.FC<{
   const canEdit = canAccess({ access, resource: "ORG.OFFICE", action: "EDIT" }) && !office.archived;
 
   const update = useUpdateOfficeAction();
-  const draft = usePlaceDraft(valuesOf(office, calendar), office.version);
-  const { values, change } = draft;
-  const [tried, setTried] = React.useState(false);
-  const guard = useUnsavedChangesGuard(draft.dirty);
-
-  const refused = update.data?.status === ActionStatus.ERROR ? update.data : null;
-  const errors = refused?.fieldErrors ?? {};
-  const nameError = tried && !values.name.trim() ? t("create.nameRequired") : errors.name;
-
-  const save = async (): Promise<boolean> => {
-    setTried(true);
-    if (!values.name.trim()) return false;
-    if (!draft.dirty) return true;
-    const { manager, calendar: picked, name, ...rest } = values;
-    try {
-      const result = await update.mutateAsync({
+  const form = useUnitForm({
+    stored: valuesOf(office, calendar),
+    version: office.version,
+    nameRequired: t("create.nameRequired"),
+    send: async ({ values: { manager, calendar: picked, ...rest }, from, version }) =>
+      unwrapAction(await update.mutateAsync({
         id: office.id,
         ...rest,
-        name: name.trim(),
         ...(manager ? { managerUserId: manager.id } : { clearManager: true }),
-        ...(picked && !sameChoice(picked, draft.from.calendar) && { holidayCalendar: picked }),
-        version: draft.version,
-      });
-      if (result.status !== ActionStatus.SUCCESS) {
-        draft.refused(result);
-        return false;
-      }
-      draft.clear();
-      setTried(false);
-      return true;
-    } catch {
-      return false;
-    }
-  };
+        ...(picked && !sameChoice(picked, from.calendar) && { holidayCalendar: picked }),
+        version,
+      })),
+  });
+  const { values, change, errors, saving } = form;
+  const nameError = form.nameError ?? errors.name;
 
   const givenCalendar = calendars.find((one) => one.id === values.calendar?.calendarId);
   const calendarLabel =
@@ -188,7 +167,7 @@ const OfficeDetails: React.FC<{
         mark={office.headquarters && <HeadquartersMark size="lg" />}
         archiveNote={[office.headquarters && t("archive.headquarters"), t("archive.holidays")].filter(Boolean).join(" ")}
       >
-        {draft.savedElsewhere && <SavedElsewhere />}
+        {form.savedElsewhere && <SavedElsewhere />}
         <SettingsSheet>
           <SettingsSection icon={Building03Icon} title={tPlaces("general")}>
             {canEdit ? (
@@ -200,7 +179,7 @@ const OfficeDetails: React.FC<{
                     maxLength={255}
                     onChange={(event) => change({ name: event.target.value })}
                     aria-invalid={Boolean(nameError) || undefined}
-                    disabled={update.isPending}
+                    disabled={saving}
                   />
                 </SettingsField>
                 <SettingsField label={t("manager")} htmlFor={`${id}-manager`} error={errors.managerUserId}>
@@ -208,7 +187,7 @@ const OfficeDetails: React.FC<{
                     id={`${id}-manager`}
                     value={values.manager}
                     onChange={(person) => change({ manager: person })}
-                    disabled={update.isPending}
+                    disabled={saving}
                   />
                 </SettingsField>
                 <div className="flex items-start justify-between gap-4">
@@ -221,7 +200,7 @@ const OfficeDetails: React.FC<{
                     aria-describedby={`${id}-headquarters-hint`}
                     checked={values.headquarters}
                     onCheckedChange={(headquarters) => change({ headquarters })}
-                    disabled={update.isPending}
+                    disabled={saving}
                   />
                 </div>
               </>
@@ -235,7 +214,7 @@ const OfficeDetails: React.FC<{
 
           <SettingsSection icon={Location01Icon} title={tPlaces("address")}>
             {canEdit ? (
-              <AddressFields value={values} onChange={change} errors={errors} disabled={update.isPending} />
+              <AddressFields value={values} onChange={change} errors={errors} disabled={saving} />
             ) : (
               <SettingsValue
                 label={tPlaces("address")}
@@ -254,7 +233,7 @@ const OfficeDetails: React.FC<{
                     value={values.email}
                     onChange={(event) => change({ email: event.target.value })}
                     aria-invalid={Boolean(errors.email) || undefined}
-                    disabled={update.isPending}
+                    disabled={saving}
                   />
                 </SettingsField>
                 <SettingsField label={t("phone")} htmlFor={`${id}-phone`} error={errors.phone}>
@@ -264,7 +243,7 @@ const OfficeDetails: React.FC<{
                     value={values.phone}
                     onChange={(event) => change({ phone: event.target.value })}
                     aria-invalid={Boolean(errors.phone) || undefined}
-                    disabled={update.isPending}
+                    disabled={saving}
                   />
                 </SettingsField>
               </div>
@@ -289,7 +268,7 @@ const OfficeDetails: React.FC<{
                       { kind: "NO_HOLIDAYS", label: tPerson("noHolidays") },
                     ]}
                     fallbackLabel={givenCalendar?.name}
-                    disabled={update.isPending}
+                    disabled={saving}
                   />
                 </SettingsField>
               ) : (
@@ -307,23 +286,12 @@ const OfficeDetails: React.FC<{
           )}
 
           {canEdit && (
-            <SettingsSaveRow
-              dirty={draft.dirty}
-              saving={update.isPending}
-              error={draft.dirty ? (isSavedElsewhere(refused) ? null : (refused?.errorMessage ?? saveRefusal(update.error))) : null}
-              onSave={() => void save()}
-            />
+            <SettingsSaveRow {...form.saveRow} />
           )}
         </SettingsSheet>
       </PlacePage>
 
-      <ConfirmCancelModal
-        isOpen={guard.pendingHref !== null}
-        onCancelAction={guard.stay}
-        onConfirmAction={guard.leave}
-        onSaveAction={save}
-        changes={draft.changes}
-      />
+      <ConfirmCancelModal {...form.leaving} />
     </>
   );
 };

@@ -17,6 +17,7 @@ import type {
   TasksPage,
   TasksView,
   ProcessType,
+  ReassignTaskRequest,
   StartProcessRequest,
   TaskAddRequest,
   TaskUpdateRequest,
@@ -119,6 +120,7 @@ export class HrisApiLifecycleService {
     completedWithPhotos(await hrisApiLifecycleClient.completedTasks(args));
   createTask = (body: CreateTaskRequest) => hrisApiLifecycleClient.createTask(body);
   moveTaskDue = async (id: string, dueDate: string) => taskWithPhotos(await hrisApiLifecycleClient.moveTaskDue(id, dueDate));
+  reassignTask = async (id: string, body: ReassignTaskRequest) => taskWithPhotos(await hrisApiLifecycleClient.reassignTask(id, body));
   taskResult = (id: string) => hrisApiLifecycleClient.taskResult(id);
 
   uploadFile = (file: File) => hrisApiLifecycleClient.uploadFile(file);

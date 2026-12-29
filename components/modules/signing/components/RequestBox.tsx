@@ -24,8 +24,8 @@ import { uploadForRequestAction } from "../actions";
 import { FileTypeTile } from "./DocumentPieces";
 import { OptionalMark } from "@/components/ui/RequiredLabel";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
-import { useDocumentCategories } from "@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/useDocumentCategories";
-import { isDocumentTooBig, MAX_DOCUMENT_MB } from "@/components/modules/organization/modules/profile/modules/personalDocuments/components/modals/UploadDocumentForm";
+import { useDocumentCategories } from "@/components/modules/personalDocuments/hooks/useDocumentCategories";
+import { isDocumentTooBig, MAX_DOCUMENT_MB } from "@/components/modules/personalDocuments/components/modals/UploadDocumentForm";
 import { MiddleTruncate } from "@/components/ui/MiddleTruncate";
 
 /** A request for a document: an open DOCUMENT task outside any process. */

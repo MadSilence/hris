@@ -10,7 +10,7 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { NoResults } from "@/components/feedback/EmptyState";
 import { FilterChip } from "@/components/ui/FilterChip";
 import { SearchBox } from "@/components/ui/SearchBox";
-import { useDebouncedValue } from "@/components/modules/organization/modules/profile/hooks/useDebouncedValue/useDebouncedValue";
+import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { useAutomation, useAutomationRuns } from "@/components/modules/automations/hooks";
 import type { RunHistoryWindowProps } from "@/components/modules/automations/contracts";
 import type { AutomationRun, RunChip, RunCounts } from "@/models/automations";

@@ -3,7 +3,6 @@ import { hrisJobFamilyClient } from "@/api/modules/jobfamily/clients";
 import {
   ActivateJobFamilyRequest,
   CreateJobFamilyRequest,
-  JobFamilyIdRequest,
   UpdateJobFamilyRequest,
 } from "@/api/modules/jobfamily/dto";
 import { JobFamily, JobFamilyRestoreImpact } from "@/models/job";
@@ -24,10 +23,6 @@ export class JobFamilyService {
     return hrisJobFamilyClient.updateJobFamily(payload);
   }
 
-  public async archiveJobFamily(payload: JobFamilyIdRequest): Promise<UpdatedEntity> {
-    return hrisJobFamilyClient.archiveJobFamily(payload);
-  }
-
   public async activateJobFamily(payload: ActivateJobFamilyRequest): Promise<UpdatedEntity> {
     return hrisJobFamilyClient.activateJobFamily(payload);
   }
@@ -35,10 +30,6 @@ export class JobFamilyService {
   public async getRestoreImpact(id: string): Promise<JobFamilyRestoreImpact> {
     const dto = await hrisJobFamilyClient.getRestoreImpact(id);
     return { archivedJobs: dto.archivedJobs.map((job) => ({ ...job })), pausedRules: dto.pausedRules };
-  }
-
-  public async deleteJobFamily(payload: JobFamilyIdRequest): Promise<Response> {
-    return hrisJobFamilyClient.deleteJobFamily(payload);
   }
 
   public async exportJobCatalog(format: "csv" | "xlsx"): Promise<Response> {

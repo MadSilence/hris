@@ -30,48 +30,18 @@ import {
 import { AgreeBar } from "./AgreeBar";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
 
-type Changes = { points: string[]; blockIds: string[] };
-
-/** What is new to a reader who agreed to an older version: the editor's points, which may be none, and the changed blocks. */
-export const changesFor = (page: Pick<HubPageModel, "agreement" | "versionNo" | "whatChanged" | "changedBlockIds">): Changes =>
-  page.agreement !== null && page.agreement.versionNo < page.versionNo
-    ? { points: page.whatChanged, blockIds: page.changedBlockIds }
-    : { points: [], blockIds: [] };
+/** The blocks that are new to a reader who agreed to an older version. */
+export const changedBlocksFor = (page: Pick<HubPageModel, "agreement" | "versionNo" | "changedBlockIds">): string[] =>
+  page.agreement !== null && page.agreement.versionNo < page.versionNo ? page.changedBlockIds : [];
 
 /** The bar is for a must-read page whose current version waits for this reader. */
 export const showsAgreeBar = (page: Pick<HubPageModel, "mustRead" | "request" | "preview" | "revisionId">): boolean =>
   page.mustRead && page.request !== null && !page.preview && Boolean(page.revisionId);
 
-/** What changed: the title and up to five points, then "Show {n} more". */
-export const WhatChanged: React.FC<{ points: string[] }> = ({ points }) => {
-  const t = useTranslations("hub");
-  const [all, setAll] = React.useState(false);
-  const shown = all ? points : points.slice(0, 5);
-  return (
-    <section className="mt-12 flex flex-col gap-3 rounded-card bg-accent-subtle px-6 py-5.5">
-      <h2 className="text-card-title text-primary">{t("page.whatChanged", { count: points.length })}</h2>
-      <ul className="flex flex-col gap-2">
-        {shown.map((point, i) => (
-          <li key={i} className="flex items-start gap-2.5 text-body text-secondary">
-            <span aria-hidden className="mt-[7px] size-2 shrink-0 rounded-pill bg-accent" />
-            {point}
-          </li>
-        ))}
-      </ul>
-      {!all && points.length > 5 && (
-        <Button type="button" variant="link" className="w-fit" onClick={() => setAll(true)}>
-          {t("page.showMore", { count: points.length - 5 })}
-        </Button>
-      )}
-    </section>
-  );
-};
-
 /**
  * One page: the page bar (the breadcrumb, Edit page and Save at the page's edges), then the document centred — the
- * title, the owner and date, What changed for a reader who agreed to an older
- * version, the body, and the agree bar while the current version waits for them. `preview` is the editor's draft,
- * under a banner.
+ * title, the owner and date, the body with what changed marked for a reader who agreed to an older version, and the
+ * agree bar while the current version waits for them. `preview` is the editor's draft, under a banner.
  */
 export const PageContainer: React.FC<{ id: string; preview?: boolean }> = ({ id, preview = false }) => {
   const t = useTranslations("hub");
@@ -81,11 +51,11 @@ export const PageContainer: React.FC<{ id: string; preview?: boolean }> = ({ id,
   const query = useHubPage(id, preview);
   const page = query.data;
   // Kept as first read until the reader leaves the page: once they agree, the server answers no changes.
-  const [changes, setChanges] = React.useState<Changes | null>(null);
+  const [changedBlocks, setChangedBlocks] = React.useState<string[] | null>(null);
   const [agreedNow, setAgreedNow] = React.useState<string | null>(null);
   React.useEffect(() => {
-    if (page && changes === null) setChanges(changesFor(page));
-  }, [page, changes]);
+    if (page && changedBlocks === null) setChangedBlocks(changedBlocksFor(page));
+  }, [page, changedBlocks]);
 
   const breadcrumb = (
     <HubBreadcrumbs
@@ -172,11 +142,10 @@ export const PageContainer: React.FC<{ id: string; preview?: boolean }> = ({ id,
                 <TooltipContent>{audience(page.audienceLabel)}</TooltipContent>
               </Tooltip>
             </div>
-            {changes && changes.points.length > 0 && <WhatChanged points={changes.points} />}
             <HubDocumentView
               className="mt-7"
               body={page.body}
-              changedBlockIds={changes?.blockIds ?? []}
+              changedBlockIds={changedBlocks ?? []}
               empty={<p className="mt-12 text-body text-tertiary">{t("page.emptyBody")}</p>}
             />
             {showsAgreeBar(page) && page.request && !agreedNow && <div aria-hidden className="h-12 shrink-0" />}

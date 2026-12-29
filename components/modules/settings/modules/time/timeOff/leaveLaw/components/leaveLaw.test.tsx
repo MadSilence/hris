@@ -20,7 +20,8 @@ jest.mock("../hooks", () => ({
 }));
 
 const law = (key: string, extra: object = {}) =>
-  ({ key, name: key, category: LeaveTypeCategory.Vacation, line: `${key} line`, paid: true, ownChoice: false, added: false, ...extra });
+  ({ key, name: key, category: LeaveTypeCategory.Vacation, line: `${key} line`, paid: true, ownChoice: false, added: false, days: 20, per: "YEAR" as const, counting: "WORKING_DAYS" as const,
+  carryOver: null, waitMonths: null, paidFirstDays: null, noteFromDay: null, ...extra });
 const change = (extra: Partial<LeaveLawChangeDTO> = {}): LeaveLawChangeDTO => ({
   policyId: "p1", leaveTypeId: "vac", policyName: "Annual leave", color: "berry",
   counting: TimeOffPolicyCountingMode.WorkingDays, period: TimeOffPolicyPeriod.Year, once: false,

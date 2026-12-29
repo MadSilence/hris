@@ -14,7 +14,6 @@ import { useCurrentUser } from "@/components/providers/CurrentUserProvider/Curre
 import { useAttributeGroups } from "@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups";
 import { isAttributeEmpty, valueToSave } from "@/components/modules/attributeField/profile";
 import { PersonalInfoAttributesRow } from "@/components/modules/organization/modules/profile/components/PersonalInfoContainer/components/PersonalInfoAttributesRow/PersonalInfoAttributesRow";
-import { updateUserAttributesAction } from "@/components/modules/organization/modules/profile/actions/updateUserAttributesAction";
 import { updateUserAction } from "@/components/modules/organization/modules/profile/actions/updateUserAction";
 import { AuthBack } from "@/components/modules/auth/layout";
 import { WELCOME_QK, useWelcome } from "@/components/modules/firstRun/hooks";
@@ -26,14 +25,18 @@ import {
   isBlankValue,
   ownEditableAttributes,
   ownSelfDescribedFields,
+  SELF_DESCRIBED_KEYS,
   selfDescribedPatch,
   type SelfDescribedField,
 } from "./ownFields";
 import { SelfDescribedFieldRow } from "./SelfDescribedFieldRow";
 
+/** An attribute's place in the request, as a refusal names it. */
+const attributeKey = (id: string) => `attributes.${id}`;
+
 /**
  * *Finish your profile*: the welcome's fields step alone, the person's own blank fields only; the list is taken once,
- * when the page opens. A failed save keeps what was typed.
+ * when the page opens. Save is one request, all or nothing: a refused field keeps the form as it was typed.
  */
 export const FinishProfileContainer: React.FC<{ company: FirstRunCompany }> = ({ company }) => {
   const t = useTranslations("firstRun");
@@ -50,6 +53,8 @@ export const FinishProfileContainer: React.FC<{ company: FirstRunCompany }> = ({
   const [ownValues, setOwnValues] = React.useState<Record<string, unknown>>({});
   const [values, setValues] = React.useState<Record<string, unknown>>({});
   const [errors, setErrors] = React.useState<Record<string, string>>({});
+  /** What the server refused, by the name the request carries the field under. */
+  const [refused, setRefused] = React.useState<Record<string, string>>({});
   const [busy, setBusy] = React.useState(false);
 
   React.useEffect(() => {
@@ -83,13 +88,15 @@ export const FinishProfileContainer: React.FC<{ company: FirstRunCompany }> = ({
     }
 
     setBusy(true);
-    let res: { status: ActionStatus; errorMessage?: string } = { status: ActionStatus.SUCCESS };
-    if (Object.keys(own).length > 0) res = await updateUserAction({ userId, ...own });
-    if (res.status === ActionStatus.SUCCESS && Object.keys(filled).length > 0) {
-      res = await updateUserAttributesAction({ userId, values: filled });
-    }
+    setRefused({});
+    const res = await updateUserAction({ userId, ...own, ...(Object.keys(filled).length > 0 ? { attributes: filled } : {}) });
     setBusy(false);
     if (res.status !== ActionStatus.SUCCESS) {
+      const asked = [...ownFields.map((field) => SELF_DESCRIBED_KEYS[field]), ...(fields ?? []).map(({ id }) => attributeKey(id))];
+      if (asked.some((key) => res.fieldErrors?.[key])) {
+        setRefused(res.fieldErrors ?? {});
+        return;
+      }
       toast.error(res.errorMessage ?? t("finishProfile.saveFailed"), {
         action: { label: t("finishProfile.retry"), onClick: () => void saveRef.current() },
       });
@@ -100,6 +107,8 @@ export const FinishProfileContainer: React.FC<{ company: FirstRunCompany }> = ({
     void queryClient.invalidateQueries({ queryKey: getWaitingOnMeQueryKey() });
     goBack();
   };
+
+  const forget = (key: string) => setRefused(({ [key]: _gone, ...rest }) => rest);
 
   // Retry runs the latest save, with whatever is typed by then.
   const saveRef = React.useRef(save);
@@ -134,7 +143,11 @@ export const FinishProfileContainer: React.FC<{ company: FirstRunCompany }> = ({
               key={field}
               field={field}
               value={ownValues[field]}
-              onChange={(v) => setOwnValues((current) => ({ ...current, [field]: v }))}
+              error={refused[SELF_DESCRIBED_KEYS[field]]}
+              onChange={(v) => {
+                setOwnValues((current) => ({ ...current, [field]: v }));
+                forget(SELF_DESCRIBED_KEYS[field]);
+              }}
             />
           ))}
           {fields.map((attribute) => (
@@ -144,7 +157,11 @@ export const FinishProfileContainer: React.FC<{ company: FirstRunCompany }> = ({
               attribute={attribute}
               rawValue={values[attribute.id]}
               isEdit
-              onChange={(v) => setValues((current) => ({ ...current, [attribute.id]: v }))}
+              serverError={refused[attributeKey(attribute.id)]}
+              onChange={(v) => {
+                setValues((current) => ({ ...current, [attribute.id]: v }));
+                forget(attributeKey(attribute.id));
+              }}
               onValidityChange={(error) =>
                 setErrors((current) => {
                   if (error) return { ...current, [attribute.id]: error };

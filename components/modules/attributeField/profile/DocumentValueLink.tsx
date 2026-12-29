@@ -1,6 +1,6 @@
 "use client";
 
-import { documentService } from "@/components/modules/organization/modules/profile/modules/personalDocuments/services/documentService/documentService";
+import { documentService } from "@/components/modules/personalDocuments/services/documentService/documentService";
 import { formatBytes } from "@/lib/formatBytes";
 import type { DocumentValue } from "@/models/attribute/attributeValue";
 

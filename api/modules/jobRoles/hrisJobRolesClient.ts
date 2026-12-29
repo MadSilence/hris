@@ -33,16 +33,8 @@ class HrisJobRolesClient {
     return hrisApiClient.post<JobRole>(`${this.BASE_PATH}/${id}/levels/${levelId}`);
   }
 
-  public async archiveRole(id: string): Promise<void> {
-    await hrisApiClient.post<void>(`${this.BASE_PATH}/${id}/archive`);
-  }
-
   public async activateRole(id: string): Promise<void> {
     await hrisApiClient.post<void>(`${this.BASE_PATH}/${id}/unarchive`);
-  }
-
-  public async deleteRole(id: string): Promise<void> {
-    await hrisApiClient.post<void>(`${this.BASE_PATH}/${id}/delete`);
   }
 }
 

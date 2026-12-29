@@ -23,9 +23,10 @@ jest.mock("@/components/modules/organization/modules/profile/context/ProfileEdit
   return { useProfileEditGuard: () => ({ setDirty }) };
 });
 jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn() }));
+jest.mock("@/components/modules/languages", () => ({ LanguagesEditor: () => null, SpeaksColumn: () => null }));
 jest.mock("./edit", () => ({
   NameRecordingField: ({ onRemove }: { onRemove: () => void }) => <button type="button" onClick={onRemove}>Remove recording</button>,
-  CityPicker: () => null, LanguagesEditor: () => null, LinksEditor: () => null, SkillPicker: () => null,
+  CityPicker: () => null, LinksEditor: () => null, SkillPicker: () => null,
 }));
 
 let served: PublicProfile;

@@ -170,6 +170,24 @@ describe("CodeBoxes", () => {
     fireEvent.change(screen.getByLabelText("Digit 6"), { target: { value: "6" } });
     expect(done).toHaveBeenCalledWith("123456");
   });
+
+  it("sends a refused code typed anew once, not on every digit", () => {
+    const done = jest.fn();
+    const { rerender } = render(<CodeBoxes onCompleteAction={done} />);
+    const type = (code: string) =>
+      code.split("").forEach((d, i) => {
+        const box = screen.getByLabelText<HTMLInputElement>(`Digit ${i + 1}`);
+        fireEvent.change(box, { target: { value: box.value + d } });
+        rerender(<CodeBoxes onCompleteAction={done} />);
+      });
+    type("111111");
+    rerender(<CodeBoxes invalid onCompleteAction={done} />);
+    done.mockClear();
+
+    type("829380");
+
+    expect(done.mock.calls).toEqual([["829380"]]);
+  });
 });
 
 void ActionStatus;

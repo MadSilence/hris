@@ -28,8 +28,6 @@ export type CompanySettingsDTO = {
   workdayStartMinutes?: number;
   /** The currency a person's first salary is pre-set to; null: none chosen. */
   defaultCurrency?: string | null;
-  /** The pay cycle — `MONTHLY`, the only one drawn. Read only. */
-  payCycle?: string;
   /** The day of the month a pay period starts on, 1–28. */
   payPeriodStartDay?: number;
   /** The first pay period that starts on that day, while it is still ahead. Read only. */

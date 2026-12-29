@@ -9,6 +9,8 @@ import {
   TimeOffPolicyStatus,
   TimeOffPolicyUnit,
 } from "@/api/modules/timeOff/timeOffPolicies/dto";
+import type { PolicyDraft } from "@/api/modules/operations/propose/draftPolicy";
+import { policyDraftHref } from "../policyDraftHandoff";
 import { TimeOffMain } from "./TimeOffMain";
 
 let mockTypes: LeaveType[] | undefined;
@@ -23,7 +25,9 @@ jest.mock("@/components/modules/settings/modules/time/timeOff/leaveTypes/compone
   CategoriesDialog: () => <p>categories window</p>,
 }));
 jest.mock("./AddPolicy", () => ({
-  AddPolicy: ({ category, from }: { category: LeaveType; from?: string }) => <p>{`new in ${category.name}${from ? ` from ${from}` : ""}`}</p>,
+  AddPolicy: ({ category, from, written, onClose }: { category: LeaveType; from?: string; written?: { name?: string }; onClose: () => void }) => (
+    <button type="button" onClick={onClose}>{`new in ${category.name}${from ? ` from ${from}` : ""}${written ? ` as ${written.name}` : ""}`}</button>
+  ),
 }));
 let mockCountries: object[] = [];
 jest.mock("@/components/modules/settings/modules/time/timeOff/leaveLaw/hooks", () => ({
@@ -56,6 +60,17 @@ describe("TimeOffMain", () => {
       policy("Summer days", "Vacation", { status: TimeOffPolicyStatus.Archived, archivedAt: "2025-08-31T10:00:00Z", people: 0 }),
       policy("Sick leave", "Sick", { unlimitedQuota: true, yearlyQuota: null }),
     ];
+  });
+
+  it("opens a policy drafted in the chat in its own category, once, and only for who may add one", () => {
+    const left = () => new URLSearchParams(policyDraftHref({ categoryId: "Sick", policy: partialMock<PolicyDraft>({ name: "Recovery", days: 10 }) }).split("?")[1]).get("draft")!;
+    const { unmount } = render(<TimeOffMain category="Vacation" draft={left()} />);
+    fireEvent.click(screen.getByRole("button", { name: "new in Sick as Recovery" }));
+    expect(screen.queryByText(/^new in/)).not.toBeInTheDocument();
+    unmount();
+    mockActions = ["VIEW"];
+    render(<TimeOffMain draft={left()} />);
+    expect(screen.queryByText(/^new in/)).not.toBeInTheDocument();
   });
 
   it("opens on the first category in the order set for them, archived ones left out", () => {

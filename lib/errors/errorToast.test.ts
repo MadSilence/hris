@@ -89,6 +89,6 @@ describe("how long a card stays", () => {
   });
 
   it("the usual time for a refusal", () => {
-    expect(duration((tab) => tab.showActionError({ errorMessage: "That name is taken.", code: "D00017" }))).toBeUndefined();
+    expect(duration((tab) => tab.showActionError({ errorMessage: "That name is taken.", code: "D00026" }))).toBeUndefined();
   });
 });

@@ -5,8 +5,8 @@ import type { ProposalEdit } from "@/api/modules/proposals/dto";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
-import { RequestTimeOffFailed } from "@/components/modules/calendar/components/UserTimeOffBalances/RequestTimeOffFailed";
-import { RequestTimeOffModal } from "@/components/modules/calendar/components/UserTimeOffBalances/RequestTimeOffModal";
+import { RequestTimeOffFailed } from "@/components/modules/timeOff/RequestTimeOffFailed";
+import { RequestTimeOffModal } from "@/components/modules/timeOff/RequestTimeOffModal";
 
 /**
  * A drafted leave request opened in the ordinary request window, filled in with the draft. The window picks its

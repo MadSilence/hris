@@ -15,7 +15,7 @@ import { NoResults } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
 import { usePeopleSearchInfinite } from "@/components/modules/organization/hooks/usePeopleSearch";
-import { useDebouncedValue } from "@/components/modules/organization/modules/profile/hooks/useDebouncedValue";
+import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { PersonFace } from "@/components/modules/settings/shared/PersonLine";
 import { SettingsField } from "@/components/modules/settings/shared/SettingsSheet";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";

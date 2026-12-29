@@ -7,6 +7,7 @@ import type {
   TimeOffPolicyHistoryEntryDTO,
   TimeOffPolicyLastChangeDTO,
   TimeOffPolicyPlannedChangeDTO,
+  TimeOffPolicySettingsDTO,
 } from "@/api/modules/timeOff/timeOffPolicies/dto";
 
 export class TimeOffPoliciesService {
@@ -14,8 +15,8 @@ export class TimeOffPoliciesService {
     return internalApiClient.get<TimeOffPolicy[]>("/time-off/policies");
   }
 
-  public async getById(id: string): Promise<TimeOffPolicy> {
-    return internalApiClient.get<TimeOffPolicy>(`/time-off/policies/${id}`);
+  public async settings(id: string): Promise<TimeOffPolicySettingsDTO> {
+    return internalApiClient.get<TimeOffPolicySettingsDTO>(`/time-off/policies/${id}/settings`);
   }
 
   /** What saving this body would touch. Writes nothing. */
@@ -47,8 +48,6 @@ export class TimeOffPoliciesService {
   public async lastChange(id: string): Promise<TimeOffPolicyLastChangeDTO> {
     return internalApiClient.get<TimeOffPolicyLastChangeDTO>(`/time-off/policies/${id}/last-change`);
   }
-
-  /** What is already standing under the rules an edit would change. */
 }
 
 export const timeOffPoliciesService = new TimeOffPoliciesService();

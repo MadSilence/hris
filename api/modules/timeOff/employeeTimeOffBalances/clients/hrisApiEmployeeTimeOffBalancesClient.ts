@@ -1,12 +1,10 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import type {
-  EmployeeTimeOffBalanceDTO,
   EmployeeTimeOffBalanceTransactionDTO,
   AdjustEmployeeTimeOffBalanceRequest,
   AdjustPolicyBalancesRequest,
   AdjustPolicyBalancesResponse,
 } from "@/api/modules/timeOff/employeeTimeOffBalances/dto";
-import { employeeTimeOffBalanceMapper } from "@/api/modules/timeOff/employeeTimeOffBalances/mappers";
 import { UpdateResponse } from "@/api/models/misc";
 import type { EmployeeTimeOffBalance } from "@/models/timeOff";
 
@@ -15,21 +13,13 @@ export class HrisApiEmployeeTimeOffBalancesClient {
   private readonly USERS_PATH = "/users";
 
   public async getById(id: string): Promise<EmployeeTimeOffBalance> {
-    const dto = await hrisApiClient.get<EmployeeTimeOffBalanceDTO>(
-      `${this.BALANCES_PATH}/${id}`
-    );
-
-    return employeeTimeOffBalanceMapper.mapEmployeeTimeOffBalanceDTO(dto);
+    return hrisApiClient.get<EmployeeTimeOffBalance>(`${this.BALANCES_PATH}/${id}`);
   }
 
   public async listByUserId(
     userId: string
   ): Promise<EmployeeTimeOffBalance[]> {
-    const dtos = await hrisApiClient.get<EmployeeTimeOffBalanceDTO[]>(
-      `${this.USERS_PATH}/${userId}/time-off-balances`
-    );
-
-    return employeeTimeOffBalanceMapper.mapEmployeeTimeOffBalanceDTOs(dtos);
+    return hrisApiClient.get<EmployeeTimeOffBalance[]>(`${this.USERS_PATH}/${userId}/time-off-balances`);
   }
 
   public async adjust(

@@ -13,7 +13,7 @@ import { NodRing } from "@/components/desact/nod";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { cn } from "@/lib/cn";
 import type { SectionDocumentRow } from "@/api/modules/signing/dto";
-import { useDebouncedValue } from "@/components/modules/organization/modules/profile/hooks/useDebouncedValue/useDebouncedValue";
+import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { useSectionDocuments } from "../hooks/useDocumentsSection";
 import { FileTypeTile } from "./DocumentPieces";
 

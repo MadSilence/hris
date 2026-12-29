@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { LanguagesAttributeView } from "@/components/modules/publicProfile/components/attribute";
+import { LanguagesAttributeView } from "@/components/modules/languages";
 import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
 import { CountryFlag } from "@/components/ui/CountryFlag";
 import { TagChip } from "@/components/ui/TagChip";

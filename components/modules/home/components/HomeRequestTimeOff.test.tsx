@@ -16,7 +16,7 @@ jest.mock(
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies", () => ({
   useTimeOffPolicies: () => policies,
 }));
-jest.mock("@/components/modules/calendar/components/UserTimeOffBalances/RequestTimeOffModal", () => ({
+jest.mock("@/components/modules/timeOff/RequestTimeOffModal", () => ({
   RequestTimeOffModal: () => <div>request form</div>,
 }));
 

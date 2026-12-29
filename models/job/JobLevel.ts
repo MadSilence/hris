@@ -6,6 +6,5 @@ export type JobLevel = {
   sortOrder?: number;
 
   /** Counters are filled on the ladder's read. */
-  assignedJobsCount?: number;
   assignedUsersCount?: number;
 };

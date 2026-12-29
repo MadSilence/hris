@@ -224,11 +224,6 @@
           "legend": "The department above it is archived",
           "restoreParents": "Restore the departments above it too: {names}",
           "parent": "New parent department"
-        },
-        "subTeams": {
-          "legend": "The team above it is archived",
-          "restoreParents": "Restore the teams above it too: {names}",
-          "parent": "New parent team"
         }
       },
       "peopleKept": "People who hold these jobs kept them while they were archived.",

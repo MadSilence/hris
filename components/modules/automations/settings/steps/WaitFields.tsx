@@ -4,6 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { RadioGroup, RadioGroupItem } from "@/components/desact/radio-group";
 import type { OnTimeout, StepSpec } from "@/models/automations";
+import type { Messages } from "@/i18n/messages";
 import { numbers, stepsAbove } from "../../model/tree";
 import { CompactPick } from "../conditions/chrome";
 import { PeoplePicker } from "../people/PeoplePicker";
@@ -14,44 +15,18 @@ import { errorFor } from "../parts/problems";
 import { useFormName } from "./FormSteps";
 import type { StepPartProps } from "./stepPartProps";
 
-/** The fields a wait can wait for (hris-api `AutomationWaits.FILLABLE`), then the company's own. */
-export const FILLABLE = [
-  "sys:hire_date",
-  "sys:probation_end",
-  "sys:contract_end",
-  "sys:termination_date",
-  "sys:manager",
-  "sys:job",
-  "sys:office",
-  "sys:legal_entity",
-  "sys:department",
-  "sys:date_of_birth",
-] as const;
-type Fillable = (typeof FILLABLE)[number];
-const FILLABLE_KEY: Record<
-  Fillable,
-  "hireDate" | "probationEnd" | "contractEnd" | "terminationDate" | "manager" | "job" | "office" | "legalEntity" | "department" | "dateOfBirth"
-> = {
-  "sys:hire_date": "hireDate",
-  "sys:probation_end": "probationEnd",
-  "sys:contract_end": "contractEnd",
-  "sys:termination_date": "terminationDate",
-  "sys:manager": "manager",
-  "sys:job": "job",
-  "sys:office": "office",
-  "sys:legal_entity": "legalEntity",
-  "sys:department": "department",
-  // Offered to wait for, not to watch change: an onboarding can wait for a
-  // newcomer's birthday before HR's payroll step.
-  "sys:date_of_birth": "dateOfBirth",
-};
+type FieldWord = keyof Messages["automationsSettings"]["wait"]["fields"];
+
+/** The message key of a system field: `sys:legal_entity` is worded under `legalEntity`. */
+const wordOf = (field: string) =>
+  `wait.fields.${field.replace(/^sys:/, "").replace(/_(\w)/g, (_, c: string) => c.toUpperCase()) as FieldWord}` as const;
 
 /** A fillable field's name. */
 export const useFillableLabel = (catalog: StepPartProps["catalog"]) => {
   const t = useTranslations("automationsSettings");
   return (field: string | null | undefined): string => {
     if (!field) return "";
-    if ((FILLABLE as readonly string[]).includes(field)) return t(`wait.fields.${FILLABLE_KEY[field as Fillable]}`);
+    if (field.startsWith("sys:") && t.has(wordOf(field))) return t(wordOf(field));
     return catalog.changeableFields.find((f) => f.value === field)?.label ?? field;
   };
 };
@@ -95,7 +70,7 @@ export const WaitFields: React.FC<StepPartProps> = ({ definition, step, catalog,
   // Waiting for a document from this run to be signed.
   const signing = until === "TASK_DONE" ? tasks.find((x) => x.value === step.taskStepId && x.signing) ?? null : null;
   const fillable = [
-    ...FILLABLE.map((f) => ({ value: f as string, label: fieldLabel(f) })),
+    ...catalog.fillableFields.map((f) => ({ value: f, label: fieldLabel(f) })),
     ...catalog.changeableFields
       .filter((f) => f.value.startsWith("attr:"))
       .map((f) => ({ value: f.value, label: f.label ?? f.value, custom: true, group: t("date.companyFields") })),

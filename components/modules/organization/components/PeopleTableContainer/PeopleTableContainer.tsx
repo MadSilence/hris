@@ -36,7 +36,7 @@ import { AddPersonModal } from "@/components/modules/organization/components/Add
 import { OrganizationFrame } from "@/components/modules/organization/components/OrganizationFrame";
 import { OrganizationNoAccess } from "@/components/modules/organization/components/OrganizationFrame/OrganizationNoAccess";
 
-import { useDebouncedValue } from "@/components/modules/organization/modules/profile/hooks/useDebouncedValue";
+import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { isReadCompanyWide } from "@/models/user/fields";
 import type { FieldDTO, FilterDTO, UsersSearchRequest } from "@/models/user/fields";

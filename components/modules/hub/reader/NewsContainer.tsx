@@ -6,7 +6,7 @@ import { NodRing } from "@/components/desact/nod";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { Button } from "@/components/desact/button";
 import { SearchBox } from "@/components/ui/SearchBox";
-import { useDebouncedValue } from "@/components/modules/organization/modules/profile/hooks/useDebouncedValue";
+import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import type { PostCard } from "@/models/hub";
 import { useHubHome, useHubPosts } from "../hooks";
 import { HubLoadError, HubPage, HubState, HubTitle, LoadingBlock, NewsRow, PinnedPost, SkeletonRows, useHubDates } from "../shared";

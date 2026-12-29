@@ -47,6 +47,14 @@ beforeEach(() => {
 });
 
 describe("list_whos_out", () => {
+  it("names no leave when the catalogue that would tell sick leave apart cannot be read", async () => {
+    people.mockResolvedValue({ users: [user("a", "Ann")], nextCursor: null });
+    absences.mockResolvedValue([{ userId: "a", startDate: "2026-12-14", endDate: "2026-12-14", status: "APPROVED", policyName: "Sick leave", policyColor: "red" }]);
+    policies.mockRejectedValue(new Error("down"));
+    const out = (await runOperation("panel", "list_whos_out", { from: "2026-12-14", to: "2026-12-20" })) as Result;
+    expect(out.items[0]).toMatchObject({ policyName: WITHHELD, policyColor: null });
+  });
+
   it("reads every page of the roster the reader may see, then the leave on it, earliest first", async () => {
     people
       .mockResolvedValueOnce({ users: [user("a", "Ann"), user("b", "Bo")], nextCursor: "next" })

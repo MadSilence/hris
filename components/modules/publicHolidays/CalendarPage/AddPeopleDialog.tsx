@@ -15,7 +15,7 @@ import { NoResults } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
 import { useUserFields } from "@/components/modules/organization/hooks/useUserFields/useUserFields";
-import { useDebouncedValue } from "@/components/modules/organization/modules/profile/hooks/useDebouncedValue/useDebouncedValue";
+import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { PersonFace } from "@/components/modules/settings/shared/PersonLine";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import type { HolidayCalendar } from "@/models/publicHolidays/holidayCalendars";

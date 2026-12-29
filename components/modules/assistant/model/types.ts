@@ -9,6 +9,8 @@ import type { ProposalChange, ProposalEdit, ProposalNote, ProposalRefusal } from
 import type { Words } from "@/models/proposals/proposalWords";
 import type { AutomationDefinition } from "@/models/automations";
 import type { FormDraftCard } from "@/api/modules/operations/propose/draftForm";
+import type { HubDraftCard } from "@/api/modules/operations/propose/draftHub";
+import type { PolicyDraftCard } from "@/api/modules/operations/propose/draftPolicy";
 import type { TemplateDraftCard } from "@/api/modules/operations/propose/draftTemplate";
 
 export type ChatOrigin =
@@ -64,6 +66,12 @@ export type FormDraft = FormDraftCard;
 
 /** An onboarding or offboarding template drafted in the chat: its tasks, their days and who does them. */
 export type TemplateDraft = TemplateDraftCard;
+
+/** A hub post or handbook page drafted in the chat, as simple blocks. */
+export type HubDraft = HubDraftCard;
+
+/** A leave policy drafted in the chat, with how it compares with the law. */
+export type PolicyDraft = PolicyDraftCard;
 
 export type AnswerBlock =
   | { kind: "text"; text: string }
@@ -162,6 +170,18 @@ export type AnswerBlock =
       templateId?: string;
       failure?: string;
     }
+  /** A hub post or handbook page drafted from what the person said; only they publish it, in the hub's own editor. */
+  | {
+      kind: "hubDraft";
+      id: string;
+      draft: HubDraft;
+      state: "draft" | "dismissed";
+      /** The unpublished page opening it made; a post is stored only from its editor. */
+      pageId?: string;
+      failure?: string;
+    }
+  /** A leave policy drafted from what the person said; it is stored only when it is saved in the policy window. */
+  | { kind: "policyDraft"; id: string; draft: PolicyDraft; state: "draft" | "dismissed" }
   /** What an agent would say right now; nothing was sent to anyone. */
   | { kind: "testRun"; agentName: string; text: string; people: AnswerPerson[] }
   /** The person may not see what was asked; never shows or hints at it. */

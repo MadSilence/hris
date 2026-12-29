@@ -8,7 +8,7 @@ import { Button } from "@/components/desact/button";
 import { FieldError } from "@/components/desact/field-error";
 import { Icon } from "@/components/desact/icon";
 import { PersonAvatar } from "@/components/modules/automations/shared";
-import { useDebouncedValue } from "@/components/modules/organization/modules/profile/hooks/useDebouncedValue";
+import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { CalendarField } from "@/components/modules/publicHolidays/CalendarField";
 import { SettingsSection } from "@/components/modules/settings/shared/SettingsSheet";
 import { Combobox } from "@/components/ui/Combobox";

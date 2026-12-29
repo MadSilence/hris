@@ -98,7 +98,6 @@ export type HubPage = {
   request: ReaderRequest | null;
   /** The reader's latest agreement, to any version. */
   agreement: ReaderAgreement | null;
-  whatChanged: string[];
   changedBlockIds: string[];
   preview: boolean;
   /** The reader may change it. */
@@ -118,9 +117,6 @@ export type AgreementRow = {
   versionNo: number;
   /** What the meta line says: never agreed, a newer version of an agreed page, or past its date. */
   what: "NEW" | "CHANGED" | "OVERDUE" | null;
-  changesCount: number;
-  /** The waiting version's "What changed" points, for a reader who agreed to an earlier one; empty otherwise. */
-  whatChanged: string[];
   agreedVersion: number | null;
   previousAgreedAt: string | null;
   dueOn: string | null;
@@ -348,7 +344,7 @@ export type PagePropsWrite = {
 export type PagePropsSaved = { propsVersion: string };
 
 export type PublishKind = "NEW_VERSION" | "FIX";
-export type PublishRequest = { kind: PublishKind; whatChanged: string[]; agreeBy: string | null };
+export type PublishRequest = { kind: PublishKind; agreeBy: string | null };
 export type Published = { versionNo: number; revisionNo: number };
 
 export type MoveRequest = { sectionId: string; position: number | null };

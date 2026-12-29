@@ -9,7 +9,7 @@ import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
-import { useDebouncedValue } from "@/components/modules/organization/modules/profile/hooks/useDebouncedValue";
+import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { DragHandle, SortableList } from "@/components/modules/settings/modules/profileFields/SortableList";
 import { PersonFace } from "@/components/modules/settings/shared/PersonLine";
 import { cn } from "@/lib/cn";

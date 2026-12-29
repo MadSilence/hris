@@ -75,6 +75,7 @@ import {
   canEditSystemField,
   clashingSystemFields,
   PROBATION_STATUS,
+  SYSTEM_FIELDS,
   changedSystemFields,
   isSystemFieldEmpty,
   rebaseSystemDraft,
@@ -418,8 +419,6 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     || (mayEditHolidays && Boolean(holidayCalendar))
   );
 
-  // Two ways to lose a draft: leaving the app (beforeunload) and switching profile tabs, which the
-  // App Router cannot block — hence the shared guard the tab bar reads.
   const hasUnsavedDraft = changeCount > 0;
 
   const saveRef = useRef<() => Promise<boolean>>(async () => false);
@@ -427,18 +426,6 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     setGuardDirty(hasUnsavedDraft, () => saveRef.current(), changeCount);
     return () => setGuardDirty(false);
   }, [hasUnsavedDraft, changeCount, setGuardDirty]);
-
-  useEffect(() => {
-    if (!hasUnsavedDraft) return;
-
-    const onBeforeUnload = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = "";
-    };
-
-    window.addEventListener("beforeunload", onBeforeUnload);
-    return () => window.removeEventListener("beforeunload", onBeforeUnload);
-  }, [hasUnsavedDraft]);
 
   const startEditing = (focusOn?: string) => {
     if (!user) return;
@@ -527,81 +514,54 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
       if (changedAttrIds.has(attribute.id)) attributes[attribute.id] = valueToSave(attribute, draftValues[attribute.id]);
     }
     const system = systemPatchOf(user, systemDraft);
-    const patches = Object.keys(attributes).length > 0 || Object.keys(system).length > 0;
-
-    if (!patches && changedEnd.length === 0 && !isOvertimeChanged && !isHolidayChanged) {
-      leaveEditing();
-      return true;
-    }
-
-    setIsSaving(true);
+    const refuse = (message?: string) => {
+      setSaveError(message ?? fallbackErrorMessage());
+      return false;
+    };
     let version = openedAtVersion;
-    setSaveError(null);
-    setEndServerError(null);
-    setOvertimeServerErrors({});
-    setSystemServerErrors({});
-    try {
-      // The ending is its own write: sent first, so a refused last day leaves the rest unsaved and still typed.
-      if (endDraft && changedEnd.length > 0) {
-        const ended = await terminateUserAction({ userId: user.id, ...toTerminatePayload(endDraft, null) });
-        if (ended.status !== ActionStatus.SUCCESS) {
-          if (ended.fieldErrors?.lastWorkingDay) setEndServerError(ended.fieldErrors.lastWorkingDay);
-          else setSaveError(ended.errorMessage ?? fallbackErrorMessage());
-          return false;
-        }
-        // The ending moved the person's version. Ours to follow, unless a colleague had already moved it before.
-        const ours = user.version === openedAtVersion;
-        if (ours) ownSaveRef.current = true;
-        const saved = await refreshPerson(user.id);
-        if (ours) version = saved?.version ?? version;
-        if (!patches && !isOvertimeChanged && !isHolidayChanged) {
-          leaveEditing();
-          showSuccess(t("profile.record.saved"));
-          return true;
-        }
+
+    const saveEnding = async (draft: EndValues) => {
+      const ended = await terminateUserAction({ userId: user.id, ...toTerminatePayload(draft, null) });
+      if (ended.status !== ActionStatus.SUCCESS) {
+        if (!ended.fieldErrors?.lastWorkingDay) return refuse(ended.errorMessage);
+        setEndServerError(ended.fieldErrors.lastWorkingDay);
+        return false;
       }
-      // Overtime is the salary module's write, sent before the profile's: a refused rate leaves the rest unsaved.
-      if (overtimeDraft && isOvertimeChanged) {
-        const saved = await updatePersonOvertimeAction({
-          userId: user.id,
-          terms: overtimeTermsOf(overtimeDraft),
-          from: overtimeFrom,
-        });
-        if (saved.status !== ActionStatus.SUCCESS) {
-          const onField = OVERTIME_FIELDS.filter((field) => saved.fieldErrors?.[field]);
-          if (onField.length > 0) {
-            setOvertimeServerErrors(Object.fromEntries(onField.map((field) => [field, saved.fieldErrors![field]])));
-            window.setTimeout(showFirstError, 0);
-          } else {
-            setSaveError(saved.errorMessage ?? fallbackErrorMessage());
-          }
-          return false;
-        }
-        await invalidateSalary();
-        if (!patches && !isHolidayChanged) {
-          leaveEditing();
-          showSuccess(t("profile.record.saved"));
-          return true;
-        }
+      // The ending moved the person's version. Ours to follow, unless a colleague had already moved it before.
+      const ours = user.version === openedAtVersion;
+      if (ours) ownSaveRef.current = true;
+      const saved = await refreshPerson(user.id);
+      if (ours) version = saved?.version ?? version;
+      return true;
+    };
+
+    const saveOvertime = async (draft: OvertimeDraft) => {
+      const saved = await updatePersonOvertimeAction({ userId: user.id, terms: overtimeTermsOf(draft), from: overtimeFrom });
+      if (saved.status !== ActionStatus.SUCCESS) {
+        const onField = OVERTIME_FIELDS.filter((field) => saved.fieldErrors?.[field]);
+        if (onField.length === 0) return refuse(saved.errorMessage);
+        setOvertimeServerErrors(Object.fromEntries(onField.map((field) => [field, saved.fieldErrors![field]])));
+        window.setTimeout(showFirstError, 0);
+        return false;
       }
-      // The holiday calendar is its own write too, before the profile's for the same reason.
-      if (holidayDraft && isHolidayChanged) {
-        try {
-          await saveHolidayCalendar.mutateAsync([user.id, holidayDraft]);
-        } catch (error) {
-          setSaveError(error instanceof Error ? error.message : fallbackErrorMessage());
-          return false;
-        }
-        if (!patches) {
-          leaveEditing();
-          showSuccess(t("profile.record.saved"));
-          return true;
-        }
+      await invalidateSalary();
+      return true;
+    };
+
+    const saveHolidays = async (draft: CalendarChoice) => {
+      try {
+        await saveHolidayCalendar.mutateAsync([user.id, draft]);
+        return true;
+      } catch (error) {
+        return refuse(error instanceof Error ? error.message : undefined);
       }
-      // One request for the whole tab: the server checks each field it carries before writing any, and refuses the
-      // whole save if one of them may not be written. A change of one's own email asks "confirm it is you" and then
-      // confirms by a link to the new address; an admin's change of somebody else's applies at once — but over a
-      // protected account, where the server asks too.
+    };
+
+    // One request: the server checks each field it carries before writing any, and refuses the whole save if one of
+    // them may not be written. A change of one's own email asks "confirm it is you" and then confirms by a link to the
+    // new address; an admin's change of somebody else's applies at once — but over a protected account, where the
+    // server asks too.
+    const saveProfile = async () => {
       const res = await withStepUpAction(() => updateUserAction({
         userId: user.id,
         version,
@@ -612,24 +572,41 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
         setInitialValues(draftValues);
         // Read again before Edit closes: a person or a file just picked has no name in the draft.
         await refreshPerson(user.id);
-        leaveEditing();
-        showSuccess(t("profile.record.saved"));
         return true;
       }
       if (isSavedElsewhere(res) && await takeInTheirs()) return false;
-      // The draft stays exactly as it was typed, so a refusal can be corrected rather than retyped.
       const onRows = Object.entries(res.fieldErrors ?? {}).filter(([field]) => SERVER_FIELD_ROWS[field]);
-      if (onRows.length > 0) {
-        setSystemServerErrors(Object.fromEntries(onRows.map(([field, message]) => [SERVER_FIELD_ROWS[field], message])));
-        window.setTimeout(showFirstError, 0);
-      } else {
-        setSaveError(res.errorMessage ?? fallbackErrorMessage());
-      }
+      if (onRows.length === 0) return refuse(res.errorMessage);
+      setSystemServerErrors(Object.fromEntries(onRows.map(([field, message]) => [SERVER_FIELD_ROWS[field], message])));
+      window.setTimeout(showFirstError, 0);
       return false;
+    };
+
+    // Each write answers whether it went through; a refused one leaves those after it unsaved and still typed. The
+    // profile goes last: its version has to follow the one the ending moves.
+    const steps: (() => Promise<boolean>)[] = [];
+    if (endDraft && changedEnd.length > 0) steps.push(() => saveEnding(endDraft));
+    if (overtimeDraft && isOvertimeChanged) steps.push(() => saveOvertime(overtimeDraft));
+    if (holidayDraft && isHolidayChanged) steps.push(() => saveHolidays(holidayDraft));
+    if (Object.keys(attributes).length > 0 || Object.keys(system).length > 0) steps.push(saveProfile);
+    if (steps.length === 0) {
+      leaveEditing();
+      return true;
+    }
+
+    setIsSaving(true);
+    setSaveError(null);
+    setEndServerError(null);
+    setOvertimeServerErrors({});
+    setSystemServerErrors({});
+    try {
+      for (const step of steps) if (!await step()) return false;
+      leaveEditing();
+      showSuccess(t("profile.record.saved"));
+      return true;
     } catch {
       // The call itself never came back: offline, or the app was updated under this page.
-      setSaveError(fallbackErrorMessage());
-      return false;
+      return refuse();
     } finally {
       setIsSaving(false);
     }
@@ -670,11 +647,8 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
   );
 
   const fieldLabel = (field: FieldDTO) => {
-    if (field.id === "sys:hire_date") return t("profile.record.fields.startDate");
-    if (field.id === "sys:email") return t("profile.record.fields.workEmail");
-    if (field.id === "sys:job") return t("profile.record.fields.job");
-    if (field.id === "sys:level") return t("profile.record.fields.level");
-    return field.label;
+    const heading = SYSTEM_FIELDS[field.id]?.heading;
+    return heading ? t(`profile.record.fields.${heading}`) : field.label;
   };
 
   const renderSystemRow = (field: FieldDTO) => {

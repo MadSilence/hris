@@ -24,7 +24,7 @@ const categories = [
 ];
 
 jest.mock(
-  "@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/useDocumentCategories",
+  "@/components/modules/personalDocuments/hooks/useDocumentCategories",
   () => ({ useDocumentCategories: () => ({ data: categories, isLoading: false }) }),
 );
 

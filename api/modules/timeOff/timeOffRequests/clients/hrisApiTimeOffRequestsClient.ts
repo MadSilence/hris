@@ -1,7 +1,6 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import type {
   ApproveTimeOffRequestRequest,
-  TimeOffRequestDTO, TimeOffRequestPageDTO,
   CreateTimeOffRequestRequest,
   CancelTimeOffRequestRequest,
   CreateTimeOffRequestResponse,
@@ -13,8 +12,6 @@ import type {
   TimeOffDecisionContextDTO,
   TimeOffDayParts, TimeOffOverlapChoice,
 } from "@/api/modules/timeOff/timeOffRequests/dto";
-import { timeOffRequestMapper } from "@/api/modules/timeOff/timeOffRequests/mappers";
-import { employeeTimeOffBalanceMapper } from "@/api/modules/timeOff/employeeTimeOffBalances/mappers/employeeTimeOffBalanceMapper";
 import { UpdateResponse } from "@/api/models/misc";
 import type { TimeOffDecisionContext, TimeOffRequest, TimeOffRequestListFilters, TimeOffRequestPage, } from "@/models/timeOff";
 
@@ -74,11 +71,11 @@ export class HrisApiTimeOffRequestsClient {
   public async getDecisionContext(id: string): Promise<TimeOffDecisionContext> {
     const dto = await hrisApiClient.get<TimeOffDecisionContextDTO>(`${this.REQUESTS_PATH}/${id}/decision-context`);
     return {
-      request: timeOffRequestMapper.mapTimeOffRequestDTO(dto.request),
+      request: dto.request,
       requesterName: dto.requesterName,
       requesterGivenName: dto.requesterGivenName ?? null,
-      balance: dto.balance ? employeeTimeOffBalanceMapper.mapEmployeeTimeOffBalanceDTO(dto.balance) : null,
-      otherLeave: timeOffRequestMapper.mapTimeOffRequestDTOs(dto.otherLeave),
+      balance: dto.balance ?? null,
+      otherLeave: dto.otherLeave,
       peersAway: dto.peersAway,
       awaitingYou: dto.awaitingYou,
       answeringAs: dto.answeringAs ?? null,
@@ -89,7 +86,7 @@ export class HrisApiTimeOffRequestsClient {
       leaveTypeName: dto.leaveTypeName ?? null,
       workingDays: dto.workingDays ?? false,
       chain: dto.chain ?? null,
-      laterBalances: (dto.laterBalances ?? []).map((b) => employeeTimeOffBalanceMapper.mapEmployeeTimeOffBalanceDTO(b)),
+      laterBalances: dto.laterBalances ?? [],
       shortBalance: dto.shortBalance ?? false,
       brokenRules: dto.brokenRules ?? [],
       policyName: dto.policyName ?? null,
@@ -113,20 +110,12 @@ export class HrisApiTimeOffRequestsClient {
     if (filters.policyId) qs.set("policyId", filters.policyId);
     if (filters.q) qs.set("q", filters.q);
     if (filters.belowLimit) qs.set("belowLimit", "true");
-    const dto = await hrisApiClient.get<TimeOffRequestPageDTO>(`${this.REQUESTS_PATH}?${qs}`);
-    return {
-      rows: dto.rows.map((row) => ({ request: timeOffRequestMapper.mapTimeOffRequestDTO(row.request), person: row.person })),
-      hasMore: dto.hasMore,
-    };
+    return hrisApiClient.get<TimeOffRequestPage>(`${this.REQUESTS_PATH}?${qs}`);
   }
 
   /** What is waiting for my decision: personal, not the company's list. */
   public async listAwaitingMe(): Promise<TimeOffRequest[]> {
-    const dtos = await hrisApiClient.get<TimeOffRequestDTO[]>(
-      `${this.REQUESTS_PATH}/awaiting-me`
-    );
-
-    return timeOffRequestMapper.mapTimeOffRequestDTOs(dtos);
+    return hrisApiClient.get<TimeOffRequest[]>(`${this.REQUESTS_PATH}/awaiting-me`);
   }
 
   public async listByUserId(
@@ -138,11 +127,7 @@ export class HrisApiTimeOffRequestsClient {
     if (filters?.status) qs.set("status", filters.status);
     const suffix = qs.toString() ? `?${qs.toString()}` : "";
 
-    const dtos = await hrisApiClient.get<TimeOffRequestDTO[]>(
-      `${this.USERS_PATH}/${userId}/time-off-requests${suffix}`
-    );
-
-    return timeOffRequestMapper.mapTimeOffRequestDTOs(dtos);
+    return hrisApiClient.get<TimeOffRequest[]>(`${this.USERS_PATH}/${userId}/time-off-requests${suffix}`);
   }
 
   public async cancel(

@@ -30,7 +30,7 @@ import {
 import type { DocumentCategoryDTO, DocumentCategoryDeleteImpactDTO } from "@/api/modules/documents/dto";
 import {
   useDocumentCategories,
-} from "@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/useDocumentCategories";
+} from "@/components/modules/personalDocuments/hooks/useDocumentCategories";
 import {
   useDeleteDocumentCategory,
   useSaveDocumentCategory,

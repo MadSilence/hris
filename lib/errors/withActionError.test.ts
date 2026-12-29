@@ -29,13 +29,13 @@ describe("toActionError", () => {
 
   it("turns a domain refusal into the dictionary text plus its code", async () => {
     const result = await toActionError(
-      new ConflictError("Document folder is not empty", { code: "D00017", status: 409 }),
+      new ConflictError("Built-in category", { code: "D00026", status: 409 }),
     );
 
     expect(result).toEqual({
       status: ActionStatus.ERROR,
-      errorMessage: "This folder still has files in it. Empty it first.",
-      code: "D00017",
+      errorMessage: "Built-in categories cannot be deleted.",
+      code: "D00026",
       fieldErrors: undefined,
       requestId: undefined,
     });

@@ -5,8 +5,6 @@ import type {
   UnreadCountDTO,
 } from "@/api/modules/notifications/dto";
 import { notificationMapper } from "@/api/modules/notifications/mappers";
-import type { TimeOffRequestDTO } from "@/api/modules/timeOff/timeOffRequests/dto";
-import { timeOffRequestMapper } from "@/api/modules/timeOff/timeOffRequests/mappers";
 import {
   notificationPageQueryString,
   type InboxSummary,
@@ -76,9 +74,7 @@ export class HrisApiNotificationsClient {
 
   /** What waits on the caller — one list for the inbox, Home and a profile. Lives at `/me/actions`. */
   public async waitingOnMe(): Promise<WaitingOnMe> {
-    const dto = await hrisApiClient.get<Omit<WaitingOnMe, "requests"> & { requests: TimeOffRequestDTO[] }>("/me/actions");
-    // Leave reads as the awaiting-me list does: through the time-off mapper, never as raw DTOs.
-    return { ...dto, requests: timeOffRequestMapper.mapTimeOffRequestDTOs(dto.requests) };
+    return hrisApiClient.get<WaitingOnMe>("/me/actions");
   }
 }
 

@@ -236,7 +236,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "list_requests_awaiting_me",
   },
   {
-    "description": "Says how many days a request for these dates would charge under a policy assignment, and which requests it overlaps. Use it instead of counting days.",
+    "description": "Says how much a request for these dates would charge under a policy assignment, day by day and why — COUNTED, PART (half a day or some hours), DAY_OFF, HOLIDAY, HALF_DAY_HOLIDAY with the holiday's name — and which requests it overlaps. The days add up to the amount. Use it instead of counting days.",
     "doors": [
       "panel",
       "mcp",
@@ -253,12 +253,31 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
           "format": "date",
           "type": "string",
         },
+        "endPart": {
+          "enum": [
+            "FULL_DAY",
+            "FIRST_HALF",
+            "SECOND_HALF",
+            "HOURS",
+          ],
+          "type": "string",
+        },
         "personId": {
           "format": "uuid",
           "type": "string",
         },
         "startDate": {
           "format": "date",
+          "type": "string",
+        },
+        "startPart": {
+          "description": "Half of the first day, when not all of it.",
+          "enum": [
+            "FULL_DAY",
+            "FIRST_HALF",
+            "SECOND_HALF",
+            "HOURS",
+          ],
           "type": "string",
         },
       },
@@ -272,6 +291,96 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     },
     "kind": "read",
     "name": "check_time_off",
+  },
+  {
+    "description": "Says how one person's hours stand in a period: hours logged and owed, overtime, and the days with something to say — worked, missing, on leave, a public holiday. Days off with nothing logged are left out. All amounts are hours. At most 62 days.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "description": "The first day. Left out with to: the company's current period.",
+          "format": "date",
+          "type": "string",
+        },
+        "personId": {
+          "format": "uuid",
+          "type": "string",
+        },
+        "to": {
+          "description": "The last day.",
+          "format": "date",
+          "type": "string",
+        },
+      },
+      "required": [
+        "personId",
+      ],
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "get_attendance",
+  },
+  {
+    "description": "Lists the people who have working days with no hours logged in a period, with those days. Covers everyone whose attendance you may see, optionally narrowed by the filters search_people takes. For one person use get_attendance.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "filters": {
+          "items": {
+            "maxLength": 500,
+            "type": "string",
+          },
+          "maxItems": 10,
+          "type": "array",
+        },
+        "from": {
+          "description": "The first day. Left out with to: the company's current period.",
+          "format": "date",
+          "type": "string",
+        },
+        "to": {
+          "description": "The last day.",
+          "format": "date",
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "list_missing_hours",
+  },
+  {
+    "description": "Your own pay, the latest finished pay periods first: the salary, what was taken off, what was added, what is to be paid, and the lines each number is made of (days not logged, unpaid leave, overtime, bonuses, corrections). Compare two periods to say why one is less. Only ever the reader's; nobody else's pay can be read here.",
+    "doors": [
+      "panel",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "periods": {
+          "description": "How many periods back; 2 when left out.",
+          "maximum": 6,
+          "minimum": 1,
+          "type": "integer",
+        },
+        "year": {
+          "maximum": 2100,
+          "minimum": 2000,
+          "type": "integer",
+        },
+      },
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "get_my_pay",
   },
   {
     "description": "Looks up departments, teams, offices, legal entities, jobs, job families or job levels (lowest first) by name, with their ids. The number of people in a department or team counts only those the asker may see: say so when you give it.",
@@ -683,6 +792,24 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     },
     "kind": "read",
     "name": "list_person_reviews",
+  },
+  {
+    "description": "Says how a performance review cycle is going: how many reviews are in out of all, by kind (SELF, MANAGER, PEER, UPWARD), how many people are at each stage, and who is late with which review. Without cycleId, lists the cycles with their counts. It never holds an answer, a rating or a comment.",
+    "doors": [
+      "panel",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "cycleId": {
+          "format": "uuid",
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "get_review_cycle_status",
   },
   {
     "description": "Lists the company's forms (questionnaires and surveys HR sends to people): each with its name, category, how many questions it asks and how many times it was sent. Use list_form_sendings for who was asked and how many answered.",
@@ -1171,6 +1298,51 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "explain_change",
   },
   {
+    "description": "Searches the company's Logs: who changed what and when, newest first, with the values before and after. Use it for "who changed Anna's manager?" or "what happened to this policy last week?". Needs the right to read the Logs. module and action are the Logs page's own; a wrong one is answered with those there are. text matches names and actions, never values.",
+    "doors": [
+      "panel",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "maxLength": 100,
+          "type": "string",
+        },
+        "byPersonId": {
+          "description": "Who did it.",
+          "format": "uuid",
+          "type": "string",
+        },
+        "from": {
+          "format": "date",
+          "type": "string",
+        },
+        "module": {
+          "description": "For example TIME_OFF.",
+          "maxLength": 60,
+          "type": "string",
+        },
+        "personId": {
+          "description": "Whom it happened to.",
+          "format": "uuid",
+          "type": "string",
+        },
+        "text": {
+          "maxLength": 100,
+          "type": "string",
+        },
+        "to": {
+          "format": "date",
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "search_activity",
+  },
+  {
     "description": "Searches noddo's help articles for how the product works and returns the best matches with their links. Use it for a "how do I" question the help index does not answer; it says nothing about the company's own data.",
     "doors": [
       "panel",
@@ -1452,6 +1624,256 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     },
     "kind": "propose",
     "name": "draft_lifecycle_template",
+  },
+  {
+    "description": "Drafts a news post for the company hub from what the person said or attached. Shown as a card the person opens in the post editor; nothing is saved or published. Write in the person's language, only facts they gave.",
+    "doors": [
+      "panel",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "blocks": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "items": {
+                "description": "BULLETS and NUMBERS.",
+                "items": {
+                  "maxLength": 2000,
+                  "type": "string",
+                },
+                "maxItems": 30,
+                "type": "array",
+              },
+              "text": {
+                "description": "HEADING and PARAGRAPH: plain words, no markdown.",
+                "maxLength": 2000,
+                "type": "string",
+              },
+              "type": {
+                "enum": [
+                  "HEADING",
+                  "PARAGRAPH",
+                  "BULLETS",
+                  "NUMBERS",
+                ],
+                "type": "string",
+              },
+            },
+            "required": [
+              "type",
+            ],
+            "type": "object",
+          },
+          "maxItems": 60,
+          "type": "array",
+        },
+        "title": {
+          "maxLength": 200,
+          "type": "string",
+        },
+      },
+      "required": [
+        "title",
+        "blocks",
+      ],
+      "type": "object",
+    },
+    "kind": "propose",
+    "name": "draft_hub_post",
+  },
+  {
+    "description": "Drafts a handbook page for the company hub from what the person said or attached. Shown as a card the person opens in the page editor, as an unpublished draft. Leave sectionId out unless they named a section; the answer lists the sections when one must be picked. Write in the person's language, only facts they gave.",
+    "doors": [
+      "panel",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "blocks": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "items": {
+                "description": "BULLETS and NUMBERS.",
+                "items": {
+                  "maxLength": 2000,
+                  "type": "string",
+                },
+                "maxItems": 30,
+                "type": "array",
+              },
+              "text": {
+                "description": "HEADING and PARAGRAPH: plain words, no markdown.",
+                "maxLength": 2000,
+                "type": "string",
+              },
+              "type": {
+                "enum": [
+                  "HEADING",
+                  "PARAGRAPH",
+                  "BULLETS",
+                  "NUMBERS",
+                ],
+                "type": "string",
+              },
+            },
+            "required": [
+              "type",
+            ],
+            "type": "object",
+          },
+          "maxItems": 60,
+          "type": "array",
+        },
+        "sectionId": {
+          "format": "uuid",
+          "type": "string",
+        },
+        "title": {
+          "maxLength": 200,
+          "type": "string",
+        },
+      },
+      "required": [
+        "title",
+        "blocks",
+      ],
+      "type": "object",
+    },
+    "kind": "propose",
+    "name": "draft_hub_page",
+  },
+  {
+    "description": "Drafts a time off policy from what the person said or attached. Shown as a card the person opens in the policy window, filled in; nothing is stored until they save it there. Fill in only what was said: the rest starts with noddo's usual choices. Ask when the number of days is missing. The numbers are compared with the country's law where noddo holds a checked one.",
+    "doors": [
+      "panel",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "belowZeroDays": {
+          "maximum": 365,
+          "minimum": 0,
+          "type": "integer",
+        },
+        "carryOver": {
+          "enum": [
+            "NONE",
+            "ALL",
+            "SOME",
+          ],
+          "type": "string",
+        },
+        "carryOverDays": {
+          "maxLength": 8,
+          "type": "string",
+        },
+        "carryOverMonths": {
+          "description": "How long moved days can be used",
+          "maximum": 60,
+          "minimum": 1,
+          "type": "integer",
+        },
+        "category": {
+          "enum": [
+            "VACATION",
+            "SICK",
+            "PARENTAL",
+            "UNPAID",
+            "OTHER",
+          ],
+          "type": "string",
+        },
+        "counting": {
+          "enum": [
+            "WORKING_DAYS",
+            "CALENDAR_DAYS",
+          ],
+          "type": "string",
+        },
+        "countryCode": {
+          "description": "ISO, only when they named a country",
+          "maxLength": 2,
+          "type": "string",
+        },
+        "days": {
+          "description": "A number: 20, 2.5",
+          "maxLength": 8,
+          "type": "string",
+        },
+        "description": {
+          "maxLength": 300,
+          "type": "string",
+        },
+        "given": {
+          "enum": [
+            "AT_ONCE",
+            "MONTHLY",
+          ],
+          "type": "string",
+        },
+        "lawKey": {
+          "description": "Only when the answer asked which law policy is meant",
+          "maxLength": 60,
+          "type": "string",
+        },
+        "name": {
+          "maxLength": 100,
+          "type": "string",
+        },
+        "noteFromDay": {
+          "description": "Doctor's note from this day of leave; 0 always",
+          "maximum": 365,
+          "minimum": 0,
+          "type": "integer",
+        },
+        "noticeDays": {
+          "maximum": 365,
+          "minimum": 0,
+          "type": "integer",
+        },
+        "paid": {
+          "type": "boolean",
+        },
+        "paidFirstDays": {
+          "description": "Only these first days are paid by the company",
+          "maximum": 365,
+          "minimum": 1,
+          "type": "integer",
+        },
+        "per": {
+          "enum": [
+            "YEAR",
+            "HALF_YEAR",
+            "QUARTER",
+            "MONTH",
+          ],
+          "type": "string",
+        },
+        "unlimited": {
+          "type": "boolean",
+        },
+        "waitMonths": {
+          "maximum": 60,
+          "minimum": 0,
+          "type": "integer",
+        },
+        "yearStart": {
+          "description": "MM-DD, or START_DATE for each person's own year",
+          "maxLength": 10,
+          "type": "string",
+        },
+      },
+      "required": [
+        "name",
+        "category",
+      ],
+      "type": "object",
+    },
+    "kind": "propose",
+    "name": "draft_time_off_policy",
   },
   {
     "description": "Proposes a time-off request for a person — the reader, or someone they may request for — and shows it as a card with the days it charges, the balance before and after, and who else is off. Nothing is requested until the person presses Send request. personId from search_people (or the reader's own id); assignmentId is the person's policy assignment, from get_time_off_balances.",
@@ -2216,6 +2638,125 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     },
     "kind": "propose",
     "name": "propose_task",
+  },
+  {
+    "description": "Proposes a new due date, a new doer or both for one open task, and shows it as a card. Nothing changes until the person presses Apply. taskId from list_my_tasks, or from get_onboarding_status together with processId.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "assigneeId": {
+          "description": "Who does it from now on.",
+          "format": "uuid",
+          "type": "string",
+        },
+        "dueDate": {
+          "format": "date",
+          "type": "string",
+        },
+        "processId": {
+          "description": "The onboarding or offboarding the task belongs to.",
+          "format": "uuid",
+          "type": "string",
+        },
+        "taskId": {
+          "format": "uuid",
+          "type": "string",
+        },
+      },
+      "required": [
+        "taskId",
+      ],
+      "type": "object",
+    },
+    "kind": "propose",
+    "name": "propose_task_change",
+  },
+  {
+    "description": "Proposes starting an onboarding or an offboarding for one person from a Lifecycle template, and shows it as a card. Nothing starts until the person presses Apply. Call it with what is known: when something is missing — the template, a start date, an email, who runs it, the mentor, who does a task — it says what to ask. Ask the person; never fill it in yourself. An offboarding needs the last working day recorded on the profile first.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "doers": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "personId": {
+                "format": "uuid",
+                "type": "string",
+              },
+              "taskId": {
+                "format": "uuid",
+                "type": "string",
+              },
+            },
+            "required": [
+              "taskId",
+              "personId",
+            ],
+            "type": "object",
+          },
+          "maxItems": 40,
+          "type": "array",
+        },
+        "email": {
+          "description": "Only when their profile has none.",
+          "maxLength": 254,
+          "type": "string",
+        },
+        "managerId": {
+          "description": "Who runs it; their manager when left out.",
+          "format": "uuid",
+          "type": "string",
+        },
+        "mentorId": {
+          "format": "uuid",
+          "type": "string",
+        },
+        "mentorTasks": {
+          "description": "With no mentor: what becomes of the mentor's tasks.",
+          "enum": [
+            "GIVE_TO_MANAGER",
+            "LEAVE_OUT",
+          ],
+          "type": "string",
+        },
+        "personId": {
+          "format": "uuid",
+          "type": "string",
+        },
+        "startDate": {
+          "description": "Only when their profile has none.",
+          "format": "date",
+          "type": "string",
+        },
+        "templateId": {
+          "format": "uuid",
+          "type": "string",
+        },
+        "type": {
+          "enum": [
+            "ONBOARDING",
+            "OFFBOARDING",
+          ],
+          "type": "string",
+        },
+      },
+      "required": [
+        "type",
+        "personId",
+      ],
+      "type": "object",
+    },
+    "kind": "propose",
+    "name": "propose_process_start",
   },
 ]
 `;

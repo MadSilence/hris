@@ -28,7 +28,7 @@ export class HrisApiPlacementClient {
     return hrisApiClient.get<PlaceDeleteImpact>(`${BASE_PATHS[kind]}/${id}/delete-impact`);
   }
 
-  public async archive(kind: CompanyUnitKind, id: string): Promise<UpdateResponse> {
+  public async archive(kind: PlacementKind, id: string): Promise<UpdateResponse> {
     return hrisApiClient.post<UpdateResponse>(`${BASE_PATHS[kind]}/${id}/archive`);
   }
 
@@ -40,7 +40,7 @@ export class HrisApiPlacementClient {
     );
   }
 
-  public async remove(kind: CompanyUnitKind, id: string): Promise<void> {
+  public async remove(kind: PlacementKind, id: string): Promise<void> {
     await hrisApiClient.post<void>(`${BASE_PATHS[kind]}/${id}/delete`);
   }
 

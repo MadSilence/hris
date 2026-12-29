@@ -35,6 +35,13 @@ export const ownEditableAttributes = (
 export const SELF_DESCRIBED_FIELDS = ["sys:preferred_name", "sys:pronouns", "sys:date_of_birth"] as const;
 export type SelfDescribedField = (typeof SELF_DESCRIBED_FIELDS)[number];
 
+/** What the profile's save calls each of them. */
+export const SELF_DESCRIBED_KEYS = {
+  "sys:preferred_name": "preferredName",
+  "sys:pronouns": "pronouns",
+  "sys:date_of_birth": "dateOfBirth",
+} as const satisfies Record<SelfDescribedField, string>;
+
 /** The self-described fields the welcome lists for this person, in a fixed order: the name, the pronouns, the birthday. */
 export const ownSelfDescribedFields = (welcome: Pick<WelcomeDTO, "fields"> | undefined): SelfDescribedField[] => {
   const listed = new Set((welcome?.fields ?? []).map((f) => f.id));

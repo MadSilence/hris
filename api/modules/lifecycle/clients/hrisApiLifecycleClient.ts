@@ -22,6 +22,7 @@ import type {
   ProcessStatus,
   ProcessSummary,
   ProcessType,
+  ReassignTaskRequest,
   StartPreview,
   StartProcessRequest,
   Task,
@@ -172,6 +173,9 @@ export class HrisApiLifecycleClient {
   }
   moveTaskDue(id: string, dueDate: string) {
     return hrisApiClient.patch<Task>(`/tasks/${id}/due`, { dueDate });
+  }
+  reassignTask(id: string, body: ReassignTaskRequest) {
+    return hrisApiClient.patch<Task>(`/tasks/${id}/assignee`, body);
   }
 
   // material and answers

@@ -32,8 +32,6 @@ export type AddCalendarsDialogProps = {
 export const AddCalendarsDialog: FC<AddCalendarsDialogProps> = ({ open, onOpenChange, onMakeOwn }) =>
   open ? <Window onClose={() => onOpenChange(false)} onMakeOwn={onMakeOwn} /> : null;
 
-const SOURCE_DOWN: readonly string[] = [errorCodes.publicHolidayTemplate.PUBLIC_HOLIDAY_TEMPLATE_YEAR_NOT_SUPPORTED, errorCodes.publicHolidayTemplate.PUBLIC_HOLIDAY_TEMPLATE_PREVIEW_FAILED, errorCodes.publicHolidayTemplate.PUBLIC_HOLIDAY_TEMPLATE_IMPORT_FAILED];
-
 const Window: FC<{ onClose: () => void; onMakeOwn: () => void }> = ({ onClose, onMakeOwn }) => {
   const t = useTranslations("holidays.add");
   const tCommon = useTranslations("common");
@@ -67,7 +65,8 @@ const Window: FC<{ onClose: () => void; onMakeOwn: () => void }> = ({ onClose, o
 
   const picked = Object.keys(picks);
   // The server does not say which of several countries failed, so one is named only when it was the only one.
-  const failed = refused && SOURCE_DOWN.includes(refused.code ?? "") && picked.length === 1
+  const sourceDown = refused?.code === errorCodes.publicHolidayTemplate.PUBLIC_HOLIDAY_TEMPLATE_PREVIEW_FAILED;
+  const failed = sourceDown && picked.length === 1
     ? choices.data?.countries.find((country) => country.code === picked[0])
     : undefined;
 

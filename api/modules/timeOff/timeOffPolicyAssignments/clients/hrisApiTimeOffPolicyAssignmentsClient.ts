@@ -1,11 +1,9 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import type {
-  TimeOffPolicyAssignmentDTO,
   CreateTimeOffPolicyAssignmentRequest,
   TimeOffAssignmentImpactDTO,
   EndTimeOffPolicyAssignmentRequest,
 } from "@/api/modules/timeOff/timeOffPolicyAssignments/dto";
-import { timeOffPolicyAssignmentMapper } from "@/api/modules/timeOff/timeOffPolicyAssignments/mappers";
 import { CreateResponse, UpdateResponse } from "@/api/models/misc";
 import type { TimeOffPolicyAssignment } from "@/models/timeOff";
 import type { PersonRefDTO } from "@/models/user/fields";
@@ -17,11 +15,7 @@ export class HrisApiTimeOffPolicyAssignmentsClient {
   public async listByPolicyId(
     policyId: string
   ): Promise<TimeOffPolicyAssignment[]> {
-    const dtos = await hrisApiClient.get<TimeOffPolicyAssignmentDTO[]>(
-      `${this.POLICIES_PATH}/${policyId}/assignments`
-    );
-
-    return timeOffPolicyAssignmentMapper.mapTimeOffPolicyAssignmentDTOs(dtos);
+    return hrisApiClient.get<TimeOffPolicyAssignment[]>(`${this.POLICIES_PATH}/${policyId}/assignments`);
   }
 
   public async create(

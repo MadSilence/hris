@@ -70,6 +70,8 @@ describe("a drafted agent in the live answer", () => {
       flowIntro: "Here’s a draft. Check it in the editor — it turns on only from there.",
       formIntro: "form",
       templateIntro: "template",
+      hubIntro: "Here’s a draft for the hub.",
+      policyIntro: "Here’s a draft policy.",
     };
     const events = [];
     for await (const event of askLive(
@@ -107,6 +109,8 @@ describe("a drafted agent in the live answer", () => {
       flowIntro: "Here’s a draft. Check it in the editor — it turns on only from there.",
       formIntro: "form",
       templateIntro: "template",
+      hubIntro: "Here’s a draft for the hub.",
+      policyIntro: "Here’s a draft policy.",
     };
     const events = [];
     for await (const event of askLive(
@@ -143,6 +147,8 @@ describe("a drafted agent in the live answer", () => {
       flowIntro: "flow",
       formIntro: "Here’s a draft form. Check it in the editor — it’s saved only from there.",
       templateIntro: "template",
+      hubIntro: "Here’s a draft for the hub.",
+      policyIntro: "Here’s a draft policy.",
     };
     const events = [];
     for await (const event of askLive(
@@ -179,6 +185,8 @@ describe("a drafted agent in the live answer", () => {
       flowIntro: "flow",
       formIntro: "form",
       templateIntro: "Here’s a draft template.",
+      hubIntro: "Here’s a draft for the hub.",
+      policyIntro: "Here’s a draft policy.",
     };
     const events = [];
     for await (const event of askLive(
@@ -191,6 +199,27 @@ describe("a drafted agent in the live answer", () => {
         { kind: "text", text: words.templateIntro },
         { kind: "templateDraft", id: expect.any(String), state: "draft", template },
       ],
+    });
+  });
+
+  it.each([
+    ["hubDraft", { type: "hubDraft", hub: { kind: "POST", title: "Party", blocks: [] } }, "hubIntro"],
+    ["policyDraft", { type: "policyDraft", policy: { policy: { name: "Annual leave" }, categoryId: "c", law: [] } }, "policyIntro"],
+  ] as const)("a %s is introduced in the product's own sentence, whatever the model wrote", async (kind, event, intro) => {
+    const { internalApiClient } = jest.requireMock("@/components/clients/apiClient") as { internalApiClient: { fetch: jest.Mock } };
+    internalApiClient.fetch.mockResolvedValue({ body: stream([{ type: "text", text: "It is published." }, event, { type: "done" }]) });
+    const none = () => "";
+    const words = {
+      working: none, done: none, stopped: none, unreadable: none, aboutFiles: none,
+      agentIntro: "", flowIntro: "", formIntro: "", templateIntro: "", hubIntro: "A draft for the hub.", policyIntro: "A draft policy.",
+    };
+    const events = [];
+    for await (const one of askLive(
+      { text: "draft it", files: [], context: null, history: [], signal: new AbortController().signal, conversationId: null },
+      words,
+    )) events.push(one);
+    expect(events.find((e) => e.type === "answer")).toMatchObject({
+      blocks: [{ kind: "text", text: words[intro] }, { kind, state: "draft" }],
     });
   });
 });

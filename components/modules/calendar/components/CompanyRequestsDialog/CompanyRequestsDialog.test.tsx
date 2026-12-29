@@ -8,7 +8,7 @@ jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/ho
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies", () => ({
   useTimeOffPolicies: () => ({ data: [{ id: "p1", name: "Vacation", color: "ocean", unit: "DAYS", countingMode: "WORKING_DAYS" }] }),
 }));
-jest.mock("@/components/modules/organization/modules/profile/hooks/useDebouncedValue", () => ({
+jest.mock("@/components/hooks/useDebouncedValue", () => ({
   useDebouncedValue: (value: string) => value,
 }));
 jest.mock("@/components/modules/timeOff", () => ({

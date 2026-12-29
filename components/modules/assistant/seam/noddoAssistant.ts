@@ -2,7 +2,7 @@ import { errorCodes } from "@/lib/errors/codes";
 import { internalApiClient } from "@/components/clients/apiClient";
 import { ApiError } from "@/components/clients/exceptions";
 import { messageForCode } from "@/lib/errors/errorMessages";
-import type { AgentDraft, AnswerBlock, FormDraft, TemplateDraft, AttachedFile, ChangeVerb, ChatContext, ChatMessage } from "../model/types";
+import type { AgentDraft, AnswerBlock, FormDraft, HubDraft, PolicyDraft, TemplateDraft, AttachedFile, ChangeVerb, ChatContext, ChatMessage } from "../model/types";
 import type { DataBlock } from "../model/blocks";
 import type { ProposalChange, ProposalEdit, ProposalNote } from "@/api/modules/proposals/dto";
 import type { AutomationDefinition } from "@/models/automations";
@@ -52,6 +52,10 @@ export type LiveWords = {
   formIntro: string;
   /** The same over a drafted Lifecycle template. */
   templateIntro: string;
+  /** The same over a drafted hub post or handbook page. */
+  hubIntro: string;
+  /** The same over a drafted leave policy. */
+  policyIntro: string;
 };
 
 const TOPICS: Record<string, WorkingTopic> = {
@@ -65,16 +69,21 @@ const TOPICS: Record<string, WorkingTopic> = {
   list_person_documents: "people",
   list_expiring_documents: "people",
   list_person_reviews: "people",
+  get_review_cycle_status: "people",
   get_time_off_balances: "timeOff",
   list_time_off_requests: "timeOff",
   list_whos_out: "timeOff",
   get_team_staffing: "timeOff",
   list_requests_awaiting_me: "timeOff",
   check_time_off: "timeOff",
+  get_attendance: "timeOff",
+  list_missing_hours: "timeOff",
   list_time_off_policies: "timeOff",
   list_my_tasks: "tasks",
   list_waiting_on_me: "tasks",
   get_onboarding_status: "tasks",
+  propose_task_change: "tasks",
+  propose_process_start: "tasks",
   list_documents_out_for_signature: "people",
   list_public_holidays: "holidays",
   propose_holiday_calendars: "holidays",
@@ -100,6 +109,8 @@ type ServerEvent =
   | { type: "agent"; agent: AgentDraft }
   | { type: "formDraft"; form: FormDraft }
   | { type: "templateDraft"; template: TemplateDraft }
+  | { type: "hubDraft"; hub: HubDraft }
+  | { type: "policyDraft"; policy: PolicyDraft }
   | { type: "stopped"; reason: StopWhy }
   | { type: "refused"; code: string; params?: string[] }
   | { type: "failed"; requestId?: string }
@@ -295,6 +306,12 @@ export async function* askLive(input: AskInput, words: LiveWords): AsyncGenerato
       case "templateDraft":
         cards.push({ kind: "templateDraft", id: id(), state: "draft", template: event.template });
         break;
+      case "hubDraft":
+        cards.push({ kind: "hubDraft", id: id(), state: "draft", draft: event.hub });
+        break;
+      case "policyDraft":
+        cards.push({ kind: "policyDraft", id: id(), state: "draft", draft: event.policy });
+        break;
       case "stopped":
         notes.push({ kind: "cannotDo", text: words.stopped(event.reason) });
         break;
@@ -308,7 +325,7 @@ export async function* askLive(input: AskInput, words: LiveWords): AsyncGenerato
         break;
     }
   }
-  // A drafted agent, flow, form or template is introduced in the product's own sentence: the card under it says the rest.
+  // A drafted agent, flow, form, template, hub text or policy is introduced in the product's own sentence: the card under it says the rest.
   const said = cards.some((c) => c.kind === "agent")
     ? words.agentIntro
     : cards.some((c) => c.kind === "flowDraft")
@@ -317,7 +334,11 @@ export async function* askLive(input: AskInput, words: LiveWords): AsyncGenerato
         ? words.formIntro
         : cards.some((c) => c.kind === "templateDraft")
           ? words.templateIntro
-          : text.trim();
+          : cards.some((c) => c.kind === "hubDraft")
+            ? words.hubIntro
+            : cards.some((c) => c.kind === "policyDraft")
+              ? words.policyIntro
+              : text.trim();
   const blocks: AnswerBlock[] = [
     ...unread,
     ...(said ? [{ kind: "text" as const, text: said }] : []),

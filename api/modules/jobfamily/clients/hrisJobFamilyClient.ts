@@ -4,7 +4,6 @@ import {
   ActivateJobFamilyRequest,
   CreateJobFamilyRequest,
   JobFamilyDTO,
-  JobFamilyIdRequest,
   JobFamilyRestoreImpactDTO,
   UpdateJobFamilyRequest,
 } from "@/api/modules/jobfamily/dto";
@@ -25,10 +24,6 @@ class HrisJobFamilyClient {
     return hrisApiClient.patch<UpdateResponse>(`${this.BASE_PATH}/${id}`, body);
   }
 
-  public async archiveJobFamily({ id }: JobFamilyIdRequest) {
-    return hrisApiClient.post<UpdateResponse>(`${this.BASE_PATH}/${id}/archive`);
-  }
-
   public async activateJobFamily({ id, restoreJobIds }: ActivateJobFamilyRequest) {
     // No body at all when nothing is chosen: the backend reads that as "the family alone".
     return hrisApiClient.post<UpdateResponse>(
@@ -40,10 +35,6 @@ class HrisJobFamilyClient {
   /** The archived positions that could come back with this family. */
   public async getRestoreImpact(id: string): Promise<JobFamilyRestoreImpactDTO> {
     return hrisApiClient.get<JobFamilyRestoreImpactDTO>(`${this.BASE_PATH}/${id}/restore-impact`);
-  }
-
-  public async deleteJobFamily({ id }: JobFamilyIdRequest) {
-    return hrisApiClient.post<Response>(`${this.BASE_PATH}/${id}/delete`);
   }
 
   public async exportJobCatalog(format: "csv" | "xlsx"): Promise<Response> {

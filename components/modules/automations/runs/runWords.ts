@@ -69,7 +69,6 @@ export const runDay = (run: AutomationRun): string | null =>
   run.status === "SCHEDULED" && run.nextDate ? run.nextDate : run.finishedAt ?? run.createdAt;
 
 const USER_STATUSES = { PROSPECTIVE: "prospective", ACTIVE: "active", ARCHIVED: "archived" } as const;
-const DATE_FIELDS = new Set(["hireDate", "probationEnd", "contractEnd"]);
 
 /**
  * A field-change run's second line: "Last name: Novak" — the field by its name, the value as a reader says
@@ -87,7 +86,7 @@ export const useFieldChangeLine = () => {
     const label = fieldNames[field] ?? str(a.fieldName) ?? field;
     const raw = str(a.value);
     let value = raw;
-    if (raw && DATE_FIELDS.has(field)) {
+    if (raw && a.fieldKind === "DATE") {
       const date = toInstant(raw);
       value = date ? dates.date(date) : raw;
     } else if (raw && field === "status" && raw in USER_STATUSES) {

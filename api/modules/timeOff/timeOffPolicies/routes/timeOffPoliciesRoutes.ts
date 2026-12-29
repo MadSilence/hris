@@ -48,9 +48,8 @@ export class TimeOffPoliciesRoutes {
     return Response.json(await hrisTimeOffPoliciesService.plannedChange(id));
   }
 
-  public async getById(_req: Request, id: string) {
-    const data = await hrisTimeOffPoliciesService.getById(id);
-    return Response.json(data);
+  public async settings(_req: Request, id: string) {
+    return Response.json(await hrisTimeOffPoliciesService.settings(id));
   }
 }
 

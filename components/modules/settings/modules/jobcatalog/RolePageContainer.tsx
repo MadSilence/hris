@@ -7,8 +7,7 @@ import { Briefcase01Icon } from "@hugeicons/core-free-icons";
 import { useAccess } from "@/components/auth/useAccess";
 import { NotFoundError } from "@/components/clients/exceptions";
 import { Input } from "@/components/desact/input";
-import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
-import { usePlaceDraft } from "@/components/modules/settings/modules/places";
+import { useUnitForm } from "@/components/modules/settings/modules/places";
 import { ArchivedPill } from "@/components/modules/settings/shared/ArchivedItems";
 import {
   SavedElsewhere,
@@ -24,7 +23,6 @@ import {
 } from "@/components/modules/settings/shared/SettingsSheet";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
-import { saveRefusal } from "@/lib/errors/savedElsewhere";
 import { canAccess } from "@/models/access";
 import type { JobFamily, JobLevel, JobRole } from "@/models/job";
 import { AddRolePeople } from "./AddRolePeople";
@@ -89,38 +87,23 @@ const RolePage: React.FC<{
   const id = React.useId();
   const router = useRouter();
   const { access } = useAccess();
-  const save = useSaveJobRole();
+  const update = useSaveJobRole();
   const canEdit = canAccess({ access, resource: "JOBS.TITLE", action: "EDIT" }) && !role.archived;
   const seesPeople = canAccess({ access, resource: "PEOPLE.PROFILE", action: "VIEW" });
-  const draft = usePlaceDraft(valuesOf(role), versionsOf(role));
-  const { values, change } = draft;
-  const guard = useUnsavedChangesGuard(draft.dirty);
-  const [tried, setTried] = React.useState(false);
-  const nameError = tried && !values.name.trim() ? tShared("nameRequired") : null;
-  const familyError = tried && !values.familyId ? t("familyRequired") : null;
-
-  const submit = async (): Promise<boolean> => {
-    setTried(true);
-    if (!values.name.trim() || !values.familyId) return false;
-    if (!draft.dirty) return true;
-    try {
-      const saved = await save.mutateAsync({
-        id: role.id,
-        name: values.name.trim(),
-        familyId: values.familyId,
-        levelIds: values.levelIds,
-        versions: draft.version ?? {},
-      });
-      draft.clear();
-      setTried(false);
+  const form = useUnitForm({
+    stored: valuesOf(role),
+    version: versionsOf(role),
+    nameRequired: tShared("nameRequired"),
+    isComplete: ({ familyId }) => Boolean(familyId),
+    send: ({ values: { name, familyId, levelIds }, version }) =>
+      update.mutateAsync({ id: role.id, name, familyId: familyId ?? "", levelIds, versions: version ?? {} }),
+    onSaved: (saved) => {
       // The position in the address may have been folded into another.
       if (!saved.positions.some((position) => position.id === pageId)) router.replace(`${JOB_CATALOG_HREF}/${saved.id}`);
-      return true;
-    } catch (refusal) {
-      draft.refused(refusal);
-      return false;
-    }
-  };
+    },
+  });
+  const { values, change, nameError, saving } = form;
+  const familyError = form.tried && !values.familyId ? t("familyRequired") : null;
 
   return (
     <>
@@ -135,7 +118,7 @@ const RolePage: React.FC<{
           </>
         }
       >
-        {draft.savedElsewhere && <SavedElsewhere />}
+        {form.savedElsewhere && <SavedElsewhere />}
         <SettingsSheet>
           <SettingsSection icon={Briefcase01Icon} title={tPlaces("general")}>
             {canEdit ? (
@@ -147,7 +130,7 @@ const RolePage: React.FC<{
                     maxLength={255}
                     onChange={(event) => change({ name: event.target.value })}
                     aria-invalid={Boolean(nameError) || undefined}
-                    disabled={save.isPending}
+                    disabled={saving}
                   />
                 </SettingsField>
                 <SettingsField label={t("family")} htmlFor={`${id}-family`} error={familyError}>
@@ -161,7 +144,7 @@ const RolePage: React.FC<{
                     findLabel={t("findFamily")}
                     clearable={false}
                     aria-invalid={Boolean(familyError) || undefined}
-                    disabled={save.isPending}
+                    disabled={saving}
                   />
                 </SettingsField>
               </>
@@ -176,26 +159,15 @@ const RolePage: React.FC<{
             role={role}
             ladder={ladder}
             levelIds={values.levelIds}
-            onChange={canEdit && !save.isPending ? (levelIds) => change({ levelIds: [...levelIds].sort() }) : undefined}
+            onChange={canEdit && !saving ? (levelIds) => change({ levelIds: [...levelIds].sort() }) : undefined}
             seesPeople={seesPeople}
           />
           {canEdit && (
-            <SettingsSaveRow
-              dirty={draft.dirty}
-              saving={save.isPending}
-              error={draft.dirty ? saveRefusal(save.error) : null}
-              onSave={() => void submit()}
-            />
+            <SettingsSaveRow {...form.saveRow} />
           )}
         </SettingsSheet>
       </SettingsPage>
-      <ConfirmCancelModal
-        isOpen={guard.pendingHref !== null}
-        onCancelAction={guard.stay}
-        onConfirmAction={guard.leave}
-        onSaveAction={submit}
-        changes={draft.changes}
-      />
+      <ConfirmCancelModal {...form.leaving} />
     </>
   );
 };

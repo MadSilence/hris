@@ -7,15 +7,15 @@ import { AttributeType } from "@/models/attribute/AttributeType";
 import { partialMock } from "@/test/types";
 import { FinishProfileContainer } from "./FinishProfileContainer";
 
-const updateUserAttributesAction = jest.fn();
+const updateUserAction = jest.fn();
 const back = jest.fn();
 const push = jest.fn();
 
 jest.mock("sonner", () => ({ toast: { error: jest.fn() } }));
 jest.mock("next/navigation", () => ({ useRouter: () => ({ back, push }) }));
 
-jest.mock("@/components/modules/organization/modules/profile/actions/updateUserAttributesAction", () => ({
-  updateUserAttributesAction: (...args: unknown[]) => updateUserAttributesAction(...args),
+jest.mock("@/components/modules/organization/modules/profile/actions/updateUserAction", () => ({
+  updateUserAction: (...args: unknown[]) => updateUserAction(...args),
 }));
 
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({
@@ -54,7 +54,7 @@ const show = () => render(<FinishProfileContainer company={{ name: "Acme", logoU
 
 beforeEach(() => {
   mockWelcome = welcomeData;
-  updateUserAttributesAction.mockReset();
+  updateUserAction.mockReset();
   back.mockReset();
   push.mockReset();
   (toast.error as jest.Mock).mockReset();
@@ -93,22 +93,22 @@ describe("FinishProfileContainer", () => {
     show();
     fireEvent.click(await screen.findByRole("button", { name: "Not now" }));
 
-    expect(updateUserAttributesAction).not.toHaveBeenCalled();
+    expect(updateUserAction).not.toHaveBeenCalled();
     expect(back.mock.calls.length + push.mock.calls.length).toBe(1);
   });
 
   it("Save writes what was filled and goes back", async () => {
-    updateUserAttributesAction.mockResolvedValue({ status: ActionStatus.SUCCESS });
+    updateUserAction.mockResolvedValue({ status: ActionStatus.SUCCESS });
     show();
     fireEvent.change(await screen.findByRole("textbox"), { target: { value: "Jo" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
-    await waitFor(() => expect(updateUserAttributesAction).toHaveBeenCalledWith({ userId: "user-1", values: { nick: "Jo" } }));
+    await waitFor(() => expect(updateUserAction).toHaveBeenCalledWith({ userId: "user-1", attributes: { nick: "Jo" } }));
     await waitFor(() => expect(back.mock.calls.length + push.mock.calls.length).toBe(1));
   });
 
   it("a failed save keeps what was typed and offers Retry", async () => {
-    updateUserAttributesAction.mockResolvedValue({ status: ActionStatus.ERROR, errorMessage: "x" });
+    updateUserAction.mockResolvedValue({ status: ActionStatus.ERROR, errorMessage: "x" });
     show();
     fireEvent.change(await screen.findByRole("textbox"), { target: { value: "Jo" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
@@ -117,5 +117,40 @@ describe("FinishProfileContainer", () => {
       expect.objectContaining({ action: expect.objectContaining({ label: "Retry" }) })));
     expect(screen.getByRole("textbox")).toHaveValue("Jo");
     expect(back).not.toHaveBeenCalled();
+  });
+
+  describe("with a field of each kind", () => {
+    const type = async () => {
+      mockWelcome = { ...welcomeData, fields: [{ id: "sys:preferred_name" }, { id: "attr:phone" }], values: {} };
+      show();
+      const [name, phone] = await screen.findAllByRole("textbox");
+      fireEvent.change(name, { target: { value: "Jo" } });
+      fireEvent.change(phone, { target: { value: "+370 600 00000" } });
+      fireEvent.click(screen.getByRole("button", { name: "Save" }));
+      await waitFor(() => expect(updateUserAction).toHaveBeenCalledTimes(1));
+      return { name, phone };
+    };
+
+    it("sends them in one request", async () => {
+      updateUserAction.mockResolvedValue({ status: ActionStatus.SUCCESS });
+      await type();
+      expect(updateUserAction).toHaveBeenCalledWith({ userId: "user-1", preferredName: "Jo", attributes: { phone: "+370 600 00000" } });
+    });
+
+    it.each([["preferredName", "name"], ["attributes.phone", "phone"]] as const)(
+      "keeps everything typed when %s is refused, and says why at the field until it is changed", async (key, field) => {
+        updateUserAction.mockResolvedValue({ status: ActionStatus.ERROR, errorMessage: "No", fieldErrors: { [key]: "Not this one" } });
+        const inputs = await type();
+
+        const said = await screen.findByText("Not this one");
+        expect(said.closest(".grid")).toBe(inputs[field].closest(".grid"));
+        expect(inputs.name).toHaveValue("Jo");
+        expect(inputs.phone).toHaveValue("+370 600 00000");
+        expect(toast.error).not.toHaveBeenCalled();
+        expect(back).not.toHaveBeenCalled();
+
+        fireEvent.change(inputs[field], { target: { value: "Other" } });
+        expect(screen.queryByText("Not this one")).not.toBeInTheDocument();
+      });
   });
 });

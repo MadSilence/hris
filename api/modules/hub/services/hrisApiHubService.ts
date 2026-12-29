@@ -100,6 +100,17 @@ export class HrisApiHubService {
   sectionDeleteImpact = (id: string) => hrisApiHubClient.sectionDeleteImpact(id);
   deleteSection = (id: string, request: SectionDeleteRequest) => hrisApiHubClient.deleteSection(id, request);
   createPage = (request: PageCreate) => hrisApiHubClient.createPage(request);
+  /** An unpublished page that starts with text. One whose text is refused is taken away again, not left empty. */
+  createPageFrom = async ({ sectionId, title, body }: { sectionId: string; title: string; body: string }) => {
+    const created = await hrisApiHubClient.createPage({ sectionId });
+    try {
+      await hrisApiHubClient.saveDraft(created.id, { title, body, icon: null, color: null, mustRead: null, agreeBy: null, expectedVersion: null });
+    } catch (error) {
+      await hrisApiHubClient.deletePage(created.id).catch(() => undefined);
+      throw error;
+    }
+    return created;
+  };
   pageEdit = async (id: string) => {
     const dto = await hrisApiHubClient.pageEdit(id);
     return { ...dto, owner: person(dto.owner) };

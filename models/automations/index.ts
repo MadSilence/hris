@@ -467,6 +467,8 @@ export type Page<T> = {
 
 export type CatalogOption = { value: string; label: string | null };
 export type RoleOption = { id: string; name: string };
+/** A system field a "field changed" trigger names, and what its values are: a day, a record's id, or words. */
+export type WatchedField = { key: string; kind: "DATE" | "REFERENCE" | "TEXT" };
 
 export type AutomationEventOption = {
   value: AutomationEvent;
@@ -495,6 +497,10 @@ export type AutomationCatalog = {
   companyTimeZone?: string | null;
   /** The policies an automation that is on gives everyone — "Everyone" beside them in a policy picker. */
   policiesForEveryone?: string[];
+  /** Every system field a change of which may start a flow, those hidden from the reader included. */
+  watchedFields: WatchedField[];
+  /** The system fields a wait may be for (`sys:hire_date`), in the order offered. */
+  fillableFields: string[];
 };
 
 // ── live assignment rules (the assignment modal) ──────────────────────────────────────────────

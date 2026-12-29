@@ -4,7 +4,7 @@ import { useMemo, useState, type FC, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Archive02Icon, ArchiveArrowUpIcon, Copy01Icon, Delete02Icon, ToggleOffIcon } from "@hugeicons/core-free-icons";
-import { TimeOffPolicyStatus } from "@/api/modules/timeOff/timeOffPolicies/dto";
+import { TimeOffPolicyStatus, type TimeOffPolicySettingsDTO } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { TimeOffPolicyAssignmentStatus } from "@/api/modules/timeOff/timeOffPolicyAssignments/dto/TimeOffPolicyAssignmentStatus";
 import { AccessDenied } from "@/components/auth/AccessDenied";
 import { useCanAccess } from "@/components/auth/useAccess";
@@ -74,7 +74,7 @@ const STATUS: Record<Exclude<TimeOffPolicyStatus, TimeOffPolicyStatus.Off>, Enti
 /** One policy: its rules in sentences, who approves, who has it. `tab` comes from the address. */
 export default function PolicyDetailContainer({ leaveTypeId, policyId, tab }: { leaveTypeId: string; policyId: string; tab?: string }) {
   const t = useTranslations("timeOff.policyPage");
-  const { policy, sections, values, error, retry } = usePolicyValues(policyId);
+  const { settings, values, error, retry } = usePolicyValues(policyId);
   const planned = useTimeOffPolicyPlannedChange(policyId);
   const assignments = useTimeOffPolicyAssignments({ policyId });
   const current = POLICY_TABS.find((one) => one === tab) ?? "rules";
@@ -98,13 +98,12 @@ export default function PolicyDetailContainer({ leaveTypeId, policyId, tab }: { 
       }))}
     />
   );
-  if (!policy) return <SettingsPage title={t("loadingTitle")} steps={steps} tabs={tabs}><PolicyRulesSkeleton /></SettingsPage>;
+  if (!settings || !values) return <SettingsPage title={t("loadingTitle")} steps={steps} tabs={tabs}><PolicyRulesSkeleton /></SettingsPage>;
 
   return (
     <Page
-      policy={policy}
+      settings={settings}
       values={values}
-      sections={sections}
       planned={planned.data ? planned.data.planned ?? null : undefined}
       peopleCount={people ?? 0}
       tab={current}
@@ -117,9 +116,8 @@ export default function PolicyDetailContainer({ leaveTypeId, policyId, tab }: { 
 }
 
 type PageProps = {
-  policy: TimeOffPolicy;
-  values: PolicyWizardValues | null;
-  sections: ReturnType<typeof usePolicyValues>["sections"];
+  settings: TimeOffPolicySettingsDTO;
+  values: PolicyWizardValues;
   /** Undefined until it is known whether a change is planned. */
   planned: NonNullable<ReturnType<typeof useTimeOffPolicyPlannedChange>["data"]>["planned"] | undefined;
   peopleCount: number;
@@ -130,7 +128,8 @@ type PageProps = {
   leaveTypeId: string;
 };
 
-const Page: FC<PageProps> = ({ policy, values, sections, planned: waiting, peopleCount, tab, tabs, steps, listHref, leaveTypeId }) => {
+const Page: FC<PageProps> = ({ settings, values, planned: waiting, peopleCount, tab, tabs, steps, listHref, leaveTypeId }) => {
+  const { policy } = settings;
   const t = useTranslations("timeOff.policyPage");
   const tCommon = useTranslations("common");
   const language = useDisplayLanguage();
@@ -161,13 +160,13 @@ const Page: FC<PageProps> = ({ policy, values, sections, planned: waiting, peopl
   const settingUp = notSetUp.length > 0;
 
   const editorValues = useMemo(
-    () => (waiting && sections ? plannedChangeToWizardValues(waiting.change, ...sections) : values),
-    [waiting, sections, values],
+    () => (waiting ? plannedChangeToWizardValues(waiting.change, settings) : values),
+    [waiting, settings, values],
   );
   const startsOn = waiting?.startsOn;
   const planned = useMemo(() => (waiting && startsOn ? { ...waiting, startsOn } : null), [waiting, startsOn]);
   const keptBack = Boolean(waiting) && !startsOn;
-  const notLive = canManage && keptBack && values && editorValues
+  const notLive = canManage && keptBack
     ? { values: editorValues, changed: changedSteps(values, editorValues) }
     : undefined;
   const plannedInEditor = useMemo(
@@ -246,7 +245,7 @@ const Page: FC<PageProps> = ({ policy, values, sections, planned: waiting, peopl
       {lawOf ? copyToChange : null}
       {icons([...(lawOf ? [] : [duplicateIcon]), { key: "delete", icon: Delete02Icon, label: t("delete.confirm"), onClick: () => ask("delete") }])}
       {settingUp ? (
-        <Button type="button" disabled={!editorValues} onClick={() => setEditing(notSetUp[0])}>{t("continueSetup")}</Button>
+        <Button type="button" onClick={() => setEditing(notSetUp[0])}>{t("continueSetup")}</Button>
       ) : (
         <Button type="button" onClick={() => ask("turnOn")}>{t("turnOn.confirm")}</Button>
       )}
@@ -267,7 +266,7 @@ const Page: FC<PageProps> = ({ policy, values, sections, planned: waiting, peopl
   );
 
   // A planned change is edited from its own line: until its day the policy takes no other.
-  const canEdit = canManage && !lawOf && !isArchived && !planned && waiting !== undefined && Boolean(editorValues);
+  const canEdit = canManage && !lawOf && !isArchived && !planned && waiting !== undefined;
 
   return (
     <SettingsPage
@@ -303,33 +302,31 @@ const Page: FC<PageProps> = ({ policy, values, sections, planned: waiting, peopl
       </div>
 
       {tab === "rules" ? (
-        values ? (
-          <PolicyRules
-            policyId={policy.id}
-            name={policy.name}
-            color={toPolicyColor(policy.color)}
-            values={values}
-            notLive={notLive}
-            notSetUp={notSetUp}
-            onChange={canEdit ? setEditing : undefined}
-            canSeeHistory={canManage}
-            followsLaw={lawOf !== null}
-            people={peopleCount}
-          />
-        ) : <PolicyRulesSkeleton />
+        <PolicyRules
+          policyId={policy.id}
+          name={policy.name}
+          color={toPolicyColor(policy.color)}
+          values={values}
+          notLive={notLive}
+          notSetUp={notSetUp}
+          onChange={canEdit ? setEditing : undefined}
+          canSeeHistory={canManage}
+          followsLaw={lawOf !== null}
+          people={peopleCount}
+        />
       ) : tab === "approval" ? (
         <ApprovalTab
           policyId={policy.id}
           name={policy.name}
           color={toPolicyColor(policy.color)}
-          rules={values ? policyRequestOf(values) : null}
+          rules={policyRequestOf(values)}
           canEdit={canManage && !isArchived}
         />
       ) : (
         <PolicyPeopleTab policy={policy} isArchived={isArchived} />
       )}
 
-      {editing && editorValues ? (
+      {editing ? (
         <PolicyWizardModal
           mode={settingUp ? "create" : "edit"}
           isLoading={save.isPending || plan.isPending || activate.isPending}
@@ -338,7 +335,7 @@ const Page: FC<PageProps> = ({ policy, values, sections, planned: waiting, peopl
           policyId={policy.id}
           editedRequest={policyRequestOf}
           inUse={!isDraft}
-          live={keptBack ? values ?? undefined : undefined}
+          live={keptBack ? values : undefined}
           onKeepBackAction={!isDraft && !planned ? keepBack : undefined}
           planned={plannedInEditor}
           onSaveAction={saveEdit}

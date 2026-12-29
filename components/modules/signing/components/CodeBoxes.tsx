@@ -6,7 +6,8 @@ import { cn } from "@/lib/cn";
 
 /**
  * Six one-digit boxes: typing moves on, Backspace moves back, a pasted code fills them all, and the sixth
- * digit sends it. `invalid` turns them red and keeps the digits; the first edit hands them back.
+ * digit sends it. `invalid` turns them red and keeps the digits; the first digit typed over a full code empties the
+ * boxes after it, or each one retyped would send the code again and spend a try.
  */
 export function CodeBoxes({
   onCompleteAction,
@@ -39,7 +40,13 @@ export function CodeBoxes({
   };
 
   const onChange = (i: number, raw: string) => {
-    const only = raw.replace(/\D/g, "");
+    const all = raw.replace(/\D/g, "");
+    const only = all.length === 2 && digits[i] ? all.replace(digits[i], "") : all;
+    if (only.length === 1 && digits.every((d) => d !== "")) {
+      set([...digits.slice(0, i), only, ...Array<string>(5 - i).fill("")]);
+      refs.current[Math.min(5, i + 1)]?.focus();
+      return;
+    }
     if (only.length > 1) {
       // A pasted or autofilled code fills from here on.
       const next = [...digits];

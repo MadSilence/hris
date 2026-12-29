@@ -129,7 +129,7 @@ None blocking.
 2026-11-20, the build `(claude)/HISTORY.md` § "Time Off". Not yet walked in a browser.
 
 - **Q01, Q11, Q23, Q24, Q27** — the 340 card on the left, the month on the right without a frame
-  (`calendar/components/UserTimeOffBalances/UserTimeOffCalendar`, `TimeOffSidePanel`, `TimeOffMonth`). Every balance
+  (`components/modules/timeOff/UserTimeOffCalendar`, `TimeOffSidePanel`, `TimeOffMonth`). Every balance
   is listed (vacation first, then the most used) and scrolls inside the card with a fade; a row opens Q20; a cut name
   has the light tooltip, no native `title` anywhere. Upcoming: the next three, each opening Q30; absent when nothing is
   ahead. + Assign policy under the card for `PEOPLE.TIME_OFF_POLICIES` EDIT, never on one's own view. The "All

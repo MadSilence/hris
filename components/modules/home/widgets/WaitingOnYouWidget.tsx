@@ -20,6 +20,7 @@ import { cn } from "@/lib/cn";
 import { useDisplayLocale, useShortDates, momentDay } from "@/lib/date";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { dayAmountArgs, type TimeOffDecisionContext, type TimeOffRequest } from "@/models/timeOff";
+import { leftOf } from "@/components/modules/timeOff/lib/balances";
 import { DeclineLeaveDialog } from "@/components/modules/timeOff/DeclineLeaveDialog";
 import { AgainstPolicyLine } from "@/components/modules/timeOff/AgainstPolicy";
 import { acceptedOf, isAgainstPolicy, useBrokenRuleWords } from "@/components/modules/timeOff/lib/brokenRules";
@@ -362,7 +363,7 @@ const DecisionCard: React.FC<{
           </FactChip>
           {/* A waiting request is not counted yet — what is left after it is the balance minus what waits. */}
           {balance && card.kind === "TIME_OFF" && (
-            <FactChip>{t("waitingOnYou.leftAfter", { left: tTimeOff(inHours ? "amount.hours" : "amount.days", dayAmountArgs(balance.availableBalance ?? balance.currentBalance)) })}</FactChip>
+            <FactChip>{t("waitingOnYou.leftAfter", { left: tTimeOff(inHours ? "amount.hours" : "amount.days", dayAmountArgs(leftOf(balance, 0))) })}</FactChip>
           )}
         </span>
       );
@@ -529,11 +530,6 @@ const DecisionCard: React.FC<{
       : agreement.dueOn
         ? t("waitingOnYou.agreeBy", { date: dates.date(agreement.dueOn, { weekday: true, hideYear: true }) })
         : t("waitingOnYou.readAndAgree");
-    // The page's What changed points, joined with commas; left out when it has none.
-    const points = agreement.whatChanged ?? [];
-    under = points.length ? (
-      <p className="mt-0.5 truncate text-label font-normal text-tertiary">{t("waitingOnYou.whatChanged", { points: points.join(", ") })}</p>
-    ) : null;
     actions = (
       <Button asChild size="sm" tabIndex={tab}>
         <Link href={hrefOf(card, leaveHref)}>{t("waitingOnYou.readAndAgree")}</Link>

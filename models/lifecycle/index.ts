@@ -395,6 +395,9 @@ export type TaskAddRequest = {
   config: TaskConfig | null;
 };
 
+/** A task of no process given to somebody else, with the day it moves to when it moves. */
+export type ReassignTaskRequest = { assigneeUserId: string; dueDate?: string | null };
+
 /** What changes about one task of a running process; a missing part stays as it is. */
 export type TaskUpdateRequest = {
   title?: string | null;

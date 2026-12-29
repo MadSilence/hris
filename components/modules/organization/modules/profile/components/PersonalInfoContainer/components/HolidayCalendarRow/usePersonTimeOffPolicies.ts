@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
-import { panelOrder, standingsOf } from "@/components/modules/calendar/components/UserTimeOffBalances/TimeOffSidePanel";
+import { panelOrder, standingsOf } from "@/components/modules/timeOff/TimeOffSidePanel";
 import { isoToday } from "@/lib/date";
 
 /** The person's time off policies, in the order their Time off tab lists them; undefined until both reads are here. */

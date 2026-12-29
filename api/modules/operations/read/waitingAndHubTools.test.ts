@@ -22,7 +22,7 @@ jest.mock("@/api/modules/notifications/services", () => ({
 jest.mock("@/api/modules/users/services/hrisUsersService", () => ({
   hrisApiUsersService: { getUser: async () => ({ firstName: "Ann", lastName: "Doe" }) },
 }));
-jest.mock("./names", () => ({ policyNames: async () => Object.assign(() => "Annual leave", { color: () => null }) }));
+jest.mock("./names", () => ({ ...jest.requireActual("./names"), policyNames: async () => Object.assign(() => "Annual leave", { color: () => null }) }));
 
 import { runOperation } from "../registry";
 

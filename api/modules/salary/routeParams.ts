@@ -4,8 +4,7 @@ import type { PayPeriodQuery, SalaryPageQuery } from "@/models/salary";
 /**
  * The Salary page's read routes take their question as query parameters — `q`, `filters` (the People table's filter
  * rows, JSON), `currency`, and for the Pay period tab `period` (or `periodStart`: a period's first day). `group` and `basis` are the
- * screen's (grouping and Month / Year are drawn in the browser) and are accepted and ignored. A POST with the same
- * fields as a JSON body is accepted too, for filters too long for a URL.
+ * screen's (grouping and Month / Year are drawn in the browser) and are accepted and ignored.
  */
 const text = (value: string | null): string | null => {
   const t = value?.trim() ?? "";
@@ -34,9 +33,6 @@ export const payPeriodQueryOf = (params: URLSearchParams): PayPeriodQuery => ({
   ...pageQueryOf(params),
   periodStart: dateOf(params.get("period") ?? params.get("periodStart")),
 });
-
-export const periodOf = (params: URLSearchParams): string | null =>
-  dateOf(params.get("period") ?? params.get("periodStart"));
 
 export const yearOf = (params: URLSearchParams): number | null => {
   const raw = params.get("year");

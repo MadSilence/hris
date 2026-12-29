@@ -9,22 +9,22 @@ let mockMayEdit = true;
 
 jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: () => mockMayEdit }));
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useOptionalCurrentUserId: () => "reader" }));
-jest.mock("@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/document/useDocumentsContent", () => ({
+jest.mock("@/components/modules/personalDocuments/hooks/document/useDocumentsContent", () => ({
   useDocumentsContent: (args: unknown) => mockContent(args),
 }));
-jest.mock("@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/document/usePersonalDocuments/usePersonalDocuments", () => ({
+jest.mock("@/components/modules/personalDocuments/hooks/document/usePersonalDocuments/usePersonalDocuments", () => ({
   folderNamesOf: (content?: { folders: { id: string; name: string }[] }) => new Map((content?.folders ?? []).map((f) => [f.id, f.name])),
 }));
-jest.mock("@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/useDocumentCategories", () => ({
+jest.mock("@/components/modules/personalDocuments/hooks/useDocumentCategories", () => ({
   useDocumentCategories: () => ({ data: [] }),
 }));
-jest.mock("@/components/modules/organization/modules/profile/modules/personalDocuments/hooks/document/useUploadEach", () => ({
+jest.mock("@/components/modules/personalDocuments/hooks/document/useUploadEach", () => ({
   useUploadEach: ({ onDone }: { onDone: (uploaded: DocumentDTO[]) => void }) => {
     mockDone = onDone;
     return { upload: jest.fn(), uploading: false, statuses: {}, newFolder: null, error: null, reset: jest.fn() };
   },
 }));
-jest.mock("@/components/modules/organization/modules/profile/modules/personalDocuments/components/modals/UploadDocumentModal", () => ({
+jest.mock("@/components/modules/personalDocuments/components/modals/UploadDocumentModal", () => ({
   UploadDocumentModal: () => <button type="button" onClick={() => mockDone([file("new", "fresh.pdf")])}>finish upload</button>,
 }));
 

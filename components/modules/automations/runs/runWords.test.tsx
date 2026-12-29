@@ -123,6 +123,7 @@ describe("what a field-change run is about", () => {
     expect(w.about(run({ kind: "FIELD_CHANGED", field: "lastName", value: "Novak", date: "2026-11-18" }))).toBe("Last name: Novak");
     expect(w.about(run({ kind: "FIELD_CHANGED", field: "attr:a1", fieldName: "T-shirt size", value: "M" }))).toBe("T-shirt size: M");
     expect(w.about(run({ kind: "FIELD_CHANGED", field: "status", value: "ACTIVE" }))).toBe("Status: Active");
+    expect(w.about(run({ kind: "FIELD_CHANGED", field: "hireDate", fieldKind: "DATE", value: "2026-11-18" }))).toMatch(/^Hire date: .*Nov/);
     expect(w.about(run({ kind: "FIELD_CHANGED", field: "office", value: null }))).toBe("Office cleared");
   });
 });

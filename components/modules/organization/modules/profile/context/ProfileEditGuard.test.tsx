@@ -86,6 +86,14 @@ describe("ProfileEditGuard", () => {
     expect(push).toHaveBeenCalledWith(TAB);
   });
 
+  it("holds the tab from closing only while a draft is unsaved", () => {
+    const { unmount } = draw({ dirty: true });
+    expect(fireEvent(window, new Event("beforeunload", { cancelable: true }))).toBe(false);
+    unmount();
+    draw({ dirty: false });
+    expect(fireEvent(window, new Event("beforeunload", { cancelable: true }))).toBe(true);
+  });
+
   it("lets the link through when nothing is unsaved, and outside a profile", () => {
     const { unmount } = draw({ dirty: false });
     expect(fireEvent.click(screen.getByText("Time off"))).toBe(true);

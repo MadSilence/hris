@@ -3,7 +3,7 @@ import type { ArchiveConsequences, UnitPlacement } from "@/models/archive";
 /** What people belong to and can be moved out of, by its `/api` path. */
 export type PlacementKind = "departments" | "teams" | "offices" | "legal-entities" | "job-roles" | "job-family";
 
-/** The four that make up the company, with one archive, restore, deletion and file each. */
+/** The four that make up the company, with one restore and one file each. */
 export type CompanyUnitKind = Extract<PlacementKind, "departments" | "teams" | "offices" | "legal-entities">;
 
 export interface RestoreUnitInput {

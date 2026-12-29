@@ -6,5 +6,5 @@ import type { PublishRequest } from "@/models/hub";
  */
 export const buildPublishRequest = (input: { firstPublish: boolean; mustRead: boolean; draftAgreeBy: string | null }): PublishRequest => {
   const agreeBy = input.mustRead ? input.draftAgreeBy : null;
-  return input.firstPublish ? { kind: "NEW_VERSION", whatChanged: [], agreeBy } : { kind: "FIX", whatChanged: [], agreeBy };
+  return input.firstPublish ? { kind: "NEW_VERSION", agreeBy } : { kind: "FIX", agreeBy };
 };

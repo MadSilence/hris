@@ -48,6 +48,8 @@ const EMPTY_CATALOG: AutomationCatalog = {
   events: [],
   processTemplates: [],
   reviewForms: [],
+  watchedFields: [],
+  fillableFields: [],
 };
 
 /**
@@ -174,6 +176,7 @@ export const useAutomationWords = (definition?: Pick<AutomationDefinition, "step
     processTemplate: (id) => catalog.processTemplates.find((p) => p.value === id)?.label ?? null,
     dateAttribute: (id) => catalog.dateAttributes.find((a) => a.value === id)?.label ?? null,
     changeableField: (value) => (value ? changeableFieldLabel(tA, catalog, value) : null),
+    isDateField: (value) => catalog.watchedFields.some((f) => f.key === value && f.kind === "DATE"),
     assignable: (type, id) => (type && ASSIGNABLE_SOURCE[type] ? nameIn(refs[ASSIGNABLE_SOURCE[type]], id) : null),
     // "…" while the names are on their way, so a card never says "a person" of somebody it is about to name.
     person: (id) => (id ? people.names.get(id) ?? (people.loading ? "…" : null) : null),

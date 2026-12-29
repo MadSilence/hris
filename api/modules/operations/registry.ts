@@ -40,6 +40,11 @@ import {
   runReport,
   searchHelp,
   searchPeople,
+  getAttendance,
+  listMissingHours,
+  getMyPay,
+  getReviewCycleStatus,
+  searchActivity,
 } from "./read";
 import {
   draftAgent,
@@ -55,8 +60,13 @@ import {
   proposeProfileUpdate,
   proposeReport,
   proposeTask,
+  proposeTaskChange,
+  proposeProcessStart,
   proposeTimeOffDecision,
   proposeTimeOffRequest,
+  draftHubPage,
+  draftHubPost,
+  draftTimeOffPolicy,
 } from "./propose";
 import { validateArgs } from "./validate";
 
@@ -74,6 +84,9 @@ export const OPERATIONS: readonly Operation[] = [
   getTeamStaffing,
   listRequestsAwaitingMe,
   checkTimeOff,
+  getAttendance,
+  listMissingHours,
+  getMyPay,
   listOrgUnits,
   listTimeOffPolicies,
   getRole,
@@ -87,6 +100,7 @@ export const OPERATIONS: readonly Operation[] = [
   listExpiringDocuments,
   listDocumentsToSign,
   listPersonReviews,
+  getReviewCycleStatus,
   listForms,
   listFormSendings,
   getFormAnswers,
@@ -101,12 +115,16 @@ export const OPERATIONS: readonly Operation[] = [
   listReportFields,
   runReport,
   explainChange,
+  searchActivity,
   searchHelp,
   readHelpArticle,
   draftAutomation,
   draftAgent,
   draftForm,
   draftTemplate,
+  draftHubPost,
+  draftHubPage,
+  draftTimeOffPolicy,
   proposeTimeOffRequest,
   proposeTimeOffDecision,
   proposeProfileUpdate,
@@ -118,6 +136,8 @@ export const OPERATIONS: readonly Operation[] = [
   proposeAttendanceEntry,
   proposeReport,
   proposeTask,
+  proposeTaskChange,
+  proposeProcessStart,
 ] as readonly Operation[];
 
 export const operationsFor = (door: Door): readonly Operation[] => OPERATIONS.filter((o) => o.doors.includes(door));

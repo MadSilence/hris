@@ -57,8 +57,10 @@ export const AddPolicy: FC<{
   categories: LeaveType[];
   policies: TimeOffPolicy[];
   from?: StartFrom;
+  /** Settings written already, by the chat: the window opens on their summary. */
+  written?: Partial<PolicyWizardValues>;
   onClose: () => void;
-}> = ({ category, categories, policies, from: startFrom, onClose }) => {
+}> = ({ category, categories, policies, from: startFrom, written, onClose }) => {
   const [categoryId, setCategoryId] = useState(category.id);
   const [copying, setCopying] = useState<string | null>(null);
   const fromScratch = (forCategory: string): Start => {
@@ -66,7 +68,9 @@ export const AddPolicy: FC<{
     const sick = categories.find((one) => one.id === forCategory)?.category === LeaveTypeCategory.Sick;
     return { values: sick ? { hiddenFromEmployees: true } : undefined, approval: NEW_POLICY_APPROVAL };
   };
-  const [start, setStart] = useState<Start | null>(startFrom === "scratch" ? fromScratch(category.id) : null);
+  const [start, setStart] = useState<Start | null>(
+    written ? { values: written, approval: NEW_POLICY_APPROVAL, ready: true } : startFrom === "scratch" ? fromScratch(category.id) : null,
+  );
   const [templates, setTemplates] = useState<TemplateTab | null>(
     startFrom === "law" ? "country" : startFrom === "template" ? "noddo" : null,
   );
@@ -266,7 +270,7 @@ const NewPolicy: FC<{
 
   const submit = async (values: PolicyWizardValues, how: { activate: boolean; done: WizardStepId[] }) => {
     if (created.current?.categoryId !== categoryId) {
-      const id = (await create.mutateAsync(buildCreatePolicyRequest(values, categoryId, false))).data?.id;
+      const id = (await create.mutateAsync(buildCreatePolicyRequest(values, categoryId))).data?.id;
       if (!id) return;
       created.current = { id, categoryId };
     }

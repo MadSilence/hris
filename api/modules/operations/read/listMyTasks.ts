@@ -1,6 +1,7 @@
 import { hrisApiLifecycleService } from "@/api/modules/lifecycle/services";
 import type { Ref } from "@/models/lifecycle";
 import { cut, NOT_VISIBLE, type Operation } from "../operation";
+import { taskTitle } from "./names";
 
 const named = (ref: Ref | null) => ref && { id: ref.id, name: ref.name ?? NOT_VISIBLE };
 
@@ -16,13 +17,14 @@ export const listMyTasks: Operation = {
     return cut(
       page.tasks.map((t) => ({
         id: t.id,
-        title: t.title,
+        title: taskTitle(t),
         kind: t.kind,
         status: t.status,
         about: named(t.subject),
         dueDate: t.dueDate,
         dueReached: t.dueReached,
         processType: t.processType,
+        ...(t.processId ? { processId: t.processId } : {}),
       })),
     );
   },

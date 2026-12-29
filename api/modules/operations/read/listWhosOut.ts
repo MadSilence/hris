@@ -1,12 +1,11 @@
 import { hrisCompanyCalendarService } from "@/api/modules/calendar/services";
-import { hrisTimeOffPoliciesService } from "@/api/modules/timeOff/timeOffPolicies/services";
-import { LeaveTypeCategory } from "@/api/modules/timeOff/leaveTypes/dto/LeaveTypeCategory";
 import type { CompanyCalendarAbsence, CompanyCalendarUser } from "@/models/calendar";
 import type { FilterDTO } from "@/models/user/fields";
 import { displayName } from "@/models/user/personName";
-import { healthDataAllowed, WITHHELD } from "../healthScope";
+import { WITHHELD } from "../healthScope";
 import { cut, type Operation } from "../operation";
 import { withDepartmentBranches } from "./departmentBranches";
+import { leaveNameWithheld } from "./names";
 import { filterProblem, parseFilter } from "./searchPeople";
 
 type Args = { from: string; to: string; filters?: string[] };
@@ -35,17 +34,6 @@ export const roster = async (filters: FilterDTO[] | null): Promise<{ users: Comp
     cursor = page.nextCursor ?? undefined;
   } while (cursor && users.length < MAX_PEOPLE);
   return { users: users.slice(0, MAX_PEOPLE), cut: Boolean(cursor) || users.length > MAX_PEOPLE };
-};
-
-/** Names of the policies whose leave is health data, withheld from a model unless the company allowed it. */
-export const healthPolicyNames = async (): Promise<Set<string>> => {
-  if (healthDataAllowed()) return new Set();
-  try {
-    const policies = await hrisTimeOffPoliciesService.list();
-    return new Set(policies.filter((p) => p.leaveTypeCategory === LeaveTypeCategory.Sick).map((p) => p.name));
-  } catch {
-    return new Set();
-  }
 };
 
 export const calendarHref = (from: string, filters: FilterDTO[] | null): string => {
@@ -88,7 +76,7 @@ export const listWhosOut: Operation<Args> = {
     if (problem) return problem;
     const filters = parsed.length ? await withDepartmentBranches(parsed.map((f) => f.filter as FilterDTO)) : null;
 
-    const [{ users, cut: rosterCut }, health] = await Promise.all([roster(filters), healthPolicyNames()]);
+    const [{ users, cut: rosterCut }, isWithheld] = await Promise.all([roster(filters), leaveNameWithheld()]);
     const byId = new Map(users.map((u) => [u.id, u]));
     const absences: CompanyCalendarAbsence[] = [];
     for (let i = 0; i < users.length; i += IDS_PER_CALL) {
@@ -98,7 +86,7 @@ export const listWhosOut: Operation<Args> = {
     absences.sort((a, b) => a.startDate.localeCompare(b.startDate) || name(byId.get(a.userId)).localeCompare(name(byId.get(b.userId))));
 
     const items = absences.map((a) => {
-      const withheld = a.policyName != null && health.has(a.policyName);
+      const withheld = a.policyName != null && isWithheld(a.policyName);
       return {
         personId: a.userId,
         personName: name(byId.get(a.userId)),

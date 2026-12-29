@@ -36,6 +36,8 @@ export type NameBook = {
   dateAttribute: (id: string | null | undefined) => string | null;
   /** A changeable field's name — the shared catalogue's for the system's, the company's own for an `attr:`. */
   changeableField: (value: string | null | undefined) => string | null;
+  /** Whether a watched field holds a day. */
+  isDateField: (value: string) => boolean;
   /** A thing to assign: a role, a team, an office… by its kind and id. */
   assignable: (type: string | null | undefined, id: string | null | undefined) => string | null;
   /** A picked person's name by their id — null until read, or for whoever may not read them ("a person"). */
@@ -182,7 +184,7 @@ export const automationWords = (d: WordsDeps) => {
       } as Record<string, string>
     )[field ?? ""];
     if (type) return names.assignable(type, value) ?? value;
-    if (field === "hireDate" || field === "probationEnd" || field === "contractEnd") return d.date(value);
+    if (field && names.isDateField(field)) return d.date(value);
     if (field === "manager") return t("words.aPerson");
     return value;
   };

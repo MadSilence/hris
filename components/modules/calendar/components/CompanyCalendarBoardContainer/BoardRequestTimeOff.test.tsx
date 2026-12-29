@@ -3,7 +3,7 @@ import { ForbiddenError } from "@/components/clients/exceptions";
 import { partialMock } from "@/test/types";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
-import { RequestTimeOffModal } from "@/components/modules/calendar/components/UserTimeOffBalances/RequestTimeOffModal";
+import { RequestTimeOffModal } from "@/components/modules/timeOff/RequestTimeOffModal";
 import { BoardRequestTimeOff } from "@/components/modules/calendar/components/CompanyCalendarBoardContainer/BoardRequestTimeOff";
 
 jest.mock("@tanstack/react-query", () => ({
@@ -20,7 +20,7 @@ jest.mock(
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies", () => ({
   useTimeOffPolicies: () => ({ data: [] }),
 }));
-jest.mock("@/components/modules/calendar/components/UserTimeOffBalances/RequestTimeOffModal", () => ({
+jest.mock("@/components/modules/timeOff/RequestTimeOffModal", () => ({
   RequestTimeOffModal: jest.fn(() => null),
 }));
 

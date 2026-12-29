@@ -5,6 +5,7 @@ import { rowLayout } from "@/components/modules/organization/modules/profile/com
 import * as React from "react";
 import { useTranslations } from "next-intl";
 
+import { FieldError } from "@/components/desact/field-error";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { PreferredNameField } from "@/components/ui/PreferredNameField";
 import { PronounsField } from "@/components/ui/PronounsField";
@@ -24,7 +25,9 @@ export const SelfDescribedFieldRow: React.FC<{
   field: SelfDescribedField;
   value: unknown;
   onChange: (value: string) => void;
-}> = ({ field, value, onChange }) => {
+  /** Why the server refused it. */
+  error?: string;
+}> = ({ field, value, onChange, error }) => {
   const tAccess = useTranslations("access");
   const text = typeof value === "string" ? value : "";
   const label = tAccess(LABEL_KEYS[field]);
@@ -45,6 +48,7 @@ export const SelfDescribedFieldRow: React.FC<{
           // A birthday is never in the future.
           <DatePicker value={text.slice(0, 10)} ariaLabel={label} max={isoToday()} onChange={onChange} />
         )}
+        <FieldError>{error}</FieldError>
       </div>
     </div>
   );

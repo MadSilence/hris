@@ -22,7 +22,7 @@ import {
 } from "@/components/desact/popover";
 import { AudienceBuilder } from "@/components/audience/AudienceBuilder";
 import { useSegmentResolve } from "@/components/audience/hooks/useSegmentResolve";
-import { useDebouncedValue } from "@/components/modules/organization/modules/profile/hooks/useDebouncedValue";
+import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import { rolesOf, type Segment, type UserRefDTO } from "@/models/segment/Segment";
 import { SearchBox } from "@/components/ui/SearchBox";

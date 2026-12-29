@@ -5,7 +5,7 @@ import { useCurrentUser } from "@/components/providers/CurrentUserProvider/Curre
 import { useCanAccess } from "@/components/auth/useAccess";
 import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
-import { RequestTimeOffModal } from "@/components/modules/calendar/components/UserTimeOffBalances/RequestTimeOffModal";
+import { RequestTimeOffModal } from "@/components/modules/timeOff/RequestTimeOffModal";
 import { AddPersonModal } from "@/components/modules/organization/components/AddPerson";
 import { AddTaskDialog } from "@/components/modules/tasks/components/AddTaskDialog";
 import { useInvalidateTasks } from "@/components/modules/tasks/hooks/useTasksQueries";

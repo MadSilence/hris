@@ -14,20 +14,22 @@ const sales: UnitNode = { id: "sales", name: "Sales", parentId: null, status: "A
 const operations: UnitNode = { id: "ops", name: "Operations", status: "ACTIVE" };
 const kinds: UnitKind[] = ["departments", "teams"];
 
-describe.each(kinds)("restoring one of the %s", (kind) => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-    mockRestore.mockResolvedValue(undefined);
-  });
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockRestore.mockResolvedValue(undefined);
+});
 
+describe("restoring a department", () => {
   it("restores the archived units above it by default", async () => {
     mockRestoreImpact = { archivedUnits: [], pausedRules: [], archivedParents: [{ id: "commercial", name: "Commercial" }] };
-    render(<RestoreUnit kind={kind} unit={sales} allUnits={[sales, operations]} onFinished={jest.fn()} />);
+    render(<RestoreUnit kind="departments" unit={sales} allUnits={[sales, operations]} onFinished={jest.fn()} />);
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Unarchive" })); });
 
     expect(mockRestore).toHaveBeenCalledWith({ id: "sales", restoreUnitIds: [], placement: { placement: "RESTORE_PARENTS" } });
   });
+});
 
+describe.each(kinds)("restoring one of the %s", (kind) => {
   it("restores at once when there is nothing to choose or to say", async () => {
     mockRestoreImpact = { archivedUnits: [], pausedRules: [], archivedParents: [] };
     await act(async () => {

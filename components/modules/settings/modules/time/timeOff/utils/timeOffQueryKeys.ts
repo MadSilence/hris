@@ -11,10 +11,11 @@ export const getLeaveLawChangesQueryKey = (policyId?: string) => [TIME_OFF_QUERY
 
 export const getTimeOffPoliciesQueryKey = () => [TIME_OFF_QUERY_KEY, "policies"];
 
-export const getTimeOffPolicyQueryKey = (policyId: string) => [
+export const getTimeOffPolicySettingsQueryKey = (policyId: string) => [
   TIME_OFF_QUERY_KEY,
   "policies",
   policyId,
+  "settings",
 ];
 
 export const getTimeOffPolicyApprovalSettingsQueryKey = (policyId: string) => [
@@ -22,41 +23,6 @@ export const getTimeOffPolicyApprovalSettingsQueryKey = (policyId: string) => [
   "policies",
   policyId,
   "approvalSettings",
-];
-
-export const getTimeOffPolicyRequestRulesQueryKey = (policyId: string) => [
-  TIME_OFF_QUERY_KEY,
-  "policies",
-  policyId,
-  "requestRules",
-];
-
-export const getTimeOffPolicyEditRulesQueryKey = (policyId: string) => [
-  TIME_OFF_QUERY_KEY,
-  "policies",
-  policyId,
-  "editRules",
-];
-
-export const getTimeOffPolicyEligibilityQueryKey = (policyId: string) => [
-  TIME_OFF_QUERY_KEY,
-  "policies",
-  policyId,
-  "eligibility",
-];
-
-export const getTimeOffPolicyAccrualQueryKey = (policyId: string) => [
-  TIME_OFF_QUERY_KEY,
-  "policies",
-  policyId,
-  "accrual",
-];
-
-export const getTimeOffPolicyTenureRulesQueryKey = (policyId: string) => [
-  TIME_OFF_QUERY_KEY,
-  "policies",
-  policyId,
-  "tenureRules",
 ];
 
 export const getTimeOffPolicyHistoryQueryKey = (policyId: string) => [

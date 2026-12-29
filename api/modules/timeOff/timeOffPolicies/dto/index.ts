@@ -12,6 +12,7 @@ export * from "./CreateTimeOffPolicyRequest";
 export * from "./UpdateTimeOffPolicyRequest";
 
 export * from "./SaveTimeOffPolicyRequest";
+export * from "./TimeOffPolicySettingsDTO";
 
 export * from "./TimeOffPolicyPlannedChangeDTO";
 export * from "./TimeOffPolicyChangeImpactDTO";

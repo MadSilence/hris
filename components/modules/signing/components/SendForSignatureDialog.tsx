@@ -25,7 +25,7 @@ import { FormError } from "@/components/feedback/FormError";
 import { HighlightedLabel } from "@/components/ui/Combobox";
 import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { useSegmentResolve } from "@/components/audience/hooks/useSegmentResolve";
-import { useDebouncedValue } from "@/components/modules/organization/modules/profile/hooks/useDebouncedValue/useDebouncedValue";
+import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { emptySegment, type UserRefDTO } from "@/models/segment/Segment";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { showSuccess } from "@/lib/errors/errorToast";

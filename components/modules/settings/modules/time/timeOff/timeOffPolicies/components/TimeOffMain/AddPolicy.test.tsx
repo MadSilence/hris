@@ -75,7 +75,7 @@ describe("AddPolicy", () => {
     expect(start()).toEqual({ hiddenFromEmployees: true });
     press("save window");
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ leaveTypeId: "sick", status: "DRAFT" }));
+    expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ leaveTypeId: "sick" }));
     expect(mockSave).toHaveBeenCalledWith(expect.objectContaining({
       id: "new", approval: expect.objectContaining({ approvers: [expect.objectContaining({ approverType: "MANAGER" })] }),
     }));
@@ -166,5 +166,11 @@ describe("AddPolicy", () => {
     expect(screen.queryByRole("radio", { name: /Copy a policy/ })).toBeNull();
     press("Cancel");
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it("goes straight to the summary of settings written already", () => {
+    render(<AddPolicy category={vacation} categories={[sick, vacation]} policies={[]} written={{ name: "Annual leave", yearlyQuota: "20" }} onClose={jest.fn()} />);
+    expect(screen.getByText("opens on check")).toBeInTheDocument();
+    expect(start()).toEqual({ name: "Annual leave", yearlyQuota: "20" });
   });
 });

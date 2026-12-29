@@ -18,16 +18,8 @@ export class JobRolesService {
     return hrisJobRolesClient.openLevel(id, levelId);
   }
 
-  public async archiveRole(id: string): Promise<void> {
-    return hrisJobRolesClient.archiveRole(id);
-  }
-
   public async activateRole(id: string): Promise<void> {
     return hrisJobRolesClient.activateRole(id);
-  }
-
-  public async deleteRole(id: string): Promise<void> {
-    return hrisJobRolesClient.deleteRole(id);
   }
 }
 

@@ -27,7 +27,7 @@ jest.mock("next/navigation", () => ({
   useRouter: () => ({ push: mockPush, replace: mockReplace }),
 }));
 jest.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({ getQueryData: () => undefined, invalidateQueries: jest.fn() }) }));
-jest.mock("@/components/modules/organization/modules/profile/hooks/useDebouncedValue", () => ({
+jest.mock("@/components/hooks/useDebouncedValue", () => ({
   useDebouncedValue: (value: string) => value,
 }));
 jest.mock("@/components/modules/organization/hooks/useUserFields", () => ({ useUserFields: jest.fn() }));

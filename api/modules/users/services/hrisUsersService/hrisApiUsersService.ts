@@ -11,7 +11,7 @@ import {
   type InviteStateDTO,
 } from "@/api/modules/users/clients/hrisApiUsersClient";
 import { CreateResponse } from "@/api/models/misc";
-import { FieldDTO, UsersSearchRequest, UsersSearchResponseDTO } from "@/models/user/fields";
+import { FieldDTO, FilterDTO, UsersSearchRequest, UsersSearchResponseDTO } from "@/models/user/fields";
 import { OrgChartUser } from "@/models/orgChart/OrgChartUser";
 import type { OrgChartUnit, OrgChartUnitType } from "@/models/orgChart/OrgChartUnit";
 import type { PeopleExportRequest } from "@/models/user/peopleExport";
@@ -28,13 +28,7 @@ export type UsersSearchArgs = {
   drafts?: "EXCLUDE" | "INCLUDE" | "ONLY" | "WORKING" | null;
   /** A demo's *Hide samples*: omitted or ALL shows everyone. */
   samples?: "ALL" | "ONLY" | "EXCLUDE" | null;
-  filters?: Array<{
-    field: "first_name" | "last_name" | "email" | "status" | "created_at" | "updated_at" | "is_email_verified";
-    op: "eq" | "neq" | "contains" | "starts_with" | "in" | "before" | "after" | "between";
-    value?: string;
-    valueTo?: string;
-    values?: string[];
-  }>;
+  filters?: FilterDTO[];
 };
 
 export class HrisApiUsersService {

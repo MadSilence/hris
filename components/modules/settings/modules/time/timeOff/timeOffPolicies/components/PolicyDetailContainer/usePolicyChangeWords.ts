@@ -2,26 +2,13 @@
 
 import { useTranslations } from "next-intl";
 import { TAG_COLOR_LABELS, toTagColor } from "@/lib/theme/tags";
+import { CHOSEN_SETTINGS, COUNTED_SETTINGS } from "../wizard/policyFields";
 
 /** Counted settings: the value is written with what it counts. */
-const COUNTED = [
-  "yearlyQuota", "paidFirstDays", "headsUpAfterDays", "accrualAmount", "accrualCap", "carryoverLimit", "carryoverExpiryValue",
-  "negativeCarryoverLimit", "maxNegativeBalance", "minDurationPerRequest", "maxDurationPerRequest", "minGapBetweenRequests",
-  "pastLimitDays", "defaultNoticeDays", "certificateRequiredFromDuration", "eligibilityDelayValue",
-  "longServiceEveryYears", "longServiceDays", "longServiceMaxDays", "requiredApprovalsCount", "renewalFixedDay", "renewalFixedMonth",
-  "takeLaterMonths",
-] as const;
+const COUNTED = [...COUNTED_SETTINGS, "requiredApprovalsCount"] as const;
 
 /** Switches and choices: each value has its own words. */
-const CHOSEN = [
-  "hiddenFromEmployees", "unit", "paid", "countingMode", "unlimitedQuota", "period", "renewalType", "entitlementGrantingMode",
-  "firstPeriodGrant", "accrualFrequency", "accrualTiming", "accrueDuringWaitingPeriod", "carryoverType", "carryoverExpiryType",
-  "carryoverExpiryUnit", "allowNegativeCarryover", "allowNegativeBalance", "negativeBalanceCappedByQuota", "minRequestUnit",
-  "allowPastRequests", "noticeRequiredEnabled", "certificateRequirementType", "employeeCanEditOwnRequests",
-  "managerCanEditTeamRequests", "allowEditApprovedRequests", "allowEditDuringActiveLeave", "editRequiresReapproval",
-  "cancelRequiresApproval", "eligibilityDelayEnabled", "eligibilityDelayUnit", "eligibilityReference", "approvalRequired", "approvalMode",
-  "takeLaterTerm", "ruleBreaks",
-] as const;
+const CHOSEN = [...CHOSEN_SETTINGS, "approvalRequired", "approvalMode"] as const;
 
 /** Too long or too deep for a line: only that it changed. */
 const NAMED_ONLY = ["description", "tenureRules", "approvers", "approvalRules"] as const;

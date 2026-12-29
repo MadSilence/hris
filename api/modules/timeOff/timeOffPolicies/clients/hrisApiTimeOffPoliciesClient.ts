@@ -1,7 +1,6 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import type {
   CreateTimeOffPolicyRequest,
-  TimeOffPolicyDTO,
   SaveTimeOffPolicyRequest,
   TimeOffGrantChoice,
   TimeOffBelowLimitDTO, TimeOffPolicyArchiveImpactDTO,
@@ -11,7 +10,11 @@ import type {
   TimeOffPolicyPart,
   TimeOffPolicyPlannedChangeDTO,
 } from "@/api/modules/timeOff/timeOffPolicies/dto";
-import { timeOffPolicyMapper } from "@/api/modules/timeOff/timeOffPolicies/mappers/";
+import type { TimeOffPolicyAccrualDTO } from "@/api/modules/timeOff/timeOffPolicyAccrual/dto";
+import type { TimeOffPolicyEditRulesDTO } from "@/api/modules/timeOff/timeOffPolicyEditRules/dto";
+import type { TimeOffPolicyEligibilityDTO } from "@/api/modules/timeOff/timeOffPolicyEligibility/dto";
+import type { TimeOffPolicyRequestRulesDTO } from "@/api/modules/timeOff/timeOffPolicyRequestRules/dto";
+import type { TimeOffPolicyTenureRuleDTO } from "@/api/modules/timeOff/timeOffPolicyTenureRules/dto";
 import { CreateResponse, UpdateResponse } from "@/api/models/misc";
 import { TimeOffPolicy } from "@/models/timeOff";
 
@@ -28,24 +31,39 @@ export class HrisApiTimeOffPoliciesClient {
   }
 
   public async list(): Promise<TimeOffPolicy[]> {
-    const dtos = await hrisApiClient.get<TimeOffPolicyDTO[]>(this.BASE_PATH);
-    return timeOffPolicyMapper.mapTimeOffPolicyDTOs(dtos);
+    return hrisApiClient.get<TimeOffPolicy[]>(this.BASE_PATH);
   }
 
   public async getById(id: string): Promise<TimeOffPolicy> {
-    const dto = await hrisApiClient.get<TimeOffPolicyDTO>(
-      `${this.BASE_PATH}/${id}`
-    );
+    return hrisApiClient.get<TimeOffPolicy>(`${this.BASE_PATH}/${id}`);
+  }
 
-    return timeOffPolicyMapper.mapTimeOffPolicyDTO(dto);
+  public async requestRules(id: string): Promise<TimeOffPolicyRequestRulesDTO> {
+    return hrisApiClient.get<TimeOffPolicyRequestRulesDTO>(`${this.BASE_PATH}/${id}/request-rules`);
+  }
+
+  public async editRules(id: string): Promise<TimeOffPolicyEditRulesDTO> {
+    return hrisApiClient.get<TimeOffPolicyEditRulesDTO>(`${this.BASE_PATH}/${id}/edit-rules`);
+  }
+
+  public async eligibility(id: string): Promise<TimeOffPolicyEligibilityDTO> {
+    return hrisApiClient.get<TimeOffPolicyEligibilityDTO>(`${this.BASE_PATH}/${id}/eligibility`);
+  }
+
+  public async accrual(id: string): Promise<TimeOffPolicyAccrualDTO> {
+    return hrisApiClient.get<TimeOffPolicyAccrualDTO>(`${this.BASE_PATH}/${id}/accrual`);
+  }
+
+  public async tenureRules(id: string): Promise<TimeOffPolicyTenureRuleDTO[]> {
+    return hrisApiClient.get<TimeOffPolicyTenureRuleDTO[]>(`${this.BASE_PATH}/${id}/tenure-rules`);
   }
 
   /** The whole policy in one call. See SaveTimeOffPolicyRequest for why. */
   public async save(
     id: string,
     body: SaveTimeOffPolicyRequest
-  ): Promise<TimeOffPolicyDTO> {
-    return hrisApiClient.put<TimeOffPolicyDTO, SaveTimeOffPolicyRequest>(
+  ): Promise<TimeOffPolicy> {
+    return hrisApiClient.put<TimeOffPolicy, SaveTimeOffPolicyRequest>(
       `${this.BASE_PATH}/${id}`,
       body
     );

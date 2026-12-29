@@ -6,7 +6,8 @@ import type { FilterDTO } from "@/models/user/fields";
 import { displayName } from "@/models/user/personName";
 import { WITHHELD } from "../healthScope";
 import { cut, NOT_VISIBLE, type Operation } from "../operation";
-import { calendarHref, healthPolicyNames, roster } from "./listWhosOut";
+import { calendarHref, roster } from "./listWhosOut";
+import { leaveNameWithheld } from "./names";
 
 type Args = { teamId: string; from: string; to: string };
 
@@ -61,7 +62,7 @@ export const getTeamStaffing: Operation<Args> = {
       };
     }
     const filters: FilterDTO[] = [{ field: "sys:team", op: "has_any", values: [teamId] }];
-    const [name, { users, cut: rosterCut }, health] = await Promise.all([teamName(teamId), roster(filters), healthPolicyNames()]);
+    const [name, { users, cut: rosterCut }, isWithheld] = await Promise.all([teamName(teamId), roster(filters), leaveNameWithheld()]);
     const byId = new Map(users.map((u) => [u.id, u]));
     const absences: CompanyCalendarAbsence[] = [];
     for (let i = 0; i < users.length; i += IDS_PER_CALL) {
@@ -79,7 +80,7 @@ export const getTeamStaffing: Operation<Args> = {
     });
 
     const items = absences.map((a) => {
-      const withheld = a.policyName != null && health.has(a.policyName);
+      const withheld = a.policyName != null && isWithheld(a.policyName);
       const user = byId.get(a.userId);
       return {
         personId: a.userId,

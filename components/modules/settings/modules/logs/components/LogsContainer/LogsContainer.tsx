@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Download01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
@@ -11,7 +12,7 @@ import { LogsFilters } from "@/components/modules/settings/modules/logs/componen
 import { LogsTable } from "@/components/modules/settings/modules/logs/components/LogsTable/LogsTable";
 import { useActivityCatalog } from "@/components/modules/settings/modules/logs/hooks/useActivityCatalog";
 import { useActivityLogs } from "@/components/modules/settings/modules/logs/hooks/useActivityLogs";
-import type { ActivityLogFilters } from "@/models/activityLog";
+import { logsFiltersIn, type ActivityLogFilters } from "@/models/activityLog";
 
 /**
  * The Logs page. Read-only on purpose: a journal that can be changed from the screen that displays it is not a
@@ -19,8 +20,10 @@ import type { ActivityLogFilters } from "@/models/activityLog";
  */
 export const LogsContainer: React.FC = () => {
   const tCommon = useTranslations("common");
-  const [filters, setFilters] = React.useState<ActivityLogFilters>({});
-  const [search, setSearch] = React.useState("");
+  // A link may open the page on a question already asked; from there the filters are the page's own.
+  const params = useSearchParams();
+  const [filters, setFilters] = React.useState<ActivityLogFilters>(() => logsFiltersIn(params));
+  const [search, setSearch] = React.useState(() => logsFiltersIn(params).search ?? "");
 
   // The search is part of the query key, so typing would refetch per keystroke without this.
   React.useEffect(() => {

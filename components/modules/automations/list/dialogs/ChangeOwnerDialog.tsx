@@ -14,7 +14,7 @@ import { NodRing } from "@/components/desact/nod";
 import { PersonAvatar } from "@/components/modules/automations/shared";
 import type { AutomationSummary } from "@/models/automations";
 import { cn } from "@/lib/cn";
-import { useDebouncedValue } from "@/components/modules/organization/modules/profile/hooks/useDebouncedValue";
+import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { useOwnerCandidates, type OwnerCandidate } from "./useOwnerCandidates";
 
 /**

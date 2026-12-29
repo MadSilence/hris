@@ -23,3 +23,23 @@ export const policyNames = async (): Promise<PolicyNames> => {
     return Object.assign(() => NOT_VISIBLE, { color: () => null });
   }
 };
+
+/** The title of a task that asks for a leave's document would say "doctor's note", so a model reads a plain one. */
+export const taskTitle = (task: { title: string; timeOff?: unknown }): string =>
+  task.timeOff && !healthDataAllowed() ? "Upload a document" : task.title;
+
+/**
+ * Whether a leave policy's name must be kept from the model, for reads that carry the name and no id. A catalogue
+ * that cannot be read proves no name harmless, so every one of them is withheld then.
+ */
+export const leaveNameWithheld = async (): Promise<(name: string) => boolean> => {
+  if (healthDataAllowed()) return () => false;
+  try {
+    const policies = await hrisTimeOffPoliciesService.list();
+    const harmless = new Set(policies.filter((p) => p.leaveTypeCategory !== LeaveTypeCategory.Sick).map((p) => p.name));
+    const health = new Set(policies.filter((p) => p.leaveTypeCategory === LeaveTypeCategory.Sick).map((p) => p.name));
+    return (name) => health.has(name) || !harmless.has(name);
+  } catch {
+    return () => true;
+  }
+};

@@ -33,6 +33,8 @@ import type { DataBlock, Place } from "../model/blocks";
 import { FileChip } from "../field/AiField";
 import { AgentDraftCard } from "./AgentDraftCard";
 import { FormDraftCard } from "./FormDraftCard";
+import { HubDraftCard } from "./HubDraftCard";
+import { PolicyDraftCard } from "./PolicyDraftCard";
 import { TemplateDraftCard } from "./TemplateDraftCard";
 import { Markdown, plainOfMarkdown } from "./Markdown";
 import {
@@ -391,6 +393,10 @@ export const NoddoMessage: React.FC<NoddoMessageProps> = ({ message, onBlockChan
               return <FormDraftCard key={i} block={block} onChange={(next) => onBlockChange(i, next)} onNavigate={onNavigate} />;
             case "templateDraft":
               return <TemplateDraftCard key={i} block={block} onChange={(next) => onBlockChange(i, next)} onNavigate={onNavigate} />;
+            case "hubDraft":
+              return <HubDraftCard key={i} block={block} onChange={(next) => onBlockChange(i, next)} onNavigate={onNavigate} />;
+            case "policyDraft":
+              return <PolicyDraftCard key={i} block={block} onChange={(next) => onBlockChange(i, next)} onNavigate={onNavigate} />;
             case "noAccess":
               return <QuietLine key={i} icon={SquareLock02Icon} text={block.text} />;
             case "cannotDo":

@@ -9,7 +9,7 @@ jest.mock("@/components/modules/signing/hooks/useSigning", () => ({ useEnvelopes
 jest.mock("@/components/modules/signing/actions/senderActions", () => ({ remindSigningAction: jest.fn() }));
 jest.mock("@/components/modules/organization/modules/profile/actions/updateUserAttributesAction", () => ({ updateUserAttributesAction: jest.fn() }));
 jest.mock("@/components/modules/automations/actions/automationActions", () => ({ decideAutomationApprovalAction: jest.fn() }));
-jest.mock("@/components/modules/organization/modules/profile/modules/personalDocuments/services/documentService", () => ({
+jest.mock("@/components/modules/personalDocuments/services/documentService", () => ({
   documentService: { uploadPersonalDocument: jest.fn() },
 }));
 let mockResult: TaskResult | undefined;

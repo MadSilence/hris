@@ -17,7 +17,7 @@ jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () =
 }));
 jest.mock("@/components/providers/CompanyDataProvider/CompanyDataProvider", () => ({ useCompanyData: () => ({ company: null }) }));
 jest.mock("@/components/modules/calendar/hooks/useUserPublicHolidays", () => ({ useUserPublicHolidays: () => ({ data: [] }) }));
-jest.mock("@/components/modules/tasks", () => ({ PROCESS_VISUALS: {}, useProcessSummary: () => ({ data: [] }) }));
+jest.mock("@/components/modules/tasks", () => ({ PROCESS_VISUALS: { OFFBOARDING: {} }, useProcessSummary: () => ({ data: [] }) }));
 jest.mock("@/components/modules/lifecycle/start", () => ({ StartProcessModal: () => null }));
 jest.mock("@/components/modules/auth/impersonation/hooks/useStartImpersonation", () => ({ useStartImpersonation: () => ({ mutate: jest.fn() }) }));
 jest.mock("@/components/modules/auth/components/ChangePasswordModal", () => ({ ChangePasswordModal: () => null }));
@@ -92,5 +92,36 @@ describe("UserDataHeader — what it offers on this person", () => {
     mockReader = "u1";
     draw({}, ["VIEW"]);
     expect(photo()).not.toBeNull();
+  });
+
+  it.each<[string, Partial<User>, string[]]>([
+    ["at work", {}, ["View in org chart", "Log in as Ann", "Manage account", "Start onboarding", "End employment", "Set to inactive"]],
+    ["with a last day ahead", { terminationDate: "2999-01-01" },
+      ["View in org chart", "Log in as Ann", "Manage account", "Start onboarding", "Start offboarding", "Set to inactive"]],
+    ["past the last day", { terminationDate: "2020-01-01", employmentEnded: true },
+      ["View in org chart", "Log in as Ann", "Manage account", "Start onboarding", "Start offboarding", "Set to inactive", "Re-hire"]],
+    ["blocked", { accountStatus: "BLOCKED" }, ["View in org chart", "Manage account", "Start onboarding", "End employment", "Set to inactive"]],
+    ["invited", { accountStatus: "INVITED" }, ["View in org chart", "Manage account", "Start onboarding", "Cancel invitation"]],
+    ["a draft", { accountStatus: "DRAFT" }, ["View in org chart", "Start onboarding", "Delete profile"]],
+    ["a draft with an invitation planned", { accountStatus: "DRAFT", inviteScheduledFor: "2999-01-01" },
+      ["View in org chart", "Start onboarding", "Cancel invitation", "Delete profile"]],
+    ["made inactive by hand", { status: "ARCHIVED" }, ["View in org chart", "Manage account", "Re-hire", "Set to active", "Delete profile"]],
+    ["gone after a last day", { status: "ARCHIVED", terminationDate: "2020-01-01" },
+      ["View in org chart", "Manage account", "Start offboarding", "Re-hire", "Delete profile"]],
+    ["erased", { status: "ARCHIVED", erasedAt: "2020-01-01" }, ["View in org chart", "Manage account"]],
+  ])("offers on somebody %s what can act on them", (_who, over, items) => {
+    draw({
+      capabilities: {
+        "PEOPLE.PROFILE": ["VIEW", "EDIT", "MANAGE", "BLOCK"], "PEOPLE.LIFECYCLE_PROCESSES": ["VIEW", "EDIT"], "SETTINGS.IMPERSONATION": ["MANAGE"],
+      },
+      ...over,
+    }, []);
+    expect(menu()).toEqual(items);
+  });
+
+  it("offers on one's own profile only the password", () => {
+    mockReader = "u1";
+    draw({}, ["VIEW", "EDIT", "MANAGE", "BLOCK"]);
+    expect(menu()).toEqual(["View in org chart", "Change password"]);
   });
 });

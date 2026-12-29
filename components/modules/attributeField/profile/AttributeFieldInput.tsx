@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { HomeAddressFields, homeAddressOf, isHomeAddress } from "@/components/modules/homeAddress";
-import { LanguagesAttributeEditor } from "@/components/modules/publicProfile/components/attribute";
+import { LanguagesAttributeEditor } from "@/components/modules/languages";
 import {
   UserPickerField,
   type PickedUser,

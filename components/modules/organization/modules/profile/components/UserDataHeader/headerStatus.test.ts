@@ -1,7 +1,8 @@
-import { accountPillOf, nameStatusOf, processStartsOf, setActiveDescriptionKey } from "./headerStatus";
+import { accountPillOf, headerActionsOf, nameStatusOf, processStartsOf, setActiveDescriptionKey } from "./headerStatus";
 import { translatorFor } from "@/test/nextIntl";
 import type { CompanyCalendarAbsenceSpan } from "@/models/calendar";
 import type { PersonProcessSummary } from "@/models/lifecycle";
+import type { User } from "@/models/user/User";
 
 const today = new Date(2026, 10, 18); // Wed 18 Nov 2026
 
@@ -189,5 +190,45 @@ describe("nameStatusOf with the person's processes", () => {
     expect(nameStatusOf(active, { current: leave({}), next: null }, today, undefined, blind)?.kind).toBe("back");
     expect(nameStatusOf(active, { current: null, next: leave({ startDate: "2026-11-23", endDate: "2026-11-27" }) }, today, undefined, blind)?.kind)
       .toBe("nextLeave");
+  });
+});
+
+describe("headerActionsOf", () => {
+  const all: User["capabilities"] = {
+    "PEOPLE.PROFILE": ["VIEW", "EDIT", "MANAGE", "BLOCK"], "PEOPLE.LIFECYCLE_PROCESSES": ["VIEW", "EDIT"],
+    "PEOPLE.TIME_OFF": ["VIEW", "MANAGE"], "SETTINGS.IMPERSONATION": ["MANAGE"],
+  };
+  const reader = { isOwnProfile: false, impersonating: false, isDemo: false, access: null };
+  const person = { status: "ACTIVE", accountStatus: "ACTIVE", capabilities: all };
+  const offered = (over: Partial<User>, who: Partial<typeof reader> = {}) =>
+    Object.entries(headerActionsOf({ ...person, ...over }, { ...reader, ...who })).flatMap(([name, may]) => (may ? [name] : []));
+
+  it.each<[string, Partial<User>, string[]]>([
+    ["at work", {}, ["changePhoto", "impersonate", "manageAccount", "startOnboarding", "terminate", "setInactive"]],
+    ["with a last day planned", { terminationDate: "2999-01-01" }, ["changePhoto", "impersonate", "manageAccount", "startOnboarding", "startOffboarding", "setInactive"]],
+    ["past the last day and still active", { terminationDate: "2020-01-01", employmentEnded: true },
+      ["changePhoto", "impersonate", "manageAccount", "startOnboarding", "startOffboarding", "setInactive", "rehire"]],
+    ["invited", { accountStatus: "INVITED" }, ["changePhoto", "invite", "manageAccount", "startOnboarding", "cancelInvitation"]],
+    ["not invited yet", { accountStatus: "DRAFT" }, ["changePhoto", "invite", "startOnboarding", "delete"]],
+    ["to be invited later", { accountStatus: "DRAFT", inviteScheduledFor: "2999-01-01" }, ["changePhoto", "invite", "startOnboarding", "delete", "cancelInvitation"]],
+    ["made inactive by hand", { status: "ARCHIVED" }, ["changePhoto", "manageAccount", "rehire", "setActive", "delete"]],
+    ["gone after a last day", { status: "ARCHIVED", terminationDate: "2020-01-01", employmentEnded: true }, ["changePhoto", "manageAccount", "startOffboarding", "rehire", "delete"]],
+    ["erased", { status: "ARCHIVED", erasedAt: "2020-01-01" }, ["manageAccount"]],
+  ])("offers on somebody %s what can act on them", (_who, over, actions) => {
+    expect(offered(over).sort()).toEqual([...actions].sort());
+  });
+
+  it("invites nobody in a demo", () => {
+    expect(offered({ accountStatus: "DRAFT" }, { isDemo: true })).not.toContain("invite");
+  });
+
+  it("offers nothing without a right on this person", () => {
+    expect(offered({ capabilities: { "PEOPLE.PROFILE": ["VIEW"] } })).toEqual([]);
+    expect(offered({ status: "ARCHIVED", capabilities: undefined })).toEqual([]);
+  });
+
+  it("offers on one's own profile the photo and the password, and no password while impersonating", () => {
+    expect(offered({}, { isOwnProfile: true })).toEqual(["changePhoto", "changeOwnPassword"]);
+    expect(offered({}, { isOwnProfile: true, impersonating: true })).toEqual(["changePhoto"]);
   });
 });
