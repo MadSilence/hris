@@ -59,4 +59,4 @@ Task: add Extended and Failed probation statuses, Extended set on its own when t
 - **Where:** a profile › Personal info › Employment (`PersonalInfoContainer/components/ProbationStatus`).
 - **Differs from the design:** picking "In progress" hands the status back to the dates. The row shows only when the person has a
   probation.
-- No picture yet: not compared with the frames in the running app.
+- **Laid over its frames** at 1710 × 1112; 1470 × 956 not compared.

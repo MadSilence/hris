@@ -34,7 +34,7 @@ const role: JobRole = {
 const show = (one: JobRole = role, pageId = "b2") => {
   mockGet.mockImplementation((path: string) => Promise.resolve(
     path.startsWith("/job-roles/") ? one
-      : path === "/job-family" ? [{ id: "f1", name: "Engineering", archived: false, jobs: [], description: null, assignedUsersCount: 2 }]
+      : path === "/job-family" ? [{ id: "f1", name: "Engineering", archived: false, jobs: [], assignedUsersCount: 2 }]
         : { levels: LEVELS, unused: false }));
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>

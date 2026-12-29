@@ -15,6 +15,7 @@ import type { TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
 import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { ANY, CancelLeaveRequestDialog, RequestFilterMenu, useLeaveStatus } from "@/components/modules/timeOff";
+import { useCancelOwnRequest } from "@/components/modules/timeOff/lib/useCancelOwnRequest";
 import { lengthOf, requestUnitOf, takenWords } from "@/components/modules/timeOff/lib/leaveWords";
 import { ScrollFade } from "@/components/ui/ScrollFade";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
@@ -47,6 +48,7 @@ export const AllRequestsDialog: FC<{
   const own = me === userId;
   const [policyFilter, setPolicyFilter] = useState(ANY);
   const [statusFilter, setStatusFilter] = useState(ANY);
+  const cancelOwnRequest = useCancelOwnRequest();
   const [confirming, setConfirming] = useState<TimeOffRequest | null>(null);
 
   const policies = useMemo(() => {
@@ -106,7 +108,7 @@ export const AllRequestsDialog: FC<{
                 <TooltipTrigger asChild>
                   <Button type="button" variant="ghost" size="icon-sm" aria-label={t("all.cancelRequest")}
                           className="text-danger-text opacity-0 group-hover:opacity-100 focus-visible:opacity-100 touch:opacity-100"
-                          onClick={() => setConfirming(r)}>
+                          onClick={() => (own ? void cancelOwnRequest(r.id) : setConfirming(r))}>
                     <Icon icon={CancelCircleIcon} size="sm" />
                   </Button>
                 </TooltipTrigger>

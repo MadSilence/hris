@@ -9,6 +9,7 @@ import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/desact/select";
 import { CALENDAR_ICONS } from "@/components/modules/publicHolidays/CalendarMark";
+import { useCalendarRemoval } from "@/components/modules/publicHolidays/data";
 import { SettingsSaveRow, SettingsSection, SettingsSheet } from "@/components/modules/settings/shared/SettingsSheet";
 import { cn } from "@/lib/cn";
 import { useDisplayLanguage, useDisplayLocale } from "@/lib/date";
@@ -36,7 +37,10 @@ const weekdayName = (day: string, locale: string | undefined) =>
 export const DetailsTab: FC<{ calendar: HolidayCalendar; draft: DetailsDraft; onRemove: () => void }> = ({ calendar, draft, onRemove }) => {
   const t = useTranslations("holidays.details");
   const tCommon = useTranslations("common");
+  const tRemove = useTranslations("holidays.remove");
   const canRemove = useCanAccess("ORG.PUBLIC_HOLIDAY_CALENDAR", "MANAGE");
+  const removal = useCalendarRemoval(canRemove ? calendar.id : null);
+  const keeps = removal.data?.keeps;
 
   return (
     <SettingsSheet>
@@ -46,11 +50,18 @@ export const DetailsTab: FC<{ calendar: HolidayCalendar; draft: DetailsDraft; on
       </SettingsSection>
       {canRemove && (
         <SettingsSection wide icon={calendar.official ? Cancel01Icon : Delete02Icon} title={calendar.official ? t("remove") : t("delete")}>
-          <Line text={calendar.official ? t("removeText", { country: calendar.name }) : t("deleteText", { count: calendar.peopleCount ?? 0 })}>
-            {calendar.official ? (
-              <Button type="button" variant="secondary" onClick={onRemove}>{tCommon("actions.remove")}</Button>
-            ) : (
-              <Button type="button" variant="destructive" onClick={onRemove}>{tCommon("actions.delete")}</Button>
+          <Line
+            text={
+              keeps === "COMPANY_CALENDAR" ? tRemove("isCompanys")
+                : keeps ? tRemove("countryInUse", { name: calendar.name })
+                : calendar.official ? t("removeText", { country: calendar.name })
+                : t("deleteText", { count: calendar.peopleCount ?? 0 })
+            }
+          >
+            {!keeps && (
+              <Button type="button" variant={calendar.official ? "secondary" : "destructive"} disabled={removal.isLoading} onClick={onRemove}>
+                {calendar.official ? tCommon("actions.remove") : tCommon("actions.delete")}
+              </Button>
             )}
           </Line>
         </SettingsSection>

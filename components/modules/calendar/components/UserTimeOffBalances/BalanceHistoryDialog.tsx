@@ -193,8 +193,8 @@ export const BalanceHistoryDialog: FC<{
                 </>
               ) : (
                 <>
-                  <p className="font-heading text-number tabular-nums text-primary">{formatDayAmount(current?.currentBalance ?? 0)}</p>
-                  <p className="text-label font-normal text-tertiary">{t("left", { unit, count: current?.currentBalance ?? 0 })}</p>
+                  <p className="font-heading text-number tabular-nums text-primary">{formatDayAmount(current?.availableBalance ?? 0)}</p>
+                  <p className="text-label font-normal text-tertiary">{t("left", { unit, count: current?.availableBalance ?? 0 })}</p>
                 </>
               )}
             </div>
@@ -217,7 +217,7 @@ export const BalanceHistoryDialog: FC<{
                   length: lengthOf(t, r.requestedAmount, unit),
                 })}
               </span>
-              <span className="shrink-0 text-status-pending-text">{t("history.notCounted")}</span>
+              <span className="shrink-0 text-status-pending-text">{t("history.takenOff")}</span>
             </div>
           ))}
         </div>

@@ -51,5 +51,5 @@ A per-person flag "logs hours" (default on), read everywhere Attendance shows: p
 
 ## Built
 - **Where to see it:** Profile › Attendance › Change schedule. Code: `components/modules/attendance/schedule/ChangeScheduleDialog.tsx`.
-- **Differs from the design:** not laid over the frame yet.
+- **Differs from the design:** no ✕, as every window with a Cancel. Laid over AT1-LogsHoursOn at 1710 × 1112.
 - **Images of the real screen:** none yet.

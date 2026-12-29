@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
+import { useTranslations } from "next-intl";
 import { useDisplayLocale } from "@/lib/date";
 import { formatMoney, formatPercent, hiddenMoney, HIDDEN_PERCENT, type MoneyValue } from "../lib/money";
 import type { SalaryBasis } from "@/models/salary";
@@ -11,6 +12,7 @@ import { useAmountsHidden } from "./HideAmounts";
  * or "••%". Every amount on a Salary screen goes through it, so nothing slips past the switch.
  */
 export const useMoney = () => {
+  const t = useTranslations("salary");
   const locale = useDisplayLocale();
   const hidden = useAmountsHidden();
   const money = useCallback(
@@ -21,10 +23,11 @@ export const useMoney = () => {
     },
     [hidden, locale],
   );
-  /** A salary as it is agreed: an hourly rate keeps its cents, a monthly amount is whole. */
+  /** A salary as it is agreed: an hourly rate keeps its cents and says "an hour", a monthly amount is whole. */
   const salary = useCallback(
-    (value: MoneyValue & { basis: SalaryBasis }): string => money(value, { cents: value.basis === "HOUR" }),
-    [money],
+    (value: MoneyValue & { basis: SalaryBasis }): string =>
+      value.basis === "HOUR" ? t("perAmount.HOUR", { amount: money(value, { cents: true }) }) : money(value),
+    [money, t],
   );
   const percent = useCallback(
     (value: number | null | undefined): string => (value == null ? "" : hidden ? HIDDEN_PERCENT : formatPercent(value, locale)),

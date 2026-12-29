@@ -396,7 +396,7 @@ const DeleteUserAvatarModal: FC<DeleteUserAvatarModalProps> = ({
             }}
             destructive
           >
-            {t("profile.avatar.removeTitle")}
+            {t("profile.avatar.remove")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

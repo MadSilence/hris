@@ -36,6 +36,8 @@ const HEIGHT = 207;
 const M = { top: 26, right: 14, bottom: 30, left: 44 };
 const DAY = 86_400_000;
 const AMOUNT_W = 64;
+/** The same with "an hour" after it. */
+const HOURLY_AMOUNT_W = 100;
 /** Room for "£4,170 scheduled · +1.7%" at 11 px semibold. */
 const SCHEDULED_W = 150;
 const DATE_W = 64;
@@ -69,6 +71,7 @@ export function StepChart({
   const formatDate = useSalaryDate();
   const { salary, percent, hidden } = useMoney();
   const amountOf = (p: StepPoint) => salary({ amount: p.amount, currency: p.currency, basis: hourly ? "HOUR" : "MONTH" });
+  const amountWidth = hourly ? HOURLY_AMOUNT_W : AMOUNT_W;
   const gradientId = useId();
   const boxRef = useRef<HTMLDivElement | null>(null);
   const [width, setWidth] = useState(640);
@@ -134,7 +137,7 @@ export function StepChart({
   // Labels: every change's amount above its dot (All: the first and the current only), colliding ones skipped.
   const amountByRule = all
     ? shown.map((_, i) => i === 0 || i === last)
-    : visibleLabels(xs, AMOUNT_W, last);
+    : visibleLabels(xs, amountWidth, last);
   const pctByRule = shown.map((p, i) => (all || p.percent === null ? null : percentLabelPlacement(xs, ys, i, ys[i] <= ys[i - 1])));
   const dotRadius = (i: number) => (all ? (i === last ? 3.5 : 2.5) : i === last ? 4.5 : 3.5);
   const amountText = shown.map((p) => amountOf(p));
@@ -186,7 +189,7 @@ export function StepChart({
         }),
   );
   const aheadAnchors: ("end" | "start" | null)[] = [];
-  const placed: { left: number; right: number; y: number }[] = shown.length ? [{ left: xs[last] + 6, right: xs[last] + 6 + AMOUNT_W, y: ys[last] - 9 }] : [];
+  const placed: { left: number; right: number; y: number }[] = shown.length ? [{ left: xs[last] + 6, right: xs[last] + 6 + amountWidth, y: ys[last] - 9 }] : [];
   ahead.forEach((_, i) => {
     const dot = { x: aheadXs[i], y: aheadYs[i] - 10 };
     const anchor = shown.length === 0 && i === 0 ? "end" : scheduledLabelAnchor(dot, SCHEDULED_W, placed, width - M.right);

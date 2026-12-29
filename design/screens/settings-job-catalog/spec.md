@@ -84,7 +84,9 @@ The sidebar in these frames is a stand-in: build with the product's real sidebar
 ---
 
 ## Built
-Not laid over the frames yet. Differences from the frames:
+Laid over the frames at 1710 × 1112 in the main states and windows; 1470 × 956, loading, error and the AI panel not compared. Differences from the frames:
+- A window with Cancel has no ✕.
+- A role is called a job, everywhere.
 - A position has no code and no description, on the screens or in the export. Duplicating a family is gone.
 - Archive, Delete, rename and the archived list are drawn in `settings-archive-delete`.
 - The role page has a *No level* row while somebody holds the role without one.

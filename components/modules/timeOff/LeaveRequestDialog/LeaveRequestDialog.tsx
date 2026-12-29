@@ -53,6 +53,7 @@ import { LeaveBalanceRow, SplitBalanceRow } from "@/components/modules/timeOff/L
 import { LeaveDays } from "@/components/modules/timeOff/LeaveMonthGrid";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { CancelLeaveRequestDialog } from "@/components/modules/timeOff/CancelLeaveRequestDialog";
+import { useCancelOwnRequest } from "@/components/modules/timeOff/lib/useCancelOwnRequest";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import { isOverdueRequest } from "@/components/modules/timeOff/lib/overdue";
 import { backAfter, isPartDayLeave } from "@/components/modules/timeOff/lib/dayParts";
@@ -176,6 +177,7 @@ const LeaveRequestBody: React.FC<{
   const today = useCompanyToday();
   const invalidateLeave = useInvalidateLeave();
   const approveLeave = useApproveLeave();
+  const cancelOwnRequest = useCancelOwnRequest();
   const cancel = useCancelTimeOffRequest();
   const decideCancellation = useDecideCancellation();
   const [error, setError] = React.useState<string | null>(null);
@@ -471,8 +473,12 @@ const LeaveRequestBody: React.FC<{
       <>
         {data.cancel ? (
           <Button type="button" variant="ghost" className={cn("text-danger-text", edit ? "-ml-3.5" : "-mr-3.5 ml-auto")}
-                  disabled={busy && !cancel.isPending} loading={cancel.isPending}
-                  onClick={() => (own && approved ? void askToCancel() : setCancelOpen(true))}>
+                  disabled={busy && !cancel.isPending && !holding} loading={cancel.isPending || holding}
+                  onClick={() => {
+                    if (own && pending) void hold((refusal) => cancelOwnRequest(request.id, { alsoInvalidate: refresh, ...refusal }));
+                    else if (own && approved) void askToCancel();
+                    else setCancelOpen(true);
+                  }}>
             {label}
           </Button>
         ) : null}

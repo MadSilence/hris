@@ -211,7 +211,7 @@ export function UnitCard({
           <Icon icon={DragDropVerticalIcon} size="sm" />
         </span>
       ) : null}
-      {fold ? <FoldPill {...fold} /> : null}
+      {fold ? <FoldPill {...fold} units /> : null}
     </div>
   );
 }

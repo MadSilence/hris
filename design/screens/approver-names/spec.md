@@ -50,4 +50,4 @@ The full approval chain with names for the requester.
 - **Where to see it:** the request window, and a request that waits.
 - **Added:** when the approvers may answer in any order the lines read "Goes to {name} and {name}" and "Waiting for {name}, {name} ·
   0 of 2 approved". A step that has nobody by name is called by its role.
-- No picture yet: not compared with the frames in the running app.
+- **Laid over its frames** at 1710 × 1112; 1470 × 956 not compared.

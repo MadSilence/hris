@@ -74,6 +74,7 @@ export const FieldsGrid: React.FC<{
         />
       }
       note={note ?? (view === "can" && nothingYet && !word ? t("fields.none", { role }) : undefined)}
+      noteIsHint={!note}
       head={FIELD_COLUMNS.map((column) => <GridHead key={column} icon={COLUMN_ICON[column]} label={words.whose(column)} />)}
       instead={word && listed.length === 0 && (
         <div className="border-t border-divider">

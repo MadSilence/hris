@@ -174,7 +174,7 @@ export function SentContainer() {
               ? t("sent.dueDialog.reopenTitle", { name: nameOf(dating.row) })
               : t(dating.row.dueOn ? "sent.menu.changeDue" : "sent.menu.setDue")
           }
-          description={t(dating.reopen ? "sent.dueDialog.reopenLine" : "sent.dueDialog.line")}
+          description={t(dating.reopen ? "sent.dueDialog.reopenLine" : dating.row.fromProcess ? "sent.dueDialog.processLine" : "sent.dueDialog.line")}
           submitLabel={dating.reopen ? t("sent.menu.reopen") : t("sent.dueDialog.save")}
           initial={dating.reopen ? "" : dating.row.dueOn ?? ""}
           onSubmit={saveDate}

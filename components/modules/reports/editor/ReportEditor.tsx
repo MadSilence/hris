@@ -33,7 +33,6 @@ import {
   fromDefinition,
   isComplete,
   isList,
-  listWhen,
   toDefinition,
   withMeasure,
   type EditorSettings,
@@ -494,7 +493,7 @@ const EditorBody: React.FC<{
                     today={today}
                     onMeasure={pickMeasure}
                     onChange={change}
-                    listWhen={listWhen(base)}
+                    base={base}
                   />
                 </div>
               </section>

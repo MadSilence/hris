@@ -127,6 +127,7 @@
       "label": "Due date",
       "required": "Pick a due date.",
       "line": "The form closes itself at the end of this day. Whoever has not answered yet gets the new date.",
+      "processLine": "The form stays open until its process ends. Whoever has not answered yet gets the new date.",
       "save": "Save date",
       "reopenTitle": "Reopen {name}",
       "reopenLine": "Its due date has passed, so pick a new one. Whoever has not answered yet is asked again."

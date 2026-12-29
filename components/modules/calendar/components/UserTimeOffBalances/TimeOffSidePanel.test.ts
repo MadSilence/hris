@@ -48,9 +48,9 @@ describe("standingsOf — long leave", () => {
     unit: "DAYS" as TimeOffPolicy["unit"], countingMode: "CALENDAR_DAYS" as TimeOffPolicy["countingMode"],
     renewalType: "MANUAL" as TimeOffPolicy["renewalType"],
   });
-  const longOf = (currentBalance: number, usedBalance: number) =>
+  const longOf = (availableBalance: number, usedBalance: number) =>
     standingsOf(
-      [partialMock<EmployeeTimeOffBalance>({ policyId: "p", periodStart: "2026-01-01", periodEnd: null, currentBalance, usedBalance })],
+      [partialMock<EmployeeTimeOffBalance>({ policyId: "p", periodStart: "2026-01-01", periodEnd: null, availableBalance, usedBalance })],
       new Map([["p", policy]]), "2026-06-01", "",
     )[0].long;
 

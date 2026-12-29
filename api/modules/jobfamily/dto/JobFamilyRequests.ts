@@ -1,13 +1,10 @@
 export type CreateJobFamilyRequest = {
   name: string;
-  description?: string | null;
 };
 
 export type UpdateJobFamilyRequest = {
   id: string;
   name?: string;
-  description?: string | null;
-  clearDescription?: boolean;
   /** The version the form was opened with. */
   version?: number;
 };

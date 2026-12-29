@@ -55,4 +55,4 @@ Archiving a policy keeps approved future time off.
 ## Built
 - **Where to see it:** the window that saves a policy, the window that archives one, the Requests step of a policy.
 - **The line about country policies (TF-02b)** is under the countries and over a country's set.
-- No picture yet: not compared with the frames in the running app.
+- **Laid over its frames** at 1710 × 1112; 1470 × 956 not compared.

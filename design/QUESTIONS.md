@@ -17,11 +17,6 @@ screen's spec, the package, or the owner's rules). The format is in `HANDOFF.md`
 
 **Blocks:** Overtime's page
 
-## Q-142 — Your package of 26 Dec · what could not be built without you · from code · 2026-12-26
-1. **FO-3.** Is it the form that is sent again, or the sending? Recommended: the sending. And the words of the window that asks why.
-
-**Blocks:** FO-3
-
 ## Q-143 — Your package of 26 Dec · built with a default, please look · from code · 2026-12-26
 1. The demo card: *Go live* only for who may go live, the days left for everybody, the other states (going live, failed, read-only, the last
    days) on the same card, folded the rocket alone. At 1280×800 the owner's menu now scrolls above the card.
@@ -57,41 +52,20 @@ You wrote the words for the balance and the notice; these follow the same patter
 5. **Six windows say "You have unsaved changes" without a number,** as they have no list of fields to count: change of schedule, Home's edit mode, upload of
    documents, add a role, a role’s name, a report (one choice in it changes several parts at once). Recommended: leave.
 6. **Lists of people** open on those who work here; a role's, a policy's and a calendar's page no longer name joiners and leavers.
-7. **Home › This week** keeps a new joiner the whole week, so on Sunday somebody who started on Thursday stands under "Later this week" as "joins Thu". (a) A
-   past one goes; (b) it reads "joined Thu" under "Also this week". Recommended: (b). Left as it was.
 
 **Blocks:** nothing
 
-## Q-146 — Salary: moving somebody between monthly and hourly pay · salary-change · from code · 2026-12-27
-*Change salary* asks only for a new amount: *Paid by Month / Hour* is offered for the first salary and never again, so nobody can be moved
-to hourly pay or back. (a) The same *Paid by* switch in *Change salary*; (b) an item of its own in the salary panel; (c) as now, and such a move is a
-person re-hired. Recommended: (a). With it, *All changes* should say "an hour" beside an hourly amount: today "€24.35" stands between two monthly ones.
+## Q-149 — Your package of 29 Dec · built, please look · from code · 2026-12-29
+1. **Your own approved leave** has no question to keep: one click sends the request to cancel it to the approver, today too. Should it ask first?
+   Recommended: no, the approver's answer is the question. Left as it was.
+2. **The request card in the chat** writes the days as every screen does, "Mon 21 – Wed 23 Dec", not "Mon, 21 Dec – Wed, 23 Dec". A colleague
+   who is off is named with their team. Recommended: keep.
+3. **The waiting request's note** on the balance reads "Already taken off", as the number now takes it off.
+4. **The lists of people of a role, an office or a team** show the name people go by and are still sorted by the legal one: Rita stands under M.
+   Recommended: sort by the name shown.
+5. **The phone's bar on pages outside the menu:** "My profile", "My preferences", else the company's name.
 
 **Blocks:** nothing
-
-## Q-147 — Which name a person is shown by · from code · 2026-12-27
-The rule today: the **preferred name** wherever people are listed or mentioned, the **legal name** for documents and signing, salary and pay
-periods, and the log. Margarita Petrova, who goes by Rita, in the product now:
-
-| Where | Shows |
-|---|---|
-| People table, org chart, search results, Home, company calendar, tasks, onboarding, notes, forms, notifications and emails | Rita Petrova |
-| Documents, signing, Salary and its pay periods, exports of Attendance and Salary, the log | Margarita Petrova |
-| **People of a role, an office, a legal entity, a team or a department; who has two-step sign-in** | **Margarita Petrova** |
-
-1. The last row is against the rule. Recommended: the preferred name there too.
-2. Is the rest right as it is? Recommended: yes.
-
-**Blocks:** the names in the lists of the last row
-
-## Q-148 — Two small words: moving everyone to a copy, and the last payment · holidays, salary-change · from code · 2026-12-27
-1. ***Move everyone from Germany to the copy*** leaves some people behind without a word: those whose office or team is set to "the calendar of
-   the country they live in" stay on the official German calendar. Petr agrees that the window says so; please confirm it and the words.
-   Recommended: under the count, "12 people stay on Germany's calendar: their office gives the calendar of the country they live in", with the
-   office's name when there is only one.
-2. **An extra paid monthly as a percentage** says "€300 last year" about last month's payment. It becomes "last paid €300 · November".
-
-**Blocks:** 1
 
 ---
 

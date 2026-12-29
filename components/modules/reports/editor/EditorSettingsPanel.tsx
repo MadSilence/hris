@@ -11,6 +11,7 @@ import { DateRangePicker } from "@/components/ui/DatePicker";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { useUserFields } from "@/components/modules/organization/hooks/useUserFields";
+import type { ReportDefinition } from "@/api/modules/reports/dto";
 import type { ChartKind } from "../charts";
 import { ChartPicker } from "./ChartPicker";
 import { DatePresetMenu } from "./DatePresetMenu";
@@ -27,6 +28,7 @@ import {
   DAY_PRESETS,
   PERIOD_PRESETS,
   aboutCalendars,
+  isList,
   needsPeriod,
   overPeriod,
   type ComparePreset,
@@ -70,9 +72,9 @@ export const EditorSettingsPanel: React.FC<{
   today: string;
   onMeasure: (measure: MeasureChoice) => void;
   onChange: SettingsChange;
-  /** For a list, the one kind of When it has. */
-  listWhen?: "DAY" | "PERIOD" | null;
-}> = ({ settings, facts, datasets, charts, chart, words, today, onMeasure, onChange, listWhen = null }) => {
+  /** The report as it was opened: a list is changed as a list. */
+  base?: ReportDefinition | null;
+}> = ({ settings, facts, datasets, charts, chart, words, today, onMeasure, onChange, base = null }) => {
   const t = useTranslations("reportEditor");
   const ids = React.useId();
   const userFields = useUserFields();
@@ -84,7 +86,7 @@ export const EditorSettingsPanel: React.FC<{
   const splits = splitOptions(dataset, { measureId: settings.measure?.id ?? null, period });
   const flatSplits = splits.flatMap((g) => g.options);
   const ownField = settings.measure?.field ? dataset?.fields.find((f) => f.id === settings.measure?.field) : undefined;
-  const listing = listWhen !== null && !settings.measure;
+  const listing = isList(base) && !settings.measure;
   const periodOnly = needsPeriod(settings.measure, facts);
   const canThenBy = settings.split?.kind === "FIELD" && settings.split.field !== "sys:person" && !period;
   const [thenOpen, setThenOpen] = React.useState(settings.thenBy !== null);
@@ -147,6 +149,7 @@ export const EditorSettingsPanel: React.FC<{
           value={settings.measure ? measureKey(settings.measure) : null}
           onChange={(key) => key && pickMeasure(key)}
           placeholder={t("settings.pick")}
+          displayLabel={listing ? t(base?.shape === "TABLE" ? "settings.listOfPeople" : "settings.listOfChanges") : undefined}
           findLabel={t("settings.findMeasure")}
           clearable={false}
           className="w-full"
@@ -166,7 +169,7 @@ export const EditorSettingsPanel: React.FC<{
         </Setting>
       ) : null}
 
-      <Setting id={`${ids}-split`} label={t("settings.splitBy")}>
+      {listing ? null : <Setting id={`${ids}-split`} label={t("settings.splitBy")}>
         {splitSelect("split")}
         {canThenBy && !thenOpen ? (
           <button
@@ -178,7 +181,7 @@ export const EditorSettingsPanel: React.FC<{
             {t("settings.addSecondSplit")}
           </button>
         ) : null}
-      </Setting>
+      </Setting>}
 
       {canThenBy && thenOpen ? (
         <Setting id={`${ids}-then`} label={t("settings.thenBy")}>
@@ -305,7 +308,7 @@ export const EditorSettingsPanel: React.FC<{
         </>
       )}
 
-      {charts.length > 0 ? (
+      {charts.length > 0 && !listing ? (
         <Setting id={`${ids}-chart`} label={t("settings.chart")}>
           <ChartPicker charts={charts} value={chart} labelledBy={`${ids}-chart`} onChange={(next) => set({ chart: next })} />
         </Setting>

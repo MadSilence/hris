@@ -21,9 +21,9 @@ export type ProposalDTO = {
 
 /**
  * One row of a card: who or what, from what, to what. `person` makes it a person's row, with their picture; `country`
- * puts that country's flag before the new value.
+ * puts that country's flag before the new value, and `face` the picture of the person the new value names.
  */
-export type ProposalChange = { name: Words; from: Words; to: Words; person?: { avatarUrl: string | null }; country?: string };
+export type ProposalChange = { name: Words; from: Words; to: Words; person?: { avatarUrl: string | null }; country?: string; face?: { avatarUrl: string | null } };
 
 /** What else the change does, with nothing wrong about it: a warning is its own list. */
 export type ProposalNote = { about: "people" | "calendar"; text: Words };

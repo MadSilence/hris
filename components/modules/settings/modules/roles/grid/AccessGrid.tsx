@@ -1,8 +1,10 @@
 "use client";
 
 import * as React from "react";
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
+import { Icon } from "@/components/desact/icon";
 import { NoResults } from "@/components/feedback/EmptyState";
 import { useUserFields } from "@/components/modules/organization/hooks/useUserFields";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
@@ -95,6 +97,7 @@ export const AccessGrid: React.FC<{
           />
         }
         note={note ?? (view === "can" && nothingYet && !word ? t("grid.nothingYet", { role }) : undefined)}
+        noteIsHint={!note}
         head={COLUMNS.map((column) => <GridHead key={column} icon={COLUMN_ICON[column]} label={words.whose(column)} />)}
         instead={word && flat.length === 0 && (
           <div className="border-t border-divider">
@@ -104,8 +107,9 @@ export const AccessGrid: React.FC<{
         foot={view === "everything" || word ? undefined : nothingYet ? (
           <>
             {!readOnly && <span>{t("grid.clickBox", { role })}</span>}
-            <Button type="button" variant="link" size="sm" className="text-accent-text" onClick={() => setView("everything")}>
+            <Button type="button" variant="link" size="sm" className="ml-auto text-accent-text" onClick={() => setView("everything")}>
               {t("grid.showEverything")}
+              <Icon icon={ArrowRight01Icon} size="sm" />
             </Button>
           </>
         ) : t("grid.foot", { count: has.length, total: GRID_ROWS.length })}

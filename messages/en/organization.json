@@ -174,22 +174,22 @@
       "schedule": "Schedule"
     },
     "avatar": {
-      "title": "Profile picture",
-      "description": "Upload a new avatar or remove the current profile picture.",
-      "new": "New avatar",
-      "current": "Current avatar",
+      "title": "Profile photo",
+      "description": "Upload a new photo or remove the current one.",
+      "new": "New photo",
+      "current": "Current photo",
       "recommendation": "Recommended: square image, at least 400×400px. PNG, JPG or WEBP works best.",
       "clearSelection": "Clear selected image",
       "replace": "Replace photo",
       "upload": "Upload photo",
       "uploadHint": "Choose an image from your device.",
       "remove": "Remove photo",
-      "removeHint": "Use initials instead of an avatar.",
-      "removeTitle": "Remove avatar",
-      "removeDescription": "This action will remove the profile picture for <b>{name}</b>. The profile will use initials instead.",
+      "removeHint": "Use initials instead of a photo.",
+      "removeTitle": "Remove photo?",
+      "removeDescription": "<b>{name}</b>’s profile shows initials instead.",
       "thisUser": "this user",
       "warning": "Warning",
-      "warningText": "The current avatar is removed and can’t be undone.",
+      "warningText": "The current photo is deleted and can’t be undone.",
       "pickFile": "Choose an image to upload."
     },
     "waiting": {
@@ -966,6 +966,7 @@
     "node": {
       "noJobTitle": "No job title yet",
       "expand": "{count, plural, one {Open the branch of # person} other {Open the branch of # people}}",
+      "expandUnits": "{count, plural, one {Open # department inside} other {Open # departments inside}}",
       "collapse": "Collapse",
       "drag": "Drag {name} onto their new manager"
     },

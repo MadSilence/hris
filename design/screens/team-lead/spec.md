@@ -55,8 +55,8 @@ Task: the Team lead built-in role, given from a team's Lead, with see/approve ri
 - **Where:** the role — Settings › Roles and access (`components/modules/settings/modules/roles`); the row — a profile's
   Personal info › Employment (`profile/components/PersonalInfoContainer`); the approver — a time off policy's approval steps.
 - **"Approves" comes from the policy.** The role reads its teams' time off and attendance; a request reaches the lead
-  when the policy names "Team lead" as an approver. In a person with two teams any one of the leads decides.
+  when the policy names "Team lead" as an approver. For a person in two teams both leads are asked, and the request is approved after the second.
 - **On this role's page the "Team" column means the teams they lead**, not every team they are in.
 - **Differs from the design:** the lead's own profile does not name them as their own team lead. The row is shown to
   whoever may see the person's teams.
-- No picture yet: not compared with the frames in the running app.
+- **Laid over its frames** at 1710 × 1112; 1470 × 956 not compared.

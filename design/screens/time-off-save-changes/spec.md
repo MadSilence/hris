@@ -67,4 +67,4 @@ Pro-rata grant on a mid-year increase; a dated policy change.
 - **On the *Approval* tab** the same title opens only when the new way to approve finishes waiting requests: the list with a tick per
   request and nothing else, no question about the day.
 - **Went with the recount:** the settings "Most in a year" and "In effect from".
-- No picture yet: not compared with the frames in the running app.
+- **Laid over its frames** at 1710 × 1112; 1470 × 956 not compared.

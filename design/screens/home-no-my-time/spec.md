@@ -46,5 +46,5 @@ The widget list and the catalogue leave out My time for a person with "logs hour
 
 ## Built
 - **Where to see it:** Home of a person whose hours are not logged; the widget is also missing from Edit home. Code: `components/modules/home/widgets/catalogue.ts`.
-- **Differs from the design:** not laid over the frame yet.
+- **Differs from the design:** none. Laid over the frame at 1710 × 1112; Attendance is also gone from the person’s menu.
 - **Images of the real screen:** none yet.

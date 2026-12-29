@@ -13,8 +13,8 @@ export const useProposalWords = (): ((words: Words | null | undefined) => string
     const translate = t as unknown as (key: string, values: Record<string, string | number>) => string;
     const wording = {
       t: translate,
-      date: (iso: string) => dates.date(iso),
-      range: (start: string, end: string) => dates.range(start, end),
+      date: (iso: string, weekday?: boolean) => dates.date(iso, { weekday }),
+      range: (start: string, end: string, weekday?: boolean) => dates.range(start, end, { weekday }),
     };
     return (words: Words | null | undefined) => say(words, wording);
   }, [t, dates]);

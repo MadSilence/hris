@@ -33,6 +33,7 @@ import { UserStatusBadge } from "@/components/ui/StatusBadge";
 import { formatTwoStep } from "@/models/user/twoStep";
 import { durationOf } from "@/components/modules/organization/modules/profile/lib/tenure";
 import { formatPronouns } from "@/models/user/pronouns";
+import { PreferredNameField } from "@/components/ui/PreferredNameField";
 import { PronounsField } from "@/components/ui/PronounsField";
 import { GENDERS, formatGender } from "@/models/user/gender";
 
@@ -170,12 +171,7 @@ export const SystemFieldEditor: React.FC<{
       );
     case "sys:preferred_name":
       return (
-        <Input
-          aria-label={label}
-          value={d.preferredName}
-          maxLength={100}
-          onChange={(e) => set({ preferredName: e.target.value })}
-        />
+        <PreferredNameField ariaLabel={label} value={d.preferredName} onChange={(preferredName) => set({ preferredName })} />
       );
     case "sys:pronouns":
       return (

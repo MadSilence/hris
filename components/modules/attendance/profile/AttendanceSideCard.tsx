@@ -159,15 +159,18 @@ export const SummaryFace: FC<{
       {loading ? (
         <span className="shimmer h-4 w-40 rounded-control" />
       ) : (missingDays > 0 || overtimeMinutes > 0) && (
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-4">
           {missingDays > 0 && (
-            <span className="flex items-center gap-2 text-body text-primary">
-              <span className="att-missing block size-4 rounded-glyph" />
+            <span className="flex items-center gap-2.5 text-body font-medium text-primary">
+              <span aria-hidden className="att-missing block size-4 rounded-mark" />
               {t("tab.summary.missing", { count: missingDays })}
             </span>
           )}
           {overtimeMinutes > 0 && (
-            <span className="text-body font-medium text-primary">{t("tab.summary.overtime", { time: formatMinutes(overtimeMinutes) })}</span>
+            <span className="flex items-center gap-2.5 text-body font-medium text-primary">
+              <span aria-hidden className="block size-4 rounded-mark bg-accent-ring" />
+              {t("tab.summary.overtime", { time: formatMinutes(overtimeMinutes) })}
+            </span>
           )}
         </div>
       )}

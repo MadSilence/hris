@@ -16,9 +16,9 @@ export interface EmployeeTimeOffBalance {
   carriedOverBalance: number;
   /** What is left — the ledger. A pending request is not counted in it; counts halves ("15.5"). */
   currentBalance: number;
-  /** What the requests nobody has answered yet reserve, apart from the balance — "Not counted yet". */
+  /** What the requests nobody has answered yet reserve, apart from the balance. */
   pendingBalance: number;
-  /** `currentBalance - pendingBalance`: what a new request is checked against, and what is left after it. */
+  /** `currentBalance - pendingBalance`: what a person is told they have left, and what a new request is checked against. */
   availableBalance: number;
   /** The carried-over days still standing. */
   remainingCarryover: number;

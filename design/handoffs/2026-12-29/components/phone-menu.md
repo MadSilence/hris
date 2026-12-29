@@ -1,0 +1,68 @@
+# phone-menu
+
+The open menu. From `screens/phone-menu/export/PM-2-Open.html`. Crop at 2×: `phone-menu@2x.png`. x,y from the component's top left.
+
+- `header > a` 8,6 44×44 · radius 10px
+- `header > a > svg` 19,17 22×22 · icon Menu01Icon · color rgb(11, 11, 12) (--text-primary)
+- `nav` 0,0 312×844 · bg rgb(247, 247, 248) (--surface-subtle) · padding 8px 12px 12px
+- `nav > div > span` 24,18 28×28 · “A” · font Inter Tight 14px/normal 600 · color rgb(255, 255, 255) (--text-inverse) · bg rgb(110, 22, 48) (--sidebar-focus) · radius 8px
+- `nav > div > span` 62,22 184×20 · “Acme” · font Inter Tight 16px/normal 600 · color rgb(11, 11, 12) (--text-primary)
+- `nav > div > a` 256,10 44×44 · radius 10px
+- `div > a > svg` 267,21 22×22 · icon CancelIcon · color rgb(11, 11, 12) (--text-primary)
+- `nav > div > div` 12,60 288×46 · “Search” · font Inter Tight 15px/normal 400 · color rgb(107, 107, 112) (--text-tertiary) · bg rgb(255, 255, 255) (--surface-page) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 10px · padding 0px 12px · gap 10px
+- `div > div > svg` 25,74 18×18 · icon SearchIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `nav > div > a` 12,112 288×44 · bg rgb(233, 220, 224) · radius 10px · padding 0px 12px · gap 12px
+- `div > a > svg` 24,124 20×20 · icon HomeIcon · color rgb(110, 22, 48) (--accent)
+- `div > a > span` 56,125 232×19 · “Home” · font Inter Tight 15px/normal 500 · color rgb(110, 22, 48) (--accent)
+- `nav > div > a` 12,156 288×44 · radius 10px · padding 0px 12px · gap 12px
+- `div > a > svg` 24,168 20×20 · icon AiMagicIcon · color rgb(110, 22, 48) (--accent)
+- `div > a > span` 56,169 232×19 · “Chat” · font Inter Tight 15px/normal 500 · color rgb(110, 22, 48) (--accent)
+- `nav > div > div` 12,200 288×24 · “Personal” · font Inter Tight 13px/24px 500 · color rgb(107, 107, 112) (--text-tertiary) · padding 0px 12px
+- `nav > div > a` 12,224 288×44 · radius 10px · padding 0px 12px · gap 12px
+- `div > a > svg` 24,236 20×20 · icon InboxIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div > a > span` 56,237 200×19 · “Inbox” · font Inter Tight 15px/normal 500 · color rgb(69, 69, 74) (--text-secondary)
+- `div > a > span` 268,236 20×20 · “3” · font Inter Tight 12px/normal 600 · color rgb(255, 255, 255) (--text-inverse) · bg rgb(110, 22, 48) (--sidebar-focus) · radius 10px · padding 0px 5px
+- `nav > div > a` 12,268 288×44 · radius 10px · padding 0px 12px · gap 12px
+- `div > a > svg` 24,280 20×20 · icon CheckListIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div > a > span` 56,281 232×19 · “Tasks” · font Inter Tight 15px/normal 500 · color rgb(69, 69, 74) (--text-secondary)
+- `nav > div > div` 12,312 288×24 · “Company” · font Inter Tight 13px/24px 500 · color rgb(107, 107, 112) (--text-tertiary) · padding 0px 12px
+- `nav > div > a` 12,336 288×44 · radius 10px · padding 0px 12px · gap 12px
+- `div > a > svg` 24,348 20×20 · icon UserGroupIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div > a > span` 56,349 232×19 · “Organization” · font Inter Tight 15px/normal 500 · color rgb(69, 69, 74) (--text-secondary)
+- `nav > div > a` 12,380 288×44 · radius 10px · padding 0px 12px · gap 12px
+- `div > a > svg` 24,392 20×20 · icon Calendar03Icon · color rgb(69, 69, 74) (--text-secondary)
+- `div > a > span` 56,393 232×19 · “Calendar” · font Inter Tight 15px/normal 500 · color rgb(69, 69, 74) (--text-secondary)
+- `nav > div > a` 12,424 288×44 · radius 10px · padding 0px 12px · gap 12px
+- `div > a > svg` 24,436 20×20 · icon ClockIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div > a > span` 56,437 232×19 · “Attendance” · font Inter Tight 15px/normal 500 · color rgb(69, 69, 74) (--text-secondary)
+- `nav > div > a` 12,468 288×44 · radius 10px · padding 0px 12px · gap 12px
+- `div > a > svg` 24,480 20×20 · icon MegaphoneIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div > a > span` 56,481 232×19 · “Company hub” · font Inter Tight 15px/normal 500 · color rgb(69, 69, 74) (--text-secondary)
+- `nav > div > a` 12,512 288×44 · radius 10px · padding 0px 12px · gap 12px
+- `div > a > svg` 24,524 20×20 · icon FileIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div > a > span` 56,525 232×19 · “Documents” · font Inter Tight 15px/normal 500 · color rgb(69, 69, 74) (--text-secondary)
+- `nav > div > a` 12,556 288×44 · radius 10px · padding 0px 12px · gap 12px
+- `div > a > svg` 24,568 20×20 · icon RouteIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div > a > span` 56,569 232×19 · “Lifecycle” · font Inter Tight 15px/normal 500 · color rgb(69, 69, 74) (--text-secondary)
+- `nav > div > a` 12,600 288×44 · radius 10px · padding 0px 12px · gap 12px
+- `div > a > svg` 24,612 20×20 · icon Money03Icon · color rgb(69, 69, 74) (--text-secondary)
+- `div > a > span` 56,613 232×19 · “Salary” · font Inter Tight 15px/normal 500 · color rgb(69, 69, 74) (--text-secondary)
+- `nav > div > a` 12,644 288×44 · radius 10px · padding 0px 12px · gap 12px
+- `div > a > svg` 24,656 20×20 · icon StarIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div > a > span` 56,657 232×19 · “Reviews” · font Inter Tight 15px/normal 500 · color rgb(69, 69, 74) (--text-secondary)
+- `nav > div > a` 12,688 288×44 · radius 10px · padding 0px 12px · gap 12px
+- `div > a > svg` 24,700 20×20 · icon TaskIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div > a > span` 56,701 232×19 · “Forms” · font Inter Tight 15px/normal 500 · color rgb(69, 69, 74) (--text-secondary)
+- `nav > div > a` 12,732 288×44 · radius 10px · padding 0px 12px · gap 12px
+- `div > a > svg` 24,744 20×20 · icon ChartHistogramIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div > a > span` 56,745 232×19 · “Reports” · font Inter Tight 15px/normal 500 · color rgb(69, 69, 74) (--text-secondary)
+- `nav > div > a` 12,776 288×44 · radius 10px · padding 0px 12px · gap 12px
+- `div > a > svg` 24,788 20×20 · icon FlashIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div > a > span` 56,789 232×19 · “Agents & flows” · font Inter Tight 15px/normal 500 · color rgb(69, 69, 74) (--text-secondary)
+- `nav > a` 12,743 288×44 · radius 10px · padding 0px 12px · gap 12px
+- `nav > a > svg` 24,755 20×20 · icon SettingsIcon · color rgb(69, 69, 74) (--text-secondary)
+- `nav > a > span` 56,756 232×19 · “Settings” · font Inter Tight 15px/normal 500 · color rgb(69, 69, 74) (--text-secondary)
+- `nav > div` 12,787 288×45 · border T 1px solid rgb(234, 234, 236) (--border-divider) / R 0 / B 0 / L 0 · padding 8px 12px 0px · gap 12px
+- `nav > div > span` 24,796 36×36 · “KT” · font Inter Tight 12px/normal 600 · color rgb(75, 58, 107) · bg rgb(238, 234, 245) · radius 50%
+- `div > div > span` 72,798 129×17 · “Kate Taylor” · font Inter Tight 14px/normal 600 · color rgb(11, 11, 12) (--text-primary)
+- `div > div > span` 72,815 129×16 · “kate.taylor@acme.com” · font Inter Tight 13px/normal 400 · color rgb(107, 107, 112) (--text-tertiary)

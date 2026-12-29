@@ -175,10 +175,10 @@ describe("Profile › Salary", () => {
       ],
     }));
     fireEvent.click(screen.getByRole("button", { name: "Show amounts" }));
-    // The panel and the chart.
-    expect(screen.getAllByText("€24.25")).toHaveLength(2);
-    expect(screen.getByText("€26.75 from 1 Apr 2027")).toBeInTheDocument();
-    expect(screen.getByText(/€26.75 scheduled/)).toBeInTheDocument();
+    expect(screen.getByText("€24.25")).toBeInTheDocument();
+    expect(screen.getByText("€24.25 an hour")).toBeInTheDocument();
+    expect(screen.getByText("€26.75 an hour from 1 Apr 2027")).toBeInTheDocument();
+    expect(screen.getByText(/€26.75 an hour scheduled/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("radio", { name: "Month" }));
     expect(screen.getByText("€4,203")).toBeInTheDocument();
   });

@@ -74,4 +74,5 @@ None.
 - **Where to see it:** Settings › Public holidays › a calendar › Details.
 - **Differs from the design:**
   - "get the company's calendar, {name}" shows only when everybody has the same one; otherwise "their usual calendar".
-- **Not compared:** the windows.
+  - A company calendar says in the same place, instead of the button, that another one has to be picked first.
+- **Laid over its frames** at 1710 × 1112; 1470 × 956 not compared.

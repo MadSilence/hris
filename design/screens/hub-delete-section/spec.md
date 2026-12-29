@@ -56,6 +56,6 @@ Delete a section with its pages (to trash, agreed pages to archived) or move pag
 
 ## Built
 - **Where:** Company hub › Handbook, a section's ⋯, and Manage › Pages (`hub/manage/pages/DeleteSectionDialog`).
-- **Differs from the design:** the ⋯ on a Handbook card holds only "Delete section"; the rest of a section's menu is in Manage.
+- **Differs from the design:** the ⋯ on a Handbook card holds Rename, Change icon and colour, Who sees this section and Delete section.
   With no other section, or no pages, the two cards are absent. Several agreed pages are counted, not named.
-- No picture yet: not compared with the frames in the running app.
+- **Laid over its frames** at 1710 × 1112; 1470 × 956 not compared.

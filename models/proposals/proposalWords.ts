@@ -1,5 +1,5 @@
 /** A value in a card's sentence: data as it is, or a date or a span the reader's language writes. */
-export type WordValue = string | number | { date: string } | { dates: [string, string] };
+export type WordValue = string | number | { date: string } | { dates: [string, string]; weekday?: true };
 
 /** A sentence of a proposal card: its key under `assistant.proposal`, and the values it is worded with. */
 export type Phrase = { key: string; values?: Record<string, WordValue> };
@@ -12,8 +12,8 @@ export type Words = string | Phrase;
 
 export type Wording = {
   t: (key: string, values: Record<string, string | number>) => string;
-  date: (iso: string) => string;
-  range: (start: string, end: string) => string;
+  date: (iso: string, weekday?: boolean) => string;
+  range: (start: string, end: string, weekday?: boolean) => string;
 };
 
 export const isPhrase = (value: unknown): value is Phrase =>
@@ -27,7 +27,7 @@ const valueOf = (value: WordValue, wording: Wording): string | number => {
   if (typeof value !== "object") return value;
   if ("date" in value) return wording.date(value.date);
   const [start, end] = value.dates;
-  return start === end ? wording.date(start) : wording.range(start, end);
+  return start === end ? wording.date(start, value.weekday) : wording.range(start, end, value.weekday);
 };
 
 export const say = (words: Words | null | undefined, wording: Wording): string => {

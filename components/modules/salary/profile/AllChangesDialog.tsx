@@ -56,7 +56,7 @@ export function AllChangesDialog({
 }) {
   const t = useTranslations("salary");
   const formatDate = useSalaryDate();
-  const { salary } = useMoney();
+  const { money } = useMoney();
   const [year, setYear] = useState<number | null>(null);
   const { data, isLoading, error, refetch } = useSalaryChanges(userId, year, open);
   const now = data?.now ?? null;
@@ -73,7 +73,7 @@ export function AllChangesDialog({
               <span className="text-label font-normal text-primary">{t("changes.now")}</span>
               <span className="flex items-baseline gap-2">
                 <span className="font-heading text-section-title text-primary tabular-nums">
-                  {salary(now)}
+                  {money(now, { cents: now.basis === "HOUR" })}
                 </span>
                 <span className="text-body text-secondary">{t(now.basis === "HOUR" ? "per.HOUR" : "per.MONTH")}</span>
               </span>
@@ -143,7 +143,7 @@ function ChangeRow({
   return (
     <div
       className={cn(
-        "grid grid-cols-[110px_180px_minmax(0,1fr)_160px] items-start gap-4 px-4 py-3.5",
+        "grid grid-cols-[110px_200px_minmax(0,1fr)_160px] items-start gap-4 px-4 py-3.5",
         item.scheduled ? "rounded-popover bg-accent-subtle" : !last && "border-b border-divider",
       )}
     >

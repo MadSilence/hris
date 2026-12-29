@@ -58,7 +58,7 @@ jest.mock("@/components/modules/firstRun/hooks", () => ({
   WELCOME_QK: ["WELCOME"],
   USER_SETTINGS_QK: ["USER_SETTINGS"],
   useWelcome: () => ({
-    data: { fields: mockFields, values: mockValues, firstName: "Jonas", lastName: "Berg", avatarUrl: null, completed: false },
+    data: { fields: mockFields, values: mockValues, firstName: "Jonathan", preferredName: "Jonas", lastName: "Berg", avatarUrl: null, completed: false },
     isLoading: false,
     error: null,
   }),

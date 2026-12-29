@@ -49,4 +49,4 @@ An Off state: no accrual, no new requests.
 - **Where to see it:** Settings › Time off: a policy's page › Turn off, and the policy's row.
 - **Added:** people can be given a policy that is off; their first days come when it is on again. A year that began while it was off gives
   only what is left of it. A category moves its policies that are off together with those that are on.
-- No picture yet: not compared with the frames in the running app.
+- **Laid over its frames** at 1710 × 1112; 1470 × 956 not compared.

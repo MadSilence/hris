@@ -579,6 +579,7 @@
   },
   "proposal": {
     "title": {
+      "leaveRequest": "{hasPolicy, select, yes {{policy}} other {Time off}} request{own, select, yes {} other { for {name}}}",
       "timeOffRequest": "Request {hasPolicy, select, yes {{policy}} other {time off}} for {name}",
       "timeOffDecision": "{decision, select, APPROVE {Approve} other {Decline}} {hasType, select, yes {{type}} other {time off}} for {hasName, select, yes {{name}} other {a colleague}}",
       "profileUpdate": "Update {name}'s profile",
@@ -597,6 +598,8 @@
     "row": {
       "dates": "Dates",
       "duration": "Duration",
+      "days": "{unit, select, hours {Hours} other {Days}}",
+      "approver": "Approver",
       "status": "Status",
       "balance": "{hasPolicy, select, yes {{policy} balance} other {Balance}}",
       "balanceFrom": "{hasPolicy, select, yes {{policy} balance} other {Balance}} from {date}",
@@ -615,6 +618,7 @@
     },
     "value": {
       "date": "{date}",
+      "days": "{negative, select, yes {−} other {}}{unit, select, hours {{count, plural, one {# hour} other {# hours}}} other {{count, plural, one {# day} other {# days}}}}{holidays, plural, =0 {} one { · {holiday} is a holiday} other { · # holidays}}",
       "amount": "{unit, select, working {{count, plural, one {# working day} other {# working days}}} hours {{count, plural, one {# hour} other {# hours}}} other {{count, plural, one {# day} other {# days}}}}",
       "datesAmount": "{dates} ({unit, select, working {{count, plural, one {# working day} other {# working days}}} hours {{count, plural, one {# hour} other {# hours}}} other {{count, plural, one {# day} other {# days}}}})",
       "status": "{status, select, PENDING {Pending} APPROVED {Approved} CANCELLATION_PENDING {Cancellation pending} REJECTED {Declined} CANCELLED {Cancelled} other {{status}}}",
@@ -628,6 +632,8 @@
       "noHolidays": "No public holidays"
     },
     "warning": {
+      "takesBelowZero": "{own, select, yes {This takes you} other {This takes {name}}} {unit, select, hours {{count, plural, one {# hour} other {# hours}}} other {{count, plural, one {# day} other {# days}}}} below zero.{limit, select, some { {own, select, yes {Your policy} other {The policy}} allows up to {allowed, number}.} zero { {own, select, yes {Your policy} other {The policy}} does not allow that.} other {}}",
+      "colleagueOff": "{name}{hasTeam, select, yes { from {team}} other {}} is off {dates} too.",
       "belowZero": "This takes the balance below zero.",
       "nothingToTake": "These dates charge no days: there is nothing to take off.",
       "alreadyOff": "You already have time off on some of these dates; it may not be sent.",

@@ -65,9 +65,9 @@ export const standingsOf = (
       color: policy?.color,
       unlimited: policy?.unlimitedQuota ?? false,
       unit: policy?.unit ?? TimeOffPolicyUnit.Days,
-      left: b.currentBalance,
+      left: b.availableBalance,
       used: b.usedBalance,
-      long: b.usedBalance === 0 && b.currentBalance === policy?.yearlyQuota ? longLeaveOf(policy, b.currentBalance) : null,
+      long: b.usedBalance === 0 && b.availableBalance === policy?.yearlyQuota ? longLeaveOf(policy, b.availableBalance) : null,
       vacation: policy?.leaveTypeCategory === LeaveTypeCategory.Vacation,
     };
   });

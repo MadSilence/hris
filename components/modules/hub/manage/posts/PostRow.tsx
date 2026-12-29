@@ -197,7 +197,7 @@ export const PostRowMenu: React.FC<{ post: ManagePostRow; onEdit: () => void }> 
       <ConfirmActionModal
         isOpen={confirm !== null}
         title={confirm === "duplicate" ? t("manage.confirm.duplicateTitle", { title: post.title }) : t("manage.confirm.deleteTitle", { title: post.title })}
-        description={confirm === "duplicate" ? t("manage.confirm.duplicateLine") : t("manage.confirm.deleteLine")}
+        description={confirm === "duplicate" ? t("manage.confirm.duplicateLine") : <>{t("manage.confirm.deleteLine")}{" "}{t("manage.confirm.deleteTrash")}</>}
         confirmLabel={confirm === "duplicate" ? t("manage.menu.duplicate") : t("manage.confirm.deletePost")}
         destructive={confirm === "delete"}
         isLoading={busy}

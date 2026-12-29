@@ -10,6 +10,7 @@ export type WelcomeDTO = {
   /** Already-stored values, keyed by field id, so what HR typed shows up filled. */
   values: Record<string, unknown>;
   firstName: string | null;
+  preferredName?: string | null;
   lastName: string | null;
   avatarUrl: string | null;
   completed: boolean;

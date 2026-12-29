@@ -67,4 +67,5 @@ A list of a person's position changes with who made each and when (job, level, t
 - **Where:** a profile › Personal info › Employment, the "History" link; `profile/components/Employment/PositionHistoryWindow`.
 - **Differs from the design:** several fields changed on one day are one row. A row with no author on record says no "by".
   An empty old value reads "None", a deleted one "Deleted".
-- No picture yet: not compared with the frames in the running app.
+- **Laid over its frames** at 1710 × 1112; 1470 × 956 not compared.
+- **Also differs:** the window is titled "{name}’s job history".

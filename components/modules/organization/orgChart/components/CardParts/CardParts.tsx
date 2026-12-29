@@ -45,9 +45,20 @@ export function PersonFace({
 }
 
 /** The pill on a card's bottom edge: the count and a chevron while folded, the chevron up while open. */
-export function FoldPill({ count, folded, onToggle }: { count: number; folded: boolean; onToggle: () => void }) {
+export function FoldPill({
+  count,
+  folded,
+  onToggle,
+  units = false,
+}: {
+  count: number;
+  folded: boolean;
+  onToggle: () => void;
+  /** The branch holds departments, not people. */
+  units?: boolean;
+}) {
   const t = useTranslations("organization");
-  const label = folded ? t("orgChart.node.expand", { count }) : t("orgChart.node.collapse");
+  const label = folded ? t(units ? "orgChart.node.expandUnits" : "orgChart.node.expand", { count }) : t("orgChart.node.collapse");
   return (
     <button
       type="button"

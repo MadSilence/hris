@@ -76,6 +76,7 @@ import {
   type LayoutTree,
   type Size,
 } from "@/components/modules/organization/orgChart/layout/orgLayout";
+import { minimapCovers } from "@/components/modules/organization/orgChart/minimapCovers";
 import {
   buildOrgForest,
   canBeManagerOf,
@@ -768,6 +769,15 @@ export default function OrgChartContainer() {
     [pickedId, trees],
   );
 
+  // Once the minimap lies over an open card it stays away until that card closes: coming and going with every pan would
+  // blink, and it would vanish under the pointer that drags it.
+  const [mapHiddenFor, setMapHiddenFor] = useState<string | null>(null);
+  const pickedBox = pickedId ? layout.boxes.get(pickedId) : undefined;
+  if (mapHiddenFor !== null && mapHiddenFor !== pickedId) setMapHiddenFor(null);
+  else if (pickedId && mapHiddenFor === null && pickedBox && view.size.w > 0 && minimapCovers(pickedBox, view.view, view.size)) {
+    setMapHiddenFor(pickedId);
+  }
+
   // ---- Download what's on screen -------------------------------------------------------------------------------------
 
   const download = async () => {
@@ -1213,7 +1223,7 @@ export default function OrgChartContainer() {
               </div>
             ) : null}
 
-            {(collapsed.size > 0 || !fitsOnScreen) && layout.boxes.size > 0 ? (
+            {(collapsed.size > 0 || !fitsOnScreen) && layout.boxes.size > 0 && mapHiddenFor === null ? (
               <CanvasMinimap
                 label={t("orgChart.minimap")}
                 className="absolute right-6 bottom-19 z-10"

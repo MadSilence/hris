@@ -394,6 +394,9 @@
     "off": "Off",
     "offRequired": "Required, not set up"
   },
+  "preferredName": {
+    "hint": "Your first name only, the way you want colleagues to see it, like “Kate”. Documents and payroll keep your legal name."
+  },
   "pronouns": {
     "find": "Find pronouns",
     "she": "she/her",

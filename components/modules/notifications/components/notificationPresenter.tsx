@@ -146,6 +146,7 @@ const heldTargetHref = (kind: string, targetId: string): string | null => {
     case "TIME_OFF_APPROVE":
     case "TIME_OFF_CANCELLATION_CONFIRM":
     case "TIME_OFF_APPROVE_ANYWAY":
+    case "TIME_OFF_REQUEST_CANCEL":
       return requestOnHome(targetId);
     case "HUB_POST_PUBLISH":
     case "HUB_POST_UNPUBLISH":
@@ -648,6 +649,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         title: t("presenter.taskDue.title"),
         message: t("presenter.taskDue.message", {
           task: str(p.taskTitle) || t("fallback.ATask"),
+          ofProcess: has(p.processId),
           target: person,
           kind: processKind(p),
         }),
@@ -1202,6 +1204,13 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         }),
         icon: CheckListIcon,
         href: "/tasks",
+      };
+    case "LIFECYCLE_PROCESSES_YOURS":
+      return {
+        title: t("presenter.processesYours.title", { count: Number(p.processCount) || 1 }),
+        message: t("presenter.processesYours.message", { person: str(p.personName) || t("fallback.somebody") }),
+        icon: CheckListIcon,
+        href: "/processes",
       };
     case "TASKS_HANDED_OVER":
       return {

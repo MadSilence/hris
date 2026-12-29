@@ -64,7 +64,16 @@ export const ArchiveCategoryDialog: FC<{
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open && !busy) onClose(); }}>
-      <DialogContent aria-describedby={undefined} frame="simple" className={cn("sm:max-w-[560px]", moving && "sm:max-w-[600px]")}>
+      <DialogContent
+        aria-describedby={undefined}
+        frame="simple"
+        className={cn("sm:max-w-[560px]", moving && "sm:max-w-[600px]")}
+        onOpenAutoFocus={(event) => {
+          // A focused select opens its list, which would cover the warning below.
+          event.preventDefault();
+          (event.currentTarget as HTMLElement).focus();
+        }}
+      >
         <DialogHeader>
           <DialogTitle className="break-words">{t("title", { name: category.name })}</DialogTitle>
         </DialogHeader>

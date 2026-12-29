@@ -84,6 +84,16 @@ describe("Combobox", () => {
     expect(field()).toHaveValue("Finland");
   });
   // Regression: "Add a condition" opened the new row's field list with the focus left on the page.
+  it("lands Enter on the option that begins with what is typed, not on one listed above that only has it inside", () => {
+    const onChange = jest.fn();
+    const near = [{ value: "bq", label: "Caribbean Netherlands" }, { value: "nl", label: "Netherlands" }];
+    render(<Combobox aria-label="Country" options={near} value={null} onChange={onChange} />);
+    fireEvent.click(field());
+    fireEvent.change(field(), { target: { value: "nether" } });
+    fireEvent.keyDown(field(), { key: "Enter" });
+    expect(onChange).toHaveBeenCalledWith("nl");
+  });
+
   it("takes the focus when it is opened from outside, so typing searches", () => {
     const Outside: React.FC = () => {
       const [open, setOpen] = React.useState(false);

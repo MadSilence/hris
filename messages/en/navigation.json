@@ -14,6 +14,8 @@
     "automations": "Agents & flows",
     "settings": "Settings",
     "search": "Search",
+    "open": "Open menu",
+    "inboxUnread": "{count, plural, one {Inbox, # unread} other {Inbox, # unread}}",
     "companyHome": "{company} home",
     "account": "Your account",
     "myProfile": "My profile",

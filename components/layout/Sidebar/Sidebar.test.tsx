@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
   AiMagicIcon,
@@ -10,6 +11,7 @@ import {
   Settings01Icon,
   UserGroupIcon,
 } from "@hugeicons/core-free-icons";
+import { PhoneBar } from "@/components/layout/PhoneBar";
 import AppSidebar, { type NavItem } from "./Sidebar";
 
 let mockPathname = "/chat";
@@ -160,5 +162,60 @@ describe("the lists of the sidebar", () => {
       expect(Array.from(list.children).every((child) => child.tagName === "LI" && !child.hasAttribute("role"))).toBe(true);
     });
     expect(screen.getByRole("list", { name: "Personal" })).toBeInTheDocument();
+  });
+
+  describe("on a phone", () => {
+    const ME = "4b0f7a3e-1c2d-4e5f-8a9b-0c1d2e3f4a5b";
+    const width = window.innerWidth;
+    beforeEach(() => Object.defineProperty(window, "innerWidth", { configurable: true, writable: true, value: 390 }));
+    afterEach(() => Object.defineProperty(window, "innerWidth", { configurable: true, writable: true, value: width }));
+
+    const Phone = ({ onSearch = jest.fn() }: { onSearch?: () => void }) => {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <PhoneBar sections={items} profileId={ME} companyName="Acme" unread={3} onMenu={() => setOpen(true)} />
+          <AppSidebar topItems={items} groupLabels={labels} bottomItems={[]} profile={{ id: "u1", name: "Anna Petrova" }}
+            onSearch={onSearch} onSignOut={jest.fn()} menuOpen={open} onMenuOpenChange={setOpen} collapsed />
+        </>
+      );
+    };
+
+    it("is a sheet the bar opens; × closes it and the focus returns to the bar's button", async () => {
+      const user = userEvent.setup();
+      render(<Phone />);
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Inbox, 3 unread" })).toHaveAttribute("href", "/inbox");
+      await user.click(screen.getByRole("button", { name: "Open menu" }));
+      const close = within(screen.getByRole("dialog")).getByRole("button", { name: "Close" });
+      expect(close).toHaveFocus();
+      expect(within(screen.getByRole("dialog")).getByRole("link", { name: /Inbox/ })).toHaveTextContent("3");
+      await user.click(close);
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Open menu" })).toHaveFocus();
+    });
+
+    it("closes when a row is chosen", async () => {
+      const user = userEvent.setup();
+      render(<Phone />);
+      await user.click(screen.getByRole("button", { name: "Open menu" }));
+      await user.click(within(screen.getByRole("dialog")).getByRole("link", { name: "Tasks" }));
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("names the section in the bar, one's own profile and a page of no section too", () => {
+      mockPathname = "/calendar";
+      const { unmount } = render(<Phone />);
+      expect(screen.getByRole("banner")).toHaveTextContent("Calendar");
+      unmount();
+      mockPathname = `/organization/people/${ME}/personal`;
+      const own = render(<Phone />);
+      expect(screen.getByRole("banner")).toHaveTextContent("My profile");
+      own.unmount();
+      mockPathname = "/proposals/1";
+      render(<Phone />);
+      expect(screen.getByRole("banner")).toHaveTextContent("Acme");
+      mockPathname = "/chat";
+    });
   });
 });

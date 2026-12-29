@@ -3,8 +3,10 @@
 import { PersonName } from "@/components/ui/PersonName";
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
+import { PlusSignIcon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/desact/dialog";
+import { Icon } from "@/components/desact/icon";
 import { Label } from "@/components/desact/label";
 import { Skeleton } from "@/components/desact/skeleton";
 import { Switch } from "@/components/desact/switch";
@@ -123,7 +125,8 @@ export const NotLoggingPeople: React.FC = () => {
           <p className="text-body text-tertiary">{t("switches.people.description")}</p>
         </div>
         {canAdd && (
-          <Button type="button" variant="secondary"  onClick={() => setAdding(true)}>
+          <Button type="button" variant="secondary" onClick={() => setAdding(true)}>
+            <Icon icon={PlusSignIcon} />
             {t("switches.people.add")}
           </Button>
         )}

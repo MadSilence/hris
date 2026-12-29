@@ -1,0 +1,60 @@
+# row-reminded
+
+A row after Remind. From `screens/attendance-reminded/export/C17-Reminded.html`. Crop at 2×: `row-reminded@2x.png`. x,y from the component's top left.
+
+- `div.cg > div.cg-r.x.b.na.nl2 > span.aq-p` 0,10 230×32 · gap 10px
+- `div.cg-r.x.b.na.nl2 > span.aq-p > span.av.t-bronze` 0,10 32×32 · “OH” · font Inter 11px/20px 600 · color rgb(88, 60, 12) (--tag-bronze-text) · bg rgb(239, 234, 226) (--tag-bronze-bg) · radius 999px
+- `div.cg-r.x.b.na.nl2 > span.aq-p > b` 42,16 64×20 · “Oliver Hill” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.cg > div.cg-r.x.b.na.nl2 > span.wkd` 230,0 31×52 · bg rgb(247, 247, 248) (--surface-subtle)
+- `div.cg > div.cg-r.x.b.na.nl2 > span.wkd` 415,0 31×52 · bg rgb(247, 247, 248) (--surface-subtle)
+- `div.cg > div.cg-r.x.b.na.nl2 > span.wkd` 446,0 31×52 · bg rgb(247, 247, 248) (--surface-subtle)
+- `div.cg > div.cg-r.x.b.na.nl2 > span.wkd` 630,0 31×52 · bg rgb(247, 247, 248) (--surface-subtle)
+- `div.cg > div.cg-r.x.b.na.nl2 > span.wkd` 661,0 31×52 · bg rgb(247, 247, 248) (--surface-subtle)
+- `div.cg > div.cg-r.x.b.na.nl2 > span.wkd` 846,0 31×52 · bg rgb(247, 247, 248) (--surface-subtle)
+- `div.cg > div.cg-r.x.b.na.nl2 > span.wkd` 877,0 31×52 · bg rgb(247, 247, 248) (--surface-subtle)
+- `div.cg > div.cg-r.x.b.na.nl2 > span.wkd` 1062,0 31×52 · bg rgb(247, 247, 248) (--surface-subtle)
+- `div.cg > div.cg-r.x.b.na.nl2 > span.wkd` 1092,0 31×52 · bg rgb(247, 247, 248) (--surface-subtle)
+- `div.cg > div.cg-r.x.b.na.nl2 > span.c` 261,5 31×26
+- `div.cg-r.x.b.na.nl2 > span.c > i.s-ok` 263,5 26×26 · bg rgb(243, 243, 245) (--surface-mist) · radius 8px
+- `div.cg > div.cg-r.x.b.na.nl2 > span.c` 292,5 31×26
+- `div.cg-r.x.b.na.nl2 > span.c > i.s-ok` 294,5 26×26 · bg rgb(243, 243, 245) (--surface-mist) · radius 8px
+- `div.cg > div.cg-r.x.b.na.nl2 > span.c` 322,5 31×26
+- `div.cg-r.x.b.na.nl2 > span.c > i.s-ok` 325,5 26×26 · bg rgb(243, 243, 245) (--surface-mist) · radius 8px
+- `div.cg > div.cg-r.x.b.na.nl2 > span.c` 353,5 31×26
+- `div.cg-r.x.b.na.nl2 > span.c > i.s-ok` 356,5 26×26 · bg rgb(243, 243, 245) (--surface-mist) · radius 8px
+- `div.cg > div.cg-r.x.b.na.nl2 > span.c` 384,5 31×26
+- `div.cg-r.x.b.na.nl2 > span.c > i.s-ok` 386,5 26×26 · bg rgb(243, 243, 245) (--surface-mist) · radius 8px
+- `div.cg > div.cg-r.x.b.na.nl2 > span.c` 476,5 31×26
+- `div.cg-r.x.b.na.nl2 > span.c > i.s-ok` 479,5 26×26 · bg rgb(243, 243, 245) (--surface-mist) · radius 8px
+- `div.cg > div.cg-r.x.b.na.nl2 > span.c` 507,5 31×26
+- `div.cg-r.x.b.na.nl2 > span.c > i.s-ok` 510,5 26×26 · bg rgb(243, 243, 245) (--surface-mist) · radius 8px
+- `div.cg > div.cg-r.x.b.na.nl2 > span.c` 538,5 31×26
+- `div.cg-r.x.b.na.nl2 > span.c > i.s-ok` 540,5 26×26 · bg rgb(243, 243, 245) (--surface-mist) · radius 8px
+- `div.cg > div.cg-r.x.b.na.nl2 > span.c` 569,5 31×26
+- `div.cg-r.x.b.na.nl2 > span.c > i.s-ok` 571,5 26×26 · bg rgb(243, 243, 245) (--surface-mist) · radius 8px
+- `div.cg > div.cg-r.x.b.na.nl2 > span.c` 600,5 31×26
+- `div.cg-r.x.b.na.nl2 > span.c > i.s-ok` 602,5 26×26 · bg rgb(243, 243, 245) (--surface-mist) · radius 8px
+- `div.cg > div.cg-r.x.b.na.nl2 > span.c` 692,5 31×26
+- `div.cg-r.x.b.na.nl2 > span.c > i.s-ms` 694,5 26×26 · bg rgb(255, 243, 223) (--status-pending-bg) · border 1px solid color(srgb 0.687059 0.569412 0.4) · radius 8px
+- `div.cg > div.cg-r.x.b.na.nl2 > span.c` 723,5 31×26
+- `div.cg-r.x.b.na.nl2 > span.c > i.s-ms` 725,5 26×26 · bg rgb(255, 243, 223) (--status-pending-bg) · border 1px solid color(srgb 0.687059 0.569412 0.4) · radius 8px
+- `div.cg > div.cg-r.x.b.na.nl2 > span.c` 754,5 31×26
+- `div.cg-r.x.b.na.nl2 > span.c > i.s-ok` 756,5 26×26 · bg rgb(243, 243, 245) (--surface-mist) · radius 8px
+- `div.cg > div.cg-r.x.b.na.nl2 > span.c` 784,5 31×26
+- `div.cg-r.x.b.na.nl2 > span.c > i.s-ok` 787,5 26×26 · bg rgb(243, 243, 245) (--surface-mist) · radius 8px
+- `div.cg > div.cg-r.x.b.na.nl2 > span.c` 815,5 31×26
+- `div.cg-r.x.b.na.nl2 > span.c > i.s-ok` 818,5 26×26 · bg rgb(243, 243, 245) (--surface-mist) · radius 8px
+- `div.cg > div.cg-r.x.b.na.nl2 > span.c` 908,5 31×26
+- `div.cg-r.x.b.na.nl2 > span.c > i.s-ok` 910,5 26×26 · bg rgb(243, 243, 245) (--surface-mist) · radius 8px
+- `div.cg > div.cg-r.x.b.na.nl2 > span.c` 938,5 31×26
+- `div.cg-r.x.b.na.nl2 > span.c > i.s-ok` 941,5 26×26 · bg rgb(243, 243, 245) (--surface-mist) · radius 8px
+- `div.cg > div.cg-r.x.b.na.nl2 > span.c` 969,5 31×26
+- `div.cg-r.x.b.na.nl2 > span.c > i.s-ms` 972,5 26×26 · bg rgb(255, 243, 223) (--status-pending-bg) · border 1px solid color(srgb 0.687059 0.569412 0.4) · radius 8px
+- `div.cg > div.cg-r.x.b.na.nl2 > span.c` 1000,5 31×26
+- `div.cg-r.x.b.na.nl2 > span.c > i.s-today` 1002,5 26×26 · bg rgb(255, 255, 255) (--surface-page) · border 1px solid rgb(110, 22, 48) (--accent) · radius 8px
+- `div.cg > div.cg-r.x.b.na.nl2 > span.ws.w` 692,31 154×19 · “24:00” · font Inter 12px/16px 600 · color rgb(122, 72, 0) (--status-pending-text) · padding 3px 0px 0px
+- `div.cg-r.x.b.na.nl2 > span.ws.w > span` 760,34 52×15 · “of 40:00” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.cg > div.cg-r.x.b.na.nl2 > span.ws.w` 908,31 154×19 · “16:00” · font Inter 12px/16px 600 · color rgb(122, 72, 0) (--status-pending-text) · padding 3px 0px 0px
+- `div.cg-r.x.b.na.nl2 > span.ws.w > span` 976,34 52×15 · “of 24:00” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `span.nlast > span.aq-t > span` 1205,18 54×16 · “of 144:00” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.cg-r.x.b.na.nl2 > span.nlast > span.rmd` 1275,7 99×18 · “Reminded today” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)

@@ -47,6 +47,7 @@ import { LeaveRequestHost } from "@/components/modules/timeOff/LeaveRequestHost"
 import { AppFrameProvider, useAppFrameMode } from "@/components/layout/AppFrame";
 import { BesideDialogs, useTopDialog } from "@/components/desact/beside-dialogs";
 import { cn } from "@/lib/cn";
+import { PhoneBar } from "@/components/layout/PhoneBar";
 import { NavigationTrail } from "@/components/layout/BackLink";
 import { displayName } from "@/models/user/personName";
 import { AiEdgeTab, AiPanel, AssistantProvider, useAssistant, useAssistantShown } from "@/components/modules/assistant";
@@ -74,7 +75,11 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
   const stopImpersonation = useStopImpersonation();
   const userSettings = useUserSettings();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const openSearch = useCallback(() => setIsSearchOpen(true), []);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const openSearch = useCallback(() => {
+    setMenuOpen(false);
+    setIsSearchOpen(true);
+  }, []);
   useQuickSearchShortcut(openSearch);
 
   const handleSignOut = useSignOut();
@@ -187,6 +192,13 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
     <div className="flex h-dvh flex-col overflow-hidden bg-page">
       <ImpersonationBanner/>
       <OwnerEmailBanner/>
+      <PhoneBar
+        sections={[...allTopItems, { label: t("menu.settings"), href: "/settings" }]}
+        profileId={profile.id}
+        companyName={company?.name ?? ""}
+        unread={unreadCount ?? 0}
+        onMenu={() => setMenuOpen(true)}
+      />
       <div className="relative grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[minmax(0,1fr)]">
       <Sidebar
         collapsed={canvas ? !canvasUnfolded : collapsed}
@@ -194,6 +206,8 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
         // Folded anywhere, hovering opens the full sidebar over the page — there is no
         // expand button in the folded column; the open sidebar's own button unfolds it.
         peekOnHover={canvas ? !canvasUnfolded : collapsed}
+        menuOpen={menuOpen}
+        onMenuOpenChange={setMenuOpen}
         topItems={top}
         groupLabels={{ personal: t("menu.personal"), company: t("menu.company") }}
         footer={<DemoCard />}

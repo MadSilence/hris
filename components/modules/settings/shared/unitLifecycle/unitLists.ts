@@ -20,10 +20,13 @@ const UNIT_OPTIONS = {
 
 export const useRefreshUnits = (kind: CompanyUnitKind) => {
   const client = useQueryClient();
-  /** Settles when the open lists have the new rows, so a form that waits for it never shows the old ones. */
-  return () =>
+  /**
+   * Settles when the open lists have the new rows, so a form that waits for it never shows the old ones. With "none" the
+   * lists are only marked old, and the next page that opens one reads it.
+   */
+  return (refetchType: "active" | "none" = "active") =>
     Promise.all([
-      client.invalidateQueries({ queryKey: [UNIT_LIST[kind]] }),
-      client.invalidateQueries({ queryKey: [REFERENCE_OPTIONS_QK, UNIT_OPTIONS[kind]] }),
+      client.invalidateQueries({ queryKey: [UNIT_LIST[kind]], refetchType }),
+      client.invalidateQueries({ queryKey: [REFERENCE_OPTIONS_QK, UNIT_OPTIONS[kind]], refetchType }),
     ]);
 };

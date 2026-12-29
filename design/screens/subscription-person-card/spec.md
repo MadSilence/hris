@@ -47,5 +47,5 @@ None.
 
 ## Built
 - **Where to see it:** Settings › Subscription, the person card, when that person has no booking link.
-- **Differs from the design:** not laid over the frame yet.
+- **Differs from the design:** not known: the local person has a booking link, so only the card with both links was seen.
 - **Images of the real screen:** none yet.

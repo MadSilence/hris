@@ -1,0 +1,688 @@
+[
+ {
+  "sel": "header",
+  "x": 0,
+  "y": 0,
+  "w": 390,
+  "h": 57,
+  "bg": "rgb(255, 255, 255) (--surface-page)",
+  "border": "T 0 / R 0 / B 1px solid rgb(234, 234, 236) (--border-divider) / L 0",
+  "padding": "0px 8px",
+  "gap": "4px"
+ },
+ {
+  "sel": "header > a",
+  "x": 8,
+  "y": 6,
+  "w": 44,
+  "h": 44,
+  "radius": "10px"
+ },
+ {
+  "sel": "header > a > svg",
+  "x": 19,
+  "y": 17,
+  "w": 22,
+  "h": 22,
+  "icon": "Menu01Icon",
+  "color": "rgb(11, 11, 12) (--text-primary)"
+ },
+ {
+  "sel": "header > span",
+  "x": 56,
+  "y": 18,
+  "w": 278,
+  "h": 20,
+  "text": "Home",
+  "font": "Inter Tight 17px/normal 600",
+  "color": "rgb(11, 11, 12) (--text-primary)"
+ },
+ {
+  "sel": "header > a",
+  "x": 338,
+  "y": 6,
+  "w": 44,
+  "h": 44
+ },
+ {
+  "sel": "header > a > svg",
+  "x": 350,
+  "y": 18,
+  "w": 20,
+  "h": 20,
+  "icon": "InboxIcon",
+  "color": "rgb(11, 11, 12) (--text-primary)"
+ },
+ {
+  "sel": "header > a > span",
+  "x": 362,
+  "y": 14,
+  "w": 13,
+  "h": 13,
+  "bg": "rgb(110, 22, 48) (--sidebar-focus)",
+  "border": "2px solid rgb(255, 255, 255) (--accent-on-dark)",
+  "radius": "50%"
+ },
+ {
+  "sel": "a",
+  "x": 0,
+  "y": 0,
+  "w": 390,
+  "h": 844,
+  "bg": "rgba(11, 11, 12, 0.4) (--scrim)"
+ },
+ {
+  "sel": "nav",
+  "x": 0,
+  "y": 0,
+  "w": 312,
+  "h": 844,
+  "bg": "rgb(247, 247, 248) (--surface-subtle)",
+  "padding": "8px 12px 12px"
+ },
+ {
+  "sel": "nav > div > span",
+  "x": 24,
+  "y": 18,
+  "w": 28,
+  "h": 28,
+  "text": "A",
+  "font": "Inter Tight 14px/normal 600",
+  "color": "rgb(255, 255, 255) (--text-inverse)",
+  "bg": "rgb(110, 22, 48) (--sidebar-focus)",
+  "radius": "8px"
+ },
+ {
+  "sel": "nav > div > span",
+  "x": 62,
+  "y": 22,
+  "w": 184,
+  "h": 20,
+  "text": "Acme",
+  "font": "Inter Tight 16px/normal 600",
+  "color": "rgb(11, 11, 12) (--text-primary)"
+ },
+ {
+  "sel": "nav > div > a",
+  "x": 256,
+  "y": 10,
+  "w": 44,
+  "h": 44,
+  "radius": "10px"
+ },
+ {
+  "sel": "div > a > svg",
+  "x": 267,
+  "y": 21,
+  "w": 22,
+  "h": 22,
+  "icon": "CancelIcon",
+  "color": "rgb(11, 11, 12) (--text-primary)"
+ },
+ {
+  "sel": "nav > div > div",
+  "x": 12,
+  "y": 60,
+  "w": 288,
+  "h": 46,
+  "text": "Search",
+  "font": "Inter Tight 15px/normal 400",
+  "color": "rgb(107, 107, 112) (--text-tertiary)",
+  "bg": "rgb(255, 255, 255) (--surface-page)",
+  "border": "1px solid rgb(218, 218, 223) (--border-field)",
+  "radius": "10px",
+  "padding": "0px 12px",
+  "gap": "10px"
+ },
+ {
+  "sel": "div > div > svg",
+  "x": 25,
+  "y": 74,
+  "w": 18,
+  "h": 18,
+  "icon": "SearchIcon",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "nav > div > a",
+  "x": 12,
+  "y": 112,
+  "w": 288,
+  "h": 44,
+  "bg": "rgb(233, 220, 224)",
+  "radius": "10px",
+  "padding": "0px 12px",
+  "gap": "12px"
+ },
+ {
+  "sel": "div > a > svg",
+  "x": 24,
+  "y": 124,
+  "w": 20,
+  "h": 20,
+  "icon": "HomeIcon",
+  "color": "rgb(110, 22, 48) (--accent)"
+ },
+ {
+  "sel": "div > a > span",
+  "x": 56,
+  "y": 125,
+  "w": 232,
+  "h": 19,
+  "text": "Home",
+  "font": "Inter Tight 15px/normal 500",
+  "color": "rgb(110, 22, 48) (--accent)"
+ },
+ {
+  "sel": "nav > div > a",
+  "x": 12,
+  "y": 156,
+  "w": 288,
+  "h": 44,
+  "radius": "10px",
+  "padding": "0px 12px",
+  "gap": "12px"
+ },
+ {
+  "sel": "div > a > svg",
+  "x": 24,
+  "y": 168,
+  "w": 20,
+  "h": 20,
+  "icon": "AiMagicIcon",
+  "color": "rgb(110, 22, 48) (--accent)"
+ },
+ {
+  "sel": "div > a > span",
+  "x": 56,
+  "y": 169,
+  "w": 232,
+  "h": 19,
+  "text": "Chat",
+  "font": "Inter Tight 15px/normal 500",
+  "color": "rgb(110, 22, 48) (--accent)"
+ },
+ {
+  "sel": "nav > div > div",
+  "x": 12,
+  "y": 200,
+  "w": 288,
+  "h": 24,
+  "text": "Personal",
+  "font": "Inter Tight 13px/24px 500",
+  "color": "rgb(107, 107, 112) (--text-tertiary)",
+  "padding": "0px 12px"
+ },
+ {
+  "sel": "nav > div > a",
+  "x": 12,
+  "y": 224,
+  "w": 288,
+  "h": 44,
+  "radius": "10px",
+  "padding": "0px 12px",
+  "gap": "12px"
+ },
+ {
+  "sel": "div > a > svg",
+  "x": 24,
+  "y": 236,
+  "w": 20,
+  "h": 20,
+  "icon": "InboxIcon",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div > a > span",
+  "x": 56,
+  "y": 237,
+  "w": 200,
+  "h": 19,
+  "text": "Inbox",
+  "font": "Inter Tight 15px/normal 500",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div > a > span",
+  "x": 268,
+  "y": 236,
+  "w": 20,
+  "h": 20,
+  "text": "3",
+  "font": "Inter Tight 12px/normal 600",
+  "color": "rgb(255, 255, 255) (--text-inverse)",
+  "bg": "rgb(110, 22, 48) (--sidebar-focus)",
+  "radius": "10px",
+  "padding": "0px 5px"
+ },
+ {
+  "sel": "nav > div > a",
+  "x": 12,
+  "y": 268,
+  "w": 288,
+  "h": 44,
+  "radius": "10px",
+  "padding": "0px 12px",
+  "gap": "12px"
+ },
+ {
+  "sel": "div > a > svg",
+  "x": 24,
+  "y": 280,
+  "w": 20,
+  "h": 20,
+  "icon": "CheckListIcon",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div > a > span",
+  "x": 56,
+  "y": 281,
+  "w": 232,
+  "h": 19,
+  "text": "Tasks",
+  "font": "Inter Tight 15px/normal 500",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "nav > div > div",
+  "x": 12,
+  "y": 312,
+  "w": 288,
+  "h": 24,
+  "text": "Company",
+  "font": "Inter Tight 13px/24px 500",
+  "color": "rgb(107, 107, 112) (--text-tertiary)",
+  "padding": "0px 12px"
+ },
+ {
+  "sel": "nav > div > a",
+  "x": 12,
+  "y": 336,
+  "w": 288,
+  "h": 44,
+  "radius": "10px",
+  "padding": "0px 12px",
+  "gap": "12px"
+ },
+ {
+  "sel": "div > a > svg",
+  "x": 24,
+  "y": 348,
+  "w": 20,
+  "h": 20,
+  "icon": "UserGroupIcon",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div > a > span",
+  "x": 56,
+  "y": 349,
+  "w": 232,
+  "h": 19,
+  "text": "Organization",
+  "font": "Inter Tight 15px/normal 500",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "nav > div > a",
+  "x": 12,
+  "y": 380,
+  "w": 288,
+  "h": 44,
+  "radius": "10px",
+  "padding": "0px 12px",
+  "gap": "12px"
+ },
+ {
+  "sel": "div > a > svg",
+  "x": 24,
+  "y": 392,
+  "w": 20,
+  "h": 20,
+  "icon": "Calendar03Icon",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div > a > span",
+  "x": 56,
+  "y": 393,
+  "w": 232,
+  "h": 19,
+  "text": "Calendar",
+  "font": "Inter Tight 15px/normal 500",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "nav > div > a",
+  "x": 12,
+  "y": 424,
+  "w": 288,
+  "h": 44,
+  "radius": "10px",
+  "padding": "0px 12px",
+  "gap": "12px"
+ },
+ {
+  "sel": "div > a > svg",
+  "x": 24,
+  "y": 436,
+  "w": 20,
+  "h": 20,
+  "icon": "ClockIcon",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div > a > span",
+  "x": 56,
+  "y": 437,
+  "w": 232,
+  "h": 19,
+  "text": "Attendance",
+  "font": "Inter Tight 15px/normal 500",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "nav > div > a",
+  "x": 12,
+  "y": 468,
+  "w": 288,
+  "h": 44,
+  "radius": "10px",
+  "padding": "0px 12px",
+  "gap": "12px"
+ },
+ {
+  "sel": "div > a > svg",
+  "x": 24,
+  "y": 480,
+  "w": 20,
+  "h": 20,
+  "icon": "MegaphoneIcon",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div > a > span",
+  "x": 56,
+  "y": 481,
+  "w": 232,
+  "h": 19,
+  "text": "Company hub",
+  "font": "Inter Tight 15px/normal 500",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "nav > div > a",
+  "x": 12,
+  "y": 512,
+  "w": 288,
+  "h": 44,
+  "radius": "10px",
+  "padding": "0px 12px",
+  "gap": "12px"
+ },
+ {
+  "sel": "div > a > svg",
+  "x": 24,
+  "y": 524,
+  "w": 20,
+  "h": 20,
+  "icon": "FileIcon",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div > a > span",
+  "x": 56,
+  "y": 525,
+  "w": 232,
+  "h": 19,
+  "text": "Documents",
+  "font": "Inter Tight 15px/normal 500",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "nav > div > a",
+  "x": 12,
+  "y": 556,
+  "w": 288,
+  "h": 44,
+  "radius": "10px",
+  "padding": "0px 12px",
+  "gap": "12px"
+ },
+ {
+  "sel": "div > a > svg",
+  "x": 24,
+  "y": 568,
+  "w": 20,
+  "h": 20,
+  "icon": "RouteIcon",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div > a > span",
+  "x": 56,
+  "y": 569,
+  "w": 232,
+  "h": 19,
+  "text": "Lifecycle",
+  "font": "Inter Tight 15px/normal 500",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "nav > div > a",
+  "x": 12,
+  "y": 600,
+  "w": 288,
+  "h": 44,
+  "radius": "10px",
+  "padding": "0px 12px",
+  "gap": "12px"
+ },
+ {
+  "sel": "div > a > svg",
+  "x": 24,
+  "y": 612,
+  "w": 20,
+  "h": 20,
+  "icon": "Money03Icon",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div > a > span",
+  "x": 56,
+  "y": 613,
+  "w": 232,
+  "h": 19,
+  "text": "Salary",
+  "font": "Inter Tight 15px/normal 500",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "nav > div > a",
+  "x": 12,
+  "y": 644,
+  "w": 288,
+  "h": 44,
+  "radius": "10px",
+  "padding": "0px 12px",
+  "gap": "12px"
+ },
+ {
+  "sel": "div > a > svg",
+  "x": 24,
+  "y": 656,
+  "w": 20,
+  "h": 20,
+  "icon": "StarIcon",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div > a > span",
+  "x": 56,
+  "y": 657,
+  "w": 232,
+  "h": 19,
+  "text": "Reviews",
+  "font": "Inter Tight 15px/normal 500",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "nav > div > a",
+  "x": 12,
+  "y": 688,
+  "w": 288,
+  "h": 44,
+  "radius": "10px",
+  "padding": "0px 12px",
+  "gap": "12px"
+ },
+ {
+  "sel": "div > a > svg",
+  "x": 24,
+  "y": 700,
+  "w": 20,
+  "h": 20,
+  "icon": "TaskIcon",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div > a > span",
+  "x": 56,
+  "y": 701,
+  "w": 232,
+  "h": 19,
+  "text": "Forms",
+  "font": "Inter Tight 15px/normal 500",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "nav > div > a",
+  "x": 12,
+  "y": 732,
+  "w": 288,
+  "h": 44,
+  "radius": "10px",
+  "padding": "0px 12px",
+  "gap": "12px"
+ },
+ {
+  "sel": "div > a > svg",
+  "x": 24,
+  "y": 744,
+  "w": 20,
+  "h": 20,
+  "icon": "ChartHistogramIcon",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div > a > span",
+  "x": 56,
+  "y": 745,
+  "w": 232,
+  "h": 19,
+  "text": "Reports",
+  "font": "Inter Tight 15px/normal 500",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "nav > div > a",
+  "x": 12,
+  "y": 776,
+  "w": 288,
+  "h": 44,
+  "radius": "10px",
+  "padding": "0px 12px",
+  "gap": "12px"
+ },
+ {
+  "sel": "div > a > svg",
+  "x": 24,
+  "y": 788,
+  "w": 20,
+  "h": 20,
+  "icon": "FlashIcon",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div > a > span",
+  "x": 56,
+  "y": 789,
+  "w": 232,
+  "h": 19,
+  "text": "Agents & flows",
+  "font": "Inter Tight 15px/normal 500",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "nav > a",
+  "x": 12,
+  "y": 743,
+  "w": 288,
+  "h": 44,
+  "radius": "10px",
+  "padding": "0px 12px",
+  "gap": "12px"
+ },
+ {
+  "sel": "nav > a > svg",
+  "x": 24,
+  "y": 755,
+  "w": 20,
+  "h": 20,
+  "icon": "SettingsIcon",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "nav > a > span",
+  "x": 56,
+  "y": 756,
+  "w": 232,
+  "h": 19,
+  "text": "Settings",
+  "font": "Inter Tight 15px/normal 500",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "nav > div",
+  "x": 12,
+  "y": 787,
+  "w": 288,
+  "h": 45,
+  "border": "T 1px solid rgb(234, 234, 236) (--border-divider) / R 0 / B 0 / L 0",
+  "padding": "8px 12px 0px",
+  "gap": "12px"
+ },
+ {
+  "sel": "nav > div > span",
+  "x": 24,
+  "y": 796,
+  "w": 36,
+  "h": 36,
+  "text": "KT",
+  "font": "Inter Tight 12px/normal 600",
+  "color": "rgb(75, 58, 107)",
+  "bg": "rgb(238, 234, 245)",
+  "radius": "50%"
+ },
+ {
+  "sel": "div > div > span",
+  "x": 72,
+  "y": 798,
+  "w": 129,
+  "h": 17,
+  "text": "Kate Taylor",
+  "font": "Inter Tight 14px/normal 600",
+  "color": "rgb(11, 11, 12) (--text-primary)"
+ },
+ {
+  "sel": "div > div > span",
+  "x": 72,
+  "y": 815,
+  "w": 129,
+  "h": 16,
+  "text": "kate.taylor@acme.com",
+  "font": "Inter Tight 13px/normal 400",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ }
+]

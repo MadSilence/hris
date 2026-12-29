@@ -82,7 +82,9 @@ The sidebar in these frames is a stand-in: build with the product's real sidebar
 ---
 
 ## Built
-Not laid over the frames yet. Differences from the frames:
+Laid over the frames at 1710 × 1112 in the main states and windows; 1470 × 956, loading, error and the AI panel not compared. Differences from the frames:
+- A window with Cancel has no ✕.
+- The parent in *Add department* is a field that opens the tree, not the tree itself. *Add department* has a plus.
 - Archive, Delete, Export and the archived list are drawn in `settings-archive-delete`.
 - Nobody is taken out of a department from its page: a person is moved to another one.
 - *Add people* no longer offers rules and dates; a rule is made in Agents & flows.

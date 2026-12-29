@@ -80,4 +80,5 @@ None.
   - The fields stay the kit's 36 high, one under another where the window is narrow.
   - The joiner's link page does not show the address; the task waits for the first sign-in.
   - The Ask window says one sentence more, about people who cannot edit their address.
-- **Not compared:** the task's window, the template and the email (2a-5 to 2a-8, 47).
+  - The task in a template also names who does it. The email’s button is a pill with an arrow.
+- **Laid over its frames** at 1710 × 1112; 1470 × 956 not compared.

@@ -50,14 +50,14 @@ describe("UpdateUserAvatarModal", () => {
     renderModal();
 
     expect(
-      screen.getByRole("heading", { name: /profile picture/i }),
+      screen.getByRole("heading", { name: /profile photo/i }),
     ).toBeInTheDocument();
 
     expect(
-      screen.getByText(/upload a new avatar or remove the current profile picture/i),
+      screen.getByText(/upload a new photo or remove the current one/i),
     ).toBeInTheDocument();
 
-    expect(screen.getByText(/current avatar/i)).toBeInTheDocument();
+    expect(screen.getByText(/current photo/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /replace photo/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /remove photo/i })).toBeInTheDocument();
   });
@@ -101,7 +101,7 @@ describe("UpdateUserAvatarModal", () => {
     });
 
     expect(createObjectURLMock).toHaveBeenCalledWith(file);
-    expect(screen.getByText("New avatar")).toBeInTheDocument();
+    expect(screen.getByText("New photo")).toBeInTheDocument();
     expect(screen.getByText(/very-long-a/i)).toBeInTheDocument();
     expect(screen.getByText(/kb/i)).toBeInTheDocument();
 
@@ -183,10 +183,10 @@ describe("UpdateUserAvatarModal", () => {
     fireEvent.click(screen.getByRole("button", { name: /remove photo/i }));
 
     expect(
-      screen.getByRole("heading", { name: /remove avatar/i }),
+      screen.getByRole("heading", { name: /remove photo/i }),
     ).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /remove avatar/i }));
+    fireEvent.click(screen.getByRole("button", { name: /remove photo/i }));
 
     await waitFor(() => {
       expect(onConfirmAction).toHaveBeenCalledWith({

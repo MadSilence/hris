@@ -62,5 +62,5 @@ None.
 The export endpoint drops rate and amount and returns one row per logged time piece.
 
 ## Built
-Built with the round of 14 Dec and pictured; not laid over the frame 1:1.
+Laid over the frame at 1710 × 1112: they match.
 

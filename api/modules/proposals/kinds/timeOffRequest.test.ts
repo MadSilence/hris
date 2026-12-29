@@ -11,6 +11,8 @@ const create = jest.fn();
 const previewApprovers = jest.fn();
 const listByUserId = jest.fn();
 const getUser = jest.fn();
+const callerId = jest.fn();
+jest.mock("@/api/clients/hrisApiClient/callerId", () => ({ callerId: () => callerId() }));
 jest.mock("@/api/modules/timeOff/timeOffRequests/services", () => ({
   hrisTimeOffRequestsService: {
     previewDuration: (...a: unknown[]) => previewDuration(...a),
@@ -57,10 +59,13 @@ const overlap = partialMock<TimeOffOverlapDTO>({
   startDate: "2026-07-14",
   endDate: "2026-07-15",
   status: TimeOffRequestStatus.Approved,
+  teamName: "Design",
 });
 
 beforeEach(() => {
   jest.clearAllMocks();
+  callerId.mockResolvedValue("ann");
+  previewApprovers.mockResolvedValue({ deciders: [{ userId: "s", name: "Sarah Wilson", avatarUrl: "/sarah.png" }] });
   getUser.mockResolvedValue(partialMock<User>({ id: "ann", firstName: "Ann", lastName: "Lee" }));
   previewDuration.mockResolvedValue({ amount: 5, countingMode: TimeOffPolicyCountingMode.WorkingDays });
   listOverlaps.mockResolvedValue([overlap]);
@@ -86,20 +91,40 @@ describe("propose_time_off_request", () => {
   it("shows the dates, the days charged, the balance before and after, and who else is off", async () => {
     const preview = await shownPreview(args);
 
-    expect(preview.title).toBe("Request Annual leave for Ann Lee");
+    expect(preview.title).toBe("Annual leave request");
     expect(preview.changes).toEqual([
       { name: "Dates", from: "", to: "2026-07-13 – 2026-07-17" },
-      { name: "Duration", from: "", to: "5 working days" },
-      { name: "Annual leave balance", from: "12", to: "7" },
+      { name: "Days", from: "", to: "5 days" },
+      { name: "Balance", from: "12 days", to: "7 days" },
+      { name: "Approver", from: "", to: "Sarah Wilson" },
     ]);
-    expect(preview.warnings).toEqual(["Also off: Bob Ray (2026-07-14 – 2026-07-15)."]);
+    expect(preview.warnings).toEqual(["Bob Ray from Design is off 2026-07-14 – 2026-07-15 too."]);
     expect(preview.blocked).toBeUndefined();
   });
 
   it("warns when the balance would go below zero", async () => {
-    listByUserId.mockResolvedValue([balance(3)]);
+    listByUserId.mockResolvedValue([{ ...balance(3), lowestAllowed: -1 }]);
+    previewDuration.mockResolvedValue({
+      amount: 5, countingMode: "WORKING_DAYS", asksAnyway: true, brokenRules: [{ rule: "BALANCE", limit: -1, actual: -2, unit: "DAYS" }],
+    });
     const preview = await shownPreview(args);
-    expect(preview.warnings).toContain("This takes the balance below zero.");
+    expect(preview.changes).toContainEqual({ name: "Balance", from: "3 days", to: "−2 days" });
+    expect(preview.warnings).toEqual([
+      "This takes you 2 days below zero. Your policy allows up to 1.",
+      "Bob Ray from Design is off 2026-07-14 – 2026-07-15 too.",
+    ]);
+    listByUserId.mockResolvedValue([{ ...balance(3), lowestAllowed: 0 }]);
+    expect((await shownPreview(args)).warnings[0]).toBe("This takes you 2 days below zero. Your policy does not allow that.");
+  });
+
+  it("names the person when the request is for somebody else, and the holidays that cost nothing", async () => {
+    callerId.mockResolvedValue("boss");
+    listByUserId.mockResolvedValue([balance(3)]);
+    previewDuration.mockResolvedValue({ amount: 4, countingMode: "WORKING_DAYS", freeHolidays: ["2026-07-14"] });
+    const preview = await shownPreview(args);
+    expect(preview.title).toBe("Annual leave request for Ann Lee");
+    expect(preview.changes[1]).toEqual({ name: "Days", from: "", to: "4 days · 2026-07-14 is a holiday" });
+    expect(preview.warnings[0]).toBe("This takes Ann Lee 1 day below zero.");
   });
 
   it("fingerprints the balance and the overlaps, so a moved balance makes the card stale", async () => {

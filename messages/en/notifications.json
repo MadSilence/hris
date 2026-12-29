@@ -246,7 +246,7 @@
     },
     "taskDue": {
       "title": "A task is due",
-      "message": "\"{task}\" in {target}'s {kind, select, offboarding {offboarding} other {onboarding}} is due today."
+      "message": "{ofProcess, select, yes {\"{task}\" in {target}'s {kind, select, offboarding {offboarding} other {onboarding}}} other {\"{task}\"}} is due today."
     },
     "taskOverdue": {
       "title": "A task is overdue",
@@ -284,7 +284,7 @@
       "message": "{task}{hasPerson, select, yes { for {person}} other {}} still waits for your answer."
     },
     "heldActionFailed": {
-      "title": "{kind, select, TIME_OFF_APPROVE {Your approval of {target}'s leave wasn't applied} TIME_OFF_CANCELLATION_CONFIRM {Your approval of {target}'s cancellation wasn't applied} AUTOMATION_APPROVAL_APPROVE {Your approval of {target} wasn't applied} TASK_COMPLETE {{target} wasn't marked done} TASK_CANCEL {{target} wasn't canceled} HUB_PAGE_UNPUBLISH {{target} wasn't unpublished} HUB_PAGE_PUBLISH {{target} wasn't published} HUB_REMIND {The reminder about {target} wasn't sent} USER_MANAGER_CHANGE {{target}'s new manager wasn't set} ATTENDANCE_ENTRY_DELETE {The time on {target}'s day wasn't deleted} ATTENDANCE_DAYS_REPLACE {{target}'s hours weren't replaced} ATTENDANCE_REMIND {The reminder to {target} to log hours wasn't sent} FORM_SEND {{target} wasn't sent} FORM_REMIND {The reminder about {target} wasn't sent} TIME_OFF_POLICY_ARCHIVE {{target} wasn't archived} PEOPLE_VIEW_DELETE {The People view {target} wasn't deleted} CALENDAR_VIEW_DELETE {The calendar view {target} wasn't deleted} ATTENDANCE_VIEW_DELETE {The attendance view {target} wasn't deleted} HOLIDAY_CALENDAR_REMOVE {The holiday calendar {target} wasn't removed} HOLIDAY_CALENDAR_PICK {{target}'s holiday calendar wasn't changed} HUB_POST_PUBLISH {{target} wasn't published} HUB_POST_UNPUBLISH {{target} wasn't unpublished} DOCUMENT_REQUEST {The document request to {target} wasn't sent} REPORT_UNSHARE {{target} is still shared} AUTOMATION_TURN_ON {{target} wasn't turned on} AUTOMATION_TURN_OFF {{target} wasn't turned off} SIGNING_REMIND {The reminder to sign {target} wasn't sent} TIME_OFF_APPROVE_ANYWAY {Your approval of {target}'s leave wasn't applied} other {Your answer wasn't applied}}",
+      "title": "{kind, select, TIME_OFF_APPROVE {Your approval of {target}'s leave wasn't applied} TIME_OFF_CANCELLATION_CONFIRM {Your approval of {target}'s cancellation wasn't applied} AUTOMATION_APPROVAL_APPROVE {Your approval of {target} wasn't applied} TASK_COMPLETE {{target} wasn't marked done} TASK_CANCEL {{target} wasn't canceled} HUB_PAGE_UNPUBLISH {{target} wasn't unpublished} HUB_PAGE_PUBLISH {{target} wasn't published} HUB_REMIND {The reminder about {target} wasn't sent} USER_MANAGER_CHANGE {{target}'s new manager wasn't set} ATTENDANCE_ENTRY_DELETE {The time on {target}'s day wasn't deleted} ATTENDANCE_DAYS_REPLACE {{target}'s hours weren't replaced} ATTENDANCE_REMIND {The reminder to {target} to log hours wasn't sent} FORM_SEND {{target} wasn't sent} FORM_REMIND {The reminder about {target} wasn't sent} TIME_OFF_POLICY_ARCHIVE {{target} wasn't archived} PEOPLE_VIEW_DELETE {The People view {target} wasn't deleted} CALENDAR_VIEW_DELETE {The calendar view {target} wasn't deleted} ATTENDANCE_VIEW_DELETE {The attendance view {target} wasn't deleted} HOLIDAY_CALENDAR_REMOVE {The holiday calendar {target} wasn't removed} HOLIDAY_CALENDAR_PICK {{target}'s holiday calendar wasn't changed} HUB_POST_PUBLISH {{target} wasn't published} HUB_POST_UNPUBLISH {{target} wasn't unpublished} DOCUMENT_REQUEST {The document request to {target} wasn't sent} REPORT_UNSHARE {{target} is still shared} AUTOMATION_TURN_ON {{target} wasn't turned on} AUTOMATION_TURN_OFF {{target} wasn't turned off} SIGNING_REMIND {The reminder to sign {target} wasn't sent} TIME_OFF_APPROVE_ANYWAY {Your approval of {target}'s leave wasn't applied} TIME_OFF_REQUEST_CANCEL {Your time off request wasn't canceled} other {Your answer wasn't applied}}",
       "noReason": "It could not be applied."
     },
     "datedRoleFailed": {
@@ -412,6 +412,10 @@
     "taskDueMoved": {
       "title": "A due date moved",
       "message": "{author} moved “{task}”{hasPerson, select, yes { about {person}} other {}} {hasPrevious, select, yes {from {previous} } other {}}to {hasDue, select, yes {{due}} other {another day}}."
+    },
+    "processesYours": {
+      "title": "You now run {count, plural, one {# process} other {# processes}}",
+      "message": "{person} is leaving and has no active manager above."
     },
     "tasksHandedOver": {
       "title": "{count, plural, one {A task is yours now} other {# tasks are yours now}}",

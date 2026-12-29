@@ -385,6 +385,8 @@
   --radius-panel: var(--radius-panel);
   --radius-pill: var(--radius-pill);
   --radius-glyph: 4px;
+  /* The 16 px square beside a line of the attendance card. */
+  --radius-mark: 5px;
   /* Home only — the home redesign draws its own radii. */
   --radius-widget: 28px;
   --radius-ai-box: 18px;
@@ -526,6 +528,11 @@
   --text-number--font-weight: 500;
   --text-code: 13px;
   --text-code--line-height: 18px;
+
+  /* The section's name in the bar over a page on a phone. */
+  --text-phone-title: 17px;
+  --text-phone-title--line-height: 24px;
+  --text-phone-title--font-weight: 600;
 
   /* Home only: the greeting, a widget's title and its big numbers. */
   --text-home-greeting: 52px;

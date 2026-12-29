@@ -117,7 +117,10 @@ The sidebar in these frames is a stand-in: build with the product's real sidebar
 ---
 
 ## Built
-Not laid over the frames yet. Differences from the frames:
+Laid over the frames at 1710 × 1112 in the main states and windows; 1470 × 956, loading, error and the AI panel not compared. Differences from the frames:
+- A window with Cancel has no ✕.
+- *Templates*: the search is at the right, a section’s number of fields in its corner, a field’s type beside its name.
+- A built-in field with no more settings has no *More settings*.
 - Built so: a file is the Document type (`document-field`); a default value, least and most, a pattern and a section's description leave
   the page; deleting a filled field happens with Save, and the window says so.
 - Sections are not reordered by hand, and the export has no button: neither is drawn.

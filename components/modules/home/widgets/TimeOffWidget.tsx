@@ -218,8 +218,8 @@ export const TimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
     const policy = policyMap.get(balance.policyId);
     if (policy?.unlimitedQuota) return t("timeOff.noLimit");
     return t.rich("timeOff.left", {
-      amount: formatDayAmount(balance.currentBalance),
-      count: balance.currentBalance,
+      amount: formatDayAmount(balance.availableBalance),
+      count: balance.availableBalance,
       unit: unitOf(policy),
       b: (chunks) => <span className="font-semibold text-primary">{chunks}</span>,
     });
@@ -231,11 +231,11 @@ export const TimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
     .sort((a, b) => a.startDate.localeCompare(b.startDate));
   const mainWord = t("timeOff.mainWord", {
     name: typeName(mainPolicy),
-    count: main.currentBalance,
+    count: main.availableBalance,
     unit: unitOf(mainPolicy),
   });
   // A main type with no limit has no number to show; it says so in words.
-  const heroValue = mainPolicy?.unlimitedQuota ? t("timeOff.noLimit") : formatDayAmount(main.currentBalance);
+  const heroValue = mainPolicy?.unlimitedQuota ? t("timeOff.noLimit") : formatDayAmount(main.availableBalance);
   const heroWord = mainPolicy?.unlimitedQuota ? typeName(mainPolicy) : mainWord;
   const requestButton = (wide: boolean, small?: boolean) =>
     requestTimeOff && (

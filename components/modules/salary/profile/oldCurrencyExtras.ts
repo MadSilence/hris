@@ -8,12 +8,14 @@ import type { SalaryExtraDTO, SalaryExtraWrite } from "@/models/salary";
  * still running today, so a change dated in the past may be refused over one this does not find.
  */
 export const extrasInOtherCurrencyOn = (extras: SalaryExtraDTO[], currency: string, date: string): SalaryExtraDTO[] =>
-  extras.filter(
-    (e) =>
-      e.currency !== null &&
-      e.currency !== currency &&
-      (e.frequency === "ONCE" ? e.from >= date : e.until === null || e.until >= date),
-  );
+  extras.filter((e) => e.currency !== null && e.currency !== currency && paidOn(e, date));
+
+/** The percentage extras a salary cannot turn hourly over: a share of a monthly salary, still paid from that date on. */
+export const percentagesOn = (extras: SalaryExtraDTO[], date: string): SalaryExtraDTO[] =>
+  extras.filter((e) => e.percent !== null && paidOn(e, date));
+
+const paidOn = (e: SalaryExtraDTO, date: string): boolean =>
+  e.frequency === "ONCE" ? e.from >= date : e.until === null || e.until >= date;
 
 export const dayBefore = (iso: string): string => {
   const d = isoToDate(iso);

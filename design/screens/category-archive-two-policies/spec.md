@@ -45,4 +45,4 @@ Count and list of people who would hold two policies in one category.
 
 ## Built
 - **Where to see it:** Settings › Time off › Categories › Archive a category that has policies.
-- No picture yet: not compared with the frames in the running app.
+- **Laid over its frames** at 1710 × 1112; 1470 × 956 not compared.

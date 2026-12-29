@@ -73,4 +73,4 @@ Task: the "day to take later" rule grants 1 day per holiday on a day off into Da
   - Your own time is at most 60 months.
   - A copy of the policy is an ordinary one: it gives no days for holidays.
   - A company that has no Vacation category gets a category Days in lieu.
-- No picture yet: not compared with the frames in the running app.
+- **Laid over its frames** at 1710 × 1112; 1470 × 956 not compared.

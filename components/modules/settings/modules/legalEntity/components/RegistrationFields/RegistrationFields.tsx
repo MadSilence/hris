@@ -31,11 +31,9 @@ export const RegistrationFields: React.FC<{
     </SettingsField>
   );
   return (
-    <>
-      <div className="grid gap-4 sm:grid-cols-2">
-        {text("registrationNumber")}
-        {text("taxId")}
-      </div>
+    <div className="grid gap-4 sm:grid-cols-2">
+      {text("registrationNumber")}
+      {text("taxId")}
       <SettingsField label={t("registeredOn")} htmlFor={dateId} error={errors.registeredOn}>
         <DatePicker
           id={dateId}
@@ -46,6 +44,6 @@ export const RegistrationFields: React.FC<{
           disabled={disabled}
         />
       </SettingsField>
-    </>
+    </div>
   );
 };

@@ -28,7 +28,7 @@ import { SalaryDialogHeader } from "../components/SalaryDialogHeader";
 import { TrendArrow } from "../components/TrendArrow";
 import { useCreateSalaryChange, useDeleteSalaryExtra, useUpdateSalaryChange, useUpdateSalaryExtra } from "../hooks/useSalaryQueries";
 import { salaryBefore } from "../lib/scheduled";
-import { dayBefore, endBefore, extrasInOtherCurrencyOn } from "./oldCurrencyExtras";
+import { dayBefore, endBefore, extrasInOtherCurrencyOn, percentagesOn } from "./oldCurrencyExtras";
 import { ActionError } from "@/lib/errors/ActionError";
 import { changedFields } from "@/lib/changedFields";
 
@@ -74,7 +74,7 @@ type Props = {
 export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode, current, scheduled, defaultCurrency, extras }: Props) {
   const t = useTranslations("salary");
   const formatDate = useSalaryDate();
-  const { money, percent } = useMoney();
+  const { money, salary, percent } = useMoney();
   const today = useCompanyToday();
   const ids = { amount: useId(), from: useId(), why: useId(), note: useId() };
   const create = useCreateSalaryChange(userId);
@@ -108,8 +108,8 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
   const [serverError, setServerError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [confirmClose, setConfirmClose] = useState(false);
-  // The server refused the new currency over extras still paid in the old one; they are listed at the currency.
-  const [oldCurrencyRefused, setOldCurrencyRefused] = useState(false);
+  // The server refused the new currency, or pay by the hour, over extras still paid the old way; they are listed to end.
+  const [refusedOver, setRefusedOver] = useState<"currency" | "basis" | null>(null);
   const [ending, setEnding] = useState<string | null>(null);
 
   useEffect(() => {
@@ -123,7 +123,7 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
     setTried(false);
     setServerError(null);
     setFieldErrors({});
-    setOldCurrencyRefused(false);
+    setRefusedOver(null);
   }, [open, initial]);
 
   // The salary this change follows: on a date ahead, the change scheduled before it if there is one.
@@ -132,7 +132,7 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
   const parsed = parseAmount(amount);
   const ahead = from > today;
   const dirty =
-    amount !== initial.amount || currency !== initial.currency || from !== initial.from || reason !== initial.reason || note !== initial.note;
+    amount !== initial.amount || currency !== initial.currency || basis !== initial.basis || from !== initial.from || reason !== initial.reason || note !== initial.note;
   const busy = create.isPending || update.isPending;
 
   const errors = {
@@ -141,6 +141,7 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
     from: tried && !from ? t("change.pickDate") : fieldErrors.effectiveFrom,
     reason: tried && !first && !reason ? t("change.pickReason") : fieldErrors.reason,
     note: fieldErrors.note,
+    basis: fieldErrors.basis,
   };
 
   const requestClose = () => {
@@ -153,7 +154,7 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
     setTried(true);
     setServerError(null);
     setFieldErrors({});
-    setOldCurrencyRefused(false);
+    setRefusedOver(null);
     if (parsed === null || !currency || !from || (!first && !reason)) return;
     const body = {
       amount: parsed,
@@ -175,14 +176,19 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
     } catch (error) {
       if (error instanceof ActionError && error.fieldErrors && Object.keys(error.fieldErrors).length > 0) {
         setFieldErrors(error.fieldErrors);
-        setOldCurrencyRefused(error.code === errorCodes.salary.CURRENCY_CHANGE_WITH_EXTRAS);
+        setRefusedOver(
+          error.code === errorCodes.salary.CURRENCY_CHANGE_WITH_EXTRAS ? "currency"
+            : error.code === errorCodes.salary.HOURLY_WITH_PERCENTAGE ? "basis" : null,
+        );
       } else {
         setServerError(messageForError(error));
       }
     }
   };
 
-  const inTheWay = oldCurrencyRefused && currency && from ? extrasInOtherCurrencyOn(extras, currency, from) : [];
+  const inTheWay = !from ? []
+    : refusedOver === "currency" && currency ? extrasInOtherCurrencyOn(extras, currency, from)
+    : refusedOver === "basis" ? percentagesOn(extras, from) : [];
 
   const takeOutOfTheWay = async (extra: SalaryExtraDTO) => {
     if (!from || ending) return;
@@ -192,10 +198,10 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
       if (how.kind === "end") await endExtra.mutateAsync({ userId, extraId: extra.id, ...how.write });
       else await removeExtra.mutateAsync({ userId, extraId: extra.id });
       showSuccess(t("change.oldCurrencyExtras.ended", { name: extra.name }));
-      // The last one out of the way, the currency is no longer refused: the next save says for itself.
+      // The last one out of the way, nothing is refused any more: the next save says for itself.
       if (inTheWay.every((e) => e.id === extra.id)) {
-        setOldCurrencyRefused(false);
-        setFieldErrors(({ currency: _gone, ...rest }) => rest);
+        setRefusedOver(null);
+        setFieldErrors(({ currency: _currency, basis: _basis, ...rest }) => rest);
       }
     } catch (error) {
       setServerError(messageForError(error));
@@ -204,17 +210,19 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
     }
   };
 
-  const before = previous ? { amount: previous.amount, currency: previous.currency } : null;
-  const after = parsed !== null && currency ? { amount: parsed, currency } : null;
-  const sameCurrency = before && after && before.currency === after.currency && previous?.basis === basis;
-  const pct = sameCurrency && before && after ? changePercent(before.amount, after.amount) : null;
+  const before = previous ? { amount: previous.amount, currency: previous.currency, basis: previous.basis } : null;
+  const after = parsed !== null && currency ? { amount: parsed, currency, basis } : null;
+  const comparable = before && after && before.currency === after.currency && before.basis === after.basis;
+  const agreed = (value: { amount: number; currency: string; basis: SalaryBasis }) =>
+    value.basis === "HOUR" ? salary(value) : money(value, { cents: true });
+  const pct = comparable && before && after ? changePercent(before.amount, after.amount) : null;
   const yearly = after && basis === "MONTH" ? money({ amount: after.amount * 12, currency: after.currency }) : null;
 
   const info = (() => {
     if (!after) return null;
-    const amountText = money(after, { cents: true });
+    const amountText = agreed(after);
     if (first) return t("change.infoFirst", { name: firstName, amount: amountText, date: formatDate(from) });
-    const currentText = before ? money(before, { cents: true }) : "";
+    const currentText = before ? agreed(before) : "";
     if (before && after.currency !== before.currency) {
       return t("change.infoNewCurrency", { name: firstName, currency: after.currency, date: formatDate(from), current: currentText });
     }
@@ -244,20 +252,19 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
             <DialogDescription className="sr-only">{title}</DialogDescription>
             <FormError message={serverError} />
 
-            {first ? (
-              <div className="flex flex-col gap-1.5">
-                <RequiredLabel required>{t("change.paidBy")}</RequiredLabel>
-                <SegmentedControl<SalaryBasis>
-                  aria-label={t("change.paidBy")}
-                  value={basis}
-                  onChange={setBasis}
-                  options={[
-                    { value: "MONTH", label: t("change.basis.MONTH") },
-                    { value: "HOUR", label: t("change.basis.HOUR") },
-                  ]}
-                />
-              </div>
-            ) : null}
+            <div className="flex flex-col gap-1.5">
+              <RequiredLabel required>{t("change.paidBy")}</RequiredLabel>
+              <SegmentedControl<SalaryBasis>
+                aria-label={t("change.paidBy")}
+                value={basis}
+                onChange={setBasis}
+                options={[
+                  { value: "MONTH", label: t("change.basis.MONTH") },
+                  { value: "HOUR", label: t("change.basis.HOUR") },
+                ]}
+              />
+              <FieldError>{errors.basis}</FieldError>
+            </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="flex min-w-0 flex-col gap-1.5">
@@ -312,15 +319,15 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
 
             {!first && before && after ? (
               <div className="flex items-center gap-3 rounded-task-column bg-accent-subtle px-4 py-3.5">
-                <span className="text-body text-tertiary line-through">{money(before, { cents: true })}</span>
+                <span className="text-body text-tertiary line-through">{agreed(before)}</span>
                 <Icon icon={ArrowRight01Icon} size="sm" className="text-primary" />
-                <span className="font-heading text-section-title text-primary tabular-nums">{money(after, { cents: true })}</span>
+                <span className="font-heading text-section-title text-primary tabular-nums">{agreed(after)}</span>
                 {pct !== null && pct !== 0 ? (
                   <span className="inline-flex h-6 items-center gap-1 rounded-pill bg-card px-2 text-hint font-semibold text-accent-text">
                     <TrendArrow up={pct > 0} />
                     {percent(pct)}
                   </span>
-                ) : !sameCurrency ? (
+                ) : before.currency !== after.currency ? (
                   <span className="inline-flex h-6 items-center rounded-pill bg-card px-2 text-hint font-semibold text-accent-text">
                     {t("panel.newCurrency")}
                   </span>
@@ -389,7 +396,7 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
       <ConfirmCancelModal
         onSaveAction={() => submitFormIn(leaveFormRef)}
         isOpen={confirmClose}
-        changes={changedFields<object>(initial, { amount, currency, from, reason, note }).length}
+        changes={changedFields<object>(initial, { amount, currency, basis, from, reason, note }).length}
         onCancelAction={() => setConfirmClose(false)}
         onConfirmAction={() => {
           setConfirmClose(false);

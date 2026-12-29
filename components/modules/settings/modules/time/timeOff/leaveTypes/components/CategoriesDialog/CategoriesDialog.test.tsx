@@ -107,6 +107,7 @@ describe("CategoriesDialog", () => {
     open();
     fireEvent.click(screen.getByRole("button", { name: "Archive Training" }));
     const dialog = screen.getByRole("dialog", { name: "Archive Training?" });
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
     expect(within(dialog).getByText("Study leave")).toBeInTheDocument();
     expect(within(dialog).getByText("14 people")).toBeInTheDocument();
     expect(within(dialog).getByText("Exam days")).toBeInTheDocument();

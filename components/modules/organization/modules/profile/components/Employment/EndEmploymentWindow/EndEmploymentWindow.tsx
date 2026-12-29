@@ -118,6 +118,10 @@ export const EndEmploymentWindow: React.FC<{
 
   const manager = user.manager ? { id: user.manager.id, name: user.manager.name, avatarUrl: user.manager.avatarUrl } : null;
 
+  // A process needs somebody who can sign in, so its default may be somebody else: a manager further up, or an admin.
+  const runner = impact.data?.decisions?.processes?.[0]?.defaultManager ?? null;
+  const processManager = runner?.id === manager?.id ? manager : runner && { id: runner.id, name: runner.name ?? "" };
+
   const rowWords = (item: HandoverItem): { title: string; count: string } => {
     switch (item.kind) {
       case "units":
@@ -262,7 +266,8 @@ export const EndEmploymentWindow: React.FC<{
                         count={words.count}
                         choice={handover[item.kind]}
                         onChange={(choice) => setHandover((h) => ({ ...h, [item.kind]: choice }))}
-                        manager={manager}
+                        manager={item.kind === "processes" ? processManager : manager}
+                        notLineManager={item.kind === "processes" && processManager?.id !== manager?.id}
                         leaverName={firstName}
                         excludeId={user.id}
                         disabled={busy}

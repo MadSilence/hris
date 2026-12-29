@@ -246,7 +246,7 @@ const OfficeDetails: React.FC<{
 
           <SettingsSection icon={Mail01Icon} title={t("details.contact")}>
             {canEdit ? (
-              <>
+              <div className="grid gap-4 sm:grid-cols-2">
                 <SettingsField label={tCommon("fields.email")} htmlFor={`${id}-email`} error={errors.email}>
                   <Input
                     id={`${id}-email`}
@@ -267,7 +267,7 @@ const OfficeDetails: React.FC<{
                     disabled={update.isPending}
                   />
                 </SettingsField>
-              </>
+              </div>
             ) : (
               <>
                 <SettingsValue label={tCommon("fields.email")} value={office.email} />

@@ -3,7 +3,6 @@ import { Job } from "@/models/job/Job";
 export type JobFamily = {
   id: string;
   name: string;
-  description: string | null;
   archived: boolean;
   archivedAt?: string | null;
   archivedByName?: string | null;

@@ -73,6 +73,9 @@ const TOPICS: Record<string, WorkingTopic> = {
   check_time_off: "timeOff",
   list_time_off_policies: "timeOff",
   list_my_tasks: "tasks",
+  list_waiting_on_me: "tasks",
+  get_onboarding_status: "tasks",
+  list_documents_out_for_signature: "people",
   list_public_holidays: "holidays",
   propose_holiday_calendars: "holidays",
   list_report_fields: "reports",
@@ -122,7 +125,7 @@ export type ProposalEventIn = {
   flow?: { name: string; definition: AutomationDefinition };
 };
 
-type ChangeIn = { name?: unknown; from?: unknown; to?: unknown } & Pick<ProposalChange, "person" | "country">;
+type ChangeIn = { name?: unknown; from?: unknown; to?: unknown } & Pick<ProposalChange, "person" | "country" | "face">;
 
 /** A proposal's card: the rows a propose tool described, drawn as a change to apply. */
 export const proposalBlock = (p: ProposalEventIn): Extract<AnswerBlock, { kind: "change" }> => {
@@ -139,6 +142,7 @@ export const proposalBlock = (p: ProposalEventIn): Extract<AnswerBlock, { kind: 
       to: asWords(c.to) ?? "",
       ...(c.person ? { person: c.person } : {}),
       ...(c.country ? { country: c.country } : {}),
+      ...(c.face ? { face: c.face } : {}),
     })),
     title: asWords(s.title),
     warnings: Array.isArray(s.warnings) ? s.warnings.flatMap((w) => asWords(w) ?? []) : [],

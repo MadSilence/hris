@@ -92,4 +92,4 @@ Archived state with date and who, for offices, legal entities, departments, team
   - A role every company has, and one the reader may not change, keeps a ⋯ with Duplicate alone.
   - A name in the Archived window opens its page. A job family has no page, so its row has a ⋯ with *Delete family*.
   - The line leaves out "by {name}" when that person was erased or deleted, and shows the year when it is not this one.
-- **Images of the real screen:** none yet.
+- **Laid over its frames** at 1710 × 1112; 1470 × 956 not compared.

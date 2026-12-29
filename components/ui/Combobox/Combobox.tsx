@@ -258,7 +258,11 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
     const listed = (value: (o: ComboboxOption) => boolean) => (query ? -1 : choosable.findIndex(value));
     const picked = listed((o) => isChosen(o.value));
     const at = picked >= 0 ? picked : listed((o) => o.value === startAt);
-    setActive(at >= 0 ? at : choosable.findIndex((o) => !o.special || (query !== "" && matches(o, query))));
+    // Enter on "nether" is the Netherlands, not the Caribbean Netherlands listed above it.
+    const typed = fold(query.trim());
+    const begins = typed && !searchedOutside ? choosable.findIndex((o) => !o.special && fold(o.label).startsWith(typed)) : -1;
+    const first = begins >= 0 ? begins : choosable.findIndex((o) => !o.special || (query !== "" && matches(o, query)));
+    setActive(at >= 0 ? at : first);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on opening, on a new query and on its results
   }, [open, query, firstFound]);
 

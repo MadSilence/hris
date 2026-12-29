@@ -213,7 +213,12 @@ const MoreActions: React.FC<{ role: Role; onPick: (kind: RoleDialog) => void }> 
   if (!mayAdd && !own) return null;
   // A menu of one action is that action.
   if (!own) {
-    return <Button type="button" variant="secondary" onClick={() => onPick("duplicate")}>{tCommon("actions.duplicate")}</Button>;
+    return (
+      <Button type="button" variant="secondary" onClick={() => onPick("duplicate")}>
+        <Icon icon={Copy01Icon} size="sm" />
+        {tCommon("actions.duplicate")}
+      </Button>
+    );
   }
   return (
     <RowActionsMenu label={tSettings("roles.table.rowActions")} trigger="secondary">

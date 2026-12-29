@@ -84,4 +84,4 @@ Archive refused while people are inside; a bulk move of people and sub-departmen
   - A job keeps each person's level, or takes the nearest one the new job has; the line under the field says so.
   - While the count is being read the window says it is checking.
   - A role's window adds the planned starts it calls off, only when there are any.
-- **Images of the real screen:** none yet.
+- **Laid over its frames** at 1710 × 1112; 1470 × 956 not compared.

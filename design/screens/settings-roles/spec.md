@@ -99,7 +99,9 @@ The sidebar in these frames is a stand-in: build with the product's real sidebar
 ---
 
 ## Built
-Not laid over the frames yet. Differences from the frames:
+Laid over the frames at 1710 × 1112 in the main states and windows; 1470 × 956, loading, error and the AI panel not compared. Differences from the frames:
+- *People* picked by a rule: "is" takes one value; nothing stands under "Their office"; *See who* names nobody’s job.
+- *Add people* is absent on a role given by a rule and has no ✕; the People tab has History and Export.
 - Built so: Billing says "Only the System owner" in place of a box; nobody is added to Manager by hand.
 - All six kinds to mute are there, but *System messages* always arrive, so its checkbox changes nothing (Q-115).
 - **Impersonation has the ceiling of giving a role:** every right of the person entered must be inside the actor's own.

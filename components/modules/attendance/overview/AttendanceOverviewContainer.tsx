@@ -68,6 +68,8 @@ export const AttendanceOverviewContainer: React.FC = () => {
   const [search, setSearch] = useState(view.query);
   const [exporting, setExporting] = useState(false);
   const [reminding, setReminding] = useState<ReadonlySet<string>>(new Set());
+  // Reminded here and still under Undo: the row says so before the server does.
+  const [held, setHeld] = useState<ReadonlySet<string>>(new Set());
 
   // The box answers at once; the URL, and with it the query, follows once typing pauses.
   useEffect(() => {
@@ -89,7 +91,10 @@ export const AttendanceOverviewContainer: React.FC = () => {
 
   const question = { ...(payWindow ?? { from: "", to: "", expectedUntil: null }), q: view.query, filters: view.filters };
   const report = useAttendanceReport({ ...question, missingOnly: view.tab === "missing" }, Boolean(payWindow));
-  const rows = useMemo(() => (report.data?.pages ?? []).flatMap((page) => page.items), [report.data]);
+  const rows = useMemo(
+    () => (report.data?.pages ?? []).flatMap((page) => page.items).map((row) => (held.has(row.person.id) ? { ...row, remindedToday: true } : row)),
+    [report.data, held],
+  );
   const firstPage = report.data?.pages[0];
   // Never the page's `total`: while a tab loads, the rows shown are the other tab's and their total counts everyone.
   const missingTotal = firstPage?.missingTotal ?? null;
@@ -144,15 +149,20 @@ export const AttendanceOverviewContainer: React.FC = () => {
     const onlyName = single
       ? single.person.preferredName || single.person.firstName || ""
       : count === 1 ? waiting[0]?.person.preferredName || waiting[0]?.person.firstName || undefined : undefined;
-    setReminding(new Set(userIds ?? waiting.map((r) => r.person.id)));
+    const ids = userIds ?? waiting.map((r) => r.person.id);
+    const letGo = () => setHeld((current) => new Set([...current].filter((id) => !ids.includes(id))));
+    setReminding(new Set(ids));
     try {
-      await holdWithUndo({
+      const isHeld = await holdWithUndo({
         kind: "ATTENDANCE_REMIND",
         targetId,
         payload: body as unknown as Record<string, unknown>,
         message: onlyName !== undefined ? t("remind.sentOne", { name: onlyName }) : t("remind.sentMany", { count }),
         invalidate: invalidateAttendance,
+        onUndone: letGo,
+        onSettled: letGo,
       });
+      if (isHeld) setHeld((current) => new Set([...current, ...ids]));
     } finally {
       setReminding(new Set());
     }

@@ -46,5 +46,5 @@ None.
 
 ## Built
 - **Where to see it:** the assistant's answer to "who's out", when more than five people are: the link under the first five.
-- **Differs from the design:** not laid over the frame yet.
+- **Differs from the design:** not known: the answer needs the live model, so it is not laid over the frame yet.
 - **Images of the real screen:** none yet.

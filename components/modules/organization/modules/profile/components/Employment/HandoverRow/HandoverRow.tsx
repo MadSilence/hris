@@ -27,14 +27,16 @@ export const HandoverRow: React.FC<{
   count: string;
   choice: HandoverChoice;
   onChange: (choice: HandoverChoice) => void;
-  /** The leaver's manager, the default; null when they have none. */
+  /** Who takes it when nobody is picked; null when there is nobody. */
   manager: HandoverManager | null;
+  /** The default is not the leaver's own manager, so it is not called one. */
+  notLineManager?: boolean;
   /** The leaver's first name, for "Keep with {name}". */
   leaverName: string;
   /** People not to offer: the leaver themself. */
   excludeId?: string;
   disabled?: boolean;
-}> = ({ title, count, choice, onChange, manager, leaverName, excludeId, disabled }) => {
+}> = ({ title, count, choice, onChange, manager, notLineManager, leaverName, excludeId, disabled }) => {
   const t = useTranslations("organization");
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -53,7 +55,7 @@ export const HandoverRow: React.FC<{
   const managerOption: ComboboxOption | null = manager && {
     value: MANAGER,
     label: manager.name,
-    hint: `· ${t("profile.employment.handover.lineManager")}`,
+    hint: notLineManager ? undefined : `· ${t("profile.employment.handover.lineManager")}`,
     icon: <PersonAvatar name={manager.name} avatarUrl={manager.avatarUrl} size={22}/>,
   };
   const managerListed = !searching || people.items.some((u) => u.id === manager?.id);
@@ -92,7 +94,7 @@ export const HandoverRow: React.FC<{
         onQueryChange={setQuery}
         onOpenChange={setOpen}
         listState={open && (people.isLoading || settling) ? <div className="flex justify-center py-3"><NodRing size="sm"/></div> : undefined}
-        displayLabel={choice.kind === "manager" && manager ? t("profile.employment.handover.managerShown", { name: manager.name }) : undefined}
+        displayLabel={choice.kind === "manager" && manager && !notLineManager ? t("profile.employment.handover.managerShown", { name: manager.name }) : undefined}
         placeholder={t("profile.employment.handover.pickPerson")}
         findLabel={t("profile.employment.handover.findPerson")}
         emptyLabel={t("profile.employment.handover.noOne")}

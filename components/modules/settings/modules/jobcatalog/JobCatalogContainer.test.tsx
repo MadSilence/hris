@@ -23,7 +23,7 @@ jest.mock("./actions/jobCatalogActions", () => ({
 const MID = { id: "l2", name: "Mid", sortOrder: 1, assignedUsersCount: 6 };
 const SENIOR = { id: "l3", name: "Senior", sortOrder: 2, assignedUsersCount: 0 };
 const engineering: JobFamily = {
-  id: "f1", name: "Engineering", description: null, archived: false, assignedUsersCount: 6,
+  id: "f1", name: "Engineering", archived: false, assignedUsersCount: 6,
   jobs: [{
     id: "b2", name: "Backend Engineer", archived: false,
     familyId: "f1", familyName: "Engineering", level: MID, assignedUsersCount: 6,

@@ -151,10 +151,6 @@ const dimensionOf = (split: Extract<SplitChoice, { kind: "FIELD" }>): ReportDime
 export const isList = (base: ReportDefinition | null | undefined): boolean =>
   base?.shape === "TABLE" || (base?.shape as string | undefined) === "CHANGES";
 
-/** What a list's When may be: changes happen over a period, people are listed on a day; null leaves the choice. */
-export const listWhen = (base: ReportDefinition | null | undefined): "DAY" | "PERIOD" | null =>
-  !isList(base) ? null : base?.shape !== "TABLE" || base.time?.mode === "RANGE" ? "PERIOD" : "DAY";
-
 /** The charts this report may be drawn as, the first picked by default (the rule behind the picture buttons). */
 export const chartsThatFit = (settings: EditorSettings, facts: MeasureFacts | null, base?: ReportDefinition | null): ChartKind[] => {
   if (!settings.measure) return isList(base) ? ["TABLE"] : [];

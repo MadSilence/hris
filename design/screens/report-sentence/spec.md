@@ -54,5 +54,5 @@ None.
 - **Dates against today** read "today", "30 days from now".
 - **Added states:** a deleted value reads "a deleted value", a deleted field "deleted field", a value the reader may not open "a value you
   can’t see". While the fields load the sentence says "some people".
-- **Differs from the design:** a list of people always says the day it was made with; When does not change it.
-- No picture yet: not compared with the frames in the running app.
+- A list of people is as of the day *When* names; a list of changes reads "List changes for …" and takes periods only.
+- **Laid over its frames** at 1710 × 1112; 1470 × 956 not compared.

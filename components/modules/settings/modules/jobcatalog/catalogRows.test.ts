@@ -9,7 +9,7 @@ const job = (id: string, name: string, rest: Partial<Job> = {}): Job => ({
   level: null, assignedUsersCount: 0, ...rest,
 });
 const family = (id: string, jobs: Job[], archived = false): JobFamily => ({
-  id, name: id, description: null, archived, jobs, assignedUsersCount: 0,
+  id, name: id, archived, jobs, assignedUsersCount: 0,
 });
 
 describe("familyRows", () => {

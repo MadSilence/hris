@@ -50,4 +50,4 @@ Count of people with the job and no level.
 - The faces and the number of every row, this one included, now open those people in People. A row with nobody, or for a
   reader who may not see people, is plain text.
 - **Differs from the design:** a company that uses no levels keeps one row under "People", without the words "No level".
-- No picture yet: not compared with the frame in the running app.
+- **Laid over its frames** at 1710 × 1112; 1470 × 956 not compared.

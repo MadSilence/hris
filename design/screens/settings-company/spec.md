@@ -77,7 +77,8 @@ The sidebar in these frames is a stand-in: build with the product's real sidebar
 ---
 
 ## Built
-Not laid over the frames yet. Differences from the frames:
+Laid over the frames at 1710 × 1112 in the main states and windows; 1470 × 956, loading, error and the AI panel not compared. Differences from the frames:
+- The time zone reads "Berlin, UTC+01:00".
 - The company's description leaves the page.
 - The default holiday calendar can be read, not changed, by somebody without the right to change calendars.
 - Somebody else’s save in between: the banner "Somebody else saved this page. Your changes are kept below." above the card, the fields left alone take their values, and the next *Save* goes over theirs. Leaving with changes asks *Save your changes?* · "You have {n} unsaved changes" · Don’t save · Save.

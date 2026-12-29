@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { LeaveMonthGrid } from "./LeaveMonthGrid";
+import { LeaveDays, LeaveMonthGrid } from "./LeaveMonthGrid";
 
 const weekend = (d: Date) => d.getDay() === 0 || d.getDay() === 6;
 const capsule = (container: HTMLElement, iso: string) =>
@@ -122,5 +122,12 @@ describe("LeaveMonthGrid — the request window's booked days and holidays", () 
     );
     expect(dayOf(container, "2027-01-06").className).toContain("bg-accent-subtle");
     expect(dayOf(container, "2027-01-06").className).toContain("text-accent-text");
+  });
+
+  it("marks a public holiday on the request's own days too", () => {
+    const { container } = render(
+      <LeaveDays range={{ start: "2027-01-11", end: "2027-01-13" }} isNonWorking={weekend} holidays={new Set(["2027-01-06"])} />,
+    );
+    expect(dayOf(container, "2027-01-06").className).toContain("bg-accent-subtle");
   });
 });

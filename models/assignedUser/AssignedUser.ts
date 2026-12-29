@@ -4,6 +4,7 @@ export type AssignedUser = {
   id: string;
   firstName?: string | null;
   lastName?: string | null;
+  preferredName?: string | null;
   email: string;
   avatarUrl?: string | null;
   jobName?: string | null;

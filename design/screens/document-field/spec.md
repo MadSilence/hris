@@ -61,4 +61,5 @@ A Document field type that keeps a link to a document of the person.
   required has a ✕. "Upload a new one" shows only to who may add to that person's documents; of several files uploaded
   the first is taken. A document the reader may not open, or in the trash, reads as empty.
 - Not offered in import, bulk edit, reports, filters and link pages: a document is one person's file.
-- No picture yet: not compared with the frames in the running app.
+- **Laid over its frames** at 1710 × 1112; 1470 × 956 not compared.
+- **Also differs:** a hint under *Group of fields* in the type menu; the type of a saved field is text.

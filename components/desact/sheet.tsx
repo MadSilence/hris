@@ -43,12 +43,14 @@ const SheetOverlay = React.forwardRef<
 SheetOverlay.displayName = SheetPrimitive.Overlay.displayName;
 
 type SheetContentProps = React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content> & {
-  side?: "right" | "bottom";
+  side?: "right" | "bottom" | "left";
   wide?: boolean;
+  /** The content brings a close button of its own. */
+  ownClose?: boolean;
 };
 
 const SheetContent = React.forwardRef<React.ElementRef<typeof SheetPrimitive.Content>, SheetContentProps>(
-  ({ side = "right", wide = false, className, children, ...props }, ref) => (
+  ({ side = "right", wide = false, ownClose = false, className, children, ...props }, ref) => (
     <SheetPortal>
       <SheetOverlay />
       <SheetPrimitive.Content
@@ -62,6 +64,7 @@ const SheetContent = React.forwardRef<React.ElementRef<typeof SheetPrimitive.Con
               "inset-y-0 right-0 h-full w-full rounded-l-panel",
               wide ? "sm:max-w-(--side-panel-wide)" : "sm:max-w-(--side-panel)",
             ),
+          side === "left" && "inset-y-0 left-0 h-full",
           side === "bottom" && "inset-x-0 bottom-0 max-h-[90dvh] rounded-t-panel pt-2",
           className,
         )}
@@ -69,10 +72,12 @@ const SheetContent = React.forwardRef<React.ElementRef<typeof SheetPrimitive.Con
       >
         {side === "bottom" && <span aria-hidden className="mx-auto h-1 w-10 shrink-0 rounded-pill bg-field" />}
         {children}
-        <SheetPrimitive.Close className="absolute top-4 right-4 inline-flex size-8 items-center justify-center rounded-control text-tertiary transition-colors duration-(--duration-hover) hover:bg-mist hover:text-primary disabled:pointer-events-none">
-          <Icon icon={Cancel01Icon} />
-          <CloseLabel />
-        </SheetPrimitive.Close>
+        {!ownClose && (
+          <SheetPrimitive.Close className="absolute top-4 right-4 inline-flex size-8 items-center justify-center rounded-control text-tertiary transition-colors duration-(--duration-hover) hover:bg-mist hover:text-primary disabled:pointer-events-none">
+            <Icon icon={Cancel01Icon} />
+            <CloseLabel />
+          </SheetPrimitive.Close>
+        )}
       </SheetPrimitive.Content>
     </SheetPortal>
   ),

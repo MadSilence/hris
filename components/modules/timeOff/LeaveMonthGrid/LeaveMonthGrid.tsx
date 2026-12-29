@@ -408,16 +408,16 @@ export const LeaveDays: React.FC<{
   if (layout === "many") return <LeaveMonthsStrip range={range} isNonWorking={isNonWorking} />;
   if (layout === "one") {
     return (
-      <LeaveMonthGrid year={start.getFullYear()} month={start.getMonth()} range={range} holidays={holidays}
+      <LeaveMonthGrid year={start.getFullYear()} month={start.getMonth()} range={range} holidays={holidays} markHolidays
                       isNonWorking={isNonWorking} />
     );
   }
   const next = new Date(start.getFullYear(), start.getMonth() + 1, 1);
   return (
     <div className="grid grid-cols-2 gap-3">
-      <LeaveMonthGrid year={start.getFullYear()} month={start.getMonth()} range={range} holidays={holidays}
+      <LeaveMonthGrid year={start.getFullYear()} month={start.getMonth()} range={range} holidays={holidays} markHolidays
                       isNonWorking={isNonWorking} size="sm" otherMonthDays="blank" className="px-2.5" />
-      <LeaveMonthGrid year={next.getFullYear()} month={next.getMonth()} range={range} holidays={holidays}
+      <LeaveMonthGrid year={next.getFullYear()} month={next.getMonth()} range={range} holidays={holidays} markHolidays
                       isNonWorking={isNonWorking} size="sm" otherMonthDays="blank" className="px-2.5" />
     </div>
   );

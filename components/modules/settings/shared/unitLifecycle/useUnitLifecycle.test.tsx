@@ -49,18 +49,18 @@ describe.each(kinds)("one of the %s", (kind, options) => {
     await act(async () => { await expect(result.current.mutateAsync({ id: "u1" })).rejects.toMatchObject({ code: "X1" }); });
   });
 
-  it("a deletion does not wait for the list, which the page has yet to leave for", async () => {
+  it("a deletion leaves the list its page stands on, and the next page to open it reads it", async () => {
     const { wrapper } = setUp();
-    let release: () => void = () => {};
-    const read = jest.fn().mockResolvedValueOnce([]).mockImplementation(() => new Promise<[]>((done) => { release = () => done([]); }));
-    const { result } = renderHook(() => {
-      useQuery({ queryKey: [UNIT_LIST[kind], "list"], queryFn: read });
-      return useDeleteUnit(kind);
-    }, { wrapper });
+    const read = jest.fn().mockResolvedValue([]);
+    const useList = () => useQuery({ queryKey: [UNIT_LIST[kind], "list"], queryFn: read });
+    const page = renderHook(() => { useList(); return useDeleteUnit(kind); }, { wrapper });
     await waitFor(() => expect(read).toHaveBeenCalledTimes(1));
-    await act(async () => { await result.current.mutateAsync({ id: "u1" }); });
-    expect(read).toHaveBeenCalledTimes(2);
-    release();
+    await act(async () => { await page.result.current.mutateAsync({ id: "u1" }); });
+    expect(read).toHaveBeenCalledTimes(1);
+
+    page.unmount();
+    renderHook(useList, { wrapper });
+    await waitFor(() => expect(read).toHaveBeenCalledTimes(2));
   });
 
   it.each([[true, true], [undefined, false]])("after a refusal the list is read again when asked to: %s", async (rereadOnRefusal, expected) => {

@@ -2,7 +2,7 @@
 
 import { useState, type FC } from "react";
 import { useTranslations } from "next-intl";
-import { Calendar03Icon, Location01Icon, UserMultiple02Icon } from "@hugeicons/core-free-icons";
+import { Calendar03Icon, Delete02Icon, Location01Icon, UserMultiple02Icon } from "@hugeicons/core-free-icons";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -116,7 +116,7 @@ const Effects: FC<{ calendar: HolidayCalendar; facts: CalendarRemoval }> = ({ ca
     });
   }
   if (!calendar.official && facts.holidays > 0) {
-    effects.push({ id: "holidays", icon: Calendar03Icon, text: t.rich("holidaysDeleted", { b: strong, count: facts.holidays }) });
+    effects.push({ id: "holidays", icon: Delete02Icon, text: t.rich("holidaysDeleted", { b: strong, count: facts.holidays }) });
   }
   if (facts.people > 0) effects.push({ id: "recount", icon: Calendar03Icon, text: t("recounted") });
   if (calendar.official) {

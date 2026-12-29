@@ -33,6 +33,7 @@ export const HELD_ACTION_KINDS = [
   "AUTOMATION_TURN_OFF",
   "SIGNING_REMIND",
   "TIME_OFF_APPROVE_ANYWAY",
+  "TIME_OFF_REQUEST_CANCEL",
 ] as const;
 
 export type HeldActionKind = (typeof HELD_ACTION_KINDS)[number];

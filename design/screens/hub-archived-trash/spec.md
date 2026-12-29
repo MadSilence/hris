@@ -67,4 +67,5 @@ Archived pages list, trash (30 days) for posts and pages, restore to a chosen se
 - **Differs from the design:** the windows close by ✕, with no Close button, as every window without a Cancel. A link with
   nothing behind it is absent. An archived page whose section was deleted asks for a section too. An author sees
   only what they may change.
-- No picture yet: not compared with the frames in the running app.
+- **Laid over its frames** at 1710 × 1112; 1470 × 956 not compared.
+- **Also differs:** a must-read page in the Archived window also has *Who agreed*.

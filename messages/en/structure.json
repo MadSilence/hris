@@ -379,7 +379,7 @@
     "export": {
       "title": "Export job catalog",
       "description": "Export every job family with its jobs.",
-      "included": "Includes family, name, code, level, status, assigned people and description."
+      "included": "Includes family, name, code, level, status and assigned people."
     },
     "menu": {
       "archiveJob": "Archive job",

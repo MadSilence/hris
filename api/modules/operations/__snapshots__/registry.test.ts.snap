@@ -643,6 +643,26 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "list_expiring_documents",
   },
   {
+    "description": "Lists documents out for signature, the closest due date first — across everyone whose documents you may see, or about one person. Each has the document, its status (SENT is waiting for signatures; DECLINED and EXPIRED ended without them and nobody has sent the document again), whom it is about, when it was sent and is due, and its signers in order: SIGNED, PENDING (their turn now) or WAITING (somebody signs before them). Documents the person asking has to sign themselves are in list_waiting_on_me.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "personId": {
+          "description": "Only documents about this person.",
+          "format": "uuid",
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "list_documents_out_for_signature",
+  },
+  {
     "description": "Lists a person's performance reviews, with their name, the most recent cycle first: each with the cycle's name, its status, when it was shared with the person and acknowledged, and the final rating with its label. A rating you may not see yet is null.",
     "doors": [
       "panel",
@@ -735,6 +755,104 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     },
     "kind": "read",
     "name": "list_my_tasks",
+  },
+  {
+    "description": "Lists everything waiting for you, as the inbox's Needs action does: time-off requests to decide, tasks, documents to sign, handbook pages to read and agree to, days with no hours logged, and fields of your own profile still to fill in. total counts them all. Use it for "what do I have to do?" or "what is waiting for me?"; for one kind alone, list_requests_awaiting_me and list_my_tasks say more.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "list_waiting_on_me",
+  },
+  {
+    "description": "Says how onboardings and offboardings are going, as the Lifecycle page lists them: who, the start day or the last working day, how many tasks there are, are open and are overdue, and who runs it. Give personId for one person's: each still running then also lists its open tasks with who does each, when it is due and what it waits for. The running ones unless finished is true.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "finished": {
+          "description": "The finished ones instead of the running ones.",
+          "type": "boolean",
+        },
+        "personId": {
+          "description": "The person being onboarded or leaving.",
+          "format": "uuid",
+          "type": "string",
+        },
+        "type": {
+          "enum": [
+            "ONBOARDING",
+            "OFFBOARDING",
+          ],
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "get_onboarding_status",
+  },
+  {
+    "description": "Searches the company's own handbook pages and news — its rules, policies, guides and announcements — and returns the matches the person may read, each with its link. Use it for a question about how this company does something ("what is our remote work rule?"), then read_hub_page for the text. How noddo itself works is search_help. Search with one or two words that would stand in the page, in the company's language; try another word before saying there is nothing.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "description": "One or two words.",
+          "maxLength": 200,
+          "type": "string",
+        },
+      },
+      "required": [
+        "query",
+      ],
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "search_hub",
+  },
+  {
+    "description": "Returns one handbook page or news post of the company in full, by its id and kind from search_hub. Answer from its text and link the page. For a page that asks to be read and agreed to, it also says whether the person still has to, and by when.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "type": "string",
+        },
+        "kind": {
+          "enum": [
+            "PAGE",
+            "POST",
+          ],
+          "type": "string",
+        },
+      },
+      "required": [
+        "id",
+        "kind",
+      ],
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "read_hub_page",
   },
   {
     "description": "Lists the public holidays of a year: of one holiday calendar, of the calendar a person follows, or of every calendar the company has when neither is given. A person's days include the company's own days off, marked companyDay, which belong to no calendar.",

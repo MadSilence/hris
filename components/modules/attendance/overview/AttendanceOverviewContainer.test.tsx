@@ -1,9 +1,11 @@
-import { render, screen } from "@testing-library/react";
-import type { AttendanceReportPage } from "@/models/attendance";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import type { AttendanceReportPage, AttendanceReportRow } from "@/models/attendance";
 import { partialMock } from "@/test/types";
 import { AttendanceOverviewContainer } from "./AttendanceOverviewContainer";
 
 let mockReport: object;
+const mockHold = jest.fn();
+jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: (...args: unknown[]) => mockHold(...args) }));
 const idle = { mutate: jest.fn(), isPending: false };
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }) }));
 jest.mock("./useAttendanceView", () => ({
@@ -25,7 +27,14 @@ jest.mock("@/components/modules/attendance/hooks", () => ({
   useInvalidateAttendance: () => jest.fn(),
 }));
 jest.mock("@/components/modules/attendance/grid", () => ({
-  AttendanceGrid: ({ hasNextPage }: { hasNextPage: boolean }) => <p>{hasNextPage ? "grid asks for more" : "grid"}</p>,
+  AttendanceGrid: ({ hasNextPage, groups, onRemind }: { hasNextPage: boolean; groups: { rows: AttendanceReportRow[] }[]; onRemind: (row: AttendanceReportRow) => void }) => (
+    <>
+      <p>{hasNextPage ? "grid asks for more" : "grid"}</p>
+      {groups.flatMap((g) => g.rows).map((row) => row.remindedToday
+        ? <span key={row.person.id}>{`${row.person.id} reminded`}</span>
+        : <button type="button" key={row.person.id} onClick={() => onRemind(row)}>{`Remind ${row.person.id}`}</button>)}
+    </>
+  ),
 }));
 jest.mock("@/components/modules/salary/page/SalaryTable", () => ({ profileTab: () => "/" }));
 jest.mock("@/components/audience/FilterPopover", () => ({ FilterPopover: () => null }));
@@ -51,4 +60,19 @@ it("keeps the rows when a further page fails, and asks for it again only on Try 
   render(<AttendanceOverviewContainer />);
   expect(screen.getByText("grid")).toBeInTheDocument();
   expect(screen.getByRole("alert")).toHaveTextContent("We couldn’t load this");
+});
+
+it("says a person is reminded while Undo still stands, and takes it back on Undo", async () => {
+  mockHold.mockResolvedValue(true);
+  const row = (id: string) => partialMock<AttendanceReportRow>({
+    person: partialMock<AttendanceReportRow["person"]>({ id, firstName: id }), remindedToday: false,
+    totals: partialMock<AttendanceReportRow["totals"]>({ missingDays: 1 }),
+  });
+  mockReport = report({ data: { pages: [{ ...firstPage, items: [row("anna"), row("oliver")] }] }, hasNextPage: false });
+  render(<AttendanceOverviewContainer />);
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: "Remind oliver" })));
+  expect(screen.getByText("oliver reminded")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Remind anna" })).toBeInTheDocument();
+  act(() => mockHold.mock.calls[0][0].onUndone());
+  expect(screen.getByRole("button", { name: "Remind oliver" })).toBeInTheDocument();
 });

@@ -35,9 +35,12 @@ const todaySentence = (item: Celebration, t: HomeT) =>
       ? t("thisWeek.joinsToday", { name: firstOf(item, t) })
       : t("thisWeek.anniversaryToday", { name: firstOf(item, t), count: item.years ?? 1 });
 
-/** What a row says: "birthday", "5 years", "joins" — never "joined", never a birth year. */
-const what = (item: Celebration, t: HomeT) =>
-  item.kind === "BIRTHDAY" ? t("thisWeek.birthday") : item.kind === "NEW_JOINER" ? t("thisWeek.joins") : t("thisWeek.years", { count: item.years ?? 1 });
+/** What a row says: "birthday", "5 years", "joins", or "joined" once the day has passed — never a birth year. */
+const what = (item: Celebration, t: HomeT, joined = false) => {
+  if (item.kind === "BIRTHDAY") return t("thisWeek.birthday");
+  if (item.kind === "NEW_JOINER") return t(joined ? "thisWeek.joined" : "thisWeek.joins");
+  return t("thisWeek.years", { count: item.years ?? 1 });
+};
 
 /** Confetti in the corner, only when someone celebrates today. Decoration, hidden from readers. */
 const Confetti: React.FC = () => (
@@ -71,15 +74,28 @@ export const lastDayOfWeek = (today: string, weekStartDay: string | null | undef
   return date.toISOString().slice(0, 10);
 };
 
-/** The rest of the reader's week. The read also holds who joined earlier in the week, for the hub's welcome. */
+/** The rest of the reader's week. */
 export const restOfWeek = (items: Celebration[], today: string, weekEnd: string): Celebration[] =>
   items.filter((item) => item.date >= today && item.date <= weekEnd);
+
+/** Who joined earlier in the reader's week. A birthday or an anniversary that has passed is not news any more. */
+export const joinedEarlier = (items: Celebration[], today: string, weekEnd: string): Celebration[] => {
+  const start = new Date(`${weekEnd}T00:00:00Z`);
+  start.setUTCDate(start.getUTCDate() - 6);
+  const weekStart = start.toISOString().slice(0, 10);
+  return items.filter((item) => item.kind === "NEW_JOINER" && item.date < today && item.date >= weekStart);
+};
 
 const keyOf = (item: Celebration) => `${item.kind}-${item.userId}`;
 const profileOf = (item: Celebration) => `/organization/people/${item.userId}/personal`;
 
 /** A row of what is coming, its day in the accent as the week names it ("Thu", "Thu 12" in Large). */
-const Row: React.FC<{ item: Celebration; variant: "s" | "m" | "l"; preview?: boolean }> = ({ item, variant, preview }) => {
+const Row: React.FC<{ item: Celebration; variant: "s" | "m" | "l"; joined?: boolean; preview?: boolean }> = ({
+  item,
+  variant,
+  joined,
+  preview,
+}) => {
   const t = useTranslations("home");
   const dates = useShortDates();
   const name = nameOf(item, t);
@@ -102,13 +118,13 @@ const Row: React.FC<{ item: Celebration; variant: "s" | "m" | "l"; preview?: boo
             {variant === "l" ? (
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-label leading-[17px] text-primary">{firstOf(item, t)}</span>
-                <span className="truncate text-hint leading-[17px] text-tertiary">{what(item, t)}</span>
+                <span className="truncate text-hint leading-[17px] text-tertiary">{what(item, t, joined)}</span>
               </span>
             ) : (
               <span className="min-w-0 flex-1 truncate text-label leading-[22px] font-normal">
                 <span className="font-medium text-primary">{firstOf(item, t)}</span>
                 <span className="text-tertiary">
-                  {variant === "s" ? t("thisWeek.rowWhatPlain", { what: what(item, t) }) : t("thisWeek.rowWhat", { what: what(item, t) })}
+                  {variant === "s" ? t("thisWeek.rowWhatPlain", { what: what(item, t, joined) }) : t("thisWeek.rowWhat", { what: what(item, t, joined) })}
                 </span>
               </span>
             )}
@@ -123,21 +139,26 @@ const Row: React.FC<{ item: Celebration; variant: "s" | "m" | "l"; preview?: boo
           </Link>
         </TooltipTrigger>
         {/* A row cut with … keeps its whole text in a tooltip. */}
-        <TooltipContent title={name}>{what(item, t)}</TooltipContent>
+        <TooltipContent title={name}>{what(item, t, joined)}</TooltipContent>
       </Tooltip>
     </li>
   );
 };
 
 /** Everyone in a tooltip: "Marta · birthday" a line each, under its title. */
-const ListTooltip: React.FC<{ items: Celebration[]; title: string; withDay?: boolean }> = ({ items, title, withDay }) => {
+const ListTooltip: React.FC<{ items: Celebration[]; title: string; withDay?: boolean; joined?: Celebration[] }> = ({
+  items,
+  title,
+  withDay,
+  joined = [],
+}) => {
   const t = useTranslations("home");
   const dates = useShortDates();
   return (
     <TooltipContent title={title}>
-      {items.map((item) => (
+      {[...items, ...joined].map((item) => (
         <span key={keyOf(item)} className="flex gap-3">
-          <span className="flex-1">{t("thisWeek.listLine", { name: nameOf(item, t), what: what(item, t) })}</span>
+          <span className="flex-1">{t("thisWeek.listLine", { name: nameOf(item, t), what: what(item, t, joined.includes(item)) })}</span>
           {withDay && <span className="text-accent-text">{dates.day(item.date, { hideYear: true })}</span>}
         </span>
       ))}
@@ -177,15 +198,21 @@ const Faces: React.FC<{ items: Celebration[]; label: string; size: 22 | 28 | 32 
 };
 
 /** "+3 more this week" with the next faces before it; hovering lists the rest of the week with its days. */
-const MoreThisWeek: React.FC<{ later: Celebration[]; faces?: boolean; ink?: boolean }> = ({ later, faces = true, ink }) => {
+const MoreThisWeek: React.FC<{ later: Celebration[]; joined: Celebration[]; faces?: boolean; ink?: boolean }> = ({
+  later,
+  joined,
+  faces = true,
+  ink,
+}) => {
   const t = useTranslations("home");
+  const all = [...later, ...joined];
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <span tabIndex={0} className="flex w-fit min-w-0 items-center gap-2">
           {faces && (
             <span className="flex shrink-0 -space-x-2">
-              {later.slice(0, 3).map((item) => (
+              {all.slice(0, 3).map((item) => (
                 <PersonFace key={keyOf(item)} name={nameOf(item, t)} avatarUrl={item.avatarUrl} size={22} />
               ))}
             </span>
@@ -196,11 +223,11 @@ const MoreThisWeek: React.FC<{ later: Celebration[]; faces?: boolean; ink?: bool
               ink ? "text-primary" : "leading-5 text-secondary",
             )}
           >
-            {t("thisWeek.moreThisWeek", { count: later.length })}
+            {t("thisWeek.moreThisWeek", { count: all.length })}
           </span>
         </span>
       </TooltipTrigger>
-      <ListTooltip items={later} title={t("thisWeek.laterThisWeek")} withDay />
+      <ListTooltip items={later} joined={joined} title={t(later.length > 0 ? "thisWeek.laterThisWeek" : "thisWeek.alsoThisWeek")} withDay />
     </Tooltip>
   );
 };
@@ -231,12 +258,14 @@ export const ThisWeekWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => 
   }
 
   const day = query.data.from;
-  const items = restOfWeek(query.data.items, day, lastDayOfWeek(day, weekStartDay));
+  const weekEnd = lastDayOfWeek(day, weekStartDay);
+  const items = restOfWeek(query.data.items, day, weekEnd);
+  const joined = joinedEarlier(query.data.items, day, weekEnd);
   const today = items.filter((item) => item.date === day);
   const later = items.filter((item) => item.date !== day);
   const confetti = today.length > 0 && <Confetti />;
 
-  if (items.length === 0) {
+  if (items.length === 0 && joined.length === 0) {
     if (size === "S") {
       return (
         <WidgetCard title={title} size={size}>
@@ -255,33 +284,48 @@ export const ThisWeekWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => 
   const manyLabel = allBirthdays
     ? t("thisWeek.birthdaysToday", { count: today.length })
     : t("thisWeek.celebrationsToday", { count: today.length });
-  const laterLabel = (large: boolean) => (
-    <p className={cn("text-hint font-medium text-tertiary", large && "leading-5")}>{t("thisWeek.laterThisWeek")}</p>
+  const label = (large: boolean, text: string) => (
+    <p className={cn("text-hint font-medium text-tertiary", large && "leading-5")}>{text}</p>
   );
-  const laterList = (variant: "m" | "l") => (
+  const rows = (variant: "m" | "l", people: Celebration[], past = false) => (
     <ul className={cn("flex flex-col", variant === "m" ? "gap-1.5" : "gap-3")}>
-      {later.map((item) => (
-        <Row key={keyOf(item)} item={item} variant={variant} preview={preview} />
+      {people.map((item) => (
+        <Row key={keyOf(item)} item={item} variant={variant} joined={past} preview={preview} />
       ))}
     </ul>
   );
+  const alsoThisWeek = (variant: "m" | "l") =>
+    joined.length > 0 && (
+      <div className={cn("flex flex-col", variant === "m" ? "gap-3" : "gap-2.5", later.length > 0 && "pt-3")}>
+        {label(variant === "l", t("thisWeek.alsoThisWeek"))}
+        {rows(variant, joined, true)}
+      </div>
+    );
   const large = (left: React.ReactNode) => (
     <div className="flex min-h-0 flex-1 gap-6">
       <div className="flex w-[218px] shrink-0 flex-col justify-end">{left}</div>
       <span aria-hidden className="w-px shrink-0 bg-divider" />
       <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2.5">
-        {laterLabel(true)}
-        {later.length > 0 && <WidgetScroll>{laterList("l")}</WidgetScroll>}
+        {(later.length > 0 || joined.length === 0) && label(true, t("thisWeek.laterThisWeek"))}
+        {later.length + joined.length > 0 && (
+          <WidgetScroll>
+            {later.length > 0 && rows("l", later)}
+            {alsoThisWeek("l")}
+          </WidgetScroll>
+        )}
       </div>
     </div>
   );
   const medium = (top: React.ReactNode) => (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       {top}
-      {later.length > 0 && (
+      {later.length + joined.length > 0 && (
         <div className="flex min-h-0 flex-col gap-3 border-t border-divider pt-3">
-          {laterLabel(false)}
-          <WidgetScroll>{laterList("m")}</WidgetScroll>
+          {later.length > 0 && label(false, t("thisWeek.laterThisWeek"))}
+          <WidgetScroll>
+            {later.length > 0 && rows("m", later)}
+            {alsoThisWeek("m")}
+          </WidgetScroll>
         </div>
       )}
     </div>
@@ -292,10 +336,10 @@ export const ThisWeekWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => 
     if (size === "S") {
       return (
         <WidgetCard title={title} size={size} className="gap-3">
-          <p className="text-hint text-tertiary">{t("thisWeek.nothingTodayComing")}</p>
+          <p className="text-hint text-tertiary">{t(later.length > 0 ? "thisWeek.nothingTodayComing" : "thisWeek.alsoThisWeek")}</p>
           <ul className="flex flex-col gap-1.5">
-            {later.slice(0, 2).map((item) => (
-              <Row key={keyOf(item)} item={item} variant="s" preview={preview} />
+            {[...later, ...joined].slice(0, 2).map((item) => (
+              <Row key={keyOf(item)} item={item} variant="s" joined={joined.includes(item)} preview={preview} />
             ))}
           </ul>
         </WidgetCard>
@@ -307,10 +351,12 @@ export const ThisWeekWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => 
           {large(
             <div className="flex flex-col gap-1.5">
               <p className="line-clamp-2 text-widget-title leading-6 text-secondary">{t("thisWeek.nothingToday")}</p>
-              <p className="flex items-center gap-1 text-label font-normal text-tertiary">
-                {t("thisWeek.comingUp")}
-                <Icon icon={ArrowRight01Icon} size="sm" />
-              </p>
+              {later.length > 0 && (
+                <p className="flex items-center gap-1 text-label font-normal text-tertiary">
+                  {t("thisWeek.comingUp")}
+                  <Icon icon={ArrowRight01Icon} size="sm" />
+                </p>
+              )}
             </div>,
           )}
         </WidgetCard>
@@ -338,7 +384,7 @@ export const ThisWeekWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => 
               {todaySentence(hero, t)}
             </span>
           </Link>
-          {later.length > 0 && <MoreThisWeek later={later} />}
+          {later.length + joined.length > 0 && <MoreThisWeek later={later} joined={joined} />}
         </WidgetCard>
       );
     }
@@ -351,7 +397,7 @@ export const ThisWeekWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => 
               <Faces items={today} label={t("card.today")} size={32} />
               <span className="line-clamp-2 text-home-sentence leading-5 font-medium text-primary">{manyLabel}</span>
             </div>
-            {later.length > 0 && <MoreThisWeek later={later} faces={false} ink />}
+            {later.length + joined.length > 0 && <MoreThisWeek later={later} joined={joined} faces={false} ink />}
           </div>
         </WidgetCard>
       );
@@ -364,7 +410,7 @@ export const ThisWeekWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => 
             <TodayRowS key={keyOf(item)} item={item} preview={preview} />
           ))}
         </ul>
-        {today.length <= 2 && later.length > 0 && <div className="mt-auto"><MoreThisWeek later={later} /></div>}
+        {today.length <= 2 && later.length + joined.length > 0 && <div className="mt-auto"><MoreThisWeek later={later} joined={joined} /></div>}
       </WidgetCard>
     );
   }

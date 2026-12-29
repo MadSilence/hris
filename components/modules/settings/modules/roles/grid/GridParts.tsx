@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowDown01Icon, ArrowUp01Icon, Cancel01Icon, Search01Icon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, ArrowUp01Icon, Cancel01Icon, InformationCircleIcon, Search01Icon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
@@ -18,6 +18,8 @@ export const GridSheet: React.FC<{
   tools?: React.ReactNode;
   /** Under the search row: why nothing here can be changed, or that the role is new. */
   note?: React.ReactNode;
+  /** The note tells about a new role and forbids nothing. */
+  noteIsHint?: boolean;
   tracks: string;
   minWidth: number;
   className?: string;
@@ -26,7 +28,7 @@ export const GridSheet: React.FC<{
   instead?: React.ReactNode;
   foot?: React.ReactNode;
   children: React.ReactNode;
-}> = ({ find, query, onQuery, tools, note, tracks, minWidth, className, head, instead, foot, children }) => {
+}> = ({ find, query, onQuery, tools, note, noteIsHint, tracks, minWidth, className, head, instead, foot, children }) => {
   const t = useTranslations("common");
   return (
     <SettingsSheet className={cn("overflow-hidden", className)}>
@@ -47,7 +49,15 @@ export const GridSheet: React.FC<{
         )}
         {tools}
       </div>
-      {note && <div className="border-t border-divider bg-subtle px-[34px] py-3.5 text-body text-secondary">{note}</div>}
+      {note && (
+        <div className={cn(
+          "flex items-center gap-2.5 border-t border-divider px-[34px] text-body",
+          noteIsHint ? "min-h-15 py-2 text-primary" : "bg-subtle py-3.5 text-secondary",
+        )}>
+          {noteIsHint && <Icon icon={InformationCircleIcon} size="sm" className="shrink-0" />}
+          {note}
+        </div>
+      )}
       {instead || (
         <Tracks.Provider value={tracks}>
           <div role="table" aria-label={find} className="overflow-x-auto">

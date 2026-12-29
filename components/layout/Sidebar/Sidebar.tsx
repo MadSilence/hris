@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import React, { useEffect, useState, type FC } from "react";
+import React, { useEffect, useRef, useState, type FC } from "react";
 import { usePathname } from "next/navigation";
 import { Search01Icon } from "@hugeicons/core-free-icons";
 
@@ -16,6 +16,7 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import {
   Sidebar,
+  SidebarClose,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
@@ -27,9 +28,10 @@ import {
   SidebarSeparator,
   SidebarTrigger,
 } from "@/components/desact/sidebar";
+import { useIsMobile } from "@/components/desact/use-mobile";
 import { AccountMenuItems } from "./AccountMenuItems";
+import { useActiveSection } from "./useActiveSection";
 import { Company } from "@/models/company";
-import { previousScreen, profileOf, subscribeToTrail } from "@/lib/navigation/backTrail";
 import { initialsOf } from "@/models/user/personName";
 
 export type NavGroup = "personal" | "company";
@@ -46,13 +48,6 @@ export type NavItem = {
 };
 
 const GROUP_ORDER: NavGroup[] = ["personal", "company"];
-
-const OPENING_LISTS = ["/inbox"];
-
-/** A form to fill in is an inbox item wherever it was opened: from Home's cards it keeps the Inbox lit, not Forms. */
-const INBOX_ITEMS = ["/forms/answer/"];
-
-const under = (path: string | undefined, href: string) => path === href || Boolean(path?.startsWith(`${href}/`));
 
 export type SidebarProfile = {
   id: string;
@@ -87,6 +82,9 @@ type SidebarProps = {
    * and leaving it folds it again. The column the page sees stays at the folded width.
    */
   peekOnHover?: boolean;
+  /** On a phone the sidebar is a sheet, opened by the bar over the page. */
+  menuOpen?: boolean;
+  onMenuOpenChange?: (open: boolean) => void;
 };
 
 /** "⌘K" on Apple keyboards, "Ctrl K" elsewhere — read after mount, so the server's render and the first client render agree. */
@@ -117,6 +115,8 @@ const AppSidebar: FC<SidebarProps> = ({
   showAttendance = false,
   onBackToMyAccount,
   peekOnHover = false,
+  menuOpen,
+  onMenuOpenChange,
 }) => {
   const t = useTranslations("navigation");
   const pathname = usePathname();
@@ -125,28 +125,15 @@ const AppSidebar: FC<SidebarProps> = ({
   useEffect(() => {
     if (!peekOnHover) setPeeking(false);
   }, [peekOnHover]);
-  const folded = collapsed && !peeking;
+  const isPhone = useIsMobile();
+  const folded = collapsed && !peeking && !isPhone;
 
-  // A page opened from a list of things that live elsewhere (the inbox) keeps that list lit, matching its back link —
-  // one lit item, never the list and the page's own section.
-  const [openedFrom, setOpenedFrom] = useState<string | null>(null);
-  useEffect(() => {
-    const update = () => {
-      const previous = previousScreen()?.url.split("?")[0];
-      const here = OPENING_LISTS.some((href) => under(pathname, href));
-      const fromList = OPENING_LISTS.find((href) => under(previous, href)) ?? null;
-      const fromHome = (previous === "/" || previous === "/dashboard") && INBOX_ITEMS.some((prefix) => pathname.startsWith(prefix)) ? "/inbox" : null;
-      setOpenedFrom(here ? null : (fromList ?? fromHome));
-    };
-    update();
-    return subscribeToTrail(update);
-  }, [pathname]);
-  // One's own profile is reached from the profile block, not from Organization: no item is lit there.
-  const onOwnProfile = Boolean(profile.id) && profileOf(pathname) === profile.id.toLowerCase();
-  // A section's own address is the section, whatever screen it was reached from.
-  const onSection = [...topItems, ...bottomItems].some((item) => item.href === pathname);
-  const isActive = (href: string) =>
-    !onOwnProfile && (openedFrom && !onSection ? href === openedFrom : pathname === href || pathname.startsWith(`${href}/`));
+  const { isActive } = useActiveSection([...topItems, ...bottomItems].map((item) => item.href), profile.id);
+
+  // Whatever led to another page from the phone's menu — a row, the account menu — closes it.
+  const closeMenu = useRef(onMenuOpenChange);
+  closeMenu.current = onMenuOpenChange;
+  useEffect(() => closeMenu.current?.(false), [pathname]);
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (nextOpen === folded) {
@@ -166,7 +153,7 @@ const AppSidebar: FC<SidebarProps> = ({
           tooltip={item.label}
           className={item.accent ? "text-accent-text [&>svg]:text-accent-text group-data-[state=collapsed]:[&>svg]:text-accent-text" : undefined}
         >
-          <Link href={item.href} aria-current={active ? "page" : undefined}>
+          <Link href={item.href} aria-current={active ? "page" : undefined} onClick={() => onMenuOpenChange?.(false)}>
             <Icon icon={item.icon} />
             <span>{item.label}</span>
             {badge > 0 &&
@@ -193,8 +180,8 @@ const AppSidebar: FC<SidebarProps> = ({
 
   return (
     // Peeking, the column keeps its folded width: the open sidebar is absolute in the shell's row and lies over the page.
-    <div className={peekOnHover ? "w-(--sidebar-collapsed) shrink-0 overflow-hidden" : "contents"}>
-    <SidebarProvider open={!folded} onOpenChange={handleOpenChange}>
+    <div className={peekOnHover ? "max-md:contents md:w-(--sidebar-collapsed) md:shrink-0 md:overflow-hidden" : "contents"}>
+    <SidebarProvider open={!folded} onOpenChange={handleOpenChange} openMobile={menuOpen} onOpenMobileChange={onMenuOpenChange}>
       <Sidebar
         onMouseEnter={peekOnHover ? () => setPeeking(true) : undefined}
         onMouseLeave={peekOnHover ? () => setPeeking(false) : undefined}
@@ -207,6 +194,7 @@ const AppSidebar: FC<SidebarProps> = ({
           <div className="flex h-10 items-center gap-2 group-data-[state=collapsed]:mb-2 group-data-[state=collapsed]:h-8 group-data-[state=collapsed]:justify-center">
             <Link
               href="/dashboard"
+              onClick={() => onMenuOpenChange?.(false)}
               className="flex min-w-0 flex-1 items-center gap-2 rounded-control group-data-[state=collapsed]:flex-none"
               aria-label={companyName ? t("menu.companyHome", { company: companyName }) : t("menu.home")}
             >
@@ -233,7 +221,7 @@ const AppSidebar: FC<SidebarProps> = ({
                 </>
               )}
             </Link>
-            <SidebarTrigger className="group-data-[state=collapsed]:hidden" />
+            {isPhone ? <SidebarClose /> : <SidebarTrigger className="group-data-[state=collapsed]:hidden" />}
           </div>
 
           <SidebarMenu>
@@ -241,11 +229,11 @@ const AppSidebar: FC<SidebarProps> = ({
               <SidebarMenuButton
                 tooltip={t("menu.search")}
                 onClick={onSearch}
-                className="mb-3 h-9 border border-field bg-transparent px-2.5 font-normal text-tertiary [&>svg]:text-tertiary group-data-[state=collapsed]:mb-0 group-data-[state=collapsed]:border-0"
+                className="mb-3 h-9 max-md:h-11 border border-field bg-transparent px-2.5 font-normal text-tertiary [&>svg]:text-tertiary group-data-[state=collapsed]:mb-0 group-data-[state=collapsed]:border-0"
               >
                 <Icon icon={Search01Icon} />
                 <span>{t("menu.search")}</span>
-                <kbd className="ml-auto border-0 bg-transparent p-0 font-sans text-hint text-tertiary group-data-[state=collapsed]:hidden">
+                <kbd className="ml-auto border-0 bg-transparent p-0 font-sans text-hint text-tertiary group-data-[state=collapsed]:hidden max-md:hidden">
                   {searchShortcut}
                 </kbd>
               </SidebarMenuButton>
@@ -289,7 +277,7 @@ const AppSidebar: FC<SidebarProps> = ({
                   <SidebarMenuButton
                     tooltip={profile.name}
                     aria-label={t("menu.account")}
-                    className="h-12 gap-2 data-[state=open]:bg-sidebar-item-hover group-data-[state=collapsed]:size-10"
+                    className="h-12 max-md:h-12 gap-2 data-[state=open]:bg-sidebar-item-hover group-data-[state=collapsed]:size-10"
                   >
                     {profile.name ? (
                       <Avatar className="size-8">

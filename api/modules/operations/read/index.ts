@@ -31,3 +31,8 @@ export { listWhosOut } from "./listWhosOut";
 export { searchPeople } from "./searchPeople";
 export { readHelpArticle } from "./readHelpArticle";
 export { searchHelp } from "./searchHelp";
+export { getOnboardingStatus } from "./getOnboardingStatus";
+export { listDocumentsToSign } from "./listDocumentsToSign";
+export { listWaitingOnMe } from "./listWaitingOnMe";
+export { readHubPage } from "./readHubPage";
+export { searchHub } from "./searchHub";

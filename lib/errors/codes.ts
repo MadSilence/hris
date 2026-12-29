@@ -98,6 +98,7 @@ export const errorCodes = {
   },
   salary: {
     CURRENCY_CHANGE_WITH_EXTRAS: "SAL00021",
+    HOURLY_WITH_PERCENTAGE: "SAL00028",
   },
   template: {
     TEMPLATE_PREVIEW_STALE: "TPL00002",

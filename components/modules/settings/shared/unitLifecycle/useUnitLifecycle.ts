@@ -40,11 +40,12 @@ export const useArchiveUnit = (kind: CompanyUnitKind) => {
 };
 
 export const useDeleteUnit = (kind: CompanyUnitKind) => {
-  const refresh = useRefreshEnded(kind);
+  const refresh = useRefreshUnits(kind);
+  const refreshHolidays = useInvalidateHolidays();
   return useMutation({
     mutationFn: async ({ id }: { id: string }) => unwrapAction(await deleteUnitAction(kind, id)),
-    // Not waited for: the page leaves for the list, and read again before that it would say the unit is not found.
-    onSuccess: () => { void refresh(); },
+    // The unit's own page still stands on the list: read again before it leaves, it would say the unit is not found.
+    onSuccess: () => { void refresh("none"); void refreshHolidays(); },
   });
 };
 

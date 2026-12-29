@@ -29,7 +29,7 @@ import { reportDraftHref } from "@/lib/reportDraftHandoff";
 import { applyProposalAction, dismissProposalAction } from "../../actions";
 import { withStepUpAction } from "@/components/modules/mfa/stepUp";
 import type { AnswerBlock, ChangeVerb } from "../../model/types";
-import { AnswerCard } from "./AnswerCard";
+import { AnswerCard, Face } from "./AnswerCard";
 import { PeopleChanges } from "./PeopleChanges";
 import { formatTime } from "@/lib/date";
 import { useProposalWords } from "./useProposalWords";
@@ -208,7 +208,10 @@ export const ActionCard: React.FC<{
                     <span className="font-semibold">{say(change.to)}</span>
                   </>
                 ) : (
-                  <span>{say(change.to)}</span>
+                  <>
+                    {change.face && <Face name={say(change.to)} url={change.face.avatarUrl} className="size-5" />}
+                    <span>{say(change.to)}</span>
+                  </>
                 )}
               </dd>
             </div>

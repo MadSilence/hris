@@ -46,4 +46,4 @@ None.
 
 ## Built
 - **Where to see it:** Settings › Time off › a policy counted in hours › Requests.
-- No picture yet: not compared with the frames in the running app.
+- **Laid over its frames** at 1710 × 1112; 1470 × 956 not compared.

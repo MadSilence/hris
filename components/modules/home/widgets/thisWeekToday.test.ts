@@ -1,5 +1,5 @@
 import type { Celebration } from "@/models/home";
-import { restOfWeek, showsFacesToday } from "./ThisWeekWidget";
+import { joinedEarlier, restOfWeek, showsFacesToday } from "./ThisWeekWidget";
 
 jest.mock("@/components/modules/home/hooks", () => ({ useCelebrations: jest.fn() }));
 jest.mock("@/components/providers/CompanyDataProvider/CompanyDataProvider", () => ({ useCompanyData: jest.fn() }));
@@ -24,5 +24,11 @@ describe("This week: only the rest of it", () => {
   it("leaves out who joined earlier in the week and who joins after it", () => {
     const items = ["2026-12-24", "2026-12-27", "2026-12-28"].map(joins);
     expect(restOfWeek(items, "2026-12-27", "2026-12-27").map((item) => item.date)).toEqual(["2026-12-27"]);
+  });
+
+  it("keeps who joined earlier in this week apart, and nobody else whose day has passed", () => {
+    const items = ["2026-12-20", "2026-12-24", "2026-12-27"].map(joins);
+    const birthday = { kind: "BIRTHDAY", userId: "b", date: "2026-12-24" } as Celebration;
+    expect(joinedEarlier([...items, birthday], "2026-12-27", "2026-12-27").map((item) => item.date)).toEqual(["2026-12-24"]);
   });
 });

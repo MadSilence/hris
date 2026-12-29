@@ -81,7 +81,9 @@ The sidebar in these frames is a stand-in: build with the product's real sidebar
 ---
 
 ## Built
-Not laid over the frames yet. Differences from the frames:
+Laid over the frames at 1710 × 1112 in the main states and windows; 1470 × 956, loading, error and the AI panel not compared. Differences from the frames:
+- A window with Cancel has no ✕.
+- The Headquarters switch stands at the right end of its row.
 - Archive, Delete, Export and the archived list are drawn in `settings-archive-delete`: ⋯ on the page and on the list. An office's people have no *History*.
 - The count of people who will inherit another calendar is not shown before Save.
 - A legal entity's default signer and contract template are stored; nothing offers them on a new contract by itself yet.

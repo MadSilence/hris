@@ -5,8 +5,8 @@ import { rowLayout } from "@/components/modules/organization/modules/profile/com
 import * as React from "react";
 import { useTranslations } from "next-intl";
 
-import { Input } from "@/components/desact/input";
 import { DatePicker } from "@/components/ui/DatePicker";
+import { PreferredNameField } from "@/components/ui/PreferredNameField";
 import { PronounsField } from "@/components/ui/PronounsField";
 import type { SelfDescribedField } from "./ownFields";
 
@@ -36,7 +36,7 @@ export const SelfDescribedFieldRow: React.FC<{
       </div>
       <div className="text-body text-primary">
         {field === "sys:preferred_name" && (
-          <Input aria-label={label} value={text} maxLength={100} onChange={(e) => onChange(e.target.value)} />
+          <PreferredNameField ariaLabel={label} value={text} onChange={onChange} />
         )}
         {field === "sys:pronouns" && (
           <PronounsField ariaLabel={label} value={text} onChange={onChange} />

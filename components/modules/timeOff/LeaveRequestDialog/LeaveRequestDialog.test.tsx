@@ -140,10 +140,25 @@ describe("LeaveRequestDialog — the request in full", () => {
     expect(screen.getByText("Step 2 of 3 · Meryem Alaoui approved · then Peter Brown")).toBeInTheDocument();
     expect(screen.getByText("−5 working days")).toBeInTheDocument();
     expect(screen.getByText("13")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Cancel request" }));
-    expect(screen.getByTestId("cancel-confirm")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Edit dates" }));
     expect(screen.getByTestId("edit-dates")).toBeInTheDocument();
+  });
+
+  it("cancels the requester's own waiting request at once, with no question", () => {
+    mockMe = "ruta";
+    mockContext = context({ canEdit: true, cancel: "AT_ONCE" });
+    open();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel request" }));
+    expect(mockHold).toHaveBeenCalledWith(expect.objectContaining({ kind: "TIME_OFF_REQUEST_CANCEL", targetId: "r1", message: "Request canceled" }));
+    expect(screen.queryByTestId("cancel-confirm")).not.toBeInTheDocument();
+  });
+
+  it("asks before canceling somebody else's waiting request", () => {
+    mockMe = "admin";
+    mockContext = context({ canEdit: true, cancel: "AT_ONCE" });
+    open();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel request" }));
+    expect(screen.getByTestId("cancel-confirm")).toBeInTheDocument();
   });
 
   it("names everybody asked at once, with a count, when the steps go in any order", () => {

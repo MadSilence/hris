@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Calendar03Icon, Search01Icon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
+import { describeSkips } from "@/components/audience/assignment/assignmentSkips";
 import { useApplyAssignment } from "@/components/audience/assignment/hooks/useAssignment";
 import { Button } from "@/components/desact/button";
 import { Checkbox } from "@/components/desact/checkbox";
@@ -32,6 +33,7 @@ export const AddRolePeopleDialog: React.FC<{ role: Role; onClose: () => void; on
   const tPeople = useTranslations("roles.people");
   const tCommon = useTranslations("common");
   const tErrors = useTranslations("errors");
+  const tAccess = useTranslations("access");
   const formatDate = useDateFormatter();
   const [query, setQuery] = React.useState("");
   const settled = useDebouncedValue(query.trim(), 250);
@@ -45,6 +47,8 @@ export const AddRolePeopleDialog: React.FC<{ role: Role; onClose: () => void; on
     filters: null,
   });
   const add = useApplyAssignment("/roles", role.id, [rolesQueryKeys.roles()]);
+  // A joiner may get a role ahead of their first day; the server passes over a person who left.
+  const shown = people.items.filter((person) => person.status !== "ARCHIVED");
   const [picked, setPicked] = React.useState<ReadonlySet<string>>(new Set());
   const [dates, setDates] = React.useState<{ from: string; until: string } | null>(null);
   const [tried, setTried] = React.useState(false);
@@ -54,7 +58,7 @@ export const AddRolePeopleDialog: React.FC<{ role: Role; onClose: () => void; on
 
   const close = () => {
     if (add.isPending) return;
-    if (picked.size > 0) setLeaving(true);
+    if (picked.size > 0 && !skipped) setLeaving(true);
     else onClose();
   };
   const submit = async () => {
@@ -73,6 +77,11 @@ export const AddRolePeopleDialog: React.FC<{ role: Role; onClose: () => void; on
         setRefusal(failed.errorDetail ?? tErrors("fallback"));
         return;
       }
+      const passedOver = describeSkips(result.skipped ?? [], tAccess);
+      if (passedOver) {
+        setSkipped(passedOver);
+        return;
+      }
       const count = result.created.length;
       showSuccess(from > today
         ? t("planned", { count, role: role.name, date: formatDate(from, { style: "medium" }) })
@@ -83,6 +92,7 @@ export const AddRolePeopleDialog: React.FC<{ role: Role; onClose: () => void; on
     }
   };
   const [refusal, setRefusal] = React.useState<string | null>(null);
+  const [skipped, setSkipped] = React.useState<string | null>(null);
 
   return (
     <>
@@ -91,6 +101,7 @@ export const AddRolePeopleDialog: React.FC<{ role: Role; onClose: () => void; on
           <DialogHeader>
             <DialogTitle>{t("title", { role: role.name })}</DialogTitle>
           </DialogHeader>
+          {skipped ? <p className="m-0 text-body text-primary">{skipped}</p> : <>
           <div className="relative">
             <Icon icon={Search01Icon} size="sm" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-primary" />
             <Input
@@ -107,11 +118,11 @@ export const AddRolePeopleDialog: React.FC<{ role: Role; onClose: () => void; on
               <ErrorState error={people.error} compact onRetry={() => void people.refetch()} />
             ) : !people.data ? (
               <div className="flex h-full items-center justify-center"><NodRing size="md" /></div>
-            ) : people.items.length === 0 ? (
+            ) : shown.length === 0 && !people.hasNextPage ? (
               <NoResults variant="panel" title={settled ? tCommon("emptyState.nothingCalled", { query: settled }) : undefined} />
             ) : (
               <ul>
-                {people.items.map((person) => {
+                {shown.map((person) => {
                   const has = (person.roles ?? []).some((one) => one.id === role.id);
                   return (
                     <li key={person.id} className="border-b border-divider last:border-b-0">
@@ -174,17 +185,20 @@ export const AddRolePeopleDialog: React.FC<{ role: Role; onClose: () => void; on
             </div>
           )}
           <FormError message={add.error?.message ?? refusal} />
+          </>}
           <DialogFooter>
+            {skipped ? <Button type="button" onClick={onClose}>{tCommon("actions.done")}</Button> : <>
             <DialogCancel type="button" variant="secondary" disabled={add.isPending} onClick={close}>{tCommon("actions.cancel")}</DialogCancel>
             <Button type="button" disabled={picked.size === 0} loading={add.isPending} onClick={() => void submit()}>
               {picked.size === 0 ? t("button") : t("submit", { count: picked.size })}
             </Button>
+            </>}
           </DialogFooter>
         </DialogContent>
       </Dialog>
       <ConfirmCancelModal
         isOpen={leaving}
-        onSaveAction={() => void submit()}
+        onSaveAction={() => { setLeaving(false); void submit(); }}
         onCancelAction={() => setLeaving(false)}
         onConfirmAction={onClose}
         changes={picked.size}

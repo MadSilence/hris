@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
-import { SidebarLeftIcon } from "@hugeicons/core-free-icons";
+import { Cancel01Icon, SidebarLeftIcon } from "@hugeicons/core-free-icons";
 
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
@@ -10,7 +10,7 @@ import { useIsMobile } from "./use-mobile";
 import { Button } from "./button";
 import { Icon } from "./icon";
 import { Separator } from "./separator";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "./sheet";
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "./sheet";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tooltip";
 
 /* The app's navigation column; collapsed it shows icons only, each with a tooltip. On a phone it is a sheet. */
@@ -22,6 +22,8 @@ type SidebarContextProps = {
   setOpen: (open: boolean) => void;
   openMobile: boolean;
   setOpenMobile: (open: boolean) => void;
+  /** Where the focus was when the sheet opened: it goes back there when the sheet closes. */
+  openedFrom: React.RefObject<HTMLElement | null>;
   isMobile: boolean;
   toggleSidebar: () => void;
 };
@@ -40,6 +42,8 @@ function SidebarProvider({
   defaultOpen = true,
   open: openProp,
   onOpenChange: setOpenProp,
+  openMobile: openMobileProp,
+  onOpenMobileChange,
   className,
   children,
   ...props
@@ -47,9 +51,15 @@ function SidebarProvider({
   defaultOpen?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** The phone's sheet, when a button outside the sidebar opens it. */
+  openMobile?: boolean;
+  onOpenMobileChange?: (open: boolean) => void;
 }) {
   const isMobile = useIsMobile();
-  const [openMobile, setOpenMobile] = React.useState(false);
+  const [uncontrolledMobile, setUncontrolledMobile] = React.useState(false);
+  const openMobile = openMobileProp ?? uncontrolledMobile;
+  const setOpenMobile = onOpenMobileChange ?? setUncontrolledMobile;
+  const openedFrom = React.useRef<HTMLElement | null>(null);
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
   const open = openProp ?? uncontrolledOpen;
 
@@ -66,11 +76,11 @@ function SidebarProvider({
 
   const toggleSidebar = React.useCallback(() => {
     if (isMobile) {
-      setOpenMobile((current) => !current);
+      setOpenMobile(!openMobile);
     } else {
       setOpen(!open);
     }
-  }, [isMobile, open, setOpen]);
+  }, [isMobile, open, setOpen, openMobile, setOpenMobile]);
 
   React.useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -85,8 +95,8 @@ function SidebarProvider({
 
   const state = open ? "expanded" : "collapsed";
   const value = React.useMemo<SidebarContextProps>(
-    () => ({ state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar }),
-    [state, open, setOpen, isMobile, openMobile, toggleSidebar],
+    () => ({ state, open, setOpen, isMobile, openMobile, setOpenMobile, openedFrom, toggleSidebar }),
+    [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar],
   );
 
   return (
@@ -101,16 +111,29 @@ function SidebarProvider({
 }
 
 function Sidebar({ className, children, ...props }: React.ComponentProps<"div">) {
-  const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
+  const { isMobile, state, openMobile, setOpenMobile, openedFrom } = useSidebar();
   const t = useTranslations("common");
 
   if (isMobile) {
     return (
       <Sheet open={openMobile} onOpenChange={setOpenMobile}>
         <SheetContent
+          side="left"
+          ownClose
           data-slot="sidebar"
           data-mobile="true"
-          className="w-(--sidebar-width) gap-0 rounded-none bg-sidebar p-0 text-sidebar-text [&>button]:hidden"
+          onOpenAutoFocus={(event) => {
+            const close = (event.currentTarget as HTMLElement).querySelector<HTMLElement>("[data-slot=sidebar-close]");
+            openedFrom.current = document.activeElement as HTMLElement | null;
+            if (!close) return;
+            event.preventDefault();
+            close.focus();
+          }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            openedFrom.current?.focus();
+          }}
+          className="w-78 max-w-[calc(100vw-56px)] gap-0 rounded-none bg-sidebar p-0 text-sidebar-text"
         >
           <SheetHeader className="sr-only">
             <SheetTitle>{t("sidebar.title")}</SheetTitle>
@@ -168,6 +191,24 @@ function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<t
   );
 }
 
+/** The phone sheet's ×, in the place of the button that folds the column. */
+function SidebarClose({ className, ...props }: React.ComponentProps<typeof SheetClose>) {
+  const t = useTranslations("common");
+  return (
+    <SheetClose
+      data-slot="sidebar-close"
+      aria-label={t("actions.close")}
+      className={cn(
+        "inline-flex size-11 shrink-0 items-center justify-center rounded-control text-primary outline-none hover:bg-sidebar-item-hover focus-visible:shadow-focus",
+        className,
+      )}
+      {...props}
+    >
+      <Icon icon={Cancel01Icon} className="size-5.5" />
+    </SheetClose>
+  );
+}
+
 function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
   const { toggleSidebar } = useSidebar();
   const t = useTranslations("common");
@@ -221,7 +262,7 @@ function SidebarMenuItem({ className, ...props }: React.ComponentProps<"li">) {
 }
 
 const menuButton = cn(
-  "flex h-8 w-full min-w-0 items-center gap-3 overflow-hidden rounded-control px-2 text-left text-body font-medium text-sidebar-text outline-hidden",
+  "flex h-8 w-full min-w-0 max-md:h-11 items-center gap-3 overflow-hidden rounded-control px-2 text-left text-body font-medium text-sidebar-text outline-hidden",
   "transition-colors duration-(--duration-hover)",
   "hover:bg-sidebar-item-hover data-[active=true]:bg-sidebar-item-active data-[active=true]:text-sidebar-item-active-text",
   "focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sidebar-focus",
@@ -267,6 +308,7 @@ function SidebarMenuButton({
 
 export {
   Sidebar,
+  SidebarClose,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,

@@ -10,7 +10,7 @@ export const EffectLines: FC<{ effects: Effect[] }> = ({ effects }) => (
   <ul className="flex flex-col gap-3">
     {effects.map(({ id, icon, text }) => (
       <li key={id} className="flex items-start gap-3 text-body text-secondary">
-        <Icon icon={icon} className="mt-px size-[18px] shrink-0 text-accent-text" />
+        <Icon icon={icon} className="mt-px size-[18px] shrink-0 text-tertiary" />
         <span className="min-w-0 break-words">{text}</span>
       </li>
     ))}

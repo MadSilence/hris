@@ -4,6 +4,10 @@ Newest first, one or two lines per round: what was built and what is shared acro
 differently from its drawing is only in its spec's "Built"; the product-wide differences from SPEC are
 `rules/DESIGN_SYSTEM.md` § 7. The longer text of older entries is in git.
 
+**2026-12-29**
+- Your package of 29 Dec built, N-1 to N-23. Shared across the product: `PhoneBar` and the menu as a sheet on a phone, one's own waiting
+  request cancelled with Undo, the name people go by in every list of people, one balance everywhere. To read: Q-149.
+
 **2026-12-27**
 - Your evening package of 26 Dec built, with your answers to Q-131 … Q-141. Shared across the product: "/" puts a profile field into a message
   (`TokenTextField`), *Save your changes?* says how many, a banner instead of a lost draft when two people save one page, one standard line for a

@@ -50,4 +50,4 @@ Hidden flag on built-in sections.
 - **Where:** Settings › Profile fields, a section's heading (`profileFields/SectionHeading`).
 - **Differs from the design:** Employment, Personal, Emergency contacts, Public profile and Account have no Hide: the product
   stands on their fields. The fields of a hidden section cannot be dragged or opened until it is shown again.
-- No picture yet: not compared with the frames in the running app.
+- **Laid over its frames** at 1710 × 1112; 1470 × 956 not compared.

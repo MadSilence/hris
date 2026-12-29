@@ -4,7 +4,6 @@ import {
   chartsThatFit,
   emptySettings,
   fromDefinition,
-  listWhen,
   isComplete,
   toDefinition,
   withMeasure,
@@ -128,7 +127,6 @@ describe("a list of people", () => {
 
   it("is read on the day picked, and left as it was written until one is", () => {
     const settings = fromDefinition(PEOPLE, TODAY);
-    expect(listWhen(PEOPLE)).toBe("DAY");
     expect(toDefinition(settings, null, PEOPLE)?.time).toEqual({ mode: "LIVE" });
 
     const past = { ...settings, when: { ...settings.when, day: "END_OF_LAST_YEAR" as const } };

@@ -82,7 +82,7 @@ export const HolidaysTab: FC<{
         {t("notes.emptyYear", { year: String(year) })}
       </Note>
     ) : (
-      <Note>{t("notes.empty")}</Note>
+      <Note>{year > calendar.year ? t("notes.emptyYear", { year: String(year) }) : t("notes.empty")}</Note>
     );
   }
 

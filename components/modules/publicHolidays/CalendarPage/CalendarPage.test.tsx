@@ -24,6 +24,7 @@ type Store = {
   people: CalendarHolder[];
   hidden: number;
   impact: LeaveImpact;
+  keeps?: "COMPANY_CALENDAR" | "COUNTRY_IN_USE" | null;
 };
 let store: Store;
 let refusal: Error | null;
@@ -40,6 +41,7 @@ jest.mock("@/components/modules/publicHolidays/data", () => {
     useCalendarHolidays: (_id: string, year: number, enabled = true) => read(enabled ? (store.years[year] ?? []) : undefined),
     useCalendarHolders: () => read({ people: store.people, hidden: store.hidden }),
     useHolidayDeleteImpact: () => read(store.impact),
+    useCalendarRemoval: () => read({ keeps: store.keeps ?? null }),
     useHolidayMutation: (name: string) => {
       const [error, setError] = react.useState<Error | null>(null);
       const mutateAsync = async (args: unknown[]) => {
@@ -104,6 +106,20 @@ describe("the Details tab", () => {
   });
 });
 
+describe("removing a calendar", () => {
+  it.each([
+    ["COUNTRY_IN_USE", "People live in"],
+    ["COMPANY_CALENDAR", "This is your company’s calendar."],
+  ] as const)("says why it stays in place of the button: %s", (keeps, why) => {
+    tab = "details";
+    store.calendar = aCalendar({ official: true });
+    store.keeps = keeps;
+    open();
+    expect(screen.getByText(new RegExp(why))).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Remove" })).not.toBeInTheDocument();
+  });
+});
+
 describe("the Holidays tab", () => {
   it("opens on the company's year and counts it against the working week", () => {
     store.years[2027] = [aHoliday(), aHoliday({ id: "h2", name: "New Year", holidayDate: "2027-05-01", endDate: "2027-05-01" })];
@@ -138,6 +154,8 @@ describe("the Holidays tab", () => {
     open();
     expect(screen.getByRole("note")).toHaveTextContent("No holidays yet. Click a day in the calendar or press Add holidays.");
     expect(screen.queryByRole("button", { name: /^Copy from/ })).not.toBeInTheDocument();
+    press("Next year");
+    expect(screen.getByRole("note")).toHaveTextContent("No holidays in 2028 yet.");
   });
 
   it("lets nobody edit a country's holidays, and waits for a year not announced", () => {

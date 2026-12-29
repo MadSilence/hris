@@ -12,6 +12,8 @@ export type TimeOffRequestDurationDTO = {
   unit?: `${TimeOffPolicyUnit}` | null;
   /** The picked days that are half-day holidays: each costs half a day. */
   halfDayHolidays?: string[];
+  /** The picked days that would have counted but are public holidays: they cost nothing. */
+  freeHolidays?: string[];
   /**
    * One entry per balance period the range takes days from — what it takes and what the period has before it. Empty
    * when the range cannot be filed.
