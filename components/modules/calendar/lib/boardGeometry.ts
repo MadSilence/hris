@@ -26,6 +26,8 @@ export const LANE_GAP = 4;
 const LOAD_BEFORE = 42;
 const LOAD_AFTER = 126;
 export const EXTEND_BY: Record<BoardScale, number> = { month: 63, week: 28 };
+/** The most days the board holds: past it the far end is let go. Under what the server reads at once. */
+export const MAX_RANGE_DAYS = 730;
 
 /** A day's width: fixed at month scale, a seventh of the free width at week scale. */
 export const dayWidthFor = (scale: BoardScale, boardWidth: number): number =>
@@ -61,11 +63,12 @@ export const initialRange = (anchor: Date, weekStartsOn: number): BoardRange => 
   length: LOAD_BEFORE + LOAD_AFTER,
 });
 
-/** The range with `n` more days at the end, or (`back`) at the start. */
-export const extendRange = (range: BoardRange, direction: "forward" | "back", n: number): BoardRange =>
-  direction === "forward"
-    ? { start: range.start, length: range.length + n }
-    : { start: addDays(range.start, -n), length: range.length + n };
+/** The range with `n` more days at the end, or (`back`) at the start, never over {@link MAX_RANGE_DAYS}. */
+export const extendRange = (range: BoardRange, direction: "forward" | "back", n: number): BoardRange => {
+  const length = Math.min(range.length + n, MAX_RANGE_DAYS);
+  const letGo = range.length + n - length;
+  return { start: addDays(range.start, direction === "forward" ? letGo : -n), length };
+};
 
 /** The range's last day, and both ends as ISO dates — the window the marks and leave are asked for. */
 export const rangeEnd = (range: BoardRange): Date => addDays(range.start, range.length - 1);

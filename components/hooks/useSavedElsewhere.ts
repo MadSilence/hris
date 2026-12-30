@@ -11,7 +11,7 @@ import { isSavedElsewhere } from "@/lib/errors/savedElsewhere";
  * @param held the version the draft stands on
  * @param current the version read last
  */
-export const useSavedElsewhere = (held: number | undefined, current: number | undefined, moveOnto: () => void) => {
+export const useSavedElsewhere = <V extends number | string>(held: V | undefined, current: V | undefined, moveOnto: () => void) => {
   const [state, setState] = useState<"none" | "waiting" | "over">("none");
   if (state === "waiting" && held !== current) {
     setState("over");

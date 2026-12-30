@@ -43,6 +43,9 @@ type Pending = {
 
 export type ComposerSubmit = { body: string; visibleToSubject: boolean; fileIds: string[] };
 
+/** What would be lost if the field closed now; `save` answers whether it was saved. */
+export type NoteDraft = { save: () => Promise<boolean> };
+
 /** The editor's height stops at ten lines and the text scrolls inside; the bar stays in view. */
 const MAX_LINES_PX = 10 * 26;
 /** "@" lists six and scrolls. */
@@ -61,9 +64,11 @@ export const NoteComposer: React.FC<{
   editing?: Note;
   onSubmit: (value: ComposerSubmit) => Promise<boolean>;
   onCancel?: () => void;
+  /** Told of an unsaved draft, and of null once there is none. Stable: it is an effect's dependency. */
+  onDraft?: (draft: NoteDraft | null) => void;
   autoFocus?: boolean;
   className?: string;
-}> = ({ userId, personName, editing, onSubmit, onCancel, autoFocus, className }) => {
+}> = ({ userId, personName, editing, onSubmit, onCancel, onDraft, autoFocus, className }) => {
   const t = useTranslations("notes");
   const { internalApiClient } = useAppDataContext();
   const fileInput = React.useRef<HTMLInputElement>(null);
@@ -115,7 +120,17 @@ export const NoteComposer: React.FC<{
     noteExtensions({ placeholder: t("composer.placeholder", { name: personName }), mentions, keys }),
   );
   const [initial] = React.useState(() => (editing ? parseNote(editing.body) : undefined));
+  // The text as the editor itself writes it: a stored body differs from it in key order alone.
+  const opened = React.useRef<string | null>(null);
+  const [typed, setTyped] = React.useState(false);
   const editor = useEditor({
+    onCreate: ({ editor: created }) => {
+      opened.current = JSON.stringify(created.getJSON());
+    },
+    onUpdate: ({ editor: changed }) => {
+      const doc = changed.getJSON() as NoteNode;
+      setTyped(editing ? JSON.stringify(doc) !== opened.current : !isEmptyNote(doc));
+    },
     extensions,
     content: initial as Record<string, unknown> | undefined,
     immediatelyRender: false,
@@ -136,8 +151,8 @@ export const NoteComposer: React.FC<{
     setVisible(false);
   };
 
-  const submit = async () => {
-    if (!editor || busy) return;
+  const submit = async (): Promise<boolean> => {
+    if (!editor || busy) return false;
     const doc = editor.getJSON() as NoteNode;
     setBusy(true);
     try {
@@ -146,18 +161,34 @@ export const NoteComposer: React.FC<{
       const fileIds = pendingRef.current.filter((p) => p.id && !p.error).map((p) => p.id as string);
       if (isEmptyNote(doc) && fileIds.length === 0) {
         editor.commands.focus();
-        return;
+        return false;
       }
       const ok = await onSubmit({ body: JSON.stringify(doc), visibleToSubject: visible, fileIds });
       if (ok && !editing) {
         reset();
         editor.commands.focus();
       }
+      return ok;
     } finally {
       setBusy(false);
     }
   };
   keys.current = { submit: () => void submit(), cancel: onCancel };
+
+  // ── what would be lost ──
+  const [first] = React.useState(() => ({
+    visible: editing?.visibleToSubject ?? false,
+    files: (editing?.files ?? []).map((f) => f.id).join(),
+  }));
+  const filesChanged = pending.map((p) => p.key).join() !== first.files;
+  const dirty = typed || filesChanged || (Boolean(editing) && visible !== first.visible);
+  const submitRef = React.useRef(submit);
+  submitRef.current = submit;
+  React.useEffect(() => {
+    if (!dirty || !onDraft) return;
+    onDraft({ save: () => submitRef.current() });
+    return () => onDraft(null);
+  }, [dirty, onDraft]);
 
   // ── files ──
   const addFiles = (list: FileList | File[]) => {

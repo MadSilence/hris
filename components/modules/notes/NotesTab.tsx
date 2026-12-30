@@ -14,6 +14,8 @@ import { AccessDenied } from "@/components/auth/AccessDenied";
 import { ForbiddenError, NotFoundError } from "@/components/clients/exceptions";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider";
 import { SearchBox } from "@/components/ui/SearchBox";
+import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
+import { useProfileEditGuard } from "@/components/modules/organization/modules/profile/context/ProfileEditGuard";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider";
 import { showError, showSuccess } from "@/lib/errors/errorToast";
@@ -29,7 +31,8 @@ import {
   updateNoteAction,
 } from "./actions/notesActions";
 import { useInvalidateNotes, useNote, useNotes } from "./hooks/useNotesQueries";
-import { NoteComposer, type ComposerSubmit } from "./editor/NoteComposer";
+import { NoteComposer, type ComposerSubmit, type NoteDraft } from "./editor/NoteComposer";
+import { NoteEditor } from "./editor/NoteEditor";
 import { NoteCard, type NoteActions } from "./view/NoteCard";
 import { MakeTaskDialog } from "./view/MakeTaskDialog";
 import { givenName } from "@/models/user/personName";
@@ -109,6 +112,33 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
   const [taskFor, setTaskFor] = React.useState<Note | null>(null);
   const [justAdded, setJustAdded] = React.useState<string | null>(null);
 
+  // ── what is typed and not saved: the field's draft, and the note edited in place ──
+  const { setDirty, leaveTo } = useProfileEditGuard();
+  const [newDraft, setNewDraft] = React.useState<NoteDraft | null>(null);
+  const [editDraft, setEditDraft] = React.useState<NoteDraft | null>(null);
+  React.useEffect(() => {
+    const drafts = [editDraft, newDraft].filter((d) => d !== null);
+    setDirty(drafts.length > 0, async () => {
+      for (const draft of drafts) if (!(await draft.save())) return false;
+      return true;
+    });
+  }, [editDraft, newDraft, setDirty]);
+  React.useEffect(() => () => setDirty(false), [setDirty]);
+  // What waits while the question about the edited note is open: closing it, editing another, searching.
+  const [waiting, setWaiting] = React.useState<{ go: () => void } | null>(null);
+  const closeEditThen = (go: () => void) => {
+    if (editDraft) setWaiting({ go });
+    else go();
+  };
+  // The toast outlives the tab, and the profile's guard with it.
+  const mounted = React.useRef(true);
+  React.useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
   // ── a link to one note ──
   const linked = params.get("note");
   const target = useNote(userId, linked);
@@ -144,21 +174,10 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
   const add = async (value: ComposerSubmit): Promise<boolean> => {
     try {
       const created = unwrapAction(await createNoteAction({ userId, write: value }));
-      setSearch("");
+      // Another reading of the list would take the note being edited off the page, its text with it.
+      if (!editDraft) setSearch("");
       setJustAdded(created.id);
       window.setTimeout(() => setJustAdded((id) => (id === created.id ? null : id)), 1400);
-      await invalidate();
-      return true;
-    } catch (error) {
-      showError(error);
-      return false;
-    }
-  };
-
-  const save = (note: Note) => async (value: ComposerSubmit): Promise<boolean> => {
-    try {
-      unwrapAction(await updateNoteAction({ userId, noteId: note.id, write: value }));
-      setEditingId(null);
       await invalidate();
       return true;
     } catch (error) {
@@ -178,7 +197,7 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
   };
 
   const actions: NoteActions = {
-    edit: (note) => setEditingId(note.id),
+    edit: (note) => closeEditThen(() => setEditingId(note.id)),
     pin: (note, pinnedNow) => void run(async () => unwrapAction(await pinNoteAction({ userId, noteId: note.id, pinned: pinnedNow }))),
     show: (note, visible) =>
       void run(async () => unwrapAction(await updateNoteAction({ userId, noteId: note.id, write: { visibleToSubject: visible } }))),
@@ -212,7 +231,7 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
     if (!taskFor) return null;
     const created = unwrapAction(await makeNoteTaskAction({ userId, noteId: taskFor.id, task }));
     await invalidate();
-    toast.success(t("toast.taskCreated"), { action: { label: t("toast.open"), onClick: () => router.push("/tasks") } });
+    toast.success(t("toast.taskCreated"), { action: { label: t("toast.open"), onClick: () => (mounted.current ? leaveTo("/tasks") : router.push("/tasks")) } });
     return created.id;
   };
 
@@ -247,13 +266,14 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
       highlight={justAdded === note.id ? "added" : linkShown === note.id ? "link" : null}
       editor={
         editingId === note.id ? (
-          <NoteComposer
+          <NoteEditor
             userId={userId}
             personName={personName}
-            editing={note}
-            autoFocus
-            onSubmit={save(note)}
-            onCancel={() => setEditingId(null)}
+            note={note}
+            reread={invalidate}
+            onSaved={() => setEditingId(null)}
+            onCancel={() => closeEditThen(() => setEditingId(null))}
+            onDraft={setEditDraft}
           />
         ) : undefined
       }
@@ -272,7 +292,7 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
   return (
     <div className="flex min-h-full max-w-[1116px] flex-col pr-6 pb-10 pl-7">
       {showComposer && (
-        <NoteComposer key={`composer-${userId}`} userId={userId} personName={personName} onSubmit={add} />
+        <NoteComposer key={`composer-${userId}`} userId={userId} personName={personName} onSubmit={add} onDraft={setNewDraft} />
       )}
 
       {subjectView && (
@@ -316,7 +336,7 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
                 </>
               )}
             </p>
-            <SearchBox searchIn="notes" value={search} onChange={setSearch} aria-label={t("bar.search")} />
+            <SearchBox searchIn="notes" value={search} onChange={(next) => closeEditThen(() => setSearch(next))} aria-label={t("bar.search")} />
           </div>
 
           {loading ? (
@@ -369,6 +389,17 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
           )}
         </div>
       )}
+
+      <ConfirmCancelModal
+        isOpen={waiting !== null}
+        onSaveAction={() => editDraft?.save() ?? Promise.resolve(true)}
+        onCancelAction={() => setWaiting(null)}
+        onConfirmAction={() => {
+          setWaiting(null);
+          setEditingId(null);
+          waiting?.go();
+        }}
+      />
 
       {taskFor && (
         <MakeTaskDialog

@@ -55,7 +55,7 @@ export function FindCompanyContainer() {
           title={t("root.find.sentTitle")}
           lead={t.rich("root.find.sentBody", { email: sentTo, b: (c) => <b className="font-medium text-primary [overflow-wrap:anywhere]">{c}</b> })}
         />
-        <ResendLine onResend={() => send(sentTo)} />
+        <ResendLine onResend={() => send(sentTo)} sentText={t("root.find.askedAgain")} />
         <a href="/login" className={buttonVariants({ size: "lg", className: "w-full" })}>{t("root.find.backToLogin")}</a>
       </AuthSplit>
     );

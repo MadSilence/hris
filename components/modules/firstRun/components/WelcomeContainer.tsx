@@ -14,8 +14,6 @@ import { showActionError } from "@/lib/errors/errorToast";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-import { updateUserAttributesAction } from "@/components/modules/organization/modules/profile/actions/updateUserAttributesAction";
-import { updateUserAction } from "@/components/modules/organization/modules/profile/actions/updateUserAction";
 import { AuthBack } from "@/components/modules/auth/layout";
 import { SIGN_IN_OVERVIEW_QK, SetPasswordDialog } from "@/components/modules/identity/components/SignInMethodsSection";
 import type { SignInOverviewDTO } from "@/api/modules/identity/services";
@@ -117,30 +115,11 @@ export const WelcomeContainer: React.FC<{ company: FirstRunCompany; returned?: W
 
   const saveAbout = async () => {
     setBusy(true);
-    if (userId) {
-      // The two system fields go through the profile's own save; the attributes through theirs.
-      const changed = own.changes();
-      if (Object.keys(changed.own).length > 0) {
-        const res = await updateUserAction({ userId, ...changed.own });
-        if (res.status !== ActionStatus.SUCCESS) {
-          setBusy(false);
-          showActionError(res);
-          return;
-        }
-        await own.refresh();
-      }
-      if (Object.keys(changed.attributes).length > 0) {
-        const res = await updateUserAttributesAction({ userId, values: changed.attributes });
-        if (res.status !== ActionStatus.SUCCESS) {
-          setBusy(false);
-          showActionError(res);
-          return;
-        }
-        await own.refresh();
-      }
-    }
+    const save = await own.save(userId);
+    if (save.outcome === "saved") await own.refresh();
     setBusy(false);
-    go(1);
+    if (save.outcome === "failed") showActionError(save.result);
+    else if (save.outcome !== "refused") go(1);
   };
 
   const stepBars = profileSteps.includes(step) ? (

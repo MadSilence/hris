@@ -1,7 +1,8 @@
 /**
  * @jest-environment node
  */
-import { finishSignIn } from "./finishSignIn";
+import { NextResponse } from "next/server";
+import { finishSignIn, keepSsoState } from "./finishSignIn";
 
 const ORIGIN = "https://acme.noddo.test";
 const where = (res: Response) => res.headers.get("location");
@@ -24,5 +25,21 @@ describe("after the company's own provider answered", () => {
       kind: "session", tokens: { accessToken: "a", refreshToken: "r" }, returnTo: "//evil.test/x",
     });
     expect(where(res)?.startsWith(`${ORIGIN}/`)).toBe(true);
+  });
+});
+
+describe("the cookie that binds an answer to the browser that asked", () => {
+  const kept = (answeredByPost: boolean) => {
+    const res = NextResponse.json({});
+    keepSsoState(res, { redirectUrl: "https://idp.test", stateHash: "h", answeredByPost });
+    return res.headers.get("set-cookie") ?? "";
+  };
+
+  it("rides a SAML answer, which is a cross-site POST", () => {
+    expect(kept(true)).toMatch(/__Host-sso=h;.*Secure.*SameSite=none/i);
+  });
+
+  it("stays Lax where the answer is a navigation", () => {
+    expect(kept(false)).toMatch(/SameSite=lax/i);
   });
 });

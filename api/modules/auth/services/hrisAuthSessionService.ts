@@ -68,6 +68,7 @@ class HrisAuthSessionService {
     firstName: string;
     lastName: string;
     companyName: string;
+    subdomain: string;
     password: string;
   }): Promise<Registered> {
     return hrisApiClient.post<Registered>("/auth/register/complete", body);
@@ -79,7 +80,7 @@ class HrisAuthSessionService {
   }
 
   /** The company from the draft, and the handoff to its address. No password. */
-  public async registrationProviderComplete(body: { draftToken: string; firstName: string; lastName: string; companyName: string }): Promise<Registered> {
+  public async registrationProviderComplete(body: { draftToken: string; firstName: string; lastName: string; companyName: string; subdomain: string }): Promise<Registered> {
     return hrisApiClient.post<Registered>("/auth/register/provider-complete", body);
   }
 

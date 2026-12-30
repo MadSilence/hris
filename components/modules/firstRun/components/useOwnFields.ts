@@ -3,8 +3,13 @@
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
+import { ActionStatus } from "@/components/models/ActionStatus";
 import { valueToSave } from "@/components/modules/attributeField/profile";
 import { WELCOME_QK, useWelcome } from "@/components/modules/firstRun/hooks";
+import {
+  updateUserAction,
+  type UpdateUserActionOutput,
+} from "@/components/modules/organization/modules/profile/actions/updateUserAction";
 import { useAttributeGroups } from "@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups";
 import type { Attribute } from "@/models/attribute/Attribute";
 import { choicesToIds, isEmptyValue } from "@/models/attribute/attributeValue";
@@ -17,6 +22,11 @@ import {
   selfDescribedPatch,
   type SelfDescribedField,
 } from "./ownFields";
+
+/** `refused`: the reason is already shown at its field. */
+export type OwnFieldsSave =
+  | { outcome: "unchanged" | "saved" | "refused" }
+  | { outcome: "failed"; result: UpdateUserActionOutput };
 
 type OwnList = { selfDescribed: SelfDescribedField[]; attributes: Attribute[] };
 
@@ -37,7 +47,7 @@ const without = (record: Record<string, string>, key: string): Record<string, st
 
 /**
  * The person's own fields, what they typed into them and what differs from what is stored. Values are keyed as the
- * welcome sends them (`attr:<id>`, `sys:…`). Sending is the caller's.
+ * welcome sends them (`attr:<id>`, `sys:…`).
  *
  * @param blankOnly only the fields still blank, listed once: one filled meanwhile does not leave the form
  */
@@ -84,6 +94,27 @@ export const useOwnFields = ({ blankOnly = false }: { blankOnly?: boolean } = {}
     return changed;
   };
 
+  /** Puts a refusal at its fields; false when it names none of them. */
+  const refuse = (fieldErrors: Record<string, string> | undefined): boolean => {
+    const keys = [...selfDescribed, ...attributes.map(({ id }) => `${ATTR_PREFIX}${id}`)].map(requestKey);
+    if (!keys.some((key) => fieldErrors?.[key])) return false;
+    setRefused(fieldErrors ?? {});
+    return true;
+  };
+
+  /** One request for everything that moved, all or nothing; none when nothing did. */
+  const save = async (userId: string | null | undefined): Promise<OwnFieldsSave> => {
+    if (Object.keys(errors).length > 0) return { outcome: "refused" };
+    const own = selfDescribedPatch(selfDescribed, values, stored);
+    const changed = changedAttributes();
+    const hasAttributes = Object.keys(changed).length > 0;
+    if (!userId || (!hasAttributes && Object.keys(own).length === 0)) return { outcome: "unchanged" };
+    setRefused({});
+    const result = await updateUserAction({ userId, ...own, ...(hasAttributes ? { attributes: changed } : {}) });
+    if (result.status === ActionStatus.SUCCESS) return { outcome: "saved" };
+    return refuse(result.fieldErrors) ? { outcome: "refused" } : { outcome: "failed", result };
+  };
+
   const refresh = React.useCallback(() => queryClient.invalidateQueries({ queryKey: WELCOME_QK }), [queryClient]);
 
   return {
@@ -99,20 +130,10 @@ export const useOwnFields = ({ blankOnly = false }: { blankOnly?: boolean } = {}
       setDrafts((current) => ({ ...current, [key]: value }));
       setRefused((current) => without(current, requestKey(key)));
     },
-    /** What moved, in the two shapes the profile's saves take; either may be empty. */
-    changes: () => ({ own: selfDescribedPatch(selfDescribed, values, stored), attributes: changedAttributes() }),
-    hasErrors: Object.keys(errors).length > 0,
+    save,
     setError: (key: string, error: string | null) =>
       setErrors((current) => (error ? { ...current, [key]: error } : without(current, key))),
     refusalOf: (key: string): string | undefined => refused[requestKey(key)],
-    /** Puts a refusal at its fields; false when it names none of them. */
-    refuse: (fieldErrors: Record<string, string> | undefined): boolean => {
-      const keys = [...selfDescribed, ...attributes.map(({ id }) => `${ATTR_PREFIX}${id}`)].map(requestKey);
-      if (!keys.some((key) => fieldErrors?.[key])) return false;
-      setRefused(fieldErrors ?? {});
-      return true;
-    },
-    clearRefusals: () => setRefused({}),
     /** Reads what is stored again: a later save compares with it, or an answer cleared then looks unchanged. */
     refresh,
   };

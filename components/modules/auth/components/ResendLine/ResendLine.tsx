@@ -5,12 +5,14 @@ import { useTranslations } from "next-intl";
 
 /**
  * "Check spam or resend" under every "check your email". Once a resend is refused it offers no more; the limit is the
- * server's. `onResend` answers null when sent, or the refusal's sentence.
+ * server's. `onResend` answers null when sent, or the refusal's sentence. `sentText`: what a sent one says where
+ * "Sent again" could be untrue, because the server does not say whether the email is known.
  */
-export function ResendLine({ onResend, onSent, kind = "link" }: {
+export function ResendLine({ onResend, onSent, kind = "link", sentText }: {
   onResend: () => Promise<string | null>;
   onSent?: () => void;
   kind?: "link" | "code";
+  sentText?: string;
 }) {
   const t = useTranslations("auth");
   const [state, setState] = React.useState<"idle" | "busy" | "sent" | "stopped">("idle");
@@ -28,7 +30,7 @@ export function ResendLine({ onResend, onSent, kind = "link" }: {
   if (state === "sent") {
     return (
       <p className={line} role="status">
-        {kind === "code" ? t("resend.codeSent") : `${t("resend.sent")} ${t("resend.sentHint")}`}
+        {sentText ?? (kind === "code" ? t("resend.codeSent") : `${t("resend.sent")} ${t("resend.sentHint")}`)}
       </p>
     );
   }

@@ -70,7 +70,12 @@ jest.mock("@/components/modules/calendar/components/CompanyRequestsDialog", () =
   ),
 }));
 jest.mock("@/components/modules/calendar/components/CompanyCalendarToolbar/CompanyCalendarExport", () => ({
-  CompanyCalendarExport: ({ offOn }: { offOn?: string | null }) => <span data-test="export-off-on">{offOn ?? "everybody"}</span>,
+  CompanyCalendarExport: ({ offOn, person }: { offOn?: string | null; person?: string | null }) => (
+    <>
+      <span data-test="export-off-on">{offOn ?? "everybody"}</span>
+      <span data-test="export-person">{person ?? "everybody"}</span>
+    </>
+  ),
 }));
 
 type ToolbarDouble = {
@@ -359,10 +364,12 @@ describe("CompanyCalendarBoardContainer", () => {
 
       expect(screen.getByTestId("person")).toHaveTextContent("p-ruta");
       expect(screen.getByTestId("rows")).toHaveTextContent("p-ruta");
+      expect(screen.getByTestId("export-person")).toHaveTextContent("p-ruta");
       expect(useCompanyCalendarPeople).toHaveBeenLastCalledWith(expect.objectContaining({ enabled: false }));
 
       fireEvent.click(screen.getByText("clear person"));
       expect(screen.getByTestId("rows")).toHaveTextContent("u1");
+      expect(screen.getByTestId("export-person")).toHaveTextContent("everybody");
     });
 
     it("writes the state back into the address", () => {

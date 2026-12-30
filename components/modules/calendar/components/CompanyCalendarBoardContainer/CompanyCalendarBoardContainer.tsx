@@ -61,6 +61,7 @@ import type {
   CompanyCalendarGrouping,
   CompanyCalendarUser,
 } from "@/models/calendar";
+import type { FilterDTO } from "@/models/user/fields";
 import { availableGroupings } from "@/components/modules/calendar/lib/grouping";
 import { rowsState, type Read } from "@/components/modules/calendar/lib/rowsState";
 import { addDays, nonWorkingDayTest, toISO } from "@/components/modules/calendar/lib/dateRange";
@@ -78,6 +79,7 @@ const OTHERS_LEAVE: AccessCheck[] = ACCESS_SCOPES.filter((scope) => scope !== "S
 );
 
 const NO_COLLAPSED: ReadonlySet<string> = new Set();
+const NO_FILTERS: FilterDTO[] = [];
 /** The export's window is a quarter at most. */
 const EXPORT_MAX_DAYS = 93;
 
@@ -382,7 +384,15 @@ export const CompanyCalendarBoardContainer: FC = () => {
             })}
           </span>
         </ShareViewButton>
-        <CompanyCalendarExport from={visible.first} to={exportTo} q={q} filters={filters} offOn={offOn} />
+        {/* One person's board has no search and no filters on it, so its file has none either. */}
+        <CompanyCalendarExport
+          from={visible.first}
+          to={exportTo}
+          q={onePerson ? undefined : q}
+          filters={onePerson ? NO_FILTERS : filters}
+          offOn={offOn}
+          person={person}
+        />
       </section>
 
       <div className="flex flex-none items-center gap-4 pt-4">

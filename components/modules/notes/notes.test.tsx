@@ -50,6 +50,8 @@ const note = (over: Partial<Note> = {}): Note => ({
   files: [],
   task: null,
   canChange: true,
+  canDelete: true,
+  version: "v1",
   ...over,
 });
 
@@ -111,8 +113,13 @@ describe("⋯ on a note", () => {
   });
 
   it("offers somebody else's note only pin, task and link", () => {
-    renderCard({ canChange: false });
+    renderCard({ canChange: false, canDelete: false });
     expect(items()).toEqual(["Pin to top", "Make it a task", "Copy link"]);
+  });
+
+  it("offers Delete, and no Edit, to whoever manages the notes", () => {
+    renderCard({ canChange: false, canDelete: true });
+    expect(items()).toEqual(["Pin to top", "Make it a task", "Copy link", "Delete"]);
   });
 
   it("says Hide for a note the person can read, and Unpin for a pinned one", () => {
@@ -122,12 +129,12 @@ describe("⋯ on a note", () => {
   });
 
   it("leaves a reader without the right only the link", () => {
-    renderCard({ canChange: false }, { canWrite: false });
+    renderCard({ canChange: false, canDelete: false }, { canWrite: false });
     expect(items()).toEqual(["Copy link"]);
   });
 
   it("has no ⋯ in the person's own view", () => {
-    renderCard({ visibleToSubject: true, canChange: false }, { subjectView: true });
+    renderCard({ visibleToSubject: true, canChange: false, canDelete: false }, { subjectView: true });
     expect(screen.queryByRole("menu")).toBeNull();
     expect(screen.queryByText("Visible to Rūta")).toBeNull();
   });

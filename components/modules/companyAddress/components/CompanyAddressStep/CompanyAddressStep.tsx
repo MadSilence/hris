@@ -11,9 +11,9 @@ import { FieldError } from "@/components/desact/field-error";
 import { AuthHeading, AuthSplit } from "@/components/modules/auth/layout";
 import { useAppDataContext } from "@/components/providers/AppDataProvider/AppDataProvider";
 import {
+  companyAddressFrom,
   companyHost,
   companyOrigin,
-  normalizeCompanyAddress,
   TYPED_COMPANY_COOKIE,
   type WebAddressConfig,
 } from "@/lib/companyAddress";
@@ -90,7 +90,7 @@ export default function CompanyAddressStep({ web, remembered, unknown = null, na
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (busy) return;
-    const address = normalizeCompanyAddress(typed);
+    const address = companyAddressFrom(typed);
     if (!address) {
       setError("required");
       return;

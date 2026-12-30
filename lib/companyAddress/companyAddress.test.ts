@@ -1,7 +1,7 @@
 import {
+  companyAddressFrom,
   companyHost,
   companyOrigin,
-  isCompanyName,
   normalizeCompanyAddress,
   parseHost,
   requestHost,
@@ -42,13 +42,19 @@ describe("normalizeCompanyAddress", () => {
   });
 });
 
-describe("isCompanyName", () => {
-  it.each(["Acme", "Acme Labs", "  Acme Labs  ", "acme-42", "Classes"])("takes %j", (name) => {
-    expect(isCompanyName(name)).toBe(true);
-  });
-
-  it.each(["", "   ", "---", "Müller GmbH", "Johnson & Johnson", "Acme, Inc.", "Acme\u00a0Labs"])("refuses %j", (name) => {
-    expect(isCompanyName(name)).toBe(false);
+describe("companyAddressFrom", () => {
+  it.each([
+    ["Acme Labs", "acme-labs"],
+    ["Müller GmbH", "muller-gmbh"],
+    ["Johnson & Johnson", "johnson-johnson"],
+    ["Acme, Inc.", "acme-inc"],
+    ["McDonald’s", "mcdonalds"],
+    ["Łódź Straße", "lodz-strasse"],
+    ["Õun ja Ööbik", "oun-ja-oobik"],
+    ["Київ Їжак", "kyiv-izhak"],
+    ["株式会社", ""],
+  ])("%j -> %j", (name, address) => {
+    expect(companyAddressFrom(name)).toBe(address);
   });
 });
 

@@ -108,3 +108,10 @@ Heading 40/44 Inter Tight 600 (Changes to SPEC, § Common), lead 15/22, controls
 - E and DQ-17: a wrong emailed code reads "That code doesn’t match. Check your email or get a new code." in plain text with a separate *Send a new code* under it; the fifth wrong try reads "Too many wrong codes. Send a new one." with its link, and the spent code keeps saying so (never "expired") until a new one is sent.
 - AQ-20 (RB1g): the first-experience card is 600 at 1280 × window ÷ 1280, never smaller, stopping at 1920 (802 at 1710); the slogan, the line and the orbit scale with it; its 12 margin stays 12.
 - Not seen in a browser.
+
+### Built from the owner's answer on company names (not drawn yet)
+- **Company address** on B2a and B3: a field under *Company name*, the login's address field with its ending, made from the name as it is typed and
+  editable. This replaces "No 'Your company will be at …' previews" above. Errors: "This address is taken. Try another one." · "Use letters a–z,
+  numbers and hyphens in the address." · "Enter an address for your company."
+- **Company name** takes any name up to 100 characters; two companies may share one.
+- Not seen in a browser.

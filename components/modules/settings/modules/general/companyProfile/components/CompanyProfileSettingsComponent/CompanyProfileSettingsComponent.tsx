@@ -22,7 +22,7 @@ import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { LANGUAGE_NAMES, languagesOffered } from "@/i18n/locales";
-import { companyHost, companyOrigin } from "@/lib/companyAddress";
+import { COMPANY_NAME_MAX_LENGTH, companyHost, companyOrigin } from "@/lib/companyAddress";
 import { timeZoneChoices } from "@/lib/timeZones";
 import { cn } from "@/lib/cn";
 import type { Company } from "@/models/company/Company";
@@ -164,6 +164,7 @@ export const CompanyProfileSettingsComponent: React.FC<Props> = ({
               >
                 <Input
                   id="company-name"
+                  maxLength={COMPANY_NAME_MAX_LENGTH}
                   value={name}
                   onChange={(event) => profile.change({ name: event.target.value })}
                   aria-invalid={(nameMissing && tried) || undefined}

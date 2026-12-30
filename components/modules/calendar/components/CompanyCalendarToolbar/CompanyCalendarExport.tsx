@@ -30,6 +30,8 @@ type Props = {
   filters: FilterDTO[];
   /** Only the people off that day (ISO), when "off today" is on. */
   offOn?: string | null;
+  /** The board of one person: only they are in the file. */
+  person?: string | null;
 };
 
 /**
@@ -37,7 +39,7 @@ type Props = {
  * day, each cell what the board shows this reader. Offered with `PEOPLE.PROFILE` EDIT, which the server also asks for:
  * a control that can only be refused is not offered.
  */
-export const CompanyCalendarExport: FC<Props> = ({ from, to, q, filters, offOn = null }) => {
+export const CompanyCalendarExport: FC<Props> = ({ from, to, q, filters, offOn = null, person = null }) => {
   const t = useTranslations("calendar");
   const tCommon = useTranslations("common");
   const [open, setOpen] = useState(false);
@@ -60,6 +62,7 @@ export const CompanyCalendarExport: FC<Props> = ({ from, to, q, filters, offOn =
         q: q ?? null,
         filters: filters.length ? filters : null,
         offOn,
+        personId: person,
         format,
       });
       setOpen(false);

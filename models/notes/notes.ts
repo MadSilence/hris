@@ -42,8 +42,12 @@ export type Note = {
   pinned: boolean;
   files: NoteFile[];
   task: NoteTaskLink | null;
-  /** Edit, show / hide and delete: its author, or the System Owner. */
+  /** Edit and show / hide: its author, or the System Owner. */
   canChange: boolean;
+  /** Whoever may change it, and whoever manages the person's notes. */
+  canDelete: boolean;
+  /** Sent back by an edit, so a save over somebody else's is refused. */
+  version: string;
 };
 
 /** `READER` — somebody with the right on the person; `SUBJECT` — the person, read-only. */
@@ -64,6 +68,8 @@ export type NoteWrite = {
   body?: string;
   visibleToSubject?: boolean;
   fileIds?: string[];
+  /** The note's version the edit started from; left out, nothing is checked. */
+  version?: string;
 };
 
 export type NoteTaskCreate = { title: string; assigneeUserId: string | null; dueDate: string | null };

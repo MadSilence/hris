@@ -31,6 +31,9 @@ const outcome = (data: LoginResponse, response: Response): SsoOutcome => {
   return { kind: "session", tokens: { accessToken: data.accessToken ?? "", refreshToken: refreshTokenFrom(response) }, returnTo };
 };
 
+/** Where the browser goes, and what it must bring back; `answeredByPost` is a SAML answer, a cross-site POST. */
+export type SsoStarted = { redirectUrl: string; stateHash: string; answeredByPost: boolean };
+
 /** Single sign-on through the BFF. Java decides; this only carries. */
 class SsoService {
   public async publicSso(subdomain: string): Promise<PublicSso> {
@@ -47,12 +50,12 @@ class SsoService {
     }
   }
 
-  public async start(subdomain: string, returnTo: string): Promise<{ redirectUrl: string; stateHash: string }> {
+  public async start(subdomain: string, returnTo: string): Promise<SsoStarted> {
     return hrisApiClient.post("/auth/sso/start", { subdomain, returnTo });
   }
 
   /** Connect — the signed-in person links their own account. */
-  public async connect(returnTo: string): Promise<{ redirectUrl: string; stateHash: string }> {
+  public async connect(returnTo: string): Promise<SsoStarted> {
     return hrisApiClient.post("/auth/sso/connect/start", { returnTo });
   }
 
@@ -68,7 +71,12 @@ class SsoService {
     return outcome(data, response);
   }
 
-  public async samlAcs(body: { subdomain: string; samlResponse: string; trustedDevice: string | null }): Promise<SsoOutcome> {
+  public async samlAcs(body: {
+    subdomain: string;
+    samlResponse: string;
+    stateCookie: string | null;
+    trustedDevice: string | null;
+  }): Promise<SsoOutcome> {
     const { data, response } = await hrisApiClient.postWithResponse<LoginResponse>("/auth/saml/acs", { ...body });
     return outcome(data, response);
   }

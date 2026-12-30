@@ -9,9 +9,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/desact/button";
 import { NodRing } from "@/components/desact/nod";
 import { ErrorState } from "@/components/feedback/ErrorState";
-import { ActionStatus } from "@/components/models/ActionStatus";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-import { updateUserAction } from "@/components/modules/organization/modules/profile/actions/updateUserAction";
 import { AuthBack } from "@/components/modules/auth/layout";
 import { getWaitingOnMeQueryKey } from "@/components/modules/notifications/utils/notificationsQueryKeys";
 import { WelcomeFrame, type FirstRunCompany } from "./FirstRunPieces";
@@ -39,21 +37,13 @@ export const FinishProfileContainer: React.FC<{ company: FirstRunCompany }> = ({
   }, [router]);
 
   const save = async () => {
-    if (own.hasErrors) return;
-    const changed = own.changes();
-    const hasAttributes = Object.keys(changed.attributes).length > 0;
-    if (!userId || (!hasAttributes && Object.keys(changed.own).length === 0)) {
-      goBack();
-      return;
-    }
-
     setBusy(true);
-    own.clearRefusals();
-    const res = await updateUserAction({ userId, ...changed.own, ...(hasAttributes ? { attributes: changed.attributes } : {}) });
+    const saved = await own.save(userId);
     setBusy(false);
-    if (res.status !== ActionStatus.SUCCESS) {
-      if (own.refuse(res.fieldErrors)) return;
-      toast.error(res.errorMessage ?? t("finishProfile.saveFailed"), {
+    if (saved.outcome === "refused") return;
+    if (saved.outcome === "unchanged") return goBack();
+    if (saved.outcome === "failed") {
+      toast.error(saved.result.errorMessage ?? t("finishProfile.saveFailed"), {
         action: { label: t("finishProfile.retry"), onClick: () => void saveRef.current() },
       });
       return;

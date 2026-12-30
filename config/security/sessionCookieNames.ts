@@ -22,8 +22,8 @@ export const MFA_CHALLENGE_COOKIE = "__Host-mfa";
 
 /**
  * A single sign-on in flight: the hash of `state`, checked on the callback, so an answer from the
- * IdP is accepted only by the browser that asked. Ten minutes, `SameSite=Lax` — the callback is a top-level
- * navigation back from the IdP.
+ * IdP is accepted only by the browser that asked. Ten minutes. `SameSite=Lax` for an answer that is a navigation,
+ * `None` for a SAML one, which is a cross-site POST.
  */
 export const SSO_STATE_COOKIE = "__Host-sso";
 

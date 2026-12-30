@@ -20,9 +20,9 @@ import { newPasswordError } from "@/components/modules/auth/password/passwordRul
 import { useTrialService } from "@/components/modules/trial/hooks/useTrialService";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { isEmail } from "@/lib/email";
-import { isCompanyName } from "@/lib/companyAddress";
 import type { ProviderDraft } from "@/api/modules/auth/services/hrisAuthSessionService";
 import { initialsOf } from "@/models/user/personName";
+import { CompanyFields, useCompanyFields } from "./CompanyFields";
 
 /*
  * Registering a company. Email first; names, the company and a password come after the address is proved by a code
@@ -179,10 +179,11 @@ function CodeStep({ email, onVerified }: { email: string; onVerified: () => void
   );
 }
 
-function DetailsStep({ email, onExpired }: { email: string; onExpired: () => void }) {
+function DetailsStep({ email, rootDomain, onExpired }: { email: string; rootDomain: string; onExpired: () => void }) {
   const t = useTranslations("auth");
   const service = useTrialService();
-  const [values, setValues] = React.useState({ firstName: "", lastName: "", companyName: "", password: "" });
+  const [values, setValues] = React.useState({ firstName: "", lastName: "", password: "" });
+  const company = useCompanyFields();
   const [errors, setErrors] = React.useState<Partial<Record<keyof typeof values, string>>>({});
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
@@ -198,11 +199,10 @@ function DetailsStep({ email, onExpired }: { email: string; onExpired: () => voi
     const next: typeof errors = {};
     if (!values.firstName.trim()) next.firstName = t("registration.firstNameRequired");
     if (!values.lastName.trim()) next.lastName = t("registration.lastNameRequired");
-    if (!values.companyName.trim()) next.companyName = t("registration.companyRequired");
-    else if (!isCompanyName(values.companyName)) next.companyName = t("registration.companyInvalid");
     next.password = newPasswordError(t, values.password) ?? undefined;
     setErrors(next);
-    if (Object.values(next).some(Boolean)) return;
+    const named = company.read();
+    if (!named || Object.values(next).some(Boolean)) return;
 
     setBusy(true);
     setError(null);
@@ -210,19 +210,20 @@ function DetailsStep({ email, onExpired }: { email: string; onExpired: () => voi
       const { next: to } = await service.complete({
         firstName: values.firstName.trim(),
         lastName: values.lastName.trim(),
-        companyName: values.companyName.trim(),
+        ...named,
         password: values.password,
       });
       window.location.assign(to);
     } catch (err) {
       setBusy(false);
       if (err instanceof ApiError && err.code === errorCodes.auth.SIGNUP_DRAFT_EXPIRED) return onExpired();
+      if (company.refuse(err)) return;
       if (err instanceof ApiError && err.code === errorCodes.auth.PASSWORD_TOO_COMMON) return setErrors({ password: messageForError(err) });
       setError(messageForError(err));
     }
   };
 
-  const field = (name: "firstName" | "lastName" | "companyName", autoComplete: string) => (
+  const field = (name: "firstName" | "lastName", autoComplete: string) => (
     <div className="flex flex-col gap-2">
       <RequiredLabel htmlFor={`trial-${name}`} required>{t(`registration.${name}`)}</RequiredLabel>
       <Input id={`trial-${name}`} autoComplete={autoComplete} value={values[name]} onChange={(e) => set(name)(e.currentTarget.value)}
@@ -243,7 +244,7 @@ function DetailsStep({ email, onExpired }: { email: string; onExpired: () => voi
           {field("firstName", "given-name")}
           {field("lastName", "family-name")}
         </div>
-        {field("companyName", "organization")}
+        <CompanyFields company={company} rootDomain={rootDomain} />
         <PasswordField id="trial-password" label={t("fields.password")} value={values.password} onChange={set("password")}
                        error={errors.password} hint={t("fields.passwordHint")} autoComplete="new-password" required />
         <FormError message={error} />
@@ -256,14 +257,14 @@ function DetailsStep({ email, onExpired }: { email: string; onExpired: () => voi
 }
 
 /** Back from Google or Microsoft: who they are (read-only, with *Not you?*), names pre-filled, the company. */
-function ProviderDetailsStep({ draft, onExpired }: { draft: ProviderDraft; onExpired: () => void }) {
+function ProviderDetailsStep({ draft, rootDomain, onExpired }: { draft: ProviderDraft; rootDomain: string; onExpired: () => void }) {
   const t = useTranslations("auth");
   const service = useTrialService();
   const [values, setValues] = React.useState({
     firstName: draft.firstName ?? "",
     lastName: draft.lastName ?? "",
-    companyName: "",
   });
+  const company = useCompanyFields();
   const [errors, setErrors] = React.useState<Partial<Record<keyof typeof values, string>>>({});
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
@@ -282,10 +283,9 @@ function ProviderDetailsStep({ draft, onExpired }: { draft: ProviderDraft; onExp
     const next: typeof errors = {};
     if (!values.firstName.trim()) next.firstName = t("registration.firstNameRequired");
     if (!values.lastName.trim()) next.lastName = t("registration.lastNameRequired");
-    if (!values.companyName.trim()) next.companyName = t("registration.companyRequired");
-    else if (!isCompanyName(values.companyName)) next.companyName = t("registration.companyInvalid");
     setErrors(next);
-    if (Object.values(next).some(Boolean)) return;
+    const named = company.read();
+    if (!named || Object.values(next).some(Boolean)) return;
 
     setBusy(true);
     setError(null);
@@ -293,12 +293,13 @@ function ProviderDetailsStep({ draft, onExpired }: { draft: ProviderDraft; onExp
       const { next: to } = await service.completeWithProvider({
         firstName: values.firstName.trim(),
         lastName: values.lastName.trim(),
-        companyName: values.companyName.trim(),
+        ...named,
       });
       window.location.assign(to);
     } catch (err) {
       setBusy(false);
       if (err instanceof ApiError && err.code === errorCodes.auth.SIGNUP_DRAFT_EXPIRED) return onExpired();
+      if (company.refuse(err)) return;
       setError(messageForError(err));
     }
   };
@@ -328,7 +329,7 @@ function ProviderDetailsStep({ draft, onExpired }: { draft: ProviderDraft; onExp
           {field("firstName", "given-name")}
           {field("lastName", "family-name")}
         </div>
-        {field("companyName", "organization")}
+        <CompanyFields company={company} rootDomain={rootDomain} />
         <FormError message={error} />
         <Button type="submit" size="lg" className="w-full" loading={busy} loadingLabel={t("registration.creating")}>
           {t("registration.create")}
@@ -350,7 +351,9 @@ export function ExpiredStep() {
   );
 }
 
-export function RegistrationContainer({ providers = [], failedProvider = null, providerDraft = null }: {
+export function RegistrationContainer({ rootDomain, providers = [], failedProvider = null, providerDraft = null }: {
+  /** What every company's address ends with. */
+  rootDomain: string;
   providers?: Provider[];
   failedProvider?: Provider | null;
   /** Back from Google or Microsoft: the company step, or its expired form when the draft has run out. */
@@ -379,8 +382,8 @@ export function RegistrationContainer({ providers = [], failedProvider = null, p
         <EmailStep providers={providers} failedProvider={failedProvider} onSent={(email) => setStep({ kind: "code", email })} />
       )}
       {step.kind === "code" && <CodeStep email={step.email} onVerified={() => setStep({ kind: "details", email: step.email })} />}
-      {step.kind === "details" && <DetailsStep email={step.email} onExpired={() => setStep({ kind: "expired" })} />}
-      {step.kind === "provider" && <ProviderDetailsStep draft={step.draft} onExpired={() => setStep({ kind: "expired" })} />}
+      {step.kind === "details" && <DetailsStep email={step.email} rootDomain={rootDomain} onExpired={() => setStep({ kind: "expired" })} />}
+      {step.kind === "provider" && <ProviderDetailsStep draft={step.draft} rootDomain={rootDomain} onExpired={() => setStep({ kind: "expired" })} />}
       {step.kind === "expired" && <ExpiredStep />}
     </AuthFirstExperience>
   );

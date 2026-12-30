@@ -9,7 +9,6 @@ import { WelcomeContainer, type WelcomeReturn } from "./WelcomeContainer";
 
 const completeWelcomeAction = jest.fn();
 const updateUserSettingsAction = jest.fn();
-const updateUserAttributesAction = jest.fn();
 const updateUserAction = jest.fn();
 const invalidateQueries = jest.fn();
 const post = jest.fn();
@@ -28,10 +27,6 @@ jest.mock("@/components/modules/firstRun/actions", () => ({
 
 jest.mock("@/components/modules/organization/modules/profile/actions/uploadUserAvatarAction", () => ({
   uploadUserAvatarAction: jest.fn(),
-}));
-
-jest.mock("@/components/modules/organization/modules/profile/actions/updateUserAttributesAction", () => ({
-  updateUserAttributesAction: (...args: unknown[]) => updateUserAttributesAction(...args),
 }));
 
 jest.mock("@/components/modules/organization/modules/profile/actions/updateUserAction", () => ({
@@ -93,7 +88,6 @@ beforeEach(() => {
   completeWelcomeAction.mockReset();
   updateUserSettingsAction.mockReset();
   post.mockReset();
-  updateUserAttributesAction.mockReset().mockResolvedValue({ status: ActionStatus.SUCCESS });
   updateUserAction.mockReset().mockResolvedValue({ status: ActionStatus.SUCCESS });
   invalidateQueries.mockReset().mockResolvedValue(undefined);
   mockFields = [];
@@ -225,7 +219,7 @@ describe("WelcomeContainer", () => {
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "Berlin" } });
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
 
-    await waitFor(() => expect(updateUserAttributesAction).toHaveBeenCalledWith({ userId: "user-1", values: { city: "Berlin" } }));
+    await waitFor(() => expect(updateUserAction).toHaveBeenCalledWith({ userId: "user-1", attributes: { city: "Berlin" } }));
   });
 
   it("an answer cleared after it was saved is saved as cleared", async () => {
@@ -234,12 +228,9 @@ describe("WelcomeContainer", () => {
     mockGroups = [{ attributes: [partialMock<Attribute>({ id: "city", name: "City", type: AttributeType.TEXT, sortOrder: 0, options: [] })] }];
     // The server: what is saved is what the next read of the welcome answers with.
     const stored: Record<string, unknown> = {};
-    updateUserAction.mockImplementation(async (patch: { pronouns?: string }) => {
+    updateUserAction.mockImplementation(async (patch: { pronouns?: string; attributes: Record<string, unknown> }) => {
       stored["sys:pronouns"] = patch.pronouns;
-      return { status: ActionStatus.SUCCESS };
-    });
-    updateUserAttributesAction.mockImplementation(async ({ values }: { values: Record<string, unknown> }) => {
-      stored["attr:city"] = values.city;
+      stored["attr:city"] = patch.attributes.city;
       return { status: ActionStatus.SUCCESS };
     });
     invalidateQueries.mockImplementation(async () => { mockValues = { ...stored }; });
@@ -257,9 +248,33 @@ describe("WelcomeContainer", () => {
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
     await answer(NONE_VALUE, "");
 
-    expect(updateUserAction).toHaveBeenLastCalledWith({ userId: "user-1", pronouns: "" });
-    expect(updateUserAttributesAction).toHaveBeenCalledTimes(2);
-    expect(updateUserAttributesAction.mock.lastCall[0].values.city).toBeFalsy();
+    // One request each time, whatever kinds of field moved.
+    expect(updateUserAction).toHaveBeenCalledTimes(2);
+    expect(updateUserAction).toHaveBeenNthCalledWith(1, { userId: "user-1", pronouns: "THEY", attributes: { city: "Berlin" } });
+    expect(updateUserAction.mock.lastCall[0].pronouns).toBe("");
+    expect(updateUserAction.mock.lastCall[0].attributes.city).toBeFalsy();
+
+    // Nothing moved since: Continue asks nothing of the server.
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    await screen.findByLabelText("Time zone");
+    expect(updateUserAction).toHaveBeenCalledTimes(2);
+  });
+
+  it("a refused answer stays on the step, with the reason at its field", async () => {
+    overview = { hasPassword: true, accounts: [], offered: [], passwordRemovable: false };
+    mockFields = [{ id: "attr:city" }];
+    mockGroups = [{ attributes: [partialMock<Attribute>({ id: "city", name: "City", type: AttributeType.TEXT, sortOrder: 0, options: [] })] }];
+    updateUserAction.mockResolvedValue({ status: ActionStatus.ERROR, errorMessage: "No", fieldErrors: { "attributes.city": "Not this one" } });
+    show();
+    fireEvent.click(screen.getByRole("button", { name: "Let’s go" }));
+    fireEvent.click(screen.getByRole("button", { name: "Skip" }));
+
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "Berlin" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+
+    expect(await screen.findByText("Not this one")).toBeInTheDocument();
+    expect(screen.getByRole("textbox")).toHaveValue("Berlin");
   });
 
   it("gives every button an explicit type", () => {

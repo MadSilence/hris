@@ -182,7 +182,7 @@ export const NoteCard: React.FC<{
               <RowAction icon={<Icon icon={Link01Icon} size="sm" />} onClick={() => actions.copyLink(note)}>
                 {t("menu.copyLink")}
               </RowAction>
-              {note.canChange && (
+              {note.canDelete && (
                 <RowActionDestructive icon={<Icon icon={Delete02Icon} size="sm" />} onClick={() => actions.remove(note)}>
                   {t("menu.delete")}
                 </RowActionDestructive>

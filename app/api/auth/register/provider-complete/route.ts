@@ -17,6 +17,7 @@ export const POST = withErrorMiddleware(async (req) => {
     firstName: String(payload?.firstName ?? ""),
     lastName: String(payload?.lastName ?? ""),
     companyName: String(payload?.companyName ?? ""),
+    subdomain: String(payload?.subdomain ?? ""),
   });
   const next = `${companyOrigin(registered.subdomain, publicConfig.web)}/api/auth/handoff?token=${encodeURIComponent(registered.handoffToken)}`;
   const res = NextResponse.json({ ok: true, next }, { status: 200 });

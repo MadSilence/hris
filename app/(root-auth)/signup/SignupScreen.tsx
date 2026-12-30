@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { hrisAuthSessionService, type ProviderDraft } from "@/api/modules/auth/services/hrisAuthSessionService";
 import { providerService } from "@/api/modules/provider";
 import { RegistrationContainer } from "@/components/modules/trial/components/RegistrationContainer";
+import publicConfig from "@/config/publicConfig";
 import { SIGNUP_PROVIDER_COOKIE } from "@/config/security/sessionCookieNames";
 
 /**
@@ -27,6 +28,7 @@ export async function SignupScreen({ provider, requireDraft = false }: { provide
 
   return (
     <RegistrationContainer
+      rootDomain={publicConfig.web.rootDomain}
       providers={draft ? [] : await providerService.registrationProviders()}
       failedProvider={failed}
       providerDraft={draft}

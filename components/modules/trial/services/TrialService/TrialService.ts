@@ -5,6 +5,8 @@ export type RegistrationDetails = {
   firstName: string;
   lastName: string;
   companyName: string;
+  /** The company's address: the label before the root domain. */
+  subdomain: string;
   password: string;
 };
 

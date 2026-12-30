@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { withErrorMiddleware } from "@/api/middleware/errorMiddleware";
-import { ssoService } from "@/api/modules/sso";
-import { SSO_STATE_COOKIE } from "@/config/security/sessionCookieNames";
+import { keepSsoState, ssoService } from "@/api/modules/sso";
 
 /**
  * Connect — the signed-in person links their own account to the IdP (the only way a System Owner is
@@ -11,6 +10,6 @@ import { SSO_STATE_COOKIE } from "@/config/security/sessionCookieNames";
 export const POST = withErrorMiddleware(async () => {
   const started = await ssoService.connect("/preferences");
   const res = NextResponse.json({ redirectUrl: started.redirectUrl });
-  res.cookies.set({ name: SSO_STATE_COOKIE, value: started.stateHash, httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 10 * 60 });
+  keepSsoState(res, started);
   return res;
 });

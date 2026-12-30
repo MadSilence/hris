@@ -1,5 +1,6 @@
 {
   "composer": {
+    "savedElsewhere": "Somebody else changed this note. Your text is kept: Save again to put it over theirs.",
     "placeholder": "Write a note about {name}",
     "label": "Note about {name}",
     "toolbar": "Formatting",

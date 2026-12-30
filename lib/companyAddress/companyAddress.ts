@@ -47,12 +47,27 @@ export const normalizeCompanyAddress = (raw: string | null | undefined): string 
     : normalized;
 };
 
-/**
- * Whether a company can register under this name: the backend's rule (`AuthRegisterService.validateCompanyName`), whose
- * `\s` is ASCII only. A name of dashes alone passes the letters and leaves no address.
- */
-export const isCompanyName = (name: string): boolean =>
-  /^[a-zA-Z0-9 \t\n\v\f\r-]+$/.test(name.trim()) && normalizeCompanyAddress(name) !== "";
+/** What the backend's `CompanyName` allows. The rest of its rule cannot be typed into a one-line field. */
+export const COMPANY_NAME_MAX_LENGTH = 100;
+
+/** Letters that no accent can be taken off, and the Cyrillic of the languages the product speaks. */
+const LATIN: Record<string, string> = {
+  ß: "ss", æ: "ae", œ: "oe", ø: "o", ł: "l", đ: "d", ð: "d", þ: "th", ı: "i",
+  а: "a", б: "b", в: "v", г: "h", ґ: "g", д: "d", е: "e", є: "ie", ж: "zh", з: "z", и: "y", і: "i", ї: "i", й: "i",
+  к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "kh", ц: "ts", ч: "ch",
+  ш: "sh", щ: "shch", ь: "", ю: "iu", я: "ia", ы: "y", э: "e", ё: "e", ъ: "",
+};
+
+/** An address made from a company's name, "Müller GmbH" → `muller-gmbh`; empty when no letter of it has a Latin one. */
+export const companyAddressFrom = (name: string): string =>
+  normalizeCompanyAddress(
+    name
+      .toLowerCase()
+      .replace(/['’]/g, "")
+      .replace(/\p{L}/gu, (letter) => LATIN[letter] ?? letter)
+      .normalize("NFD")
+      .replace(/\p{M}/gu, ""),
+  );
 
 /**
  * Which kind of host a request arrived at.

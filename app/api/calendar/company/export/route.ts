@@ -13,6 +13,7 @@ export const POST = apiRequestWrapper(async (req: Request) => {
       q: body.q ?? null,
       filters: body.filters ?? null,
       offOn: body.offOn ?? null,
+      personId: body.personId ?? null,
       format: formatOf(req),
     }),
   );
