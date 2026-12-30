@@ -32,10 +32,13 @@ export const AppliedFilterChip: React.FC<{
   onRemove: () => void;
   /** Set to show a leading mark, such as a policy's `PolicyMarker`. */
   icon?: React.ReactNode;
-}> = ({ filter, field, dto, onRemove, icon }) => {
+  /** The fields are still on their way, so an unknown one is not said to be deleted yet. */
+  loading?: boolean;
+}> = ({ filter, field, dto, onRemove, icon, loading = false }) => {
   const t = useTranslations("access");
   const value = useFilterValueLabel(field, dto, filter);
-  const fieldLabel = field?.label ?? filter.field;
+  const unknown = loading ? "…" : t("audience.filter.goneField");
+  const fieldLabel = field?.label ?? dto?.label ?? (filter.field.startsWith("attr:") ? unknown : filter.field);
   const ids = filter.values?.length ? filter.values : filter.value ? [filter.value] : [];
   const chips = ids.map((id) => optionChip(dto, id));
   const plainIs = filter.op === "eq" || filter.op === "in";
@@ -98,6 +101,7 @@ export const AppliedFilterChips: React.FC<{
           filter={filter}
           field={catalog.find((f) => f.key === filter.field) ?? null}
           dto={fields?.find((f) => f.id === filter.field) ?? null}
+          loading={!fields}
           onRemove={() => onChange(value.filter((_, j) => j !== i))}
         />
       ))}

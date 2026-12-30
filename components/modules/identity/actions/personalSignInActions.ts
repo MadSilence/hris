@@ -4,7 +4,7 @@
 
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { personalSignInService } from "@/api/modules/identity/services";
-import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
+import { runAction, toActionError, type ActionResult } from "@/lib/errors/withActionError";
 
 export async function setFirstPasswordAction(password: string): Promise<ActionResult<void>> {
   try {
@@ -28,4 +28,9 @@ export async function disconnectAccountAction(provider: "GOOGLE" | "MICROSOFT"):
   } catch (error) {
     return toActionError(error, "disconnectAccountAction");
   }
+}
+
+/** "Keep using my password": the offer does not come back. */
+export async function declineConnectOfferAction(): Promise<ActionResult<void>> {
+  return runAction("declineConnectOfferAction", () => personalSignInService.declineConnectOffer());
 }

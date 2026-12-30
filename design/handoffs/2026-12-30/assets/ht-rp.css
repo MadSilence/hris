@@ -1,0 +1,110 @@
+/* noddo · Analytics — report frames. Values from styles/noddo/tokens.css; the shell comes from ai.css / ai2.css (G4 sidebar). */
+.rp .row{display:flex;align-items:center;gap:8px}
+.rp .between{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.rp .col{display:flex;flex-direction:column;align-items:stretch}
+.rp h1,.rp h2{margin:0}
+.rp .h1{font:600 32px/40px var(--font-heading);letter-spacing:-.02em}
+.rp .wt{font-family:var(--font-heading);font-weight:600;letter-spacing:-.01em}
+.rp .hero{font-family:var(--font-heading);font-weight:500;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.rp .hint{font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.rp .sec{color:var(--text-secondary)}
+.rp .ter{color:var(--text-tertiary)}
+.rp .lb5{font-size:13px;line-height:18px;font-weight:500}
+.rp .live{width:8px;height:8px;border-radius:50%;background:var(--status-approved-icon,#1E7A4F);box-shadow:0 0 0 4px var(--status-approved-bg,#E6F4EC);display:inline-block;flex:none}
+.rp .dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+/* tabs: pills on a segmented track (DESIGN_SYSTEM § 7) */
+.rtabs{display:inline-flex;height:36px;padding:2px;border-radius:9999px;background:var(--surface-mist);gap:2px}
+.rtab{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:9999px;font-size:14px;line-height:20px;font-weight:500;color:var(--text-secondary);white-space:nowrap}
+.rtab .n{font-size:12px;font-weight:500;color:var(--text-tertiary)}
+.rtab.on{background:var(--surface-page);color:var(--text-primary);box-shadow:var(--shadow-0)}
+/* numbers plaque and report cards */
+.plq{background:var(--surface-page);border-radius:24px;box-shadow:0 1px 2px rgba(11,11,12,.05),0 8px 24px rgba(11,11,12,.06);padding:16px 16px 16px 24px;display:flex;align-items:center}
+.plq .sp1{width:1px;height:44px;background:var(--gray-100);margin:0 24px;flex:none}
+.rc{background:var(--surface-page);border-radius:24px;box-shadow:0 1px 2px rgba(11,11,12,.05),0 8px 24px rgba(11,11,12,.06);padding:22px 24px 20px;display:flex;flex-direction:column;gap:14px;height:348px;min-width:0}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.chip.cur{background:var(--accent-muted);border-color:var(--accent-muted);color:var(--accent-text)}
+.dtag{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:6px;background:var(--surface-mist);font-size:12px;line-height:16px;font-weight:500;color:var(--text-secondary);white-space:nowrap;flex:none}
+.ibo{width:36px;height:36px;border-radius:8px;border:1px solid var(--gray-200);background:var(--surface-page);color:var(--text-primary);display:inline-grid;place-items:center;flex:none}
+.ibg{width:36px;height:36px;border-radius:8px;border:0;background:transparent;color:var(--gray-700);display:inline-grid;place-items:center;flex:none}
+.sg{display:inline-flex;height:32px;padding:2px;background:var(--surface-mist);border-radius:8px}
+.sg span{padding:0 12px;display:flex;align-items:center;gap:6px;border-radius:6px;font-size:13px;line-height:18px;font-weight:500;color:var(--text-secondary);white-space:nowrap}
+.sg span.on{background:var(--surface-page);color:var(--text-primary);box-shadow:var(--shadow-1)}
+.ctl{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:9999px;border:1px solid var(--gray-200);background:var(--surface-page);font-size:13px;font-weight:500;white-space:nowrap}
+.ctl .k{font-weight:400;color:var(--text-tertiary)}
+.ctl.add{border-style:dashed;color:var(--text-secondary)}
+.ctl.set{background:var(--accent-subtle);border-color:var(--accent-ring)}
+.dlg{position:absolute;background:var(--surface-page);border-radius:24px;box-shadow:var(--shadow-3);display:flex;flex-direction:column;overflow:hidden;z-index:31}
+.rp .tbl{width:100%;border-collapse:collapse}
+.rp .tbl th{height:36px;text-align:left;font:var(--type-column);color:var(--gray-600);padding:0 12px;border-bottom:1px solid var(--gray-100)}
+.rp .tbl td{height:44px;padding:0 12px;border-bottom:1px solid var(--gray-100);white-space:nowrap}
+.rp .tbl .r{text-align:right}
+.rp .rfld{height:36px;border:1px solid var(--border-field,#DADADF);border-radius:8px;padding:0 12px;display:flex;align-items:center;gap:8px;background:var(--surface-page);font-size:14px}
+.rp .flb{font-size:13px;line-height:18px;font-weight:500;margin-bottom:6px}
+.radio{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--gray-400);flex:none;display:grid;place-items:center;background:var(--surface-page)}
+.radio.on{border-color:var(--accent)}
+.radio.on::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid var(--gray-200);border-radius:12px}
+.opt.on{border-color:var(--accent-ring);background:var(--accent-subtle)}
+.opt b{display:block;font-size:14px;line-height:20px;font-weight:600}
+.opt span.d{display:block;font-size:13px;line-height:18px;color:var(--text-secondary);margin-top:2px}
+.rtok{display:inline-flex;align-items:center;gap:6px;padding:2px 10px 2px 12px;border-radius:10px;background:var(--accent-subtle);color:var(--accent-text);border:1px solid var(--accent-muted)}
+.fadeb{position:absolute;left:0;right:0;bottom:0;height:48px;background:linear-gradient(rgba(255,255,255,0),#fff);pointer-events:none}
+
+/* New report start = the built "New automation" dialog, copied from the Automations board frame AG2-N1 (measured live: 960 × 836, centred) */
+.lvf{box-sizing:border-box;border:1px solid #6E1630;box-shadow:0 0 0 3px #EBDDE2;border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:12px;background:#fff;text-align:left}
+.lvf .lta{height:40px;font:400 14px/20px Inter,sans-serif;color:#6B6B70}
+.lvf .lrow{display:flex;align-items:center;gap:4px}
+.lvf .lhint{flex:1;font-size:12px;line-height:16px;color:#6B6B70}
+.lvf .lgi{width:32px;height:32px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:#45454A}
+.lvf .ldraft{height:32px;padding:0 12px;border:0;border-radius:8px;background:#6E1630;color:#fff;font:500 13px/18px Inter,sans-serif;display:inline-flex;align-items:center;gap:8px;margin-left:4px}
+.lv-ov{position:absolute;inset:0;background:rgba(11,11,12,.4);z-index:30}
+.lvd{position:absolute;left:50%;margin-left:-480px;top:138px;height:836px;width:960px;background:#fff;border-radius:20px;box-shadow:0 8px 32px rgba(11,11,12,.14);display:flex;flex-direction:column;overflow:hidden;font-family:Inter,sans-serif;color:#0B0B0C;-webkit-font-smoothing:antialiased}
+.lvd .lh{padding:24px 24px 0;display:flex;align-items:center;justify-content:space-between}
+.lvd .lh h2{margin:0;font:600 18px/26px 'Inter Tight',sans-serif;letter-spacing:-.01em}
+.lvd .lx{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#45454A}
+.lvd .lb{padding:16px 24px 0;display:flex;flex-direction:column;gap:8px}
+.lvd .llab{font-size:13px;line-height:18px;font-weight:500}
+.lvd .lt{padding:24px 24px 0;display:flex;flex-direction:column;gap:12px}
+.lvd .lth{display:flex;align-items:center;gap:12px;font-size:15px;line-height:22px;font-weight:600}
+.lvd .lth:after{content:"";flex:1;height:1px;background:#EAEAEC}
+.lvd .lch{display:flex;gap:8px;flex-wrap:wrap}
+.lvd .lc1{height:32px;padding:0 12px;border:1px solid #DADADF;border-radius:999px;background:#fff;color:#0B0B0C;font:500 13px/18px Inter,sans-serif;display:inline-flex;align-items:center}
+.lvd .lc1.on{background:#E9DCE0;border-color:#E9DCE0;color:#6E1630}
+.lvd .lg{padding:16px 24px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-content:start;flex:1;overflow:hidden;-webkit-mask-image:linear-gradient(#000 calc(100% - 24px),transparent);mask-image:linear-gradient(#000 calc(100% - 24px),transparent)}
+.lvd .lcard{border:1px solid #EAEAEC;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 2px rgba(11,11,12,.05)}
+.lvd .lcat{display:flex;align-items:center;justify-content:space-between;font-size:12px;line-height:16px;color:#6B6B70}
+.lvd .lcat .ag{display:inline-flex;align-items:center;gap:4px;color:#6E1630;font-weight:500}
+.lvd .lnm{font-size:15px;line-height:22px;font-weight:600;margin-top:-6px}
+.lvd .lrows{display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:18px;color:#45454A}
+.lvd .lrows span{display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvd .lf{border-top:1px solid #EAEAEC;padding:16px 24px;display:flex;justify-content:flex-end}
+.lvd .lf button{height:36px;padding:0 14px;border:1px solid #DADADF;border-radius:8px;background:#fff;font:500 14px/20px Inter,sans-serif;color:#0B0B0C}
+
+/* the opened report, 10 Dec (Ulia: "everything is pressed to the edges, and the eye travels across the whole window in the tables"):
+   the window is narrower, the content stands 40 from its sides, the table is as wide as its content, not as the window */
+.rvb{flex:1;min-height:0;overflow:hidden;padding:40px 40px 0;display:flex;flex-direction:column;gap:56px;position:relative}
+.rvb .tbl{width:auto}
+.rvb .tbl th:first-child,.rvb .tbl td:first-child{padding-left:0;padding-right:56px;min-width:220px}
+.rvb .tbl th+th,.rvb .tbl td+td{min-width:104px;padding-left:20px;padding-right:20px}
+.rvb>div>.col{max-width:860px}
+
+/* 10 Dec, second pass: charts take the full width again (40 from the sides); no small left-hugging table —
+   the numbers either ride on the chart's own rows, or sit in one full-width table that runs along the chart's axis */
+.rvb>div>.col{max-width:none}
+.rvb .tbl{width:100%}
+.rvb .tbl th:first-child,.rvb .tbl td:first-child{padding-left:0;padding-right:16px;min-width:0}
+.rvb .tbl th+th,.rvb .tbl td+td{min-width:0;padding-left:8px;padding-right:8px}
+.rvb .tbl.mt th,.rvb .tbl.mt td{text-align:right;font-variant-numeric:tabular-nums}
+.rvb .tbl.mt th:first-child,.rvb .tbl.mt td:first-child{text-align:left;width:170px;white-space:nowrap}
+.rvb .tbl.mt td{height:40px}
+.rvb .tbl.mt th:last-child,.rvb .tbl.mt td:last-child{padding-right:0}
+
+/* 10 Dec, third pass (Ulia: "the month matrices are impossible, go back to the ordinary table and make it readable"):
+   an ordinary table under the chart, full width, columns of equal width, everything left-aligned — a number starts where its heading starts */
+.rvb .tbl{width:100%;table-layout:fixed}
+.rvb .tbl th,.rvb .tbl td,.rvb .tbl .r{text-align:left !important;padding-left:0 !important;padding-right:16px !important;font-variant-numeric:tabular-nums}
+.rvb .tbl td{height:44px}
+
+/* 10 Dec (Ulia): as in the People table — the name column gets the room, the number columns stand close to each other */
+.rvb .tbl th:first-child,.rvb .tbl td:first-child{width:34%}
+.rvb .tbl th:not(:first-child):not(:last-child),.rvb .tbl td:not(:first-child):not(:last-child){width:148px}

@@ -39,8 +39,4 @@ describe("useDocumentRights", () => {
     expect(rights("ann", { capabilities: { "PEOPLE.DOCUMENTS": ["VIEW"] } }).asksOwner).toBe(false);
   });
 
-  it("takes no write for an erased person", () => {
-    const left = rights("ann", { erasedAt: "2026-01-01T00:00:00Z", capabilities: { "PEOPLE.DOCUMENTS": ["VIEW", "EDIT", "MANAGE"] } });
-    expect(left).toMatchObject({ canEdit: false, canAddFolders: false, asksOwner: false });
-  });
 });

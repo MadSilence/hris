@@ -157,7 +157,7 @@ type AiFieldProps = {
    * The main button drafts instead of sending ("Draft with AI"): Enter is a new line and ⌘/Ctrl + Enter drafts, as
    * a description is written over several lines.
    */
-  draft?: { label: string; busyLabel: string };
+  draft?: { label: string; busyLabel: string; hint?: { "data-hint": string } };
   /** The textarea's name when no visible label points at it. */
   label?: string;
   id?: string;
@@ -258,7 +258,7 @@ export const AiField: React.FC<AiFieldProps> = ({
   );
 
   const main = draft ? (
-    <Button type="button" size="sm" onClick={send} loading={busy} className="ml-2">
+    <Button type="button" {...draft.hint} size="sm" onClick={send} loading={busy} className="ml-2">
       {busy ? draft.busyLabel : draft.label}
     </Button>
   ) : busy ? (

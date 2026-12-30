@@ -18,7 +18,7 @@ const accessWith = (permissions: Partial<Record<ResourceCode, ResourceAccess>>):
   accessHash: "h",
 });
 
-/** What the seeded Default User holds (`PermissionSeeder`). */
+/** What the seeded All employees role holds (`PermissionSeeder`). */
 const DEFAULT_USER = accessWith({
   "PEOPLE.PROFILE": { VIEW: ["COMPANY"] },
   "PEOPLE.CALENDAR": { VIEW: ["COMPANY"] },

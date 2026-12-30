@@ -7,14 +7,14 @@ const short: TimeOffBrokenRuleDTO = { rule: "BALANCE", limit: 0, actual: 5, avai
 const late: TimeOffBrokenRuleDTO = { rule: "NOTICE", limit: 14, actual: 4, unit: "DAYS" };
 
 describe("broken rules in words", () => {
-  it("says every rule to the person asking", () => {
-    const { asked } = words();
-    expect(asked({ rule: "SHORTEST", limit: 3, actual: 1, unit: "DAYS" })).toBe("1 day, the rule is at least 3");
-    expect(asked({ rule: "LONGEST", limit: 8, actual: 12, unit: "HOURS" })).toBe("12 hours in a row, the rule is 8");
-    expect(asked({ rule: "GAP", limit: 30, actual: 1, unit: "DAYS" })).toBe("1 day between requests, the rule is 30");
-    expect(asked({ rule: "PAST_LIMIT", limit: 30, actual: 40, unit: "DAYS" })).toBe("40 days back, the rule is 30");
-    expect(asked({ rule: "PAST", actual: 2, unit: "DAYS" })).toBe("2 days back, the rule is no past days");
-    expect(asked({ rule: "WAITING_PERIOD", date: "2027-03-12" })).toMatch(/^You can ask from 12 Mar[^,]*$/);
+  it("says every rule on a card", () => {
+    const { brief } = words();
+    expect(brief([{ rule: "SHORTEST", limit: 3, actual: 1, unit: "DAYS" }], "Lena")).toBe("1 day, the rule is at least 3");
+    expect(brief([{ rule: "LONGEST", limit: 8, actual: 12, unit: "HOURS" }], "Lena")).toBe("12 hours in a row, the rule is 8");
+    expect(brief([{ rule: "GAP", limit: 30, actual: 1, unit: "DAYS" }], "Lena")).toBe("1 day between requests, the rule is 30");
+    expect(brief([{ rule: "PAST_LIMIT", limit: 30, actual: 40, unit: "DAYS" }], "Lena")).toBe("40 days back, the rule is 30");
+    expect(brief([{ rule: "PAST", actual: 2, unit: "DAYS" }], "Lena")).toBe("2 days back, the rule is no past days");
+    expect(brief([{ rule: "WAITING_PERIOD", date: "2027-03-12" }], "Lena")).toMatch(/^Lena can ask from 12 Mar[^,]*$/);
   });
 
   it("is honest about a floor under zero", () => {

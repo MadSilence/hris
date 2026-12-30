@@ -55,6 +55,19 @@ describe("the current periods of a person", () => {
   });
 });
 
+describe("a policy somebody switched from", () => {
+  const old = { ...year, ended: true, switched: true };
+  const now = period("now", "2026-06-01", "2026-12-31", "p3");
+
+  it("is not among the policies they have", () => {
+    expect(currentPeriods([old, now], TODAY).map((one) => one.id)).toEqual(["now"]);
+  });
+
+  it("stays when it ended by itself: what is left there is still theirs", () => {
+    expect(currentPeriods([{ ...old, switched: false }, now], TODAY).map((one) => one.id)).toEqual(["year", "now"]);
+  });
+});
+
 describe("what is left", () => {
   const balance = { currentBalance: 20, availableBalance: 14 };
   // The number is always sent; without it the screens fall back differently.

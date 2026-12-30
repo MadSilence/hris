@@ -7,6 +7,7 @@ import { Icon } from "@/components/desact/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { cn } from "@/lib/cn";
 import { useAssistant } from "../state/AssistantProvider";
+import { hintMark } from "@/components/modules/hints";
 
 /** "⌘J" on Apple machines, "Ctrl J" elsewhere — read after mount, so the server's render agrees. */
 const useAskShortcutLabel = () => {
@@ -31,6 +32,7 @@ export const AiEdgeTab: React.FC<{ className?: string }> = ({ className }) => {
       <TooltipTrigger asChild>
         <button
           type="button"
+          {...hintMark("noddo-ai")}
           aria-label={label}
           aria-expanded={open}
           aria-keyshortcuts="Control+J Meta+J"

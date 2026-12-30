@@ -5,16 +5,21 @@ import { useTranslations } from "next-intl";
 import { attributeFieldError, isAttributeEmpty, valueToSave, writtenValueError } from "@/components/modules/attributeField/profile";
 import type { Attribute } from "@/models/attribute/Attribute";
 import type { User } from "@/models/user/User";
+import { mayWrite } from "@/models/user/fields";
 import { attrRowId, customValuesOf, sameValue } from "./customValues";
+
+const NOTHING_WAITS: ReadonlyMap<string, unknown> = new Map();
 
 /**
  * The company's own fields as edited, by attribute id. `attributes` is every one of them, `shown` those the record
- * draws; only the ones the reader may write can change.
+ * draws; only the ones the reader may write can change, those whose change waits for approval included: such a field is
+ * edited from the value that waits (`waiting`, by attribute id), and read as the one still in force.
  */
-export const useCustomFieldsDraft = ({ user, attributes, shown, isEditing }: {
+export const useCustomFieldsDraft = ({ user, attributes, shown, waiting = NOTHING_WAITS, isEditing }: {
   user: User | undefined;
   attributes: Attribute[];
   shown: Attribute[];
+  waiting?: ReadonlyMap<string, unknown>;
   isEditing: boolean;
 }) => {
   const t = useTranslations("organization");
@@ -23,7 +28,11 @@ export const useCustomFieldsDraft = ({ user, attributes, shown, isEditing }: {
   const isEditingRef = useRef(isEditing);
   isEditingRef.current = isEditing;
 
-  const saved = useMemo(() => customValuesOf(user?.custom, attributes), [user?.custom, attributes]);
+  /** Refusals of the last save tied to one field, by attribute id. */
+  const [refusals, setRefusals] = useState<Record<string, string>>({});
+
+  const held = useMemo(() => customValuesOf(user?.custom, attributes), [user?.custom, attributes]);
+  const saved = useMemo(() => ({ ...held, ...Object.fromEntries(waiting) }), [held, waiting]);
 
   // New values from the server are the new baseline. An open edit keeps what was typed and follows the rest, or
   // Save would put the old values back.
@@ -46,9 +55,10 @@ export const useCustomFieldsDraft = ({ user, attributes, shown, isEditing }: {
   }, [saved]);
 
   const editableIds = useMemo(
-    () => new Set(attributes.filter((a) => user?.fieldAccess?.[attrRowId(a.id)] === "EDIT").map((a) => a.id)),
+    () => new Set(attributes.filter((a) => mayWrite(user?.fieldAccess?.[attrRowId(a.id)])).map((a) => a.id)),
     [attributes, user?.fieldAccess],
   );
+  const asks = (id: string) => user?.fieldAccess?.[attrRowId(id)] === "ASK";
 
   /** Those whose draft differs from what was loaded — and that the caller may write. */
   const changedIds = useMemo(
@@ -71,11 +81,12 @@ export const useCustomFieldsDraft = ({ user, attributes, shown, isEditing }: {
         attribute,
         draft[attribute.id],
         !isAttributeEmpty(attribute, initial[attribute.id]),
-      ) ?? (changedIds.has(attribute.id) ? writtenValueError(t, attribute, draft[attribute.id], initial[attribute.id]) : null);
+      ) ?? (changedIds.has(attribute.id) ? writtenValueError(t, attribute, draft[attribute.id], initial[attribute.id]) : null)
+        ?? refusals[attribute.id];
       if (error) out.set(attribute.id, error);
     }
     return out;
-  }, [isEditing, shown, editableIds, changedIds, draft, initial, t]);
+  }, [isEditing, shown, editableIds, changedIds, draft, initial, refusals, t]);
 
   return {
     initial,
@@ -83,9 +94,24 @@ export const useCustomFieldsDraft = ({ user, attributes, shown, isEditing }: {
     editableIds,
     changedIds,
     errors,
-    open: () => setDraft(initial),
-    set: (id: string, value: unknown) => setDraft((d) => ({ ...d, [id]: value })),
-    undo: (id: string) => setDraft((d) => ({ ...d, [id]: initial[id] })),
+    /** The value in force: a draft that waits for approval is not it, even once saved. */
+    valueOf: (id: string) => (asks(id) ? held[id] : initial[id]),
+    open: () => {
+      setDraft(initial);
+      setRefusals({});
+    },
+    set: (id: string, value: unknown) => {
+      setDraft((d) => ({ ...d, [id]: value }));
+      setRefusals(({ [id]: _gone, ...rest }) => rest);
+    },
+    undo: (id: string) => {
+      setDraft((d) => ({ ...d, [id]: initial[id] }));
+      setRefusals(({ [id]: _gone, ...rest }) => rest);
+    },
+    refuse: setRefusals,
+    /** The changed fields whose new value will wait for approval. */
+    asked: (): Attribute[] => attributes.filter((a) =>
+      changedIds.has(a.id) && asks(a.id) && !sameValue(valueToSave(a, held[a.id]), valueToSave(a, draft[a.id]))),
     /** The draft went through: it is what the record holds now. */
     settle: () => setInitial(draft),
     /** What Save sends, by attribute id. */

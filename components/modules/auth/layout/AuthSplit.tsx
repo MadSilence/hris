@@ -30,6 +30,8 @@ type Props = {
   long?: boolean;
   /** The invitation's pane: it must not look like the free trial, nor like the everyday login. */
   welcome?: { name: string | null };
+  /** The rings stand still: a page somebody passes through on the way in. */
+  still?: boolean;
   children: ReactNode;
 };
 
@@ -81,7 +83,7 @@ const hotColorsOf = (brand: AuthBrand): string[] | undefined =>
     ? brand.logoColors
     : undefined;
 
-export function AuthSplit({ brand, back, long = false, welcome, children }: Props) {
+export function AuthSplit({ brand, back, long = false, welcome, still = false, children }: Props) {
   const t = useTranslations("common");
   const background = brand.kind === "company" ? brand.background ?? "COLOR" : "COLOR";
   const onLight = brand.kind === "company" && background === "LIGHT";
@@ -92,6 +94,7 @@ export function AuthSplit({ brand, back, long = false, welcome, children }: Prop
       data-brand={brand.kind}
       data-background={background.toLowerCase()}
       data-long={long}
+      data-still={still}
     >
       {welcome && brand.kind === "company" ? (
         <aside className="auth-pane" data-variant="invitation">

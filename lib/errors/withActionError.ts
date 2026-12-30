@@ -71,15 +71,19 @@ const SESSION_GONE = new Set(["SESSION_ENDED", "TOKEN_INVALID", "USER_NOT_FOUND"
  */
 const sessionEndedRedirect = async (): Promise<never> => {
   let next = "/";
+  let atLogin: string | null = null;
   try {
     const referer = (await headers()).get("referer");
     if (referer) {
       const url = new URL(referer);
       next = `${url.pathname}${url.search}`;
+      if (url.pathname === "/login") atLogin = next;
     }
   } catch {
     // no request to read: the login's own default
   }
+  // A save still on its way when the page became the login: the page to return to is already in its address.
+  if (atLogin) redirect(atLogin);
   redirect(`/login?${new URLSearchParams({ next, reason: "ended" }).toString()}`);
 };
 

@@ -68,7 +68,6 @@ export class HrisApiLifecycleService {
   getTemplate = async (id: string) => templateWithPhotos(await hrisApiLifecycleClient.getTemplate(id));
   saveTemplate = (id: string | null, body: TemplateWrite) =>
     id ? hrisApiLifecycleClient.updateTemplate(id, body) : hrisApiLifecycleClient.createTemplate(body);
-  archiveTemplate = (id: string) => hrisApiLifecycleClient.archiveTemplate(id);
   unarchiveTemplate = (id: string) => hrisApiLifecycleClient.unarchiveTemplate(id);
   deleteTemplate = (id: string) => hrisApiLifecycleClient.deleteTemplate(id);
   duplicateTemplate = (id: string) => hrisApiLifecycleClient.duplicateTemplate(id);

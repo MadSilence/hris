@@ -25,7 +25,6 @@ jest.mock("@/components/modules/assistant", () => ({
 
 jest.mock("@/components/modules/automations/actions/automationActions", () => ({
   duplicateAutomationAction: jest.fn(),
-  archiveAutomationAction: jest.fn(),
   unarchiveAutomationAction: jest.fn(),
   deleteAutomationAction: jest.fn(),
   changeAutomationOwnerAction: jest.fn(),
@@ -170,7 +169,7 @@ describe("the cards", () => {
     expect(menuOf("New hire: first week")).toEqual(["Edit", "Duplicate", "Turn off", "History", "Change owner", "Archive"]);
 
     const paused = cardOf("Probation review reminder");
-    expect(within(paused).getAllByText("Off")).toHaveLength(2);
+    expect(within(paused).getAllByText("Paused")).toHaveLength(2);
     expect(within(paused).getByText("Marta Nowak left the company, so it can’t run.")).toBeInTheDocument();
     expect(menuOf("Probation review reminder")).toContain("Turn on");
 
@@ -226,9 +225,9 @@ describe("the filters", () => {
   it("narrow by status from the Status menu, which names the status picked", () => {
     renderList();
 
-    fireEvent.click(screen.getByRole("menuitemradio", { name: "Off" }));
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Paused" }));
     expect(screen.getAllByTestId("automation-card")).toHaveLength(2);
-    expect(screen.getByRole("button", { name: "Off" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Paused" })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("menuitemradio", { name: "Draft" }));
     expect(screen.getAllByTestId("automation-card")).toHaveLength(1);
@@ -359,31 +358,13 @@ describe("the dialogs", () => {
     expect(showSuccess).toHaveBeenCalledWith("Flow duplicated");
   });
 
-  it("Archive counts what waits, and is sent at once with no Undo", async () => {
-    mocked(actions.archiveAutomationAction).mockResolvedValue(ok());
-    list[0] = summary({ ...list[0], waiting: 3 });
+  it("Archive is held at once, with Undo and no question", async () => {
+    mocked(holdWithUndo).mockResolvedValue(true);
     renderList();
+    await act(async () => fireEvent.click(within(cardOf("New hire: first week")).getByRole("menuitem", { name: "Archive" })));
 
-    fireEvent.click(within(cardOf("New hire: first week")).getByRole("menuitem", { name: "Archive" }));
-    expect(screen.getByText(/3 requests waiting on a manager stay as they are/)).toBeInTheDocument();
-    const confirm = screen.getByRole("button", { name: "Archive" });
-    await act(async () => fireEvent.click(confirm));
-
-    expect(actions.archiveAutomationAction).toHaveBeenCalledWith("a1");
-    expect(holdWithUndo).not.toHaveBeenCalled();
-    expect(showSuccess).toHaveBeenCalledWith("Flow archived");
-  });
-
-
-  it("Archive keeps the dialog open with the refusal when it fails", async () => {
-    mocked(actions.archiveAutomationAction).mockResolvedValue({ status: ActionStatus.ERROR, errorMessage: "Something went wrong. Try again." });
-    renderList();
-
-    fireEvent.click(within(cardOf("New hire: first week")).getByRole("menuitem", { name: "Archive" }));
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Archive" })));
-
-    expect(screen.getByRole("alert")).toHaveTextContent(/./);
-    expect(screen.getByText("Archive New hire: first week?")).toBeInTheDocument();
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(mocked(holdWithUndo).mock.lastCall![0]).toMatchObject({ kind: "AUTOMATION_ARCHIVE", targetId: "a1", message: "New hire: first week archived" });
   });
 
   it("Delete deletes a draft", async () => {

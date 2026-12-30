@@ -133,24 +133,26 @@
       "nextOn": "0 now, the whole amount on {date}",
       "next": "0 now, the whole amount when their next period starts"
     },
-    "assignMove": {
-      "labelOne": "This person already has a policy of this type: {policies}",
-      "label": "{people, plural, one {# of these people already has a policy} other {# of these people already have a policy}} of this type: {policies}",
-      "beside": "Keep both",
-      "besideHint": "Each policy has its own balance. A request is taken from the policy it names.",
-      "move": "Move to this policy",
-      "moveHint": "The old policy gives nothing more. What is left on it can be used until its period ends.",
-      "leftover": "Days still left on the old policy when its period ends",
-      "leftovers": {
-        "NEW_POLICY": "Carry over with the new policy’s balance, by the new policy’s rules",
-        "OLD_POLICY": "Carry over on their own, by the old policy’s rules",
-        "NOT_COUNTED": "Don’t carry over"
-      }
+    "switchPolicy": {
+      "title": "{name} already has {policy}",
+      "titleOwn": "You already have {policy}",
+      "titleMany": "{count, plural, one {# person already has} other {# people already have}} a policy of this kind",
+      "question": "What should happen with the new policy, {policy}?",
+      "switch": "Switch to the new policy",
+      "left": "{count, plural, one {The {amount} left comes along} other {The {amount} left come along}}",
+      "leftMany": "Their days left come along",
+      "debt": "The balance of {amount} comes along",
+      "startsOn": "It starts on {date}",
+      "keep": "Keep both",
+      "keepLine": "Two balances. {name} picks one in each request",
+      "keepOwn": "Two balances. You pick one in each request",
+      "keepMany": "Two balances. People pick one in each request",
+      "submit": "Switch"
     },
     "assignmentWarning": {
       "namesMore": "{names} and {rest} more",
       "noApprover": "{count} of {selected} selected {selected, plural, one {person has} other {people have}} nobody the approval chain can reach — usually no manager — so their requests could not be approved: {names}.",
-      "noHireDate": "{count} of {selected} selected {selected, plural, one {person has} other {people have}} no hire date, and this policy renews on the hire anniversary, so they will not be assigned: {names}."
+      "noHireDate": "{count} of {selected} selected {selected, plural, one {person has} other {people have}} no start date, and this policy renews on the hire anniversary, so they will not be assigned: {names}."
     },
     "detail": {
       "activate": "Turn on"
@@ -374,7 +376,7 @@
       "broken": "If a rule is broken",
       "brokenAsk": "They can still ask",
       "brokenStop": "Stop the request",
-      "brokenAskHint": "They can press Request anyway. The approver sees “Against the policy”",
+      "brokenAskHint": "They can press Request anyway. The approver sees “Outside the policy”",
       "brokenStopHint": "A request that breaks a rule, or goes below zero, can’t be sent",
       "advance": "Ask in advance",
       "daysBefore": "{amount, plural, one {day} other {days}} before the first day off",
@@ -1060,9 +1062,8 @@
       "text": "{count, plural, one {# draft} other {# drafts, sorted by category}}. Open each one, check it, then turn it on. Nobody sees a draft.",
       "other": "Not what you need? <pick>Pick another country</pick> or <scratch>start from scratch</scratch>.",
       "removeTitle": "Remove {count, plural, one {# draft} other {# drafts}}?",
-      "removeTitleSeveral": "Drafts that follow the law",
-      "removeText": "The drafts from {country}’s law go away. You can add them again at any time.",
-      "removeTextSeveral": "{count, plural, one {# draft goes} other {# drafts go}} away. You can add them again at any time.",
+      "removeText": "{count, plural, one {It came from {country}’s law, and nobody uses it yet. You can add it again at any time.} other {They came from {country}’s law, and nobody uses them yet. You can add them again at any time.}}",
+      "removeTextSeveral": "They came from the laws of your countries, and nobody uses them yet. You can add them again at any time.",
       "removeConfirm": "Remove"
     },
     "countries": {

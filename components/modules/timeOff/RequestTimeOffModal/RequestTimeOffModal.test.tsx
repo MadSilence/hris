@@ -10,6 +10,7 @@ import type { TimeOffBusyDayDTO } from "@/api/modules/timeOff/timeOffBusyTimes/d
 import { RequestTimeOffModal } from "./RequestTimeOffModal";
 
 let mockMe = "u1";
+const mockCheckFirst = jest.fn().mockResolvedValue(false);
 let mockApprovers: TimeOffApproverPreview | undefined;
 let mockApproversAnyway: TimeOffApproverPreview | undefined;
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({
@@ -43,6 +44,7 @@ jest.mock("@/components/modules/calendar/hooks/useUserPublicHolidays", () => ({
 jest.mock("@/components/providers/CompanyDataProvider/CompanyDataProvider", () => ({
   useCompanyData: () => ({ company: undefined }),
 }));
+jest.mock("@/components/modules/home/hooks/useCheckFirstTimeOff", () => ({ useCheckFirstTimeOff: () => mockCheckFirst }));
 jest.mock("@/components/modules/timeOff/AlsoOff", () => ({ AlsoOff: () => null }));
 let mockBusyDays: TimeOffBusyDayDTO[] = [];
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffBusyTimes/hooks/useTimeOffBusyTimes", () => ({
@@ -107,6 +109,16 @@ describe("RequestTimeOffModal", () => {
     open({ policyMap: policies, balances: ["p1", "p2", "p3"].map((policyId) => ({ ...balance, id: policyId, assignmentId: policyId, policyId })) });
     fireEvent.click(screen.getByRole("combobox"));
     expect(screen.getAllByRole("option").map((one) => one.textContent)).toEqual(["Leave p2"]);
+  });
+
+  it("does not offer a policy they are no longer on", () => {
+    duration.mockReturnValue(partialMock<ReturnType<typeof useTimeOffRequestDuration>>({ data: undefined }));
+    const policies = new Map(["p1", "p2", "p3"].map((id) =>
+      [id, partialMock<TimeOffPolicy>({ id, name: `Leave ${id}`, unlimitedQuota: false })] as const));
+    open({ policyMap: policies, balances: ["p1", "p2", "p3"].map((policyId) =>
+      ({ ...balance, id: policyId, assignmentId: policyId, policyId, ended: policyId === "p1" })) });
+    fireEvent.click(screen.getByRole("combobox"));
+    expect(screen.getAllByRole("option").map((one) => one.textContent?.slice(0, 8))).toEqual(["Leave p2", "Leave p3"]);
   });
 
   it("shows the count as loading until the server answers — no calendar-day estimate", () => {
@@ -177,8 +189,8 @@ describe("RequestTimeOffModal", () => {
     bookedLeave(true);
     open();
     expect(screen.getByText("3 days are already booked")).toBeInTheDocument();
-    expect(screen.getByText("Wed 18 – Fri 20 Nov · Annual leave, approved")).toBeInTheDocument();
-    expect(screen.getByText("They stay as they are. This request covers Mon 23 – Tue 24 Nov.")).toBeInTheDocument();
+    expect(screen.getByText("Wed, 18 – Fri, 20 Nov · Annual leave, approved")).toBeInTheDocument();
+    expect(screen.getByText("They stay as they are. This request covers Mon, 23 – Tue, 24 Nov.")).toBeInTheDocument();
     expect(screen.queryByRole("group", { name: "What to do with these days" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Request 2 days" })).toBeInTheDocument();
   });
@@ -194,7 +206,7 @@ describe("RequestTimeOffModal", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Keep Sick leave" }));
     expect(duration.mock.lastCall?.[4]).toBe("KEEP");
-    expect(screen.getByText("They stay as they are. This request covers Mon 23 – Tue 24 Nov.")).toBeInTheDocument();
+    expect(screen.getByText("They stay as they are. This request covers Mon, 23 – Tue, 24 Nov.")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Request 2 days" }));
     await waitFor(() => expect(createRequest).toHaveBeenCalledWith(expect.objectContaining({ onOverlap: "KEEP" })));
@@ -226,7 +238,6 @@ describe("RequestTimeOffModal", () => {
 
     const rows = document.querySelectorAll(".rounded-tint");
     expect(rows).toHaveLength(1);
-    expect(rows[0]).not.toHaveAttribute("data-short");
     expect(rows[0]).toHaveTextContent("−3 working days");
     expect(rows[0]).toHaveTextContent("1 of them comes from 2027");
     expect(rows[0]).toHaveTextContent("23");
@@ -234,27 +245,25 @@ describe("RequestTimeOffModal", () => {
     expect(screen.getByRole("button", { name: "Request 3 days" })).toBeInTheDocument();
   });
 
-  it("turns the one row red when this year is short — what next year holds does not make up for it", () => {
+  it("goes below zero when this year is short — what next year holds does not make up for it", () => {
     acrossNewYear({ amount: 3, available: 2 }, { amount: 2, available: 25 });
     open({ initialStartDate: "2026-12-29", initialEndDate: "2027-01-04" });
 
     const rows = document.querySelectorAll(".rounded-tint");
     expect(rows).toHaveLength(1);
-    expect(rows[0]).toHaveAttribute("data-short", "true");
     expect(rows[0]).toHaveTextContent("−1");
+    expect(screen.getByRole("alert")).toHaveTextContent("Below zero in 2026");
   });
 
-  it("turns the one row red and says why when next year is the short one, this year's figure as it is", () => {
+  it("says which year is short when it is the next one, this year's figure as it is", () => {
     acrossNewYear({ amount: 1, available: 10 }, { amount: 2, available: 1 });
     open({ initialStartDate: "2026-12-31", initialEndDate: "2027-01-04" });
 
     const rows = document.querySelectorAll(".rounded-tint");
     expect(rows).toHaveLength(1);
-    expect(rows[0]).toHaveAttribute("data-broken", "true");
-    expect(rows[0]).not.toHaveAttribute("data-short");
     expect(rows[0]).toHaveTextContent("2 of them come from 2027");
-    expect(rows[0]).toHaveTextContent("You have 1 day left in 2027. This request needs 2");
     expect(rows[0]).toHaveTextContent("9");
+    expect(screen.getByRole("alert")).toHaveTextContent(/Below zero in 2027.*1 day/);
   });
 
   const inPeriods = (periods: { balanceId: string | null; year: number; amount: number; available: number }[]) =>
@@ -293,10 +302,9 @@ describe("RequestTimeOffModal", () => {
     open({ initialStartDate: "2026-12-30", initialEndDate: "2028-02-10" });
 
     const row = document.querySelector(".rounded-tint");
-    expect(row).toHaveAttribute("data-broken", "true");
     expect(row).toHaveTextContent("260 of them come from 2027");
     expect(row).toHaveTextContent("30 of them come from 2028");
-    expect(row).toHaveTextContent("You have 25 days left in 2028. This request needs 30");
+    expect(screen.getByRole("alert")).toHaveTextContent(/Below zero in 2028.*5 days/);
     expect(row).toHaveTextContent("days left in 2026");
   });
 
@@ -314,7 +322,7 @@ describe("RequestTimeOffModal", () => {
       ...over,
     });
     const counts = (over: Partial<TimeOffRequestDuration>) => duration.mockReturnValue(partialMock({ data: answer(over), isError: false }));
-    const lena = { userId: "m", name: "Lena Novak", avatarUrl: null };
+    const lena = { userId: "m", name: "Lena Novak", givenName: "Lena", avatarUrl: null };
 
     beforeEach(() => {
       createRequest.mockReset().mockResolvedValue({});
@@ -327,23 +335,21 @@ describe("RequestTimeOffModal", () => {
       mockApproversAnyway = undefined;
     });
 
-    it("says it in the balance box and sends it as asked anyway", async () => {
+    it("says it under the balance and sends it as asked anyway", async () => {
       counts({ brokenRules: [short] });
       open();
-      expect(screen.getByText("You have 18 days left. This request needs 21")).toBeInTheDocument();
-      expect(document.querySelector("[data-short]")).toHaveTextContent("−3");
+      expect(screen.getByRole("alert")).toHaveTextContent(/^Outside the policyBelow zero3 daysnone allowed$/);
+      expect(document.querySelector(".rounded-tint")).toHaveTextContent("−3");
       expect(screen.getByText("Lena Novak").closest("p")).toHaveTextContent("Goes to Lena Novak");
       fireEvent.click(screen.getByRole("button", { name: "Request anyway" }));
       await waitFor(() => expect(createRequest).toHaveBeenCalledWith(expect.objectContaining({ askAnyway: true })));
     });
 
-    it("gives every rule a line and leaves the figure alone when the balance covers it", () => {
+    it("gives every rule a row", () => {
       counts({ brokenRules: [late, long], periods: [{ balanceId: "b1", periodStart: "2026-01-01", periodEnd: null, amount: 21, available: 32 }] });
       open();
-      expect(screen.getByText("Asked 4 days ahead, the rule is 14")).toBeInTheDocument();
-      expect(screen.getByText("21 days in a row, the rule is 10")).toBeInTheDocument();
-      expect(document.querySelector("[data-broken]")).toHaveTextContent("11");
-      expect(document.querySelector("[data-short]")).toBeNull();
+      expect(screen.getAllByRole("listitem").map((row) => row.textContent)).toEqual(["Asked ahead4 daysneeds 14", "In a row21 daysup to 10"]);
+      expect(document.querySelector(".rounded-tint")).toHaveTextContent("11");
     });
 
     it("says the rules the way a floor, a wait and somebody else's leave need", () => {
@@ -354,30 +360,50 @@ describe("RequestTimeOffModal", () => {
         ],
       });
       open({ forName: "Rūta" });
-      expect(screen.getByText("Rūta has 18 days left and can go 2 days below zero. This request needs 21")).toBeInTheDocument();
-      expect(screen.getByText(/^Rūta can ask from 12 Mar.*, after 3 months$/)).toBeInTheDocument();
+      expect(screen.getByText("Below zero").closest("li")).toHaveTextContent("Below zero3 daysup to 2");
+      expect(screen.getByText("Rūta can ask from").closest("li")).toHaveTextContent(/12 Mar.*after 3 months$/);
     });
 
-    it("sends nothing where the policy stops it, and says so in the box, not at the bottom", () => {
+    it("sends nothing where the policy stops it, and says so beside the button", () => {
       counts({ brokenRules: [short], ruleBreaks: "STOP" });
       open();
-      fireEvent.click(screen.getByRole("button", { name: "Request 21 days" }));
-      expect(createRequest).not.toHaveBeenCalled();
-      expect(screen.getAllByRole("alert")).toHaveLength(1);
-      expect(screen.getByRole("alert")).toHaveTextContent("You have 18 days left. This request needs 21");
+      expect(screen.queryByRole("button", { name: /^Request/ })).not.toBeInTheDocument();
+      expect(screen.getByRole("alert")).toHaveTextContent("Below zero");
+      expect(screen.getByText("Annual leave doesn’t allow this")).toBeInTheDocument();
+      expect(screen.queryByText("Lena Novak")).not.toBeInTheDocument();
+    });
+
+    it("shows a window that the request is on its way, with whom it waits for, and tells of a first time off instead of sent", async () => {
+      createRequest.mockReset().mockResolvedValue({ data: {} });
+      const onCloseAction = jest.fn();
+      counts({ brokenRules: [short] });
+      open({ onCloseAction });
+      fireEvent.click(screen.getByRole("button", { name: "Request anyway" }));
+      expect(await screen.findByText(/on its way/i)).toBeInTheDocument();
+      expect(onCloseAction).not.toHaveBeenCalled();
+      expect(mockCheckFirst).not.toHaveBeenCalled();
+    });
+
+    it("names several approvers by first name, in their order", () => {
+      const person = (givenName: string) => ({ userId: givenName, name: `${givenName} Stone`, givenName, avatarUrl: null });
+      const steps = [person("Mary"), person("Peter"), person("Ana"), person("Tom")];
+      mockApprovers = mockApproversAnyway = { deciders: [steps[0]], steps, ordered: true };
+      counts({ brokenRules: [short] });
+      open();
+      expect(screen.getByText("Mary").closest("p")).toHaveTextContent("Goes to Mary, then Peter, then Ana, then Tom");
     });
 
     it("names who answers it on a policy that asks nobody", () => {
       mockApprovers = { deciders: [], steps: [], ordered: false };
       counts({ brokenRules: [short] });
       open();
-      expect(screen.getByText("Lena Novak").closest("p")).toHaveTextContent("Against the policy, so it goes to Lena Novak");
+      expect(screen.getByText("Lena Novak").closest("p")).toHaveTextContent("Goes to Lena Novak");
     });
 
-    it("does not go red over a balance the policy lets go below zero", () => {
+    it("says nothing over a balance the policy lets go below zero", () => {
       counts({ brokenRules: [], asksAnyway: false });
       open();
-      expect(document.querySelector("[data-short], [data-broken]")).toBeNull();
+      expect(screen.queryByText("Outside the policy")).not.toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Request 21 days" })).toBeInTheDocument();
     });
 

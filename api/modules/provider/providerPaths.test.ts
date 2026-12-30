@@ -8,6 +8,7 @@ describe("backPage", () => {
     ["/trial", "/trial"],
     ["/invite?token=abc_-123", "/invite?token=abc_-123"],
     ["/preferences", "/preferences"],
+    ["/connect-account", "/connect-account"],
   ])("follows %s", (kept, expected) => {
     expect(backPage(kept)).toBe(expected);
   });

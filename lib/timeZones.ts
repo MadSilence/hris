@@ -120,13 +120,13 @@ export const offsetOf = (zone: string): { text: string; minutes: number } => {
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
 /** The last segment of a zone id, as a person writes it: `Europe/Sao_Paulo` → `Sao Paulo`. */
-const cityOf = (zone: string): string => {
+export const timeZoneCity = (zone: string): string => {
   if (zone === "UTC") return "UTC";
   const parts = zone.split("/");
   return (parts[parts.length - 1] ?? zone).replace(/_/g, " ");
 };
 
-const labelOf = (zone: string, offset: string) => (zone === "UTC" ? "UTC" : `${cityOf(zone)}, UTC${offset}`);
+const labelOf = (zone: string, offset: string) => (zone === "UTC" ? "UTC" : `${timeZoneCity(zone)}, UTC${offset}`);
 
 /** One zone as the field shows it closed. */
 export const timeZoneLabel = (zone: string): string => labelOf(zone, offsetOf(zone).text);
@@ -140,7 +140,7 @@ const toChoice = (zone: string, searchOnly: boolean): TimeZoneChoice => {
     label: labelOf(zone, offset.text),
     offsetMinutes: offset.minutes,
     // "+01", "0100" and the region all find it, as well as the city in the label.
-    keywords: `${zone} ${zone.replace(/_/g, " ")} ${old ? cityOf(old) : ""} UTC${offset.text} GMT${offset.text} ${offset.text.replace(":", "")}`,
+    keywords: `${zone} ${zone.replace(/_/g, " ")} ${old ? timeZoneCity(old) : ""} UTC${offset.text} GMT${offset.text} ${offset.text.replace(":", "")}`,
   };
 };
 

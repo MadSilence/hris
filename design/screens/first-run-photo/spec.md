@@ -7,6 +7,8 @@ updated: 2026-11-13
 
 # First run — the photo from a phone (P2–P4, P6–P10)
 
+> **Replaced by `first-login`.** What follows is the record of the earlier screen, no longer in the app.
+
 ## What it is for
 On a computer without a good photo, the person scans a code with their phone, picks a photo from the phone's gallery, and it appears on the computer by itself.
 

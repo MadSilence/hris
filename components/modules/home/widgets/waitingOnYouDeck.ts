@@ -4,6 +4,7 @@ import type { AutomationsWeekRun } from "@/models/home";
 import type { AgreementRow } from "@/models/hub";
 import type { EnvelopeDTO } from "@/api/modules/signing/dto";
 import type { WaitingHours } from "@/models/notifications/WaitingOnMe";
+import type { AskedDetail, ProfileChangeCard } from "@/models/profileChanges";
 import { momentDay } from "@/lib/date";
 
 /**
@@ -14,6 +15,8 @@ export type DeckCard =
   | { key: string; group: "DECIDE"; kind: "TIME_OFF"; request: TimeOffRequest }
   | { key: string; group: "DECIDE"; kind: "CANCELLATION"; request: TimeOffRequest }
   | { key: string; group: "DECIDE"; kind: "AUTOMATION"; task: Task }
+  /** What a colleague changed on their own profile and somebody has to approve. */
+  | { key: string; group: "DECIDE"; kind: "PROFILE_CHANGE"; change: ProfileChangeCard }
   | { key: string; group: "DO"; kind: "TASK"; task: Task }
   | { key: string; group: "DO"; kind: "REVIEW"; task: Task }
   /** A must-read page waiting for the reader's yes: read on its page, never agreed here. */
@@ -22,8 +25,8 @@ export type DeckCard =
   | { key: string; group: "DO"; kind: "SIGN"; envelope: EnvelopeDTO }
   /** Somebody reminded the reader to log hours; it leaves once every day in it has hours. */
   | { key: string; group: "DO"; kind: "HOURS"; hours: WaitingHours; userId: string }
-  /** The reader's own fields left blank; it leaves once none is. */
-  | { key: string; group: "DO"; kind: "PROFILE"; fieldsLeft: number }
+  /** What noddo itself asks the reader to fill in; a skip puts it away on the server and not to the back of the deck. */
+  | { key: string; group: "DO"; kind: "PROFILE"; fields: AskedDetail[]; userId: string }
   | { key: string; group: "READ"; kind: "FAILED_RUN"; run: AutomationsWeekRun };
 
 export const REVIEW_KINDS = new Set<Task["kind"]>(["REVIEW", "NOMINATE_PEERS", "APPROVE_PEERS", "APPROVE_REVIEW"]);
@@ -35,10 +38,10 @@ const WAITED_ON_KINDS = new Set<Task["kind"]>(["APPROVE_AUTOMATION", "QUESTIONNA
  * Where a task shows on Home — each task in one place. The reader's own onboarding or offboarding is its own block;
  * what others wait on is Waiting on you; everything else is My tasks.
  */
-export const homePlaceOf = (task: Pick<Task, "kind" | "processId" | "subject">, readerId: string | null | undefined): "OWN_PROCESS" | "WAITING" | "MY_TASKS" =>
+export const homePlaceOf = (task: Pick<Task, "kind" | "processId" | "subject" | "source">, readerId: string | null | undefined): "OWN_PROCESS" | "WAITING" | "MY_TASKS" =>
   task.processId && readerId && task.subject.id === readerId
     ? "OWN_PROCESS"
-    : WAITED_ON_KINDS.has(task.kind)
+    : WAITED_ON_KINDS.has(task.kind) || task.source === "DETAILS"
       ? "WAITING"
       : "MY_TASKS";
 
@@ -51,6 +54,7 @@ export const cardKey = {
   envelope: (id: string) => `sign:${id}`,
   hours: (reminderId: string) => `hours:${reminderId}`,
   profile: "profile",
+  profileChange: (id: string) => `profile-change:${id}`,
 };
 
 /**
@@ -116,8 +120,10 @@ export const buildDeck = (input: {
   /** A reminder to log hours (`/me/actions`, its `hours`), with the reader's id its tab is addressed by. */
   hours?: WaitingHours | null;
   userId?: string | null;
-  /** The reader's own blank fields (`/me/actions`, its `profileFieldsLeft`). */
-  profileFieldsLeft?: number;
+  /** What the reader's own profile still misses (`/me/actions`, its `profileFields`). */
+  profileFields?: AskedDetail[];
+  /** Colleagues' changes the reader decides on (`/me/actions`, its `profileChanges`), the oldest first. */
+  profileChanges?: ProfileChangeCard[];
   skipped: readonly string[];
 }): DeckCard[] => {
   const tasks = input.tasks.filter((task) => homePlaceOf(task, input.userId) === "WAITING");
@@ -133,6 +139,7 @@ export const buildDeck = (input: {
       .filter((task) => task.kind === "APPROVE_AUTOMATION" && task.status === "OPEN")
       .sort(byDueDate)
       .map((task): DeckCard => ({ key: cardKey.task(task.id), group: "DECIDE", kind: "AUTOMATION", task })),
+    ...(input.profileChanges ?? []).map((change): DeckCard => ({ key: cardKey.profileChange(change.id), group: "DECIDE", kind: "PROFILE_CHANGE", change })),
   ];
   const taskCards: DeckCard[] = tasks
     .filter((task) => task.kind !== "APPROVE_AUTOMATION" && task.status === "OPEN")
@@ -152,8 +159,8 @@ export const buildDeck = (input: {
     ? [{ key: cardKey.hours(input.hours.reminderId), group: "DO", kind: "HOURS", hours: input.hours, userId: input.userId }]
     : [];
   // Undated, so it follows everything with a date to keep.
-  const profileCards: DeckCard[] = input.profileFieldsLeft
-    ? [{ key: cardKey.profile, group: "DO", kind: "PROFILE", fieldsLeft: input.profileFieldsLeft }]
+  const profileCards: DeckCard[] = input.profileFields?.length && input.userId
+    ? [{ key: cardKey.profile, group: "DO", kind: "PROFILE", fields: input.profileFields, userId: input.userId }]
     : [];
   const doing = [...mergeByDue(mergeByDue(mergeByDue(taskCards, agreeCards), signCards), hoursCards), ...profileCards];
   const read = new Set(input.skipped.filter(isReadKey));

@@ -5,7 +5,7 @@ import { useDisplayLocale } from "@/lib/date";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
 
-export type SettingsTab = { id: string; label: string; href: string; count?: number; icon?: IconSvgElement };
+export type SettingsTab = { id: string; label: string; href: string; count?: number; icon?: IconSvgElement; hint?: { "data-hint": string } };
 
 /** The parts of a settings page, each at its own address, under the title. */
 export const SettingsTabs: React.FC<{ label: string; tabs: SettingsTab[]; current: string }> = ({ label, tabs, current }) => {
@@ -17,6 +17,7 @@ export const SettingsTabs: React.FC<{ label: string; tabs: SettingsTab[]; curren
         return (
           <Link
             key={tab.id}
+            {...tab.hint}
             href={tab.href}
             replace
             scroll={false}

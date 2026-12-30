@@ -9,7 +9,7 @@ import { policyNames, taskTitle } from "./names";
 export const listWaitingOnMe: Operation = {
   name: "list_waiting_on_me",
   description:
-    "Lists everything waiting for you, as the inbox's Needs action does: time-off requests to decide, tasks, documents to sign, handbook pages to read and agree to, days with no hours logged, and fields of your own profile still to fill in. total counts them all. Use it for \"what do I have to do?\" or \"what is waiting for me?\"; for one kind alone, list_requests_awaiting_me and list_my_tasks say more.",
+    "Lists everything waiting for you, as the inbox's Needs action does: time-off requests to decide, tasks, documents to sign, handbook pages to read and agree to, days with no hours logged, fields of your own profile still to fill in, and colleagues' changes of their own profiles to approve (which fields, never the values; they are decided on Home or on the profile). total counts them all. Use it for \"what do I have to do?\" or \"what is waiting for me?\"; for one kind alone, list_requests_awaiting_me and list_my_tasks say more.",
   kind: "read",
   doors: ["panel", "mcp"],
   inputSchema: { type: "object", properties: {}, additionalProperties: false },
@@ -26,7 +26,10 @@ export const listWaitingOnMe: Operation = {
       documentsToSign: cut(waiting.envelopes.map((e) => ({ title: e.title, sentBy: e.sentByName ?? null, dueOn: e.expiresAt, link: `/documents/sign/${e.id}` }))),
       pagesToAgree: cut(waiting.agreements.map((a) => ({ title: a.title, dueOn: a.dueOn, overdue: a.overdue, link: `/hub/handbook/${a.pageId}` }))),
       daysWithNoHours: waiting.hours?.days ?? [],
-      profileFieldsToFillIn: waiting.profileFieldsLeft ?? 0,
+      profileFieldsToFillIn: waiting.profileFields?.length ?? 0,
+      profileChangesToApprove: cut((waiting.profileChanges ?? []).map((c) => ({
+        personName: c.person.name, fields: c.fields.map((f) => f.label), link: `/organization/people/${c.person.id}/personal`,
+      }))),
     };
   },
 };

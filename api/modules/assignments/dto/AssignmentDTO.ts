@@ -4,7 +4,6 @@
 // Do not use the internal `/assignments/*` endpoints — they carry a different gate.
 
 import type { TimeOffGrantChoice } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffGrantChoice";
-import type { TimeOffLeftoverCarryover } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffLeftoverCarryover";
 
 export const ASSIGNMENT_TARGET_TYPES = ["USER", "DEPARTMENT", "TEAM", "COMPANY"] as const;
 
@@ -25,8 +24,8 @@ export type AssignmentRequest = {
   effectiveTo?: string | null;
   /** A time-off policy only: what people get for a period already running; absent is the policy's own setting. */
   firstPeriodGrant?: TimeOffGrantChoice | null;
-  /** A time-off policy only: people on another policy of its type are moved off it; absent keeps both. */
-  moveLeftover?: TimeOffLeftoverCarryover | null;
+  /** A time-off policy only: people switch from their other policies of its type, with the days left; absent keeps both. */
+  switchPolicy?: boolean | null;
 };
 
 export type AssignmentSkipReason =

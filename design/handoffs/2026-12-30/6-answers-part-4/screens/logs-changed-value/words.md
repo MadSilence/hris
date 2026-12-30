@@ -1,0 +1,73 @@
+# Words — logs-changed-value
+
+The page around the delivered part is included and is only context.
+
+## B4-06-Logs
+- Settings
+- Logs
+- Export
+- Search in the log
+- Anyone
+- Anything done
+- Any time
+- Filter
+- When
+- Who
+- What
+- About
+- Today, 14:24
+- Lena Novak
+- LN
+- Changed a phone number
+- · Profile
+- Anna Smith
+- Today, 13:10
+- Published a post
+- · Company hub
+- Winter party on 23 December
+- Today, 11:02
+- Kate Taylor
+- KT
+- Changed a salary
+- · Salary
+- Emma Brown
+- Monthly salary
+- Applies from
+- 1 Jan 2027
+- Reason
+- Yearly review
+- Today, 9:47
+- Lena Novak as Anna Smith
+- Yesterday, 18:30
+- Ella Carter
+- EC
+- Exported people
+- · People
+- 58 people
+- Yesterday, 16:12
+- Changed the permissions of a role
+- · Roles and access
+- Manager
+- Yesterday, 15:05
+- Felix Becker
+- FB
+- Started onboarding
+- · Lifecycle
+- James Kim
+- 23 Dec, 10:41
+- Created a holiday calendar
+- · Public holidays
+- Germany · Bavaria
+- 23 Dec, 9:15
+- A background process
+- A leave request reached somebody new to answer it
+- · Time off
+- Mia Stone
+- 22 Dec, 17:58
+- Edited a custom field
+- · Profile fields
+- T-shirt size
+- Logins and sessions are hidden.
+- Show them
+
+Icons: ArrowRightIcon, Download04Icon, SearchIcon, ArrowDownIcon, FilterHorizontalIcon, ArrowRight02Icon, AiMagicIcon, custom

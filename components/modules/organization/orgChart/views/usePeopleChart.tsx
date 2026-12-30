@@ -31,6 +31,7 @@ import {
 import { CARD_H, CARD_W, personCardSize } from "@/components/modules/organization/orgChart/utils/cardSize";
 import { branchSizes } from "@/components/modules/organization/orgChart/utils/chartFit";
 import { CHART_TEAM_PARAM, chartTeamHref } from "@/components/modules/organization/orgChart/utils/chartView";
+import { useHint } from "@/components/modules/hints";
 
 const toTree = (n: OrgTreeNode): LayoutTree => ({ id: n.id, children: n.children.map(toTree) });
 
@@ -153,6 +154,7 @@ export function usePeopleChart({
       .sort((a, b) => personName(a).localeCompare(personName(b)));
   }, [forest, picked]);
 
+  const findHint = useHint("find-me", isShown && Boolean(me));
   const mayMoveSomebody = useMemo(() => (users ?? []).some((u) => u.canChangeManager), [users]);
 
   return {
@@ -209,7 +211,9 @@ export function usePeopleChart({
     },
     finder: me ? (
       <CanvasToolButton label={t("orgChart.rail.findMe")} onClick={findMe}>
-        <PersonFace name={personName(me)} avatarUrl={me.avatarUrl} className="size-7" />
+        <span {...findHint} className="contents">
+          <PersonFace name={personName(me)} avatarUrl={me.avatarUrl} className="size-7" />
+        </span>
       </CanvasToolButton>
     ) : null,
     tool:

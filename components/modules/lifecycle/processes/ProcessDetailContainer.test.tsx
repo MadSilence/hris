@@ -174,7 +174,7 @@ describe("ProcessDetailContainer", () => {
     it("says which empty fields hold the welcome message back, and where to fill them in", () => {
       showing({ ...linked, messageWaitsFor: ["office", "jobTitle"] });
       render(<ProcessDetailContainer processId="proc1" />);
-      expect(screen.getByText("The welcome message isn’t on the page yet, Office and Job title are empty")).toBeInTheDocument();
+      expect(screen.getByText("The welcome message isn’t on the page yet, Office and Job are empty")).toBeInTheDocument();
       expect(screen.getByRole("link", { name: "Fill in" })).toHaveAttribute("href", expect.stringMatching(/\/organization\/people\/.+\/personal$/));
     });
 

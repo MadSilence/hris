@@ -23,6 +23,7 @@ const renderPage = (appearance: Partial<CompanyAppearance> = {}, props: Partial<
     companyName: "Acme",
     logoUrl: null,
     address: "acme.noddo.test",
+    loginProviders: ["GOOGLE", "MICROSOFT"] as const,
     canEdit: true,
     canChangeLogo: true,
     onSave,
@@ -50,6 +51,13 @@ describe("Appearance", () => {
     expect(screen.queryByText("Not saved yet")).not.toBeInTheDocument();
     expect(screen.getByText("Drop your logo here")).toBeInTheDocument();
     expect(screen.getByText(/Square PNG, JPEG or WebP/)).toBeInTheDocument();
+  });
+
+  it("previews the login with the buttons the company's own page shows", () => {
+    renderPage({}, { loginProviders: ["GOOGLE"] });
+    fireEvent.click(screen.getByRole("tab", { name: "Login page" }));
+    expect(screen.getAllByText("Continue with Google").length).toBeGreaterThan(0);
+    expect(screen.queryByText("Continue with Microsoft")).not.toBeInTheDocument();
   });
 
   it("puts the nine presets and Your own on the grid, the retired ones nowhere", () => {

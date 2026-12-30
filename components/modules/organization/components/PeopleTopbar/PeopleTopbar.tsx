@@ -77,8 +77,6 @@ type PeopleTopbarProps = {
   drafts?: { count: number | undefined; showing: boolean; onChange: (showDrafts: boolean) => void };
   /** A demo's *Hide samples*. Omitted outside a demo. */
   samples?: { hiding: boolean; onChange: (hide: boolean) => void };
-  /** The list opens on the people who work here; this brings the joiners and those who have left. */
-  others?: { showing: boolean; onChange: (show: boolean) => void };
 };
 
 /**
@@ -102,7 +100,6 @@ export default function PeopleTopbar({
   onGroupingChangeAction,
   drafts,
   samples,
-  others,
 }: PeopleTopbarProps) {
   const tDemo = useTranslations("demo.sample");
   const t = useTranslations("organization");
@@ -124,12 +121,6 @@ export default function PeopleTopbar({
 
       {groupingLoading || groupingOptions.length > 0 || grouping !== null ? (
         <GroupControl grouping={grouping} options={groupingOptions} onChange={onGroupingChangeAction} />
-      ) : null}
-
-      {others ? (
-        <FilterChip selected={others.showing} onClick={() => others.onChange(!others.showing)} className="shrink-0">
-          {t("topbar.showOthers")}
-        </FilterChip>
       ) : null}
 
       {drafts ? <DraftsToggle count={drafts.count} showingDrafts={drafts.showing} onChange={drafts.onChange} /> : null}

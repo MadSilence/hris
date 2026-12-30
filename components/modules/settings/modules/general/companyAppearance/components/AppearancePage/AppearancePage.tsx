@@ -39,6 +39,8 @@ type Props = {
   logoUrl: string | null;
   /** The company's address, for the previews' browser bar. */
   address: string;
+  /** The provider buttons of the company's login page, for its preview. */
+  loginProviders: readonly ("GOOGLE" | "MICROSOFT")[];
   /** The reader's first name, for the Home preview's greeting. */
   viewerName?: string;
   /** SETTINGS.GENERAL EDIT: without it the page is view only (the stage still works). */
@@ -64,6 +66,7 @@ export function AppearancePage({
   companyName,
   logoUrl,
   address,
+  loginProviders,
   viewerName,
   canEdit,
   canChangeLogo,
@@ -282,6 +285,7 @@ export function AppearancePage({
         accent={accent}
         draft={dirty}
         address={address}
+        loginProviders={loginProviders}
         viewerName={viewerName}
         companyName={companyName}
         logoUrl={logoUrl}

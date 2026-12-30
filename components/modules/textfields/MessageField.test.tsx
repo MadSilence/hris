@@ -17,9 +17,9 @@ describe("MessageField", () => {
   });
 
   it.each([
-    [["Peter Jones"], 1, "Remove Job title, Peter Jones doesn’t have one"],
-    [["Peter Jones", "Lucy White"], 2, "Remove Job title, Peter Jones and Lucy White don’t have one"],
-    [["Peter Jones", "Lucy White", "Bob Stone"], 7, "Remove Job title, Peter Jones, Lucy White and 5 more don’t have one"],
+    [["Peter Jones"], 1, "Remove Job, Peter Jones doesn’t have one"],
+    [["Peter Jones", "Lucy White"], 2, "Remove Job, Peter Jones and Lucy White don’t have one"],
+    [["Peter Jones", "Lucy White", "Bob Stone"], 7, "Remove Job, Peter Jones, Lucy White and 5 more don’t have one"],
   ])("names who lacks a field already in the text: %j", (names, count, said) => {
     show([field("jobTitle", names, count)]);
     expect(screen.getByRole("alert")).toHaveTextContent(said);

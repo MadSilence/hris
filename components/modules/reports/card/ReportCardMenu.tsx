@@ -6,12 +6,15 @@ import { Copy01Icon, DashboardSquareAddIcon, DashboardSquareRemoveIcon, Csv01Ico
 import { Icon } from "@/components/desact/icon";
 import { DropdownMenuItem, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from "@/components/desact/dropdown-menu";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
+import { useHint } from "@/components/modules/hints";
 
 export type DownloadFormat = "XLSX" | "CSV" | "PICTURE";
 
 /** What the ⋯ menu offers; an action left out is not shown — nothing is shown disabled. */
 export type ReportCardActions = {
   pinned: boolean;
+  /** The report's key or id, for the hints about one somebody keeps opening. */
+  report?: string;
   onPin?: () => void;
   onUnpin?: () => void;
   /** The report stands on the reader's Home: the menu offers Remove from Home instead of Add to Home. */
@@ -44,15 +47,23 @@ export const menuItemCount = (actions: ReportCardActions): number =>
  * The card's ⋯: Pin to the top (Unpin on a pinned report) · Add to Home (Remove from Home) · Save a copy · Share · Download ›, the formats on a second
  * level beside it; Delete last, on the reader's own report. Its clicks never open the card under it.
  */
-export const ReportCardMenu: React.FC<{ actions: ReportCardActions; reportName: string }> = ({ actions, reportName }) => {
+export const ReportCardMenu: React.FC<{ actions: ReportCardActions; reportName: string; inWindow?: boolean }> = ({
+  actions,
+  reportName,
+  inWindow = false,
+}) => {
   const t = useTranslations("reports.card");
   const tHome = useTranslations("home.reportWidget.menu");
+  const drawn = menuItemCount(actions) >= 2 && Boolean(actions.report);
+  const about = { of: actions.report, report: actions.report };
+  const pinHint = useHint("pin-report", drawn && !inWindow && !actions.pinned && Boolean(actions.onPin), about);
+  const homeHint = useHint("report-on-home", drawn && inWindow && !actions.onHome && Boolean(actions.onAddToHome), about);
   if (menuItemCount(actions) < 2) return null;
   const formats = (Object.keys(FORMAT_ICON) as DownloadFormat[]).filter((f) => actions.download?.[f]);
   const pinAction = actions.pinned ? actions.onUnpin : actions.onPin;
   const homeAction = actions.onHome ? actions.onRemoveFromHome : actions.onAddToHome;
   return (
-    <RowActionsMenu label={t("menuLabel", { name: reportName })} stopPropagation className="min-w-[160px]">
+    <RowActionsMenu label={t("menuLabel", { name: reportName })} stopPropagation className="min-w-[160px]" hint={inWindow ? homeHint : pinHint}>
       {pinAction ? (
         <RowAction icon={<Icon icon={actions.pinned ? PinOffIcon : PinIcon} size="sm" />} onClick={pinAction}>
           {actions.pinned ? t("unpin") : t("pin")}

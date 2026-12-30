@@ -16,6 +16,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/desact/dropdown-menu";
 import { cn } from "@/lib/cn";
+import { useHint } from "@/components/modules/hints";
 /** What the row needs of a saved view; the rest of it is the page's own (the calendar's payload, People's). */
 export type SavedViewItem = { id: string; name: string };
 
@@ -41,6 +42,8 @@ type Props<V extends SavedViewItem> = {
   /** Drop saves the new order at once. */
   onReorder: (ids: string[]) => void;
   busy?: boolean;
+  /** Somebody who narrowed the list and keeps no view yet is told once that they can. */
+  offerSave?: boolean;
 };
 
 const GAP = 4;
@@ -69,8 +72,10 @@ export function ViewsRow<V extends SavedViewItem>({
   onDelete,
   onReorder,
   busy = false,
+  offerSave = false,
 }: Props<V>) {
   const t = useTranslations("common");
+  const saveHint = useHint("save-view", offerSave && Boolean(onSave) && views.length === 0);
   const all = useMemo<ViewPill<V>[]>(
     () => [...builtIns, ...views.map((v) => ({ id: v.id, name: v.name, saved: v }))],
     [builtIns, views],
@@ -300,7 +305,7 @@ export function ViewsRow<V extends SavedViewItem>({
                   setSaveOpen(false);
                 }}
                 trigger={
-                  <Button glyph="add" type="button" variant="ghost" size="sm" className="text-accent-text" disabled={busy}>
+                  <Button glyph="add" type="button" {...saveHint} variant="ghost" size="sm" className="text-accent-text" disabled={busy}>
                     {t("savedViews.saveAsView")}
                   </Button>
                 }

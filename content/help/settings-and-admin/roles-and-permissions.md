@@ -16,7 +16,7 @@ Four roles always exist and cannot be renamed, archived or deleted:
 
 - **System owner** can do everything. That cannot be changed, and the last owner cannot be removed. Only a System owner can give or take this role. Billing and going live stay the owner's alone: no other role can be given them.
 - **Admin** runs the company day to day. You can change what it allows. It does not open [Logs](/help/logs) unless a System owner gives it that right.
-- **Default user** is for everyone and cannot be taken off a person. What it allows, every employee can do.
+- **All employees** is for everyone and cannot be taken off a person. What it allows, every employee can do.
 - **Manager** is for everyone who has people reporting to them, and nobody else. noddo gives it with the first report and takes it with the last; you cannot give or take it by hand, but you can change what it allows.
 - **Team lead** is for everyone who is the lead of an active team, and nobody else. It comes with leading a team and goes when they stop; you cannot give or take it by hand, but you can change what it allows. It reaches the people in the teams they lead.
 
@@ -25,7 +25,7 @@ Four roles always exist and cannot be renamed, archived or deleted:
 Nobody gives more than they have:
 
 - You can change a role, and give or take it, only if it allows nothing you cannot do yourself.
-- You cannot change a role you have. Ask someone else who manages roles. Default user, Manager and Team lead are the exceptions, since almost everyone has them.
+- You cannot change a role you have. Ask someone else who manages roles. All employees, Manager and Team lead are the exceptions, since almost everyone has them.
 
 Where a role is closed to you, its page says why.
 
@@ -44,7 +44,7 @@ Open a role. On the **Access** tab each row is a part of the product and each co
 
 For things people make — documents, notes, forms, reviews, processes, reports, news and handbook pages — the middle level covers the ones they made themselves, and **Manages** covers everybody's.
 
-Grey boxes are what everyone already has through Default user. **What the role can do** shows only what this role adds; **Everything** shows every row. A change to company settings asks you to confirm it is you.
+Grey boxes are what everyone already has through All employees. **What the role can do** shows only what this role adds; **Everything** shows every row. A change to company settings asks you to confirm it is you.
 
 ## Profile fields
 

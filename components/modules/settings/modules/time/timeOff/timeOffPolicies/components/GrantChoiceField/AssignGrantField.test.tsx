@@ -1,11 +1,13 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto";
-import type { TimeOffAssignmentFirstPeriodDTO } from "@/api/modules/timeOff/timeOffPolicyAssignments/dto";
+import type { TimeOffAssignmentFirstPeriodDTO, TimeOffAssignmentSameTypeDTO } from "@/api/modules/timeOff/timeOffPolicyAssignments/dto";
 import { AssignGrantField, grantToSend } from "./AssignGrantField";
 
 let mockFirst: TimeOffAssignmentFirstPeriodDTO | null = null;
+let mockSame: TimeOffAssignmentSameTypeDTO | null = null;
+const same: TimeOffAssignmentSameTypeDTO = { people: 1, person: null, policies: ["Annual leave"], left: 3, unit: TimeOffPolicyUnit.Days };
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffAssignmentImpact", () => ({
-  useTimeOffAssignmentImpact: () => ({ data: { selected: 1, withoutApprover: [], withoutHireDate: [], firstPeriod: mockFirst } }),
+  useTimeOffAssignmentImpact: () => ({ data: { selected: 1, withoutApprover: [], withoutHireDate: [], firstPeriod: mockFirst, sameType: mockSame } }),
 }));
 
 const first: TimeOffAssignmentFirstPeriodDTO = {
@@ -20,7 +22,7 @@ const first: TimeOffAssignmentFirstPeriodDTO = {
   ],
 };
 const field = (props: Partial<React.ComponentProps<typeof AssignGrantField>> = {}) =>
-  render(<AssignGrantField policyId="p" userIds={["u"]} effectiveFrom="2026-07-02" value={null} move={null} onChange={jest.fn()} {...props} />);
+  render(<AssignGrantField policyId="p" userIds={["u"]} effectiveFrom="2026-07-02" value={null} onChange={jest.fn()} {...props} />);
 
 describe("AssignGrantField", () => {
   it("says what each choice comes to, starting from the policy's own setting", () => {
@@ -35,15 +37,19 @@ describe("AssignGrantField", () => {
     expect(onChange).toHaveBeenCalledWith("WHOLE_PERIOD");
   });
 
-  it("starts from the share for people who are moved off another policy", () => {
+  it("starts from the share where somebody already has a policy of the type", () => {
     mockFirst = { ...first, policyChoice: "WHOLE_PERIOD" };
-    const { rerender } = field({ move: "NEW_POLICY" });
-    expect(screen.getByRole("radio", { name: /The share/ })).toBeChecked();
-    rerender(<AssignGrantField policyId="p" userIds={["u"]} effectiveFrom="2026-07-02" value={null} move={null} onChange={jest.fn()} />);
+    field();
     expect(screen.getByRole("radio", { name: /The whole amount/ })).toBeChecked();
-    expect(grantToSend("WHOLE_PERIOD", "NEW_POLICY")).toBe("WHOLE_PERIOD");
-    expect(grantToSend(null, "OLD_POLICY")).toBe("PRORATED");
-    expect(grantToSend(null, null)).toBeNull();
+    cleanup();
+    mockSame = same;
+    field();
+    expect(screen.getByRole("radio", { name: /The share/ })).toBeChecked();
+    const impact = { selected: 1, withoutApprover: [], withoutHireDate: [], firstPeriod: first, sameType: same };
+    expect(grantToSend(null, impact)).toBe("PRORATED");
+    expect(grantToSend("WHOLE_PERIOD", impact)).toBe("WHOLE_PERIOD");
+    expect(grantToSend(null, { ...impact, sameType: null })).toBeNull();
+    mockSame = null;
   });
 
   it("gives a range when people would get different amounts", () => {

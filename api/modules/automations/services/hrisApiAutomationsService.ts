@@ -30,7 +30,6 @@ export class HrisApiAutomationsService {
   discardChanges = (id: string) => hrisApiAutomationsClient.discardChanges(id);
   rename = (id: string, request: RenameAutomationRequest) => hrisApiAutomationsClient.rename(id, request);
   save = (id: string, request: SaveAutomationRequest) => hrisApiAutomationsClient.save(id, request);
-  archive = (id: string) => hrisApiAutomationsClient.archive(id);
   unarchive = (id: string) => hrisApiAutomationsClient.unarchive(id);
   delete = (id: string) => hrisApiAutomationsClient.delete(id);
   duplicate = (id: string) => hrisApiAutomationsClient.duplicate(id);

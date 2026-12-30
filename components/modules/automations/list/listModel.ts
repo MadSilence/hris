@@ -1,12 +1,13 @@
+import { stoppedByItself } from "@/components/modules/automations/shared";
 import type { AutomationSummary } from "@/models/automations";
 
 /** The kind chips: an agent is a flow with an AI step; everything the server keeps today is a flow. */
 export type KindChip = "ALL" | "AGENT" | "FLOW";
 export const KIND_CHIPS: KindChip[] = ["ALL", "AGENT", "FLOW"];
 
-/** The Status menu: the statuses a card outside the archive can have; the archive is its own view. */
-export type StatusFilter = "ALL" | "ACTIVE" | "PAUSED" | "DRAFT";
-export const STATUS_FILTERS: StatusFilter[] = ["ALL", "ACTIVE", "PAUSED", "DRAFT"];
+/** The Status menu, STOPPED being a flow that stopped by itself: the statuses a card outside the archive can have; the archive is its own view. */
+export type StatusFilter = "ALL" | "ACTIVE" | "STOPPED" | "PAUSED" | "DRAFT";
+export const STATUS_FILTERS: StatusFilter[] = ["ALL", "ACTIVE", "STOPPED", "PAUSED", "DRAFT"];
 
 export type ListFilters = { q: string; kind: KindChip; status: StatusFilter };
 
@@ -34,7 +35,7 @@ export const filterAutomations = (
   const q = filters.q.trim().toLowerCase();
   const kept = automations.filter((automation) => {
     if (filters.kind === "AGENT") return false;
-    if (filters.status !== "ALL" && automation.status !== filters.status) return false;
+    if (filters.status !== "ALL" && (stoppedByItself(automation) ? "STOPPED" : automation.status) !== filters.status) return false;
     if (!q) return true;
     return [automation.name, automation.description ?? "", automation.owner?.name ?? ""].some((text) =>
       text.toLowerCase().includes(q),

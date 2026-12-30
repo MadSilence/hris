@@ -1,4 +1,4 @@
-export { attrRowId } from "./customValues";
+export { attrRowId, refusedAttributes } from "./customValues";
 export type { SaveOutcome } from "./saveOutcome";
 export { useCustomFieldsDraft, type CustomFieldsDraft } from "./useCustomFieldsDraft";
 export { useEndingDraft } from "./useEndingDraft";

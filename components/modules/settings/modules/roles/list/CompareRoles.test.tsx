@@ -26,7 +26,7 @@ const roles = [
   role({ id: "own", name: "System owner", systemOwner: true, locked: "SYSTEM_OWNER" }),
   role({ id: "hr", name: "HR" }),
   role({ id: "fin", name: "Finance" }),
-  role({ id: "all", name: "Default user", isDefault: true }),
+  role({ id: "all", name: "All employees", isDefault: true }),
   role({ id: "it", name: "IT" }),
 ];
 
@@ -51,7 +51,7 @@ it("says the widest reach of each role, and everything for the owner", () => {
 it("reads an empty box as no access when the role mutes notifications", () => {
   mockData.all = { permissions: [...mockData.all.permissions, right("NOTIFICATION.APPROVALS", "MANAGE", "COMPANY")], version: 1 };
   render(<CompareRoles roles={roles} />);
-  expect(screen.getByRole("button", { name: "Default user, Notes: No access" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "All employees, Notes: No access" })).toBeInTheDocument();
 });
 
 it("hides what the roles share", () => {

@@ -281,7 +281,7 @@ describe("NotificationActions — against the policy", () => {
   it("keeps the quick Approve, says anyway, and marks that it goes against the policy", async () => {
     render(<NotificationActions notification={notification({ source: source({ details: { shortBalance: true } }) })} />);
 
-    expect(screen.getByText("Against the policy")).toBeInTheDocument();
+    expect(screen.getByText("Outside the policy")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Approve anyway" }));
     expect(hold).toHaveBeenCalledWith(expect.objectContaining({ payload: { acceptShortBalance: true, acceptRuleBreaks: true } }));
   });
@@ -297,6 +297,6 @@ describe("NotificationActions — against the policy", () => {
     render(<NotificationActions notification={notification()} />);
 
     expect(screen.getByRole("button", { name: "Approve" })).toBeInTheDocument();
-    expect(screen.queryByText("Against the policy")).not.toBeInTheDocument();
+    expect(screen.queryByText("Outside the policy")).not.toBeInTheDocument();
   });
 });

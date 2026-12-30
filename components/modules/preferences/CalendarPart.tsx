@@ -19,6 +19,7 @@ import { useDateFormatter } from "@/lib/date";
 import { InlineAlert } from "@/components/desact/alert";
 import { FormError } from "@/components/feedback/FormError";
 import { PreferenceRow, PreferencesPart, useSaveSetting, useSavedMark } from "./sheet";
+import { useHint } from "@/components/modules/hints";
 
 type App = "google" | "outlook" | "apple";
 
@@ -44,6 +45,8 @@ export const CalendarPart: React.FC<{ settings: UserSettingsDTO }> = ({ settings
   const [app, setApp] = React.useState<App>("google");
   const [replacing, setReplacing] = React.useState(false);
   const link = useCalendarFeedLink({ kind: CalendarFeedKind.User });
+
+  const linkHint = useHint("own-calendar", !link.feeds.isLoading && !link.feeds.isError && !link.existing);
 
   const copy = async () => {
     if (!link.url) return;
@@ -136,6 +139,7 @@ export const CalendarPart: React.FC<{ settings: UserSettingsDTO }> = ({ settings
         ) : (
           <Button
             type="button"
+            {...linkHint}
             className="gap-1.5"
             disabled={link.isPending}
             loading={link.isPending}

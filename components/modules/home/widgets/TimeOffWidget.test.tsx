@@ -1,11 +1,12 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { TimeOffPolicyStatus } from "@/models/timeOff";
+import { LeaveTypeCategory, TimeOffPolicyStatus } from "@/models/timeOff";
 import type { HomeWidgetSize } from "@/models/home";
 import { TimeOffWidget } from "./TimeOffWidget";
 
 const mockRights = new Set<string>();
 const read = (data: unknown, error: unknown = null) => ({ data, error, isLoading: false, refetch: jest.fn() });
 let mockPolicies = read([]);
+let mockBalances: unknown[] = [];
 
 jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: (_: string, action: string) => mockRights.has(action) }));
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ userId: "me" }) }));
@@ -16,7 +17,7 @@ jest.mock("@/components/modules/timeOff/AssignTimeOffPolicyModal", () => ({
   AssignTimeOffPolicyModal: ({ userId }: { userId: string }) => <div role="dialog">assign to {userId}</div>,
 }));
 jest.mock("@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser", () => ({
-  useEmployeeTimeOffBalancesByUser: () => ({ data: [], error: null, isLoading: false }),
+  useEmployeeTimeOffBalancesByUser: () => ({ data: mockBalances, error: null, isLoading: false }),
 }));
 jest.mock("@/components/modules/timeOff/requests/hooks/useTimeOffRequestsByUser", () => ({
   useTimeOffRequestsByUser: () => ({ data: [], error: null, isLoading: false }),
@@ -61,4 +62,18 @@ describe("Time off on Home for a person without a policy", () => {
     render(<TimeOffWidget size="M" />);
     expect(screen.getByRole("alert")).toBeInTheDocument();
   });
+});
+
+it("leads with the vacation policy, wherever its name falls among the others", () => {
+  const left = (policyId: string, availableBalance: number) =>
+    ({ id: policyId, policyId, assignmentId: policyId, periodStart: "2026-01-01", periodEnd: null, availableBalance, currentBalance: availableBalance });
+  mockBalances = [left("sick", 0), left("vacation", 18)];
+  show([], [
+    { ...ACTIVE, id: "sick", name: "Sick leave", unlimitedQuota: true, leaveTypeCategory: LeaveTypeCategory.Sick },
+    { ...ACTIVE, id: "vacation", name: "Vacation", leaveTypeCategory: LeaveTypeCategory.Vacation },
+  ]);
+  mockBalances = [];
+  const text = document.body.textContent ?? "";
+  expect(text.indexOf("Vacation")).toBeGreaterThan(-1);
+  expect(text.indexOf("Vacation")).toBeLessThan(text.indexOf("Sick leave"));
 });

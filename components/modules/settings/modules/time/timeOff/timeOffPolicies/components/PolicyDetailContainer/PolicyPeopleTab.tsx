@@ -4,7 +4,8 @@ import { useState, type FC, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Cancel01Icon, PencilEdit02Icon, UserRemove01Icon } from "@hugeicons/core-free-icons";
 import type { TimeOffPolicy, TimeOffPolicyAssignment } from "@/models/timeOff";
-import type { TimeOffGrantChoice, TimeOffLeftoverCarryover } from "@/api/modules/timeOff/timeOffPolicies/dto";
+import type { TimeOffGrantChoice } from "@/api/modules/timeOff/timeOffPolicies/dto";
+import type { TimeOffAssignmentSameTypeDTO } from "@/api/modules/timeOff/timeOffPolicyAssignments/dto";
 import { TimeOffPolicyAssignmentStatus } from "@/api/modules/timeOff/timeOffPolicyAssignments/dto/TimeOffPolicyAssignmentStatus";
 import { AssignPeopleModal } from "@/components/audience/assignment/AssignPeopleModal";
 import { AssignmentHistoryList, HistoryToggle } from "@/components/audience/assignment/history/AssignmentHistory";
@@ -14,16 +15,24 @@ import { Checkbox } from "@/components/desact/checkbox";
 import { Icon } from "@/components/desact/icon";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
+import { useAskTimeOffAssignmentImpact } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffAssignmentImpact";
 import { useTimeOffPolicyAssignments } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffPolicyAssignments";
-import { getTimeOffPolicyAssignmentsQueryKey } from "@/components/modules/timeOff/utils";
+import { TIME_OFF_QUERY_KEY } from "@/components/modules/timeOff/utils";
 import { SettingsCell, SettingsList, SettingsRow, SettingsSheet } from "@/components/modules/settings/shared/SettingsSheet";
 import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
 import { SelectionBar } from "@/components/ui/SelectionBar";
 import { useDateFormatter, useShortDates } from "@/lib/date";
-import { AssignGrantField, grantToSend, AssignMoveField } from "../GrantChoiceField";
+import { AssignGrantField, grantToSend } from "../GrantChoiceField";
+import { SwitchPolicyDialog } from "../SwitchPolicyDialog";
 import { AdjustBalancesDialog } from "./AdjustBalancesDialog";
 import { PolicyAssignmentWarning } from "./PolicyAssignmentWarning";
 import { RemovePeopleDialog } from "./RemovePeopleDialog";
+
+type SwitchQuestion = {
+  same: TimeOffAssignmentSameTypeDTO;
+  effectiveFrom: string;
+  answer: (switchPolicy: boolean) => Promise<void>;
+};
 
 /** Who has the policy: since when, and what each has left. */
 export const PolicyPeopleTab: FC<{ policy: TimeOffPolicy; isArchived: boolean }> = ({ policy, isArchived }) => {
@@ -37,7 +46,8 @@ export const PolicyPeopleTab: FC<{ policy: TimeOffPolicy; isArchived: boolean }>
   const [query, setQuery] = useState("");
   const [adding, setAdding] = useState(false);
   const [grant, setGrant] = useState<TimeOffGrantChoice | null>(null);
-  const [move, setMove] = useState<TimeOffLeftoverCarryover | null>(null);
+  const [question, setQuestion] = useState<SwitchQuestion | null>(null);
+  const askImpact = useAskTimeOffAssignmentImpact();
   const [showEnded, setShowEnded] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
@@ -72,7 +82,7 @@ export const PolicyPeopleTab: FC<{ policy: TimeOffPolicy; isArchived: boolean }>
   };
 
   const addButton = canAssign ? (
-    <Button type="button" variant="secondary" glyph="add" onClick={() => { setGrant(null); setMove(null); setAdding(true); }}>
+    <Button type="button" variant="secondary" glyph="add" onClick={() => { setGrant(null); setAdding(true); }}>
       {t("add")}
     </Button>
   ) : null;
@@ -194,17 +204,38 @@ export const PolicyPeopleTab: FC<{ policy: TimeOffPolicy; isArchived: boolean }>
         kind="policy"
         semantics="add"
         temporal
-        invalidateKeys={[getTimeOffPolicyAssignmentsQueryKey(policy.id)]}
+        invalidateKeys={[[TIME_OFF_QUERY_KEY]]}
         renderSelectionWarning={(userIds, effectiveFrom) => (
           <>
-            <AssignGrantField policyId={policy.id} userIds={userIds} effectiveFrom={effectiveFrom} value={grant} move={move} onChange={setGrant} />
-            <AssignMoveField policyId={policy.id} userIds={userIds} effectiveFrom={effectiveFrom} value={move} onChange={setMove} />
+            <AssignGrantField policyId={policy.id} userIds={userIds} effectiveFrom={effectiveFrom} value={grant} onChange={setGrant} />
             <PolicyAssignmentWarning policyId={policy.id} userIds={userIds} effectiveFrom={effectiveFrom} />
           </>
         )}
-        requestExtras={{ firstPeriodGrant: grantToSend(grant, move), moveLeftover: move }}
+        requestExtras={{ firstPeriodGrant: grant }}
+        beforeAdding={async (userIds, effectiveFrom, add) => {
+          const known = await askImpact({ policyId: policy.id, userIds, effectiveFrom });
+          if (!known.sameType) return false;
+          setQuestion({
+            same: known.sameType,
+            effectiveFrom,
+            answer: (switchPolicy) => add({ firstPeriodGrant: grantToSend(grant, known), switchPolicy }),
+          });
+          return true;
+        }}
         currentHolderIds={active.map((one) => one.userId)}
       />
+      {question ? (
+        <SwitchPolicyDialog
+          same={question.same}
+          policy={policy}
+          effectiveFrom={question.effectiveFrom}
+          onAnswerAction={async (switchPolicy) => {
+            await question.answer(switchPolicy);
+            setQuestion(null);
+          }}
+          onCloseAction={() => setQuestion(null)}
+        />
+      ) : null}
       {removing ? (
         <RemovePeopleDialog
           policyId={policy.id}

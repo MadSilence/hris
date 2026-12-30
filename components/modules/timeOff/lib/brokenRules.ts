@@ -91,6 +91,43 @@ export const useBrokenRuleWords = () => {
       }
     };
 
+    /** Before it is sent, as a row: what the rule is about, this request, the rule. */
+    const row = (rule: TimeOffBrokenRuleDTO, name?: string | null): { what: string; now: string; rule: string } => {
+      const said = (what: "notice" | "longest" | "shortest" | "gap" | "past", bound: "needs" | "upTo" | "atLeast" | "none") => ({
+        what: t(`againstPolicy.row.${what}`),
+        now: length(rule, rule.actual),
+        rule: bound === "none" ? t("againstPolicy.row.none") : t(`againstPolicy.row.${bound}`, { limit: limit(rule) }),
+      });
+      switch (rule.rule) {
+        case "NOTICE":
+          return said("notice", "needs");
+        case "LONGEST":
+          return said("longest", "upTo");
+        case "SHORTEST":
+          return said("shortest", "atLeast");
+        case "GAP":
+          return said("gap", "needs");
+        case "PAST_LIMIT":
+          return said("past", "upTo");
+        case "PAST":
+          return said("past", "none");
+        case "BALANCE": {
+          const { period, in: within } = balance(rule, name);
+          return {
+            what: t("againstPolicy.row.balance", { period, in: within }),
+            now: length(rule, (rule.actual ?? 0) - (rule.available ?? 0)),
+            rule: rule.limit ? t("againstPolicy.row.upTo", { limit: format(Math.abs(rule.limit)) }) : t("againstPolicy.row.none"),
+          };
+        }
+        case "WAITING_PERIOD":
+          return {
+            what: t("againstPolicy.row.waiting", { who: name ? "they" : "you", name: name ?? "" }),
+            now: rule.date ? dates.date(rule.date) : "",
+            rule: rule.limit ? t("againstPolicy.row.after", { unit: rule.unit ?? "DAYS", count: rule.limit }) : "",
+          };
+      }
+    };
+
     /** On the filed request. No `name` on the reader's own; `answered` once it no longer waits. */
     const filed = (
       rule: TimeOffBrokenRuleDTO,
@@ -118,7 +155,7 @@ export const useBrokenRuleWords = () => {
       }
     };
 
-    /** The first of them after "Against the policy ·", and how many more there are. */
+    /** The first of them after "Outside the policy ·", and how many more there are. */
     const brief = (rules: TimeOffBrokenRuleDTO[], name: string): string | null => {
       const [first] = rules;
       if (!first) return null;
@@ -134,6 +171,6 @@ export const useBrokenRuleWords = () => {
       return rules.length > 1 ? t("againstPolicy.brief.more", { first: words, count: rules.length - 1 }) : words;
     };
 
-    return { asked, filed, brief };
+    return { row, filed, brief };
   }, [t, format, dates]);
 };

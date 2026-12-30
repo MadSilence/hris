@@ -22,6 +22,10 @@ export interface EmployeeTimeOffBalanceDTO {
   remainingCarryover: number;
   /** How low the policy lets the balance go; null when there is no limit. */
   lowestAllowed?: number | null;
+  /** They are no longer on the policy: nothing new can be asked from it. */
+  ended?: boolean;
+  /** It ended by a switch to another policy, and what was left went along. */
+  switched?: boolean;
   createdAt: string;
   updatedAt: string;
 }

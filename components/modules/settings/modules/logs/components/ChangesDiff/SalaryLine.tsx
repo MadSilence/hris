@@ -4,7 +4,9 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { formatMoney, formatPercent } from "@/components/modules/salary/lib/money";
 import { isoToDate, useDisplayLocale, useShortDates } from "@/lib/date";
+import { cn } from "@/lib/cn";
 import type { ActivityLogEntry } from "@/models/activityLog";
+import { DiffBox, DiffRow, OldAndNew } from "./DiffRows";
 
 const BASES = ["MONTH", "YEAR", "HOUR"] as const;
 type Pay = { amount: number; currency: string; basis: (typeof BASES)[number] };
@@ -38,7 +40,7 @@ export const salaryFacts = (row: ActivityLogEntry) => {
 
 export const SALARY_KEYS = ["amount", "currency", "basis", "effectiveFrom", "percent", "reason", "previous", "kind"];
 
-/** A salary change in one sentence. */
+/** A salary change, a row a part. */
 export const SalaryLine: React.FC<{ facts: NonNullable<ReturnType<typeof salaryFacts>> }> = ({ facts }) => {
   const t = useTranslations("settings.logs.detail");
   const tSalary = useTranslations("salary");
@@ -46,19 +48,20 @@ export const SalaryLine: React.FC<{ facts: NonNullable<ReturnType<typeof salaryF
   const shortDates = useShortDates();
   const { pay, before, from, percent, reason } = facts;
   const money = (one: Pay) => formatMoney(one, { locale, cents: true });
-  const per = (one: Pay) => tSalary(`perAmount.${one.basis}`, { amount: money(one) });
+  // The row's label says what the amount is paid for, so only an amount paid for something else says it itself.
+  const was = before && (before.basis === pay.basis ? money(before) : tSalary(`perAmount.${before.basis}`, { amount: money(before) }));
   return (
-    <p className="m-0 text-body text-primary [overflow-wrap:anywhere]">
-      {t("salary", {
-        changed: before ? "yes" : "no",
-        before: before ? (before.basis === pay.basis ? money(before) : per(before)) : "",
-        after: per(pay),
-        compared: percent === null ? "no" : "yes",
-        percent: percent === null ? "" : `${percent < 0 ? "−" : "+"}${formatPercent(percent, locale)}`,
-        date: shortDates.date(isoToDate(from)),
-        explained: reason ? "yes" : "no",
-        reason: reason ? tSalary(`change.reason.${reason}`) : "",
-      })}
-    </p>
+    <DiffBox>
+      <DiffRow label={t("pay", { basis: pay.basis })}>
+        <OldAndNew before={was} after={money(pay)} />
+        {percent === null ? null : (
+          <span className={cn("ml-2.5", percent > 0 ? "text-status-approved-text" : "text-secondary")}>
+            {`${percent < 0 ? "−" : "+"}${formatPercent(percent, locale)}`}
+          </span>
+        )}
+      </DiffRow>
+      <DiffRow label={t("appliesFrom")}>{shortDates.date(isoToDate(from))}</DiffRow>
+      {reason ? <DiffRow label={t("reason")}>{tSalary(`change.reason.${reason}`)}</DiffRow> : null}
+    </DiffBox>
   );
 };

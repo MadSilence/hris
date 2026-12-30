@@ -7,6 +7,7 @@ import { ViewIcon, ViewOffIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
+import { cn } from "@/lib/cn";
 import { FieldError } from "@/components/desact/field-error";
 
 /**
@@ -24,6 +25,9 @@ export function PasswordField({
   autoComplete = "current-password",
   autoFocus = false,
   disabled = false,
+  compact = false,
+  invalid = false,
+  describedBy,
 }: {
   id: string;
   label: string;
@@ -35,6 +39,11 @@ export function PasswordField({
   autoComplete?: "current-password" | "new-password";
   autoFocus?: boolean;
   disabled?: boolean;
+  /** The product's own field height, for a window inside the app; the login pages are taller. */
+  compact?: boolean;
+  /** Marked wrong with no words of its own: the line `describedBy` names says why. */
+  invalid?: boolean;
+  describedBy?: string;
   /** Kept for the callers: a password field is always required, so it is never marked "Optional". */
   required?: boolean;
 }) {
@@ -53,9 +62,9 @@ export function PasswordField({
           autoComplete={autoComplete}
           value={value}
           onChange={(e) => onChange(e.currentTarget.value)}
-          aria-invalid={Boolean(error)}
-          aria-describedby={hint ? `${id}-hint` : undefined}
-          className="h-11 pr-11"
+          aria-invalid={Boolean(error) || invalid}
+          aria-describedby={hint ? `${id}-hint` : describedBy}
+          className={compact ? "h-9 pr-9" : "h-11 pr-11"}
           autoFocus={autoFocus}
           disabled={disabled}
         />
@@ -64,9 +73,9 @@ export function PasswordField({
           onClick={() => setShown((v) => !v)}
           aria-label={shown ? t("fields.hidePassword") : t("fields.showPassword")}
           aria-pressed={shown}
-          className="absolute inset-y-0 right-1 my-auto flex size-9 items-center justify-center rounded-control text-tertiary hover:text-primary"
+          className={cn("absolute inset-y-0 my-auto flex items-center justify-center rounded-control text-tertiary hover:text-primary", compact ? "right-0.5 size-8" : "right-1 size-9")}
         >
-          <Icon icon={shown ? ViewOffIcon : ViewIcon} size="md" />
+          <Icon icon={shown ? ViewOffIcon : ViewIcon} size={compact ? "sm" : "md"} />
         </button>
       </div>
       {error ? (

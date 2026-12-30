@@ -44,6 +44,9 @@ import { useUserSettings } from "@/components/modules/firstRun/hooks";
 import { QuickSearchDialog, useQuickSearchShortcut, type SearchPage } from "@/components/modules/search";
 import { StepUpDialog } from "@/components/modules/mfa/stepUp";
 import { LeaveRequestHost } from "@/components/modules/timeOff/LeaveRequestHost";
+import { FirstTimeOffToast } from "@/components/modules/home";
+import { noteHintUsed } from "@/components/modules/hints";
+import { HintHost } from "@/components/modules/hints/host";
 import { AppFrameProvider, useAppFrameMode } from "@/components/layout/AppFrame";
 import { BesideDialogs, useTopDialog } from "@/components/desact/beside-dialogs";
 import { cn } from "@/lib/cn";
@@ -77,6 +80,7 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const openSearch = useCallback(() => {
+    noteHintUsed("search");
     setMenuOpen(false);
     setIsSearchOpen(true);
   }, []);
@@ -90,6 +94,10 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
   const withAssistant = assistantShown && !canvas && !assistant.onChatScreen;
   const panelOpen = withAssistant && assistant.open;
   const dialogOpen = useTopDialog() !== null;
+  const aiInUse = panelOpen || assistant.onChatScreen;
+  useEffect(() => {
+    if (aiInUse) noteHintUsed("noddo-ai");
+  }, [aiInUse]);
 
   // Non-GET calls through InternalApiClient announce a refusal this way (a failed read belongs to its own region).
   // Server actions have no window; mutations reach the same cards through showActionError.
@@ -271,6 +279,10 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
 
       {/* A time off request opened over whatever page carries `?leaveRequest=` */}
       <LeaveRequestHost/>
+
+      <FirstTimeOffToast/>
+
+      <HintHost/>
 
       {/* The trail every back link returns along; `useSearchParams` needs its own Suspense boundary. */}
       <React.Suspense fallback={null}>

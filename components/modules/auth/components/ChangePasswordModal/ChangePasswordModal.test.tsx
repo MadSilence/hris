@@ -39,6 +39,19 @@ describe("ChangePasswordModal", () => {
     expect(mockedChange).not.toHaveBeenCalled();
   });
 
+  it("eleven characters are not sent, and the one live line says why; twelve are", async () => {
+    render(<ChangePasswordModal open onCloseAction={jest.fn()} />);
+
+    await fillAndSubmit("OldPass1!", "elevenchars");
+    await waitFor(() => expect(screen.getByLabelText(/^new password/i)).toHaveAttribute("aria-invalid", "true"));
+    expect(screen.getByLabelText(/^new password/i)).toHaveAccessibleDescription("At least 12 characters");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(mockedChange).not.toHaveBeenCalled();
+
+    await fillAndSubmit("", "s");
+    await waitFor(() => expect(mockedChange).toHaveBeenCalledWith({ currentPassword: "OldPass1!", newPassword: "elevencharss" }));
+  });
+
   it("puts a wrong current password under that field and stays open", async () => {
     mockedChange.mockResolvedValue({
       status: ActionStatus.ERROR,

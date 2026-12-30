@@ -61,7 +61,7 @@ beforeEach(() => {
   mockActions = ["VIEW", "EDIT", "MANAGE"];
   mockSaveAccess.mockReset().mockResolvedValue(undefined);
   mockSaveFields.mockReset().mockResolvedValue(undefined);
-  mockRoles = [role({ id: "hr", name: "HR" }), role({ id: "all", name: "Default user", isDefault: true })];
+  mockRoles = [role({ id: "hr", name: "HR" }), role({ id: "all", name: "All employees", isDefault: true })];
   mockGrants = { hr: [right("PEOPLE.NOTES", "VIEW", "DIRECT_REPORTS")], all: [right("ORG.TEAM", "VIEW", "COMPANY")] };
 });
 
@@ -106,7 +106,7 @@ it("saves a changed box through the review, the lower levels with it", async () 
 });
 
 it("reads the Team lead role's team as the teams they lead, and saves it so", async () => {
-  mockRoles = [role({ id: "lead", name: "Team lead", isTeamLead: true }), role({ id: "all", name: "Default user", isDefault: true })];
+  mockRoles = [role({ id: "lead", name: "Team lead", isTeamLead: true }), role({ id: "all", name: "All employees", isDefault: true })];
   mockGrants = { lead: [right("PEOPLE.NOTES", "VIEW", "LED_TEAMS"), right("PEOPLE.TIME_OFF", "VIEW", "MY_TEAM")], all: [] };
   open("lead");
   expect(screen.getByText("Teams they lead")).toBeInTheDocument();
@@ -210,7 +210,7 @@ it("changes a profile field for the direct reports and everyone below", async ()
   expect(within(review).getByRole("listitem")).toHaveTextContent("Mobile phone, for everyone below them: Sees");
   fireEvent.click(within(review).getByRole("button", { name: "Save" }));
   await waitFor(() => expect(mockSaveFields).toHaveBeenCalledWith({
-    fields: [{ fieldId: "sys:phone", viewScopes: ["DIRECT_REPORTS", "ALL_REPORTS"], editScopes: [], manageScopes: [] }],
+    fields: [{ fieldId: "sys:phone", viewScopes: ["DIRECT_REPORTS", "ALL_REPORTS"], editScopes: [], manageScopes: [], askScopes: [] }],
     version: 4,
   }));
 });

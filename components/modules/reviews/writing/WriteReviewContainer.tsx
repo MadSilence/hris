@@ -13,6 +13,7 @@ import { FormError } from "@/components/feedback/FormError";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { forgetSaving, keepSaving } from "@/lib/feedback/keepSaving";
 import { useDateFormatter, useDisplayLanguage } from "@/lib/date";
 import { showSuccess } from "@/lib/errors/errorToast";
 import {
@@ -60,7 +61,7 @@ export function WriteReviewContainer({ assignmentId }: { assignmentId: string })
   const [touched, setTouched] = useState(false);
   const [amending, setAmending] = useState(false);
   const [showMissing, setShowMissing] = useState(false);
-  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "waiting">("idle");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
@@ -90,8 +91,17 @@ export function WriteReviewContainer({ assignmentId }: { assignmentId: string })
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(async () => {
       setSaveState("saving");
-      const res = await saveReviewDraftAction({ id: w.id, answers: payload() });
-      setSaveState(res.status === ActionStatus.SUCCESS ? "saved" : "idle");
+      const answersNow = payload();
+      const send = async () => {
+        const answer = await saveReviewDraftAction({ id: w.id, answers: answersNow });
+        setSaveState(answer.status === ActionStatus.SUCCESS ? "saved" : "idle");
+        return answer;
+      };
+      const res = await keepSaving(`review:${w.id}`, send, {
+        offline: t("write.connection.offline"),
+        back: t("write.connection.back"),
+      });
+      if (res === null) setSaveState("waiting");
     }, AUTOSAVE_MS);
     return () => { if (timer.current) clearTimeout(timer.current); };
     // payload reads answers; answers is what drives the save.
@@ -111,6 +121,7 @@ export function WriteReviewContainer({ assignmentId }: { assignmentId: string })
         setError(res.errorMessage ?? t("error.generic"));
         return;
       }
+      forgetSaving(`review:${w.id}`);
       setConfirmSubmit(false);
       setAmending(false);
       await invalidate();
@@ -136,7 +147,7 @@ export function WriteReviewContainer({ assignmentId }: { assignmentId: string })
           <SettingsPageHeader title={t(REVIEW_KIND_KEYS[w.kind])} backHref="/reviews/me" className="min-w-0 flex-1" />
           <AssignmentStatusBadge status={w.status} />
           <div className="flex flex-wrap items-center gap-2">
-            {writable && w.status === "OPEN" && (
+            {writable && w.status === "OPEN" && saveState !== "waiting" && (
               <span className="text-hint text-tertiary" aria-live="polite">
                 {saveState === "saving" ? tCommon("actions.saving") : saveState === "saved" ? t("write.draftSaved") : t("write.savedAsYouType")}
               </span>

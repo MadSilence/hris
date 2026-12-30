@@ -9,12 +9,11 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { ArchivedToggle } from "@/components/ui/ArchivedToggle";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { useCanAccess } from "@/components/auth/useAccess";
-import { useRestoreAsking } from "@/components/modules/archive";
+import { useArchiveWithUndo, useRestoreAsking } from "@/components/modules/archive";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { unarchiveTemplateAction } from "@/components/modules/lifecycle/actions/lifecycleActions";
 import { useInvalidateLifecycle } from "@/components/modules/lifecycle/hooks";
 import {
-  ArchiveTemplateDialog,
   DeleteTemplateDialog,
   DuplicateTemplateDialog,
 } from "@/components/modules/lifecycle/shared/TemplateDialogs";
@@ -40,7 +39,7 @@ export const TemplatesTab: React.FC<{ templates: Query }> = ({ templates }) => {
   };
   const [query, setQuery] = React.useState("");
   const [showArchived, setShowArchived] = React.useState(false);
-  const [confirm, setConfirm] = React.useState<{ kind: "archive" | "delete" | "duplicate"; template: TemplateSummary } | null>(null);
+  const [confirm, setConfirm] = React.useState<{ kind: "delete" | "duplicate"; template: TemplateSummary } | null>(null);
 
   const all = React.useMemo(() => templates.data ?? [], [templates.data]);
   const archivedCount = all.filter((tpl) => tpl.archivedAt).length;
@@ -49,6 +48,10 @@ export const TemplatesTab: React.FC<{ templates: Query }> = ({ templates }) => {
     .filter((tpl) => Boolean(tpl.archivedAt) === showArchived)
     .filter((tpl) => !q || tpl.name.toLowerCase().includes(q) || (tpl.description ?? "").toLowerCase().includes(q));
   const columns = byType(shown);
+  const nothingStarted = all.every((tpl) => !tpl.ongoingCount && !tpl.finishedCount);
+  const toBeginWith = nothingStarted
+    ? columns.ONBOARDING.find((tpl) => tpl.readyMade && !tpl.archivedAt)?.id
+    : undefined;
 
   const confirmed = async () => {
     await invalidate();
@@ -64,6 +67,8 @@ export const TemplatesTab: React.FC<{ templates: Query }> = ({ templates }) => {
     },
   });
 
+  const archive = useArchiveWithUndo("PROCESS_TEMPLATE_ARCHIVE", invalidate);
+
   const pick = (item: TemplateMenuItem, template: TemplateSummary) => {
     switch (item) {
       case "edit":
@@ -72,8 +77,10 @@ export const TemplatesTab: React.FC<{ templates: Query }> = ({ templates }) => {
       case "unarchive":
         void restoreFlow.start(template);
         return;
-      case "duplicate":
       case "archive":
+        void archive(template);
+        return;
+      case "duplicate":
       case "delete":
         setConfirm({ kind: item, template });
     }
@@ -98,7 +105,7 @@ export const TemplatesTab: React.FC<{ templates: Query }> = ({ templates }) => {
         {PROCESS_TYPES.map((type) => (
           <Column key={type} type={type} count={columns[type].length}>
             {columns[type].map((tpl) => (
-              <TemplateCard key={tpl.id} template={tpl} can={can} onPick={pick} />
+              <TemplateCard key={tpl.id} template={tpl} can={can} onPick={pick} first={tpl.id === toBeginWith} />
             ))}
           </Column>
         ))}
@@ -124,12 +131,6 @@ export const TemplatesTab: React.FC<{ templates: Query }> = ({ templates }) => {
           showSuccess(t("lifecyclePage.templateCard.duplicated"));
           router.push(templateEditorHref(copyId));
         }}
-      />
-      <ArchiveTemplateDialog
-        open={confirm?.kind === "archive"}
-        template={confirm?.template ?? null}
-        onCancelAction={() => setConfirm(null)}
-        onDoneAction={confirmed}
       />
       <DeleteTemplateDialog
         open={confirm?.kind === "delete"}

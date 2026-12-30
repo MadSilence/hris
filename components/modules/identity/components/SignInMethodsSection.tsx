@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@/components/desact/button";
 import { InlineAlert } from "@/components/desact/alert";
@@ -15,17 +15,15 @@ import { ChangePasswordModal } from "@/components/modules/auth/components/Change
 import { PasswordField } from "@/components/modules/auth/components/PasswordField";
 import { PasswordRuleTicks } from "@/components/modules/auth/password/PasswordRuleTicks";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
-import { newPasswordError } from "@/components/modules/auth/password/passwordRules";
+import { isPasswordTooShort, newPasswordError } from "@/components/modules/auth/password/passwordRules";
 import { withStepUp, withStepUpAction } from "@/components/modules/mfa/stepUp";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { useImpersonationContext } from "@/components/providers/ImpersonationProvider";
-import type { SignInOverviewDTO } from "@/api/modules/identity/services";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { disconnectAccountAction, setFirstPasswordAction } from "../actions/personalSignInActions";
+import { SIGN_IN_OVERVIEW_QK, useSignInOverview } from "../hooks";
 import { RemovePasswordDialog } from "./RemovePasswordDialog";
-
-export const SIGN_IN_OVERVIEW_QK = ["ME", "SIGN_IN"] as const;
 
 type Provider = "GOOGLE" | "MICROSOFT";
 const LABEL: Record<Provider, string> = { GOOGLE: "Google", MICROSOFT: "Microsoft" };
@@ -44,11 +42,7 @@ export function SignInMethodsSection({ returned = null }: { returned?: ProviderR
   const queryClient = useQueryClient();
   // Somebody acting as this person sees none of their ways in.
   const { isImpersonating } = useImpersonationContext();
-  const overview = useQuery<SignInOverviewDTO>({
-    queryKey: SIGN_IN_OVERVIEW_QK,
-    queryFn: () => internalApiClient.get<SignInOverviewDTO>("/me/sign-in"),
-    enabled: !isImpersonating,
-  });
+  const overview = useSignInOverview();
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState<string | null>(null);
   const [setting, setSetting] = React.useState(false);
@@ -75,7 +69,7 @@ export function SignInMethodsSection({ returned = null }: { returned?: ProviderR
   if (isImpersonating) return <p className="text-body text-tertiary">{t("signIn.hiddenWhileActing")}</p>;
   if (!overview.data) return null;
   const data = overview.data;
-  const providers = Array.from(new Set<Provider>([...data.offered, ...data.accounts.map((a) => a.provider)]));
+  const providers = Array.from(new Set<Provider>([...data.shown, ...data.accounts.map((a) => a.provider)]));
 
   const onlyWay = !data.hasPassword && data.accounts.length === 1;
   // The way in that stays once the password goes: a connected account the company offers, else its single sign-on.
@@ -235,8 +229,9 @@ export function SetPasswordDialog({ open, onClose, onDone }: { open: boolean; on
           </DialogHeader>
           <PasswordField id="set-password" label={tAuth("fields.password")} value={password}
                          onChange={(v) => { setPassword(v); setFieldError(undefined); }}
-                         error={fieldError} autoComplete="new-password" />
-          <PasswordRuleTicks value={password} />
+                         error={isPasswordTooShort(password) ? undefined : fieldError}
+                         invalid={Boolean(fieldError)} describedBy="set-password-rule" compact autoComplete="new-password" />
+          <PasswordRuleTicks id="set-password-rule" value={password} />
           <FormError message={error} />
           <DialogFooter>
             <DialogCancel onClick={onClose} disabled={busy}>{t("signIn.cancel")}</DialogCancel>

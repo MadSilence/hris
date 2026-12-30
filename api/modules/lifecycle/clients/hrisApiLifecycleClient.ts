@@ -56,9 +56,6 @@ export class HrisApiLifecycleClient {
   updateTemplate(id: string, body: TemplateWrite) {
     return hrisApiClient.put<Template>(`/lifecycle/templates/${id}`, body as unknown as Record<string, unknown>);
   }
-  archiveTemplate(id: string) {
-    return hrisApiClient.post<void>(`/lifecycle/templates/${id}/archive`);
-  }
   unarchiveTemplate(id: string) {
     return hrisApiClient.post<void>(`/lifecycle/templates/${id}/unarchive`);
   }

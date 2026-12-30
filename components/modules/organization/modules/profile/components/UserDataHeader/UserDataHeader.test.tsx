@@ -108,7 +108,6 @@ describe("UserDataHeader — what it offers on this person", () => {
     ["made inactive by hand", { status: "ARCHIVED" }, ["View in org chart", "Manage account", "Re-hire", "Set to active", "Delete profile"]],
     ["gone after a last day", { status: "ARCHIVED", terminationDate: "2020-01-01" },
       ["View in org chart", "Manage account", "Start offboarding", "Re-hire", "Delete profile"]],
-    ["erased", { status: "ARCHIVED", erasedAt: "2020-01-01" }, ["View in org chart", "Manage account"]],
   ])("offers on somebody %s what can act on them", (_who, over, items) => {
     draw({
       capabilities: {

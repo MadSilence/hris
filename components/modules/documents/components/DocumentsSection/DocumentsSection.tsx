@@ -33,6 +33,7 @@ import { SigningView } from "./SigningView";
 import { ViewLabel } from "../DocumentPieces";
 import PageTitle from "@/components/layout/PageTitle";
 import { useAskAboutSelection } from "@/components/modules/assistant";
+import { useHint } from "@/components/modules/hints";
 
 type View = "all" | "expiring" | "signing" | "requests";
 const VIEWS: View[] = ["all", "expiring", "signing", "requests"];
@@ -99,6 +100,8 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
   // "Senior product designer · Design" — each part only when the reader may see it.
   const onePersonRole = [onePerson?.jobName, onePerson?.departmentName].filter(Boolean).join(" · ");
 
+  const expiringHint = useHint("expiring-documents", view !== "expiring" && Boolean(counts.data?.expiring));
+
   const askFor = (r: SectionDocumentRow | SectionExpiringRow) => setAsking({ document: r.document, personId: r.personId, personName: r.personName });
   const requestFromToolbar = () => setRequesting({ person: onePerson ? { id: onePerson.id, name: onePerson.name } : null });
 
@@ -116,7 +119,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
         className="self-start"
         options={[
           { value: "all", label: <ViewLabel label={t("section.views.all")} count={counts.data?.all} /> },
-          { value: "expiring", label: <ViewLabel icon={HourglassIcon} label={t("section.views.expiring")} count={counts.data?.expiring} /> },
+          { value: "expiring", label: <span {...expiringHint} className="contents"><ViewLabel icon={HourglassIcon} label={t("section.views.expiring")} count={counts.data?.expiring} /></span> },
           { value: "signing", label: <ViewLabel icon={SignatureIcon} label={t("section.views.signing")} count={counts.data?.signing} /> },
           { value: "requests", label: <ViewLabel icon={FileImportIcon} label={t("section.views.requests")} count={counts.data?.requests} /> },
         ]}

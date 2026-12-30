@@ -32,7 +32,6 @@ export class HrisApiFormsClient {
   duplicate = (id: string) => hrisApiClient.post<Form>(`/forms/${id}/duplicate`);
   copyFor = (id: string, usedBy: string) => hrisApiClient.post<Form>(`/forms/${id}/copy-for`, body({ usedBy }));
   remove = (id: string) => hrisApiClient.post<void>(`/forms/${id}/delete`);
-  archive = (id: string) => hrisApiClient.post<Form>(`/forms/${id}/archive`);
   unarchive = (id: string) => hrisApiClient.post<Form>(`/forms/${id}/unarchive`);
   profileFields = () => hrisApiClient.get<ProfileField[]>("/forms/profile-fields");
   audience = (to: FormAudience) => hrisApiClient.post<AudiencePreview>("/forms/audience", body(to));

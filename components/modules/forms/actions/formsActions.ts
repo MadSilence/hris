@@ -26,10 +26,6 @@ export async function deleteFormAction(id: string): Promise<ActionResult<void>> 
   return runAction("deleteFormAction", () => hrisApiFormsService.remove(id));
 }
 
-export async function archiveFormAction(id: string): Promise<ActionResult<Form>> {
-  return runAction("archiveFormAction", () => hrisApiFormsService.archive(id));
-}
-
 export async function unarchiveFormAction(id: string): Promise<ActionResult<Form>> {
   return runAction("unarchiveFormAction", () => hrisApiFormsService.unarchive(id));
 }

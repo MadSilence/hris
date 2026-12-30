@@ -296,7 +296,8 @@
       "clearAll": "Clear all",
       "more": "+{count} more",
       "removeChip": "Remove the filter: {field}",
-      "withSubUnits": "including sub-units"
+      "withSubUnits": "including sub-units",
+      "goneField": "Deleted or hidden field"
     },
     "peoplePicker": {
       "columns": {
@@ -369,7 +370,7 @@
         "handOverride": "set by hand to something else",
         "ruleConflict": "another rule sets this for them",
         "policyDraft": "policy still a draft",
-        "noHireDate": "no hire date for an anniversary policy",
+        "noHireDate": "no start date for an anniversary policy",
         "domainError": "rejected by the system",
         "outOfScope": "outside what you may manage",
         "leadsIt": "they lead this team"
@@ -407,7 +408,7 @@
   "systemFields": {
     "firstName": "First name",
     "lastName": "Last name",
-    "email": "Email",
+    "email": "Work email",
     "status": "Status",
     "createdAt": "Created",
     "updatedAt": "Updated",
@@ -415,13 +416,13 @@
     "preferredName": "Preferred name",
     "pronouns": "Pronouns",
     "gender": "Gender",
-    "hireDate": "Hire date",
+    "hireDate": "Start date",
     "employmentType": "Employment type",
     "probationEnd": "Probation end",
     "contractEnd": "Contract end",
     "terminationDate": "Termination date",
-    "job": "Job title",
-    "level": "Job level",
+    "job": "Job",
+    "level": "Level",
     "department": "Department",
     "team": "Team",
     "office": "Office",

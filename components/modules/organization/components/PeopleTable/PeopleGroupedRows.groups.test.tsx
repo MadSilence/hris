@@ -30,7 +30,7 @@ describe("usePeopleGroups — what a band is named from", () => {
     query.mockReset().mockResolvedValue(counted);
   });
 
-  // A Default User may not read /departments (a settings read): the bands must not all fall under "No department".
+  // Somebody with All employees alone may not read /departments (a settings read): the bands must not all fall under "No department".
   it("names the bands from the values of the field the reader may see, not from the settings catalogue", async () => {
     get.mockResolvedValue([
       { id: "d-sales", name: "Sales" },

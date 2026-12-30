@@ -51,6 +51,15 @@ describe("AppliedFilterChips", () => {
     expect(onChange).toHaveBeenLastCalledWith([]);
   });
 
+  it("calls a deleted field one, never by its code, and only once the fields are read", () => {
+    const gone: FilterDTO[] = [{ field: "attr:f82ed1a2", op: "contains", value: "1" }];
+    const { rerender } = render(<AppliedFilterChips fields={undefined} value={gone} onChange={jest.fn()} onShowAll={jest.fn()} />);
+    expect(screen.queryByText(/Deleted|attr:/)).not.toBeInTheDocument();
+    rerender(<AppliedFilterChips fields={fields} value={gone} onChange={jest.fn()} onShowAll={jest.fn()} />);
+    expect(screen.getByText(/^Deleted or hidden field/)).toBeInTheDocument();
+    expect(screen.queryByText(/attr:/)).not.toBeInTheDocument();
+  });
+
   it("says an operator other than is between the field and the value", () => {
     render(<AppliedFilterChips fields={fields} value={[{ field: "sys:a", op: "neq", value: "X" }]} onChange={jest.fn()} onShowAll={jest.fn()} />);
     expect(screen.getByText("Field A is not")).toBeInTheDocument();

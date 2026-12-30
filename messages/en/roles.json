@@ -49,7 +49,8 @@
     "sends": "Sends",
     "creates": "Creates",
     "uses": "Uses",
-    "everything": "Everything"
+    "everything": "Everything",
+    "asks": "Asks"
   },
   "columns": {
     "own": "Own",
@@ -778,7 +779,13 @@
     "foot": "{count} of {total} fields. Everything else: what everyone has.",
     "builtIn": "Built-in fields",
     "other": "Other fields",
-    "box": "{field}, {whose}: {level}"
+    "box": "{field}, {whose}: {level}",
+    "legalName": "First name, last name",
+    "asksToChange": "Asks to change",
+    "asksHint": "An admin approves it",
+    "copy": "Copy to the whole section",
+    "copied": "Copied to {count, plural, one {# more field} other {# more fields}}",
+    "copiedNone": "Every other field already has this"
   },
   "compare": {
     "find": "Find something",
@@ -818,7 +825,7 @@
       "keep": "Keep it",
       "canceled": "The role will not be given"
     },
-    "defaultOnly": "Default user only",
+    "defaultOnly": "All employees",
     "withheld": "You cannot see their roles",
     "empty": "Nobody has this role yet",
     "emptyText": "Add people to give it to them.",

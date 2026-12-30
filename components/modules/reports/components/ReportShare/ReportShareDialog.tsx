@@ -59,6 +59,7 @@ import {
   publicReportUrl,
   sensitiveFieldsOf,
 } from "./reportShareLink";
+import { useHint } from "@/components/modules/hints";
 
 /** The engine's ceiling for a link's life. */
 const MAX_LINK_DAYS = 90;
@@ -285,13 +286,14 @@ const ReadyPublicLink: React.FC<{ definition: ReportDefinition; busy: boolean; o
   const t = useTranslations("share");
   const company = useOptionalCompanyData()?.company?.name ?? "";
   const names = definition.shape === "TABLE" || definition.shape === "CHANGES";
+  const linkHint = useHint("public-link", Boolean(company), { values: { company } });
   return (
     <ShareLinkRow
       icon={Link01Icon}
       title={t("publicLink.off")}
       hint={names ? t("publicLink.offHintNames", { company }) : t("publicLink.offHint", { company })}
       actions={
-        <Button type="button" variant="secondary" size="sm" loading={busy} onClick={onCreate}>
+        <Button type="button" {...linkHint} variant="secondary" size="sm" loading={busy} onClick={onCreate}>
           {t("publicLink.create")}
         </Button>
       }
@@ -416,6 +418,8 @@ const ReportPublicLink: React.FC<{
     });
   };
 
+  const linkHint = useHint("public-link", canPublish && !live && Boolean(company), { values: { company } });
+
   if (confirming) {
     const count = people.data?.total ?? people.data?.rows.length ?? 0;
     return (
@@ -506,6 +510,7 @@ const ReportPublicLink: React.FC<{
       actions={
         <Button
           type="button"
+          {...linkHint}
           variant="secondary"
           size="sm"
           loading={publish.isPending}

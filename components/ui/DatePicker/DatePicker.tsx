@@ -84,7 +84,7 @@ export const DatePicker: FC<Props> = ({
   const isDisabled = outsideBounds(min, max);
   const typedDate = typed !== null ? parse(typed) : null;
   const shown = selected
-    ? withWeekday ? shortDates.date(selected, { weekday: true }) : formatDisplayDate(selected, { style: "medium" })
+    ? withWeekday ? shortDates.date(selected, { weekday: true }) : formatDisplayDate(value, { style: "medium" })
     : "";
 
   const commit = (next: string) => {

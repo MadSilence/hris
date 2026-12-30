@@ -2,10 +2,12 @@ import * as React from "react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { duplicateReviewFormAction } from "@/components/modules/reviews/actions/reviewFormActions";
+import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import type { ReviewFormSummary } from "@/models/reviews";
 import { partialMock } from "@/test/types";
 import { ReviewFormsContainer } from "./ReviewFormsContainer";
 
+jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: jest.fn().mockResolvedValue(true) }));
 const push = jest.fn();
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: () => true }));
@@ -48,11 +50,21 @@ describe("ReviewFormsContainer", () => {
     expect(push).toHaveBeenCalledWith("/reviews/forms/copy");
   });
 
-  it.each(["Archive", "Delete"])("%s asks first", (action) => {
+  it("Delete asks first", () => {
     render(<ReviewFormsContainer />);
-    pick(action);
+    pick("Delete");
 
     expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+  });
+
+  it("archives at once, with Undo", () => {
+    render(<ReviewFormsContainer />);
+    pick("Archive");
+
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(holdWithUndo).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: "REVIEW_FORM_ARCHIVE", targetId: "f1", message: "Self review archived" }),
+    );
   });
 
   it("offers Archive on a live form only", () => {

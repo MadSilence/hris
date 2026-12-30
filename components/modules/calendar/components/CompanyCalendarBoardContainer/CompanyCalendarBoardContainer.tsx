@@ -67,11 +67,13 @@ import { rowsState, type Read } from "@/components/modules/calendar/lib/rowsStat
 import { addDays, nonWorkingDayTest, toISO } from "@/components/modules/calendar/lib/dateRange";
 import { rangeISO } from "@/components/modules/calendar/lib/boardGeometry";
 import {
+  BUILT_IN_VIEWS,
   BELOW_LIMIT_PARAM,
   WAITING_ON_PARAM,
 } from "@/components/modules/calendar/lib/calendarUrlState";
 import { MY_TEAM_FILTER, splitMyTeam } from "@/components/modules/calendar/lib/myTeam";
 import PageTitle from "@/components/layout/PageTitle";
+import { useHint } from "@/components/modules/hints";
 
 /** Any grant on leave that reaches past oneself. */
 const OTHERS_LEAVE: AccessCheck[] = ACCESS_SCOPES.filter((scope) => scope !== "SELF").map(
@@ -344,6 +346,10 @@ export const CompanyCalendarBoardContainer: FC = () => {
     )
   ) : undefined;
 
+  const shareHint = useHint(
+    "share-calendar",
+    filters.length > 0 || (activeView !== null && activeView !== BUILT_IN_VIEWS.everyone) || visible.first > todayISO || visible.last < todayISO,
+  );
   const personField = usePersonField();
   const myTeamField = useMyTeamField();
   const exportTo = (() => {
@@ -362,6 +368,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
         <ShareViewButton
           href={address.shareHref}
           name={views.activeName}
+          hint={shareHint}
           description={t("share.keeps")}
         >
           {views.activeName ? <ShareViewPill name={views.activeName} /> : null}

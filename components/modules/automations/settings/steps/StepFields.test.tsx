@@ -237,7 +237,7 @@ describe("StepFields", () => {
   it("a wait offers the fields the catalogue says, in its order, then the company's own", () => {
     renderStep({ id: "w1", type: "WAIT_UNTIL", until: "FIELD_FILLED", field: "sys:hire_date", maxDays: 10 });
     const offered = within(screen.getByLabelText("Field")).getAllByRole("option").map((o) => o.textContent);
-    expect(offered.filter(Boolean)).toEqual(expect.arrayContaining(["Hire date", "Date of birth", "Emergency contact"]));
+    expect(offered.filter(Boolean)).toEqual(expect.arrayContaining(["Start date", "Date of birth", "Emergency contact"]));
     expect(offered.indexOf("Legal entity")).toBeLessThan(offered.indexOf("Department"));
     expect(offered).not.toContain("Team");
   });

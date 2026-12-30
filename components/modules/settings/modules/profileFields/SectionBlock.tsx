@@ -115,7 +115,7 @@ export const SectionBlock: React.FC<SectionBlockProps> = ({
         look={look(field)}
         required={field.required}
         hidden={field.hidden}
-        system={field.builtIn && field.systemKey !== "EMPLOYEE_ID"}
+        system={field.builtIn}
         fresh={fresh.has(field.key)}
         find={find}
         sortable={sortable}

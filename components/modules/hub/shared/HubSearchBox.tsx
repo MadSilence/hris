@@ -8,6 +8,7 @@ import { File01Icon, Megaphone01Icon, Search01Icon } from "@hugeicons/core-free-
 import { Icon } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
 import { useHubSearch } from "../hooks";
+import { useHint } from "@/components/modules/hints";
 
 type Row = { key: string; group: "pages" | "news"; label: string; detail?: string | null; run: () => void };
 
@@ -28,6 +29,7 @@ export const HubSearchBox: React.FC<{
   const [text, setText] = React.useState("");
   const [active, setActive] = React.useState(-1);
   const root = React.useRef<HTMLDivElement>(null);
+  const hint = useHint("hub-search", !compact && !pagesOnly);
   const listId = React.useId();
   const term = text.trim();
   const search = useHubSearch(term, pagesOnly);
@@ -92,6 +94,7 @@ export const HubSearchBox: React.FC<{
   return (
     <div ref={root} className={cn("relative", className)}>
       <div
+        {...hint}
         className={cn(
           "flex items-center rounded-control border bg-card hover:bg-subtle focus-within:border-accent focus-within:shadow-focus",
           compact ? "h-9 gap-2 border-field px-3" : "h-11 gap-2.5 border-strong px-3.5",

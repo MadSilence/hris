@@ -19,7 +19,7 @@ describe("buildFieldAccessBody", () => {
     // Exact: this is the whole PUT body, and the backend refuses a property it does not declare.
     expect(body).toStrictEqual({
       fields: [
-        { fieldId: "sys:first_name", viewScopes: ["DIRECT_REPORTS"], editScopes: ["SELF"], manageScopes: [] },
+        { fieldId: "sys:first_name", viewScopes: ["DIRECT_REPORTS"], editScopes: ["SELF"], manageScopes: [], askScopes: [] },
       ],
       version: 3,
     });
@@ -34,7 +34,14 @@ describe("the scopes the editor keeps", () => {
     const draft = draftFromRows(rows);
     expect(draft["sys:hire_date"].ALL_REPORTS).toBe("VIEW");
     expect(buildFieldAccessPayload(draft, fields, keptFromRows(rows))).toEqual([
-      { fieldId: "sys:hire_date", viewScopes: ["MY_DEPARTMENT", "ALL_REPORTS"], editScopes: [], manageScopes: [] },
+      { fieldId: "sys:hire_date", viewScopes: ["MY_DEPARTMENT", "ALL_REPORTS"], editScopes: [], manageScopes: [], askScopes: [] },
     ]);
+  });
+
+  it("reads and sends what waits for approval as a level of its own", () => {
+    const rows = [{ fieldId: "sys:first_name", viewScopes: [], editScopes: [], manageScopes: [], askScopes: ["SELF"] }];
+    const draft = draftFromRows(rows);
+    expect(draft["sys:first_name"].SELF).toBe("ASK");
+    expect(buildFieldAccessPayload(draft, [field("sys:first_name", false)])).toEqual(rows);
   });
 });

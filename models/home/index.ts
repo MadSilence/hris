@@ -84,6 +84,27 @@ export type Celebrations = {
   items: Celebration[];
 };
 
+/** What is only the reader's, and only now (`GET /home/moments`). */
+export type HomeMoments = {
+  /** Full years here, on the day of the work anniversary; null on any other. */
+  yearsToday: number | null;
+  /** Their first time off here was approved, and they were not told yet. */
+  firstTimeOff: boolean;
+  welcomeBack: WelcomeBack | null;
+};
+
+export type WelcomeBack = {
+  /** The time off's last day: what "seen" is recorded for. */
+  lastDay: string;
+  days: number;
+  /** The same in the reader's working weeks; 0 under one. */
+  weeks: number;
+  joined: { id: string; name: string; avatarUrl: string | null; startedOn: string }[];
+  news: { id: string; title: string; authorName: string | null } | null;
+  /** The people whose requests wait for the reader, one name per request. */
+  requests: string[];
+};
+
 /** A widget's size on Home's grid: Small 1 × 1, Medium 1 × 2, Large 2 × 2. */
 export type HomeWidgetSize = "S" | "M" | "L";
 

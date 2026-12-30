@@ -20,7 +20,6 @@ import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { showError, showSuccess } from "@/lib/errors/errorToast";
 import { isFallbackErrorMessage } from "@/lib/errors/errorMessages";
 import {
-  archiveAutomationAction,
   changeAutomationOwnerAction,
   deleteAutomationAction,
   duplicateAutomationAction,
@@ -33,6 +32,7 @@ import {
   useAutomations,
   useInvalidateAutomations,
 } from "@/components/modules/automations/hooks";
+import { useArchiveWithUndo } from "@/components/modules/archive";
 import { AiPromptField } from "@/components/modules/automations/shared";
 import { useAssistant } from "@/components/modules/assistant";
 import type { AutomationSummary } from "@/models/automations";
@@ -55,7 +55,7 @@ import {
   type StatusFilter,
 } from "./listModel";
 
-type ConfirmKind = "duplicate" | "archive" | "delete" | "changeOwner" | "makeMeOwner";
+type ConfirmKind = "duplicate" | "delete" | "changeOwner" | "makeMeOwner";
 type Confirm = { kind: ConfirmKind; automation: AutomationSummary } | null;
 
 /** The sentence a dialog shows when an action is refused: the backend's own when it says something, else `fallback`. */
@@ -66,7 +66,7 @@ const refusal = (error: unknown, fallback: string): string => {
 
 /** What the reader turned off a moment ago, before the server has. */
 const asHeld = (automations: AutomationSummary[], held: ReadonlySet<string>): AutomationSummary[] =>
-  held.size === 0 ? automations : automations.map((each) => (held.has(each.id) ? { ...each, status: "PAUSED" } : each));
+  held.size === 0 ? automations : automations.map((each) => (held.has(each.id) ? { ...each, status: "PAUSED", pause: null } : each));
 
 /**
  * The Automations tab: the toolbar, the grid of cards, every state, and the dialogs and toasts of the card's actions.
@@ -104,7 +104,7 @@ export const AutomationsListContainer: React.FC<{
 
   const duplicate = useAutomationMutation(duplicateAutomationAction);
   const unarchive = useAutomationMutation(unarchiveAutomationAction);
-  const archive = useAutomationMutation(archiveAutomationAction);
+  const archive = useArchiveWithUndo("AUTOMATION_ARCHIVE", useInvalidateAutomations());
   const remove = useAutomationMutation(deleteAutomationAction);
   const invalidate = useInvalidateAutomations();
   // Turned off and still held on the server: drawn as done at once, and as the server has it when that ends.
@@ -175,8 +175,9 @@ export const AutomationsListContainer: React.FC<{
           onSuccess: () => showSuccess(t("toast.unarchived")),
           onError: (error) => showError(error),
         });
-      case "duplicate":
       case "archive":
+        return void archive(automation);
+      case "duplicate":
       case "delete":
       case "changeOwner":
         return open(action, automation);
@@ -193,16 +194,6 @@ export const AutomationsListContainer: React.FC<{
       showSuccess(t("toast.duplicated"));
     } catch (error) {
       setConfirmError(refusal(error, t("duplicate.error")));
-    }
-  };
-
-  const confirmArchive = async (automation: AutomationSummary) => {
-    try {
-      await archive.mutateAsync(automation.id);
-      close();
-      showSuccess(t("toast.archived"));
-    } catch (error) {
-      setConfirmError(refusal(error, t("archive.error")));
     }
   };
 
@@ -395,17 +386,6 @@ export const AutomationsListContainer: React.FC<{
       />
 
       <ConfirmActionModal
-        isOpen={confirm?.kind === "archive"}
-        title={t("archive.title", { name: confirm?.automation.name ?? "" })}
-        description={t("archive.description", { waiting: confirm?.automation.waiting ?? 0 })}
-        confirmLabel={t("archive.confirm")}
-        isLoading={archive.isPending}
-        errorMessage={confirmError}
-        onConfirmAction={() => (confirm ? confirmArchive(confirm.automation) : undefined)}
-        onCancelAction={close}
-      />
-
-      <ConfirmActionModal
         isOpen={confirm?.kind === "delete"}
         destructive
         title={t("delete.title", { name: confirm?.automation.name ?? "" })}
@@ -473,7 +453,7 @@ export const AutomationsListContainer: React.FC<{
 /** Status beside the kind chips: one status at a time, the chip naming it while it filters. */
 const StatusMenu: React.FC<{ value: StatusFilter; onChange: (status: StatusFilter) => void }> = ({ value, onChange }) => {
   const t = useTranslations("automationsList");
-  const drawn = (status: StatusFilter) => (status === "ALL" ? t("toolbar.anyStatus") : <AutomationStatusBadge status={status} size="sm" />);
+  const drawn = (status: StatusFilter) => (status === "ALL" ? t("toolbar.anyStatus") : <AutomationStatusBadge status={status === "STOPPED" ? "PAUSED" : status} stopped={status === "STOPPED"} size="sm" />);
   return (
     <ChoiceMenu
       label={t("toolbar.status")}

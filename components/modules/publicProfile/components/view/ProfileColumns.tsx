@@ -12,6 +12,7 @@ import type { Birthday, PublicProfileRef, Teammates } from "@/models/publicProfi
 import { nextBirthday, peopleBySkillHref, peopleByTeamHref, publicProfileHref, spanOf, untilOf } from "../../lib";
 import { DateItem } from "./DateItem";
 import { initialsOf } from "@/models/user/personName";
+import { useHint } from "@/components/modules/hints";
 
 export const ColumnHeading: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <h3 className="mb-[18px] font-heading text-profile-heading text-primary">{children}</h3>
@@ -66,12 +67,14 @@ const tagClass = "inline-flex h-[30px] max-w-full items-center rounded-pill bord
 /** Every skill as a pill, wrapping; each leads to everyone in the company good at it, once that list is known. */
 export const GoodAtColumn: React.FC<{ skills: PublicProfileRef[]; skillsFieldId: string | null }> = ({ skills, skillsFieldId }) => {
   const t = useTranslations("publicProfile");
+  const skillHint = useHint("skills", Boolean(skillsFieldId) && skills.length > 0, { values: { skill: skills[0]?.name ?? "" } });
   return (
     <ul className="flex flex-wrap gap-x-1.5 gap-y-2">
-      {skills.map((skill) => (
+      {skills.map((skill, i) => (
         <li key={skill.id} className="max-w-full">
           {skillsFieldId ? (
             <Link
+              {...(i === 0 ? skillHint : {})}
               href={peopleBySkillHref(skillsFieldId, skill.id)}
               title={t("page.skillPeople", { skill: skill.name })}
               className={cn(tagClass, "hover:border-strong hover:bg-subtle")}

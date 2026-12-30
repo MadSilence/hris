@@ -8,7 +8,7 @@ export type ResourceAccess = Partial<Record<AccessAction, AccessScope[]>>;
 // Per-field access, merged across all of the user's roles (max level wins).
 // A field missing from the map means no access. Non-configurable system fields are
 // sent as "EDIT", so the single rule "not in the map → hide" holds without special cases.
-export type FieldAccessGrant = "VIEW" | "EDIT";
+export type FieldAccessGrant = "VIEW" | "ASK" | "EDIT";
 
 // Effective access for the current user (GET /me/access). A system owner comes back with EMPTY maps and
 // `systemOwner: true`; read as "no access" that would lock them out of the UI, so check isSystemOwner first.

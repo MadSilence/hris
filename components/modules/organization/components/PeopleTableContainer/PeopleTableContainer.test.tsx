@@ -90,7 +90,6 @@ type TopbarDouble = {
   grouping: string | null;
   filters: unknown[];
   onGroupingChangeAction: (g: string | null) => void;
-  others?: { showing: boolean; onChange: (show: boolean) => void };
 };
 // The views row, the toolbar and the table are stand-ins: what is under test is the state between them.
 jest.mock("@/components/ui/SavedViews", () => ({
@@ -126,11 +125,6 @@ jest.mock("@/components/modules/organization/components/PeopleTopbar/PeopleTopba
       >
         arrange columns
       </button>
-      {props.others ? (
-        <button type="button" aria-pressed={props.others.showing} onClick={() => props.others?.onChange(!props.others.showing)}>
-          Show joining and inactive
-        </button>
-      ) : null}
     </div>
   ),
 }));
@@ -244,25 +238,17 @@ describe("PeopleTableContainer — views, grouping and the address", () => {
     expect(screen.getByTestId("columns")).toHaveTextContent(/^sys:first_name,sys:email$/);
   });
 
-  it("opens a skill on the people who work here, and brings the others on the chip, kept in the address", async () => {
+  it("opens a skill on the people who work here", async () => {
     search = new URLSearchParams(peopleBySkillHref("attr:skills", "figma").split("?")[1]);
     await renderPage();
-    const user = userEvent.setup();
 
     expect(screen.getByTestId("filters")).toHaveTextContent("1");
     expect(mockSearch).toHaveBeenLastCalledWith(expect.objectContaining({ drafts: "WORKING" }), expect.anything());
-    const chip = screen.getByRole("button", { name: "Show joining and inactive" });
-    expect(chip).toHaveAttribute("aria-pressed", "false");
-    await user.click(chip);
-    expect(chip).toHaveAttribute("aria-pressed", "true");
-    expect(mockSearch).toHaveBeenLastCalledWith(expect.objectContaining({ drafts: null }), expect.anything());
-    expect(window.location.search).toContain("all=1");
   });
 
-  it("offers no chip beside a status filter, which says itself who is listed", async () => {
+  it("lets a status filter say itself who is listed", async () => {
     search = new URLSearchParams(`f=${encodeURIComponent(JSON.stringify([{ field: "sys:status", op: "eq", value: "PROSPECTIVE" }]))}`);
     await renderPage();
-    expect(screen.queryByRole("button", { name: "Show joining and inactive" })).not.toBeInTheDocument();
     expect(mockSearch).toHaveBeenLastCalledWith(expect.objectContaining({ drafts: null }), expect.anything());
   });
 

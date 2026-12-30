@@ -28,6 +28,10 @@ describe("the values of a condition", () => {
     expect(said("sys:team", ["t1", "gone-id"])).toMatch(/Mobile or something deleted$/);
   });
 
+  it("a field that was deleted is called one, never by its code", () => {
+    expect(said("attr:f82ed1a2", ["1"])).toMatch(/a deleted or hidden field/);
+  });
+
   it("a name that could not be read is not called deleted", () => {
     mockIsRead = false;
     expect(said("sys:team", ["t1"])).toMatch(/…$/);

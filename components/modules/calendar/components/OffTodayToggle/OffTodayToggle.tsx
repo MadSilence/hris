@@ -4,6 +4,7 @@ import { FC } from "react";
 import { useTranslations } from "next-intl";
 import { Calendar03Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
+import { useHint } from "@/components/modules/hints";
 
 type Props = {
   /** The people off today within the current view; undefined while it is being counted. */
@@ -19,6 +20,7 @@ type Props = {
  */
 export const OffTodayToggle: FC<Props> = ({ count, on, onChange }) => {
   const t = useTranslations("calendar");
+  const hint = useHint("off-today", !on && Boolean(count));
   if (!on && !count) return null;
   const label = t("views.offToday", { count: count ?? 0 });
 
@@ -26,6 +28,7 @@ export const OffTodayToggle: FC<Props> = ({ count, on, onChange }) => {
     return (
       <button
         type="button"
+        {...hint}
         aria-pressed={false}
         onClick={() => onChange(true)}
         className="inline-flex shrink-0 items-center gap-1.5 rounded-control text-label font-medium whitespace-nowrap text-accent-text outline-none hover:underline focus-visible:shadow-focus"

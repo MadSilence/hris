@@ -23,6 +23,7 @@ import { RowAction, RowActionDestructive, RowActionSeparator, RowActionsMenu } f
 import type { ProcessType } from "@/models/lifecycle";
 import type { User } from "@/models/user/User";
 import type { headerActionsOf, menuStatusOf } from "./headerStatus";
+import { useHint } from "@/components/modules/hints";
 
 /** A window the header opens over the profile. */
 export type HeaderWindow =
@@ -59,8 +60,9 @@ export function PersonActionsMenu({
   const t = useTranslations("organization");
   const { leaveTo } = useProfileEditGuard();
   const startImpersonation = useStartImpersonation();
+  const hint = useHint("log-in-as", Boolean(may.impersonate), { values: { name: firstName } });
   return (
-    <RowActionsMenu label={t("profile.header.personActions")} trigger="secondary">
+    <RowActionsMenu label={t("profile.header.personActions")} trigger="secondary" hint={hint}>
       {/* The chart opens with this person picked and centred (`?person=`). Shown whenever the menu is. */}
       <RowAction
         icon={<Icon icon={HierarchyIcon} size="sm" />}

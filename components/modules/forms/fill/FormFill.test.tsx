@@ -56,6 +56,15 @@ describe("FormFill", () => {
     expect(await screen.findByText("Thanks, your answers are in")).toBeInTheDocument();
   });
 
+  it("marks what the profile answered until the person changes it", () => {
+    render(<FormFill form={form({ answers: { name: "Ann", monitors: 2 }, fromProfile: ["name", "monitors"] })} mode="answer" onSubmit={jest.fn()} />);
+    expect(screen.getByText("2 of 5 are filled in from your profile. Check them and add the rest")).toBeInTheDocument();
+    expect(screen.getAllByText("From your profile")).toHaveLength(2);
+    fireEvent.change(field(/What name do you go by/), { target: { value: "Annie" } });
+    expect(screen.getAllByText("From your profile")).toHaveLength(1);
+    expect(screen.getByText("1 of 5 is filled in from your profile. Check it and add the rest")).toBeInTheDocument();
+  });
+
   it("says why the server refused, beside Submit, and keeps what was typed", async () => {
     render(<FormFill form={form()} mode="answer" onSubmit={jest.fn().mockResolvedValue("This form stopped taking answers.")} />);
     fireEvent.change(field(/What name do you go by/), { target: { value: "Ann" } });

@@ -14,6 +14,9 @@ export type AuthTranslator = ReturnType<typeof useTranslations<"auth">>;
 
 const isTooLong = (password: string) => new TextEncoder().encode(password).length > PASSWORD_MAX_BYTES;
 
+/** Typed but not long enough yet. Where the live rule stands under the field, its cross says it and no error repeats it. */
+export const isPasswordTooShort = (password: string) => password !== "" && password.length < PASSWORD_MIN_LENGTH;
+
 /** What is wrong with a new password as typed, in words; null when it may be sent. */
 export const newPasswordError = (t: AuthTranslator, password: string): string | null => {
   if (!password) return t("fields.newPasswordRequired");

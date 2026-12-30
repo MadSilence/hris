@@ -5,7 +5,10 @@ const t = ((key: string) => key) as unknown as AuthTranslator;
 describe("a new password", () => {
   it.each([
     ["", "fields.newPasswordRequired"],
-    ["short", "fields.passwordTooShort"],
+    ["elevenchars", "fields.passwordTooShort"],
+    ["twelve chars", null],
+    // No capital, number or symbol is asked for.
+    ["onlylowercase", null],
     ["x".repeat(73), "fields.passwordTooLong"],
     // Forty letters, eighty bytes: more than the hash reads.
     ["ж".repeat(40), "fields.passwordTooLong"],

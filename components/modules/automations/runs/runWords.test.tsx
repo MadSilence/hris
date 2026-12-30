@@ -28,18 +28,18 @@ describe("a reason as a sentence", () => {
 
   it("says what happened, then why — the code's sentence, never the backend's detail", () => {
     const w = words();
-    expect(w.reason("NO_ASSIGNEE: Marta left the team")).toBe("It failed: there is nobody to give it to.");
+    expect(w.reason("NO_ASSIGNEE: Marta left the team")).toBe("Nobody to give this step to");
     expect(w.reason("CONDITION_NOT_MET")).toBe("It was skipped: its “Only if” didn’t hold for this person.");
-    expect(w.reason("RULE_PAUSED")).toBe("It was canceled: the flow stopped and is off.");
-    expect(w.reason("NO_APPROVER: nobody to approve this for Anna")).toBe("It failed: there is nobody to approve it.");
+    expect(w.reason("RULE_PAUSED")).toBe("It was canceled: the flow is paused.");
+    expect(w.reason("NO_APPROVER: nobody to approve this for Anna")).toBe("Nobody to approve this step");
     expect(w.reason("TIMED_OUT")).toBe("It waited as long as it may.");
   });
 
   it("names what is gone, or the owner's trouble, when the flow itself broke", () => {
     const w = words();
-    expect(w.reason("STRUCTURAL: FORM_GONE")).toBe("It failed: the form it sends is gone.");
-    expect(w.reason("STRUCTURAL: AUTHOR_LEFT: Anna has left")).toBe("It failed: its owner left, so the flow is off.");
-    expect(w.reason("STRUCTURAL: SOMETHING_NEW")).toBe("It failed: something it uses is gone.");
+    expect(w.reason("STRUCTURAL: FORM_GONE")).toBe("It can’t run: the form it sends is gone");
+    expect(w.reason("STRUCTURAL: AUTHOR_LEFT: Anna has left")).toBe("The owner left, so the flow is paused");
+    expect(w.reason("STRUCTURAL: SOMETHING_NEW")).toBe("It can’t run: something it uses is gone");
   });
 
   it("falls back to a plain sentence for a code it does not know, and says nothing for no reason", () => {
@@ -123,7 +123,7 @@ describe("what a field-change run is about", () => {
     expect(w.about(run({ kind: "FIELD_CHANGED", field: "lastName", value: "Novak", date: "2026-11-18" }))).toBe("Last name: Novak");
     expect(w.about(run({ kind: "FIELD_CHANGED", field: "attr:a1", fieldName: "T-shirt size", value: "M" }))).toBe("T-shirt size: M");
     expect(w.about(run({ kind: "FIELD_CHANGED", field: "status", value: "ACTIVE" }))).toBe("Status: Active");
-    expect(w.about(run({ kind: "FIELD_CHANGED", field: "hireDate", fieldKind: "DATE", value: "2026-11-18" }))).toMatch(/^Hire date: .*Nov/);
+    expect(w.about(run({ kind: "FIELD_CHANGED", field: "hireDate", fieldKind: "DATE", value: "2026-11-18" }))).toMatch(/^Start date: .*Nov/);
     expect(w.about(run({ kind: "FIELD_CHANGED", field: "office", value: null }))).toBe("Office cleared");
   });
 });
@@ -132,7 +132,7 @@ describe("a step skipped as its author chose", () => {
   it("says it failed and the run went on, and why a wait on it was skipped", () => {
     const w = words();
     expect(w.reason("SKIPPED_ON_FAILURE: NO_ASSIGNEE: nobody")).toBe(
-      "It failed and was skipped, as the step is set to: the run went on without it.",
+      "It didn’t work, so it was skipped. The run went on without it.",
     );
     expect(w.reason("DEPENDS_ON_SKIPPED")).toBe("It was skipped: the step it waits for was skipped.");
   });

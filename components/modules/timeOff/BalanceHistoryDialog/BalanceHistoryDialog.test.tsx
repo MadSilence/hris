@@ -29,7 +29,7 @@ const balance = (id: string, year: number) =>
   });
 const current = balance("b26", 2026);
 
-const open = () =>
+const open = (over: { firstName?: string; hiredOn?: string; lastDay?: string } = {}) =>
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <BalanceHistoryDialog
@@ -41,6 +41,7 @@ const open = () =>
         canAdjust
         firstName={null}
         onClose={jest.fn()}
+        {...over}
       />
     </QueryClientProvider>,
   );
@@ -87,6 +88,20 @@ describe("BalanceHistoryDialog", () => {
     await waitFor(() => expect(mockAdjust).toHaveBeenCalledWith(expect.objectContaining({ adjustmentAmount: -22 })));
   });
 
+  it("says what a switch to another policy took and brought", async () => {
+    const line = (id: string, type: TimeOffBalanceTransactionType, amount: number, reason: string) =>
+      partialMock<EmployeeTimeOffBalanceTransactionDTO>({ id, type, amount, reason, effectiveDate: "2026-07-01", createdByName: "Ada" });
+    mockList.mockImplementation((id: string) => Promise.resolve(id !== "b26" ? [] : [
+      line("t1", TimeOffBalanceTransactionType.Carryover, 12, "MOVED_IN"),
+      line("t2", TimeOffBalanceTransactionType.Reversal, 3, "LEAVE_MOVED"),
+      line("t3", TimeOffBalanceTransactionType.Adjustment, -15, "MOVED_OUT"),
+    ]));
+    open();
+    expect(await screen.findByText("Brought from the previous policy")).toBeInTheDocument();
+    expect(screen.getByText("Time off moved to the new policy")).toBeInTheDocument();
+    expect(screen.getByText("Moved to the new policy")).toBeInTheDocument();
+  });
+
   it("says what a part of a year's days is a part of, and from which day it is counted", async () => {
     mockList.mockImplementation((id: string) => Promise.resolve(id !== "b26" ? [] : [
       partialMock<EmployeeTimeOffBalanceTransactionDTO>({
@@ -97,8 +112,36 @@ describe("BalanceHistoryDialog", () => {
         id: "t2", type: TimeOffBalanceTransactionType.Accrual, amount: 25, effectiveDate: "2026-04-15", reason: "YEARLY_ALLOWANCE",
       }),
     ]));
-    open();
-    expect(await screen.findByText(/^Yearly allowance: 80% of 25 days, from .*15 Mar/)).toBeInTheDocument();
-    expect(screen.getByText("Yearly allowance")).toBeInTheDocument();
+    open({ hiredOn: "2026-03-15" });
+    expect(await screen.findByText(/^20 of 25 days, because you started on .*15 Mar/)).toBeInTheDocument();
+    expect(screen.getAllByText("Allowance for 2026")).toHaveLength(2);
+  });
+
+  it.each([
+    [{ hiredOn: "2020-01-01", firstName: "Emma" }, /^20 of 25 days, because Emma got this policy on .*15 Mar/],
+    [{ firstName: "Emma" }, /^20 of 25 days, counted from .*15 Mar/],
+  ])("names the reason only as far as the reader may see it", async (who, line) => {
+    mockList.mockImplementation((id: string) => Promise.resolve(id !== "b26" ? [] : [
+      partialMock<EmployeeTimeOffBalanceTransactionDTO>({
+        id: "t1", type: TimeOffBalanceTransactionType.Accrual, amount: 20, effectiveDate: "2026-03-15",
+        reason: "YEARLY_ALLOWANCE", wholeAmount: 25, countedFrom: "2026-03-15",
+      }),
+    ]));
+    open(who);
+    expect(await screen.findByText(line)).toBeInTheDocument();
+  });
+
+  it("makes one line of a year's days and those that fall after the last day", async () => {
+    mockList.mockImplementation((id: string) => Promise.resolve(id !== "b26" ? [] : [
+      partialMock<EmployeeTimeOffBalanceTransactionDTO>({
+        id: "t1", type: TimeOffBalanceTransactionType.Accrual, amount: 25, effectiveDate: "2026-01-01", reason: "YEARLY_ALLOWANCE",
+      }),
+      partialMock<EmployeeTimeOffBalanceTransactionDTO>({
+        id: "t2", type: TimeOffBalanceTransactionType.Accrual, amount: -5, effectiveDate: "2026-01-01", reason: "LEAVING_SHARE",
+      }),
+    ]));
+    open({ firstName: "Emma", lastDay: "2026-10-19" });
+    expect(await screen.findByText(/^20 of 25 days, because Emma’s last day is .*19 Oct/)).toBeInTheDocument();
+    expect(screen.queryByText("Days after the last working day")).not.toBeInTheDocument();
   });
 });

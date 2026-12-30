@@ -33,6 +33,7 @@ import { AccountMenuItems } from "./AccountMenuItems";
 import { useActiveSection } from "./useActiveSection";
 import { Company } from "@/models/company";
 import { initialsOf } from "@/models/user/personName";
+import { useHint } from "@/components/modules/hints";
 
 export type NavGroup = "personal" | "company";
 
@@ -96,6 +97,13 @@ const useSearchShortcutLabel = () => {
   return label;
 };
 
+/** Which keys the search hint may name: none on a screen worked by touch. */
+const useSearchHint = (shortcut: string) => {
+  const [touch, setTouch] = useState(false);
+  useEffect(() => setTouch(window.matchMedia?.("(pointer: coarse)")?.matches ?? false), []);
+  return useHint("search", true, { values: { keys: touch ? "none" : shortcut === "⌘K" ? "mac" : "pc" } });
+};
+
 /**
  * The navigation column: the company's logo slot, search, the items, Settings, and the profile block. No noddo
  * wordmark: inside the app the company is the brand.
@@ -121,6 +129,7 @@ const AppSidebar: FC<SidebarProps> = ({
   const t = useTranslations("navigation");
   const pathname = usePathname();
   const searchShortcut = useSearchShortcutLabel();
+  const searchHint = useSearchHint(searchShortcut);
   const [peeking, setPeeking] = useState(false);
   useEffect(() => {
     if (!peekOnHover) setPeeking(false);
@@ -227,6 +236,7 @@ const AppSidebar: FC<SidebarProps> = ({
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton
+                {...searchHint}
                 tooltip={t("menu.search")}
                 onClick={onSearch}
                 className="mb-3 h-9 max-md:h-11 border border-field bg-transparent px-2.5 font-normal text-tertiary [&>svg]:text-tertiary group-data-[state=collapsed]:mb-0 group-data-[state=collapsed]:border-0"

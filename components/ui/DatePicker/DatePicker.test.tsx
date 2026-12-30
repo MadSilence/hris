@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { DatePicker } from "./DatePicker";
 import { DateRangePicker } from "./DateRangePicker";
+import { setDisplayPreferences } from "@/lib/date";
 
 /** The one date field takes a typed date, and the picker opens from it. */
 describe("DatePicker", () => {
@@ -21,6 +22,13 @@ describe("DatePicker", () => {
     fireEvent.keyDown(field, { key: "Enter" });
     expect(onChange).not.toHaveBeenCalled();
     expect(field).toHaveValue("14 Mar 2031");
+  });
+
+  it.each(["Pacific/Pago_Pago", "Pacific/Kiritimati"])("shows the chosen day to somebody whose own zone is %s", (timeZone) => {
+    setDisplayPreferences({ timeZone });
+    render(<DatePicker value="1990-04-03" onChange={jest.fn()} ariaLabel="Date of birth" />);
+    expect(screen.getByRole("textbox", { name: "Date of birth" })).toHaveValue("3 Apr 1990");
+    setDisplayPreferences({ timeZone: null });
   });
 
   it("refuses a typed date outside its bounds", () => {

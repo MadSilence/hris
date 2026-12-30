@@ -6,7 +6,7 @@ export type TimeOffStepAskedReason = "RESOLVED" | "FALLBACK" | "REASSIGNED";
 
 /**
  * One step of a request's chain, as the decision page tells it: "Asked: Anna · Answered by Maria on
- * behalf of Anna". Mirrors `TimeOffApprovalStepDTO` on the backend; never sent to the requester.
+ * behalf of Anna". Mirrors `TimeOffApprovalStepDTO` on the backend.
  */
 export interface TimeOffApprovalStepDTO {
   approvalOrder: number;
@@ -32,10 +32,7 @@ export interface TimeOffApprovalStepDTO {
 
 export type TimeOffApprovalStepState = "DONE" | "NOW" | "NOT_YET" | "DECLINED" | "SKIPPED";
 
-/**
- * Where a request's approval stands. The requester gets the count and, once approved, every approver's name —
- * never who has not decided; an approver gets the steps themselves, and `ordered` says how to draw them.
- */
+/** Where a request's approval stands; `ordered` says how the steps beside it are drawn. */
 export interface TimeOffChainDTO {
   /** The policy's mode; null when the request needed no approval. */
   mode: string | null;

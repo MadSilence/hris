@@ -136,8 +136,9 @@ describe("LeaveRequestDialog — the request in full", () => {
       ],
     });
     open();
-    expect(screen.getByText("Waiting for Anna Smith")).toBeInTheDocument();
-    expect(screen.getByText("Step 2 of 3 · Meryem Alaoui approved · then Peter Brown")).toBeInTheDocument();
+    expect(screen.getByText("Meryem Alaoui").parentElement).toHaveTextContent("Approved");
+    expect(screen.getByText("Anna Smith").parentElement).toHaveTextContent("Waiting");
+    expect(screen.getByText("Peter Brown").parentElement).toHaveTextContent("Next");
     expect(screen.getByText("−5 working days")).toBeInTheDocument();
     expect(screen.getByText("13")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Edit dates" }));
@@ -161,7 +162,7 @@ describe("LeaveRequestDialog — the request in full", () => {
     expect(screen.getByTestId("cancel-confirm")).toBeInTheDocument();
   });
 
-  it("names everybody asked at once, with a count, when the steps go in any order", () => {
+  it("names everybody asked at once when the steps go in any order", () => {
     mockMe = "ruta";
     mockContext = context({
       chain: { mode: "ALL", ordered: false, total: 2, required: 2, approved: 0, approvedByNames: [] },
@@ -171,8 +172,8 @@ describe("LeaveRequestDialog — the request in full", () => {
       ],
     });
     open();
-    expect(screen.getByText("Waiting for Anna Smith, Peter Brown")).toBeInTheDocument();
-    expect(screen.getByText("0 of 2 approved")).toBeInTheDocument();
+    expect(screen.getByText("Anna Smith").parentElement).toHaveTextContent("Waiting");
+    expect(screen.getByText("Peter Brown").parentElement).toHaveTextContent("Waiting");
   });
 
   it("marks a request nobody answered by its first day Overdue for those who answer, not for its owner", () => {
@@ -319,11 +320,11 @@ describe("LeaveRequestDialog — the request in full", () => {
       brokenRules: [{ rule: "BALANCE", limit: 0, actual: 5, unit: "DAYS", available: 3 }],
     });
     open();
-    expect(screen.getByText("Against the policy")).toBeInTheDocument();
+    expect(screen.getByText("Outside the policy")).toBeInTheDocument();
     expect(screen.getByText("Rūta has 3 days left. This request needs 5, and Annual leave can’t go below zero")).toBeInTheDocument();
     // The red block stands where the quiet one would.
     expect(screen.queryByText("Waiting for you")).not.toBeInTheDocument();
-    expect(document.querySelector("[data-short], [data-broken]")).toBeNull();
+    expect(document.querySelector("[data-broken]")).toBeNull();
     expect(screen.getByText("Rūta has 3 days left")).toBeInTheDocument();
     expect(screen.getByText("−2")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Decline" }));
@@ -362,7 +363,7 @@ describe("LeaveRequestDialog — the request in full", () => {
     open();
     expect(screen.getByText("−2")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Approve" })).toBeInTheDocument();
-    expect(screen.queryByText("Against the policy")).not.toBeInTheDocument();
+    expect(screen.queryByText("Outside the policy")).not.toBeInTheDocument();
   });
 
   it("keeps saying it on approved leave, in the past tense, and to the person themselves", () => {

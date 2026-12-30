@@ -337,6 +337,7 @@ export const PublicProfileContainer: React.FC<{ userId: string }> = ({ userId })
             <span className={fieldLabel}>{t("edit.nameRecording")}</span>
             <NameRecordingField
               sound={sound}
+              offer={isSelf}
               onRecorded={(r) => patch({ recording: { kind: "new", ...r } })}
               onRemove={() => patch({ recording: { kind: "none" } })}
             />

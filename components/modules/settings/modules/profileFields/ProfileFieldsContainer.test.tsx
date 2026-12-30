@@ -188,7 +188,7 @@ describe("Profile fields", () => {
 
   it("does not tag the employee ID as noddo's own", () => {
     mockPage.sections[0].systemFields = [];
-    mockPage.sections[0].attributes = [attribute("eid", "Employee ID", { isSystem: true, systemKey: "EMPLOYEE_ID" })];
+    mockPage.sections[0].attributes = [attribute("eid", "Employee ID", { isSystem: false, systemKey: "EMPLOYEE_ID" })];
     render(<ProfileFieldsContainer />);
     expect(section("Employment")).toHaveTextContent("Employee ID");
     expect(section("Employment")).not.toHaveTextContent("System");

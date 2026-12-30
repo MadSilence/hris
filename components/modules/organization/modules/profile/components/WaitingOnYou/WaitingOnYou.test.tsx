@@ -68,7 +68,7 @@ describe("WaitingOnYou", () => {
     renderBar();
     expect(screen.getByRole("heading", { name: /Waiting on you\s*3/ })).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "Approve" })).toHaveLength(1);
-    expect(screen.getByText(/Anna asked for/).closest("p")).toHaveTextContent(/^Time off · Anna asked for Mon 23 – Tue 24 Nov off/);
+    expect(screen.getByText(/Anna asked for/).closest("p")).toHaveTextContent(/^Time off · Anna asked for Mon, 23 – Tue, 24 Nov off/);
 
     await user.click(screen.getByRole("button", { name: "Not now" }));
     expect(screen.getByRole("heading", { name: /Waiting on you\s*2/ })).toBeInTheDocument();

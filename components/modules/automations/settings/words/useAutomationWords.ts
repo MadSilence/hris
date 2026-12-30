@@ -20,6 +20,7 @@ import type { AutomationCatalog } from "@/models/automations";
 import { changeableFieldLabel } from "../triggers/FieldChangeFields";
 import { useFillableLabel } from "../steps/WaitFields";
 import { usePlaceholderLabel } from "../tokens/TokenTextField";
+import { unknownField } from "../conditions/ConditionSummary";
 import { eventValueLabel, useEventFieldLabel } from "../conditions/EventConditionBuilder";
 import { automationWords, type NameBook } from "./automationWords";
 import { displayName } from "@/models/user/personName";
@@ -180,7 +181,7 @@ export const useAutomationWords = (definition?: Pick<AutomationDefinition, "step
     assignable: (type, id) => (type && ASSIGNABLE_SOURCE[type] ? nameIn(refs[ASSIGNABLE_SOURCE[type]], id) : null),
     // "…" while the names are on their way, so a card never says "a person" of somebody it is about to name.
     person: (id) => (id ? people.names.get(id) ?? (people.loading ? "…" : null) : null),
-    fieldLabel: (field) => dtos.find((f) => f.id === field)?.label ?? null,
+    fieldLabel: (field) => dtos.find((f) => f.id === field)?.label ?? unknownField(field, dtos, t),
     filterValue: (filter: FilterDTO) => {
       const dto = dtos.find((f) => f.id === filter.field);
       if (filter.values?.length) return orFormat.format(filter.values.map((v) => valueLabel(dto, v)));

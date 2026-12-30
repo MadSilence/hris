@@ -2,7 +2,7 @@ import type { AttributeGroup } from "@/models/attribute";
 import type { FieldDTO } from "@/models/user/fields";
 import { partialMock } from "@/test/types";
 import { EMPTY_CELL, type FieldAccessDraft } from "../utils/fieldAccessDraft";
-import { countFieldChanges, fieldAdds, fieldBox, fieldChanges, fieldFloor, fieldSections, pickField } from "./fieldGrid";
+import { boxOf, copyToSection, countFieldChanges, fieldAdds, fieldBox, fieldChanges, fieldFloor, fieldSections, levelsOf, pickField, pickIn } from "./fieldGrid";
 
 const F = "sys:phone";
 const draft = (part: Partial<typeof EMPTY_CELL>): FieldAccessDraft => ({ [F]: { ...EMPTY_CELL, ...part } });
@@ -42,6 +42,41 @@ describe("the profile fields of a role", () => {
       { id: F, column: "own", gain: false, box: { level: "VIEW", wide: false } },
       { id: F, column: "company", gain: true, box: { level: "VIEW", wide: false } },
     ]);
+  });
+
+  const row = (id: string, rest: Partial<FieldDTO> = {}) => partialMock<FieldDTO>({ id, mayAsk: true, ...rest });
+  const name = row("sys:first_name", { configurable: false });
+
+  it("offers approval over one's own field alone, and where a change can wait", () => {
+    expect(levelsOf(row("attr:iban"), "own")).toContain("ASK");
+    expect(levelsOf(row("attr:iban"), "company")).not.toContain("ASK");
+    expect(levelsOf(row("sys:hire_date", { mayAsk: false }), "own")).not.toContain("ASK");
+    expect(levelsOf(name, "own")).toEqual(["VIEW", "ASK", "EDIT"]);
+    expect(levelsOf(name, "company")).toEqual([]);
+  });
+
+  it("writes both parts of the legal name from its one row, and never that it is seen", () => {
+    const asked = pickIn(none, none, none, name, "own", { level: "ASK", wide: false });
+    expect([asked["sys:first_name"].SELF, asked["sys:last_name"].SELF]).toEqual(["ASK", "ASK"]);
+    const seen = pickIn(asked, asked, none, name, "own", { level: "VIEW", wide: false });
+    expect([seen["sys:first_name"].SELF, seen["sys:last_name"].SELF]).toEqual(["NONE", "NONE"]);
+    expect(boxOf(seen, none, name, "own").level).toBe("VIEW");
+  });
+
+  it("copies a level down one column of the section, past the fields that cannot have it", () => {
+    const from = row("attr:a");
+    const fields = [name, from, row("attr:b"), row("sys:hire_date", { mayAsk: false }), row("attr:c")];
+    const start: FieldAccessDraft = {
+      "attr:a": { ...EMPTY_CELL, SELF: "ASK" },
+      "attr:b": { ...EMPTY_CELL, SELF: "EDIT", COMPANY: "VIEW" },
+      "attr:c": { ...EMPTY_CELL, SELF: "ASK" },
+      "sys:hire_date": { ...EMPTY_CELL, SELF: "VIEW" },
+    };
+    const { draft: next, count } = copyToSection(start, start, none, fields, from, "own");
+    expect(count).toBe(2);
+    expect(next["attr:b"]).toEqual({ ...EMPTY_CELL, SELF: "ASK", COMPANY: "VIEW" });
+    expect(next["sys:first_name"].SELF).toBe("ASK");
+    expect(next["sys:hire_date"].SELF).toBe("VIEW");
   });
 
   it("lays the fields out as the profile does, the ones in no section last", () => {

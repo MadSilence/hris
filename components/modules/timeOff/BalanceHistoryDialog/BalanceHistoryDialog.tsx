@@ -54,12 +54,26 @@ const ICON: Record<TimeOffBalanceTransactionType, IconSvgElement> = {
   [TimeOffBalanceTransactionType.Reversal]: ArrowTurnBackwardIcon,
 };
 
-type Row = { tx: EmployeeTimeOffBalanceTransactionDTO; running: number };
+/** `left`: the days after the last working day, taken off this allowance and drawn with it. */
+type Row = { tx: EmployeeTimeOffBalanceTransactionDTO; running: number; left?: number };
+/** Days given and taken back the same day because the person leaves are one line: what they were given. */
+const withLeavingShare = (rows: Row[]): Row[] => {
+  const out: Row[] = [];
+  for (const row of rows) {
+    const before = out[out.length - 1];
+    if (row.tx.reason === "LEAVING_SHARE" && before?.tx.reason === "YEARLY_ALLOWANCE" && before.tx.effectiveDate === row.tx.effectiveDate) {
+      out[out.length - 1] = { tx: { ...before.tx, amount: before.tx.amount + row.tx.amount }, running: row.running, left: -row.tx.amount };
+    } else out.push(row);
+  }
+  return out;
+};
+
 type Period = { balance: EmployeeTimeOffBalance; rows: Row[] };
 
 /** The reasons the backend writes as codes (`BalanceLedgerReasons`). */
 const LEDGER_REASONS = [
   "YEARLY_ALLOWANCE", "ACCRUED", "AFTER_LAST_DAY", "LEAVING_SHARE", "TENURE_BONUS", "QUOTA_CHANGED", "SCHEDULE_CHANGED", "CARRIED_OVER",
+  "MOVED_IN", "MOVED_OUT", "LEAVE_MOVED",
   "OPENING_ADJUSTMENT", "OVERTIME_TIME_OFF", "HOLIDAY_ON_DAY_OFF", "HOLIDAY_DAY_EXPIRED",
   "EDIT_DATES_REVERSED", "EDIT_DATES_CHARGED", "RECOUNT_REVERSED", "RECOUNTED",
   // Leave settled for a cause nobody decided: given back whole, or cut at a last day.
@@ -87,8 +101,11 @@ export const BalanceHistoryDialog: FC<{
   canAdjust: boolean;
   /** The person's first name — the empty state names them; null on their own profile. */
   firstName: string | null;
+  /** Why a part of a period was given; null where the reader may not see the date. */
+  hiredOn?: string | null;
+  lastDay?: string | null;
   onClose: () => void;
-}> = ({ userId, policy, balances, current, requests, canAdjust, firstName, onClose }) => {
+}> = ({ userId, policy, balances, current, requests, canAdjust, firstName, hiredOn = null, lastDay = null, onClose }) => {
   const t = useTranslations("leave");
   const { format: formatDayAmount } = useDayAmount();
   const tCalendar = useTranslations("calendar");
@@ -115,7 +132,7 @@ export const BalanceHistoryDialog: FC<{
       running += tx.amount;
       return { tx, running };
     });
-    return { balance, rows: rows.reverse() };
+    return { balance, rows: (lastDay ? withLeavingShare(rows) : rows).reverse() };
   });
 
   const requestsById = useMemo(() => new Map(requests.map((r) => [r.id, r])), [requests]);
@@ -126,6 +143,25 @@ export const BalanceHistoryDialog: FC<{
   // written before the codes, is shown as it is.
   const reasonOf = (raw: string | null | undefined): string | null | undefined =>
     raw && (LEDGER_REASONS as readonly string[]).includes(raw) ? t(`history.reasons.${raw as LedgerReason}`) : raw;
+
+  const periodName = ({ periodStart, periodEnd, year }: EmployeeTimeOffBalance): string =>
+    !periodEnd || (periodStart === `${year}-01-01` && periodEnd === `${year}-12-31`) ? String(year) : shortDates.range(periodStart, periodEnd);
+
+  /** "20 of 25 days, because Emma started on 15 Mar"; null for a whole period. */
+  const partOf = ({ tx, left }: Row): string | null => {
+    const whole = tx.wholeAmount ?? (left ? tx.amount + left : null);
+    if (!whole || tx.amount <= 0) return null;
+    const cause = left ? "left" : !tx.countedFrom ? "none" : tx.countedFrom === hiredOn ? "started" : hiredOn ? "assigned" : "counted";
+    const date = left ? lastDay : tx.countedFrom;
+    return t("history.partOf", {
+      given: formatDayAmount(tx.amount),
+      length: lengthOf(t, whole, unit),
+      cause,
+      who: firstName ? "they" : "you",
+      name: firstName ?? "",
+      date: date ? shortDates.date(date) : "",
+    });
+  };
 
   const what = (row: Row, balance: EmployeeTimeOffBalance): ReactNode => {
     const { tx } = row;
@@ -138,6 +174,7 @@ export const BalanceHistoryDialog: FC<{
           : t("history.usagePlain");
       }
       case TimeOffBalanceTransactionType.Adjustment:
+        if (tx.reason === "MOVED_OUT") return reason;
         if (tx.createdByName) {
           return reason
             ? t("history.adjustedBy", { name: tx.createdByName, reason })
@@ -145,20 +182,23 @@ export const BalanceHistoryDialog: FC<{
         }
         return reason ? t("history.adjustment", { reason }) : t("history.adjustmentPlain");
       case TimeOffBalanceTransactionType.Carryover:
-        return t("history.carriedOver", { year: String(balance.year - 1) });
+        return tx.reason === "MOVED_IN" ? reason : t("history.carriedOver", { year: String(balance.year - 1) });
       case TimeOffBalanceTransactionType.Accrual:
-        return tx.wholeAmount && tx.amount > 0
-          ? t(tx.countedFrom ? "history.partOfFrom" : "history.partOf", {
-              reason: reason ?? t("history.allowance"),
-              share: tx.amount / tx.wholeAmount,
-              length: lengthOf(t, tx.wholeAmount, unit),
-              from: tx.countedFrom ? shortDates.date(tx.countedFrom) : "",
-            })
-          : reason ?? t("history.allowance");
+      {
+        const part = partOf(row);
+        return (
+          <>
+            <span className="block font-medium">
+              {!tx.reason || tx.reason === "YEARLY_ALLOWANCE" ? t("history.allowance", { period: periodName(balance) }) : reason}
+            </span>
+            {part ? <span className="block text-label font-normal text-tertiary">{part}</span> : null}
+          </>
+        );
+      }
       case TimeOffBalanceTransactionType.Expiry:
         return t("history.expiry");
       case TimeOffBalanceTransactionType.Reversal:
-        return t("history.reversal");
+        return tx.reason === "LEAVE_MOVED" ? reason : t("history.reversal");
     }
   };
 

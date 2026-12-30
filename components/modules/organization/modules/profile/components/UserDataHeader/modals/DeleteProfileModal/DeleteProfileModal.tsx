@@ -26,7 +26,6 @@ import {
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { FieldError } from "@/components/desact/field-error";
-import { Label } from "@/components/desact/label";
 import { FormError } from "@/components/feedback/FormError";
 import { UserPickerField, type PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
@@ -45,7 +44,7 @@ type Props = {
   onClose: () => void;
 };
 
-type Line = { icon: IconSvgElement; text: string };
+type Line = { icon: IconSvgElement; text: string; note?: string };
 
 /**
  * Delete removes the profile with its history. The window says what goes with it, a line for each thing there is any of,
@@ -79,7 +78,7 @@ export const DeleteProfileModal: FC<Props> = ({
   };
 
   const goes: Line[] = !impact ? [] : [
-    impact.documentsToTrash > 0 && { icon: File02Icon, text: t("profile.delete.documents", { count: impact.documentsToTrash }) },
+    impact.documentsToTrash > 0 && { icon: File02Icon, text: t("profile.delete.documents", { count: impact.documentsToTrash }), note: t("profile.delete.documentsNote", { count: impact.documentsToTrash }) },
     impact.timeOffRequests > 0 && { icon: Calendar03Icon, text: t("profile.delete.timeOff", { count: impact.timeOffRequests }) },
     ((impact.salaryChanges ?? 0) > 0 || (impact.payPeriods ?? 0) > 0) && { icon: Money03Icon, text: t("profile.delete.salary") },
     impact.notes > 0 && { icon: Note01Icon, text: t("profile.delete.notes", { count: impact.notes }) },
@@ -95,30 +94,30 @@ export const DeleteProfileModal: FC<Props> = ({
 
   return (
     <AlertDialog open={isOpen} onOpenChange={(open) => { if (!open && !isBusy) onClose(); }}>
-      <AlertDialogContent className="sm:max-w-[400px]">
-        <AlertDialogHeader>
-          <AlertDialogTitle>{t("profile.delete.title", { name: fullName })}</AlertDialogTitle>
+      <AlertDialogContent className="max-h-[calc(100vh-2rem)] gap-0 overflow-y-auto rounded-simple-dialog p-8 sm:max-w-[520px]">
+        <AlertDialogHeader className="gap-2">
+          <AlertDialogTitle className="text-dialog-title break-words">{t("profile.delete.title", { name: fullName })}</AlertDialogTitle>
           <AlertDialogDescription>
             {t(!refusal && goes.length > 0 ? "profile.delete.lead" : "profile.delete.leadAlone")}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
         {isLoading ? (
-          <p className="m-0 text-body text-tertiary">{t("profile.delete.checking")}</p>
+          <p className="mt-5 text-body text-tertiary">{t("profile.delete.checking")}</p>
         ) : isError ? (
-          <p className="m-0 text-body text-tertiary">{t("profile.delete.checkFailed")}</p>
+          <p className="mt-5 text-body text-tertiary">{t("profile.delete.checkFailed")}</p>
         ) : !refusal && goes.length > 0 ? (
-          <ul className="m-0 flex list-none flex-col gap-2.5 p-0 text-body text-primary">
-            {goes.map(({ icon, text }) => (
-              <li key={text} className="flex items-center gap-2">
-                <Icon icon={icon} size="sm" className="shrink-0 text-tertiary" />
-                {text}
+          <ul className="mx-0 mt-5 mb-0 flex list-none flex-col gap-3.5 p-0 text-body text-primary">
+            {goes.map(({ icon, text, note }) => (
+              <li key={text} className="flex items-center gap-3">
+                <Icon icon={icon} size="md" className="size-4.5 shrink-0 text-secondary" />
+                <span>{text}{note ? <span className="text-tertiary"> {note}</span> : null}</span>
               </li>
             ))}
           </ul>
         ) : null}
         {!refusal && impact && impact.directReports > 0 ? (
-          <p className="m-0 text-body text-tertiary">
+          <p className="mt-3.5 text-body text-tertiary">
             {impact.reportsMoveTo
               ? t("profile.delete.reportsMove", { count: impact.directReports, manager: impact.reportsMoveTo })
               : t("profile.delete.reportsLeft", { count: impact.directReports })}
@@ -126,16 +125,26 @@ export const DeleteProfileModal: FC<Props> = ({
         ) : null}
 
         {asks ? (
-          <div className="rounded-card bg-mist p-4">
-            <p className="m-0 text-body font-medium text-primary">{t("profile.delete.stepsTitle", { name: firstName })}</p>
-            <p className="mt-1 mb-3 text-label font-normal text-secondary">
+          <div className="mt-7 border-t border-divider pt-6">
+            <p className="m-0 text-body font-semibold text-primary">{t("profile.delete.stepsTitle", { name: firstName })}</p>
+            <p id={`${fieldId}-asks`} className="mt-1 mb-4 text-body text-secondary">
               {t("profile.delete.stepsIn", {
-                policies: new Intl.ListFormat(locale, { type: "conjunction" }).format(steps),
+                name: firstName,
+                policies: new Intl.ListFormat(locale, { type: "unit" }).format(steps),
                 waiting: impact?.approverRequestsWaiting ?? 0,
               })}
             </p>
-            <Label htmlFor={fieldId} className="mb-1.5 text-label font-medium text-secondary">{t("profile.delete.stepsTo")}</Label>
-            <UserPickerField id={fieldId} value={successor} onChange={setSuccessor} disabled={isBusy} />
+            <UserPickerField
+              id={fieldId}
+              aria-label={t("profile.delete.stepsTo")}
+              aria-invalid={tried && !successor}
+              value={successor}
+              onChange={setSuccessor}
+              disabled={isBusy}
+              placeholder={tCommon("userPicker.find")}
+              tall
+              withJob
+            />
             <FieldError>
               {tried && !successor ? t("profile.delete.stepsPick") : successor?.id === userId ? t("profile.delete.stepsSelf") : null}
             </FieldError>
@@ -144,7 +153,7 @@ export const DeleteProfileModal: FC<Props> = ({
 
         <FormError message={refusal ?? error} />
 
-        <AlertDialogFooter>
+        <AlertDialogFooter className="mt-8">
           <AlertDialogCancel disabled={isBusy}>{tCommon("actions.cancel")}</AlertDialogCancel>
           {/* Refused: the reason is on screen above, and Delete is hidden, not greyed. */}
           {!refusal && (

@@ -10,7 +10,7 @@ import type {
   UpdateUserSettingsRequest,
   UserSettingsDTO,
 } from "@/api/modules/firstRun/dto";
-import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
+import { runAction, toActionError, type ActionResult } from "@/lib/errors/withActionError";
 
 /**
  * Stores the owner's answers and starts building the company. Returns once the answers are written; the screen
@@ -52,6 +52,11 @@ export async function restoreHintAction(hintId: string): Promise<ActionResult<Us
   } catch (error) {
     return toActionError(error, "restoreHintAction");
   }
+}
+
+/** Puts Home's "Finish your profile" away: for a month, and for good the third time. */
+export async function skipFinishProfileAction(): Promise<ActionResult<void>> {
+  return runAction("skipFinishProfileAction", () => hrisFirstRunService.skipFinishProfile());
 }
 
 /** Finished or skipped — the same answer, and the reason this is one action and not two. */

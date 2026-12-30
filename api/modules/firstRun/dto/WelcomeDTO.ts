@@ -13,5 +13,8 @@ export type WelcomeDTO = {
   preferredName?: string | null;
   lastName: string | null;
   avatarUrl: string | null;
+  /** For the card; null when there is none, or the person may not see their own. */
+  jobName: string | null;
+  department: string | null;
   completed: boolean;
 };

@@ -16,19 +16,19 @@ import {
   DialogTitle,
 } from "@/components/desact/dialog";
 import { Button } from "@/components/desact/button";
-import { Input } from "@/components/desact/input";
-import { RequiredLabel } from "@/components/ui/RequiredLabel";
+import { PasswordField } from "@/components/modules/auth/components/PasswordField";
 import { FormError } from "@/components/feedback/FormError";
 import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { clearPermissionsStorage } from "@/components/auth/permissionsStorage";
-import { type AuthTranslator, newPasswordSchema } from "@/components/modules/auth/password/passwordRules";
+import { type AuthTranslator, isPasswordTooShort, newPasswordSchema } from "@/components/modules/auth/password/passwordRules";
 import { changePasswordAction } from "@/components/modules/auth/actions/changePasswordAction";
 import { useLogoutAction } from "@/components/modules/auth/hooks/useLogoutAction";
-import { FieldError } from "@/components/desact/field-error";
 import { changedFields } from "@/lib/changedFields";
 
 export type ChangePasswordValues = { currentPassword: string; password: string };
+
+const RULE_ID = "change-password-rule";
 
 const EMPTY: ChangePasswordValues = { currentPassword: "", password: "" };
 
@@ -130,24 +130,20 @@ export function ChangePasswordModal({ open, onCloseAction, onRemovePasswordActio
     name: keyof ChangePasswordValues,
     id: string,
     label: string,
-    autoComplete: string,
+    autoComplete: "current-password" | "new-password",
   ) => (
-    <div className="space-y-1.5">
-      <RequiredLabel htmlFor={id} required>{label}</RequiredLabel>
-      <Input
-        id={id}
-        name={name}
-        type="password"
-        autoComplete={autoComplete}
-        value={formik.values[name]}
-        onChange={(e) => formik.setFieldValue(name, e.currentTarget.value)}
-        disabled={busy}
-        aria-invalid={Boolean(formik.errors[name])}
-      />
-      {formik.errors[name] && (
-        <FieldError>{formik.errors[name]}</FieldError>
-      )}
-    </div>
+    <PasswordField
+      id={id}
+      label={label}
+      autoComplete={autoComplete}
+      value={formik.values[name]}
+      onChange={(value) => void formik.setFieldValue(name, value)}
+      disabled={busy}
+      compact
+      {...(name === "password" && isPasswordTooShort(formik.values.password)
+        ? { invalid: Boolean(formik.errors.password), describedBy: RULE_ID }
+        : { error: formik.errors[name], describedBy: name === "password" ? RULE_ID : undefined })}
+    />
   );
 
   return (
@@ -165,7 +161,7 @@ export function ChangePasswordModal({ open, onCloseAction, onRemovePasswordActio
             <div className="space-y-4 py-4">
               {field("currentPassword", "change-password-current", t("changePassword.currentPassword"), "current-password")}
               {field("password", "change-password-new", t("changePassword.newPassword"), "new-password")}
-              <PasswordRuleTicks value={formik.values.password} />
+              <PasswordRuleTicks id={RULE_ID} value={formik.values.password} />
 
               <FormError message={error} />
             </div>

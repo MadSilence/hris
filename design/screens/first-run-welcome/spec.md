@@ -7,6 +7,8 @@ updated: 2026-11-13
 
 # First run — the welcome (W0–W4)
 
+> **Replaced by `first-login`.** What follows is the record of the earlier screen, no longer in the app.
+
 ## What it is for
 Everybody's first login (an invited person after G, the owner after S): a warm greeting, then a few optional steps — connect Google/Microsoft to log in faster, add a photo, fill in their own blank fields, check time zone and language. Every step can be skipped.
 

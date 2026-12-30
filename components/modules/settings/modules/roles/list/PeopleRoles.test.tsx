@@ -9,7 +9,7 @@ jest.mock("@/components/modules/organization/hooks/usePeopleSearch", () => ({
   usePeopleSearchInfinite: () => ({ data: {}, error: null, isLoading: false, hasNextPage: false, items: mockPeople }),
 }));
 
-const roles = [partialMock<Role>({ id: "all", name: "Default user", isDefault: true })];
+const roles = [partialMock<Role>({ id: "all", name: "All employees", isDefault: true })];
 const person = (over: object) => ({ id: "a", firstName: "Ann", lastName: "Lee", roles: [], mayManage: true, ...over });
 
 it("opens the roles of the people the reader manages, and of nobody else", () => {
@@ -17,7 +17,7 @@ it("opens the roles of the people the reader manages, and of nobody else", () =>
   render(<PeopleRoles roles={roles} />);
   expect(screen.getByRole("button", { name: /Ann Lee/ })).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: /Bo Lee/ })).toBeNull();
-  expect(screen.getAllByText("Default user only")).toHaveLength(2);
+  expect(screen.getAllByText("All employees")).toHaveLength(2);
 });
 
 it("says roles are withheld instead of none, and opens nothing to save over them", () => {

@@ -292,6 +292,10 @@
       "title": "Decline peer review",
       "body": "Whoever runs the cycle is told, and may ask somebody else.",
       "reason": "Reason"
+    },
+    "connection": {
+      "offline": "No internet. Keep going, your text saves once you’re back",
+      "back": "You’re back online. Your text is saved"
     }
   },
   "personTab": {
@@ -460,10 +464,6 @@
       "title": "Duplicate “{name}”?",
       "body": "The copy has the same questions. No review uses it yet."
     },
-    "archiveDialog": {
-      "title": "Archive form",
-      "body": "<b>{name}</b> can no longer be chosen for a review cycle. You can unarchive it later."
-    },
     "deleteDialog": {
       "title": "Delete form",
       "body": "<b>{name}</b> and its questions are removed. This cannot be undone."
@@ -549,8 +549,7 @@
       "description": "Add the questions a reviewer answers. Group them under sections, and type @ where a name belongs: @subject for the person reviewed, @manager for their manager, @cycle for the cycle."
     },
     "addQuestion": "Add question",
-    "addSection": "Add section",
-    "archiveBodyDirty": "<b>{name}</b> can no longer be chosen for a review cycle. Unsaved changes on this page are discarded. You can unarchive it later."
+    "addSection": "Add section"
   },
   "launch": {
     "title": "Launch cycle",

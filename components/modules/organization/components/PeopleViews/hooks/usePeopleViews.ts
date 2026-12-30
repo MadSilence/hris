@@ -54,12 +54,11 @@ export const usePeopleViewMutations = () => {
 export const usePeopleViewCounts = (
   views: { id: string; filters: FilterDTO[] | null }[],
   samples: UsersSearchRequest["samples"],
-  everyStatus = false,
 ): Record<string, number | null> => {
   const { internalApiClient } = useAppDataContext();
   const results = useQueries({
     queries: views.map((view) => ({
-      ...peopleCountQuery(internalApiClient, { filters: view.filters, samples, drafts: peopleHeld(view.filters, everyStatus) }),
+      ...peopleCountQuery(internalApiClient, { filters: view.filters, samples, drafts: peopleHeld(view.filters) }),
       enabled: view.filters !== null,
       staleTime: 60_000,
     })),

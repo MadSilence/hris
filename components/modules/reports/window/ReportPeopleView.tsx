@@ -15,7 +15,8 @@ import { TruncatedText } from "@/components/ui/DataTable";
 import { useDateFormatter } from "@/lib/date";
 import { useReportDrilldown, useReportRunPages } from "../hooks";
 
-export type DrilledPerson = { id: string; name: string; job: string; office: string; startDate: string };
+/** `linked` is false for somebody whose data was erased: they are counted and have no page. */
+export type DrilledPerson = { id: string; linked?: boolean; name: string; job: string; office: string; startDate: string };
 
 const PEOPLE_COLUMNS = ["sys:first_name", "sys:last_name", "sys:job", "sys:office", "sys:hire_date"] as const;
 
@@ -47,6 +48,7 @@ export const drilledPeople = (results: ReportResult[] | undefined): DrilledPerso
     .flatMap((result) => result.rows)
     .map((row, i) => ({
       id: row.userId ?? String(i),
+      linked: Boolean(row.userId),
       name: [textOf(row, "sys:first_name"), textOf(row, "sys:last_name")].join(" ").trim(),
       job: textOf(row, "sys:job"),
       office: textOf(row, "sys:office"),
@@ -150,12 +152,16 @@ export const PeopleBehindNumber: React.FC<PeopleBehindNumberProps> = ({
                 {people.map((p) => (
                   <tr key={p.id} className="h-11 border-b border-divider">
                     <td className="pr-4">
-                      <Link href={`/organization/people/${encodeURIComponent(p.id)}`} className="flex min-w-0 items-center gap-2.5 no-underline">
-                        <Avatar className="size-6">
-                          <AvatarFallback name={p.name} />
-                        </Avatar>
-                        <TruncatedText text={p.name} className="text-body font-medium text-primary" />
-                      </Link>
+                      {p.linked === false ? (
+                        <TruncatedText text={p.name} className="text-body text-secondary" />
+                      ) : (
+                        <Link href={`/organization/people/${encodeURIComponent(p.id)}`} className="flex min-w-0 items-center gap-2.5 no-underline">
+                          <Avatar className="size-6">
+                            <AvatarFallback name={p.name} />
+                          </Avatar>
+                          <TruncatedText text={p.name} className="text-body font-medium text-primary" />
+                        </Link>
+                      )}
                     </td>
                     <td className="pr-4"><TruncatedText text={p.job} className="block text-body text-secondary" /></td>
                     <td className="pr-4"><TruncatedText text={p.office} className="block text-body text-secondary" /></td>

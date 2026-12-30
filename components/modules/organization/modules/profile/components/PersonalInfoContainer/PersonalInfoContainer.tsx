@@ -4,6 +4,7 @@ import { isSavedElsewhere } from "@/lib/errors/savedElsewhere";
 import * as React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { useShortDates } from "@/lib/date";
 import { ViewIcon, ViewOffSlashIcon } from "@hugeicons/core-free-icons";
 import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
 import { showSuccess } from "@/lib/errors/errorToast";
@@ -23,8 +24,17 @@ import { useAssignmentProvenance } from "@/components/modules/automations/hooks"
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { useRefreshPerson } from "@/components/modules/organization/modules/profile/hooks/useUserEmployments";
 import { EmploymentSection } from "@/components/modules/organization/modules/profile/components/Employment";
-import { givenName } from "@/models/user/personName";
-import { PROFILE_HIDDEN_SYSTEM_FIELDS, RecordTags, canEditSystemField, PROBATION_STATUS } from "./components/SystemField";
+import { givenName, displayName } from "@/models/user/personName";
+import { choicesToIds } from "@/models/attribute";
+import type { ProfileChange } from "@/models/profileChanges";
+import {
+  RequestDetailsWindow, useAnswerProfileChanges, useDetailsChoices, useFieldNames, useInvalidateProfileChanges, useProfileChanges,
+} from "@/components/modules/profileChanges";
+import { AskedBox, FillInWindow, useOwedDetails } from "@/components/modules/organization/modules/profile/components/DetailsRequest";
+import {
+  PROFILE_HIDDEN_SYSTEM_FIELDS, RecordTags, canEditSystemField, isSystemFieldEmpty, PROBATION_STATUS, SystemFieldText, withWaiting,
+} from "./components/SystemField";
+import { ApprovalNote, DecideRow } from "./components/ProfileChange";
 import { RecordRow, SectionCard, SectionGroupLine } from "./components/SectionCard";
 import { SectionContents } from "./components/SectionContents";
 import { cn } from "@/lib/cn";
@@ -35,9 +45,12 @@ import { ProbationStatusSelect } from "./components/ProbationStatus";
 import { DerivedValue, derivedRowsOf, isDerivedEmpty, useDerivedLabel } from "./components/DerivedValue";
 import { HolidayCalendarRow, usePersonTimeOffPolicies } from "./components/HolidayCalendarRow";
 import { OvertimeRows } from "./components/OvertimeRows";
-import { AttributeRow, EmergencyContactsRow } from "./components/AttributeRow";
+import { AttributeRow, AttributeValue, EmergencyContactsRow } from "./components/AttributeRow";
+import { isAttributeEmpty } from "@/components/modules/attributeField/profile";
 import { SystemRow } from "./components/SystemRow";
 import {
+  attrRowId,
+  refusedAttributes,
   type SaveOutcome,
   useCustomFieldsDraft,
   useEndingDraft,
@@ -48,7 +61,14 @@ import {
 import { PersonalInfoSkeleton } from "./PersonalInfoSkeleton";
 import { planRecordSections, requiredSystemFields, type DerivedRowKey, type RecordSectionSpec } from "./sectionPlan";
 
-type PersonalInfoContainerProps = { user?: User };
+type PersonalInfoContainerProps = {
+  user?: User;
+  /** Opened from an email or Home to fill in what was asked for. */
+  fillIn?: boolean;
+  onFillInClosed?: () => void;
+};
+
+const NO_CHANGES: ProfileChange[] = [];
 
 /** `--page-padding-y`, the page's top margin: where the contents list sticks and a picked section lands. */
 const PAGE_TOP = 32;
@@ -70,7 +90,7 @@ const SERVER_FIELD_ROWS: Record<string, string> = {
  * Profile › Personal info: everything the company keeps about a person, as section cards with a contents column. One
  * Edit opens every field the reader may write; one Save sends every change in one `PATCH`.
  */
-export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ user }) => {
+export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ user, fillIn = false, onFillInClosed }) => {
   const t = useTranslations("organization");
   const tHolidays = useTranslations("holidays.person");
   const groupsQuery = useAttributeGroups();
@@ -106,6 +126,20 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
   const refreshPerson = useRefreshPerson();
 
   const isSelf = Boolean(user) && currentUserId === user?.id;
+  const { data: profileChanges = NO_CHANGES } = useProfileChanges(user?.id ?? "");
+  const changeOf = useMemo(() => new Map(profileChanges.map((change) => [change.field, change])), [profileChanges]);
+  const ownWaiting = useMemo(
+    () => (isSelf ? profileChanges.filter((change) => change.status === "WAITING") : NO_CHANGES),
+    [isSelf, profileChanges],
+  );
+  const { takeBack } = useAnswerProfileChanges();
+  const invalidateChanges = useInvalidateProfileChanges();
+  const { savedWaiting } = useFieldNames();
+  const tChanges = useTranslations("profileChanges");
+  const shortDates = useShortDates();
+  const owed = useOwedDetails(isSelf);
+  const [isFillingIn, setIsFillingIn] = useState(false);
+  const [isRequesting, setIsRequesting] = useState(false);
   // Ending an employment is the right to manage the person, never one's own.
   const mayManageEmployment = Boolean(user) && !isSelf && (user?.capabilities?.["PEOPLE.PROFILE"] ?? []).includes("MANAGE");
   const ending = useEndingDraft({ user, mayEdit: mayManageEmployment, isEditing });
@@ -165,8 +199,12 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     [sections],
   );
 
-  const custom = useCustomFieldsDraft({ user, attributes, shown: attributesShown, isEditing });
-  const system = useSystemFieldsDraft({ user, fields: systemFields, requiredFields, isEditing });
+  const waitingValues = useMemo(() => {
+    const waits = new Map(ownWaiting.map((change) => [change.field, change.value]));
+    return new Map(attributes.flatMap((a) => (waits.has(attrRowId(a.id)) ? [[a.id, choicesToIds(a.type, waits.get(attrRowId(a.id)))] as const] : [])));
+  }, [ownWaiting, attributes]);
+  const custom = useCustomFieldsDraft({ user, attributes, shown: attributesShown, waiting: waitingValues, isEditing });
+  const system = useSystemFieldsDraft({ user, fields: systemFields, requiredFields, waiting: ownWaiting, isEditing });
 
   // The card's own windows save beside an open Edit. Their new record becomes its baseline, version included —
   // otherwise Save would put the old job and dates back. A colleague's change is taken in when it refuses the save.
@@ -200,6 +238,15 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     || (overtime.mayEdit && hasOvertime)
     || (holidays.mayEdit && hasHolidayCalendar)
   );
+
+  // The server says what is empty and may be asked for: the reader's own rights over the page do not say it.
+  const { data: toAsk } = useDetailsChoices(user ? [user.id] : [], canEditAny && !isSelf);
+  const mayRequest = !isSelf && (toAsk?.choices.length ?? 0) > 0;
+  const showsFillIn = (isFillingIn || fillIn) && !isEditing;
+  const closeFillIn = () => {
+    setIsFillingIn(false);
+    onFillInClosed?.();
+  };
 
   const hasUnsavedDraft = changeCount > 0;
 
@@ -279,6 +326,17 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
 
     const attributeChanges = custom.changes();
     const systemChanges = system.changes();
+    const sectionOf = new Map(sections.flatMap((s) => s.groups.flat().map((row) => [
+      row.kind === "attribute" ? attrRowId(row.attribute.id) : row.kind === "system" ? row.field.id : row.key, s,
+    ] as const)));
+    const named = (id: string, label: string, systemKey?: string | null) => {
+      const section = sectionOf.get(id);
+      return { label, systemKey, section: section?.name, sectionKey: section?.key === "bank" ? "BANK_DETAILS" : null };
+    };
+    const waits = [
+      ...system.asked().map((f) => named(f.id, f.label)),
+      ...custom.asked().map((a) => named(attrRowId(a.id), a.name, a.systemKey)),
+    ];
     let version = openedAtVersion;
 
     const saveEnding = async (): Promise<SaveOutcome> => {
@@ -306,12 +364,14 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
       if (res.status === ActionStatus.SUCCESS) {
         custom.settle();
         // Read again before Edit closes: a person or a file just picked has no name in the draft.
-        await refreshPerson(user.id);
+        await Promise.all([refreshPerson(user.id), invalidateChanges()]);
         return "saved";
       }
       if (isSavedElsewhere(res) && await takeInTheirs()) return "takenIn";
       const onRows = Object.entries(res.fieldErrors ?? {}).filter(([field]) => SERVER_FIELD_ROWS[field]);
-      if (onRows.length === 0) return { refused: res.errorMessage };
+      const onAttributes = refusedAttributes(res.fieldErrors, attributesShown);
+      if (onRows.length === 0 && Object.keys(onAttributes).length === 0) return { refused: res.errorMessage };
+      custom.refuse(onAttributes);
       system.refuse(Object.fromEntries(onRows.map(([field, message]) => [SERVER_FIELD_ROWS[field], message])));
       return "onField";
     };
@@ -343,7 +403,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
         return false;
       }
       leaveEditing();
-      showSuccess(t("profile.record.saved"));
+      showSuccess(waits.length > 0 ? savedWaiting(waits) : t("profile.record.saved"));
       return true;
     } catch {
       // The call itself never came back: offline, or the app was updated under this page.
@@ -377,7 +437,11 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
 
   if (!user) return <PersonalInfoSkeleton/>;
 
-  const rowProps = { user, isEditing, clashes, onEditAction: startEditing };
+  const firstName = givenName(user) || user.firstName || "";
+  const rowProps = {
+    user, isEditing, clashes, onEditAction: startEditing, onTakeBack: (change: ProfileChange) => void takeBack(user.id, change.id),
+  };
+  const asksFor = (id: string) => fieldAccess[id] === "ASK";
 
   const renderDerivedRow = (key: DerivedRowKey) => {
     if (key === "overtime") {
@@ -461,10 +525,48 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
       </button>
     ) : null;
 
+    const writable = isEditing
+      ? section.groups.flat().flatMap((row) => (row.kind === "attribute" && custom.editableIds.has(row.attribute.id)
+        ? [attrRowId(row.attribute.id)]
+        : row.kind === "system" && canEditSystemField(user, row.field.id) ? [row.field.id] : []))
+      : [];
+    const allWait = writable.length > 1 && writable.every(asksFor);
+
     const rows = section.groups.map((group, index) => (
       <React.Fragment key={index}>
+        {index === 0 && allWait && <ApprovalNote section/>}
         {index > 0 && <SectionGroupLine/>}
         {group.map((row) => {
+          if (row.kind === "derived") return renderDerivedRow(row.key);
+          const fieldId = row.kind === "system" ? row.field.id : attrRowId(row.attribute.id);
+          const change = changeOf.get(fieldId);
+          const changeProps = { change, approvalNote: asksFor(fieldId) && !allWait };
+          if (change?.mayDecide && !isEditing) {
+            const deciding = { userId: user.id, firstName, label: change.label, change };
+            if (row.kind === "system") {
+              const old = isSystemFieldEmpty(user, fieldId) ? null : <SystemFieldText user={user} field={row.field} plain/>;
+              return (
+                <DecideRow
+                  key={fieldId}
+                  {...deciding}
+                  value={change.empties ? old : <SystemFieldText user={withWaiting(user, [change])} field={row.field} plain/>}
+                  old={old}
+                />
+              );
+            }
+            const held = custom.valueOf(row.attribute.id);
+            const old = isAttributeEmpty(row.attribute, held) ? null : <AttributeValue attribute={row.attribute} value={held}/>;
+            return (
+              <DecideRow
+                key={fieldId}
+                {...deciding}
+                value={change.empties
+                  ? old
+                  : <AttributeValue attribute={row.attribute} value={choicesToIds(row.attribute.type, change.value)}/>}
+                old={old}
+              />
+            );
+          }
           if (row.kind === "system") {
             return (
               <SystemRow
@@ -475,13 +577,13 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
                 scheduledChanges={scheduledChanges}
                 provenance={provenance}
                 {...rowProps}
+                {...changeProps}
               />
             );
           }
-          if (row.kind === "derived") return renderDerivedRow(row.key);
           return section.key === "emergency" && row.attribute.systemKey === "EMERGENCY_CONTACTS"
-            ? <EmergencyContactsRow key={row.attribute.id} attribute={row.attribute} custom={custom} {...rowProps}/>
-            : <AttributeRow key={row.attribute.id} attribute={row.attribute} custom={custom} hidden={hidden} {...rowProps}/>;
+            ? <EmergencyContactsRow key={row.attribute.id} attribute={row.attribute} custom={custom} {...rowProps} {...changeProps}/>
+            : <AttributeRow key={row.attribute.id} attribute={row.attribute} custom={custom} hidden={hidden} {...rowProps} {...changeProps}/>;
         })}
       </React.Fragment>
     ));
@@ -526,6 +628,7 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
 
   return (
     <div className="relative flex flex-1 flex-col">
+      {owed && !isEditing && <AskedBox fields={owed.fields} dueDate={owed.dueDate} onFillIn={() => setIsFillingIn(true)}/>}
       <div ref={setRecordEl} className="relative flex-1" inert={isSaving}>
         <div className={cn(RECORD_COLUMNS, "items-start pb-28")}>
           <div className={cn(RECORD_CARD_COLUMN, "flex flex-col gap-6")}>
@@ -562,7 +665,26 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
             )}
           />
         )
-        : <EditPill onClick={() => startEditing()}/>)}
+        : <EditPill onClick={() => startEditing()} onRequest={mayRequest ? () => setIsRequesting(true) : undefined}/>)}
+
+      {isRequesting && (
+        <RequestDetailsWindow
+          userIds={[user.id]}
+          person={{ name: displayName(user), firstName }}
+          onCloseAction={() => setIsRequesting(false)}
+        />
+      )}
+      {showsFillIn && owed && (
+        <FillInWindow
+          user={user}
+          asked={owed.fields}
+          title={tChanges("fillIn.title")}
+          lead={owed.dueDate && tChanges("fillIn.due", { date: shortDates.date(owed.dueDate, { hideYear: true }) })}
+          attributes={attributes}
+          systemFields={systemFields}
+          onCloseAction={closeFillIn}
+        />
+      )}
 
       <ConfirmCancelModal
         isOpen={isAskingDiscard}

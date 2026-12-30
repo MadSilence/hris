@@ -5,7 +5,7 @@ import { isSharedProvider, type SharedProvider } from "@/api/modules/provider/pr
 
 /**
  * Whether a company's login page offers its identity provider, and under whose name — and which of Google and Microsoft
- * it shows (configured here, allowed by the company, and the company's SSO not required).
+ * it shows: those the company uses, never one that could not log anybody in.
  */
 export type PublicSso = {
   mode: "OFF" | "OPTIONAL" | "REQUIRED";
@@ -14,6 +14,8 @@ export type PublicSso = {
   buttonName: string | null;
   protocol: "OIDC" | "SAML" | null;
   sharedProviders: SharedProvider[];
+  /** The same for an invitation, which has no company button: a domain connection's own provider stays among them. */
+  inviteProviders: SharedProvider[];
 };
 
 /** What the IdP's answer came to: a session, a second step, or — for Connect — only the link. */
@@ -41,12 +43,12 @@ class SsoService {
       const read = await hrisApiClient.get<PublicSso>(`/public/company-sso/${encodeURIComponent(subdomain)}`);
       // One button per provider: the company's own Workspace or Microsoft 365 is the company button, not a second one.
       const domain = read.provider === "GOOGLE_WORKSPACE" ? "GOOGLE" : read.provider === "MICROSOFT_365" ? "MICROSOFT" : null;
-      const sharedProviders = (read.sharedProviders ?? []).filter(isSharedProvider)
-        .filter((p) => read.mode === "OFF" || p !== domain);
-      return { ...read, sharedProviders };
+      const inviteProviders = (read.sharedProviders ?? []).filter(isSharedProvider);
+      const sharedProviders = inviteProviders.filter((p) => read.mode === "OFF" || p !== domain);
+      return { ...read, sharedProviders, inviteProviders };
     } catch {
       // A login page that cannot ask still shows the password form.
-      return { mode: "OFF", provider: null, buttonName: null, protocol: null, sharedProviders: [] };
+      return { mode: "OFF", provider: null, buttonName: null, protocol: null, sharedProviders: [], inviteProviders: [] };
     }
   }
 

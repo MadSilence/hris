@@ -53,7 +53,7 @@ export default async function InvitePage({ searchParams }: Props) {
   }
 
   // Without the providers the password still joins them, so a failed read of these does not take the page away.
-  const providers = subdomain ? await ssoService.publicSso(subdomain).then((sso) => sso.sharedProviders, () => []) : [];
+  const providers = subdomain ? await ssoService.publicSso(subdomain).then((sso) => sso.inviteProviders, () => []) : [];
 
   return (
     <InviteAcceptContainer

@@ -25,7 +25,7 @@ const role = (id: string, name: string, over: Record<string, unknown> = {}) => (
   id, name, systemOwner: false, isDefault: false, isAdmin: false, isManager: false, isTeamLead: false, archived: false, userCount: 3, ...over,
 });
 const hr = role("hr", "HR");
-const everybody = role("default", "Default User", { isDefault: true, userCount: 40 });
+const everybody = role("default", "All employees", { isDefault: true, userCount: 40 });
 const owner = role("owner", "System Owner", { systemOwner: true });
 
 beforeEach(() => {
@@ -52,7 +52,7 @@ describe("who_may_access", () => {
 
   it("reads a field's view, edit and manage", async () => {
     const answer = (await whoMayAccess.handler({ field: "sys:salary", action: "VIEW" })) as { roles: { name: string }[] };
-    expect(answer.roles.map((r) => r.name)).toEqual(["HR", "Default User"]);
+    expect(answer.roles.map((r) => r.name)).toEqual(["HR", "All employees"]);
   });
 
   it("asks for one subject", async () => {
@@ -74,13 +74,13 @@ describe("explain_person_access", () => {
   it("names the role that grants it and over whom", async () => {
     getUserRoles.mockResolvedValue([everybody]);
     const answer = (await explainPersonAccess.handler({ personId: "p1", field: "sys:salary" })) as { by: unknown[] };
-    expect(answer.by).toEqual([{ role: "Default User", grants: [{ action: "VIEW", over: ["their own record"] }] }]);
+    expect(answer.by).toEqual([{ role: "All employees", grants: [{ action: "VIEW", over: ["their own record"] }] }]);
   });
 
   it("counts an archived role as giving nothing", async () => {
     getUserRoles.mockResolvedValue([everybody, { ...hr, archived: true }]);
     expect(await explainPersonAccess.handler({ personId: "p1", area: "PEOPLE.TIME_OFF" })).toMatchObject({
-      granted: false, roles: ["Default User"], archivedRolesGivingNothing: ["HR"],
+      granted: false, roles: ["All employees"], archivedRolesGivingNothing: ["HR"],
     });
   });
 

@@ -36,9 +36,9 @@ export const SpeaksColumn: React.FC<{ languages: SpokenLanguage[] }> = ({ langua
             <span className="truncate text-body font-medium text-primary">
               {catalogLabel(AttributeType.LANGUAGE, l.language, language)}
             </span>
-            <span className="shrink-0 text-label font-normal text-secondary">{levelLabel(l.level)}</span>
+            {l.level && <span className="shrink-0 text-label font-normal text-secondary">{levelLabel(l.level)}</span>}
           </span>
-          <LanguageBars level={l.level} />
+          {l.level && <LanguageBars level={l.level} />}
         </li>
       ))}
     </ul>

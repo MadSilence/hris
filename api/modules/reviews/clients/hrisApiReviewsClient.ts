@@ -47,9 +47,6 @@ export class HrisApiReviewsClient {
   duplicateForm(id: string) {
     return hrisApiClient.post<ReviewForm>(`/reviews/forms/${id}/duplicate`);
   }
-  archiveForm(id: string) {
-    return hrisApiClient.post<void>(`/reviews/forms/${id}/archive`);
-  }
   unarchiveForm(id: string) {
     return hrisApiClient.post<void>(`/reviews/forms/${id}/unarchive`);
   }

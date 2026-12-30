@@ -1,0 +1,298 @@
+[
+ {
+  "sel": "main.c-main",
+  "x": 240,
+  "y": 0,
+  "w": 1470,
+  "h": 1112,
+  "padding": "32px 32px 0px"
+ },
+ {
+  "sel": "main.c-main > div.qscrim",
+  "x": 0,
+  "y": 0,
+  "w": 1710,
+  "h": 1112,
+  "bg": "rgba(11, 11, 12, 0.4) (--scrim)"
+ },
+ {
+  "sel": "main.c-main > div.qscrim > div.nd",
+  "x": 595,
+  "y": 297,
+  "w": 520,
+  "h": 519,
+  "bg": "rgb(255, 255, 255) (--surface-page)",
+  "radius": "24px",
+  "shadow": "rgba(11, 11, 12, 0.14) 0px 8px 32px 0px",
+  "padding": "32px"
+ },
+ {
+  "sel": "div.qscrim > div.nd > h2",
+  "x": 627,
+  "y": 329,
+  "w": 456,
+  "h": 30,
+  "text": "Delete Kate Wilson?",
+  "font": "Inter Tight 22px/30px 600",
+  "ls": "-0.33px",
+  "color": "rgb(11, 11, 12) (--text-primary)"
+ },
+ {
+  "sel": "div.qscrim > div.nd > p.sec2",
+  "x": 627,
+  "y": 367,
+  "w": 456,
+  "h": 20,
+  "text": "This can’t be undone. These go with the profile:",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div > div > span",
+  "x": 627,
+  "y": 408,
+  "w": 18,
+  "h": 18
+ },
+ {
+  "sel": "div > span > svg",
+  "x": 627,
+  "y": 408,
+  "w": 18,
+  "h": 18,
+  "icon": "File02Icon",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div > div > span",
+  "x": 657,
+  "y": 407,
+  "w": 92,
+  "h": 20,
+  "text": "12 documents",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(11, 11, 12) (--text-primary)"
+ },
+ {
+  "sel": "div > div > span.ter",
+  "x": 755,
+  "y": 407,
+  "w": 183,
+  "h": 20,
+  "text": "· go to the trash for 30 days",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div > div > span",
+  "x": 627,
+  "y": 442,
+  "w": 18,
+  "h": 18
+ },
+ {
+  "sel": "div > span > svg",
+  "x": 627,
+  "y": 442,
+  "w": 18,
+  "h": 18,
+  "icon": "Calendar03Icon",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div > div > span",
+  "x": 657,
+  "y": 441,
+  "w": 125,
+  "h": 20,
+  "text": "4 time off requests",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(11, 11, 12) (--text-primary)"
+ },
+ {
+  "sel": "div > div > span",
+  "x": 627,
+  "y": 476,
+  "w": 18,
+  "h": 18
+ },
+ {
+  "sel": "div > span > svg",
+  "x": 627,
+  "y": 476,
+  "w": 18,
+  "h": 18,
+  "icon": "Money03Icon",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div > div > span",
+  "x": 657,
+  "y": 475,
+  "w": 91,
+  "h": 20,
+  "text": "Salary history",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(11, 11, 12) (--text-primary)"
+ },
+ {
+  "sel": "div > div > span",
+  "x": 627,
+  "y": 510,
+  "w": 18,
+  "h": 18
+ },
+ {
+  "sel": "div > span > svg",
+  "x": 627,
+  "y": 510,
+  "w": 18,
+  "h": 18,
+  "icon": "ClockIcon",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div > div > span",
+  "x": 657,
+  "y": 509,
+  "w": 125,
+  "h": 20,
+  "text": "Attendance history",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(11, 11, 12) (--text-primary)"
+ },
+ {
+  "sel": "div > div > span",
+  "x": 627,
+  "y": 544,
+  "w": 18,
+  "h": 18
+ },
+ {
+  "sel": "div > span > svg",
+  "x": 627,
+  "y": 544,
+  "w": 18,
+  "h": 18,
+  "icon": "Note01Icon",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div > div > span",
+  "x": 657,
+  "y": 543,
+  "w": 49,
+  "h": 20,
+  "text": "3 notes",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(11, 11, 12) (--text-primary)"
+ },
+ {
+  "sel": "div.qscrim > div.nd > div",
+  "x": 627,
+  "y": 591,
+  "w": 456,
+  "h": 1,
+  "border": "T 1px solid rgb(234, 234, 236) (--border-divider) / R 0 / B 0 / L 0"
+ },
+ {
+  "sel": "div.qscrim > div.nd > p.b",
+  "x": 627,
+  "y": 616,
+  "w": 456,
+  "h": 20,
+  "text": "Kate approves time off for others",
+  "font": "Inter 14px/20px 600",
+  "color": "rgb(11, 11, 12) (--text-primary)"
+ },
+ {
+  "sel": "div.qscrim > div.nd > p.sec2",
+  "x": 627,
+  "y": 640,
+  "w": 456,
+  "h": 20,
+  "text": "2 requests in Annual leave are waiting. Who takes them over?",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div.nd > div > div.fld",
+  "x": 627,
+  "y": 676,
+  "w": 456,
+  "h": 40,
+  "bg": "rgb(255, 255, 255) (--surface-page)",
+  "border": "1px solid rgb(218, 218, 223) (--border-field)",
+  "radius": "8px",
+  "padding": "0px 12px",
+  "gap": "10px"
+ },
+ {
+  "sel": "div > div.fld > span.a4",
+  "x": 640,
+  "y": 684,
+  "w": 24,
+  "h": 24,
+  "text": "MJ",
+  "font": "Inter 10px/10px 600",
+  "color": "rgb(30, 107, 71)",
+  "bg": "rgb(230, 241, 236)",
+  "radius": "50%"
+ },
+ {
+  "sel": "div > div.fld > span",
+  "x": 674,
+  "y": 686,
+  "w": 96,
+  "h": 20,
+  "text": "Mary Johnson",
+  "font": "Inter 14px/20px 500",
+  "color": "rgb(11, 11, 12) (--text-primary)"
+ },
+ {
+  "sel": "div > div.fld > span.ter",
+  "x": 1054,
+  "y": 688,
+  "w": 16,
+  "h": 16
+ },
+ {
+  "sel": "div.fld > span.ter > svg",
+  "x": 1054,
+  "y": 688,
+  "w": 16,
+  "h": 16,
+  "icon": "ArrowDownIcon",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.nd > div.nft > button.btn.sec",
+  "x": 879,
+  "y": 748,
+  "w": 76,
+  "h": 36,
+  "text": "Cancel",
+  "font": "Inter 14px/20px 500",
+  "color": "rgb(11, 11, 12) (--text-primary)",
+  "bg": "rgb(255, 255, 255) (--surface-page)",
+  "border": "1px solid rgb(218, 218, 223) (--border-field)",
+  "radius": "8px",
+  "padding": "0px 14px",
+  "gap": "8px"
+ },
+ {
+  "sel": "div.nd > div.nft > button.btn.dfill",
+  "x": 963,
+  "y": 748,
+  "w": 120,
+  "h": 36,
+  "text": "Delete profile",
+  "font": "Inter 14px/20px 500",
+  "color": "rgb(255, 255, 255) (--text-inverse)",
+  "bg": "rgb(196, 43, 28) (--danger)",
+  "border": "1px solid rgba(0, 0, 0, 0)",
+  "radius": "8px",
+  "padding": "0px 14px",
+  "gap": "8px"
+ }
+]

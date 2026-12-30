@@ -10,6 +10,7 @@ import { Button } from "@/components/desact/button";
 import { Checkbox } from "@/components/desact/checkbox";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/desact/dropdown-menu";
 import { cn } from "@/lib/cn";
+import { useHint } from "@/components/modules/hints";
 
 /** The nearest ancestor that scrolls vertically — what the sticky bar sticks to; null is the viewport. */
 const scrollParentOf = (node: HTMLElement): HTMLElement | null => {
@@ -48,10 +49,13 @@ export const SelectionBar: React.FC<{
   lead?: "close" | "checkbox";
   /** "Ask noddo" after the actions: the panel opens about exactly these rows. */
   onAskNoddo?: () => void;
+  /** The rows are people: the first time some are picked, Ask noddo is pointed out. */
+  offerAsk?: boolean;
   /** Laid over a table's header row where the list has no row of its own to give it: it takes the header's height. */
   overHeader?: boolean;
-}> = ({ count, onClear, label, extra, actions, lead = "close", onAskNoddo, overHeader = false }) => {
+}> = ({ count, onClear, label, extra, actions, lead = "close", onAskNoddo, offerAsk = false, overHeader = false }) => {
   const t = useTranslations("common");
+  const askHint = useHint("ask-noddo-picked", offerAsk && Boolean(onAskNoddo), { values: { count } });
   const bar = useRef<HTMLDivElement>(null);
   const [stuck, setStuck] = useState(false);
 
@@ -165,7 +169,7 @@ export const SelectionBar: React.FC<{
           {onAskNoddo && (
             <>
               <span aria-hidden className="mx-1 h-5 w-px bg-divider" />
-              <Button type="button" variant="ghost" size="sm" className="gap-1.5 px-2.5 text-label text-accent-text hover:bg-accent-subtle"
+              <Button type="button" {...askHint} variant="ghost" size="sm" className="gap-1.5 px-2.5 text-label text-accent-text hover:bg-accent-subtle"
                       title={t("selection.askNoddo")} onClick={onAskNoddo}>
                 <Icon icon={AiMagicIcon} size="sm" className="text-accent" />
                 <span className={NARROW_LABEL}>{t("selection.askNoddo")}</span>

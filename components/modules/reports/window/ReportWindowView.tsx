@@ -24,6 +24,7 @@ export type WindowBody =
   | { state: "loading" }
   | { state: "error"; error: unknown; onRetry: () => void }
   | { state: "tooBig"; onEdit?: () => void }
+  | { state: "goneField"; onEdit?: () => void }
   | { state: "noData"; reason: string; title?: string; scene: Scene; action?: { label: string; href: string } }
   | { state: "nobody"; onReset: () => void }
   | { state: "chart"; chart: BuiltChart; result: ReportResult };
@@ -241,7 +242,7 @@ export const ReportWindowView: React.FC<ReportWindowViewProps> = ({
                   {t("edit")}
                 </Button>
               ) : null}
-              {menu ? <ReportCardMenu actions={menu} reportName={title} /> : null}
+              {menu ? <ReportCardMenu actions={menu} reportName={title} inWindow /> : null}
               <Button type="button" variant="ghost" size="icon" aria-label={t("close")} onClick={onClose}>
                 <Icon icon={Cancel01Icon} className="text-secondary" />
               </Button>
@@ -269,6 +270,19 @@ export const ReportWindowView: React.FC<ReportWindowViewProps> = ({
                     <Button type="button" variant="secondary" onClick={body.onRetry}>
                       {t("states.retry")}
                     </Button>
+                  }
+                />
+              ) : body.state === "goneField" ? (
+                <BodyState
+                  scene="something-broke"
+                  title={t("states.goneFieldTitle")}
+                  line={t(body.onEdit ? "states.goneFieldLine" : "states.goneFieldLineViewer")}
+                  action={
+                    body.onEdit ? (
+                      <Button type="button" variant="secondary" onClick={body.onEdit}>
+                        {t("states.editReport")}
+                      </Button>
+                    ) : undefined
                   }
                 />
               ) : body.state === "tooBig" ? (

@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { partialMock } from "@/test/types";
 import type { TimeOffDecisionContext, TimeOffRequest } from "@/models/timeOff";
+import type { Task } from "@/models/lifecycle";
+import type { AskedDetail, ProfileChangeCard } from "@/models/profileChanges";
 import { WaitingOnYouWidget } from "./WaitingOnYouWidget";
 
 const request = partialMock<TimeOffRequest>({
@@ -11,6 +13,11 @@ const request = partialMock<TimeOffRequest>({
 let mockContext: TimeOffDecisionContext;
 const mockApprove = jest.fn();
 let mockRequests: TimeOffRequest[] = [request];
+let mockTasks: Task[] = [];
+let mockProfileChanges: ProfileChangeCard[] = [];
+let mockProfileFields: AskedDetail[] = [];
+const mockSkipProfile = jest.fn();
+const mockSaveSettings = jest.fn();
 let mockWeek: { data: undefined; isError: boolean; refetch: jest.Mock } = { data: undefined, isError: false, refetch: jest.fn() };
 
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }) }));
@@ -24,16 +31,26 @@ jest.mock("@/components/modules/firstRun/hooks", () => ({ useUserSettings: () =>
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ userId: "me" }) }));
 jest.mock("@/components/modules/home/hooks", () => ({
   useAutomationsWeek: () => mockWeek,
-  useSaveHomeSettings: () => ({ mutate: jest.fn() }),
+  useSaveHomeSettings: () => ({ mutate: mockSaveSettings }),
 }));
 jest.mock("@/components/modules/notifications/hooks/useWaitingOnMe", () => ({
-  useWaitingOnMe: () => ({ data: { requests: mockRequests, tasks: [] }, isLoading: false, error: null }),
+  useWaitingOnMe: () => ({ data: { requests: mockRequests, tasks: mockTasks, profileChanges: mockProfileChanges, profileFields: mockProfileFields }, isLoading: false, error: null }),
 }));
 jest.mock("@/components/modules/timeOff/lib/requestQuery", () => ({ useLeaveRequestContext: () => ({ data: mockContext }) }));
 jest.mock("@/components/modules/timeOff/lib/useLeaveRequestHref", () => ({ useLeaveRequestHref: () => (id: string) => `/leave/${id}` }));
 jest.mock("@/components/modules/timeOff/lib/useInvalidateLeave", () => ({ useInvalidateLeave: () => jest.fn() }));
 jest.mock("@/components/modules/timeOff/lib/useApproveLeave", () => ({ useApproveLeave: () => mockApprove }));
 jest.mock("@/components/modules/timeOff/DeclineLeaveDialog", () => ({ DeclineLeaveDialog: () => null }));
+const mockApproveChange = jest.fn();
+jest.mock("@/components/modules/profileChanges", () => ({
+  useFieldNames: jest.requireActual("@/components/modules/profileChanges/hooks/useFieldNames").useFieldNames,
+  DeclineChangeDialog: () => <p>why</p>,
+  useAnswerProfileChanges: () => ({ busy: false, approve: mockApproveChange, takeBack: jest.fn() }),
+}));
+jest.mock("@/components/modules/firstRun/actions", () => ({ skipFinishProfileAction: () => mockSkipProfile() }));
+jest.mock("@/components/modules/organization/modules/profile/components/DetailsRequest", () => ({
+  FinishProfileWindow: ({ fields }: { fields: AskedDetail[] }) => <p role="dialog">{fields.map((f) => f.label).join("|")}</p>,
+}));
 jest.mock("@/components/modules/automations/runs", () => ({ useRunWords: () => ({}) }));
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies", () => ({
   useTimeOffPolicies: () => ({ data: [{ id: "p1", name: "Annual leave" }] }),
@@ -47,6 +64,116 @@ const context = (over: Partial<TimeOffDecisionContext>) =>
     balance: partialMock<NonNullable<TimeOffDecisionContext["balance"]>>({ currentBalance: 3, pendingBalance: 5, availableBalance: -2 }),
     brokenRules: [], shortBalance: false, ...over,
   });
+
+describe("WaitingOnYouWidget — details of a profile", () => {
+  beforeEach(() => {
+    mockRequests = [];
+  });
+  afterEach(() => {
+    mockTasks = [];
+    mockProfileChanges = [];
+  });
+
+  it("names a bank account by its ending, and approves the whole save at once", async () => {
+    mockApproveChange.mockResolvedValue(true);
+    mockProfileChanges = [{
+      id: "c1", person: { id: "u1", name: "Peter Clark" }, firstName: "Peter", askedAt: "2026-12-26T08:00:00Z", what: "bank details", bank: true,
+      fields: [
+        { id: "c1", label: "IBAN", systemKey: "IBAN", type: "TEXT", value: null, ending: "4417", empties: false },
+        { id: "c2", label: "Account holder", systemKey: "ACCOUNT_HOLDER", type: "TEXT", value: "Peter Clark", ending: null, empties: false },
+      ],
+    }];
+    render(<WaitingOnYouWidget size="L" />);
+    expect(screen.getByText("wants to change bank details")).toBeInTheDocument();
+    expect(screen.getByText("New bank account")).toBeInTheDocument();
+    expect(screen.getByText("IBAN ending 4417, Account holder Peter Clark")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Approve" }));
+    await waitFor(() => expect(mockApproveChange).toHaveBeenCalledWith("u1", ["c1", "c2"]));
+  });
+
+  it("leads from a request for details to the window that holds them", () => {
+    mockTasks = [partialMock<Task>({
+      id: "t1", kind: "FILL_FIELDS", source: "DETAILS", status: "OPEN", title: "Fill in your details", dueDate: "2027-01-08", createdAt: "2026-12-26T08:00:00Z",
+      processId: null, description: "Before Friday", subject: { id: "me", name: "Me" }, requestedBy: { id: "u2", name: "Lena Novak" },
+    })];
+    render(<WaitingOnYouWidget size="L" />);
+    expect(screen.getByText("from Lena Novak")).toBeInTheDocument();
+    expect(screen.getByText("Before Friday")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Fill in" })).toHaveAttribute("href", "/organization/people/me/personal?fill=1");
+  });
+});
+
+describe("WaitingOnYouWidget — a form", () => {
+  const form = (over: Partial<Task>) =>
+    partialMock<Task>({
+      id: "t1", kind: "QUESTIONNAIRE", formRecipientId: "fr1", status: "OPEN", title: "How was your first week?", dueDate: "2026-12-30", createdAt: "2026-12-26T08:00:00Z",
+      processId: null, subject: { id: "me", name: "Me" }, ...over,
+    });
+  beforeEach(() => {
+    mockRequests = [];
+  });
+  afterEach(() => {
+    mockTasks = [];
+  });
+
+  it("answered half-way says how far, and goes on from there", () => {
+    mockTasks = [form({ formAnsweredCount: 2, formQuestionCount: 5 })];
+    render(<WaitingOnYouWidget size="L" />);
+    expect(screen.getByText("2 of 5 answered")).toBeInTheDocument();
+    expect(screen.getByText(/^Your answers are kept\. Due /)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Continue" })).toBeInTheDocument();
+  });
+
+  it("not begun yet is only opened", () => {
+    mockTasks = [form({ formAnsweredCount: 0, formQuestionCount: 5 })];
+    render(<WaitingOnYouWidget size="L" />);
+    expect(screen.queryByText(/answered/)).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open" })).toBeInTheDocument();
+  });
+});
+
+describe("WaitingOnYouWidget — finish your profile", () => {
+  const missing = (label: string, sectionKey = "PERSONAL") =>
+    ({ field: label, label, sectionLabel: "Personal", sectionKey, filled: false, asks: false });
+  beforeEach(() => {
+    mockRequests = [];
+    mockSkipProfile.mockReset();
+    mockSaveSettings.mockReset();
+  });
+  afterEach(() => {
+    mockProfileFields = [];
+  });
+
+  it("names what is missing in one sentence, and opens the window over Home", () => {
+    mockProfileFields = [missing("Date of birth"), missing("Mobile phone"), missing("Personal email"), missing("Home address"), missing("Emergency contacts", "EMERGENCY")];
+    render(<WaitingOnYouWidget size="L" />);
+    expect(screen.getByText("From noddo")).toBeInTheDocument();
+    expect(screen.getByText("5 fields left")).toBeInTheDocument();
+    expect(screen.getByText("Date of birth, mobile phone, personal email, home address and emergency contact")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Fill in" }));
+    expect(screen.getByRole("dialog")).toHaveTextContent("Personal email|Home address|Emergency contact");
+  });
+
+  it("counts one field as one, and Skip puts even a lone card away on the server", async () => {
+    mockSkipProfile.mockResolvedValue({ status: "SUCCESS" });
+    mockProfileFields = [missing("Home address")];
+    render(<WaitingOnYouWidget size="L" />);
+    expect(screen.getByText("1 field left")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Skip" }));
+    await waitFor(() => expect(screen.queryByText("1 field left")).not.toBeInTheDocument());
+    expect(mockSkipProfile).toHaveBeenCalledTimes(1);
+    expect(mockSaveSettings).not.toHaveBeenCalled();
+  });
+
+  it("brings the card back when the skip is refused", async () => {
+    mockSkipProfile.mockResolvedValue({ status: "ERROR", errorMessage: "No" });
+    mockProfileFields = [missing("Home address")];
+    render(<WaitingOnYouWidget size="L" />);
+    fireEvent.click(screen.getByRole("button", { name: "Skip" }));
+    await waitFor(() => expect(mockSkipProfile).toHaveBeenCalled());
+    expect(await screen.findByText("1 field left")).toBeInTheDocument();
+  });
+});
 
 describe("WaitingOnYouWidget — nothing in the deck", () => {
   beforeEach(() => {

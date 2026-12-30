@@ -444,7 +444,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "list_time_off_policies",
   },
   {
-    "description": "Without roleId, lists the company's roles with how many people hold each. With roleId, reads that role: what it may do on each area and over whom, which fields it shows or edits, and who holds it. Say a level the way Roles and access shows it: VIEW is Sees; EDIT is Changes (Writes for notes, news and the handbook, Requests for time off, Logs time for attendance, Starts for processes, Runs for reviews, Sends for forms, Creates for reports); MANAGE is Manages. Of documents, notes, forms, reviews, processes, reports, news and handbook pages, EDIT changes only what the person made themselves and MANAGE anybody's.",
+    "description": "Without roleId, lists the company's roles with how many people hold each. With roleId, reads that role: what it may do on each area and over whom, which fields it shows or edits, and who holds it. Say a level the way Roles and access shows it: VIEW is Sees; ASK, of a people field only, is Asks to change: the person's change of their own is written once an admin approves it; EDIT is Changes (Writes for notes, news and the handbook, Requests for time off, Logs time for attendance, Starts for processes, Runs for reviews, Sends for forms, Creates for reports); MANAGE is Manages. Of documents, notes, forms, reviews, processes, reports, news and handbook pages, EDIT changes only what the person made themselves and MANAGE anybody's.",
     "doors": [
       "panel",
       "mcp",
@@ -463,7 +463,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "get_role",
   },
   {
-    "description": "Reads what a person may see and do: the roles they hold and what those roles grant together — each area and action with over whom, and each field they may view or edit. For whoever may manage people's roles. Say a level the way Roles and access shows it: VIEW is Sees; EDIT is Changes (Writes for notes, news and the handbook, Requests for time off, Logs time for attendance, Starts for processes, Runs for reviews, Sends for forms, Creates for reports); MANAGE is Manages. Of documents, notes, forms, reviews, processes, reports, news and handbook pages, EDIT changes only what the person made themselves and MANAGE anybody's.",
+    "description": "Reads what a person may see and do: the roles they hold and what those roles grant together — each area and action with over whom, and each field they may view or edit. For whoever may manage people's roles. Say a level the way Roles and access shows it: VIEW is Sees; ASK, of a people field only, is Asks to change: the person's change of their own is written once an admin approves it; EDIT is Changes (Writes for notes, news and the handbook, Requests for time off, Logs time for attendance, Starts for processes, Runs for reviews, Sends for forms, Creates for reports); MANAGE is Manages. Of documents, notes, forms, reviews, processes, reports, news and handbook pages, EDIT changes only what the person made themselves and MANAGE anybody's.",
     "doors": [
       "panel",
       "mcp",
@@ -485,7 +485,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "get_person_access",
   },
   {
-    "description": "Answers who may see or do one thing: an area of the product (area) or one people field (field). Lists every role that grants it, what it grants and over whom, and how many people hold the role; the System Owner may always do everything. For whoever may read roles; get_role lists a role's holders. Say a level the way Roles and access shows it: VIEW is Sees; EDIT is Changes (Writes for notes, news and the handbook, Requests for time off, Logs time for attendance, Starts for processes, Runs for reviews, Sends for forms, Creates for reports); MANAGE is Manages. Of documents, notes, forms, reviews, processes, reports, news and handbook pages, EDIT changes only what the person made themselves and MANAGE anybody's.",
+    "description": "Answers who may see or do one thing: an area of the product (area) or one people field (field). Lists every role that grants it, what it grants and over whom, and how many people hold the role; the System Owner may always do everything. For whoever may read roles; get_role lists a role's holders. Say a level the way Roles and access shows it: VIEW is Sees; ASK, of a people field only, is Asks to change: the person's change of their own is written once an admin approves it; EDIT is Changes (Writes for notes, news and the handbook, Requests for time off, Logs time for attendance, Starts for processes, Runs for reviews, Sends for forms, Creates for reports); MANAGE is Manages. Of documents, notes, forms, reviews, processes, reports, news and handbook pages, EDIT changes only what the person made themselves and MANAGE anybody's.",
     "doors": [
       "panel",
       "mcp",
@@ -565,7 +565,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "who_may_access",
   },
   {
-    "description": "Explains why a person may or may not see or do one thing — an area (area) or a people field (field). Leave personId out for the person asking, who gets a short answer about themselves. About somebody else only a System Owner or an Admin is answered: which of their roles grant it and over whom, or that none does and which roles would. Over whom is a relation (their own record, their reports, their department): to say whether it reaches one colleague, read both people with get_person. Say a level the way Roles and access shows it: VIEW is Sees; EDIT is Changes (Writes for notes, news and the handbook, Requests for time off, Logs time for attendance, Starts for processes, Runs for reviews, Sends for forms, Creates for reports); MANAGE is Manages. Of documents, notes, forms, reviews, processes, reports, news and handbook pages, EDIT changes only what the person made themselves and MANAGE anybody's.",
+    "description": "Explains why a person may or may not see or do one thing — an area (area) or a people field (field). Leave personId out for the person asking, who gets a short answer about themselves. About somebody else only a System Owner or an Admin is answered: which of their roles grant it and over whom, or that none does and which roles would. Over whom is a relation (their own record, their reports, their department): to say whether it reaches one colleague, read both people with get_person. Say a level the way Roles and access shows it: VIEW is Sees; ASK, of a people field only, is Asks to change: the person's change of their own is written once an admin approves it; EDIT is Changes (Writes for notes, news and the handbook, Requests for time off, Logs time for attendance, Starts for processes, Runs for reviews, Sends for forms, Creates for reports); MANAGE is Manages. Of documents, notes, forms, reviews, processes, reports, news and handbook pages, EDIT changes only what the person made themselves and MANAGE anybody's.",
     "doors": [
       "panel",
       "mcp",
@@ -896,7 +896,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "list_my_tasks",
   },
   {
-    "description": "Lists everything waiting for you, as the inbox's Needs action does: time-off requests to decide, tasks, documents to sign, handbook pages to read and agree to, days with no hours logged, and fields of your own profile still to fill in. total counts them all. Use it for "what do I have to do?" or "what is waiting for me?"; for one kind alone, list_requests_awaiting_me and list_my_tasks say more.",
+    "description": "Lists everything waiting for you, as the inbox's Needs action does: time-off requests to decide, tasks, documents to sign, handbook pages to read and agree to, days with no hours logged, fields of your own profile still to fill in, and colleagues' changes of their own profiles to approve (which fields, never the values; they are decided on Home or on the profile). total counts them all. Use it for "what do I have to do?" or "what is waiting for me?"; for one kind alone, list_requests_awaiting_me and list_my_tasks say more.",
     "doors": [
       "panel",
       "mcp",

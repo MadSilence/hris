@@ -1,9 +1,5 @@
 {
   "profile": {
-    "erased": {
-      "title": "This person’s data was erased on {date}",
-      "body": "Their dates and department stay, without a name, for your statistics. Nothing can be added or changed."
-    },
     "tabs": {
       "documentAsked": "A file is asked for here",
       "publicProfile": "Public profile",
@@ -56,7 +52,7 @@
     "system": {
       "firstName": "First name",
       "lastName": "Last name",
-      "hireDate": "Hire date",
+      "hireDate": "Start date",
       "probationEnd": "Probation end",
       "contractEnd": "Contract end",
       "gender": "Gender",
@@ -139,7 +135,7 @@
       "lead": "This can’t be undone. These go with the profile:",
       "leadAlone": "This can’t be undone.",
       "checking": "Checking what is attached to this profile…",
-      "checkFailed": "What is attached to this profile could not be checked.",
+      "checkFailed": "What is attached to this profile could not be checked",
       "timeOff": "{count, plural, one {# time off request} other {# time off requests}}",
       "salary": "Salary history",
       "attendance": "Attendance history",
@@ -147,14 +143,15 @@
       "notes": "{count, plural, one {# note} other {# notes}}",
       "formAnswers": "{count, plural, one {# answered form} other {# answered forms}}",
       "privateReports": "{count, plural, one {# report} other {# reports}} only they can see",
-      "documents": "{count, plural, one {# document goes to the trash} other {# documents go to the trash}}",
+      "documents": "{count, plural, one {# document} other {# documents}}",
+      "documentsNote": "{count, plural, one {· goes to the trash for 30 days} other {· go to the trash for 30 days}}",
       "reportsMove": "{count, plural, one {# direct report moves} other {# direct reports move}} to {manager}.",
       "reportsLeft": "{count, plural, one {# direct report is} other {# direct reports are}} left without a manager.",
       "stepsTitle": "{name} approves time off for others",
       "stepsTo": "Who takes these steps",
-      "stepsIn": "{waiting, plural, =0 {A step in {policies}} one {A step in {policies} · # request is waiting} other {A step in {policies} · # requests are waiting}}",
-      "stepsPick": "Pick who takes these steps.",
-      "stepsSelf": "Pick somebody else: this is the person you are deleting.",
+      "stepsIn": "{waiting, plural, =0 {{name} is a step in {policies}. Who takes it over?} one {# request in {policies} is waiting. Who takes it over?} other {# requests in {policies} are waiting. Who takes them over?}}",
+      "stepsPick": "Pick a person",
+      "stepsSelf": "Pick somebody else: this is the person you are deleting",
       "deleted": "{name} deleted"
     },
     "invite": {
@@ -460,7 +457,7 @@
       "leavingTypes": {
         "VOLUNTARY": "Voluntary",
         "INVOLUNTARY": "Involuntary",
-        "END_OF_CONTRACT": "End of contract"
+        "END_OF_CONTRACT": "Contract end"
       },
       "left": "Left",
       "fields": {
@@ -585,7 +582,7 @@
       "cancelPlanned": "Cancel change",
       "planCancelled": "Planned change cancelled",
       "replacesPlanned": "This replaces the change planned for {date}.",
-      "exception": "Different from the company settings. Saved only for {name}.",
+      "exception": "Different from the company settings. Saved only for {name}",
       "companyDefault": "Company default",
       "onlyFor": "Only for {name}",
       "view": {
@@ -850,7 +847,7 @@
     },
     "fields": {
       "status": "Status",
-      "hireDate": "Hire date",
+      "hireDate": "Start date",
       "probationEnd": "Probation end",
       "contractEnd": "Contract end",
       "employmentType": "Employment type",
@@ -877,7 +874,7 @@
     "description": "A name is enough. The person is added as a draft and invited when you decide to.",
     "firstName": "First name",
     "lastName": "Last name",
-    "hireDate": "Hire date",
+    "hireDate": "Start date",
     "department": "Department",
     "adding": "Adding…",
     "validation": {
@@ -920,8 +917,7 @@
     "includedShown": "Included: {list}. Status is added when the view leaves it out, so a former employee is never mistaken for a current one."
   },
   "topbar": {
-    "columns": "Columns",
-    "showOthers": "Show joining and inactive"
+    "columns": "Columns"
   },
   "layout": {
     "title": "Organization",

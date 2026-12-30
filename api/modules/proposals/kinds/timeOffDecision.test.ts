@@ -97,7 +97,7 @@ describe("propose_time_off_decision", () => {
     getDecisionContext.mockResolvedValue(context({ brokenRules: [{ rule: "NOTICE", limit: 14, actual: 4, unit: "DAYS" }] }));
     const flagged = await shownPreview({ requestId: "r1", decision: "APPROVE" });
     expect(clean.warnings).toEqual([]);
-    expect(flagged.warnings).toEqual(["The request goes against the policy."]);
+    expect(flagged.warnings).toEqual(["The request is outside the policy"]);
     expect(flagged.fingerprint).not.toBe(clean.fingerprint);
     expect((await shownPreview({ requestId: "r1", decision: "REJECT" })).warnings).toEqual([]);
     await timeOffDecisionKind.apply({ requestId: "r1", decision: "APPROVE" });

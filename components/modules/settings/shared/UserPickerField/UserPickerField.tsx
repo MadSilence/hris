@@ -47,6 +47,10 @@ type Props = {
   searchPath?: string;
   /** A grey word after a name in the list — "· on leave until 4 Jan"; null for none. */
   noteFor?: (userId: string) => string | null;
+  /** 40 high with a bigger avatar, for a window with one field. */
+  tall?: boolean;
+  /** The job in grey after the name in the list. */
+  withJob?: boolean;
 };
 
 /** People from a scoped read route ({@code searchPath}), one page: the route caps what it answers. */
@@ -61,6 +65,9 @@ function usePathSearch(path: string | undefined, open: boolean, q: string) {
   return { items: query.data ?? [], isLoading: query.isLoading, isError: query.isError, isPlaceholderData: false };
 }
 
+const JOB = ["job"];
+const jobOf = (u: UserRefDTO): string | undefined => (u.extras?.job as { name?: string } | undefined)?.name;
+
 export function UserPickerField({
   value,
   onChange,
@@ -72,6 +79,8 @@ export function UserPickerField({
   "aria-invalid": invalid,
   searchPath,
   noteFor,
+  tall = false,
+  withJob = false,
 }: Props) {
   const t = useTranslations("common");
   const describedBy = useFieldDescription();
@@ -80,7 +89,7 @@ export function UserPickerField({
   const [query, setQuery] = useState("");
   const debounced = useDebouncedValue(query, 300);
 
-  const directory = useSegmentResolve(emptySegment(), open && !searchPath, debounced);
+  const directory = useSegmentResolve(emptySegment(), open && !searchPath, debounced, withJob ? JOB : undefined);
   const scoped = usePathSearch(searchPath, open, debounced);
   const { items: found, isLoading, isError, isPlaceholderData, hasNextPage, isFetchingNextPage, fetchNextPage } = searchPath
     ? { ...scoped, hasNextPage: false, isFetchingNextPage: false, fetchNextPage: () => Promise.resolve() }
@@ -142,7 +151,7 @@ export function UserPickerField({
                 close();
                 requestAnimationFrame(() => buttonRef.current?.focus());
               }}
-              className="flex h-9 w-full items-center gap-2 rounded-control border border-accent bg-card px-3 shadow-focus"
+              className={cn("flex w-full items-center gap-2 rounded-control border border-accent bg-card px-3 shadow-focus", tall ? "h-10" : "h-9")}
             >
               <Icon icon={Search01Icon} size="sm" className="flex-none text-tertiary" />
               <input
@@ -198,14 +207,15 @@ export function UserPickerField({
                 }
               }}
               className={cn(
-                "flex h-9 w-full items-center justify-between gap-2 rounded-control border border-strong bg-card px-3 text-body outline-none transition-colors hover:bg-subtle focus-visible:shadow-focus disabled:cursor-not-allowed disabled:opacity-50",
+                tall ? "h-10" : "h-9",
+                "flex w-full items-center justify-between gap-2 rounded-control border border-strong bg-card px-3 text-body outline-none transition-colors hover:bg-subtle focus-visible:shadow-focus disabled:cursor-not-allowed disabled:opacity-50",
                 invalid && "border-danger",
               )}
             >
               {ariaLabel && <span id={`${listId}-label`} className="sr-only">{ariaLabel}</span>}
               {value ? (
                 <span className="flex min-w-0 items-center gap-2">
-                  <Avatar className="h-5 w-5 shrink-0">
+                  <Avatar className={cn("shrink-0", tall ? "size-6" : "size-5")}>
                     {value.avatarUrl ? <AvatarImage src={value.avatarUrl} alt="" /> : null}
                     <AvatarFallback name={displayName(value) || value.email}>{initialsOf(displayName(value) || value.email)}</AvatarFallback>
                   </Avatar>
@@ -237,7 +247,7 @@ export function UserPickerField({
           ) : items.length === 0 ? (
             <div className="flex flex-col items-center gap-2 px-2 py-6 text-center text-body text-tertiary">
               <Illustration scene="no-results-s" size="s" />
-              {t("userPicker.empty")}
+              {query.trim() ? t("emptyState.nothingCalled", { query: query.trim() }) : t("userPicker.empty")}
             </div>
           ) : (
             items.map((u, index) => {
@@ -262,7 +272,8 @@ export function UserPickerField({
                     }
                   }}
                   className={cn(
-                    "flex h-9 w-full items-center gap-2 rounded-control px-2 text-left text-body outline-none transition-colors hover:bg-subtle focus-visible:bg-subtle",
+                    withJob ? "h-10" : "h-9",
+                    "flex w-full items-center gap-2 rounded-control px-2 text-left text-body outline-none transition-colors hover:bg-subtle focus-visible:bg-subtle",
                     isSelected ? "font-medium text-accent-text" : "text-primary",
                   )}
                 >
@@ -271,7 +282,8 @@ export function UserPickerField({
                     <AvatarFallback name={displayName(u) || u.email}>{initialsOf(displayName(u) || u.email)}</AvatarFallback>
                   </Avatar>
                   <span className="flex min-w-0 flex-1 items-baseline gap-1">
-                    <span className="min-w-0 truncate">{u.id === selfId ? t("userPicker.you", { name }) : name}</span>
+                    <span className={cn("min-w-0 truncate", withJob && "font-medium")}>{u.id === selfId ? t("userPicker.you", { name }) : name}</span>
+                    {withJob && jobOf(u) ? <span className="min-w-0 truncate font-normal text-tertiary">{jobOf(u)}</span> : null}
                     {noteFor?.(u.id) && <span className="flex-none font-normal text-tertiary">{noteFor(u.id)}</span>}
                   </span>
                   {isSelected && <Icon icon={Tick02Icon} size="sm" className="flex-none text-accent-text" />}

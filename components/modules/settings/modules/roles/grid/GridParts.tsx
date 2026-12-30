@@ -92,11 +92,15 @@ export const GridHead: React.FC<{ icon?: IconSvgElement; label: string }> = ({ i
   </span>
 );
 
-export const GridLine: React.FC<{ label: React.ReactNode; about?: string; first?: boolean; children: React.ReactNode }> = ({ label, about, first, children }) => (
-  <Line className={cn("min-h-14 py-1.5 hover:bg-subtle", !first && "border-t border-divider")}>
-    <span role="rowheader" className="flex min-w-0 flex-col">
-      <span className="text-status-line font-medium text-primary">{label}</span>
-      {about && <span className="text-label font-normal text-tertiary">{about}</span>}
+/** `aside`: what the row just changed offers, at its label's right end; the row stands out while it does. */
+export const GridLine: React.FC<{ label: React.ReactNode; about?: string; first?: boolean; aside?: React.ReactNode; children: React.ReactNode }> = ({ label, about, first, aside, children }) => (
+  <Line className={cn("min-h-14 py-1.5", aside ? "bg-accent-subtle" : "hover:bg-subtle", !first && "border-t border-divider")}>
+    <span role="rowheader" className={cn("min-w-0", aside && "flex flex-wrap items-center justify-between gap-x-3 gap-y-1")}>
+      <span className="flex min-w-0 flex-col">
+        <span className="text-status-line font-medium text-primary">{label}</span>
+        {about && <span className="text-label font-normal text-tertiary">{about}</span>}
+      </span>
+      {aside && <span className="flex items-center gap-3 text-label font-normal text-secondary">{aside}</span>}
     </span>
     {children}
   </Line>

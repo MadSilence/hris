@@ -237,6 +237,9 @@
   "errorPages": {
     "serverTitle": "Something broke on our side",
     "serverLine": "Try again in a moment.",
+    "personNotFoundTitle": "Person not found",
+    "personNotFoundLine": "It may have been deleted.",
+    "openPeople": "Open people",
     "notFoundTitle": "We can’t find this page",
     "notFoundLine": "The link may be broken."
   },

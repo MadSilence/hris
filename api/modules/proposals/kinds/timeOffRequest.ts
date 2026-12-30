@@ -133,7 +133,7 @@ export const timeOffRequestKind: ProposalKind<TimeOffRequestArgs> = {
       title: phrase("title.leaveRequest", { hasPolicy, policy: policy ?? "", own, name }),
       changes,
       warnings,
-      ...(stopped ? { blocked: "These days go against the policy, and it takes no such requests." } : {}),
+      ...(stopped ? { blocked: "These days are outside the policy, and it takes no such requests." } : {}),
       fingerprint: JSON.stringify({
         amount: duration.amount,
         broken: (duration.brokenRules ?? []).map((one) => [one.rule, one.limit ?? null, one.actual ?? null]),

@@ -38,7 +38,7 @@ Press **Search** in the sidebar, or **Ctrl K** (**⌘K** on a Mac) anywhere. Bef
 
 ## Your account menu
 
-Click your name at the bottom of the sidebar for **My profile**, **My preferences**, **Change password** and **Log out**. While your profile still has empty fields you may fill in, it also offers **Finish your profile**. See [Your profile](/help/your-profile) and [Your preferences](/help/preferences).
+Click your name at the bottom of the sidebar for **My profile**, **My preferences**, **Change password** and **Log out**. See [Your profile](/help/your-profile) and [Your preferences](/help/preferences).
 
 ## Settings
 

@@ -22,6 +22,11 @@ const mockBalances = jest.fn();
 jest.mock("@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser", () => ({
   useEmployeeTimeOffBalancesByUser: () => mockBalances(),
 }));
+let mockYears: number | null = null;
+jest.mock("../hooks/useHomeMoments", () => ({
+  useHomeMoments: () => ({ data: { yearsToday: mockYears, firstTimeOff: false, welcomeBack: null } }),
+  useMomentSeen: () => ({ welcomedBack: jest.fn(), toldFirstTimeOff: jest.fn() }),
+}));
 jest.mock("@/components/modules/home/hooks", () => ({
   useSaveHomeSettings: () => ({ mutate: jest.fn(), isPending: false }),
   homeQueryKeys: { root: ["HOME"] },
@@ -115,6 +120,18 @@ describe("HomeContainer", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/^Good (morning|afternoon|evening), Anna$/);
     expect(screen.getByRole("button", { name: "My profile menu" })).toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: "Ask, search or tell noddo what to do" })).toBeInTheDocument();
+  });
+
+  it("says the years on the reader's work anniversary, in words up to ten", () => {
+    given(EMPLOYEE);
+    mockYears = 2;
+    const { unmount } = render(<HomeContainer />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Two years with you, Anna");
+    unmount();
+    mockYears = 12;
+    render(<HomeContainer />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("12 years with you, Anna");
+    mockYears = null;
   });
 
   it("keeps only the search in the AI box where there is no assistant: no asking row, no question chips", () => {

@@ -34,6 +34,7 @@ import { ScrollFade } from "@/components/ui/ScrollFade";
 import { BalanceHistoryDialog } from "@/components/modules/timeOff/BalanceHistoryDialog";
 import { AllRequestsDialog } from "@/components/modules/timeOff/AllRequestsDialog";
 import { displayName, givenName } from "@/models/user/personName";
+import { useHint } from "@/components/modules/hints";
 
 type Props = { userId: string };
 
@@ -54,6 +55,7 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
   const holidaysQuery = useUserPublicHolidays({ userId });
   const { data: person } = useUser(userId);
   const { userId: me } = useCurrentUser();
+  useHint("noddo-ai", me === userId);
   const { company } = useCompanyData();
   const canAdjust = useCanAccess("PEOPLE.TIME_OFF", "MANAGE");
   const own = me === userId;
@@ -118,7 +120,7 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
         <ScrollFade className="flex flex-col gap-5 @min-[700px]/page:min-h-0">
           <div className="flex flex-col gap-3.5 rounded-card border border-divider bg-card p-5 @min-[700px]/page:gap-2.5 @min-[700px]/page:p-4 @min-[1300px]/page:gap-3.5 @min-[1300px]/page:p-5">
             {!loadingCard && !balancesQuery.error && !hasBalances ? (
-              <NoPolicy erased={Boolean(person?.erasedAt)} firstName={firstName} own={own} onAssign={() => setAssignOpen(true)} />
+              <NoPolicy firstName={firstName} own={own} onAssign={() => setAssignOpen(true)} />
             ) : (
               <>
                 {canRequest ? (
@@ -205,6 +207,8 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
           requests={requests}
           canAdjust={canAdjust}
           firstName={firstName}
+          hiredOn={person?.hireDate ?? null}
+          lastDay={person?.terminationDate ?? null}
           onClose={() => setHistoryFor(null)}
         />
       )}
@@ -264,18 +268,10 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
 };
 
 /** The card with no policy to show: the picture, what is missing, and Assign for whoever may. */
-const NoPolicy: FC<{ firstName: string | null; own: boolean; erased: boolean; onAssign: () => void }> = ({
-  firstName, own, erased, onAssign,
+const NoPolicy: FC<{ firstName: string | null; own: boolean; onAssign: () => void }> = ({
+  firstName, own, onAssign,
 }) => {
   const t = useTranslations("leave");
-  if (erased) {
-    return (
-      <div className="flex flex-col items-center gap-1.5 py-6 text-center">
-        <Illustration scene="time-off-s" size="s" />
-        <p className="mt-2 text-card-title text-primary">{t("tab.noPolicyErased")}</p>
-      </div>
-    );
-  }
   return (
     <div className="flex flex-col items-center gap-1.5 py-6 text-center">
       <Illustration scene="time-off-s" size="s" />

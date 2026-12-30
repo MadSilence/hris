@@ -8,7 +8,7 @@ import { balanceUnit, type LeaveUnit } from "@/components/modules/timeOff/lib/le
 import { LeaveBalanceRow } from "./LeaveBalanceRow";
 
 /** One period's share of a request, and what that period has left after it. */
-export type SplitPart = { periodStart: string; periodEnd: string | null; amount: number; after: number; short: boolean };
+export type SplitPart = { periodStart: string; periodEnd: string | null; amount: number; after: number };
 
 /** A period that is a calendar year is named by its year; any other is named by its dates. */
 const yearOf = (p: Pick<SplitPart, "periodStart" | "periodEnd">): string | null => {
@@ -21,7 +21,7 @@ const signed = (n: number, format: (value: number) => string) => (n < 0 ? `−${
 /**
  * A request is one row whatever periods it runs over: the whole change on the left, how much of it each later period
  * gives under it, and on the right what the starting period keeps, named — people want the balance they end up with, not
- * several ledgers. A later period's own figure is never shown; when it is the short one, `broken` says so.
+ * several ledgers. A later period's own figure is never shown.
  */
 export const SplitBalanceRow: React.FC<{
   change: React.ReactNode;
@@ -29,9 +29,8 @@ export const SplitBalanceRow: React.FC<{
   later: SplitPart[];
   unit: LeaveUnit;
   noLimit?: string;
-  broken?: string[];
   className?: string;
-}> = ({ change, current, later, unit, noLimit, broken, className }) => {
+}> = ({ change, current, later, unit, noLimit, className }) => {
   const t = useTranslations("leave");
   const { format: formatDayAmount } = useDayAmount();
   const shortDates = useShortDates();
@@ -52,8 +51,6 @@ export const SplitBalanceRow: React.FC<{
         ? later.map((part) => <span key={part.periodStart} className="block">{noteOf(part)}</span>)
         : undefined}
       noLimit={noLimit}
-      short={current.short}
-      broken={broken}
       value={signed(current.after, formatDayAmount)}
       unit={
         current.after < 0

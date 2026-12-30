@@ -44,7 +44,7 @@ type GroupCount = { id: string | null; count: number };
 
 /**
  * The groups of a grouped list, each counted under the table's search and filters; empty groups left out. Values come
- * from `GET /users/group-options`, not the settings catalogues a Default User may not read. A failed read is the
+ * from `GET /users/group-options`, not the settings catalogues somebody with All employees alone may not read. A failed read is the
  * list's error, never an empty catalogue.
  */
 export const usePeopleGroups = (grouping: PeopleGrouping | null, params: SearchParams) => {

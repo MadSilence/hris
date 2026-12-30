@@ -42,7 +42,7 @@ export const getRole: Operation<Args> = {
       description: role.description ?? null,
       archived: role.archived,
       rights: permissions.permissions.map((p) => ({ area: p.resourceCode, action: p.action, over: p.scopes })),
-      fields: fieldAccess.fields.map((f) => ({ field: f.fieldId, view: f.viewScopes, edit: f.editScopes, manage: f.manageScopes })),
+      fields: fieldAccess.fields.map((f) => ({ field: f.fieldId, view: f.viewScopes, ask: f.askScopes ?? [], edit: f.editScopes, manage: f.manageScopes })),
       holders: cut(
         holders.items.map((u) => ({ id: u.id, name: displayName(u) || u.email })),
         role.userCount ?? holders.items.length,

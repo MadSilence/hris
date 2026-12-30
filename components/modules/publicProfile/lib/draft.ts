@@ -1,6 +1,6 @@
-import type { LanguageRow } from "@/components/modules/languages";
+import { languageRow, savedLanguages, type LanguageRow } from "@/components/modules/languages";
 import { rowKey } from "@/lib/rowKey";
-import { isLanguageLevel, type PublicProfile, type PublicProfilePart, type PublicProfileUpdate } from "@/models/publicProfile";
+import type { PublicProfile, PublicProfilePart, PublicProfileUpdate } from "@/models/publicProfile";
 import { linkForField, normalizeLink, normalizeLinkedin } from "./links";
 import { skillKey } from "./skills";
 
@@ -54,11 +54,7 @@ export function draftOf(profile: PublicProfile): PublicProfileDraft {
     linkedin: linkForField(profile.linkedin),
     links: (profile.links ?? []).map((value) => ({ key: rowKey(), value: linkForField(value), saved: value })),
     skills: (profile.skills ?? []).map((s) => ({ id: s.id, name: s.name })),
-    languages: (profile.languages ?? []).map((l) => ({
-      key: rowKey(),
-      language: l.language,
-      level: isLanguageLevel(l.level) ? l.level : null,
-    })),
+    languages: (profile.languages ?? []).map((l) => languageRow(rowKey(), l)),
     showBirthday: profile.showBirthday ?? true,
     recording: profile.nameRecording ? { kind: "kept" } : { kind: "none" },
   };
@@ -68,9 +64,6 @@ const sameList = (a: string[], b: string[]) => a.length === b.length && a.every(
 
 const linksOf = (rows: LinkRow[]): string[] =>
   rows.map((r) => (r.saved && r.value === linkForField(r.saved) ? r.saved : normalizeLink(r.value))).filter(Boolean);
-
-const languagesOf = (rows: LanguageRow[]) =>
-  rows.filter((r) => r.language && r.level).map((r) => ({ language: r.language!, level: r.level! }));
 
 const skillKeys = (tags: SkillTag[]) => tags.map((t) => (t.id ? `id:${t.id}` : `new:${skillKey(t.name)}`));
 
@@ -85,7 +78,7 @@ export function changedParts(draft: PublicProfileDraft, initial: PublicProfileDr
   if (normalizeLinkedin(draft.linkedin) !== normalizeLinkedin(initial.linkedin)) parts.push("linkedin");
   if (!sameList(linksOf(draft.links), linksOf(initial.links))) parts.push("links");
   if (!sameList(skillKeys(draft.skills), skillKeys(initial.skills))) parts.push("skills");
-  const langs = (rows: LanguageRow[]) => languagesOf(rows).map((l) => `${l.language}|${l.level}`);
+  const langs = (rows: LanguageRow[]) => savedLanguages(rows).map((l) => `${l.language}|${l.level ?? ""}`);
   if (!sameList(langs(draft.languages), langs(initial.languages))) parts.push("languages");
   if (draft.showBirthday !== initial.showBirthday) parts.push("showBirthday");
   if (draft.recording.kind !== initial.recording.kind) parts.push("nameRecording");
@@ -113,7 +106,7 @@ export function updateOf(draft: PublicProfileDraft, initial: PublicProfileDraft)
       newNames: draft.skills.filter((s) => !s.id).map((s) => s.name.trim()),
     };
   }
-  if (changed.has("languages")) update.languages = languagesOf(draft.languages);
+  if (changed.has("languages")) update.languages = savedLanguages(draft.languages);
   if (changed.has("showBirthday")) update.showBirthday = draft.showBirthday;
   return update;
 }

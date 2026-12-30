@@ -21,6 +21,7 @@ export function TimeZoneSelect({
   companyTimeZone,
   disabled,
   valueAlone = false,
+  closedLabel,
 }: {
   id: string;
   value: string | null;
@@ -29,6 +30,8 @@ export function TimeZoneSelect({
   disabled?: boolean;
   /** The closed field reads the company's own zone rather than "Same as the company". */
   valueAlone?: boolean;
+  /** What the closed field reads, over the option's own label. */
+  closedLabel?: string;
 }) {
   const t = useTranslations("firstRun");
   const options = React.useMemo(() => {
@@ -61,7 +64,7 @@ export function TimeZoneSelect({
       findLabel={t("preferences.timeZone.find")}
       clearable={false}
       disabled={disabled}
-      displayLabel={valueAlone && !value && companyTimeZone ? timeZoneLabel(companyTimeZone) : undefined}
+      displayLabel={closedLabel ?? (valueAlone && !value && companyTimeZone ? timeZoneLabel(companyTimeZone) : undefined)}
     />
   );
 }

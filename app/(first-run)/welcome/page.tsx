@@ -1,25 +1,20 @@
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import { WelcomeContainer, type WelcomeReturn } from "@/components/modules/firstRun/components/WelcomeContainer";
+import { WelcomeContainer } from "@/components/modules/firstRun/components/WelcomeContainer";
 import { hrisFirstRunService } from "@/api/modules/firstRun/services";
 import { companyAuthBrand } from "@/api/modules/companyAddress";
-import { isSharedProvider } from "@/api/modules/provider";
 
 export async function generateMetadata() {
   const t = await getTranslations("firstRun");
   return { title: t("welcome.metaTitle") };
 }
 
-type Props = { searchParams: Promise<{ provider?: string; inUse?: string }> };
-
 /**
  * An invited person's first screen, shown once: somebody already welcomed (or who skipped) goes to the product.
- * `?provider=connected`, `?provider=GOOGLE` and `&inUse=1` come back from Connect's round trip
- * (`/api/auth/provider/finish`). The company's name and logo are read here so the first frame shows them.
+ * The company's name and logo are read here so the first frame shows them.
  */
-export default async function WelcomePage({ searchParams }: Props) {
-  const { provider, inUse } = await searchParams;
+export default async function WelcomePage() {
   const { setupNeeded, welcomeNeeded, impersonating } = await hrisFirstRunService.getFirstRunState();
 
   if (setupNeeded) redirect("/setup");
@@ -30,11 +25,6 @@ export default async function WelcomePage({ searchParams }: Props) {
 
   const { brand } = await companyAuthBrand();
   const company = brand.kind === "company" ? { name: brand.name, logoUrl: brand.logoUrl ?? null } : { name: "", logoUrl: null };
-  const returned: WelcomeReturn = provider === "connected"
-    ? { kind: "connected" }
-    : isSharedProvider(provider)
-      ? { kind: inUse === "1" ? "inUse" : "failed", provider }
-      : null;
 
-  return <WelcomeContainer company={company} returned={returned} />;
+  return <WelcomeContainer company={company} />;
 }

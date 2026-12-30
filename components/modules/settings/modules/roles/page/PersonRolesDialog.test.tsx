@@ -16,7 +16,7 @@ jest.mock("../hooks/useRoles", () => ({
     data: [
       mockRole({ id: "hr", name: "HR", description: "Looks after people" }),
       mockRole({ id: "top", name: "Finance", givable: false }),
-      mockRole({ id: "all", name: "Default user", isDefault: true }),
+      mockRole({ id: "all", name: "All employees", isDefault: true }),
       mockRole({ id: "mgr", name: "Manager", isManager: true }),
       mockRole({ id: "old", name: "Old one", archived: true }),
     ],
@@ -32,8 +32,8 @@ it("lists every role with what it is for, and says why some cannot be given", ()
   render(<PersonRolesDialog person={person} onClose={jest.fn()} />);
   expect(screen.getByRole("dialog", { name: "Anna Smith’s roles" })).toBeInTheDocument();
   expect(screen.getByText("Looks after people")).toBeInTheDocument();
-  expect(tick(/^Default user/)).toBeDisabled();
-  expect(tick(/^Default user/)).toBeChecked();
+  expect(tick(/^All employees/)).toBeDisabled();
+  expect(tick(/^All employees/)).toBeChecked();
   expect(tick(/^Manager/)).toBeDisabled();
   expect(tick(/^Finance/)).toBeDisabled();
   expect(screen.getByText("You can’t give this one")).toBeInTheDocument();

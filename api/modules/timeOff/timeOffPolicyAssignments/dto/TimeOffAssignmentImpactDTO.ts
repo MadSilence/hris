@@ -10,8 +10,20 @@ export interface TimeOffAssignmentImpactDTO {
   withoutHireDate: AffectedPersonDTO[];
   /** Null when no choice is to be made: the period starts with the assignment, or nothing is granted up front. */
   firstPeriod?: TimeOffAssignmentFirstPeriodDTO | null;
-  /** People who already have another policy of this type, and its names; null when nobody does. */
-  sameType?: { people: number; policies: string[] } | null;
+  /** Null when nobody has another policy of this type. */
+  sameType?: TimeOffAssignmentSameTypeDTO | null;
+}
+
+/** People who already have another policy of this type. */
+export interface TimeOffAssignmentSameTypeDTO {
+  people: number;
+  /** Who it is, when it is one. */
+  person: AffectedPersonDTO | null;
+  policies: string[];
+  /** What one person would bring along on the first day, below zero for a debt; null for several, and with no limit. */
+  left: number | null;
+  /** The new policy's. */
+  unit: TimeOffPolicyUnit;
 }
 
 /** What each choice gives for the period already running on the day the assignment starts. */

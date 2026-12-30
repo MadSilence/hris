@@ -19,6 +19,7 @@ import { useRoleRights } from "../page/useRoleRights";
 import { CompareRoles } from "./CompareRoles";
 import { PeopleRoles } from "./PeopleRoles";
 import { RolesList } from "./RolesList";
+import { useHint } from "@/components/modules/hints";
 
 const TABS = ["roles", "compare", "people"] as const;
 
@@ -27,6 +28,7 @@ export default function RolesContainer() {
   const roles = useRoles();
   const asked = useSearchParams()?.get("tab");
   const tab = TABS.find((one) => one === asked) ?? "roles";
+  const compareHint = useHint("compare-roles", tab !== "compare" && (roles.data?.filter((role) => !role.archived).length ?? 0) > 2);
   if (roles.isError) return <SettingsLoadError error={roles.error} onRetry={() => void roles.refetch()} />;
   const all = roles.data;
   return (
@@ -39,7 +41,7 @@ export default function RolesContainer() {
           current={tab}
           tabs={[
             { id: "roles", label: t("tabs.roles"), href: ROLES_HREF, icon: UserShield01Icon, count: all?.filter((role) => !role.archived).length },
-            { id: "compare", label: t("tabs.compare"), href: `${ROLES_HREF}?tab=compare`, icon: ArrowDataTransferHorizontalIcon },
+            { id: "compare", label: t("tabs.compare"), href: `${ROLES_HREF}?tab=compare`, icon: ArrowDataTransferHorizontalIcon, hint: compareHint },
             // Everyone has the default role, so its people are the company's.
             { id: "people", label: t("tabs.people"), href: `${ROLES_HREF}?tab=people`, icon: UserMultipleIcon, count: all?.find((role) => role.isDefault)?.userCount },
           ]}

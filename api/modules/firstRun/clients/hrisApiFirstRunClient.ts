@@ -48,6 +48,11 @@ export class HrisApiFirstRunClient {
     return hrisApiClient.post<UserSettingsDTO>(`/me/settings/dismissed-hints/${encodeURIComponent(hintId)}`);
   }
 
+  /** Counts one opening of a report: a ready one's key or a saved one's id. */
+  public async reportOpened(report: string): Promise<UserSettingsDTO> {
+    return hrisApiClient.post<UserSettingsDTO>(`/me/settings/report-opens/${encodeURIComponent(report)}`);
+  }
+
   /** Takes one hint out of the closed ones, so it shows again. */
   public async restoreHint(hintId: string): Promise<UserSettingsDTO> {
     return hrisApiClient.delete<UserSettingsDTO>(`/me/settings/dismissed-hints/${encodeURIComponent(hintId)}`);
@@ -63,6 +68,10 @@ export class HrisApiFirstRunClient {
 
   public async uploadAvatarByToken(form: FormData): Promise<{ id: string }> {
     return hrisApiClient.postForm<{ id: string }>("/public/avatar/upload", form);
+  }
+
+  public async skipFinishProfile(): Promise<void> {
+    await hrisApiClient.post<void>("/me/finish-profile/skip", {});
   }
 
   public async completeWelcome(): Promise<void> {

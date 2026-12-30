@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useIsDemo } from "@/components/modules/demo";
 import { SelectionBar } from "@/components/ui/SelectionBar";
-import { Download04Icon, File01Icon, Idea01Icon, MoreHorizontalIcon, PencilEdit02Icon, Upload01Icon } from "@hugeicons/core-free-icons";
+import { UserQuestion01Icon, Download04Icon, File01Icon, Idea01Icon, MoreHorizontalIcon, PencilEdit02Icon, Upload01Icon } from "@hugeicons/core-free-icons";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { PermissionGate } from "@/components/auth/PermissionGate";
 import { RequestManyDialog } from "@/components/modules/documents/components/RequestManyDialog";
+import { RequestDetailsWindow } from "@/components/modules/profileChanges";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -44,7 +45,7 @@ import type { ColumnItem } from "@/models/userTable";
 import type { PeopleView, ViewPayload } from "@/models/peopleView";
 import { usePeopleSearchInfinite } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearchInfinite";
 import { usePeopleSearchCount } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearchCount";
-import { filtersByStatus, peopleHeld } from "@/components/modules/organization/hooks/usePeopleSearch/peopleHeld";
+import { peopleHeld } from "@/components/modules/organization/hooks/usePeopleSearch/peopleHeld";
 import { bulkTargetFor, heldCountFor, offersAllMatching, shownSelection } from "./selection";
 import { useLastHeight } from "./useLastHeight";
 import { arrangeColumns, usePeopleColumnsPreference } from "./peopleColumnsPreference";
@@ -127,6 +128,7 @@ const PeopleTableContainer: React.FC = () => {
   const t = useTranslations("organization");
   const tCommon = useTranslations("common");
   const tSigning = useTranslations("signing");
+  const tChanges = useTranslations("profileChanges");
   const canRequestDocuments = useCanAccess("PEOPLE.DOCUMENTS", "EDIT");
   // Picking people, saving a view and choosing columns are for whoever works on the list; a reader gets the plain one.
   const worksOnPeople = useCanAccess("PEOPLE.PROFILE", "EDIT");
@@ -150,7 +152,6 @@ const PeopleTableContainer: React.FC = () => {
    * and its total never quietly grow by people nobody has started.
    */
   const [showDrafts, setShowDrafts] = useState(false);
-  const [everyone, setEveryone] = useState(false);
   // A demo's directory can hide its sample people; a live company has none to hide.
   const isDemo = useIsDemo();
   const [hideSamples, setHideSamples] = useState(false);
@@ -282,10 +283,10 @@ const PeopleTableContainer: React.FC = () => {
       sortDir: sort?.dir ?? null,
       selectedFields: selectedAttrFields.length ? selectedAttrFields : null,
       filters: filters.length ? filters : null,
-      drafts: showDrafts ? "ONLY" : peopleHeld(filters, everyone),
+      drafts: showDrafts ? "ONLY" : peopleHeld(filters),
       samples: isDemo && hideSamples ? "EXCLUDE" : null,
     }),
-    [qForApi, sort?.fieldId, sort?.dir, selectedAttrFields, filters, showDrafts, everyone, isDemo, hideSamples],
+    [qForApi, sort?.fieldId, sort?.dir, selectedAttrFields, filters, showDrafts, isDemo, hideSamples],
   );
 
   // A link that carries filters is read once the fields arrive, and its words settle a moment later: nothing is asked
@@ -347,7 +348,6 @@ const PeopleTableContainer: React.FC = () => {
       [savedViews, visibleFields, fieldsData],
     ),
     params.samples,
-    everyone,
   );
 
   const tableDefaults = useMemo<TableStateDefaults>(
@@ -400,12 +400,6 @@ const PeopleTableContainer: React.FC = () => {
     setFilters(next);
     setActiveView(next.length === 0 ? EVERYONE : null);
   }, []);
-
-  // A status filter says itself who is listed, and the difference would tell the status to a reader who may not see it.
-  const others =
-    !showDrafts && !filtersByStatus(filters) && columns.some((c) => c.id === "sys:status")
-      ? { showing: everyone, onChange: setEveryone }
-      : undefined;
 
   const saveView = (name: string) =>
     viewMutations.create.mutate(
@@ -460,7 +454,6 @@ const PeopleTableContainer: React.FC = () => {
     setQuery(state.q);
     setLinkQuery(true);
     setShowDrafts(state.drafts);
-    setEveryone(state.everyone);
     setActiveView(state.view ?? (state.filters.length ? null : EVERYONE));
     setLinkedView(state.view);
   }, [fieldsData, columnsSettled, searchParams, applyConfig, tableDefaults]);
@@ -480,14 +473,13 @@ const PeopleTableContainer: React.FC = () => {
           filters,
           sort,
           q: debouncedQ,
-          drafts: showDrafts,
-          everyone,
+          drafts: showDrafts,
           view: activeView === EVERYONE ? null : activeView,
           grouping,
         },
         tableDefaults,
       ),
-    [visibleColumns, filters, sort, debouncedQ, showDrafts, everyone, activeView, grouping, tableDefaults],
+    [visibleColumns, filters, sort, debouncedQ, showDrafts, activeView, grouping, tableDefaults],
   );
 
   useEffect(() => {
@@ -498,8 +490,7 @@ const PeopleTableContainer: React.FC = () => {
         filters,
         sort,
         q: debouncedQ,
-        drafts: showDrafts,
-        everyone,
+        drafts: showDrafts,
         view: activeView === EVERYONE ? null : activeView,
         grouping,
       },
@@ -510,11 +501,12 @@ const PeopleTableContainer: React.FC = () => {
     if (next === current) return;
     ownAddresses.current.push(next);
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${next ? `?${next}` : ""}`);
-  }, [urlReady, fieldsData, visibleColumns, filters, sort, debouncedQ, showDrafts, everyone, activeView, grouping, tableDefaults]);
+  }, [urlReady, fieldsData, visibleColumns, filters, sort, debouncedQ, showDrafts, activeView, grouping, tableDefaults]);
 
   // ── Bulk actions ──
   const [bulkOpen, setBulkOpen] = useState(false);
   const [requestManyOpen, setRequestManyOpen] = useState(false);
+  const [requestDetailsFrom, setRequestDetailsFrom] = useState<string[] | null>(null);
   const bulkTarget: BulkEditTarget = bulkTargetFor(allMatching, selectedIds, {
     filters,
     q: params.q,
@@ -660,6 +652,7 @@ const PeopleTableContainer: React.FC = () => {
           onRename={renameView}
           onDelete={(view) => void deleteView(view)}
           onReorder={reorderViews}
+          offerSave={filters.length > 0}
           busy={viewMutations.create.isPending || viewMutations.remove.isPending || viewMutations.rename.isPending}
         />
       </div>
@@ -674,6 +667,7 @@ const PeopleTableContainer: React.FC = () => {
               count={heldCount}
               onClear={clearSelection}
               onAskNoddo={askAboutSelected}
+              offerAsk
               label={allMatching ? t("table.selection.allSelected", { count: matchingCount ?? heldCount }) : undefined}
               extra={
                 offerAllMatching && !allMatching ? (
@@ -700,6 +694,10 @@ const PeopleTableContainer: React.FC = () => {
                 ...(canRequestDocuments
                   ? [{ key: "request", label: tSigning("requests.documents"), icon: File01Icon, onClick: () => setRequestManyOpen(true) }]
                   : []),
+                // Named people only: who has what empty is counted for each of them.
+                ...(allMatching || !worksOnPeople
+                  ? []
+                  : [{ key: "details", label: tChanges("request.title"), icon: UserQuestion01Icon, onClick: () => setRequestDetailsFrom([...selectedIds]) }]),
               ]}
             />
           </div>
@@ -719,7 +717,6 @@ const PeopleTableContainer: React.FC = () => {
               groupingLoading={fieldsLoading}
               onGroupingChangeAction={changeGrouping}
               drafts={{ count: draftCount?.count, showing: showDrafts, onChange: setShowDrafts }}
-              others={others}
               samples={isDemo ? { hiding: hideSamples, onChange: setHideSamples } : undefined}
             />
           </div>
@@ -793,6 +790,8 @@ const PeopleTableContainer: React.FC = () => {
         fields={fieldsData ?? []}
         onApplied={clearSelection}
       />
+
+      {requestDetailsFrom && <RequestDetailsWindow userIds={requestDetailsFrom} onCloseAction={() => setRequestDetailsFrom(null)} />}
 
       {requestManyOpen && (
         <RequestManyDialog

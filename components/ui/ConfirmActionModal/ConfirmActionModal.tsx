@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { cn } from "@/lib/cn";
 import { FormError } from "@/components/feedback/FormError";
 import {
   AlertDialog,
@@ -50,6 +51,8 @@ type Props = {
   confirmDisabled?: boolean;
   /** The action cannot be done as things stand: the dialog only explains, and Cancel is its one button. */
   confirmHidden?: boolean;
+  /** `simple`: the wide-margined window of a short question, 460 wide. */
+  frame?: "default" | "simple";
   onCancelAction: () => void;
   /** Anything besides the question (a reason field, say), rendered under the description. */
   children?: React.ReactNode;
@@ -73,6 +76,7 @@ export const ConfirmActionModal: React.FC<Props> = ({
   confirmDisabled = false,
   confirmHidden = false,
   errorMessage,
+  frame = "default",
   onConfirmAction,
   onRunAction,
   onCancelAction,
@@ -106,10 +110,10 @@ export const ConfirmActionModal: React.FC<Props> = ({
         onCancelAction();
       }}
     >
-      <AlertDialogContent>
-        <AlertDialogHeader>
+      <AlertDialogContent className={frame === "simple" ? "gap-0 rounded-simple-dialog p-8 sm:max-w-[460px]" : undefined}>
+        <AlertDialogHeader className={frame === "simple" ? "gap-2" : undefined}>
           {/* Neutral, destructive or not: red belongs to the confirming button alone. */}
-          <AlertDialogTitle className="break-words">{title}</AlertDialogTitle>
+          <AlertDialogTitle className={cn("break-words", frame === "simple" && "text-dialog-title")}>{title}</AlertDialogTitle>
           {/* A div, so a question of several paragraphs is valid markup. */}
           <AlertDialogDescription asChild>
             <div className="space-y-2">{description}</div>
@@ -120,7 +124,7 @@ export const ConfirmActionModal: React.FC<Props> = ({
 
         <FormError message={errorMessage ?? refusal} />
 
-        <AlertDialogFooter>
+        <AlertDialogFooter className={frame === "simple" ? "mt-8" : undefined}>
           <AlertDialogCancel disabled={busy}>{cancelLabel ?? t("actions.cancel")}</AlertDialogCancel>
           {!confirmHidden && (
             <AlertDialogAction

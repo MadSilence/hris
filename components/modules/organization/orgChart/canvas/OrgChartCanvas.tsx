@@ -30,6 +30,7 @@ import type { ChartContent } from "./chartContent";
 import { isInside, type ChartCanvas } from "./useChartCanvas";
 import { useChartHand, type Drag } from "./useChartHand";
 import type { ChartPlace } from "./useChartPlace";
+import { useHint } from "@/components/modules/hints";
 
 /** A press on the minimap's same card within this long is the same press, still moving. */
 const MINIMAP_REPEAT_MS = 400;
@@ -330,6 +331,8 @@ function ChartRail({
     place.setPending({ kind: "fit" });
   };
 
+  const editHint = useHint("change-manager", content.by === "people" && content.editing.allowed && !isEditing);
+
   return (
     <CanvasToolRail label={t("orgChart.rail.label")} className="absolute top-6 left-6 z-10">
       {content.finder}
@@ -340,7 +343,9 @@ function ChartRail({
         <>
           <CanvasToolRailDivider />
           <CanvasToolButton label={content.editing.toolLabel} pressed={isEditing} onClick={onEdit}>
-            <Icon icon={PencilEdit02Icon} size="md" />
+            <span {...editHint} className="contents">
+              <Icon icon={PencilEdit02Icon} size="md" />
+            </span>
           </CanvasToolButton>
         </>
       ) : null}

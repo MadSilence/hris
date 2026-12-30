@@ -70,6 +70,8 @@ type PreviewSummary = {
   conflicts: number;
 };
 
+export type AssignmentRequestExtras = Pick<AssignmentRequest, "firstPeriodGrant" | "switchPolicy">;
+
 export type AssignPeopleModalProps = {
   isOpen: boolean;
   onCloseAction: () => void;
@@ -87,7 +89,12 @@ export type AssignPeopleModalProps = {
    */
   renderSelectionWarning?: (userIds: string[], effectiveFrom: string) => React.ReactNode;
   /** What the target's own page asks beside the people and the dates; sent with the picked people. */
-  requestExtras?: Pick<AssignmentRequest, "firstPeriodGrant" | "moveLeftover">;
+  requestExtras?: AssignmentRequestExtras;
+  /**
+   * Called on Add for picked people. True when the target's page has a question of its own first: it then adds them
+   * itself through `add`, which rejects when that fails.
+   */
+  beforeAdding?: (userIds: string[], effectiveFrom: string, add: (extras: AssignmentRequestExtras) => Promise<void>) => Promise<boolean>;
   /**
    * People who already hold the target — the fallback for a reader who may not filter by the domain's sensitive
    * field (e.g. `sys:policy`); they stay in the list, greyed and unpickable.
@@ -127,6 +134,7 @@ export const AssignPeopleModal: React.FC<AssignPeopleModalProps> = ({
   invalidateKeys = [],
   renderSelectionWarning,
   requestExtras,
+  beforeAdding,
   currentHolderIds,
 }) => {
   const t = useTranslations("access");
@@ -148,6 +156,8 @@ export const AssignPeopleModal: React.FC<AssignPeopleModalProps> = ({
   const [liveResult, setLiveResult] = React.useState<LiveAssignmentCreated | null>(null);
   const [tried, setTried] = React.useState(false);
   const [applyTried, setApplyTried] = React.useState(false);
+  const [asking, setAsking] = React.useState(false);
+  const [askError, setAskError] = React.useState<Error | null>(null);
 
   const assignableType = assignableTypeOf(basePath);
   const domain = DOMAIN_CONFIG[basePath];
@@ -192,6 +202,7 @@ export const AssignPeopleModal: React.FC<AssignPeopleModalProps> = ({
     setLiveResult(null);
     setTried(false);
     setApplyTried(false);
+    setAskError(null);
     previewManual.reset();
     applyManual.reset();
     previewLive.reset();
@@ -316,20 +327,38 @@ export const AssignPeopleModal: React.FC<AssignPeopleModalProps> = ({
           ...invalidateKeys.map((queryKey) => queryClient.invalidateQueries({ queryKey })),
         ]);
       } else {
-        await applyManual.mutateAsync(manualRequest());
+        const request = manualRequest();
+        if (beforeAdding) {
+          setAskError(null);
+          setAsking(true);
+          try {
+            const taken = await beforeAdding([...manual], effectiveFrom, async (extras) => {
+              await applyManual.mutateAsync({ ...request, ...extras });
+            });
+            if (taken) return;
+          } catch (failure) {
+            setAskError(failure as Error);
+            return;
+          } finally {
+            setAsking(false);
+          }
+        }
+        await applyManual.mutateAsync(request);
       }
     } catch {
       // Shown in the dialog that asked.
     }
   };
 
-  const busy = previewManual.isPending || previewLive.isPending || applyManual.isPending || createLive.isPending;
+  const busy = asking || previewManual.isPending || previewLive.isPending || applyManual.isPending || createLive.isPending;
   // Only the refusal of what is on screen now: the other mode's and the other step's say nothing about it.
-  const { error } = step === "preview" ? (live ? createLive : applyManual) : live ? previewLive : previewManual;
+  const { error: refused } = step === "preview" ? (live ? createLive : applyManual) : live ? previewLive : previewManual;
+  const error = refused ?? (step === "preview" && !live ? askError : null);
   const errorMessage = error ? messageForError(error) : undefined;
   const back = () => {
     applyManual.reset();
     createLive.reset();
+    setAskError(null);
     setStep("pick");
   };
 

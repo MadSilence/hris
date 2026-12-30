@@ -10,6 +10,7 @@ import { cn } from "@/lib/cn";
 import { recordingLength } from "../../lib";
 import { RECORDING_BARS, useNameRecorder, type FinishedRecording } from "../../recorder";
 import type { NameSound } from "../view/NamePill";
+import { useHint } from "@/components/modules/hints";
 
 const linkClass = "inline-flex items-center gap-1.5 self-start text-label text-accent-text hover:underline";
 
@@ -23,9 +24,12 @@ export const NameRecordingField: React.FC<{
   sound: NameSound | null;
   onRecorded: (recording: FinishedRecording) => void;
   onRemove: () => void;
-}> = ({ sound, onRecorded, onRemove }) => {
+  /** The person's own profile: they are told once that they can. */
+  offer?: boolean;
+}> = ({ sound, onRecorded, onRemove, offer = false }) => {
   const t = useTranslations("publicProfile");
   const recorder = useNameRecorder(onRecorded);
+  const recordHint = useHint("record-name", offer && !sound && recorder.state === "idle");
   const audioRef = React.useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = React.useState(false);
 
@@ -128,6 +132,7 @@ export const NameRecordingField: React.FC<{
     <div className="flex flex-col">
       <button
         type="button"
+        {...recordHint}
         onClick={() => void recorder.start()}
         disabled={recorder.state === "asking"}
         className={cn(linkClass, "h-9")}

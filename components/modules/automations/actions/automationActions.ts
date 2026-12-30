@@ -46,9 +46,6 @@ export async function renameAutomationAction(input: { id: string; request: Renam
 export async function saveAutomationAction(input: { id: string; request: SaveAutomationRequest }): Promise<ActionResult<SaveAutomationResult>> {
   return runAction("saveAutomationAction", () => hrisApiAutomationsService.save(input.id, input.request));
 }
-export async function archiveAutomationAction(id: string): Promise<ActionResult<Automation>> {
-  return runAction("archiveAutomationAction", () => hrisApiAutomationsService.archive(id));
-}
 export async function unarchiveAutomationAction(id: string): Promise<ActionResult<Automation>> {
   return runAction("unarchiveAutomationAction", () => hrisApiAutomationsService.unarchive(id));
 }

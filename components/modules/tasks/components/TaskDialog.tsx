@@ -13,6 +13,7 @@ import { FieldError } from "@/components/desact/field-error";
 import { FormError } from "@/components/feedback/FormError";
 import { cn } from "@/lib/cn";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { fillInDetailsHref } from "@/models/profileChanges";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { requiresFile, type Ref, type Task } from "@/models/lifecycle";
 import type { PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
@@ -132,7 +133,14 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({
   let body: React.ReactNode = null;
 
   if (mineToDo) {
-    if (task.kind === "FILL_FIELDS") {
+    if (task.source === "DETAILS") {
+      // Some of what was asked may need approval, and some is not a field of the task: the person's own page has the window.
+      primary = own && (
+        <Button asChild>
+          <Link href={fillInDetailsHref(task.subject.id)} className="no-underline">{t("window.fillIn")}</Link>
+        </Button>
+      );
+    } else if (task.kind === "FILL_FIELDS") {
       const fields = homeAddressFirst((task.fields ?? []).filter((f) => !f.filled));
       if (!canFillInPlace(task.fields ?? [])) {
         // Nothing required is left: the optional rest may stay blank.

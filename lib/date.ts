@@ -401,7 +401,7 @@ const numericParts = (date: Date, zone: string | undefined): { day: string; mont
 
 /**
  * The short style for panels and dialogs: no year for the current year, the year on both ends of a range crossing
- * one. One date with its weekday takes a comma ("Fri, 20 Nov"); a span does not. `hideYear` drops the year always.
+ * one. A weekday takes a comma, in a span on both ends ("Fri, 20 Nov"). `hideYear` drops the year always.
  * `weekday` names the day only where no year is written: "Thu, 12 Nov" this year, "14 Dec 2025" in another — a
  * weekday beside a year is noise, and a day label means the same in every list.
  */
@@ -424,10 +424,7 @@ const weekdayName = (date: Date, locale: string, width: "short" | "long" = "shor
 const shapes = (options?: { language?: string; dateStyle?: DateStyle }) => {
   const mf = monthFirst(options?.dateStyle, options?.language);
   const locale = wordsLocale(options?.dateStyle, options?.language);
-  // European English writes "Wed 18 Nov"; US English "Wed, Nov 18"; another language its own comma.
-  const english = (appLanguage(options?.language) ?? "en") === "en";
-  const afterWeekday = english && !mf ? " " : ", ";
-  return { mf, locale, afterWeekday };
+  return { mf, locale };
 };
 
 /** A whole date in the digits the reader chose for themselves, or null when they read words. */
@@ -455,7 +452,7 @@ export const formatShortDate = (value: string | Date | null | undefined, options
 /**
  * A span of days in the short style. One day reads as one date; a span inside a month shares it ("25–27 Nov",
  * "Nov 25–27"); a span across months or years writes both ends ("30 Nov – 2 Dec", "Dec 28, 2026 – Jan 3, 2027").
- * With weekdays every end carries its own ("Wed 25 – Fri 27 Nov"); with `longMonths`, "25–27 November".
+ * With weekdays every end carries its own ("Wed, 25 – Fri, 27 Nov"); with `longMonths`, "25–27 November".
  */
 export const formatShortRange = (
   start: string | Date | null | undefined,
@@ -469,7 +466,7 @@ export const formatShortRange = (
   if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return formatShortDate(start, options);
   if (dateToISO(a) === dateToISO(b)) return formatShortDate(a, options);
 
-  const { mf, locale, afterWeekday } = shapes(options);
+  const { mf, locale } = shapes(options);
   const width = options?.longMonths ? "long" : "short";
   const thisYear = (options?.today ?? localToday()).getFullYear();
   const crossesYear = a.getFullYear() !== b.getFullYear();
@@ -477,7 +474,7 @@ export const formatShortRange = (
   const weekday = Boolean(options?.weekday) && yearless;
   const from = yearless ? null : inDigits(a, options);
   if (from) return `${from} – ${inDigits(b, options)}`;
-  const wd = (d: Date) => (weekday ? `${weekdayName(d, locale)}${afterWeekday}` : "");
+  const wd = (d: Date) => (weekday ? `${weekdayName(d, locale)}, ` : "");
 
   if (crossesYear || a.getMonth() !== b.getMonth()) {
     // Both ends in full; a span crossing a year names the year on both, one away from this year at its end.
@@ -494,7 +491,7 @@ export const formatShortRange = (
   const month = monthName(a, locale, width);
   const year = options?.hideYear || a.getFullYear() === thisYear ? null : a.getFullYear();
   if (weekday) {
-    // Each end its weekday: "Wed 25 – Fri 27 Nov", "Wed, Nov 25 – Fri, Nov 27".
+    // Each end its weekday: "Wed, 25 – Fri, 27 Nov", "Wed, Nov 25 – Fri, Nov 27".
     const left = mf ? `${wd(a)}${month} ${a.getDate()}` : `${wd(a)}${a.getDate()}`;
     const right = mf ? `${wd(b)}${month} ${b.getDate()}` : `${wd(b)}${b.getDate()} ${month}`;
     return `${left} – ${right}${year == null ? "" : mf ? `, ${year}` : ` ${year}`}`;

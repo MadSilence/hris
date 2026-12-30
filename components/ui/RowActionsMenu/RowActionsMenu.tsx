@@ -32,6 +32,8 @@ export const RowActionsMenu: React.FC<{
   onCloseAutoFocus?: (event: Event) => void;
   /** `secondary`: the outlined trigger of a page header; a row keeps the ghost. */
   trigger?: "ghost" | "secondary";
+  /** The mark of a first-time hint about this menu. */
+  hint?: { "data-hint": string };
 }> = ({
   children,
   label,
@@ -42,12 +44,14 @@ export const RowActionsMenu: React.FC<{
   stopPropagation,
   onCloseAutoFocus,
   trigger = "ghost",
+  hint,
 }) => (
   <DropdownMenu>
     <DropdownMenuTrigger asChild disabled={disabled}>
       {/* `label` is required on purpose: an icon-only button without `aria-label` is unlabelled to a screen reader. */}
       <Button
         type="button"
+        {...hint}
         variant={trigger}
         size={trigger === "secondary" ? "icon" : "icon-sm"}
         className={

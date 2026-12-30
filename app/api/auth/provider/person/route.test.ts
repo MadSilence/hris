@@ -1,8 +1,9 @@
 /**
  * @jest-environment node
  */
-import { NextRequest } from "next/server";
+import { NextRequest, type NextResponse } from "next/server";
 import { providerService } from "@/api/modules/provider";
+import { PROVIDER_BACK_COOKIE } from "@/config/security/sessionCookieNames";
 import { POST } from "./route";
 
 const call = (body: object) =>
@@ -22,6 +23,15 @@ describe("starting a provider round trip while signed in", () => {
     expect(providerService.startForPerson).toHaveBeenCalledWith({
       purpose, provider: "GOOGLE", returnTo: "/settings/tech/login-and-sso",
     });
+  });
+
+  it.each([
+    [{ returnTo: "/dashboard", backTo: "/connect-account" }, "/connect-account"],
+    [{ returnTo: "/preferences" }, "/preferences"],
+    [{ returnTo: "/preferences", backTo: "//evil.example" }, "/dashboard"],
+  ])("keeps where a failure comes back to: %j", async (pages, kept) => {
+    const res = await call({ purpose: "CONNECT", provider: "GOOGLE", ...pages });
+    expect((res as NextResponse).cookies.get(PROVIDER_BACK_COOKIE)?.value).toBe(kept);
   });
 
   it.each(["SIGN_IN", "SIGNUP", undefined])("refuses %s, which starts signed out", async (purpose) => {

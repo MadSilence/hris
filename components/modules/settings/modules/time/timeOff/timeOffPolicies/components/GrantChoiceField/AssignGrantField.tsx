@@ -2,18 +2,19 @@
 
 import { FC } from "react";
 import { useTranslations } from "next-intl";
-import { TimeOffPolicyUnit, type TimeOffGrantChoice, type TimeOffLeftoverCarryover } from "@/api/modules/timeOff/timeOffPolicies/dto";
+import { TimeOffPolicyUnit, type TimeOffGrantChoice } from "@/api/modules/timeOff/timeOffPolicies/dto";
+import type { TimeOffAssignmentImpactDTO } from "@/api/modules/timeOff/timeOffPolicyAssignments/dto";
 import { useTimeOffAssignmentImpact } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffAssignmentImpact";
 import { useDateFormatter } from "@/lib/date";
 import { useDayAmount } from "@/models/timeOff/formatDayAmount";
 import { GrantChoiceField } from "./GrantChoiceField";
 
 /**
- * What to send: the choice, or for people moved off another policy of the type their share for the time left, because the
+ * What to send: the choice, or, where somebody already has a policy of the type, the share for the time left, because the
  * old days and a whole year's new ones would add up to two years. Null leaves it to the policy.
  */
-export const grantToSend = (chosen: TimeOffGrantChoice | null, move: TimeOffLeftoverCarryover | null): TimeOffGrantChoice | null =>
-  chosen ?? (move ? "PRORATED" : null);
+export const grantToSend = (chosen: TimeOffGrantChoice | null, impact: TimeOffAssignmentImpactDTO | undefined): TimeOffGrantChoice | null =>
+  chosen ?? (impact?.firstPeriod && impact.sameType ? "PRORATED" : null);
 
 /**
  * At assigning: what people get for a period already running, with the days each choice comes to. Nothing is drawn when
@@ -23,12 +24,10 @@ export const AssignGrantField: FC<{
   policyId: string | null;
   userIds: string[];
   effectiveFrom: string;
-  /** Null until somebody chooses: the policy's own setting, or the share for people who are moved. */
+  /** Null until somebody chooses: the policy's own setting, or the share where somebody already has a policy of the type. */
   value: TimeOffGrantChoice | null;
-  /** What becomes of the days left on the policy people are moved off; null when nobody is moved. */
-  move: TimeOffLeftoverCarryover | null;
   onChange: (value: TimeOffGrantChoice) => void;
-}> = ({ policyId, userIds, effectiveFrom, value, move, onChange }) => {
+}> = ({ policyId, userIds, effectiveFrom, value, onChange }) => {
   const t = useTranslations("timeOff");
   const formatDate = useDateFormatter();
   const { args } = useDayAmount();
@@ -53,7 +52,7 @@ export const AssignGrantField: FC<{
   return (
     <GrantChoiceField
       label={t("policies.assignGrant.label", { people: first.people })}
-      value={grantToSend(value, move) ?? first.policyChoice}
+      value={grantToSend(value, impact) ?? first.policyChoice}
       onChange={onChange}
       describe={describe}
     />

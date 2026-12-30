@@ -216,7 +216,7 @@ describe("the short style", () => {
     expect(formatShortDate("2027-01-08", { ...en, weekday: true, hideYear: true })).toBe("Fri, 8 Jan");
     expect(formatShortRange("2025-11-25", "2025-11-27", { ...en, weekday: true })).toBe("25–27 Nov 2025");
     expect(formatShortRange("2026-12-28", "2027-01-03", { ...en, weekday: true })).toBe("28 Dec 2026 – 3 Jan 2027");
-    expect(formatShortRange("2026-11-30", "2026-12-04", { ...en, weekday: true })).toBe("Mon 30 Nov – Fri 4 Dec");
+    expect(formatShortRange("2026-11-30", "2026-12-04", { ...en, weekday: true })).toBe("Mon, 30 Nov – Fri, 4 Dec");
   });
 
   it("drops any year with hideYear", () => {
@@ -229,7 +229,7 @@ describe("the short style", () => {
   it("writes a span inside a month once, in the company's order", () => {
     expect(formatShortRange("2026-11-25", "2026-11-27", en)).toBe("25–27 Nov");
     expect(formatShortRange("2026-11-25", "2026-11-27", us)).toBe("Nov 25–27");
-    expect(formatShortRange("2026-11-25", "2026-11-27", { ...en, weekday: true })).toBe("Wed 25 – Fri 27 Nov");
+    expect(formatShortRange("2026-11-25", "2026-11-27", { ...en, weekday: true })).toBe("Wed, 25 – Fri, 27 Nov");
     expect(formatShortRange("2026-11-25", "2026-11-27", { ...us, weekday: true })).toBe("Wed, Nov 25 – Fri, Nov 27");
   });
 

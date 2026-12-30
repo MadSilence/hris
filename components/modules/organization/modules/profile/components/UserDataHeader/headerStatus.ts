@@ -140,7 +140,7 @@ export const processStartsOf = (
   };
 };
 
-type HeaderPerson = Pick<User, "status" | "accountStatus" | "terminationDate" | "employmentEnded" | "erasedAt" | "inviteScheduledFor" | "capabilities">;
+type HeaderPerson = Pick<User, "status" | "accountStatus" | "terminationDate" | "employmentEnded" | "inviteScheduledFor" | "capabilities">;
 
 /** Who is looking: a right they hold over somebody else offers nothing on this person. */
 export type HeaderReader = {
@@ -171,16 +171,15 @@ export const headerActionsOf = (
   const inactive = status === "inactive";
   const holds = (resource: string, action: "EDIT" | "MANAGE" | "BLOCK") =>
     (user.capabilities?.[resource] ?? []).includes(action);
-  const erased = Boolean(user.erasedAt);
   const manages = !isOwnProfile && holds("PEOPLE.PROFILE", "MANAGE");
   const { onboarding, offboarding } = processStartsOf({
     menuStatus: status, isOwnProfile, capabilities: user.capabilities, terminationDate: user.terminationDate,
   }, processes);
 
-  // Whatever the eligible-for-re-hire mark says; an erased leaver is nobody to bring back.
-  const rehire = manages && !erased && (inactive || isEmploymentEnded(user));
+  // Whatever the eligible-for-re-hire mark says.
+  const rehire = manages && (inactive || isEmploymentEnded(user));
   return {
-    changePhoto: !erased && (isOwnProfile || holds("PEOPLE.PROFILE", "EDIT")),
+    changePhoto: isOwnProfile || holds("PEOPLE.PROFILE", "EDIT"),
     // A demo's people are samples, and the server refuses to invite them.
     invite: manages && !inactive && canBeInvited(user.accountStatus) && !isDemo,
     // Somebody with an open account to log in to; the server says whether all their rights are inside the reader's.
@@ -200,7 +199,7 @@ export const headerActionsOf = (
     rehire,
     // Only for somebody made inactive without a last day: there is no employment to close.
     setActive: rehire && inactive && !user.terminationDate,
-    delete: manages && !erased && (status === "draft" || inactive),
+    delete: manages && (status === "draft" || inactive),
     // A planned invitation is withdrawn; one already sent stops working.
     cancelInvitation: manages && !inactive && (Boolean(user.inviteScheduledFor) || status === "joining"),
   };

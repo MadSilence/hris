@@ -53,6 +53,7 @@ import {
   type ReportView,
 } from "./reportView";
 import { useReportOnHome } from "@/components/modules/home/widgets/report";
+import { noteReportOpened } from "@/components/modules/hints";
 
 /** The engine's "too big to count": too many people or too long a period, or a run that took too long. */
 const TOO_BIG = new Set<string>([errorCodes.report.TOO_LARGE, errorCodes.report.TIMED_OUT]);
@@ -129,6 +130,7 @@ export const ReportWindow: React.FC<{ reportId: string; onClose: () => void; onE
   const [shareId, setShareId] = React.useState<string | null>(null);
   const [sharingReady, setSharingReady] = React.useState(false);
   const chartRef = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => noteReportOpened(reportId), [reportId]);
   const today = isoToday();
 
   const definition = opened?.definition ?? null;
@@ -183,6 +185,9 @@ export const ReportWindow: React.FC<{ reportId: string; onClose: () => void; onE
     if (failure) {
       if (failure instanceof ApiError && failure.code && TOO_BIG.has(failure.code)) {
         return { state: "tooBig", onEdit: onEdit && !viewOnly ? () => onEdit(reportId) : undefined };
+      }
+      if (failure instanceof ApiError && failure.code === errorCodes.report.UNKNOWN_FIELD) {
+        return { state: "goneField", onEdit: onEdit && !viewOnly ? () => onEdit(reportId) : undefined };
       }
       return {
         state: "error",
@@ -260,6 +265,7 @@ export const ReportWindow: React.FC<{ reportId: string; onClose: () => void; onE
   const menu: ReportCardActions | undefined = opened
     ? {
         pinned: isPinned(reportId),
+        report: reportId,
         onPin: () => {
           pin(reportId);
           showUndoToast({ message: t("card.pinnedToast"), onUndo: () => unpin(reportId) });

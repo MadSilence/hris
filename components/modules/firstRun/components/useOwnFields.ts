@@ -15,7 +15,6 @@ import type { Attribute } from "@/models/attribute/Attribute";
 import { choicesToIds, isEmptyValue } from "@/models/attribute/attributeValue";
 import {
   ATTR_PREFIX,
-  isBlankValue,
   ownEditableAttributes,
   ownSelfDescribedFields,
   SELF_DESCRIBED_KEYS,
@@ -28,7 +27,7 @@ export type OwnFieldsSave =
   | { outcome: "unchanged" | "saved" | "refused" }
   | { outcome: "failed"; result: UpdateUserActionOutput };
 
-type OwnList = { selfDescribed: SelfDescribedField[]; attributes: Attribute[] };
+export type OwnList = { selfDescribed: SelfDescribedField[]; attributes: Attribute[] };
 
 const NOTHING: Record<string, unknown> = {};
 const EMPTY_LIST: OwnList = { selfDescribed: [], attributes: [] };
@@ -49,38 +48,25 @@ const without = (record: Record<string, string>, key: string): Record<string, st
  * The person's own fields, what they typed into them and what differs from what is stored. Values are keyed as the
  * welcome sends them (`attr:<id>`, `sys:…`).
  *
- * @param blankOnly only the fields still blank, listed once: one filled meanwhile does not leave the form
+ * @param pick which of them this screen asks for; a function that stays the same between renders
  */
-export const useOwnFields = ({ blankOnly = false }: { blankOnly?: boolean } = {}) => {
+export const useOwnFields = ({ pick }: { pick?: (list: OwnList) => OwnList } = {}) => {
   const queryClient = useQueryClient();
   const welcome = useWelcome();
   const groups = useAttributeGroups();
 
-  const [taken, setTaken] = React.useState<OwnList | null>(null);
   const [drafts, setDrafts] = React.useState<Record<string, unknown>>({});
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [refused, setRefused] = React.useState<Record<string, string>>({});
 
-  const listed = React.useMemo<OwnList | null>(
-    () =>
-      welcome.data && !groups.isLoading
-        ? { selfDescribed: ownSelfDescribedFields(welcome.data), attributes: ownEditableAttributes(welcome.data, groups.data) }
-        : null,
-    [welcome.data, groups.data, groups.isLoading],
-  );
+  const listed = React.useMemo<OwnList | null>(() => {
+    if (!welcome.data || groups.isLoading) return null;
+    const own = { selfDescribed: ownSelfDescribedFields(welcome.data), attributes: ownEditableAttributes(welcome.data, groups.data) };
+    return pick ? pick(own) : own;
+  }, [welcome.data, groups.data, groups.isLoading, pick]);
 
-  React.useEffect(() => {
-    if (!blankOnly || taken || !listed) return;
-    const values = welcome.data?.values ?? NOTHING;
-    setTaken({
-      selfDescribed: listed.selfDescribed.filter((id) => isBlankValue(values[id])),
-      attributes: listed.attributes.filter(({ id }) => isBlankValue(values[`${ATTR_PREFIX}${id}`])),
-    });
-  }, [blankOnly, taken, listed, welcome.data]);
-
-  const list = blankOnly ? taken : listed;
-  const { selfDescribed, attributes } = list ?? EMPTY_LIST;
-  const stored = blankOnly ? NOTHING : welcome.data?.values ?? NOTHING;
+  const { selfDescribed, attributes } = listed ?? EMPTY_LIST;
+  const stored = welcome.data?.values ?? NOTHING;
   const values = { ...stored, ...drafts };
 
   const changedAttributes = (): Record<string, unknown> => {
@@ -120,7 +106,7 @@ export const useOwnFields = ({ blankOnly = false }: { blankOnly?: boolean } = {}
   return {
     welcome,
     /** False until the list is known. */
-    ready: list !== null,
+    ready: listed !== null,
     selfDescribed,
     attributes,
     isEmpty: selfDescribed.length + attributes.length === 0,

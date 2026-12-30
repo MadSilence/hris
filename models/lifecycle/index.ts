@@ -71,7 +71,9 @@ export type TaskSource =
   | "RETENTION"
   | "SET_INACTIVE"
   | "OVERTIME_CREDIT"
-  | "HOME_ADDRESS";
+  | "HOME_ADDRESS"
+  /** Somebody asked the person to fill in what is empty on their profile. */
+  | "DETAILS";
 
 /**
  * A file (uploaded to `/lifecycle/files`), a link, or a handbook page HR attaches to a task for whoever does it. A page
@@ -297,6 +299,8 @@ export type Task = {
   formRecipientId?: string | null;
   /** QUESTIONNAIRE: how many questions the form it was sent has. */
   formQuestionCount?: number | null;
+  /** How many of them the reader has answered without submitting; null when the form is not theirs to answer. */
+  formAnsweredCount?: number | null;
   commentCount: number;
   /** SIGN: the signing it was sent in — the signing screen opens it. */
   envelopeId?: string | null;

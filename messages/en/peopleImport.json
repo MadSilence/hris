@@ -19,8 +19,8 @@
   "fields": {
     "personFirstName": "First name",
     "personLastName": "Last name",
-    "personEmail": "Email",
-    "personHireDate": "Hire date",
+    "personEmail": "Work email",
+    "personHireDate": "Start date",
     "personProbationEnd": "Probation end",
     "personContractEnd": "Contract end",
     "personDateOfBirth": "Date of birth",
@@ -35,7 +35,7 @@
     "personLegalEntity": "Legal entity",
     "personJob": "Job",
     "personLevel": "Level",
-    "balanceEmail": "Email",
+    "balanceEmail": "Work email",
     "balanceLeaveType": "Leave type",
     "balancePolicy": "Policy",
     "balanceBalance": "Balance",
@@ -132,7 +132,7 @@
   "confirm": {
     "noErrors": "{fileName} has no errors.",
     "willBeCreated": "<b>{count, plural, one {# person} other {# people}}</b> will be created, each as a draft profile.",
-    "startLater": "{count, plural, one {# person has} other {# people have}} a hire date after today, so they are <b>Joining</b> until then.",
+    "startLater": "{count, plural, one {# person has} other {# people have}} a start date after today, so they are <b>Joining</b> until then.",
     "withoutEmail": "{count, plural, one {# person has} other {# people have}} no email: they cannot be invited, and uploading this file again would create them again.",
     "nobodyNotified": "Nobody is notified. Onboarding does not start by itself.",
     "inviteLabel": "Invite everybody with an email once the import is done",

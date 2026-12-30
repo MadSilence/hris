@@ -1,0 +1,118 @@
+# request-window
+
+The request window, outside the policy. From `screens/request-outside-policy/export/B4-03-RequestA.html`. Crop at 2×: `request-window@2x.png`. x,y from the component's top left.
+
+- `div.scrim.wv.vc > div.tq-dlg.sm-dlg.cl-dlg` 0,0 840×628 · bg rgb(255, 255, 255) (--surface-page) · radius 24px · padding 32px 32px 20px · shadow rgba(11, 11, 12, 0.14) 0px 8px 32px 0px
+- `div.tq-dlg.sm-dlg.cl-dlg > div.rf-top > h2.fr-h` 32,35 157×30 · “Request time off” · font Inter Tight 22px/30px 600 · ls -0.33px · color rgb(11, 11, 12) (--text-primary)
+- `div.tq-dlg.sm-dlg.cl-dlg > div.rf-top > button.btn.gh.ico` 772,32 36×36 · border 1px solid rgba(0, 0, 0, 0) · radius 8px · gap 8px
+- `div.rf-top > button.btn.gh.ico > svg.i16` 782,42 16×16 · icon CancelIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.cl-cal > div.cl-mh > button.btn.gh.ico.sm` 32,88 32×32 · border 1px solid rgba(0, 0, 0, 0) · radius 8px · gap 8px
+- `div.cl-mh > button.btn.gh.ico.sm > svg.i16` 40,96 16×16 · icon ArrowLeftIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.cl-cal > div.cl-mh > span` 154,93 117×22 · “December 2026” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.cl-cal > div.cl-mh > button.btn.gh.ico.sm` 360,88 32×32 · border 1px solid rgba(0, 0, 0, 0) · radius 8px · gap 8px
+- `div.cl-mh > button.btn.gh.ico.sm > svg.i16` 368,96 16×16 · icon ArrowRightIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.cl-cal > div.rm-g > b` 32,126 51×24 · “M” · font Inter 11px/24px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.cl-cal > div.rm-g > b` 83,126 51×24 · “T” · font Inter 11px/24px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.cl-cal > div.rm-g > b` 135,126 51×24 · “W” · font Inter 11px/24px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.cl-cal > div.rm-g > b` 186,126 51×24 · “T” · font Inter 11px/24px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.cl-cal > div.rm-g > b` 238,126 51×24 · “F” · font Inter 11px/24px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.cl-cal > div.rm-g > b` 289,126 51×24 · “S” · font Inter 11px/24px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.cl-cal > div.rm-g > b` 341,126 51×24 · “S” · font Inter 11px/24px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.cl-cal > div.rm-g > span.rm-d.out` 32,154 51×42
+- `div.rm-g > span.rm-d.out > i` 41,158 34×34 · “30” · font Inter 14px/18px 400 · color rgb(196, 196, 201) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d` 83,154 51×42
+- `div.rm-g > span.rm-d > i` 92,158 34×34 · “1” · font Inter 14px/18px 400 · color rgb(11, 11, 12) (--text-primary) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d` 135,154 51×42
+- `div.rm-g > span.rm-d > i` 144,158 34×34 · “2” · font Inter 14px/18px 400 · color rgb(11, 11, 12) (--text-primary) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d` 186,154 51×42
+- `div.rm-g > span.rm-d > i` 195,158 34×34 · “3” · font Inter 14px/18px 400 · color rgb(11, 11, 12) (--text-primary) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d` 238,154 51×42
+- `div.rm-g > span.rm-d > i` 246,158 34×34 · “4” · font Inter 14px/18px 400 · color rgb(11, 11, 12) (--text-primary) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d.we` 289,154 51×42
+- `div.rm-g > span.rm-d.we > i` 298,158 34×34 · “5” · font Inter 14px/18px 400 · color rgb(107, 107, 112) (--text-tertiary) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d.we` 341,154 51×42
+- `div.rm-g > span.rm-d.we > i` 349,158 34×34 · “6” · font Inter 14px/18px 400 · color rgb(107, 107, 112) (--text-tertiary) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d` 32,200 51×42
+- `div.rm-g > span.rm-d > i` 41,204 34×34 · “7” · font Inter 14px/18px 400 · color rgb(11, 11, 12) (--text-primary) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d` 83,200 51×42
+- `div.rm-g > span.rm-d > i` 92,204 34×34 · “8” · font Inter 14px/18px 400 · color rgb(11, 11, 12) (--text-primary) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d` 135,200 51×42
+- `div.rm-g > span.rm-d > i` 144,204 34×34 · “9” · font Inter 14px/18px 400 · color rgb(11, 11, 12) (--text-primary) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d` 186,200 51×42
+- `div.rm-g > span.rm-d > i` 195,204 34×34 · “10” · font Inter 14px/18px 400 · color rgb(11, 11, 12) (--text-primary) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d` 238,200 51×42
+- `div.rm-g > span.rm-d > i` 246,204 34×34 · “11” · font Inter 14px/18px 400 · color rgb(11, 11, 12) (--text-primary) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d.we` 289,200 51×42
+- `div.rm-g > span.rm-d.we > i` 298,204 34×34 · “12” · font Inter 14px/18px 400 · color rgb(107, 107, 112) (--text-tertiary) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d.we` 341,200 51×42
+- `div.rm-g > span.rm-d.we > i` 349,204 34×34 · “13” · font Inter 14px/18px 400 · color rgb(107, 107, 112) (--text-tertiary) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d` 32,246 51×42
+- `div.rm-g > span.rm-d > i` 41,250 34×34 · “14” · font Inter 14px/18px 400 · color rgb(11, 11, 12) (--text-primary) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d` 83,246 51×42
+- `div.rm-g > span.rm-d > i` 92,250 34×34 · “15” · font Inter 14px/18px 400 · color rgb(11, 11, 12) (--text-primary) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d` 135,246 51×42
+- `div.rm-g > span.rm-d > i` 144,250 34×34 · “16” · font Inter 14px/18px 400 · color rgb(11, 11, 12) (--text-primary) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d.td` 186,246 51×42
+- `div.rm-g > span.rm-d.td > i` 195,250 34×34 · “17” · font Inter 14px/18px 600 · color rgb(110, 22, 48) (--accent) · bg color(srgb 0.914706 0.862941 0.878235) (--sidebar-item-active-bg) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d` 238,246 51×42
+- `div.rm-g > span.rm-d > i` 246,250 34×34 · “18” · font Inter 14px/18px 400 · color rgb(11, 11, 12) (--text-primary) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d.we` 289,246 51×42
+- `div.rm-g > span.rm-d.we > i` 298,250 34×34 · “19” · font Inter 14px/18px 400 · color rgb(107, 107, 112) (--text-tertiary) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d.we` 341,246 51×42
+- `div.rm-g > span.rm-d.we > i` 349,250 34×34 · “20” · font Inter 14px/18px 400 · color rgb(107, 107, 112) (--text-tertiary) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d.sel.s0` 32,292 51×42
+- `div.rm-g > span.rm-d.sel.s0 > i` 41,296 34×34 · “21” · font Inter 14px/18px 600 · color rgb(255, 255, 255) (--text-inverse) · bg rgb(110, 22, 48) (--sidebar-focus) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d.sel` 83,292 51×42
+- `div.rm-g > span.rm-d.sel > i` 92,296 34×34 · “22” · font Inter 14px/18px 400 · color rgb(11, 11, 12) (--text-primary) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d.sel` 135,292 51×42
+- `div.rm-g > span.rm-d.sel > i` 144,296 34×34 · “23” · font Inter 14px/18px 400 · color rgb(11, 11, 12) (--text-primary) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d.sel.ph` 186,292 51×42 · gap 20px
+- `div.rm-g > span.rm-d.sel.ph > i` 195,296 34×34 · “24” · font Inter 14px/18px 400 · color rgb(110, 22, 48) (--accent) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d.sel.ph` 238,292 51×42 · gap 20px
+- `div.rm-g > span.rm-d.sel.ph > i` 246,296 34×34 · “25” · font Inter 14px/18px 400 · color rgb(110, 22, 48) (--accent) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d.we.sel` 289,292 51×42
+- `div.rm-g > span.rm-d.we.sel > i` 298,296 34×34 · “26” · font Inter 14px/18px 400 · color rgb(11, 11, 12) (--text-primary) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d.we.sel.re` 341,292 51×42
+- `div.rm-g > span.rm-d.we.sel.re > i` 349,296 34×34 · “27” · font Inter 14px/18px 400 · color rgb(11, 11, 12) (--text-primary) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d.sel.rs` 32,338 51×42
+- `div.rm-g > span.rm-d.sel.rs > i` 41,342 34×34 · “28” · font Inter 14px/18px 400 · color rgb(11, 11, 12) (--text-primary) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d.sel` 83,338 51×42
+- `div.rm-g > span.rm-d.sel > i` 92,342 34×34 · “29” · font Inter 14px/18px 400 · color rgb(11, 11, 12) (--text-primary) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d.sel` 135,338 51×42
+- `div.rm-g > span.rm-d.sel > i` 144,342 34×34 · “30” · font Inter 14px/18px 400 · color rgb(11, 11, 12) (--text-primary) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d.sel` 186,338 51×42
+- `div.rm-g > span.rm-d.sel > i` 195,342 34×34 · “31” · font Inter 14px/18px 400 · color rgb(11, 11, 12) (--text-primary) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d.out.sel` 238,338 51×42
+- `div.rm-g > span.rm-d.out.sel > i` 246,342 34×34 · “1” · font Inter 14px/18px 400 · color rgb(156, 156, 163) (--text-disabled) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d.out.we.sel` 289,338 51×42
+- `div.rm-g > span.rm-d.out.we.sel > i` 298,342 34×34 · “2” · font Inter 14px/18px 400 · color rgb(156, 156, 163) (--text-disabled) · radius 999px
+- `div.cl-cal > div.rm-g > span.rm-d.out.we.sel.s1` 341,338 51×42
+- `div.rm-g > span.rm-d.out.we.sel.s1 > i` 349,342 34×34 · “3” · font Inter 14px/18px 600 · color rgb(255, 255, 255) (--text-inverse) · bg rgb(110, 22, 48) (--sidebar-focus) · radius 999px
+- `div.tq-dlg.sm-dlg.cl-dlg > div.two > div.dside` 424,88 384×412 · border T 0 / R 0 / B 0 / L 1px solid rgb(234, 234, 236) (--border-divider) · padding 0px 0px 0px 32px · gap 20px
+- `div.two > div.dside > div.rp-in.cl-pol` 457,108 351×44 · bg rgb(255, 255, 255) (--surface-page) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 12px · padding 0px 14px · gap 10px
+- `div.dside > div.rp-in.cl-pol > span.pm.m-ocean` 472,122 16×16 · bg rgb(217, 232, 255) · radius 999px
+- `div.dside > div.rp-in.cl-pol > span.v` 498,119 91×22 · “Annual leave” · font Inter 15px/22px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.dside > div.rp-in.cl-pol > svg.i16` 777,122 16×16 · icon ArrowDownIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dside > div.nd > div` 457,172 351×70 · bg rgb(247, 247, 248) (--surface-subtle) · radius 16px · padding 14px 16px
+- `div > div > div.b` 473,188 241×20 · “7 working days” · font Inter 14px/20px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div > div > div.ter` 473,210 241×16 · “24, 25 Dec and 1 Jan are holidays” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div > div` 714,186 78×26 · “11” · font Inter Tight 22px/26px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div > div > div.ter` 714,212 78×16 · “days left after” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div > span` 457,263 18×18
+- `div > span > svg` 457,263 18×18 · icon Alert02Icon · color rgb(122, 72, 0) (--status-pending-text)
+- `div > div > span.b` 483,262 122×20 · “Outside the policy” · font Inter 14px/20px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.nd > div > div` 457,290 351×39 · border T 1px solid rgb(234, 234, 236) (--border-divider) / R 0 / B 0 / L 0 · padding 9px 0px · gap 12px
+- `div > div > span.sec2` 457,300 190×20 · “Asked ahead” · font Inter 14px/20px 400 · color rgb(69, 69, 74) (--text-secondary)
+- `div > div > span` 659,300 45×20 · “4 days” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div > div > span.ter` 716,300 92×20 · “needs 14” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.nd > div > div` 457,329 351×39 · border T 1px solid rgb(234, 234, 236) (--border-divider) / R 0 / B 0 / L 0 · padding 9px 0px · gap 12px
+- `div > div > span.sec2` 457,339 191×20 · “In a row” · font Inter 14px/20px 400 · color rgb(69, 69, 74) (--text-secondary)
+- `div > div > span` 660,339 44×20 · “7 days” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div > div > span.ter` 716,339 92×20 · “up to 5” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.nd > div > div.lab` 457,388 351×20 · “Note” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div > div.lab > span.ter` 493,389 55×17 · “Optional” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.nd > div > div.fld.ter` 457,416 351×84 · “Anything your manager should know” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary) · bg rgb(255, 255, 255) (--surface-page) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 10px 12px 0px · gap 10px
+- `div.tq-dlg.sm-dlg.cl-dlg > div.rp-ft.rf-ft > span.rp-to` 32,550 177×24 · “Goes to” · font Inter 13px/18px 400 · color rgb(69, 69, 74) (--text-secondary) · gap 8px
+- `div.rp-ft.rf-ft > span.rp-to > span.av.t-plum` 32,550 24×24 · “MJ” · font Inter 9px/18px 600 · color rgb(68, 31, 86) (--tag-plum-text) · bg rgb(236, 230, 239) (--tag-plum-bg) · radius 999px
+- `div.rp-ft.rf-ft > span.rp-to > b` 120,553 89×18 · “Mary Johnson” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.tq-dlg.sm-dlg.cl-dlg > div.rp-ft.rf-ft > button.btn.pri` 668,544 140×36 · “Request anyway” · font Inter 14px/20px 500 · color rgb(255, 255, 255) (--text-inverse) · bg rgb(110, 22, 48) (--sidebar-focus) · border 1px solid rgba(0, 0, 0, 0) · radius 8px · padding 0px 14px · gap 8px

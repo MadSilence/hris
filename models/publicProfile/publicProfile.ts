@@ -48,7 +48,7 @@ export type Teammate = { id: string; displayName: string; jobTitle?: string | nu
 export type Teammates = { teamId: string; teamName: string; peopleCount: number; people: Teammate[] };
 
 /** The language is its English name, as the Language field stores it; the reader's words come from the catalogue. */
-export type SpokenLanguage = { language: string; level: string };
+export type SpokenLanguage = { language: string; level?: string | null };
 
 /** `year` only when the person switched it on for colleagues. */
 export type Birthday = { month: number; day: number; year?: number | null };

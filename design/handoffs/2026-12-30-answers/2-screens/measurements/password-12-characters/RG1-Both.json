@@ -1,0 +1,256 @@
+{
+ "title": "RG1-Both",
+ "els": [
+  {
+   "sel": "div.lx.base.cmp.invt",
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "bg": "rgb(255, 255, 255) (--surface-page)"
+  },
+  {
+   "sel": "div.lx.base.cmp.invt > div.pane",
+   "x": 0,
+   "y": 0,
+   "w": 520,
+   "h": 800,
+   "bg": "rgb(74, 44, 99)",
+   "padding": "56px",
+   "gap": "44px"
+  },
+  {
+   "sel": "div.pane > div.cobig > div.mk",
+   "x": 56,
+   "y": 56,
+   "w": 40,
+   "h": 40,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "radius": "8px"
+  },
+  {
+   "sel": "div.cobig > div.mk > svg",
+   "x": 63,
+   "y": 63,
+   "w": 26,
+   "h": 26,
+   "icon": true,
+   "iconName": "drawing, not an icon",
+   "color": "rgb(74, 44, 99)",
+   "stroke": "4"
+  },
+  {
+   "sel": "div.pane > div.cobig > b",
+   "x": 108,
+   "y": 62,
+   "w": 54,
+   "h": 28,
+   "text": "Acme",
+   "font": "Inter Tight 20px/28px 600",
+   "ls": "-0.2px",
+   "color": "rgb(255, 255, 255) (--text-inverse)"
+  },
+  {
+   "sel": "div.lx.base.cmp.invt > div.pane > svg.grid",
+   "x": 56,
+   "y": 140,
+   "w": 408,
+   "h": 197,
+   "icon": true,
+   "iconName": "drawing, not an icon",
+   "color": "rgb(255, 255, 255) (--text-inverse)",
+   "stroke": "6"
+  },
+  {
+   "sel": "div.pane > div.bot.co2 > h2.big",
+   "x": 56,
+   "y": 522,
+   "w": 408,
+   "h": 180,
+   "text": "Welcome to Acme,",
+   "font": "Inter Tight 60px/60px 600",
+   "ls": "-2.4px",
+   "color": "rgb(255, 255, 255) (--text-inverse)"
+  },
+  {
+   "sel": "div.bot.co2 > h2.big > span",
+   "x": 56,
+   "y": 638,
+   "w": 155,
+   "h": 67,
+   "text": "Anna.",
+   "font": "Inter Tight 60px/60px 600",
+   "ls": "-2.4px",
+   "color": "color(srgb 0.680588 0.627647 0.724706)"
+  },
+  {
+   "sel": "div.bot.co2 > div.pby > span",
+   "x": 56,
+   "y": 726,
+   "w": 72,
+   "h": 18,
+   "text": "powered by",
+   "font": "Inter 13px/18px 400",
+   "color": "rgba(255, 255, 255, 0.7)"
+  },
+  {
+   "sel": "div.bot.co2 > div.pby > svg.wm",
+   "x": 136,
+   "y": 728,
+   "w": 51,
+   "h": 15,
+   "icon": true,
+   "iconName": "drawing, not an icon",
+   "color": "rgba(255, 255, 255, 0.7)",
+   "stroke": "8"
+  },
+  {
+   "sel": "div.rx > div.hd > h1.ttl",
+   "x": 700,
+   "y": 200,
+   "w": 400,
+   "h": 40,
+   "text": "Join your team",
+   "font": "Inter Tight 32px/40px 600",
+   "ls": "-0.96px",
+   "color": "rgb(11, 11, 12) (--text-primary)",
+   "align": "left"
+  },
+  {
+   "sel": "div.rx > div.hd > p.lead",
+   "x": 700,
+   "y": 248,
+   "w": 400,
+   "h": 22,
+   "text": "You’re joining as .",
+   "font": "Inter 15px/22px 400",
+   "color": "rgb(69, 69, 74) (--text-secondary)",
+   "align": "left"
+  },
+  {
+   "sel": "div.hd > p.lead > b",
+   "x": 821,
+   "y": 249,
+   "w": 125,
+   "h": 19,
+   "text": "anna@acme.com",
+   "font": "Inter 15px/22px 500",
+   "color": "rgb(11, 11, 12) (--text-primary)",
+   "align": "left"
+  },
+  {
+   "sel": "div.rx > div.form > button.btn.prov",
+   "x": 700,
+   "y": 298,
+   "w": 400,
+   "h": 44,
+   "text": "Continue with Google",
+   "font": "Inter 15px/22px 500",
+   "color": "rgb(11, 11, 12) (--text-primary)",
+   "align": "center",
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "1px solid rgb(218, 218, 223) (--border-field)",
+   "radius": "8px",
+   "padding": "0px 18px",
+   "gap": "10px"
+  },
+  {
+   "sel": "div.rx > div.form > button.btn.prov",
+   "x": 700,
+   "y": 358,
+   "w": 400,
+   "h": 44,
+   "text": "Continue with Microsoft",
+   "font": "Inter 15px/22px 500",
+   "color": "rgb(11, 11, 12) (--text-primary)",
+   "align": "center",
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "1px solid rgb(218, 218, 223) (--border-field)",
+   "radius": "8px",
+   "padding": "0px 18px",
+   "gap": "10px"
+  },
+  {
+   "sel": "div.mid > div.rx > div.or",
+   "x": 700,
+   "y": 430,
+   "w": 400,
+   "h": 18,
+   "text": "or",
+   "font": "Inter 13px/18px 400",
+   "color": "rgb(107, 107, 112) (--text-tertiary)",
+   "gap": "12px"
+  },
+  {
+   "sel": "div.mid > div.rx > div.or::before",
+   "pseudo": true,
+   "box": "left auto top auto right auto bottom auto · 181.641px×1px · position static",
+   "bg": "rgb(234, 234, 236) (--border-divider)"
+  },
+  {
+   "sel": "div.mid > div.rx > div.or::after",
+   "pseudo": true,
+   "box": "left auto top auto right auto bottom auto · 181.656px×1px · position static",
+   "bg": "rgb(234, 234, 236) (--border-divider)"
+  },
+  {
+   "sel": "div.form > div.f > label",
+   "x": 700,
+   "y": 476,
+   "w": 400,
+   "h": 18,
+   "text": "Create a password",
+   "font": "Inter 13px/18px 500",
+   "color": "rgb(11, 11, 12) (--text-primary)"
+  },
+  {
+   "sel": "div.form > div.f > div.in",
+   "x": 700,
+   "y": 502,
+   "w": 400,
+   "h": 44,
+   "bg": "rgb(255, 255, 255) (--surface-page)",
+   "border": "1px solid rgb(218, 218, 223) (--border-field)",
+   "radius": "8px"
+  },
+  {
+   "sel": "div.in > div.eye > svg.i",
+   "x": 1067,
+   "y": 514,
+   "w": 20,
+   "h": 20,
+   "icon": true,
+   "iconName": "ViewIcon",
+   "color": "rgb(107, 107, 112) (--text-tertiary)",
+   "stroke": "1.75"
+  },
+  {
+   "sel": "div.form > div.f > div.hint",
+   "x": 700,
+   "y": 552,
+   "w": 400,
+   "h": 16,
+   "text": "Use at least 12 characters",
+   "font": "Inter 12px/16px 400",
+   "color": "rgb(107, 107, 112) (--text-tertiary)",
+   "align": "left",
+   "gap": "6px"
+  },
+  {
+   "sel": "div.rx > div.form > button.btn.p",
+   "x": 700,
+   "y": 592,
+   "w": 400,
+   "h": 44,
+   "text": "Join Acme",
+   "font": "Inter 15px/22px 500",
+   "color": "rgb(255, 255, 255) (--text-inverse)",
+   "align": "center",
+   "bg": "rgb(74, 44, 99)",
+   "border": "1px solid rgb(74, 44, 99)",
+   "radius": "8px",
+   "padding": "0px 18px",
+   "gap": "8px"
+  }
+ ]
+}

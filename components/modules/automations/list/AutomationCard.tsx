@@ -22,7 +22,7 @@ import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { useAutomationWords } from "./seams";
-import { AutomationIcon, AutomationStatusBadge, triggerLineIcon } from "@/components/modules/automations/shared";
+import { AutomationIcon, AutomationStatusBadge, stoppedByItself, triggerLineIcon } from "@/components/modules/automations/shared";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { useBrokenWords } from "../brokenWords";
 import type { AutomationSummary } from "@/models/automations";
@@ -103,7 +103,7 @@ export const AutomationCard: React.FC<{
         </Tooltip>
         <KindLine agent={false} className="col-start-2 row-start-2 justify-self-start" />
         <span className="col-start-3 row-start-1 inline-flex @max-[320px]:col-start-2 @max-[320px]:row-start-2 @max-[320px]:justify-self-end">
-          <AutomationStatusBadge status={automation.status} />
+          <AutomationStatusBadge status={automation.status} stopped={stoppedByItself(automation)} />
         </span>
         <span className="col-start-4 row-start-1 -ml-2 flex shrink-0 items-center">
           {menu.length > 0 ? (
@@ -185,7 +185,7 @@ const LastLabel: React.FC<{ automation: AutomationSummary }> = ({ automation }) 
         : null;
       break;
     case "PAUSED":
-      label = t("card.pausedLabel");
+      label = t(stoppedByItself(automation) ? "card.stoppedLabel" : "card.pausedLabel");
       at = automation.pause?.at ? t("card.pausedSince", { date: formatShortDate(automation.pause.at, { language }) }) : null;
       break;
     default:

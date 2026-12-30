@@ -9,19 +9,23 @@ export const FIELD_SCOPES = ["SELF", "DIRECT_REPORTS", "ALL_REPORTS", "COMPANY"]
 export type FieldScope = (typeof FIELD_SCOPES)[number];
 
 // Dropdown options in each scope column.
-export const FIELD_ACTIONS = ["NONE", "VIEW", "EDIT", "MANAGE"] as const;
+export const FIELD_ACTIONS = ["NONE", "VIEW", "ASK", "EDIT", "MANAGE"] as const;
 export type FieldActionLevel = (typeof FIELD_ACTIONS)[number];
 
 // Per field: the action level chosen at each scope.
 export type FieldAccessCell = Record<FieldScope, FieldActionLevel>;
 export const EMPTY_CELL: FieldAccessCell = { SELF: "NONE", DIRECT_REPORTS: "NONE", ALL_REPORTS: "NONE", COMPANY: "NONE" };
 
-export const ACTION_ORDER: Record<FieldActionLevel, number> = { NONE: 0, VIEW: 1, EDIT: 2, MANAGE: 3 };
+export const ACTION_ORDER: Record<FieldActionLevel, number> = { NONE: 0, VIEW: 1, ASK: 2, EDIT: 3, MANAGE: 4 };
 
 // Keyed by field id ("sys:first_name", "attr:<uuid>").
 export type FieldAccessDraft = Record<string, FieldAccessCell>;
 
 const emptyCell = (): FieldAccessCell => ({ ...EMPTY_CELL });
+
+/** Everybody sees a legal name, so a role says one thing about it: what its people do with their own. The grid has one row for both. */
+export const LEGAL_NAME = ["sys:first_name", "sys:last_name"] as const;
+export const isLegalName = (fieldId: string) => (LEGAL_NAME as readonly string[]).includes(fieldId);
 
 /** Scopes a row carries that the editor has no column for (a department, say, set by a template): kept as they are. */
 export type KeptScopes = Record<string, { view: string[]; edit: string[]; manage: string[] }>;
@@ -44,6 +48,7 @@ export function draftFromRows(rows: RoleFieldAccessRowDTO[] | undefined): FieldA
   for (const row of rows ?? []) {
     const cell = emptyCell();
     for (const scope of row.viewScopes ?? []) if (scope in cell) cell[scope as FieldScope] = "VIEW";
+    if (row.askScopes?.includes("SELF")) cell.SELF = "ASK";
     for (const scope of row.editScopes ?? []) if (scope in cell) cell[scope as FieldScope] = "EDIT";
     for (const scope of row.manageScopes ?? []) if (scope in cell) cell[scope as FieldScope] = "MANAGE";
     draft[row.fieldId] = cell;
@@ -62,13 +67,14 @@ export function buildFieldAccessPayload(
   const seen = new Set<string>();
 
   for (const field of fields ?? []) {
-    if (field.configurable === false) continue;
+    if (field.configurable === false && !isLegalName(field.id)) continue;
     if (seen.has(field.id)) continue;
 
     const cell = draft[field.id] ?? EMPTY_CELL;
     const viewScopes: string[] = [];
     const editScopes: string[] = [];
     const manageScopes: string[] = [];
+    const askScopes: string[] = [];
     const hidden = kept[field.id];
     if (hidden) {
       viewScopes.push(...hidden.view);
@@ -78,14 +84,15 @@ export function buildFieldAccessPayload(
     for (const scope of FIELD_SCOPES) {
       switch (cell[scope]) {
         case "VIEW": viewScopes.push(scope); break;
+        case "ASK": askScopes.push(scope); break;
         case "EDIT": editScopes.push(scope); break;
         case "MANAGE": manageScopes.push(scope); break;
       }
     }
-    if (!viewScopes.length && !editScopes.length && !manageScopes.length) continue;
+    if (!viewScopes.length && !editScopes.length && !manageScopes.length && !askScopes.length) continue;
 
     seen.add(field.id);
-    payload.push({ fieldId: field.id, viewScopes, editScopes, manageScopes });
+    payload.push({ fieldId: field.id, viewScopes, editScopes, manageScopes, askScopes });
   }
 
   return payload;

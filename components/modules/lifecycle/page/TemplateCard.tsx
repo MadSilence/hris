@@ -13,6 +13,7 @@ import { TruncatedText } from "@/components/ui/DataTable";
 import { useShortDates } from "@/lib/date";
 import type { TemplateSummary } from "@/models/lifecycle";
 import { useTemplateWords } from "./templateWords";
+import { useHint } from "@/components/modules/hints";
 
 /** Where a template opens: the editor, under Lifecycle. */
 export const templateEditorHref = (id: string) => `/processes/templates/${id}`;
@@ -49,7 +50,10 @@ export const TemplateCard: React.FC<{
   template: TemplateSummary;
   can: { edit: boolean; manage: boolean };
   onPick: (item: TemplateMenuItem, template: TemplateSummary) => void;
-}> = ({ template, can, onPick }) => {
+  /** The one to begin with, for somebody who has started nothing yet. */
+  first?: boolean;
+}> = ({ template, can, onPick, first = false }) => {
+  const hint = useHint("ready-template", first, { of: template.id });
   const t = useTranslations("lifecycle");
   const tCommon = useTranslations("common");
   const dates = useShortDates();
@@ -75,7 +79,7 @@ export const TemplateCard: React.FC<{
   const icon = (glyph: IconSvgElement) => <Icon icon={glyph} size="sm" />;
 
   return (
-    <div data-test="template-card" className="relative flex flex-col gap-3 rounded-card border border-divider bg-card p-4 shadow-card transition-colors duration-(--duration-hover) hover:border-strong">
+    <div data-test="template-card" {...hint} className="relative flex flex-col gap-3 rounded-card border border-divider bg-card p-4 shadow-card transition-colors duration-(--duration-hover) hover:border-strong">
       <div className="flex items-start gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <Link

@@ -149,11 +149,12 @@
     "policyTakenBack": "The time-off policy is taken back. Days already taken stay in its history."
   },
   "noSettings": {
-    "PERSON_HIRED": "It runs for each new person, on their hire date.",
+    "PERSON_HIRED": "It runs for each new person, on their start date.",
     "TERMINATION_SCHEDULED": "It runs when someone’s termination is scheduled.",
     "LAST_WORKING_DAY_ARRIVES": "It runs on each person’s last working day."
   },
   "conditions": {
+    "goneField": "a deleted or hidden field",
     "add": "Add a condition",
     "addGroup": "Add a group",
     "joiner": "And or or",
@@ -326,13 +327,13 @@
     "field": "Field",
     "pickField": "Pick a field",
     "fields": {
-      "hireDate": "Hire date",
-      "probationEnd": "End of probation",
-      "contractEnd": "End of contract",
+      "hireDate": "Start date",
+      "probationEnd": "Probation end",
+      "contractEnd": "Contract end",
       "terminationDate": "Termination date",
       "dateOfBirth": "Date of birth",
       "manager": "Manager",
-      "job": "Job title",
+      "job": "Job",
       "office": "Office",
       "legalEntity": "Legal entity",
       "department": "Department"
@@ -503,7 +504,7 @@
       "OWNER": "the owner"
     },
     "dateNoun": {
-      "HIRE_DATE": "the hire date",
+      "HIRE_DATE": "the start date",
       "PROBATION_END": "the end of probation",
       "CONTRACT_END": "the end of the contract",
       "LAST_WORKING_DAY": "the last working day",
@@ -541,7 +542,7 @@
       "anyTimeOff": "Any time off",
       "ANY_ONBOARDING": "Any onboarding process",
       "ANY_OFFBOARDING": "Any offboarding process",
-      "PERSON_HIRED": "On the hire date",
+      "PERSON_HIRED": "On the start date",
       "TERMINATION_SCHEDULED": "When it’s scheduled",
       "LAST_WORKING_DAY_ARRIVES": "On their last working day",
       "holiday": "Each person, on the holidays of their own calendar"

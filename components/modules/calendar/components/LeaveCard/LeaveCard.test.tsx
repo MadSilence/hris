@@ -39,10 +39,10 @@ describe("the board's leave card", () => {
       <LeaveCard absence={leave({ requestId: "r1", amount: 5, unit: "DAYS", status: "PENDING" })} isNonWorkingDay={weekend} onApprove={jest.fn()} againstPolicy />,
     );
     expect(screen.getByRole("button", { name: "Approve anyway" })).toBeInTheDocument();
-    expect(screen.getByText("Against the policy")).toBeInTheDocument();
+    expect(screen.getByText("Outside the policy")).toBeInTheDocument();
 
     rerender(<LeaveCard absence={leave({ requestId: "r1", amount: 5, unit: "DAYS", status: "PENDING" })} isNonWorkingDay={weekend} onApprove={jest.fn()} />);
     expect(screen.getByRole("button", { name: "Approve" })).toBeInTheDocument();
-    expect(screen.queryByText("Against the policy")).not.toBeInTheDocument();
+    expect(screen.queryByText("Outside the policy")).not.toBeInTheDocument();
   });
 });

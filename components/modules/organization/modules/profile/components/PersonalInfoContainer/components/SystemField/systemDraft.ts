@@ -1,3 +1,5 @@
+import type { ProfileChange } from "@/models/profileChanges";
+import { mayWrite } from "@/models/user/fields";
 import type { User } from "@/models/user/User";
 import { NONE_VALUE } from "@/models/select";
 import type { UpdateUserActionInput } from "@/components/modules/organization/modules/profile/actions/updateUserAction";
@@ -6,10 +8,24 @@ import { PROBATION_STATUS, SYSTEM_FIELDS, type EditedField, type SystemDraft, ty
 /** What the profile's draft of the built-in fields starts as, what changed in it, and what goes on the wire. */
 const EDITED: [string, EditedField][] = Object.entries(SYSTEM_FIELDS).flatMap(([id, { edit }]) => (edit ? [[id, edit] as [string, EditedField]] : []));
 
-/** Editable here = this form has an editor for it *and* the server says the caller may write it. */
+/** The built-in fields whose change can wait for approval, as the person's record holds them. */
+const CAN_WAIT = {
+  "sys:first_name": "firstName",
+  "sys:last_name": "lastName",
+  "sys:gender": "gender",
+  "sys:date_of_birth": "dateOfBirth",
+} as const satisfies Record<string, keyof User>;
+
+/** The record with what waits for approval in the place of what is in force. */
+export const withWaiting = (user: User, waiting: readonly ProfileChange[]): User => {
+  const values = waiting.flatMap(({ field, value }) => (field in CAN_WAIT ? [[CAN_WAIT[field as keyof typeof CAN_WAIT], value]] : []));
+  return values.length === 0 ? user : { ...user, ...Object.fromEntries(values) };
+};
+
+/** Editable here = this form has an editor for it *and* the server says the caller may write it, approved or not. */
 export const canEditSystemField = (user: User, fieldId: string): boolean =>
   Boolean(SYSTEM_FIELDS[fieldId]?.edit)
-  && user.fieldAccess?.[fieldId === PROBATION_STATUS ? "sys:probation_end" : fieldId] === "EDIT";
+  && mayWrite(user.fieldAccess?.[fieldId === PROBATION_STATUS ? "sys:probation_end" : fieldId]);
 
 export const systemDraftOf = (user: User): SystemDraft =>
   Object.assign({}, ...EDITED.map(([, field]) => field.start(user))) as SystemDraft;

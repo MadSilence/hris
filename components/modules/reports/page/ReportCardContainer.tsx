@@ -98,6 +98,7 @@ export const ReportCardContainer: React.FC<{
 
   const actions: ReportCardActions = {
     pinned,
+    report: pinId,
     onPin: () => {
       pin(pinId);
       showUndoToast({ message: t("card.pinnedToast"), onUndo: () => unpin(pinId) });

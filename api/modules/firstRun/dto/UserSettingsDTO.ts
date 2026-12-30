@@ -46,6 +46,8 @@ export type UserSettingsDTO = {
   hiddenColumns?: Record<string, string[]>;
   /** The page hints this person closed, by id — on every device. Changed one id at a time, never through the update. */
   dismissedHints: string[];
+  /** How often each report was opened, by its key or id, up to nine. Read only. */
+  reportOpens?: Record<string, number>;
   /** Reports pinned on Reports' Overview, in order: ready reports' keys or saved reports' ids. */
   reportPins?: string[];
   /** The four numbers on Reports' Overview, in order — the default four unless chosen. */
@@ -59,6 +61,8 @@ export type UserSettingsDTO = {
   attendanceOn?: boolean;
   /** The People table's shown columns as this person arranged them, field ids in order; empty is the default set. */
   peopleColumns?: string[];
+  /** A forgotten password was replaced lately, so a login may still offer to connect Google or Microsoft. Read only. */
+  connectOfferWaiting?: boolean;
 };
 
 export type UpdateUserSettingsRequest = {

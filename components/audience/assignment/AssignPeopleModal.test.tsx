@@ -1,5 +1,5 @@
 import * as React from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { AssignPeopleModal } from "./AssignPeopleModal";
@@ -102,6 +102,24 @@ describe("AssignPeopleModal — picked people", () => {
     await screen.findByText("1 of 1 person added to the team.");
     expect(assignmentApplyAction).toHaveBeenCalledWith("/teams", "team-de", expect.objectContaining({ targetPayload: { userIds: ["u1"] } }));
     expect(createLiveRuleAction).not.toHaveBeenCalled();
+  });
+
+  it("leaves the adding to a page with a question of its own, and adds nobody when it cannot ask", async () => {
+    const beforeAdding = jest.fn().mockRejectedValueOnce(new Error("down")).mockResolvedValue(true);
+    renderModal({ beforeAdding });
+    fireEvent.click(screen.getByRole("button", { name: "Pick Anna" }));
+    fireEvent.click(screen.getByRole("button", { name: "Review 1 person" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add 1 person" }));
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Add 1 person" }));
+    await waitFor(() => expect(beforeAdding).toHaveBeenCalledTimes(2));
+    expect(assignmentApplyAction).not.toHaveBeenCalled();
+
+    await act(() => beforeAdding.mock.calls[1][2]({ switchPolicy: true }));
+    expect(assignmentApplyAction).toHaveBeenCalledWith("/teams", "team-de",
+      expect.objectContaining({ switchPolicy: true, targetPayload: { userIds: ["u1"] } }));
+    expect(await screen.findByText("1 of 1 person added to the team.")).toBeInTheDocument();
   });
 
   it("goes back to the picker from the preview without applying anything", async () => {

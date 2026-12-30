@@ -126,8 +126,8 @@
       "impactUnknown": "{error} Until then, how many people this affects is unknown.",
       "generic": "People who have this role may lose access.",
       "holders": "{count, plural, one {<b>#</b> person holds this role.} other {<b>#</b> people hold this role.}}",
-      "lastRole": "<b>{count}</b> of them would be left with the default role only.",
-      "lastRoleArchive": "<b>{count}</b> of them will have only what the default role gives.",
+      "lastRole": "<b>{count}</b> of them would be left with All employees only.",
+      "lastRoleArchive": "<b>{count}</b> of them will have only what All employees gives.",
       "archiveInstead": "To take the role out of use without losing its permissions, archive it instead — its people keep it without its rights and get them back when it is unarchived.",
       "holderNames": "{count, plural, one {Who: {names} and # more.} other {Who: {names} and # more.}}",
       "holderNamesAll": "Who: {names}.",
@@ -407,8 +407,10 @@
       "device": "Device",
       "deletedSince": "deleted since",
       "erasedValue": "Removed with the person's data",
-      "became": "became",
-      "salary": "Salary · {changed, select, yes {{before} → } other {}}{after}{compared, select, yes { ({percent})} other {}} from {date}{explained, select, yes { · {reason}} other {}}",
+      "empty": "Empty",
+      "appliesFrom": "Applies from",
+      "reason": "Reason",
+      "pay": "{basis, select, YEAR {Yearly salary} HOUR {Hourly pay} other {Monthly salary}}",
       "technical": "Details",
       "export": {
         "format": "Format",
@@ -731,7 +733,7 @@
       "roles": "Roles",
       "dialogTitle": "Roles for {name}",
       "dialogDescription": "Every member is updated at once, and logged out on their next request if their access changes — you too, if you are in this group.",
-      "neverGiven": "The System Owner, Admin and default roles are never given by a group."
+      "neverGiven": "System owner, Admin and All employees are never given by a group."
     },
     "domain": {
       "hint": "On Google Workspace or Microsoft 365? Connect it and your people log in with their work account — nothing to set up there. Log in with an account of your organisation.",
@@ -816,7 +818,7 @@
       "app": {
         "requester": "Lena Novak",
         "wants": "wants 3 days of vacation",
-        "dates": "Thu 12 → Sat 14 Nov",
+        "dates": "Thu, 12 → Sat, 14 Nov",
         "balance": "14.5",
         "balanceUnit": "vacation days",
         "countdown": "24",

@@ -6,6 +6,7 @@ import { Button } from "@/components/desact/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/desact/dialog";
 import { Skeleton } from "@/components/desact/skeleton";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
+import { TruncatedText } from "@/components/ui/DataTable";
 import { ScrollFade } from "@/components/ui/ScrollFade";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -59,8 +60,8 @@ export const CompanyRequestsDialog: FC<{
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DialogContent size="lg" aria-describedby={undefined} className={cn("max-h-[calc(100vh-2rem)] gap-4", narrowed ? "grid-rows-[auto_auto_auto_minmax(0,1fr)]" : "grid-rows-[auto_auto_minmax(0,1fr)]")}>
-        <DialogTitle className="font-heading">{t("all.title")}</DialogTitle>
+      <DialogContent frame="simple" aria-describedby={undefined} className={cn("grid gap-4 overflow-hidden sm:max-w-[920px]", narrowed ? "grid-rows-[auto_auto_auto_minmax(0,1fr)]" : "grid-rows-[auto_auto_minmax(0,1fr)]")}>
+        <DialogTitle>{t("all.title")}</DialogTitle>
 
         <div className="flex flex-wrap items-center gap-2">
           <SearchBox searchIn="people" value={name} onChange={setName} />
@@ -94,7 +95,7 @@ export const CompanyRequestsDialog: FC<{
         <ScrollFade className="max-h-[520px] min-h-0 pb-6">
           {isPending ? (
             <div className="flex flex-col gap-2" aria-busy>
-              {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-11 w-full" />)}
+              {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-13 w-full" />)}
             </div>
           ) : isError && rows.length === 0 ? (
             <div className="flex flex-col items-center gap-3 py-6">
@@ -118,21 +119,21 @@ export const CompanyRequestsDialog: FC<{
                   key={request.id}
                   type="button"
                   onClick={() => onOpenRequest(request.id)}
-                  className="grid h-12 w-full cursor-pointer grid-cols-[minmax(0,180px)_minmax(0,190px)_minmax(0,1fr)_100px_auto] items-center gap-3 border-b border-divider px-1 text-left text-body hover:bg-subtle"
+                  className="grid h-13 w-full cursor-pointer grid-cols-[minmax(0,220px)_minmax(0,180px)_minmax(0,170px)_minmax(0,1fr)_110px] items-center gap-4 border-t border-divider text-left text-body whitespace-nowrap hover:bg-subtle"
                 >
-                  <span className="flex min-w-0 items-center gap-2">
+                  <span className="flex min-w-0 items-center gap-2.5">
                     <PersonAvatar name={who} avatarUrl={person.avatarUrl} size={24} />
-                    <span className="truncate font-medium text-primary">{who}</span>
+                    <TruncatedText text={who} className="font-medium text-primary" />
                   </span>
-                  <span className="truncate text-primary">{spanText(spanOf(request), { weekday: true })}</span>
+                  <span className="truncate text-primary">{spanText(spanOf(request))}</span>
                   <span className="flex min-w-0 items-center gap-2">
                     <PolicyMarker color={policy?.color} />
-                    <span className="truncate text-secondary">{policy?.name ?? tCalendar("balances.fallbackName")}</span>
+                    <TruncatedText text={policy?.name ?? tCalendar("balances.fallbackName")} className="text-secondary" />
                   </span>
                   <span className="text-secondary tabular-nums">
                     {lengthOf(t, request.requestedAmount, request.unit === "HOURS" ? "hours" : requestUnitOf(policy, request.countingMode))}
                   </span>
-                  <StatusBadge status={look.tone} label={look.label} />
+                  <span className="flex justify-end"><StatusBadge status={look.tone} label={look.label} /></span>
                 </button>
               );
             })

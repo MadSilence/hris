@@ -1,6 +1,7 @@
 import type { EnvelopeDTO } from "@/api/modules/signing/dto";
 import type { AgreementRow } from "@/models/hub";
 import type { Task } from "@/models/lifecycle";
+import type { AskedDetail, ProfileChangeCard } from "@/models/profileChanges";
 import type { TimeOffRequest } from "@/models/timeOff";
 
 /** A reminder to log hours whose days still have none: the days left, oldest first. */
@@ -23,6 +24,8 @@ export type WaitingOnMe = {
   /** The latest reminder to log hours while any of its days is still empty. */
   hours?: WaitingHours | null;
   /** The reader's own fields still blank: one "Finish your profile" card while above zero; never while acting as them. */
-  profileFieldsLeft?: number;
+  profileFields?: AskedDetail[];
+  /** Colleagues' changes of their own profiles that wait for the reader to approve. */
+  profileChanges?: ProfileChangeCard[];
   count: number;
 };

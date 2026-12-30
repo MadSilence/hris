@@ -26,10 +26,9 @@ import { showSuccess } from "@/lib/errors/errorToast";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
-import { useRestoreAsking } from "@/components/modules/archive";
+import { useArchiveWithUndo, useRestoreAsking } from "@/components/modules/archive";
 import { DuplicateReviewFormDialog } from "@/components/modules/reviews/forms/DuplicateReviewFormDialog";
 import {
-  archiveReviewFormAction,
   deleteReviewFormAction,
   saveReviewFormAction,
   unarchiveReviewFormAction,
@@ -97,6 +96,7 @@ export function ReviewFormEditorContainer({ formId }: { formId: string }) {
     setVersion(f.version);
   };
 
+  const holdArchive = useArchiveWithUndo("REVIEW_FORM_ARCHIVE", invalidate);
   const archived = Boolean(form.data?.archivedAt);
   const readOnly = !canChange || archived;
   const dirty = Boolean(draft && baseline && !sameDraft(draft, baseline));
@@ -160,6 +160,14 @@ export function ReviewFormEditorContainer({ formId }: { formId: string }) {
     }
   };
 
+  const archive = async () => {
+    setConfirm(null);
+    if (!(await holdArchive({ id: formId, name: draft.name.trim() || (form.data?.name ?? "") }))) return;
+    // The editor is left with nothing to save, so leaving asks nothing.
+    setBaseline(draft);
+    router.push(FORMS_HREF);
+  };
+
   const runAction = async (result: Promise<{ status: ActionStatus; errorMessage?: string }>, onDone?: () => void) => {
     const res = await result;
     if (res.status !== ActionStatus.SUCCESS) return res.errorMessage ?? t("error.generic");
@@ -195,7 +203,7 @@ export function ReviewFormEditorContainer({ formId }: { formId: string }) {
                     {t("forms.row.unarchive")}
                   </RowAction>
                 ) : (
-                  <RowAction icon={<Icon icon={Archive02Icon} size="sm" className="text-tertiary" />} onClick={() => setConfirm("archive")}>
+                  <RowAction icon={<Icon icon={Archive02Icon} size="sm" className="text-tertiary" />} onClick={() => (dirty ? setConfirm("archive") : void archive())}>
                     {tCommon("actions.archive")}
                   </RowAction>
                 ))}
@@ -323,25 +331,13 @@ export function ReviewFormEditorContainer({ formId }: { formId: string }) {
         }}
       />
 
-      <ConfirmActionModal
+      <ConfirmCancelModal
         isOpen={confirm === "archive"}
-        title={t("forms.archiveDialog.title")}
-        description={t.rich(dirty ? "editor.archiveBodyDirty" : "forms.archiveDialog.body", {
-            name: form.data.name,
-            b: (c) => <strong>{c}</strong>,
-          })}
-        confirmLabel={tCommon("actions.archive")}
         onCancelAction={() => setConfirm(null)}
-        onRunAction={async () => {
-          // Unsaved changes go only once it is archived, before the form is read again: a refusal keeps them.
-          const problem = await runAction(archiveReviewFormAction(formId), () => {
-            if (baseline) setDraft(baseline);
-          });
-          if (!problem) setConfirm(null);
-          return problem;
-        }}
-      >
-      </ConfirmActionModal>
+        onConfirmAction={() => void archive()}
+        onSaveAction={save}
+        changes={draft && baseline ? changedFields(baseline, draft).length : undefined}
+      />
 
       <ConfirmActionModal
         isOpen={confirm === "delete"}

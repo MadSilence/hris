@@ -8,7 +8,6 @@ export class HrisApiReviewsService {
   saveForm = (id: string | null, body: ReviewFormWrite) =>
     id ? hrisApiReviewsClient.updateForm(id, body) : hrisApiReviewsClient.createForm(body);
   duplicateForm = (id: string) => hrisApiReviewsClient.duplicateForm(id);
-  archiveForm = (id: string) => hrisApiReviewsClient.archiveForm(id);
   unarchiveForm = (id: string) => hrisApiReviewsClient.unarchiveForm(id);
   deleteForm = (id: string) => hrisApiReviewsClient.deleteForm(id);
 

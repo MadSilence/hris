@@ -6,6 +6,7 @@ import { Icon } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
 import { QUESTION_TYPES, type QuestionType } from "@/models/forms";
 import { QUESTION_TYPE_ICON } from "./questionTypeIcons";
+import { useHint } from "@/components/modules/hints";
 
 /** The ten kinds of answer as a grid: the first question of a new form, and Add question later. */
 export function TypeGrid({
@@ -19,6 +20,7 @@ export function TypeGrid({
 }) {
   const t = useTranslations("formsEditor");
   const tForms = useTranslations("forms");
+  const fieldHint = useHint("profile-field", true);
   return (
     <section className="relative flex flex-col gap-4 rounded-card border border-dashed border-field bg-card/70 p-6">
       <div className="flex flex-col gap-1 pr-8">
@@ -40,6 +42,7 @@ export function TypeGrid({
           <button
             key={type}
             type="button"
+            {...(type === "PROFILE_FIELD" ? fieldHint : {})}
             autoFocus={!first && i === 0}
             onClick={() => onPick(type)}
             className={cn(

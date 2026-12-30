@@ -66,29 +66,34 @@ function BrowserFrame({ address, width, height, zoom, children }: {
 }
 
 const PROVIDER_MARKS = { GOOGLE: "/brand/providers/google.png", MICROSOFT: "/brand/providers/microsoft.png" } as const;
+type LoginProvider = keyof typeof PROVIDER_MARKS;
 const PROVIDER_NAMES = { GOOGLE: "sessions.method.google", MICROSOFT: "sessions.method.microsoft" } as const;
 const fakeField = "flex h-11 w-full items-center rounded-control border border-field bg-card px-3";
 
 /** The company login: a still copy of `LoginContainer`'s form, with nothing that can be pressed. */
-function LoginForm({ companyName }: { companyName: string }) {
+function LoginForm({ companyName, providers }: { companyName: string; providers: readonly LoginProvider[] }) {
   const t = useTranslations("auth");
   const link = (chunks: React.ReactNode) => <span className="text-accent-text">{chunks}</span>;
   return (
     <>
       <AuthHeading title={t("company.title", { company: companyName })} />
-      <div className="flex flex-col gap-3">
-        {(["GOOGLE", "MICROSOFT"] as const).map((provider) => (
-          <span
-            key={provider}
-            className="inline-flex h-11 w-full items-center justify-center gap-3 rounded-control border border-field bg-card px-4.5 text-card-title font-medium text-primary"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element -- a small brand file, not a photo */}
-            <img src={PROVIDER_MARKS[provider]} alt="" width={20} height={20} className="block flex-none" />
-            {t("company.continueWith", { provider: t(PROVIDER_NAMES[provider]) })}
-          </span>
-        ))}
-      </div>
-      <AuthOr />
+      {providers.length > 0 && (
+        <>
+          <div className="flex flex-col gap-3">
+            {providers.map((provider) => (
+              <span
+                key={provider}
+                className="inline-flex h-11 w-full items-center justify-center gap-3 rounded-control border border-field bg-card px-4.5 text-card-title font-medium text-primary"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element -- a small brand file, not a photo */}
+                <img src={PROVIDER_MARKS[provider]} alt="" width={20} height={20} className="block flex-none" />
+                {t("company.continueWith", { provider: t(PROVIDER_NAMES[provider]) })}
+              </span>
+            ))}
+          </div>
+          <AuthOr />
+        </>
+      )}
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
           <span className="text-label text-primary">{t("fields.email")}</span>
@@ -112,14 +117,18 @@ function LoginForm({ companyName }: { companyName: string }) {
 /** The phone's scale and size: 375 wide, drawn 164 on the stage. */
 const PHONE_ZOOM = 0.4375;
 
-export function LoginPreview({ companyName, logoUrl, background, logoColors, address }: PreviewProps & { address: string }) {
+/** `providers`: the buttons the company's own login page shows. */
+export function LoginPreview({ companyName, logoUrl, background, logoColors, address, providers }: PreviewProps & {
+  address: string;
+  providers: readonly LoginProvider[];
+}) {
   const brand = { kind: "company" as const, name: companyName, logoUrl, background, logoColors };
   const hot = background === "LIGHT" && logoColors.length >= 2 ? logoColors : undefined;
   return (
     <div className="relative pb-[141px] pr-10">
       <BrowserFrame address={address} width={1280} height={800} zoom={PHONE_ZOOM}>
         <AuthSplit brand={brand}>
-          <LoginForm companyName={companyName} />
+          <LoginForm companyName={companyName} providers={providers} />
         </AuthSplit>
       </BrowserFrame>
 
@@ -142,7 +151,7 @@ export function LoginPreview({ companyName, logoUrl, background, logoColors, add
               <RingGrid layout="strip" hotColors={hot} />
             </header>
             <div className="flex flex-1 flex-col gap-7 px-5 pt-8">
-              <LoginForm companyName={companyName} />
+              <LoginForm companyName={companyName} providers={providers} />
             </div>
           </div>
         </div>

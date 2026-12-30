@@ -14,6 +14,7 @@ import { useUserSettings } from "@/components/modules/firstRun/hooks";
 import { cn } from "@/lib/cn";
 import { useShortDates } from "@/lib/date";
 import {
+  LeaveTypeCategory,
   useDayAmount,
   TimeOffPolicyStatus,
   TimeOffPolicyUnit,
@@ -193,8 +194,10 @@ export const TimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const today = isoDateInZone(new Date(), settings.data?.companyTimeZone);
   const order = new Map((policies.data ?? []).map((policy, i) => [policy.id, i]));
   const policyMap = new Map((policies.data ?? []).map((policy) => [policy.id, policy]));
+  const vacationFirst = (balance: EmployeeTimeOffBalance) =>
+    policyMap.get(balance.policyId)?.leaveTypeCategory === LeaveTypeCategory.Vacation ? 0 : 1;
   const current = currentPeriods(balances.data ?? [], today).sort(
-    (a, b) => (order.get(a.policyId) ?? 99) - (order.get(b.policyId) ?? 99),
+    (a, b) => vacationFirst(a) - vacationFirst(b) || (order.get(a.policyId) ?? 99) - (order.get(b.policyId) ?? 99),
   );
   if (current.length === 0) {
     return <NoPolicyCard size={size} preview={preview} userId={userId} policies={policies.data ?? []} balances={balances.data ?? []} />;

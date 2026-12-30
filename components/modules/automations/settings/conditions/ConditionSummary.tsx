@@ -46,12 +46,19 @@ export const ConditionSummaryList: React.FC<{ segment: Segment | null | undefine
   );
 };
 
+/** A field of the company's own that no list knows is deleted or hidden — said once the fields are here to tell. */
+export const unknownField = (id: string, dtos: FieldDTO[], t: (key: "conditions.goneField") => string): string => {
+  if (!id.startsWith("attr:")) return id;
+  return dtos.length === 0 ? "…" : t("conditions.goneField");
+};
+
 const ConditionSummaryCard: React.FC<{ filter: FilterDTO; catalog: AudienceField[]; dtos: FieldDTO[] }> = ({ filter, catalog, dtos }) => {
+  const t = useTranslations("automationsSettings");
   const field = catalog.find((c) => c.key === filter.field) ?? null;
   const dto = dtos.find((d) => d.id === filter.field) ?? null;
   return (
     <div className="flex flex-col gap-0.5 rounded-popover bg-mist px-3 py-2">
-      <span className="text-hint text-tertiary">{field?.label ?? dto?.label ?? filter.field}</span>
+      <span className="text-hint text-tertiary">{field?.label ?? dto?.label ?? unknownField(filter.field, dtos, t)}</span>
       <ConditionSentence filter={filter} field={field} dto={dto} />
     </div>
   );
@@ -82,5 +89,5 @@ export const ConditionLine: React.FC<{ filter: FilterDTO; catalog: AudienceField
   const field = catalog.find((c) => c.key === filter.field) ?? null;
   const dto = dtos.find((d) => d.id === filter.field) ?? null;
   const value = useFilterValueText(field, dto, filter);
-  return <>{t("conditions.line", { field: field?.label ?? dto?.label ?? filter.field, op: t(`operator.${operatorWordKey(filter.op, filter.field)}`), value })}</>;
+  return <>{t("conditions.line", { field: field?.label ?? dto?.label ?? unknownField(filter.field, dtos, t), op: t(`operator.${operatorWordKey(filter.op, filter.field)}`), value })}</>;
 };

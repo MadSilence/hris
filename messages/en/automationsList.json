@@ -44,6 +44,7 @@
     "pausedLine": "Doesn’t run while it’s off.",
     "nothingYet": "Nothing yet",
     "pausedLabel": "Off",
+    "stoppedLabel": "Paused",
     "draftEdited": "Edited {date}",
     "draftLine": "Only you can see it until it’s turned on.",
     "draftOwnerGone": "{owner}, who started it, has left the company. Make it yours to finish it.",
@@ -73,13 +74,6 @@
     "busy": "Duplicating…",
     "error": "We couldn’t duplicate it. Try again."
   },
-  "archive": {
-    "title": "Archive {name}?",
-    "confirm": "Archive",
-    "busy": "Archiving…",
-    "error": "We couldn’t archive it. Try again.",
-    "description": "It stops right away and moves to Archived.{waiting, plural, =0 {} one { # request waiting on a manager stays as it is, but no more steps run for it.} other { # requests waiting on a manager stay as they are, but no more steps run for them.}} Its history stays. You can unarchive it later."
-  },
   "delete": {
     "title": "Delete {name}?",
     "description": "It was never turned on, so nothing ran. You can’t undo this.",
@@ -89,7 +83,7 @@
   },
   "changeOwner": {
     "title": "Who should own {name}?",
-    "description": "Its emails, tasks and requests will come from the new owner. They also hear when it fails or is turned off.",
+    "description": "Its emails, tasks and requests will come from the new owner. They also hear when it fails or is paused.",
     "ownerNow": "Owner now",
     "ownerNowRole": "Owner now · {role}",
     "label": "New owner",
@@ -116,7 +110,6 @@
     "ownerChanged": "{name} owns it now",
     "duplicated": "Flow duplicated",
     "turnedOff": "Flow turned off",
-    "archived": "Flow archived",
     "unarchived": "Flow unarchived",
     "youOwn": "You’re the owner now",
     "deleted": "Flow deleted"

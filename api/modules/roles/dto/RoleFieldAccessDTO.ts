@@ -5,6 +5,8 @@ export type RoleFieldAccessRowDTO = {
   viewScopes: string[];
   editScopes: string[];
   manageScopes: string[];
+  /** SELF where a change of one's own field waits for approval; nothing else ever. */
+  askScopes?: string[];
 };
 
 // GET /roles/{id}/field-access

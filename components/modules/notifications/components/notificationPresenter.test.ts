@@ -413,17 +413,16 @@ describe("approvals for somebody else", () => {
     });
 
     it.each([
-      ["OWNER_LEFT", "Berlin calendar is off: its owner left the company."],
-      ["OWNER_LACKS_RIGHT", "Berlin calendar is off: its owner can't manage agents and flows any more."],
-      ["TARGET_GONE", "Berlin calendar is off: it points to something that's gone."],
-      ["MANUAL", "Berlin calendar is off: it was turned off by hand."],
-      ["SOMETHING_NEW", "Berlin calendar is off: it can't run."],
+      ["OWNER_LEFT", "Berlin calendar is paused: its owner left the company."],
+      ["OWNER_LACKS_RIGHT", "Berlin calendar is paused: its owner can't manage agents and flows any more."],
+      ["TARGET_GONE", "Berlin calendar is paused: it points to something that's gone."],
+      ["SOMETHING_NEW", "Berlin calendar is paused: it can't run."],
     ])("says why an automation is paused (%s)", (reason, sentence) => {
       const view = presentNotification(
         notification({ type: "AUTOMATION_RULE_PAUSED", params: { automationRuleId: "r1", ruleName: "Berlin calendar", reason, detail: "calendar 42 archived" } }),
       );
 
-      expect(view.title).toBe("Flow off");
+      expect(view.title).toBe("Flow paused");
       expect(view.message).toBe(sentence);
       expect(view.href).toBe("/automations/r1");
     });
@@ -582,7 +581,7 @@ describe("a date inside a notification's sentence", () => {
     const view = presentNotification(
       notification({ type: "TIMEOFF_REQUEST_APPROVED", params: { policyName: "Annual Leave", startDate: "2026-11-25", endDate: "2026-11-27" } }),
     );
-    expect(view.message).toBe("Your Annual Leave request Wed 25 – Fri 27 Nov was approved.");
+    expect(view.message).toBe("Your Annual Leave request Wed, 25 – Fri, 27 Nov was approved.");
   });
 
   it("names the year of a date in another year, without its weekday", () => {

@@ -16,6 +16,7 @@ import { FormError } from "@/components/feedback/FormError";
 import { InlineAlert } from "@/components/desact/alert";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { StatusBadge, type StatusTone } from "@/components/ui/StatusBadge";
+import { ApprovalPath, pathOf } from "./ApprovalPath";
 import { LeaveNote } from "./LeaveNote";
 import { StepList, type StepListState, type StepListStep, type StepListTone } from "@/components/ui/StepList";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
@@ -524,6 +525,8 @@ const LeaveRequestBody: React.FC<{
 
       {showsSteps ? (
         <ApprovalSteps data={data} me={me} meName={meUser ? displayName(meUser) : null} meAvatar={meUser?.avatarUrl} />
+      ) : own && pending && !awaitingYou && pathOf(steps).length > 0 ? (
+        <ApprovalPath steps={steps} className={counted && brokenRules.length > 0 ? "mt-3" : "mt-8"} />
       ) : statusBlock && !(against && awaitingYou) ? (
         <div
           className={cn(

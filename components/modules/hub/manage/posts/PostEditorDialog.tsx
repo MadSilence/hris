@@ -43,15 +43,17 @@ import {
   type PostDraft,
   type PostErrors,
 } from "./postDraft";
+import { forgetPostWritten, usePostAutosave, usePostWrittenBeforeLogOut } from "./usePostAutosave";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
 import { changedFields } from "@/lib/changedFields";
 
 type Then = "DRAFT" | "PUBLISH" | "SCHEDULE";
 
 /** One audience filter as a chip's words: "{field}: {values}" — option labels where the field has options. */
-export const filterChipLabel = (filter: FilterDTO, fields: FieldDTO[] | undefined): string => {
+export const filterChipLabel = (filter: FilterDTO, fields: FieldDTO[] | undefined, goneField: string): string => {
   const field = fields?.find((f) => f.id === filter.field);
-  const label = field?.label ?? filter.field;
+  const unknown = fields ? goneField : "…";
+  const label = field?.label ?? (filter.field.startsWith("attr:") ? unknown : filter.field);
   const optionLabel = (value: string) => {
     const option = field?.options?.find((o) => o.id === value || o.value === value);
     return option?.label ?? option?.value ?? value;
@@ -103,7 +105,7 @@ const AudienceField: React.FC<{ draft: PostDraft; onOpen: () => void; onChange: 
       <div className="mt-2 flex flex-wrap items-center gap-2">
         {audience.mode === "FILTER" &&
           audience.filters.map((filter, i) => (
-            <AudienceChip key={i} label={filterChipLabel(filter, fields.data)} onOpen={onOpen} onRemove={() => onChange(withoutFilter(audience, i))} />
+            <AudienceChip key={i} label={filterChipLabel(filter, fields.data, t("post.goneField"))} onOpen={onOpen} onRemove={() => onChange(withoutFilter(audience, i))} />
           ))}
         {audience.mode === "PEOPLE" && (
           <AudienceChip
@@ -193,8 +195,8 @@ const SchedulePopover: React.FC<{ busy: boolean; publishAt: string | null; onSch
 
 /**
  * New post / Edit post: the cover, the title (required), the text, who sees it, Pin to the top and Notify people; Save
- * draft, Schedule, Publish. A published post's footer is Cancel / Save changes. Closing with something written asks
- * first. Show on Home is not offered until the Company news widget exists.
+ * draft, Schedule, Publish. A published post's footer is Cancel / Save changes, and closing it with changes asks first;
+ * a draft saves itself. Show on Home is not offered until the Company news widget exists.
  */
 export const PostEditorDialog: React.FC<{
   open: boolean;
@@ -202,8 +204,18 @@ export const PostEditorDialog: React.FC<{
   postId: string | null;
   /** A new post's text written already, by the chat. */
   written?: PostDraft | null;
-}> = ({ open, onOpenChange, postId, written = null }) => {
+}> = ({ open: openAsked, onOpenChange, postId: postAsked, written: writtenAsked = null }) => {
   const t = useTranslations("hub");
+  // The post somebody was writing when their session ended opens by itself on the page they come back to.
+  const [back, forgetBack] = usePostWrittenBeforeLogOut();
+  const open = openAsked || back !== null;
+  const postId = back ? back.id : postAsked;
+  const written = back ? back.draft : writtenAsked;
+  const close = () => {
+    forgetBack();
+    forgetPostWritten();
+    onOpenChange(false);
+  };
   const edit = usePostEdit(open ? postId : null);
   // A new post has no edit answer to carry "Unpins …", so the post pinned now comes from the hub's home.
   const home = useHubHome("ALL");
@@ -229,15 +241,16 @@ export const PostEditorDialog: React.FC<{
             </div>
           ) : (
             <PostForm
-              key={postId ?? "new"}
+              key={back ? "back" : (postId ?? "new")}
               postId={postId}
               initial={edit.data ? draftFromEdit(edit.data) : emptyPostDraft()}
-              written={postId ? null : written}
+              written={postId && !back ? null : written}
               status={edit.data?.status ?? null}
               publishAt={edit.data?.publishAt ?? null}
               version={edit.data?.version ?? null}
+              restored={Boolean(back?.id)}
               pinnedElsewhereTitle={edit.data?.pinnedElsewhereTitle ?? pinnedNow}
-              onClose={() => onOpenChange(false)}
+              onClose={close}
               registerClose={(close) => {
                 requestClose.current = close;
               }}
@@ -260,11 +273,13 @@ export const PostForm: React.FC<{
   publishAt?: string | null;
   /** What the post was read at; its save is refused over somebody else's. */
   version?: number | null;
+  /** The post came back by itself after a log out in the middle of writing it. */
+  restored?: boolean;
   pinnedElsewhereTitle: string | null;
   onClose: () => void;
   /** Hands the dialog this form's own close, which asks first when something is written. */
   registerClose?: (close: () => void) => void;
-}> = ({ postId, initial, written = null, status, publishAt = null, version = null, pinnedElsewhereTitle, onClose, registerClose }) => {
+}> = ({ postId, initial, written = null, status, publishAt = null, version = null, restored = false, pinnedElsewhereTitle, onClose, registerClose }) => {
   const t = useTranslations("hub");
   const router = useRouter();
   const invalidate = useInvalidateHub();
@@ -280,9 +295,25 @@ export const PostForm: React.FC<{
   const saved = React.useRef<{ id: string | null; version: number | null }>({ id: postId, version });
   const set = <K extends keyof PostDraft>(key: K, value: PostDraft[K]) => setDraft((d) => ({ ...d, [key]: value }));
 
-  const tryClose = () => (isPostDirty(draft, initial) ? setConfirmDiscard(true) : onClose());
+  // A draft saves itself as it is written; a scheduled or published post changes only when its author says so.
+  const autosaves = status === null || status === "DRAFT";
+  const autosave = usePostAutosave({
+    draft,
+    enabled: autosaves && busy === null,
+    startsFrom: initial,
+    saved,
+  });
+  const tryClose = async () => {
+    if (!isPostDirty(draft, initial)) return onClose();
+    if (!autosaves || !draft.title.trim()) return setConfirmDiscard(true);
+    const failure = await autosave.flush();
+    if (failure) return setFormError(messageForError(failure));
+    void invalidate();
+    onClose();
+    toast.success(t("post.draftSaved"));
+  };
   React.useEffect(() => {
-    registerClose?.(tryClose);
+    registerClose?.(() => void tryClose());
   });
 
   const submit = async (then: Then, publishAt: string | null = null, when?: { date: string; time: string }) => {
@@ -292,7 +323,9 @@ export const PostForm: React.FC<{
     setBusy(then);
     setFormError(null);
     try {
+      await autosave.settle();
       saved.current = unwrapAction(await saveHubPostAction({ id: saved.current.id, write: toPostWrite(draft, saved.current.version) }));
+      autosave.wrote(draft);
       const id = saved.current.id!;
       if (!published && then === "SCHEDULE" && publishAt) unwrapAction(await scheduleHubPostAction({ id, publishAt }));
       // Saved first; going out is held, so Undo leaves what was written as a draft and nobody is told.
@@ -330,14 +363,17 @@ export const PostForm: React.FC<{
         onKeyDown={(e) => {
           if (e.key === "Escape") {
             e.preventDefault();
-            tryClose();
+            void tryClose();
           }
         }}
       >
         <DialogHeader className="flex-row items-center justify-between gap-4 pt-5 pr-6 pb-4 pl-6">
-          <DialogTitle>{postId ? t("post.editTitle") : t("post.newTitle")}</DialogTitle>
+          <span className="flex min-w-0 flex-wrap items-baseline gap-x-3.5 gap-y-0.5">
+            <DialogTitle>{postId && !restored ? t("post.editTitle") : t("post.newTitle")}</DialogTitle>
+            {restored && <span className="text-label font-normal text-secondary">{t("post.loggedOut")}</span>}
+          </span>
           <DialogDescription className="sr-only">{postId ? t("post.editTitle") : t("post.newTitle")}</DialogDescription>
-          {!published && <HubDialogClose onClick={tryClose} />}
+          {!published && <HubDialogClose onClick={() => void tryClose()} />}
         </DialogHeader>
         <div className="flex min-h-0 flex-1 flex-col gap-[18px] overflow-y-auto px-6 pb-5">
           <CoverField value={draft.coverFileId} onChange={(id) => set("coverFileId", id)} />
@@ -394,7 +430,7 @@ export const PostForm: React.FC<{
             <>
               <span />
               <span className="flex gap-2">
-                <DialogCancel onClick={tryClose}>
+                <DialogCancel onClick={() => void tryClose()}>
                   {t("actions.cancel")}
                 </DialogCancel>
                 <Button type="submit" loading={busy !== null} loadingLabel={t("post.saving")}>

@@ -9,6 +9,7 @@ import {
   FlashIcon,
   Home03Icon,
   HourglassIcon,
+  IdCardIcon,
   Location01Icon,
   LockKeyIcon,
   Logout03Icon,
@@ -53,6 +54,7 @@ export const SOURCE_ICON: Record<TaskSource, IconSvgElement> = {
   SET_INACTIVE: UserRemove01Icon,
   OVERTIME_CREDIT: Clock01Icon,
   HOME_ADDRESS: Location01Icon,
+  DETAILS: IdCardIcon,
 };
 
 /** Where a task comes from in words; null where the title says it all: a hand-made task, the home address. */

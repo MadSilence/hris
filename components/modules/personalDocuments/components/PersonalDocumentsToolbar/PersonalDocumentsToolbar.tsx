@@ -7,6 +7,7 @@ import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, } from "@/components/desact/dropdown-menu";
 import { SearchBox } from "@/components/ui/SearchBox";
+import { useHint } from "@/components/modules/hints";
 
 type PersonalDocumentsToolbarProps = {
   search: string;
@@ -34,6 +35,7 @@ export const PersonalDocumentsToolbar: React.FC<PersonalDocumentsToolbarProps> =
 }) => {
   const tSigning = useTranslations("signing");
   const t = useTranslations("organization");
+  const requestHint = useHint("request-document", Boolean(onRequest));
 
   return (
     <div className="flex flex-1 items-center gap-3">
@@ -49,7 +51,7 @@ export const PersonalDocumentsToolbar: React.FC<PersonalDocumentsToolbarProps> =
           </Button>
         )}
         {onRequest && (
-          <Button type="button" variant="secondary" onClick={onRequest}>
+          <Button type="button" {...requestHint} variant="secondary" onClick={onRequest}>
             <Icon icon={FileImportIcon} size="sm" />
             {tSigning("section.request")}
           </Button>

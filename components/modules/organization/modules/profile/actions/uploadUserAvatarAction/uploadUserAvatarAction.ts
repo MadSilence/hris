@@ -32,4 +32,5 @@ export type UploadUserAvatarActionOutput = {
   status: ActionStatus;
   data?: CreateResponse;
   errorMessage?: string;
+  code?: string;
 };

@@ -92,9 +92,9 @@ export const ProfileMenu: React.FC<{ style: HomeHeaderStyle }> = ({ style }) => 
 /**
  * The date and "Good afternoon, Ulia": the greeting by the reader's own hour, the date the company's today. A long
  * name wraps and is never cut. Drawn in the browser only — the hour is the reader's clock, so a server-rendered
- * greeting fails to hydrate. `faded` while the AI box is open over the row, not in the narrow layout.
+ * greeting fails to hydrate. On the reader's work anniversary the years stand in for the hour. `faded` while the AI box is open over the row, not in the narrow layout.
  */
-export const Greeting: React.FC<{ style: HomeHeaderStyle; faded?: boolean }> = ({ style, faded }) => {
+export const Greeting: React.FC<{ style: HomeHeaderStyle; faded?: boolean; years?: number | null }> = ({ style, faded, years }) => {
   const t = useTranslations("home");
   const tNav = useTranslations("navigation");
   const dates = useShortDates();
@@ -122,7 +122,7 @@ export const Greeting: React.FC<{ style: HomeHeaderStyle; faded?: boolean }> = (
         data-back-label={tNav("menu.home")}
         className={cn("text-home-greeting break-words", style === "COLOUR" ? "on-band" : "text-primary")}
       >
-        {t("greeting.line", { part: inBrowser ? greetingFor(hour) : "welcome", hasName: name ? "yes" : "no", name: name ?? "" })}
+        {years ? t("greeting.years", { count: years, hasName: name ? "yes" : "no", name: name ?? "" }) : t("greeting.line", { part: inBrowser ? greetingFor(hour) : "welcome", hasName: name ? "yes" : "no", name: name ?? "" })}
       </h1>
     </div>
   );

@@ -32,6 +32,7 @@ import { buildPublishRequest } from "./publishRequest";
 import BackLink from "@/components/layout/BackLink";
 import { ActionError } from "@/lib/errors/ActionError";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
+import { useHint } from "@/components/modules/hints";
 
 /** The editor's text, saved as the draft on every pause (1 s). */
 type Draft = { title: string; icon: string | null; color: string | null; body: string; mustRead: boolean; agreeBy: string | null };
@@ -171,6 +172,8 @@ const Editor: React.FC<{
   const [discarding, setDiscarding] = React.useState(false);
   const [everPublished, setEverPublished] = React.useState(page.status === "PUBLISHED" || page.versionNo > 0);
   const autosave = useAutosave(page.id, page.version, (at) => setSavedAt(at));
+
+  const mustReadHint = useHint("must-read", !draft.mustRead);
 
   const draftRef = React.useRef(draft);
   const change = (next: Partial<Draft>) => {
@@ -473,7 +476,7 @@ const Editor: React.FC<{
             </button>
           </PropertyRow>
           <PropertyRow label={t("editor.mustRead")} htmlFor="hub-must-read" className="min-h-10">
-            <label className="flex items-center gap-2.5 text-body text-primary">
+            <label {...mustReadHint} className="flex items-center gap-2.5 text-body text-primary">
               <Switch id="hub-must-read" checked={draft.mustRead} onCheckedChange={(mustRead) => change({ mustRead })} />
               {t("editor.mustReadHint")}
             </label>

@@ -116,7 +116,7 @@ describe("TriggerFields", () => {
     renderTrigger({ ...defaultTrigger("FIELD_CHANGED"), field: "hireDate" });
     expect(screen.queryByText(/no longer|removed|deleted/i)).not.toBeInTheDocument();
     expect(screen.getByLabelText("To")).toHaveAttribute("aria-haspopup", "dialog");
-    expect(screen.getByLabelText("To")).toHaveAttribute("placeholder", "Any hire date");
+    expect(screen.getByLabelText("To")).toHaveAttribute("placeholder", "Any start date");
   });
 
   it("time off: the event, Only when as an EventCondition tree, and what step days count from", () => {
@@ -196,6 +196,6 @@ describe("TriggerFields", () => {
 
   it("someone is hired has nothing to set: one grey line", () => {
     renderTrigger({ type: "PERSON_HIRED" });
-    expect(screen.getByText("It runs for each new person, on their hire date.")).toBeInTheDocument();
+    expect(screen.getByText("It runs for each new person, on their start date.")).toBeInTheDocument();
   });
 });

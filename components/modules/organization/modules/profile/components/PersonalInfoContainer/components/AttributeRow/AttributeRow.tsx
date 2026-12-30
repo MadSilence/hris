@@ -7,10 +7,12 @@ import { AttributeType } from "@/models/attribute";
 import type { Attribute } from "@/models/attribute/Attribute";
 import { givenName } from "@/models/user/personName";
 import type { User } from "@/models/user/User";
+import { parseObjectFields } from "@/models/attribute/objectFields";
 import { attrRowId, type CustomFieldsDraft } from "../../drafts";
 import { AddFieldButton } from "../AddFieldButton";
 import { ChangedFieldNote } from "../ChangedFieldNote";
-import { EntryListEditor, EntryListView } from "../RecordLists";
+import { ApprovalNote, ChangeLine, type RowChange } from "../ProfileChange";
+import { EmergencyContactsView, EntryListEditor, EntryListView } from "../RecordLists";
 import { RecordRow } from "../SectionCard";
 import { RecordTags } from "../SystemField";
 
@@ -18,7 +20,10 @@ import { RecordTags } from "../SystemField";
 const HIDDEN_VALUE = "•••• ••••";
 
 /** A value as this tab reads it: seeded lists as entries, choices as outlined tags. */
-function AttributeValue({ attribute, value }: { attribute: Attribute; value: unknown }) {
+export function AttributeValue({ attribute, value }: { attribute: Attribute; value: unknown }) {
+  if (attribute.systemKey === "EMERGENCY_CONTACTS") {
+    return <EmergencyContactsView fields={parseObjectFields(attribute.objectFields)} value={value}/>;
+  }
   if (attribute.systemKey === "EDUCATION") return <EntryListView kind="education" value={value}/>;
   if (attribute.systemKey === "CERTIFICATES") return <EntryListView kind="certificates" value={value}/>;
   if (attribute.type === AttributeType.MULTI_SELECT) {
@@ -58,10 +63,12 @@ export type AttributeRowProps = {
   isEditing: boolean;
   clashes: ReadonlySet<string>;
   onEditAction: (fieldId: string) => void;
-};
+} & RowChange;
 
 /** A field the company made. `hidden`: a colleague's bank detail nobody has asked to see yet. */
-export function AttributeRow({ user, attribute, custom, isEditing, clashes, hidden, onEditAction }: AttributeRowProps & { hidden: boolean }) {
+export function AttributeRow({
+  user, attribute, custom, isEditing, clashes, hidden, onEditAction, change, onTakeBack, approvalNote, asked,
+}: AttributeRowProps & { hidden: boolean }) {
   const id = attrRowId(attribute.id);
   const label = attribute.name;
   const editable = custom.editableIds.has(attribute.id);
@@ -76,13 +83,14 @@ export function AttributeRow({ user, attribute, custom, isEditing, clashes, hidd
         <AttributeEditor user={user} attribute={attribute} custom={custom}/>
         {attribute.description && <p className="mt-1.5 text-hint text-tertiary">{attribute.description}</p>}
         <FieldError>{error}</FieldError>
-        {custom.changedIds.has(attribute.id) && (
+        {!asked && custom.changedIds.has(attribute.id) && (
           <ChangedFieldNote
             clash={clashes.has(id)}
             was={isList || isAttributeEmpty(attribute, was) ? null : <AttributeFieldView attribute={attribute} rawValue={was}/>}
             onUndo={() => custom.undo(attribute.id)}
           />
         )}
+        {approvalNote && (asked || custom.changedIds.has(attribute.id)) && <ApprovalNote/>}
       </RecordRow>
     );
   }
@@ -95,8 +103,27 @@ export function AttributeRow({ user, attribute, custom, isEditing, clashes, hidd
     );
   }
 
-  const value = custom.initial[attribute.id];
+  const value = custom.valueOf(attribute.id);
+  const waits = custom.initial[attribute.id];
+  const line = (held: boolean) => change && (
+    <ChangeLine
+      change={change}
+      held={held}
+      // A list has no one line of words to be named by.
+      value={attribute.type === AttributeType.OBJECT || attribute.type === AttributeType.ADDRESS ? null : <AttributeFieldView attribute={attribute} rawValue={waits}/>}
+      onTakeBack={onTakeBack}
+      onChange={() => onEditAction(id)}
+    />
+  );
   if (isAttributeEmpty(attribute, value)) {
+    if (change && !isEditing) {
+      return (
+        <RecordRow label={label} fieldId={id}>
+          {change.status === "WAITING" && <AttributeValue attribute={attribute} value={waits}/>}
+          {line(false)}
+        </RecordRow>
+      );
+    }
     if (!editable || isEditing) return <RecordRow label={label} state="absent" fieldId={id}/>;
     return <RecordRow label={label} fieldId={id}><AddFieldButton label={label} onClick={() => onEditAction(id)}/></RecordRow>;
   }
@@ -104,6 +131,7 @@ export function AttributeRow({ user, attribute, custom, isEditing, clashes, hidd
   return (
     <RecordRow label={label} fieldId={id}>
       <AttributeValue attribute={attribute} value={value}/>
+      {!isEditing && line(true)}
     </RecordRow>
   );
 }

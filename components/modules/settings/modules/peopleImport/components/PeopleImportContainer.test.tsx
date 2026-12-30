@@ -144,7 +144,7 @@ describe("PeopleImportContainer", () => {
   it("says what will happen before anything is created", () => {
     show(anImport({ status: "CHECKED", startLaterCount: 2, withoutEmailCount: 1 }));
     expect(screen.getByRole("button", { name: "Import 12 people" })).toBeInTheDocument();
-    expect(screen.getByText(/2 people have a hire date after today/i)).toBeInTheDocument();
+    expect(screen.getByText(/2 people have a start date after today/i)).toBeInTheDocument();
     expect(screen.getByText(/1 person has no email/i)).toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: /invite everybody with an email/i })).toBeInTheDocument();
   });

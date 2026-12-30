@@ -20,10 +20,14 @@ import { arrangeHome } from "@/components/modules/home/layout";
 import { EditHome } from "@/components/modules/home/edit";
 import { WidgetFailedContext } from "./WidgetCard";
 import { WidgetCell, WidgetGrid } from "./WidgetGrid";
+import { useHomeMoments } from "../hooks/useHomeMoments";
+import { WelcomeBack } from "./WelcomeBack";
+import { WaveRings } from "@/components/desact/nod";
 import { Greeting, HomeBand, ProfileMenu } from "./HomeHeader";
 import { AiBox } from "./AiBox";
 import { HomeRequestTimeOffProvider } from "./HomeRequestTimeOff";
 import { MyProcessBlock } from "./MyProcessBlock";
+import { noteHintUsed, useHint } from "@/components/modules/hints";
 
 /**
  * Home. **No page gate** — `/403` sends a refused reader here, so a gate would loop. Each widget is offered only to a
@@ -66,7 +70,16 @@ export const HomeContainer: React.FC = () => {
   const header: HomeHeaderStyle = settings.data?.homeHeader === "LIGHT" ? "LIGHT" : "COLOUR";
   const headerDefault: HomeHeaderStyle = settings.data?.homeHeaderDefault === "LIGHT" ? "LIGHT" : "COLOUR";
   const canEdit = !settings.error && !settings.isLoading && !unavailable;
-  const openEdit = canEdit ? () => setEditing(true) : undefined;
+  const openEdit = canEdit
+    ? () => {
+        noteHintUsed("edit-home");
+        setEditing(true);
+      }
+    : undefined;
+
+  // An arrangement of the person's own means they have been in there.
+  const editHint = useHint("edit-home", canEdit && !editing && !loading && stored.length === 0);
+  const years = useHomeMoments().data?.yearsToday ?? null;
 
   if (editing) {
     return (
@@ -98,6 +111,7 @@ export const HomeContainer: React.FC = () => {
 
   return (
     <HomeRequestTimeOffProvider>
+      <WelcomeBack />
       {/*
         * The band runs edge to edge under the page's own padding; inside it the header and the grid share one
         * container, centred beyond 1200. Narrow (the container under 1000 px): three columns, the AI box under the
@@ -107,11 +121,16 @@ export const HomeContainer: React.FC = () => {
         <HomeBand style={header} />
         <div className="relative px-(--page-padding-narrow) pt-12 pb-14 xl:px-(--page-padding) xl:pt-14">
         <div className="@container mx-auto flex w-full max-w-[1200px] flex-col">
-          <div className="flex justify-end">
+          <div className="flex items-center justify-between gap-4">
+            {years ? (
+              <WaveRings count={7} size="lg" className={header === "COLOUR" ? "on-band-tint" : "text-accent"} />
+            ) : (
+              <span />
+            )}
             <ProfileMenu style={header} />
           </div>
           <div className="relative mt-7 flex items-end justify-between gap-10 @max-[999px]:flex-col @max-[999px]:items-start @max-[999px]:gap-6">
-            <Greeting style={header} faded={askOpen} />
+            <Greeting style={header} faded={askOpen} years={years} />
             <AiBox onEditHome={openEdit} onOpenChange={setAskOpen} />
           </div>
 
@@ -154,6 +173,7 @@ export const HomeContainer: React.FC = () => {
             <div className="mt-8 flex justify-end">
               <button
                 type="button"
+                {...editHint}
                 onClick={openEdit}
                 className={cn(
                   "inline-flex h-11 items-center gap-2 rounded-pill border border-accent-muted bg-card px-5 text-card-title font-medium text-primary",

@@ -9,7 +9,7 @@ import { REFERENCE_RESOURCE } from "@/components/audience/fieldCatalog";
 /**
  * True inside the filter of a list of people (`FilterPopover`). There Department, Team and Office values come from
  * `GET /users/group-options`, gated by whether the reader sees that column company-wide — not from the settings
- * catalogues, which a Default User does not hold. Elsewhere the builder keeps the catalogue gate.
+ * catalogues, which somebody with All employees alone does not hold. Elsewhere the builder keeps the catalogue gate.
  */
 export const PeopleListFilterContext = createContext(false);
 

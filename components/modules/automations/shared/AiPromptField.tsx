@@ -7,6 +7,7 @@ import { FieldError } from "@/components/desact/field-error";
 import type { AiPromptFieldProps } from "@/components/modules/automations/contracts";
 import { cn } from "@/lib/cn";
 import { AiField, useControlledAiFieldState } from "@/components/modules/assistant";
+import { useHint } from "@/components/modules/hints";
 
 /**
  * The noddo AI prompt: the AI box with "+", the microphone and "Draft with AI". The button is never shown disabled:
@@ -25,6 +26,7 @@ export const AiPromptField: React.FC<AiPromptFieldProps & { className?: string; 
 }) => {
   const t = useTranslations("automationsList");
   const id = React.useId();
+  const draftHint = useHint("draft-with-ai", variant === "dialog" && !busy);
   const state = useControlledAiFieldState(value, onChange);
 
   return (
@@ -41,7 +43,7 @@ export const AiPromptField: React.FC<AiPromptFieldProps & { className?: string; 
         label={t("ai.label")}
         placeholder={variant === "dialog" ? t("ai.exampleLong") : t("ai.example")}
         hint={variant === "window" ? undefined : variant === "dialog" ? t("ai.hintDialog") : t("ai.hintPage")}
-        draft={{ label: t("ai.submit"), busyLabel: t("ai.busy") }}
+        draft={{ label: t("ai.submit"), busyLabel: t("ai.busy"), hint: variant === "dialog" ? draftHint : undefined }}
         busy={busy}
         onSend={(text) => onSubmit(text.trim())}
         invalid={Boolean(error)}

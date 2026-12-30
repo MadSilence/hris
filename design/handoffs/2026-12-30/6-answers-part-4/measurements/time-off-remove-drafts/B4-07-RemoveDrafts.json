@@ -1,0 +1,72 @@
+[
+ {
+  "sel": "div.nc",
+  "x": 0,
+  "y": 0,
+  "w": 1710,
+  "h": 1112,
+  "bg": "rgba(11, 11, 12, 0.4) (--scrim)"
+ },
+ {
+  "sel": "div.nc > div.nd",
+  "x": 625,
+  "y": 451,
+  "w": 460,
+  "h": 210,
+  "bg": "rgb(255, 255, 255) (--surface-page)",
+  "radius": "24px",
+  "shadow": "rgba(11, 11, 12, 0.14) 0px 8px 32px 0px",
+  "padding": "32px"
+ },
+ {
+  "sel": "div.nc > div.nd > h2",
+  "x": 657,
+  "y": 483,
+  "w": 396,
+  "h": 30,
+  "text": "Remove 6 drafts?",
+  "font": "Inter Tight 22px/30px 600",
+  "ls": "-0.33px",
+  "color": "rgb(11, 11, 12) (--text-primary)"
+ },
+ {
+  "sel": "div.nc > div.nd > p.sec2",
+  "x": 657,
+  "y": 521,
+  "w": 396,
+  "h": 40,
+  "text": "They came from Lithuania’s law, and nobody uses them yet. You can add them again at any time.",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div.nd > div.nft > button.btn.sec",
+  "x": 885,
+  "y": 593,
+  "w": 76,
+  "h": 36,
+  "text": "Cancel",
+  "font": "Inter 14px/20px 500",
+  "color": "rgb(11, 11, 12) (--text-primary)",
+  "bg": "rgb(255, 255, 255) (--surface-page)",
+  "border": "1px solid rgb(218, 218, 223) (--border-field)",
+  "radius": "8px",
+  "padding": "0px 14px",
+  "gap": "8px"
+ },
+ {
+  "sel": "div.nd > div.nft > button.btn.pri",
+  "x": 969,
+  "y": 593,
+  "w": 84,
+  "h": 36,
+  "text": "Remove",
+  "font": "Inter 14px/20px 500",
+  "color": "rgb(255, 255, 255) (--text-inverse)",
+  "bg": "rgb(110, 22, 48) (--sidebar-focus)",
+  "border": "1px solid rgba(0, 0, 0, 0)",
+  "radius": "8px",
+  "padding": "0px 14px",
+  "gap": "8px"
+ }
+]

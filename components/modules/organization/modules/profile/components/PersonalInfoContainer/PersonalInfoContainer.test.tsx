@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
 import { PersonalInfoContainer } from "./PersonalInfoContainer";
 import { AttributeType, type AttributeGroupKey, type ProfileSystemField } from "@/models/attribute";
@@ -11,6 +11,7 @@ import { updateUserAction } from "@/components/modules/organization/modules/prof
 import { useAttributeGroups } from "@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups";
 import { useUserFields } from "@/components/modules/organization/hooks/useUserFields/useUserFields";
 import { partialMock } from "@/test/types";
+import type { DetailsChoice, DetailsRequest, ProfileChange } from "@/models/profileChanges";
 import { terminateUserAction } from "@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
@@ -82,6 +83,21 @@ jest.mock("@/components/modules/organization/modules/profile/hooks/useUserEmploy
   useLeaveBefore: () => ({ data: undefined }),
   useRefreshPerson: () => mockInvalidateEmployment,
   usePositionHistory: () => ({ data: undefined }),
+}));
+
+let mockChanges: ProfileChange[] = [];
+let mockRequests: DetailsRequest[] = [];
+let mockToAsk: DetailsChoice[] = [];
+const mockApprove = jest.fn();
+const mockTakeBack = jest.fn();
+const mockInvalidateChanges = jest.fn();
+jest.mock("@/components/modules/profileChanges/hooks", () => ({
+  useFieldNames: jest.requireActual("@/components/modules/profileChanges/hooks/useFieldNames").useFieldNames,
+  useProfileChanges: () => ({ data: mockChanges }),
+  useMyDetailsRequests: (enabled: boolean) => ({ data: enabled ? mockRequests : undefined }),
+  useDetailsChoices: (_ids: string[], enabled: boolean) => ({ data: enabled ? { choices: mockToAsk, people: 1 } : undefined }),
+  useInvalidateProfileChanges: () => mockInvalidateChanges,
+  useAnswerProfileChanges: () => ({ busy: false, approve: mockApprove, takeBack: mockTakeBack }),
 }));
 
 // Overtime is the salary module's read; a test that needs it sets `mockOvertime`.
@@ -158,6 +174,9 @@ const mockGroups = (groups: AttributeGroup[], isLoading = false) => {
 beforeEach(() => {
   jest.clearAllMocks();
   mockOvertime = undefined;
+  mockChanges = [];
+  mockRequests = [];
+  mockToAsk = [];
   mockGranted = [];
   mockHolidayCalendar = undefined;
   mockSetHolidayCalendar.mockResolvedValue(undefined);
@@ -735,7 +754,7 @@ describe("PersonalInfoContainer — Payroll and the values noddo works out", () 
     fireEvent.change(screen.getByLabelText("Time off given"), { target: { value: "2" } });
 
     expect(screen.getByText("1 change")).toBeInTheDocument();
-    expect(screen.getByText("Different from the company settings. Saved only for Ada.")).toBeInTheDocument();
+    expect(screen.getByText("Different from the company settings. Saved only for Ada")).toBeInTheDocument();
 
     // No time off type yet: the field says so and nothing is sent.
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
@@ -997,5 +1016,143 @@ describe("PersonalInfoContainer — four writes behind one Save", () => {
     else expect(said.closest("[data-group-id]")).toBeNull();
     expect(screen.getByDisplayValue("Hamburg")).toBeInTheDocument();
     expect(showSuccess).not.toHaveBeenCalled();
+  });
+});
+
+describe("PersonalInfoContainer — changes that need approval", () => {
+  const bank = () => mockGroups([
+    group([attribute({ id: "a1", name: "Account holder" }), attribute({ id: "a2", name: "IBAN", systemKey: "IBAN" })],
+      { id: "g2", name: "Bank details", systemKey: "BANK_DETAILS" }),
+    group([attribute({ id: "a3", name: "City" })], { id: "g3", name: "Extras", sortOrder: 5 }),
+  ]);
+  const change = (over: Partial<ProfileChange>): ProfileChange => ({
+    id: "c1", field: "attr:a2", label: "IBAN", type: "TEXT", sectionKey: "BANK_DETAILS", status: "WAITING", value: "LT12 4417",
+    empties: false, askedAt: "2026-12-25T10:00:00Z", mayDecide: false, decidedBy: null, comment: null, ...over,
+  });
+  const own = (custom: Record<string, unknown> = {}) =>
+    user({ id: "reader", version: 3, fieldAccess: { "attr:a1": "ASK", "attr:a2": "ASK", "attr:a3": "EDIT" }, custom });
+  const edit = () => fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+
+  it("says before Save that the change waits, once for a section where everything does, and after it what waits", async () => {
+    bank();
+    render(<PersonalInfoContainer user={own({ "attr:a3": "Berlin" })}/>);
+    edit();
+    expect(screen.getByText("An admin approves these before they’re saved")).toBeInTheDocument();
+    fireEvent.change(screen.getByDisplayValue("Berlin"), { target: { value: "Hamburg" } });
+    expect(screen.queryByText("An admin approves this before it’s saved")).not.toBeInTheDocument();
+    fireEvent.change(screen.getAllByRole("textbox").find((box) => (box as HTMLInputElement).value === "")!, { target: { value: "Peter" } });
+
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(showSuccess).toHaveBeenCalledWith("Saved. Bank details are waiting for approval"));
+    expect(updateUserAction).toHaveBeenCalledWith(expect.objectContaining({ attributes: { a1: "Peter", a3: "Hamburg" } }));
+    expect(mockInvalidateChanges).toHaveBeenCalled();
+  });
+
+  it("shows the person their old value with the new one under it, and takes it back", () => {
+    bank();
+    mockChanges = [change({})];
+    render(<PersonalInfoContainer user={own({ "attr:a2": "LT12 1000" })}/>);
+
+    expect(screen.getByText("LT12 1000")).toBeInTheDocument();
+    expect(screen.getByText(/is waiting for approval/)).toHaveTextContent("LT12 4417 is waiting for approval · Take back");
+    fireEvent.click(screen.getByRole("button", { name: "Take back" }));
+    expect(mockTakeBack).toHaveBeenCalledWith("reader", "c1");
+  });
+
+  it("opens Edit on the value that waits, and counts it as no change", () => {
+    bank();
+    mockChanges = [change({})];
+    render(<PersonalInfoContainer user={own({ "attr:a2": "LT12 1000" })}/>);
+    edit();
+
+    expect(screen.getByDisplayValue("LT12 4417")).toBeInTheDocument();
+    expect(screen.queryByText(/1 change/)).not.toBeInTheDocument();
+  });
+
+  it("says who declined it and why, and Change opens Edit", () => {
+    bank();
+    mockChanges = [change({ status: "DECLINED", value: null, decidedBy: "Anna", comment: "Wrong bank" })];
+    render(<PersonalInfoContainer user={own()}/>);
+
+    expect(screen.getByText(/declined it/)).toHaveTextContent("Anna declined it: “Wrong bank” · Change");
+    fireEvent.click(screen.getByRole("button", { name: "Change" }));
+    expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
+  });
+
+  it("gives whoever decides the whole new value and both answers, whatever the eye hides", () => {
+    bank();
+    mockChanges = [change({ mayDecide: true })];
+    render(<PersonalInfoContainer user={user({ fieldAccess: { "attr:a2": "EDIT" }, custom: { "attr:a2": "LT12 1000" } })}/>);
+
+    expect(screen.getByText("LT12 4417")).toBeInTheDocument();
+    expect(screen.getByText("Ada asks to change it from")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Approve" }));
+    expect(mockApprove).toHaveBeenCalledWith("u1", ["c1"]);
+    fireEvent.click(screen.getByRole("button", { name: "Decline" }));
+    expect(screen.getByRole("heading", { name: "Decline Ada’s IBAN?" })).toBeInTheDocument();
+  });
+
+  it("offers no answer to a colleague the server does not call a decider", () => {
+    bank();
+    mockChanges = [change({ mayDecide: false })];
+    render(<PersonalInfoContainer user={user({ fieldAccess: { "attr:a2": "VIEW" }, custom: { "attr:a2": "LT12 1000" } })}/>);
+    expect(screen.queryByRole("button", { name: "Approve" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Take back" })).not.toBeInTheDocument();
+  });
+});
+
+describe("PersonalInfoContainer — asking for details", () => {
+  const fields = () => mockGroups([
+    group([attribute({ id: "a1", name: "City" }), attribute({ id: "a2", name: "Hobbies" })], { id: "g3", name: "Extras" }),
+  ]);
+  const asked = (over: Partial<DetailsRequest["fields"][number]>) =>
+    ({ field: "attr:a1", label: "City", sectionLabel: "Extras", sectionKey: null, filled: false, asks: false, ...over });
+
+  it("offers Request beside Edit only while there is something to ask a colleague for", () => {
+    fields();
+    const colleague = user({ fieldAccess: { "attr:a1": "EDIT" } });
+    const { unmount } = render(<PersonalInfoContainer user={colleague}/>);
+    expect(screen.queryByRole("button", { name: "Request" })).not.toBeInTheDocument();
+    unmount();
+
+    mockToAsk = [{ fields: ["attr:a1"], label: "City", section: "Extras", emptyFor: 1 }];
+    render(<PersonalInfoContainer user={colleague}/>);
+    fireEvent.click(screen.getByRole("button", { name: "Request" }));
+    expect(screen.getByRole("heading", { name: "Request details" })).toBeInTheDocument();
+    expect(screen.getByText("From Ada Lovelace")).toBeInTheDocument();
+  });
+
+  it("shows the person what is still asked for, and saves what they filled in, leaving the rest for later", async () => {
+    fields();
+    mockRequests = [{
+      taskId: "t1", dueDate: "2027-01-08", note: null,
+      fields: [asked({}), asked({ field: "attr:a2", label: "Hobbies", asks: true })],
+    }];
+    render(<PersonalInfoContainer user={user({ id: "reader", version: 3, fieldAccess: { "attr:a1": "EDIT", "attr:a2": "ASK" } })}/>);
+    expect(screen.getByText("City and hobbies")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Fill in" }));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByText("An admin approves this before it’s saved")).toBeInTheDocument();
+    fireEvent.change(within(dialog).getAllByRole("textbox")[0], { target: { value: "Berlin" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(updateUserAction).toHaveBeenCalledWith({ userId: "reader", version: 3, attributes: { a1: "Berlin" } }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(showSuccess).toHaveBeenCalledWith("Changes saved");
+  });
+
+  it("is gone once everything is filled in, and opens by itself from a link", () => {
+    fields();
+    mockRequests = [{ taskId: "t1", dueDate: null, note: null, fields: [asked({ filled: true })] }];
+    const me = user({ id: "reader", fieldAccess: { "attr:a1": "EDIT" } });
+    const { rerender } = render(<PersonalInfoContainer user={me} fillIn/>);
+    expect(screen.queryByText("Fill in your details")).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    mockRequests = [{ taskId: "t1", dueDate: null, note: null, fields: [asked({})] }];
+    rerender(<PersonalInfoContainer user={{ ...me }} fillIn/>);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 });

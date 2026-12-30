@@ -14,6 +14,10 @@ export class HomeRoutes {
     const upcoming = new URL(req.url).searchParams.get("upcoming") === "true";
     return Response.json(await hrisApiHomeService.celebrations(upcoming));
   }
+
+  public async moments() {
+    return Response.json(await hrisApiHomeService.moments());
+  }
 }
 
 export const homeRoutes = new HomeRoutes();

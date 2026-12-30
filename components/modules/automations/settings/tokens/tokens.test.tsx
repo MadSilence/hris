@@ -36,7 +36,7 @@ describe("TokenTextField", () => {
         multiline={multiline}
         maxLength={maxLength}
         exampleOf={(name) => (name === "firstName" ? "Anna" : undefined)}
-        unavailable={[{ name: "jobTitle", why: "You can’t use Job title, Bob doesn’t have one" }]}
+        unavailable={[{ name: "jobTitle", why: "You can’t use Job, Bob doesn’t have one" }]}
         broken={{ lastName: "Bob Stone" }}
         value={value}
         placeholders={["firstName", "leaveStart"]}
@@ -139,7 +139,7 @@ describe("TokenTextField", () => {
     render(<Harness initial="" onChange={jest.fn()} />);
     type("/job");
     expect(screen.queryByRole("option")).toBeNull();
-    expect(screen.getByText("You can’t use Job title, Bob doesn’t have one")).toBeInTheDocument();
+    expect(screen.getByText("You can’t use Job, Bob doesn’t have one")).toBeInTheDocument();
   });
 
   it("a token somebody lacks is marked, with their name on it", () => {

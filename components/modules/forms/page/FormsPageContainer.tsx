@@ -18,8 +18,8 @@ import { SearchBox } from "@/components/ui/SearchBox";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { freeCopyName } from "@/lib/copyName";
 import { FORM_CATEGORIES, type FormCategory, type FormSummary } from "@/models/forms";
-import { useRestoreAsking } from "@/components/modules/archive";
-import { archiveFormAction, deleteFormAction, duplicateFormAction, unarchiveFormAction } from "../actions";
+import { useArchiveWithUndo, useRestoreAsking } from "@/components/modules/archive";
+import { deleteFormAction, duplicateFormAction, unarchiveFormAction } from "../actions";
 import { useArchivedForms, useForms, useInvalidateForms } from "../hooks";
 import { SendFormDialog } from "../send";
 import { FormCard } from "./FormCard";
@@ -42,7 +42,7 @@ export const useCategoryChip = (): [FormCategory | null, (next: FormCategory | n
   return [category, set];
 };
 
-type ConfirmKind = "delete" | "duplicate" | "archive";
+type ConfirmKind = "delete" | "duplicate";
 
 /**
  * The company's forms, grouped by category; a card opens the editor. "Archived {n}" switches to the archive alone:
@@ -84,6 +84,8 @@ export function FormsPageContainer() {
     },
   });
 
+  const archiveNow = useArchiveWithUndo("FORM_ARCHIVE", invalidate);
+
   const closeConfirm = () => {
     setConfirm(null);
     setRefusal(null);
@@ -96,9 +98,7 @@ export function FormsPageContainer() {
     const res =
       kind === "delete"
         ? await deleteFormAction(form.id)
-        : kind === "archive"
-          ? await archiveFormAction(form.id)
-          : await duplicateFormAction(form.id);
+        : await duplicateFormAction(form.id);
     setBusy(false);
     if (res.status !== ActionStatus.SUCCESS) {
       setRefusal(res.errorMessage ?? null);
@@ -136,7 +136,7 @@ export function FormsPageContainer() {
       onOpen={() => router.push(formEditorHref(f.id))}
       onSend={() => setSending(f)}
       onDuplicate={() => setConfirm({ kind: "duplicate", form: f })}
-      onArchive={() => (f.usedBy ? setInUse({ kind: "archive", form: f }) : setConfirm({ kind: "archive", form: f }))}
+      onArchive={() => (f.usedBy ? setInUse({ kind: "archive", form: f }) : void archiveNow(f))}
       onUnarchive={() => void restoreFlow.start(f)}
       onDelete={() => (f.usedBy ? setInUse({ kind: "delete", form: f }) : setConfirm({ kind: "delete", form: f }))}
     />
@@ -225,17 +225,6 @@ export function FormsPageContainer() {
         cancelLabel={t("page.delete.keep")}
         confirmLabel={t("page.delete.confirm")}
         destructive
-        isLoading={busy}
-        errorMessage={refusal}
-        onConfirmAction={confirmed}
-        onCancelAction={closeConfirm}
-      >
-      </ConfirmActionModal>
-      <ConfirmActionModal
-        isOpen={confirm?.kind === "archive"}
-        title={confirm ? t("page.archive.title", { name: confirm.form.name }) : ""}
-        description={t("page.archive.description")}
-        confirmLabel={t("page.archive.action")}
         isLoading={busy}
         errorMessage={refusal}
         onConfirmAction={confirmed}

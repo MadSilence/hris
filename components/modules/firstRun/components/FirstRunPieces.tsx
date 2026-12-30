@@ -9,7 +9,7 @@ import { NodRing } from "@/components/desact/nod";
 
 /*
  * The pieces the three first-run screens draw:
- * the two-bar stepper, the choice card, the stops slider, the progress list, the welcome's frame and its Skip. Their
+ * the two-bar stepper, the choice card, the stops slider, the progress list and the welcome's frame. Their
  * look is `.fr-*` in styles/globals.css.
  */
 
@@ -155,16 +155,6 @@ export function ProgressList({ items, current }: { items: { key: string; label: 
   );
 }
 
-/** "Skip": a text button in the accent's text colour, centred under the main button. */
-export function SkipButton({ onClick, disabled }: { onClick: () => void; disabled?: boolean }) {
-  const t = useTranslations("firstRun");
-  return (
-    <button type="button" className="fr-skip" onClick={onClick} disabled={disabled}>
-      {t("welcome.skip")}
-    </button>
-  );
-}
-
 /** The company as the welcome shows it: its logo on a white tile, or its initial when it has none, and its name beside it. */
 export type FirstRunCompany = { name: string; logoUrl: string | null };
 
@@ -187,14 +177,14 @@ function CompanyLogo({ company }: { company: FirstRunCompany }) {
 
 /*
  * The board's two ring rows: a fixed drawing, centred and never stretched; resting accent-muted, the three strong
- * ones in the accent.
+ * ones in the accent. Those three nod at moments of their own; with `wave` every ring is strong and nods in turn.
  */
 const RING_GRIDS = {
-  desktop: { cols: 9, r: 22, stroke: 7, step: 106.125, width: 900, height: 167, hot: { "3,0": "rn6x3x3-0", "7,0": "rn6x3x3-1", "5,1": "rn6x3x3-2" } },
-  phone: { cols: 7, r: 12, stroke: 5, step: 52, width: 341, height: 91, hot: { "2,0": "rn6x3x3-0", "5,0": "rn6x3x3-1", "4,1": "rn6x3x3-2" } },
+  desktop: { cols: 9, r: 22, stroke: 7, step: 106.125, width: 900, height: 167, hot: { "3,0": "fr-nod-0", "7,0": "fr-nod-1", "5,1": "fr-nod-2" } },
+  phone: { cols: 6, r: 12.75, stroke: 4.5, step: 61, width: 335, height: 91, hot: { "1,0": "fr-nod-0", "3,0": "fr-nod-1", "4,1": "fr-nod-2" } },
 } as const;
 
-function WelcomeRings({ size }: { size: keyof typeof RING_GRIDS }) {
+function WelcomeRings({ size, wave }: { size: keyof typeof RING_GRIDS; wave: boolean }) {
   const { cols, r, stroke, step, width, height, hot } = RING_GRIDS[size];
   const hotRings: Record<string, string> = hot;
   const pad = r + stroke / 2;
@@ -206,8 +196,10 @@ function WelcomeRings({ size }: { size: keyof typeof RING_GRIDS }) {
           return (
             <circle
               key={`${col},${row}`}
-              className={name ? "hot" : undefined}
-              style={name ? { animationName: name } : undefined}
+              className={wave ? "wave" : name ? "hot" : undefined}
+              style={
+                wave ? { animationDelay: `${(col * 0.12 + row * 0.06).toFixed(2)}s` } : name ? { animationName: name } : undefined
+              }
               cx={pad + col * step}
               cy={pad + row * step}
               r={r}
@@ -221,20 +213,21 @@ function WelcomeRings({ size }: { size: keyof typeof RING_GRIDS }) {
 }
 
 /**
- * The frame of the welcome, *Finish your profile* and the phone's photo page: the company's logo and name on top, one
- * centred column, the two ring rows along the bottom. The lower row hangs below the page and nothing clips it.
+ * The frame of the welcome, *Finish your profile* and the phone's photo page: the company's logo and name on top, the
+ * content, the two ring rows along the bottom. The lower row hangs below the page and nothing clips it. `intro` centres
+ * the greeting, `steps` leaves room for the card beside the step; without either, one narrow column.
  */
 export function WelcomeFrame({
   company,
   back,
-  wide = false,
-  intro = false,
+  layout,
+  wave = false,
   children,
 }: {
   company: FirstRunCompany;
   back?: React.ReactNode;
-  wide?: boolean;
-  intro?: boolean;
+  layout?: "intro" | "steps";
+  wave?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -242,11 +235,11 @@ export function WelcomeFrame({
       {back && <span className="fr-welcome-back">{back}</span>}
       <CompanyLogo company={company} />
       <main className="fr-welcome-mid">
-        <div className="fr-welcome-col" data-wide={wide} data-intro={intro}>{children}</div>
+        <div className="fr-welcome-col" data-layout={layout}>{children}</div>
       </main>
       <div className="fr-welcome-rings">
-        <span className="hidden md:block"><WelcomeRings size="desktop" /></span>
-        <span className="md:hidden"><WelcomeRings size="phone" /></span>
+        <span className="hidden md:block"><WelcomeRings size="desktop" wave={wave} /></span>
+        <span className="md:hidden"><WelcomeRings size="phone" wave={wave} /></span>
       </div>
     </div>
   );

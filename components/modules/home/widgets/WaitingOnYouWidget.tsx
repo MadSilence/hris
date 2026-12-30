@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { ArrowLeft02Icon, Calendar03Icon, CancelCircleIcon, Clock01Icon, FileTextIcon, FlashIcon, SignatureIcon, StarIcon, Task01Icon, TaskDone01Icon, UserEdit01Icon, FileImportIcon, Upload01Icon } from "@hugeicons/core-free-icons";
+import { ArrowLeft02Icon, Calendar03Icon, CancelCircleIcon, Clock01Icon, FileTextIcon, FlashIcon, SignatureIcon, StarIcon, Task01Icon, TaskDone01Icon, IdCardIcon, UserEdit01Icon, FileImportIcon, Upload01Icon } from "@hugeicons/core-free-icons";
 import type { IconSvgElement } from "@hugeicons/react";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
@@ -47,7 +47,7 @@ import {
   WidgetSkeleton,
 } from "@/components/modules/home/components/WidgetCard";
 import { TICKABLE_KINDS, useTickTask } from "./MyTasksWidget";
-import { agreementLineKey, buildDeck, markRead, skipCard, type DeckCard } from "./waitingOnYouDeck";
+import { agreementLineKey, buildDeck, cardKey, markRead, skipCard, type DeckCard } from "./waitingOnYouDeck";
 import type { HomeWidgetProps } from "./catalogue";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import { isOverdueRequest } from "@/components/modules/timeOff/lib/overdue";
@@ -55,7 +55,16 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { halfOf, hasPart, hoursOf } from "@/components/modules/timeOff/lib/dayParts";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
 import { displayName, givenName } from "@/models/user/personName";
+import { formatGender } from "@/models/user/gender";
+import { ActionStatus } from "@/components/models/ActionStatus";
+import { showActionError } from "@/lib/errors/errorToast";
+import { fillInDetailsHref, type AskedDetail, type ProfileChangeCard } from "@/models/profileChanges";
+import { DeclineChangeDialog, useAnswerProfileChanges, useFieldNames } from "@/components/modules/profileChanges";
+import { FinishProfileWindow } from "@/components/modules/organization/modules/profile/components/DetailsRequest";
+import { skipFinishProfileAction } from "@/components/modules/firstRun/actions";
+import { useAttributeText } from "@/components/modules/attributeField/reading";
 import { TaskDescription } from "@/components/modules/tasks/components/TaskDescription";
+import { useHint } from "@/components/modules/hints";
 
 /** The most dashes under the title; past it, the counter alone. */
 const MAX_DASHES = 9;
@@ -70,7 +79,8 @@ const KIND_ICON: Record<DeckCard["kind"], IconSvgElement> = {
   AGREE: FileTextIcon,
   SIGN: SignatureIcon,
   HOURS: Clock01Icon,
-  PROFILE: UserEdit01Icon,
+  PROFILE: IdCardIcon,
+  PROFILE_CHANGE: UserEdit01Icon,
   FAILED_RUN: CancelCircleIcon,
 };
 
@@ -89,6 +99,7 @@ const useDeck = () => {
   const me = useCurrentUser();
   const week = useAutomationsWeek(canSeeAutomations);
   const save = useSaveHomeSettings();
+  const queryClient = useQueryClient();
   const [skipped, setSkipped] = useState<string[]>([]);
   // Answered here and held on the server: gone from the deck at once, so nothing is left under the Undo toast.
   const [answered, setAnswered] = useState<string[]>([]);
@@ -107,7 +118,8 @@ const useDeck = () => {
         envelopes: waiting.data?.envelopes ?? [],
         hours: waiting.data?.hours ?? null,
         userId: me.userId,
-        profileFieldsLeft: waiting.data?.profileFieldsLeft ?? 0,
+        profileFields: waiting.data?.profileFields ?? [],
+        profileChanges: waiting.data?.profileChanges ?? [],
         skipped,
       }).filter((card) => !answered.includes(card.key)),
     [waiting.data, week.data, skipped, answered, me.userId],
@@ -118,7 +130,18 @@ const useDeck = () => {
     // Kept for this person between visits; a save that fails only loses the order.
     save.mutate({ homeSkipped: next }, { onError: () => undefined });
   };
-  const skip = (key: string) => keep(skipCard(skipped, key, deck));
+  const undoAnswer = (key: string) => setAnswered((keys) => keys.filter((k) => k !== key));
+  const putProfileAway = async () => {
+    setAnswered((keys) => [...keys, cardKey.profile]);
+    const result = await skipFinishProfileAction();
+    if (result.status !== ActionStatus.SUCCESS) {
+      undoAnswer(cardKey.profile);
+      showActionError(result);
+      return;
+    }
+    await queryClient.invalidateQueries({ queryKey: getWaitingOnMeQueryKey() });
+  };
+  const skip = (key: string) => (key === cardKey.profile ? void putProfileAway() : keep(skipCard(skipped, key, deck)));
   // A failed run's Mark as read: a permanent skip of that run, in the same list.
   const read = (key: string) => keep(markRead(skipped, key));
 
@@ -127,7 +150,7 @@ const useDeck = () => {
     skip,
     read,
     answer: (key: string) => setAnswered((keys) => [...keys, key]),
-    undo: (key: string) => setAnswered((keys) => keys.filter((k) => k !== key)),
+    undo: undoAnswer,
     loading: waiting.isLoading,
     error: waiting.error,
     runsUnread: week.isError && !week.data,
@@ -150,6 +173,7 @@ const useAnswers = () => {
   const invalidateLeave = useInvalidateLeave();
   const approveLeave = useApproveLeave();
   const tickTask = useTickTask();
+  const { approve: approveChange } = useAnswerProfileChanges();
   // An automation's approval is a task: the one list and the reader's tasks.
   const invalidateApproval = () =>
     Promise.all([
@@ -189,6 +213,8 @@ const useAnswers = () => {
             ...back,
             invalidate: invalidateApproval,
           });
+        case "PROFILE_CHANGE":
+          return approveChange(card.change.person.id, card.change.fields.map((f) => f.id));
         default:
           return Promise.resolve(false);
       }
@@ -214,8 +240,11 @@ const hrefOf = (card: DeckCard, leaveHref: (requestId: string) => string) => {
     case "HOURS":
       return `/organization/people/${card.userId}/attendance?${new URLSearchParams({ day: card.hours.days[0], log: "1" }).toString()}`;
     case "PROFILE":
-      return "/profile/finish";
+      return `/organization/people/${card.userId}/personal`;
+    case "PROFILE_CHANGE":
+      return `/organization/people/${card.change.person.id}/personal`;
     case "TASK":
+      if (card.task.source === "DETAILS") return fillInDetailsHref(card.task.subject.id);
       if (card.task.kind === "QUESTIONNAIRE" && card.task.formRecipientId) return `/forms/answer/${card.task.formRecipientId}`;
       // A signature waiting: Sign opens the signing screen, not the task list.
       if (card.task.kind === "SIGN" && card.task.envelopeId) return `/documents/sign/${card.task.envelopeId}`;
@@ -238,6 +267,24 @@ const usePolicyName = (context: { request: { policyId: string }; leaveTypeName?:
   const policies = useTimeOffPolicies();
   if (!context) return null;
   return (policies.data ?? []).find((p) => p.id === context.request.policyId)?.name ?? context.leaveTypeName ?? null;
+};
+
+/** The emergency contacts are one detail to give here, whatever the profile's section holds. */
+const finishFields = (fields: AskedDetail[], emergencyContact: string): AskedDetail[] =>
+  fields.map((field) => (field.sectionKey === "EMERGENCY" ? { ...field, label: emergencyContact, sectionLabel: emergencyContact } : field));
+
+/** What a colleague asks to change, on one line: a number is named by its ending alone. */
+const useChangeLine = () => {
+  const t = useTranslations("home");
+  const tCommon = useTranslations("common");
+  const textOf = useAttributeText();
+  const locale = useDisplayLocale();
+  return ({ fields }: ProfileChangeCard) => new Intl.ListFormat(locale, { type: "unit" }).format(fields.map((f) => {
+    if (f.empties) return t("waitingOnYou.profileChange.removed", { field: f.label });
+    if (f.ending) return t("waitingOnYou.profileChange.ending", { field: f.label, ending: f.ending });
+    const text = f.type === "SELECT" && typeof f.value === "string" ? formatGender(tCommon, f.value) : textOf(f.type, f.value);
+    return t("waitingOnYou.profileChange.value", { field: f.label, value: text ?? "" });
+  }));
 };
 
 /** Whole days from `from` to `to`, both ISO dates. */
@@ -301,8 +348,16 @@ const DecisionCard: React.FC<{
   const context = useDecisionContext(card.kind === "TIME_OFF" || card.kind === "CANCELLATION" ? card.request.id : null);
   const policyName = usePolicyName(context.data);
   const leaveHref = useLeaveRequestHref();
+  const changeLine = useChangeLine();
   const [declining, setDeclining] = useState(false);
+  const [finishing, setFinishing] = useState(false);
+  const { list: listOf } = useFieldNames();
   const tab = preview ? -1 : undefined;
+  const asker = context.data?.requesterGivenName;
+  const approveHint = useHint("first-approval", card.kind === "TIME_OFF" && !preview && !leaving && !declining && Boolean(asker), {
+    of: card.key,
+    values: { name: asker ?? "", skip: onSkip ? "yes" : "no" },
+  });
 
   let header: React.ReactNode = null;
   let when = "";
@@ -397,7 +452,15 @@ const DecisionCard: React.FC<{
         >
           {t("waitingOnYou.decline")}
         </Button>
-        <Button type="button" variant="approve" size="sm" tabIndex={tab} loading={leaving === "approve"} onClick={() => onApprove(acceptedOf(context.data))}>
+        <Button
+          type="button"
+          {...(card.kind === "TIME_OFF" ? approveHint : {})}
+          variant="approve"
+          size="sm"
+          tabIndex={tab}
+          loading={leaving === "approve"}
+          onClick={() => onApprove(acceptedOf(context.data))}
+        >
           {leaving === "approve"
             ? t("waitingOnYou.approving")
             : against
@@ -461,7 +524,19 @@ const DecisionCard: React.FC<{
         />
       );
     }
-    if (formTask) {
+    // Somebody asked the reader to fill in their details: who, by when, and their words.
+    const details = card.kind === "TASK" && task.source === "DETAILS";
+    if (details) {
+      tile = IdCardIcon;
+      when = task.createdAt ? dates.ago(task.createdAt) : "";
+      header = <CardHeader name={task.title} line={task.requestedBy?.name ? t("waitingOnYou.detailsFrom", { name: task.requestedBy.name }) : ""} />;
+    }
+    const answered = formTask ? task.formAnsweredCount ?? 0 : 0;
+    if (answered > 0) {
+      tile = Task01Icon;
+      header = <CardHeader name={task.title} line={t("waitingOnYou.fillInForm")} />;
+      main = t("waitingOnYou.formAnswered", { answered, total: task.formQuestionCount ?? answered });
+    } else if (formTask) {
       main = task.title;
     } else if (signTask && task.dueDate && !(task.dueReached && task.dueDate < today)) {
       main = t("waitingOnYou.signBy", { date: dates.date(task.dueDate, { weekday: true, hideYear: true }) });
@@ -476,11 +551,23 @@ const DecisionCard: React.FC<{
         date: task.dueDate ? dates.date(task.dueDate, { weekday: true, hideYear: true }) : "",
       });
     }
-    if (formTask) {
+    if (answered > 0) {
+      under = (
+        <p className="mt-0.5 truncate text-label font-normal text-secondary">
+          {task.dueDate
+            ? t("waitingOnYou.formKeptDue", { date: dates.date(task.dueDate, { weekday: true, hideYear: true }) })
+            : t("waitingOnYou.formKept")}
+        </p>
+      );
+    } else if (formTask) {
       under = task.dueDate ? (
         <p className="mt-0.5 truncate text-label font-normal text-status-pending-text">
           {t("waitingOnYou.formDue", { date: dates.date(task.dueDate, { weekday: true, hideYear: true }) })}
         </p>
+      ) : null;
+    } else if (details) {
+      under = task.description ? (
+        <p className="mt-1.5 line-clamp-2 border-l-2 border-field pl-3 text-label font-normal text-secondary">{task.description}</p>
       ) : null;
     } else if (card.kind === "REVIEW") {
       under = self ? (
@@ -494,14 +581,16 @@ const DecisionCard: React.FC<{
       under = <p className="mt-0.5 truncate text-label font-normal text-tertiary">{t("waitingOnYou.assignedBy", { name: task.requestedBy.name })}</p>;
     }
     actions =
-      card.kind === "TASK" && TICKABLE_KINDS.has(task.kind) ? (
+      card.kind === "TASK" && !details && TICKABLE_KINDS.has(task.kind) ? (
         <Button glyph="complete" type="button" size="sm" tabIndex={tab} onClick={onDone}>
           {t("waitingOnYou.markDone")}
         </Button>
       ) : (
         <Button asChild size="sm" tabIndex={tab}>
           {formTask ? (
-            <Link href={hrefOf(card, leaveHref)}>{t("waitingOnYou.open")}</Link>
+            <Link href={hrefOf(card, leaveHref)}>{answered > 0 ? t("waitingOnYou.continue") : t("waitingOnYou.open")}</Link>
+          ) : details ? (
+            <Link href={hrefOf(card, leaveHref)}>{t("waitingOnYou.fillIn")}</Link>
           ) : card.kind === "TASK" && task.kind === "SIGN" ? (
             <Link href={hrefOf(card, leaveHref)}>
               <Icon icon={SignatureIcon} size="sm" />
@@ -551,12 +640,38 @@ const DecisionCard: React.FC<{
         <Link href={hrefOf(card, leaveHref)}>{t("waitingOnYou.hours.log")}</Link>
       </Button>
     );
-  } else if (card.kind === "PROFILE") {
-    header = <CardHeader name={t("waitingOnYou.profile.title")} line={null} />;
-    main = t("waitingOnYou.profile.fieldsLeft", { count: card.fieldsLeft });
+  } else if (card.kind === "PROFILE_CHANGE") {
+    const { change } = card;
+    const name = change.person.name ?? change.firstName;
+    header = <CardHeader face={name} personId={change.person.id} name={name} line={t("waitingOnYou.profileChange.wants", { what: change.what })} />;
+    when = dates.ago(change.askedAt);
+    main = change.fields.every((f) => f.empties)
+      ? t("waitingOnYou.profileChange.remove", { what: change.what })
+      : change.bank && change.fields.some((f) => f.systemKey === "IBAN")
+        ? t("waitingOnYou.profileChange.bankAccount")
+        : t("waitingOnYou.profileChange.new", { what: change.what });
+    under = <p className="mt-0.5 line-clamp-2 text-label font-normal text-tertiary">{changeLine(change)}</p>;
     actions = (
-      <Button asChild size="sm" tabIndex={tab}>
-        <Link href={hrefOf(card, leaveHref)}>{t("waitingOnYou.fillIn")}</Link>
+      <>
+        <Button type="button" variant="secondary" size="sm" tabIndex={tab} onClick={() => setDeclining(true)}>
+          {t("waitingOnYou.decline")}
+        </Button>
+        <Button type="button" variant="approve" size="sm" tabIndex={tab} loading={leaving === "approve"} onClick={() => onApprove(acceptedOf(null))}>
+          {leaving === "approve" ? t("waitingOnYou.approving") : t("waitingOnYou.approve")}
+        </Button>
+      </>
+    );
+  } else if (card.kind === "PROFILE") {
+    header = <CardHeader name={t("waitingOnYou.profile.title")} line={t("waitingOnYou.profile.from")} />;
+    main = t("waitingOnYou.profile.fieldsLeft", { count: card.fields.length });
+    under = (
+      <p className="mt-1.5 line-clamp-2 border-l-2 border-field pl-3 text-label font-normal text-secondary">
+        {listOf(finishFields(card.fields, t("waitingOnYou.profile.emergencyContact")))}
+      </p>
+    );
+    actions = (
+      <Button type="button" size="sm" tabIndex={tab} onClick={() => setFinishing(true)}>
+        {t("waitingOnYou.fillIn")}
       </Button>
     );
   } else if (card.kind === "SIGN") {
@@ -642,6 +757,23 @@ const DecisionCard: React.FC<{
         )}
         <span className="ml-auto flex gap-2">{actions}</span>
       </div>
+      {card.kind === "PROFILE" && finishing && (
+        <FinishProfileWindow
+          userId={card.userId}
+          fields={finishFields(card.fields, t("waitingOnYou.profile.emergencyContact"))}
+          onCloseAction={() => setFinishing(false)}
+        />
+      )}
+      {card.kind === "PROFILE_CHANGE" && declining && (
+        <DeclineChangeDialog
+          userId={card.change.person.id}
+          firstName={card.change.firstName}
+          what={card.change.what}
+          value={changeLine(card.change)}
+          ids={card.change.fields.map((f) => f.id)}
+          onClose={() => setDeclining(false)}
+        />
+      )}
       {card.kind === "TIME_OFF" ? (
         <DeclineLeaveDialog
           target={declining
@@ -735,11 +867,12 @@ const DecisionDeck: React.FC<{
             }
             onDone={() => leave("approve", () => answers.markDone(front))}
             onSkip={
-              deck.length > 1
+              deck.length > 1 || front.kind === "PROFILE"
                 ? () =>
                     leave("skip", () => {
                       onSkip(front.key);
-                      setSeen(at % deck.length + 1);
+                      // Put away, the card leaves the deck instead of going to its back.
+                      if (front.kind !== "PROFILE") setSeen(at % deck.length + 1);
                     })
                 : undefined
             }
@@ -869,7 +1002,9 @@ const DeckRow: React.FC<{ card: DeckCard; preview?: boolean }> = ({ card, previe
             ? t("waitingOnYou.hours.title")
             : card.kind === "PROFILE"
               ? t("waitingOnYou.profile.title")
-              : card.task.title;
+              : card.kind === "PROFILE_CHANGE"
+                ? card.change.person.name ?? card.change.firstName
+                : card.task.title;
   // "3 days vacation · 12–14 Nov" — the days, the leave type, then the dates ("today" for a day that is today).
   const type = leave ? typeWord(policyName, locale) : "";
   const line = leave
@@ -891,8 +1026,10 @@ const DeckRow: React.FC<{ card: DeckCard; preview?: boolean }> = ({ card, previe
         : card.kind === "HOURS"
           ? t("waitingOnYou.hours.missing", { count: card.hours.days.length })
           : card.kind === "PROFILE"
-            ? t("waitingOnYou.profile.fieldsLeft", { count: card.fieldsLeft })
-            : t(`waitingOnYou.kinds.${card.kind === "FAILED_RUN" ? "failedRun" : card.kind === "AUTOMATION" ? "automation" : card.kind === "REVIEW" ? "review" : "task"}`);
+            ? t("waitingOnYou.profile.fieldsLeft", { count: card.fields.length })
+            : card.kind === "PROFILE_CHANGE"
+              ? t("waitingOnYou.profileChange.wants", { what: card.change.what })
+              : t(`waitingOnYou.kinds.${card.kind === "FAILED_RUN" ? "failedRun" : card.kind === "AUTOMATION" ? "automation" : card.kind === "REVIEW" ? "review" : "task"}`);
   return (
     <li>
       <Link

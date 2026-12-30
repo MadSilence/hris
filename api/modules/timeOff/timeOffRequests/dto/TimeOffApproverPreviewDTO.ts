@@ -1,4 +1,4 @@
-interface Person { userId: string; name: string; avatarUrl: string | null }
+interface Person { userId: string; name: string; givenName: string; avatarUrl: string | null }
 
 /**
  * Who a request would go to, before it is filed — "Goes to …" in the request form. The people who may

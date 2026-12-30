@@ -103,6 +103,9 @@ const plan = async (user: User, fields: FieldDTO[], field: string, value: string
   if (!def || def.level === "NONE") return { blocked: `There is no field "${field}" you may see.` };
   const managed = field === MANAGER || field in SYSTEM || (field.startsWith("attr:") && SCALAR.has(def.type));
   if (!managed) return { blocked: `${def.label} cannot be changed from here.` };
+  if (user.fieldAccess?.[field] === "ASK") {
+    return { blocked: `A change of ${def.label} needs approval: they make it themselves, on their profile under Personal info.` };
+  }
   if (user.fieldAccess?.[field] !== "EDIT") return { blocked: `You may not change ${def.label} for this person.` };
   const wanted = field.startsWith("attr:") ? unreadable(def.type, value) : null;
   if (wanted) return { blocked: `${def.label} takes ${wanted}, not "${value}".` };

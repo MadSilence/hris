@@ -53,16 +53,16 @@ describe("DeleteProfileModal", () => {
     expect(screen.getByRole("heading", { name: "Delete Ada Lovelace?" })).toBeInTheDocument();
     expect(await screen.findByText("This can’t be undone. These go with the profile:")).toBeInTheDocument();
     expect(screen.getAllByRole("listitem").map((line) => line.textContent)).toEqual([
-      "4 documents go to the trash", "1 time off request", "Salary history", "3 notes",
+      "4 documents · go to the trash for 30 days", "1 time off request", "Salary history", "3 notes",
     ]);
   });
 
   it("asks who takes the approval steps before it deletes a named approver", async () => {
     mockImpact = Promise.resolve({ ...nothing, approverInPolicies: ["Annual leave", "Sick leave"], approverRequestsWaiting: 3 });
     open();
-    expect(await screen.findByText("A step in Annual leave and Sick leave · 3 requests are waiting")).toBeInTheDocument();
+    expect(await screen.findByText("3 requests in Annual leave, Sick leave are waiting. Who takes them over?")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Delete profile" }));
-    expect(screen.getByText("Pick who takes these steps.")).toBeInTheDocument();
+    expect(screen.getByText("Pick a person")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Pick Ada" }));
     fireEvent.click(screen.getByRole("button", { name: "Delete profile" }));
     expect(onConfirm).not.toHaveBeenCalled();

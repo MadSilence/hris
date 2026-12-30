@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 import AppShell from "./AppShell";
+import { CONNECT_OFFER } from "@/api/modules/provider";
 import { hrisFirstRunService } from "@/api/modules/firstRun/services";
 import { hrisApiCompanyService } from "@/api/modules/company/services";
 
@@ -27,12 +28,13 @@ export async function generateMetadata(): Promise<Metadata> {
  * itself, and a failure to reach the backend opens the gate rather than closing it.
  */
 export default async function AppLayout({ children, modal }: { children: ReactNode; modal: ReactNode }) {
-  const { setupNeeded, welcomeNeeded } = await hrisFirstRunService.getFirstRunState();
+  const { setupNeeded, welcomeNeeded, connectOfferNeeded } = await hrisFirstRunService.getFirstRunState();
 
   // The company first: a person welcomed into a company with nothing in it would be asked to fill in
   // a profile whose departments and offices do not exist yet.
   if (setupNeeded) redirect("/setup");
   if (welcomeNeeded) redirect("/welcome");
+  if (connectOfferNeeded) redirect(CONNECT_OFFER);
 
   // `modal` is the `@modal` slot: a news post opened from inside the app, drawn over the page under it.
   return (

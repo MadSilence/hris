@@ -14,12 +14,11 @@ import { useMayChange } from "@/components/auth/useMayChange";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
-import { useRestoreAsking } from "@/components/modules/archive";
+import { useArchiveWithUndo, useRestoreAsking } from "@/components/modules/archive";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useShortDates } from "@/lib/date";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import {
-  archiveReviewFormAction,
   deleteReviewFormAction,
   unarchiveReviewFormAction,
 } from "@/components/modules/reviews/actions/reviewFormActions";
@@ -43,7 +42,7 @@ export function ReviewFormsContainer() {
   const [query, setQuery] = useState("");
   const [showArchived, setShowArchived] = useState(false);
   const [adding, setAdding] = useState(false);
-  const [confirm, setConfirm] = useState<{ kind: "archive" | "delete" | "duplicate"; form: ReviewFormSummary } | null>(null);
+  const [confirm, setConfirm] = useState<{ kind: "delete" | "duplicate"; form: ReviewFormSummary } | null>(null);
 
   const { data, isLoading, error } = useReviewForms();
   const invalidate = useInvalidateReviewForms();
@@ -63,6 +62,8 @@ export function ReviewFormsContainer() {
     await invalidate();
     return null;
   };
+
+  const archive = useArchiveWithUndo("REVIEW_FORM_ARCHIVE", invalidate);
 
   const open = (f: ReviewFormSummary) => router.push(reviewFormHref(f.id));
 
@@ -157,7 +158,7 @@ export function ReviewFormsContainer() {
                         {t("forms.row.unarchive")}
                       </RowAction>
                     ) : (
-                      <RowAction icon={<Icon icon={Archive02Icon} size="sm" className="text-tertiary" />} onClick={() => setConfirm({ kind: "archive", form: f })}>
+                      <RowAction icon={<Icon icon={Archive02Icon} size="sm" className="text-tertiary" />} onClick={() => void archive(f)}>
                         {tCommon("actions.archive")}
                       </RowAction>
                     ))}
@@ -195,20 +196,6 @@ export function ReviewFormsContainer() {
           router.push(reviewFormHref(copyId));
         }}
       />
-
-      <ConfirmActionModal
-        isOpen={confirm?.kind === "archive"}
-        title={t("forms.archiveDialog.title")}
-        description={t.rich("forms.archiveDialog.body", { name: confirm?.form.name ?? "", b: (c) => <strong>{c}</strong> })}
-        confirmLabel={tCommon("actions.archive")}
-        onCancelAction={() => setConfirm(null)}
-        onRunAction={async () => {
-          const problem = confirm ? await run(archiveReviewFormAction(confirm.form.id)) : null;
-          if (!problem) setConfirm(null);
-          return problem;
-        }}
-      >
-      </ConfirmActionModal>
 
       <ConfirmActionModal
         isOpen={confirm?.kind === "delete"}

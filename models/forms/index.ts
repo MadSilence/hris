@@ -201,6 +201,8 @@ export type FillForm = {
   maxFileMb: number;
   /** Nobody is told who answered. */
   anonymous?: boolean;
+  /** The questions whose answer here is what the reader's profile holds. */
+  fromProfile?: string[];
 };
 
 /** What a form's personal link opens: the form, or only its address in the app once the person has an account. */

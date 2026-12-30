@@ -14,6 +14,7 @@ import {
   useUpdateCompanyAppearance,
   useUploadCompanyLogo,
 } from "@/components/modules/settings/modules/general/companyAppearance/hooks/useCompanyAppearance";
+import { useSignInOverview } from "@/components/modules/identity/hooks";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { useCanAccess } from "@/components/auth/useAccess";
@@ -21,6 +22,9 @@ import { useCurrentUser } from "@/components/providers/CurrentUserProvider/Curre
 import { companyHost } from "@/lib/companyAddress";
 import { showError } from "@/lib/errors/errorToast";
 import { ErrorState } from "@/components/feedback/ErrorState";
+
+/** Until the answer is here, or for somebody acting as another person, who gets none. */
+const BOTH = ["GOOGLE", "MICROSOFT"] as const;
 
 const bar = "shimmer rounded-pill bg-mist";
 
@@ -84,6 +88,8 @@ export default function CompanyAppearanceSettingsContainer() {
   const canEdit = useCanAccess("SETTINGS.GENERAL", "EDIT");
   const canChangeLogo = useCanAccess("SETTINGS.GENERAL", "MANAGE");
 
+  const overview = useSignInOverview();
+
   const update = useUpdateCompanyAppearance();
   const upload = useUploadCompanyLogo();
   const remove = useDeleteCompanyLogo();
@@ -139,6 +145,7 @@ export default function CompanyAppearanceSettingsContainer() {
       companyName={companyName}
       logoUrl={company?.companyLogo ?? null}
       address={web && subdomain ? companyHost(subdomain, web) : subdomain}
+      loginProviders={overview.data?.shown ?? BOTH}
       viewerName={user?.firstName ?? undefined}
       canEdit={canEdit}
       canChangeLogo={canChangeLogo}

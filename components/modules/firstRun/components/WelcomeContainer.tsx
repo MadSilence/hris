@@ -1,95 +1,102 @@
 "use client";
 
 import * as React from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { ArrowRight01Icon, Clock01Icon, Globe02Icon } from "@hugeicons/core-free-icons";
 
 import { Button } from "@/components/desact/button";
-import { InlineAlert } from "@/components/desact/alert";
+import { FieldError } from "@/components/desact/field-error";
+import { Icon } from "@/components/desact/icon";
+import { Input } from "@/components/desact/input";
 import { NodRing } from "@/components/desact/nod";
 import { ErrorState } from "@/components/feedback/ErrorState";
-import { FormError } from "@/components/feedback/FormError";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { showActionError } from "@/lib/errors/errorToast";
-import { messageForError } from "@/lib/errors/errorMessages";
-import { useAppDataContext } from "@/components/providers/AppDataProvider";
-import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { AuthBack } from "@/components/modules/auth/layout";
-import { SIGN_IN_OVERVIEW_QK, SetPasswordDialog } from "@/components/modules/identity/components/SignInMethodsSection";
-import type { SignInOverviewDTO } from "@/api/modules/identity/services";
-import { completeWelcomeAction, updateUserSettingsAction } from "@/components/modules/firstRun/actions";
-import { useUserSettings } from "@/components/modules/firstRun/hooks";
-import { toLanguage } from "@/i18n/locales";
-import { cn } from "@/lib/cn";
-import { LanguageSelect, TimeZoneSelect } from "./PersonalPreferencesForm";
-import { PhotoStep } from "./PhotoStep";
-import { SkipButton, StepBars, WelcomeFrame, type FirstRunCompany } from "./FirstRunPieces";
-import { OwnFieldRows } from "./OwnFieldRows";
-import { useOwnFields } from "./useOwnFields";
+import { completeWelcomeAction } from "@/components/modules/firstRun/actions";
+import { useClock, useUserSettings, useWideScreen } from "@/components/modules/firstRun/hooks";
+import { useOwnPhoto } from "@/components/modules/firstRun/photo";
+import { languagesOfRecords } from "@/components/modules/languages";
+import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
+import { LANGUAGE_NAMES, toLanguage } from "@/i18n/locales";
+import { APP_HOME } from "@/lib/companyAddress";
+import { useDisplayLanguage, useShortDates, useTimeFormatter } from "@/lib/date";
+import { showActionError } from "@/lib/errors/errorToast";
+import { PHOTO_TYPES } from "@/lib/photoFile";
+import { currentZoneName, timeZoneCity } from "@/lib/timeZones";
+import { AttributeType } from "@/models/attribute/AttributeType";
+import { catalogLabel } from "@/models/attribute/managedCatalogs";
 import { displayName, givenName } from "@/models/user/personName";
+import { WelcomeFrame, type FirstRunCompany } from "./FirstRunPieces";
+import { LanguagesYouSpeak } from "./LanguagesYouSpeak";
+import { ATTR_PREFIX } from "./ownFields";
+import { PhotoStep } from "./PhotoStep";
+import { TimeLanguageWindow } from "./TimeLanguageWindow";
+import { useOwnFields, type OwnList } from "./useOwnFields";
+import { PhotoRing, WelcomeCard, type CardRow } from "./WelcomeCard";
 
-type Provider = "GOOGLE" | "MICROSOFT";
-const PROVIDER_LABEL: Record<Provider, string> = { GOOGLE: "Google", MICROSOFT: "Microsoft" };
-const PROVIDER_MARK: Record<Provider, string> = {
-  GOOGLE: "/brand/providers/google.png",
-  MICROSOFT: "/brand/providers/microsoft.png",
-};
+type Step = "hello" | "photo" | "about" | "done";
+type Asked = "name" | "languages";
 
-/** What `/welcome` was opened with after a Connect's round trip (`?provider=…`, `&inUse=1`). */
-export type WelcomeReturn =
-  | { kind: "connected" }
-  | { kind: "failed"; provider: Provider }
-  | { kind: "inUse"; provider: Provider }
-  | null;
+const NAME = "sys:preferred_name";
+const BIRTHDAY = "sys:date_of_birth";
 
-type Step = "hello" | "connect" | "photo" | "about" | "prefs";
+/** Of the person's own fields the welcome asks two; the rest, the birthday among them, wait in *Finish your profile*. */
+const askedHere = (list: OwnList): OwnList => ({
+  selfDescribed: list.selfDescribed.filter((field) => field === NAME),
+  attributes: list.attributes.filter((attribute) => attribute.systemKey === "LANGUAGES"),
+});
+
+const text = (value: unknown): string => (typeof value === "string" ? value.trim() : "");
+
+const accent = { em: (chunks: React.ReactNode) => <em>{chunks}</em> };
 
 /**
- * The first screen after login: a greeting and optional steps. Skipping is an answer — finished or skipped write the
- * same timestamp, so the welcome never comes back. The connect step only when Google or Microsoft is offered (not
- * under required SSO) and neither is connected; the fields step only when the server lists blank fields.
+ * The first minutes of an invited person: a greeting, the photo, a few details, and their card. Every answer may stay
+ * empty. The welcome is over when the last step opens, so closing the tab there does not bring it back.
  */
-export const WelcomeContainer: React.FC<{ company: FirstRunCompany; returned?: WelcomeReturn }> = ({
-  company,
-  returned = null,
-}) => {
-  const queryClient = useQueryClient();
+export const WelcomeContainer: React.FC<{ company: FirstRunCompany }> = ({ company }) => {
   const t = useTranslations("firstRun");
+  const tAccess = useTranslations("access");
+  const router = useRouter();
   const { userId } = useCurrentUser();
-  const { internalApiClient } = useAppDataContext();
-  const own = useOwnFields();
-  const { welcome } = own;
+  const own = useOwnFields({ pick: askedHere });
+  const { welcome, refresh } = own;
   const settings = useUserSettings();
-  const overview = useQuery<SignInOverviewDTO>({
-    queryKey: SIGN_IN_OVERVIEW_QK,
-    queryFn: () => internalApiClient.get<SignInOverviewDTO>("/me/sign-in"),
+  const wide = useWideScreen();
+  const language = useDisplayLanguage();
+  const dates = useShortDates();
+  const time = useTimeFormatter();
+  const now = useClock();
+  const id = React.useId();
+
+  const [step, setStep] = React.useState<Step>("hello");
+  const [busy, setBusy] = React.useState(false);
+  const [asked, setAsked] = React.useState<Asked | null>(null);
+  const [changing, setChanging] = React.useState(false);
+  /** The zone picked here; null for the company's own. */
+  const [pickedZone, setPickedZone] = React.useState<string | null | undefined>(undefined);
+  const completed = React.useRef(false);
+  const picker = React.useRef<HTMLInputElement>(null);
+  const title = React.useRef<HTMLHeadingElement>(null);
+
+  const photo = useOwnPhoto({
+    userId: userId ?? "",
+    avatarUrl: welcome.data && (welcome.data.avatarUrl ?? null),
+    shrink: !wide,
+    onRefreshAction: refresh,
   });
 
-  // Back from the provider, the person lands on the connect step's answer, not on the greeting again.
-  const [step, setStep] = React.useState<Step>(returned ? "connect" : "hello");
-  const [busy, setBusy] = React.useState(false);
-
+  // A new step is read from its heading, and a keyboard goes on from there.
   React.useEffect(() => {
-    // The round trip's answer is read once; a reload should not say "Connected" again.
-    if (returned) window.history.replaceState(null, "", "/welcome");
-  }, [returned]);
+    if (step !== "hello") title.current?.focus();
+  }, [step]);
 
-  const leave = React.useCallback(async () => {
-    const res = await completeWelcomeAction();
-    if (res.status !== ActionStatus.SUCCESS) {
-      showActionError(res);
-      return false;
-    }
-    // A real navigation, not a router push: the gate that sent us here is a server layout, and it is
-    // only re-evaluated on a request — and a new language is read there too.
-    window.location.assign("/dashboard");
-    return true;
-  }, []);
-
-  if (welcome.error) return <ErrorState error={welcome.error} />;
+  // One failed reading of a person already on screen — the photo's step reads every few seconds — is not an error page.
+  if (welcome.error && !welcome.data) return <ErrorState error={welcome.error} />;
 
   // Nothing is drawn until the answer is here: a greeting with no name, rewritten a moment later, is a guess.
-  if (!welcome.data || !own.ready) {
+  if (!welcome.data || !own.ready || settings.isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <NodRing size="md" label="" className="text-tertiary" />
@@ -97,335 +104,219 @@ export const WelcomeContainer: React.FC<{ company: FirstRunCompany; returned?: W
     );
   }
 
-  const data = overview.data;
-  const connectable = (data?.offered ?? []).filter((p) => !data?.accounts.some((a) => a.provider === p));
-  // The connect step when the company offers a provider and none is connected yet — or when this page is the answer to one.
-  const hasConnect = returned !== null || (connectable.length > 0 && (data?.accounts.length ?? 0) === 0);
-  const order: Step[] = ["hello", ...(hasConnect ? ["connect" as const] : []), "photo", ...(own.isEmpty ? [] : ["about" as const]), "prefs"];
-  const profileSteps: Step[] = order.filter((s) => s === "photo" || s === "about" || s === "prefs");
+  const person = welcome.data;
+  const order: Step[] = ["hello", "photo", ...(own.isEmpty ? [] : ["about" as const]), "done"];
 
-  const go = (direction: 1 | -1) => {
-    const at = order.indexOf(step);
-    const next = order[at + direction];
-    if (next) setStep(next);
+  /** Opens a step; the last one only once the server knows the welcome is over. */
+  const open = async (next: Step) => {
+    if (next === "done" && !completed.current) {
+      setBusy(true);
+      const res = await completeWelcomeAction();
+      setBusy(false);
+      if (res.status !== ActionStatus.SUCCESS) return showActionError(res);
+      completed.current = true;
+    }
+    setAsked(null);
+    setStep(next);
   };
+  const forward = () => void open(order[order.indexOf(step) + 1]);
+  const back = () => void open(order[order.indexOf(step) - 1]);
 
-  const firstName = givenName(welcome.data);
-  const fullName = displayName(welcome.data);
-
-  const saveAbout = async () => {
+  const saveAbout = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (busy) return;
     setBusy(true);
-    const save = await own.save(userId);
-    if (save.outcome === "saved") await own.refresh();
+    const saved = await own.save(userId);
+    if (saved.outcome === "saved") await refresh();
     setBusy(false);
-    if (save.outcome === "failed") showActionError(save.result);
-    else if (save.outcome !== "refused") go(1);
+    if (saved.outcome === "failed") showActionError(saved.result);
+    else if (saved.outcome !== "refused") forward();
   };
 
-  const stepBars = profileSteps.includes(step) ? (
-    <StepBars
-      current={profileSteps.indexOf(step) + 1}
-      total={profileSteps.length}
-      name={step === "prefs" ? t("welcome.steps.preferences") : t("welcome.steps.profile")}
-    />
-  ) : null;
+  const asksName = own.selfDescribed.includes(NAME);
+  const languages = own.attributes[0];
+  const languagesKey = languages ? `${ATTR_PREFIX}${languages.id}` : null;
 
-  const back = step === "photo" || step === "about" || step === "prefs" ? <AuthBack onClick={() => go(-1)} /> : undefined;
+  const preferredName = asksName ? text(own.values[NAME]) : text(person.preferredName);
+  const names = { firstName: person.firstName, lastName: person.lastName, preferredName };
+  const fullName = displayName(names) || givenName(names);
+  const birthday = text(person.values[BIRTHDAY]).slice(0, 10);
+
+  const zone =
+    (pickedZone === undefined ? settings.data?.timeZone : pickedZone ?? settings.data?.companyTimeZone) ||
+    currentZoneName(Intl.DateTimeFormat().resolvedOptions().timeZone);
+  const clock = time(now, { timeZone: zone });
+  const city = timeZoneCity(zone);
+  const chosenLanguage = toLanguage(settings.data?.language) ?? toLanguage(settings.data?.companyLanguage);
+
+  const allRows: (CardRow | null)[] = [
+    asksName ? { key: "name", label: t("welcome.card.goesBy"), value: preferredName } : null,
+    languagesKey
+      ? {
+          key: "languages",
+          label: t("welcome.card.languages"),
+          value: languagesOfRecords(own.values[languagesKey])
+            .map((one) => catalogLabel(AttributeType.LANGUAGE, one.language, language))
+            .join(", "),
+        }
+      : null,
+    // Not asked here, so there is no empty row waiting for it.
+    birthday ? { key: "birthday", label: t("welcome.card.birthday"), value: dates.long(birthday, { hideYear: true }) } : null,
+    { key: "time", label: t("welcome.card.localTime"), value: t("welcome.card.localTimeValue", { time: clock, city }) },
+  ];
+  const rows = allRows.filter((row): row is CardRow => row !== null && (step !== "done" || Boolean(row.value)));
+
+  if (step === "hello") {
+    const firstName = givenName(person);
+    return (
+      <WelcomeFrame company={company} layout="intro">
+        <h1 className="fr-greeting">
+          {firstName ? t("welcome.hi", { name: firstName }) : t("welcome.hiNoName")}
+          <span>{t("welcome.glad")}</span>
+        </h1>
+        <p className="fr-intro-lead">{t("welcome.lead")}</p>
+        <Button type="button" className="fr-button fr-intro-start" onClick={forward}>{t("welcome.start")}</Button>
+      </WelcomeFrame>
+    );
+  }
+
+  const choosePhoto = () => picker.current?.click();
+  const heading = (words: React.ReactNode, lead: string) => (
+    <header className="fr-step-head">
+      <h1 ref={title} tabIndex={-1} className="fr-title">{words}</h1>
+      <p className="fr-lead">{lead}</p>
+    </header>
+  );
 
   return (
-    <WelcomeFrame company={company} back={back} wide={step === "photo"} intro={step === "hello"}>
-      {step === "hello" && (
-        <>
-          <h1 className="fr-greeting">
-            {firstName ? t("welcome.hi", { name: firstName }) : t("welcome.hiNoName")}
-            <span>{t("welcome.glad")}</span>
-          </h1>
-          <p className="fr-intro-lead">{t("welcome.lead")}</p>
-          <Button type="button" size="lg" className="fr-intro-start" onClick={() => go(1)}>
-            {t("welcome.start")}
-          </Button>
-        </>
-      )}
+    <WelcomeFrame company={company} layout="steps" back={<AuthBack onClick={back} />} wave={step === "done"}>
+      <div className="fr-steps" data-step={step}>
+        {step === "photo" &&
+          (photo.isIn
+            ? heading(t.rich("photo.inTitle", accent), photo.cameFromPhone && wide ? t("photo.fromPhone") : t("photo.changeAnyTime"))
+            : heading(t.rich("photo.title", accent), t("photo.lead")))}
+        {step === "about" && heading(t.rich("welcome.about.title", accent), t("welcome.about.lead"))}
+        {step === "done" &&
+          heading(
+            <>
+              {preferredName || person.firstName
+                ? t("welcome.done.title", { name: givenName(names) })
+                : t("welcome.done.titleNoName")}
+              <em>{t("welcome.done.seeYou")}</em>
+            </>,
+            t("welcome.done.lead"),
+          )}
 
-      {step === "connect" && (
-        <ConnectStep
-          company={company}
-          overview={data ?? null}
-          connectable={connectable}
-          returned={returned}
-          onNextAction={() => go(1)}
-          onRefreshAction={() => queryClient.invalidateQueries({ queryKey: SIGN_IN_OVERVIEW_QK })}
-          // No "confirm it is you" on the Welcome: the server asks it only once the Welcome is done.
-          post={(provider) =>
-            internalApiClient.post<{ redirectUrl: string }>("/auth/provider/person", {
-              purpose: "CONNECT",
-              provider,
-              returnTo: "/welcome",
-            })}
+        <WelcomeCard
+          ring={
+            <PhotoRing
+              photoUrl={step === "photo" && !photo.isIn ? null : person.avatarUrl}
+              name={fullName}
+              initials={step !== "photo"}
+              busy={photo.sending}
+              label={step === "photo" ? (photo.problem && !wide ? t("photo.tryAgain") : t("photo.choose")) : undefined}
+              onChoose={step === "photo" ? choosePhoto : undefined}
+            />
+          }
+          name={fullName}
+          job={[person.jobName, person.department].filter(Boolean).join(" · ")}
+          rows={rows}
+          lit={asked}
         />
-      )}
 
-      {step === "photo" && (
-        <>
-          <div className="flex flex-col gap-4">
-            {stepBars}
-            <h1 className="text-auth-title text-primary">{t("photo.title")}</h1>
-            <p className="text-auth-lead text-secondary">{t("photo.lead")}</p>
-          </div>
-          <PhotoStep
-            userId={userId ?? ""}
-            fullName={fullName || firstName}
-            avatarUrl={welcome.data.avatarUrl ?? null}
-            onRefreshAction={own.refresh}
-            onContinueAction={() => go(1)}
-            onSkipAction={() => go(1)}
-          />
-        </>
-      )}
+        <div className="fr-step-body">
+          {step === "photo" && (
+            <PhotoStep
+              photo={photo}
+              wide={wide}
+              busy={busy}
+              onChooseAction={choosePhoto}
+              onRefreshAction={refresh}
+              onNextAction={forward}
+            />
+          )}
 
-      {step === "about" && (
-        <>
-          <div className="flex flex-col gap-4">
-            {stepBars}
-            <h1 className="text-auth-title text-primary">{t("welcome.about.title")}</h1>
-            <p className="text-auth-lead text-secondary">{t("welcome.about.lead")}</p>
-          </div>
-          <OwnFieldRows own={own} />
-          <div className="flex flex-col gap-3">
-            <ContinueButton onClick={saveAbout} busy={busy} />
-            <SkipButton onClick={() => go(1)} disabled={busy} />
-          </div>
-        </>
-      )}
+          {step === "about" && (
+            <form className="fr-form" onSubmit={saveAbout}>
+              {asksName && (
+                <div className="fr-field-row" onFocus={() => setAsked("name")} onBlur={() => setAsked(null)}>
+                  <label htmlFor={`${id}-name`}>{tAccess("systemFields.preferredName")}</label>
+                  <Input
+                    id={`${id}-name`}
+                    className="fr-field"
+                    maxLength={100}
+                    autoComplete="off"
+                    aria-describedby={`${id}-name-hint`}
+                    value={typeof own.values[NAME] === "string" ? own.values[NAME] : ""}
+                    onChange={(e) => own.setValue(NAME, e.target.value)}
+                  />
+                  <FieldError>{own.refusalOf(NAME)}</FieldError>
+                  <p id={`${id}-name-hint`} className="fr-hint">{t("welcome.about.nameHint")}</p>
+                </div>
+              )}
+              {languagesKey && (
+                <div className="fr-field-row" onFocus={() => setAsked("languages")} onBlur={() => setAsked(null)}>
+                  <label htmlFor={`${id}-languages`}>{t("welcome.about.languages")}</label>
+                  <LanguagesYouSpeak
+                    id={`${id}-languages`}
+                    value={own.values[languagesKey]}
+                    onChange={(records) => own.setValue(languagesKey, records)}
+                  />
+                  <FieldError>{own.refusalOf(languagesKey)}</FieldError>
+                </div>
+              )}
+              <p className="fr-quiet">
+                <span><Icon icon={Clock01Icon} />{t("welcome.about.timeIn", { time: clock, city })}</span>
+                {chosenLanguage && (
+                  <span><Icon icon={Globe02Icon} />{t("welcome.about.noddoIn", { language: LANGUAGE_NAMES[chosenLanguage] })}</span>
+                )}
+                <button type="button" onClick={() => setChanging(true)}>{t("welcome.about.changeTimeLanguage")}</button>
+              </p>
+              <Button type="submit" className="fr-button" loading={busy}>
+                {t("welcome.next")}
+                <Icon icon={ArrowRight01Icon} />
+              </Button>
+            </form>
+          )}
 
-      {step === "prefs" && (
-        <PreferencesStep
-          company={company}
-          stepBars={stepBars}
-          settings={settings.data}
-          loading={settings.isLoading}
-          onLeaveAction={leave}
+          {step === "done" && (
+            // A real navigation, not a router push: the gate that sent the person here is a server layout, read again
+            // only on a request, and so is a new language.
+            <Button type="button" className="fr-button" onClick={() => window.location.assign(APP_HOME)}>
+              {t("welcome.done.home")}
+              <Icon icon={ArrowRight01Icon} />
+            </Button>
+          )}
+        </div>
+      </div>
+
+      <input
+        ref={picker}
+        type="file"
+        accept={PHOTO_TYPES}
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          void photo.send(file);
+        }}
+      />
+
+      {changing && (
+        <TimeLanguageWindow
+          wide={wide}
+          zone={zone}
+          language={chosenLanguage}
+          companyTimeZone={settings.data?.companyTimeZone}
+          onSavedAction={({ zone: saved, languageChanged }) => {
+            if (saved !== undefined) setPickedZone(saved);
+            // The catalogue is read on the server, and what is typed here stays. A finished welcome's page answers
+            // with Home, so there the language waits for Go to Home.
+            if (languageChanged && !completed.current) router.refresh();
+          }}
+          onClose={() => setChanging(false)}
         />
       )}
     </WelcomeFrame>
   );
 };
-
-function ContinueButton({ onClick, busy }: { onClick: () => void; busy?: boolean }) {
-  const tCommon = useTranslations("common");
-  return (
-    <Button type="button" size="lg" className="w-full" onClick={onClick} loading={busy} loadingLabel={tCommon("actions.saving")}>
-      {tCommon("actions.continue")}
-    </Button>
-  );
-}
-
-/**
- * "Log in faster next time": the providers the company offers, as their own white buttons (never the accent).
- * The round trip asks "confirm it is you" first when the login is not fresh, and comes back to `/welcome`.
- */
-function ConnectStep({
-  company,
-  overview,
-  connectable,
-  returned,
-  onNextAction,
-  onRefreshAction,
-  post,
-}: {
-  company: FirstRunCompany;
-  overview: SignInOverviewDTO | null;
-  connectable: Provider[];
-  returned: WelcomeReturn;
-  onNextAction: () => void;
-  onRefreshAction: () => Promise<unknown>;
-  post: (provider: Provider) => Promise<{ redirectUrl: string }>;
-}) {
-  const t = useTranslations("firstRun");
-  const [busy, setBusy] = React.useState<Provider | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
-  const [settingPassword, setSettingPassword] = React.useState(false);
-  const [passwordSet, setPasswordSet] = React.useState(false);
-
-  const connect = async (provider: Provider) => {
-    setBusy(provider);
-    setError(null);
-    try {
-      const res = await post(provider);
-      window.location.assign(res.redirectUrl);
-    } catch (e) {
-      setError(messageForError(e));
-      setBusy(null);
-    }
-  };
-
-  const connected = returned?.kind === "connected";
-  const account = overview?.accounts[0];
-  const declined =
-    returned?.kind === "inUse"
-      ? t("welcome.connect.inUse", { provider: PROVIDER_LABEL[returned.provider], company: company.name })
-      : returned?.kind === "failed"
-        ? t("welcome.connect.failed", { provider: PROVIDER_LABEL[returned.provider] })
-        : null;
-
-  return (
-    <>
-      <div className="flex flex-col gap-2">
-        <h1 className="text-auth-title text-primary">{t("welcome.connect.title")}</h1>
-        <p className="text-auth-lead text-secondary">
-          {connectable.length === 1
-            ? t("welcome.connect.leadOne", { provider: PROVIDER_LABEL[connectable[0]] })
-            : t("welcome.connect.lead")}
-        </p>
-      </div>
-
-      {connected || passwordSet ? (
-        <>
-          <InlineAlert tone="approved">
-            {passwordSet
-              ? t("welcome.connect.passwordSet")
-              : account?.email
-                ? t("welcome.connect.connected", { account: account.email })
-                : t("welcome.connect.connectedNoAccount")}
-          </InlineAlert>
-          <ContinueButton onClick={onNextAction} />
-        </>
-      ) : (
-        <>
-          {declined && <InlineAlert tone="declined">{declined}</InlineAlert>}
-          <div className="flex flex-col gap-3">
-            {connectable.map((provider) => (
-              <button
-                key={provider}
-                type="button"
-                onClick={() => void connect(provider)}
-                aria-busy={busy === provider || undefined}
-                className={cn(
-                  "inline-flex h-11 w-full items-center justify-center gap-3 rounded-control border border-field bg-card px-4.5",
-                  "text-card-title font-medium text-primary hover:border-strong hover:bg-subtle active:bg-mist",
-                  "aria-[busy=true]:pointer-events-none",
-                )}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element -- a small brand file, not a photo */}
-                <img src={PROVIDER_MARK[provider]} alt="" width={20} height={20} className="block flex-none" />
-                {busy === provider
-                  ? t("welcome.connect.busy", { provider: PROVIDER_LABEL[provider] })
-                  : t("welcome.connect.button", { provider: PROVIDER_LABEL[provider] })}
-              </button>
-            ))}
-            {overview && !overview.hasPassword && (
-              <Button type="button" variant="secondary" size="lg" className="w-full" onClick={() => setSettingPassword(true)}>
-                {t("welcome.connect.setPassword")}
-              </Button>
-            )}
-          </div>
-          <FormError message={error} />
-          <SkipButton onClick={onNextAction} disabled={busy !== null} />
-        </>
-      )}
-
-      <SetPasswordDialog
-        open={settingPassword}
-        onClose={() => setSettingPassword(false)}
-        onDone={async () => {
-          await onRefreshAction();
-          setPasswordSet(true);
-        }}
-      />
-    </>
-  );
-}
-
-/**
- * The time zone and the person's own language, preset to what is in effect. *Finish* saves what changed (an
- * unchanged field keeps following the company) and leaves; *Skip* leaves. The date format is not asked here — it
- * stays in My Preferences.
- */
-function PreferencesStep({
-  company,
-  stepBars,
-  settings,
-  loading,
-  onLeaveAction,
-}: {
-  company: FirstRunCompany;
-  stepBars: React.ReactNode;
-  settings: ReturnType<typeof useUserSettings>["data"];
-  loading: boolean;
-  onLeaveAction: () => Promise<boolean>;
-}) {
-  const t = useTranslations("firstRun");
-  const effectiveLanguage = toLanguage(settings?.language) ?? toLanguage(settings?.companyLanguage);
-  const [timeZone, setTimeZone] = React.useState<string | null>(null);
-  const [language, setLanguage] = React.useState<string | null>(null);
-  const [seeded, setSeeded] = React.useState(false);
-  const [busy, setBusy] = React.useState(false);
-
-  // The line above says the company's settings were used, so the field shows the company's zone, not an empty
-  // "Select". Finishing untouched writes nothing: the person keeps following the company's zone.
-  const shownZone = settings?.timeZone || settings?.companyTimeZone || null;
-
-  React.useEffect(() => {
-    if (!settings || seeded) return;
-    setTimeZone(settings.timeZone || settings.companyTimeZone || null);
-    setLanguage(effectiveLanguage);
-    setSeeded(true);
-  }, [settings, seeded, effectiveLanguage]);
-
-  const finish = async () => {
-    setBusy(true);
-    const zoneChanged = shownZone !== timeZone;
-    const languageChanged = language !== null && language !== effectiveLanguage;
-    if (zoneChanged || languageChanged) {
-      const res = await updateUserSettingsAction({
-        ...(zoneChanged ? { timeZone: timeZone ?? undefined, clearTimeZone: timeZone === null } : {}),
-        ...(languageChanged ? { language } : {}),
-      });
-      if (res.status !== ActionStatus.SUCCESS) {
-        setBusy(false);
-        showActionError(res);
-        return;
-      }
-    }
-    if (!(await onLeaveAction())) setBusy(false);
-  };
-
-  const skip = async () => {
-    setBusy(true);
-    if (!(await onLeaveAction())) setBusy(false);
-  };
-
-  return (
-    <>
-      <div className="flex flex-col gap-4">
-        {stepBars}
-        <h1 className="text-auth-title text-primary">{t("welcome.preferences.title")}</h1>
-        <p className="text-auth-lead text-secondary">
-          {company.name ? t("welcome.preferences.lead", { company: company.name }) : t("welcome.preferences.leadNoName")}
-        </p>
-      </div>
-      <div className="flex flex-col gap-5">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="welcome-timezone" className="text-label text-primary">{t("preferences.timeZone.label")}</label>
-          <TimeZoneSelect
-            id="welcome-timezone"
-            value={timeZone}
-            onChange={setTimeZone}
-            companyTimeZone={settings?.companyTimeZone}
-            disabled={loading}
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="welcome-language" className="text-label text-primary">{t("preferences.language.label")}</label>
-          <LanguageSelect id="welcome-language" value={language} onChange={setLanguage} disabled={loading} />
-        </div>
-      </div>
-      <div className="flex flex-col gap-3">
-        <Button glyph="complete" type="button" size="lg" className="w-full" onClick={finish} loading={busy}>
-          {t("welcome.finish")}
-        </Button>
-        <SkipButton onClick={skip} disabled={busy} />
-      </div>
-    </>
-  );
-}

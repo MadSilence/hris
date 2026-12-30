@@ -147,6 +147,18 @@ describe("ReportWindow", () => {
     expect(screen.queryByRole("button", { name: "Edit report" })).not.toBeInTheDocument();
   });
 
+  it("says a report's field was deleted, and who can put it right", () => {
+    const onEdit = jest.fn();
+    const { unmount } = renderWindow({ body: { state: "goneField", onEdit } });
+    expect(screen.getByText("This report uses a deleted field")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Edit report" }));
+    expect(onEdit).toHaveBeenCalled();
+    unmount();
+    renderWindow({ body: { state: "goneField" } });
+    expect(screen.getByText(/^Its owner can/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Try again" })).not.toBeInTheDocument();
+  });
+
   it("shows a report shared to view with who shared it and Save a copy in place of Edit", () => {
     const onSaveCopy = jest.fn();
     renderWindow({ viewOnly: { sharedBy: "Anna Lee", onSaveCopy }, onEdit: jest.fn() });

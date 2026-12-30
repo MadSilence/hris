@@ -6,7 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SignInMethodsSection } from "./SignInMethodsSection";
 import type { SignInOverviewDTO } from "@/api/modules/identity/services";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { disconnectAccountAction, removePasswordAction } from "../actions/personalSignInActions";
+import { disconnectAccountAction, removePasswordAction, setFirstPasswordAction } from "../actions/personalSignInActions";
 
 const get = jest.fn();
 jest.mock("@/components/providers/AppDataProvider", () => ({
@@ -38,7 +38,7 @@ const google = { provider: "GOOGLE" as const, email: "ada@gmail.test", connected
 
 describe("SignInMethodsSection (My Preferences → Ways to log in)", () => {
   it("a password that is the only way in can be changed, never removed", async () => {
-    show({ hasPassword: true, accounts: [], offered: ["GOOGLE", "MICROSOFT"], passwordRemovable: false });
+    show({ hasPassword: true, accounts: [], offered: ["GOOGLE", "MICROSOFT"], shown: ["GOOGLE", "MICROSOFT"], passwordRemovable: false });
 
     expect(await screen.findByRole("button", { name: "Change password" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Remove password" })).not.toBeInTheDocument();
@@ -46,7 +46,7 @@ describe("SignInMethodsSection (My Preferences → Ways to log in)", () => {
   });
 
   it("somebody who logs in with Google alone can set a password, and has no way to disconnect it", async () => {
-    show({ hasPassword: false, accounts: [google], offered: ["GOOGLE", "MICROSOFT"], passwordRemovable: false });
+    show({ hasPassword: false, accounts: [google], offered: ["GOOGLE", "MICROSOFT"], shown: ["GOOGLE", "MICROSOFT"], passwordRemovable: false });
 
     expect(await screen.findByRole("button", { name: "Set a password" })).toBeInTheDocument();
     expect(screen.getByText("ada@gmail.test · your only way to log in")).toBeInTheDocument();
@@ -54,7 +54,7 @@ describe("SignInMethodsSection (My Preferences → Ways to log in)", () => {
   });
 
   it("disconnecting an account asks first, and says the password still works", async () => {
-    show({ hasPassword: true, accounts: [google], offered: ["GOOGLE"], passwordRemovable: true });
+    show({ hasPassword: true, accounts: [google], offered: ["GOOGLE"], shown: ["GOOGLE"], passwordRemovable: true });
 
     await userEvent.click(await screen.findByRole("button", { name: "Disconnect" }));
 
@@ -64,14 +64,28 @@ describe("SignInMethodsSection (My Preferences → Ways to log in)", () => {
   });
 
   it("an account the company no longer offers stays listed, can be disconnected, not connected again", async () => {
-    show({ hasPassword: true, accounts: [google], offered: [], passwordRemovable: false });
+    show({ hasPassword: true, accounts: [google], offered: [], shown: [], passwordRemovable: false });
 
     expect(await screen.findByText("Your company has turned this way to log in off.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Connect" })).not.toBeInTheDocument();
   });
 
+  it("offers to connect the provider the company uses, beside whatever is connected already", async () => {
+    show({ hasPassword: true, accounts: [google], offered: ["GOOGLE", "MICROSOFT"], shown: ["MICROSOFT"], passwordRemovable: true });
+
+    expect(await screen.findByText("Google")).toBeInTheDocument();
+    expect(screen.getByText("Microsoft")).toBeInTheDocument();
+  });
+
+  it("a provider the company does not use is not offered", async () => {
+    show({ hasPassword: true, accounts: [], offered: ["GOOGLE", "MICROSOFT"], shown: ["GOOGLE"], passwordRemovable: false });
+
+    expect(await screen.findByText("Google")).toBeInTheDocument();
+    expect(screen.queryByText("Microsoft")).not.toBeInTheDocument();
+  });
+
   it("an account somebody else here uses says so", async () => {
-    show({ hasPassword: true, accounts: [], offered: ["GOOGLE"], passwordRemovable: false }, "inUse");
+    show({ hasPassword: true, accounts: [], offered: ["GOOGLE"], shown: ["GOOGLE"], passwordRemovable: false }, "inUse");
 
     expect(await screen.findByText("This account is already connected to someone else in this company.")).toBeInTheDocument();
   });
@@ -79,7 +93,7 @@ describe("SignInMethodsSection (My Preferences → Ways to log in)", () => {
   it("shows nothing of a person's ways in to somebody acting as them", async () => {
     impersonating = true;
     get.mockClear();
-    show({ hasPassword: true, accounts: [google], offered: ["GOOGLE"], passwordRemovable: true });
+    show({ hasPassword: true, accounts: [google], offered: ["GOOGLE"], shown: ["GOOGLE"], passwordRemovable: true });
     expect(await screen.findByText("Not shown while you act as somebody else.")).toBeInTheDocument();
     expect(screen.queryByText(/ada@gmail.test/)).not.toBeInTheDocument();
     expect(get).not.toHaveBeenCalled();
@@ -94,7 +108,7 @@ describe("SignInMethodsSection (My Preferences → Ways to log in)", () => {
       errorMessage: "The current password is not correct.",
       fieldErrors: { currentPassword: "The current password is not correct." },
     });
-    show({ hasPassword: true, accounts: [google], offered: ["GOOGLE"], passwordRemovable: true });
+    show({ hasPassword: true, accounts: [google], offered: ["GOOGLE"], shown: ["GOOGLE"], passwordRemovable: true });
 
     await userEvent.click(await screen.findByRole("button", { name: "Remove password" }));
     expect(await screen.findByText("From now on you’ll log in with Google. You can set a password again anytime.")).toBeInTheDocument();
@@ -105,8 +119,23 @@ describe("SignInMethodsSection (My Preferences → Ways to log in)", () => {
     expect(await screen.findByText("The current password is not correct.")).toBeInTheDocument();
   });
 
+  it("a first password of eleven characters is not sent; twelve are", async () => {
+    jest.mocked(setFirstPasswordAction).mockResolvedValue({ status: ActionStatus.SUCCESS });
+    show({ hasPassword: false, accounts: [google], offered: ["GOOGLE"], shown: ["GOOGLE"], passwordRemovable: false });
+    await userEvent.click(await screen.findByRole("button", { name: "Set a password" }));
+    const dialog = within(await screen.findByRole("dialog"));
+    await userEvent.type(dialog.getByLabelText(/^password/i), "elevenchars");
+    await userEvent.click(dialog.getByRole("button", { name: "Set a password" }));
+    expect(dialog.getByLabelText(/^password/i)).toHaveAttribute("aria-invalid", "true");
+    expect(setFirstPasswordAction).not.toHaveBeenCalled();
+
+    await userEvent.type(dialog.getByLabelText(/^password/i), "s");
+    await userEvent.click(dialog.getByRole("button", { name: "Set a password" }));
+    expect(setFirstPasswordAction).toHaveBeenCalledWith("elevencharss");
+  });
+
   it("the Change password window offers Remove password only while another way in remains", async () => {
-    show({ hasPassword: true, accounts: [google], offered: ["GOOGLE"], passwordRemovable: true });
+    show({ hasPassword: true, accounts: [google], offered: ["GOOGLE"], shown: ["GOOGLE"], passwordRemovable: true });
     await userEvent.click(await screen.findByRole("button", { name: "Change password" }));
     const dialog = await screen.findByRole("dialog");
     await userEvent.click(within(dialog).getByRole("button", { name: "Remove password" }));

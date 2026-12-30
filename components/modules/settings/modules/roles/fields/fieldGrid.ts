@@ -1,5 +1,5 @@
 import {
-  ACTION_ORDER, EMPTY_CELL, FIELD_ACTIONS,
+  ACTION_ORDER, EMPTY_CELL, FIELD_ACTIONS, isLegalName, LEGAL_NAME,
   type FieldAccessCell, type FieldAccessDraft, type FieldActionLevel,
 } from "@/components/modules/settings/modules/roles/utils/fieldAccessDraft";
 import type { AttributeGroup } from "@/models/attribute";
@@ -89,6 +89,45 @@ export const pickField = (
   });
 };
 
+/** What a box's menu offers, from least to most: only one's own change can wait for approval, and not of every field. */
+export const levelsOf = (field: FieldDTO, column: FieldColumn): readonly FieldActionLevel[] =>
+  isLegalName(field.id)
+    ? column === "own" ? ["VIEW", "ASK", "EDIT"] : []
+    : field.configurable === false ? [] : FIELD_ACTIONS.filter((level) => level !== "ASK" || (column === "own" && field.mayAsk));
+
+/** Everybody sees a field with nothing to choose, and a legal name. */
+const seenByAll = (field: FieldDTO, box: FieldBox): FieldBox => (field.configurable === false ? higher(box, { level: "VIEW", wide: false }) : box);
+
+export const boxOf = (draft: FieldAccessDraft, base: FieldAccessDraft, field: FieldDTO, column: FieldColumn): FieldBox =>
+  seenByAll(field, levelsOf(field, column).length === 0 ? NOTHING : fieldBox(draft, base, field.id, column));
+
+export const floorOf = (draft: FieldAccessDraft, base: FieldAccessDraft, field: FieldDTO, column: FieldColumn): FieldBox =>
+  seenByAll(field, fieldFloor(draft, base, field.id, column));
+
+/** A pick in the box of a row: the legal name's one row writes both its fields. */
+export const pickIn = (
+  draft: FieldAccessDraft, saved: FieldAccessDraft, base: FieldAccessDraft, field: FieldDTO, column: FieldColumn, box: FieldBox,
+): FieldAccessDraft => {
+  if (!isLegalName(field.id)) return pickField(draft, saved, base, field.id, column, box);
+  // Seeing it is no grant, so the least a role can say is nothing.
+  const said: FieldBox = box.level === "VIEW" ? NOTHING : box;
+  return LEGAL_NAME.reduce((next, id) => pickField(next, saved, base, id, column, said), draft);
+};
+
+/** One box's level given to the same column of every other field of its section that can have it. */
+export const copyToSection = (
+  draft: FieldAccessDraft, saved: FieldAccessDraft, base: FieldAccessDraft, fields: readonly FieldDTO[], from: FieldDTO, column: FieldColumn,
+): { draft: FieldAccessDraft; count: number } => {
+  const box = boxOf(draft, base, from, column);
+  return fields.reduce((sofar, field) => {
+    const least = floorOf(sofar.draft, base, field, column);
+    const wanted = over(least.level, box.level) ? least : box;
+    if (field.id === from.id || !levelsOf(field, column).includes(wanted.level)) return sofar;
+    const next = pickIn(sofar.draft, saved, base, field, column, wanted);
+    return { draft: next, count: sofar.count + (same(boxOf(sofar.draft, base, field, column), boxOf(next, base, field, column)) ? 0 : 1) };
+  }, { draft, count: 0 });
+};
+
 export const countFieldChanges = (before: FieldAccessDraft, after: FieldAccessDraft, ids: readonly string[]) =>
   ids.reduce((sum, id) => sum + FIELD_COLUMNS.filter((column) => fieldChanged(before, after, id, column)).length, 0);
 
@@ -115,9 +154,10 @@ export const fullFieldDraft = (fields: readonly FieldDTO[]): FieldAccessDraft =>
 /** `name` is empty for the fields that stand in no section. */
 export type FieldSection = { id: string; name: string; section?: AttributeGroup; builtIn?: boolean; fields: FieldDTO[] };
 
-/** The fields as the profile lays them out; what stands in no section comes last. */
+/** The fields as the profile lays them out, the legal name one row; what stands in no section comes last. */
 export const fieldSections = (fields: readonly FieldDTO[], groups: readonly AttributeGroup[]): FieldSection[] => {
   const left = new Map(fields.map((field) => [field.id, field]));
+  if (left.has(LEGAL_NAME[0])) left.delete(LEGAL_NAME[1]);
   const take = (id: string) => {
     const field = left.get(id);
     left.delete(id);

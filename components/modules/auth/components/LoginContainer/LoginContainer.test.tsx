@@ -65,7 +65,7 @@ describe("LoginContainer (sign-in-company-login)", () => {
 
   it("with Entra, the company's own button does not read as Microsoft", () => {
     loginAction(jest.fn());
-    render(<LoginContainer {...base} sso={{ mode: "OPTIONAL", provider: "ENTRA", buttonName: null, protocol: "OIDC", sharedProviders: [] }} providers={["MICROSOFT"]} />);
+    render(<LoginContainer {...base} sso={{ mode: "OPTIONAL", provider: "ENTRA", buttonName: null, protocol: "OIDC", sharedProviders: [], inviteProviders: [] }} providers={["MICROSOFT"]} />);
 
     const own = screen.getByRole("link", { name: "Log in with your company account" });
     expect(own.querySelector("img")).toHaveAttribute("src", "/brand/providers/microsoft.png");
@@ -74,7 +74,7 @@ describe("LoginContainer (sign-in-company-login)", () => {
 
   it("under required SSO only the company's button, and the System Owner's way in kept quiet", () => {
     loginAction(jest.fn());
-    render(<LoginContainer {...base} sso={{ mode: "REQUIRED", provider: "OKTA", buttonName: null, protocol: "OIDC", sharedProviders: [] }} providers={["GOOGLE"]} />);
+    render(<LoginContainer {...base} sso={{ mode: "REQUIRED", provider: "OKTA", buttonName: null, protocol: "OIDC", sharedProviders: [], inviteProviders: [] }} providers={["GOOGLE"]} />);
 
     expect(screen.getByText("Acme logs in through Okta.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Log in with Okta" }).querySelector("img")).toBeNull();
@@ -85,7 +85,7 @@ describe("LoginContainer (sign-in-company-login)", () => {
 
   it("a provider not known by name is called what the admin typed", () => {
     loginAction(jest.fn());
-    render(<LoginContainer {...base} sso={{ mode: "OPTIONAL", provider: "OTHER", buttonName: "Acme ID", protocol: "SAML", sharedProviders: [] }} providers={[]} />);
+    render(<LoginContainer {...base} sso={{ mode: "OPTIONAL", provider: "OTHER", buttonName: "Acme ID", protocol: "SAML", sharedProviders: [], inviteProviders: [] }} providers={[]} />);
 
     expect(screen.getByRole("link", { name: "Log in with Acme ID" })).toBeInTheDocument();
   });

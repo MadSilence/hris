@@ -6,6 +6,7 @@ import type { EmployeeTimeOffBalance } from "@/models/timeOff";
 import { AssignTimeOffPolicyModal } from "./AssignTimeOffPolicyModal";
 
 const mockCreate = jest.fn();
+const mockAsk = jest.fn();
 let mockImpact: unknown;
 let mockMaySeeSettings = true;
 jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn() }));
@@ -18,6 +19,7 @@ jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssig
 }));
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffAssignmentImpact", () => ({
   useTimeOffAssignmentImpact: () => ({ data: mockImpact }),
+  useAskTimeOffAssignmentImpact: () => mockAsk,
 }));
 jest.mock(
   "@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser",
@@ -37,6 +39,7 @@ const press = (name: string) => fireEvent.click(screen.getByRole("button", { nam
 beforeEach(() => {
   mockCreate.mockReset().mockResolvedValue({});
   mockImpact = undefined;
+  mockAsk.mockReset().mockImplementation(async () => mockImpact ?? { selected: 1, withoutApprover: [], withoutHireDate: [] });
   mockMaySeeSettings = true;
 });
 
@@ -88,14 +91,46 @@ describe("AssignTimeOffPolicyModal", () => {
     expect(screen.queryByRole("button", { name: "Assign" })).toBeNull();
   });
 
-  it("moves them off the policy of the category they have, when chosen", async () => {
-    mockImpact = { withoutApprover: [], withoutHireDate: [], sameType: { people: 1, policies: ["Old leave"] } };
+  describe("when they already have a policy of the kind", () => {
+    beforeEach(() => {
+      mockImpact = {
+        selected: 1, withoutApprover: [], withoutHireDate: [],
+        sameType: { people: 1, person: { userId: "u1", firstName: "Rūta", lastName: null }, policies: ["Old leave"], left: 4, unit: "DAYS" },
+      };
+    });
+    const ask = async () => {
+      const onClose = open();
+      pick("Annual leave");
+      press("Assign");
+      const question = await screen.findByRole("dialog", { name: "Rūta already has Old leave" });
+      expect(mockCreate).not.toHaveBeenCalled();
+      return { onClose, question };
+    };
+
+    it("asks after Assign, and switches them", async () => {
+      const { onClose, question } = await ask();
+      fireEvent.click(within(question).getByRole("button", { name: "Switch" }));
+      await waitFor(() => expect(onClose).toHaveBeenCalled());
+      expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ policyId: "Annual leave", switchPolicy: true }));
+    });
+
+    it("goes back to the choices on Cancel, with nothing assigned", async () => {
+      const { onClose, question } = await ask();
+      fireEvent.click(within(question).getByRole("button", { name: "Cancel" }));
+      expect(screen.getByRole("dialog", { name: "Assign a policy to Rūta" })).toBeInTheDocument();
+      expect(screen.getByRole("radio", { name: "Annual leave" })).toBeChecked();
+      expect(mockCreate).not.toHaveBeenCalled();
+      expect(onClose).not.toHaveBeenCalled();
+    });
+  });
+
+  it("assigns nothing when it cannot tell whether they have one", async () => {
+    mockAsk.mockRejectedValueOnce(new Error("No connection"));
     open();
     pick("Annual leave");
-    pick("Move to this policy");
-    pick(/carry over$/);
     press("Assign");
-    await waitFor(() => expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ moveLeftover: "NOT_COUNTED" })));
+    expect(await screen.findByText("No connection")).toBeInTheDocument();
+    expect(mockCreate).not.toHaveBeenCalled();
   });
 
   it("sends what was chosen for a period already running", async () => {

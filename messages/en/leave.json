@@ -1,7 +1,21 @@
 {
   "againstPolicy": {
-    "title": "Against the policy",
-    "goesTo": "Against the policy, so it goes to <b>{name}</b>",
+    "title": "Outside the policy",
+    "stopped": "{policy} doesn’t allow this",
+    "row": {
+      "notice": "Asked ahead",
+      "longest": "In a row",
+      "shortest": "Length",
+      "gap": "Since the last request",
+      "past": "Days back",
+      "balance": "{period, select, year {Below zero in {in}} date {Below zero from {in}} other {Below zero}}",
+      "waiting": "{who, select, you {Can ask from} other {{name} can ask from}}",
+      "needs": "needs {limit}",
+      "upTo": "up to {limit}",
+      "atLeast": "at least {limit}",
+      "none": "none allowed",
+      "after": "after {unit, select, YEARS {{count, plural, one {# year} other {# years}}} MONTHS {{count, plural, one {# month} other {# months}}} other {{count, plural, one {# day} other {# days}}}}"
+    },
     "waiting": "{who, select, you {You} other {{name}}} can ask from {date}{known, select, yes {, after {unit, select, YEARS {{count, plural, one {# year} other {# years}}} MONTHS {{count, plural, one {# month} other {# months}}} other {{count, plural, one {# day} other {# days}}}}} other {}}",
     "asked": {
       "balance": "{who, select, you {You have} other {{name} has}} {left} left{period, select, year { in {in}} date { in the period from {in}} other {}}{below, select, zero {} other { and can go {floor} below zero}}. This request needs {needs}",
@@ -43,7 +57,6 @@
     "allRequests": "All requests",
     "assignPolicy": "Assign policy",
     "noPolicyTitle": "No time off policy yet",
-    "noPolicyErased": "No time off policy",
     "noPolicyText": "Assign one so {name} can request time off and see their balance.",
     "noPolicyTextOwn": "Once a policy is assigned to you, you can request time off and see your balance here.",
     "errorTitle": "We couldn’t load time off",
@@ -77,6 +90,7 @@
     "note": "Note",
     "notePlaceholder": "Anything your manager should know",
     "pickDays": "Pick the days on the calendar",
+    "goesToJoin": "{ordered, select, yes {, then } other {, }}",
     "goesTo": "{ordered, select, yes {{more, plural, =0 {Goes to <b>{name}</b>} =1 {Goes to <b>{name}</b>, then <b>{second}</b>} other {Goes to <b>{name}</b>, then <b>{second}</b>, then <b>{rest}</b>}}} other {{more, plural, =0 {Goes to <b>{name}</b>} =1 {Goes to <b>{name}</b> and <b>{second}</b>} other {Goes to <b>{name}</b>, <b>{second}</b>, <b>{rest}</b>}}}}",
     "submitAnyway": "Request anyway",
     "saveAnyway": "Save anyway",
@@ -128,7 +142,16 @@
       "blocks": "Some hours of these days are already taken, and leave counted in days cannot be split around them. Pick other days or cancel those hours first.",
       "covers": "They stay as they are. This request covers {spans}."
     },
-    "notifyPerson": "{hasName, select, yes {Notify {name}} other {Notify them}}"
+    "notifyPerson": "{hasName, select, yes {Notify {name}} other {Notify them}}",
+    "onItsWay": {
+      "title": "Your request is on its way",
+      "sent": "Sent",
+      "decides": "{name} decides",
+      "message": "You’ll get a message here and by email",
+      "inCalendar": "It’s in your calendar",
+      "teamSees": "Your team sees that you’re off",
+      "gotIt": "Got it"
+    }
   },
   "pay": {
     "first": "<b>{company} pays for the first {days, plural, one {day} other {# days}}.</b> From {date} this time off isn’t paid by {company}.",
@@ -225,7 +248,12 @@
     },
     "removeTimeOff": "Remove time off",
     "keepTimeOff": "Keep this time off",
-    "cancelTakenBack": "Your time off stays"
+    "cancelTakenBack": "Your time off stays",
+    "path": {
+      "approved": "Approved",
+      "waiting": "Waiting",
+      "next": "Next"
+    }
   },
   "status": {
     "pending": "Pending",
@@ -283,18 +311,20 @@
     "usagePlain": "Time off",
     "adjustment": "Adjusted: {reason}",
     "adjustmentPlain": "Adjusted",
-    "allowance": "Yearly allowance",
-    "partOf": "{reason}: {share, number, percent} of {length}",
-    "partOfFrom": "{reason}: {share, number, percent} of {length}, from {from}",
+    "allowance": "Allowance for {period}",
+    "partOf": "{given} of {length}{cause, select, started {, because {who, select, you {you} other {{name}}} started on {date}} assigned {, because {who, select, you {you} other {{name}}} got this policy on {date}} counted {, counted from {date}} left {, because {who, select, you {your} other {{name}’s}} last day is {date}} other {}}",
     "reasons": {
       "YEARLY_ALLOWANCE": "Yearly allowance",
       "ACCRUED": "Accrued",
       "AFTER_LAST_DAY": "Given after the last working day, taken back",
-      "LEAVING_SHARE": "Days after the last working day",
+      "LEAVING_SHARE": "Days after the last day on the policy",
       "TENURE_BONUS": "Bonus for years of service",
       "QUOTA_CHANGED": "Quota changed",
       "SCHEDULE_CHANGED": "Working schedule changed",
       "CARRIED_OVER": "Carried over",
+      "MOVED_IN": "Brought from the previous policy",
+      "MOVED_OUT": "Moved to the new policy",
+      "LEAVE_MOVED": "Time off moved to the new policy",
       "OPENING_ADJUSTMENT": "Opening balance",
       "OVERTIME_TIME_OFF": "Overtime taken as time off",
       "HOLIDAY_ON_DAY_OFF": "A public holiday fell on a day off",

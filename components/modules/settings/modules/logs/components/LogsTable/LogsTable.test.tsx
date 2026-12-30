@@ -81,7 +81,7 @@ describe("an opened line", () => {
 
     expect(button).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText("First name")).toBeInTheDocument();
-    expect(screen.getByText("First name").closest("li")).toHaveTextContent("First name · Anna became —");
+    expect(screen.getByText("First name").closest("div")).toHaveTextContent("First nameAnnaEmpty");
   });
 
   it("keeps what only support reads under Details, closed", () => {
@@ -108,7 +108,7 @@ describe("an opened line", () => {
     });
     fireEvent.click(screen.getByText("Updated a person"));
 
-    expect(screen.getByText("Home city, Email").closest("li")).toHaveTextContent("Home city, Email · Removed with the person's data");
+    expect(screen.getByText("Home city, Email").closest("div")).toHaveTextContent("Home city, EmailRemoved with the person's data");
     expect(screen.getAllByText("Removed with the person's data")).toHaveLength(2);
     expect(screen.getByText(/"note": "Removed with the person's data"/)).toBeInTheDocument();
     expect(screen.queryByText(/@erased|valuesErased/)).not.toBeInTheDocument();
@@ -116,7 +116,7 @@ describe("an opened line", () => {
 });
 
 describe("lines said in a sentence", () => {
-  it("says a salary change whole", () => {
+  it("says a salary change, a row a part", () => {
     show({
       module: "SALARY", actionLabel: "Changed a salary",
       changes: [{ field: "Amount", before: "6170 EUR", after: "5600 EUR" }],
@@ -126,7 +126,9 @@ describe("lines said in a sentence", () => {
       },
     });
     fireEvent.click(screen.getByText("Changed a salary"));
-    expect(screen.getByText(/^Salary · €6,170 → €5,600 a month \(−9\.2%\) from .*26.* · Correction$/)).toBeInTheDocument();
+    expect(screen.getByText("Monthly salary").closest("div")).toHaveTextContent("Monthly salary€6,170€5,600−9.2%");
+    expect(screen.getByText("Applies from").closest("div")).toHaveTextContent("26 Dec");
+    expect(screen.getByText("Reason").closest("div")).toHaveTextContent("ReasonCorrection");
     expect(screen.queryByText("Amount")).toBeNull();
     expect(screen.queryByText(/"amount"/)).toBeNull();
   });
@@ -134,7 +136,7 @@ describe("lines said in a sentence", () => {
   it("says a first salary with nothing before it", () => {
     show({ module: "SALARY", actionLabel: "Changed a salary", metadata: { amount: "20", currency: "EUR", basis: "HOUR", effectiveFrom: "2026-12-26" } });
     fireEvent.click(screen.getByText("Changed a salary"));
-    expect(screen.getByText(/^Salary · €20 an hour from .*26[^·]*$/)).toBeInTheDocument();
+    expect(screen.getByText("Hourly pay").closest("div")).toHaveTextContent(/^Hourly pay€20$/);
   });
 
   it("says what went with a deleted profile, with no counts left as JSON", () => {

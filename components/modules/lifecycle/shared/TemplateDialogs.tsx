@@ -4,7 +4,6 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import {
-  archiveTemplateAction,
   deleteTemplateAction,
   duplicateTemplateAction,
 } from "@/components/modules/lifecycle/actions/lifecycleActions";
@@ -18,32 +17,6 @@ type Props = {
   onCancelAction: () => void;
   /** The action went through; the dialog waits for it before it lets go of its button. */
   onDoneAction: () => Promise<void> | void;
-};
-
-/** Archiving a template, asked the same way from its card and from its editor. A refusal stays in the dialog. */
-export const ArchiveTemplateDialog: React.FC<Props & { hasUnsavedChanges?: boolean }> = ({
-  open, template, hasUnsavedChanges = false, onCancelAction, onDoneAction,
-}) => {
-  const t = useTranslations("lifecycle.lifecyclePage.templateCard");
-  const tCommon = useTranslations("common");
-  return (
-    <ConfirmActionModal
-      isOpen={open}
-      title={t("archiveTitle", { name: template?.name ?? "" })}
-      description={t("archiveBody", { count: template?.ongoingCount ?? 0 })}
-      confirmLabel={tCommon("actions.archive")}
-      onCancelAction={onCancelAction}
-      onRunAction={async () => {
-        if (!template) return null;
-        const res = await archiveTemplateAction(template.id);
-        if (res.status !== ActionStatus.SUCCESS) return res.errorMessage ?? fallbackErrorMessage();
-        await onDoneAction();
-        return null;
-      }}
-    >
-      {hasUnsavedChanges && <p>{t("archiveUnsaved")}</p>}
-    </ConfirmActionModal>
-  );
 };
 
 /** Deleting a template no process ever used, asked the same way from its card and from its editor. */

@@ -169,8 +169,8 @@ describe("TimeOffMain", () => {
     render(<TimeOffMain />);
     expect(screen.getByText("Your policies are ready")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "start from scratch" }));
-    expect(screen.getByRole("heading", { name: "Drafts that follow the law" })).toBeInTheDocument();
-    expect(screen.getByText("2 drafts go away. You can add them again at any time.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Remove 2 drafts?" })).toBeInTheDocument();
+    expect(screen.getByText("They came from the laws of your countries, and nobody uses them yet. You can add them again at any time.")).toBeInTheDocument();
   });
 
   it("offers the ways to start while there is no policy, a country's law only when one is ready", () => {

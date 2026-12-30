@@ -114,7 +114,8 @@ export type TestRunWindowProps = {
 
 // ── shared/ ────────────────────────────────────────────────────────────────────────────────────
 
-export type AutomationStatusBadgeProps = { status: AutomationStatus };
+/** `stopped`: a paused flow that stopped by itself reads Paused; one a person turned off reads Off. */
+export type AutomationStatusBadgeProps = { status: AutomationStatus; stopped?: boolean };
 
 /** The automation's icon: a code of `AUTOMATION_ICONS`; null falls back to the trigger's own. */
 export type AutomationIconProps = { icon: string | null; trigger?: TriggerSpec | null; size?: 16 | 20 };

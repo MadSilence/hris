@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { decodeJwt } from "jose";
+import { personalSignInService } from "@/api/modules/identity/services";
 import { hrisApiFirstRunClient } from "@/api/modules/firstRun/clients";
 import type {
   WelcomeDTO,
@@ -17,6 +18,8 @@ export type FirstRunState = {
   setupNeeded: boolean;
   /** This person has never been shown the welcome — and it is them, not somebody acting as them. */
   welcomeNeeded: boolean;
+  /** They replaced a forgotten password, and this login has not offered to connect Google or Microsoft yet. */
+  connectOfferNeeded: boolean;
   /** The session is an impersonation: the actor is looking through somebody else's eyes. */
   impersonating: boolean;
 };
@@ -64,6 +67,10 @@ export class HrisFirstRunService {
     return hrisApiFirstRunClient.dismissHint(hintId);
   }
 
+  public async reportOpened(report: string): Promise<UserSettingsDTO> {
+    return hrisApiFirstRunClient.reportOpened(report);
+  }
+
   public async restoreHint(hintId: string): Promise<UserSettingsDTO> {
     return hrisApiFirstRunClient.restoreHint(hintId);
   }
@@ -74,6 +81,10 @@ export class HrisFirstRunService {
 
   public async uploadAvatarByToken(form: FormData): Promise<{ id: string }> {
     return hrisApiFirstRunClient.uploadAvatarByToken(form);
+  }
+
+  public async skipFinishProfile(): Promise<void> {
+    return hrisApiFirstRunClient.skipFinishProfile();
   }
 
   public async completeWelcome(): Promise<void> {
@@ -91,11 +102,15 @@ export class HrisFirstRunService {
       hrisApiFirstRunClient.getUserSettings(),
     ]);
     const impersonating = await isImpersonatingSession();
+    const connectOfferNeeded =
+      !impersonating && settings.status === "fulfilled" && Boolean(settings.value.connectOfferWaiting) &&
+      (await personalSignInService.connectOffer().then((offer) => offer.due, () => false));
 
     return {
       setupNeeded: setup.status === "fulfilled" && setup.value.status !== "COMPLETED",
       welcomeNeeded:
         !impersonating && settings.status === "fulfilled" && settings.value.welcomeCompletedAt === null,
+      connectOfferNeeded,
       impersonating,
     };
   }

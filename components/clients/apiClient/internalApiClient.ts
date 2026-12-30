@@ -1,4 +1,5 @@
 import { errorCodes } from "@/lib/errors/codes";
+import { noteLoggedOut } from "@/lib/loggedOut";
 import {
   BackendUnavailableError,
   errorForStatus,
@@ -63,6 +64,7 @@ async function refreshSession(): Promise<boolean> {
  */
 export const sessionNavigation = {
   redirectToLogin() {
+    noteLoggedOut();
     const next = `${window.location.pathname}${window.location.search}`;
     window.location.assign(`/login?${new URLSearchParams({ next, reason: "ended" }).toString()}`);
   },

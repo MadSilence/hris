@@ -141,7 +141,7 @@ describe("propose_time_off_request", () => {
     listRequests.mockResolvedValue([]);
     listByUserId.mockResolvedValue([balance(20)]);
     previewDuration.mockResolvedValue({ amount: 5, countingMode: "WORKING_DAYS", ruleBreaks: "ASK_ANYWAY", asksAnyway: true, ...broken });
-    expect((await shownPreview(args)).warnings).toEqual(["The request goes against the policy."]);
+    expect((await shownPreview(args)).warnings).toEqual(["The request is outside the policy"]);
     create.mockResolvedValue({ id: "new" });
     previewApprovers.mockResolvedValue({ deciders: [] });
     await timeOffRequestKind.apply(args);

@@ -10,6 +10,7 @@ import { Textarea } from "@/components/desact/textarea";
 import { FormError } from "@/components/feedback/FormError";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { OptionalMark } from "@/components/ui/RequiredLabel";
+import { useHint } from "@/components/modules/hints";
 import { cn } from "@/lib/cn";
 import { useShortDates, useTimeFormatter, nextDay } from "@/lib/date";
 import { formatMinutes, type AttendanceEntry, type AttendanceLogDay } from "@/models/attendance";
@@ -214,6 +215,7 @@ export const DayFace: FC<{
   const tCommon = useTranslations("common");
   const dates = useShortDates();
   const formatTime = useTimeFormatter();
+  const copyHint = useHint("copy-day", canLog && !adding && day.entries.length > 0);
   return (
     <Shell>
       <Head
@@ -262,7 +264,7 @@ export const DayFace: FC<{
             {t("tab.form.addTime")}
           </Button>
           {day.entries.length > 0 && (
-            <Button type="button" className="w-full" onClick={onCopy}>
+            <Button type="button" className="w-full" onClick={onCopy} {...copyHint}>
               <Icon icon={Copy01Icon} size="sm" />
               {t("tab.day.copy")}
             </Button>

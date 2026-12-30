@@ -1,6 +1,7 @@
 {
   "greeting": {
-    "line": "{part, select, morning {Good morning} afternoon {Good afternoon} evening {Good evening} other {Welcome}}{hasName, select, yes {, {name}} other {}}"
+    "line": "{part, select, morning {Good morning} afternoon {Good afternoon} evening {Good evening} other {Welcome}}{hasName, select, yes {, {name}} other {}}",
+    "years": "{count, plural, =1 {One year} =2 {Two years} =3 {Three years} =4 {Four years} =5 {Five years} =6 {Six years} =7 {Seven years} =8 {Eight years} =9 {Nine years} =10 {Ten years} one {# year} other {# years}} with you{hasName, select, yes {, {name}} other {}}"
   },
   "header": {
     "myProfile": "My profile",
@@ -213,6 +214,8 @@
     },
     "profile": {
       "title": "Finish your profile",
+      "from": "From noddo",
+      "emergencyContact": "Emergency contact",
       "fieldsLeft": "{count, plural, one {# field left} other {# fields left}}"
     },
     "fillInForm": "Fill in a form",
@@ -220,7 +223,21 @@
     "noteFor": "for your {policy} · to upload",
     "upload": "Upload",
     "formDue": "Due {date}",
-    "open": "Open"
+    "open": "Open",
+    "formAnswered": "{answered} of {total} answered",
+    "formKept": "Your answers are kept",
+    "formKeptDue": "Your answers are kept. Due {date}",
+    "continue": "Continue",
+    "detailsFrom": "from {name}",
+    "profileChange": {
+      "wants": "wants to change {what}",
+      "bankAccount": "New bank account",
+      "new": "New {what}",
+      "remove": "Remove {what}",
+      "value": "{field} {value}",
+      "ending": "{field} ending {ending}",
+      "removed": "{field} removed"
+    }
   },
   "timeOff": {
     "link": "My time off",
@@ -450,5 +467,20 @@
     "allSetTitle": "You’re all set for now",
     "allSetBody": "Everything on your list is done. New tasks show up here.",
     "loading": "Loading your process"
+  },
+  "moments": {
+    "firstTimeOff": "Your first time off here is approved. Enjoy it",
+    "back": {
+      "title": "Welcome back{hasName, select, yes {, {name}} other {}}",
+      "line": "{count, plural, =1 {One thing} =2 {Two things} =3 {Three things} one {# thing} other {# things}} from the {weeks, plural, =0 {{days, plural, one {day} other {days}}} =1 {week} one {# week} other {# weeks}} you were off",
+      "joined": "{name} joined your team",
+      "started": "Started on {date}",
+      "newsFrom": "News from {name}",
+      "requests": "{count, plural, =1 {One request waits} =2 {Two requests wait} =3 {Three requests wait} =4 {Four requests wait} =5 {Five requests wait} =6 {Six requests wait} =7 {Seven requests wait} =8 {Eight requests wait} =9 {Nine requests wait} =10 {Ten requests wait} one {# request waits} other {# requests wait}} for you",
+      "from": "From {names}",
+      "others": "{count, plural, one {# other} other {# others}}",
+      "openInbox": "Open inbox",
+      "gotIt": "Got it"
+    }
   }
 }

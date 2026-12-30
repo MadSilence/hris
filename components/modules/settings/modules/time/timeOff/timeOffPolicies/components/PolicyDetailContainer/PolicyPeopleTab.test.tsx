@@ -4,12 +4,16 @@ import { TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { TimeOffPolicyAssignmentStatus } from "@/api/modules/timeOff/timeOffPolicyAssignments/dto/TimeOffPolicyAssignmentStatus";
 import type { TimeOffPolicy, TimeOffPolicyAssignment } from "@/models/timeOff";
 import { partialMock } from "@/test/types";
+import type { AssignPeopleModalProps } from "@/components/audience/assignment/AssignPeopleModal";
 import { PolicyPeopleTab } from "./PolicyPeopleTab";
 
 let mockPeople: TimeOffPolicyAssignment[] = [];
 let mockRights: string[] = [];
 const mockMounts = { count: 0 };
 const mockEnd = jest.fn();
+const mockAsk = jest.fn();
+const mockAdd = jest.fn();
+const mockTaken = jest.fn();
 const mockAdjust = jest.fn();
 
 jest.mock("@/components/auth/useAccess", () => ({
@@ -36,12 +40,21 @@ jest.mock("@/components/audience/assignment/history/AssignmentHistory", () => ({
   AssignmentHistoryList: () => null,
   HistoryToggle: () => null,
 }));
-jest.mock("../GrantChoiceField", () => ({ AssignGrantField: () => null, AssignMoveField: () => null, grantToSend: () => null }));
+jest.mock("../GrantChoiceField", () => ({ AssignGrantField: () => null, grantToSend: () => null }));
+jest.mock(
+  "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffAssignmentImpact",
+  () => ({ useAskTimeOffAssignmentImpact: () => mockAsk }),
+);
 jest.mock("./PolicyAssignmentWarning", () => ({ PolicyAssignmentWarning: () => null }));
 jest.mock("@/components/audience/assignment/AssignPeopleModal", () => ({
-  AssignPeopleModal: ({ isOpen }: { isOpen: boolean }) => {
+  AssignPeopleModal: ({ isOpen, beforeAdding }: Pick<AssignPeopleModalProps, "isOpen" | "beforeAdding">) => {
     useEffect(() => { mockMounts.count += 1; }, []);
-    return isOpen ? <div>assign window</div> : null;
+    return isOpen ? (
+      <div>
+        assign window
+        <button type="button" onClick={() => void beforeAdding?.(["u1", "u2"], "2027-02-01", mockAdd).then(mockTaken)}>Add picked</button>
+      </div>
+    ) : null;
   },
 }));
 
@@ -191,6 +204,25 @@ describe("PolicyPeopleTab", () => {
     expect(screen.getByText("Anna Bell")).toBeInTheDocument();
     expect(screen.queryByRole("checkbox")).toBeNull();
     expect(screen.queryByRole("button", { name: /Add people|^Remove/ })).toBeNull();
+  });
+
+  it("asks about people who already have a policy of the kind before adding them", async () => {
+    mockAsk.mockResolvedValueOnce({ sameType: null }).mockResolvedValue({
+      sameType: { people: 2, person: null, policies: ["Old leave"], left: null, unit: TimeOffPolicyUnit.Days },
+    });
+    mockAdd.mockReset().mockResolvedValue(undefined);
+    render(tab);
+    fireEvent.click(screen.getByRole("button", { name: "Add people" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add picked" }));
+    await waitFor(() => expect(mockTaken).toHaveBeenLastCalledWith(false));
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Add picked" }));
+    const question = await screen.findByRole("dialog", { name: "2 people already have a policy of this kind" });
+    expect(mockTaken).toHaveBeenLastCalledWith(true);
+    fireEvent.click(within(question).getByRole("button", { name: "Switch" }));
+    await waitFor(() => expect(mockAdd).toHaveBeenCalledWith({ firstPeriodGrant: null, switchPolicy: true }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
   it("keeps the open window mounted when the first person turns the empty page into the list", () => {

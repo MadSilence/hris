@@ -64,7 +64,8 @@
     "FORM": "Forms",
     "RETENTION": "Data and privacy",
     "SET_INACTIVE": "End of employment",
-    "OVERTIME_CREDIT": "Overtime"
+    "OVERTIME_CREDIT": "Overtime",
+    "DETAILS": "Details"
   },
   "completed": {
     "title": "Completed",
@@ -122,7 +123,8 @@
     "savedTo": "Saved to {name}’s profile.",
     "questions": "· {count, plural, one {# question} other {# questions}}",
     "seeAllAnswers": "See all answers",
-    "sendReminder": "Send a reminder"
+    "sendReminder": "Send a reminder",
+    "fillIn": "Fill in"
   },
   "add": {
     "titleFor": "Add a task for {name}",

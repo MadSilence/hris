@@ -34,22 +34,22 @@ const place = { id: "u", name: "North" } as Place;
 const pages = {
   office: {
     page: (canEdit: boolean) => <PlacePeople kind="offices" place={place} canEdit={canEdit} />,
-    asked: ["/offices", "u", ""], columns: ["Name", "Job title", "Legal entity"], cells: ["Designer", "Acme UAB"],
+    asked: ["/offices", "u", ""], columns: ["Name", "Job", "Legal entity"], cells: ["Designer", "Acme UAB"],
     search: true, history: null, inPeople: null, empty: "No people assigned yet", remove: "Anna Berg will no longer be assigned here.",
   },
   "legal entity": {
     page: (canEdit: boolean) => <PlacePeople kind="legalEntities" place={place} canEdit={canEdit} />,
-    asked: ["/legal-entities", "u", ""], columns: ["Name", "Job title", "Office"], cells: ["Designer", "Vilnius"],
+    asked: ["/legal-entities", "u", ""], columns: ["Name", "Job", "Office"], cells: ["Designer", "Vilnius"],
     search: true, history: "history of LEGAL_ENTITY u", inPeople: null, empty: "No people assigned yet", remove: "Anna Berg will no longer be assigned here.",
   },
   department: {
     page: () => <DepartmentPeople id="u" />,
-    asked: ["/departments", "u", "", true], columns: ["Name", "Job title", "Department"], cells: ["Designer", "Brand"],
+    asked: ["/departments", "u", "", true], columns: ["Name", "Job", "Department"], cells: ["Designer", "Brand"],
     search: true, history: "history of DEPARTMENT u", inPeople: "sys%3Adepartment", empty: "No people assigned yet", remove: null,
   },
   team: {
     page: (canEdit: boolean) => <TeamMembers teamId="u" canEdit={canEdit} />,
-    asked: ["/teams", "u", ""], columns: ["Name", "Job title", "Department"], cells: ["Designer", "Brand"],
+    asked: ["/teams", "u", ""], columns: ["Name", "Job", "Department"], cells: ["Designer", "Brand"],
     search: false, history: null, inPeople: "sys%3Ateam", empty: "No people in this team yet", remove: "Anna Berg will no longer be in this team.",
   },
 } as const;

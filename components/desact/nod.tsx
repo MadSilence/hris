@@ -4,7 +4,8 @@ import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 
 /*
- * The nod — the brand's only motion. Used for loaders, the Approve button and the splash screens, nowhere else;
+ * The nod — the brand's only motion. Used for loaders, the Approve button, the splash screens and, as a wave of rings,
+ * a person's own small celebrations, nowhere else;
  * three dots and classic spinners do not exist in noddo.
  */
 
@@ -67,4 +68,40 @@ function ApproveRing({ className }: { className?: string }) {
   );
 }
 
-export { NodRing, ApproveRing };
+/** A row of rings for a small celebration: one wave runs along it every five seconds. The gap is the ring's own. */
+function WaveRings({ count, size, className }: { count: number; size: "sm" | "md" | "lg"; className?: string }) {
+  const { ring, stroke, gap } = WAVE_SIZES[size];
+  const step = ring + gap;
+  // Room above for the ring that rises.
+  const lift = ring / 2;
+  return (
+    <svg
+      width={count * step - gap}
+      height={ring + lift}
+      viewBox={`0 0 ${count * step - gap} ${ring + lift}`}
+      fill="none"
+      aria-hidden="true"
+      data-slot="wave-rings"
+      className={cn("wave-rings shrink-0", className)}
+    >
+      {Array.from({ length: count }, (_, i) => (
+        <circle
+          key={i}
+          cx={i * step + ring / 2}
+          cy={lift + ring / 2}
+          r={(ring - stroke) / 2}
+          stroke="currentColor"
+          strokeWidth={stroke}
+        />
+      ))}
+    </svg>
+  );
+}
+
+const WAVE_SIZES = {
+  sm: { ring: 14, stroke: 3, gap: 7 },
+  md: { ring: 22, stroke: 4, gap: 12 },
+  lg: { ring: 30, stroke: 5, gap: 15 },
+} as const;
+
+export { NodRing, ApproveRing, WaveRings };

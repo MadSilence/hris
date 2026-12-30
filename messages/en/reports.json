@@ -244,6 +244,9 @@
       "retry": "Try again",
       "nobodyTitle": "Nobody matches this view",
       "nobodyLine": "Try another split or date.",
+      "goneFieldTitle": "This report uses a deleted field",
+      "goneFieldLine": "Edit the report to take the field out, or pick another.",
+      "goneFieldLineViewer": "Its owner can take the field out, or pick another.",
       "tooBigTitle": "This report is too big to count",
       "tooBigLine": "Pick fewer people or a shorter period.",
       "editReport": "Edit report"
@@ -447,7 +450,7 @@
       "titleNoGroup": "{count, plural, one {# person} other {# people}}",
       "openInPeople": "Open in People",
       "name": "Name",
-      "jobTitle": "Job title",
+      "jobTitle": "Job",
       "office": "Office",
       "startDate": "Start date"
     }

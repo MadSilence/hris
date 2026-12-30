@@ -26,6 +26,7 @@ import { showSuccess } from "@/lib/errors/errorToast";
 import type { Role } from "@/models/role/Role";
 import { displayName } from "@/models/user/personName";
 import { rolesQueryKeys } from "../utils/rolesQueryKeys";
+import { useHint } from "@/components/modules/hints";
 
 /** Mounted while open. Whoever has the role already is listed, so nobody looks for them in vain. */
 export const AddRolePeopleDialog: React.FC<{ role: Role; onClose: () => void; onByRule: () => void }> = ({ role, onClose, onByRule }) => {
@@ -54,6 +55,7 @@ export const AddRolePeopleDialog: React.FC<{ role: Role; onClose: () => void; on
   const [tried, setTried] = React.useState(false);
   const [leaving, setLeaving] = React.useState(false);
   const today = isoToday();
+  const datesHint = useHint("role-dates", !dates);
   const wrongOrder = Boolean(dates?.until && dates.until < (dates.from || today));
 
   const close = () => {
@@ -177,7 +179,7 @@ export const AddRolePeopleDialog: React.FC<{ role: Role; onClose: () => void; on
             </div>
           ) : (
             <div className="flex items-center justify-between gap-3">
-              <Button type="button" variant="link" size="sm" className="px-0 text-accent-text" onClick={() => setDates({ from: today, until: "" })}>
+              <Button type="button" {...datesHint} variant="link" size="sm" className="px-0 text-accent-text" onClick={() => setDates({ from: today, until: "" })}>
                 <Icon icon={Calendar03Icon} size="sm" />
                 {t("forAWhile")}
               </Button>

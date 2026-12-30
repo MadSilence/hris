@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { Icon } from "@/components/desact/icon";
 import { StatusBadge, type StatusTone } from "@/components/ui/StatusBadge";
 import type { AutomationStatusBadgeProps } from "@/components/modules/automations/contracts";
-import type { AutomationStatus } from "@/models/automations";
+import type { AutomationPause, AutomationStatus } from "@/models/automations";
 
 const TONES: Record<Exclude<AutomationStatus, "PAUSED">, StatusTone> = {
   ACTIVE: "approved",
@@ -15,11 +15,15 @@ const TONES: Record<Exclude<AutomationStatus, "PAUSED">, StatusTone> = {
   ARCHIVED: "archived",
 };
 
+/** The flow stopped by itself, so somebody has to look at it. No reason, or by hand, is a person's own choice. */
+export const stoppedByItself = (automation: { status: AutomationStatus; pause: AutomationPause | null }): boolean =>
+  automation.status === "PAUSED" && Boolean(automation.pause) && automation.pause?.reason !== "MANUAL";
+
 /**
  * An automation's status. Paused has no tone of its own: it wears the inactive tone with the `pause` icon, drawn here
  * with that tone's classes because `StatusBadge` ties the icon to the tone.
  */
-export const AutomationStatusBadge: React.FC<AutomationStatusBadgeProps & { size?: "sm" | "md" }> = ({ status, size = "md" }) => {
+export const AutomationStatusBadge: React.FC<AutomationStatusBadgeProps & { size?: "sm" | "md" }> = ({ status, stopped = false, size = "md" }) => {
   const t = useTranslations("automations");
   if (status !== "PAUSED") return <StatusBadge status={TONES[status]} label={t(`status.${status}`)} size={size} />;
   return (
@@ -32,7 +36,7 @@ export const AutomationStatusBadge: React.FC<AutomationStatusBadgeProps & { size
       }
     >
       <Icon icon={PauseIcon} size="sm" className="size-3.5 text-status-inactive-icon" />
-      {t("status.PAUSED")}
+      {t(stopped ? "status.STOPPED" : "status.PAUSED")}
     </span>
   );
 };

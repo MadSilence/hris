@@ -17,13 +17,15 @@ type Props = {
   description: string;
   /** What the link keeps: the view's pill, the filter chips, the page's own (the calendar's period). */
   children: ReactNode;
+  /** The mark of a first-time hint about this button. */
+  hint?: { "data-hint": string };
 };
 
 /**
  * Share on a page of saved views: the product's Share window with the address as its one link. A view has no grants,
  * so there are no people in it; the link carries no right — the receiver's own access decides what it shows them.
  */
-export const ShareViewButton: FC<Props> = ({ href, name, description, children }) => {
+export const ShareViewButton: FC<Props> = ({ href, name, description, children, hint }) => {
   const t = useTranslations("share");
   const [open, setOpen] = useState(false);
 
@@ -39,7 +41,7 @@ export const ShareViewButton: FC<Props> = ({ href, name, description, children }
 
   return (
     <>
-      <Button type="button" variant="secondary" onClick={() => setOpen(true)}>
+      <Button type="button" {...hint} variant="secondary" onClick={() => setOpen(true)}>
         <Icon icon={Share05Icon} size="sm" />
         {t("button")}
       </Button>

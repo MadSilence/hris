@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Alert02Icon, Refresh01Icon, SquareLock02Icon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { Alert02Icon, Refresh01Icon, SquareLock02Icon, Tick02Icon, UserAccountIcon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { FieldError } from "@/components/desact/field-error";
 import { Icon } from "@/components/desact/icon";
@@ -18,7 +18,7 @@ import { QuestionField } from "./QuestionField";
 
 /** What a form needs to be drawn: a sent form (`FillForm`) is one; a form being previewed is made into one. */
 export type FillContent = Pick<FillForm, "name" | "description" | "look" | "questions"> &
-  Partial<Pick<FillForm, "answers" | "closedAt" | "answeredAt" | "anonymous">> & {
+  Partial<Pick<FillForm, "answers" | "closedAt" | "answeredAt" | "anonymous" | "fromProfile">> & {
     /** The upload limit, checked before a file is sent; unknown in a preview, where nothing is sent. */
     maxFileMb?: number | null;
   };
@@ -70,6 +70,7 @@ export function FormFill({
   const questions = form.questions;
 
   const [answers, setAnswers] = useState<Answers>(() => fromWire(questions, form.answers));
+  const [fromProfile, setFromProfile] = useState<ReadonlySet<string>>(() => new Set(form.fromProfile));
   const [files, setFiles] = useState<Record<string, LocalFile>>({});
   const [touched, setTouched] = useState<ReadonlySet<string>>(new Set());
   const [tried, setTried] = useState(false);
@@ -104,6 +105,12 @@ export function FormFill({
     else next[id] = value;
     latest.current = next;
     setAnswers(next);
+    setFromProfile((all) => {
+      if (!all.has(id)) return all;
+      const rest = new Set(all);
+      rest.delete(id);
+      return rest;
+    });
     setSubmitError(null);
     if (keepsDraft) {
       if (timer.current) clearTimeout(timer.current);
@@ -212,6 +219,7 @@ export function FormFill({
 
   const done = mode === "done" || Boolean(form.answeredAt) || finished;
   const closed = !done && Boolean(form.closedAt);
+  const filledIn = visible.filter((q) => fromProfile.has(q.id)).length;
   const summary = tried ? summaryOf(problems) : null;
 
   return (
@@ -223,7 +231,11 @@ export function FormFill({
       data-testid="form-fill"
     >
       <div className={cn("mx-auto flex w-full flex-col gap-3", layout === "page" && "max-w-190")}>
-        <HeaderCard form={form} headerImageUrl={headerImageUrl} />
+        <HeaderCard form={form} headerImageUrl={headerImageUrl}>
+          {!done && !closed && filledIn > 0 && (
+            <p className="mt-2 text-body font-medium text-primary">{t("profileLine", { count: filledIn, total: visible.length })}</p>
+          )}
+        </HeaderCard>
 
         {done ? (
           <EndCard icon={Tick02Icon} tone="done" title={t("done.title")}>
@@ -291,6 +303,12 @@ export function FormFill({
                       onBlur={() => setTouched((all) => (all.has(q.id) ? all : new Set(all).add(q.id)))}
                     />
                   )}
+                  {fromProfile.has(q.id) && (
+                    <p className="flex items-center gap-1.5 text-label font-normal text-tertiary">
+                      <Icon icon={UserAccountIcon} size="sm" />
+                      {t("fromProfile")}
+                    </p>
+                  )}
                   <FieldError id={errorId} size="question" className="mt-0">{problem ? problemText(problem) : null}</FieldError>
                 </section>
               );
@@ -323,7 +341,11 @@ export function FormFill({
   );
 }
 
-function HeaderCard({ form, headerImageUrl }: { form: FillContent; headerImageUrl: (fileId: string) => string | null }) {
+function HeaderCard({ form, headerImageUrl, children }: {
+  form: FillContent;
+  headerImageUrl: (fileId: string) => string | null;
+  children?: ReactNode;
+}) {
   const t = useTranslations("forms");
   const tFill = useTranslations("formsFill");
   const { look } = form;
@@ -343,6 +365,7 @@ function HeaderCard({ form, headerImageUrl }: { form: FillContent; headerImageUr
         <h2 className="text-form-title break-words text-primary">{form.name.trim() || t("untitled")}</h2>
         {form.anonymous && <p className="text-body text-secondary">{tFill("anonymous")}</p>}
         {form.description && <p className="text-body break-words whitespace-pre-line text-secondary">{form.description}</p>}
+        {children}
       </div>
     </div>
   );

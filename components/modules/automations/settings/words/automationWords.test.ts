@@ -65,7 +65,7 @@ describe("the words of an automation", () => {
     };
     expect(words.stepTitle(step)).toBe("Book the review with First name");
     expect(nb(words.stepSubtitle(step) ?? "")).toBe(
-      "For their manager · due in 7 days · 80 days after the hire date · only if Office is Vilnius",
+      "For their manager · due in 7 days · 80 days after the start date · only if Office is Vilnius",
     );
   });
 
@@ -76,7 +76,7 @@ describe("the words of an automation", () => {
       recipients: [{ kind: "MANAGER" }],
       when: { mode: "LATER", days: 3, direction: "AFTER", countedFrom: "HIRE_DATE", ...(at ? { at } : {}) },
     });
-    expect(nb(words.stepSubtitle(later("10:00")) ?? "")).toContain("3 days after the hire date, at 10:00");
+    expect(nb(words.stepSubtitle(later("10:00")) ?? "")).toContain("3 days after the start date, at 10:00");
     expect(nb(words.stepSubtitle(later("09:00")) ?? "")).not.toContain("09:00");
     expect(nb(words.stepSubtitle(later()) ?? "")).not.toContain(", at");
   });

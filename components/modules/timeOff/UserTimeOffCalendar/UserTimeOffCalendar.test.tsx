@@ -6,7 +6,7 @@ import { UserTimeOffCalendar } from "./UserTimeOffCalendar";
 let mockGranted: string[] = [];
 let mockMe = "ruta";
 let mockLink: string | null = null;
-let mockPerson: { firstName: string; erasedAt?: string } | undefined;
+let mockPerson: { firstName: string } | undefined;
 const mockMonth = jest.fn();
 
 jest.mock("@/components/hooks/useCompanyToday", () => ({
@@ -109,18 +109,12 @@ describe("UserTimeOffCalendar — requesting time off", () => {
     expect(button()).toBeInTheDocument();
   });
 
-  it("offers to assign a policy, but not to a person whose data was erased", () => {
+  it("offers to assign a policy to somebody who has none", () => {
     mockMe = "hr";
     mockPerson = { firstName: "Ruta" };
     balances({ data: [] });
-    const { unmount } = render(<UserTimeOffCalendar userId="ruta" />);
-    expect(screen.getByRole("button", { name: "Assign policy" })).toBeInTheDocument();
-    unmount();
-
-    mockPerson = { firstName: "Former employee", erasedAt: "2026-12-01T00:00:00Z" };
     render(<UserTimeOffCalendar userId="ruta" />);
-    expect(screen.queryByRole("button", { name: "Assign policy" })).toBeNull();
-    expect(screen.getByText("No time off policy")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Assign policy" })).toBeInTheDocument();
   });
 
   it("offers to assign a policy on one's own profile too, with or without one held", () => {

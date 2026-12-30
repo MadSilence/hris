@@ -12,9 +12,6 @@ export async function saveReviewFormAction(input: { id: string | null; body: Rev
 export async function duplicateReviewFormAction(id: string): Promise<ActionResult<ReviewForm>> {
   return runAction("duplicateReviewFormAction", () => hrisApiReviewsService.duplicateForm(id));
 }
-export async function archiveReviewFormAction(id: string): Promise<ActionResult<void>> {
-  return runAction("archiveReviewFormAction", () => hrisApiReviewsService.archiveForm(id));
-}
 export async function unarchiveReviewFormAction(id: string): Promise<ActionResult<void>> {
   return runAction("unarchiveReviewFormAction", () => hrisApiReviewsService.unarchiveForm(id));
 }

@@ -19,6 +19,8 @@ export type FieldDTO = {
   isSystem: boolean;
   // Sensitive custom attribute: never auto-granted.
   sensitive?: boolean;
+  /** Whether a role may make a person's change of their own wait for approval. */
+  mayAsk?: boolean;
   // The calling user's own level on this field — not the configuration of any role.
   level: "NONE" | "READ" | "EDIT";
   // False for locked system fields: their access cannot be restricted (PUT → RF00002).
@@ -235,3 +237,6 @@ export type UsersSearchResponseDTO = {
   items: UsersSearchItemDTO[];
   nextCursor?: string | null;
 };
+
+/** The reader may write the field on this person, at once or once somebody approves it. */
+export const mayWrite = (access: string | undefined): boolean => access === "EDIT" || access === "ASK";

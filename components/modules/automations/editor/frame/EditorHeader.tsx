@@ -19,6 +19,7 @@ import {
 import type { AutomationStatus, TriggerSpec } from "@/models/automations";
 import { cn } from "@/lib/cn";
 import type { HeaderButton } from "../state/editorLogic";
+import { useHint } from "@/components/modules/hints";
 
 const PRIMARY: HeaderButton[] = ["turnOn", "saveChanges"];
 
@@ -157,6 +158,8 @@ export const EditorHeader: React.FC<{
   icon: string | null;
   trigger: TriggerSpec | null;
   status: AutomationStatus;
+  /** It stopped by itself, so it reads Paused and not Off. */
+  stopped?: boolean;
   buttons: HeaderButton[];
   /** A button busy while it sends; nothing here is otherwise disabled. */
   busy?: Partial<Record<HeaderButton, boolean>>;
@@ -167,6 +170,8 @@ export const EditorHeader: React.FC<{
   notLive?: boolean;
   /** The test run is open — its button shows pressed. */
   testRunOpen?: boolean;
+  /** The flow is whole and not turned on yet: the time to say it can be tried on one person. */
+  readyToTry?: boolean;
   onRename: (name: string) => void;
   onIcon: (icon: AutomationIconCode) => void;
   onClose: () => void;
@@ -176,18 +181,21 @@ export const EditorHeader: React.FC<{
   icon,
   trigger,
   status,
+  stopped = false,
   buttons,
   busy = {},
   canRename,
   saveState = null,
   notLive = false,
   testRunOpen = false,
+  readyToTry = false,
   onRename,
   onIcon,
   onClose,
   onButton,
 }) => {
   const t = useTranslations("automationsEditor");
+  const tryHint = useHint("test-run", readyToTry && !testRunOpen && buttons.includes("testRun"));
   const state = saveState ? t(`header.saveState.${saveState}`) : null;
 
   return (
@@ -205,7 +213,7 @@ export const EditorHeader: React.FC<{
         )}
         <NameField name={name} canRename={canRename} onRename={onRename} />
       </span>
-      <AutomationStatusBadge status={status} />
+      <AutomationStatusBadge status={status} stopped={stopped} />
       {(state || notLive) && (
         <span
           role="status"
@@ -220,6 +228,7 @@ export const EditorHeader: React.FC<{
           <Button
             key={button}
             type="button"
+            {...(button === "testRun" ? tryHint : {})}
             variant={PRIMARY.includes(button) ? "primary" : "secondary"}
             disabled={busy[button]}
             aria-busy={busy[button] || undefined}

@@ -30,8 +30,8 @@ import {
   unarchiveTemplateAction,
 } from "@/components/modules/lifecycle/actions/lifecycleActions";
 import { useInvalidateLifecycle, useLifecycleTemplate } from "@/components/modules/lifecycle/hooks";
-import { useRestoreAsking } from "@/components/modules/archive";
-import { ArchiveTemplateDialog, DeleteTemplateDialog, DuplicateTemplateDialog } from "@/components/modules/lifecycle/shared/TemplateDialogs";
+import { useArchiveWithUndo, useRestoreAsking } from "@/components/modules/archive";
+import { DeleteTemplateDialog, DuplicateTemplateDialog } from "@/components/modules/lifecycle/shared/TemplateDialogs";
 import type { Phase } from "@/components/modules/lifecycle/shared/phaseGrid";
 import { FormPlaceContext } from "@/components/modules/forms/shared";
 import { displayName } from "@/models/user/personName";
@@ -101,7 +101,6 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
   const [extraLanes, setExtraLanes] = useState<Lane[]>([]);
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [adding, setAdding] = useState<{ laneId: string; phase: Phase } | null>(null);
-  const [confirmArchive, setConfirmArchive] = useState(false);
   const [confirmDuplicate, setConfirmDuplicate] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [linkPageOpen, setLinkPageOpen] = useState(false);
@@ -182,8 +181,8 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
    * One save of the draft as it was when the save began. The draft is not replaced by the answer: the template gives
    * its items new ids on every save, and swapping them in would close the task window under the reader's cursor.
    */
-  const save = useCallback(async (sent: TemplateDraft, before: TemplateDraft) => {
-    if (saving.current) return;
+  const save = useCallback(async (sent: TemplateDraft, before: TemplateDraft): Promise<boolean> => {
+    if (saving.current) return false;
     saving.current = true;
     setSaveState("saving");
     try {
@@ -198,13 +197,14 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
       if (res.status !== ActionStatus.SUCCESS || !res.data) {
         setSaveState("failed");
         setSaveError(res.errorMessage ?? fallbackErrorMessage());
-        return;
+        return false;
       }
       setBaseline(sent);
       setVersion(res.data.version);
       setSaveError(null);
       setSaveState("saved");
       await invalidate();
+      return true;
     } finally {
       saving.current = false;
     }
@@ -238,6 +238,13 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
       return result;
     },
   });
+
+  const holdArchive = useArchiveWithUndo("PROCESS_TEMPLATE_ARCHIVE", invalidate);
+  const archive = async () => {
+    // What was typed in the last moment is saved first; one that cannot be saved keeps the editor open, saying why.
+    if (dirty && draft && baseline && !(await save(draft, baseline))) return;
+    if (draft && (await holdArchive({ id: templateId, name: draft.name }))) router.push(TEMPLATES_HREF);
+  };
 
   const back = <BackLink parent={{ href: TEMPLATES_HREF, label: t("templateEditor.back") }} />;
 
@@ -293,7 +300,7 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
               </RowAction>
               {!archived && (
                 <RowAction icon={<Icon icon={Archive02Icon} size="sm" className="text-tertiary" />}
-                  onClick={() => { setConfirmArchive(true); }}>
+                  onClick={() => void archive()}>
                   {tCommon("actions.archive")}
                 </RowAction>
               )}
@@ -386,16 +393,6 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
           await invalidate();
           showSuccess(t("templateEditor.duplicated"));
           router.push(templateHref(copyId));
-        }}
-      />
-      <ArchiveTemplateDialog
-        open={confirmArchive}
-        template={{ id: templateId, name: draft.name, ongoingCount: template?.ongoingCount }}
-        hasUnsavedChanges={dirty}
-        onCancelAction={() => setConfirmArchive(false)}
-        onDoneAction={async () => {
-          setConfirmArchive(false);
-          await reload();
         }}
       />
       <DeleteTemplateDialog

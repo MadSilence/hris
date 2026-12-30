@@ -29,13 +29,15 @@ type Props = PreviewProps & {
   address: string;
   /** The reader's first name, for Home's greeting. */
   viewerName?: string;
+  /** The provider buttons of the company's login page. */
+  loginProviders: readonly ("GOOGLE" | "MICROSOFT")[];
 };
 
 /**
  * The stage: the preview pills on top, "Not saved yet" while there is a draft, the picked preview centred (it
  * scrolls if the window is too small for it), and the foot.
  */
-export function AppearanceStage({ accent, draft, address, viewerName, ...preview }: Props) {
+export function AppearanceStage({ accent, draft, address, viewerName, loginProviders, ...preview }: Props) {
   const t = useTranslations("settings.appearance.stage");
   const [tab, setTab] = React.useState<StageTab>("app");
   const island = accentAttributes(accent);
@@ -72,7 +74,7 @@ export function AppearanceStage({ accent, draft, address, viewerName, ...preview
       <div role="tabpanel" aria-label={t(`tabs.${tab}`)} className="relative flex min-h-0 flex-1 overflow-auto px-10 py-8">
         <div aria-hidden className="pointer-events-none m-auto select-none">
           {tab === "app" && <AppPreview {...preview} address={address} viewerName={viewerName} />}
-          {tab === "login" && <LoginPreview {...preview} address={address} />}
+          {tab === "login" && <LoginPreview {...preview} address={address} providers={loginProviders} />}
           {tab === "email" && <EmailPreview {...preview} />}
         </div>
       </div>

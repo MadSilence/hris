@@ -3,7 +3,7 @@ slug: your-profile
 title: Your profile
 summary: Find your own profile, see what each tab holds, change your photo and edit the details you are allowed to change.
 audience: [employee, manager, admin]
-routes: ["/organization/people/*/personal", "/organization/people/*/forms", "/profile/finish"]
+routes: ["/organization/people/*/personal", "/organization/people/*/forms"]
 keywords: [profile, avatar, photo, personal info, preferred name, pronouns, edit]
 updated: 2026-12-11
 ---
@@ -34,7 +34,7 @@ On **Personal info**, each block you may change has an **Edit** pencil. Change w
 
 Which fields you can edit is decided by your role, so some details may be read-only for you. Your **preferred name** and **pronouns** are yours alone: only you can change them, and colleagues see your preferred name across noddo. Your legal first and last name are kept by HR and used on documents and pay.
 
-If you skipped some fields when you first joined, a **Finish your profile** card in **Waiting on you** on Home brings you back to them. It disappears once nothing is left for you to fill in.
+While your date of birth, mobile phone, personal email, home address or emergency contact is missing, a **Finish your profile** card in **Waiting on you** on Home lets you fill it in right there. **Skip** puts the card away for 30 days; after the third time it does not come back. It disappears once nothing is left for you to fill in.
 
 ## Your photo
 

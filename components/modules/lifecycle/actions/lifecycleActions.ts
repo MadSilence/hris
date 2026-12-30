@@ -25,9 +25,6 @@ import type {
 export async function saveTemplateAction(input: { id: string | null; body: TemplateWrite }): Promise<ActionResult<Template>> {
   return runAction("saveTemplateAction", () => hrisApiLifecycleService.saveTemplate(input.id, input.body));
 }
-export async function archiveTemplateAction(id: string): Promise<ActionResult<void>> {
-  return runAction("archiveTemplateAction", () => hrisApiLifecycleService.archiveTemplate(id));
-}
 export async function unarchiveTemplateAction(id: string): Promise<ActionResult<void>> {
   return runAction("unarchiveTemplateAction", () => hrisApiLifecycleService.unarchiveTemplate(id));
 }

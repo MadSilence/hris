@@ -20,7 +20,7 @@ import type { ActionResult } from "@/lib/errors/withActionError";
 import { internalApiClient } from "@/components/clients/apiClient";
 import { isFallbackErrorMessage, messageForError } from "@/lib/errors/errorMessages";
 import { useShortDates } from "@/lib/date";
-import { STEP_TYPE_ICONS } from "@/components/modules/automations/shared";
+import { STEP_TYPE_ICONS, stoppedByItself } from "@/components/modules/automations/shared";
 import {
   createAutomationAction,
   discardAutomationChangesAction,
@@ -202,6 +202,7 @@ export const AutomationEditor: React.FC<{
   const [editing, setEditing] = React.useState(Boolean(initial.editOnLoad));
   const id = automation?.id ?? null;
   const status = automation?.status ?? "DRAFT";
+  const stopped = automation ? stoppedByItself(automation) : false;
   const definition = draft.definition;
   const words = useAutomationWords(definition);
   /** The name once the trigger is `to`: one nobody typed says what starts the automation, and goes on saying it. */
@@ -1271,12 +1272,14 @@ export const AutomationEditor: React.FC<{
         icon={draft.icon}
         trigger={definition.trigger}
         status={status}
+        stopped={stopped}
         buttons={buttons}
         busy={busy}
         canRename={!readMode}
         saveState={saveState}
         notLive={live && definitionChanged}
         testRunOpen={testOpen}
+        readyToTry={!readMode && status === "DRAFT" && definition.steps.length > 0 && check?.problems.length === 0}
         onRename={(name) => setDraft((d) => ({ ...d, name }))}
         onIcon={(icon) => setDraft((d) => ({ ...d, icon }))}
         onClose={() => void close()}
@@ -1379,7 +1382,7 @@ export const AutomationEditor: React.FC<{
               </CanvasBanner>
             )}
             {live && problemCount === 0 && (
-              <CanvasBanner>{t(status === "PAUSED" ? "banners.paused" : "banners.live")}</CanvasBanner>
+              <CanvasBanner>{t(status !== "PAUSED" ? "banners.live" : stopped ? "banners.stopped" : "banners.paused")}</CanvasBanner>
             )}
             <SentenceCard
               parts={words.sentence(shown)}

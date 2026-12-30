@@ -14,8 +14,10 @@ import { redirect } from "next/navigation";
 jest.mock("next/navigation", () => ({
   redirect: jest.fn(),
 }));
+const PAGE = "https://acme.noddo.so/welcome?step=2";
+let mockReferer = PAGE;
 jest.mock("next/headers", () => ({
-  headers: async () => new Headers({ referer: "https://acme.noddo.so/welcome?step=2" }),
+  headers: async () => new Headers({ referer: mockReferer }),
 }));
 
 describe("toActionError", () => {
@@ -172,6 +174,18 @@ describe("toActionError and an ended session", () => {
     ).rejects.toThrow("NEXT_REDIRECT");
 
     expect(redirect).toHaveBeenCalledWith("/login?next=%2Fwelcome%3Fstep%3D2&reason=ended");
+  });
+
+  it("keeps the page to return to when a late save is refused on the login itself", async () => {
+    const login = "/login?next=%2Fhub&reason=ended";
+    mockReferer = `https://acme.noddo.so${login}`;
+
+    await expect(
+      toActionError(new UnauthorizedError("Session ended", { code: "SESSION_ENDED", status: 401 })),
+    ).rejects.toThrow("NEXT_REDIRECT");
+
+    expect(redirect).toHaveBeenCalledWith(login);
+    mockReferer = PAGE;
   });
 
   it("keeps a wrong code an error the form shows", async () => {

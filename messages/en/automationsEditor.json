@@ -202,6 +202,7 @@
     "editedElsewhere": "Somebody else changed this automation. What you see is not saved. Reload to get their version.",
     "reload": "Reload",
     "live": "This flow is on. Your changes go live for runs that start after you save them.",
+    "stopped": "This flow is paused. Changes apply once it’s turned on again.",
     "paused": "This flow is off. Changes apply once it’s turned on again.",
     "version": "You’re looking at v{number} from {date}.",
     "backToCurrent": "Back to the current version",

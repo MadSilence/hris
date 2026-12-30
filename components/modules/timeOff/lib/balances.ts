@@ -1,6 +1,6 @@
 import type { EmployeeTimeOffBalance } from "@/models/timeOff";
 
-type Period = Pick<EmployeeTimeOffBalance, "policyId" | "periodStart" | "periodEnd">;
+type Period = Pick<EmployeeTimeOffBalance, "policyId" | "periodStart" | "periodEnd" | "ended" | "switched">;
 
 const byStart = (a: Period, b: Period) => a.periodStart.localeCompare(b.periodStart);
 const notOver = (p: Period, today: string) => !p.periodEnd || p.periodEnd >= today;
@@ -17,9 +17,12 @@ const holdingToday = <P extends Period>(periods: P[], today: string): P | undefi
 export const currentPeriod = <P extends Period>(periods: P[], today: string): P | undefined =>
   holdingToday(periods, today) ?? latest(periods);
 
-/** The current period of every policy a person has, in the order the policies are listed. */
+/**
+ * The current period of every policy a person has, in the order the policies are listed. One they switched from is left
+ * out: what they had there is counted on the new one.
+ */
 export const currentPeriods = <P extends Period>(balances: P[], today: string): P[] =>
-  pickFromEachPolicy(balances, (periods) => currentPeriod(periods, today));
+  pickFromEachPolicy(balances.filter((one) => !one.switched), (periods) => currentPeriod(periods, today));
 
 /**
  * The period a request would start from, for every policy that still has one. It asks for days still to come: when none

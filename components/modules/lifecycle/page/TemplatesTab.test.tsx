@@ -2,20 +2,20 @@ import * as React from "react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { aTemplateSummary } from "@/test/fixtures/lifecycleProcess";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import type { TemplateSummary } from "@/models/lifecycle";
 import { TemplatesTab } from "./TemplatesTab";
 import { templateMenu } from "./TemplateCard";
 import { templateSpan } from "./templateWords";
 
+jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: jest.fn().mockResolvedValue(true) }));
 const push = jest.fn();
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: jest.fn() }) }));
 jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: () => true }));
 jest.mock("@/components/modules/lifecycle/hooks", () => ({ useInvalidateLifecycle: () => jest.fn() }));
 
 const duplicate = jest.fn();
-const archive = jest.fn();
 jest.mock("@/components/modules/lifecycle/actions/lifecycleActions", () => ({
-  archiveTemplateAction: (id: string) => archive(id),
   deleteTemplateAction: jest.fn(),
   duplicateTemplateAction: (id: string) => duplicate(id),
   unarchiveTemplateAction: jest.fn(),
@@ -46,7 +46,6 @@ const openMenuOf = (name: string) => {
 beforeEach(() => {
   push.mockReset();
   duplicate.mockReset();
-  archive.mockReset();
   showSuccess.mockReset();
 });
 
@@ -70,22 +69,19 @@ describe("the template menu", () => {
     expect(within(unusedMenu).getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Edit", "Duplicate", "Archive", "Delete"]);
   });
 
-  it("asks before archiving, naming the processes that carry on", async () => {
-    archive.mockResolvedValue({ status: ActionStatus.SUCCESS });
+  it("archives at once, with Undo", () => {
     render(<TemplatesTab templates={query([used])} />);
     fireEvent.click(within(openMenuOf("Onboarding essentials")).getByRole("menuitem", { name: "Archive" }));
 
-    expect(screen.getByText("Archive Onboarding essentials?")).toBeInTheDocument();
-    expect(screen.getByText(/The 2 processes that use it carry on as they are\./)).toBeInTheDocument();
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Archive" }));
-    });
-    expect(archive).toHaveBeenCalledWith("used");
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(holdWithUndo).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: "PROCESS_TEMPLATE_ARCHIVE", targetId: "used", message: "Onboarding essentials archived" }),
+    );
   });
 
-  it.each(["Archive", "Delete"])("%s asks first", (action) => {
+  it("Delete asks first", () => {
     render(<TemplatesTab templates={query([unused])} />);
-    fireEvent.click(within(openMenuOf("Engineer onboarding")).getByRole("menuitem", { name: action }));
+    fireEvent.click(within(openMenuOf("Engineer onboarding")).getByRole("menuitem", { name: "Delete" }));
 
     expect(screen.getByRole("alertdialog")).toBeInTheDocument();
   });

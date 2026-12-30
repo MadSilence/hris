@@ -1,6 +1,7 @@
 import type { TimeOffRequest } from "@/models/timeOff";
 import type { Task } from "@/models/lifecycle";
 import type { AgreementRow } from "@/models/hub";
+import type { AskedDetail, ProfileChangeCard } from "@/models/profileChanges";
 import { partialMock } from "@/test/types";
 import { agreementLineKey, buildDeck, cardKey, markRead, readKey, skipCard } from "./waitingOnYouDeck";
 
@@ -38,11 +39,12 @@ describe("Waiting on you, the deck", () => {
   });
 
   it("asks the reader to finish their profile after everything dated, and only while a field is left", () => {
-    const deck = deckOf({ profileFieldsLeft: 2 });
+    const fields = [partialMock<AskedDetail>({ field: "sys:date_of_birth" })];
+    const deck = deckOf({ profileFields: fields, userId: "me" });
     const profile = deck.find((c) => c.kind === "PROFILE");
-    expect(profile).toEqual({ key: cardKey.profile, group: "DO", kind: "PROFILE", fieldsLeft: 2 });
+    expect(profile).toEqual({ key: cardKey.profile, group: "DO", kind: "PROFILE", fields, userId: "me" });
     expect(deck.map((c) => c.kind).slice(-2)).toEqual(["PROFILE", "FAILED_RUN"]);
-    expect(deckOf({ profileFieldsLeft: 0 }).some((c) => c.kind === "PROFILE")).toBe(false);
+    expect(deckOf({ profileFields: [], userId: "me" }).some((c) => c.kind === "PROFILE")).toBe(false);
     expect(deckOf().some((c) => c.kind === "PROFILE")).toBe(false);
   });
 
@@ -88,5 +90,19 @@ describe("Waiting on you, the deck", () => {
   it("skipping sends the card last and forgets keys that are no longer in the deck", () => {
     const deck = deckOf();
     expect(skipCard(["gone:1", "time-off:late"], "time-off:early", deck)).toEqual(["time-off:late", "time-off:early"]);
+  });
+});
+
+describe("Waiting on you, colleagues' own profiles", () => {
+  const change = (id: string, askedAt: string) => partialMock<ProfileChangeCard>({ id, askedAt });
+
+  it("puts a change to approve among the decisions", () => {
+    const deck = buildDeck({ requests: [], tasks: [task("t", "SIGN", null)], failedRuns: [], skipped: [], profileChanges: [change("c1", "2026-11-10T10:00:00Z")] });
+    expect(deck.map((c) => `${c.group}:${c.key}`)).toEqual(["DECIDE:profile-change:c1", "DO:task:t"]);
+  });
+
+  it("holds a request for details, though an ordinary task is not in it", () => {
+    const details = partialMock<Task>({ id: "d", kind: "FILL_FIELDS", source: "DETAILS", dueDate: null, status: "OPEN", title: "d", processId: null, subject: { id: "me", name: "Me" } });
+    expect(buildDeck({ requests: [], tasks: [details], failedRuns: [], userId: "me", skipped: [] }).map((c) => c.key)).toEqual(["task:d"]);
   });
 });

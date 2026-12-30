@@ -1,0 +1,76 @@
+{
+  "waiting": {
+    "line": "Waiting for approval",
+    "value": "<value></value> is waiting for approval",
+    "change": "A change is waiting for approval",
+    "clearing": "Removing it is waiting for approval",
+    "takeBack": "Take back"
+  },
+  "declined": {
+    "line": "{name} declined it",
+    "withComment": "{name} declined it: “{comment}”",
+    "change": "Change"
+  },
+  "asks": {
+    "add": "{name} asks to add this",
+    "change": "{name} asks to change it from",
+    "clear": "{name} asks to remove it",
+    "decline": "Decline",
+    "approve": "Approve"
+  },
+  "note": {
+    "one": "An admin approves this before it’s saved",
+    "section": "An admin approves these before they’re saved"
+  },
+  "saved": "Saved. {what} {many, select, yes {are} other {is}} waiting for approval",
+  "approved": "Approved",
+  "declinedToast": "Declined",
+  "approveFailed": "Couldn’t approve the change. Try again",
+  "decline": {
+    "title": "Decline {name}’s {what}?",
+    "comment": "Comment",
+    "placeholder": "{name} sees this"
+  },
+  "request": {
+    "pill": "Request",
+    "title": "Request details",
+    "fromPerson": "From {name}",
+    "from": "{count, plural, one {From # person} other {From # people}}",
+    "whatOne": "What should {name} fill in",
+    "whatMany": "What should they fill in",
+    "emptyNow": "Empty now",
+    "section": "Section",
+    "detail": "Detail",
+    "emptyFor": "Empty for",
+    "people": "{count, plural, one {# person} other {# people}}",
+    "all": "All {count}",
+    "due": "Due by",
+    "noDue": "No due date",
+    "note": "Note",
+    "noteText": "Please fill in these details when you have a minute",
+    "hintOne": "{name} gets a task. It closes once everything is filled in",
+    "hintMany": "Each gets a task with only what they haven’t filled in",
+    "send": "Send request",
+    "sentTo": "Request sent to {name}",
+    "needWhat": "Pick at least one detail",
+    "nothing": "They have filled in everything you can ask for",
+    "tooMany": "Pick up to {max} people at a time",
+    "result": {
+      "title": "Request sent",
+      "asked": "{count, plural, one {Asked # person.} other {Asked # people.}}",
+      "skipped": "{count, plural, one {# wasn’t asked} other {# weren’t asked}}",
+      "reason": "{reason, select, NO_ACCOUNT {Can’t log in} NOTHING_TO_ASK {Everything is filled in} ALREADY_ASKED {Already asked} other {Not found}} · {count}",
+      "done": "Done"
+    }
+  },
+  "fillIn": {
+    "title": "Fill in your details",
+    "due": "Due {date}",
+    "open": "Fill in",
+    "later": "You can save now and add the rest later"
+  },
+  "finish": {
+    "title": "Finish your profile",
+    "lead": "Fill in what’s missing. All of it can wait"
+  }
+}

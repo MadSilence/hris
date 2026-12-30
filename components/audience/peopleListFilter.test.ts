@@ -22,7 +22,7 @@ const fields = [
   reference("sys:job", "jobs"),
 ];
 
-// A Default User: sees the columns company-wide, reads none of the settings catalogues.
+// Somebody with All employees alone: sees the columns company-wide, reads none of the settings catalogues.
 const noCatalogues = () => false;
 
 describe("the filter of a list of people", () => {

@@ -251,17 +251,17 @@
       "one": {
         "name": "Anna Lee",
         "what": "Annual leave",
-        "when": "Mon 7 – Fri 11 Dec"
+        "when": "Mon, 7 – Fri, 11 Dec"
       },
       "two": {
         "name": "Emma Brown",
         "what": "Annual leave",
-        "when": "from Tue 8 Dec · back 4 Jan"
+        "when": "from Tue, 8 Dec · back 4 Jan"
       },
       "three": {
         "name": "Lucy Green",
         "what": "Personal day",
-        "when": "Wed 9 Dec"
+        "when": "Wed, 9 Dec"
       }
     },
     "openInCalendar": "Open in Calendar",
@@ -709,14 +709,14 @@
       "alreadyOff": "You already have time off on some of these dates; it may not be sent.",
       "alsoOff": "Also off: {name} ({dates}).",
       "approveBelowZero": "Approving takes the balance below zero.",
-      "approveAgainstPolicy": "The request goes against the policy.",
-      "skipped": "{name} is skipped: {reason, select, DUPLICATE {already has it} USER_ARCHIVED {has left} USER_NOT_FOUND {was not found} HAND_OVERRIDE {keeps a value set by hand} RULE_CONFLICT {gets this field from a live rule} POLICY_DRAFT {cannot take a draft policy} NO_HIRE_DATE {has no hire date for an anniversary policy} OUT_OF_SCOPE {is outside what you may manage} other {cannot take it}}.",
+      "approveAgainstPolicy": "The request is outside the policy",
+      "skipped": "{name} is skipped: {reason, select, DUPLICATE {already has it} USER_ARCHIVED {has left} USER_NOT_FOUND {was not found} HAND_OVERRIDE {keeps a value set by hand} RULE_CONFLICT {gets this field from a live rule} POLICY_DRAFT {cannot take a draft policy} NO_HIRE_DATE {has no start date for an anniversary policy} OUT_OF_SCOPE {is outside what you may manage} other {cannot take it}}.",
       "automationProblems": "{count, plural, one {# thing needs} other {# things need}} fixing in the builder before it can be turned on.",
       "alreadyLogged": "Already logged: {span}{hasNote, select, yes { ({note})} other {}}.",
       "narrowed": "Some fields limit this report to the people you may see them on.",
       "taskNotPossible": "{name} can’t do “{title}” as things stand.",
       "messageWaits": "The welcome message waits for {count, plural, one {# profile field} other {# profile fields}} still to be filled in.",
-      "roleNotByHand": "{role} is not given or taken by hand: Manager follows the reporting line, System Owner is the owner's, the default role is everybody's.",
+      "roleNotByHand": "{role} is not given or taken by hand: Manager follows the reporting line, System Owner is the owner's, All employees is everybody's.",
       "roleArchived": "{role} is archived and grants nothing: it is not given.",
       "roleConfirm": "Giving or taking Admin asks you to confirm it is you.",
       "roleOutOfReach": "{name} is skipped: you may not change their roles.",

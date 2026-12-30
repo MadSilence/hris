@@ -45,5 +45,11 @@
   },
   "link": {
     "notSent": "Your answers didn’t go through. Try again."
+  },
+  "fromProfile": "From your profile",
+  "profileLine": "{count, plural, one {{count} of {total} is filled in from your profile. Check it and add the rest} other {{count} of {total} are filled in from your profile. Check them and add the rest}}",
+  "connection": {
+    "offline": "No internet. Keep going, your answers save once you’re back",
+    "back": "You’re back online. Your answers are saved"
   }
 }

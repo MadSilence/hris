@@ -8,7 +8,7 @@ import { secondStepPath } from "@/api/modules/sso";
 import { ApiError } from "@/components/clients/exceptions";
 import publicConfig from "@/config/publicConfig";
 import { PROVIDER_BACK_COOKIE, PROVIDER_ORIGIN_COOKIE, SIGNUP_PROVIDER_COOKIE, TRUSTED_DEVICE_COOKIE } from "@/config/security/sessionCookieNames";
-import { companyOfRequest, safeReturnPath, requestOrigin } from "@/lib/companyAddress";
+import { APP_HOME, companyOfRequest, safeReturnPath, requestOrigin } from "@/lib/companyAddress";
 
 
 /**
@@ -47,6 +47,8 @@ export const GET = async (req: NextRequest) => {
     }
     if (result.kind === "linked") {
       const page = safeReturnPath(result.returnTo ?? "/preferences");
+      // Home has nothing to say about it, and the query would stay in the address bar.
+      if (page === APP_HOME) return to(page);
       const mark = result.purpose === "REAUTH" ? "confirmed" : "connected";
       return to(`${page}${page.includes("?") ? "&" : "?"}provider=${mark}`);
     }

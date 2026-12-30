@@ -4,6 +4,10 @@ Newest first, one or two lines per round: what was built and what is shared acro
 differently from its drawing is only in its spec's "Built"; the product-wide differences from SPEC are
 `rules/DESIGN_SYSTEM.md` § 7. The longer text of older entries is in git.
 
+**2026-12-30**
+- Your package of 30 Dec and your answers built. Shared across the product: the role *All employees*, one name for each built-in field, first-time hints, archive at once with
+  Undo, *Paused* and *Off* apart, "Outside the policy", a password of 12 characters. To read: Q-158, Q-159, Q-160.
+
 **2026-12-29**
 - Your package of 29 Dec built, N-1 to N-23. Shared across the product: `PhoneBar` and the menu as a sheet on a phone, one's own waiting
   request cancelled with Undo, the name people go by in every list of people, one balance everywhere. To read: Q-149.

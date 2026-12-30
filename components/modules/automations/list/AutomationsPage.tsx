@@ -17,6 +17,7 @@ import { ActivityTab, isActivityChip } from "@/components/modules/automations/ac
 import { AutomationsListContainer } from "./AutomationsListContainer";
 import { NewAutomationDialog, TemplatesTab } from "./NewAutomationDialog";
 import PageTitle from "@/components/layout/PageTitle";
+import { useHint } from "@/components/modules/hints";
 
 type Tab = "mine" | "company" | "templates" | "activity";
 
@@ -48,6 +49,7 @@ export const AutomationsPage: React.FC = () => {
   const all = useAutomations();
   const mineCount = inScope(all.data ?? [], "mine", viewer?.id).length + agents.length;
   const companyCount = (all.data ?? []).length;
+  const createHint = useHint("describe-flow", canManage && Boolean(all.data) && mineCount === 0);
   const automationId = params.get("automation");
   const runId = params.get("run");
   const chip = params.get("chip");
@@ -80,7 +82,7 @@ export const AutomationsPage: React.FC = () => {
           {!canManage ? <p className="mt-2 text-body text-tertiary">{t("page.viewOnly")}</p> : null}
         </div>
         {canManage ? (
-          <Button glyph="add" type="button" onClick={() => openNew(false)}>
+          <Button glyph="add" type="button" {...createHint} onClick={() => openNew(false)}>
             {t("page.add")}
           </Button>
         ) : null}

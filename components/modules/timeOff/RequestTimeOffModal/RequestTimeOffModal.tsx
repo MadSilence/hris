@@ -6,7 +6,7 @@ import { useShortDates } from "@/lib/date";
 import { FC, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 
-import { Dialog, DialogCancel, DialogContent, DialogHeader, DialogTitle } from "@/components/desact/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Button } from "@/components/desact/button";
 import { Checkbox } from "@/components/desact/checkbox";
 import { Label } from "@/components/desact/label";
@@ -30,6 +30,8 @@ import { useCurrentUser } from "@/components/providers/CurrentUserProvider/Curre
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 
 import { useEditTimeOffRequest } from "@/components/modules/timeOff/requests/hooks/useEditTimeOffRequest";
+import { useCheckFirstTimeOff } from "@/components/modules/home/hooks/useCheckFirstTimeOff";
+import { RequestSent } from "./RequestSent";
 import { useCreateTimeOffRequest } from "@/components/modules/timeOff/requests/hooks/useCreateTimeOffRequest";
 import { useTimeOffRequestDuration } from "@/components/modules/timeOff/requests/hooks/useTimeOffRequestDuration";
 import { useTimeOffRequestsByUser } from "@/components/modules/timeOff/requests/hooks/useTimeOffRequestsByUser";
@@ -60,7 +62,8 @@ import {
   WHOLE_DAYS,
   type DayParts,
 } from "@/components/modules/timeOff/lib/dayParts";
-import { isRuleRefusal, shortOf, useBrokenRuleWords } from "@/components/modules/timeOff/lib/brokenRules";
+import { isRuleRefusal } from "@/components/modules/timeOff/lib/brokenRules";
+import { OutsidePolicyRows } from "@/components/modules/timeOff/AgainstPolicy";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import { initialsOf } from "@/models/user/personName";
 
@@ -115,13 +118,14 @@ export const RequestTimeOffModal: FC<Props> = ({
   const tCommon = useTranslations("common");
   const formatDisplayDate = useDateFormatter();
   const createMutation = useCreateTimeOffRequest();
+  const checkFirstTimeOff = useCheckFirstTimeOff();
+  const [sentTo, setSentTo] = useState<string | null>(null);
   const editMutation = useEditTimeOffRequest();
   const sending = createMutation.isPending || editMutation.isPending;
   const shortDates = useShortDates();
   const tTimeOff = useTranslations("timeOff");
   const tHolidays = useTranslations("holidays.person");
   const spanText = useLeaveSpanText();
-  const ruleWords = useBrokenRuleWords();
   const { company } = useCompanyData();
   const { userId: me } = useCurrentUser();
   const forSomeoneElse = Boolean(me) && me !== userId;
@@ -140,7 +144,7 @@ export const RequestTimeOffModal: FC<Props> = ({
     const open = balances.filter((b) =>
       b.policyId === editedPolicy
         ? b.assignmentId === editing?.assignmentId
-        : !TAKES_NO_REQUESTS.includes(policyMap.get(b.policyId)?.status));
+        : !b.ended && !TAKES_NO_REQUESTS.includes(policyMap.get(b.policyId)?.status));
     const isVacation = (b: EmployeeTimeOffBalance) =>
       policyMap.get(b.policyId)?.leaveTypeCategory === LeaveTypeCategory.Vacation ? 0 : 1;
     return requestPeriods(open, today).sort((a, c) => isVacation(a) - isVacation(c));
@@ -317,21 +321,20 @@ export const RequestTimeOffModal: FC<Props> = ({
   };
   // The rules are the server's to judge: a policy may let the balance go below zero.
   const brokenRules = picked ? (durationPreview?.brokenRules ?? []) : [];
-  const broken = brokenRules.map((rule) => ruleWords.asked(rule, forName));
   const stops = durationPreview?.ruleBreaks === "STOP";
   // An edit asks only about what the new dates add.
   const freshlyBroken = brokenRules.length > 0 && (editing ? durationPreview?.asksAnyway === true : true);
   const asksAnyway = freshlyBroken && !stops;
+  const refusedByPolicy = !coverageWarning && (stopped || (freshlyBroken && stops));
   const periodRows = (picked ? (durationPreview?.periods ?? []) : []).map((p) => {
     const own = ownShare(p.balanceId);
     const periodAfter = p.available + own - p.amount;
-    return { ...p, after: periodAfter, short: Boolean(shortOf(brokenRules, p.periodStart)) };
+    return { ...p, after: periodAfter };
   });
   // Inside the period on show the row reads as it always does; over several, or in the next one, it names the period.
   const namesPeriod = periodRows.length > 1 || (periodRows.length === 1 && periodRows[0].periodStart !== selected?.periodStart);
   const available = !namesPeriod && periodRows.length === 1 ? periodRows[0].after + days : balanceNow;
   const after = available - days;
-  const short = Boolean(shortOf(brokenRules));
 
   const { data: usualApprovers } = useTimeOffApproverPreview(assignmentId || undefined);
   const { data: approversAnyway } = useTimeOffApproverPreview(asksAnyway ? assignmentId || undefined : undefined, true);
@@ -431,9 +434,13 @@ export const RequestTimeOffModal: FC<Props> = ({
         setCoverageWarning(warnDays);
         return;
       }
-      showSuccess(firstApprover
-        ? t("request.sentTo", { name: firstApprover.name })
-        : t("request.sent"));
+      // The chat says what came of its own draft, and a request for somebody else is not the reader's to follow.
+      if (firstApprover && !forSomeoneElse && !onSentAction) {
+        setSentTo(firstApprover.name);
+        return;
+      }
+      const celebrated = !firstApprover && !forSomeoneElse && (await checkFirstTimeOff());
+      if (!celebrated) showSuccess(firstApprover ? t("request.sentTo", { name: firstApprover.name }) : t("request.sent"));
       onCloseAction();
     } catch (e) {
       await refused(e);
@@ -499,7 +506,6 @@ export const RequestTimeOffModal: FC<Props> = ({
                 : t("request.noBalance")}
             </span>
           }
-          short
         />
       );
     }
@@ -511,7 +517,6 @@ export const RequestTimeOffModal: FC<Props> = ({
           later={periodRows.slice(1)}
           unit={unit}
           noLimit={unlimited ? t("noLimit") : undefined}
-          broken={broken}
         />
       );
     }
@@ -521,13 +526,15 @@ export const RequestTimeOffModal: FC<Props> = ({
         change={lengthOf(t, days, unit, "−")}
         note={hasPart(sentSpan) ? spanText(sentSpan, { weekday: oneDay }) : undefined}
         noLimit={unlimited ? t("noLimit") : undefined}
-        short={short}
-        broken={broken}
-        value={formatDayAmount(after)}
+        value={after < 0 ? `−${formatDayAmount(-after)}` : formatDayAmount(after)}
         unit={after < 0 ? t("unitWord", { unit: bUnit, count: Math.abs(after) }) : t("leftAfter", { unit: bUnit, count: after })}
       />
     );
   })();
+
+  if (sentTo) {
+    return <RequestSent dates={shortDates.range(startDate, pickedEnd, { weekday: true })} approver={sentTo} onClose={onCloseAction} />;
+  }
 
   return (
     <>
@@ -652,6 +659,7 @@ export const RequestTimeOffModal: FC<Props> = ({
             ) : null}
 
             {stopped ? null : <div className="mt-3">{balanceRow}</div>}
+            {!stopped && !counting && brokenRules.length > 0 ? <OutsidePolicyRows rules={brokenRules} name={forName} /> : null}
             {(stopped ? stopping : spells).map((spell) => (
               <BusyDaysNote
                 key={`${spell.name}-${spell.group ?? ""}-${spell.spans[0].start}`}
@@ -768,35 +776,32 @@ export const RequestTimeOffModal: FC<Props> = ({
 
             <div className="mt-6 flex items-center justify-end gap-2">
               {/* Everybody it goes to, step by step; no line when nobody resolves. */}
-              {firstStep && !coverageWarning && (!mayRequestApprovals || requestApprovals) && (
+              {refusedByPolicy ? (
+                <p className="mr-auto text-label font-normal text-secondary">{t("againstPolicy.stopped", { policy: policy?.name ?? "" })}</p>
+              ) : firstStep && !coverageWarning && (!mayRequestApprovals || requestApprovals) ? (
                 <p className="mr-auto flex min-w-0 items-center gap-2 text-label font-normal text-secondary">
-                  <Avatar className="size-5">
+                  <Avatar className="size-6">
                     {firstStep.avatarUrl ? <AvatarImage src={firstStep.avatarUrl} alt="" /> : null}
                     <AvatarFallback name={firstStep.name}>{initialsOf(firstStep.name)}</AvatarFallback>
                   </Avatar>
                   <span className="line-clamp-2">
-                    {onlyAsBroken ? t.rich("againstPolicy.goesTo", {
-                      name: firstStep.name,
-                      b: (chunks) => <span className="font-medium text-primary">{chunks}</span>,
-                    }) : t.rich("request.goesTo", {
+                    {t.rich("request.goesTo", {
                       more: laterSteps.length,
                       ordered: approvers?.ordered ? "yes" : "no",
-                      name: firstStep.name,
-                      second: laterSteps[0]?.name ?? "",
-                      rest: laterSteps.slice(1).map((one) => one.name).join(", "),
+                      // One approver by full name; several share the line, so by first name.
+                      name: laterSteps.length > 0 ? firstStep.givenName || firstStep.name : firstStep.name,
+                      second: laterSteps[0] ? laterSteps[0].givenName || laterSteps[0].name : "",
+                      rest: laterSteps.slice(1).map((one) => one.givenName || one.name).join(t("request.goesToJoin", { ordered: approvers?.ordered ? "yes" : "no" })),
                       b: (chunks) => <span className="font-medium text-primary">{chunks}</span>,
                     })}
                   </span>
                 </p>
-              )}
+              ) : null}
               {coverageWarning ? (
                 <Button type="button" onClick={onCloseAction}>{tCalendar("request.gotIt")}</Button>
               ) : (
                 <>
-                  <DialogCancel variant="ghost" onClick={discard.requestClose} disabled={sending}>
-                    {tCommon("actions.cancel")}
-                  </DialogCancel>
-                  {stopped ? null : (
+                  {refusedByPolicy ? null : (
                   <Button type="submit" loading={sending}>
                     {editing
                       ? sending

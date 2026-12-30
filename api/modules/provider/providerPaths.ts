@@ -1,5 +1,8 @@
 import { APP_HOME, safeReturnPath } from "@/lib/companyAddress";
 
+/** "Log in faster next time", offered after a forgotten password. */
+export const CONNECT_OFFER = "/connect-account";
+
 /**
  * The page kept in `__Host-provider-back`, checked before it is followed: the login, the trial (`/signup`; `/trial`, its
  * old address, from a cookie set before the move), an invitation's page,

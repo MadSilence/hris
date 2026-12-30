@@ -7,6 +7,7 @@ import { useAppFrame } from "@/components/layout/AppFrame";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { forgetSaving, keepSaving } from "@/lib/feedback/keepSaving";
 import { useShortDates } from "@/lib/date";
 import { useInvalidateTasks } from "@/components/modules/tasks/hooks/useTasksQueries";
 import type { Answers, FileAnswer } from "@/models/forms";
@@ -29,11 +30,20 @@ export function FormAnswerPage({ recipientId }: { recipientId: string }) {
   const invalidateForms = useInvalidateForms();
   const invalidateTasks = useInvalidateTasks();
 
-  const saveDraft = useCallback((answers: Answers) => saveFormDraftAction({ recipientId, answers }), [recipientId]);
+  const draftKey = `form:${recipientId}`;
+  const saveDraft = useCallback(
+    (answers: Answers) =>
+      keepSaving(draftKey, () => saveFormDraftAction({ recipientId, answers }), {
+        offline: t("connection.offline"),
+        back: t("connection.back"),
+      }),
+    [draftKey, recipientId, t],
+  );
 
   const submit = async (answers: Answers): Promise<string | null> => {
     const result = await submitFormAction({ recipientId, answers });
     if (result.status === ActionStatus.SUCCESS) {
+      forgetSaving(draftKey);
       void invalidateForms();
       void invalidateTasks();
       return null;

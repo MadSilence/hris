@@ -487,6 +487,7 @@
     "intern": "Intern",
     "temporary": "Temporary"
   },
+  "archivedToast": "{name} archived",
   "userPicker": {
     "find": "Find a person",
     "unnamed": "Unknown",

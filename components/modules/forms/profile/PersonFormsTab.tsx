@@ -90,7 +90,7 @@ export function PersonFormsTab({ userId }: { userId: string }) {
   const { user: viewer } = useCurrentUser();
   const own = Boolean(viewer?.id) && viewer?.id === userId;
   const subject = useUser(userId);
-  const canSend = useCanAccess("FORMS.FORM", "EDIT") && !own && !subject.data?.erasedAt;
+  const canSend = useCanAccess("FORMS.FORM", "EDIT") && !own;
   const forms = usePersonForms(userId);
   const [chip, setChip] = React.useState<ProfileChip>("ALL");
   const [sending, setSending] = React.useState(false);

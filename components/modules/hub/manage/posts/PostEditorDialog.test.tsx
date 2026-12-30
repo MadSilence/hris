@@ -1,7 +1,9 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { emptyPostDraft, publishAtOf, scheduleStart, validatePost, validateSchedule } from "./postDraft";
-import { PostForm } from "./PostEditorDialog";
+import { PostEditorDialog, PostForm } from "./PostEditorDialog";
+import { toast } from "sonner";
+import { noteLoggedOut } from "@/lib/loggedOut";
 import { saveHubPostAction } from "../../actions";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { Dialog, DialogContent } from "@/components/desact/dialog";
@@ -22,8 +24,14 @@ const resolveState: { current: ResolveState } = { current: { data: { total: 12, 
 jest.mock("../../hooks", () => ({
   useInvalidateHub: () => jest.fn(),
   useAudienceResolve: () => resolveState.current,
-  usePostEdit: () => ({ data: undefined, isLoading: false }),
+  useHubHome: () => ({ data: undefined }),
+  usePostEdit: (id: string | null) => ({
+    data: id ? { title: "We’re moving", body: "", coverFileId: null, audience: { mode: "EVERYONE", filters: [], userIds: [], roleIds: [] }, pinned: false, notifyPeople: false, status: "DRAFT", version: 1 } : undefined,
+    isLoading: false,
+  }),
 }));
+let mockUserId = "me";
+jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ userId: mockUserId }) }));
 jest.mock("@/components/auth", () => ({ useCanAccess: () => true }));
 jest.mock("@/components/modules/organization/hooks/useUserFields", () => ({ useUserFields: () => ({ data: [], isLoading: false }) }));
 jest.mock("@/components/providers/CompanyDataProvider/CompanyDataProvider", () => ({
@@ -115,6 +123,103 @@ describe("New post", () => {
   });
 });
 
+const flushTimers = (ms: number) => act(async () => { await jest.advanceTimersByTimeAsync(ms); });
+
+describe("a post that saves itself", () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    sessionStorage.clear();
+    save.mockReset().mockResolvedValue({ status: ActionStatus.SUCCESS, data: { id: "p1", version: 1 } });
+  });
+  afterEach(() => jest.useRealTimers());
+
+  it("is made once, a second after the last change, and never without a title", async () => {
+    renderForm();
+    fireEvent.change(screen.getByLabelText("Text body"), { target: { value: "Desks" } });
+    await flushTimers(5000);
+    expect(save).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "We’re mov" } });
+    await flushTimers(500);
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "We’re moving" } });
+    await flushTimers(1000);
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "We’re moving out" } });
+    await flushTimers(1000);
+    expect(save.mock.calls.map(([input]) => [input.id, input.write.title])).toEqual([[null, "We’re moving"], ["p1", "We’re moving out"]]);
+  });
+
+  it("stops saving once the session has ended", async () => {
+    save.mockReset().mockRejectedValue(Object.assign(new Error("NEXT_REDIRECT"), { digest: "NEXT_REDIRECT;replace;/login;307;" }));
+    renderForm();
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Moving" } });
+    await flushTimers(30_000);
+    expect(save).toHaveBeenCalledTimes(1);
+  });
+
+  it("closing keeps it as a draft and says so", async () => {
+    const onClose = renderForm();
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Party" } });
+    await act(async () => { fireEvent.keyDown(screen.getByLabelText("Title"), { key: "Escape" }); });
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalled();
+    expect(toast.success).toHaveBeenCalledWith("Draft saved");
+  });
+
+  it("stays open with the reason when closing could not save it", async () => {
+    save.mockResolvedValue({ status: ActionStatus.ERROR, errorMessage: "Not now." });
+    const onClose = renderForm();
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Party" } });
+    await act(async () => { fireEvent.keyDown(screen.getByLabelText("Title"), { key: "Escape" }); });
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByText("Not now.")).toBeInTheDocument();
+  });
+
+  it("a published post being edited saves only when its author says so", async () => {
+    render(
+      <Dialog open>
+        <DialogContent>
+          <PostForm postId="p9" initial={{ ...emptyPostDraft(), title: "Out" }} status="PUBLISHED" pinnedElsewhereTitle={null} onClose={jest.fn()} />
+        </DialogContent>
+      </Dialog>,
+    );
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Out now" } });
+    await flushTimers(5000);
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it("opens again by itself after the session ended, for the same person only, and only then", async () => {
+    renderForm();
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "We’re moving" } });
+    await flushTimers(1000);
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "We’re moving out" } });
+    cleanup();
+    const page = () => render(<PostEditorDialog open={false} postId={null} onOpenChange={jest.fn()} />);
+
+    page();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    cleanup();
+
+    noteLoggedOut();
+    page();
+    expect(screen.getByLabelText("Title")).toHaveValue("We’re moving out");
+    expect(screen.getByText("You were logged out. Your text is saved as a draft")).toBeInTheDocument();
+    cleanup();
+
+    page();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("somebody else signing in on the same tab sees nothing of it", async () => {
+    renderForm();
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "We’re moving" } });
+    cleanup();
+    noteLoggedOut();
+    mockUserId = "somebody-else";
+    render(<PostEditorDialog open={false} postId={null} onOpenChange={jest.fn()} />);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    mockUserId = "me";
+  });
+});
+
 describe("the post's rules", () => {
   it("a title is the one required field", () => {
     expect(validatePost({ ...emptyPostDraft(), title: "  " })).toEqual({ title: "required" });
@@ -137,7 +242,8 @@ describe("the post's rules", () => {
 });
 
 describe("PostForm on a text the chat wrote", () => {
-  it("opens with it, and closing asks before it is lost", () => {
+  it("opens with it, and closing keeps it as a draft", async () => {
+    save.mockReset().mockResolvedValue({ status: ActionStatus.SUCCESS, data: { id: "p1", version: null } });
     const onClose = jest.fn();
     render(
       <Dialog open>
@@ -147,7 +253,8 @@ describe("PostForm on a text the chat wrote", () => {
       </Dialog>,
     );
     expect(screen.getByDisplayValue("Party")).toBeInTheDocument();
-    fireEvent.keyDown(screen.getByDisplayValue("Party"), { key: "Escape" });
-    expect(onClose).not.toHaveBeenCalled();
+    await act(async () => { fireEvent.keyDown(screen.getByDisplayValue("Party"), { key: "Escape" }); });
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({ id: null, write: expect.objectContaining({ title: "Party" }) }));
+    expect(onClose).toHaveBeenCalled();
   });
 });

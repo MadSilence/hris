@@ -4,7 +4,6 @@ import { UserDataHeader } from "@/components/modules/organization/modules/profil
 import { ProfileTabsNav } from "@/components/modules/organization/modules/profile/components/ProfileTabsNav/ProfileTabsNav";
 import { ProfileEditGuardProvider } from "@/components/modules/organization/modules/profile/context/ProfileEditGuard";
 import { ProfileNoteLinkGate } from "@/components/modules/notes";
-import { ErasedNotice } from "./ErasedNotice";
 import { ProfileBackLink } from "./ProfileBackLink";
 
 type Props = {
@@ -34,8 +33,6 @@ export function ProfileShell({ userId, user, children }: Props) {
             <ProfileTabsNav userId={userId} capabilities={user.capabilities} managerId={user.manager?.id ?? null}/>
           </nav>
         </div>
-
-        {user.erasedAt ? <ErasedNotice erasedAt={user.erasedAt}/> : null}
 
         <main className="flex min-h-0 flex-1 flex-col">{children}</main>
       </div>

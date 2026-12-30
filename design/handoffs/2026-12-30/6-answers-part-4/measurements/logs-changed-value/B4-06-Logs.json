@@ -1,0 +1,1320 @@
+[
+ {
+  "sel": "main.ip",
+  "x": 240,
+  "y": 0,
+  "w": 1470,
+  "h": 1112,
+  "padding": "28px 48px 48px"
+ },
+ {
+  "sel": "main.ip > nav.trl",
+  "x": 288,
+  "y": 28,
+  "w": 1374,
+  "h": 18,
+  "gap": "6px"
+ },
+ {
+  "sel": "main.ip > nav.trl > a",
+  "x": 288,
+  "y": 28,
+  "w": 51,
+  "h": 18,
+  "text": "Settings",
+  "font": "Inter 13px/18px 500",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "main.ip > nav.trl > span.sep",
+  "x": 345,
+  "y": 30,
+  "w": 14,
+  "h": 14
+ },
+ {
+  "sel": "nav.trl > span.sep > svg",
+  "x": 345,
+  "y": 30,
+  "w": 14,
+  "h": 14,
+  "icon": "ArrowRightIcon",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "main.ip > nav.trl > b",
+  "x": 365,
+  "y": 28,
+  "w": 30,
+  "h": 18,
+  "text": "Logs",
+  "font": "Inter 13px/18px 500",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "main.ip > div.ph1 > h1",
+  "x": 933,
+  "y": 66,
+  "w": 84,
+  "h": 48,
+  "text": "Logs",
+  "font": "Inter Tight 40px/48px 600",
+  "ls": "-1px",
+  "color": "rgb(110, 22, 48) (--accent)"
+ },
+ {
+  "sel": "div.ph1 > div.act > button.btn.sec",
+  "x": 1562,
+  "y": 74,
+  "w": 100,
+  "h": 36,
+  "text": "Export",
+  "font": "Inter 14px/20px 500",
+  "color": "rgb(11, 11, 12) (--text-primary)",
+  "bg": "rgb(255, 255, 255) (--surface-page)",
+  "border": "1px solid rgb(218, 218, 223) (--border-field)",
+  "radius": "8px",
+  "padding": "0px 14px",
+  "gap": "8px"
+ },
+ {
+  "sel": "div.act > button.btn.sec > svg",
+  "x": 1577,
+  "y": 83,
+  "w": 18,
+  "h": 18,
+  "icon": "Download04Icon",
+  "color": "rgb(11, 11, 12) (--text-primary)"
+ },
+ {
+  "sel": "main.ip > div.iw > div.ish.lsh",
+  "x": 425,
+  "y": 134,
+  "w": 1100,
+  "h": 837,
+  "bg": "rgb(255, 255, 255) (--surface-page)",
+  "border": "1px solid rgb(234, 234, 236) (--border-divider)",
+  "radius": "24px",
+  "shadow": "rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px"
+ },
+ {
+  "sel": "div.iw > div.ish.lsh > div.srow",
+  "x": 426,
+  "y": 135,
+  "w": 1098,
+  "h": 64,
+  "text": "Search in the log",
+  "font": "Inter 16px/24px 400",
+  "color": "rgb(107, 107, 112) (--text-tertiary)",
+  "border": "T 0 / R 0 / B 1px solid rgb(234, 234, 236) (--border-divider) / L 0",
+  "padding": "0px 34px",
+  "gap": "14px"
+ },
+ {
+  "sel": "div.ish.lsh > div.srow > svg",
+  "x": 460,
+  "y": 157,
+  "w": 20,
+  "h": 20,
+  "icon": "SearchIcon",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.srow > span",
+  "x": 1038,
+  "y": 151,
+  "w": 93,
+  "h": 32,
+  "text": "Anyone",
+  "font": "Inter 13px/20px 500",
+  "color": "rgb(11, 11, 12) (--text-primary)",
+  "bg": "rgb(255, 255, 255) (--surface-page)",
+  "border": "1px solid rgb(218, 218, 223) (--border-field)",
+  "radius": "999px",
+  "padding": "0px 12px",
+  "gap": "6px"
+ },
+ {
+  "sel": "div.srow > span > svg",
+  "x": 1104,
+  "y": 160,
+  "w": 14,
+  "h": 14,
+  "icon": "ArrowDownIcon",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.srow > span",
+  "x": 1145,
+  "y": 151,
+  "w": 137,
+  "h": 32,
+  "text": "Anything done",
+  "font": "Inter 13px/20px 500",
+  "color": "rgb(11, 11, 12) (--text-primary)",
+  "bg": "rgb(255, 255, 255) (--surface-page)",
+  "border": "1px solid rgb(218, 218, 223) (--border-field)",
+  "radius": "999px",
+  "padding": "0px 12px",
+  "gap": "6px"
+ },
+ {
+  "sel": "div.srow > span > svg",
+  "x": 1255,
+  "y": 160,
+  "w": 14,
+  "h": 14,
+  "icon": "ArrowDownIcon",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.srow > span",
+  "x": 1296,
+  "y": 151,
+  "w": 101,
+  "h": 32,
+  "text": "Any time",
+  "font": "Inter 13px/20px 500",
+  "color": "rgb(11, 11, 12) (--text-primary)",
+  "bg": "rgb(255, 255, 255) (--surface-page)",
+  "border": "1px solid rgb(218, 218, 223) (--border-field)",
+  "radius": "999px",
+  "padding": "0px 12px",
+  "gap": "6px"
+ },
+ {
+  "sel": "div.srow > span > svg",
+  "x": 1370,
+  "y": 160,
+  "w": 14,
+  "h": 14,
+  "icon": "ArrowDownIcon",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.srow > span",
+  "x": 1411,
+  "y": 151,
+  "w": 79,
+  "h": 32,
+  "text": "Filter",
+  "font": "Inter 13px/20px 500",
+  "color": "rgb(11, 11, 12) (--text-primary)",
+  "bg": "rgb(255, 255, 255) (--surface-page)",
+  "border": "1px solid rgb(218, 218, 223) (--border-field)",
+  "radius": "999px",
+  "padding": "0px 12px",
+  "gap": "6px"
+ },
+ {
+  "sel": "div.srow > span > svg",
+  "x": 1424,
+  "y": 159,
+  "w": 16,
+  "h": 16,
+  "icon": "FilterHorizontalIcon",
+  "color": "rgb(11, 11, 12) (--text-primary)"
+ },
+ {
+  "sel": "div.iw > div.ish.lsh > div.th.tr",
+  "x": 426,
+  "y": 199,
+  "w": 1098,
+  "h": 44,
+  "border": "T 0 / R 0 / B 1px solid rgb(234, 234, 236) (--border-divider) / L 0",
+  "padding": "0px 34px",
+  "gap": "24px"
+ },
+ {
+  "sel": "div.ish.lsh > div.th.tr > span",
+  "x": 460,
+  "y": 211,
+  "w": 150,
+  "h": 20,
+  "text": "When",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.th.tr > span",
+  "x": 634,
+  "y": 211,
+  "w": 194,
+  "h": 20,
+  "text": "Who",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.th.tr > span",
+  "x": 852,
+  "y": 211,
+  "w": 354,
+  "h": 20,
+  "text": "What",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.th.tr > span",
+  "x": 1230,
+  "y": 211,
+  "w": 212,
+  "h": 20,
+  "text": "About",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div.iw > div.ish.lsh > div.tr.dt",
+  "x": 426,
+  "y": 243,
+  "w": 1098,
+  "h": 52,
+  "border": "T 0 / R 0 / B 1px solid rgb(234, 234, 236) (--border-divider) / L 0",
+  "padding": "0px 34px",
+  "gap": "24px"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 460,
+  "y": 259,
+  "w": 150,
+  "h": 20,
+  "text": "Today, 14:24",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 634,
+  "y": 257,
+  "w": 194,
+  "h": 24,
+  "text": "Lena Novak",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(11, 11, 12) (--text-primary)",
+  "gap": "8px"
+ },
+ {
+  "sel": "div.tr.dt > span > span.av.s",
+  "x": 634,
+  "y": 257,
+  "w": 24,
+  "h": 24,
+  "text": "LN",
+  "font": "Inter 10px/20px 600",
+  "color": "rgb(110, 22, 48) (--accent)",
+  "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+  "radius": "999px"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 852,
+  "y": 259,
+  "w": 354,
+  "h": 20,
+  "text": "Changed a phone number",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(11, 11, 12) (--text-primary)"
+ },
+ {
+  "sel": "div.tr.dt > span > span",
+  "x": 1028,
+  "y": 261,
+  "w": 47,
+  "h": 16,
+  "text": "· Profile",
+  "font": "Inter 13px/20px 400",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 1230,
+  "y": 259,
+  "w": 212,
+  "h": 20,
+  "text": "Anna Smith",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span.go",
+  "x": 1474,
+  "y": 258,
+  "w": 16,
+  "h": 21
+ },
+ {
+  "sel": "div.tr.dt > span.go > svg",
+  "x": 1474,
+  "y": 258,
+  "w": 16,
+  "h": 16,
+  "icon": "ArrowRightIcon",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.iw > div.ish.lsh > div.tr.dt",
+  "x": 426,
+  "y": 295,
+  "w": 1098,
+  "h": 52,
+  "border": "T 0 / R 0 / B 1px solid rgb(234, 234, 236) (--border-divider) / L 0",
+  "padding": "0px 34px",
+  "gap": "24px"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 460,
+  "y": 311,
+  "w": 150,
+  "h": 20,
+  "text": "Today, 13:10",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 634,
+  "y": 309,
+  "w": 194,
+  "h": 24,
+  "text": "Lena Novak",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(11, 11, 12) (--text-primary)",
+  "gap": "8px"
+ },
+ {
+  "sel": "div.tr.dt > span > span.av.s",
+  "x": 634,
+  "y": 309,
+  "w": 24,
+  "h": 24,
+  "text": "LN",
+  "font": "Inter 10px/20px 600",
+  "color": "rgb(110, 22, 48) (--accent)",
+  "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+  "radius": "999px"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 852,
+  "y": 311,
+  "w": 354,
+  "h": 20,
+  "text": "Published a post",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(11, 11, 12) (--text-primary)"
+ },
+ {
+  "sel": "div.tr.dt > span > span",
+  "x": 966,
+  "y": 313,
+  "w": 93,
+  "h": 16,
+  "text": "· Company hub",
+  "font": "Inter 13px/20px 400",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 1230,
+  "y": 311,
+  "w": 212,
+  "h": 20,
+  "text": "Winter party on 23 December",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span.go",
+  "x": 1474,
+  "y": 310,
+  "w": 16,
+  "h": 21
+ },
+ {
+  "sel": "div.tr.dt > span.go > svg",
+  "x": 1474,
+  "y": 310,
+  "w": 16,
+  "h": 16,
+  "icon": "ArrowRightIcon",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 460,
+  "y": 363,
+  "w": 150,
+  "h": 20,
+  "text": "Today, 11:02",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 634,
+  "y": 361,
+  "w": 194,
+  "h": 24,
+  "text": "Kate Taylor",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(11, 11, 12) (--text-primary)",
+  "gap": "8px"
+ },
+ {
+  "sel": "div.tr.dt > span > span.av.s",
+  "x": 634,
+  "y": 361,
+  "w": 24,
+  "h": 24,
+  "text": "KT",
+  "font": "Inter 10px/20px 600",
+  "color": "rgb(110, 22, 48) (--accent)",
+  "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+  "radius": "999px"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 852,
+  "y": 363,
+  "w": 354,
+  "h": 20,
+  "text": "Changed a salary",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(11, 11, 12) (--text-primary)"
+ },
+ {
+  "sel": "div.tr.dt > span > span",
+  "x": 972,
+  "y": 365,
+  "w": 46,
+  "h": 16,
+  "text": "· Salary",
+  "font": "Inter 13px/20px 400",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 1230,
+  "y": 363,
+  "w": 212,
+  "h": 20,
+  "text": "Emma Brown",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span.go",
+  "x": 1474,
+  "y": 363,
+  "w": 16,
+  "h": 21
+ },
+ {
+  "sel": "div.tr.dt > span.go > svg",
+  "x": 1474,
+  "y": 363,
+  "w": 16,
+  "h": 16,
+  "icon": "ArrowRightIcon",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.iw > div.ish.lsh > div.nd",
+  "x": 426,
+  "y": 399,
+  "w": 1098,
+  "h": 157,
+  "bg": "rgb(255, 255, 255) (--surface-page)",
+  "border": "T 0 / R 0 / B 1px solid rgb(234, 234, 236) (--border-divider) / L 0",
+  "padding": "4px 24px 24px 174px"
+ },
+ {
+  "sel": "div.ish.lsh > div.nd > div",
+  "x": 600,
+  "y": 403,
+  "w": 900,
+  "h": 128,
+  "bg": "rgb(247, 247, 248) (--surface-subtle)",
+  "radius": "16px",
+  "padding": "20px 24px"
+ },
+ {
+  "sel": "div > div > span.ter",
+  "x": 624,
+  "y": 423,
+  "w": 160,
+  "h": 20,
+  "text": "Monthly salary",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div > div > span",
+  "x": 800,
+  "y": 423,
+  "w": 676,
+  "h": 20,
+  "gap": "10px"
+ },
+ {
+  "sel": "div > span > span.sec2",
+  "x": 800,
+  "y": 423,
+  "w": 48,
+  "h": 20,
+  "text": "€3,000",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div > span > span.ter",
+  "x": 858,
+  "y": 425,
+  "w": 16,
+  "h": 16
+ },
+ {
+  "sel": "span > span.ter > svg",
+  "x": 858,
+  "y": 425,
+  "w": 16,
+  "h": 16,
+  "icon": "ArrowRight02Icon",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div > span > b.b",
+  "x": 884,
+  "y": 423,
+  "w": 50,
+  "h": 20,
+  "text": "€3,300",
+  "font": "Inter 14px/20px 600",
+  "color": "rgb(11, 11, 12) (--text-primary)"
+ },
+ {
+  "sel": "div > span > span",
+  "x": 943,
+  "y": 423,
+  "w": 38,
+  "h": 20,
+  "text": "+10%",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(19, 92, 58) (--status-approved-text)"
+ },
+ {
+  "sel": "div > div > span.ter",
+  "x": 624,
+  "y": 457,
+  "w": 160,
+  "h": 20,
+  "text": "Applies from",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div > div > span",
+  "x": 800,
+  "y": 457,
+  "w": 676,
+  "h": 20,
+  "text": "1 Jan 2027",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(11, 11, 12) (--text-primary)"
+ },
+ {
+  "sel": "div > div > span.ter",
+  "x": 624,
+  "y": 491,
+  "w": 160,
+  "h": 20,
+  "text": "Reason",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div > div > span",
+  "x": 800,
+  "y": 491,
+  "w": 676,
+  "h": 20,
+  "text": "Yearly review",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(11, 11, 12) (--text-primary)"
+ },
+ {
+  "sel": "div.iw > div.ish.lsh > div.tr.dt",
+  "x": 426,
+  "y": 556,
+  "w": 1098,
+  "h": 52,
+  "border": "T 0 / R 0 / B 1px solid rgb(234, 234, 236) (--border-divider) / L 0",
+  "padding": "0px 34px",
+  "gap": "24px"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 460,
+  "y": 572,
+  "w": 150,
+  "h": 20,
+  "text": "Today, 9:47",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 634,
+  "y": 562,
+  "w": 194,
+  "h": 40,
+  "text": "Lena Novak as Anna Smith",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(11, 11, 12) (--text-primary)",
+  "gap": "8px"
+ },
+ {
+  "sel": "div.tr.dt > span > span.av.s",
+  "x": 634,
+  "y": 570,
+  "w": 24,
+  "h": 24,
+  "text": "LN",
+  "font": "Inter 10px/20px 600",
+  "color": "rgb(110, 22, 48) (--accent)",
+  "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+  "radius": "999px"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 852,
+  "y": 572,
+  "w": 354,
+  "h": 20,
+  "text": "Changed a phone number",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(11, 11, 12) (--text-primary)"
+ },
+ {
+  "sel": "div.tr.dt > span > span",
+  "x": 1028,
+  "y": 574,
+  "w": 47,
+  "h": 16,
+  "text": "· Profile",
+  "font": "Inter 13px/20px 400",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 1230,
+  "y": 572,
+  "w": 212,
+  "h": 20,
+  "text": "Anna Smith",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span.go",
+  "x": 1474,
+  "y": 571,
+  "w": 16,
+  "h": 21
+ },
+ {
+  "sel": "div.tr.dt > span.go > svg",
+  "x": 1474,
+  "y": 571,
+  "w": 16,
+  "h": 16,
+  "icon": "ArrowRightIcon",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.iw > div.ish.lsh > div.tr.dt",
+  "x": 426,
+  "y": 608,
+  "w": 1098,
+  "h": 52,
+  "border": "T 0 / R 0 / B 1px solid rgb(234, 234, 236) (--border-divider) / L 0",
+  "padding": "0px 34px",
+  "gap": "24px"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 460,
+  "y": 624,
+  "w": 150,
+  "h": 20,
+  "text": "Yesterday, 18:30",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 634,
+  "y": 622,
+  "w": 194,
+  "h": 24,
+  "text": "Ella Carter",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(11, 11, 12) (--text-primary)",
+  "gap": "8px"
+ },
+ {
+  "sel": "div.tr.dt > span > span.av.s",
+  "x": 634,
+  "y": 622,
+  "w": 24,
+  "h": 24,
+  "text": "EC",
+  "font": "Inter 10px/20px 600",
+  "color": "rgb(110, 22, 48) (--accent)",
+  "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+  "radius": "999px"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 852,
+  "y": 624,
+  "w": 354,
+  "h": 20,
+  "text": "Exported people",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(11, 11, 12) (--text-primary)"
+ },
+ {
+  "sel": "div.tr.dt > span > span",
+  "x": 965,
+  "y": 626,
+  "w": 50,
+  "h": 16,
+  "text": "· People",
+  "font": "Inter 13px/20px 400",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 1230,
+  "y": 624,
+  "w": 212,
+  "h": 20,
+  "text": "58 people",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span.go",
+  "x": 1474,
+  "y": 623,
+  "w": 16,
+  "h": 21
+ },
+ {
+  "sel": "div.tr.dt > span.go > svg",
+  "x": 1474,
+  "y": 623,
+  "w": 16,
+  "h": 16,
+  "icon": "ArrowRightIcon",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.iw > div.ish.lsh > div.tr.dt",
+  "x": 426,
+  "y": 660,
+  "w": 1098,
+  "h": 52,
+  "border": "T 0 / R 0 / B 1px solid rgb(234, 234, 236) (--border-divider) / L 0",
+  "padding": "0px 34px",
+  "gap": "24px"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 460,
+  "y": 676,
+  "w": 150,
+  "h": 20,
+  "text": "Yesterday, 16:12",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 634,
+  "y": 674,
+  "w": 194,
+  "h": 24,
+  "text": "Lena Novak",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(11, 11, 12) (--text-primary)",
+  "gap": "8px"
+ },
+ {
+  "sel": "div.tr.dt > span > span.av.s",
+  "x": 634,
+  "y": 674,
+  "w": 24,
+  "h": 24,
+  "text": "LN",
+  "font": "Inter 10px/20px 600",
+  "color": "rgb(110, 22, 48) (--accent)",
+  "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+  "radius": "999px"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 852,
+  "y": 676,
+  "w": 354,
+  "h": 20,
+  "text": "Changed the permissions of a role",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(11, 11, 12) (--text-primary)"
+ },
+ {
+  "sel": "div.tr.dt > span > span",
+  "x": 1084,
+  "y": 678,
+  "w": 115,
+  "h": 16,
+  "text": "· Roles and access",
+  "font": "Inter 13px/20px 400",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 1230,
+  "y": 676,
+  "w": 212,
+  "h": 20,
+  "text": "Manager",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span.go",
+  "x": 1474,
+  "y": 675,
+  "w": 16,
+  "h": 21
+ },
+ {
+  "sel": "div.tr.dt > span.go > svg",
+  "x": 1474,
+  "y": 675,
+  "w": 16,
+  "h": 16,
+  "icon": "ArrowRightIcon",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.iw > div.ish.lsh > div.tr.dt",
+  "x": 426,
+  "y": 712,
+  "w": 1098,
+  "h": 52,
+  "border": "T 0 / R 0 / B 1px solid rgb(234, 234, 236) (--border-divider) / L 0",
+  "padding": "0px 34px",
+  "gap": "24px"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 460,
+  "y": 728,
+  "w": 150,
+  "h": 20,
+  "text": "Yesterday, 15:05",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 634,
+  "y": 726,
+  "w": 194,
+  "h": 24,
+  "text": "Felix Becker",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(11, 11, 12) (--text-primary)",
+  "gap": "8px"
+ },
+ {
+  "sel": "div.tr.dt > span > span.av.s",
+  "x": 634,
+  "y": 726,
+  "w": 24,
+  "h": 24,
+  "text": "FB",
+  "font": "Inter 10px/20px 600",
+  "color": "rgb(110, 22, 48) (--accent)",
+  "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+  "radius": "999px"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 852,
+  "y": 728,
+  "w": 354,
+  "h": 20,
+  "text": "Started onboarding",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(11, 11, 12) (--text-primary)"
+ },
+ {
+  "sel": "div.tr.dt > span > span",
+  "x": 984,
+  "y": 730,
+  "w": 62,
+  "h": 16,
+  "text": "· Lifecycle",
+  "font": "Inter 13px/20px 400",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 1230,
+  "y": 728,
+  "w": 212,
+  "h": 20,
+  "text": "James Kim",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span.go",
+  "x": 1474,
+  "y": 727,
+  "w": 16,
+  "h": 21
+ },
+ {
+  "sel": "div.tr.dt > span.go > svg",
+  "x": 1474,
+  "y": 727,
+  "w": 16,
+  "h": 16,
+  "icon": "ArrowRightIcon",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.iw > div.ish.lsh > div.tr.dt",
+  "x": 426,
+  "y": 764,
+  "w": 1098,
+  "h": 52,
+  "border": "T 0 / R 0 / B 1px solid rgb(234, 234, 236) (--border-divider) / L 0",
+  "padding": "0px 34px",
+  "gap": "24px"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 460,
+  "y": 780,
+  "w": 150,
+  "h": 20,
+  "text": "23 Dec, 10:41",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 634,
+  "y": 778,
+  "w": 194,
+  "h": 24,
+  "text": "Lena Novak",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(11, 11, 12) (--text-primary)",
+  "gap": "8px"
+ },
+ {
+  "sel": "div.tr.dt > span > span.av.s",
+  "x": 634,
+  "y": 778,
+  "w": 24,
+  "h": 24,
+  "text": "LN",
+  "font": "Inter 10px/20px 600",
+  "color": "rgb(110, 22, 48) (--accent)",
+  "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+  "radius": "999px"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 852,
+  "y": 780,
+  "w": 354,
+  "h": 20,
+  "text": "Created a holiday calendar",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(11, 11, 12) (--text-primary)"
+ },
+ {
+  "sel": "div.tr.dt > span > span",
+  "x": 1034,
+  "y": 782,
+  "w": 100,
+  "h": 16,
+  "text": "· Public holidays",
+  "font": "Inter 13px/20px 400",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 1230,
+  "y": 780,
+  "w": 212,
+  "h": 20,
+  "text": "Germany · Bavaria",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span.go",
+  "x": 1474,
+  "y": 779,
+  "w": 16,
+  "h": 21
+ },
+ {
+  "sel": "div.tr.dt > span.go > svg",
+  "x": 1474,
+  "y": 779,
+  "w": 16,
+  "h": 16,
+  "icon": "ArrowRightIcon",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.iw > div.ish.lsh > div.tr.dt",
+  "x": 426,
+  "y": 816,
+  "w": 1098,
+  "h": 52,
+  "border": "T 0 / R 0 / B 1px solid rgb(234, 234, 236) (--border-divider) / L 0",
+  "padding": "0px 34px",
+  "gap": "24px"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 460,
+  "y": 832,
+  "w": 150,
+  "h": 20,
+  "text": "23 Dec, 9:15",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 634,
+  "y": 832,
+  "w": 194,
+  "h": 20,
+  "text": "A background process",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(11, 11, 12) (--text-primary)",
+  "gap": "8px"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 852,
+  "y": 822,
+  "w": 354,
+  "h": 40,
+  "text": "A leave request reached somebody new to answer it",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(11, 11, 12) (--text-primary)"
+ },
+ {
+  "sel": "div.tr.dt > span > span",
+  "x": 852,
+  "y": 844,
+  "w": 58,
+  "h": 16,
+  "text": "· Time off",
+  "font": "Inter 13px/20px 400",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 1230,
+  "y": 832,
+  "w": 212,
+  "h": 20,
+  "text": "Mia Stone",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span.go",
+  "x": 1474,
+  "y": 831,
+  "w": 16,
+  "h": 21
+ },
+ {
+  "sel": "div.tr.dt > span.go > svg",
+  "x": 1474,
+  "y": 831,
+  "w": 16,
+  "h": 16,
+  "icon": "ArrowRightIcon",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.iw > div.ish.lsh > div.tr.dt",
+  "x": 426,
+  "y": 868,
+  "w": 1098,
+  "h": 52,
+  "border": "T 0 / R 0 / B 1px solid rgb(234, 234, 236) (--border-divider) / L 0",
+  "padding": "0px 34px",
+  "gap": "24px"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 460,
+  "y": 884,
+  "w": 150,
+  "h": 20,
+  "text": "22 Dec, 17:58",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 634,
+  "y": 882,
+  "w": 194,
+  "h": 24,
+  "text": "Lena Novak",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(11, 11, 12) (--text-primary)",
+  "gap": "8px"
+ },
+ {
+  "sel": "div.tr.dt > span > span.av.s",
+  "x": 634,
+  "y": 882,
+  "w": 24,
+  "h": 24,
+  "text": "LN",
+  "font": "Inter 10px/20px 600",
+  "color": "rgb(110, 22, 48) (--accent)",
+  "bg": "color(srgb 0.965882 0.945176 0.951294) (--accent-subtle)",
+  "radius": "999px"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 852,
+  "y": 884,
+  "w": 354,
+  "h": 20,
+  "text": "Edited a custom field",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(11, 11, 12) (--text-primary)"
+ },
+ {
+  "sel": "div.tr.dt > span > span",
+  "x": 995,
+  "y": 886,
+  "w": 84,
+  "h": 16,
+  "text": "· Profile fields",
+  "font": "Inter 13px/20px 400",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span",
+  "x": 1230,
+  "y": 884,
+  "w": 212,
+  "h": 20,
+  "text": "T-shirt size",
+  "font": "Inter 14px/20px 400",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ },
+ {
+  "sel": "div.ish.lsh > div.tr.dt > span.go",
+  "x": 1474,
+  "y": 883,
+  "w": 16,
+  "h": 21
+ },
+ {
+  "sel": "div.tr.dt > span.go > svg",
+  "x": 1474,
+  "y": 883,
+  "w": 16,
+  "h": 16,
+  "icon": "ArrowRightIcon",
+  "color": "rgb(107, 107, 112) (--text-tertiary)"
+ },
+ {
+  "sel": "div.iw > div.ish.lsh > div",
+  "x": 426,
+  "y": 920,
+  "w": 1098,
+  "h": 50,
+  "text": "Logins and sessions are hidden.",
+  "font": "Inter 13px/18px 400",
+  "color": "rgb(107, 107, 112) (--text-tertiary)",
+  "padding": "16px 34px"
+ },
+ {
+  "sel": "div.ish.lsh > div > span",
+  "x": 661,
+  "y": 937,
+  "w": 70,
+  "h": 16,
+  "text": "Show them",
+  "font": "Inter 13px/18px 500",
+  "color": "rgb(110, 22, 48) (--accent)"
+ },
+ {
+  "sel": "button.ap-ear",
+  "x": 1680,
+  "y": 516,
+  "w": 30,
+  "h": 80,
+  "bg": "rgb(255, 255, 255) (--surface-page)",
+  "radius": "40px 0px 0px 40px",
+  "shadow": "rgba(11, 11, 12, 0.06) -4px 0px 12px 0px"
+ },
+ {
+  "sel": "button.ap-ear > svg",
+  "x": 1686,
+  "y": 547,
+  "w": 18,
+  "h": 18,
+  "icon": "AiMagicIcon",
+  "color": "rgb(110, 22, 48) (--accent)"
+ },
+ {
+  "sel": "button.ap-sup",
+  "x": 1642,
+  "y": 1044,
+  "w": 44,
+  "h": 44,
+  "bg": "rgb(255, 255, 255) (--surface-page)",
+  "border": "1px solid rgb(234, 234, 236) (--border-divider)",
+  "radius": "999px",
+  "shadow": "rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px"
+ },
+ {
+  "sel": "button.ap-sup > svg",
+  "x": 1654,
+  "y": 1056,
+  "w": 20,
+  "h": 20,
+  "icon": "custom",
+  "color": "rgb(69, 69, 74) (--text-secondary)"
+ }
+]

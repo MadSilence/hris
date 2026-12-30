@@ -264,7 +264,9 @@
     "savedChanges": "Changes saved",
     "view": "View",
     "addFilter": "Add filter",
-    "removeFilter": "Remove {filter}"
+    "removeFilter": "Remove {filter}",
+    "goneField": "Deleted or hidden field",
+    "loggedOut": "You were logged out. Your text is saved as a draft"
   },
   "manage": {
     "title": "Manage hub",

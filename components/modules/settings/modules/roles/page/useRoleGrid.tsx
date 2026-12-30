@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { ACTION_ORDER, buildFieldAccessBody, buildFieldAccessPayload, draftFromRows, keptFromRows, type FieldAccessDraft } from "@/components/modules/settings/modules/roles/utils/fieldAccessDraft";
+import { ACTION_ORDER, buildFieldAccessBody, buildFieldAccessPayload, draftFromRows, isLegalName, keptFromRows, type FieldAccessDraft } from "@/components/modules/settings/modules/roles/utils/fieldAccessDraft";
 import { useUserFields } from "@/components/modules/organization/hooks/useUserFields/useUserFields";
 import { useAttributeGroups } from "@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups";
 import { useRoleFieldAccess } from "@/components/modules/settings/modules/roles/hooks/useRoleFieldAccess";
@@ -24,7 +24,7 @@ const NO_CELLS: FieldAccessDraft = {};
 export type RoleGrid<T> = {
   saved: T;
   draft: T;
-  /** What everyone has, drawn grey; empty on Default user's own page. */
+  /** What everyone has, drawn grey; empty on All employees' own page. */
   base: T;
   ready: boolean;
   error: unknown;
@@ -43,7 +43,7 @@ export type RoleGrid<T> = {
 
 const ownTeams = (role: Role, permissions: readonly RolePermissionDTO[]) => (role.isTeamLead ? swapTeams(permissions) : [...permissions]);
 
-/** @param everyone the Default user role */
+/** @param everyone the All employees role */
 export const useRoleAccessGrid = (role: Role, everyone: Role | undefined): RoleGrid<AccessDraft> => {
   const words = useGridWords(role.isTeamLead);
   const grants = useRolePermissions(role.id);
@@ -124,7 +124,7 @@ export const useRoleFieldsGrid = (role: Role, everyone: Role | undefined) => {
       fieldChanges(draft.saved, draft.value, all, ids).map(({ id, column, gain, box }) => ({
         gain,
         text: t.rich("review.field", {
-          field: inOrder.find((field) => field.id === id)?.label ?? id,
+          field: isLegalName(id) ? t("fields.legalName") : inOrder.find((field) => field.id === id)?.label ?? id,
           who: t(`review.who.${column === "reports" && box.wide ? "reportsBelow" : column}`),
           level: FIELD_LEVEL[ACTION_ORDER[box.level]] ? words.level(FIELD_LEVEL[ACTION_ORDER[box.level]]!) : t("levels.none"),
           b: (chunks) => <b className="font-semibold text-primary">{chunks}</b>,
@@ -149,4 +149,4 @@ export const useRoleFieldsGrid = (role: Role, everyone: Role | undefined) => {
 };
 
 /** The words of a field's levels, by the order the levels are saved in. */
-export const FIELD_LEVEL: readonly (LevelId | null)[] = [null, "sees", "changes", "manages"];
+export const FIELD_LEVEL: readonly (LevelId | null)[] = [null, "sees", "asks", "changes", "manages"];

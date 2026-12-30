@@ -91,8 +91,6 @@
     },
     "archive": {
       "action": "Archive",
-      "title": "Archive {name}?",
-      "description": "It leaves the Forms page. What was already sent stays in Sent, with the answers. You can unarchive it later.",
       "unarchive": "Unarchive",
       "unarchived": "Form unarchived"
     }

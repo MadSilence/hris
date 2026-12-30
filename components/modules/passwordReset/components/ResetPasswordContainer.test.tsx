@@ -35,7 +35,7 @@ describe("ResetPasswordContainer", () => {
 
     await setPassword("short-pass1");
 
-    expect(screen.getByText("Use at least 12 characters.")).toBeInTheDocument();
+    expect(screen.getByText("Use at least 12 characters")).toBeInTheDocument();
     expect(mockedReset).not.toHaveBeenCalled();
   });
 

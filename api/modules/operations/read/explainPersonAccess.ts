@@ -18,7 +18,7 @@ const ownAnswer = (access: EffectiveAccess, subject: AccessSubject) => {
     ? Object.entries(access.permissions[subject.area as keyof EffectiveAccess["permissions"]] ?? {})
         .filter(([action, over]) => wanted(action) && over.length > 0)
         .map(([action, over]) => spoken({ action, over }))
-    : ACCESS_ACTIONS.slice(0, level ? ACCESS_ACTIONS.indexOf(level) + 1 : 0).filter(wanted).map((action) => ({ action }));
+    : (level === "ASK" ? ["VIEW", "ASK"] : ACCESS_ACTIONS.slice(0, level ? ACCESS_ACTIONS.indexOf(level) + 1 : 0)).filter(wanted).map((action) => ({ action }));
   return {
     subject: subject.area ?? subject.field,
     granted: actions.length > 0,

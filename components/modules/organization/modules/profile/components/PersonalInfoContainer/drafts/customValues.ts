@@ -35,5 +35,12 @@ export const customValuesOf = (custom: Record<string, unknown> | null | undefine
   return out;
 };
 
+/** The refusals of a save that name a company field, by attribute id. */
+export const refusedAttributes = (fieldErrors: Record<string, string> | undefined, attributes: Attribute[]): Record<string, string> =>
+  Object.fromEntries(attributes.flatMap(({ id }) => {
+    const message = fieldErrors?.[`attributes.${id}`];
+    return message ? [[id, message]] : [];
+  }));
+
 /** The row a custom field is drawn under. */
 export const attrRowId = (attributeId: string) => `attr:${attributeId}`;

@@ -94,55 +94,46 @@
     "empty": "No country matches that."
   },
   "photo": {
-    "title": "Add your photo",
-    "lead": "Help your colleagues recognize you. You can change it any time.",
-    "drag": "Drag your photo here",
-    "drop": "Drop it here",
-    "rules": "Square, at least 400 × 400 px. PNG, JPG or WEBP.",
-    "or": "or",
-    "chooseFile": "Choose a file",
-    "fromPhone": "Upload from my phone",
-    "uploadPhoto": "Upload a photo",
-    "uploading": "Uploading…",
-    "qr": {
-      "alt": "A code to scan with your phone",
-      "title": "Scan the code with your phone",
-      "body": "You’ll pick a photo on your phone and it will appear here. The code works once, for the next 15 minutes.",
-      "chooseInstead": "Choose a file instead"
+    "title": "Add <em>your photo</em>",
+    "lead": "Help your colleagues recognize you. You can change it any time",
+    "inTitle": "Your photo <em>is in</em>",
+    "fromPhone": "It came from your phone. You can change it any time",
+    "changeAnyTime": "You can change it any time",
+    "phone": {
+      "title": "From your phone",
+      "body": "Scan the code and pick a photo there. It appears here by itself",
+      "alt": "A code to scan with your phone"
     },
-    "arrived": {
-      "title": "Your photo is in",
-      "fromPhone": "It came from your phone. You can change it any time.",
-      "fromFile": "You can change it any time.",
-      "chooseAnother": "Choose a different photo"
+    "computer": {
+      "title": "From this computer",
+      "body": "Drag a photo here, or choose a file",
+      "rules": "PNG, JPG or WEBP, up to 5 MB",
+      "choose": "Choose a file"
     },
-    "expired": {
-      "title": "The code has expired",
-      "body": "Codes work once, for 15 minutes. Press “Show a new code” and scan it again.",
-      "newCode": "Show a new code"
-    }
+    "choose": "Choose a photo",
+    "tryAgain": "Try again",
+    "chooseAnother": "Choose another",
+    "keepInitials": "Keep my initials",
+    "tooBig": "This photo is over 5 MB. Pick a smaller one",
+    "failed": "Couldn’t upload the photo"
   },
   "mobileAvatar": {
     "title": "Add your photo",
     "greeting": "Hi, {name}",
     "greetingNoName": "Hi",
     "lead": "Pick a photo for your profile at {company}.",
-    "choose": "Choose a photo",
-    "uploading": {
-      "title": "Uploading…",
-      "body": "Keep this page open for a moment."
-    },
     "done": {
       "title": "That’s your photo",
       "body": "It’s already on your profile. You can close this page and go back to your computer."
     },
-    "failed": {
-      "title": "That didn’t work",
-      "body": "Show a new code on your computer and scan it again."
-    },
     "expired": {
       "title": "This code has expired",
       "body": "Codes work once, for 15 minutes. Show a new one on your computer and scan it again."
+    },
+    "replaced": {
+      "title": "This code",
+      "titleAccent": "has changed",
+      "body": "There’s a new one on your computer. Scan it"
     }
   },
   "preferences": {
@@ -152,7 +143,7 @@
       "followCompany": "Same as the company",
       "followCompanyWithOffset": "Same as the company (UTC{offset})",
       "thisDevice": "this device",
-      "hint": "When something happened is shown in this zone. Dates in the calendar sense — a hire date, a day of leave — are the same day for everybody and do not move."
+      "hint": "When something happened is shown in this zone. Dates in the calendar sense — a start date, a day of leave — are the same day for everybody and do not move."
     },
     "language": {
       "find": "Find a language",
@@ -166,43 +157,38 @@
     "hi": "Hi, {name}!",
     "hiNoName": "Hi!",
     "glad": "Glad you’re here",
-    "lead": "A few quick settings, and you’re ready to go.",
+    "lead": "A few quick settings, and you’re ready to go",
     "start": "Let’s go",
-    "steps": {
-      "profile": "Profile",
-      "preferences": "Preferences"
-    },
-    "connect": {
-      "title": "Log in faster next time",
-      "lead": "Connect Google or Microsoft and skip the password from now on.",
-      "leadOne": "Connect {provider} and skip the password from now on.",
-      "button": "Connect {provider}",
-      "busy": "Taking you to {provider}…",
-      "connected": "Connected as {account}.",
-      "connectedNoAccount": "Connected.",
-      "inUse": "This {provider} account is already used by someone else at {company}. Try another one, or skip.",
-      "failed": "We couldn’t connect your {provider} account. Try again, or skip.",
-      "setPassword": "Set a password instead",
-      "passwordSet": "Your password is set."
-    },
+    "next": "Next",
     "about": {
-      "title": "A bit about you",
-      "lead": "A few details for your profile. All of it can wait."
+      "title": "A bit <em>about you</em>",
+      "lead": "A few details for your profile. All of it can wait",
+      "nameHint": "What your colleagues call you",
+      "languages": "Languages you speak",
+      "timeIn": "{time} in {city}",
+      "noddoIn": "noddo in {language}",
+      "changeTimeLanguage": "Change time or language"
     },
-    "preferences": {
-      "title": "How should things look?",
-      "lead": "We’ve used {company}’s settings. Change them if they don’t fit you.",
-      "leadNoName": "We’ve used your company’s settings. Change them if they don’t fit you."
+    "card": {
+      "goesBy": "Goes by",
+      "languages": "Languages",
+      "birthday": "Birthday",
+      "localTime": "Local time",
+      "localTimeValue": "{time}, {city}"
     },
-    "skip": "Skip",
-    "finish": "Finish"
-  },
-  "finishProfile": {
-    "title": "Finish your profile",
-    "lead": "Fill in what’s missing. All of it can wait.",
-    "save": "Save",
-    "notNow": "Not now",
-    "saveFailed": "Couldn’t save. Try again",
-    "retry": "Retry"
+    "timeLanguage": {
+      "title": "Time and language",
+      "about": "The time zone and the language noddo uses for you",
+      "zone": "(UTC{offset}) {city}",
+      "nowThere": "It’s {time} there now",
+      "languageHint": "What noddo speaks to you"
+    },
+    "done": {
+      "title": "All set, {name}!",
+      "titleNoName": "All set!",
+      "seeYou": "See you inside",
+      "lead": "Your card is on your profile. Change it there any time",
+      "home": "Go to Home"
+    }
   }
 }
