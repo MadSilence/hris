@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { CompanyRequestsDialog } from "@/components/modules/calendar/components/CompanyRequestsDialog";
-import { useCompanyTimeOffRequests } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useCompanyTimeOffRequests";
+import { useCompanyTimeOffRequests } from "@/components/modules/timeOff/requests/hooks/useCompanyTimeOffRequests";
 
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useCompanyTimeOffRequests", () => ({
+jest.mock("@/components/modules/timeOff/requests/hooks/useCompanyTimeOffRequests", () => ({
   useCompanyTimeOffRequests: jest.fn(),
 }));
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies", () => ({

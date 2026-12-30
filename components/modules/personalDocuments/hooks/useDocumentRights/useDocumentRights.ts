@@ -12,6 +12,7 @@ export const useDocumentRights = (userId: string, owner: Pick<User, "erasedAt" |
   const { userId: readerId } = useCurrentUser();
   // In one's own space a file somebody else filed is for whoever manages documents over the whole company.
   const managesCompany = useCanAccess("PEOPLE.DOCUMENTS", "MANAGE", "COMPANY");
+  const editsCompany = useCanAccess("PEOPLE.DOCUMENTS", "EDIT", "COMPANY");
   const onThem = owner?.capabilities?.["PEOPLE.DOCUMENTS"] ?? [];
   const isOwnSpace = readerId === userId;
   const isErased = Boolean(owner?.erasedAt);
@@ -21,8 +22,8 @@ export const useDocumentRights = (userId: string, owner: Pick<User, "erasedAt" |
     canEdit: !isErased && (isOwnSpace || onThem.includes("EDIT")),
     canAddFolders: !isErased && (isOwnSpace || onThem.includes("MANAGE")),
     managesFiles: isOwnSpace ? managesCompany : onThem.includes("MANAGE"),
-    /** Requesting a document of them and sending one for their signature: never of oneself. */
-    asksOwner: !isErased && !isOwnSpace && onThem.includes("EDIT"),
+    /** Requesting a document of them and sending one for signature: of oneself, for whoever edits the whole company's. */
+    asksOwner: !isErased && (isOwnSpace ? editsCompany : onThem.includes("EDIT")),
     changesVisibility: onThem.includes("MANAGE"),
   };
 };

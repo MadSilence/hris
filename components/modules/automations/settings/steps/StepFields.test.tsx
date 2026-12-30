@@ -23,7 +23,7 @@ jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/ho
 jest.mock("@/components/modules/personalDocuments/hooks/useDocumentCategories", () => ({
   useDocumentCategories: () => ({ data: [{ id: "cat-contracts", name: "Contracts" }] }),
 }));
-jest.mock("@/components/modules/signing/hooks/useDocumentsSection", () => ({
+jest.mock("@/components/modules/documents/hooks/useDocumentsSection", () => ({
   useDocumentTemplates: () => ({
     isLoading: false,
     data: [{

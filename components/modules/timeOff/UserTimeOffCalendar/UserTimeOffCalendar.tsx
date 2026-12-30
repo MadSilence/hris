@@ -17,10 +17,10 @@ import { useCompanyData } from "@/components/providers/CompanyDataProvider/Compa
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 
-import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
+import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
-import { useTimeOffRequestsByUser } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffRequestsByUser";
-import { useTimeOffRequestsAwaitingMe } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffRequestsAwaitingMe";
+import { useTimeOffRequestsByUser } from "@/components/modules/timeOff/requests/hooks/useTimeOffRequestsByUser";
+import { useTimeOffRequestsAwaitingMe } from "@/components/modules/timeOff/requests/hooks/useTimeOffRequestsAwaitingMe";
 import { useUserPublicHolidays } from "@/components/modules/calendar/hooks/useUserPublicHolidays";
 import { expandSpanToDays, nonWorkingDayTest } from "@/components/modules/calendar/lib/dateRange";
 import { DeclineLeaveDialog, LeaveRequestDialog } from "@/components/modules/timeOff";
@@ -99,7 +99,7 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
 
   const historyBalances = historyFor ? (balances ?? []).filter((b) => b.policyId === historyFor) : [];
   // What Adjust changes.
-  const historyCurrent = currentPeriod(historyBalances, todayISO, "history");
+  const historyCurrent = currentPeriod(historyBalances, todayISO);
 
   const monthError = requestsQuery.error ?? holidaysQuery.error;
 

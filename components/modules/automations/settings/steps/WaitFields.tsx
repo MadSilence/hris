@@ -7,7 +7,7 @@ import type { OnTimeout, StepSpec } from "@/models/automations";
 import type { Messages } from "@/i18n/messages";
 import { numbers, stepsAbove } from "../../model/tree";
 import { CompactPick } from "../conditions/chrome";
-import { PeoplePicker } from "../people/PeoplePicker";
+import { PeoplePicker } from "@/components/ui/PeoplePicker";
 import { usePlaceholderLabel } from "../tokens/TokenTextField";
 import { tokensAsWords } from "../tokens/tokens";
 import { DaysInput, Field, FieldStack, Hint, Indented } from "../parts/parts";

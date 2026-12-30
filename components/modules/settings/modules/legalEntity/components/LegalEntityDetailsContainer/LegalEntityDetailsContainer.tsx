@@ -29,7 +29,7 @@ import {
   SettingsValue,
 } from "@/components/modules/settings/shared/SettingsSheet";
 import { UserPickerField } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
-import { useDocumentTemplates } from "@/components/modules/signing/hooks/useDocumentsSection";
+import { useDocumentTemplates } from "@/components/modules/documents/hooks/useDocumentsSection";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { useDateFormatter, useDisplayLanguage } from "@/lib/date";

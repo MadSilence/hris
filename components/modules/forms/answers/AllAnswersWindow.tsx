@@ -8,7 +8,7 @@ import { Icon } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { ErrorState } from "@/components/feedback/ErrorState";
-import { PersonAvatar } from "@/components/modules/automations/shared";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import type { QuestionSummary } from "@/models/forms";
 import { useQuestionAnswers } from "../hooks";
 import { isFileAnswer } from "./answersMath";

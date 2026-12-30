@@ -6,8 +6,6 @@ import { InformationCircleIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { FieldError } from "@/components/desact/field-error";
-import { NodRing } from "@/components/desact/nod";
-import { Button } from "@/components/desact/button";
 import { Label } from "@/components/desact/label";
 import { cn } from "@/lib/cn";
 
@@ -205,25 +203,5 @@ export const TimeInput: React.FC<{
       aria-labelledby={labelledBy}
       className="w-26 px-3 tabular-nums"
     />
-  );
-};
-
-/** Inside an open list: the options are on their way. */
-export const ListLoading: React.FC = () => (
-  <div className="flex justify-center py-6">
-    <NodRing size="md" />
-  </div>
-);
-
-/** Inside an open list: the options could not be read. */
-export const ListError: React.FC<{ onRetry: () => void }> = ({ onRetry }) => {
-  const t = useTranslations("automationsSettings");
-  return (
-    <div className="flex flex-col items-center gap-1 px-3 py-5 text-center text-body text-secondary">
-      <span>{t("common.loadError")}</span>
-      <Button type="button" variant="link" size="sm" onClick={onRetry}>
-        {t("common.retry")}
-      </Button>
-    </div>
   );
 };

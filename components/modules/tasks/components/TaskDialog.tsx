@@ -16,7 +16,7 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { requiresFile, type Ref, type Task } from "@/models/lifecycle";
 import type { PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
-import { PersonAvatar } from "@/components/modules/automations/shared/PersonAvatar";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { documentService } from "@/components/modules/personalDocuments/services/documentService";
 import { updateUserAttributesAction } from "@/components/modules/organization/modules/profile/actions/updateUserAttributesAction";
 import { decideAutomationApprovalAction } from "@/components/modules/automations/actions/automationActions";

@@ -11,9 +11,9 @@ import { useUserSettings } from "@/components/modules/firstRun/hooks";
 import { threeLetterMonths, useDisplayLocale, useShortDates } from "@/lib/date";
 import { dayAmountArgs, type TimeOffPolicy } from "@/models/timeOff";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
-import { useTimeOffRequestsByUser } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffRequestsByUser";
+import { useTimeOffRequestsByUser } from "@/components/modules/timeOff/requests/hooks/useTimeOffRequestsByUser";
 import { useMyPublicHolidays } from "@/components/modules/home/hooks";
-import { isoDateInZone } from "@/components/modules/home/utils/zonedTime";
+import { isoDateInZone } from "@/lib/zonedTime";
 import { useRequestTimeOff } from "@/components/modules/home/components/HomeRequestTimeOff";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import {

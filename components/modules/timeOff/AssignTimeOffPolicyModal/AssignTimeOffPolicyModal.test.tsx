@@ -20,7 +20,7 @@ jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssig
   useTimeOffAssignmentImpact: () => ({ data: mockImpact }),
 }));
 jest.mock(
-  "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser",
+  "@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser",
   () => ({ useInvalidateEmployeeTimeOffBalancesQuery: () => jest.fn() }),
 );
 

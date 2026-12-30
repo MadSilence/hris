@@ -5,9 +5,9 @@ import type { DocumentCategoryDTO, DocumentDTO } from "@/api/modules/documents/d
 import type { EnvelopeDTO } from "@/api/modules/signing/dto";
 import { Dialog, DialogContent, DialogTitle } from "@/components/desact/dialog";
 import { useIsDemo } from "@/components/modules/demo";
-import { EditExpiryDialog } from "@/components/modules/signing/components/ExpiryPieces";
-import { RequestDocumentsDialog } from "@/components/modules/signing/components/RequestDocumentsDialog";
-import { RequestDocumentsWindow } from "@/components/modules/signing/components/RequestDocumentsWindow";
+import { EditExpiryDialog } from "@/components/modules/documents/components/ExpiryPieces";
+import { RequestDocumentsDialog } from "@/components/modules/documents/components/RequestDocumentsDialog";
+import { RequestDocumentsWindow } from "@/components/modules/documents/components/RequestDocumentsWindow";
 import { SendForSignatureDialog, stepsFrom } from "@/components/modules/signing/components/SendForSignatureDialog";
 import { CancelSigningButton, SigningPanel } from "@/components/modules/signing/components/SigningPanel";
 import { useInvalidateSigning } from "@/components/modules/signing/hooks/useSigning";

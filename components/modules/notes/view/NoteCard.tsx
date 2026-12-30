@@ -16,7 +16,7 @@ import {
 import { Icon } from "@/components/desact/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
-import { PersonAvatar } from "@/components/modules/automations/shared/PersonAvatar";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { cn } from "@/lib/cn";
 import type { Note } from "@/models/notes";
 import { NoteBodyView } from "./NoteBodyView";

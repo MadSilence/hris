@@ -25,7 +25,7 @@ import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { useAppFrame } from "@/components/layout/AppFrame";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { useUserSettings } from "@/components/modules/firstRun/hooks";
-import { greetingFor, hourInZone } from "@/components/modules/home/utils/zonedTime";
+import { greetingFor, hourInZone } from "@/lib/zonedTime";
 import { givenName } from "@/models/user/personName";
 import { cn } from "@/lib/cn";
 import { showUndoToast } from "@/lib/feedback/undoToast";

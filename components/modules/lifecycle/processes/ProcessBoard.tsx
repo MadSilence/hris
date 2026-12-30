@@ -3,7 +3,7 @@
 import { PersonName } from "@/components/ui/PersonName";
 import { useTranslations } from "next-intl";
 import { Link01Icon, UserEdit01Icon } from "@hugeicons/core-free-icons";
-import { PersonAvatar } from "@/components/modules/automations/shared/PersonAvatar";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { useTaskDates } from "@/components/modules/tasks/lib/taskDates";
 import { PhaseCard, PhaseCardChip, PhaseGrid, usePhaseColumns, type PhaseCardState } from "@/components/modules/lifecycle/shared/phaseGrid";
 import { assigneeKindText } from "@/components/modules/lifecycle/i18n";

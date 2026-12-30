@@ -16,7 +16,7 @@ import { FormError } from "@/components/feedback/FormError";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { showSuccess } from "@/lib/errors/errorToast";
 import type { TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
-import { useCancelTimeOffRequest } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useCancelTimeOffRequest";
+import { useCancelTimeOffRequest } from "@/components/modules/timeOff/requests/hooks/useCancelTimeOffRequest";
 import { lengthOf, unitOf } from "@/components/modules/timeOff/lib/leaveWords";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 

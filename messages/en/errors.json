@@ -287,6 +287,7 @@
   "TEAM016": "One of the chosen sub-teams is not an archived part of this team. Reopen the dialog and choose again.",
   "TEAM017": "A sub-team can only come back with its parent. Choose its parent too, or leave both archived.",
   "TEAM019": "This person is inactive, so they can't lead a team. Pick someone else.",
+  "TEAM020": "This person leads the team, so they can't leave it. Choose another lead first.",
   "TOPAC001": "That policy could not be found.",
   "TOPAC002": "This policy is archived. Unarchive it to change it.",
   "TOPAC003": "The amount and the limit can’t be negative.",

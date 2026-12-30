@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { ForbiddenError } from "@/components/clients/exceptions";
 import { partialMock } from "@/test/types";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
+import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser";
 import { RequestTimeOffModal } from "@/components/modules/timeOff/RequestTimeOffModal";
 import { BoardRequestTimeOff } from "@/components/modules/calendar/components/CompanyCalendarBoardContainer/BoardRequestTimeOff";
 
@@ -14,7 +14,7 @@ jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () =
   useCurrentUser: jest.fn(),
 }));
 jest.mock(
-  "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser",
+  "@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser",
   () => ({ useEmployeeTimeOffBalancesByUser: jest.fn() }),
 );
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies", () => ({

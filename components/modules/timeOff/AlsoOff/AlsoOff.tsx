@@ -4,7 +4,7 @@ import { type FC, useId, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { useTimeOffOverlaps } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffOverlaps";
+import { useTimeOffOverlaps } from "@/components/modules/timeOff/requests/hooks/useTimeOffOverlaps";
 import { useShortDates } from "@/lib/date";
 import { displayName, initialsOf } from "@/models/user/personName";
 

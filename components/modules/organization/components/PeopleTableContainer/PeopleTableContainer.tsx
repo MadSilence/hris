@@ -6,7 +6,7 @@ import { SelectionBar } from "@/components/ui/SelectionBar";
 import { Download04Icon, File01Icon, Idea01Icon, MoreHorizontalIcon, PencilEdit02Icon, Upload01Icon } from "@hugeicons/core-free-icons";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { PermissionGate } from "@/components/auth/PermissionGate";
-import { RequestManyDialog } from "@/components/modules/signing/components/RequestManyDialog";
+import { RequestManyDialog } from "@/components/modules/documents/components/RequestManyDialog";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";

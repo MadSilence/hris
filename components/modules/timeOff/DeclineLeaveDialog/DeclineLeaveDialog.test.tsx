@@ -5,7 +5,7 @@ import { DeclineLeaveDialog } from "./DeclineLeaveDialog";
 
 const mockReject = jest.fn();
 
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useRejectTimeOffRequest", () => ({
+jest.mock("@/components/modules/timeOff/requests/hooks/useRejectTimeOffRequest", () => ({
   useRejectTimeOffRequest: () => ({ mutateAsync: mockReject, isPending: false }),
 }));
 jest.mock("@/components/modules/notifications/hooks/useNotifications", () => ({ useInvalidateNotifications: () => jest.fn() }));

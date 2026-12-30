@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   assertTimeOffId,
   getTimeOffPolicyAssignmentsQueryKey,
-} from "@/components/modules/settings/modules/time/timeOff/utils";
+} from "@/components/modules/timeOff/utils";
 import { timeOffPolicyAssignmentsService } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/services/timeOffPolicyAssignmentsService";
 
 type UseTimeOffPolicyAssignmentsArgs = {

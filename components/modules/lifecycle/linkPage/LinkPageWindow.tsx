@@ -14,7 +14,7 @@ import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCa
 import { CharCount } from "@/components/ui/CharCount";
 import { ScrollFade } from "@/components/ui/ScrollFade";
 import { TimePicker } from "@/components/ui/TimePicker";
-import { PersonAvatar } from "@/components/modules/automations/shared";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { tokensAsWords, usePlaceholderLabel } from "@/components/modules/automations/settings/tokens";
 import { MessageField } from "@/components/modules/textfields";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";

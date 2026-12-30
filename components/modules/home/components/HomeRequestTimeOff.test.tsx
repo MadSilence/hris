@@ -10,7 +10,7 @@ let policies = read();
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ userId: "u1" }) }));
 jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: () => true }));
 jest.mock(
-  "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser",
+  "@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser",
   () => ({ useEmployeeTimeOffBalancesByUser: () => balances }),
 );
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies", () => ({

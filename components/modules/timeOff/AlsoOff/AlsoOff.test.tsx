@@ -4,7 +4,7 @@ import type { TimeOffOverlap } from "@/models/timeOff/TimeOffOverlap";
 import { partialMock } from "@/test/types";
 
 let mockAway: TimeOffOverlap[] = [];
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffOverlaps", () => ({
+jest.mock("@/components/modules/timeOff/requests/hooks/useTimeOffOverlaps", () => ({
   useTimeOffOverlaps: () => ({ data: mockAway }),
 }));
 

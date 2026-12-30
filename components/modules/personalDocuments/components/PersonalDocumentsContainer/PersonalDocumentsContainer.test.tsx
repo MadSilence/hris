@@ -85,11 +85,11 @@ jest.mock("../PersonalDocumentsFoldersSection/PersonalDocumentsFoldersSection", 
   ),
 }));
 jest.mock("../modals/PreviewDocumentModal", () => ({ PreviewDocumentModal: () => null }));
-jest.mock("@/components/modules/signing/components/RequestBox", () => ({
+jest.mock("@/components/modules/documents/components/RequestBox", () => ({
   isDocumentRequest: () => true,
   RequestBoxes: (p: { onUploadedAction: () => void }) => <button type="button" onClick={p.onUploadedAction}>upload what was asked</button>,
 }));
-jest.mock("@/components/modules/signing/components/ExpiryPieces", () => ({
+jest.mock("@/components/modules/documents/components/ExpiryPieces", () => ({
   EditExpiryDialog: (p: { onSavedAction: () => void }) => <button type="button" onClick={p.onSavedAction}>save date</button>,
 }));
 jest.mock("@/components/modules/signing/components/SendForSignatureDialog", () => ({
@@ -106,8 +106,8 @@ jest.mock("@/components/modules/signing/components/SigningPanel", () => ({
     </>
   ),
 }));
-jest.mock("@/components/modules/signing/components/RequestDocumentsDialog", () => ({ RequestDocumentsDialog: () => <p>ask for the new one</p> }));
-jest.mock("@/components/modules/signing/components/RequestDocumentsWindow", () => ({ RequestDocumentsWindow: () => <p>ask for documents</p> }));
+jest.mock("@/components/modules/documents/components/RequestDocumentsDialog", () => ({ RequestDocumentsDialog: () => <p>ask for the new one</p> }));
+jest.mock("@/components/modules/documents/components/RequestDocumentsWindow", () => ({ RequestDocumentsWindow: () => <p>ask for documents</p> }));
 
 const FILES: QueryKey[] = [["PERSONAL_DOCUMENTS_QUERY_KEY", OWNER, null], ["DOCUMENTS_TRASH", OWNER], ["SIGNING", "SECTION", "COUNTS"], ["SIGNING", "SECTION", "EXPIRING"]];
 /** The same without the trash. */

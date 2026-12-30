@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { DocumentsSection } from "@/components/modules/signing/components/DocumentsSection";
+import { DocumentsSection } from "@/components/modules/documents/components/DocumentsSection";
 
 export async function generateMetadata() {
   const t = await getTranslations("signing");

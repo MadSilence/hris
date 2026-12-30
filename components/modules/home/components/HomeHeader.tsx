@@ -12,7 +12,7 @@ import { useSignOut } from "@/components/modules/auth/hooks/useSignOut";
 import { cn } from "@/lib/cn";
 import { useShortDates } from "@/lib/date";
 import type { HomeHeaderStyle } from "@/models/home";
-import { greetingFor, hourInZone, isoDateInZone } from "@/components/modules/home/utils/zonedTime";
+import { greetingFor, hourInZone, isoDateInZone } from "@/lib/zonedTime";
 import { displayName, givenName, initialsOf } from "@/models/user/personName";
 
 const noSubscribe = () => () => {};

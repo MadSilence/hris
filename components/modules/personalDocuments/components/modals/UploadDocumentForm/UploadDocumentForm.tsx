@@ -19,7 +19,7 @@ import { DialogCancel, DialogFooter } from "@/components/desact/dialog";
 import { Label } from "@/components/desact/label";
 import { Switch } from "@/components/desact/switch";
 import { NodRing } from "@/components/desact/nod";
-import { FileTypeTile } from "@/components/modules/signing/components/DocumentPieces";
+import { FileTypeTile } from "@/components/modules/documents/components/DocumentPieces";
 import { cn } from "@/lib/cn";
 import { formatBytes } from "../../../utils/formatBytes";
 import type { DocumentVisibility } from "@/api/modules/documents/dto";

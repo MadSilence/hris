@@ -371,7 +371,8 @@
         "policyDraft": "policy still a draft",
         "noHireDate": "no hire date for an anniversary policy",
         "domainError": "rejected by the system",
-        "outOfScope": "outside what you may manage"
+        "outOfScope": "outside what you may manage",
+        "leadsIt": "they lead this team"
       },
       "one": "{name} was not added — {reason}.",
       "several": "{count, plural, one {# person was} other {# people were}} not added: {parts}.",

@@ -125,7 +125,7 @@ None blocks this.
     "—"; the star only in the row's end (DT23); Starred has a Folder column (DT22).
   - **One click opens a document** (the owner's A11; DS18, DT29's file half): the double click is gone, Enter still
     opens, the checkbox, Download, the star and ⋯ keep their own clicks; on row hover the name lifts like a person
-    chip's (white, level-1 shadow). Shared pieces in `components/modules/signing/components/DocumentPieces.tsx`
+    chip's (white, level-1 shadow). Shared pieces in `components/modules/documents/components/DocumentPieces.tsx`
     (file-type tile, view label with its count pill, the name, Who can see, the sorted header).
   - The **file-type tile** 28 in the type's tag colour (DT9); the **view switch** with count pills, radius 6, Starred
     and Expiring with their icons (DT8); **"Expiring 0" is always there** (X2) and the switch stays in every view

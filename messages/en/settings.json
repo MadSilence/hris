@@ -320,6 +320,7 @@
       "what": "What",
       "onWhat": "On what",
       "aboutWhom": "About whom",
+      "guest": "{name} · Guest",
       "unknownPerson": "Unknown person",
       "integration": "An integration",
       "details": "Details: {action}",

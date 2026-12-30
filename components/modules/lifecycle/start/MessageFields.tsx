@@ -7,7 +7,7 @@ import { Icon } from "@/components/desact/icon";
 import { Label } from "@/components/desact/label";
 import { useReferenceOptions } from "@/components/hooks/useReferenceOptions";
 import { usePlaceholderLabel } from "@/components/modules/automations/settings/tokens";
-import { PersonAvatar } from "@/components/modules/automations/shared/PersonAvatar";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import type { PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
 import { PersonMenu } from "@/components/modules/tasks/components/PersonMenu";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";

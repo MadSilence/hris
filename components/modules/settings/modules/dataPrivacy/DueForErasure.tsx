@@ -18,7 +18,7 @@ import {
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
-import { PersonAvatar } from "@/components/modules/automations/shared/PersonAvatar";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { useDateFormatter } from "@/lib/date";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { hasMessageForCode, messageForCode } from "@/lib/errors/errorMessages";

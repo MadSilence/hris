@@ -2,9 +2,11 @@ import { renderHook } from "@testing-library/react";
 import { useDocumentRights } from "./useDocumentRights";
 
 let mockManagesCompany = false;
+let mockEditsCompany = false;
 // Held over somebody: only the answer on this person may count.
 jest.mock("@/components/auth/useAccess", () => ({
-  useCanAccess: (_resource: string, _action: string, scope?: string) => (scope === "COMPANY" ? mockManagesCompany : true),
+  useCanAccess: (_resource: string, action: string, scope?: string) =>
+    scope !== "COMPANY" || (action === "MANAGE" ? mockManagesCompany : mockEditsCompany),
 }));
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ userId: "me" }) }));
 
@@ -12,7 +14,7 @@ const rights = (userId: string, owner: Parameters<typeof useDocumentRights>[1]) 
   renderHook(() => useDocumentRights(userId, owner)).result.current;
 
 describe("useDocumentRights", () => {
-  beforeEach(() => { mockManagesCompany = false; });
+  beforeEach(() => { mockManagesCompany = false; mockEditsCompany = false; });
 
   it("offers nothing on somebody the reader may only look at", () => {
     expect(rights("ann", { capabilities: { "PEOPLE.DOCUMENTS": ["VIEW"] } }))
@@ -28,6 +30,13 @@ describe("useDocumentRights", () => {
     expect(rights("me", undefined)).toEqual({ isOwnSpace: true, canEdit: true, canAddFolders: true, managesFiles: false, asksOwner: false, changesVisibility: false });
     mockManagesCompany = true;
     expect(rights("me", undefined).managesFiles).toBe(true);
+  });
+
+  it("asks oneself for a file and signs one's own for whoever edits the whole company's documents", () => {
+    expect(rights("me", { capabilities: { "PEOPLE.DOCUMENTS": ["VIEW", "EDIT"] } }).asksOwner).toBe(false);
+    mockEditsCompany = true;
+    expect(rights("me", undefined).asksOwner).toBe(true);
+    expect(rights("ann", { capabilities: { "PEOPLE.DOCUMENTS": ["VIEW"] } }).asksOwner).toBe(false);
   });
 
   it("takes no write for an erased person", () => {

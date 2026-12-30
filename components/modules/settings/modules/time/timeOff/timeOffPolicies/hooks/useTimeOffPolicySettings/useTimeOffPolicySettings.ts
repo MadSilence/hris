@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   assertTimeOffId,
   getTimeOffPolicySettingsQueryKey,
-} from "@/components/modules/settings/modules/time/timeOff/utils";
+} from "@/components/modules/timeOff/utils";
 import { timeOffPoliciesService } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/services/timeOffPoliciesService";
 
 /** A policy with every part of its settings but who approves. */

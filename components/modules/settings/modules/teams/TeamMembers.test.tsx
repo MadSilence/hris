@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { TooltipProvider } from "@/components/desact/tooltip";
 import { ForbiddenError } from "@/components/clients/exceptions";
 import { TeamMembers } from "./TeamMembers";
 
@@ -27,6 +28,21 @@ describe("the people of a team", () => {
     expect(screen.getByRole("alert")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Load more" }));
     expect(people.fetchNextPage).toHaveBeenCalled();
+  });
+
+  it("keeps the lead in, and says why", () => {
+    mockPeople.mockReturnValue(answer([anna, { ...anna, id: "2", firstName: "Boris" }]));
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <TooltipProvider><TeamMembers teamId="t" leadId="1" canEdit /></TooltipProvider>
+      </QueryClientProvider>,
+    );
+    const lead = screen.getByRole("button", { name: "Remove Anna Berg" });
+    expect(lead).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(lead);
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Remove Boris Berg" }));
+    expect(screen.getByText(/Boris Berg will no longer be in this team/)).toBeInTheDocument();
   });
 
   it("tells a refusal from a failure", () => {

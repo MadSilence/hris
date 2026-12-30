@@ -21,7 +21,7 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { cn } from "@/lib/cn";
 import { isoToday } from "@/lib/date";
 import { useUser } from "@/components/hooks/useUser/useUser";
-import { PersonAvatar } from "@/components/modules/automations/shared/PersonAvatar";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import type { PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
 import { PersonMenu } from "@/components/modules/tasks/components/PersonMenu";
 import { useTaskDates } from "@/components/modules/tasks/lib/taskDates";

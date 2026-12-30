@@ -48,7 +48,7 @@ jest.mock("@/components/modules/automations/hooks", () => ({
 // The other parts' windows, as stand-ins: what they are handed is what is under test here.
 jest.mock("./seams", () => ({
   useAutomationWords: () => ({
-    triggerTitle: () => "Time off is requested",
+    triggerTitle: (trigger: { event?: string }) => (trigger.event === "TASK_COMPLETED" ? "A task is completed" : "Time off is requested"),
     triggerLine: () => "Time off is requested",
     triggerSubtitle: () => "Any time off",
     recipients: (rs: Array<{ kind: string }> | null) => (rs && rs.length ? rs.map((r) => (r.kind === "MANAGER" ? "their manager" : r.kind)).join(" and ") : null),
@@ -59,7 +59,9 @@ jest.mock("./seams", () => ({
   }),
   choiceOf: (trigger: { type: string; event?: string } | null) => (trigger ? (trigger.event ?? trigger.type) : null),
   usePlaceholderLabel: () => (name: string) => name,
-  TriggerList: () => <div>trigger list</div>,
+  TriggerList: ({ onPick }: { onPick: (trigger: unknown) => void }) => (
+    <button type="button" onClick={() => onPick({ type: "EVENT", event: "TASK_COMPLETED" })}>another trigger</button>
+  ),
   TriggerFields: () => <div>trigger fields</div>,
   StepFields: ({ step, problems }: { step: StepSpec; problems: unknown[] }) => (
     <div data-test="step-fields">
@@ -227,6 +229,38 @@ describe("AutomationEditor — turning on", () => {
     // Who hears from it in words, not the backend's code.
     expect(within(dialog).getByText("Their manager will get requests and notifications from it.")).toBeInTheDocument();
     expect(within(dialog).queryByText("Who should it run for?")).not.toBeInTheDocument();
+  });
+});
+
+describe("AutomationEditor — a name nobody typed", () => {
+  const named = (name: string, status: Automation["status"] = "DRAFT") => {
+    const draft = { name, description: "", icon: null, definition };
+    renderEditor({ automation: { ...automation, name, status }, draft, baseline: draft, persisted: draft, tool: "trigger", editOnLoad: true });
+  };
+
+  it("goes on following the trigger after it was saved", () => {
+    named("Time off is requested");
+    fireEvent.click(screen.getByRole("button", { name: "another trigger" }));
+    expect(screen.getAllByText("A task is completed")[0]).toBeInTheDocument();
+    expect(screen.queryByText("Time off is requested")).not.toBeInTheDocument();
+  });
+
+  it("stays as typed", () => {
+    named("Long time off approval");
+    fireEvent.click(screen.getByRole("button", { name: "another trigger" }));
+    expect(screen.getAllByText("Long time off approval")[0]).toBeInTheDocument();
+  });
+
+  it("changes on a live one only with the version that is saved", async () => {
+    jest.mocked(actions.saveAutomationAction).mockResolvedValue(
+      ok({ automation: { ...automation, name: "Time off is requested", status: "ACTIVE" } }) as never);
+    jest.mocked(actions.renameAutomationAction).mockResolvedValue(ok({ ...automation, name: "A task is completed", status: "ACTIVE" }));
+    named("Time off is requested", "ACTIVE");
+    fireEvent.click(screen.getByRole("button", { name: "another trigger" }));
+    expect(screen.getAllByText("Time off is requested")[0]).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(actions.renameAutomationAction).toHaveBeenCalledWith(
+      expect.objectContaining({ request: expect.objectContaining({ name: "A task is completed" }) })));
   });
 });
 

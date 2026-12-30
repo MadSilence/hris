@@ -7,7 +7,7 @@ import { Button } from "@/components/desact/button";
 import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
-import { PersonAvatar } from "@/components/modules/automations/shared";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import type { AudiencePreview } from "@/models/forms";
 
 /**

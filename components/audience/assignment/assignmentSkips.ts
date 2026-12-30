@@ -15,6 +15,7 @@ const REASON_KEY = {
   POLICY_DRAFT: "policyDraft",
   NO_HIRE_DATE: "noHireDate",
   OUT_OF_SCOPE: "outOfScope",
+  LEADS_IT: "leadsIt",
   DOMAIN_ERROR: "domainError",
 } as const satisfies Record<AssignmentSkipReason, string>;
 

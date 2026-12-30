@@ -235,6 +235,11 @@ const useWho = () => {
   const t = useTranslations("settings.logs.table");
   const sourceLabel = useSourceLabel();
   return (row: ActivityLogEntry): { name: string; process: boolean } => {
+    const { guest, signerName } = row.metadata ?? {};
+    // A guest has no account to be named by: the envelope knows them by the name it was sent to.
+    if (guest === true && !row.actorName && typeof signerName === "string") {
+      return { name: t("guest", { name: signerName }), process: false };
+    }
     if (!row.actorName && (row.actorType === "SYSTEM" || row.actorType === "INTEGRATION")) {
       const nameless = row.actorType === "SYSTEM" ? t("system") : t("integration");
       return { name: row.source ? capitalised(sourceLabel(row.source)) : nameless, process: true };

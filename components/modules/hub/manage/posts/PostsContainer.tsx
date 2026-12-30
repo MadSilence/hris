@@ -10,7 +10,7 @@ import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import type { ManagePostRow, PostStatusFilter } from "@/models/hub";
 import { useManagePosts } from "../../hooks";
 import { HubLoadError, HubSegmented, LoadingBlock, SkeletonRows } from "../../shared";
-import { ViewLabel } from "@/components/modules/signing/components/DocumentPieces";
+import { ViewLabel } from "@/components/modules/documents/components/DocumentPieces";
 import { ManageFrame } from "../ManageFrame";
 import { ManagePostRowView } from "./PostRow";
 import { takePostDraft } from "./postDraftHandoff";

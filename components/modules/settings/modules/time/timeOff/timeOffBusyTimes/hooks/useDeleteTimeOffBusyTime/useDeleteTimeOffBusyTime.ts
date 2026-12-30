@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { getTimeOffBusyQueryKey } from "@/components/modules/settings/modules/time/timeOff/utils";
+import { getTimeOffBusyQueryKey } from "@/components/modules/timeOff/utils";
 import {
   deleteTimeOffBusyTimeAction,
   type DeleteTimeOffBusyTimeActionInput,

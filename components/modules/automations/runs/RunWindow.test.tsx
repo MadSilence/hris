@@ -36,7 +36,7 @@ jest.mock("./seams", () => ({
     signingWaitedOnTitle: (step: { taskStepId?: string | null }, def?: { steps: { id: string; type: string; title?: string | null }[] } | null) =>
       def?.steps.find((s) => s.id === step.taskStepId && s.type === "SIGN_DOCUMENT")?.title ?? null,
   }),
-  PersonOptionBody: jest.requireActual("@/components/modules/automations/settings/people/PeoplePicker").PersonOptionBody,
+  PersonOptionBody: jest.requireActual("@/components/ui/PeoplePicker").PersonOptionBody,
   PEOPLE_EXTRAS: ["office", "job"],
 }));
 

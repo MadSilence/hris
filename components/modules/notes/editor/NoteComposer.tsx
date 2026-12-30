@@ -17,7 +17,7 @@ import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { Switch } from "@/components/desact/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { HighlightedLabel } from "@/components/ui/Combobox";
-import { PersonAvatar } from "@/components/modules/automations/shared/PersonAvatar";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { showError } from "@/lib/errors/errorToast";
 import { cn } from "@/lib/cn";

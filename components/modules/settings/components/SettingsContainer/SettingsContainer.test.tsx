@@ -69,6 +69,18 @@ describe("the Settings home", () => {
     expect(useAttributeGroups).toHaveBeenLastCalledWith({ enabled: false });
   });
 
+  it("is a page that is not there for a reader with nothing in it, once their rights are read", () => {
+    as({});
+    const { unmount } = render(<SettingsContainer />);
+    expect(screen.getByRole("heading", { name: "We can’t find this page" })).toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    unmount();
+
+    useAccess.mockReturnValue({ access: null, loading: true, unavailable: false, refresh: jest.fn() });
+    render(<SettingsContainer />);
+    expect(screen.queryByRole("heading", { name: "We can’t find this page" })).not.toBeInTheDocument();
+  });
+
   it("unfolds what is new", () => {
     as({ "SETTINGS.GENERAL": VIEW });
     render(<SettingsContainer />);

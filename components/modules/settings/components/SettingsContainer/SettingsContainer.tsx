@@ -7,6 +7,7 @@ import { Cancel01Icon, Search01Icon } from "@hugeicons/core-free-icons";
 import { useAccess } from "@/components/auth/useAccess";
 import { Icon } from "@/components/desact/icon";
 import { ErrorState } from "@/components/feedback/ErrorState";
+import { NotFoundPage } from "@/components/feedback/NotFoundPage";
 import { Illustration } from "@/components/illustrations";
 import { canSeeSettingsItem, settingsGroups } from "@/components/modules/settings/config/settings.config";
 import { useAttributeGroups } from "@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups";
@@ -101,6 +102,8 @@ const SettingsContainer: React.FC = () => {
     );
   }
 
+  if (!loading && groups.length === 0) return <NotFoundPage />;
+
   const width = loading ? SHEET_WIDTH[4] : SHEET_WIDTH[Math.min(4, Math.max(shared.length, features.length))];
 
   return (
@@ -172,7 +175,7 @@ const SettingsContainer: React.FC = () => {
             </>
           )}
         </div>
-        {!loading && groups.length > 0 && <WhatsNewBar />}
+        {!loading && <WhatsNewBar />}
       </div>
     </div>
   );

@@ -67,6 +67,20 @@ You wrote the words for the balance and the notice; these follow the same patter
 
 **Blocks:** nothing
 
+## Q-150 — One name for each built-in field · needs your yes · from code · 2026-12-30
+The same field has two names. HR sees *Start date* on a profile, looks for it in a role's rights and finds *Hire date*.
+
+| Profile, Profile fields | Elsewhere |
+|---|---|
+| Work email | Email (roles, agents and flows, import) |
+| Start date | Hire date (roles, agents and flows, import, reports) |
+| Job | Job title (roles, agents and flows) |
+| Level | Job level (roles) |
+
+Recommended, and Petr agrees: the profile's names everywhere. Only labels change; the import keeps reading the old headings. Nothing is built until you approve.
+
+**Blocks:** the renaming
+
 ---
 
 # 2. Your questions, answered

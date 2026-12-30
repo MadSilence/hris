@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { Icon } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
 import { ErrorState } from "@/components/feedback/ErrorState";
-import { PersonAvatar } from "@/components/modules/automations/shared";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useShortDates } from "@/lib/date";
 import type { FormLook, PersonAnswers } from "@/models/forms";

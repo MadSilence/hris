@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   getLeaveTypesQueryKey,
   TIME_OFF_QUERY_KEY,
-} from "@/components/modules/settings/modules/time/timeOff/utils";
+} from "@/components/modules/timeOff/utils";
 import { leaveTypesService } from "@/components/modules/settings/modules/time/timeOff/leaveTypes/services/leaveTypesService";
 
 export const useLeaveTypes = () => {

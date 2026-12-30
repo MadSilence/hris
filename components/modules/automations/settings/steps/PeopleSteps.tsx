@@ -6,12 +6,12 @@ import { Switch } from "@/components/desact/switch";
 import { Input } from "@/components/desact/input";
 import type { NoAnswer } from "@/models/automations";
 import { CompactPick } from "../conditions/chrome";
-import { PeoplePicker } from "../people/PeoplePicker";
+import { PeoplePicker } from "@/components/ui/PeoplePicker";
 import { TokenTextField } from "../tokens/TokenTextField";
 import { DaysInput, Field, FieldStack, MistNote } from "../parts/parts";
 import { errorFor } from "../parts/problems";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
-import { useDocumentTemplates } from "@/components/modules/signing/hooks/useDocumentsSection";
+import { useDocumentTemplates } from "@/components/modules/documents/hooks/useDocumentsSection";
 import { useDocumentCategories } from "@/components/modules/personalDocuments/hooks/useDocumentCategories";
 import type { StepPartProps } from "./stepPartProps";
 

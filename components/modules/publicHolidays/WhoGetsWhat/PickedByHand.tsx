@@ -7,7 +7,7 @@ import { useSegmentResolve } from "@/components/audience/hooks/useSegmentResolve
 import { Button } from "@/components/desact/button";
 import { FieldError } from "@/components/desact/field-error";
 import { Icon } from "@/components/desact/icon";
-import { PersonAvatar } from "@/components/modules/automations/shared";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { CalendarField } from "@/components/modules/publicHolidays/CalendarField";
 import { SettingsSection } from "@/components/modules/settings/shared/SettingsSheet";

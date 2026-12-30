@@ -204,12 +204,25 @@ export const AutomationEditor: React.FC<{
   const status = automation?.status ?? "DRAFT";
   const definition = draft.definition;
   const words = useAutomationWords(definition);
+  /** The name once the trigger is `to`: one nobody typed says what starts the automation, and goes on saying it. */
+  const nameAfter = (name: string, from: TriggerSpec | null, to: TriggerSpec | null): string => {
+    const suggested = [tShared("unnamed"), from ? words.triggerTitle(from) : ""];
+    return to && name.trim() && suggested.includes(name.trim()) ? words.triggerTitle(to) : name;
+  };
+  const nameAfterRef = React.useRef(nameAfter);
+  nameAfterRef.current = nameAfter;
   const setDefinition = React.useCallback(
     (next: AutomationDefinition | ((d: AutomationDefinition) => AutomationDefinition)) =>
-      setDraft((d) => ({
-        ...d,
-        definition: typeof next === "function" ? next(d.definition) : next,
-      })),
+      setDraft((d) => {
+        const changed = typeof next === "function" ? next(d.definition) : next;
+        // A live one keeps the name of the version that runs until its changes are saved.
+        const isDraft = (automationRef.current?.status ?? "DRAFT") === "DRAFT";
+        return {
+          ...d,
+          name: isDraft ? nameAfterRef.current(d.name, d.definition.trigger, changed.trigger) : d.name,
+          definition: changed,
+        };
+      }),
     [],
   );
 
@@ -603,7 +616,7 @@ export const AutomationEditor: React.FC<{
         const kept: EditorDraft = { ...current, name };
         if (saved) hold(saved);
         setPersisted(kept);
-        // The suggested name was saved as the name: it no longer follows the trigger.
+        // The suggested name was saved as the name; it goes on following the trigger until somebody types another.
         if (!current.name.trim()) setDraft((d) => (d.name.trim() ? d : { ...d, name }));
         if ((saved?.status ?? "DRAFT") === "DRAFT") setBaseline(kept);
         setAutosaveFailed(false);
@@ -657,10 +670,32 @@ export const AutomationEditor: React.FC<{
     else if (first) selectStep(first);
   };
 
+  /** What is on screen as it is published: a name nobody typed follows the trigger of the new version. */
+  const named = (edited: EditorDraft): EditorDraft => ({
+    ...edited,
+    name: nameAfter(edited.name, baselineRef.current.definition.trigger, edited.definition.trigger),
+  });
+
+  /** Holds what was just published; a name, description or icon that changed with it is sent after it. */
+  const published = async (automation: Automation, publishing: EditorDraft) => {
+    let saved = automation;
+    if (!sameMeta(publishing, persistedRef.current)) {
+      saved = await renameM.mutateAsync({
+        id: saved.id,
+        request: { name: publishing.name, description: publishing.description || null, icon: publishing.icon, editVersion: saved.editVersion },
+      });
+    }
+    hold(saved);
+    setBaseline(publishing);
+    setPersisted(publishing);
+    // What was typed while it was being saved stays.
+    setDraft((d) => (sameDefinition(d.definition, publishing.definition) ? { ...d, name: publishing.name } : d));
+  };
+
   /** Publishes the definition of a live automation: its next version; the changes kept beside it are gone with it. */
   const saveDefinition = async (inFlightChoice: InFlightChoice) => {
     if (!automation) return;
-    const publishing = draftRef.current;
+    const publishing = named(draftRef.current);
     const result = await saveM.mutateAsync({
       id: automation.id,
       request: {
@@ -670,16 +705,7 @@ export const AutomationEditor: React.FC<{
         confirmVolume: volumeConfirmed.current,
       },
     });
-    let saved = result.automation;
-    if (!sameMeta(publishing, persistedRef.current)) {
-      saved = await renameM.mutateAsync({
-        id: automation.id,
-        request: { name: publishing.name, description: publishing.description || null, icon: publishing.icon, editVersion: saved.editVersion },
-      });
-    }
-    hold(saved);
-    setBaseline(publishing);
-    setPersisted(publishing);
+    await published(result.automation, publishing);
     toast.success(t("toasts.changesSaved"));
   };
 
@@ -780,14 +806,12 @@ export const AutomationEditor: React.FC<{
       if (status === "DRAFT") {
         if (!(await saveNow())) return;
       } else if (definitionChanged) {
-        const publishing = draftRef.current;
-        const published = await saveM.mutateAsync({
+        const publishing = named(draftRef.current);
+        const result = await saveM.mutateAsync({
           id: automation.id,
           request: { definition: publishing.definition, inFlight: "KEEP", expectedVersionNo: automation.versionNo },
         });
-        hold(published.automation);
-        setBaseline(publishing);
-        setPersisted(publishing);
+        await published(result.automation, publishing);
       }
       const baselineBefore = baselineRef.current;
       // Held: a step that ran, an email that went, cannot be taken back by an Undo that comes after it.

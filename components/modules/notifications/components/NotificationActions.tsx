@@ -10,7 +10,7 @@ import { Button } from "@/components/desact/button";
 import { cn } from "@/lib/cn";
 import type { Notification } from "@/models/notifications";
 import { AgainstPolicyLine } from "@/components/modules/timeOff/AgainstPolicy";
-import { useDecideCancellation } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useDecideCancellation";
+import { useDecideCancellation } from "@/components/modules/timeOff/requests/hooks/useDecideCancellation";
 import { useInvalidateNotifications } from "@/components/modules/notifications/hooks/useNotifications";
 import { useMarkNotificationRead } from "@/components/modules/notifications/hooks/useNotificationMutations";
 import { showError } from "@/lib/errors/errorToast";

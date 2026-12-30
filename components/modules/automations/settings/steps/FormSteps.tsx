@@ -14,7 +14,7 @@ import {
   useFormTitle,
   useNewFormPicked,
 } from "@/components/modules/forms/shared";
-import { PeoplePicker } from "../people/PeoplePicker";
+import { PeoplePicker } from "@/components/ui/PeoplePicker";
 import { DaysInput, Field, FieldStack } from "../parts/parts";
 import { errorFor } from "../parts/problems";
 import type { StepPartProps } from "./stepPartProps";

@@ -4,7 +4,7 @@ import {
   getLeaveLawCountriesQueryKey,
   getLeaveTypesQueryKey,
   getTimeOffPoliciesQueryKey,
-} from "@/components/modules/settings/modules/time/timeOff/utils";
+} from "@/components/modules/timeOff/utils";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
 import { addLeaveLawPoliciesAction } from "../actions/addLeaveLawPoliciesAction";
 import { hideLeaveLawChangeAction } from "../actions/hideLeaveLawChangeAction";

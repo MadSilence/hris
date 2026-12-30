@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { PeoplePicker } from "@/components/modules/automations/settings";
+import { PeoplePicker } from "@/components/ui/PeoplePicker";
 import { useHubAudienceRoles } from "../../hooks";
 import type { HubAudience } from "@/models/hub";
 import { fromRecipients, toRecipients } from "./audienceDraft";

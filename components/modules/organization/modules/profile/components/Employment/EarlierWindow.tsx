@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/desact/dialog";
 import { Button } from "@/components/desact/button";
-import { PersonAvatar } from "@/components/modules/automations/shared";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { RecordTags } from "@/components/modules/organization/modules/profile/components/PersonalInfoContainer/components/SystemField";
 import { formatEmploymentType } from "@/models/user/employmentType";
 import type { Employment } from "@/models/user/Employment";

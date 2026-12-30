@@ -89,6 +89,7 @@ export type AssignmentSkipReason =
   | "DOMAIN_ERROR"
   | "INVALID_TARGET"
   | "HAND_OVERRIDE"
+  | "LEADS_IT"
   | "RULE_CONFLICT"
   | "POLICY_DRAFT"
   | "NO_HIRE_DATE"

@@ -4,11 +4,11 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { homeQueryKeys } from "@/components/modules/home/hooks/useHomeQueries";
 import { personAbsenceSummaryQueryKey } from "@/components/modules/organization/modules/profile/hooks/usePersonAbsenceSummary";
-import { useCreateTimeOffRequest } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useCreateTimeOffRequest";
-import { TIME_OFF_QUERY_KEY } from "@/components/modules/settings/modules/time/timeOff/utils";
+import { useCreateTimeOffRequest } from "@/components/modules/timeOff/requests/hooks/useCreateTimeOffRequest";
+import { TIME_OFF_QUERY_KEY } from "@/components/modules/timeOff/utils";
 
 const mockCreate = jest.fn();
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/actions/createTimeOffRequestAction", () => ({
+jest.mock("@/components/modules/timeOff/requests/actions/createTimeOffRequestAction", () => ({
   createTimeOffRequestAction: () => mockCreate(),
 }));
 jest.mock("@/components/modules/firstRun/actions", () => ({ updateUserSettingsAction: jest.fn() }));

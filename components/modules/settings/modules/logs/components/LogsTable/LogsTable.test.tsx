@@ -39,6 +39,12 @@ describe("LogsTable people", () => {
   });
 });
 
+it("names a guest who signed by the name the document was sent to", () => {
+  chips.length = 0;
+  show({ actionLabel: "Signed a document", metadata: { guest: true, signerName: "John Smith" } });
+  expect(chips).toEqual([expect.objectContaining({ id: null, name: "John Smith · Guest" })]);
+});
+
 describe("the time of a line", () => {
   it("reads a time with no zone as UTC, not as the reader's clock", () => {
     const when = (createdAt: string) => {

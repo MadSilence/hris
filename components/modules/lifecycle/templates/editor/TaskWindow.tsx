@@ -13,7 +13,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/pop
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { cn } from "@/lib/cn";
 import { UserPickerField } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
-import { useDocumentTemplates } from "@/components/modules/signing/hooks/useDocumentsSection";
+import { useDocumentTemplates } from "@/components/modules/documents/hooks/useDocumentsSection";
 import { assigneeKindText } from "@/components/modules/lifecycle/i18n";
 import { displayName } from "@/models/user/personName";
 import { ASSIGNEE_KINDS, type ProcessType, type TemplateAssigneeKind } from "@/models/lifecycle";

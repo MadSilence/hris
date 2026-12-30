@@ -11,7 +11,7 @@ import { Banner, InlineAlert } from "@/components/desact/alert";
 import { Icon } from "@/components/desact/icon";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/desact/popover";
 import { NodRing } from "@/components/desact/nod";
-import { PersonAvatar } from "@/components/modules/automations/shared";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import type { AutomationSummary } from "@/models/automations";
 import { cn } from "@/lib/cn";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";

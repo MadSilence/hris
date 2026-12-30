@@ -33,7 +33,7 @@ import {
 } from "@/components/modules/automations/model/tree";
 import type { AutomationDefinition, AutomationStepType, StepSpec } from "@/models/automations";
 import { TokenText, useAutomationWords } from "../seams";
-import { useDocumentTemplates } from "@/components/modules/signing/hooks/useDocumentsSection";
+import { useDocumentTemplates } from "@/components/modules/documents/hooks/useDocumentsSection";
 import { cardKeyCommand, isTypingTarget, type CardCommand, type RunCardState } from "../state/editorLogic";
 import { edgeTypes, type ConnectorFlowEdge } from "./ConnectorEdge";
 import {

@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 import { useShortDates } from "@/lib/date";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { NO_SECTION_FILTERS, useSectionExpiring } from "@/components/modules/signing/hooks/useDocumentsSection";
+import { NO_SECTION_FILTERS, useSectionExpiring } from "@/components/modules/documents/hooks/useDocumentsSection";
 import {
   BigNumber,
   CounterPill,

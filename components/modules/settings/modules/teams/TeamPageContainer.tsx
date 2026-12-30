@@ -153,7 +153,7 @@ const TeamPage: React.FC<{ team: Team; all: Team[]; steps: { label: string; href
               </>
             )}
           </SettingsSection>
-          <TeamMembers teamId={team.id} canEdit={canPlace} />
+          <TeamMembers teamId={team.id} leadId={team.lead?.id} canEdit={canPlace} />
           {canEdit && (
             <SettingsSaveRow {...form.saveRow} />
           )}

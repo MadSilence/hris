@@ -8,7 +8,7 @@ import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { useApprovedLeaveText } from "@/components/modules/timeOff/lib/useApproveLeave";
 import { useInvalidateLeave } from "@/components/modules/timeOff/lib/useInvalidateLeave";
-import { useDecideAnyway } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useDecideAnyway";
+import { useDecideAnyway } from "@/components/modules/timeOff/requests/hooks/useDecideAnyway";
 import { DeclineLeaveDialog, type DeclineTarget } from "@/components/modules/timeOff/DeclineLeaveDialog";
 
 type Props = {

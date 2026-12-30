@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
 import type { LeaveType } from "@/models/timeOff";
-import { getLeaveTypesQueryKey, TIME_OFF_QUERY_KEY } from "@/components/modules/settings/modules/time/timeOff/utils";
+import { getLeaveTypesQueryKey, TIME_OFF_QUERY_KEY } from "@/components/modules/timeOff/utils";
 import {
   deleteLeaveTypeAction,
   moveAndArchiveLeaveTypeAction,

@@ -10,7 +10,7 @@ import { Input } from "@/components/desact/input";
 import { Skeleton } from "@/components/desact/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/desact/table";
 import { ErrorState } from "@/components/feedback/ErrorState";
-import { PersonAvatar } from "@/components/modules/automations/shared";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { FilterChip } from "@/components/ui/FilterChip";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useShortDates } from "@/lib/date";

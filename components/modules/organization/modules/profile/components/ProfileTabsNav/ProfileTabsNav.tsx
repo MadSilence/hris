@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Tabs, TabsList, TabsTrigger } from "@/components/desact/tabs";
 import { useMyTasks } from "@/components/modules/lifecycle/hooks/useLifecycleQueries";
-import { isDocumentRequest } from "@/components/modules/signing/components/RequestBox";
+import { isDocumentRequest } from "@/components/modules/documents/components/RequestBox";
 import type { ResourceCode } from "@/models/access";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider";
 

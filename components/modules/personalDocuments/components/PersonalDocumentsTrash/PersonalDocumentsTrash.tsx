@@ -29,7 +29,7 @@ import { useShortDates } from "@/lib/date";
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/desact/table";
 import { RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { EmptyState, NoResults } from "@/components/feedback/EmptyState";
-import { DocumentName, FileTypeTile } from "@/components/modules/signing/components/DocumentPieces";
+import { DocumentName, FileTypeTile } from "@/components/modules/documents/components/DocumentPieces";
 import {
   PurgeDocumentModal,
 } from "@/components/modules/personalDocuments/components/modals/PurgeDocumentModal";

@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   getTimeOffPoliciesQueryKey,
   TIME_OFF_QUERY_KEY,
-} from "@/components/modules/settings/modules/time/timeOff/utils";
+} from "@/components/modules/timeOff/utils";
 import { timeOffPoliciesService } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/services/timeOffPoliciesService";
 
 export const useTimeOffPolicies = () => {

@@ -6,15 +6,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ViewIcon, ViewOffSlashIcon } from "@hugeicons/core-free-icons";
 import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
-import { showActionError, showSuccess } from "@/lib/errors/errorToast";
-import { useCompanyToday } from "@/components/hooks/useCompanyToday";
-import { AttributeType, choicesToIds } from "@/models/attribute";
-import type { FieldDTO } from "@/models/user/fields";
-import type { Attribute } from "@/models/attribute/Attribute";
-import { parseObjectFields } from "@/models/attribute/objectFields";
+import { showSuccess } from "@/lib/errors/errorToast";
 import { User } from "@/models/user/User";
 import { Icon } from "@/components/desact/icon";
-import { FieldError } from "@/components/desact/field-error";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { ActionStatus } from "@/components/models/ActionStatus";
@@ -27,64 +21,10 @@ import { updateUserAction } from "@/components/modules/organization/modules/prof
 import { useUserScheduledChanges } from "@/components/modules/organization/modules/profile/hooks/useUserScheduledChanges";
 import { useAssignmentProvenance } from "@/components/modules/automations/hooks";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-import { terminateUserAction } from "@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions";
 import { useRefreshPerson } from "@/components/modules/organization/modules/profile/hooks/useUserEmployments";
-import {
-  EmploymentSection,
-  changedEndFields,
-  employmentStateOf,
-  endValuesOf,
-  rebaseEnd,
-  toTerminatePayload,
-  type EndValues,
-} from "@/components/modules/organization/modules/profile/components/Employment";
+import { EmploymentSection } from "@/components/modules/organization/modules/profile/components/Employment";
 import { givenName } from "@/models/user/personName";
-import {
-  overtimeChanged,
-  overtimeDraftOf,
-  overtimeProblem,
-  overtimeTermsOf,
-  type OvertimeDraft,
-  type OvertimeProblem,
-} from "@/models/salary";
-import { useInvalidateSalary, usePersonOvertime } from "@/components/modules/salary/hooks";
-import { useCanAccess } from "@/components/auth/useAccess";
-import { useHolidayMutation, usePersonHolidayCalendar } from "@/components/modules/publicHolidays/data";
-import { sameChoice } from "@/models/publicHolidays/calendarChoice";
-import type { CalendarChoice } from "@/models/publicHolidays/holidayCalendars";
-import { cancelPlannedOvertimeAction, updatePersonOvertimeAction } from "@/components/modules/salary/actions/salaryActions";
-import {
-  AttributeFieldInput,
-  AttributeFieldView,
-  NamedGroup,
-  attributeFieldError,
-  clearedFieldError,
-  isAttributeEmpty,
-  valueToSave,
-  writtenValueError,
-} from "@/components/modules/attributeField/profile";
-import { resolveMultiOptions } from "@/components/modules/attributeField/reading";
-import { isEmptyValue } from "@/models/attribute/attributeValue";
-import {
-  PROFILE_HIDDEN_SYSTEM_FIELDS,
-  isSystemFieldRequired,
-  RecordTags,
-  SystemFieldEditor,
-  SystemFieldText,
-  SystemFieldValue,
-  canEditSystemField,
-  clashingSystemFields,
-  PROBATION_STATUS,
-  SYSTEM_FIELDS,
-  changedSystemFields,
-  isSystemFieldEmpty,
-  rebaseSystemDraft,
-  systemDraftOf,
-  systemFieldProblem,
-  systemPatchOf,
-  undoSystemField,
-  type SystemDraft,
-} from "./components/SystemField";
+import { PROFILE_HIDDEN_SYSTEM_FIELDS, RecordTags, canEditSystemField, PROBATION_STATUS } from "./components/SystemField";
 import { RecordRow, SectionCard, SectionGroupLine } from "./components/SectionCard";
 import { SectionContents } from "./components/SectionContents";
 import { cn } from "@/lib/cn";
@@ -93,60 +33,22 @@ import { EditPill } from "./components/EditPills";
 import { ChangedFieldNote } from "./components/ChangedFieldNote";
 import { ProbationStatusSelect } from "./components/ProbationStatus";
 import { DerivedValue, derivedRowsOf, isDerivedEmpty, useDerivedLabel } from "./components/DerivedValue";
-import { HolidayCalendarRow, holidayChoiceOf, usePersonTimeOffPolicies } from "./components/HolidayCalendarRow";
+import { HolidayCalendarRow, usePersonTimeOffPolicies } from "./components/HolidayCalendarRow";
 import { OvertimeRows } from "./components/OvertimeRows";
+import { AttributeRow, EmergencyContactsRow } from "./components/AttributeRow";
+import { SystemRow } from "./components/SystemRow";
 import {
-  EmergencyContactsEditor,
-  EmergencyContactsView,
-  EntryListEditor,
-  EntryListView,
-} from "./components/RecordLists";
+  type SaveOutcome,
+  useCustomFieldsDraft,
+  useEndingDraft,
+  useHolidayCalendarDraft,
+  useOvertimeDraft,
+  useSystemFieldsDraft,
+} from "./drafts";
 import { PersonalInfoSkeleton } from "./PersonalInfoSkeleton";
-import {
-  planRecordSections,
-  requiredSystemFields,
-  type DerivedRowKey,
-  type RecordRowSpec,
-  type RecordSectionSpec,
-} from "./sectionPlan";
+import { planRecordSections, requiredSystemFields, type DerivedRowKey, type RecordSectionSpec } from "./sectionPlan";
 
 type PersonalInfoContainerProps = { user?: User };
-
-/**
- * Has this value changed? Multi-value fields are **sets, not sequences**: the order the options were ticked in is
- * not part of the value, so reordering a multi-select must not arm Save.
- */
-const sameValue = (a: unknown, b: unknown): boolean => {
-  if (Array.isArray(a) || Array.isArray(b)) {
-    const norm = (v: unknown) =>
-      (Array.isArray(v) ? v : [v]).map((x) => JSON.stringify(x)).sort();
-    const aa = norm(a);
-    const bb = norm(b);
-    return aa.length === bb.length && aa.every((v, i) => v === bb[i]);
-  }
-  // An emptied field and one that was never filled are the same nothing.
-  if (isEmptyValue(a) && isEmptyValue(b)) return true;
-  return JSON.stringify(a) === JSON.stringify(b);
-};
-
-/**
- * The custom values by attribute id. An option arrives as `{ id, label }` and the form works in ids, so the pair is
- * unwrapped here, once, at the boundary: the select editor can match its items, the dirty check compares like with
- * like, and Save sends what the API takes.
- */
-const customValuesOf = (custom: Record<string, unknown> | null | undefined, attributes: Attribute[]): Record<string, unknown> => {
-  const out: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(custom ?? {})) {
-    if (key.startsWith("attr:")) out[key.slice(5)] = value;
-  }
-  for (const attribute of attributes) {
-    if (attribute.id in out) out[attribute.id] = choicesToIds(attribute.type, out[attribute.id]);
-  }
-  return out;
-};
-
-/** What a hidden bank value reads as: the same dots whatever its length, so the dots give nothing away. */
-const HIDDEN_VALUE = "•••• ••••";
 
 /** `--page-padding-y`, the page's top margin: where the contents list sticks and a picked section lands. */
 const PAGE_TOP = 32;
@@ -157,8 +59,6 @@ const RECORD_COLUMNS =
 const RECORD_CARD_COLUMN = "min-w-0 max-w-[740px] flex-1 @max-[1300px]/page:max-w-[680px] @max-[1100px]/page:max-w-[640px]";
 const RECORD_CONTENTS_COLUMN = "w-[200px] shrink-0 @max-[1300px]/page:w-[180px] @max-[864px]/page:hidden";
 
-const attrRowId = (attributeId: string) => `attr:${attributeId}`;
-
 /** The field a refusal of the profile's save names, as the row it is drawn under. */
 const SERVER_FIELD_ROWS: Record<string, string> = {
   teamIds: "sys:team",
@@ -166,17 +66,12 @@ const SERVER_FIELD_ROWS: Record<string, string> = {
   employmentType: "sys:employment_type",
 };
 
-
-type OvertimeField = Exclude<OvertimeProblem, null> | "from";
-const OVERTIME_FIELDS: OvertimeField[] = ["payKind", "payValue", "timeOffRatio", "leaveTypeId", "from"];
-
 /**
  * Profile › Personal info: everything the company keeps about a person, as section cards with a contents column. One
  * Edit opens every field the reader may write; one Save sends every change in one `PATCH`.
  */
 export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ user }) => {
   const t = useTranslations("organization");
-  const tCommon = useTranslations("common");
   const tHolidays = useTranslations("holidays.person");
   const groupsQuery = useAttributeGroups();
   const catalogueQuery = useUserFields();
@@ -188,14 +83,10 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
   const [recordEl, setRecordEl] = useState<HTMLDivElement | null>(null);
 
   const [isEditing, setIsEditing] = useState(false);
-  const isEditingRef = useRef(false);
+  const isEditingRef = useRef(isEditing);
   isEditingRef.current = isEditing;
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [initialValues, setInitialValues] = useState<Record<string, unknown>>({});
-  const [draftValues, setDraftValues] = useState<Record<string, unknown>>({});
-  /** The built-in fields' draft; null outside Edit. */
-  const [systemDraft, setSystemDraft] = useState<SystemDraft | null>(null);
   /**
    * The person's version when Edit was pressed. It goes with the save, so a colleague's save in between is refused
    * (E00409) rather than overwritten.
@@ -207,18 +98,6 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
   const [clashes, setClashes] = useState<ReadonlySet<string>>(new Set());
   const [isBankShown, setIsBankShown] = useState(false);
   const [isAskingDiscard, setIsAskingDiscard] = useState(false);
-  /** The ending as typed in the Employment card's end block; null outside Edit or with no ending ahead. */
-  const [endDraft, setEndDraft] = useState<EndValues | null>(null);
-  const [endServerError, setEndServerError] = useState<string | null>(null);
-  /** The person's overtime terms as edited; null outside Edit or for a reader who may not change their pay. */
-  const [overtimeDraft, setOvertimeDraft] = useState<OvertimeDraft | null>(null);
-  const today = useCompanyToday();
-  const [overtimeFrom, setOvertimeFrom] = useState(today);
-  const [overtimeServerErrors, setOvertimeServerErrors] = useState<Partial<Record<OvertimeField, string>>>({});
-  /** The holiday calendar as picked; null outside Edit or for a reader who may not change calendars. */
-  const [holidayDraft, setHolidayDraft] = useState<CalendarChoice | null>(null);
-  /** Refusals of the last save tied to one built-in field, by the field's id. */
-  const [systemServerErrors, setSystemServerErrors] = useState<Record<string, string>>({});
   /** The field an "Add" asked for, focused once Edit has drawn it. */
   const [focusFieldId, setFocusFieldId] = useState<string | null>(null);
 
@@ -226,78 +105,20 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
   const { userId: currentUserId } = useCurrentUser();
   const refreshPerson = useRefreshPerson();
 
-  // Ending an employment is the right to manage the person, never one's own.
-  const mayManageEmployment = Boolean(user) && currentUserId !== user?.id
-    && (user?.capabilities?.["PEOPLE.PROFILE"] ?? []).includes("MANAGE");
-  const isEnding = user ? employmentStateOf(user, undefined).ending : false;
-
-  // Overtime is pay: whoever may see the person's salary reads it, the person their own; changing it is never one's own.
   const isSelf = Boolean(user) && currentUserId === user?.id;
-  const payRights = user?.capabilities?.["PEOPLE.SALARY"] ?? [];
-  const mayReadPay = isSelf || payRights.includes("VIEW");
-  const mayEditPay = !isSelf && payRights.includes("EDIT");
-  const overtimeQuery = usePersonOvertime(user?.id ?? "", Boolean(user) && mayReadPay);
-  const overtime = overtimeQuery.data;
-  const invalidateSalary = useInvalidateSalary(user?.id ?? "");
-
-  // A reader the server refuses gets no row: whose holidays somebody has is not everyone's to see.
-  const holidayCalendar = usePersonHolidayCalendar(user?.id ?? "", Boolean(user)).data;
-  const mayEditHolidays = useCanAccess("ORG.PUBLIC_HOLIDAY_CALENDAR", "EDIT");
-  const saveHolidayCalendar = useHolidayMutation("setPersonHolidayCalendarAction");
+  // Ending an employment is the right to manage the person, never one's own.
+  const mayManageEmployment = Boolean(user) && !isSelf && (user?.capabilities?.["PEOPLE.PROFILE"] ?? []).includes("MANAGE");
+  const ending = useEndingDraft({ user, mayEdit: mayManageEmployment, isEditing });
+  const overtime = useOvertimeDraft({ user, isSelf, isEditing });
+  const holidays = useHolidayCalendarDraft(user);
   const mayReadTimeOff = isSelf || (user?.capabilities?.["PEOPLE.TIME_OFF"] ?? []).includes("VIEW");
   const timeOffPolicies = usePersonTimeOffPolicies(mayReadTimeOff ? (user?.id ?? "") : "");
-  // The card's own windows save beside an open Edit. Their new record becomes its baseline, version included —
-  // otherwise Save would put the old job and dates back. A colleague's change is taken in when it refuses the save.
-  const ownSaveRef = useRef(false);
-  const lastUserRef = useRef(user);
-  useEffect(() => {
-    const before = lastUserRef.current;
-    lastUserRef.current = user;
-    if (!user || !before || before === user) return;
-    const isOwnSave = ownSaveRef.current;
-    ownSaveRef.current = false;
-    if (!isEditingRef.current) return;
-    // The ending is saved by its own call, which no version guards, so it follows the record whoever changed it.
-    const endsNow = employmentStateOf(user, undefined).ending && mayManageEmployment;
-    setEndDraft((draft) => (!endsNow ? null : draft ? rebaseEnd(endValuesOf(before), endValuesOf(user), draft) : endValuesOf(user)));
-    if (!isOwnSave) return;
-    const editedOver = editedOverRef.current ?? before;
-    editedOverRef.current = user;
-    setSystemDraft((draft) => (draft ? rebaseSystemDraft(editedOver, user, draft) : draft));
-    setOpenedAtVersion(user.version);
-  }, [user, mayManageEmployment]);
-  const endRecord = useMemo(() => (user ? endValuesOf(user) : null), [user]);
 
   const groups = useMemo(
     () => [...(groupsQuery.data ?? [])].sort((a, b) => a.sortOrder - b.sortOrder),
     [groupsQuery.data],
   );
-
-  const valueMap = useMemo(
-    () => customValuesOf(user?.custom, groups.flatMap((g) => g.attributes)),
-    [user?.custom, groups],
-  );
-
-  // New values from the server are the new baseline. An open edit keeps what was typed and follows the rest, or
-  // Save would put the old values back.
-  const baselineRef = useRef(valueMap);
-  useEffect(() => {
-    const before = baselineRef.current;
-    baselineRef.current = valueMap;
-    setInitialValues(valueMap);
-    if (!isEditingRef.current) {
-      setDraftValues(valueMap);
-      return;
-    }
-    setDraftValues((draft) => {
-      const next = { ...draft };
-      for (const id of new Set([...Object.keys(before), ...Object.keys(valueMap)])) {
-        if (sameValue(before[id], draft[id])) next[id] = valueMap[id];
-      }
-      return next;
-    });
-  }, [valueMap]);
-
+  const attributes = useMemo(() => groups.flatMap((g) => g.attributes), [groups]);
   const fieldAccess = useMemo(() => user?.fieldAccess ?? {}, [user?.fieldAccess]);
 
   const visibleGroups = useMemo(
@@ -307,11 +128,6 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     [groups, fieldAccess],
   );
   const requiredFields = useMemo(() => requiredSystemFields(groups), [groups]);
-
-  const editableAttrIds = useMemo(
-    () => new Set(groups.flatMap((g) => g.attributes).filter((a) => fieldAccess[`attr:${a.id}`] === "EDIT").map((a) => a.id)),
-    [groups, fieldAccess],
-  );
 
   // Which system fields this caller may see *on this person* — resolved per target by the server and delivered in
   // `fieldAccess`, the same map custom attributes use.
@@ -323,14 +139,16 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     [catalogueQuery.data, fieldAccess],
   );
 
+  const hasOvertime = Boolean(overtime.terms);
+  const hasHolidayCalendar = Boolean(holidays.current);
   const derivedRows = useMemo<DerivedRowKey[]>(
     () => (user ? [
       ...derivedRowsOf(user),
-      ...(overtime ? ["overtime" as const] : []),
-      ...(holidayCalendar ? ["holidayCalendar" as const] : []),
+      ...(hasOvertime ? ["overtime" as const] : []),
+      ...(hasHolidayCalendar ? ["holidayCalendar" as const] : []),
       ...(timeOffPolicies ? ["timeOffPolicies" as const] : []),
     ] : []),
-    [user, overtime, holidayCalendar, timeOffPolicies],
+    [user, hasOvertime, hasHolidayCalendar, timeOffPolicies],
   );
   const sections = useMemo(
     () => planRecordSections(systemFields, visibleGroups, derivedRows),
@@ -347,76 +165,40 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     [sections],
   );
 
-  /** Custom attributes whose draft differs from what was loaded — and that the caller may write. */
-  const changedAttrIds = useMemo(
-    () => new Set(isEditing
-      ? attributesShown
-        .filter((a) => editableAttrIds.has(a.id)
-          && !sameValue(valueToSave(a, initialValues[a.id]), valueToSave(a, draftValues[a.id])))
-        .map((a) => a.id)
-      : []),
-    [isEditing, attributesShown, editableAttrIds, initialValues, draftValues],
-  );
+  const custom = useCustomFieldsDraft({ user, attributes, shown: attributesShown, isEditing });
+  const system = useSystemFieldsDraft({ user, fields: systemFields, requiredFields, isEditing });
 
-  const changedSysFieldIds = useMemo(
-    () => (user ? new Set(changedSystemFields(user, systemDraft)) : new Set<string>()),
-    [user, systemDraft],
-  );
+  // The card's own windows save beside an open Edit. Their new record becomes its baseline, version included —
+  // otherwise Save would put the old job and dates back. A colleague's change is taken in when it refuses the save.
+  const ownSaveRef = useRef(false);
+  const lastUserRef = useRef(user);
+  const { follow: followEnding } = ending;
+  const { rebase: rebaseSystem } = system;
+  useEffect(() => {
+    const before = lastUserRef.current;
+    lastUserRef.current = user;
+    if (!user || !before || before === user) return;
+    const isOwnSave = ownSaveRef.current;
+    ownSaveRef.current = false;
+    if (!isEditingRef.current) return;
+    followEnding(before, user);
+    if (!isOwnSave) return;
+    const editedOver = editedOverRef.current ?? before;
+    editedOverRef.current = user;
+    rebaseSystem(editedOver, user);
+    setOpenedAtVersion(user.version);
+  }, [user, followEnding, rebaseSystem]);
 
-  const changedEnd = endDraft && endRecord ? changedEndFields(endRecord, endDraft) : [];
-  const isOvertimeChanged = overtimeChanged(overtimeDraft, overtime);
-  const isHolidayChanged = Boolean(holidayDraft && holidayCalendar && !sameChoice(holidayDraft, holidayChoiceOf(holidayCalendar)));
-  const changeCount = changedAttrIds.size + changedSysFieldIds.size + changedEnd.length
-    + (isOvertimeChanged ? 1 : 0) + (isHolidayChanged ? 1 : 0);
-
-  // `required` means "cannot be cleared", the rule the server applies — a field that arrived empty holds nothing up.
-  const attributeErrors = useMemo(() => {
-    const out = new Map<string, string>();
-    if (!isEditing) return out;
-    for (const attribute of attributesShown) {
-      if (!editableAttrIds.has(attribute.id)) continue;
-      const error = attributeFieldError(
-        t,
-        attribute,
-        draftValues[attribute.id],
-        !isAttributeEmpty(attribute, initialValues[attribute.id]),
-      ) ?? (changedAttrIds.has(attribute.id) ? writtenValueError(t, attribute, draftValues[attribute.id], initialValues[attribute.id]) : null);
-      if (error) out.set(attribute.id, error);
-    }
-    return out;
-  }, [isEditing, attributesShown, editableAttrIds, changedAttrIds, draftValues, initialValues, t]);
-
-  const systemErrors = useMemo(() => {
-    const out = new Map<string, string>();
-    if (!isEditing || !user) return out;
-    for (const field of systemFields) {
-      const problem = systemFieldProblem(user, systemDraft, field.id, requiredFields);
-      if (problem) out.set(field.id, problem === "email" ? t("profile.validation.email") : clearedFieldError(t, field.label, field.id === "sys:email"));
-      else if (systemServerErrors[field.id]) out.set(field.id, systemServerErrors[field.id]);
-    }
-    return out;
-  }, [isEditing, user, systemFields, systemDraft, systemServerErrors, requiredFields, t]);
-
-  const overtimeErrors = useMemo<Partial<Record<OvertimeField, string>>>(() => {
-    if (!isEditing || !overtimeDraft || !isOvertimeChanged) return {};
-    const problem = overtimeProblem(overtimeDraft);
-    if (problem) return { [problem]: t(`profile.overtime.errors.${problem}`) };
-    return overtimeServerErrors;
-  }, [isEditing, overtimeDraft, isOvertimeChanged, overtimeServerErrors, t]);
-
-  const endLastDayError = isEditing && endDraft
-    ? (endDraft.lastDay ? endServerError : t("profile.employment.lastDayRequired"))
-    : null;
-
-  const hasErrors = attributeErrors.size + systemErrors.size + Object.keys(overtimeErrors).length > 0
-    || (changedEnd.length > 0 && !endDraft?.lastDay);
+  const changeCount = custom.changedIds.size + system.changedIds.size + ending.changeCount
+    + (overtime.isChanged ? 1 : 0) + (holidays.isChanged ? 1 : 0);
+  const hasErrors = custom.errors.size + system.errors.size + Object.keys(overtime.errors).length > 0 || ending.hasError;
 
   const canEditAny = Boolean(user) && (
-    attributesShown.some((a) => editableAttrIds.has(a.id))
+    attributesShown.some((a) => custom.editableIds.has(a.id))
     || systemFields.some((f) => canEditSystemField(user!, f.id))
-    || (mayManageEmployment && isEnding)
-    || (mayEditPay && Boolean(overtime))
-    || (mayEditHolidays && Boolean(holidayCalendar))
+    || ending.isEditable
+    || (overtime.mayEdit && hasOvertime)
+    || (holidays.mayEdit && hasHolidayCalendar)
   );
 
   const hasUnsavedDraft = changeCount > 0;
@@ -429,36 +211,29 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
 
   const startEditing = (focusOn?: string) => {
     if (!user) return;
-    setSystemDraft(systemDraftOf(user));
-    setDraftValues(initialValues);
+    system.open(user);
+    custom.open();
+    ending.open(user);
+    overtime.open();
+    holidays.open();
     setOpenedAtVersion(user.version);
     editedOverRef.current = user;
     setClashes(new Set());
     setSaveError(null);
-    setEndDraft(isEnding && mayManageEmployment ? endValuesOf(user) : null);
-    setEndServerError(null);
-    setOvertimeDraft(mayEditPay && overtime ? overtimeDraftOf(overtime.effective) : null);
-    setOvertimeFrom(today);
-    setOvertimeServerErrors({});
-    setHolidayDraft(mayEditHolidays && holidayCalendar ? holidayChoiceOf(holidayCalendar) : null);
-    setSystemServerErrors({});
     setIsEditing(true);
     setFocusFieldId(focusOn ?? null);
   };
 
   const leaveEditing = () => {
     setIsEditing(false);
-    setSystemDraft(null);
+    system.close();
+    ending.close();
+    overtime.close();
+    holidays.close();
     setOpenedAtVersion(undefined);
     editedOverRef.current = null;
     setClashes(new Set());
     setSaveError(null);
-    setEndDraft(null);
-    setEndServerError(null);
-    setOvertimeDraft(null);
-    setOvertimeServerErrors({});
-    setHolidayDraft(null);
-    setSystemServerErrors({});
   };
 
   useEffect(() => {
@@ -484,17 +259,10 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
   const takeInTheirs = async (): Promise<boolean> => {
     const mine = editedOverRef.current;
     const theirs = user ? await refreshPerson(user.id) : undefined;
-    if (!mine || !theirs || !systemDraft) return false;
-    const attributes = groups.flatMap((g) => g.attributes);
-    const [was, now] = [customValuesOf(mine.custom, attributes), customValuesOf(theirs.custom, attributes)];
-    const clashing = new Set([
-      ...clashingSystemFields(mine, theirs, systemDraft).filter((id) => canEditSystemField(theirs, id)),
-      ...attributes
-        .filter(({ id }) => changedAttrIds.has(id) && !sameValue(was[id], now[id]) && !sameValue(draftValues[id], now[id]))
-        .map(({ id }) => attrRowId(id)),
-    ]);
+    if (!mine || !theirs || !system.draft) return false;
+    const clashing = new Set([...system.clashingRows(mine, theirs), ...custom.clashingRows(mine, theirs)]);
     editedOverRef.current = theirs;
-    setSystemDraft(rebaseSystemDraft(mine, theirs, systemDraft));
+    system.rebase(mine, theirs);
     setOpenedAtVersion(theirs.version);
     setClashes(clashing);
     setSaveError(t("profile.record.savedMeanwhile", { clashes: clashing.size }));
@@ -509,86 +277,52 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
       return false;
     }
 
-    const attributes: Record<string, unknown> = {};
-    for (const attribute of groups.flatMap((g) => g.attributes)) {
-      if (changedAttrIds.has(attribute.id)) attributes[attribute.id] = valueToSave(attribute, draftValues[attribute.id]);
-    }
-    const system = systemPatchOf(user, systemDraft);
-    const refuse = (message?: string) => {
-      setSaveError(message ?? fallbackErrorMessage());
-      return false;
-    };
+    const attributeChanges = custom.changes();
+    const systemChanges = system.changes();
     let version = openedAtVersion;
 
-    const saveEnding = async (draft: EndValues) => {
-      const ended = await terminateUserAction({ userId: user.id, ...toTerminatePayload(draft, null) });
-      if (ended.status !== ActionStatus.SUCCESS) {
-        if (!ended.fieldErrors?.lastWorkingDay) return refuse(ended.errorMessage);
-        setEndServerError(ended.fieldErrors.lastWorkingDay);
-        return false;
-      }
+    const saveEnding = async (): Promise<SaveOutcome> => {
+      const outcome = await ending.save();
+      if (outcome !== "saved") return outcome;
       // The ending moved the person's version. Ours to follow, unless a colleague had already moved it before.
       const ours = user.version === openedAtVersion;
       if (ours) ownSaveRef.current = true;
       const saved = await refreshPerson(user.id);
       if (ours) version = saved?.version ?? version;
-      return true;
-    };
-
-    const saveOvertime = async (draft: OvertimeDraft) => {
-      const saved = await updatePersonOvertimeAction({ userId: user.id, terms: overtimeTermsOf(draft), from: overtimeFrom });
-      if (saved.status !== ActionStatus.SUCCESS) {
-        const onField = OVERTIME_FIELDS.filter((field) => saved.fieldErrors?.[field]);
-        if (onField.length === 0) return refuse(saved.errorMessage);
-        setOvertimeServerErrors(Object.fromEntries(onField.map((field) => [field, saved.fieldErrors![field]])));
-        window.setTimeout(showFirstError, 0);
-        return false;
-      }
-      await invalidateSalary();
-      return true;
-    };
-
-    const saveHolidays = async (draft: CalendarChoice) => {
-      try {
-        await saveHolidayCalendar.mutateAsync([user.id, draft]);
-        return true;
-      } catch (error) {
-        return refuse(error instanceof Error ? error.message : undefined);
-      }
+      return "saved";
     };
 
     // One request: the server checks each field it carries before writing any, and refuses the whole save if one of
     // them may not be written. A change of one's own email asks "confirm it is you" and then confirms by a link to the
     // new address; an admin's change of somebody else's applies at once — but over a protected account, where the
     // server asks too.
-    const saveProfile = async () => {
+    const saveProfile = async (): Promise<SaveOutcome | "takenIn"> => {
       const res = await withStepUpAction(() => updateUserAction({
         userId: user.id,
         version,
-        ...system,
-        ...(Object.keys(attributes).length > 0 ? { attributes } : {}),
+        ...systemChanges,
+        ...(Object.keys(attributeChanges).length > 0 ? { attributes: attributeChanges } : {}),
       }));
       if (res.status === ActionStatus.SUCCESS) {
-        setInitialValues(draftValues);
+        custom.settle();
         // Read again before Edit closes: a person or a file just picked has no name in the draft.
         await refreshPerson(user.id);
-        return true;
+        return "saved";
       }
-      if (isSavedElsewhere(res) && await takeInTheirs()) return false;
+      if (isSavedElsewhere(res) && await takeInTheirs()) return "takenIn";
       const onRows = Object.entries(res.fieldErrors ?? {}).filter(([field]) => SERVER_FIELD_ROWS[field]);
-      if (onRows.length === 0) return refuse(res.errorMessage);
-      setSystemServerErrors(Object.fromEntries(onRows.map(([field, message]) => [SERVER_FIELD_ROWS[field], message])));
-      window.setTimeout(showFirstError, 0);
-      return false;
+      if (onRows.length === 0) return { refused: res.errorMessage };
+      system.refuse(Object.fromEntries(onRows.map(([field, message]) => [SERVER_FIELD_ROWS[field], message])));
+      return "onField";
     };
 
     // Each write answers whether it went through; a refused one leaves those after it unsaved and still typed. The
     // profile goes last: its version has to follow the one the ending moves.
-    const steps: (() => Promise<boolean>)[] = [];
-    if (endDraft && changedEnd.length > 0) steps.push(() => saveEnding(endDraft));
-    if (overtimeDraft && isOvertimeChanged) steps.push(() => saveOvertime(overtimeDraft));
-    if (holidayDraft && isHolidayChanged) steps.push(() => saveHolidays(holidayDraft));
-    if (Object.keys(attributes).length > 0 || Object.keys(system).length > 0) steps.push(saveProfile);
+    const steps: (() => Promise<SaveOutcome | "takenIn">)[] = [];
+    if (ending.changeCount > 0) steps.push(saveEnding);
+    if (overtime.isChanged) steps.push(overtime.save);
+    if (holidays.isChanged) steps.push(holidays.save);
+    if (Object.keys(attributeChanges).length > 0 || Object.keys(systemChanges).length > 0) steps.push(saveProfile);
     if (steps.length === 0) {
       leaveEditing();
       return true;
@@ -596,17 +330,25 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
 
     setIsSaving(true);
     setSaveError(null);
-    setEndServerError(null);
-    setOvertimeServerErrors({});
-    setSystemServerErrors({});
+    ending.clearRefusals();
+    overtime.clearRefusals();
+    system.clearRefusals();
     try {
-      for (const step of steps) if (!await step()) return false;
+      for (const step of steps) {
+        const outcome = await step();
+        if (outcome === "saved") continue;
+        // The row's error is drawn first, then the page goes to it.
+        if (outcome === "onField") window.setTimeout(showFirstError, 0);
+        else if (outcome !== "takenIn") setSaveError(outcome.refused ?? fallbackErrorMessage());
+        return false;
+      }
       leaveEditing();
       showSuccess(t("profile.record.saved"));
       return true;
     } catch {
       // The call itself never came back: offline, or the app was updated under this page.
-      return refuse();
+      setSaveError(fallbackErrorMessage());
+      return false;
     } finally {
       setIsSaving(false);
     }
@@ -635,225 +377,34 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
 
   if (!user) return <PersonalInfoSkeleton/>;
 
-  const addButton = (label: string, fieldId: string) => (
-    <button
-      type="button"
-      onClick={() => startEditing(fieldId)}
-      aria-label={t("profile.record.addField", { field: label })}
-      className="font-medium text-accent-text hover:underline"
-    >
-      {tCommon("actions.add")}
-    </button>
-  );
-
-  const fieldLabel = (field: FieldDTO) => {
-    const heading = SYSTEM_FIELDS[field.id]?.heading;
-    return heading ? t(`profile.record.fields.${heading}`) : field.label;
-  };
-
-  const renderSystemRow = (field: FieldDTO) => {
-    const id = field.id;
-    // The level is the job's grade: with no job there is no level to show or add.
-    if (id === "sys:level" && !user.jobId) return null;
-    const label = fieldLabel(field);
-    const editable = canEditSystemField(user, id);
-
-    if (isEditing && editable && systemDraft) {
-      const error = systemErrors.get(id);
-      return (
-        <RecordRow key={id} label={label} state="edit" required={isSystemFieldRequired(id, requiredFields)} fieldId={id} invalid={Boolean(error)}>
-          <SystemFieldEditor
-            user={user}
-            field={{ ...field, label }}
-            draft={systemDraft}
-            invalid={Boolean(error)}
-            onDraftChange={(update) => {
-              setSystemDraft((d) => (d ? update(d) : d));
-              if (systemServerErrors[id]) setSystemServerErrors(({ [id]: _gone, ...rest }) => rest);
-            }}
-          />
-          <FieldError>{error}</FieldError>
-          {changedSysFieldIds.has(id) && (
-            <ChangedFieldNote
-              clash={clashes.has(id)}
-              was={isSystemFieldEmpty(user, id) ? null : <SystemFieldText user={user} field={field} plain/>}
-              onUndo={() => setSystemDraft((d) => (d ? undoSystemField(user, d, id) : d))}
-            />
-          )}
-        </RecordRow>
-      );
-    }
-
-    if (isSystemFieldEmpty(user, id)) {
-      return editable && !isEditing
-        ? <RecordRow key={id} label={label} fieldId={id}>{addButton(label, id)}</RecordRow>
-        : <RecordRow key={id} label={label} state="absent" fieldId={id}/>;
-    }
-
-    return (
-      <RecordRow key={id} label={label} fieldId={id}>
-        <SystemFieldValue user={user} field={field} scheduledChanges={scheduledChanges} provenance={provenance}/>
-      </RecordRow>
-    );
-  };
-
-  /** A value as this tab reads it: seeded lists as entries, choices as outlined tags. */
-  const attributeView = (attribute: Attribute, value: unknown): React.ReactNode => {
-    if (attribute.systemKey === "EDUCATION") return <EntryListView kind="education" value={value}/>;
-    if (attribute.systemKey === "CERTIFICATES") return <EntryListView kind="certificates" value={value}/>;
-    if (attribute.type === AttributeType.MULTI_SELECT) {
-      return <RecordTags values={resolveMultiOptions(attribute, value).map((o) => ({ id: o.key, name: o.label }))}/>;
-    }
-    return <AttributeFieldView attribute={attribute} rawValue={value}/>;
-  };
-
-  const attributeEditor = (attribute: Attribute) => {
-    const onChange = (v: unknown) => setDraftValues((d) => ({ ...d, [attribute.id]: v }));
-    if (attribute.systemKey === "EDUCATION" || attribute.systemKey === "CERTIFICATES") {
-      return (
-        <NamedGroup name={attribute.name}>
-          <EntryListEditor
-            kind={attribute.systemKey === "EDUCATION" ? "education" : "certificates"}
-            value={draftValues[attribute.id]}
-            onChange={onChange}
-          />
-        </NamedGroup>
-      );
-    }
-    return (
-      <AttributeFieldInput
-        attribute={attribute}
-        rawValue={draftValues[attribute.id]}
-        onChange={onChange}
-        invalid={Boolean(attributeErrors.get(attribute.id))}
-        owner={{ id: user.id, name: givenName(user) || user.firstName || "" }}
-      />
-    );
-  };
-
-  const renderAttributeRow = (row: Extract<RecordRowSpec, { kind: "attribute" }>, hidden: boolean) => {
-    const { attribute } = row;
-    const id = attrRowId(attribute.id);
-    const label = attribute.name;
-    const editable = editableAttrIds.has(attribute.id);
-
-    if (isEditing && editable) {
-      const error = attributeErrors.get(attribute.id);
-      const was = initialValues[attribute.id];
-      // A list's old value is a whole list: its line says only Undo.
-      const isList = attribute.type === AttributeType.OBJECT;
-      return (
-        <RecordRow key={id} label={label} state="edit" required={Boolean(attribute.required)} fieldId={id} invalid={Boolean(error)}>
-          {attributeEditor(attribute)}
-          {attribute.description && <p className="mt-1.5 text-hint text-tertiary">{attribute.description}</p>}
-          <FieldError>{error}</FieldError>
-          {changedAttrIds.has(attribute.id) && (
-            <ChangedFieldNote
-              clash={clashes.has(id)}
-              was={isList || isAttributeEmpty(attribute, was) ? null : <AttributeFieldView attribute={attribute} rawValue={was}/>}
-              onUndo={() => setDraftValues((d) => ({ ...d, [attribute.id]: initialValues[attribute.id] }))}
-            />
-          )}
-        </RecordRow>
-      );
-    }
-
-    if (hidden) {
-      return (
-        <RecordRow key={id} label={label} fieldId={id}>
-          <span className="text-tertiary">{HIDDEN_VALUE}</span>
-        </RecordRow>
-      );
-    }
-
-    const value = initialValues[attribute.id];
-    if (isAttributeEmpty(attribute, value)) {
-      if (!editable || isEditing) return <RecordRow key={id} label={label} state="absent" fieldId={id}/>;
-      return <RecordRow key={id} label={label} fieldId={id}>{addButton(label, id)}</RecordRow>;
-    }
-
-    return (
-      <RecordRow key={id} label={label} fieldId={id}>
-        {attributeView(attribute, value)}
-      </RecordRow>
-    );
-  };
-
-  /** The emergency contacts are the whole card: each contact an entry, no row label of their own. */
-  const renderEmergencyContacts = (attribute: Attribute) => {
-    const id = attrRowId(attribute.id);
-    const editable = editableAttrIds.has(attribute.id);
-    const value = initialValues[attribute.id];
-    if (isEditing && editable) {
-      return (
-        <div key={id} data-record-field={id} data-record-error={attributeErrors.has(attribute.id) || undefined}>
-          <EmergencyContactsEditor
-            fields={parseObjectFields(attribute.objectFields)}
-            value={draftValues[attribute.id]}
-            onChange={(records) => setDraftValues((d) => ({ ...d, [attribute.id]: records }))}
-          />
-          <FieldError>{attributeErrors.get(attribute.id)}</FieldError>
-          {changedAttrIds.has(attribute.id) && (
-            <ChangedFieldNote clash={clashes.has(id)} onUndo={() => setDraftValues((d) => ({ ...d, [attribute.id]: initialValues[attribute.id] }))}/>
-          )}
-        </div>
-      );
-    }
-    if (isAttributeEmpty(attribute, value)) {
-      // A list that holds nothing yet says so to whoever may fill it; its Add is in Edit, beside the list.
-      return editable && !isEditing
-        ? <p key={id} data-record-field={id} className="py-2.5 text-record text-tertiary">{t("profile.record.noEmergencyContacts")}</p>
-        : <RecordRow key={id} label={attribute.name} state="absent" fieldId={id}/>;
-    }
-    return (
-      <div key={id} data-record-field={id}>
-        <EmergencyContactsView fields={parseObjectFields(attribute.objectFields)} value={value} onAdd={editable && !isEditing ? () => startEditing(id) : undefined}/>
-      </div>
-    );
-  };
-
-  const cancelPlannedOvertime = async () => {
-    const res = await cancelPlannedOvertimeAction({ userId: user.id });
-    if (res.status !== ActionStatus.SUCCESS) {
-      showActionError(res);
-      return;
-    }
-    await invalidateSalary();
-    showSuccess(t("profile.overtime.planCancelled"));
-  };
+  const rowProps = { user, isEditing, clashes, onEditAction: startEditing };
 
   const renderDerivedRow = (key: DerivedRowKey) => {
     if (key === "overtime") {
-      if (!overtime) return null;
+      if (!overtime.terms) return null;
       return (
         <OvertimeRows
           key={key}
-          overtime={overtime}
+          overtime={overtime.terms}
           firstName={givenName(user) || user.firstName}
-          draft={isEditing ? overtimeDraft : null}
-          onDraftChange={(draft) => {
-            setOvertimeDraft(draft);
-            setOvertimeServerErrors({});
-          }}
-          errors={overtimeErrors}
-          from={overtimeFrom}
-          onFromChange={(from) => {
-            setOvertimeFrom(from);
-            setOvertimeServerErrors({});
-          }}
-          onCancelPlanned={mayEditPay ? () => void cancelPlannedOvertime() : undefined}
+          draft={isEditing ? overtime.draft : null}
+          onDraftChange={overtime.set}
+          errors={overtime.errors}
+          from={overtime.from}
+          onFromChange={overtime.setFrom}
+          onCancelPlanned={overtime.mayEdit ? () => void overtime.cancelPlanned() : undefined}
         />
       );
     }
     if (key === "holidayCalendar") {
-      if (!holidayCalendar) return null;
+      if (!holidays.current) return null;
       return (
         <HolidayCalendarRow
           key={key}
-          current={holidayCalendar}
-          draft={isEditing ? holidayDraft : null}
+          current={holidays.current}
+          draft={isEditing ? holidays.draft : null}
           disabled={isSaving}
-          onDraftChange={setHolidayDraft}
+          onDraftChange={holidays.set}
         />
       );
     }
@@ -863,21 +414,21 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
         : <RecordRow key={key} label={tHolidays("policies")} state="absent"/>;
     }
     const label = derivedLabel(key);
-    if (key === "probationStatus" && isEditing && systemDraft && canEditSystemField(user, PROBATION_STATUS)) {
-      const changed = changedSysFieldIds.has(PROBATION_STATUS);
+    if (key === "probationStatus" && isEditing && system.draft && canEditSystemField(user, PROBATION_STATUS)) {
+      const changed = system.changedIds.has(PROBATION_STATUS);
       return (
         <RecordRow key={key} label={label} state="edit" fieldId={key}>
           <ProbationStatusSelect
             label={label}
-            value={systemDraft.probationStatus}
-            byHand={changed ? systemDraft.probationStatus !== "IN_PROGRESS" : Boolean(user.probationByHand)}
-            onChange={(probationStatus) => setSystemDraft((d) => (d ? { ...d, probationStatus } : d))}
+            value={system.draft.probationStatus}
+            byHand={changed ? system.draft.probationStatus !== "IN_PROGRESS" : Boolean(user.probationByHand)}
+            onChange={(probationStatus) => system.update((d) => ({ ...d, probationStatus }))}
           />
           {changed && (
             <ChangedFieldNote
               clash={clashes.has(PROBATION_STATUS)}
               was={<DerivedValue user={user} rowKey={key}/>}
-              onUndo={() => setSystemDraft((d) => (d ? undoSystemField(user, d, PROBATION_STATUS) : d))}
+              onUndo={() => system.undo(PROBATION_STATUS)}
             />
           )}
         </RecordRow>
@@ -914,16 +465,28 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
       <React.Fragment key={index}>
         {index > 0 && <SectionGroupLine/>}
         {group.map((row) => {
-          if (row.kind === "system") return renderSystemRow(row.field);
+          if (row.kind === "system") {
+            return (
+              <SystemRow
+                key={row.field.id}
+                field={row.field}
+                system={system}
+                requiredFields={requiredFields}
+                scheduledChanges={scheduledChanges}
+                provenance={provenance}
+                {...rowProps}
+              />
+            );
+          }
           if (row.kind === "derived") return renderDerivedRow(row.key);
           return section.key === "emergency" && row.attribute.systemKey === "EMERGENCY_CONTACTS"
-            ? renderEmergencyContacts(row.attribute)
-            : renderAttributeRow(row, hidden);
+            ? <EmergencyContactsRow key={row.attribute.id} attribute={row.attribute} custom={custom} {...rowProps}/>
+            : <AttributeRow key={row.attribute.id} attribute={row.attribute} custom={custom} hidden={hidden} {...rowProps}/>;
         })}
       </React.Fragment>
     ));
 
-    if (section.key === "employment" && endRecord) {
+    if (section.key === "employment" && ending.record) {
       return (
         <EmploymentSection
           key={section.id}
@@ -935,10 +498,10 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
           firstName={givenName(user) || user.firstName}
           isEditing={isEditing}
           rows={rows}
-          endDraft={endDraft}
-          endRecord={endRecord}
-          onEndDraftChange={setEndDraft}
-          endLastDayError={endLastDayError}
+          endDraft={ending.draft}
+          endRecord={ending.record}
+          onEndDraftChange={ending.set}
+          endLastDayError={ending.lastDayError}
           onStartEditing={() => startEditing()}
           onWindowSaved={() => {
             ownSaveRef.current = true;

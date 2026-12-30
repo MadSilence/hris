@@ -8,7 +8,7 @@ import { NodRing } from "@/components/desact/nod";
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
 import { useSegmentResolve } from "@/components/audience/hooks/useSegmentResolve";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
-import { PersonAvatar } from "@/components/modules/automations/shared/PersonAvatar";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import type { PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
 import { displayName } from "@/models/user/personName";
 import { emptySegment, type Segment, type UserRefDTO } from "@/models/segment/Segment";

@@ -148,7 +148,7 @@ jest.mock("@/components/modules/organization/components/PeopleTable/PeopleTable"
 jest.mock("@/components/modules/organization/components/PeopleTopbar/components/PeopleExport", () => ({ PeopleExport: () => null }));
 jest.mock("@/components/modules/organization/components/BulkEdit/BulkEditModal", () => ({ __esModule: true, default: () => null }));
 jest.mock("@/components/modules/organization/components/AddPerson", () => ({ AddPersonModal: () => null }));
-jest.mock("@/components/modules/signing/components/RequestManyDialog", () => ({ RequestManyDialog: () => null }));
+jest.mock("@/components/modules/documents/components/RequestManyDialog", () => ({ RequestManyDialog: () => null }));
 
 const address = () => new URLSearchParams(window.location.search);
 

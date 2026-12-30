@@ -28,19 +28,19 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
 } from "@/components/desact/dropdown-menu";
-import { isFlagged, isSendable, RequestNewItem, SendForSignatureItem } from "@/components/modules/signing/components/askingForFile";
+import { isFlagged, isSendable, RequestNewItem, SendForSignatureItem } from "@/components/modules/documents/components/askingForFile";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import type { DocumentDTO, DocumentVisibility } from "@/api/modules/documents/dto";
 import type { EnvelopeDTO } from "@/api/modules/signing/dto";
 import { SigningPill } from "@/components/modules/signing/components/SigningPanel";
-import { ExpiryCell } from "@/components/modules/signing/components/ExpiryPieces";
+import { ExpiryCell } from "@/components/modules/documents/components/ExpiryPieces";
 import {
   DocumentName,
   FileTypeTile,
   SortHeader,
   VisibilityCell,
   isRowClick,
-} from "@/components/modules/signing/components/DocumentPieces";
+} from "@/components/modules/documents/components/DocumentPieces";
 import type {
   DocumentSort,
   DocumentSortField,

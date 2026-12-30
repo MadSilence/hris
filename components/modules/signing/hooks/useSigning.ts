@@ -1,10 +1,9 @@
 "use client";
 
 import { useCallback } from "react";
-import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { internalApiClient } from "@/components/clients/apiClient";
-import type { EnvelopeDTO, NoteFieldsPayload, SigningHistoryEvent } from "@/api/modules/signing/dto";
-import type { TextFieldCoverage } from "@/models/textFields";
+import type { EnvelopeDTO, SigningHistoryEvent } from "@/api/modules/signing/dto";
 import { lifecycleQueryKeys } from "@/components/modules/lifecycle/hooks/lifecycleQueryKeys";
 import { NOTIFICATIONS_QUERY_KEY } from "@/components/modules/notifications/utils/notificationsQueryKeys";
 import { timeOffDecisionsRoot } from "@/components/modules/timeOff/lib/requestQuery";
@@ -31,18 +30,6 @@ export const useSigningHistory = (documentId: string | null) =>
     queryFn: () => internalApiClient.get<SigningHistoryEvent[]>(`/signing/history?documentId=${encodeURIComponent(documentId ?? "")}`),
     enabled: Boolean(documentId),
   });
-
-/** Which profile fields a note to these people may use; null while nobody is chosen. */
-export const useNoteFields = (to: NoteFieldsPayload | null): TextFieldCoverage[] | null => {
-  const { data } = useQuery<TextFieldCoverage[]>({
-    queryKey: ["SIGNING", "NOTE_FIELDS", JSON.stringify(to)],
-    queryFn: () => internalApiClient.query<TextFieldCoverage[]>("/documents/requests/fields", { ...to }),
-    enabled: to !== null,
-    placeholderData: keepPreviousData,
-    staleTime: 30_000,
-  });
-  return to === null ? null : (data ?? null);
-};
 
 /**
  * What a signing, a request or a file may open or close: tasks and the processes they stand in, a leave's note, and

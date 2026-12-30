@@ -53,7 +53,7 @@ jest.mock("@/components/modules/settings/modules/jobcatalog/RoleActions", () => 
 jest.mock("@/components/modules/settings/modules/teams/TeamMembers", () => ({ TeamMembers: () => null }));
 jest.mock("@/components/modules/settings/modules/departments/DepartmentPeople", () => ({ DepartmentPeople: () => <p>its people</p> }));
 jest.mock("@/components/audience/assignment/AssignPeopleModal", () => ({ AssignPeopleModal: () => null }));
-jest.mock("@/components/modules/signing/hooks/useDocumentsSection", () => ({ useDocumentTemplates: () => ({ data: [] }) }));
+jest.mock("@/components/modules/documents/hooks/useDocumentsSection", () => ({ useDocumentTemplates: () => ({ data: [] }) }));
 
 const pages = {
   office: { page: <OfficeDetailsContainer officeId="u" />, blank: "Please enter an office name.", atField: true },

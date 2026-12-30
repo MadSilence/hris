@@ -7,7 +7,7 @@ import { Icon } from "@/components/desact/icon";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/desact/popover";
 import { useSegmentResolve } from "@/components/audience/hooks/useSegmentResolve";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
-import { PersonAvatar } from "@/components/modules/automations/shared";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { emptySegment } from "@/models/segment/Segment";
 import { displayName } from "@/models/user/personName";
 import type { LinkPageRole, LinkPageWho } from "@/models/lifecycle";

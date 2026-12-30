@@ -24,7 +24,7 @@ jest.mock("@/components/modules/lifecycle/hooks", () => ({
 }));
 jest.mock("@/lib/feedback/undoToast", () => ({ showUndoToast: jest.fn() }));
 jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn(), showActionError: jest.fn(), showError: jest.fn() }));
-jest.mock("@/components/modules/signing/hooks/useDocumentsSection", () => ({
+jest.mock("@/components/modules/documents/hooks/useDocumentsSection", () => ({
   useDocumentTemplates: () => ({ isLoading: false, data: [] }),
 }));
 jest.mock("@/components/modules/forms/hooks", () => ({

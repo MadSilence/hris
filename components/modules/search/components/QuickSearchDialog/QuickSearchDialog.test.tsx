@@ -29,7 +29,7 @@ jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () =
   useOptionalCurrentUserId: () => "me",
 }));
 jest.mock(
-  "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser",
+  "@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser",
   () => ({ useEmployeeTimeOffBalancesByUser: () => ({ data: [] }) }),
 );
 jest.mock("@/components/modules/publicProfile/hooks", () => ({ useSkillsFieldId: () => "attr:skills-field" }));

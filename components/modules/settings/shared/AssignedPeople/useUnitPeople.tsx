@@ -5,6 +5,7 @@ import { unassignUserAction } from "@/components/audience/assignment/actions/ass
 import { useInvalidateAssignments } from "@/components/audience/assignment/hooks/useInvalidateAssignments";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { SettingsCell, SettingsRow } from "@/components/modules/settings/shared/SettingsSheet";
 import { useRefreshUnits } from "@/components/modules/settings/shared/unitLifecycle";
@@ -25,8 +26,39 @@ const BRINGS = {
 
 const nameOf = (person: AssignedUser) => displayName(person) || person.email;
 
+/** The cross at the end of a row; with a reason it stays in reach of the keyboard, says why and does nothing. */
+const RemovePerson: React.FC<{ label: string; whyNot?: string; onRemove: () => void }> = ({ label, whyNot, onRemove }) => {
+  const cross = (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon-sm"
+      aria-label={label}
+      aria-disabled={whyNot ? true : undefined}
+      className="aria-disabled:cursor-default aria-disabled:opacity-40"
+      onClick={whyNot ? undefined : onRemove}
+    >
+      <Icon icon={Cancel01Icon} size="sm" />
+    </Button>
+  );
+  if (!whyNot) return cross;
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{cross}</TooltipTrigger>
+      <TooltipContent>{whyNot}</TooltipContent>
+    </Tooltip>
+  );
+};
+
 /** The people of one unit as a table: its columns, its rows and, for whoever may, the question that takes one out. */
-export const useUnitPeople = (kind: CompanyUnitKind, id: string, people: AssignedUser[], canRemove: boolean) => {
+export const useUnitPeople = (
+  kind: CompanyUnitKind,
+  id: string,
+  people: AssignedUser[],
+  canRemove: boolean,
+  /** The one who leads the unit: always in it, so never taken out. */
+  leadId?: string | null,
+) => {
   const t = useTranslations("structure");
   const tPanel = useTranslations("settings.shared.assignedPanel");
   const tCommon = useTranslations("common");
@@ -62,15 +94,11 @@ export const useUnitPeople = (kind: CompanyUnitKind, id: string, people: Assigne
       key={person.id}
       end={
         canRemove && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label={tPanel("unassignNamed", { name: nameOf(person) })}
-            onClick={() => setRemoving(person)}
-          >
-            <Icon icon={Cancel01Icon} size="sm" />
-          </Button>
+          <RemovePerson
+            label={tPanel("unassignNamed", { name: nameOf(person) })}
+            whyNot={leadId && person.id === leadId ? t("teams.people.leadStays") : undefined}
+            onRemove={() => setRemoving(person)}
+          />
         )
       }
     >

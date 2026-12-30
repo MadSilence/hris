@@ -16,7 +16,7 @@ import { FilterChip } from "@/components/ui/FilterChip";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { useAutomation, useAutomationRuns } from "@/components/modules/automations/hooks";
 import { RunStatusBadge, RunWindow, useFieldChangeLine } from "./seams";
-import { PersonAvatar } from "@/components/modules/automations/shared";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import type { AutomationRun, RunChip, RunCounts } from "@/models/automations";
 import { formatShortDate, formatShortRange, useDisplayLanguage } from "@/lib/date";

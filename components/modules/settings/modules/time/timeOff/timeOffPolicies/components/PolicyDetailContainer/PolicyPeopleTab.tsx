@@ -15,7 +15,7 @@ import { Icon } from "@/components/desact/icon";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { useTimeOffPolicyAssignments } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffPolicyAssignments";
-import { getTimeOffPolicyAssignmentsQueryKey } from "@/components/modules/settings/modules/time/timeOff/utils";
+import { getTimeOffPolicyAssignmentsQueryKey } from "@/components/modules/timeOff/utils";
 import { SettingsCell, SettingsList, SettingsRow, SettingsSheet } from "@/components/modules/settings/shared/SettingsSheet";
 import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
 import { SelectionBar } from "@/components/ui/SelectionBar";

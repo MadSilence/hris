@@ -4,7 +4,8 @@ import * as React from "react";
 import { Combobox } from "@/components/ui/Combobox";
 import { cn } from "@/lib/cn";
 import { CompactSelect } from "@/components/audience/ConditionChrome";
-import { CustomTag, ListError, ListLoading } from "../parts/parts";
+import { CustomTag } from "../parts/parts";
+import { ListError, ListLoading } from "@/components/ui/PeoplePicker";
 
 /*
  * The automations' own picks inside a condition card or a window. The look they sit in — the condition card, "and",

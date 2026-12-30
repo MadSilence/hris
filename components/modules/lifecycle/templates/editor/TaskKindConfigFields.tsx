@@ -16,7 +16,7 @@ import { MaterialsEditor } from "@/components/modules/lifecycle/shared/Materials
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { Combobox } from "@/components/ui/Combobox";
 import { FieldError } from "@/components/desact/field-error";
-import { useDocumentTemplates } from "@/components/modules/signing/hooks/useDocumentsSection";
+import { useDocumentTemplates } from "@/components/modules/documents/hooks/useDocumentsSection";
 import type { DocumentTemplateDTO } from "@/api/modules/signing/dto";
 import { QuestionnaireFormField } from "./QuestionnaireFormField";
 import { useHandbook } from "@/components/modules/hub/hooks";

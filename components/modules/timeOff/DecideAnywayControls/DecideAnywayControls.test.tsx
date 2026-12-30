@@ -9,11 +9,11 @@ const showSuccess = jest.fn();
 
 jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: jest.fn() }));
 jest.mock("@/components/modules/timeOff/lib/useInvalidateLeave", () => ({ useInvalidateLeave: () => jest.fn() }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useDecideAnyway", () => ({
+jest.mock("@/components/modules/timeOff/requests/hooks/useDecideAnyway", () => ({
   useDecideAnyway: () => ({ mutateAsync, isPending: false }),
 }));
 
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useRejectTimeOffRequest", () => ({
+jest.mock("@/components/modules/timeOff/requests/hooks/useRejectTimeOffRequest", () => ({
   useRejectTimeOffRequest: () => ({ mutateAsync: jest.fn(), isPending: false }),
 }));
 

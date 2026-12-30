@@ -12,11 +12,11 @@ import { isUnread, MorePeople, PeopleUnread, useUnitPeople } from "@/components/
 import { SettingsTable, SettingsTableSection } from "@/components/modules/settings/shared/SettingsSheet";
 
 /** Who is in the team, with the job and the department each brings. */
-export const TeamMembers: React.FC<{ teamId: string; canEdit: boolean }> = ({ teamId, canEdit }) => {
+export const TeamMembers: React.FC<{ teamId: string; leadId?: string | null; canEdit: boolean }> = ({ teamId, leadId, canEdit }) => {
   const t = useTranslations("structure.teams");
   const tPanel = useTranslations("settings.shared.assignedPanel");
   const people = useAssignedUsers("/teams", teamId, "");
-  const { columns, rows, question } = useUnitPeople("teams", teamId, people.items, canEdit);
+  const { columns, rows, question } = useUnitPeople("teams", teamId, people.items, canEdit, leadId);
 
   const nobody = !people.isLoading && people.items.length === 0;
   return (

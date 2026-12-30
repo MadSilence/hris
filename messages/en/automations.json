@@ -206,6 +206,7 @@
     "NO_ASSIGNEE": "It failed: there is nobody to give it to.",
     "NOT_ASSIGNED": "It was skipped: this flow had not given it, so it can’t take it back.",
     "HAND_OVERRIDE": "It was skipped: it was set by hand to something else.",
+    "LEADS_IT": "It was skipped: they lead this team, so they stay in it.",
     "RULE_CONFLICT": "It was skipped: another flow sets this.",
     "DUPLICATE": "It was skipped: they already have it.",
     "POLICY_DRAFT": "It was skipped: the policy is a draft.",

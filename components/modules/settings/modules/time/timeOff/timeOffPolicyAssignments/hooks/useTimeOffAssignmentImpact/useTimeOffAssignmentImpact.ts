@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { getTimeOffAssignmentImpactQueryKey } from "@/components/modules/settings/modules/time/timeOff/utils";
+import { getTimeOffAssignmentImpactQueryKey } from "@/components/modules/timeOff/utils";
 import { timeOffPolicyAssignmentsService } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/services/timeOffPolicyAssignmentsService";
 
 type Params = {

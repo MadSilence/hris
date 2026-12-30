@@ -21,10 +21,10 @@ import {
   type TimeOffPolicy,
   type TimeOffRequest,
 } from "@/models/timeOff";
-import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
+import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
-import { useTimeOffRequestsByUser } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffRequestsByUser";
-import { isoDateInZone } from "@/components/modules/home/utils/zonedTime";
+import { useTimeOffRequestsByUser } from "@/components/modules/timeOff/requests/hooks/useTimeOffRequestsByUser";
+import { isoDateInZone } from "@/lib/zonedTime";
 import { useRequestTimeOff } from "@/components/modules/home/components/HomeRequestTimeOff";
 import {
   BigNumber,
@@ -193,7 +193,7 @@ export const TimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const today = isoDateInZone(new Date(), settings.data?.companyTimeZone);
   const order = new Map((policies.data ?? []).map((policy, i) => [policy.id, i]));
   const policyMap = new Map((policies.data ?? []).map((policy) => [policy.id, policy]));
-  const current = currentPeriods(balances.data ?? [], today, "home").sort(
+  const current = currentPeriods(balances.data ?? [], today).sort(
     (a, b) => (order.get(a.policyId) ?? 99) - (order.get(b.policyId) ?? 99),
   );
   if (current.length === 0) {

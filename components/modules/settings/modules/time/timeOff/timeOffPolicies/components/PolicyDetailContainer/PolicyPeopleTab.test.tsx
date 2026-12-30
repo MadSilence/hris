@@ -25,7 +25,7 @@ jest.mock(
   () => ({ useEndTimeOffPolicyAssignment: () => ({ mutateAsync: mockEnd }) }),
 );
 jest.mock(
-  "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useAdjustPolicyBalances",
+  "@/components/modules/timeOff/balances/hooks/useAdjustPolicyBalances",
   () => ({ useAdjustPolicyBalances: () => ({ mutateAsync: mockAdjust, isPending: false }) }),
 );
 jest.mock("@/components/modules/settings/shared/UserChip/UserChip", () => ({

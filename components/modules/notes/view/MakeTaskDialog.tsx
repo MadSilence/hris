@@ -10,7 +10,7 @@ import { Label } from "@/components/desact/label";
 import { Combobox, type ComboboxOption } from "@/components/ui/Combobox";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { FormError } from "@/components/feedback/FormError";
-import { PersonAvatar } from "@/components/modules/automations/shared/PersonAvatar";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider";
 import { useShortDates } from "@/lib/date";
 import type { Note } from "@/models/notes";

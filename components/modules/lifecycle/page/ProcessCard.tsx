@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { Alert02Icon, UserIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { TruncatedText } from "@/components/ui/DataTable";
-import { PersonAvatar } from "@/components/modules/automations/shared/PersonAvatar";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { useTaskDates } from "@/components/modules/tasks/lib/taskDates";
 import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import { cn } from "@/lib/cn";

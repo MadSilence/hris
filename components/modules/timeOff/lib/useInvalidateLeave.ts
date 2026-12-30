@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { TIME_OFF_QUERY_KEY } from "@/components/modules/settings/modules/time/timeOff/utils";
+import { TIME_OFF_QUERY_KEY } from "@/components/modules/timeOff/utils";
 import { getWaitingOnMeQueryKey } from "@/components/modules/notifications/utils/notificationsQueryKeys";
 import {
   COMPANY_CALENDAR_ABSENCES_QUERY_KEY,

@@ -13,7 +13,7 @@ import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import type { Task } from "@/models/lifecycle";
 import { lifecycleQueryKeys, useMyTasks } from "@/components/modules/lifecycle/hooks";
 import { useUserSettings } from "@/components/modules/firstRun/hooks";
-import { isoDateInZone } from "@/components/modules/home/utils/zonedTime";
+import { isoDateInZone } from "@/lib/zonedTime";
 import {
   BigNumber,
   TWO_LINE_ROW,

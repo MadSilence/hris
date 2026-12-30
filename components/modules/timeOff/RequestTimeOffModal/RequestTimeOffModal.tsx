@@ -29,11 +29,11 @@ import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 
-import { useEditTimeOffRequest } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useEditTimeOffRequest";
-import { useCreateTimeOffRequest } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useCreateTimeOffRequest";
-import { useTimeOffRequestDuration } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffRequestDuration";
-import { useTimeOffRequestsByUser } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffRequestsByUser";
-import { useTimeOffApproverPreview } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffApproverPreview";
+import { useEditTimeOffRequest } from "@/components/modules/timeOff/requests/hooks/useEditTimeOffRequest";
+import { useCreateTimeOffRequest } from "@/components/modules/timeOff/requests/hooks/useCreateTimeOffRequest";
+import { useTimeOffRequestDuration } from "@/components/modules/timeOff/requests/hooks/useTimeOffRequestDuration";
+import { useTimeOffRequestsByUser } from "@/components/modules/timeOff/requests/hooks/useTimeOffRequestsByUser";
+import { useTimeOffApproverPreview } from "@/components/modules/timeOff/requests/hooks/useTimeOffApproverPreview";
 import { TimeOffPolicyCountingMode, TimeOffPolicyStatus, TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { asTimeOffDayPart, TimeOffDayPart, TimeOffOverlapChoice, TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { LeaveTypeCategory } from "@/api/modules/timeOff/leaveTypes/dto";
@@ -133,11 +133,14 @@ export const RequestTimeOffModal: FC<Props> = ({
     [holidayRows],
   );
 
-  // Only policies that take requests, and the periods one could fall into — one row per assignment, the earliest period not yet over; a
-  // VACATION policy first, and so picked by default.
+  // Only policies that take requests, and the periods one could fall into — one row per policy; a VACATION policy first,
+  // and so picked by default. A request being changed stays on the assignment it was filed under.
   const selectable = useMemo(() => {
+    const editedPolicy = balances.find((b) => b.assignmentId === editing?.assignmentId)?.policyId;
     const open = balances.filter((b) =>
-      b.assignmentId === editing?.assignmentId || !TAKES_NO_REQUESTS.includes(policyMap.get(b.policyId)?.status));
+      b.policyId === editedPolicy
+        ? b.assignmentId === editing?.assignmentId
+        : !TAKES_NO_REQUESTS.includes(policyMap.get(b.policyId)?.status));
     const isVacation = (b: EmployeeTimeOffBalance) =>
       policyMap.get(b.policyId)?.leaveTypeCategory === LeaveTypeCategory.Vacation ? 0 : 1;
     return requestPeriods(open, today).sort((a, c) => isVacation(a) - isVacation(c));

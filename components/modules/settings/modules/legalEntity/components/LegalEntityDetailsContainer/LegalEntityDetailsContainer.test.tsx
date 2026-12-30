@@ -23,7 +23,7 @@ jest.mock("@/components/modules/settings/shared/unitLifecycle", () => ({
   useRestoreUnit: () => sending,
   useDeleteUnit: () => sending,
 }));
-jest.mock("@/components/modules/signing/hooks/useDocumentsSection", () => ({
+jest.mock("@/components/modules/documents/hooks/useDocumentsSection", () => ({
   useDocumentTemplates: () => ({
     data: [{ id: "new", name: "Employment contract", isActive: true }, { id: "gone", name: "Retired", isActive: false }],
   }),

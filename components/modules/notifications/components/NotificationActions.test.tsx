@@ -40,7 +40,7 @@ jest.mock("@/components/modules/timeOff/DeclineLeaveDialog", () => ({
   },
 }));
 jest.mock(
-  "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useDecideCancellation",
+  "@/components/modules/timeOff/requests/hooks/useDecideCancellation",
   () => ({
     useDecideCancellation: () => ({
       mutateAsync: (...args: unknown[]) => decideMutateAsync(...args),

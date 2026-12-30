@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { PersonAvatar } from "@/components/modules/automations/shared";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { cn } from "@/lib/cn";
 import { useTimeFormatter } from "@/lib/date";
 import type { JoinerPageExtras, JoinerPagePerson } from "@/models/lifecycle";

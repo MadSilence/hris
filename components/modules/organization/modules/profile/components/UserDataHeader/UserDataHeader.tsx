@@ -3,79 +3,57 @@
 import { PersonName } from "@/components/ui/PersonName";
 import { SampleBadge, useIsDemo } from "@/components/modules/demo";
 import * as React from "react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { DeleteProfileModal } from "./modals/DeleteProfileModal";
 import { useSWRConfig } from "swr";
-import { useQueryClient } from "@tanstack/react-query";
-import { PEOPLE_SEARCH_QK } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearch";
 import type { User } from "@/models/user/User";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
-import { useDateFormatter, useShortDates } from "@/lib/date";
+import { useShortDates } from "@/lib/date";
 import { tenureOf } from "@/components/modules/organization/modules/profile/lib/tenure";
 import { useRouter } from "next/navigation";
 import { WaitingOnYou } from "@/components/modules/organization/modules/profile/components/WaitingOnYou";
-import Link from "next/link";
 import { Button } from "@/components/desact/button";
-import { RowAction, RowActionDestructive, RowActionSeparator, RowActionsMenu } from "@/components/ui/RowActionsMenu";
-import { Calendar03Icon, Cancel01Icon, HierarchyIcon, Delete02Icon, Key01Icon, Login03Icon, Logout03Icon, Mail01Icon, PencilEdit02Icon, Rocket01Icon, SentIcon, UnavailableIcon, UserAccountIcon, UserAdd01Icon, UserCheck01Icon, UserMultipleIcon, UserRemove01Icon, UserSwitchIcon } from "@hugeicons/core-free-icons";
+import { Calendar03Icon, PencilEdit02Icon, SentIcon, UserMultipleIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { useAccess, useCanAccess } from "@/components/auth/useAccess";
-import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { cn } from "@/lib/cn";
-import { leaveClasses } from "@/lib/theme/leave";
 import { ChangePasswordModal } from "@/components/modules/auth/components/ChangePasswordModal";
 import { ManageAccountDialog } from "@/components/modules/organization/modules/profile/components/UserDataHeader/modals/ManageAccountDialog";
 import {
   usePersonAbsenceSummary,
 } from "@/components/modules/organization/modules/profile/hooks/usePersonAbsenceSummary";
-import { PROCESS_VISUALS, useProcessSummary } from "@/components/modules/tasks";
-import { accountPillOf, headerActionsOf, isEmploymentEnded, menuStatusOf, nameStatusOf, setActiveDescriptionKey, type AccountPill, type NameStatus, type ReturnDays } from "./headerStatus";
+import { useProcessSummary } from "@/components/modules/tasks";
+import { accountPillOf, headerActionsOf, isEmploymentEnded, menuStatusOf, nameStatusOf, type ReturnDays } from "./headerStatus";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import { useUserPublicHolidays } from "@/components/modules/calendar/hooks/useUserPublicHolidays";
 import { expandSpanToDays, nonWorkingDayTest } from "@/components/modules/calendar/lib/dateRange";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-import { messageForError } from "@/lib/errors/errorMessages";
-import { ActionStatus } from "@/components/models/ActionStatus";
-import { useStartImpersonation } from "@/components/modules/auth/impersonation/hooks/useStartImpersonation";
-import {
-  cancelInviteAction,
-  deleteUserAction,
-  setActiveAction,
-} from "@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions";
-import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { PersonDelegateDialog } from "@/components/modules/organization/modules/profile/components/UserDataHeader/modals/PersonDelegateDialog";
 import { InviteUserModal } from "@/components/modules/organization/modules/profile/components/UserDataHeader/modals/InviteUserModal";
-import { showSuccess } from "@/lib/errors/errorToast";
 import { StartProcessModal } from "@/components/modules/lifecycle/start";
 import type { ProcessType } from "@/models/lifecycle";
 import {
   EmploymentWindow,
   EndEmploymentWindow,
 } from "@/components/modules/organization/modules/profile/components/Employment";
-import {
-  UpdateUserAvatarModal,
-  UpdateUserAvatarSubmission,
-} from "@/components/modules/organization/modules/profile/components/UserDataHeader/modals/UpdateUserAvatarModal";
-import { useUploadUserAvatar } from "@/components/modules/organization/modules/profile/hooks/useUploadUserAvatar";
-import { useDeleteUserAvatar } from "@/components/modules/organization/modules/profile/hooks/useDeleteUserAvatar";
-import { useSetInactive } from "@/components/modules/organization/modules/profile/hooks/useSetInactive";
+import { UpdateUserAvatarModal } from "@/components/modules/organization/modules/profile/components/UserDataHeader/modals/UpdateUserAvatarModal";
 import { useRefreshPerson } from "@/components/modules/organization/modules/profile/hooks/useUserEmployments";
 import { useUserScheduledChanges } from "@/components/modules/organization/modules/profile/hooks/useUserScheduledChanges";
 import { ScheduledChangesPanel } from "@/components/modules/organization/modules/profile/components/ScheduledChanges";
-import { useProfileEditGuard } from "@/components/modules/organization/modules/profile/context/ProfileEditGuard";
-import { isProspectiveStatus } from "@/models/user/status";
 import { displayName, givenName, initialsOf } from "@/models/user/personName";
 import { pronounsBesideName } from "@/models/user/pronouns";
 import { TruncatedText } from "@/components/ui/DataTable";
+import { AccountPillMark, FactIcon, HeaderFact, LifecycleNote, NameStatusMark, ProfileAvatar } from "./HeaderMarks";
+import { CancelInvitationDialog, DeletePersonDialog, SetActiveDialog, SetInactiveDialog } from "./LifecycleDialogs";
+import { type HeaderWindow, hasPersonActions, PersonActionsMenu } from "./PersonActionsMenu";
+import { useAvatarChange } from "./useAvatarChange";
 
 export type UserDataHeaderProps = {
   userId: string;
   user?: User;
 };
-
 
 export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) {
   const t = useTranslations("organization");
@@ -87,29 +65,17 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   // The profile's SWR cache is its own (`UserProvider` sets `provider: () => new Map()`), so use this provider's
   // `mutate`, not the global one from "swr".
   const { mutate } = useSWRConfig();
-  const queryClient = useQueryClient();
 
   const { userId: currentUserId, impersonating } = useCurrentUser();
   const router = useRouter();
 
-  const [isTerminateOpen, setIsTerminateOpen] = useState(false);
-  const [statusChange, setStatusChange] = useState<"inactive" | "active" | null>(null);
-  const [isCancelInviteOpen, setIsCancelInviteOpen] = useState(false);
-  const [isInviteOpen, setIsInviteOpen] = useState(false);
+  /** The window the menu opened; one at a time. */
+  const [opened, setOpened] = useState<HeaderWindow | null>(null);
   const [startType, setStartType] = useState<ProcessType | null>(null);
-  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
-  const [isRehireOpen, setIsRehireOpen] = useState(false);
-  const [isManageAccountOpen, setIsManageAccountOpen] = useState(false);
-  const [isDelegateOpen, setIsDelegateOpen] = useState(false);
-  const [avatarError, setAvatarError] = useState<string | null>(null);
-  const [isLifecycleBusy, setIsLifecycleBusy] = useState(false);
-  const [lifecycleError, setLifecycleError] = useState<string | null>(null);
-  const inactive = useSetInactive(user?.id ?? userId, user ? givenName(user) : "");
-  const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
+  const close = (which: HeaderWindow) => setOpened((now) => (now === which ? null : now));
 
   // Above the early return: hooks are counted per render.
   const { access } = useAccess();
-  const { leaveTo } = useProfileEditGuard();
   // "Back" and the next leave are read under the board's gate; without it nothing is asked.
   const canSeeCalendar = useCanAccess("PEOPLE.CALENDAR", "VIEW");
   const { data: absences } = usePersonAbsenceSummary(userId, canSeeCalendar);
@@ -131,31 +97,6 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   const { data: scheduledChanges } = useUserScheduledChanges(userId);
   const refreshPerson = useRefreshPerson();
 
-  const localAvatarUrlRef = useRef<string | null>(null);
-
-  const startImpersonation = useStartImpersonation();
-  const { mutateAsync: uploadAvatar, isPending: isUploadingAvatar } = useUploadUserAvatar();
-  const { mutateAsync: deleteAvatar, isPending: isDeletingAvatar } = useDeleteUserAvatar();
-
-  const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
-  const [avatarOverrideUrl, setAvatarOverrideUrl] = useState<string | null | undefined>(undefined);
-  const [avatarVersion, setAvatarVersion] = useState(0);
-
-  const isAvatarLoading = isUploadingAvatar || isDeletingAvatar;
-
-  useEffect(() => {
-    return () => {
-      revokeLocalAvatarUrl();
-    };
-  }, []);
-
-  const revokeLocalAvatarUrl = () => {
-    if (localAvatarUrlRef.current) {
-      URL.revokeObjectURL(localAvatarUrlRef.current);
-      localAvatarUrlRef.current = null;
-    }
-  };
-
   /**
    * Two refreshes on purpose: this header reads the SWR entry, while the page's server layout still holds the person
    * it was rendered with, which only a server re-render replaces.
@@ -166,50 +107,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
     return person;
   };
 
-  const handleAvatarConfirm = async (submission: UpdateUserAvatarSubmission) => {
-    if (!user?.id) return;
-
-    // The dialog stays open on failure and says why.
-    setAvatarError(null);
-
-    try {
-      if (submission.action === "upload") {
-        revokeLocalAvatarUrl();
-
-        const localAvatarUrl = URL.createObjectURL(submission.file);
-        localAvatarUrlRef.current = localAvatarUrl;
-
-        await uploadAvatar({
-          userId: user.id,
-          file: submission.file,
-        });
-
-        setAvatarOverrideUrl(localAvatarUrl);
-        setAvatarVersion(Date.now());
-
-        await refreshUser(user.id);
-
-        setIsAvatarModalOpen(false);
-        return;
-      }
-
-      await deleteAvatar({
-        userId: user.id,
-      });
-
-      revokeLocalAvatarUrl();
-      setAvatarOverrideUrl(null);
-      setAvatarVersion(Date.now());
-
-      await refreshUser(user.id);
-
-      setIsAvatarModalOpen(false);
-    } catch (error) {
-      revokeLocalAvatarUrl();
-      setAvatarOverrideUrl(undefined);
-      setAvatarError(messageForError(error));
-    }
-  };
+  const avatar = useAvatarChange(user, refreshUser);
 
   if (!user) {
     return (
@@ -239,11 +137,6 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   const isInvited = user.accountStatus === "INVITED";
   const firstName = givenName(user) || fullName;
   const may = headerActionsOf(user, { isOwnProfile, impersonating, isDemo, access }, processSummaries);
-  const secondGroup = (may.startOnboarding && menuStatus === "active") || may.startOffboarding || may.terminate || may.setInactive ||
-    may.setActive || may.rehire || may.cancelInvitation;
-  // View in org chart is always there, so the menu shows whenever anything else would.
-  const hasPersonActions = may.impersonate || may.manageAccount || may.chooseDelegate || may.changeOwnPassword || may.startOnboarding ||
-    secondGroup || may.delete;
 
   // The second fact is the person's team — never the department. Several teams are counted, and named in the tooltip,
   // so the fact keeps its width however many there are.
@@ -254,11 +147,6 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   const nameStatus = nameStatusOf(user, absences, undefined, returnDays, { seesProcesses, processes: processSummaries ?? [] });
   const accountPill = accountPillOf(user);
 
-  const rawAvatarUrl =
-    avatarOverrideUrl !== undefined ? avatarOverrideUrl : user.avatarUrl ?? null;
-
-  const avatarUrl = rawAvatarUrl ? withCacheBust(rawAvatarUrl, avatarVersion) : null;
-
   return (
     <div>
       <header className="pb-10">
@@ -267,15 +155,15 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
         <div className="flex items-center gap-6 max-sm:flex-wrap max-sm:gap-y-4">
           {/* Own photo is always editable; someone else's needs profile EDIT. The pencil shows on hover and
               focus only; on a touch screen, which has no hover, it stays as a small badge in the corner. */}
-          {!may.changePhoto ? <ProfileAvatar url={avatarUrl} fullName={fullName} /> : (
+          {!may.changePhoto ? <ProfileAvatar url={avatar.url} fullName={fullName} /> : (
             <button
               type="button"
               aria-label={t("profile.header.changePhoto")}
-              disabled={isAvatarLoading}
-              onClick={() => setIsAvatarModalOpen(true)}
+              disabled={avatar.isBusy}
+              onClick={avatar.open}
               className="group relative shrink-0 rounded-pill"
             >
-              <ProfileAvatar url={avatarUrl} fullName={fullName} />
+              <ProfileAvatar url={avatar.url} fullName={fullName} />
               <span
                 aria-hidden
                 className={[
@@ -378,7 +266,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
             <div className="flex items-center gap-2">
               {/* The main button while the person has no account. */}
               {may.invite && (
-                <Button type="button" className="gap-1.5" onClick={() => setIsInviteOpen(true)}>
+                <Button type="button" className="gap-1.5" onClick={() => setOpened("invite")}>
                   <Icon icon={SentIcon} size="sm" />
                   {isInvited ? t("profile.header.resendInvitation") : t("profile.header.invite")}
                 </Button>
@@ -388,102 +276,15 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
                 Two rights meet in this menu: MANAGE for the record, BLOCK for sign-in. Somebody holding
                 only BLOCK — a security officer, say — still gets the menu, with View in org chart and Manage account.
               */}
-              {hasPersonActions && (
-                <RowActionsMenu label={t("profile.header.personActions")} trigger="secondary">
-                  {/* The chart opens with this person picked and centred (`?person=`). Shown whenever the menu is. */}
-                  <RowAction
-                    icon={<Icon icon={HierarchyIcon} size="sm" />}
-                    onClick={() => leaveTo(`/organization/chart?person=${encodeURIComponent(user.id)}`)}
-                  >
-                    {t("profile.header.viewInOrgChart")}
-                  </RowAction>
-                  {may.impersonate && (
-                    <RowAction
-                      icon={<Icon icon={Login03Icon} size="sm" />}
-                      onClick={() => { if (!startImpersonation.isPending) startImpersonation.mutate({ targetUserId: user.id }); }}
-                    >
-                      {t("profile.header.loginAsName", { name: firstName })}
-                    </RowAction>
-                  )}
-                  {/* Sign-in, sessions, emails, the data export and blocking live in one dialog. */}
-                  {may.manageAccount && (
-                    <RowAction icon={<Icon icon={UserAccountIcon} size="sm" />} onClick={() => setIsManageAccountOpen(true)}>
-                      {t("profile.header.manageAccount")}
-                    </RowAction>
-                  )}
-                  {may.chooseDelegate && (
-                    <RowAction icon={<Icon icon={UserSwitchIcon} size="sm" />} onClick={() => setIsDelegateOpen(true)}>
-                      {t("profile.header.chooseDelegate")}
-                    </RowAction>
-                  )}
-                  {/* In the kebab like every other action on a profile — the own one is no exception. */}
-                  {may.changeOwnPassword && (
-                    <RowAction icon={<Icon icon={Key01Icon} size="sm" />} onClick={() => setIsChangePasswordOpen(true)}>
-                      {t("profile.header.changePassword")}
-                    </RowAction>
-                  )}
-                  {may.startOnboarding && (menuStatus === "draft" || menuStatus === "joining") && (
-                    <RowAction icon={<Icon icon={Rocket01Icon} size="sm" />} onClick={() => setStartType("ONBOARDING")}>
-                      {t("profile.header.startOnboarding")}
-                    </RowAction>
-                  )}
-
-                  {secondGroup && <RowActionSeparator />}
-                  {may.startOnboarding && menuStatus === "active" && (
-                    <RowAction icon={<Icon icon={Rocket01Icon} size="sm" />} onClick={() => setStartType("ONBOARDING")}>
-                      {t("profile.header.startOnboarding")}
-                    </RowAction>
-                  )}
-                  {may.startOffboarding && (
-                    <RowAction icon={<Icon icon={Logout03Icon} size="sm" />} onClick={() => setStartType("OFFBOARDING")}>
-                      {t("profile.header.startOffboarding")}
-                    </RowAction>
-                  )}
-                  {/* Ink text with a red icon: it ends something, and it can be undone. */}
-                  {may.terminate && (
-                    <RowAction
-                      icon={<Icon icon={UnavailableIcon} size="sm" className="text-danger-text" />}
-                      onClick={() => setIsTerminateOpen(true)}
-                    >
-                      {t("profile.header.terminate")}
-                    </RowAction>
-                  )}
-                  {may.setInactive && (
-                    <RowAction
-                      icon={<Icon icon={UserRemove01Icon} size="sm" className="text-danger-text" />}
-                      title={t("profile.header.setInactiveHint")}
-                      onClick={() => setStatusChange("inactive")}
-                    >
-                      {t("profile.header.setInactive")}
-                    </RowAction>
-                  )}
-                  {may.rehire && (
-                    <RowAction icon={<Icon icon={UserAdd01Icon} size="sm" />} onClick={() => setIsRehireOpen(true)}>
-                      {t("profile.header.rehire")}
-                    </RowAction>
-                  )}
-                  {may.setActive && (
-                    <RowAction icon={<Icon icon={UserCheck01Icon} size="sm" />} onClick={() => setStatusChange("active")}>
-                      {t("profile.header.setActive")}
-                    </RowAction>
-                  )}
-                  {may.cancelInvitation && (
-                    <RowAction
-                      icon={<Icon icon={Cancel01Icon} size="sm" className="text-danger-text" />}
-                      onClick={() => setIsCancelInviteOpen(true)}
-                    >
-                      {t("profile.header.cancelInvitation")}
-                    </RowAction>
-                  )}
-                  {may.delete && (
-                    <RowActionDestructive
-                      icon={<Icon icon={Delete02Icon} size="sm" />}
-                      onClick={() => setIsDeleteOpen(true)}
-                    >
-                      {t("profile.header.deleteProfile")}
-                    </RowActionDestructive>
-                  )}
-                </RowActionsMenu>
+              {hasPersonActions(may, menuStatus) && (
+                <PersonActionsMenu
+                  user={user}
+                  firstName={firstName}
+                  may={may}
+                  menuStatus={menuStatus}
+                  onOpenAction={setOpened}
+                  onStartAction={setStartType}
+                />
               )}
             </div>
           </div>
@@ -509,22 +310,19 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
       </header>
 
       <UpdateUserAvatarModal
-        isOpen={isAvatarModalOpen}
-        isLoading={isAvatarLoading}
+        isOpen={avatar.isOpen}
+        isLoading={avatar.isBusy}
         fullName={fullName}
-        avatarUrl={avatarUrl}
-        errorMessage={avatarError}
-        onConfirmAction={handleAvatarConfirm}
-        onRequestCloseAction={() => {
-          setAvatarError(null);
-          setIsAvatarModalOpen(false);
-        }}
+        avatarUrl={avatar.url}
+        errorMessage={avatar.error}
+        onConfirmAction={avatar.change}
+        onRequestCloseAction={avatar.close}
       />
 
       {may.manageAccount && (
         <ManageAccountDialog
-          open={isManageAccountOpen}
-          onCloseAction={() => setIsManageAccountOpen(false)}
+          open={opened === "account"}
+          onCloseAction={() => close("account")}
           user={user}
           fullName={fullName}
           onChangedAction={() => refreshUser(user.id)}
@@ -533,16 +331,16 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
 
       {may.chooseDelegate && (
         <PersonDelegateDialog
-          open={isDelegateOpen}
+          open={opened === "delegate"}
           userId={user.id}
           firstName={firstName}
-          onCloseAction={() => setIsDelegateOpen(false)}
+          onCloseAction={() => close("delegate")}
         />
       )}
 
       <ChangePasswordModal
-        open={isChangePasswordOpen}
-        onCloseAction={() => setIsChangePasswordOpen(false)}
+        open={opened === "password"}
+        onCloseAction={() => close("password")}
       />
 
       <StartProcessModal
@@ -553,14 +351,14 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
       />
 
       <InviteUserModal
-        open={isInviteOpen}
+        open={opened === "invite"}
         userId={user.id}
         fullName={fullName}
         firstName={firstName}
         pronouns={user.pronouns}
         email={user.email ?? null}
         isResend={isInvited}
-        onCloseAction={() => setIsInviteOpen(false)}
+        onCloseAction={() => close("invite")}
         onInvitedAction={async (state) => {
           // The answer already says where the invitation stands: write it into the cache at once, then refetch the
           // person and the scheduled changes the invite is one of — as termination does.
@@ -580,283 +378,45 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
         }}
       />
 
-      {may.rehire && isRehireOpen && (
+      {may.rehire && opened === "rehire" && (
         <EmploymentWindow
           open
           mode="rehire"
           user={user}
           firstName={firstName}
-          onCloseAction={() => setIsRehireOpen(false)}
+          onCloseAction={() => close("rehire")}
         />
       )}
 
       <EndEmploymentWindow
-        open={isTerminateOpen}
+        open={opened === "terminate"}
         user={user}
         firstName={firstName}
-        onCloseAction={() => setIsTerminateOpen(false)}
+        onCloseAction={() => close("terminate")}
       />
 
-      {/* Set to inactive / Set to active. Inactive is an archive: a confirm, as every archive gets. */}
-      <ConfirmActionModal
-        isOpen={statusChange !== null}
-        title={statusChange === "active"
-          ? t("profile.setActive.title", { name: firstName })
-          : t("profile.setInactive.title", { name: firstName })}
-        description={statusChange === "active"
-          ? t(setActiveDescriptionKey(user), { name: firstName })
-          : t("profile.setInactive.description", { name: firstName })}
-        confirmLabel={statusChange === "active" ? t("profile.header.setActive") : t("profile.header.setInactive")}
-        isLoading={isLifecycleBusy || inactive.isBusy}
-        errorMessage={statusChange === "inactive" ? inactive.error : lifecycleError}
-        onCancelAction={() => {
-          setStatusChange(null);
-          setLifecycleError(null);
-          inactive.clearError();
-        }}
-        onConfirmAction={async () => {
-          if (statusChange === "inactive") {
-            if (await inactive.setInactive()) setStatusChange(null);
-            return;
-          }
-          setIsLifecycleBusy(true);
-          setLifecycleError(null);
-          try {
-            const res = await setActiveAction({ userId: user.id });
-            if (res.status === ActionStatus.SUCCESS) {
-              setStatusChange(null);
-              showSuccess(t("profile.setActive.done", { name: firstName }));
-              await refreshUser(user.id);
-            } else {
-              setLifecycleError(res.errorMessage ?? null);
-            }
-          } finally {
-            setIsLifecycleBusy(false);
-          }
-        }}
+      <SetInactiveDialog user={user} firstName={firstName} open={opened === "inactive"} onCloseAction={() => close("inactive")} />
+      <SetActiveDialog
+        user={user}
+        firstName={firstName}
+        open={opened === "active"}
+        onCloseAction={() => close("active")}
+        refreshAction={refreshUser}
       />
-
-      <ConfirmActionModal
-        isOpen={isCancelInviteOpen}
-        title={t("profile.cancelInvitation.title", { name: firstName })}
-        description={isInvited
-          ? t("profile.cancelInvitation.descriptionSent", { name: firstName })
-          : t("profile.cancelInvitation.description", { name: firstName })}
-        confirmLabel={t("profile.header.cancelInvitation")}
-        destructive
-        isLoading={isLifecycleBusy}
-        errorMessage={lifecycleError}
-        onCancelAction={() => {
-          setIsCancelInviteOpen(false);
-          setLifecycleError(null);
-        }}
-        onConfirmAction={async () => {
-          setIsLifecycleBusy(true);
-          setLifecycleError(null);
-          try {
-            const res = await cancelInviteAction({ userId: user.id });
-            if (res.status === ActionStatus.SUCCESS) {
-              setIsCancelInviteOpen(false);
-              showSuccess(t("profile.cancelInvitation.done"));
-              await refreshUser(user.id);
-            } else {
-              setLifecycleError(res.errorMessage ?? null);
-            }
-          } finally {
-            setIsLifecycleBusy(false);
-          }
-        }}
+      <CancelInvitationDialog
+        user={user}
+        firstName={firstName}
+        open={opened === "cancelInvite"}
+        onCloseAction={() => close("cancelInvite")}
+        refreshAction={refreshUser}
       />
-
-      <DeleteProfileModal
-        isOpen={isDeleteOpen}
-        userId={user.id}
+      <DeletePersonDialog
+        user={user}
         firstName={firstName}
         fullName={fullName}
-        isBusy={isLifecycleBusy}
-        error={lifecycleError}
-        onClose={() => {
-          setIsDeleteOpen(false);
-          setLifecycleError(null);
-        }}
-        onConfirm={async (approverStepsTo) => {
-          setIsLifecycleBusy(true);
-          setLifecycleError(null);
-          try {
-            const res = await deleteUserAction({ userId: user.id, approverStepsTo });
-            if (res.status === ActionStatus.SUCCESS) {
-              setIsDeleteOpen(false);
-              showSuccess(t("profile.delete.deleted", { name: fullName }));
-              void queryClient.invalidateQueries({ queryKey: [PEOPLE_SEARCH_QK] });
-              router.push("/organization/people");
-            } else {
-              setLifecycleError(res.errorMessage ?? t("profile.header.deleteFailed"));
-            }
-          } finally {
-            setIsLifecycleBusy(false);
-          }
-        }}
+        open={opened === "delete"}
+        onCloseAction={() => close("delete")}
       />
     </div>
   );
-}
-
-/**
- * One line under the chips saying where the person stands before they are an employee: when they
- * start, and where their invitation is. Nothing for somebody already working and registered. The start date is left
- * out while the pill beside the name says it (`startsShown`).
- */
-function LifecycleNote({ user, startsShown }: { user: User; startsShown: boolean }) {
-  const t = useTranslations("organization");
-  const formatDisplayDate = useDateFormatter();
-  const parts: string[] = [];
-
-  if (isProspectiveStatus(user.status) && !(startsShown && user.hireDate)) {
-    parts.push(user.hireDate
-      ? t("profile.lifecycleNote.starts", { date: formatDisplayDate(user.hireDate, { style: "medium" }) })
-      : t("profile.lifecycleNote.noStartDate"));
-  }
-  if (user.inviteScheduledFor) {
-    parts.push(t("profile.lifecycleNote.invitationGoesOut", { date: formatDisplayDate(user.inviteScheduledFor, { style: "medium" }) }));
-  } else if (user.accountStatus === "INVITED" && user.inviteSentAt) {
-    parts.push(t("profile.lifecycleNote.invited", { date: formatDisplayDate(user.inviteSentAt, { style: "medium" }) }));
-  } else if (user.accountStatus === "DRAFT") {
-    parts.push(t("profile.lifecycleNote.notInvited"));
-  }
-  if (user.accountLocked) {
-    parts.push(t("profile.lifecycleNote.locked"));
-  }
-  if (user.pendingEmail) {
-    parts.push(t("profile.lifecycleNote.pendingEmail", { email: user.pendingEmail }));
-  }
-
-  if (parts.length === 0) return null;
-  // The dates are written in the reader's locale, which the server does not know, so the server's and the browser's
-  // text differ.
-  return (
-    <p className="mt-2 text-body text-tertiary" suppressHydrationWarning>
-      {parts.join(" · ")}
-    </p>
-  );
-}
-
-/** A fact: a round mark, then the label over the value; on a narrow page, a line of the folded list. */
-function HeaderFact({ label, mark, children }: { label: string; mark: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <div className="flex min-w-0 items-center gap-3 @max-[1000px]/page:max-w-full">
-      <span className="contents @max-[1000px]/page:hidden">{mark}</span>
-      <div className="min-w-0 @max-[1000px]/page:flex @max-[1000px]/page:items-baseline">
-        <p className="text-hint text-tertiary @max-[1000px]/page:w-[60px] @max-[1000px]/page:shrink-0">{label}</p>
-        {/* Label → value 2 for every fact: a link or a tooltip's span inside is a block of the line's height,
-            so an inline box no longer sits lower than plain text. */}
-        <div className="mt-0.5 truncate text-body font-medium text-primary @max-[1000px]/page:mt-0 @max-[1000px]/page:min-w-0">{children}</div>
-      </div>
-    </div>
-  );
-}
-
-/** A fact's mark when it is not a face: a circle with an icon. */
-function FactIcon({ icon }: { icon: React.ComponentProps<typeof Icon>["icon"] }) {
-  return (
-    <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-pill bg-mist text-secondary">
-      <Icon icon={icon} size="sm" />
-    </span>
-  );
-}
-
-/**
- * The one status beside the name: Starts and Last day are status pills; Back is a pill in the policy's
- * leave colour; the next leave is quiet text with the policy's dot and opens the Time off tab. A policy the reader
- * may not see is gray, "Away".
- */
-function NameStatusMark({ status, userId }: { status: NameStatus; userId: string }) {
-  const t = useTranslations("organization");
-  const dates = useShortDates();
-  switch (status.kind) {
-    case "starts":
-      return <StatusBadge status="scheduled" label={t("profile.header.starts", { date: dates.date(status.date, { weekday: true }) })} />;
-    case "lastDay":
-      // The offboarding's Bronze — the process colour, product-wide.
-      return (
-        <span className={cn("inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-pill px-2 text-hint font-semibold", PROCESS_VISUALS.OFFBOARDING.line)}>
-          <Icon icon={Logout03Icon} size="sm" className={cn("size-3.5", PROCESS_VISUALS.OFFBOARDING.iconClass)} />
-          {t("profile.header.lastDay", { date: dates.date(status.date, { weekday: true }) })}
-        </span>
-      );
-    case "onboarding":
-      return <OnboardingStatusMark done={status.done} total={status.total} />;
-    case "back": {
-      const leave = leaveClasses(status.color ?? "gray");
-      return (
-        <span
-          title={status.policy ?? t("profile.header.away")}
-          className={cn("inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pill pr-2.5 pl-2 text-hint font-semibold", leave.approved)}
-        >
-          <span aria-hidden className={cn("size-2 rounded-pill", leave.edge)} />
-          {t("profile.header.back", { date: dates.date(status.date, { weekday: true }) })}
-        </span>
-      );
-    }
-    case "nextLeave": {
-      const leave = leaveClasses(status.color ?? "gray");
-      const href = `/organization/people/${encodeURIComponent(userId)}/time-off`;
-      return (
-        <Link
-          href={href}
-          className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-label text-secondary no-underline hover:underline"
-        >
-          <span aria-hidden className={cn("size-2 rounded-pill", leave.edge)} />
-          {t("profile.header.nextLeave", {
-            policy: status.policy ?? t("profile.header.away"),
-            dates: dates.range(status.start, status.end),
-          })}
-        </Link>
-      );
-    }
-  }
-}
-
-/** "Onboarding · 4 of 12" in the onboarding's green with Login03. */
-function OnboardingStatusMark({ done, total }: { done: number; total: number }) {
-  const tTasks = useTranslations("tasks");
-  const tLifecycle = useTranslations("lifecycle");
-  return (
-    <span className={cn("inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-pill px-2 text-hint font-semibold", PROCESS_VISUALS.ONBOARDING.line)}>
-      <Icon icon={Login03Icon} size="sm" className={cn("size-3.5", PROCESS_VISUALS.ONBOARDING.iconClass)} />
-      {tTasks("header.progress", { process: tLifecycle("processType.ONBOARDING"), done, total })}
-    </span>
-  );
-}
-
-/** The account, always on the right: the shared status chip, Locked and Login paused included. */
-function AccountPillMark({ pill }: { pill: AccountPill }) {
-  const t = useTranslations("organization");
-  const tCommon = useTranslations("common");
-  const label = {
-    active: tCommon("status.active"),
-    inactive: tCommon("status.inactive"),
-    invited: tCommon("accountStatus.invited"),
-    draft: tCommon("accountStatus.draft"),
-    blocked: tCommon("accountStatus.blocked"),
-    locked: t("profile.header.locked"),
-    signInPaused: t("profile.header.signInPaused"),
-  }[pill.word];
-  return <StatusBadge status={pill.tone} label={label} icon={pill.word === "invited" ? Mail01Icon : undefined} />;
-}
-
-function ProfileAvatar({ url, fullName }: { url: string | null; fullName: string }) {
-  return (
-    <Avatar key={url ?? "avatar-fallback"} className="size-24">
-      {url ? <AvatarImage src={url} alt={fullName}/> : null}
-      {/* The name picks the tag colour. */}
-      <AvatarFallback name={fullName} className="text-greeting">{initialsOf(fullName)}</AvatarFallback>
-    </Avatar>
-  );
-}
-
-function withCacheBust(url: string, version: number) {
-  if (!version || url.startsWith("blob:")) return url;
-
-  const separator = url.includes("?") ? "&" : "?";
-  return `${url}${separator}v=${version}`;
 }

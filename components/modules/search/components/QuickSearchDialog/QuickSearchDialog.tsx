@@ -40,7 +40,7 @@ import {
   type SearchWindowId,
 } from "@/components/modules/search/utils";
 import { useOptionalCurrentUserId } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
+import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser";
 import { isActiveStatus } from "@/models/user/status";
 import type { SearchGroup, SearchItem, SearchKind } from "@/models/search";
 import { NodRing } from "@/components/desact/nod";

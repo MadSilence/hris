@@ -1,7 +1,6 @@
-import { currentPeriod, currentPeriods, leftAfterRequest, leftOf, requestPeriods, type PeriodScreen } from "./balances";
+import { currentPeriod, currentPeriods, leftAfterRequest, leftOf, requestPeriods } from "./balances";
 
 const TODAY = "2026-06-15";
-const SCREENS: PeriodScreen[] = ["panel", "home", "history", "request"];
 const period = (id: string, periodStart: string, periodEnd: string | null, policyId = "p1") =>
   ({ id, policyId, assignmentId: `a-${policyId}`, periodStart, periodEnd });
 
@@ -11,34 +10,40 @@ const spring = period("spring", "2026-04-01", "2027-03-31");
 const next = period("next", "2027-01-01", "2027-12-31");
 const later = period("later", "2028-01-01", null);
 
-const shown = (periods: ReturnType<typeof period>[]) =>
-  Object.fromEntries(SCREENS.map((screen) => [screen, currentPeriod(periods, TODAY, screen)?.id]));
+const requested = (periods: ReturnType<typeof period>[]) => requestPeriods(periods, TODAY).map((one) => one.id);
 
 describe("the current period of a policy", () => {
-  it("is the one that holds today, on every screen", () => {
-    const all = { panel: "year", home: "year", history: "year", request: "year" };
-    expect(shown([past, year, next])).toEqual(all);
-    expect(shown([next, year, past])).toEqual(all);
+  it("is the one that holds today", () => {
+    for (const all of [[past, year, next], [next, year, past]]) {
+      expect(currentPeriod(all, TODAY)?.id).toBe("year");
+      expect(requested(all)).toEqual(["year"]);
+    }
   });
 
-  it("differs by screen when two hold today", () => {
-    expect(shown([year, spring])).toEqual({ panel: "spring", home: "year", history: "year", request: "year" });
-    expect(shown([spring, year])).toEqual({ panel: "spring", home: "spring", history: "spring", request: "year" });
+  it("is the later one when two hold today, whatever their order and wherever it is asked", () => {
+    const again = { ...spring, assignmentId: "a-given-again" };
+    for (const both of [[year, again], [again, year]]) {
+      expect(currentPeriod(both, TODAY)?.id).toBe("spring");
+      expect(requested(both)).toEqual(["spring"]);
+    }
   });
 
   it("is the latest when none holds today, and the next to start where days are asked for", () => {
-    expect(shown([past, later, next])).toEqual({ panel: "later", home: "later", history: "later", request: "next" });
-    expect(shown([past])).toEqual({ panel: "past", home: "past", history: "past", request: undefined });
+    expect(currentPeriod([past, later, next], TODAY)?.id).toBe("later");
+    expect(requested([past, later, next])).toEqual(["next"]);
+    expect(currentPeriod([past], TODAY)?.id).toBe("past");
+    expect(requested([past])).toEqual([]);
   });
 
   it("counts the first and the last day of a period in", () => {
     for (const edge of [period("edge", TODAY, null), period("edge", "2026-01-01", TODAY)]) {
-      expect(shown([edge, later])).toEqual({ panel: "edge", home: "edge", history: "edge", request: "edge" });
+      expect(currentPeriod([edge, later], TODAY)?.id).toBe("edge");
+      expect(requested([edge, later])).toEqual(["edge"]);
     }
   });
 
   it("is absent without periods", () => {
-    expect(currentPeriod([], TODAY, "panel")).toBeUndefined();
+    expect(currentPeriod([], TODAY)).toBeUndefined();
   });
 });
 
@@ -46,13 +51,7 @@ describe("the current periods of a person", () => {
   const sick = period("sick", "2026-01-01", "2026-12-31", "p2");
 
   it("keeps the order of the policies", () => {
-    expect(currentPeriods([past, sick, year], TODAY, "home").map((one) => one.id)).toEqual(["year", "sick"]);
-  });
-
-  it("offers a request the earliest period of each assignment, and nothing where all are over", () => {
-    const over = period("over", "2025-01-01", "2025-12-31", "p3");
-    const soon = period("soon", "2026-05-01", null, "p2");
-    expect(requestPeriods([next, soon, over, past, year], TODAY).map((one) => one.id)).toEqual(["year", "soon"]);
+    expect(currentPeriods([past, sick, year], TODAY).map((one) => one.id)).toEqual(["year", "sick"]);
   });
 });
 

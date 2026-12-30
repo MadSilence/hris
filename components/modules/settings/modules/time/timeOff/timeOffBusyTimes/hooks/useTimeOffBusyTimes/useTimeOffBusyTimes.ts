@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import type { TimeOffBusyDaysQuery } from "@/api/modules/timeOff/timeOffBusyTimes/dto";
-import { getTimeOffBusyQueryKey } from "@/components/modules/settings/modules/time/timeOff/utils";
+import { getTimeOffBusyQueryKey } from "@/components/modules/timeOff/utils";
 import { timeOffBusyTimesService } from "@/components/modules/settings/modules/time/timeOff/timeOffBusyTimes/services";
 
 export const useTimeOffBusyTimes = () =>

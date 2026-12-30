@@ -4,7 +4,7 @@ import { PersonName } from "@/components/ui/PersonName";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { PersonAvatar } from "@/components/modules/automations/shared/PersonAvatar";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { useTaskDates } from "@/components/modules/tasks/lib/taskDates";
 import { ProcessStatusBadge } from "@/components/modules/lifecycle/processes/ProcessStatusBadge";
 import { TruncatedText } from "@/components/ui/DataTable";

@@ -3,10 +3,9 @@
  * file instead of reaching into another part's folder.
  */
 export {
-  PEOPLE_EXTRAS,
-  PersonOptionBody,
   tokensAsWords,
   useAutomationWords,
   usePlaceholderLabel,
 } from "@/components/modules/automations/settings";
 export { SegmentedControl } from "@/components/ui/SegmentedControl";
+export { PEOPLE_EXTRAS, PersonOptionBody } from "@/components/ui/PeoplePicker";

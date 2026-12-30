@@ -11,7 +11,7 @@ import { useUserSettings } from "@/components/modules/firstRun/hooks";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Calendar03Icon, Login03Icon } from "@hugeicons/core-free-icons";
 import { PROCESS_VISUALS } from "@/components/modules/tasks/components/processVisuals";
-import { isoDateInZone } from "@/components/modules/home/utils/zonedTime";
+import { isoDateInZone } from "@/lib/zonedTime";
 import {
   CounterPill,
   PersonFace,

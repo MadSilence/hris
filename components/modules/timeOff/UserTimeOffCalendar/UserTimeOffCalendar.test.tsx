@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { partialMock } from "@/test/types";
-import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
+import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser";
 import { UserTimeOffCalendar } from "./UserTimeOffCalendar";
 
 let mockGranted: string[] = [];
@@ -21,16 +21,16 @@ jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () =
 jest.mock("@/components/providers/CompanyDataProvider/CompanyDataProvider", () => ({ useCompanyData: () => ({ company: undefined }) }));
 jest.mock("@/components/hooks/useUser/useUser", () => ({ useUser: () => ({ data: mockPerson }) }));
 jest.mock(
-  "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser",
+  "@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser",
   () => ({ useEmployeeTimeOffBalancesByUser: jest.fn() }),
 );
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies", () => ({
   useTimeOffPolicies: () => ({ data: [], isLoading: false }),
 }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffRequestsByUser", () => ({
+jest.mock("@/components/modules/timeOff/requests/hooks/useTimeOffRequestsByUser", () => ({
   useTimeOffRequestsByUser: () => ({ data: [], error: null }),
 }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffRequestsAwaitingMe", () => ({
+jest.mock("@/components/modules/timeOff/requests/hooks/useTimeOffRequestsAwaitingMe", () => ({
   useTimeOffRequestsAwaitingMe: () => ({ data: [] }),
 }));
 jest.mock("@/components/modules/calendar/hooks/useUserPublicHolidays", () => ({ useUserPublicHolidays: () => ({ data: [], error: null }) }));

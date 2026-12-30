@@ -8,7 +8,7 @@ import { Button } from "@/components/desact/button";
 import { Dialog, DialogCancel, DialogContent, DialogFooter, DialogTitle } from "@/components/desact/dialog";
 import { Input } from "@/components/desact/input";
 import { FormError } from "@/components/feedback/FormError";
-import { useAdjustPolicyBalances } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useAdjustPolicyBalances";
+import { useAdjustPolicyBalances } from "@/components/modules/timeOff/balances/hooks/useAdjustPolicyBalances";
 import { belowAllowed } from "@/components/modules/timeOff/lib/leaveWords";
 import { SettingsField } from "@/components/modules/settings/shared/SettingsSheet";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";

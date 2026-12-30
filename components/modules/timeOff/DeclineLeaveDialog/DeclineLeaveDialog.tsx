@@ -11,7 +11,7 @@ import { FormError } from "@/components/feedback/FormError";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { messageForError } from "@/lib/errors/errorMessages";
-import { useRejectTimeOffRequest } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useRejectTimeOffRequest";
+import { useRejectTimeOffRequest } from "@/components/modules/timeOff/requests/hooks/useRejectTimeOffRequest";
 import { useInvalidateNotifications } from "@/components/modules/notifications/hooks/useNotifications";
 import { OptionalMark } from "@/components/ui/RequiredLabel";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";

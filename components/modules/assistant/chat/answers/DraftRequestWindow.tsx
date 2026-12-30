@@ -3,7 +3,7 @@
 import * as React from "react";
 import type { ProposalEdit } from "@/api/modules/proposals/dto";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
+import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
 import { RequestTimeOffFailed } from "@/components/modules/timeOff/RequestTimeOffFailed";
 import { RequestTimeOffModal } from "@/components/modules/timeOff/RequestTimeOffModal";

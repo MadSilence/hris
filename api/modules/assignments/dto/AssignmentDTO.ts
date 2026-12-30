@@ -44,7 +44,9 @@ export type AssignmentSkipReason =
   /** An anniversary time-off policy, for someone with no hire date. */
   | "NO_HIRE_DATE"
   /** The person is outside what the one assigning may manage. */
-  | "OUT_OF_SCOPE";
+  | "OUT_OF_SCOPE"
+  /** They lead the team they would be taken out of. */
+  | "LEADS_IT";
 
 /** Whose decision an assignment record is: a person's, or a live rule's. */
 export type AssignmentOrigin = "HAND" | "RULE";

@@ -9,7 +9,7 @@ import { InlineRename, isEditingInline } from "@/components/ui/InlineRename";
 import { PdfViewer } from "@/components/ui/PdfViewer";
 import { cn } from "@/lib/cn";
 import { useShortDates } from "@/lib/date";
-import { FileTypeTile } from "@/components/modules/signing/components/DocumentPieces";
+import { FileTypeTile } from "@/components/modules/documents/components/DocumentPieces";
 import { Button } from "@/components/desact/button";
 import type { DocumentDTO } from "@/api/modules/documents/dto";
 import { isPreviewable } from "@/components/modules/personalDocuments/utils/isPreviewable";

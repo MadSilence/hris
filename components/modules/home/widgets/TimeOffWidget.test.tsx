@@ -15,10 +15,10 @@ jest.mock("@/components/modules/timeOff/lib/useLeaveRequestHref", () => ({ useLe
 jest.mock("@/components/modules/timeOff/AssignTimeOffPolicyModal", () => ({
   AssignTimeOffPolicyModal: ({ userId }: { userId: string }) => <div role="dialog">assign to {userId}</div>,
 }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser", () => ({
+jest.mock("@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser", () => ({
   useEmployeeTimeOffBalancesByUser: () => ({ data: [], error: null, isLoading: false }),
 }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffRequestsByUser", () => ({
+jest.mock("@/components/modules/timeOff/requests/hooks/useTimeOffRequestsByUser", () => ({
   useTimeOffRequestsByUser: () => ({ data: [], error: null, isLoading: false }),
 }));
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies", () => ({

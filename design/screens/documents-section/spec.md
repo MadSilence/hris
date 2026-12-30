@@ -117,7 +117,7 @@ The list shows 6 rows, then scrolls inside. Next with nothing picked is never di
 ## Built
 *Filled by the code side when the screen is built.*
 
-- **Where to see it:** the sidebar's Documents → `/documents` (`components/modules/signing/components/
+- **Where to see it:** the sidebar's Documents → `/documents` (`components/modules/documents/components/
   DocumentsSection.tsx`).
 - **Differs from the design:** the Person filter is the people picker without counts per person (the backend gives no
   counts per person or category yet).

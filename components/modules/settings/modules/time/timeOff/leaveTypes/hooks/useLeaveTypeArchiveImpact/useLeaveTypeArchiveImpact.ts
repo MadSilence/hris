@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { getLeaveTypeArchiveImpactQueryKey } from "@/components/modules/settings/modules/time/timeOff/utils";
+import { getLeaveTypeArchiveImpactQueryKey } from "@/components/modules/timeOff/utils";
 import { leaveTypesService } from "@/components/modules/settings/modules/time/timeOff/leaveTypes/services/leaveTypesService";
 
 /** Asked each time the archive dialog opens: somebody may have filed leave since the last time. */

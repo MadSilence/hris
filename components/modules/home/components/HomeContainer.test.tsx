@@ -19,7 +19,7 @@ jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () =
 jest.mock("@/components/modules/auth/hooks/useSignOut", () => ({ useSignOut: () => jest.fn() }));
 jest.mock("@/components/modules/search/hooks", () => ({ useGlobalSearch: () => ({ groups: [], isLoading: false }) }));
 const mockBalances = jest.fn();
-jest.mock("@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser", () => ({
+jest.mock("@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser", () => ({
   useEmployeeTimeOffBalancesByUser: () => mockBalances(),
 }));
 jest.mock("@/components/modules/home/hooks", () => ({

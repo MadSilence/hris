@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { ArrowReloadHorizontalIcon, Calendar03Icon, Clock01Icon, Notification03Icon, ViewIcon, Cancel01Icon, UserGroupIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Progress } from "@/components/desact/progress";
-import { PersonAvatar } from "@/components/modules/automations/shared/PersonAvatar";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { RowAction, RowActionDestructive, RowActionSeparator, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { cn } from "@/lib/cn";
 import type { SendingRow } from "@/models/forms";

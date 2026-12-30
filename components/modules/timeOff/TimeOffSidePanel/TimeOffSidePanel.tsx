@@ -44,7 +44,7 @@ export const standingsOf = (
   /** The name shown for a policy that is not in the map. */
   fallbackName: string,
 ): PolicyStanding[] => {
-  return currentPeriods(balances, todayISO, "panel").map((b) => {
+  return currentPeriods(balances, todayISO).map((b) => {
     const left = leftOf(b);
     const policy = policyMap.get(b.policyId);
     return {

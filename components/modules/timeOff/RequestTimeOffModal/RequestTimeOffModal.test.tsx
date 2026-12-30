@@ -5,7 +5,7 @@ import { ActionError } from "@/lib/errors/ActionError";
 import { TimeOffPolicyCountingMode, TimeOffPolicyStatus, TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { TimeOffDayPart, TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { TimeOffRequestUnit } from "@/api/modules/timeOff/timeOffPolicyRequestRules/dto";
-import { useTimeOffRequestDuration } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffRequestDuration";
+import { useTimeOffRequestDuration } from "@/components/modules/timeOff/requests/hooks/useTimeOffRequestDuration";
 import type { TimeOffBusyDayDTO } from "@/api/modules/timeOff/timeOffBusyTimes/dto";
 import { RequestTimeOffModal } from "./RequestTimeOffModal";
 
@@ -18,23 +18,23 @@ jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () =
 jest.mock("@/components/hooks/useCompanyToday", () => ({
   useCompanyToday: () => jest.requireActual("@/lib/date").dateToISO(new Date()),
 }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffRequestDuration", () => ({
+jest.mock("@/components/modules/timeOff/requests/hooks/useTimeOffRequestDuration", () => ({
   useTimeOffRequestDuration: jest.fn(),
 }));
 const createRequest = jest.fn();
 const editRequest = jest.fn();
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useCreateTimeOffRequest", () => ({
+jest.mock("@/components/modules/timeOff/requests/hooks/useCreateTimeOffRequest", () => ({
   useCreateTimeOffRequest: () => ({ isPending: false, mutateAsync: createRequest }),
 }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useEditTimeOffRequest", () => ({
+jest.mock("@/components/modules/timeOff/requests/hooks/useEditTimeOffRequest", () => ({
   useEditTimeOffRequest: () => ({ isPending: false, mutateAsync: editRequest }),
 }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffApproverPreview", () => ({
+jest.mock("@/components/modules/timeOff/requests/hooks/useTimeOffApproverPreview", () => ({
   useTimeOffApproverPreview: (assignmentId: string | undefined, against?: boolean) => ({
     data: assignmentId ? (against ? mockApproversAnyway : mockApprovers) : undefined,
   }),
 }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useTimeOffRequestsByUser", () => ({
+jest.mock("@/components/modules/timeOff/requests/hooks/useTimeOffRequestsByUser", () => ({
   useTimeOffRequestsByUser: () => ({ data: [] }),
 }));
 jest.mock("@/components/modules/calendar/hooks/useUserPublicHolidays", () => ({

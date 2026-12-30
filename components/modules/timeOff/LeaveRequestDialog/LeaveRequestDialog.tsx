@@ -36,14 +36,14 @@ import { nonWorkingDayTest, expandSpanToDays } from "@/components/modules/calend
 import { useUserPublicHolidays } from "@/components/modules/calendar/hooks/useUserPublicHolidays";
 import { RequestTimeOffModal } from "@/components/modules/timeOff/RequestTimeOffModal";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
-import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
+import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser";
 import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import { useInvalidateLeave } from "@/components/modules/timeOff/lib/useInvalidateLeave";
 import { useApproveLeave } from "@/components/modules/timeOff/lib/useApproveLeave";
 import { acceptedOf, isAgainstPolicy, shortOf } from "@/components/modules/timeOff/lib/brokenRules";
 import { AgainstPolicyBlock } from "@/components/modules/timeOff/AgainstPolicy";
-import { useCancelTimeOffRequest } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useCancelTimeOffRequest";
-import { useDecideCancellation } from "@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useDecideCancellation";
+import { useCancelTimeOffRequest } from "@/components/modules/timeOff/requests/hooks/useCancelTimeOffRequest";
+import { useDecideCancellation } from "@/components/modules/timeOff/requests/hooks/useDecideCancellation";
 import { useInvalidateNotifications } from "@/components/modules/notifications/hooks/useNotifications";
 import { DecideAnywayControls } from "@/components/modules/timeOff/DecideAnywayControls";
 import { DeclineLeaveDialog } from "@/components/modules/timeOff/DeclineLeaveDialog";

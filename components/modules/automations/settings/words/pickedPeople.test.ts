@@ -1,7 +1,7 @@
 import type { StepSpec } from "@/models/automations";
 import { pickedPeople } from "./useAutomationWords";
 import { policyHint } from "../steps/RecordSteps";
-import { PEOPLE_EXTRAS } from "../people/PeoplePicker";
+import { PEOPLE_EXTRAS } from "@/components/ui/PeoplePicker";
 import { translatorFor } from "@/test/nextIntl";
 import type { SettingsTranslator } from "../parts/problems";
 

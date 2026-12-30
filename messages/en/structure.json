@@ -77,13 +77,14 @@
     "create": {
       "title": "Add team",
       "addPerson": "Add a person",
-      "membersHint": "People can be in more than one team."
+      "membersHint": "The lead is in the team too. People can be in more than one team."
     },
     "details": {
       "actions": "Team actions"
     },
     "people": {
       "empty": "No people in this team yet",
+      "leadStays": "The lead is always in the team. Choose another lead first.",
       "removeTitle": "Remove from team",
       "removeBody": "{name} will no longer be in this team. They keep their account and everything else.",
       "removeBodyAnonymous": "This person will no longer be in this team. They keep their account and everything else."

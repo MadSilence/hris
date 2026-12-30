@@ -13,7 +13,7 @@ jest.mock("../seams", () => ({
   }),
 }));
 
-jest.mock("@/components/modules/signing/hooks/useDocumentsSection", () => ({ useDocumentTemplates: () => ({ data: [] }) }));
+jest.mock("@/components/modules/documents/hooks/useDocumentsSection", () => ({ useDocumentTemplates: () => ({ data: [] }) }));
 
 // React Flow reads node transforms through DOMMatrixReadOnly, which jsdom does not have.
 class DOMMatrixReadOnlyMock {

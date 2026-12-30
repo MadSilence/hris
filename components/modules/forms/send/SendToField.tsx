@@ -13,7 +13,7 @@ import { buildAudienceFields, type AudienceField } from "@/components/audience/f
 import { catalogGate } from "@/components/audience/peopleListFilter";
 import { useFilterValueLabel } from "@/components/audience/hooks/useFilterValueLabel";
 import { useAccess } from "@/components/auth/useAccess";
-import { PeoplePicker } from "@/components/modules/automations/settings";
+import { PeoplePicker } from "@/components/ui/PeoplePicker";
 import { useUserFields } from "@/components/modules/organization/hooks/useUserFields";
 import { canAccess } from "@/models/access";
 import type { RecipientSpec } from "@/models/automations";

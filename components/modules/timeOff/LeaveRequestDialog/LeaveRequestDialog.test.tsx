@@ -27,13 +27,13 @@ jest.mock("@tanstack/react-query", () => ({
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies", () => ({
   useTimeOffPolicies: () => ({ data: [{ id: "p1", name: "Annual leave", color: "blue", unlimitedQuota: false }] }),
 }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser", () => ({
+jest.mock("@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser", () => ({
   useEmployeeTimeOffBalancesByUser: () => mockBalances,
 }));
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({
   useCurrentUser: () => ({ userId: mockMe, user: { firstName: "Lena", lastName: "Novak", avatarUrl: null } }),
 }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useDecideAnyway", () => ({ useDecideAnyway: () => ({ mutateAsync: jest.fn(), isPending: false }) }));
+jest.mock("@/components/modules/timeOff/requests/hooks/useDecideAnyway", () => ({ useDecideAnyway: () => ({ mutateAsync: jest.fn(), isPending: false }) }));
 jest.mock("@/components/hooks/useUser/useUser", () => ({ useUser: (id: string) => ({ data: mockPeople[id] }) }));
 jest.mock("@/components/providers/CompanyDataProvider/CompanyDataProvider", () => ({
   useCompanyData: () => ({ company: undefined }),
@@ -41,10 +41,10 @@ jest.mock("@/components/providers/CompanyDataProvider/CompanyDataProvider", () =
 jest.mock("@/components/modules/calendar/hooks/useUserPublicHolidays", () => ({ useUserPublicHolidays: () => ({ data: [] }) }));
 jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: (args: unknown) => mockHold(args) }));
 jest.mock("@/components/modules/timeOff/lib/useInvalidateLeave", () => ({ useInvalidateLeave: () => jest.fn() }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useCancelTimeOffRequest", () => ({
+jest.mock("@/components/modules/timeOff/requests/hooks/useCancelTimeOffRequest", () => ({
   useCancelTimeOffRequest: () => ({ mutateAsync: mockCancel, isPending: false }),
 }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffRequests/hooks/useDecideCancellation", () => ({
+jest.mock("@/components/modules/timeOff/requests/hooks/useDecideCancellation", () => ({
   useDecideCancellation: () => ({ mutateAsync: mockDecideCancellation, isPending: false }),
 }));
 jest.mock("@/components/modules/notifications/hooks/useNotifications", () => ({ useInvalidateNotifications: () => jest.fn() }));

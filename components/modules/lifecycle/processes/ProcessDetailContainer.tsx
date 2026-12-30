@@ -25,7 +25,7 @@ import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import { copyWhenReady } from "@/lib/clipboard";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { useAssistantPageFacts } from "@/components/modules/assistant";
-import { PersonAvatar } from "@/components/modules/automations/shared/PersonAvatar";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import type { PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
 import { TaskDialog } from "@/components/modules/tasks/components/TaskDialog";
 import { AddTaskDialog } from "@/components/modules/tasks/components/AddTaskDialog";

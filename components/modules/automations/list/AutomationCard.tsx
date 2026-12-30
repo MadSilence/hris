@@ -22,12 +22,8 @@ import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { useAutomationWords } from "./seams";
-import {
-  AutomationIcon,
-  AutomationStatusBadge,
-  PersonAvatar,
-  triggerLineIcon,
-} from "@/components/modules/automations/shared";
+import { AutomationIcon, AutomationStatusBadge, triggerLineIcon } from "@/components/modules/automations/shared";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { useBrokenWords } from "../brokenWords";
 import type { AutomationSummary } from "@/models/automations";
 import { formatShortDate, useDateStyle, useDisplayLanguage, parseMoment } from "@/lib/date";

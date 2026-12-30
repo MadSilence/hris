@@ -11,7 +11,7 @@ import { Illustration } from "@/components/illustrations";
 import { useAccess } from "@/components/auth/useAccess";
 import { useUserSettings } from "@/components/modules/firstRun/hooks";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useEmployeeTimeOffBalancesByUser";
+import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser";
 import { cn } from "@/lib/cn";
 import type { HomeHeaderStyle } from "@/models/home";
 import { homeRoleOf } from "@/components/modules/home/widgets";

@@ -9,10 +9,10 @@ import { BalanceHistoryDialog } from "./BalanceHistoryDialog";
 const mockList = jest.fn();
 const mockAdjust = jest.fn();
 jest.mock(
-  "@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/services/employeeTimeOffBalancesService",
+  "@/components/modules/timeOff/balances/services/employeeTimeOffBalancesService",
   () => ({ employeeTimeOffBalancesService: { listTransactions: (id: string) => mockList(id) } }),
 );
-jest.mock("@/components/modules/settings/modules/time/timeOff/employeeTimeOffBalances/hooks/useAdjustEmployeeTimeOffBalance", () => ({
+jest.mock("@/components/modules/timeOff/balances/hooks/useAdjustEmployeeTimeOffBalance", () => ({
   useAdjustEmployeeTimeOffBalance: () => ({ mutateAsync: mockAdjust, isPending: false }),
 }));
 jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn() }));
