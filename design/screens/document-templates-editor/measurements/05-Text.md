@@ -1,0 +1,134 @@
+# document-templates-editor / 05-Text
+
+5 · Changing the text: select it, pick a style or bold, italic, list, table
+
+Measured at 1710×1112. x,y from the top left of the frame; the sidebar is left out. Colors are rgb with the token they come from.
+
+- `div.dt-top > nav.trl > a` 288,28 51×18 · “Settings” · font Inter 13px/18px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `nav.trl > span.sep > svg` 345,30 14×14 · icon ArrowRightIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-top > nav.trl > a` 365,28 129×18 · “Document templates” · font Inter 13px/18px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `nav.trl > span.sep > svg` 500,30 14×14 · icon ArrowRightIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-top > nav.trl > b` 520,28 133×18 · “Employment contract” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary)
+- `main.dt-m > div.dt-hd > h1` 288,52 297×40 · “Employment contract” · font Inter Tight 32px/40px 600 ls -0.64px · color rgb(11, 11, 12) (--text-primary)
+- `main.dt-m > div.dt-hd > button.dt-ib` 593,54 36×36
+- `div.dt-hd > button.dt-ib > svg` 601,62 20×20 · icon MoreHorizontalIcon · color rgb(69, 69, 74) (--text-secondary)
+- `main.dt-m > div.dt-hd > span.hn13` 1232,63 191×18 · “Changes not published · Saved” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `main.dt-m > div.dt-hd > button.btn.sec` 1431,54 83×36 · “Preview” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 14px · gap 8px
+- `main.dt-m > div.dt-hd > button.btn.pri` 1522,54 140×36 · “Publish changes” · font Inter 14px/20px 500 · color rgb(255, 255, 255) (--text-inverse) · bg rgb(110, 22, 48) (--accent) · border 1px solid rgba(0, 0, 0, 0) · radius 8px · padding 0px 14px · gap 8px
+- `main.dt-m > div.dt-well.n` 288,116 1374×996 · bg rgb(247, 247, 248) (--surface-canvas) · radius 24px 24px 0px 0px
+- `main.dt-m > div.dt-well.n > div.dt-bar` 384,136 794×48 · bg rgb(255, 255, 255) (--surface-card) · radius 12px · padding 0px 8px · gap 4px · shadow rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px
+- `div.dt-well.n > div.dt-bar > button.tl` 392,143 34×34 · radius 8px
+- `div.dt-bar > button.tl > svg` 400,151 18×18 · icon Undo03Icon · color rgb(69, 69, 74) (--text-secondary)
+- `div.dt-well.n > div.dt-bar > button.tl` 430,143 34×34 · radius 8px
+- `div.dt-bar > button.tl > svg` 438,151 18×18 · icon Redo03Icon · color rgb(69, 69, 74) (--text-secondary)
+- `div.dt-well.n > div.dt-bar > i` 474,150 1×20 · bg rgb(234, 234, 236) (--status-archived-border)
+- `div.dt-well.n > div.dt-bar > button.ts.op` 485,143 148×34 · “Small heading” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(243, 243, 245) (--surface-mist) · radius 8px · padding 0px 10px
+- `div.dt-bar > button.ts.op > svg` 609,153 14×14 · icon ArrowDownIcon · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-well.n > div.dt-bar > i` 643,150 1×20 · bg rgb(234, 234, 236) (--status-archived-border)
+- `div.dt-well.n > div.dt-bar > button.tl.on` 654,143 34×34 · bg color(srgb 0.914706 0.862941 0.878235) (--accent-muted) · radius 8px
+- `div.dt-bar > button.tl.on > svg` 662,151 18×18 · icon TextBoldIcon · color rgb(110, 22, 48) (--accent)
+- `div.dt-well.n > div.dt-bar > button.tl` 692,143 34×34 · radius 8px
+- `div.dt-bar > button.tl > svg` 700,151 18×18 · icon TextItalicIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.dt-well.n > div.dt-bar > button.tl` 730,143 34×34 · radius 8px
+- `div.dt-bar > button.tl > svg` 738,151 18×18 · icon UnderlineIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.dt-well.n > div.dt-bar > button.tl` 768,143 34×34 · radius 8px
+- `div.dt-bar > button.tl > svg` 776,151 18×18 · icon HighlighterIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.dt-well.n > div.dt-bar > i` 812,150 1×20 · bg rgb(234, 234, 236) (--status-archived-border)
+- `div.dt-well.n > div.dt-bar > button.tl` 823,143 34×34 · radius 8px
+- `div.dt-bar > button.tl > svg` 831,151 18×18 · icon LeftToRightListBulletIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.dt-well.n > div.dt-bar > button.tl` 861,143 34×34 · radius 8px
+- `div.dt-bar > button.tl > svg` 869,151 18×18 · icon LeftToRightListNumberIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.dt-well.n > div.dt-bar > button.tl` 899,143 34×34 · radius 8px
+- `div.dt-bar > button.tl > svg` 907,151 18×18 · icon TableIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.dt-well.n > div.dt-bar > button.tl` 937,143 34×34 · radius 8px
+- `div.dt-bar > button.tl > svg` 945,151 18×18 · icon SolidLineIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.dt-well.n > div.dt-bar > i` 981,150 1×20 · bg rgb(234, 234, 236) (--status-archived-border)
+- `div.dt-well.n > div.dt-bar > button.tw` 992,143 83×34 · “New page” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 8px · padding 0px 10px
+- `main.dt-m > div.dt-well.n > div.dt-pp` 384,204 794×1000 · bg rgb(255, 255, 255) (--surface-card) · radius 8px · padding 52px 76px · shadow rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px
+- `div.dt-well.n > div.dt-pp > div.dt-logo` 460,256 642×24 · “Acme” · font Inter 14px/20px 600 · color rgb(11, 11, 12) (--text-primary) · gap 8px
+- `div.dt-pp > div.dt-logo > span.lg` 460,256 24×24 · “A” · font Inter 12px/22px 600 · color rgb(255, 255, 255) (--text-inverse) · bg rgb(110, 22, 48) (--accent) · radius 6px
+- `div.dt-well.n > div.dt-pp > h1` 460,308 642×32 · “Employment contract” · font Inter Tight 26px/32px 600 ls -0.52px · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-well.n > div.dt-pp > p` 460,356 642×46 · “This contract is made on between (“the Employer”) and (“the Employee”).” · font Inter 14px/23px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-f` 627,357 53×22 · “Today” · font Inter 14px/22px 500 · color rgb(110, 22, 48) (--accent) · bg color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) · radius 6px · padding 0px 6px
+- `div.dt-pp > p > span.dt-f` 745,357 117×22 · “Company name” · font Inter 14px/22px 500 · color rgb(110, 22, 48) (--accent) · bg color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) · radius 6px · padding 0px 6px
+- `div.dt-pp > p > span.dt-f` 1008,357 76×22 · “Full name” · font Inter 14px/22px 500 · color rgb(110, 22, 48) (--accent) · bg color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) · radius 6px · padding 0px 6px
+- `div.dt-well.n > div.dt-pp > h3` 460,422 642×22 · “1. Position” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-well.n > div.dt-pp > p` 460,448 642×23 · “The Employee works as in , starting on .” · font Inter 14px/23px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-f` 621,449 66×22 · “Job title” · font Inter 14px/22px 500 · color rgb(110, 22, 48) (--accent) · bg color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) · radius 6px · padding 0px 6px
+- `div.dt-pp > p > span.dt-f` 707,449 91×22 · “Department” · font Inter 14px/22px 500 · color rgb(110, 22, 48) (--accent) · bg color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) · radius 6px · padding 0px 6px
+- `div.dt-pp > p > span.dt-f` 881,449 77×22 · “Start date” · font Inter 14px/22px 500 · color rgb(110, 22, 48) (--accent) · bg color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) · radius 6px · padding 0px 6px
+- `div.dt-pp > h3 > span.dt-sel` 460,492 88×19 · “2. Probation” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary) · bg color(srgb 0.914706 0.862941 0.878235) (--accent-muted) · radius 3px · shadow color(srgb 0.914706 0.862941 0.878235) 0px 0px 0px 2px
+- `div.dt-well.n > div.dt-pp > p` 460,517 642×46 · “Probation ends on . Until then either side can end the contract with .” · font Inter 14px/23px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-f` 584,518 106×22 · “Probation end” · font Inter 14px/22px 500 · color rgb(110, 22, 48) (--accent) · bg color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) · radius 6px · padding 0px 6px
+- `div.dt-pp > p > b` 460,520 628×40 · “two weeks’ notice” · font Inter 14px/23px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-well.n > div.dt-pp > h3` 460,583 642×22 · “3. Salary” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-well.n > div.dt-pp > p` 460,609 642×46 · “The Employee earns  a month before tax, paid to the account .” · font Inter 14px/23px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-f` 599,610 111×22 · “Monthly salary” · font Inter 14px/22px 500 · color rgb(110, 22, 48) (--accent) · bg color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) · radius 6px · padding 0px 6px
+- `div.dt-pp > p > span.dt-f` 714,610 118×22 · “Salary currency” · font Inter 14px/22px 500 · color rgb(110, 22, 48) (--accent) · bg color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) · radius 6px · padding 0px 6px
+- `div.dt-pp > p > span.dt-fi` 460,633 123×22 · “Bank account” · font Inter 14px/20px 500 · color rgb(110, 22, 48) (--accent) · border 1px dashed color(srgb 0.715686 0.543137 0.594118) (--accent-ring) · radius 6px · padding 0px 6px · gap 5px
+- `p > span.dt-fi > svg` 467,638 13×13 · icon PencilEdit02Icon · color rgb(110, 22, 48) (--accent)
+- `div.dt-well.n > div.dt-pp > h3` 460,675 642×22 · “4. Working hours” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-well.n > div.dt-pp > p` 460,701 642×46 · “Full time, 40 hours a week. The Employee works from and can work from home when agreed with .” · font Inter 14px/23px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-f` 818,702 53×22 · “Office” · font Inter 14px/22px 500 · color rgb(110, 22, 48) (--accent) · bg color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) · radius 6px · padding 0px 6px
+- `div.dt-pp > p > span.dt-f` 542,725 71×22 · “Manager” · font Inter 14px/22px 500 · color rgb(110, 22, 48) (--accent) · bg color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) · radius 6px · padding 0px 6px
+- `div.dt-pp > div.dt-sigs > div.dt-sig` 460,775 309×101 · bg rgb(247, 247, 248) (--surface-canvas) · radius 12px · padding 14px 16px 12px
+- `div.dt-sigs > div.dt-sig > span.ln` 476,819 277×1 · bg rgb(180, 180, 186) (--border-strong)
+- `div.dt-sigs > div.dt-sig > b` 476,830 277×18 · “Employee” · font Inter 13px/18px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-sigs > div.dt-sig > span` 476,848 277×16 · “The person” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-pp > div.dt-sigs > div.dt-sig` 793,775 309×101 · bg rgb(247, 247, 248) (--surface-canvas) · radius 12px · padding 14px 16px 12px
+- `div.dt-sigs > div.dt-sig > span.ln` 809,819 277×1 · bg rgb(180, 180, 186) (--border-strong)
+- `div.dt-sigs > div.dt-sig > b` 809,830 277×18 · “Employer” · font Inter 13px/18px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-sigs > div.dt-sig > span` 809,848 277×16 · “Their manager” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-well.n > div.dt-pp > span.pn` 384,1164 794×16 · “1 / 2” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `main.dt-m > div.dt-well.n > div.dt-rb` 1290,136 348×884 · bg rgb(255, 255, 255) (--surface-card) · radius 20px · padding 16px 18px 22px · gap 20px · shadow rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px
+- `div.dt-well.n > div.dt-rb > div.dt-seg.w` 1308,152 312×36 · bg rgb(243, 243, 245) (--surface-mist) · radius 10px · padding 3px
+- `div.dt-rb > div.dt-seg.w > span.on` 1311,155 102×30 · “Insert” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · radius 8px · shadow rgba(11, 11, 12, 0.05) 0px 1px 2px 0px
+- `div.dt-rb > div.dt-seg.w > span` 1413,155 102×30 · “Settings” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 8px
+- `div.dt-rb > div.dt-seg.w > span` 1515,155 102×30 · “Versions” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 8px
+- `div.dt-rb > div.dt-ins > div.bigi` 1308,208 312×62 · border 1px solid rgb(234, 234, 236) (--border-divider) · radius 12px · padding 10px 12px · gap 12px · shadow rgba(11, 11, 12, 0.05) 0px 1px 2px 0px
+- `div.dt-ins > div.bigi > svg` 1321,229 20×20 · icon SignatureIcon · color rgb(110, 22, 48) (--accent)
+- `div.bigi > span > b` 1353,219 126×20 · “Signature” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.bigi > span > em` 1353,242 126×15 · “Where someone signs” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-rb > div.dt-ins > div.bigi` 1308,278 312×62 · border 1px solid rgb(234, 234, 236) (--border-divider) · radius 12px · padding 10px 12px · gap 12px · shadow rgba(11, 11, 12, 0.05) 0px 1px 2px 0px
+- `div.dt-ins > div.bigi > svg` 1321,299 20×20 · icon PencilEdit02Icon · color rgb(110, 22, 48) (--accent)
+- `div.bigi > span > b` 1353,289 189×20 · “To fill in” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.bigi > span > em` 1353,312 189×15 · “The person types it when signing” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-well.n > div.dt-rb > div.fld` 1308,360 312×36 · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(180, 180, 186) (--border-strong) · radius 8px · padding 0px 12px · gap 8px
+- `div.dt-rb > div.fld > svg` 1321,370 16×16 · icon SearchIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-rb > div.fld > span.ph2` 1345,368 73×20 · “Find a field” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-rb > div.dg > span.gh2` 1308,416 312×16 · “The person” · font Inter 12px/16px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dg > div.chs > span.fc2` 1308,440 87×28 · “First name” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 10px
+- `div.dg > div.chs > span.fc2` 1401,440 86×28 · “Last name” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 10px
+- `div.dg > div.chs > span.fc2` 1493,440 81×28 · “Full name” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 10px
+- `div.dg > div.chs > span.fc2` 1308,474 55×28 · “Email” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 10px
+- `div.dg > div.chs > span.fc2` 1369,474 99×28 · “Date of birth” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 10px
+- `div.dt-rb > div.dg > span.gh2` 1308,522 312×16 · “Their job” · font Inter 12px/16px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dg > div.chs > span.fc2` 1308,546 72×28 · “Job title” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 10px
+- `div.dg > div.chs > span.fc2` 1386,546 96×28 · “Department” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 10px
+- `div.dg > div.chs > span.fc2` 1488,546 60×28 · “Office” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 10px
+- `div.dg > div.chs > span.fc2` 1308,580 95×28 · “Legal entity” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 10px
+- `div.dg > div.chs > span.fc2` 1409,580 131×28 · “Employment type” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 10px
+- `div.dg > div.chs > span.fc2` 1308,614 77×28 · “Manager” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 10px
+- `div.dt-rb > div.dg > span.gh2` 1308,662 312×16 · “Their dates” · font Inter 12px/16px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dg > div.chs > span.fc2` 1308,686 83×28 · “Start date” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 10px
+- `div.dg > div.chs > span.fc2` 1397,686 109×28 · “Probation end” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 10px
+- `div.dg > div.chs > span.fc2` 1512,686 103×28 · “Contract end” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 10px
+- `div.dg > div.chs > span.fc2` 1308,720 128×28 · “Last working day” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 10px
+- `div.dt-rb > div.dg > span.gh2` 1308,768 312×16 · “Their salary” · font Inter 12px/16px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dg > div.chs > span.fc2` 1308,792 114×28 · “Monthly salary” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 10px
+- `div.dg > div.chs > span.fc2` 1428,792 105×28 · “Hourly salary” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 10px
+- `div.dg > div.chs > span.fc2` 1308,826 120×28 · “Salary currency” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 10px
+- `div.dt-rb > div.dg > span.gh2` 1308,874 312×16 · “Company and document” · font Inter 12px/16px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dg > div.chs > span.fc2` 1308,898 119×28 · “Company name” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 10px
+- `div.dg > div.chs > span.fc2` 1433,898 60×28 · “Today” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 10px
+- `div.dt-rb > div.dg > span.gh2` 1308,946 312×16 · “Your own fields” · font Inter 12px/16px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dg > div.chs > span.fc2` 1308,970 61×28 · “Tax ID” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 10px
+- `div.dg > div.chs > span.fc2` 1375,970 92×28 · “T-shirt size” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 10px
+- `main.dt-m > div.dt-well.n > div.dt-sm` 478,188 216×166 · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(234, 234, 236) (--border-divider) · radius 12px · padding 6px · shadow rgba(11, 11, 12, 0.14) 0px 8px 32px 0px
+- `div.dt-well.n > div.dt-sm > div` 485,195 202×38 · “Title” · font Inter Tight 20px/26px 600 · color rgb(11, 11, 12) (--text-primary) · radius 8px · padding 0px 10px
+- `div.dt-well.n > div.dt-sm > div` 485,233 202×38 · “Heading” · font Inter Tight 17px/24px 600 · color rgb(11, 11, 12) (--text-primary) · radius 8px · padding 0px 10px
+- `div.dt-well.n > div.dt-sm > div.on` 485,271 202×38 · “Small heading” · font Inter 15px/22px 600 · color rgb(110, 22, 48) (--accent) · bg color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) · radius 8px · padding 0px 10px
+- `div.dt-sm > div.on > svg` 661,282 16×16 · icon Tick02Icon · color rgb(110, 22, 48) (--accent)
+- `div.dt-well.n > div.dt-sm > div` 485,309 202×38 · “Text” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary) · radius 8px · padding 0px 10px
+- `button.ap-ear` 1680,516 30×80 · bg rgb(255, 255, 255) (--surface-card) · border T 1px solid rgb(234, 234, 236) (--border-divider) R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 1px solid rgb(234, 234, 236) (--border-divider) · radius 40px 0px 0px 40px · shadow rgba(11, 11, 12, 0.06) -4px 0px 12px 0px
+- `button.ap-ear > svg` 1687,547 18×18 · icon SparklesIcon · color rgb(110, 22, 48) (--accent)

@@ -1,0 +1,77 @@
+# document-templates-list / 02-Empty
+
+2 · No templates yet: it says so first, then offers ready ones and three ways to make your own
+
+Measured at 1710×1112. x,y from the top left of the frame; the sidebar is left out. Colors are rgb with the token they come from.
+
+- `main.ip > nav.trl > a` 288,28 51×18 · “Settings” · font Inter 13px/18px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `nav.trl > span.sep > svg` 345,30 14×14 · icon ArrowRightIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `main.ip > nav.trl > b` 365,28 129×18 · “Document templates” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary)
+- `main.ip > div.ph1 > h1` 796,66 359×48 · “Document templates” · font Inter Tight 40px/48px 600 ls -1px · color rgb(110, 22, 48) (--accent)
+- `main.ip > div.iw > div.ish.lsh.dt-start` 425,134 1100×712 · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(234, 234, 236) (--border-divider) · radius 24px · padding 32px 34px 34px · shadow rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px
+- `div.dt-none > div.il > svg` 895,167 160×100 · illustration · color rgb(110, 22, 48) (--accent)
+- `div.ish.lsh.dt-start > div.dt-none > h2` 812,277 325×28 · “You have no document templates yet” · font Inter Tight 20px/28px 600 ls -0.2px · color rgb(11, 11, 12) (--text-primary)
+- `div.ish.lsh.dt-start > div.dt-none > p` 765,309 421×20 · “Take a ready one and change what you need, or make your own” · font Inter 14px/20px 400 · color rgb(69, 69, 74) (--text-secondary)
+- `div.iw > div.ish.lsh.dt-start > div.dt-sec` 460,329 1030×50 · “Ready to use” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary) · padding 28px 0px 0px · gap 12px
+  - `::after` 924.328px×1px left auto top auto · bg rgb(234, 234, 236) (--status-archived-border)
+- `div.ish.lsh.dt-start > div.dt-grid > div.dt-card` 460,395 335×134 · border 1px solid rgb(234, 234, 236) (--border-divider) · radius 16px · padding 16px · gap 10px · shadow rgba(11, 11, 12, 0.05) 0px 1px 2px 0px
+- `div.dt-grid > div.dt-card > span.dt-mu.s` 477,412 301×16 · “Contracts” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-grid > div.dt-card > b` 477,438 301×22 · “Employment contract” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-grid > div.dt-card > span.dt-l` 477,470 301×18 · “14 fields” · font Inter 13px/18px 400 · color rgb(69, 69, 74) (--text-secondary) · gap 8px
+- `div.dt-card > span.dt-l > svg` 477,471 16×16 · icon InputTextIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-grid > div.dt-card > span.dt-l` 477,494 301×18 · “The person, then their manager” · font Inter 13px/18px 400 · color rgb(69, 69, 74) (--text-secondary) · gap 8px
+- `div.dt-card > span.dt-l > svg` 477,495 16×16 · icon SignatureIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.ish.lsh.dt-start > div.dt-grid > div.dt-card` 807,395 335×134 · border 1px solid rgb(234, 234, 236) (--border-divider) · radius 16px · padding 16px · gap 10px · shadow rgba(11, 11, 12, 0.05) 0px 1px 2px 0px
+- `div.dt-grid > div.dt-card > span.dt-mu.s` 824,412 301×16 · “Contracts” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-grid > div.dt-card > b` 824,438 301×22 · “Offer letter” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-grid > div.dt-card > span.dt-l` 824,470 301×18 · “8 fields” · font Inter 13px/18px 400 · color rgb(69, 69, 74) (--text-secondary) · gap 8px
+- `div.dt-card > span.dt-l > svg` 824,471 16×16 · icon InputTextIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-grid > div.dt-card > span.dt-l` 824,494 301×18 · “The person” · font Inter 13px/18px 400 · color rgb(69, 69, 74) (--text-secondary) · gap 8px
+- `div.dt-card > span.dt-l > svg` 824,495 16×16 · icon SignatureIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.ish.lsh.dt-start > div.dt-grid > div.dt-card` 1155,395 335×134 · border 1px solid rgb(234, 234, 236) (--border-divider) · radius 16px · padding 16px · gap 10px · shadow rgba(11, 11, 12, 0.05) 0px 1px 2px 0px
+- `div.dt-grid > div.dt-card > span.dt-mu.s` 1172,412 301×16 · “Contracts” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-grid > div.dt-card > b` 1172,438 301×22 · “Internship agreement” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-grid > div.dt-card > span.dt-l` 1172,470 301×18 · “11 fields” · font Inter 13px/18px 400 · color rgb(69, 69, 74) (--text-secondary) · gap 8px
+- `div.dt-card > span.dt-l > svg` 1172,471 16×16 · icon InputTextIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-grid > div.dt-card > span.dt-l` 1172,494 301×18 · “The person, then their manager” · font Inter 13px/18px 400 · color rgb(69, 69, 74) (--text-secondary) · gap 8px
+- `div.dt-card > span.dt-l > svg` 1172,495 16×16 · icon SignatureIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.ish.lsh.dt-start > div.dt-grid > div.dt-card` 460,541 335×134 · border 1px solid rgb(234, 234, 236) (--border-divider) · radius 16px · padding 16px · gap 10px · shadow rgba(11, 11, 12, 0.05) 0px 1px 2px 0px
+- `div.dt-grid > div.dt-card > span.dt-mu.s` 477,558 301×16 · “Agreements” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-grid > div.dt-card > b` 477,584 301×22 · “Confidentiality agreement” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-grid > div.dt-card > span.dt-l` 477,616 301×18 · “5 fields” · font Inter 13px/18px 400 · color rgb(69, 69, 74) (--text-secondary) · gap 8px
+- `div.dt-card > span.dt-l > svg` 477,617 16×16 · icon InputTextIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-grid > div.dt-card > span.dt-l` 477,640 301×18 · “The person, then their manager” · font Inter 13px/18px 400 · color rgb(69, 69, 74) (--text-secondary) · gap 8px
+- `div.dt-card > span.dt-l > svg` 477,641 16×16 · icon SignatureIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.ish.lsh.dt-start > div.dt-grid > div.dt-card` 807,541 335×134 · border 1px solid rgb(234, 234, 236) (--border-divider) · radius 16px · padding 16px · gap 10px · shadow rgba(11, 11, 12, 0.05) 0px 1px 2px 0px
+- `div.dt-grid > div.dt-card > span.dt-mu.s` 824,558 301×16 · “Agreements” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-grid > div.dt-card > b` 824,584 301×22 · “Remote work agreement” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-grid > div.dt-card > span.dt-l` 824,616 301×18 · “7 fields” · font Inter 13px/18px 400 · color rgb(69, 69, 74) (--text-secondary) · gap 8px
+- `div.dt-card > span.dt-l > svg` 824,617 16×16 · icon InputTextIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-grid > div.dt-card > span.dt-l` 824,640 301×18 · “The person, then their manager” · font Inter 13px/18px 400 · color rgb(69, 69, 74) (--text-secondary) · gap 8px
+- `div.dt-card > span.dt-l > svg` 824,641 16×16 · icon SignatureIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.ish.lsh.dt-start > div.dt-grid > div.dt-card` 1155,541 335×134 · border 1px solid rgb(234, 234, 236) (--border-divider) · radius 16px · padding 16px · gap 10px · shadow rgba(11, 11, 12, 0.05) 0px 1px 2px 0px
+- `div.dt-grid > div.dt-card > span.dt-mu.s` 1172,558 301×16 · “Letters” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-grid > div.dt-card > b` 1172,584 301×22 · “Employment confirmation” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-grid > div.dt-card > span.dt-l` 1172,616 301×18 · “6 fields” · font Inter 13px/18px 400 · color rgb(69, 69, 74) (--text-secondary) · gap 8px
+- `div.dt-card > span.dt-l > svg` 1172,617 16×16 · icon InputTextIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-grid > div.dt-card > span.dt-l` 1172,640 301×18 · “Nobody signs” · font Inter 13px/18px 400 · color rgb(69, 69, 74) (--text-secondary) · gap 8px
+- `div.dt-card > span.dt-l > svg` 1172,641 16×16 · icon SignatureIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.iw > div.ish.lsh.dt-start > div.dt-sec` 460,675 1030×50 · “Make your own” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary) · padding 28px 0px 0px · gap 12px
+  - `::after` 907.422px×1px left auto top auto · bg rgb(234, 234, 236) (--status-archived-border)
+- `div.ish.lsh.dt-start > div.dt-owns > div.dt-own` 460,741 335×70 · border 1px solid rgb(234, 234, 236) (--border-divider) · radius 16px · padding 14px 16px · gap 12px · shadow rgba(11, 11, 12, 0.05) 0px 1px 2px 0px
+- `div.dt-owns > div.dt-own > span.oi` 477,756 40×40 · bg color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) · radius 50%
+- `div.dt-own > span.oi > svg` 487,766 20×20 · icon SparklesIcon · color rgb(110, 22, 48) (--accent)
+- `div.dt-own > span > b` 529,756 144×20 · “Draft with AI” · font Inter 14px/20px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-own > span > em` 529,778 144×16 · “Describe the document” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.ish.lsh.dt-start > div.dt-owns > div.dt-own` 807,741 335×70 · border 1px solid rgb(234, 234, 236) (--border-divider) · radius 16px · padding 14px 16px · gap 12px · shadow rgba(11, 11, 12, 0.05) 0px 1px 2px 0px
+- `div.dt-owns > div.dt-own > span.oi` 824,756 40×40 · bg color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) · radius 50%
+- `div.dt-own > span.oi > svg` 834,766 20×20 · icon Upload04Icon · color rgb(110, 22, 48) (--accent)
+- `div.dt-own > span > b` 876,756 167×20 · “Import a document” · font Inter 14px/20px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-own > span > em` 876,778 167×16 · “From Google Docs or Word” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.ish.lsh.dt-start > div.dt-owns > div.dt-own` 1155,741 335×70 · border 1px solid rgb(234, 234, 236) (--border-divider) · radius 16px · padding 14px 16px · gap 12px · shadow rgba(11, 11, 12, 0.05) 0px 1px 2px 0px
+- `div.dt-owns > div.dt-own > span.oi` 1172,756 40×40 · bg color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) · radius 50%
+- `div.dt-own > span.oi > svg` 1182,766 20×20 · icon FilePlusIcon · color rgb(110, 22, 48) (--accent)
+- `div.dt-own > span > b` 1224,756 123×20 · “Start from scratch” · font Inter 14px/20px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-own > span > em` 1224,778 94×16 · “An empty page” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `button.ap-ear` 1680,516 30×80 · bg rgb(255, 255, 255) (--surface-card) · border T 1px solid rgb(234, 234, 236) (--border-divider) R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 1px solid rgb(234, 234, 236) (--border-divider) · radius 40px 0px 0px 40px · shadow rgba(11, 11, 12, 0.06) -4px 0px 12px 0px
+- `button.ap-ear > svg` 1687,547 18×18 · icon SparklesIcon · color rgb(110, 22, 48) (--accent)

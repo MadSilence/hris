@@ -1,0 +1,88 @@
+# document-templates-import / 29-AllRead
+
+29 · All read: drafts, open any and fill in its blanks
+
+Measured at 1710×1112. x,y from the top left of the frame; the sidebar is left out. Colors are rgb with the token they come from.
+
+- `main.ip > nav.trl > a` 288,28 51×18 · “Settings” · font Inter 13px/18px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `nav.trl > span.sep > svg` 345,30 14×14 · icon ArrowRightIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `main.ip > nav.trl > b` 365,28 129×18 · “Document templates” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary)
+- `main.ip > div.ph1 > h1` 796,66 359×48 · “Document templates” · font Inter Tight 40px/48px 600 ls -1px · color rgb(110, 22, 48) (--accent)
+- `div.ph1 > div.act > button.btn.pri` 1519,74 143×36 · “Add template” · font Inter 14px/20px 500 · color rgb(255, 255, 255) (--text-inverse) · bg rgb(110, 22, 48) (--accent) · border 1px solid rgba(0, 0, 0, 0) · radius 8px · padding 0px 14px · gap 8px
+- `div.act > button.btn.pri > svg` 1534,84 16×16 · icon AddIcon · color rgb(255, 255, 255) (--text-inverse)
+- `main.ip > div.iw > div.ish.lsh` 425,134 1100×650 · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(234, 234, 236) (--border-divider) · radius 24px · shadow rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px
+- `div.iw > div.ish.lsh > div.srow` 426,135 1098×64 · “Find a template” · font Inter 16px/24px 400 · color rgb(107, 107, 112) (--text-tertiary) · border T 0 R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 0px 34px · gap 14px
+- `div.ish.lsh > div.srow > svg` 460,157 20×20 · icon SearchIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.ish.lsh > div.srow > span.dt-arch` 1395,158 95×18 · “Archived” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · gap 8px
+- `div.srow > span.dt-arch > svg` 1395,159 16×16 · icon Archive02Icon · color rgb(69, 69, 74) (--text-secondary)
+- `div.srow > span.dt-arch > i` 1482,158 8×18 · “2” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.iw > div.ish.lsh > div.th` 426,199 1098×44 · border T 0 R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 0px 34px · gap 24px
+- `div.ish.lsh > div.th > span` 460,213 314×16 · “Name” · font Inter 12px/16px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.ish.lsh > div.th > span` 798,213 152×16 · “Category” · font Inter 12px/16px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.ish.lsh > div.th > span` 974,213 293×16 · “Who signs” · font Inter 12px/16px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.ish.lsh > div.th > span` 1290,213 152×16 · “Published” · font Inter 12px/16px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.iw > div.ish.lsh > div.tr` 426,243 1098×60 · border T 0 R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 0px 34px · gap 24px
+- `div.ish.lsh > div.tr > b` 460,262 314×22 · “Company car policy” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary) · gap 10px
+- `div.tr > b > span.dt-draft` 614,262 64×22 · “Draft” · font Inter 12px/16px 500 · color rgb(69, 69, 74) (--text-secondary) · bg rgb(255, 255, 255) (--surface-card) · border 1px dashed rgb(180, 180, 186) (--border-strong) · radius 999px · padding 0px 8px · gap 4px
+- `b > span.dt-draft > svg` 623,266 14×14 · icon PencilEdit02Icon · color rgb(69, 69, 74) (--text-secondary)
+- `div.tr > span.n > span.dt-mu` 798,264 14×17 · “—” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.tr > span.n > span.dt-mu` 974,264 14×17 · “—” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.tr > span.n > span.dt-mu` 1290,264 14×17 · “—” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.tr > span.go > svg` 1474,262 16×16 · icon ArrowRightIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.iw > div.ish.lsh > div.tr` 426,303 1098×60 · border T 0 R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 0px 34px · gap 24px
+- `div.ish.lsh > div.tr > b` 460,322 314×22 · “Confidentiality agreement” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary) · gap 10px
+- `div.ish.lsh > div.tr > span.n` 798,323 152×20 · “Agreements” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.ish.lsh > div.tr > span.n` 974,323 293×20 · “The person, then Kate Taylor” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.ish.lsh > div.tr > span.n` 1290,323 152×20 · “12 Nov 2026” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.tr > span.go > svg` 1474,322 16×16 · icon ArrowRightIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.iw > div.ish.lsh > div.tr` 426,363 1098×60 · border T 0 R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 0px 34px · gap 24px
+- `div.ish.lsh > div.tr > b` 460,382 314×22 · “Contractor agreement” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary) · gap 10px
+- `div.tr > b > span.dt-draft` 630,382 123×22 · “Draft · 4 blanks” · font Inter 12px/16px 500 · color rgb(69, 69, 74) (--text-secondary) · bg rgb(255, 255, 255) (--surface-card) · border 1px dashed rgb(180, 180, 186) (--border-strong) · radius 999px · padding 0px 8px · gap 4px
+- `b > span.dt-draft > svg` 639,386 14×14 · icon PencilEdit02Icon · color rgb(69, 69, 74) (--text-secondary)
+- `div.tr > span.n > span.dt-mu` 798,384 14×17 · “—” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.tr > span.n > span.dt-mu` 974,384 14×17 · “—” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.tr > span.n > span.dt-mu` 1290,384 14×17 · “—” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.tr > span.go > svg` 1474,382 16×16 · icon ArrowRightIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.iw > div.ish.lsh > div.tr` 426,423 1098×60 · border T 0 R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 0px 34px · gap 24px
+- `div.ish.lsh > div.tr > b` 460,442 314×22 · “Employment contract” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary) · gap 10px
+- `div.tr > b > span.dt-draft` 625,442 123×22 · “Draft · 6 blanks” · font Inter 12px/16px 500 · color rgb(69, 69, 74) (--text-secondary) · bg rgb(255, 255, 255) (--surface-card) · border 1px dashed rgb(180, 180, 186) (--border-strong) · radius 999px · padding 0px 8px · gap 4px
+- `b > span.dt-draft > svg` 634,446 14×14 · icon PencilEdit02Icon · color rgb(69, 69, 74) (--text-secondary)
+- `div.tr > span.n > span.dt-mu` 798,444 14×17 · “—” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.tr > span.n > span.dt-mu` 974,444 14×17 · “—” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.tr > span.n > span.dt-mu` 1290,444 14×17 · “—” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.tr > span.go > svg` 1474,442 16×16 · icon ArrowRightIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.iw > div.ish.lsh > div.tr` 426,483 1098×60 · border T 0 R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 0px 34px · gap 24px
+- `div.ish.lsh > div.tr > b` 460,502 314×22 · “Employment contract, fixed term” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary) · gap 10px
+- `div.ish.lsh > div.tr > span.n` 798,503 152×20 · “Contracts” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.tr > span.n > span.dt-mu` 974,504 62×17 · “On paper” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.ish.lsh > div.tr > span.n` 1290,503 152×20 · “24 Nov 2026” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.tr > span.go > svg` 1474,502 16×16 · icon ArrowRightIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.iw > div.ish.lsh > div.tr` 426,543 1098×60 · border T 0 R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 0px 34px · gap 24px
+- `div.ish.lsh > div.tr > b` 460,562 314×22 · “Equipment handover” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary) · gap 10px
+- `div.ish.lsh > div.tr > span.n` 798,563 152×20 · “Equipment” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.ish.lsh > div.tr > span.n` 974,563 293×20 · “The person” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.ish.lsh > div.tr > span.n` 1290,563 152×20 · “8 Oct 2026” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.tr > span.go > svg` 1474,562 16×16 · icon ArrowRightIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.iw > div.ish.lsh > div.tr` 426,603 1098×60 · border T 0 R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 0px 34px · gap 24px
+- `div.ish.lsh > div.tr > b` 460,622 314×22 · “Internship agreement” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary) · gap 10px
+- `div.tr > b > span.dt-draft` 625,622 64×22 · “Draft” · font Inter 12px/16px 500 · color rgb(69, 69, 74) (--text-secondary) · bg rgb(255, 255, 255) (--surface-card) · border 1px dashed rgb(180, 180, 186) (--border-strong) · radius 999px · padding 0px 8px · gap 4px
+- `b > span.dt-draft > svg` 634,626 14×14 · icon PencilEdit02Icon · color rgb(69, 69, 74) (--text-secondary)
+- `div.ish.lsh > div.tr > span.n` 798,623 152×20 · “Contracts” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.ish.lsh > div.tr > span.n` 974,623 293×20 · “The person, then their manager” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.tr > span.n > span.dt-mu` 1290,624 14×17 · “—” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.tr > span.go > svg` 1474,622 16×16 · icon ArrowRightIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.iw > div.ish.lsh > div.tr` 426,663 1098×60 · border T 0 R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 0px 34px · gap 24px
+- `div.ish.lsh > div.tr > b` 460,682 314×22 · “Offer letter” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary) · gap 10px
+- `div.tr > b > span.dt-draft` 549,682 123×22 · “Draft · 3 blanks” · font Inter 12px/16px 500 · color rgb(69, 69, 74) (--text-secondary) · bg rgb(255, 255, 255) (--surface-card) · border 1px dashed rgb(180, 180, 186) (--border-strong) · radius 999px · padding 0px 8px · gap 4px
+- `b > span.dt-draft > svg` 558,686 14×14 · icon PencilEdit02Icon · color rgb(69, 69, 74) (--text-secondary)
+- `div.tr > span.n > span.dt-mu` 798,684 14×17 · “—” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.tr > span.n > span.dt-mu` 974,684 14×17 · “—” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.tr > span.n > span.dt-mu` 1290,684 14×17 · “—” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.tr > span.go > svg` 1474,682 16×16 · icon ArrowRightIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.ish.lsh > div.tr > b` 460,742 314×22 · “Reference letter” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary) · gap 10px
+- `div.ish.lsh > div.tr > span.n` 798,743 152×20 · “Letters” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.tr > span.n > span.dt-mu` 974,744 91×17 · “Nobody signs” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.ish.lsh > div.tr > span.n` 1290,743 152×20 · “2 Sep 2026” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.tr > span.go > svg` 1474,743 16×16 · icon ArrowRightIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `button.ap-ear` 1680,516 30×80 · bg rgb(255, 255, 255) (--surface-card) · border T 1px solid rgb(234, 234, 236) (--border-divider) R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 1px solid rgb(234, 234, 236) (--border-divider) · radius 40px 0px 0px 40px · shadow rgba(11, 11, 12, 0.06) -4px 0px 12px 0px
+- `button.ap-ear > svg` 1687,547 18×18 · icon SparklesIcon · color rgb(110, 22, 48) (--accent)

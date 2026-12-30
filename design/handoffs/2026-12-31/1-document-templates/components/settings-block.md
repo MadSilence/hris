@@ -1,0 +1,43 @@
+# settings-block
+
+The block on the right, Settings. From `screens/document-templates-editor/export/09-Settings.html`. Crop at 2×: `settings-block@2x.png`. x,y from the component's top left.
+
+- `main.dt-m > div.dt-well.n > div.dt-rb` 0,0 348×522 · bg rgb(255, 255, 255) (--surface-card) · radius 20px · padding 16px 18px 22px · gap 20px · shadow rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px
+- `div.dt-well.n > div.dt-rb > div.dt-seg.w` 18,16 312×36 · bg rgb(243, 243, 245) (--surface-mist) · radius 10px · padding 3px
+- `div.dt-rb > div.dt-seg.w > span` 21,19 102×30 · “Insert” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 8px
+- `div.dt-rb > div.dt-seg.w > span.on` 123,19 102×30 · “Settings” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · radius 8px · shadow rgba(11, 11, 12, 0.05) 0px 1px 2px 0px
+- `div.dt-rb > div.dt-seg.w > span` 225,19 102×30 · “Versions” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 8px
+- `div.dt-rb > div.f > span.lbl` 18,72 312×18 · “Category” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-rb > div.f > div.fld` 18,98 312×36 · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(180, 180, 186) (--border-strong) · radius 8px · padding 0px 12px · gap 8px
+- `div.f > div.fld > span` 31,106 64×20 · “Contracts” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.f > div.fld > svg` 301,108 16×16 · icon ArrowDownIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-rb > div.f > span.lbl` 18,154 312×18 · “Who signs” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-sts > div.dt-st > span.no` 18,190 24×24 · “1” · font Inter 12px/24px 600 · color rgb(110, 22, 48) (--accent) · bg color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) · radius 999px
+- `div.dt-sts > div.dt-st > div.bx` 54,180 276×79 · border 1px solid rgb(234, 234, 236) (--border-divider) · radius 14px · padding 4px 10px 10px
+- `div.bx > div.rw > svg` 65,198 16×16 · icon DragDropVerticalIcon · color rgb(156, 156, 163) (--text-disabled)
+- `div.bx > div.rw > span.gi` 89,194 24×24 · bg rgb(243, 243, 245) (--surface-mist) · radius 999px
+- `div.rw > span.gi > svg` 94,199 14×14 · icon UserIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.rw > span.nm2 > b` 121,197 76×17 · “The person” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.bx > div.rw > span.lb` 233,197 60×18 · “Employee” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.rw > span.xx > svg` 305,199 14×14 · icon CancelIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-st > div.bx > span.ad` 65,227 111×18 · “Add co-signer” · font Inter 13px/18px 500 · color rgb(110, 22, 48) (--accent) · gap 8px
+- `div.bx > span.ad > svg` 65,229 14×14 · icon AddIcon · color rgb(110, 22, 48) (--accent)
+- `div.dt-sts > div.dt-st > span.no` 18,279 24×24 · “2” · font Inter 12px/24px 600 · color rgb(110, 22, 48) (--accent) · bg color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) · radius 999px
+- `div.dt-sts > div.dt-st > div.bx` 54,269 276×79 · border 1px solid rgb(234, 234, 236) (--border-divider) · radius 14px · padding 4px 10px 10px
+- `div.bx > div.rw > svg` 65,287 16×16 · icon DragDropVerticalIcon · color rgb(156, 156, 163) (--text-disabled)
+- `div.bx > div.rw > span.gi` 89,283 24×24 · bg rgb(243, 243, 245) (--surface-mist) · radius 999px
+- `div.rw > span.gi > svg` 94,288 14×14 · icon UserIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.rw > span.nm2 > b` 121,286 98×17 · “Their manager” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.bx > div.rw > span.lb` 236,286 57×18 · “Employer” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.rw > span.xx > svg` 305,288 14×14 · icon CancelIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-st > div.bx > span.ad` 65,316 111×18 · “Add co-signer” · font Inter 13px/18px 500 · color rgb(110, 22, 48) (--accent) · gap 8px
+- `div.bx > span.ad > svg` 65,318 14×14 · icon AddIcon · color rgb(110, 22, 48) (--accent)
+- `div.f > div.dt-sts > span.ad` 54,358 276×18 · “Add next signer” · font Inter 13px/18px 500 · color rgb(110, 22, 48) (--accent) · gap 8px
+- `div.dt-sts > span.ad > svg` 54,360 14×14 · icon AddIcon · color rgb(110, 22, 48) (--accent)
+- `div.dt-rb > div.f > span.lbl` 18,396 312×18 · “Time to sign” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-rb > div.f > div.fld` 18,422 132×36 · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(180, 180, 186) (--border-strong) · radius 8px · padding 0px 12px · gap 8px
+- `div.f > div.fld > span` 31,430 17×20 · “30” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.f > div.fld > span.ph2` 106,430 32×20 · “days” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-rb > div.dt-sw > span` 18,479 92×20 · “Sign on paper” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-rb > div.dt-sw > span.dt-t` 294,478 36×22 · bg rgb(180, 180, 186) (--border-strong) · radius 999px
+  - `::after` 18px×18px left 2px top 2px · bg rgb(255, 255, 255) (--surface-card) · radius 50%

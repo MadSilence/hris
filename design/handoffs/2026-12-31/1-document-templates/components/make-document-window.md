@@ -1,0 +1,59 @@
+# make-document-window
+
+Make a document for one person. From `screens/document-for-one-person/export/31-Pick.html`. Crop at 2×: `make-document-window@2x.png`. x,y from the component's top left.
+
+- `div.dt-w2.mkw` 0,0 1120×1000 · bg rgb(255, 255, 255) (--surface-card) · radius 24px · padding 32px · gap 20px · shadow rgba(11, 11, 12, 0.14) 0px 8px 32px 0px
+- `div.dt-w2.mkw > div.dt-wh.p0 > h2` 32,35 319×30 · “Make a document for Anna White” · font Inter Tight 22px/30px 600 ls -0.33px · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-wh.p0 > span.dt-x > svg` 1060,40 20×20 · icon CancelIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.mk > div.mk-l > div.fld` 32,88 300×36 · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(180, 180, 186) (--border-strong) · radius 8px · padding 0px 12px · gap 8px
+- `div.mk-l > div.fld > svg` 45,98 16×16 · icon SearchIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.mk-l > div.fld > span.ph2` 69,96 102×20 · “Find a template” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.mk-s > div.mk-i > b` 44,146 276×20 · “Confidentiality agreement” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-s > div.mk-i > em` 44,166 276×18 · “The person, then Kate Taylor” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.mk-l > div.mk-s > div.mk-i.on` 32,196 300×58 · bg color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) · radius 10px · padding 10px 12px
+- `div.mk-s > div.mk-i.on > b` 44,206 276×20 · “Employment contract” · font Inter 14px/20px 500 · color rgb(110, 22, 48) (--accent)
+- `div.mk-s > div.mk-i.on > em` 44,226 276×18 · “The person, then their manager” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.mk-s > div.mk-i > b` 44,266 276×20 · “Employment contract, fixed term” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-s > div.mk-i > em` 44,286 276×18 · “On paper” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.mk-s > div.mk-i > b` 44,326 276×20 · “Equipment handover” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-s > div.mk-i > em` 44,346 276×18 · “The person” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.mk-s > div.mk-i > b` 44,386 276×20 · “Employment confirmation” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-s > div.mk-i > em` 44,406 276×18 · “Nobody signs” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.mk > div.mk-r > div.mk-p` 356,88 732×820 · bg rgb(247, 247, 248) (--surface-canvas) · radius 16px · padding 24px 0px
+- `div.mk-r > div.mk-p > div.dt-pp` 372,112 700×940 · bg rgb(255, 255, 255) (--surface-card) · radius 8px · padding 52px 76px · shadow rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.06) 0px 2px 6px 0px
+- `div.mk-p > div.dt-pp > div.dt-logo` 448,164 548×24 · “Acme” · font Inter 14px/20px 600 · color rgb(11, 11, 12) (--text-primary) · gap 8px
+- `div.dt-pp > div.dt-logo > span.lg` 448,164 24×24 · “A” · font Inter 12px/22px 600 · color rgb(255, 255, 255) (--text-inverse) · bg rgb(110, 22, 48) (--accent) · radius 6px
+- `div.mk-p > div.dt-pp > h1` 448,216 548×32 · “Employment contract” · font Inter Tight 26px/32px 600 ls -0.52px · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-p > div.dt-pp > p` 448,264 548×46 · “This contract is made on between (“the Employer”) and (“the Employee”).” · font Inter 14px/23px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-v` 615,267 130×17 · “30 December 2026” · font Inter 14px/23px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-v` 810,267 63×17 · “Acme Ltd” · font Inter 14px/23px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-v` 477,290 77×17 · “Anna White” · font Inter 14px/23px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-p > div.dt-pp > h3` 448,330 548×22 · “1. Position” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-p > div.dt-pp > p` 448,356 548×23 · “The Employee works as in , starting on .” · font Inter 14px/23px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-v` 609,359 115×17 · “Product designer” · font Inter 14px/23px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-v` 744,359 47×17 · “Design” · font Inter 14px/23px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-v` 873,359 108×17 · “11 January 2027” · font Inter 14px/23px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-p > div.dt-pp > h3` 448,399 548×22 · “2. Probation” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-p > div.dt-pp > p` 448,425 548×46 · “Probation ends on . Until then either side can end the contract with two weeks’ notice.” · font Inter 14px/23px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-v` 572,428 85×17 · “11 April 2027” · font Inter 14px/23px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-p > div.dt-pp > h3` 448,491 548×22 · “3. Salary” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-p > div.dt-pp > p` 448,517 548×46 · “The Employee earns  a month before tax, paid to the account .” · font Inter 14px/23px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-v` 587,520 39×17 · “4,300” · font Inter 14px/23px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-v` 631,520 28×17 · “EUR” · font Inter 14px/23px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-fi` 448,541 123×22 · “Bank account” · font Inter 14px/20px 500 · color rgb(110, 22, 48) (--accent) · border 1px dashed color(srgb 0.715686 0.543137 0.594118) (--accent-ring) · radius 6px · padding 0px 6px · gap 5px
+- `p > span.dt-fi > svg` 455,546 13×13 · icon PencilEdit02Icon · color rgb(110, 22, 48) (--accent)
+- `div.mk-p > div.dt-pp > h3` 448,583 548×22 · “4. Working hours” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-p > div.dt-pp > p` 448,609 548×46 · “Full time, 40 hours a week. The Employee works from and can work from home when agreed with .” · font Inter 14px/23px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-v` 806,612 87×17 · “Vilnius office” · font Inter 14px/23px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-v` 646,635 74×17 · “Peter Clark” · font Inter 14px/23px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > div.dt-sigs > div.dt-sig` 448,683 262×101 · bg rgb(247, 247, 248) (--surface-canvas) · radius 12px · padding 14px 16px 12px
+- `div.dt-sigs > div.dt-sig > span.ln` 464,727 230×1 · bg rgb(180, 180, 186) (--border-strong)
+- `div.dt-sigs > div.dt-sig > b` 464,738 230×18 · “Employee” · font Inter 13px/18px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-sigs > div.dt-sig > span` 464,756 230×16 · “Anna White” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-pp > div.dt-sigs > div.dt-sig` 734,683 262×101 · bg rgb(247, 247, 248) (--surface-canvas) · radius 12px · padding 14px 16px 12px
+- `div.dt-sigs > div.dt-sig > span.ln` 750,727 230×1 · bg rgb(180, 180, 186) (--border-strong)
+- `div.dt-sigs > div.dt-sig > b` 750,738 230×18 · “Employer” · font Inter 13px/18px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-sigs > div.dt-sig > span` 750,756 230×16 · “Peter Clark” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.mk-p > div.dt-pp > span.pn` 372,1012 700×16 · “1 / 2” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-w2.mkw > div.dt-f2 > button.btn.sec` 767,932 160×36 · “Save to Documents” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 14px · gap 8px
+- `div.dt-w2.mkw > div.dt-f2 > button.btn.pri` 935,932 153×36 · “Send for signature” · font Inter 14px/20px 500 · color rgb(255, 255, 255) (--text-inverse) · bg rgb(110, 22, 48) (--accent) · border 1px solid rgba(0, 0, 0, 0) · radius 8px · padding 0px 14px · gap 8px

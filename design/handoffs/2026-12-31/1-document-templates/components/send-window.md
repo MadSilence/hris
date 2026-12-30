@@ -1,0 +1,55 @@
+# send-window
+
+Send for signature, ready to send. From `screens/document-for-many-people/export/39-ToEveryone.html`. Crop at 2×: `send-window@2x.png`. x,y from the component's top left.
+
+- `div.dt-w2.mkw` 0,0 1120×1000 · bg rgb(255, 255, 255) (--surface-card) · radius 24px · padding 32px · gap 20px · shadow rgba(11, 11, 12, 0.14) 0px 8px 32px 0px
+- `div.dt-w2.mkw > div.dt-wh.p0 > h2` 32,32 175×30 · “Send for signature” · font Inter Tight 22px/30px 600 ls -0.33px · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-l.sdl > div.fs-f > label` 32,82 340×18 · “Document” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-l.sdl > div.fs-f > div.fld` 32,108 340×36 · “Company car policy” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(180, 180, 186) (--border-strong) · radius 8px · padding 0px 12px · gap 8px
+- `div.fs-f > div.fld > svg` 343,118 16×16 · icon ArrowDownIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.mk-l.sdl > div.fs-f > span.hn13` 32,152 340×18 · “The person signs · 30 days to sign” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.mk-l.sdl > div.fs-f > label` 32,194 340×18 · “To” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-l.sdl > div.fs-f > div.fs-pf` 32,220 340×42 · border 1px solid rgb(218, 218, 223) (--border-field) · radius 10px · padding 6px 8px · gap 6px
+- `div.fs-f > div.fs-pf > span.fs-chip.ev` 41,227 114×28 · “Everyone” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(243, 243, 245) (--surface-mist) · radius 999px · padding 0px 6px 0px 8px · gap 6px
+- `div.fs-pf > span.fs-chip.ev > svg` 49,233 16×16 · icon UserGroupIcon · color rgb(11, 11, 12) (--text-primary)
+- `span.fs-chip.ev > span.x > svg` 135,234 14×14 · icon CancelIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.fs-f > div.dt-r > button.btn.sec.fs-fpill` 32,270 115×36 · “Everyone” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 999px · padding 0px 14px 0px 12px · gap 8px
+- `div.dt-r > button.btn.sec.fs-fpill > svg` 45,280 16×16 · icon UserGroupIcon · color rgb(11, 11, 12) (--text-primary)
+- `div.fs-f > div.dt-r > button.btn.sec.fs-fpill` 155,270 86×36 · “Filter” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 999px · padding 0px 14px 0px 12px · gap 8px
+- `div.dt-r > button.btn.sec.fs-fpill > svg` 168,280 16×16 · icon FilterHorizontalIcon · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-l.sdl > div.fs-f > div.fs-who2` 32,314 340×18 · “get it ·” · font Inter 13px/18px 400 · color rgb(69, 69, 74) (--text-secondary)
+- `div.fs-f > div.fs-who2 > b` 32,315 71×16 · “245 people” · font Inter 13px/18px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.fs-f > div.fs-who2 > a` 148,315 54×16 · “See who” · font Inter 13px/18px 500 · color rgb(110, 22, 48) (--accent)
+- `div.mk-r > div.dt-r.mk-w > span.hn13` 396,89 63×18 · “Shown for” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.mk-r > div.dt-r.mk-w > span.av` 467,86 24×24 · “AC” · font Inter 9px/20px 600 · color rgb(20, 66, 107) (--tag-ocean-text) · bg rgb(228, 235, 242) (--tag-ocean-bg) · radius 999px
+- `div.mk-r > div.dt-r.mk-w > b` 499,88 78×20 · “Adam Clark” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-r > div.dt-r.mk-w > span.ibt` 959,82 32×32 · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px
+- `div.dt-r.mk-w > span.ibt > svg` 967,90 16×16 · icon ArrowLeftIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.mk-r > div.dt-r.mk-w > span.hn13` 999,89 49×18 · “1 of 245” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.mk-r > div.dt-r.mk-w > span.ibt` 1056,82 32×32 · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px
+- `div.dt-r.mk-w > span.ibt > svg` 1064,90 16×16 · icon ArrowRightIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.mk.sd > div.mk-r > div.mk-p` 396,126 692×782 · bg rgb(247, 247, 248) (--surface-canvas) · radius 16px · padding 24px 0px
+- `div.mk-r > div.mk-p > div.dt-pp` 422,150 640×940 · bg rgb(255, 255, 255) (--surface-card) · radius 8px · padding 52px 76px · shadow rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.06) 0px 2px 6px 0px
+- `div.mk-p > div.dt-pp > div.dt-logo` 498,202 488×24 · “Acme” · font Inter 14px/20px 600 · color rgb(11, 11, 12) (--text-primary) · gap 8px
+- `div.dt-pp > div.dt-logo > span.lg` 498,202 24×24 · “A” · font Inter 12px/22px 600 · color rgb(255, 255, 255) (--text-inverse) · bg rgb(110, 22, 48) (--accent) · radius 6px
+- `div.mk-p > div.dt-pp > h1` 498,254 488×32 · “Company car policy” · font Inter Tight 26px/32px 600 ls -0.52px · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-p > div.dt-pp > p` 498,302 488×46 · “This policy is for , who has worked at since .” · font Inter 14px/23px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-v` 610,305 78×17 · “Adam Clark” · font Inter 14px/23px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-v` 825,305 63×17 · “Acme Ltd” · font Inter 14px/23px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-v` 498,305 443×40 · “4 March 2024” · font Inter 14px/23px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-p > div.dt-pp > h3` 498,368 488×22 · “1. Who can drive” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-p > div.dt-pp > p` 498,394 488×46 · “Only the person the car is given to. Family members can drive it when the Employer agrees in writing.” · font Inter 14px/23px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-p > div.dt-pp > h3` 498,460 488×22 · “2. Private trips” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-p > div.dt-pp > p` 498,486 488×46 · “Private trips are allowed inside the country. The Employee pays for the fuel.” · font Inter 14px/23px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-p > div.dt-pp > h3` 498,552 488×22 · “3. Fines and accidents” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-p > div.dt-pp > p` 498,578 488×46 · “The Employee pays parking and speeding fines, and tells the Employer about any accident on the same day.” · font Inter 14px/23px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-p > div.dt-pp > h3` 498,644 488×22 · “4. Giving the car back” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-p > div.dt-pp > p` 498,670 488×23 · “The car goes back on the last working day, clean and with a full tank.” · font Inter 14px/23px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > div.dt-sigs > div.dt-sig` 498,721 232×101 · bg rgb(247, 247, 248) (--surface-canvas) · radius 12px · padding 14px 16px 12px
+- `div.dt-sigs > div.dt-sig > span.ln` 514,765 200×1 · bg rgb(180, 180, 186) (--border-strong)
+- `div.dt-sigs > div.dt-sig > b` 514,776 200×18 · “Employee” · font Inter 13px/18px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-sigs > div.dt-sig > span` 514,794 200×16 · “Adam Clark” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.mk-p > div.dt-pp > span.pn` 422,1050 640×16 · “1 / 1” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-w2.mkw > div.dt-f2 > button.btn.sec` 819,932 76×36 · “Cancel” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 14px · gap 8px
+- `div.dt-w2.mkw > div.dt-f2 > button.btn.pri` 904,932 184×36 · “Send to 245 people” · font Inter 14px/20px 500 · color rgb(255, 255, 255) (--text-inverse) · bg rgb(110, 22, 48) (--accent) · border 1px solid rgba(0, 0, 0, 0) · radius 8px · padding 0px 14px · gap 8px
+- `div.dt-f2 > button.btn.pri > svg` 919,942 16×16 · icon SentIcon · color rgb(255, 255, 255) (--text-inverse)

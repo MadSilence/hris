@@ -1,0 +1,187 @@
+# document-for-many-people / 42-Inbox
+
+42 · Somebody didn’t get it: the Inbox says so
+
+Measured at 1710×1112. x,y from the top left of the frame; the sidebar is left out. Colors are rgb with the token they come from.
+
+- `div.lc-pg` 240,0 1470×1112 · bg rgb(255, 255, 255) (--surface-card) · padding 32px 64px 0px 48px · gap 20px
+- `div.lc-pg > div.lc-ph > h1` 288,32 76×40 · “Inbox” · font Inter Tight 32px/40px 600 ls -0.64px · color rgb(11, 11, 12) (--text-primary)
+- `div.lc-pg > div.lc-ph > span.q-arch` 1431,42 72×20 · “History” · font Inter 14px/20px 500 · color rgb(69, 69, 74) (--text-secondary) · gap 6px
+- `div.lc-ph > span.q-arch > svg` 1431,43 18×18 · icon HistoryIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.lc-pg > div.lc-ph > button.btn.sec` 1535,34 111×36 · “Settings” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 14px · gap 8px
+- `div.lc-ph > button.btn.sec > svg` 1550,43 18×18 · icon SettingsIcon · color rgb(11, 11, 12) (--text-primary)
+- `div.lc-pg > div > div.q-panel.w` 288,96 630×828 · bg rgb(246, 241, 243) · radius 28px · padding 20px 12px 10px
+- `div > div.q-panel.w > div.q-pl` 300,116 606×42 · “Waiting on you” · font Inter Tight 16px/24px 600 ls -0.16px · color rgb(11, 11, 12) (--text-primary) · padding 0px 12px 8px · gap 8px
+- `div.q-panel.w > div.q-pl > em` 424,124 8×18 · “9” · font Inter 13px/18px 400 ls -0.16px · color rgb(107, 107, 112) (--text-tertiary)
+- `div.q-panel.w > div.q-pl > span.q-sw` 818,116 76×34 · bg rgb(234, 223, 227) · radius 999px · padding 3px · gap 2px
+- `div.q-pl > span.q-sw > span.on` 821,119 34×28 · bg rgb(255, 255, 255) (--surface-card) · radius 999px · shadow rgba(11, 11, 12, 0.08) 0px 1px 2px 0px
+- `span.q-sw > span.on > svg` 830,125 16×16 · icon LeftToRightListBulletIcon · color rgb(110, 22, 48) (--accent)
+- `span.q-sw > span > svg` 866,125 16×16 · icon LayersIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div.q-panel.w > div.v-w` 300,158 606×76 · bg rgb(255, 255, 255) (--surface-card) · radius 18px · padding 16px 18px · gap 16px
+- `div.q-panel.w > div.v-w > span.q-t` 318,174 44×44 · bg rgb(241, 228, 235) (--tag-berry-bg) · radius 14px
+- `div.v-w > span.q-t > svg` 330,186 20×20 · icon SignatureIcon · color rgb(102, 22, 66) (--tag-berry-text)
+- `div.v-w > div.q-b > div` 378,176 414×22 · “didn’t get Company car policy” · font Inter 15px/22px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.q-b > div > b` 378,177 63×19 · “3 people” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.v-w > div.q-b > span` 378,199 414×18 · “Sent to 242 of 245” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.v-w > div.nb-act > button.btn.sec.sm` 808,180 80×32 · “See who” · font Inter 13px/20px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 12px · gap 8px
+- `div > div.q-panel.w > div.v-w` 300,242 606×76 · bg rgb(255, 255, 255) (--surface-card) · radius 18px · padding 16px 18px · gap 16px
+- `div.q-panel.w > div.v-w > span.q-a` 318,258 44×44 · “AP” · font Inter 14px/14px 600 · color rgb(10, 76, 81) (--tag-teal-text) · bg rgb(226, 237, 238) (--tag-teal-bg) · radius 50%
+- `div.v-w > div.q-b > div` 378,260 317×22 · “wants 5 days of vacation” · font Inter 15px/22px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.q-b > div > b` 378,261 88×19 · “Anna Peters” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.v-w > div.q-b > span` 378,283 317×18 · “Mon 18 → Fri 22 Jan” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.v-w > div.nb-act > button.btn.sec.sm` 711,264 73×32 · “Decline” · font Inter 13px/20px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 12px · gap 8px
+- `div.v-w > div.nb-act > button.btn.pri.sm` 791,264 97×32 · “Approve” · font Inter 13px/20px 500 · color rgb(255, 255, 255) (--text-inverse) · bg rgb(110, 22, 48) (--accent) · border 1px solid rgb(110, 22, 48) (--accent) · radius 8px · padding 0px 12px · gap 8px
+- `div.nb-act > button.btn.pri.sm > span.nb-ring` 804,275 10×10 · border 2px solid rgb(214, 190, 197) · radius 50%
+- `div > div.q-panel.w > div.v-w` 300,326 606×76 · bg rgb(255, 255, 255) (--surface-card) · radius 18px · padding 16px 18px · gap 16px
+- `div.q-panel.w > div.v-w > span.q-a` 318,342 44×44 · “BT” · font Inter 14px/14px 600 · color rgb(88, 60, 12) (--tag-bronze-text) · bg rgb(239, 234, 226) (--tag-bronze-bg) · radius 50%
+- `div.v-w > div.q-b > div` 378,344 317×22 · “wants to cancel a sick day” · font Inter 15px/22px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.q-b > div > b` 378,345 77×19 · “Ben Taylor” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.v-w > div.q-b > span` 378,367 317×18 · “Tue, 29 Dec” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.v-w > div.nb-act > button.btn.sec.sm` 711,348 73×32 · “Decline” · font Inter 13px/20px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 12px · gap 8px
+- `div.v-w > div.nb-act > button.btn.pri.sm` 791,348 97×32 · “Approve” · font Inter 13px/20px 500 · color rgb(255, 255, 255) (--text-inverse) · bg rgb(110, 22, 48) (--accent) · border 1px solid rgb(110, 22, 48) (--accent) · radius 8px · padding 0px 12px · gap 8px
+- `div.nb-act > button.btn.pri.sm > span.nb-ring` 804,359 10×10 · border 2px solid rgb(214, 190, 197) · radius 50%
+- `div > div.q-panel.w > div.v-w` 300,410 606×76 · bg rgb(255, 255, 255) (--surface-card) · radius 18px · padding 16px 18px · gap 16px
+- `div.q-panel.w > div.v-w > span.q-a` 318,426 44×44 · “AM” · font Inter 14px/14px 600 · color rgb(68, 31, 86) (--tag-plum-text) · bg rgb(236, 230, 239) (--tag-plum-bg) · radius 50%
+- `div.v-w > div.q-b > div` 378,428 440×22 · “sent a document to sign” · font Inter 15px/22px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.q-b > div > b` 378,429 96×19 · “Alice Morgan” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.v-w > div.q-b > span` 378,451 440×18 · “Employment contract amendment · sign by Fri, 15 Jan” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.v-w > div.nb-act > button.btn.sec.sm` 834,432 54×32 · “Sign” · font Inter 13px/20px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 12px · gap 8px
+- `div > div.q-panel.w > div.v-w` 300,494 606×76 · bg rgb(255, 255, 255) (--surface-card) · radius 18px · padding 16px 18px · gap 16px
+- `div.q-panel.w > div.v-w > span.q-t` 318,510 44×44 · bg rgb(246, 241, 243) · radius 14px
+- `div.v-w > span.q-t > svg` 330,522 20×20 · icon BookOpenIcon · color rgb(110, 22, 48) (--accent)
+- `div.v-w > div.q-b > div` 378,512 370×22 · “was updated” · font Inter 15px/22px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.q-b > div > b` 378,513 143×19 · “Remote work policy” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.v-w > div.q-b > span` 378,535 370×18 · “Agree by Fri, 15 Jan” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.v-w > div.nb-act > button.btn.sec.sm` 764,516 123×32 · “Read and agree” · font Inter 13px/20px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 12px · gap 8px
+- `div > div.q-panel.w > div.v-w` 300,578 606×76 · bg rgb(255, 255, 255) (--surface-card) · radius 18px · padding 16px 18px · gap 16px
+- `div.q-panel.w > div.v-w > span.q-a` 318,594 44×44 · “LW” · font Inter 14px/14px 600 · color rgb(20, 66, 107) (--tag-ocean-text) · bg rgb(228, 235, 242) (--tag-ocean-bg) · radius 50%
+- `div.v-w > div.q-b > div` 378,596 317×22 · “wants 1 day of vacation” · font Inter 15px/22px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.q-b > div > b` 378,597 79×19 · “Lily Walker” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.v-w > div.q-b > span` 378,619 317×18 · “Mon, 11 Jan” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.v-w > div.nb-act > button.btn.sec.sm` 711,600 73×32 · “Decline” · font Inter 13px/20px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 12px · gap 8px
+- `div.v-w > div.nb-act > button.btn.pri.sm` 791,600 97×32 · “Approve” · font Inter 13px/20px 500 · color rgb(255, 255, 255) (--text-inverse) · bg rgb(110, 22, 48) (--accent) · border 1px solid rgb(110, 22, 48) (--accent) · radius 8px · padding 0px 12px · gap 8px
+- `div.nb-act > button.btn.pri.sm > span.nb-ring` 804,611 10×10 · border 2px solid rgb(214, 190, 197) · radius 50%
+- `div > div.q-panel.w > div.v-w` 300,662 606×76 · bg rgb(255, 255, 255) (--surface-card) · radius 18px · padding 16px 18px · gap 16px
+- `div.q-panel.w > div.v-w > span.q-t` 318,678 44×44 · bg rgb(236, 230, 239) (--tag-plum-bg) · radius 14px
+- `div.v-w > span.q-t > svg` 330,690 20×20 · icon FlashIcon · color rgb(68, 31, 86) (--tag-plum-text)
+- `div.v-w > div.q-b > div` 378,680 317×22 · “needs approval” · font Inter 15px/22px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.q-b > div > b` 378,681 197×19 · “New laptop for Jack Turner” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.v-w > div.q-b > span` 378,703 317×18 · “Flow “Equipment for new joiners”” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.v-w > div.nb-act > button.btn.sec.sm` 711,684 73×32 · “Decline” · font Inter 13px/20px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 12px · gap 8px
+- `div.v-w > div.nb-act > button.btn.pri.sm` 791,684 97×32 · “Approve” · font Inter 13px/20px 500 · color rgb(255, 255, 255) (--text-inverse) · bg rgb(110, 22, 48) (--accent) · border 1px solid rgb(110, 22, 48) (--accent) · radius 8px · padding 0px 12px · gap 8px
+- `div.nb-act > button.btn.pri.sm > span.nb-ring` 804,695 10×10 · border 2px solid rgb(214, 190, 197) · radius 50%
+- `div > div.q-panel.w > div.v-w` 300,746 606×76 · bg rgb(255, 255, 255) (--surface-card) · radius 18px · padding 16px 18px · gap 16px
+- `div.q-panel.w > div.v-w > span.q-a` 318,762 44×44 · “PC” · font Inter 14px/14px 600 · color rgb(42, 45, 121) (--tag-indigo-text) · bg rgb(231, 232, 245) (--tag-indigo-bg) · radius 50%
+- `div.v-w > div.q-b > div` 378,764 390×22 · “asked for a peer review” · font Inter 15px/22px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.q-b > div > b` 378,765 81×19 · “Peter Clark” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.v-w > div.q-b > span` 378,787 390×18 · “Q4 review · write by Fri, 15 Jan” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.v-w > div.nb-act > button.btn.sec.sm` 784,768 104×32 · “Write review” · font Inter 13px/20px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 12px · gap 8px
+- `div > div.q-panel.w > div.v-w` 300,830 606×76 · bg rgb(255, 255, 255) (--surface-card) · radius 18px · padding 16px 18px · gap 16px
+- `div.q-panel.w > div.v-w > span.q-t` 318,846 44×44 · bg rgb(226, 237, 238) (--tag-teal-bg) · radius 14px
+- `div.v-w > span.q-t > svg` 330,858 20×20 · icon ClockIcon · color rgb(10, 76, 81) (--tag-teal-text)
+- `div.v-w > div.q-b > div` 378,848 405×22 · “have no hours logged” · font Inter 15px/22px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.q-b > div > b` 378,849 48×19 · “2 days” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.v-w > div.q-b > span` 378,871 405×18 · “Mon, 21 Dec · Tue, 22 Dec” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.v-w > div.nb-act > button.btn.sec.sm` 799,852 88×32 · “Log hours” · font Inter 13px/20px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 12px · gap 8px
+- `div > div > div.v-day` 950,116 696×24 · “Today” · font Inter Tight 16px/24px 600 ls -0.16px · color rgb(11, 11, 12) (--text-primary) · padding 0px 16px · gap 8px
+- `div > div.v-day > em` 1017,119 8×18 · “6” · font Inter 13px/18px 400 ls -0.16px · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div.v-day > a` 1559,119 71×18 · “Clear all” · font Inter 13px/18px 500 ls -0.16px · color rgb(107, 107, 112) (--text-tertiary) · gap 6px
+- `div.v-day > a > svg` 1559,120 16×16 · icon TickDouble02Icon · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div.v-r.one.rd.q-r > span.q-t.v-gt` 966,157 36×36 · bg rgb(243, 243, 245) (--surface-mist) · radius 12px
+- `div.v-r.one.rd.q-r > span.q-t.v-gt > svg` 974,165 20×20 · icon Calendar03Icon · color rgb(69, 69, 74) (--text-secondary)
+- `div.v-r.one.rd.q-r > div.q-b > div` 1016,165 230×20 · “approved your time off” · font Inter 14px/20px 400 · color rgb(69, 69, 74) (--text-secondary)
+- `div.q-b > div > b` 1016,166 75×17 · “John Smith” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.v-r.one.rd.q-r > div.q-b > span` 1255,166 299×18 · “Mon 11 → Wed 13 Jan” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div.v-r.one.rd.q-r > span.q-tm` 1568,167 12×16 · “1h” · font Inter 12px/16px 400 · color rgb(138, 138, 144)
+- `div > div > div.v-r.hov.one.rd.q-r` 950,204 696×58 · bg rgb(247, 247, 248) (--surface-canvas) · radius 14px · padding 11px 16px · gap 14px
+- `div > div.v-r.hov.one.rd.q-r > span.q-t.v-gt` 966,215 36×36 · bg rgb(243, 243, 245) (--surface-mist) · radius 12px
+- `div.v-r.hov.one.rd.q-r > span.q-t.v-gt > svg` 974,223 20×20 · icon MegaphoneIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.v-r.hov.one.rd.q-r > div.q-b > div` 1016,223 260×20 · “posted in Company news” · font Inter 14px/20px 400 · color rgb(69, 69, 74) (--text-secondary)
+- `div.q-b > div > b` 1016,224 88×17 · “Alice Morgan” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.v-r.hov.one.rd.q-r > div.q-b > span` 1285,224 266×18 · “Office closed on 1 Jan” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div.v-r.hov.one.rd.q-r > span.q-tm` 1566,225 14×16 · “2h” · font Inter 12px/16px 400 · color rgb(138, 138, 144)
+- `div.v-r.hov.one.rd.q-r > span > button.q-x.hot` 1594,215 36×36 · bg rgb(255, 255, 255) (--surface-card) · radius 50% · shadow rgba(11, 11, 12, 0.08) 0px 1px 2px 0px, rgb(234, 234, 236) 0px 0px 0px 1px
+- `span > button.q-x.hot > svg` 1603,224 18×18 · icon Tick02Icon · color rgb(110, 22, 48) (--accent)
+- `div.v-r.hov.one.rd.q-r > span > span.v-tip` 1582,185 48×26 · “Clear” · font Inter 12px/16px 500 · color rgb(69, 69, 74) (--text-secondary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(234, 234, 236) (--border-divider) · radius 8px · padding 4px 8px · shadow rgba(11, 11, 12, 0.08) 0px 4px 12px 0px
+- `div > div.v-r.one.rd.q-r > span.q-t.v-gt` 966,273 36×36 · bg rgb(243, 243, 245) (--surface-mist) · radius 12px
+- `div.v-r.one.rd.q-r > span.q-t.v-gt > svg` 974,281 20×20 · icon StarIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.v-r.one.rd.q-r > div.q-b > div` 1016,281 215×20 · “finished a self-review” · font Inter 14px/20px 400 · color rgb(69, 69, 74) (--text-secondary)
+- `div.q-b > div > b` 1016,282 69×17 · “Grace Hall” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.v-r.one.rd.q-r > div.q-b > span` 1241,282 311×18 · “Q4 review” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div.v-r.one.rd.q-r > span.q-tm` 1565,283 15×16 · “3h” · font Inter 12px/16px 400 · color rgb(138, 138, 144)
+- `div > div.v-r.one.rd.q-r > span.q-t.v-gt` 966,331 36×36 · bg rgb(243, 243, 245) (--surface-mist) · radius 12px
+- `div.v-r.one.rd.q-r > span.q-t.v-gt > svg` 974,339 20×20 · icon UserGroupIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.v-r.one.rd.q-r > div.q-b > div` 1016,339 185×20 · “joins your team” · font Inter 14px/20px 400 · color rgb(69, 69, 74) (--text-secondary)
+- `div.q-b > div > b` 1016,340 80×17 · “Jack Turner” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.v-r.one.rd.q-r > div.q-b > span` 1210,340 341×18 · “First day Mon, 11 Jan” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div.v-r.one.rd.q-r > span.q-tm` 1565,341 15×16 · “4h” · font Inter 12px/16px 400 · color rgb(138, 138, 144)
+- `div > div.v-r.one.rd.q-r > span.q-t.v-gt` 966,389 36×36 · bg rgb(243, 243, 245) (--surface-mist) · radius 12px
+- `div.v-r.one.rd.q-r > span.q-t.v-gt > svg` 974,397 20×20 · icon Money03Icon · color rgb(69, 69, 74) (--text-secondary)
+- `div.v-r.one.rd.q-r > div.q-b > div` 1016,397 177×20 · “is ready” · font Inter 14px/20px 400 · color rgb(69, 69, 74) (--text-secondary)
+- `div.q-b > div > b` 1016,398 121×17 · “Payslip December” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.v-r.one.rd.q-r > div.q-b > span` 1203,398 349×18 · “Your documents › Pay” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div.v-r.one.rd.q-r > span.q-tm` 1566,399 14×16 · “5h” · font Inter 12px/16px 400 · color rgb(138, 138, 144)
+- `div > div.v-r.one.rd.q-r > span.q-t.v-gt` 966,447 36×36 · bg rgb(243, 243, 245) (--surface-mist) · radius 12px
+- `div.v-r.one.rd.q-r > span.q-t.v-gt > svg` 974,455 20×20 · icon Calendar03Icon · color rgb(69, 69, 74) (--text-secondary)
+- `div.v-r.one.rd.q-r > div.q-b > div` 1016,455 266×20 · “canceled a vacation request” · font Inter 14px/20px 400 · color rgb(69, 69, 74) (--text-secondary)
+- `div.q-b > div > b` 1016,456 75×17 · “Olivia Reed” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.v-r.one.rd.q-r > div.q-b > span` 1291,456 260×18 · “Mon, 4 Jan” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div.v-r.one.rd.q-r > span.q-tm` 1565,457 15×16 · “6h” · font Inter 12px/16px 400 · color rgb(138, 138, 144)
+- `div > div > div.v-day` 950,522 696×24 · “Yesterday” · font Inter Tight 16px/24px 600 ls -0.16px · color rgb(11, 11, 12) (--text-primary) · padding 0px 16px · gap 8px
+- `div > div.v-day > em` 1044,525 8×18 · “5” · font Inter 13px/18px 400 ls -0.16px · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div.v-day > a` 1559,525 71×18 · “Clear all” · font Inter 13px/18px 500 ls -0.16px · color rgb(107, 107, 112) (--text-tertiary) · gap 6px
+- `div.v-day > a > svg` 1559,526 16×16 · icon TickDouble02Icon · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div.v-r.one.rd.q-r > span.q-t.v-gt` 966,563 36×36 · bg rgb(243, 243, 245) (--surface-mist) · radius 12px
+- `div.v-r.one.rd.q-r > span.q-t.v-gt > svg` 974,571 20×20 · icon UserIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.v-r.one.rd.q-r > div.q-b > div` 1016,571 238×20 · “is now your manager” · font Inter 14px/20px 400 · color rgb(69, 69, 74) (--text-secondary)
+- `div.q-b > div > b` 1016,572 96×17 · “Mary Johnson” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.v-r.one.rd.q-r > div.q-b > span` 1264,572 290×18 · “From Mon, 4 Jan” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div.v-r.one.rd.q-r > span.q-tm` 1568,573 12×16 · “1d” · font Inter 12px/16px 400 · color rgb(138, 138, 144)
+- `div > div.v-r.one.rd.q-r > span.q-t.v-gt` 966,621 36×36 · bg rgb(243, 243, 245) (--surface-mist) · radius 12px
+- `div.v-r.one.rd.q-r > span.q-t.v-gt > svg` 974,629 20×20 · icon FileIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.v-r.one.rd.q-r > div.q-b > div` 1016,629 254×20 · “added a document for you” · font Inter 14px/20px 400 · color rgb(69, 69, 74) (--text-secondary)
+- `div.q-b > div > b` 1016,630 76×17 · “Kate Taylor” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.v-r.one.rd.q-r > div.q-b > span` 1280,630 274×18 · “Employment certificate” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div.v-r.one.rd.q-r > span.q-tm` 1568,631 12×16 · “1d” · font Inter 12px/16px 400 · color rgb(138, 138, 144)
+- `div > div.v-r.one.rd.q-r > span.q-t.v-gt` 966,679 36×36 · bg rgb(243, 243, 245) (--surface-mist) · radius 12px
+- `div.v-r.one.rd.q-r > span.q-t.v-gt > svg` 974,687 20×20 · icon SignatureIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.v-r.one.rd.q-r > div.q-b > div` 1016,687 278×20 · “Remote work agreement” · font Inter 14px/20px 400 · color rgb(69, 69, 74) (--text-secondary)
+- `div.q-b > div > b` 1016,688 112×17 · “Everyone signed” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.v-r.one.rd.q-r > div.q-b > span` 1303,688 251×18 · “3 of 3 signatures” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div.v-r.one.rd.q-r > span.q-tm` 1568,689 12×16 · “1d” · font Inter 12px/16px 400 · color rgb(138, 138, 144)
+- `div > div.v-r.one.rd.q-r > span.q-t.v-gt` 966,737 36×36 · bg rgb(243, 243, 245) (--surface-mist) · radius 12px
+- `div.v-r.one.rd.q-r > span.q-t.v-gt > svg` 974,745 20×20 · icon Calendar03Icon · color rgb(69, 69, 74) (--text-secondary)
+- `div.v-r.one.rd.q-r > div.q-b > div` 1016,745 186×20 · “expire soon” · font Inter 14px/20px 400 · color rgb(69, 69, 74) (--text-secondary)
+- `div.q-b > div > b` 1016,746 105×17 · “5 vacation days” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.v-r.one.rd.q-r > div.q-b > span` 1212,746 342×18 · “Use them by Thu, 31 Dec” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div.v-r.one.rd.q-r > span.q-tm` 1568,747 12×16 · “1d” · font Inter 12px/16px 400 · color rgb(138, 138, 144)
+- `div > div.v-r.one.rd.q-r > span.q-t.v-gt` 966,795 36×36 · bg rgb(243, 243, 245) (--surface-mist) · radius 12px
+- `div.v-r.one.rd.q-r > span.q-t.v-gt > svg` 974,803 20×20 · icon TaskIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.v-r.one.rd.q-r > div.q-b > div` 1016,803 242×20 · “finished “Order a laptop”” · font Inter 14px/20px 400 · color rgb(69, 69, 74) (--text-secondary)
+- `div.q-b > div > b` 1016,804 74×17 · “Peter Clark” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.v-r.one.rd.q-r > div.q-b > span` 1267,804 287×18 · “Onboarding of Jack Turner” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div.v-r.one.rd.q-r > span.q-tm` 1568,805 12×16 · “1d” · font Inter 12px/16px 400 · color rgb(138, 138, 144)
+- `div > div > div.v-day` 950,870 696×24 · “This week” · font Inter Tight 16px/24px 600 ls -0.16px · color rgb(11, 11, 12) (--text-primary) · padding 0px 16px · gap 8px
+- `div > div.v-day > em` 1045,873 8×18 · “3” · font Inter 13px/18px 400 ls -0.16px · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div.v-day > a` 1559,873 71×18 · “Clear all” · font Inter 13px/18px 500 ls -0.16px · color rgb(107, 107, 112) (--text-tertiary) · gap 6px
+- `div.v-day > a > svg` 1559,874 16×16 · icon TickDouble02Icon · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div.v-r.one.rd.q-r > span.q-t.v-gt` 966,911 36×36 · bg rgb(243, 243, 245) (--surface-mist) · radius 12px
+- `div.v-r.one.rd.q-r > span.q-t.v-gt > svg` 974,919 20×20 · icon StarIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.v-r.one.rd.q-r > div.q-b > div` 1016,919 248×20 · “shared a review with you” · font Inter 14px/20px 400 · color rgb(69, 69, 74) (--text-secondary)
+- `div.q-b > div > b` 1016,920 80×17 · “Kate Wilson” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.v-r.one.rd.q-r > div.q-b > span` 1274,920 267×18 · “Q4 review” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div.v-r.one.rd.q-r > span.q-tm` 1555,921 25×16 · “Mon” · font Inter 12px/16px 400 · color rgb(138, 138, 144)
+- `div > div.v-r.one.rd.q-r > span.q-t.v-gt` 966,969 36×36 · bg rgb(243, 243, 245) (--surface-mist) · radius 12px
+- `div.v-r.one.rd.q-r > span.q-t.v-gt > svg` 974,977 20×20 · icon MegaphoneIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.v-r.one.rd.q-r > div.q-b > div` 1016,977 260×20 · “posted in Company news” · font Inter 14px/20px 400 · color rgb(69, 69, 74) (--text-secondary)
+- `div.q-b > div > b` 1016,978 88×17 · “Alice Morgan” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.v-r.one.rd.q-r > div.q-b > span` 1285,978 255×18 · “Winter party photos” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div.v-r.one.rd.q-r > span.q-tm` 1555,979 25×16 · “Mon” · font Inter 12px/16px 400 · color rgb(138, 138, 144)
+- `div > div.v-r.one.rd.q-r > span.q-t.v-gt` 966,1027 36×36 · bg rgb(243, 243, 245) (--surface-mist) · radius 12px
+- `div.v-r.one.rd.q-r > span.q-t.v-gt > svg` 974,1035 20×20 · icon FlashIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.v-r.one.rd.q-r > div.q-b > div` 1016,1035 217×20 · “flow was paused” · font Inter 14px/20px 400 · color rgb(69, 69, 74) (--text-secondary)
+- `div.q-b > div > b` 1016,1036 102×17 · “Welcome email” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.v-r.one.rd.q-r > div.q-b > span` 1243,1036 298×18 · “Step 2 has no recipient” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div.v-r.one.rd.q-r > span.q-tm` 1555,1037 25×16 · “Mon” · font Inter 12px/16px 400 · color rgb(138, 138, 144)
+- `button.ap-ear` 1680,516 30×80 · bg rgb(255, 255, 255) (--surface-card) · border T 1px solid rgb(234, 234, 236) (--border-divider) R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 1px solid rgb(234, 234, 236) (--border-divider) · radius 40px 0px 0px 40px · shadow rgba(11, 11, 12, 0.06) -4px 0px 12px 0px
+- `button.ap-ear > svg` 1687,547 18×18 · icon SparklesIcon · color rgb(110, 22, 48) (--accent)

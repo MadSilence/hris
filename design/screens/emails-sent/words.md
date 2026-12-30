@@ -1,0 +1,307 @@
+# emails-sent — every string, frame by frame
+
+Taken from the frames. Names, dates and numbers are sample data.
+
+## Y1-EmailsSent — 35 · Profile ⋯ › Emails sent
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Employment
+- Employee ID
+- EMP-0142
+- Job
+- Level
+- Senior
+- Department
+- Product
+- Design system
+- Office
+- Vilnius
+- Legal entity
+- Acme UAB
+- Start date
+- 12 Jun 2023
+- (3y 5m)
+- Employment type
+- Full-time
+- Contract end
+- Add
+- Work schedule
+- Mon–Fri, 40 h a week
+- Status
+- Probation end
+- 12 Dec 2023
+- Probation status
+- Passed
+- Notice period
+- 30 days
+- Work email
+- kate.wilson@acme.com
+- Personal
+- First name
+- Kate
+- Last name
+- Wilson
+- Date of birth
+- 14 Mar 1994
+- Personal email
+- kate.w@gmail.com
+- Mobile phone
+- +370 612 34 567
+- Home address
+- Gedimino pr. 9, apt. 14 01103 Vilnius Lithuania
+- Nationality
+- Lithuania
+- Work permit / visa
+- Valid
+- Visa expiry date
+- 30 Sep 2027
+- Right to work document
+- residence-permit.pdf
+- 1.2 MB
+- T-shirt size
+- Dietary needs
+- Vegetarian
+- Hobbies
+- Climbing
+- Ceramics
+- Trail running
+- Emergency contacts
+- Payroll
+- Bank details
+- Qualifications
+- Account
+- Edit
+- Emails sent to Kate Wilson
+- 5 updates from Acme
+- Daily email
+- Delivered
+- Today, 8:00
+- Anna Peters wants 5 days of vacation
+- Right away
+- Yesterday
+- Alice Morgan asks you to sign Employment contract amendment
+- Mon, 28 Dec
+- Ben Taylor wants to cancel a sick day
+- Not needed
+- 7 updates from Acme
+- Your time off is approved
+- Fri, 25 Dec
+- The last 20 emails. What they said isn’t kept.
+
+## Y2-EmailsBlocked — 36 · The address is blocked — said once, under the address
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Employment
+- Employee ID
+- EMP-0142
+- Job
+- Level
+- Senior
+- Department
+- Product
+- Design system
+- Office
+- Vilnius
+- Legal entity
+- Acme UAB
+- Start date
+- 12 Jun 2023
+- (3y 5m)
+- Employment type
+- Full-time
+- Contract end
+- Add
+- Work schedule
+- Mon–Fri, 40 h a week
+- Status
+- Probation end
+- 12 Dec 2023
+- Probation status
+- Passed
+- Notice period
+- 30 days
+- Work email
+- kate.wilson@acme.com
+- Personal
+- First name
+- Kate
+- Last name
+- Wilson
+- Date of birth
+- 14 Mar 1994
+- Personal email
+- kate.w@gmail.com
+- Mobile phone
+- +370 612 34 567
+- Home address
+- Gedimino pr. 9, apt. 14 01103 Vilnius Lithuania
+- Nationality
+- Lithuania
+- Work permit / visa
+- Valid
+- Visa expiry date
+- 30 Sep 2027
+- Right to work document
+- residence-permit.pdf
+- 1.2 MB
+- T-shirt size
+- Dietary needs
+- Vegetarian
+- Hobbies
+- Climbing
+- Ceramics
+- Trail running
+- Emergency contacts
+- Payroll
+- Bank details
+- Qualifications
+- Account
+- Edit
+- Emails sent to Kate Wilson
+- Emails to this address bounced on Mon, 28 Dec, so noddo stopped sending them
+- Unblock
+- Ben Taylor wants to cancel a sick day
+- Right away
+- Not sent
+- Today, 9:12
+- Alice Morgan asks you to sign Employment contract amendment
+- Bounced
+- Mon, 28 Dec
+- 7 updates from Acme
+- Daily email
+- Delivered
+- Sun, 27 Dec
+- The last 20 emails. What they said isn’t kept.
+
+## Y3-EmailsNone — 37 · Nothing sent yet
+
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Employment
+- Employee ID
+- EMP-0142
+- Job
+- Level
+- Senior
+- Department
+- Product
+- Design system
+- Office
+- Vilnius
+- Legal entity
+- Acme UAB
+- Start date
+- 12 Jun 2023
+- (3y 5m)
+- Employment type
+- Full-time
+- Contract end
+- Add
+- Work schedule
+- Mon–Fri, 40 h a week
+- Status
+- Probation end
+- 12 Dec 2023
+- Probation status
+- Passed
+- Notice period
+- 30 days
+- Work email
+- kate.wilson@acme.com
+- Personal
+- First name
+- Kate
+- Last name
+- Wilson
+- Date of birth
+- 14 Mar 1994
+- Personal email
+- kate.w@gmail.com
+- Mobile phone
+- +370 612 34 567
+- Home address
+- Gedimino pr. 9, apt. 14 01103 Vilnius Lithuania
+- Nationality
+- Lithuania
+- Work permit / visa
+- Valid
+- Visa expiry date
+- 30 Sep 2027
+- Right to work document
+- residence-permit.pdf
+- 1.2 MB
+- T-shirt size
+- Dietary needs
+- Vegetarian
+- Hobbies
+- Climbing
+- Ceramics
+- Trail running
+- Emergency contacts
+- Payroll
+- Bank details
+- Qualifications
+- Account
+- Edit
+- Emails sent to Kate Wilson
+- No emails yet
+- Emails noddo sends to Kate will show up here

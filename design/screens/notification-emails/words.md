@@ -1,0 +1,121 @@
+# notification-emails — every string, frame by frame
+
+Taken from the frames. Names, dates and numbers are sample data.
+
+## E1-EmailToDo — 26 · Email right away — a request to decide (the calendar leaf of the time off emails, the sign is “waiting”)
+
+- Mail
+- Compose
+- Inbox
+- 12
+- Starred
+- Sent
+- Anna Peters wants 5 days of vacation
+- <no-reply@acme.noddo.so>
+- Acme
+- to me
+- 10:24
+- You decide. 16 days will be left after it.
+- Vacation
+- Mon 14 – Fri 18 Dec · 5 working days
+- Open the request
+- Or paste this link in your browser:
+- https://acme.noddo.so/inbox/n/8f2k41
+- Sent by noddo on behalf of Acme
+- Acme · 12 Main Street, Warsaw · You get this because you have an account at Acme.
+- Notification settings
+
+## E4-Daily5 — 27 · The daily email — 5 updates, by kind
+
+- Mail
+- Compose
+- Inbox
+- 12
+- Starred
+- Sent
+- 5 updates from Acme
+- <no-reply@acme.noddo.so>
+- Acme
+- to me
+- 8:00
+- Here’s what happened since yesterday.
+- Time off
+- approved your time off
+- John Smith
+- Tue 29 – Thu 31 Dec
+- Your team
+- is now your manager
+- Mary Johnson
+- From Mon, 14 Dec
+- joins your team
+- Jack Turner
+- First day Mon, 28 Dec
+- Documents
+- added a document for you
+- Emma Brown
+- Employment certificate
+- Remote work agreement
+- Everyone signed
+- 3 of 3 signatures
+- Open your inbox
+- Sent by noddo on behalf of Acme
+- Acme · 12 Main Street, Warsaw · You get this because you have an account at Acme.
+- You get this email once a day, at 8:00. ·
+- Change the time
+- Unsubscribe
+
+## E5-Daily30 — 28 · The daily email — 42 updates: things of one kind come together in one line
+
+- Mail
+- Compose
+- Inbox
+- 12
+- Starred
+- Sent
+- 42 updates from Acme
+- <no-reply@acme.noddo.so>
+- Acme
+- to me
+- 8:00
+- Here’s what happened since yesterday. Things of one kind come together.
+- Time off
+- OR
+- BT
+- LW
+- +4
+- were canceled
+- 7 time off requests
+- Olivia Reed, Ben Taylor, Lily Walker and 4 more
+- expire soon
+- 5 vacation days
+- Use them by Thu, 31 Dec
+- Your team
+- JT
+- GH
+- join your team
+- 3 people
+- Jack Turner, Lily Walker and Grace Hall · from Mon, 4 Jan
+- is now your manager
+- Mary Johnson
+- From Mon, 14 Dec
+- Reviews
+- KW
+- PC
+- +11
+- finished their self-reviews
+- 14 people
+- Q4 review
+- Documents
+- were added for you
+- 7 documents
+- Payslip December and 6 more
+- Company news
+- in Company news
+- 9 posts
+- Office hours in January, Winter party photos and 7 more
+- Open your inbox
+- Sent by noddo on behalf of Acme
+- Acme · 12 Main Street, Warsaw · You get this because you have an account at Acme.
+- You get this email once a day, at 8:00. ·
+- Change the time
+- Unsubscribe

@@ -1,0 +1,212 @@
+# document-for-one-person / 31-Pick
+
+31 · Pick a template and see it filled in for Anna
+
+Measured at 1710×1112. x,y from the top left of the frame; the sidebar is left out. Colors are rgb with the token they come from.
+
+- `main.main > div.hd5 > span.av.av56` 272,32 56×56 · “AW” · font Inter Tight 20px/20px 600 · color rgb(110, 22, 48) (--accent) · bg color(srgb 0.914706 0.862941 0.878235) (--accent-muted) · radius 999px
+- `div.hd5 > div.g > span.nmh` 348,32 121×32 · “Anna White” · font Inter Tight 24px/32px 600 ls -0.48px · color rgb(11, 11, 12) (--text-primary)
+- `div.hd5 > div.g > span.lb` 565,42 54×18 · “Manager” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.hd5 > div.g > span.lb` 708,42 34×18 · “Team” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.hd5 > div.g > span.lb` 794,42 36×18 · “Starts” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.hd5 > div.g > span.jt` 348,66 121×20 · “Product designer” · font Inter 14px/20px 400 · color rgb(69, 69, 74) (--text-secondary)
+- `div.hd5 > div.g > span.vl` 565,66 102×22 · “Peter Clark” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary) · gap 6px
+- `div.g > span.vl > span.av.av22.t-ocean` 565,66 22×22 · “PC” · font Inter 10px/20px 600 · color rgb(20, 66, 107) (--tag-ocean-text) · bg rgb(228, 235, 242) (--tag-ocean-bg) · radius 999px
+- `div.hd5 > div.g > span.vl` 708,66 47×20 · “Design” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary) · gap 6px
+- `div.hd5 > div.g > span.vl` 794,66 86×20 · “11 Jan 2027” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary) · gap 6px
+- `div.hd5 > div.acts > button.btn.sec` 1579,42 55×36 · “Edit” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 14px · gap 8px
+- `div.hd5 > div.acts > button.btn.sec.ico` 1642,42 36×36 · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · gap 8px
+- `div.acts > button.btn.sec.ico > svg.i` 1650,50 20×20 · icon MoreHorizontalIcon · color rgb(11, 11, 12) (--text-primary)
+- `main.main > div.tabs2` 272,112 1406×34 · border T 0 R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · gap 24px
+- `main.main > div.tabs2 > span.tab` 272,112 88×34 · “Public profile” · font Inter 14px/20px 500 · color rgb(107, 107, 112) (--text-tertiary) · border T 0 R 0 B 2px solid rgba(0, 0, 0, 0) L 0 · padding 0px 0px 12px
+- `main.main > div.tabs2 > span.tab` 384,112 88×34 · “Personal info” · font Inter 14px/20px 500 · color rgb(107, 107, 112) (--text-tertiary) · border T 0 R 0 B 2px solid rgba(0, 0, 0, 0) L 0 · padding 0px 0px 12px
+- `main.main > div.tabs2 > span.tab.on` 495,112 76×34 · “Documents” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary) · border T 0 R 0 B 2px solid rgb(110, 22, 48) (--accent) L 0 · padding 0px 0px 12px
+- `main.main > div.tabs2 > span.tab` 596,112 56×34 · “Time off” · font Inter 14px/20px 500 · color rgb(107, 107, 112) (--text-tertiary) · border T 0 R 0 B 2px solid rgba(0, 0, 0, 0) L 0 · padding 0px 0px 12px
+- `main.main > div.tabs2 > span.tab` 675,112 42×34 · “Salary” · font Inter 14px/20px 500 · color rgb(107, 107, 112) (--text-tertiary) · border T 0 R 0 B 2px solid rgba(0, 0, 0, 0) L 0 · padding 0px 0px 12px
+- `main.main > div.tabs2 > span.tab` 741,112 77×34 · “Attendance” · font Inter 14px/20px 500 · color rgb(107, 107, 112) (--text-tertiary) · border T 0 R 0 B 2px solid rgba(0, 0, 0, 0) L 0 · padding 0px 0px 12px
+- `main.main > div.tabs2 > span.tab` 842,112 42×34 · “Forms” · font Inter 14px/20px 500 · color rgb(107, 107, 112) (--text-tertiary) · border T 0 R 0 B 2px solid rgba(0, 0, 0, 0) L 0 · padding 0px 0px 12px
+- `main.main > div.tabs2 > span.tab` 908,112 56×34 · “Reviews” · font Inter 14px/20px 500 · color rgb(107, 107, 112) (--text-tertiary) · border T 0 R 0 B 2px solid rgba(0, 0, 0, 0) L 0 · padding 0px 0px 12px
+- `main.main > div.tabs2 > span.tab` 988,112 39×34 · “Tasks” · font Inter 14px/20px 500 · color rgb(107, 107, 112) (--text-tertiary) · border T 0 R 0 B 2px solid rgba(0, 0, 0, 0) L 0 · padding 0px 0px 12px
+- `main.main > div.tabs2 > span.tab` 1051,112 39×34 · “Notes” · font Inter 14px/20px 500 · color rgb(107, 107, 112) (--text-tertiary) · border T 0 R 0 B 2px solid rgba(0, 0, 0, 0) L 0 · padding 0px 0px 12px
+- `div > div.tb2 > div.search2` 272,170 260×36 · “Search” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 12px · gap 8px
+- `div.tb2 > div.search2 > svg.i16` 285,180 16×16 · icon SearchIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div.tb2 > button.btn.sec` 1381,170 92×36 · “Trash” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 14px · gap 8px
+- `div.tb2 > button.btn.sec > svg.i16` 1396,180 16×16 · icon Delete02Icon · color rgb(11, 11, 12) (--text-primary)
+- `div > div.tb2 > button.btn.sec` 1480,170 109×36 · “Request” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 14px · gap 8px
+- `div.tb2 > button.btn.sec > svg.i16` 1495,180 16×16 · icon FileExportIcon · color rgb(11, 11, 12) (--text-primary)
+- `div > div.tb2 > button.btn.pri` 1597,170 81×36 · “Add” · font Inter 14px/20px 500 · color rgb(255, 255, 255) (--text-inverse) · bg rgb(110, 22, 48) (--accent) · border 1px solid rgba(0, 0, 0, 0) · radius 8px · padding 0px 14px · gap 8px
+- `div.tb2 > button.btn.pri > svg.i16` 1612,180 16×16 · icon AddIcon · color rgb(255, 255, 255) (--text-inverse)
+- `main.main > div > p.lbl` 272,222 1406×18 · “Folders” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · gap 8px
+- `div > p.lbl > span.cnt` 326,222 8×18 · “4” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div.fg.tabs-on > div.t2.fo.f-berry` 272,260 343×68 · bg rgb(243, 243, 245) (--surface-mist) · radius 0px 16px 16px · padding 14px 8px 14px 14px · gap 12px
+  - `::before` 72px×12px left 0px top -10px · bg rgb(243, 243, 245) (--surface-mist) · radius 10px 12px 0px 0px
+- `div.fg.tabs-on > div.t2.fo.f-berry > span.ic.b-berry` 286,274 40×40 · bg rgb(255, 255, 255) (--surface-card) · radius 8px
+- `div.t2.fo.f-berry > span.ic.b-berry > svg.i` 296,284 20×20 · icon SignatureIcon · color rgb(142, 31, 92) (--tag-berry-bar)
+- `div.t2.fo.f-berry > span.tx > b` 338,274 225×20 · “Contracts” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.t2.fo.f-berry > span.tx > span` 338,297 26×15 · “1 file” · font Inter 12px/16px 400 · color rgb(69, 69, 74) (--text-secondary)
+- `div.t2.fo.f-berry > span.m > svg.i16` 583,286 16×16 · icon MoreHorizontalIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div > div.fg.tabs-on > div.t2.fo.f-ocean` 627,260 343×68 · bg rgb(243, 243, 245) (--surface-mist) · radius 0px 16px 16px · padding 14px 8px 14px 14px · gap 12px
+  - `::before` 72px×12px left 0px top -10px · bg rgb(243, 243, 245) (--surface-mist) · radius 10px 12px 0px 0px
+- `div.fg.tabs-on > div.t2.fo.f-ocean > span.ic.b-ocean` 641,274 40×40 · bg rgb(255, 255, 255) (--surface-card) · radius 8px
+- `div.t2.fo.f-ocean > span.ic.b-ocean > svg.i` 651,284 20×20 · icon IdCardIcon · color rgb(28, 92, 148) (--tag-ocean-bar)
+- `div.t2.fo.f-ocean > span.tx > b` 693,274 225×20 · “Identity” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.t2.fo.f-ocean > span.tx > span` 693,297 34×15 · “3 files” · font Inter 12px/16px 400 · color rgb(69, 69, 74) (--text-secondary)
+- `div.t2.fo.f-ocean > span.m > svg.i16` 937,286 16×16 · icon MoreHorizontalIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div > div.fg.tabs-on > div.t2.fo.f-teal` 981,260 343×68 · bg rgb(243, 243, 245) (--surface-mist) · radius 0px 16px 16px · padding 14px 8px 14px 14px · gap 12px
+  - `::before` 72px×12px left 0px top -10px · bg rgb(243, 243, 245) (--surface-mist) · radius 10px 12px 0px 0px
+- `div.fg.tabs-on > div.t2.fo.f-teal > span.ic.b-teal` 995,274 40×40 · bg rgb(255, 255, 255) (--surface-card) · radius 8px
+- `div.t2.fo.f-teal > span.ic.b-teal > svg.i` 1005,284 20×20 · icon WalletIcon · color rgb(14, 106, 112) (--status-scheduled-fill)
+- `div.t2.fo.f-teal > span.tx > b` 1047,274 225×20 · “Payslips” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.t2.fo.f-teal > span.tx > span` 1047,297 35×15 · “0 files” · font Inter 12px/16px 400 · color rgb(69, 69, 74) (--text-secondary)
+- `div.t2.fo.f-teal > span.m > svg.i16` 1292,286 16×16 · icon MoreHorizontalIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div > div.fg.tabs-on > div.t2.fo.f-bronze` 1336,260 343×68 · bg rgb(243, 243, 245) (--surface-mist) · radius 0px 16px 16px · padding 14px 8px 14px 14px · gap 12px
+  - `::before` 72px×12px left 0px top -10px · bg rgb(243, 243, 245) (--surface-mist) · radius 10px 12px 0px 0px
+- `div.fg.tabs-on > div.t2.fo.f-bronze > span.ic.b-bronze` 1350,274 40×40 · bg rgb(255, 255, 255) (--surface-card) · radius 8px
+- `div.t2.fo.f-bronze > span.ic.b-bronze > svg.i` 1360,284 20×20 · icon Mortarboard02Icon · color rgb(122, 84, 16) (--tag-bronze-bar)
+- `div.t2.fo.f-bronze > span.tx > b` 1402,274 225×20 · “Training” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.t2.fo.f-bronze > span.tx > span` 1402,297 35×15 · “0 files” · font Inter 12px/16px 400 · color rgb(69, 69, 74) (--text-secondary)
+- `div.t2.fo.f-bronze > span.m > svg.i16` 1646,286 16×16 · icon MoreHorizontalIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div > div.lbl > span.seg.sm2` 272,356 576×32 · bg rgb(243, 243, 245) (--surface-mist) · radius 8px · padding 2px · gap 2px
+- `div.lbl > span.seg.sm2 > span.on` 274,358 150×28 · “Not in a folder” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · radius 6px · padding 0px 12px · gap 6px · shadow rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.06) 0px 2px 6px 0px
+- `span.seg.sm2 > span.on > span.cpill` 379,362 32×20 · “6” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · bg rgb(243, 243, 245) (--surface-mist) · radius 6px · padding 0px 12px · gap 6px
+- `div.lbl > span.seg.sm2 > span` 426,358 157×28 · “All documents” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 6px · padding 0px 12px · gap 6px
+- `span.seg.sm2 > span > span.cpill` 532,362 38×20 · “10” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · bg rgb(243, 243, 245) (--surface-mist) · radius 6px · padding 0px 12px · gap 6px
+- `div.lbl > span.seg.sm2 > span` 584,358 127×28 · “Starred” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 6px · padding 0px 12px · gap 6px
+- `span.seg.sm2 > span > svg.i16` 596,364 16×16 · icon StarIcon · color rgb(69, 69, 74) (--text-secondary)
+- `span.seg.sm2 > span > span.cpill` 670,362 29×20 · “1” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · bg rgb(243, 243, 245) (--surface-mist) · radius 6px · padding 0px 12px · gap 6px
+- `div.lbl > span.seg.sm2 > span` 714,358 132×28 · “Expiring” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 6px · padding 0px 12px · gap 6px
+- `span.seg.sm2 > span > svg.i16` 726,364 16×16 · icon HourglassIcon · color rgb(69, 69, 74) (--text-secondary)
+- `span.seg.sm2 > span > span.cpill` 804,362 29×20 · “1” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · bg rgb(243, 243, 245) (--surface-mist) · radius 6px · padding 0px 12px · gap 6px
+- `div > div.tbl2 > div.r.h` 272,398 1406×40 · border T 0 R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 0px 4px 0px 8px · gap normal 16px
+- `div.tbl2 > div.r.h > span.cbx` 280,410 16×16 · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(180, 180, 186) (--border-strong) · radius 4px
+- `div.tbl2 > div.r.h > span.srt` 312,410 650×16 · “Name” · font Inter 12px/16px 500 · color rgb(69, 69, 74) (--text-secondary) · gap 4px
+- `div.r.h > span.srt > svg.i14` 350,411 14×14 · icon ArrowUpIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.tbl2 > div.r.h > span` 978,410 128×16 · “Category” · font Inter 12px/16px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.tbl2 > div.r.h > span` 1122,410 168×16 · “Expires” · font Inter 12px/16px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.tbl2 > div.r.h > span` 1306,410 128×16 · “Who can see” · font Inter 12px/16px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.tbl2 > div.r.h > span` 1450,410 104×16 · “Uploaded” · font Inter 12px/16px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.tbl2 > div.r > span.cbx` 280,454 16×16 · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(180, 180, 186) (--border-strong) · radius 4px
+- `div.r > span.n2 > span.ft.pdf` 312,448 28×28 · bg rgb(241, 228, 235) (--tag-berry-bg) · radius 8px
+- `span.n2 > span.ft.pdf > svg.i` 317,453 18×18 · icon PdfIcon · color rgb(142, 31, 92) (--tag-berry-bar)
+- `div.r > span.n2 > b` 352,452 548×20 · “Confidentiality and intellectual property assignment agreement 2026 (signed).pdf” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `span.n2 > span.sgok > svg.i16` 912,454 16×16 · icon SignatureIcon · color rgb(30, 122, 79) (--status-approved-fill)
+- `div.tbl2 > div.r > span.tag` 978,450 84×24 · “Contracts” · font Inter 12px/16px 500 · color rgb(69, 69, 74) (--text-secondary) · bg rgb(243, 243, 245) (--surface-mist) · radius 6px · padding 0px 8px · gap 6px
+  - `::before` 6px×6px left auto top auto · bg rgb(107, 107, 112) (--status-draft-fill) · radius 999px
+- `div.tbl2 > div.r > span.dash` 1122,452 168×20 · “—” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.tbl2 > div.r > span.vis` 1306,452 128×20 · “Visible” · font Inter 14px/20px 400 · color rgb(69, 69, 74) (--text-secondary) · gap 6px
+- `div.r > span.vis > svg.i14` 1306,455 14×14 · icon ViewIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.tbl2 > div.r > span.mut.num` 1450,452 104×20 · “21 Dec 2026” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div.tbl2 > div.r` 272,486 1406×48 · border T 1px solid rgb(234, 234, 236) (--border-divider) R 0 B 0 L 0 · padding 0px 4px 0px 8px · gap normal 16px
+- `div.tbl2 > div.r > span.cbx` 280,503 16×16 · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(180, 180, 186) (--border-strong) · radius 4px
+- `div.r > span.n2 > span.ft.pdf` 312,497 28×28 · bg rgb(241, 228, 235) (--tag-berry-bg) · radius 8px
+- `span.n2 > span.ft.pdf > svg.i` 317,502 18×18 · icon PdfIcon · color rgb(142, 31, 92) (--tag-berry-bar)
+- `div.r > span.n2 > b` 352,501 86×20 · “Passport.pdf” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.tbl2 > div.r > span.tag` 978,499 71×24 · “Identity” · font Inter 12px/16px 500 · color rgb(69, 69, 74) (--text-secondary) · bg rgb(243, 243, 245) (--surface-mist) · radius 6px · padding 0px 8px · gap 6px
+  - `::before` 6px×6px left auto top auto · bg rgb(107, 107, 112) (--status-draft-fill) · radius 999px
+- `div.tbl2 > div.r > span.ex.soon` 1122,501 168×20 · “26 Jan 2027” · font Inter 14px/20px 500 · color rgb(122, 72, 0) (--status-pending-text) · radius 999px · gap 6px
+- `div.r > span.ex.soon > svg.i14` 1122,504 14×14 · icon HourglassIcon · color rgb(152, 90, 0) (--status-pending-fill)
+- `div.tbl2 > div.r > span.vis` 1306,501 128×20 · “Visible” · font Inter 14px/20px 400 · color rgb(69, 69, 74) (--text-secondary) · gap 6px
+- `div.r > span.vis > svg.i14` 1306,504 14×14 · icon ViewIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.tbl2 > div.r > span.mut.num` 1450,501 104×20 · “18 Dec 2026” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `span.qa > span.b > svg.i16.star-on` 1616,503 16×16 · icon StarIcon · color rgb(152, 90, 0) (--status-pending-fill)
+- `div > div.tbl2 > div.r` 272,534 1406×48 · border T 1px solid rgb(234, 234, 236) (--border-divider) R 0 B 0 L 0 · padding 0px 4px 0px 8px · gap normal 16px
+- `div.tbl2 > div.r > span.cbx` 280,551 16×16 · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(180, 180, 186) (--border-strong) · radius 4px
+- `div.r > span.n2 > span.ft.pdf` 312,545 28×28 · bg rgb(241, 228, 235) (--tag-berry-bg) · radius 8px
+- `span.n2 > span.ft.pdf > svg.i` 317,550 18×18 · icon PdfIcon · color rgb(142, 31, 92) (--tag-berry-bar)
+- `div.r > span.n2 > b` 352,549 143×20 · “Residence permit.pdf” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.tbl2 > div.r > span.tag` 978,547 71×24 · “Identity” · font Inter 12px/16px 500 · color rgb(69, 69, 74) (--text-secondary) · bg rgb(243, 243, 245) (--surface-mist) · radius 6px · padding 0px 8px · gap 6px
+  - `::before` 6px×6px left auto top auto · bg rgb(107, 107, 112) (--status-draft-fill) · radius 999px
+- `div.tbl2 > div.r > span.mut.num` 1122,549 168×20 · “14 May 2028” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.tbl2 > div.r > span.vis` 1306,549 128×20 · “Visible” · font Inter 14px/20px 400 · color rgb(69, 69, 74) (--text-secondary) · gap 6px
+- `div.r > span.vis > svg.i14` 1306,552 14×14 · icon ViewIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.tbl2 > div.r > span.mut.num` 1450,549 104×20 · “18 Dec 2026” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div.tbl2 > div.r` 272,582 1406×48 · border T 1px solid rgb(234, 234, 236) (--border-divider) R 0 B 0 L 0 · padding 0px 4px 0px 8px · gap normal 16px
+- `div.tbl2 > div.r > span.cbx` 280,599 16×16 · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(180, 180, 186) (--border-strong) · radius 4px
+- `div.r > span.n2 > span.ft.img` 312,593 28×28 · bg rgb(228, 235, 242) (--tag-ocean-bg) · radius 8px
+- `span.n2 > span.ft.img > svg.i` 317,598 18×18 · icon ImageIcon · color rgb(28, 92, 148) (--tag-ocean-bar)
+- `div.r > span.n2 > b` 352,597 127×20 · “Driver’s license.jpg” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.tbl2 > div.r > span.tag` 978,595 71×24 · “Identity” · font Inter 12px/16px 500 · color rgb(69, 69, 74) (--text-secondary) · bg rgb(243, 243, 245) (--surface-mist) · radius 6px · padding 0px 8px · gap 6px
+  - `::before` 6px×6px left auto top auto · bg rgb(107, 107, 112) (--status-draft-fill) · radius 999px
+- `div.tbl2 > div.r > span.mut.num` 1122,597 168×20 · “14 Mar 2031” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.tbl2 > div.r > span.vis` 1306,597 128×20 · “Visible” · font Inter 14px/20px 400 · color rgb(69, 69, 74) (--text-secondary) · gap 6px
+- `div.r > span.vis > svg.i14` 1306,600 14×14 · icon ViewIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.tbl2 > div.r > span.mut.num` 1450,597 104×20 · “18 Dec 2026” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div.tbl2 > div.r` 272,630 1406×48 · border T 1px solid rgb(234, 234, 236) (--border-divider) R 0 B 0 L 0 · padding 0px 4px 0px 8px · gap normal 16px
+- `div.tbl2 > div.r > span.cbx` 280,647 16×16 · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(180, 180, 186) (--border-strong) · radius 4px
+- `div.r > span.n2 > span.ft.pdf` 312,641 28×28 · bg rgb(241, 228, 235) (--tag-berry-bg) · radius 8px
+- `span.n2 > span.ft.pdf > svg.i` 317,646 18×18 · icon PdfIcon · color rgb(142, 31, 92) (--tag-berry-bar)
+- `div.r > span.n2 > b` 352,645 152×20 · “First aid certificate.pdf” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.tbl2 > div.r > span.tag` 978,643 95×24 · “Certificates” · font Inter 12px/16px 500 · color rgb(69, 69, 74) (--text-secondary) · bg rgb(243, 243, 245) (--surface-mist) · radius 6px · padding 0px 8px · gap 6px
+  - `::before` 6px×6px left auto top auto · bg rgb(107, 107, 112) (--status-draft-fill) · radius 999px
+- `div.tbl2 > div.r > span.mut.num` 1122,645 168×20 · “8 Sep 2027” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.tbl2 > div.r > span.vis` 1306,645 128×20 · “Visible” · font Inter 14px/20px 400 · color rgb(69, 69, 74) (--text-secondary) · gap 6px
+- `div.r > span.vis > svg.i14` 1306,648 14×14 · icon ViewIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.tbl2 > div.r > span.mut.num` 1450,645 104×20 · “18 Dec 2026” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div.tbl2 > div.r` 272,678 1406×48 · border T 1px solid rgb(234, 234, 236) (--border-divider) R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 0px 4px 0px 8px · gap normal 16px
+- `div.tbl2 > div.r > span.cbx` 280,694 16×16 · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(180, 180, 186) (--border-strong) · radius 4px
+- `div.r > span.n2 > span.ft.xls` 312,688 28×28 · bg rgb(226, 237, 238) (--tag-teal-bg) · radius 8px
+- `span.n2 > span.ft.xls > svg.i` 317,693 18×18 · icon XlsIcon · color rgb(14, 106, 112) (--status-scheduled-fill)
+- `div.r > span.n2 > b` 352,692 169×20 · “Equipment handover.xlsx” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.tbl2 > div.r > span.dash` 978,692 128×20 · “—” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.tbl2 > div.r > span.dash` 1122,692 168×20 · “—” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.tbl2 > div.r > span.vis` 1306,692 128×20 · “Hidden” · font Inter 14px/20px 400 · color rgb(69, 69, 74) (--text-secondary) · gap 6px
+- `div.r > span.vis > svg.i14` 1306,695 14×14 · icon ViewOffSlashIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.tbl2 > div.r > span.mut.num` 1450,692 104×20 · “22 Dec 2026” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-dim` 0,0 1710×1112 · bg rgba(11, 11, 12, 0.4) (--scrim)
+- `div.dt-w2.mkw` 295,56 1120×1000 · bg rgb(255, 255, 255) (--surface-card) · radius 24px · padding 32px · gap 20px · shadow rgba(11, 11, 12, 0.14) 0px 8px 32px 0px
+- `div.dt-w2.mkw > div.dt-wh.p0 > h2` 327,91 319×30 · “Make a document for Anna White” · font Inter Tight 22px/30px 600 ls -0.33px · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-wh.p0 > span.dt-x > svg` 1355,96 20×20 · icon CancelIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.mk > div.mk-l > div.fld` 327,144 300×36 · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(180, 180, 186) (--border-strong) · radius 8px · padding 0px 12px · gap 8px
+- `div.mk-l > div.fld > svg` 340,154 16×16 · icon SearchIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.mk-l > div.fld > span.ph2` 364,152 102×20 · “Find a template” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.mk-s > div.mk-i > b` 339,202 276×20 · “Confidentiality agreement” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-s > div.mk-i > em` 339,222 276×18 · “The person, then Kate Taylor” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.mk-l > div.mk-s > div.mk-i.on` 327,252 300×58 · bg color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) · radius 10px · padding 10px 12px
+- `div.mk-s > div.mk-i.on > b` 339,262 276×20 · “Employment contract” · font Inter 14px/20px 500 · color rgb(110, 22, 48) (--accent)
+- `div.mk-s > div.mk-i.on > em` 339,282 276×18 · “The person, then their manager” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.mk-s > div.mk-i > b` 339,322 276×20 · “Employment contract, fixed term” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-s > div.mk-i > em` 339,342 276×18 · “On paper” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.mk-s > div.mk-i > b` 339,382 276×20 · “Equipment handover” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-s > div.mk-i > em` 339,402 276×18 · “The person” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.mk-s > div.mk-i > b` 339,442 276×20 · “Employment confirmation” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-s > div.mk-i > em` 339,462 276×18 · “Nobody signs” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.mk > div.mk-r > div.mk-p` 651,144 732×820 · bg rgb(247, 247, 248) (--surface-canvas) · radius 16px · padding 24px 0px
+- `div.mk-r > div.mk-p > div.dt-pp` 667,168 700×940 · bg rgb(255, 255, 255) (--surface-card) · radius 8px · padding 52px 76px · shadow rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.06) 0px 2px 6px 0px
+- `div.mk-p > div.dt-pp > div.dt-logo` 743,220 548×24 · “Acme” · font Inter 14px/20px 600 · color rgb(11, 11, 12) (--text-primary) · gap 8px
+- `div.dt-pp > div.dt-logo > span.lg` 743,220 24×24 · “A” · font Inter 12px/22px 600 · color rgb(255, 255, 255) (--text-inverse) · bg rgb(110, 22, 48) (--accent) · radius 6px
+- `div.mk-p > div.dt-pp > h1` 743,272 548×32 · “Employment contract” · font Inter Tight 26px/32px 600 ls -0.52px · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-p > div.dt-pp > p` 743,320 548×46 · “This contract is made on between (“the Employer”) and (“the Employee”).” · font Inter 14px/23px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-v` 910,323 130×17 · “30 December 2026” · font Inter 14px/23px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-v` 1105,323 63×17 · “Acme Ltd” · font Inter 14px/23px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-v` 772,346 77×17 · “Anna White” · font Inter 14px/23px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-p > div.dt-pp > h3` 743,386 548×22 · “1. Position” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-p > div.dt-pp > p` 743,412 548×23 · “The Employee works as in , starting on .” · font Inter 14px/23px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-v` 904,415 115×17 · “Product designer” · font Inter 14px/23px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-v` 1039,415 47×17 · “Design” · font Inter 14px/23px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-v` 1168,415 108×17 · “11 January 2027” · font Inter 14px/23px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-p > div.dt-pp > h3` 743,455 548×22 · “2. Probation” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-p > div.dt-pp > p` 743,481 548×46 · “Probation ends on . Until then either side can end the contract with two weeks’ notice.” · font Inter 14px/23px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-v` 867,484 85×17 · “11 April 2027” · font Inter 14px/23px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-p > div.dt-pp > h3` 743,547 548×22 · “3. Salary” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-p > div.dt-pp > p` 743,573 548×46 · “The Employee earns  a month before tax, paid to the account .” · font Inter 14px/23px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-v` 882,576 39×17 · “4,300” · font Inter 14px/23px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-v` 926,576 28×17 · “EUR” · font Inter 14px/23px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-fi` 743,597 123×22 · “Bank account” · font Inter 14px/20px 500 · color rgb(110, 22, 48) (--accent) · border 1px dashed color(srgb 0.715686 0.543137 0.594118) (--accent-ring) · radius 6px · padding 0px 6px · gap 5px
+- `p > span.dt-fi > svg` 750,602 13×13 · icon PencilEdit02Icon · color rgb(110, 22, 48) (--accent)
+- `div.mk-p > div.dt-pp > h3` 743,639 548×22 · “4. Working hours” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.mk-p > div.dt-pp > p` 743,665 548×46 · “Full time, 40 hours a week. The Employee works from and can work from home when agreed with .” · font Inter 14px/23px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-v` 1101,668 87×17 · “Vilnius office” · font Inter 14px/23px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-v` 941,691 74×17 · “Peter Clark” · font Inter 14px/23px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > div.dt-sigs > div.dt-sig` 743,739 262×101 · bg rgb(247, 247, 248) (--surface-canvas) · radius 12px · padding 14px 16px 12px
+- `div.dt-sigs > div.dt-sig > span.ln` 759,783 230×1 · bg rgb(180, 180, 186) (--border-strong)
+- `div.dt-sigs > div.dt-sig > b` 759,794 230×18 · “Employee” · font Inter 13px/18px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-sigs > div.dt-sig > span` 759,812 230×16 · “Anna White” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-pp > div.dt-sigs > div.dt-sig` 1029,739 262×101 · bg rgb(247, 247, 248) (--surface-canvas) · radius 12px · padding 14px 16px 12px
+- `div.dt-sigs > div.dt-sig > span.ln` 1045,783 230×1 · bg rgb(180, 180, 186) (--border-strong)
+- `div.dt-sigs > div.dt-sig > b` 1045,794 230×18 · “Employer” · font Inter 13px/18px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-sigs > div.dt-sig > span` 1045,812 230×16 · “Peter Clark” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.mk-p > div.dt-pp > span.pn` 667,1068 700×16 · “1 / 2” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-w2.mkw > div.dt-f2 > button.btn.sec` 1062,988 160×36 · “Save to Documents” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 14px · gap 8px
+- `div.dt-w2.mkw > div.dt-f2 > button.btn.pri` 1230,988 153×36 · “Send for signature” · font Inter 14px/20px 500 · color rgb(255, 255, 255) (--text-inverse) · bg rgb(110, 22, 48) (--accent) · border 1px solid rgba(0, 0, 0, 0) · radius 8px · padding 0px 14px · gap 8px
+- `button.ap-ear` 1680,516 30×80 · bg rgb(255, 255, 255) (--surface-card) · border T 1px solid rgb(234, 234, 236) (--border-divider) R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 1px solid rgb(234, 234, 236) (--border-divider) · radius 40px 0px 0px 40px · shadow rgba(11, 11, 12, 0.06) -4px 0px 12px 0px
+- `button.ap-ear > svg` 1687,547 18×18 · icon SparklesIcon · color rgb(110, 22, 48) (--accent)

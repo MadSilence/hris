@@ -1,0 +1,61 @@
+# template-list
+
+The list of templates. From `screens/document-templates-list/export/01-List.html`. Crop at 2×: `template-list@2x.png`. x,y from the component's top left.
+
+- `main.ip > div.iw > div.ish.lsh` 0,0 1100×530 · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(234, 234, 236) (--border-divider) · radius 24px · shadow rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px
+- `div.iw > div.ish.lsh > div.srow` 1,1 1098×64 · “Find a template” · font Inter 16px/24px 400 · color rgb(107, 107, 112) (--text-tertiary) · border T 0 R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 0px 34px · gap 14px
+- `div.ish.lsh > div.srow > svg` 35,23 20×20 · icon SearchIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.ish.lsh > div.srow > span.dt-arch` 970,24 95×18 · “Archived” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · gap 8px
+- `div.srow > span.dt-arch > svg` 970,25 16×16 · icon Archive02Icon · color rgb(69, 69, 74) (--text-secondary)
+- `div.srow > span.dt-arch > i` 1057,24 8×18 · “2” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.iw > div.ish.lsh > div.th` 1,65 1098×44 · border T 0 R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 0px 34px · gap 24px
+- `div.ish.lsh > div.th > span` 35,79 314×16 · “Name” · font Inter 12px/16px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.ish.lsh > div.th > span` 373,79 152×16 · “Category” · font Inter 12px/16px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.ish.lsh > div.th > span` 549,79 293×16 · “Who signs” · font Inter 12px/16px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.ish.lsh > div.th > span` 865,79 152×16 · “Published” · font Inter 12px/16px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.iw > div.ish.lsh > div.tr` 1,109 1098×60 · border T 0 R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 0px 34px · gap 24px
+- `div.ish.lsh > div.tr > b` 35,128 314×22 · “Confidentiality agreement” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary) · gap 10px
+- `div.ish.lsh > div.tr > span.n` 373,129 152×20 · “Agreements” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.ish.lsh > div.tr > span.n` 549,129 293×20 · “The person, then Kate Taylor” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.ish.lsh > div.tr > span.n` 865,129 152×20 · “12 Nov 2026” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.tr > span.go > svg` 1049,128 16×16 · icon ArrowRightIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.iw > div.ish.lsh > div.tr.hov` 1,169 1098×60 · bg color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) · border T 0 R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 0px 34px · gap 24px
+- `div.ish.lsh > div.tr.hov > b` 35,188 314×22 · “Employment contract” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary) · gap 10px
+- `div.tr.hov > b > span.dt-ch` 200,188 148×22 · “Changes not published” · font Inter 12px/16px 500 · color rgb(69, 69, 74) (--text-secondary) · bg rgb(243, 243, 245) (--surface-mist) · radius 999px · padding 0px 8px
+- `div.ish.lsh > div.tr.hov > span.n` 373,189 152×20 · “Contracts” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.ish.lsh > div.tr.hov > span.n` 549,189 293×20 · “The person, then their manager” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.ish.lsh > div.tr.hov > span.n` 865,189 152×20 · “3 Dec 2026” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.tr.hov > span.go > svg` 1049,188 16×16 · icon ArrowRightIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.iw > div.ish.lsh > div.tr` 1,229 1098×60 · border T 0 R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 0px 34px · gap 24px
+- `div.ish.lsh > div.tr > b` 35,248 314×22 · “Employment contract, fixed term” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary) · gap 10px
+- `div.ish.lsh > div.tr > span.n` 373,249 152×20 · “Contracts” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.tr > span.n > span.dt-mu` 549,250 62×17 · “On paper” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.ish.lsh > div.tr > span.n` 865,249 152×20 · “24 Nov 2026” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.tr > span.go > svg` 1049,248 16×16 · icon ArrowRightIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.iw > div.ish.lsh > div.tr` 1,289 1098×60 · border T 0 R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 0px 34px · gap 24px
+- `div.ish.lsh > div.tr > b` 35,308 314×22 · “Equipment handover” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary) · gap 10px
+- `div.ish.lsh > div.tr > span.n` 373,309 152×20 · “Equipment” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.ish.lsh > div.tr > span.n` 549,309 293×20 · “The person” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.ish.lsh > div.tr > span.n` 865,309 152×20 · “8 Oct 2026” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.tr > span.go > svg` 1049,308 16×16 · icon ArrowRightIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.iw > div.ish.lsh > div.tr` 1,349 1098×60 · border T 0 R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 0px 34px · gap 24px
+- `div.ish.lsh > div.tr > b` 35,368 314×22 · “Internship agreement” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary) · gap 10px
+- `div.tr > b > span.dt-draft` 200,368 64×22 · “Draft” · font Inter 12px/16px 500 · color rgb(69, 69, 74) (--text-secondary) · bg rgb(255, 255, 255) (--surface-card) · border 1px dashed rgb(180, 180, 186) (--border-strong) · radius 999px · padding 0px 8px · gap 4px
+- `b > span.dt-draft > svg` 209,372 14×14 · icon PencilEdit02Icon · color rgb(69, 69, 74) (--text-secondary)
+- `div.ish.lsh > div.tr > span.n` 373,369 152×20 · “Contracts” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.ish.lsh > div.tr > span.n` 549,369 293×20 · “The person, then their manager” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.tr > span.n > span.dt-mu` 865,370 14×17 · “—” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.tr > span.go > svg` 1049,368 16×16 · icon ArrowRightIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.iw > div.ish.lsh > div.tr` 1,409 1098×60 · border T 0 R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 0px 34px · gap 24px
+- `div.ish.lsh > div.tr > b` 35,428 314×22 · “Offer letter” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary) · gap 10px
+- `div.tr > b > span.dt-prob` 124,428 89×22 · “1 problem” · font Inter 12px/16px 500 · color rgb(122, 72, 0) (--status-pending-text) · bg rgb(255, 243, 223) (--status-pending-bg) · radius 999px · padding 0px 8px · gap 4px
+- `b > span.dt-prob > svg` 132,432 14×14 · icon Alert02Icon · color rgb(152, 90, 0) (--status-pending-fill)
+- `div.ish.lsh > div.tr > span.n` 373,429 152×20 · “Contracts” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.ish.lsh > div.tr > span.n` 549,429 293×20 · “The person” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.ish.lsh > div.tr > span.n` 865,429 152×20 · “17 Sep 2026” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.tr > span.go > svg` 1049,428 16×16 · icon ArrowRightIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.ish.lsh > div.tr > b` 35,488 314×22 · “Reference letter” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary) · gap 10px
+- `div.ish.lsh > div.tr > span.n` 373,489 152×20 · “Letters” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.tr > span.n > span.dt-mu` 549,490 91×17 · “Nobody signs” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.ish.lsh > div.tr > span.n` 865,489 152×20 · “2 Sep 2026” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.tr > span.go > svg` 1049,489 16×16 · icon ArrowRightIcon · color rgb(107, 107, 112) (--text-tertiary)

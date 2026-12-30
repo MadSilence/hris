@@ -1,0 +1,46 @@
+# assign-policies-window
+
+The Assign policies window. From `screens/time-off-assign-policy/export/AS-Multi-B.html`. Crop at 2×: `assign-policies-window@2x.png`. x,y from the component's top left.
+
+- `html > body > div` 0,0 640×521 · bg rgb(255, 255, 255) (--surface-card) · radius 24px · padding 28px · gap 20px · shadow rgba(0, 0, 0, 0.18) 0px 24px 64px 0px
+- `div > div > h2` 28,28 584×30 · “Assign policies to Rūta” · font Inter Tight 22px/30px 600 · color rgb(0, 0, 0)
+- `div > div > span` 32,97 18×18 · bg rgb(110, 22, 48) (--accent) · radius 5px
+- `div > span > svg` 34,99 14×14 · icon Tick02Icon · color rgb(0, 0, 0)
+- `div > div > span` 62,98 16×16 · bg rgb(247, 217, 230) · radius 50%
+- `div > span > span` 66,102 8×8 · bg rgb(194, 72, 125) · radius 50%
+- `div > div > b` 90,86 453×20 · “Annual leave” · font Inter 14px/20px 500 · color rgb(0, 0, 0)
+- `div > div > span` 90,109 143×16 · “20 working days a year” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div > span` 555,97 53×18 · “Vacation” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div > span` 62,132 546×18 · “The year is already running. For it Rūta gets” · font Inter 13px/18px 400 · color rgb(69, 69, 74) (--text-secondary)
+- `div > div > div` 62,158 428×36 · bg rgb(243, 243, 245) (--surface-mist) · radius 9999px · padding 2px · gap 2px
+- `div > div > span` 64,160 189×32 · “0.14 days, the share ahead” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 9999px · padding 0px 12px
+- `div > div > span` 255,160 93×32 · “All 20 days” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · radius 9999px · padding 0px 12px · shadow rgba(11, 11, 12, 0.05) 0px 1px 2px 0px
+- `div > div > span` 350,160 138×32 · “Nothing until 1 Jan” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 9999px · padding 0px 12px
+- `div > div > div` 28,206 584×57 · border T 1px solid rgb(234, 234, 236) (--border-divider) R 0 B 0 L 0 · padding 8px 4px
+- `div > div > span` 32,226 18×18 · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(201, 201, 207) · radius 5px
+- `div > div > span` 62,227 16×16 · bg rgb(214, 238, 240) · radius 50%
+- `div > span > span` 66,231 8×8 · bg rgb(46, 139, 147) · radius 50%
+- `div > div > b` 90,215 453×20 · “Annual leave · Germany” · font Inter 14px/20px 500 · color rgb(0, 0, 0)
+- `div > div > span` 90,238 144×16 · “30 working days a year” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div > span` 555,226 53×18 · “Vacation” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div > div` 28,263 584×57 · border T 1px solid rgb(234, 234, 236) (--border-divider) R 0 B 0 L 0 · padding 8px 4px
+- `div > div > span` 32,283 18×18 · bg rgb(110, 22, 48) (--accent) · radius 5px
+- `div > span > svg` 34,285 14×14 · icon Tick02Icon · color rgb(0, 0, 0)
+- `div > div > span` 62,284 16×16 · bg rgb(220, 231, 247) · radius 50%
+- `div > span > span` 66,288 8×8 · bg rgb(62, 111, 181) · radius 50%
+- `div > div > b` 90,272 480×20 · “Sick leave” · font Inter 14px/20px 500 · color rgb(0, 0, 0)
+- `div > div > span` 90,295 208×16 · “No limit · doctor’s note from day 3” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div > span` 582,283 26×18 · “Sick” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div > div` 28,320 584×57 · border T 1px solid rgb(234, 234, 236) (--border-divider) R 0 B 0 L 0 · padding 8px 4px
+- `div > div > span` 32,340 18×18 · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(201, 201, 207) · radius 5px
+- `div > div > span` 62,341 16×16 · bg rgb(233, 225, 245) · radius 50%
+- `div > span > span` 66,345 8×8 · bg rgb(122, 91, 181) · radius 50%
+- `div > div > b` 90,329 456×20 · “Parental leave” · font Inter 14px/20px 500 · color rgb(0, 0, 0)
+- `div > div > span` 90,352 132×16 · “Up to 3 years, unpaid” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div > span` 558,340 50×18 · “Parental” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div > div > span` 28,407 150×20 · “Rūta gets them from” · font Inter 14px/20px 500 · color rgb(0, 0, 0)
+- `div > div > div` 194,397 240×40 · border 1px solid rgb(234, 234, 236) (--border-divider) · radius 10px · padding 0px 12px · gap 8px
+- `div > div > svg` 207,409 16×16 · icon Calendar03Icon · color rgb(0, 0, 0)
+- `div > div > span` 231,407 190×20 · “30 Dec 2026” · font Inter 14px/20px 400 · color rgb(0, 0, 0)
+- `div > div > button.btn.sec` 384,457 76×36 · “Cancel” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 14px · gap 8px
+- `div > div > button.btn.pri` 469,457 143×36 · “Assign 2 policies” · font Inter 14px/20px 500 · color rgb(255, 255, 255) (--text-inverse) · bg rgb(110, 22, 48) (--accent) · border 1px solid rgba(0, 0, 0, 0) · radius 8px · padding 0px 14px · gap 8px

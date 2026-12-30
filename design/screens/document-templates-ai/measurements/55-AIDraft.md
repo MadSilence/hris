@@ -1,0 +1,117 @@
+# document-templates-ai / 55-AIDraft
+
+55 · The draft: what is for you to write says so itself
+
+Measured at 1710×1112. x,y from the top left of the frame; the sidebar is left out. Colors are rgb with the token they come from.
+
+- `div.dt-top > nav.trl > a` 272,28 51×18 · “Settings” · font Inter 13px/18px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `nav.trl > span.sep > svg` 329,30 14×14 · icon ArrowRightIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-top > nav.trl > a` 349,28 129×18 · “Document templates” · font Inter 13px/18px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `nav.trl > span.sep > svg` 484,30 14×14 · icon ArrowRightIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-top > nav.trl > b` 504,28 161×18 · “Confidentiality agreement” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary)
+- `main.dt-m.wpx > div.dt-hd > h1` 272,52 358×40 · “Confidentiality agreement” · font Inter Tight 32px/40px 600 ls -0.64px · color rgb(11, 11, 12) (--text-primary)
+- `main.dt-m.wpx > div.dt-hd > button.dt-ib` 638,54 36×36
+- `div.dt-hd > button.dt-ib > svg` 646,62 20×20 · icon MoreHorizontalIcon · color rgb(69, 69, 74) (--text-secondary)
+- `main.dt-m.wpx > div.dt-hd > span.hn13` 940,63 79×18 · “Draft · Saved” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `main.dt-m.wpx > div.dt-hd > button.btn.sec` 1028,54 83×36 · “Preview” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 14px · gap 8px
+- `main.dt-m.wpx > div.dt-hd > button.btn.pri` 1119,54 79×36 · “Publish” · font Inter 14px/20px 500 · color rgb(255, 255, 255) (--text-inverse) · bg rgb(110, 22, 48) (--accent) · border 1px solid rgba(0, 0, 0, 0) · radius 8px · padding 0px 14px · gap 8px
+- `main.dt-m.wpx > div.dt-well.n` 272,116 926×996 · bg rgb(247, 247, 248) (--surface-canvas) · radius 24px 24px 0px 0px
+- `main.dt-m.wpx > div.dt-well.n > div.dt-bar` 296,136 760×48 · bg rgb(255, 255, 255) (--surface-card) · radius 12px · padding 0px 8px · gap 4px · shadow rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px
+- `div.dt-well.n > div.dt-bar > button.tl` 304,143 34×34 · radius 8px
+- `div.dt-bar > button.tl > svg` 312,151 18×18 · icon Undo03Icon · color rgb(69, 69, 74) (--text-secondary)
+- `div.dt-well.n > div.dt-bar > button.tl` 342,143 34×34 · radius 8px
+- `div.dt-bar > button.tl > svg` 350,151 18×18 · icon Redo03Icon · color rgb(69, 69, 74) (--text-secondary)
+- `div.dt-well.n > div.dt-bar > i` 386,150 1×20 · bg rgb(234, 234, 236) (--status-archived-border)
+- `div.dt-well.n > div.dt-bar > button.ts` 397,143 148×34 · “Text” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary) · radius 8px · padding 0px 10px
+- `div.dt-bar > button.ts > svg` 521,153 14×14 · icon ArrowDownIcon · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-well.n > div.dt-bar > i` 555,150 1×20 · bg rgb(234, 234, 236) (--status-archived-border)
+- `div.dt-well.n > div.dt-bar > button.tl` 566,143 34×34 · radius 8px
+- `div.dt-bar > button.tl > svg` 574,151 18×18 · icon TextBoldIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.dt-well.n > div.dt-bar > button.tl` 604,143 34×34 · radius 8px
+- `div.dt-bar > button.tl > svg` 612,151 18×18 · icon TextItalicIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.dt-well.n > div.dt-bar > button.tl` 642,143 34×34 · radius 8px
+- `div.dt-bar > button.tl > svg` 650,151 18×18 · icon UnderlineIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.dt-well.n > div.dt-bar > button.tl` 680,143 34×34 · radius 8px
+- `div.dt-bar > button.tl > svg` 688,151 18×18 · icon HighlighterIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.dt-well.n > div.dt-bar > i` 724,150 1×20 · bg rgb(234, 234, 236) (--status-archived-border)
+- `div.dt-well.n > div.dt-bar > button.tl` 735,143 34×34 · radius 8px
+- `div.dt-bar > button.tl > svg` 743,151 18×18 · icon LeftToRightListBulletIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.dt-well.n > div.dt-bar > button.tl` 773,143 34×34 · radius 8px
+- `div.dt-bar > button.tl > svg` 781,151 18×18 · icon LeftToRightListNumberIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.dt-well.n > div.dt-bar > button.tl` 811,143 34×34 · radius 8px
+- `div.dt-bar > button.tl > svg` 819,151 18×18 · icon TableIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.dt-well.n > div.dt-bar > button.tl` 849,143 34×34 · radius 8px
+- `div.dt-bar > button.tl > svg` 857,151 18×18 · icon SolidLineIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.dt-well.n > div.dt-bar > i` 893,150 1×20 · bg rgb(234, 234, 236) (--status-archived-border)
+- `div.dt-well.n > div.dt-bar > button.tw` 904,143 83×34 · “New page” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 8px · padding 0px 10px
+- `main.dt-m.wpx > div.dt-well.n > div.dt-pp` 296,204 760×1000 · bg rgb(255, 255, 255) (--surface-card) · radius 8px · padding 44px 56px · shadow rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px
+- `div.dt-well.n > div.dt-pp > div.dt-logo` 352,248 648×24 · “Acme” · font Inter 14px/20px 600 · color rgb(11, 11, 12) (--text-primary) · gap 8px
+- `div.dt-pp > div.dt-logo > span.lg` 352,248 24×24 · “A” · font Inter 12px/22px 600 · color rgb(255, 255, 255) (--text-inverse) · bg rgb(110, 22, 48) (--accent) · radius 6px
+- `div.dt-well.n > div.dt-pp > h1` 352,300 648×32 · “Confidentiality agreement” · font Inter Tight 26px/32px 600 ls -0.52px · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-well.n > div.dt-pp > p` 352,348 648×46 · “This agreement is made on between (“the Company”) and (“the Contractor”).” · font Inter 14px/23px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-f` 535,349 53×22 · “Today” · font Inter 14px/22px 500 · color rgb(110, 22, 48) (--accent) · bg color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) · radius 6px · padding 0px 6px
+- `div.dt-pp > p > span.dt-f` 653,349 117×22 · “Company name” · font Inter 14px/22px 500 · color rgb(110, 22, 48) (--accent) · bg color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) · radius 6px · padding 0px 6px
+- `div.dt-pp > p > span.dt-f` 918,349 76×22 · “Full name” · font Inter 14px/22px 500 · color rgb(110, 22, 48) (--accent) · bg color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) · radius 6px · padding 0px 6px
+- `div.dt-well.n > div.dt-pp > h3` 352,414 648×22 · “1. What stays confidential” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-well.n > div.dt-pp > p` 352,440 648×46 · “Everything one side learns about the other’s business, products, customers and prices while they work together, on paper, on screen or in conversation.” · font Inter 14px/23px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-well.n > div.dt-pp > h3` 352,506 648×22 · “2. What it doesn’t cover” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-well.n > div.dt-pp > p` 352,532 648×23 · “What is already public, what a side knew before, and what the law asks it to share.” · font Inter 14px/23px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-well.n > div.dt-pp > h3` 352,575 648×22 · “3. How long it lasts” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-well.n > div.dt-pp > p` 352,601 648×23 · “From until two years after the work ends.” · font Inter 14px/23px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-f` 390,602 77×22 · “Start date” · font Inter 14px/22px 500 · color rgb(110, 22, 48) (--accent) · bg color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) · radius 6px · padding 0px 6px
+- `div.dt-well.n > div.dt-pp > h3` 352,644 648×22 · “4. When the work ends” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-well.n > div.dt-pp > p` 352,670 648×23 · “Each side gives back or deletes what it got from the other within 14 days.” · font Inter 14px/23px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-well.n > div.dt-pp > h3` 352,713 648×22 · “5. Law” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-well.n > div.dt-pp > p` 352,739 648×23 · “German law applies. Disputes go to the courts in .” · font Inter 14px/23px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pp > p > span.dt-miss.on` 676,741 121×20 · “City of the court” · font Inter 14px/20px 500 · color rgb(122, 72, 0) (--status-pending-text) · bg rgb(255, 243, 223) (--status-pending-bg) · radius 6px · padding 0px 6px · shadow rgb(152, 90, 0) 0px 0px 0px 1.5px, rgb(255, 243, 223) 0px 0px 0px 5px
+- `div.dt-pp > div.dt-sigs > div.dt-sig` 352,790 312×101 · bg rgb(247, 247, 248) (--surface-canvas) · radius 12px · padding 14px 16px 12px
+- `div.dt-sigs > div.dt-sig > span.ln` 368,834 280×1 · bg rgb(180, 180, 186) (--border-strong)
+- `div.dt-sigs > div.dt-sig > b` 368,845 280×18 · “Contractor” · font Inter 13px/18px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-sigs > div.dt-sig > span` 368,863 280×16 · “The person” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-pp > div.dt-sigs > div.dt-sig` 688,790 312×101 · bg rgb(247, 247, 248) (--surface-canvas) · radius 12px · padding 14px 16px 12px
+- `div.dt-sigs > div.dt-sig > span.ln` 704,834 280×1 · bg rgb(180, 180, 186) (--border-strong)
+- `div.dt-sigs > div.dt-sig > b` 704,845 280×18 · “Company” · font Inter 13px/18px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-sigs > div.dt-sig > span` 704,863 280×16 · “Kate Taylor” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-well.n > div.dt-pp > span.pn` 296,1164 760×16 · “1 / 1” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `main.dt-m.wpx > div.dt-well.n > div.dt-pop.up` 572,562 300×170 · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(234, 234, 236) (--border-divider) · radius 16px · padding 18px · gap 12px · shadow rgba(11, 11, 12, 0.14) 0px 8px 32px 0px
+  - `::after` 14px×14px left 142px top 161px · bg rgb(255, 255, 255) (--surface-card) · radius 3px
+- `div.dt-pop.up > div.r2 > span.lbl` 591,581 262×18 · “City of the court” · font Inter 13px/18px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.dt-pop.up > div.r2 > div.fld.foc` 591,607 262×36 · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(110, 22, 48) (--accent) · radius 8px · padding 0px 12px · gap 8px · shadow color(srgb 0.914706 0.862941 0.878235) 0px 0px 0px 3px
+- `div.fld.foc > span.cr > i` 605,615 2×20 · bg rgb(11, 11, 12) (--surface-inverse)
+- `div.r2 > div.fld.foc > span.ph2` 615,615 124×20 · “Berlin, for example” · font Inter 14px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-pop.up > div.r2 > span.hn13` 591,651 262×18 · “noddo doesn’t know it, so write it here” · font Inter 13px/18px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.dt-pop.up > div.dt-r > button.btn.pri.sm` 802,681 51×32 · “Add” · font Inter 13px/20px 500 · color rgb(255, 255, 255) (--text-inverse) · bg rgb(110, 22, 48) (--accent) · border 1px solid rgba(0, 0, 0, 0) · radius 8px · padding 0px 12px · gap 8px
+- `main.dt-m.wpx > div.dt-well.n > div.dt-rail` 1130,136 52×140 · bg rgb(255, 255, 255) (--surface-card) · radius 16px · padding 6px · gap 4px · shadow rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px
+- `div.dt-well.n > div.dt-rail > button` 1136,142 40×40 · radius 10px · padding 1px 6px
+- `div.dt-rail > button > svg` 1146,152 20×20 · icon InputTextIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.dt-well.n > div.dt-rail > button` 1136,186 40×40 · radius 10px · padding 1px 6px
+- `div.dt-rail > button > svg` 1146,196 20×20 · icon SettingsIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.dt-well.n > div.dt-rail > button` 1136,230 40×40 · radius 10px · padding 1px 6px
+- `div.dt-rail > button > svg` 1146,240 20×20 · icon Time04Icon · color rgb(69, 69, 74) (--text-secondary)
+- `aside.ap.dock2.p4` 1230,0 480×1112 · bg rgb(255, 255, 255) (--surface-card) · border T 0 R 0 B 0 L 1px solid rgb(234, 234, 236) (--border-divider)
+- `aside.ap.dock2.p4 > div.eh-tab` 1201,516 30×80 · bg color(srgb 0.914706 0.862941 0.878235) (--accent-muted) · border T 1px solid color(srgb 0.914706 0.862941 0.878235) (--accent-muted) R 0 B 1px solid color(srgb 0.914706 0.862941 0.878235) (--accent-muted) L 1px solid color(srgb 0.914706 0.862941 0.878235) (--accent-muted) · radius 40px 0px 0px 40px · padding 0px 0px 0px 4px
+- `aside.ap.dock2.p4 > div.eh-tab > svg` 1211,548 16×16 · icon ArrowRightIcon · color rgb(110, 22, 48) (--accent)
+- `aside.ap.dock2.p4 > div.aph.p4` 1231,0 479×56 · border T 0 R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 0px 12px 0px 20px · gap 4px
+- `aside.ap.dock2.p4 > div.aph.p4 > svg.i20.spk` 1251,18 20×20 · icon AiMagicIcon · color rgb(110, 22, 48) (--accent)
+- `aside.ap.dock2.p4 > div.aph.p4 > b.ttl` 1281,17 297×22 · “Confidentiality agreement” · font Inter 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `aside.ap.dock2.p4 > div.aph.p4 > button.ib` 1582,10 36×36 · radius 8px · padding 1px 6px
+- `div.aph.p4 > button.ib > svg.i20` 1590,18 20×20 · icon HistoryIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `aside.ap.dock2.p4 > div.aph.p4 > button.ib` 1622,10 36×36 · radius 8px · padding 1px 6px
+- `div.aph.p4 > button.ib > svg.i20` 1630,18 20×20 · icon BubbleChatAddIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `aside.ap.dock2.p4 > div.aph.p4 > button.ib` 1662,10 36×36 · radius 8px · padding 1px 6px
+- `div.aph.p4 > button.ib > svg.i20` 1670,18 20×20 · icon ArrowUpRightIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `aside.ap.dock2.p4 > div.msgs.p4 > div.me-msg` 1333,76 353×60 · “A confidentiality agreement for contractors in Germany, both sides, for two years” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary) · bg rgb(243, 243, 245) (--surface-mist) · radius 16px 16px 4px · padding 10px 14px
+- `div.msgs.p4 > div.ai-msg > span.ai-av` 1255,152 28×28 · bg color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) · radius 9999px
+- `div.ai-msg > span.ai-av > svg.i14` 1262,159 14×14 · icon AiMagicIcon · color rgb(110, 22, 48) (--accent)
+- `div.ai-msg > div.bd > p` 1293,156 393×60 · “Here’s a draft. One thing is for you to write: the city of the court. It’s marked in the text. Check the rest before publishing.” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `aside.ap.dock2.p4 > div.apf > div.aib.p4` 1247,1008 447×88 · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 18px · padding 8px 8px 8px 14px
+- `div.aib.p4 > div.row1 > span.ctx` 1262,1017 220×24 · “About: Confidentiality agreement” · font Inter 12px/16px 500 · color rgb(110, 22, 48) (--accent) · bg color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) · radius 6px · padding 0px 6px 0px 8px · gap 4px
+- `span.ctx > span.x > svg.i12` 1464,1023 12×12 · icon CancelIcon · color rgb(110, 22, 48) (--accent)
+- `div.aib.p4 > div.row2 > svg.i20.spk` 1262,1057 20×20 · icon AiMagicIcon · color rgb(110, 22, 48) (--accent)
+- `div.aib.p4 > div.row2 > span.plc` 1292,1057 243×20 · “Ask, search or tell noddo what to do” · font Inter 14px/20px 400 · color rgb(156, 156, 163) (--text-disabled)
+- `div.aib.p4 > div.row2 > button.ib40` 1545,1047 40×40 · radius 12px · padding 1px 6px
+- `div.row2 > button.ib40 > svg.i20` 1555,1057 20×20 · icon AddIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.aib.p4 > div.row2 > button.ib40` 1595,1047 40×40 · radius 12px · padding 1px 6px
+- `div.row2 > button.ib40 > svg.i20` 1605,1057 20×20 · icon MicIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.aib.p4 > div.row2 > button.send` 1645,1047 40×40 · bg rgb(110, 22, 48) (--accent) · radius 12px · padding 1px 6px
+- `div.row2 > button.send > svg.i20` 1655,1057 20×20 · icon ArrowUp02Icon · color rgb(255, 255, 255) (--text-inverse)

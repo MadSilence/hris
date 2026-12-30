@@ -1,0 +1,70 @@
+# document-signing-details / S4-FromTheProfile
+
+S4 · Somebody in the company: the details come from the profile
+
+Measured at 1710×1112. x,y from the top left of the frame; the sidebar is left out. Colors are rgb with the token they come from.
+
+- `div.sgscr` 0,0 1710×1112 · bg rgb(247, 247, 248) (--surface-canvas)
+- `div.sgscr > div.sgtop` 0,0 1710×64 · bg rgb(255, 255, 255) (--surface-card) · border T 0 R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 0px 24px · gap 12px
+- `div.sgtop > span.ib > svg.i` 32,22 20×20 · icon ArrowLeftIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.sgscr > div.sgtop > span.ft.pdf` 72,18 28×28 · bg rgb(241, 228, 235) (--tag-berry-bg) · radius 8px
+- `div.sgtop > span.ft.pdf > svg.i` 77,23 18×18 · icon PdfIcon · color rgb(142, 31, 92) (--tag-berry-bar)
+- `div.sgtop > div.t > b` 112,14 199×20 · “Employment contract 2026” · font Inter 14px/20px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.sgtop > div.t > span` 112,34 199×16 · “From Emma Brown · sign by 17 Dec” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.sgscr > div.sgtop > button.btn.sec` 1565,14 121×36 · “Download” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 14px · gap 8px
+- `div.sgtop > button.btn.sec > svg.i16` 1580,24 16×16 · icon DownloadIcon · color rgb(11, 11, 12) (--text-primary)
+- `div.vw > div.vwb > span` 20,78 66×16 · “Page 3 of 4” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.vwb > span.ib.sm > svg.i16` 1208,78 16×16 · icon MinusSignIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.vw > div.vwb > span.zm` 1236,78 40×16 · “100%” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.vwb > span.ib.sm > svg.i16` 1288,78 16×16 · icon AddIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.vw > div.vws > div.page.pg2.dpage` 385,108 560×740 · bg rgb(255, 255, 255) (--surface-card) · radius 4px · padding 44px 48px · gap 12px · shadow rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.06) 0px 2px 6px 0px
+- `div.vws > div.page.pg2.dpage > i.h` 433,152 278×12 · bg rgb(218, 218, 223) (--canvas-dot) · radius 4px
+- `div.vws > div.page.pg2.dpage > i` 433,188 464×7 · bg rgb(243, 243, 245) (--surface-mist) · radius 4px
+- `div.vws > div.page.pg2.dpage > i` 433,207 464×7 · bg rgb(243, 243, 245) (--surface-mist) · radius 4px
+- `div.vws > div.page.pg2.dpage > i` 433,226 464×7 · bg rgb(243, 243, 245) (--surface-mist) · radius 4px
+- `div.vws > div.page.pg2.dpage > i.s` 433,245 325×7 · bg rgb(243, 243, 245) (--surface-mist) · radius 4px
+- `div.vws > div.page.pg2.dpage > i.g` 433,278 464×7 · bg rgb(243, 243, 245) (--surface-mist) · radius 4px
+- `div.vws > div.page.pg2.dpage > i` 433,297 464×7 · bg rgb(243, 243, 245) (--surface-mist) · radius 4px
+- `div.vws > div.page.pg2.dpage > i` 433,316 464×7 · bg rgb(243, 243, 245) (--surface-mist) · radius 4px
+- `div.vws > div.page.pg2.dpage > i` 433,335 464×7 · bg rgb(243, 243, 245) (--surface-mist) · radius 4px
+- `div.vws > div.page.pg2.dpage > i` 433,354 464×7 · bg rgb(243, 243, 245) (--surface-mist) · radius 4px
+- `div.vws > div.page.pg2.dpage > i.s` 433,373 325×7 · bg rgb(243, 243, 245) (--surface-mist) · radius 4px
+- `div.vws > div.page.pg2.dpage > div.dblock` 433,406 464×166 · border T 1px solid rgb(234, 234, 236) (--border-divider) R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 14px 0px · gap 8px
+- `div.page.pg2.dpage > div.dblock > b` 433,421 464×18 · “Employee’s details” · font Inter 13px/18px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.dblock > div.drow > span` 433,449 72×18 · “Name” · font Inter 13px/18px 400 · color rgb(69, 69, 74) (--text-secondary)
+- `div.dblock > div.drow > span.dv` 513,449 384×18 · “Anna White” · font Inter 13px/18px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.dblock > div.drow > span` 433,477 72×18 · “Email” · font Inter 13px/18px 400 · color rgb(69, 69, 74) (--text-secondary)
+- `div.dblock > div.drow > span.dff.prof` 513,475 132×22 · “anna.white@acme.com” · font Inter 12px/18px 400 · color rgb(11, 11, 12) (--text-primary) · radius 4px
+- `div.dblock > div.drow > span` 433,507 72×18 · “Phone” · font Inter 13px/18px 400 · color rgb(69, 69, 74) (--text-secondary)
+- `div.dblock > div.drow > span.dff.prof` 513,505 108×22 · “+44 7700 900123” · font Inter 12px/18px 400 · color rgb(11, 11, 12) (--text-primary) · radius 4px
+- `div.dblock > div.drow > span` 433,537 72×18 · “Address” · font Inter 13px/18px 400 · color rgb(69, 69, 74) (--text-secondary)
+- `div.dblock > div.drow > span.dff.prof` 513,535 183×22 · “8 King’s Road, London SW3 4RP” · font Inter 12px/18px 400 · color rgb(11, 11, 12) (--text-primary) · radius 4px
+- `div.vws > div.page.pg2.dpage > i.g` 433,604 464×7 · bg rgb(243, 243, 245) (--surface-mist) · radius 4px
+- `div.vws > div.page.pg2.dpage > i` 433,623 464×7 · bg rgb(243, 243, 245) (--surface-mist) · radius 4px
+- `div.vws > div.page.pg2.dpage > i` 433,642 464×7 · bg rgb(243, 243, 245) (--surface-mist) · radius 4px
+- `div.vws > div.page.pg2.dpage > i` 433,661 464×7 · bg rgb(243, 243, 245) (--surface-mist) · radius 4px
+- `div.vws > div.page.pg2.dpage > i.s` 433,680 325×7 · bg rgb(243, 243, 245) (--surface-mist) · radius 4px
+- `div.page.pg2.dpage > div.dsig > span.dl` 433,747 220×1 · bg rgb(180, 180, 186) (--border-strong)
+- `div.page.pg2.dpage > div.dsig > span` 433,752 220×20 · “Employee” · font Inter 11px/20px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.sgscr > div.sgbody > aside.sgside` 1330,64 380×1048 · bg rgb(255, 255, 255) (--surface-card) · border T 0 R 0 B 0 L 1px solid rgb(234, 234, 236) (--border-divider) · padding 28px 24px · gap 10px
+- `div.sgbody > aside.sgside > h3.h4` 1355,92 331×26 · “Emma Brown asks you to sign” · font Inter Tight 18px/26px 600 ls -0.18px · color rgb(11, 11, 12) (--text-primary)
+- `div.sgbody > aside.sgside > div.sum` 1355,142 331×228 · bg rgb(247, 247, 248) (--surface-canvas) · radius 16px · padding 12px 14px · gap 8px
+- `aside.sgside > div.sum > p.lb4` 1369,154 303×18 · “From your profile” · font Inter 13px/18px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.sum > div > span` 1369,186 303×16 · “Email” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.sum > div > b` 1369,202 303×20 · “anna.white@acme.com” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.sum > div > span` 1369,230 303×16 · “Phone” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.sum > div > b` 1369,246 303×20 · “+44 7700 900123” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.sum > div > span` 1369,274 303×16 · “Address” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.sum > div > b` 1369,290 303×20 · “8 King’s Road, London SW3 4RP” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `aside.sgside > div.sum > p.hint4` 1369,326 303×32 · “Something wrong? Update your profile, then come back to sign.” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `aside.sgside > div.who4 > p.lb4` 1355,396 331×18 · “Who signs” · font Inter 13px/18px 500 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.who4 > div.w4r.me > span.pn2` 1355,430 22×22 · “1” · font Inter 11px/11px 600 · color rgb(74, 42, 96) (--accent) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(74, 42, 96) (--accent) · radius 999px
+- `div.who4 > div.w4r.me > span.av.av22.t-teal` 1387,430 22×22 · “AW” · font Inter 9px/20px 600 · color rgb(10, 76, 81) (--tag-teal-text) · bg rgb(226, 237, 238) (--tag-teal-bg) · radius 999px
+- `div.who4 > div.w4r.me > b` 1419,430 25×20 · “You” · font Inter 14px/20px 500 · color rgb(74, 42, 96) (--accent)
+- `div.who4 > div.w4r > span.pn2` 1355,476 22×22 · “2” · font Inter 11px/11px 600 · color rgb(69, 69, 74) (--text-secondary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(180, 180, 186) (--border-strong) · radius 999px
+- `div.who4 > div.w4r > span.av.av22.t-plum` 1387,476 22×22 · “EB” · font Inter 9px/20px 600 · color rgb(68, 31, 86) (--tag-plum-text) · bg rgb(236, 230, 239) (--tag-plum-bg) · radius 999px
+- `div.who4 > div.w4r > span` 1419,476 87×20 · “Emma Brown” · font Inter 14px/20px 400 · color rgb(11, 11, 12) (--text-primary)
+- `div.sgbody > aside.sgside > p.hint4` 1355,938 331×32 · “You sign by typing or drawing your name. First we’ll send a code to your email to make sure it’s you.” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.sgbody > aside.sgside > button.btn.pri.wide` 1355,986 331×44 · “Sign” · font Inter 15px/20px 500 · color rgb(255, 255, 255) (--text-inverse) · bg rgb(74, 42, 96) (--accent) · border 1px solid rgba(0, 0, 0, 0) · radius 8px · padding 0px 42px 0px 18px · gap 8px
+- `aside.sgside > button.btn.pri.wide > svg.i16` 1481,1000 16×16 · icon SignatureIcon · color rgb(255, 255, 255) (--text-inverse)
+- `div.sgbody > aside.sgside > button.btn.sec.wide` 1355,1040 331×44 · “Decline” · font Inter 15px/20px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 18px · gap 8px
