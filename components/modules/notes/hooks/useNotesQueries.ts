@@ -1,11 +1,9 @@
 "use client";
 
-import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
-import type { ActionResult } from "@/lib/errors/withActionError";
 import type { Note, NoteCandidate, NotesPage } from "@/models/notes";
-import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 /** Every key of the Notes tab starts with `NOTES` and the person, so one invalidation refreshes their tab. */
 export const notesQueryKeys = {
@@ -65,13 +63,4 @@ export const useNotePeople = (userId: string, q: string, withAccessOnly: boolean
 export const useInvalidateNotes = (userId: string) => {
   const client = useQueryClient();
   return useCallback(() => client.invalidateQueries({ queryKey: notesQueryKeys.person(userId) }), [client, userId]);
-};
-
-/** One server action as a mutation; the person's tab is read again after it. */
-export const useNoteMutation = <I, T>(userId: string, action: (input: I) => Promise<ActionResult<T>>) => {
-  const invalidate = useInvalidateNotes(userId);
-  return useMutation<T, Error, I>({
-    mutationFn: async (input: I) => unwrapAction(await action(input)),
-    onSuccess: () => void invalidate(),
-  });
 };

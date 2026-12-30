@@ -8,6 +8,7 @@ import { ArrowExpand01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { EmptyState } from "@/components/feedback/EmptyState";
+import { ErrorState } from "@/components/feedback/ErrorState";
 import { ForbiddenError } from "@/components/clients/exceptions";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { useUserFields } from "@/components/modules/organization/hooks/useUserFields";
@@ -71,6 +72,7 @@ import {
   availableGroupings,
   parseCalendarGrouping,
 } from "@/components/modules/calendar/lib/grouping";
+import { hidesRows } from "@/components/modules/calendar/lib/hidesRows";
 import { addDays, nonWorkingDayTest, toISO } from "@/components/modules/calendar/lib/dateRange";
 import {
   extendRange,
@@ -220,6 +222,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
     refetch: refetchPeople,
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
     fetchNextPage,
   } = useCompanyCalendarPeople({
     q,
@@ -381,18 +384,22 @@ export const CompanyCalendarBoardContainer: FC = () => {
     [savedViews, myTeam, scale, changeGrouping],
   );
 
-  // A link that names a view: "My team" once the reader's people are known; one of their own once the views are.
+  // A link that names a view: "My team" once the reader's people are known; one of their own once the views are. Only
+  // the filters are taken from it: the scale and the grouping are the address's, which may have moved on from the view.
   const appliedFromLink = useRef(false);
   useEffect(() => {
     if (appliedFromLink.current || !initial.view || initial.filters.length > 0) return;
     if (initial.view === BUILT_IN_VIEWS.myTeam && myTeam) {
       appliedFromLink.current = true;
       setFilters(myTeam);
-    } else if (views && views.some((v) => v.id === initial.view)) {
-      appliedFromLink.current = true;
-      applyView(initial.view);
+      return;
     }
-  }, [initial, myTeam, views, applyView]);
+    const linked = views?.find((v) => v.id === initial.view);
+    if (linked) {
+      appliedFromLink.current = true;
+      setFilters(linked.payload?.filters ?? []);
+    }
+  }, [initial, myTeam, views]);
 
   const saveView = (name: string) =>
     viewMutations.create.mutate(
@@ -467,26 +474,35 @@ export const CompanyCalendarBoardContainer: FC = () => {
   }, [urlState]);
 
   // ── What the board says when it has no rows ──
+  const peopleLost = hidesRows({ isError: peopleFailed, error: peopleError, data: peoplePages });
+  const groupsLost = hidesRows({ isError: groupsFailed, error: groupsError, data: groups });
+  const marksLost = hidesRows({ isError: marksFailed, error: marksError, data: marks });
+  const absencesLost = hidesRows({ isError: absencesFailed, error: absencesError, data: absences });
+  const personLost = hidesRows({ isError: Boolean(personError), error: personError, data: personRecord });
   const failed = onePerson
-    ? Boolean(personError) || marksFailed || absencesFailed
+    ? personLost || marksLost || absencesLost
     : effectiveGrouping === null
-      ? peopleFailed || marksFailed || absencesFailed
-      : groupsFailed;
+      ? peopleLost || marksLost || absencesLost
+      : groupsLost;
   const failure = onePerson
-    ? (personError ?? (marksFailed ? marksError : absencesError))
+    ? personLost
+      ? personError
+      : marksLost
+        ? marksError
+        : absencesError
     : effectiveGrouping === null
-      ? peopleFailed
+      ? peopleLost
         ? peopleError
-        : marksFailed
+        : marksLost
           ? marksError
           : absencesError
       : groupsError;
   const retry = () =>
     void (effectiveGrouping !== null
       ? refetchGroups()
-      : peopleFailed
+      : peopleLost
         ? refetchPeople()
-        : marksFailed
+        : marksLost
           ? refetchMarks()
           : refetchAbsences());
   const loading = onePerson
@@ -587,7 +603,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
             })}
           </span>
         </ShareViewButton>
-        <CompanyCalendarExport from={visible.first} to={exportTo} q={q} filters={filters} />
+        <CompanyCalendarExport from={visible.first} to={exportTo} q={q} filters={filters} offOn={offOn} />
       </section>
 
       <div className="flex flex-none items-center gap-4 pt-4">
@@ -653,6 +669,11 @@ export const CompanyCalendarBoardContainer: FC = () => {
           requestFor={requestFor}
           decisions={decisions}
           overlay={overlay}
+          foot={
+            !onePerson && isFetchNextPageError ? (
+              <ErrorState compact error={peopleError} onRetry={() => void fetchNextPage()} />
+            ) : undefined
+          }
           scrollResetKey={effectiveGrouping ?? "flat"}
           {...(effectiveGrouping !== null
             ? {

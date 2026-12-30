@@ -10,8 +10,14 @@ export const SHARED_PROVIDERS: readonly SharedProvider[] = ["GOOGLE", "MICROSOFT
 export const isSharedProvider = (value: string | null | undefined): value is SharedProvider =>
   value === "GOOGLE" || value === "MICROSOFT";
 
-/** What a round trip is for. The first three start signed out, the last two signed in. */
-export type ProviderPurpose = "SIGN_IN" | "INVITE" | "SIGNUP" | "CONNECT" | "REAUTH";
+/** What a signed-in person starts a round trip for; a DOMAIN_CONNECT is the System Owner's, checked by Java. */
+export type PersonPurpose = "CONNECT" | "REAUTH" | "DOMAIN_CONNECT";
+
+export const isPersonPurpose = (value: string | null | undefined): value is PersonPurpose =>
+  value === "CONNECT" || value === "REAUTH" || value === "DOMAIN_CONNECT";
+
+/** What a round trip is for. The first three start signed out, the rest signed in. */
+export type ProviderPurpose = "SIGN_IN" | "INVITE" | "SIGNUP" | PersonPurpose;
 
 export type ProviderStarted = { beginUrl: string; originBinding: string };
 
@@ -48,8 +54,8 @@ class ProviderService {
     return hrisApiClient.post<ProviderStarted>("/auth/provider/start", body);
   }
 
-  /** Signed in: connecting one's own account (Java asks for step-up first), or proving it is you again. */
-  public async startForPerson(body: { purpose: "CONNECT" | "REAUTH"; provider: SharedProvider; returnTo: string | null }): Promise<ProviderStarted> {
+  /** Signed in: connecting one's own account or the company's domain (after step-up), or proving it is you again. */
+  public async startForPerson(body: { purpose: PersonPurpose; provider: SharedProvider; returnTo: string | null }): Promise<ProviderStarted> {
     return hrisApiClient.post<ProviderStarted>("/auth/provider/person/start", body);
   }
 

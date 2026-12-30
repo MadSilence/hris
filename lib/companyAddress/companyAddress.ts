@@ -48,6 +48,13 @@ export const normalizeCompanyAddress = (raw: string | null | undefined): string 
 };
 
 /**
+ * Whether a company can register under this name: the backend's rule (`AuthRegisterService.validateCompanyName`), whose
+ * `\s` is ASCII only. A name of dashes alone passes the letters and leaves no address.
+ */
+export const isCompanyName = (name: string): boolean =>
+  /^[a-zA-Z0-9 \t\n\v\f\r-]+$/.test(name.trim()) && normalizeCompanyAddress(name) !== "";
+
+/**
  * Which kind of host a request arrived at.
  *
  * Anything that is not `<label>.<root>` reads as the root — an IP address, a misconfigured domain, a

@@ -61,7 +61,6 @@
   },
   "task": {
     "title": "Make it a task",
-    "close": "Close",
     "quoteMeta": "{author} · {date}",
     "task": "Task",
     "for": "For",
@@ -86,7 +85,6 @@
   },
   "error": {
     "title": "We couldn’t load the notes",
-    "description": "Nothing is lost. Try again in a moment.",
-    "retry": "Try again"
+    "description": "Nothing is lost. Try again in a moment."
   }
 }

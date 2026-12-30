@@ -34,6 +34,8 @@ export type CompanyCalendarExportRequest = {
   to: string;
   q: string | null;
   filters: FilterDTO[] | null;
+  /** "People off today": only the people off that day. */
+  offOn: string | null;
   format: "csv" | "xlsx";
 };
 

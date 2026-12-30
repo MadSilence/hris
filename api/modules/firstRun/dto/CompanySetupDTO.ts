@@ -17,8 +17,6 @@ export type CompanySetupDTO = {
   step: string | null;
   /** The same as a code — a `CompanySetupStep` name; absent from a backend that predates it. */
   stepCode?: string | null;
-  /** Why it stopped; null unless FAILED. */
-  errorDetail: string | null;
   completedAt: string | null;
 };
 

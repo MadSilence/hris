@@ -48,18 +48,6 @@ export class JwtService {
     return tokenPart;
   }
 
-  public getModules(jwt: Jwt): string[] {
-    const payload = jwt.payload as JwtPayload & { modules?: string[] | string };
-    const m = payload.modules;
-    if (!m) throw new UnauthorizedError(AuthErrorMessage.MALFORMED);
-    return Array.isArray(m) ? m : [m];
-  }
-
-  public getEmailFromJwt(jwt: Jwt): string | undefined {
-    const payload = jwt.payload as JwtPayload & { email?: string };
-    return payload.email;
-  }
-
   /**
    * Two failures that must not be merged: `SigningKeyNotFoundError` (the JWKS answered and does not know this `kid`)
    * is about the token and stays a 401; anything else means the key source could not be read at all.
@@ -84,18 +72,6 @@ export class JwtService {
     if (e instanceof TokenExpiredError) return AuthErrorMessage.EXPIRED;
     if (e instanceof JsonWebTokenError) return AuthErrorMessage.INVALID;
     return AuthErrorMessage.DEFAULT;
-  }
-
-  public isExpired(encodedToken: string): boolean {
-    try {
-      const decoded = this.getDecodedToken(encodedToken);
-      const { exp } = decoded.payload as JwtPayload;
-      if (!exp) return true;
-      const now = Math.floor(Date.now() / 1000);
-      return exp <= now;
-    } catch {
-      return true;
-    }
   }
 }
 

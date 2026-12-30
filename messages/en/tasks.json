@@ -61,6 +61,7 @@
     "APPROVAL": "Approval",
     "REVIEW": "Review",
     "AUTOMATION": "Flow",
+    "FORM": "Forms",
     "RETENTION": "Data and privacy",
     "SET_INACTIVE": "End of employment",
     "OVERTIME_CREDIT": "Overtime"

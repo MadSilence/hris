@@ -54,7 +54,9 @@ export const PUBLIC_BACKEND_PREFIX_PATHS = [
   "/auth/company-addresses/",
   // Setting up a required factor inside a sign-in — the challenge is the credential.
   "/auth/mfa/enrol-at-sign-in/",
-  "/auth/mfa/enrol-at-sign-in/",
+  // The link sent to a new email address: the token is the credential, and an ended session on this browser must not
+  // refuse it.
+  "/auth/email-change/",
   "/auth/register/",
   "/auth/login-code/",
   // Google and Microsoft before there is a session. `/auth/provider/person/` and `/finish` are not here:

@@ -1,3 +1,4 @@
+import { dateToISO, isoToDate } from "@/lib/date";
 import { readFilters } from "@/lib/filtersInAddress";
 import type { CompanyCalendarGrouping } from "@/models/calendar";
 import type { FilterDTO } from "@/models/user/fields";
@@ -21,6 +22,8 @@ export type CalendarUrlState = {
 export const BUILT_IN_VIEWS = { everyone: "everyone", myTeam: "my-team" } as const;
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** The 45th of the 13th month has the shape of a date, and 30 February would become 2 March. */
+const isCalendarDay = (value: string): boolean => ISO_DATE.test(value) && dateToISO(isoToDate(value)) === value;
 const ID = /^[\w-]{1,64}$/;
 
 export const parseCalendarUrl = (params: Pick<URLSearchParams, "get">): CalendarUrlState => {
@@ -32,7 +35,7 @@ export const parseCalendarUrl = (params: Pick<URLSearchParams, "get">): Calendar
     filters: readFilters(params.get("f")),
     grouping: parseCalendarGrouping(params.get("group")?.toUpperCase()),
     scale: params.get("scale") === "week" ? "week" : "month",
-    from: from && ISO_DATE.test(from) ? from : null,
+    from: from && isCalendarDay(from) ? from : null,
     person: person && ID.test(person) ? person : null,
   };
 };

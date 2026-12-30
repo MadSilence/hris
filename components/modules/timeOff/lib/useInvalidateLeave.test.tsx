@@ -22,6 +22,7 @@ it("a request filed is seen everywhere leave is shown", async () => {
     [TIME_OFF_QUERY_KEY, "balances", "u1"],
     ["company-calendar-absences", "2026-12-01", "2026-12-31", ""],
     ["company-calendar-view-count", "off", "2026-12-21", "", "[]"],
+    ["company-calendar-people", "", "[]", "flat", "2026-12-21"],
     homeQueryKeys.whosOut("TODAY", "EVERYONE"),
     personAbsenceSummaryQueryKey("u1"),
   ];

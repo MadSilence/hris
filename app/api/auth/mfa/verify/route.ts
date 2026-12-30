@@ -8,9 +8,8 @@ import {
   setTrustedDeviceCookie,
 } from "@/api/modules/auth/services/sessionCookies";
 import { rememberCompany } from "@/api/modules/companyAddress";
-import publicConfig from "@/config/publicConfig";
 import { MFA_CHALLENGE_COOKIE } from "@/config/security/sessionCookieNames";
-import { parseHost, requestHost } from "@/lib/companyAddress";
+import { companyOfRequest } from "@/lib/companyAddress";
 
 /**
  * The second step of a sign-in: a code or a backup code against the challenge in `__Host-mfa`. On
@@ -19,8 +18,7 @@ import { parseHost, requestHost } from "@/lib/companyAddress";
  */
 export const POST = withErrorMiddleware(async (req) => {
   const payload = await req.json();
-  const host = parseHost(requestHost(req.headers), publicConfig.web.rootDomain);
-  const subdomain = host.kind === "company" ? host.subdomain : "";
+  const subdomain = companyOfRequest(req.headers) ?? "";
   const challengeToken = (await cookies()).get(MFA_CHALLENGE_COOKIE)?.value ?? "";
 
   const verified = await hrisAuthSessionService.verifyMfa({

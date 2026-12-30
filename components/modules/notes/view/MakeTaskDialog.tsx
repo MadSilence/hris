@@ -12,8 +12,9 @@ import { DatePicker } from "@/components/ui/DatePicker";
 import { FormError } from "@/components/feedback/FormError";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider";
+import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { useShortDates } from "@/lib/date";
-import type { Note } from "@/models/notes";
+import type { Note, NoteCandidate } from "@/models/notes";
 import { noteFirstLine, noteOneLine, parseNote } from "../editor/noteDoc";
 import { useNotePeople } from "../hooks/useNotesQueries";
 import { OptionalMark } from "@/components/ui/RequiredLabel";
@@ -39,20 +40,26 @@ export const MakeTaskDialog: React.FC<{
   const [due, setDue] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-  const people = useNotePeople(userId, "", false);
+  const [search, setSearch] = React.useState("");
+  const first = useNotePeople(userId, "", false);
+  const matching = useNotePeople(userId, useDebouncedValue(search, 250), false);
+  const people = (search ? matching : first).data;
+  const found = React.useMemo(() => people ?? [], [people]);
+  // Somebody only the search finds is kept, to name the field once it closes on the first people again.
+  const [picked, setPicked] = React.useState<NoteCandidate | null>(null);
+  const chosen = [...found, ...(first.data ?? []), ...(picked ? [picked] : [])].find((p) => p.id === assignee) ?? null;
 
   const options: ComboboxOption[] = React.useMemo(
     () =>
-      (people.data ?? []).map((p) => ({
+      (search || !chosen || found.includes(chosen) ? found : [chosen, ...found]).map((p) => ({
         value: p.id,
         label: p.id === me?.id ? t("task.you", { name: p.name }) : p.name,
         keywords: p.name,
         hint: p.jobTitle ?? undefined,
         icon: <PersonAvatar name={p.name} avatarUrl={p.avatarUrl} size={22} />,
       })),
-    [people.data, me?.id, t],
+    [found, chosen, search, me?.id, t],
   );
-  const chosen = (people.data ?? []).find((p) => p.id === assignee) ?? null;
 
   const create = async () => {
     if (busy) return;
@@ -110,7 +117,11 @@ export const MakeTaskDialog: React.FC<{
                   aria-labelledby="note-task-for"
                   options={options}
                   value={assignee}
-                  onChange={(value) => setAssignee(value)}
+                  onChange={(value) => {
+                    setAssignee(value);
+                    setPicked((before) => found.find((p) => p.id === value) ?? before);
+                  }}
+                  onQueryChange={setSearch}
                   clearable={false}
                 />
               </div>

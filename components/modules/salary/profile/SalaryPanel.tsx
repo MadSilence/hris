@@ -75,7 +75,7 @@ export function SalaryPanel({
   return (
     <section
       className={cn(
-        "relative flex gap-10 rounded-panel bg-accent-subtle px-7 py-6 max-sm:flex-col max-sm:gap-5 max-sm:px-5",
+        "relative flex gap-10 rounded-panel bg-accent-subtle px-7 py-6 max-xl:flex-col max-xl:gap-5 max-sm:px-5",
         full ? (withCard ? "min-h-88" : "min-h-71") : "",
       )}
     >
@@ -155,7 +155,7 @@ export function SalaryPanel({
 
       {withCard ? (
         <OnTopCard
-          className="mt-11 w-153 shrink-0 self-start max-sm:mt-0 max-sm:w-full"
+          className="mt-11 w-153 shrink-0 self-start max-xl:mt-0 max-xl:w-full"
           extras={extras}
           yearly={overview.extrasYearly ?? []}
           canEdit={canEdit}

@@ -7,6 +7,7 @@ import { getWaitingOnMeQueryKey } from "@/components/modules/notifications/utils
 import {
   COMPANY_CALENDAR_ABSENCES_QUERY_KEY,
   COMPANY_CALENDAR_GROUPS_QUERY_KEY,
+  COMPANY_CALENDAR_PEOPLE_QUERY_KEY,
   COMPANY_CALENDAR_VIEW_COUNT_QUERY_KEY,
 } from "@/components/modules/calendar/hooks/useCompanyCalendar";
 import { WHOS_OUT_QUERY_KEY } from "@/components/modules/home/hooks/whosOutQueryKey";
@@ -27,9 +28,10 @@ export const useInvalidateLeave = () => {
           [TIME_OFF_QUERY_KEY, "requests"],
           [TIME_OFF_QUERY_KEY, "balances"],
           getWaitingOnMeQueryKey(),
-          // The board's bars, how many are off that day, and how many of each group.
+          // The board's bars, how many are off that day and who they are, and how many of each group.
           [COMPANY_CALENDAR_ABSENCES_QUERY_KEY],
           [COMPANY_CALENDAR_VIEW_COUNT_QUERY_KEY, "off"],
+          [COMPANY_CALENDAR_PEOPLE_QUERY_KEY],
           [COMPANY_CALENDAR_GROUPS_QUERY_KEY],
           WHOS_OUT_QUERY_KEY,
           [PERSON_ABSENCE_SUMMARY_QUERY_KEY],

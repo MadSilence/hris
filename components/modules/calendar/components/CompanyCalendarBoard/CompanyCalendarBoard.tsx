@@ -48,7 +48,7 @@ export const groupByUser = <T extends { userId: string }>(items: readonly T[]): 
 
 /**
  * The days that are a holiday for every row shown: drawn across the whole column, its header included, instead
- * of once per row. Only a board with rows can say so.
+ * of once per row. Only a board with rows can say so, and only for a whole day off: a half is tinted row by row.
  */
 export const columnHolidaysOf = (
   users: readonly CompanyCalendarUser[],
@@ -60,6 +60,7 @@ export const columnHolidaysOf = (
   if (users.length === 0) return out;
   const perDay = new Map<number, { users: Set<string>; name: string }>();
   for (const m of marks) {
+    if (m.dayPart === "HALF_DAY") continue;
     const from = Math.max(0, indexOfISO(rangeStart, m.startDate));
     const to = Math.min(dayCount - 1, indexOfISO(rangeStart, m.endDate));
     for (let col = from; col <= to; col += 1) {
@@ -103,6 +104,8 @@ type Props = {
   grouped?: ReactNode;
   /** Empty, no results, error: drawn over the free area under the date rows, the header kept. */
   overlay?: ReactNode;
+  /** Under the rows, in place of loading more: the next page failed. */
+  foot?: ReactNode;
   /** Changing it scrolls the board back to the top — a new grouping is a new shape, not a scroll. */
   scrollResetKey?: string;
 };
@@ -131,6 +134,7 @@ export const CompanyCalendarBoard: FC<Props> = ({
   decisions,
   grouped,
   overlay,
+  foot,
   scrollResetKey,
 }) => {
   const t = useTranslations("calendar");
@@ -342,7 +346,11 @@ export const CompanyCalendarBoard: FC<Props> = ({
                 ))
               )}
 
-              {!overlay && !isGrouped && hasMore ? (
+              {!overlay && !isGrouped && foot ? (
+                <div className="sticky left-0" style={{ width: Math.min(width, 720) }}>
+                  {foot}
+                </div>
+              ) : !overlay && !isGrouped && hasMore ? (
                 <div ref={sentinelRef}>
                   {isLoadingMore
                     ? Array.from({ length: 2 }).map((_, r) => <CompanyCalendarSkeletonRow key={`more-${r}`} index={r + 3} />)

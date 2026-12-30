@@ -15,15 +15,15 @@ export const USER_SETTINGS_QK = ["USER_SETTINGS"];
 export const WELCOME_QK = ["WELCOME"];
 
 /**
- * Where the company's setup stands. `poll` asks every two seconds: nothing pushes the answer while the seeding runs.
+ * Where the company's setup stands, asked every two seconds while it runs: nothing pushes the answer.
  */
-export const useCompanySetup = (poll = false) => {
+export const useCompanySetup = () => {
   const { internalApiClient } = useAppDataContext();
 
   return useQuery<CompanySetupDTO>({
     queryKey: COMPANY_SETUP_QK,
     queryFn: () => internalApiClient.get<CompanySetupDTO>("/company-setup"),
-    refetchInterval: poll ? 2000 : false,
+    refetchInterval: (query) => (query.state.data?.status === "RUNNING" ? 2000 : false),
   });
 };
 

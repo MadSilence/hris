@@ -31,6 +31,13 @@ describe("a calendar state as an address", () => {
     expect(parseCalendarUrl(new URLSearchParams({ f: "{not json" })).filters).toEqual([]);
   });
 
+  it("drops a day no calendar has", () => {
+    const fromOf = (from: string) => parseCalendarUrl(new URLSearchParams({ from })).from;
+    expect(fromOf("2026-13-45")).toBeNull();
+    expect(fromOf("2026-02-30")).toBeNull();
+    expect(fromOf("2028-02-29")).toBe("2028-02-29");
+  });
+
   it("opens Home's Who's out on the calendar filtered to one person", () => {
     expect(calendarPersonHref("p-1")).toBe("/calendar?person=p-1");
   });

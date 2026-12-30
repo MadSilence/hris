@@ -1,17 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { withErrorMiddleware } from "@/api/middleware/errorMiddleware";
-import { isSharedProvider, keepCookie, providerService } from "@/api/modules/provider";
+import { isPersonPurpose, isSharedProvider, keepCookie, providerService } from "@/api/modules/provider";
 import { PROVIDER_BACK_COOKIE, PROVIDER_ORIGIN_COOKIE } from "@/config/security/sessionCookieNames";
 import { safeReturnPath } from "@/lib/companyAddress";
 
 /**
- * Signed in: connect one's own Google or Microsoft account, or prove it is you again with it
- * (CONNECT and REAUTH). Java asks a Connect for a fresh proof first
+ * Signed in: connect one's own Google or Microsoft account, prove it is you again with it, or connect the company's
+ * domain (CONNECT, REAUTH, DOMAIN_CONNECT). Java asks a connect for a fresh proof first
  * (`AUTH00009`, answered by the step-up dialog); the page then navigates to `redirectUrl`.
  */
 export const POST = withErrorMiddleware(async (req: NextRequest) => {
   const body = (await req.json()) as { purpose?: string; provider?: string; returnTo?: string };
-  if ((body.purpose !== "CONNECT" && body.purpose !== "REAUTH") || !isSharedProvider(body.provider)) {
+  if (!isPersonPurpose(body.purpose) || !isSharedProvider(body.provider)) {
     return NextResponse.json({ code: "VALIDATION_ERROR" }, { status: 400 });
   }
   const returnTo = safeReturnPath(body.returnTo ?? "/preferences");

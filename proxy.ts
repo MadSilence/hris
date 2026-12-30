@@ -55,7 +55,9 @@ const publicOrigin = (request: NextRequest): string => {
 };
 
 export const config = {
-  // Everything but Next's own assets, uploaded files (`app/uploads` passes them to the backend on every host, signed in
-  // or not) and files with an extension (icons, fonts, images).
-  matcher: ["/((?!_next/|uploads/|.*\\..*).*)"],
+  // Everything but Next's own assets, the uploads route, the machine-read `/.well-known/`, the folders of `public/` and
+  // the icon and the manifest. Each is named: an address in the app may hold a dot. A new folder in `public/` joins here.
+  matcher: [
+    "/((?!_next/|uploads/|\\.well-known/|brand/|email/|flags/|sample-avatars/|icon\\.svg$|manifest\\.webmanifest$).*)",
+  ],
 };

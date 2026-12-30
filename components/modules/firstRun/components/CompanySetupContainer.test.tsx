@@ -36,7 +36,6 @@ const row = (patch: Partial<CompanySetupDTO>): CompanySetupDTO => ({
   seededPeople: 0,
   step: null,
   stepCode: null,
-  errorDetail: null,
   completedAt: null,
   ...patch,
 });
@@ -133,7 +132,7 @@ describe("CompanySetupContainer", () => {
   });
 
   it("a failed run brings back What to start with, with the step it stopped on and the answers kept", () => {
-    setupData = row({ status: "FAILED", dataset: "SAMPLE", seededPeople: 60, step: "Building your public holiday calendar", stepCode: "HOLIDAYS", errorDetail: "timeout" });
+    setupData = row({ status: "FAILED", dataset: "SAMPLE", seededPeople: 60, step: "Building your public holiday calendar", stepCode: "HOLIDAYS" });
     render(<CompanySetupContainer companyName="Acme" />);
 
     expect(screen.getByText(

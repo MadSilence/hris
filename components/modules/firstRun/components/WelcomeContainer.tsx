@@ -111,9 +111,10 @@ export const WelcomeContainer: React.FC<{ company: FirstRunCompany; returned?: W
   // What they go by and their pronouns, asked first on the profile step when the server lists them.
   const selfDescribed = React.useMemo(() => ownSelfDescribedFields(welcome.data), [welcome.data]);
 
-  const refreshWelcome = React.useCallback(() => {
-    void queryClient.invalidateQueries({ queryKey: WELCOME_QK });
-  }, [queryClient]);
+  const refreshWelcome = React.useCallback(
+    () => queryClient.invalidateQueries({ queryKey: WELCOME_QK }),
+    [queryClient],
+  );
 
   const leave = React.useCallback(async () => {
     const res = await completeWelcomeAction();
@@ -167,6 +168,8 @@ export const WelcomeContainer: React.FC<{ company: FirstRunCompany; returned?: W
           showActionError(res);
           return;
         }
+        // What is stored has moved: the next save compares with it, or an answer cleared later looks unchanged.
+        await refreshWelcome();
       }
       if (editable.length > 0) {
         const payload = changedAnswers(editable, values, welcome.data?.values ?? {});
@@ -177,6 +180,7 @@ export const WelcomeContainer: React.FC<{ company: FirstRunCompany; returned?: W
             showActionError(res);
             return;
           }
+          await refreshWelcome();
         }
       }
     }

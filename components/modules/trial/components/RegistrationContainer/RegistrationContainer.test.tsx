@@ -38,6 +38,16 @@ describe("RegistrationContainer — back from a provider", () => {
     expect(completeWithProvider).toHaveBeenCalledWith({ firstName: "Ada", lastName: "Lovelace", companyName: "Acme" });
   });
 
+  it("takes a company name with a space", async () => {
+    completeWithProvider.mockReturnValue(new Promise(() => undefined));
+    render(<RegistrationContainer providerDraft={draft} />);
+
+    await userEvent.type(screen.getByLabelText(/Company name/), "Acme Labs");
+    await userEvent.click(screen.getByRole("button", { name: "Create my company" }));
+
+    expect(completeWithProvider).toHaveBeenCalledWith({ firstName: "Ada", lastName: "Lovelace", companyName: "Acme Labs" });
+  });
+
   it("a draft that ran out says nothing was created, and starts again by forgetting it", () => {
     render(<RegistrationContainer providerDraft="expired" />);
 

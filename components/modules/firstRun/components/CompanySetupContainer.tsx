@@ -18,8 +18,9 @@ import {
 import { submitCompanySetupAction } from "@/components/modules/firstRun/actions";
 import { AuthBack, AuthFirstExperience } from "@/components/modules/auth/layout";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { errorCodes } from "@/lib/errors/codes";
 import { showActionError } from "@/lib/errors/errorToast";
-import type { CompanySetupDataset, CompanySizeBand } from "@/api/modules/firstRun/dto";
+import type { CompanySetupDTO, CompanySetupDataset, CompanySizeBand } from "@/api/modules/firstRun/dto";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { ChoiceCard, ProgressList, StepBars, StopsSlider } from "./FirstRunPieces";
 import { setupStepKey, type SetupStepKey } from "./setupStep";
@@ -62,6 +63,11 @@ const peopleForBand = (band: CompanySizeBand | null): number =>
 /** The progress list, in the order the runner works; the example company only when there is one. */
 const PROGRESS: SetupStepKey[] = ["starting", "localization", "holidays", "exampleData", "finishing"];
 
+/** Another window submitted first: nothing to report, the screen follows that run. */
+const isAnotherWindowFirst = (code: string | undefined): boolean =>
+  code === errorCodes.companySetup.COMPANY_SETUP_ALREADY_RUNNING ||
+  code === errorCodes.companySetup.COMPANY_SETUP_ALREADY_COMPLETED;
+
 type Errors = Partial<Record<"industry" | "size" | "country" | "dataset", string>>;
 
 /**
@@ -90,26 +96,17 @@ export const CompanySetupContainer: React.FC<{ companyName: string | null }> = (
 
   const countries = useSetupCountries();
 
-  // The answer polls itself only while something is happening: the rest of the time this screen is a
-  // form, and a form does not need a heartbeat.
-  const [running, setRunning] = React.useState(false);
-  const setup = useCompanySetup(running);
+  const setup = useCompanySetup();
 
   const status = setup.data?.status;
 
-  // Reopened mid-run — a reload, a closed tab, a second device. The row remembers; the screen follows.
+  // A failure brings back the size step with the alert.
   React.useEffect(() => {
-    if (status === "RUNNING") setRunning(true);
-    // A failure stops the clock and brings back the size step with the alert.
-    if (status === "FAILED") {
-      setRunning(false);
-      setStep(1);
-    }
+    if (status === "FAILED") setStep(1);
   }, [status]);
 
   React.useEffect(() => {
     if (status !== "COMPLETED") return;
-    setRunning(false);
     // The gate in the app layout reads this same row on the server, so the redirect has to be a real
     // navigation and not a client push — otherwise the layout is never re-evaluated. The welcome follows.
     window.location.assign("/dashboard");
@@ -131,7 +128,8 @@ export const CompanySetupContainer: React.FC<{ companyName: string | null }> = (
 
   if (setup.error) return <ErrorState error={setup.error} />;
 
-  if (status === "RUNNING" || running) {
+  // The stored row alone decides, so a reload, a second window and a retry all follow the same run.
+  if (status === "RUNNING") {
     return (
       <BuildingView
         step={setup.data?.step ?? null}
@@ -169,17 +167,16 @@ export const CompanySetupContainer: React.FC<{ companyName: string | null }> = (
       language,
       peopleCount: dataset === "SAMPLE" ? people : null,
     });
-    setSubmitting(false);
 
-    // Somebody else — the same owner in another window — started it first. That is not a failure to
-    // report: the screen does what the refusal promises and follows their run.
-    const alreadyRunning = res.status !== ActionStatus.SUCCESS && res.code === "CST0002";
-    if (res.status !== ActionStatus.SUCCESS && !alreadyRunning) {
+    if (res.status === ActionStatus.SUCCESS) {
+      // The answer is the running row: the wait starts at once, and a run that fails again is a change of status.
+      if (res.data) queryClient.setQueryData<CompanySetupDTO>(COMPANY_SETUP_QK, res.data);
+    } else if (!isAnotherWindowFirst(res.code)) {
       showActionError(res);
-      return;
     }
-    setRunning(true);
+    // After a refusal too: the form may be older than the row.
     await queryClient.invalidateQueries({ queryKey: COMPANY_SETUP_QK });
+    setSubmitting(false);
   };
 
   const selectedCountry = countries.data?.find((c) => c.code === countryCode) ?? null;

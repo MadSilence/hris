@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { failedPage, isSharedProvider, keepCookie, providerService } from "@/api/modules/provider";
 import publicConfig from "@/config/publicConfig";
 import { PROVIDER_BACK_COOKIE, PROVIDER_ORIGIN_COOKIE } from "@/config/security/sessionCookieNames";
-import { parseHost, requestHost, safeReturnPath, requestOrigin } from "@/lib/companyAddress";
+import { companyOfRequest, safeReturnPath, requestOrigin } from "@/lib/companyAddress";
 
 /**
  * "Continue with Google / Microsoft" for somebody not signed in: logging in
@@ -11,7 +11,7 @@ import { parseHost, requestHost, safeReturnPath, requestOrigin } from "@/lib/com
  * sends the browser to the auth host. A link, so a GET.
  */
 export const GET = async (req: NextRequest) => {
-  const host = parseHost(requestHost(req.headers), publicConfig.web.rootDomain);
+  const company = companyOfRequest(req.headers);
   const origin = requestOrigin(req.headers, publicConfig.web);
   const params = req.nextUrl.searchParams;
   const provider = params.get("provider");
@@ -23,12 +23,12 @@ export const GET = async (req: NextRequest) => {
 
   if (!isSharedProvider(provider) || (purpose !== "SIGN_IN" && purpose !== "INVITE" && purpose !== "SIGNUP")) return failed();
   // Registration lives on the root; logging in and invitations on a company's address.
-  if ((purpose === "SIGNUP") !== (host.kind === "root")) return failed();
+  if ((purpose === "SIGNUP") !== (company === null)) return failed();
   try {
     const started = await providerService.start({
       purpose,
       provider,
-      subdomain: host.kind === "company" ? host.subdomain : null,
+      subdomain: company,
       returnTo: purpose === "INVITE" ? "/welcome" : purpose === "SIGNUP" ? null : safeReturnPath(params.get("next")),
       inviteToken: purpose === "INVITE" ? invite : null,
     });

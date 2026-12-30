@@ -67,6 +67,7 @@ export type TaskSource =
   | "APPROVAL"
   | "REVIEW"
   | "AUTOMATION"
+  | "FORM"
   | "RETENTION"
   | "SET_INACTIVE"
   | "OVERTIME_CREDIT"

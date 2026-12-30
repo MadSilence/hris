@@ -159,6 +159,14 @@ describe("CompanyCalendarGroupedRows", () => {
     expect(onToggle).toHaveBeenCalledWith("__none__");
   });
 
+  it("keeps a group's rows when a re-read of them fails", () => {
+    (useCompanyCalendarMarks as jest.Mock).mockReturnValue({ data: [], isError: true, error: new Error("x"), refetch: jest.fn() });
+    renderRows();
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByText("A Adams")).toBeInTheDocument();
+  });
+
   it("shows a failed group in its own region, not across the board", () => {
     (useCompanyCalendarPeople as jest.Mock).mockImplementation(({ group }: { group: { id: string | null } }) =>
       group.id === "t1"

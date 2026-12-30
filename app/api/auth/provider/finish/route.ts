@@ -8,7 +8,7 @@ import { secondStepPath } from "@/api/modules/sso";
 import { ApiError } from "@/components/clients/exceptions";
 import publicConfig from "@/config/publicConfig";
 import { PROVIDER_BACK_COOKIE, PROVIDER_ORIGIN_COOKIE, SIGNUP_PROVIDER_COOKIE, TRUSTED_DEVICE_COOKIE } from "@/config/security/sessionCookieNames";
-import { parseHost, requestHost, safeReturnPath, requestOrigin } from "@/lib/companyAddress";
+import { companyOfRequest, safeReturnPath, requestOrigin } from "@/lib/companyAddress";
 
 
 /**
@@ -18,7 +18,7 @@ import { parseHost, requestHost, safeReturnPath, requestOrigin } from "@/lib/com
  * started from. Without one, the provider refused on the way: back to the page the button was on.
  */
 export const GET = async (req: NextRequest) => {
-  const host = parseHost(requestHost(req.headers), publicConfig.web.rootDomain);
+  const company = companyOfRequest(req.headers);
   const origin = requestOrigin(req.headers, publicConfig.web);
   const params = req.nextUrl.searchParams;
   const store = await cookies();
@@ -36,7 +36,7 @@ export const GET = async (req: NextRequest) => {
     const result = await providerService.finish({
       handoff,
       originBinding: store.get(PROVIDER_ORIGIN_COOKIE)?.value ?? null,
-      subdomain: host.kind === "company" ? host.subdomain : null,
+      subdomain: company,
       trustedDevice: store.get(TRUSTED_DEVICE_COOKIE)?.value ?? null,
     });
     if (result.kind === "signup") {
@@ -57,7 +57,7 @@ export const GET = async (req: NextRequest) => {
     }
     const res = to(safeReturnPath(result.returnTo));
     setSessionCookies(res, result.tokens);
-    if (host.kind === "company") rememberCompany(res, host.subdomain);
+    if (company) rememberCompany(res, company);
     return res;
   } catch (error) {
     return failed(error instanceof ApiError && error.code === errorCodes.identity.PROVIDER_ACCOUNT_IN_USE);

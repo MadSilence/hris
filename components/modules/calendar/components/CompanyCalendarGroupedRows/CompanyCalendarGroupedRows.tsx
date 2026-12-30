@@ -18,6 +18,7 @@ import {
   CompanyCalendarSkeletonRow,
 } from "@/components/modules/calendar/components/CompanyCalendarBoard/CompanyCalendarRow";
 import { useBoard } from "@/components/modules/calendar/components/CompanyCalendarBoard/boardContext";
+import { hidesRows } from "@/components/modules/calendar/lib/hidesRows";
 import { groupKey, groupTitle, placeholderRowCount } from "@/components/modules/calendar/lib/grouping";
 import { BAND_H, NAME_COL } from "@/components/modules/calendar/lib/boardGeometry";
 import { cn } from "@/lib/cn";
@@ -137,6 +138,7 @@ const CompanyCalendarGroupSection: FC<SectionProps> = ({
     refetch: refetchPeople,
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
     fetchNextPage,
   } = useCompanyCalendarPeople({
     q,
@@ -198,7 +200,10 @@ const CompanyCalendarGroupSection: FC<SectionProps> = ({
   };
 
   const title = groupTitle(tCommon, grouping, group);
-  const failed = peopleFailed || marksFailed || absencesFailed;
+  const peopleLost = hidesRows({ isError: peopleFailed, error: peopleError, data: pages });
+  const marksLost = hidesRows({ isError: marksFailed, error: marksError, data: marks });
+  const absencesLost = hidesRows({ isError: absencesFailed, error: absencesError, data: absences });
+  const failed = peopleLost || marksLost || absencesLost;
   const waiting = !collapsed && (!nearScreen || (isLoading && users.length === 0));
   const width = NAME_COL + geometry.dayCount * geometry.dayW;
 
@@ -231,8 +236,8 @@ const CompanyCalendarGroupSection: FC<SectionProps> = ({
         <div className="sticky left-0" style={{ width: Math.min(width, 720) }}>
           <ErrorState
             compact
-            error={peopleFailed ? peopleError : marksFailed ? marksError : absencesError}
-            onRetry={() => void (peopleFailed ? refetchPeople() : marksFailed ? refetchMarks() : refetchAbsences())}
+            error={peopleLost ? peopleError : marksLost ? marksError : absencesError}
+            onRetry={() => void (peopleLost ? refetchPeople() : marksLost ? refetchMarks() : refetchAbsences())}
           />
         </div>
       ) : waiting ? (
@@ -250,7 +255,11 @@ const CompanyCalendarGroupSection: FC<SectionProps> = ({
               onSelectRange={requestFor?.(u)}
             />
           ))}
-          {hasNextPage ? (
+          {isFetchNextPageError ? (
+            <div className="sticky left-0" style={{ width: Math.min(width, 720) }}>
+              <ErrorState compact error={peopleError} onRetry={() => void fetchNextPage()} />
+            </div>
+          ) : hasNextPage ? (
             <div ref={sentinelRef}>
               {isFetchingNextPage ? <CompanyCalendarSkeletonRow index={1} /> : <div className="h-px" />}
             </div>

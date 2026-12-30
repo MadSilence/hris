@@ -3,12 +3,15 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { SignInOverviewDTO } from "@/api/modules/identity/services";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { AttributeType, type Attribute, type AttributeOption } from "@/models/attribute";
+import { NONE_VALUE } from "@/models/select";
 import { partialMock } from "@/test/types";
 import { WelcomeContainer, type WelcomeReturn } from "./WelcomeContainer";
 
 const completeWelcomeAction = jest.fn();
 const updateUserSettingsAction = jest.fn();
 const updateUserAttributesAction = jest.fn();
+const updateUserAction = jest.fn();
+const invalidateQueries = jest.fn();
 const post = jest.fn();
 let mockFields: { id: string }[] = [];
 let mockValues: Record<string, unknown> = {};
@@ -29,6 +32,10 @@ jest.mock("@/components/modules/organization/modules/profile/actions/uploadUserA
 
 jest.mock("@/components/modules/organization/modules/profile/actions/updateUserAttributesAction", () => ({
   updateUserAttributesAction: (...args: unknown[]) => updateUserAttributesAction(...args),
+}));
+
+jest.mock("@/components/modules/organization/modules/profile/actions/updateUserAction", () => ({
+  updateUserAction: (...args: unknown[]) => updateUserAction(...args),
 }));
 
 jest.mock("@/components/modules/identity/actions/personalSignInActions", () => ({
@@ -75,7 +82,7 @@ jest.mock("@/components/modules/firstRun/hooks", () => ({
 }));
 
 jest.mock("@tanstack/react-query", () => ({
-  useQueryClient: () => ({ invalidateQueries: jest.fn() }),
+  useQueryClient: () => ({ invalidateQueries: (...args: unknown[]) => invalidateQueries(...args) }),
   useQuery: () => ({ data: overview }),
 }));
 
@@ -87,6 +94,8 @@ beforeEach(() => {
   updateUserSettingsAction.mockReset();
   post.mockReset();
   updateUserAttributesAction.mockReset().mockResolvedValue({ status: ActionStatus.SUCCESS });
+  updateUserAction.mockReset().mockResolvedValue({ status: ActionStatus.SUCCESS });
+  invalidateQueries.mockReset().mockResolvedValue(undefined);
   mockFields = [];
   mockValues = {};
   mockGroups = [];
@@ -217,6 +226,40 @@ describe("WelcomeContainer", () => {
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
 
     await waitFor(() => expect(updateUserAttributesAction).toHaveBeenCalledWith({ userId: "user-1", values: { city: "Berlin" } }));
+  });
+
+  it("an answer cleared after it was saved is saved as cleared", async () => {
+    overview = { hasPassword: true, accounts: [], offered: [], passwordRemovable: false };
+    mockFields = [{ id: "sys:pronouns" }, { id: "attr:city" }];
+    mockGroups = [{ attributes: [partialMock<Attribute>({ id: "city", name: "City", type: AttributeType.TEXT, sortOrder: 0, options: [] })] }];
+    // The server: what is saved is what the next read of the welcome answers with.
+    const stored: Record<string, unknown> = {};
+    updateUserAction.mockImplementation(async (patch: { pronouns?: string }) => {
+      stored["sys:pronouns"] = patch.pronouns;
+      return { status: ActionStatus.SUCCESS };
+    });
+    updateUserAttributesAction.mockImplementation(async ({ values }: { values: Record<string, unknown> }) => {
+      stored["attr:city"] = values.city;
+      return { status: ActionStatus.SUCCESS };
+    });
+    invalidateQueries.mockImplementation(async () => { mockValues = { ...stored }; });
+    const answer = async (pronouns: string, city: string) => {
+      fireEvent.change(screen.getByLabelText(/Pronouns/), { target: { value: pronouns } });
+      fireEvent.change(screen.getAllByRole("textbox").at(-1)!, { target: { value: city } });
+      fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+      await screen.findByLabelText("Time zone");
+    };
+    show();
+    fireEvent.click(screen.getByRole("button", { name: "Let’s go" }));
+    fireEvent.click(screen.getByRole("button", { name: "Skip" }));
+
+    await answer("THEY", "Berlin");
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    await answer(NONE_VALUE, "");
+
+    expect(updateUserAction).toHaveBeenLastCalledWith({ userId: "user-1", pronouns: "" });
+    expect(updateUserAttributesAction).toHaveBeenCalledTimes(2);
+    expect(updateUserAttributesAction.mock.lastCall[0].values.city).toBeFalsy();
   });
 
   it("gives every button an explicit type", () => {

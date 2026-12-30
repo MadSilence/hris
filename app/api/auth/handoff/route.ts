@@ -6,7 +6,7 @@ import { rememberCompany } from "@/api/modules/companyAddress";
 import { secondStepPath } from "@/api/modules/sso";
 import publicConfig from "@/config/publicConfig";
 import { TRUSTED_DEVICE_COOKIE } from "@/config/security/sessionCookieNames";
-import { parseHost, requestHost, requestOrigin } from "@/lib/companyAddress";
+import { companyOfRequest, requestOrigin } from "@/lib/companyAddress";
 
 /**
  * `GET <company>/api/auth/handoff?token=…` — the end of a registration that happened on the root. The token
@@ -14,13 +14,13 @@ import { parseHost, requestHost, requestOrigin } from "@/lib/companyAddress";
  * sends a set-up company on to its home). A dead or foreign token lands on the login.
  */
 export const GET = async (req: NextRequest) => {
-  const host = parseHost(requestHost(req.headers), publicConfig.web.rootDomain);
+  const company = companyOfRequest(req.headers);
   const origin = requestOrigin(req.headers, publicConfig.web);
   const to = (path: string) => NextResponse.redirect(new URL(path, origin), 303);
-  if (host.kind !== "company") return to("/login");
+  if (!company) return to("/login");
   try {
     const trusted = (await cookies()).get(TRUSTED_DEVICE_COOKIE)?.value;
-    const result = await hrisAuthSessionService.handoff(req.nextUrl.searchParams.get("token") ?? "", host.subdomain, trusted);
+    const result = await hrisAuthSessionService.handoff(req.nextUrl.searchParams.get("token") ?? "", company, trusted);
     if (result.kind === "mfa") {
       const res = to(secondStepPath(result.mfa, "/setup"));
       setMfaChallengeCookie(res, result.challengeToken, result.mfa);
@@ -28,7 +28,7 @@ export const GET = async (req: NextRequest) => {
     }
     const res = to("/setup");
     setSessionCookies(res, result.tokens);
-    rememberCompany(res, host.subdomain);
+    rememberCompany(res, company);
     return res;
   } catch {
     return to("/login");

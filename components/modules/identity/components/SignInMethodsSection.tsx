@@ -15,7 +15,7 @@ import { ChangePasswordModal } from "@/components/modules/auth/components/Change
 import { PasswordField } from "@/components/modules/auth/components/PasswordField";
 import { PasswordRuleTicks } from "@/components/modules/auth/password/PasswordRuleTicks";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
-import { PASSWORD_MIN_LENGTH } from "@/components/modules/auth/password/passwordRules";
+import { newPasswordError } from "@/components/modules/auth/password/passwordRules";
 import { withStepUp, withStepUpAction } from "@/components/modules/mfa/stepUp";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { useImpersonationContext } from "@/components/providers/ImpersonationProvider";
@@ -211,8 +211,8 @@ export function SetPasswordDialog({ open, onClose, onDone }: { open: boolean; on
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (busy) return;
-    if (!password) return setFieldError(tAuth("fields.newPasswordRequired"));
-    if (password.length < PASSWORD_MIN_LENGTH) return setFieldError(tAuth("fields.passwordTooShort"));
+    const wrong = newPasswordError(tAuth, password);
+    if (wrong) return setFieldError(wrong);
     setBusy(true);
     setError(null);
     const res = await withStepUpAction(() => setFirstPasswordAction(password));

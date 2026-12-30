@@ -16,10 +16,11 @@ import { ApiError } from "@/components/clients/exceptions";
 import { AuthAlert, AuthBack, AuthFirstExperience, AuthHeading, AuthOr, CodeInput, ProviderButton } from "@/components/modules/auth/layout";
 import { PasswordField } from "@/components/modules/auth/components/PasswordField";
 import { CodeErrorMessage, ResendLine, codeErrorOf, type CodeError } from "@/components/modules/auth/components/ResendLine";
-import { PASSWORD_MIN_LENGTH } from "@/components/modules/auth/password/passwordRules";
+import { newPasswordError } from "@/components/modules/auth/password/passwordRules";
 import { useTrialService } from "@/components/modules/trial/hooks/useTrialService";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { isEmail } from "@/lib/email";
+import { isCompanyName } from "@/lib/companyAddress";
 import type { ProviderDraft } from "@/api/modules/auth/services/hrisAuthSessionService";
 import { initialsOf } from "@/models/user/personName";
 
@@ -198,9 +199,8 @@ function DetailsStep({ email, onExpired }: { email: string; onExpired: () => voi
     if (!values.firstName.trim()) next.firstName = t("registration.firstNameRequired");
     if (!values.lastName.trim()) next.lastName = t("registration.lastNameRequired");
     if (!values.companyName.trim()) next.companyName = t("registration.companyRequired");
-    else if (!/^[a-zA-Z0-9\s-]+$/.test(values.companyName.trim())) next.companyName = t("registration.companyInvalid");
-    if (!values.password) next.password = t("fields.newPasswordRequired");
-    else if (values.password.length < PASSWORD_MIN_LENGTH) next.password = t("fields.passwordTooShort");
+    else if (!isCompanyName(values.companyName)) next.companyName = t("registration.companyInvalid");
+    next.password = newPasswordError(t, values.password) ?? undefined;
     setErrors(next);
     if (Object.values(next).some(Boolean)) return;
 
@@ -283,7 +283,7 @@ function ProviderDetailsStep({ draft, onExpired }: { draft: ProviderDraft; onExp
     if (!values.firstName.trim()) next.firstName = t("registration.firstNameRequired");
     if (!values.lastName.trim()) next.lastName = t("registration.lastNameRequired");
     if (!values.companyName.trim()) next.companyName = t("registration.companyRequired");
-    else if (!/^[a-zA-Z0-9s-]+$/.test(values.companyName.trim())) next.companyName = t("registration.companyInvalid");
+    else if (!isCompanyName(values.companyName)) next.companyName = t("registration.companyInvalid");
     setErrors(next);
     if (Object.values(next).some(Boolean)) return;
 

@@ -9,6 +9,7 @@ import {
   useCompanyCalendarPeople,
 } from "@/components/modules/calendar/hooks/useCompanyCalendar";
 import { useCalendarViewMutations, useCalendarViews } from "@/components/modules/calendar/hooks/useCalendarViews";
+import { ForbiddenError } from "@/components/clients/exceptions";
 import { useUserFields } from "@/components/modules/organization/hooks/useUserFields";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import type { CalendarView } from "@/models/calendarView";
@@ -26,7 +27,7 @@ jest.mock("next/navigation", () => ({
   usePathname: () => "/calendar",
   useRouter: () => ({ push: mockPush, replace: mockReplace }),
 }));
-jest.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({ getQueryData: () => undefined, invalidateQueries: jest.fn() }) }));
+jest.mock("@tanstack/react-query", () => ({ ...jest.requireActual("@tanstack/react-query"), useQueryClient: () => ({ getQueryData: () => undefined, invalidateQueries: jest.fn() }) }));
 jest.mock("@/components/hooks/useDebouncedValue", () => ({
   useDebouncedValue: (value: string) => value,
 }));
@@ -69,7 +70,7 @@ jest.mock("@/components/modules/calendar/components/CompanyRequestsDialog", () =
   ),
 }));
 jest.mock("@/components/modules/calendar/components/CompanyCalendarToolbar/CompanyCalendarExport", () => ({
-  CompanyCalendarExport: () => null,
+  CompanyCalendarExport: ({ offOn }: { offOn?: string | null }) => <span data-test="export-off-on">{offOn ?? "everybody"}</span>,
 }));
 
 type ToolbarDouble = {
@@ -88,7 +89,7 @@ type ViewsDouble = {
   onDelete: (view: CalendarView) => void;
   onReorder: (ids: string[]) => void;
 };
-type BoardDouble = { grouped?: ReactNode; overlay?: ReactNode; decisions: LeaveDecisions; users: { id: string }[] };
+type BoardDouble = { grouped?: ReactNode; overlay?: ReactNode; foot?: ReactNode; decisions: LeaveDecisions; users: { id: string }[] };
 
 // The toolbar, the views row and the board are stand-ins: what is under test is the state between them.
 jest.mock("@/components/modules/calendar/components/CompanyCalendarToolbar/CompanyCalendarToolbar", () => ({
@@ -134,6 +135,7 @@ jest.mock("@/components/modules/calendar/components/CompanyCalendarBoard/Company
     return (
       <div data-test="board">
         {props.overlay ? props.overlay : props.grouped === undefined ? "flat board" : "grouped board"}
+        {props.foot}
         <span data-test="rows">{props.users.map((u) => u.id).join(",")}</span>
       </div>
     );
@@ -315,6 +317,14 @@ describe("CompanyCalendarBoardContainer", () => {
       expect(screen.getByTestId("active")).toHaveTextContent("none");
     });
 
+    it("keeps the address's own shape over the view it names", () => {
+      search = new URLSearchParams({ view: "By-department", group: "team" });
+      (useCalendarViews as jest.Mock).mockReturnValue({ data: [view("By-department", "DEPARTMENT")] });
+      render(<CompanyCalendarBoardContainer />);
+      expect(screen.getByTestId("active")).toHaveTextContent("By-department");
+      expect(screen.getByTestId("grouping")).toHaveTextContent("TEAM");
+    });
+
     it("shows one person from ?person=, and no one else", () => {
       search = new URLSearchParams({ person: "p-ruta" });
       (useUser as jest.Mock).mockReturnValue({
@@ -368,8 +378,10 @@ describe("CompanyCalendarBoardContainer", () => {
       fireEvent.click(screen.getByRole("button", { name: "3 people off today" }));
       expect(useCompanyCalendarPeople).toHaveBeenLastCalledWith(expect.objectContaining({ offOn: today }));
       expect(screen.getByTestId("active")).toHaveTextContent("my-team");
+      expect(screen.getByTestId("export-off-on")).toHaveTextContent(today);
 
       fireEvent.click(screen.getByRole("button", { name: "Show everyone" }));
+      expect(screen.getByTestId("export-off-on")).toHaveTextContent("everybody");
       expect(useCompanyCalendarPeople).toHaveBeenLastCalledWith(expect.objectContaining({ offOn: null }));
     });
 
@@ -440,6 +452,32 @@ describe("CompanyCalendarBoardContainer", () => {
       render(<CompanyCalendarBoardContainer />);
       expect(screen.getByText("No one matches these filters")).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Clear all" })).toBeInTheDocument();
+    });
+
+    it("keeps the board when a re-read fails, and gives it up to a refusal", () => {
+      const failed = { isLoading: false, isError: true, error: new Error("x"), refetch: jest.fn() };
+      (useCompanyCalendarPeople as jest.Mock).mockReturnValue({ ...failed, data: { pages: [{ users: [{ id: "u1" }], nextCursor: null }] } });
+      (useCompanyCalendarMarks as jest.Mock).mockReturnValue({ ...failed, data: [] });
+      (useCompanyCalendarAbsences as jest.Mock).mockReturnValue({ ...failed, data: [] });
+      const { unmount } = render(<CompanyCalendarBoardContainer />);
+      expect(screen.getByTestId("board")).toHaveTextContent("flat board");
+      unmount();
+
+      (useCompanyCalendarAbsences as jest.Mock).mockReturnValue({ ...failed, error: new ForbiddenError("no"), data: [] });
+      render(<CompanyCalendarBoardContainer />);
+      expect(screen.getByTestId("board")).not.toHaveTextContent("flat board");
+    });
+
+    it("offers the next page again under the rows when it did not load", () => {
+      const fetchNextPage = jest.fn();
+      (useCompanyCalendarPeople as jest.Mock).mockReturnValue({
+        data: { pages: [{ users: [{ id: "u1" }], nextCursor: "c" }] },
+        isLoading: false, isError: true, isFetchNextPageError: true, hasNextPage: true, error: new Error("x"), fetchNextPage,
+      });
+      render(<CompanyCalendarBoardContainer />);
+      expect(screen.getByTestId("rows")).toHaveTextContent("u1");
+      fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+      expect(fetchNextPage).toHaveBeenCalled();
     });
 
     it("keeps the tools and offers Try again when the people did not load", () => {

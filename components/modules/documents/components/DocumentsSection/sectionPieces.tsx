@@ -49,7 +49,7 @@ export function SortedHead({ label, style }: { label: string; style?: React.CSSP
 export function PersonCell({ id, name, avatarUrl }: { id?: string | null; name: string | null | undefined; avatarUrl?: string | null }) {
   if (!name) return <span className="text-tertiary">—</span>;
   return (
-    <span className="inline-flex min-w-0 items-center gap-2">
+    <span className="flex min-w-0 items-center gap-2">
       <PersonAvatar name={name} avatarUrl={avatarUrl} size={22} />
       <PersonName id={id} name={name} className="truncate text-body leading-[18px] text-primary" />
     </span>

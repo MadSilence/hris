@@ -1,15 +1,14 @@
 import { type NextRequest } from "next/server";
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
-import publicConfig from "@/config/publicConfig";
-import { parseHost, requestHost } from "@/lib/companyAddress";
+import { companyOfRequest } from "@/lib/companyAddress";
 
 /**
  * The SCIM endpoint the IdP calls, passed to Java unchanged: no session, no check of its own, and the `Authorization`
  * header never logged. The company is the host's, for Java to compare with the token's.
  */
 const pass = async (req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) => {
-  const host = parseHost(requestHost(req.headers), publicConfig.web.rootDomain);
-  if (host.kind !== "company") {
+  const company = companyOfRequest(req.headers);
+  if (!company) {
     return Response.json({ schemas: ["urn:ietf:params:scim:api:messages:2.0:Error"], status: "404", detail: "Not found" }, { status: 404 });
   }
   const { path } = await ctx.params;
@@ -20,7 +19,7 @@ const pass = async (req: NextRequest, ctx: { params: Promise<{ path: string[] }>
     body,
     authorization: req.headers.get("authorization") ?? undefined,
     contentType: req.headers.get("content-type") ?? undefined,
-    subdomain: host.subdomain,
+    subdomain: company,
   });
   const headers = new Headers();
   headers.set("Content-Type", upstream.headers.get("content-type") ?? "application/scim+json");

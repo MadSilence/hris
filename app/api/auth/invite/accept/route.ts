@@ -5,9 +5,8 @@ import { hrisAuthSessionService } from "@/api/modules/auth/services/hrisAuthSess
 import { setMfaChallengeCookie, setSessionCookies } from "@/api/modules/auth/services/sessionCookies";
 import { rememberCompany } from "@/api/modules/companyAddress";
 import { secondStepPath } from "@/api/modules/sso";
-import publicConfig from "@/config/publicConfig";
 import { TRUSTED_DEVICE_COOKIE } from "@/config/security/sessionCookieNames";
-import { parseHost, requestHost } from "@/lib/companyAddress";
+import { companyOfRequest } from "@/lib/companyAddress";
 
 /**
  * "Join Acme": accepting an invitation with a password ends where a login ends — the session's cookies and the
@@ -16,7 +15,7 @@ import { parseHost, requestHost } from "@/lib/companyAddress";
  */
 export const POST = withErrorMiddleware(async (req) => {
   const payload = await req.json();
-  const host = parseHost(requestHost(req.headers), publicConfig.web.rootDomain);
+  const company = companyOfRequest(req.headers);
   const trusted = (await cookies()).get(TRUSTED_DEVICE_COOKIE)?.value;
   const result = await hrisAuthSessionService.acceptInvite(String(payload?.token ?? ""), String(payload?.password ?? ""), trusted);
   if (result.kind === "mfa") {
@@ -26,6 +25,6 @@ export const POST = withErrorMiddleware(async (req) => {
   }
   const res = NextResponse.json({ ok: true, next: "/welcome" }, { status: 200 });
   setSessionCookies(res, result.tokens);
-  if (host.kind === "company") rememberCompany(res, host.subdomain);
+  if (company) rememberCompany(res, company);
   return res;
 });

@@ -1,5 +1,5 @@
 import publicConfig from "@/config/publicConfig";
-import { parseHost, requestHost, requestOrigin } from "@/lib/companyAddress";
+import { companyOfRequest, requestOrigin } from "@/lib/companyAddress";
 
 /**
  * What the doors an outside client knocks on share: the company the
@@ -11,9 +11,9 @@ type HeaderReader = { get(name: string): string | null };
 
 /** The company a request was made to, or null on the root: no company, no door. */
 export const doorCompany = (headers: HeaderReader): { subdomain: string; origin: string } | null => {
-  const host = parseHost(requestHost(headers), publicConfig.web.rootDomain);
-  if (host.kind !== "company") return null;
-  return { subdomain: host.subdomain, origin: requestOrigin(headers, publicConfig.web) };
+  const company = companyOfRequest(headers);
+  if (!company) return null;
+  return { subdomain: company, origin: requestOrigin(headers, publicConfig.web) };
 };
 
 /**

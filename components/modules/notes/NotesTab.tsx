@@ -80,7 +80,8 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
   const { data: person } = useUser(userId);
   const { company } = useCompanyData();
   const { user: me } = useCurrentUser();
-  // Known before the notes answer, so the person never sees the field flash on their own tab.
+  // Known before the notes answer, so the person does not see the field flash on their own tab; a System Owner, who
+  // may write there, gets it with the answer.
   const isSelf = Boolean(me?.id) && me?.id === userId;
   const personName = givenName(person ?? {});
   const companyName = company?.name ?? "";
@@ -119,7 +120,7 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
     if (!linked || !target.data || linkShown === linked || query) return;
     if (!loadedIds.has(linked)) {
       // An older note: read on until it is on the page.
-      if (notes.hasNextPage && !notes.isFetchingNextPage) void notes.fetchNextPage();
+      if (notes.hasNextPage && !notes.isFetchingNextPage && !notes.isFetchNextPageError) void notes.fetchNextPage();
       return;
     }
     if (pinned.slice(PINNED_SHOWN).some((n) => n.id === linked)) setShowAllPinned(true);
@@ -262,8 +263,10 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
   if (linkedRefused) return <AccessDenied />;
 
   const loading = notes.isPending;
-  const showComposer = !isSelf && (loading || canWrite);
-  const empty = !loading && !notes.isError && total === 0;
+  const showComposer = canWrite || (loading && !isSelf);
+  // A next page or a re-read that fails leaves the notes already here; a refusal does not.
+  const unread = notes.isError && (!first || notes.error instanceof ForbiddenError);
+  const empty = !loading && !unread && total === 0;
   const shownPinned = showAllPinned ? pinned : pinned.slice(0, PINNED_SHOWN);
 
   return (
@@ -283,7 +286,7 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
         <Banner className="mx-3 mt-7">{t("list.linkDeleted", { name: personName })}</Banner>
       )}
 
-      {notes.isError && !loading ? (
+      {unread ? (
         <div className="flex flex-1 items-center justify-center">
           <ErrorState
             error={notes.error}
@@ -347,10 +350,20 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
                   {group.notes.map(card)}
                 </section>
               ))}
-              {notes.hasNextPage && (
-                <div ref={sentinel}>
-                  <SkeletonRows rows={2} label={t("list.loadingMore")} />
-                </div>
+              {notes.isFetchNextPageError ? (
+                <ErrorState
+                  compact
+                  error={notes.error}
+                  title={t("error.title")}
+                  message={t("error.description")}
+                  onRetry={() => void notes.fetchNextPage()}
+                />
+              ) : (
+                notes.hasNextPage && (
+                  <div ref={sentinel}>
+                    <SkeletonRows rows={2} label={t("list.loadingMore")} />
+                  </div>
+                )
               )}
             </div>
           )}

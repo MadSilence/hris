@@ -30,8 +30,7 @@ const OLD_TRIAL = "/trial";
 export const SIGNUP = "/signup";
 
 /**
- * Reachable on either host: the BFF, the refusal page, and the home-screen icon — the only icon whose address
- * has no extension, so the matcher in `proxy.ts` does not wave it through by itself.
+ * Reachable on either host: the BFF, the refusal page, and the home-screen icon.
  */
 const EITHER_PATHS = ["/api", "/403", "/apple-icon"];
 

@@ -23,16 +23,16 @@ export const secondStepPath = (mfa: "CHALLENGE" | "ENROL", returnTo: string | nu
  * was going to; the second step's challenge and the login page in that state; or, for Connect, back to
  * My Preferences. The SSO cookie goes in every case. 303, so a SAML POST becomes a GET.
  */
-export const finishSignIn = (origin: string, subdomain: string, result: SsoOutcome, returnTo: string | null): NextResponse => {
+export const finishSignIn = (origin: string, subdomain: string, result: SsoOutcome): NextResponse => {
   const to = (path: string) => NextResponse.redirect(new URL(path, origin), 303);
   let res: NextResponse;
   if (result.kind === "linked") {
     res = to("/preferences?sso=connected");
   } else if (result.kind === "mfa") {
-    res = to(secondStepPath(result.mfa, returnTo));
+    res = to(secondStepPath(result.mfa, result.returnTo));
     setMfaChallengeCookie(res, result.challengeToken, result.mfa);
   } else {
-    res = to(safeReturnPath(returnTo) ?? APP_HOME);
+    res = to(safeReturnPath(result.returnTo));
     setSessionCookies(res, result.tokens);
     rememberCompany(res, subdomain);
   }

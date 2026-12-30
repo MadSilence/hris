@@ -4,15 +4,13 @@ import { withErrorMiddleware } from "@/api/middleware/errorMiddleware";
 import { hrisAuthSessionService } from "@/api/modules/auth/services/hrisAuthSessionService";
 import { clearMfaChallengeCookie, setSessionCookies } from "@/api/modules/auth/services/sessionCookies";
 import { rememberCompany } from "@/api/modules/companyAddress";
-import publicConfig from "@/config/publicConfig";
 import { MFA_CHALLENGE_COOKIE } from "@/config/security/sessionCookieNames";
-import { parseHost, requestHost } from "@/lib/companyAddress";
+import { companyOfRequest } from "@/lib/companyAddress";
 
 /** The first code of an enrolment inside a sign-in: the session opens, and the backup codes are shown once. */
 export const POST = withErrorMiddleware(async (req) => {
   const payload = await req.json();
-  const host = parseHost(requestHost(req.headers), publicConfig.web.rootDomain);
-  const subdomain = host.kind === "company" ? host.subdomain : "";
+  const subdomain = companyOfRequest(req.headers) ?? "";
   const challengeToken = (await cookies()).get(MFA_CHALLENGE_COOKIE)?.value ?? "";
 
   const verified = await hrisAuthSessionService.enrolAtSignInConfirm(

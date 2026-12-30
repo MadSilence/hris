@@ -1,6 +1,7 @@
 import {
   companyHost,
   companyOrigin,
+  isCompanyName,
   normalizeCompanyAddress,
   parseHost,
   requestHost,
@@ -38,6 +39,16 @@ describe("normalizeCompanyAddress", () => {
 
     expect(address).toHaveLength(62);
     expect(address.endsWith("-")).toBe(false);
+  });
+});
+
+describe("isCompanyName", () => {
+  it.each(["Acme", "Acme Labs", "  Acme Labs  ", "acme-42", "Classes"])("takes %j", (name) => {
+    expect(isCompanyName(name)).toBe(true);
+  });
+
+  it.each(["", "   ", "---", "Müller GmbH", "Johnson & Johnson", "Acme, Inc.", "Acme\u00a0Labs"])("refuses %j", (name) => {
+    expect(isCompanyName(name)).toBe(false);
   });
 });
 

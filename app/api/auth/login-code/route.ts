@@ -3,9 +3,8 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { withErrorMiddleware } from "@/api/middleware/errorMiddleware";
 import { hrisAuthSessionService } from "@/api/modules/auth/services/hrisAuthSessionService";
-import publicConfig from "@/config/publicConfig";
 import { EMAIL_CODE_COOKIE } from "@/config/security/sessionCookieNames";
-import { parseHost, requestHost } from "@/lib/companyAddress";
+import { companyOfRequest } from "@/lib/companyAddress";
 
 /**
  * "Email me a login code": a code and a one-click link to the typed address, bound to this
@@ -13,10 +12,10 @@ import { parseHost, requestHost } from "@/lib/companyAddress";
  */
 export const POST = withErrorMiddleware(async (req) => {
   const payload = await req.json();
-  const host = parseHost(requestHost(req.headers), publicConfig.web.rootDomain);
+  const company = companyOfRequest(req.headers);
   const store = await cookies();
   const browserToken = store.get(EMAIL_CODE_COOKIE)?.value ?? randomBytes(32).toString("base64url");
-  await hrisAuthSessionService.loginCodeSend(host.kind === "company" ? host.subdomain : "", String(payload?.email ?? ""), browserToken);
+  await hrisAuthSessionService.loginCodeSend(company ?? "", String(payload?.email ?? ""), browserToken);
   const res = NextResponse.json({ ok: true }, { status: 200 });
   res.cookies.set({ name: EMAIL_CODE_COOKIE, value: browserToken, httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 10 * 60 });
   return res;

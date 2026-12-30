@@ -12,6 +12,7 @@ import { FormError } from "@/components/feedback/FormError";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { AuthHeading, AuthSplit, CodeInput, type AuthBrand } from "@/components/modules/auth/layout";
 import { PasswordField } from "@/components/modules/auth/components/PasswordField";
+import { newPasswordError } from "@/components/modules/auth/password/passwordRules";
 import { resetPasswordAction } from "@/components/modules/passwordReset/actions/passwordResetActions";
 
 /**
@@ -20,7 +21,6 @@ import { resetPasswordAction } from "@/components/modules/passwordReset/actions/
  * code of a locked account with a factor. The link is used only on
  * submit, so a mail scanner opening it burns nothing.
  */
-const MIN_LENGTH = 12;
 const PROVIDER_LABEL = { GOOGLE: "Google", MICROSOFT: "Microsoft" } as const;
 
 type Props = {
@@ -43,9 +43,7 @@ export function ResetPasswordContainer({ brand, token, email, codeRequired, conn
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (busy) return;
-    const next: typeof errors = {};
-    if (!password) next.password = t("fields.newPasswordRequired");
-    else if (password.length < MIN_LENGTH) next.password = t("fields.passwordTooShort");
+    const next: typeof errors = { password: newPasswordError(t, password) ?? undefined };
     if (codeRequired && code.length < 6) next.code = t("fields.codeRequired");
     setErrors(next);
     if (next.password || next.code) return;

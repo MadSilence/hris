@@ -18,16 +18,17 @@ export type PublicSso = {
 
 /** What the IdP's answer came to: a session, a second step, or — for Connect — only the link. */
 export type SsoOutcome =
-  | { kind: "session"; tokens: SessionTokens }
-  | { kind: "mfa"; mfa: "CHALLENGE" | "ENROL"; challengeToken: string }
+  | { kind: "session"; tokens: SessionTokens; returnTo: string | null }
+  | { kind: "mfa"; mfa: "CHALLENGE" | "ENROL"; challengeToken: string; returnTo: string | null }
   | { kind: "linked" };
 
 const outcome = (data: LoginResponse, response: Response): SsoOutcome => {
   if (data.mfa === "LINKED") return { kind: "linked" };
+  const returnTo = data.returnTo ?? null;
   if ((data.mfa === "CHALLENGE" || data.mfa === "ENROL") && data.challengeToken) {
-    return { kind: "mfa", mfa: data.mfa, challengeToken: data.challengeToken };
+    return { kind: "mfa", mfa: data.mfa, challengeToken: data.challengeToken, returnTo };
   }
-  return { kind: "session", tokens: { accessToken: data.accessToken ?? "", refreshToken: refreshTokenFrom(response) } };
+  return { kind: "session", tokens: { accessToken: data.accessToken ?? "", refreshToken: refreshTokenFrom(response) }, returnTo };
 };
 
 /** Single sign-on through the BFF. Java decides; this only carries. */

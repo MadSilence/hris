@@ -10,7 +10,7 @@ import { FormError } from "@/components/feedback/FormError";
 import { ApiError } from "@/components/clients/exceptions";
 import { AuthOr, AuthSplit, ProviderButton, type AuthBrand } from "@/components/modules/auth/layout";
 import { PasswordField } from "@/components/modules/auth/components/PasswordField";
-import { PASSWORD_MIN_LENGTH } from "@/components/modules/auth/password/passwordRules";
+import { newPasswordError } from "@/components/modules/auth/password/passwordRules";
 import { useAuthService } from "@/components/modules/auth/hooks/useAuthService";
 import { messageForError } from "@/lib/errors/errorMessages";
 
@@ -48,8 +48,8 @@ export function InviteAcceptContainer({ brand, token, firstName, email, ssoProvi
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (busy) return;
-    if (!password) return setFieldError(t("fields.newPasswordRequired"));
-    if (password.length < PASSWORD_MIN_LENGTH) return setFieldError(t("fields.passwordTooShort"));
+    const wrong = newPasswordError(t, password);
+    if (wrong) return setFieldError(wrong);
     setBusy(true);
     setError(null);
     try {
