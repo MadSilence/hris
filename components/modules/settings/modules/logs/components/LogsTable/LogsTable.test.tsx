@@ -233,8 +233,10 @@ describe("useSourceLabel", () => {
     for (const file of fs.readdirSync(backend, { recursive: true, encoding: "utf8" })) {
       if (!file.endsWith(".java")) continue;
       const text = fs.readFileSync(path.join(backend, file), "utf8");
-      for (const [, name] of text.matchAll(/SystemActorContext\.(?:run|call)\("([^"]+)"/g)) sources.add(name);
-      if (/SystemActorContext\.(?:run|call)\(SOURCE/.test(text)) {
+      // A job's own name is its source, unless a second name is given.
+      const named = /(?:SystemActorContext\.(?:run|call)|\.runAsSystem)\("([^"]+)"(?:, "([^"]+)")?/g;
+      for (const [, job, source] of text.matchAll(named)) sources.add(source ?? job);
+      if (/(?:SystemActorContext\.(?:run|call)|\.runAsSystem)\(SOURCE/.test(text)) {
         const own = /String SOURCE = "([^"]+)"/.exec(text);
         if (own) sources.add(own[1]);
       }

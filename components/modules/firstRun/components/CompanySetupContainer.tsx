@@ -24,6 +24,7 @@ import type { CompanySetupDTO, CompanySetupDataset, CompanySizeBand } from "@/ap
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { ChoiceCard, ProgressList, StepBars, StopsSlider } from "./FirstRunPieces";
 import { setupStepKey, type SetupStepKey } from "./setupStep";
+import { PEOPLE_STOPS, SIZE_BANDS } from "./sizeBands";
 
 /**
  * The industries the owner picks from. Free text on the wire, so the list can grow without a migration. `value` is
@@ -45,17 +46,6 @@ const INDUSTRIES = [
   { value: "Non-profit", key: "nonProfit" },
   { value: "Other", key: "other" },
 ] as const;
-
-/** Each band with the example people it presets the slider to — the same numbers as `CompanySizeBand` in Java. */
-const SIZE_BANDS = [
-  { value: "UNDER_10", key: "under10", people: 8 },
-  { value: "TEN_TO_50", key: "tenTo50", people: 25 },
-  { value: "FIFTY_TO_200", key: "fiftyTo200", people: 60 },
-  { value: "OVER_200", key: "over200", people: 150 },
-] as const satisfies readonly { value: CompanySizeBand; key: string; people: number }[];
-
-/** The slider: 8 · 25 · 60 · 150 example people. */
-export const PEOPLE_STOPS: readonly number[] = SIZE_BANDS.map((band) => band.people);
 
 const peopleForBand = (band: CompanySizeBand | null): number =>
   SIZE_BANDS.find((b) => b.value === band)?.people ?? PEOPLE_STOPS[0];
@@ -132,7 +122,6 @@ export const CompanySetupContainer: React.FC<{ companyName: string | null }> = (
   if (status === "RUNNING") {
     return (
       <BuildingView
-        step={setup.data?.step ?? null}
         stepCode={setup.data?.stepCode ?? null}
         dataset={setup.data?.dataset ?? dataset ?? "EMPTY"}
       />
@@ -180,7 +169,7 @@ export const CompanySetupContainer: React.FC<{ companyName: string | null }> = (
   };
 
   const selectedCountry = countries.data?.find((c) => c.code === countryCode) ?? null;
-  const failedAt = status === "FAILED" ? setupStepKey(setup.data?.step ?? null, setup.data?.stepCode) ?? "starting" : null;
+  const failedAt = status === "FAILED" ? setupStepKey(setup.data?.stepCode) : null;
 
   return (
     <AuthFirstExperience back={step > 0 ? <AuthBack onClick={() => setStep(0)} /> : undefined}>
@@ -331,14 +320,12 @@ export const CompanySetupContainer: React.FC<{ companyName: string | null }> = (
  * The wait, as a list: what is done, what is happening, what is ahead — the setup takes long enough that a bare
  * spinner reads as a hang.
  */
-const BuildingView: React.FC<{ step: string | null; stepCode: string | null; dataset: CompanySetupDataset }> = (
-  { step, stepCode, dataset },
-) => {
+const BuildingView: React.FC<{ stepCode: string | null; dataset: CompanySetupDataset }> = ({ stepCode, dataset }) => {
   const t = useTranslations("firstRun");
   const items = PROGRESS
     .filter((key) => key !== "exampleData" || dataset === "SAMPLE")
     .map((key) => ({ key, label: t(`setup.building.steps.${key}`) }));
-  const known = setupStepKey(step, stepCode) ?? "starting";
+  const known = setupStepKey(stepCode);
   const current = Math.max(0, items.findIndex((item) => item.key === known));
   return (
     <AuthFirstExperience long={false}>

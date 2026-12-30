@@ -107,6 +107,17 @@ describe("FinishProfileContainer", () => {
     await waitFor(() => expect(back.mock.calls.length + push.mock.calls.length).toBe(1));
   });
 
+  it("an answer typed and taken back asks nothing of the server", async () => {
+    show();
+    const input = await screen.findByRole("textbox");
+    fireEvent.change(input, { target: { value: "Jo" } });
+    fireEvent.change(input, { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(updateUserAction).not.toHaveBeenCalled();
+    expect(back.mock.calls.length + push.mock.calls.length).toBe(1);
+  });
+
   it("a failed save keeps what was typed and offers Retry", async () => {
     updateUserAction.mockResolvedValue({ status: ActionStatus.ERROR, errorMessage: "x" });
     show();

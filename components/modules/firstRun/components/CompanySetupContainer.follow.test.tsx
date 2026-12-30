@@ -18,7 +18,7 @@ jest.mock("@/components/modules/firstRun/actions", () => ({ submitCompanySetupAc
 const row = (patch: Partial<CompanySetupDTO>): CompanySetupDTO =>
   partialMock<CompanySetupDTO>({
     industry: "Education", sizeBand: "TEN_TO_50", countryCode: "PL", dataset: "EMPTY", seededPeople: 0,
-    step: null, stepCode: null, completedAt: null, ...patch,
+    stepCode: null, completedAt: null, ...patch,
   });
 const failed = row({ status: "FAILED", stepCode: "HOLIDAYS" });
 const countries: SetupCountryDTO[] = [{ code: "PL", name: "Poland", timezone: "Europe/Warsaw", weekStartDay: "MONDAY" }];

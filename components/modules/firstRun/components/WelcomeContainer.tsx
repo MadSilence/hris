@@ -14,25 +14,20 @@ import { showActionError } from "@/lib/errors/errorToast";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-import { useAttributeGroups } from "@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups";
-import { valueToSave } from "@/components/modules/attributeField/profile";
-import { PersonalInfoAttributesRow } from "@/components/modules/organization/modules/profile/components/PersonalInfoContainer/components/PersonalInfoAttributesRow/PersonalInfoAttributesRow";
 import { updateUserAttributesAction } from "@/components/modules/organization/modules/profile/actions/updateUserAttributesAction";
 import { updateUserAction } from "@/components/modules/organization/modules/profile/actions/updateUserAction";
 import { AuthBack } from "@/components/modules/auth/layout";
 import { SIGN_IN_OVERVIEW_QK, SetPasswordDialog } from "@/components/modules/identity/components/SignInMethodsSection";
 import type { SignInOverviewDTO } from "@/api/modules/identity/services";
 import { completeWelcomeAction, updateUserSettingsAction } from "@/components/modules/firstRun/actions";
-import { WELCOME_QK, useUserSettings, useWelcome } from "@/components/modules/firstRun/hooks";
-import type { Attribute } from "@/models/attribute/Attribute";
-import { choicesToIds } from "@/models/attribute/attributeValue";
+import { useUserSettings } from "@/components/modules/firstRun/hooks";
 import { toLanguage } from "@/i18n/locales";
 import { cn } from "@/lib/cn";
 import { LanguageSelect, TimeZoneSelect } from "./PersonalPreferencesForm";
 import { PhotoStep } from "./PhotoStep";
 import { SkipButton, StepBars, WelcomeFrame, type FirstRunCompany } from "./FirstRunPieces";
-import { ATTR_PREFIX, ownEditableAttributes, ownSelfDescribedFields, selfDescribedPatch } from "./ownFields";
-import { SelfDescribedFieldRow } from "./SelfDescribedFieldRow";
+import { OwnFieldRows } from "./OwnFieldRows";
+import { useOwnFields } from "./useOwnFields";
 import { displayName, givenName } from "@/models/user/personName";
 
 type Provider = "GOOGLE" | "MICROSOFT";
@@ -51,21 +46,6 @@ export type WelcomeReturn =
 
 type Step = "hello" | "connect" | "photo" | "about" | "prefs";
 
-/** The answers that differ from what is stored, as the attribute save takes them. */
-const changedAnswers = (
-  attributes: Attribute[],
-  values: Record<string, unknown>,
-  stored: Record<string, unknown>,
-): Record<string, unknown> => {
-  const written = (attribute: Attribute, from: Record<string, unknown>) =>
-    valueToSave(attribute, choicesToIds(attribute.type, from[`${ATTR_PREFIX}${attribute.id}`]));
-  return Object.fromEntries(
-    attributes
-      .filter((one) => JSON.stringify(written(one, values)) !== JSON.stringify(written(one, stored)))
-      .map((one) => [one.id, written(one, values)]),
-  );
-};
-
 /**
  * The first screen after login: a greeting and optional steps. Skipping is an answer — finished or skipped write the
  * same timestamp, so the welcome never comes back. The connect step only when Google or Microsoft is offered (not
@@ -79,8 +59,8 @@ export const WelcomeContainer: React.FC<{ company: FirstRunCompany; returned?: W
   const t = useTranslations("firstRun");
   const { userId } = useCurrentUser();
   const { internalApiClient } = useAppDataContext();
-  const welcome = useWelcome();
-  const groups = useAttributeGroups();
+  const own = useOwnFields();
+  const { welcome } = own;
   const settings = useUserSettings();
   const overview = useQuery<SignInOverviewDTO>({
     queryKey: SIGN_IN_OVERVIEW_QK,
@@ -89,32 +69,12 @@ export const WelcomeContainer: React.FC<{ company: FirstRunCompany; returned?: W
 
   // Back from the provider, the person lands on the connect step's answer, not on the greeting again.
   const [step, setStep] = React.useState<Step>(returned ? "connect" : "hello");
-  const [values, setValues] = React.useState<Record<string, unknown>>({});
-  const [seeded, setSeeded] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
 
   React.useEffect(() => {
     // The round trip's answer is read once; a reload should not say "Connected" again.
     if (returned) window.history.replaceState(null, "", "/welcome");
   }, [returned]);
-
-  React.useEffect(() => {
-    if (!welcome.data || seeded) return;
-    setValues(welcome.data.values ?? {});
-    setSeeded(true);
-  }, [welcome.data, seeded]);
-
-  const editable = React.useMemo<Attribute[]>(
-    () => ownEditableAttributes(welcome.data, groups.data),
-    [welcome.data, groups.data],
-  );
-  // What they go by and their pronouns, asked first on the profile step when the server lists them.
-  const selfDescribed = React.useMemo(() => ownSelfDescribedFields(welcome.data), [welcome.data]);
-
-  const refreshWelcome = React.useCallback(
-    () => queryClient.invalidateQueries({ queryKey: WELCOME_QK }),
-    [queryClient],
-  );
 
   const leave = React.useCallback(async () => {
     const res = await completeWelcomeAction();
@@ -131,7 +91,7 @@ export const WelcomeContainer: React.FC<{ company: FirstRunCompany; returned?: W
   if (welcome.error) return <ErrorState error={welcome.error} />;
 
   // Nothing is drawn until the answer is here: a greeting with no name, rewritten a moment later, is a guess.
-  if (!welcome.data || groups.isLoading) {
+  if (!welcome.data || !own.ready) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <NodRing size="md" label="" className="text-tertiary" />
@@ -143,8 +103,7 @@ export const WelcomeContainer: React.FC<{ company: FirstRunCompany; returned?: W
   const connectable = (data?.offered ?? []).filter((p) => !data?.accounts.some((a) => a.provider === p));
   // The connect step when the company offers a provider and none is connected yet — or when this page is the answer to one.
   const hasConnect = returned !== null || (connectable.length > 0 && (data?.accounts.length ?? 0) === 0);
-  const hasAbout = editable.length > 0 || selfDescribed.length > 0;
-  const order: Step[] = ["hello", ...(hasConnect ? ["connect" as const] : []), "photo", ...(hasAbout ? ["about" as const] : []), "prefs"];
+  const order: Step[] = ["hello", ...(hasConnect ? ["connect" as const] : []), "photo", ...(own.isEmpty ? [] : ["about" as const]), "prefs"];
   const profileSteps: Step[] = order.filter((s) => s === "photo" || s === "about" || s === "prefs");
 
   const go = (direction: 1 | -1) => {
@@ -160,28 +119,24 @@ export const WelcomeContainer: React.FC<{ company: FirstRunCompany; returned?: W
     setBusy(true);
     if (userId) {
       // The two system fields go through the profile's own save; the attributes through theirs.
-      const own = selfDescribedPatch(selfDescribed, values, welcome.data?.values ?? {});
-      if (Object.keys(own).length > 0) {
-        const res = await updateUserAction({ userId, ...own });
+      const changed = own.changes();
+      if (Object.keys(changed.own).length > 0) {
+        const res = await updateUserAction({ userId, ...changed.own });
         if (res.status !== ActionStatus.SUCCESS) {
           setBusy(false);
           showActionError(res);
           return;
         }
-        // What is stored has moved: the next save compares with it, or an answer cleared later looks unchanged.
-        await refreshWelcome();
+        await own.refresh();
       }
-      if (editable.length > 0) {
-        const payload = changedAnswers(editable, values, welcome.data?.values ?? {});
-        if (Object.keys(payload).length > 0) {
-          const res = await updateUserAttributesAction({ userId, values: payload });
-          if (res.status !== ActionStatus.SUCCESS) {
-            setBusy(false);
-            showActionError(res);
-            return;
-          }
-          await refreshWelcome();
+      if (Object.keys(changed.attributes).length > 0) {
+        const res = await updateUserAttributesAction({ userId, values: changed.attributes });
+        if (res.status !== ActionStatus.SUCCESS) {
+          setBusy(false);
+          showActionError(res);
+          return;
         }
+        await own.refresh();
       }
     }
     setBusy(false);
@@ -242,7 +197,7 @@ export const WelcomeContainer: React.FC<{ company: FirstRunCompany; returned?: W
             userId={userId ?? ""}
             fullName={fullName || firstName}
             avatarUrl={welcome.data.avatarUrl ?? null}
-            onRefreshAction={refreshWelcome}
+            onRefreshAction={own.refresh}
             onContinueAction={() => go(1)}
             onSkipAction={() => go(1)}
           />
@@ -256,27 +211,7 @@ export const WelcomeContainer: React.FC<{ company: FirstRunCompany; returned?: W
             <h1 className="text-auth-title text-primary">{t("welcome.about.title")}</h1>
             <p className="text-auth-lead text-secondary">{t("welcome.about.lead")}</p>
           </div>
-          <div className="divide-y divide-divider">
-            {selfDescribed.map((field) => (
-              <SelfDescribedFieldRow
-                key={field}
-                field={field}
-                value={values[field]}
-                onChange={(v) => setValues((current) => ({ ...current, [field]: v }))}
-              />
-            ))}
-            {editable.map((attribute) => (
-              <PersonalInfoAttributesRow
-                compact
-                key={attribute.id}
-                attribute={attribute}
-                rawValue={choicesToIds(attribute.type, values[`${ATTR_PREFIX}${attribute.id}`])}
-                isEdit
-                wasFilled={Boolean(welcome.data?.values?.[`${ATTR_PREFIX}${attribute.id}`])}
-                onChange={(v) => setValues((current) => ({ ...current, [`${ATTR_PREFIX}${attribute.id}`]: v }))}
-              />
-            ))}
-          </div>
+          <OwnFieldRows own={own} />
           <div className="flex flex-col gap-3">
             <ContinueButton onClick={saveAbout} busy={busy} />
             <SkipButton onClick={() => go(1)} disabled={busy} />

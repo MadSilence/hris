@@ -34,7 +34,6 @@ const row = (patch: Partial<CompanySetupDTO>): CompanySetupDTO => ({
   countryCode: null,
   dataset: "EMPTY",
   seededPeople: 0,
-  step: null,
   stepCode: null,
   completedAt: null,
   ...patch,
@@ -132,7 +131,7 @@ describe("CompanySetupContainer", () => {
   });
 
   it("a failed run brings back What to start with, with the step it stopped on and the answers kept", () => {
-    setupData = row({ status: "FAILED", dataset: "SAMPLE", seededPeople: 60, step: "Building your public holiday calendar", stepCode: "HOLIDAYS" });
+    setupData = row({ status: "FAILED", dataset: "SAMPLE", seededPeople: 60, stepCode: "HOLIDAYS" });
     render(<CompanySetupContainer companyName="Acme" />);
 
     expect(screen.getByText(
@@ -143,7 +142,7 @@ describe("CompanySetupContainer", () => {
   });
 
   it("the progress list marks the current step, and Start empty has no example company", () => {
-    setupData = row({ status: "RUNNING", dataset: "EMPTY", step: "Building your public holiday calendar", stepCode: "HOLIDAYS" });
+    setupData = row({ status: "RUNNING", dataset: "EMPTY", stepCode: "HOLIDAYS" });
     render(<CompanySetupContainer companyName="Acme" />);
 
     expect(screen.getByRole("heading", { name: "Setting up your company" })).toBeInTheDocument();

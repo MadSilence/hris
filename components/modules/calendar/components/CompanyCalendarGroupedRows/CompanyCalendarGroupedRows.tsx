@@ -18,7 +18,7 @@ import {
   CompanyCalendarSkeletonRow,
 } from "@/components/modules/calendar/components/CompanyCalendarBoard/CompanyCalendarRow";
 import { useBoard } from "@/components/modules/calendar/components/CompanyCalendarBoard/boardContext";
-import { hidesRows } from "@/components/modules/calendar/lib/hidesRows";
+import { rowsState } from "@/components/modules/calendar/lib/rowsState";
 import { groupKey, groupTitle, placeholderRowCount } from "@/components/modules/calendar/lib/grouping";
 import { BAND_H, NAME_COL } from "@/components/modules/calendar/lib/boardGeometry";
 import { cn } from "@/lib/cn";
@@ -130,39 +130,23 @@ const CompanyCalendarGroupSection: FC<SectionProps> = ({
     return () => observer.disconnect();
   }, [nearScreen]);
 
-  const {
-    data: pages,
-    isLoading,
-    isError: peopleFailed,
-    error: peopleError,
-    refetch: refetchPeople,
-    hasNextPage,
-    isFetchingNextPage,
-    isFetchNextPageError,
-    fetchNextPage,
-  } = useCompanyCalendarPeople({
+  const peopleRead = useCompanyCalendarPeople({
     q,
     filters,
     group: { by: grouping, id: group.id },
     offOn,
     enabled: !collapsed && nearScreen,
   });
+  const { data: pages, hasNextPage, isFetchingNextPage, fetchNextPage } = peopleRead;
 
   const users = useMemo(() => (pages?.pages ?? []).flatMap((p) => p.users), [pages]);
   const userIds = useMemo(() => users.map((u) => u.id), [users]);
 
-  const { data: marks, isError: marksFailed, error: marksError, refetch: refetchMarks } = useCompanyCalendarMarks({
-    from,
-    to,
-    userIds,
-  });
+  const marksRead = useCompanyCalendarMarks({ from, to, userIds });
+  const marks = marksRead.data;
   const marksByUser = useMemo(() => groupByUser(marks ?? []), [marks]);
-  const {
-    data: absences,
-    isError: absencesFailed,
-    error: absencesError,
-    refetch: refetchAbsences,
-  } = useCompanyCalendarAbsences({ from, to, userIds });
+  const absencesRead = useCompanyCalendarAbsences({ from, to, userIds });
+  const absences = absencesRead.data;
   const absencesByUser = useMemo(() => groupByUser(absences ?? []), [absences]);
 
   // The leave card's "who else is away" reads every group the board has loaded.
@@ -200,11 +184,10 @@ const CompanyCalendarGroupSection: FC<SectionProps> = ({
   };
 
   const title = groupTitle(tCommon, grouping, group);
-  const peopleLost = hidesRows({ isError: peopleFailed, error: peopleError, data: pages });
-  const marksLost = hidesRows({ isError: marksFailed, error: marksError, data: marks });
-  const absencesLost = hidesRows({ isError: absencesFailed, error: absencesError, data: absences });
-  const failed = peopleLost || marksLost || absencesLost;
-  const waiting = !collapsed && (!nearScreen || (isLoading && users.length === 0));
+  const { lost, waiting } = rowsState(
+    [peopleRead, marksRead, absencesRead],
+    !nearScreen || (peopleRead.isLoading && users.length === 0),
+  );
   const width = NAME_COL + geometry.dayCount * geometry.dayW;
 
   return (
@@ -232,13 +215,9 @@ const CompanyCalendarGroupSection: FC<SectionProps> = ({
         </button>
       </div>
 
-      {collapsed ? null : failed ? (
+      {collapsed ? null : lost ? (
         <div className="sticky left-0" style={{ width: Math.min(width, 720) }}>
-          <ErrorState
-            compact
-            error={peopleLost ? peopleError : marksLost ? marksError : absencesError}
-            onRetry={() => void (peopleLost ? refetchPeople() : marksLost ? refetchMarks() : refetchAbsences())}
-          />
+          <ErrorState compact error={lost.error} onRetry={() => void lost.refetch()} />
         </div>
       ) : waiting ? (
         Array.from({ length: placeholderRowCount(group.count) }).map((_, r) => (
@@ -255,9 +234,9 @@ const CompanyCalendarGroupSection: FC<SectionProps> = ({
               onSelectRange={requestFor?.(u)}
             />
           ))}
-          {isFetchNextPageError ? (
+          {peopleRead.isFetchNextPageError ? (
             <div className="sticky left-0" style={{ width: Math.min(width, 720) }}>
-              <ErrorState compact error={peopleError} onRetry={() => void fetchNextPage()} />
+              <ErrorState compact error={peopleRead.error} onRetry={() => void fetchNextPage()} />
             </div>
           ) : hasNextPage ? (
             <div ref={sentinelRef}>

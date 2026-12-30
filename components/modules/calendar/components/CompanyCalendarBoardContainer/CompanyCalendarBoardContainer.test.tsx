@@ -89,7 +89,7 @@ type ViewsDouble = {
   onDelete: (view: CalendarView) => void;
   onReorder: (ids: string[]) => void;
 };
-type BoardDouble = { grouped?: ReactNode; overlay?: ReactNode; foot?: ReactNode; decisions: LeaveDecisions; users: { id: string }[] };
+type BoardDouble = { scale: string; scrollTarget: { iso: string }; grouped?: ReactNode; overlay?: ReactNode; foot?: ReactNode; decisions: LeaveDecisions; users: { id: string }[] };
 
 // The toolbar, the views row and the board are stand-ins: what is under test is the state between them.
 jest.mock("@/components/modules/calendar/components/CompanyCalendarToolbar/CompanyCalendarToolbar", () => ({
@@ -325,6 +325,30 @@ describe("CompanyCalendarBoardContainer", () => {
       expect(screen.getByTestId("grouping")).toHaveTextContent("TEAM");
     });
 
+    it("keeps the address's scale over the one its view was saved with", () => {
+      search = new URLSearchParams({ view: "Weekly" });
+      const weekly = view("Weekly");
+      (useCalendarViews as jest.Mock).mockReturnValue({
+        data: [{ ...weekly, payload: { ...weekly.payload, density: "week" } }],
+      });
+      render(<CompanyCalendarBoardContainer />);
+      expect(screen.getByTestId("active")).toHaveTextContent("Weekly");
+      expect(board!.scale).toBe("month");
+
+      fireEvent.click(screen.getByText("open Weekly"));
+      expect(board!.scale).toBe("week");
+    });
+
+    it("lands where a plain address does when its day does not exist", () => {
+      const { unmount } = render(<CompanyCalendarBoardContainer />);
+      const landing = board!.scrollTarget.iso;
+      unmount();
+
+      search = new URLSearchParams({ from: "2026-02-30" });
+      render(<CompanyCalendarBoardContainer />);
+      expect(board!.scrollTarget.iso).toBe(landing);
+    });
+
     it("shows one person from ?person=, and no one else", () => {
       search = new URLSearchParams({ person: "p-ruta" });
       (useUser as jest.Mock).mockReturnValue({
@@ -468,6 +492,15 @@ describe("CompanyCalendarBoardContainer", () => {
       expect(screen.getByTestId("board")).not.toHaveTextContent("flat board");
     });
 
+    it("gives the board up when the leave of newly loaded days fails, and tries that read again", () => {
+      const refetch = jest.fn();
+      (useCompanyCalendarAbsences as jest.Mock).mockReturnValue({ data: undefined, isError: true, error: new Error("x"), refetch });
+      render(<CompanyCalendarBoardContainer />);
+      expect(screen.getByTestId("board")).not.toHaveTextContent("flat board");
+      fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+      expect(refetch).toHaveBeenCalledTimes(1);
+    });
+
     it("offers the next page again under the rows when it did not load", () => {
       const fetchNextPage = jest.fn();
       (useCompanyCalendarPeople as jest.Mock).mockReturnValue({
@@ -478,6 +511,15 @@ describe("CompanyCalendarBoardContainer", () => {
       expect(screen.getByTestId("rows")).toHaveTextContent("u1");
       fireEvent.click(screen.getByRole("button", { name: "Try again" }));
       expect(fetchNextPage).toHaveBeenCalled();
+    });
+
+    it("reads the person again when it is the person who did not load", () => {
+      const mutate = jest.fn();
+      search = new URLSearchParams({ person: "p-ruta" });
+      (useUser as jest.Mock).mockReturnValue({ data: undefined, error: new Error("down"), mutate });
+      render(<CompanyCalendarBoardContainer />);
+      fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+      expect(mutate).toHaveBeenCalled();
     });
 
     it("keeps the tools and offers Try again when the people did not load", () => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { FC, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FC, useCallback, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -17,15 +17,12 @@ import {
   COMPANY_CALENDAR_ABSENCES_QUERY_KEY,
   useCompanyCalendarAbsences,
   useCompanyCalendarGroups,
-  useCompanyCalendarViewCounts,
   useCompanyCalendarMarks,
   useCompanyCalendarOffCount,
   useCompanyCalendarPeople,
 } from "@/components/modules/calendar/hooks/useCompanyCalendar";
-import {
-  useCalendarViewMutations,
-  useCalendarViews,
-} from "@/components/modules/calendar/hooks/useCalendarViews";
+import { useBoardAddress } from "@/components/modules/calendar/hooks/useBoardAddress";
+import { useBoardViews } from "@/components/modules/calendar/hooks/useBoardViews";
 import { CompanyCalendarBoard } from "@/components/modules/calendar/components/CompanyCalendarBoard/CompanyCalendarBoard";
 import type { LeaveDecisions } from "@/components/modules/calendar/components/CompanyCalendarBoard/boardContext";
 import { displayName } from "@/components/modules/calendar/components/CompanyCalendarBoard/boardContext";
@@ -42,7 +39,6 @@ import {
   ShareViewPill,
   ViewsRow,
   shareChipClass,
-  type ViewPill,
 } from "@/components/ui/SavedViews";
 import { CompanyRequestsDialog } from "@/components/modules/calendar/components/CompanyRequestsDialog";
 import { OffTodayToggle } from "@/components/modules/calendar/components/OffTodayToggle/OffTodayToggle";
@@ -56,44 +52,24 @@ import { REQUEST_PARAM } from "@/components/modules/timeOff/lib/requestLink";
 import { useLeaveRequestHref } from "@/components/modules/timeOff/lib/useLeaveRequestHref";
 import { useApproveLeave } from "@/components/modules/timeOff/lib/useApproveLeave";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-import { useAccess, useCanAccess, useCanAny } from "@/components/auth/useAccess";
-import { ACCESS_SCOPES, hasReports, type AccessCheck } from "@/models/access";
+import { useCanAccess, useCanAny } from "@/components/auth/useAccess";
+import { ACCESS_SCOPES, type AccessCheck } from "@/models/access";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
-import { showError } from "@/lib/errors/errorToast";
-import { isoToDate, useShortDates, useWeekStartsOn, localToday } from "@/lib/date";
-import type { CalendarView } from "@/models/calendarView";
+import { isoToDate, useShortDates, localToday } from "@/lib/date";
 import type {
   CompanyCalendarAbsence,
   CompanyCalendarGrouping,
   CompanyCalendarUser,
 } from "@/models/calendar";
-import type { FilterDTO } from "@/models/user/fields";
-import {
-  availableGroupings,
-  parseCalendarGrouping,
-} from "@/components/modules/calendar/lib/grouping";
-import { hidesRows } from "@/components/modules/calendar/lib/hidesRows";
+import { availableGroupings } from "@/components/modules/calendar/lib/grouping";
+import { rowsState, type Read } from "@/components/modules/calendar/lib/rowsState";
 import { addDays, nonWorkingDayTest, toISO } from "@/components/modules/calendar/lib/dateRange";
-import {
-  extendRange,
-  initialRange,
-  landingDay,
-  rangeEnd,
-  rangeISO,
-  type BoardScale,
-} from "@/components/modules/calendar/lib/boardGeometry";
+import { rangeISO } from "@/components/modules/calendar/lib/boardGeometry";
 import {
   BELOW_LIMIT_PARAM,
-  BUILT_IN_VIEWS,
-  calendarUrlQuery,
-  parseCalendarUrl,
   WAITING_ON_PARAM,
 } from "@/components/modules/calendar/lib/calendarUrlState";
-import {
-  MY_TEAM_FILTER,
-  isMyTeamFilter,
-  splitMyTeam,
-} from "@/components/modules/calendar/lib/myTeam";
+import { MY_TEAM_FILTER, splitMyTeam } from "@/components/modules/calendar/lib/myTeam";
 import PageTitle from "@/components/layout/PageTitle";
 
 /** Any grant on leave that reaches past oneself. */
@@ -105,10 +81,6 @@ const NO_COLLAPSED: ReadonlySet<string> = new Set();
 /** The export's window is a quarter at most. */
 const EXPORT_MAX_DAYS = 93;
 
-/** "My team" is offered to whoever has one: a manager, or somebody in a team. */
-const myTeamFilter = (managesPeople: boolean, teamIds: string[]): FilterDTO[] | null =>
-  managesPeople || teamIds.length > 0 ? [MY_TEAM_FILTER] : null;
-
 /**
  * The company calendar: the header with Share and Export, the views
  * row, the toolbar and the board — and the state between them, which is also the page's address: a link opens
@@ -116,55 +88,42 @@ const myTeamFilter = (managesPeople: boolean, teamIds: string[]): FilterDTO[] | 
  */
 export const CompanyCalendarBoardContainer: FC = () => {
   const t = useTranslations("calendar");
-  const tCommon = useTranslations("common");
   const shortDates = useShortDates();
   const searchParams = useSearchParams();
-  // The address is read once, on load; from then on the board writes it.
-  const [initial] = useState(() => parseCalendarUrl(searchParams ?? new URLSearchParams()));
-  const weekStartsOn = useWeekStartsOn();
   const todayISO = toISO(localToday());
   const queryClient = useQueryClient();
 
-  const [scale, setScale] = useState<BoardScale>(initial.scale);
+  const address = useBoardAddress();
+  const {
+    scale,
+    changeScale,
+    filters,
+    changeFilters,
+    effectiveGrouping,
+    setGrouping,
+    person,
+    clearPerson,
+    activeView,
+    range,
+    extend,
+    target,
+    goToday,
+    visible,
+    onVisibleChange,
+  } = address;
+  const { from, to } = rangeISO(range);
   const [query, setQuery] = useState("");
-  const [filters, setFilters] = useState<FilterDTO[]>(initial.filters);
-  const [grouping, setGrouping] = useState<CompanyCalendarGrouping | null>(initial.grouping);
-  const [person, setPerson] = useState<string | null>(initial.person);
-  const [activeView, setActiveView] = useState<string | null>(
-    initial.view ?? (initial.filters.length > 0 || initial.person ? null : BUILT_IN_VIEWS.everyone),
-  );
   // Which groups are folded. Not saved with a view and reset whenever the grouping changes.
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(NO_COLLAPSED);
 
-  // ── The days: a run that grows at either end as the reader scrolls ──
-  const [range, setRange] = useState(() =>
-    initialRange(initial.from ? isoToDate(initial.from) : localToday(), weekStartsOn),
+  const changeGrouping = useCallback(
+    (next: CompanyCalendarGrouping | null) => {
+      setGrouping(next);
+      setCollapsed(NO_COLLAPSED);
+    },
+    [setGrouping],
   );
-  // `?from=` is the first day on screen, exactly as a link carried it; without it the board lands on today.
-  const [target, setTarget] = useState(() => ({
-    iso: initial.from ?? toISO(landingDay(localToday(), weekStartsOn, initial.scale)),
-    nonce: 0,
-  }));
-  const [visible, setVisible] = useState({ first: target.iso, last: target.iso });
-  const { from, to } = rangeISO(range);
-
-  const extend = useCallback((direction: "forward" | "back", days: number) => {
-    setRange((r) => extendRange(r, direction, days));
-  }, []);
-  const goToday = () => {
-    const landing = landingDay(localToday(), weekStartsOn, scale);
-    if (landing < range.start || landing > rangeEnd(range))
-      setRange(initialRange(localToday(), weekStartsOn));
-    setTarget((t0) => ({ iso: toISO(landing), nonce: t0.nonce + 1 }));
-  };
-  const changeScale = (next: BoardScale) => {
-    setScale(next);
-    // The first day on screen stays first: a week from where the month was.
-    setTarget((t0) => ({ iso: visible.first, nonce: t0.nonce + 1 }));
-  };
-  const onVisibleChange = useCallback((first: string, last: string) => {
-    setVisible((v) => (v.first === first && v.last === last ? v : { first, last }));
-  }, []);
+  const views = useBoardViews(address, changeGrouping);
 
   const debounced = useDebouncedValue(query.trim(), 300);
   const q = debounced.length >= 2 ? debounced : "";
@@ -178,17 +137,12 @@ export const CompanyCalendarBoardContainer: FC = () => {
 
   const { data: fields } = useUserFields();
   const groupingOptions = useMemo(() => availableGroupings(fields), [fields]);
-  const { data: views } = useCalendarViews();
-  const viewMutations = useCalendarViewMutations();
-  const { userId: me, user: meUser } = useCurrentUser();
-  const { access } = useAccess();
-  const managesPeople = hasReports(access);
-  const myTeamIds = useMemo(() => (meUser?.teams ?? []).map((team) => team.id), [meUser?.teams]);
-  const myTeam = useMemo(() => myTeamFilter(managesPeople, myTeamIds), [managesPeople, myTeamIds]);
+  const { userId: me } = useCurrentUser();
 
   // ── One person: the board shows that person alone, read from their own record ──
   const onePerson = person !== null;
-  const { data: personRecord, error: personError } = useUser(person ?? "");
+  const personRead = useUser(person ?? "");
+  const { data: personRecord, error: personError } = personRead;
   const personUsers = useMemo<CompanyCalendarUser[]>(
     () =>
       person && personRecord
@@ -205,7 +159,6 @@ export const CompanyCalendarBoardContainer: FC = () => {
         : [],
     [person, personRecord],
   );
-  const effectiveGrouping = onePerson ? null : grouping;
 
   // ── "People off today": the reader's own today, counted within the current view and search ──
   const [offToday, setOffToday] = useState(false);
@@ -214,30 +167,15 @@ export const CompanyCalendarBoardContainer: FC = () => {
 
   // Two queries, deliberately: the roster is keyed on the search and the filters alone, so loading more days keeps
   // every page already scrolled; the marks and the leave are keyed on the days and the rows.
-  const {
-    data: peoplePages,
-    isLoading: peopleLoading,
-    isError: peopleFailed,
-    error: peopleError,
-    refetch: refetchPeople,
-    hasNextPage,
-    isFetchingNextPage,
-    isFetchNextPageError,
-    fetchNextPage,
-  } = useCompanyCalendarPeople({
+  const peopleRead = useCompanyCalendarPeople({
     q,
     filters,
     offOn,
     enabled: effectiveGrouping === null && !onePerson,
   });
-
-  const {
-    data: groups,
-    isLoading: groupsLoading,
-    isError: groupsFailed,
-    error: groupsError,
-    refetch: refetchGroups,
-  } = useCompanyCalendarGroups({ q, filters, offOn, groupBy: effectiveGrouping });
+  const { data: peoplePages, fetchNextPage } = peopleRead;
+  const groupsRead = useCompanyCalendarGroups({ q, filters, offOn, groupBy: effectiveGrouping });
+  const groups = groupsRead.data;
 
   const users = useMemo(
     () => (onePerson ? personUsers : (peoplePages?.pages ?? []).flatMap((p) => p.users)),
@@ -246,22 +184,8 @@ export const CompanyCalendarBoardContainer: FC = () => {
   const userIds = useMemo(() => users.map((u) => u.id), [users]);
   const flatIds = effectiveGrouping === null ? userIds : [];
 
-  const {
-    data: marks,
-    isError: marksFailed,
-    error: marksError,
-    refetch: refetchMarks,
-  } = useCompanyCalendarMarks({
-    from,
-    to,
-    userIds: flatIds,
-  });
-  const {
-    data: absences,
-    isError: absencesFailed,
-    error: absencesError,
-    refetch: refetchAbsences,
-  } = useCompanyCalendarAbsences({ from, to, userIds: flatIds });
+  const marksRead = useCompanyCalendarMarks({ from, to, userIds: flatIds });
+  const absencesRead = useCompanyCalendarAbsences({ from, to, userIds: flatIds });
 
   // ── Requesting from the board: one's own row; any row for a reader who may file leave for others ──
   const seesOthersLeave = useCanAny(OTHERS_LEAVE);
@@ -335,103 +259,6 @@ export const CompanyCalendarBoardContainer: FC = () => {
     [approveLeave, t, router, leaveHref],
   );
 
-  // ── Views: "Everyone" and "My team" are built in; the reader's own are stored, in their order ──
-  const builtIns = useMemo<ViewPill<CalendarView>[]>(
-    () => [
-      { id: BUILT_IN_VIEWS.everyone, name: tCommon("savedViews.everyone") },
-      ...(myTeam ? [{ id: BUILT_IN_VIEWS.myTeam, name: t("views.myTeam") }] : []),
-    ],
-    [t, tCommon, myTeam],
-  );
-  const savedViews = useMemo(() => views ?? [], [views]);
-  // The count beside each view: the people its filters show, within the reader's own scope.
-  const viewFilters = useMemo(
-    () => [
-      { id: BUILT_IN_VIEWS.everyone, filters: [] as FilterDTO[] },
-      ...(myTeam ? [{ id: BUILT_IN_VIEWS.myTeam, filters: myTeam }] : []),
-      ...savedViews.map((v) => ({ id: v.id, filters: v.payload?.filters ?? [] })),
-    ],
-    [myTeam, savedViews],
-  );
-  const viewCounts = useCompanyCalendarViewCounts(viewFilters);
-
-  const changeGrouping = useCallback((next: CompanyCalendarGrouping | null) => {
-    setGrouping(next);
-    setCollapsed(NO_COLLAPSED);
-  }, []);
-
-  // A view reopens in the shape it was saved in; a view saved before grouping existed carries no key: flat.
-  const applyView = useCallback(
-    (id: string) => {
-      setPerson(null);
-      setActiveView(id);
-      if (id === BUILT_IN_VIEWS.everyone) {
-        setFilters([]);
-        return;
-      }
-      if (id === BUILT_IN_VIEWS.myTeam) {
-        setFilters(myTeam ?? []);
-        return;
-      }
-      const view = savedViews.find((v) => v.id === id);
-      if (!view) return;
-      setFilters(view.payload?.filters ?? []);
-      if (view.payload?.density && view.payload.density !== scale)
-        changeScale(view.payload.density);
-      changeGrouping(parseCalendarGrouping(view.payload?.grouping));
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [savedViews, myTeam, scale, changeGrouping],
-  );
-
-  // A link that names a view: "My team" once the reader's people are known; one of their own once the views are. Only
-  // the filters are taken from it: the scale and the grouping are the address's, which may have moved on from the view.
-  const appliedFromLink = useRef(false);
-  useEffect(() => {
-    if (appliedFromLink.current || !initial.view || initial.filters.length > 0) return;
-    if (initial.view === BUILT_IN_VIEWS.myTeam && myTeam) {
-      appliedFromLink.current = true;
-      setFilters(myTeam);
-      return;
-    }
-    const linked = views?.find((v) => v.id === initial.view);
-    if (linked) {
-      appliedFromLink.current = true;
-      setFilters(linked.payload?.filters ?? []);
-    }
-  }, [initial, myTeam, views]);
-
-  const saveView = (name: string) =>
-    viewMutations.create.mutate(
-      { name, payload: { filters, density: scale, grouping } },
-      { onSuccess: (created) => setActiveView(created.id), onError: showError },
-    );
-  const renameView = (view: CalendarView, name: string) =>
-    viewMutations.update.mutate(
-      { id: view.id, name, payload: view.payload },
-      { onError: showError },
-    );
-  const deleteView = async (view: CalendarView) => {
-    if ((await viewMutations.remove.hold(view)) && view.id === activeView) applyView(BUILT_IN_VIEWS.everyone);
-  };
-  const reorderViews = (ids: string[]) => viewMutations.reorder.mutate(ids, { onError: showError });
-
-  // Editing the filters by hand detaches from the view whose filters they were.
-  const changeFilters = useCallback((next: FilterDTO[]) => {
-    setFilters(next);
-    setActiveView(
-      next.length === 0
-        ? BUILT_IN_VIEWS.everyone
-        : next.length === 1 && isMyTeamFilter(next[0])
-          ? BUILT_IN_VIEWS.myTeam
-          : null,
-    );
-  }, []);
-  const clearPerson = () => {
-    setPerson(null);
-    if (filters.length === 0) setActiveView(BUILT_IN_VIEWS.everyone);
-  };
-
   const toggleGroup = useCallback((key: string) => {
     setCollapsed((current) => {
       const next = new Set(current);
@@ -441,80 +268,36 @@ export const CompanyCalendarBoardContainer: FC = () => {
     });
   }, []);
 
-  // ── The address follows the board: a link to what is on screen ──
-  const urlState = useMemo(
-    () => ({
-      view: activeView,
-      filters,
-      grouping: effectiveGrouping,
-      scale,
-      // The board where it lands on today leaves `from` out, so a plain `/calendar` — reloaded tomorrow, or shared —
-      // opens on that day's today rather than on a day that has since gone by.
-      from:
-        visible.first === toISO(landingDay(localToday(), weekStartsOn, scale)) ? null : visible.first,
-      person,
-    }),
-    [activeView, filters, effectiveGrouping, scale, visible.first, person, weekStartsOn],
-  );
-  useEffect(() => {
-    const id = window.setTimeout(() => {
-      // What is open over the board stays in the address while the board rewrites the rest.
-      const current = new URLSearchParams(window.location.search);
-      const params = new URLSearchParams(calendarUrlQuery(urlState));
-      for (const key of [WAITING_ON_PARAM, BELOW_LIMIT_PARAM, REQUEST_PARAM]) {
-        const open = current.get(key);
-        if (open) params.set(key, open);
-      }
-      const query = params.toString();
-      const next = `${window.location.pathname}${query ? `?${query}` : ""}`;
-      if (next !== `${window.location.pathname}${window.location.search}`)
-        window.history.replaceState(window.history.state, "", next);
-    }, 300);
-    return () => window.clearTimeout(id);
-  }, [urlState]);
-
   // ── What the board says when it has no rows ──
-  const peopleLost = hidesRows({ isError: peopleFailed, error: peopleError, data: peoplePages });
-  const groupsLost = hidesRows({ isError: groupsFailed, error: groupsError, data: groups });
-  const marksLost = hidesRows({ isError: marksFailed, error: marksError, data: marks });
-  const absencesLost = hidesRows({ isError: absencesFailed, error: absencesError, data: absences });
-  const personLost = hidesRows({ isError: Boolean(personError), error: personError, data: personRecord });
-  const failed = onePerson
-    ? personLost || marksLost || absencesLost
+  const again = (read: Read & { refetch: () => unknown }) => ({
+    isError: read.isError,
+    error: read.error,
+    data: read.data,
+    again: () => void read.refetch(),
+  });
+  const reads = onePerson
+    ? [
+        {
+          isError: Boolean(personError),
+          error: personError as unknown,
+          data: personRecord as unknown,
+          again: () => void personRead.mutate(),
+        },
+        again(marksRead), again(absencesRead)]
     : effectiveGrouping === null
-      ? peopleLost || marksLost || absencesLost
-      : groupsLost;
-  const failure = onePerson
-    ? personLost
-      ? personError
-      : marksLost
-        ? marksError
-        : absencesError
-    : effectiveGrouping === null
-      ? peopleLost
-        ? peopleError
-        : marksLost
-          ? marksError
-          : absencesError
-      : groupsError;
-  const retry = () =>
-    void (effectiveGrouping !== null
-      ? refetchGroups()
-      : peopleLost
-        ? refetchPeople()
-        : marksLost
-          ? refetchMarks()
-          : refetchAbsences());
+      ? [again(peopleRead), again(marksRead), again(absencesRead)]
+      : [again(groupsRead)];
   const loading = onePerson
     ? !personRecord && !personError
     : effectiveGrouping === null
-      ? peopleLoading
-      : groupsLoading;
+      ? peopleRead.isLoading
+      : groupsRead.isLoading;
+  const { lost, waiting } = rowsState(reads, loading);
   const empty =
-    !loading && (effectiveGrouping === null ? users.length === 0 : (groups?.length ?? 0) === 0);
+    !waiting && (effectiveGrouping === null ? users.length === 0 : (groups?.length ?? 0) === 0);
 
-  const overlay = failed ? (
-    failure instanceof ForbiddenError ? (
+  const overlay = lost ? (
+    lost.error instanceof ForbiddenError ? (
       <EmptyState
         fill
         scene="policies"
@@ -528,7 +311,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
         title={t("states.errorTitle")}
         description={t("states.errorHint")}
         action={
-          <Button type="button" variant="secondary" onClick={retry}>
+          <Button type="button" variant="secondary" onClick={lost.again}>
             {t("states.tryAgain")}
           </Button>
         }
@@ -561,10 +344,6 @@ export const CompanyCalendarBoardContainer: FC = () => {
 
   const personField = usePersonField();
   const myTeamField = useMyTeamField();
-  const activeName =
-    activeView === null
-      ? null
-      : ([...builtIns, ...savedViews].find((v) => v.id === activeView)?.name ?? null);
   const exportTo = (() => {
     const last = addDays(isoToDate(visible.first), EXPORT_MAX_DAYS - 1);
     return visible.last < toISO(last) ? visible.last : toISO(last);
@@ -579,11 +358,11 @@ export const CompanyCalendarBoardContainer: FC = () => {
         </div>
         <span className="flex-1" />
         <ShareViewButton
-          href={() => `${window.location.pathname}${calendarUrlQuery(urlState)}`}
-          name={activeName}
+          href={address.shareHref}
+          name={views.activeName}
           description={t("share.keeps")}
         >
-          {activeName ? <ShareViewPill name={activeName} /> : null}
+          {views.activeName ? <ShareViewPill name={views.activeName} /> : null}
           {splitMyTeam(filters).myTeam ? (
             <ShareFilterChip filter={MY_TEAM_FILTER} field={myTeamField} dto={null} />
           ) : null}
@@ -609,20 +388,16 @@ export const CompanyCalendarBoardContainer: FC = () => {
       <div className="flex flex-none items-center gap-4 pt-4">
         <div className="min-w-0 flex-1">
           <ViewsRow
-            builtIns={builtIns}
-            views={savedViews}
+            builtIns={views.builtIns}
+            views={views.savedViews}
             activeId={activeView}
-            counts={viewCounts}
-            onPick={applyView}
-            onSave={saveView}
-            onRename={renameView}
-            onDelete={(view) => void deleteView(view)}
-            onReorder={reorderViews}
-            busy={
-              viewMutations.create.isPending ||
-              viewMutations.remove.isPending ||
-              viewMutations.update.isPending
-            }
+            counts={views.counts}
+            onPick={views.applyView}
+            onSave={views.saveView}
+            onRename={views.renameView}
+            onDelete={(view) => void views.deleteView(view)}
+            onReorder={views.reorderViews}
+            busy={views.busy}
           />
         </div>
         {onePerson ? null : (
@@ -660,18 +435,18 @@ export const CompanyCalendarBoardContainer: FC = () => {
           scrollTarget={target}
           onVisibleChange={onVisibleChange}
           users={users}
-          marks={marks ?? []}
-          absences={absences ?? []}
+          marks={marksRead.data ?? []}
+          absences={absencesRead.data ?? []}
           isLoading={loading}
-          hasMore={!onePerson && hasNextPage}
-          isLoadingMore={isFetchingNextPage}
+          hasMore={!onePerson && peopleRead.hasNextPage}
+          isLoadingMore={peopleRead.isFetchingNextPage}
           onLoadMore={() => void fetchNextPage()}
           requestFor={requestFor}
           decisions={decisions}
           overlay={overlay}
           foot={
-            !onePerson && isFetchNextPageError ? (
-              <ErrorState compact error={peopleError} onRetry={() => void fetchNextPage()} />
+            !onePerson && peopleRead.isFetchNextPageError ? (
+              <ErrorState compact error={peopleRead.error} onRetry={() => void fetchNextPage()} />
             ) : undefined
           }
           scrollResetKey={effectiveGrouping ?? "flat"}
@@ -681,7 +456,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
                   <CompanyCalendarGroupedRows
                     grouping={effectiveGrouping}
                     groups={groups}
-                    isLoading={groupsLoading}
+                    isLoading={groupsRead.isLoading}
                     collapsed={collapsed}
                     onToggle={toggleGroup}
                     requestFor={requestFor}

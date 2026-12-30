@@ -13,10 +13,8 @@ export type CompanySetupDTO = {
   dataset: CompanySetupDataset;
   /** The example people asked for while it runs; the people the company has once it completed. */
   seededPeople: number;
-  /** What is being built right now (RUNNING), or the step it stopped on (FAILED); else null. */
-  step: string | null;
-  /** The same as a code — a `CompanySetupStep` name; absent from a backend that predates it. */
-  stepCode?: string | null;
+  /** What is being built right now (RUNNING), or the step it stopped on (FAILED), as a `CompanySetupStep` name; else null. */
+  stepCode: string | null;
   completedAt: string | null;
 };
 
