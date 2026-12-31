@@ -132,14 +132,15 @@ describe("My preferences: notifications", () => {
     expect(screen.queryByRole("switch", { name: "Policies in the app" })).not.toBeInTheDocument();
   });
 
-  it("switches the email off with the app", async () => {
+  it("switches the email off with the app in one call", async () => {
     setPreference.mockResolvedValue({ status: ActionStatus.SUCCESS });
     show(NotificationsPart, base, [category({})]);
 
     await userEvent.click(screen.getByRole("switch", { name: "Policies in the app" }));
 
-    await waitFor(() => expect(setPreference).toHaveBeenCalledWith("POLICIES", false, "EMAIL"));
-    expect(setPreference).toHaveBeenCalledWith("POLICIES", false, "IN_APP");
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("saved"));
+    expect(setPreference.mock.calls).toEqual([["POLICIES", false, "IN_APP"]]);
+    expect(screen.getByRole("switch", { name: "Policies by email" })).not.toBeChecked();
   });
 
   it("hides the hour while the daily email is off", () => {

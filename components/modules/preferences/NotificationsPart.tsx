@@ -53,6 +53,7 @@ export const NotificationsPart: React.FC<{ settings: UserSettingsDTO }> = ({ set
   const twelve = twelveHourClock({ language: useDisplayLanguage(), dateStyle: useDateStyle() });
   const key = getNotificationPreferencesQueryKey();
 
+  /** One column takes the other with it where it must, here and on the server. */
   const toggle = async (pref: NotificationPreference, channel: NotificationChannel, enabled: boolean) => {
     const before = queryClient.getQueryData<NotificationPreference[]>(key);
     if (before) {
@@ -67,30 +68,8 @@ export const NotificationsPart: React.FC<{ settings: UserSettingsDTO }> = ({ set
       failed("notifications", () => void toggle(pref, channel, enabled), result);
       return;
     }
-    // The app switched off takes the email with it, on the server too.
-    if (channel === "IN_APP" && !enabled && pref.emailAvailable && !pref.emailLocked && pref.emailEnabled) {
-      const email = await setNotificationPreferenceAction(pref.category, false, "EMAIL");
-      if (email.status === ActionStatus.ERROR) {
-        // The app is off by now, the email is not: the server says which, and trying again finishes it.
-        void queryClient.invalidateQueries({ queryKey: key });
-        failed("notifications", () => void toggle(pref, channel, enabled), email);
-        return;
-      }
-    }
     void queryClient.invalidateQueries({ queryKey: key });
     show("saved");
-  };
-
-  /** An email is a copy of a line in the app, so asking for the email asks for the line too. */
-  const toggleEmail = async (pref: NotificationPreference, on: boolean) => {
-    if (on && !pref.enabled) {
-      const line = await setNotificationPreferenceAction(pref.category, true, "IN_APP");
-      if (line.status === ActionStatus.ERROR) {
-        failed("notifications", () => void toggleEmail(pref, on), line);
-        return;
-      }
-    }
-    await toggle(pref, "EMAIL", on);
   };
 
   const hourLabel = (hour: number) =>
@@ -136,7 +115,7 @@ export const NotificationsPart: React.FC<{ settings: UserSettingsDTO }> = ({ set
                     {pref.emailAvailable && !pref.emailLocked ? (
                       <Switch
                         checked={pref.enabled && pref.emailEnabled}
-                        onCheckedChange={(on) => void toggleEmail(pref, on)}
+                        onCheckedChange={(on) => void toggle(pref, "EMAIL", on)}
                         aria-label={t("notifications.emailFor", { category: pref.label })}
                       />
                     ) : pref.emailLocked ? (
