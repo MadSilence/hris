@@ -10,7 +10,7 @@ import { useCanAccess } from "@/components/auth/useAccess";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import { useCompanyOvertime, useUpdateCompanyOvertime } from "@/components/modules/salary/hooks";
 import { usePlaceDraft } from "@/components/modules/settings/modules/places";
-import { useLeaveTypes } from "@/components/modules/settings/modules/time/timeOff/leaveTypes/hooks/useLeaveTypes";
+import { useLeaveTypes } from "@/components/modules/timeOff/data/useLeaveTypes";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { DecimalInput } from "@/components/ui/DecimalInput";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";

@@ -16,7 +16,7 @@ jest.mock("@/components/modules/salary/hooks", () => ({
   useCompanyOvertime: () => ({ data: mockRule }),
   useUpdateCompanyOvertime: () => ({ mutateAsync: mockUpdate, isPending: false, error: null }),
 }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/leaveTypes/hooks/useLeaveTypes", () => ({
+jest.mock("@/components/modules/timeOff/data/useLeaveTypes", () => ({
   useLeaveTypes: () => ({ data: [{ id: "annual", name: "Annual leave" }] }),
 }));
 
