@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
-import { ChangeScheduleDialog, type CompanyWeek } from "./ChangeScheduleDialog";
+import { ChangeScheduleDialog } from "./ChangeScheduleDialog";
+import type { CompanyWeek } from "./scheduleForm";
 
 const idle = { mutateAsync: jest.fn(), isPending: false };
 jest.mock("@/components/modules/attendance/hooks", () => ({
