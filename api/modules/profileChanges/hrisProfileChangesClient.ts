@@ -6,10 +6,6 @@ class HrisProfileChangesClient {
     return hrisApiClient.get<ProfileChange[]>(`/users/${userId}/profile-changes`);
   }
 
-  public approve(ids: string[]): Promise<void> {
-    return hrisApiClient.post<void>("/profile-changes/approve", { ids });
-  }
-
   public decline(ids: string[], comment: string | null): Promise<void> {
     return hrisApiClient.post<void>("/profile-changes/decline", { ids, comment });
   }

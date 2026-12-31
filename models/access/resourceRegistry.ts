@@ -360,11 +360,6 @@ export const RESOURCE_GROUPS: ResourceGroup[] = [
   },
 ];
 
-/** What a role can be given: every resource but the owner's own. */
-export const GRANTABLE_RESOURCE_GROUPS: ResourceGroup[] = RESOURCE_GROUPS
-  .map((group) => ({ ...group, resources: group.resources.filter((resource) => !resource.ownerOnly) }))
-  .filter((group) => group.resources.length > 0);
-
 export const RESOURCE_DEFINITIONS: Record<ResourceCode, ResourceDefinition> =
   Object.fromEntries(
     RESOURCE_GROUPS.flatMap((group) => group.resources).map((resource) => [

@@ -7,7 +7,7 @@ import type {
 } from "@/api/modules/reports/dto";
 
 /**
- * Every reports query sits under `all`, so `useInvalidateReportsQuery` refreshes the module at once. The
+ * Every reports query sits under `all`, so one key refreshes the module at once. The
  * runs sit under `runs`, so a changed definition refreshes every result without touching the catalogue.
  */
 export const reportQueryKeys = {

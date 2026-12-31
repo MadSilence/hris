@@ -3,7 +3,7 @@
  * common When and Only if, the condition builder, the people picker with roles, the token text field, read rows, and
  * the words that describe a trigger or a step. The props are `contracts.ts`'s.
  */
-export { TriggerList, TriggerListSkeleton } from "./triggers/TriggerList";
+export { TriggerList } from "./triggers/TriggerList";
 export { TriggerFields } from "./triggers/TriggerFields";
 export { defaultTrigger, choiceOf, TRIGGER_CHOICES, TRIGGER_GROUPS } from "./triggers/triggerChoices";
 export type { TriggerChoice, TriggerChoiceKey, TriggerGroupKey } from "./triggers/triggerChoices";

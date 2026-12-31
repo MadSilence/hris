@@ -54,7 +54,6 @@ export class HrisApiDocumentTemplatesService {
   imports = () => hrisApiDocumentTemplatesClient.imports();
   importGoogle = (link: string) => hrisApiDocumentTemplatesClient.importGoogle(link);
   retryImport = (id: string) => hrisApiDocumentTemplatesClient.retryImport(id);
-  dismissImport = (id: string) => hrisApiDocumentTemplatesClient.dismissImport(id);
   /** An empty draft only its writer may write into, until it is finished or failed. */
   beginWriting = (name: string) => hrisApiDocumentTemplatesClient.beginWriting(name);
   saveWriting = (id: string, text: string) => hrisApiDocumentTemplatesClient.saveWriting(id, text);

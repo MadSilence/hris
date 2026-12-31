@@ -4,10 +4,6 @@ import { hrisProfileChangesService } from "@/api/modules/profileChanges";
 import { runAction, type ActionResult } from "@/lib/errors/withActionError";
 import type { DetailsRequestPayload, DetailsRequestResult } from "@/models/profileChanges";
 
-export async function approveProfileChangesAction(ids: string[]): Promise<ActionResult<void>> {
-  return runAction("approveProfileChangesAction", () => hrisProfileChangesService.approve(ids));
-}
-
 export async function declineProfileChangesAction(input: { ids: string[]; comment: string | null }): Promise<ActionResult<void>> {
   return runAction("declineProfileChangesAction", () => hrisProfileChangesService.decline(input.ids, input.comment));
 }

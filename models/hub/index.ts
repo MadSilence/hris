@@ -104,7 +104,6 @@ export type HubPage = {
   canChange: boolean;
 };
 
-export type AgreeRequest = { revisionId: string };
 export type AgreeResult = { versionNo: number; agreedAt: string };
 
 /** One must-read page waiting for the reader, or one they agreed to. */
@@ -188,8 +187,6 @@ export type PostWrite = {
 };
 
 export type PostSaved = { version: number };
-
-export type ScheduleRequest = { publishAt: string };
 
 export type ManagePostRow = {
   id: string;
@@ -381,8 +378,6 @@ export type WhoAgreed = {
   newHires: number;
   rows: AgreedPerson[];
 };
-
-export type RemindRequest = { userIds: string[] };
 
 // ── managing: overview ──────────────────────────────────────────────────────────────────────────────
 export type OverviewPage = {

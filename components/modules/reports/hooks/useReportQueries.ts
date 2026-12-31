@@ -1,6 +1,6 @@
 "use client";
 
-import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import type {
@@ -158,11 +158,4 @@ export const useReportPublications = (reportId?: string, enabled = true) => {
       ),
     enabled,
   });
-};
-
-export const useInvalidateReportsQuery = () => {
-  const queryClient = useQueryClient();
-  return () => {
-    void queryClient.invalidateQueries({ queryKey: reportQueryKeys.all });
-  };
 };

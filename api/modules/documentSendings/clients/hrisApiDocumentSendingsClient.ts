@@ -52,9 +52,6 @@ export class HrisApiDocumentSendingsClient {
   retry(id: string, recipientId: string, values: SendingValues) {
     return hrisApiClient.post<SendingPersonRow>(`${ROOT}/${id}/people/${recipientId}/retry`, { values });
   }
-  retryAll(id: string) {
-    return hrisApiClient.post<DocumentSendingDTO>(`${ROOT}/${id}/retry`);
-  }
   remind(id: string, userIds: string[] | null) {
     return hrisApiClient.post<{ count: number }>(`${ROOT}/${id}/remind`, { userIds });
   }
