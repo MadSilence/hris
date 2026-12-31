@@ -322,7 +322,8 @@ export const AutomationsListContainer: React.FC<{
           )
         }
         archived={{
-          count: (scope === "mine" ? archivedList.data : companyArchived.data) === undefined ? undefined : archivedCount,
+          // Zero closes the archived view, so Mine has no count until it is known whose list it is.
+          count: (scope === "mine" ? !viewer || !archivedList.data : companyArchived.data === undefined) ? undefined : archivedCount,
           showing: showArchived,
           onChange: (next) => {
             setShowArchived(next);

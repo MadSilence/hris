@@ -447,7 +447,7 @@
   "RF00003": "“{1}” is not an access level {0} supports.",
   "RF00004": "{0} is listed twice. Each field can only appear once.",
   "SG00001": "You do not have permission to filter by {0}.",
-  "SG00002": "That filter field no longer exists ({0}). Refresh the page.",
+  "SG00002": "A field in this filter no longer exists. Pick another one.",
   "SG00003": "“{0}” cannot be used with {1}.",
   "SG00004": "That filter value is no longer one of the options for {1}. Pick it again.",
   "SG00005": "You do not have permission to sort by {0}.",

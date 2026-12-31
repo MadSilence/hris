@@ -9,8 +9,9 @@ import { AutomationsListContainer } from "./AutomationsListContainer";
 import { summary } from "./testSummary";
 
 // The card reads who is looking (the paused owner is told, not offered a take-over).
+let viewer: { id: string } | null = { id: "viewer" };
 jest.mock("@/components/providers/CurrentUserProvider", () => ({
-  useCurrentUser: () => ({ user: { id: "viewer" } }),
+  useCurrentUser: () => ({ user: viewer }),
 }));
 
 const push = jest.fn();
@@ -306,6 +307,19 @@ describe("the states", () => {
 
     expect(screen.getByText("No active agents or flows")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Archived 1" })).toBeInTheDocument();
+  });
+
+  it("a link to Mine's archive stays open while the reader is still loading", () => {
+    archivedList = [summary({ id: "a", name: "Old welcome email", owner: { id: "viewer", name: "Me" } })];
+    window.history.replaceState(null, "", "/automations?view=archived");
+    viewer = null;
+    const { rerender } = render(<AutomationsListContainer canManage onOpenNew={jest.fn()} scope="mine" />);
+    viewer = { id: "viewer" };
+    rerender(<AutomationsListContainer canManage onOpenNew={jest.fn()} scope="mine" />);
+
+    expect(window.location.search).toBe("?view=archived");
+    expect(screen.getByRole("link", { name: "Old welcome email" })).toBeInTheDocument();
+    window.history.replaceState(null, "", "/");
   });
 
   it("the owner's face on Company only", () => {

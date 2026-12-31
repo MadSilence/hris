@@ -126,9 +126,11 @@ const MustReadRow: React.FC<{ page: OverviewPage }> = ({ page }) => {
       )}
       <ProgressBar value={page.agreed} max={page.needed} className="h-2" />
       <span className="text-right text-label font-normal text-secondary tabular-nums">{t("manage.agreedShort", { agreed: page.agreed, needed: page.needed })}</span>
-      <span className={cn("text-hint", page.pastDeadline ? "text-status-declined-text" : "text-tertiary")}>
-        {page.pastDeadline ? t("manage.deadlineWas", { date: dates.short(page.dueOn) }) : t("manage.due", { date: dates.short(page.dueOn) })}
-      </span>
+      {page.dueOn ? (
+        <span className={cn("text-hint", page.pastDeadline ? "text-status-declined-text" : "text-tertiary")}>
+          {t(page.pastDeadline ? "manage.deadlineWas" : "manage.due", { date: dates.short(page.dueOn) })}
+        </span>
+      ) : null}
     </li>
   );
 };
