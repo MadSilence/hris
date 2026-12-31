@@ -14,7 +14,7 @@ import { useActivityCatalog } from "@/components/modules/settings/modules/logs/h
 import { useActivityLogs } from "@/components/modules/settings/modules/logs/hooks/useActivityLogs";
 import { asksForLogins } from "@/components/modules/settings/modules/logs/utils/ordinaryLogins";
 import { SettingsPage, SettingsSearchRow, SettingsSheet } from "@/components/ui/SettingsSheet";
-import { logsFiltersIn, type ActivityLogFilters } from "@/models/activityLog";
+import { activityLogParams, byReadersDays, logsFiltersIn, type ActivityLogFilters } from "@/models/activityLog";
 
 /**
  * The Logs page. Read-only on purpose: a journal that can be changed from the screen that displays it is not a
@@ -36,7 +36,7 @@ export const LogsContainer: React.FC = () => {
     return () => clearTimeout(timer);
   }, [search]);
 
-  const asked: ActivityLogFilters = logins || asksForLogins(filters) ? filters : { ...filters, withoutLogins: "true" };
+  const asked = byReadersDays(logins || asksForLogins(filters) ? filters : { ...filters, withoutLogins: "true" });
   const catalog = useActivityCatalog();
   const logs = useActivityLogs(asked);
 
@@ -122,10 +122,6 @@ export const LogsContainer: React.FC = () => {
 
 /** The file is what the person is looking at, so the same parameters go with it. */
 const exportQuery = (filters: ActivityLogFilters): string => {
-  const params = new URLSearchParams();
-  Object.entries(filters).forEach(([key, value]) => {
-    if (value) params.set(key, value);
-  });
-  const query = params.toString();
+  const query = activityLogParams(filters).toString();
   return query ? `?${query}` : "";
 };

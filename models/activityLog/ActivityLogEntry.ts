@@ -69,18 +69,29 @@ export type ActivityLogPage = {
   nextCursor: string | null;
 };
 
-export type ActivityLogFilters = {
-  from?: string;
-  to?: string;
-  module?: string;
-  verb?: string;
-  action?: string;
-  actorUserId?: string;
-  actorType?: string;
-  objectType?: string;
-  targetUserId?: string;
-  search?: string;
-  via?: string;
+/** What the log is asked by, in the names the server reads. */
+export const ACTIVITY_LOG_FILTERS = [
+  "from",
+  "to",
+  "module",
+  "verb",
+  "action",
+  "actorUserId",
+  "actorType",
+  "objectType",
+  "targetUserId",
+  "search",
+  "via",
   /** "true" leaves out ordinary logins, logouts and extended sessions; refused logins always show. */
-  withoutLogins?: string;
-};
+  "withoutLogins",
+] as const;
+
+export type ActivityLogFilters = Partial<Record<(typeof ACTIVITY_LOG_FILTERS)[number], string>>;
+
+/** The filters a query string carries; whatever else is in it is left behind. */
+export const activityLogFiltersIn = (params: { get: (key: string) => string | null }): ActivityLogFilters =>
+  Object.fromEntries(ACTIVITY_LOG_FILTERS.flatMap((key) => (params.get(key) ? [[key, params.get(key)]] : [])));
+
+/** The filters as a query string's parameters, nothing empty among them. */
+export const activityLogParams = (filters: ActivityLogFilters): URLSearchParams =>
+  new URLSearchParams(ACTIVITY_LOG_FILTERS.flatMap((key) => (filters[key] ? [[key, filters[key]]] : [])));
