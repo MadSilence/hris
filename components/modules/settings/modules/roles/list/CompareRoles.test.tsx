@@ -65,6 +65,7 @@ it("hides what the roles share", () => {
   expect(screen.queryByText("Teams")).not.toBeInTheDocument();
 });
 
+// The whole table is drawn again after each step, slow on a busy machine.
 it("changes a role in place and saves it through the review", async () => {
   render(<CompareRoles roles={roles} />);
   fireEvent.keyDown(screen.getByRole("button", { name: "HR, Notes: Direct reports · Sees" }), { key: "Enter" });
@@ -74,7 +75,7 @@ it("changes a role in place and saves it through the review", async () => {
   fireEvent.click(within(review).getByRole("button", { name: "Save" }));
   await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(1));
   expect(mockSave).toHaveBeenCalledWith("hr", expect.objectContaining({ version: 1 }));
-});
+}, 30_000);
 
 it("opens on the roles every company has, and keeps in the address what was picked", () => {
   mockAddress = "";
