@@ -177,7 +177,12 @@ export const runReport = {
 } satisfies Operation<ReportArgs>;
 
 /** Refusals of a measure — unknown to the dataset, or of the wrong kind for the shape. */
-const MEASURE_REFUSALS = new Set<string>([errorCodes.report.INVALID_DEFINITION, errorCodes.report.UNKNOWN_MEASURE]);
+const MEASURE_REFUSALS = new Set<string>([
+  errorCodes.report.INVALID_DEFINITION,
+  errorCodes.report.UNKNOWN_MEASURE,
+  errorCodes.report.NO_MEASURES,
+  errorCodes.report.TOO_MANY_MEASURES,
+]);
 
 /**
  * The dataset's measures beside the refusal: without them a model guesses another name and is refused again, three
