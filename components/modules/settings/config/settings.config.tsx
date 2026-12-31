@@ -13,6 +13,7 @@ import {
   WorkflowSquare03Icon,
 } from "@hugeicons/core-free-icons";
 import type { IconSvgElement } from "@/components/desact/icon";
+import { EXPORT_GRANTS, IMPORT_GRANTS } from "@/components/modules/settings/modules/importExport/rights";
 
 /** A right that shows a settings item — for the items a VIEW does not describe. */
 export type SettingsGrant = { resource: ResourceCode; action: AccessAction; scope?: AccessScope };
@@ -101,13 +102,8 @@ export const settingsGroups: SettingsMenuGroup[] = [
       {
         labelKey: "settingsMenu.items.importExport",
         href: "/settings/general/import",
-        // The rights of the three import kinds: whoever may run one finds the page.
-        grants: [
-          { resource: "PEOPLE.PROFILE", action: "MANAGE", scope: "COMPANY" },
-          { resource: "ORG.DEPARTMENT", action: "EDIT" },
-          { resource: "ORG.TEAM", action: "EDIT" },
-          { resource: "PEOPLE.TIME_OFF", action: "MANAGE", scope: "COMPANY" },
-        ],
+        // Whoever may run one kind of import or make one kind of export finds the page.
+        grants: [...IMPORT_GRANTS, ...EXPORT_GRANTS],
       },
       { labelKey: "settingsMenu.items.integrations", grants: [{ resource: "SETTINGS.INTEGRATIONS", action: "MANAGE" }] },
       { labelKey: "settingsMenu.items.api", resources: ["SETTINGS.GENERAL"] },

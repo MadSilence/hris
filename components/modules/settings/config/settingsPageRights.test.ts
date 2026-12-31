@@ -46,7 +46,7 @@ const offeredFor = (item: SettingsMenuEntry): string[] =>
 
 /** Pages that ask in another way, each with how. */
 const ASKS_OTHERWISE: Record<string, string> = {
-  "/settings/general/import": "the server refuses each kind of import by its own right, and the page shows the refusal",
+  "/settings/general/import": "the server refuses each kind of import and export by its own right, and the page shows the refusal",
   "/settings/general/offices": "opens the legal entities for whoever may read only those",
   "/hub/manage/settings": "HubManageGate, by the name of the right",
   "/hub/manage/pages": "HubManageGate, by the name of the right",

@@ -1,0 +1,45 @@
+{
+  "title": "Exports",
+  "new": "New export",
+  "what": "What",
+  "who": "Who",
+  "madeBy": "Made by",
+  "when": "When",
+  "file": "File",
+  "everything": "Everything",
+  "everyone": "Everyone",
+  "somePeople": "Some people",
+  "someoneGone": "Someone who left",
+  "exporting": "Exporting…",
+  "expired": "Expired",
+  "failed": "Couldn’t export",
+  "retryWhat": "Try again: {what}",
+  "downloadWhat": "Download: {what}",
+  "emptyTitle": "No exports yet",
+  "emptyText": "Take your data out as an Excel or CSV file",
+  "errorTitle": "We couldn’t load the exports",
+  "sections": {
+    "PEOPLE": "People and their details",
+    "STRUCTURE": "Departments and teams",
+    "JOBS": "Jobs and levels",
+    "PLACES": "Offices and legal entities",
+    "TIME_OFF_POLICIES": "Time off policies",
+    "LEAVE": "Leave balances and history",
+    "TIMESHEETS": "Timesheets",
+    "ROLES": "Roles and access"
+  },
+  "periods": {
+    "THIS_YEAR": "This year",
+    "LAST_YEAR": "Last year",
+    "LAST_12_MONTHS": "Last 12 months"
+  },
+  "window": {
+    "everyoneCount": "Everyone · {people}",
+    "period": "Leave and timesheets for",
+    "format": "Format",
+    "excel": "Excel",
+    "csv": "CSV",
+    "nothingChosen": "Choose what to export",
+    "started": "Export started"
+  }
+}

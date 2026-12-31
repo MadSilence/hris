@@ -14,24 +14,26 @@ const reader = (permissions: Grants): EffectiveAccess => ({
 
 const importItem = settingsGroups.flatMap((group) => group.items).find((item) => item.href === "/settings/general/import")!;
 
-/** Whoever may run one of the three import kinds finds the page, and nobody else is offered it. */
+/** Whoever may run one kind of import or export finds the page, and nobody else is offered it. */
 describe("the Import & export entry", () => {
   it.each<[string, Grants]>([
     ["whoever adds people", { "PEOPLE.PROFILE": { MANAGE: ["COMPANY"] } }],
     ["a department editor", { "ORG.DEPARTMENT": { EDIT: ["COMPANY"] } }],
     ["a team editor", { "ORG.TEAM": { EDIT: ["COMPANY"] } }],
     ["whoever sets everybody's balances", { "PEOPLE.TIME_OFF": { MANAGE: ["COMPANY"] } }],
+    ["whoever changes everybody's profiles", { "PEOPLE.PROFILE": { EDIT: ["COMPANY"] } }],
+    ["a time-off policy editor", { "PEOPLE.TIME_OFF_POLICIES": { EDIT: ["COMPANY"] } }],
+    ["a role editor", { "ROLES.ROLE": { EDIT: ["COMPANY"] } }],
   ])("is offered to %s", (_who, permissions) => {
     expect(canSeeSettingsItem(reader(permissions), importItem)).toBe(true);
   });
 
   it.each<[string, Grants]>([
-    ["whoever only changes profiles", { "PEOPLE.PROFILE": { EDIT: ["COMPANY"] } }],
+    ["whoever changes their department's profiles", { "PEOPLE.PROFILE": { EDIT: ["MY_DEPARTMENT"] } }],
     ["whoever manages their department only", { "PEOPLE.PROFILE": { MANAGE: ["MY_DEPARTMENT"] } }],
-    ["a time-off policy editor", { "PEOPLE.TIME_OFF_POLICIES": { EDIT: ["COMPANY"] } }],
     ["whoever manages their department's time off", { "PEOPLE.TIME_OFF": { MANAGE: ["MY_DEPARTMENT"] } }],
     ["a reader of every profile", { "PEOPLE.PROFILE": { VIEW: ["COMPANY"] } }],
-    ["a general-settings admin with no import right", { "SETTINGS.GENERAL": { VIEW: ["COMPANY"], EDIT: ["COMPANY"] } }],
+    ["a general-settings admin with neither right", { "SETTINGS.GENERAL": { VIEW: ["COMPANY"], EDIT: ["COMPANY"] } }],
   ])("is not offered to %s", (_who, permissions) => {
     expect(canSeeSettingsItem(reader(permissions), importItem)).toBe(false);
   });
