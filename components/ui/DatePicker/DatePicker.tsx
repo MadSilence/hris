@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState, type FC } from "react";
 import { useFieldDescription } from "@/components/desact/field-error";
 
-import { dateToISO, isoToDate, useDateFormatter, useDateParser, useShortDates, isoToday } from "@/lib/date";
+import { dateToISO, isoToDate, isoToday, localToday, useDateFormatter, useDateParser, useShortDates } from "@/lib/date";
 import { Calendar } from "@/components/desact/calendar";
 import { CalendarField } from "./CalendarField";
 
@@ -118,7 +118,7 @@ export const DatePicker: FC<Props> = ({
           setOpen(false);
         }}
         isDisabled={min || max ? isDisabled : undefined}
-        onToday={isDisabled(new Date()) ? undefined : () => {
+        onToday={isDisabled(localToday()) ? undefined : () => {
           commit(isoToday());
           setOpen(false);
         }}

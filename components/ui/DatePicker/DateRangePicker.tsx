@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState, type FC } from "react";
 
-import { dateToISO, isoToDate, useDateFormatter, useDateParser } from "@/lib/date";
+import { dateToISO, isoToDate, localToday, useDateFormatter, useDateParser } from "@/lib/date";
 import { Calendar, type CalendarRange } from "@/components/desact/calendar";
 import { CalendarField } from "./CalendarField";
 
@@ -150,12 +150,12 @@ export const DateRangePicker: FC<Props> = ({
       <Calendar
         mode="range"
         selected={shown}
-        defaultMonth={shown?.from ?? (openOnYear && openOnYear !== new Date().getFullYear() ? new Date(openOnYear, 0, 1) : undefined)}
+        defaultMonth={shown?.from ?? (openOnYear && openOnYear !== localToday().getFullYear() ? new Date(openOnYear, 0, 1) : undefined)}
         onSelect={pick}
         isDisabled={isDisabled}
         onToday={() => {
           // A range has no "today" to pick: Today shows this month, and starts the range on today.
-          pick(new Date());
+          pick(localToday());
         }}
         onClear={clearable ? () => {
           commit(null);

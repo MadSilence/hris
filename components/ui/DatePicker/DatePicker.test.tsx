@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { DatePicker } from "./DatePicker";
 import { DateRangePicker } from "./DateRangePicker";
-import { setDisplayPreferences } from "@/lib/date";
+import { resetDisplayPreferences, setDisplayPreferences } from "@/lib/date";
 
 /** The one date field takes a typed date, and the picker opens from it. */
 describe("DatePicker", () => {
@@ -83,5 +83,33 @@ describe("DateRangePicker", () => {
     }
     expect(one).toHaveBeenCalledWith({ start: "2027-06-24", end: "2027-06-24" });
     expect(span).not.toHaveBeenCalled();
+  });
+});
+
+/** At noon UTC it is already the 19th fourteen hours ahead: the reader's day and the browser's differ. */
+describe("Today for a reader whose zone is not the browser's", () => {
+  beforeEach(() => {
+    jest.useFakeTimers({ now: new Date("2026-11-18T12:00:00Z") });
+    setDisplayPreferences({ timeZone: "Pacific/Kiritimati" });
+  });
+  afterEach(() => {
+    resetDisplayPreferences();
+    jest.useRealTimers();
+  });
+
+  it("is offered by the field's bounds on the reader's day", () => {
+    const onChange = jest.fn();
+    render(<DatePicker value="" onChange={onChange} min="2026-11-19" ariaLabel="From" />);
+    fireEvent.click(screen.getByRole("textbox", { name: "From" }));
+    fireEvent.click(screen.getByRole("button", { name: "Today" }));
+    expect(onChange).toHaveBeenCalledWith("2026-11-19");
+  });
+
+  it("starts a range on the reader's day", () => {
+    const onChange = jest.fn();
+    render(<DateRangePicker value={null} onChange={onChange} singleDay ariaLabel="Period" />);
+    fireEvent.click(screen.getByRole("textbox", { name: "Period" }));
+    fireEvent.click(screen.getByRole("button", { name: "Today" }));
+    expect(onChange).toHaveBeenCalledWith({ start: "2026-11-19", end: "2026-11-19" });
   });
 });

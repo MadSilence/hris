@@ -20,7 +20,8 @@ import { Input } from "@/components/desact/input";
 import { RadioGroup, RadioGroupItem } from "@/components/desact/radio-group";
 import { Label } from "@/components/desact/label";
 import { RequiredMark } from "@/components/ui/RequiredLabel";
-import { DatePicker, dateToISO } from "@/components/ui/DatePicker";
+import { DatePicker } from "@/components/ui/DatePicker";
+import { isoToday, nextDay } from "@/lib/date";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { inviteUserAction } from "@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions";
 import type { InviteStateDTO } from "@/api/modules/users/clients/hrisApiUsersClient";
@@ -48,12 +49,6 @@ type Props = {
 };
 
 type Values = { email: string; when: "now" | "later"; sendOn: string };
-
-const tomorrowISO = () => {
-  const d = new Date();
-  d.setDate(d.getDate() + 1);
-  return dateToISO(d);
-};
 
 const FALLBACK_DOMAIN = "company.com";
 
@@ -187,7 +182,7 @@ export function InviteUserModal({
                   <DatePicker
                     value={formik.values.sendOn}
                     onChange={(v) => formik.setFieldValue("sendOn", v)}
-                    min={tomorrowISO()}
+                    min={nextDay(isoToday())}
                     disabled={busy}
                     ariaLabel={tCommon("scheduledChanges.sendOn")}
                     invalid={Boolean(formik.touched.sendOn && formik.errors.sendOn)}

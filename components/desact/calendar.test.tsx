@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { resetDisplayPreferences, setDisplayPreferences } from "@/lib/date";
 import { Calendar } from "./calendar";
 
 const nov = (d: number) => new Date(2026, 10, d);
@@ -92,5 +93,15 @@ describe("Calendar — today", () => {
     expect(day("2026-11-18")).toHaveAttribute("data-today", "true");
     expect(day("2026-11-18").className).toContain("bg-accent-muted");
     expect(day("2026-11-18").className).not.toContain("ring");
+  });
+
+  it("is the reader's day, not the browser's", () => {
+    // Fourteen hours ahead of UTC: at noon there it is already the 19th.
+    jest.setSystemTime(new Date("2026-11-18T12:00:00Z"));
+    setDisplayPreferences({ timeZone: "Pacific/Kiritimati" });
+    render(<Calendar mode="single" onSelect={() => {}} defaultMonth={nov(1)} />);
+    resetDisplayPreferences();
+    expect(day("2026-11-19")).toHaveAttribute("data-today", "true");
+    expect(day("2026-11-18")).not.toHaveAttribute("data-today");
   });
 });
