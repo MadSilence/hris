@@ -42,6 +42,25 @@ jest.mock("../../hooks", () => ({
 const save = jest.mocked(saveHubPageDraftAction);
 const hold = jest.mocked(holdWithUndo);
 
+const page = () =>
+  partialMock<PageEdit>({
+    id: "p1",
+    sectionId: "s1",
+    sectionName: "Policies",
+    title: "Rules",
+    body: "",
+    owner: null,
+    audienceLabel: "EVERYONE",
+    mustRead: false,
+    agreeBy: null,
+    status: "DRAFT",
+    versionNo: 0,
+    unpublishedChanges: true,
+    savedAt: null,
+    version: 1,
+    propsVersion: "1",
+  });
+
 const typeAndPublish = async () => {
   render(<PageEditorContainer id="p1" />);
   fireEvent.change(screen.getByLabelText("Title"), { target: { value: "New rules" } });
@@ -54,23 +73,7 @@ describe("Publish on the page editor", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     hold.mockResolvedValue(true);
-    mockPage.current = partialMock<PageEdit>({
-      id: "p1",
-      sectionId: "s1",
-      sectionName: "Policies",
-      title: "Rules",
-      body: "",
-      owner: null,
-      audienceLabel: "EVERYONE",
-      mustRead: false,
-      agreeBy: null,
-      status: "DRAFT",
-      versionNo: 0,
-      unpublishedChanges: true,
-      savedAt: null,
-      version: 1,
-      propsVersion: "1",
-    });
+    mockPage.current = page();
   });
 
   it("publishes once the last words are saved", async () => {
@@ -93,5 +96,42 @@ describe("Publish on the page editor", () => {
     expect(hold).not.toHaveBeenCalled();
     expect(showError).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Reload" })).toBeInTheDocument();
+  });
+});
+
+describe("Preview on the page editor", () => {
+  const tab = { opener: {}, location: { href: "" }, close: jest.fn() };
+  const opened = jest.spyOn(window, "open");
+  const typeAndPreview = async () => {
+    render(<PageEditorContainer id="p1" />);
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "New rules" } });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Preview" })); });
+  };
+  beforeEach(() => {
+    jest.clearAllMocks();
+    tab.location.href = "";
+    opened.mockReturnValue(tab as unknown as Window);
+    mockPage.current = page();
+  });
+  afterAll(() => opened.mockRestore());
+
+  it("opens its tab inside the click, and fills it once the last words are saved", async () => {
+    let answer: () => void = () => {};
+    save.mockReturnValue(new Promise((resolve) => {
+      answer = () => resolve({ status: ActionStatus.SUCCESS, data: { version: 2, savedAt: "2026-12-01T09:00:00Z" } });
+    }));
+    await typeAndPreview();
+    expect(opened).toHaveBeenCalledTimes(1);
+    expect(tab.location.href).toBe("");
+    await act(async () => answer());
+    expect(tab.location.href).toBe("/hub/handbook/p1?preview=1");
+  });
+
+  it("closes the tab and says why when the last words could not be saved", async () => {
+    save.mockResolvedValue({ status: ActionStatus.ERROR, errorMessage: "No connection" });
+    await typeAndPreview();
+    expect(tab.close).toHaveBeenCalled();
+    expect(tab.location.href).toBe("");
+    expect(showError).toHaveBeenCalledTimes(1);
   });
 });

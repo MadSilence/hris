@@ -18,22 +18,6 @@ const CHANNEL = "hris.formPicked";
 
 type Picked = { token: string; formId: string };
 
-/**
- * A tab for an address that is known only after a round trip: opened at once, inside the click, because a tab opened
- * after an await is a pop-up the browser blocks.
- */
-export const openPendingTab = (): { go: (href: string) => void; close: () => void } => {
-  const tab = window.open("", "_blank");
-  if (tab) tab.opener = null;
-  return {
-    go: (href) => {
-      if (tab) tab.location.href = href;
-      else window.open(href, "_blank", "noopener");
-    },
-    close: () => tab?.close(),
-  };
-};
-
 /** New form in a new tab, carrying the token its first save answers with. */
 export const newFormHref = (token: string): string => `/forms/new?${PICK_FOR}=${encodeURIComponent(token)}`;
 

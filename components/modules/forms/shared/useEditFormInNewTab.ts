@@ -1,9 +1,11 @@
 "use client";
 
+import { answered } from "@/lib/errors/answered";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { copyFormForAction } from "@/components/modules/forms/actions";
 import { showActionError } from "@/lib/errors/errorToast";
-import { openPendingTab, useFormPlace } from "./formInNewTab";
+import { openPendingTab } from "@/lib/navigation/pendingTab";
+import { useFormPlace } from "./formInNewTab";
 
 /**
  * Edit form: the place's own copy in a new tab — made the first time, so no other place changes. The place then
@@ -17,7 +19,7 @@ export const useEditFormInNewTab = () => {
       return;
     }
     const tab = openPendingTab();
-    const result = await copyFormForAction({ id: formId, usedBy: place });
+    const result = await answered(copyFormForAction({ id: formId, usedBy: place }));
     if (result.status !== ActionStatus.SUCCESS || !result.data) {
       tab.close();
       showActionError(result);

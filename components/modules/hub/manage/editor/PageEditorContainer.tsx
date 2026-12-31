@@ -16,6 +16,7 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { Switch } from "@/components/desact/switch";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { isoToday } from "@/lib/date";
+import { openPendingTab } from "@/lib/navigation/pendingTab";
 import { savingKeys } from "@/lib/editorRead";
 import { TAG_CLASSES, toTagColor } from "@/lib/theme/tags";
 import { cn } from "@/lib/cn";
@@ -246,12 +247,17 @@ const Editor: React.FC<{
     return propsQueue.current;
   };
 
+  /** A conflict has its own alert on the page. */
+  const sayNotSaved = (failure: unknown) => {
+    if (!(failure instanceof ActionError && failure.code === errorCodes.hub.HUB_DRAFT_CONFLICT)) showError(failure);
+  };
+
   // One click: publishing keeps every agreement; asking everyone again is its own action, on Who agreed.
   const publish = async () => {
     const failure = await autosave.flush();
     if (failure) {
-      // The server would publish an older draft. A conflict has its own alert on the page.
-      if (!(failure instanceof ActionError && failure.code === errorCodes.hub.HUB_DRAFT_CONFLICT)) showError(failure);
+      // The server would publish an older draft.
+      sayNotSaved(failure);
       return;
     }
     const before = { everPublished, unpublished };
@@ -305,8 +311,14 @@ const Editor: React.FC<{
   }, [tree.data, page.id]);
 
   const openPreview = async () => {
-    await autosave.flush();
-    window.open(`/hub/handbook/${page.id}?preview=1`, "_blank", "noopener");
+    const tab = openPendingTab();
+    const failure = await autosave.flush();
+    if (failure) {
+      tab.close();
+      sayNotSaved(failure);
+      return;
+    }
+    tab.go(`/hub/handbook/${page.id}?preview=1`);
   };
 
   const sections = tree.data?.sections ?? [];
