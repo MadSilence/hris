@@ -15,6 +15,7 @@ import {
   useWeekStartsOn,
   daysOfSpan,
   WEEKDAYS,
+  weeksOfMonth,
 } from "@/lib/date";
 import { dayMonthRange } from "./spans";
 
@@ -120,17 +121,6 @@ export const HolidayYear: FC<HolidayYearProps> = ({ year, days, marked, daysOffW
   );
 };
 
-const weeksOf = (year: number, month: number, weekStartsOn: number): (Date | null)[][] => {
-  const lead = (new Date(year, month, 1).getDay() - weekStartsOn + 7) % 7;
-  const count = new Date(year, month + 1, 0).getDate();
-  const cells: (Date | null)[] = [
-    ...Array.from({ length: lead }, () => null),
-    ...Array.from({ length: count }, (_, i) => new Date(year, month, i + 1)),
-  ];
-  while (cells.length % 7 !== 0) cells.push(null);
-  return Array.from({ length: cells.length / 7 }, (_, w) => cells.slice(w * 7, w * 7 + 7));
-};
-
 type MonthProps = Pick<HolidayYearProps, "year" | "onDayClick" | "cardActions"> & {
   month: number;
   locale: string | undefined;
@@ -160,7 +150,7 @@ const Month: FC<MonthProps> = ({ year, month, locale, weekStartsOn, byDate, ring
         </tr>
       </thead>
       <tbody>
-        {weeksOf(year, month, weekStartsOn).map((week, w) => (
+        {weeksOfMonth(year, month, weekStartsOn).map((week, w) => (
           <tr key={w}>
             {week.map((date, i) => (
               <td key={i} className="h-[22px] p-0 text-center text-hint">

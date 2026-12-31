@@ -3,7 +3,7 @@
 import type { FC } from "react";
 import { isoToDate, useDisplayLocale } from "@/lib/date";
 import { cn } from "@/lib/cn";
-import { useIsNonWorking } from "./useIsNonWorking";
+import { useIsNonWorking } from "@/components/providers/CompanyDataProvider/useIsNonWorking";
 
 type Props = {
   dates: string[];

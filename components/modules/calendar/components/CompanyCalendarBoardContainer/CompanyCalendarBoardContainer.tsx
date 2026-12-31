@@ -55,7 +55,7 @@ import { useApproveLeave } from "@/components/modules/timeOff/lib/useApproveLeav
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { useCanAccess, useCanAny } from "@/components/auth/useAccess";
 import { ACCESS_SCOPES, type AccessCheck } from "@/models/access";
-import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
+import { useIsNonWorking } from "@/components/providers/CompanyDataProvider/useIsNonWorking";
 import { isoToDate, useShortDates, localToday } from "@/lib/date";
 import type {
   CompanyCalendarAbsence,
@@ -65,7 +65,7 @@ import type {
 import type { FilterDTO } from "@/models/user/fields";
 import { availableGroupings } from "@/components/modules/calendar/lib/grouping";
 import { rowsState, type Read } from "@/components/modules/calendar/lib/rowsState";
-import { addDays, nonWorkingDayTest, toISO } from "@/components/modules/calendar/lib/dateRange";
+import { addDays, toISO } from "@/components/modules/calendar/lib/dateRange";
 import { rangeISO } from "@/components/modules/calendar/lib/boardGeometry";
 import {
   BUILT_IN_VIEWS,
@@ -134,11 +134,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
   const q = debounced.length >= 2 ? debounced : "";
 
   // Shading follows the company's configured week, not a hardcoded Saturday/Sunday.
-  const { company } = useCompanyData();
-  const isNonWorkingDay = useMemo(
-    () => nonWorkingDayTest(company?.workingDays),
-    [company?.workingDays],
-  );
+  const isNonWorkingDay = useIsNonWorking();
 
   const { data: fields } = useUserFields();
   const groupingOptions = useMemo(() => availableGroupings(fields), [fields]);

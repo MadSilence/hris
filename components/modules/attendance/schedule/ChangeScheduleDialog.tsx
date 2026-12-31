@@ -19,6 +19,7 @@ import { formatMinutes, WEEKDAY_FIELDS, type AttendancePayPeriod, type WeekdayHo
 import { useAddWorkSchedule, useChangeWorkSchedule, useSetLogsHours } from "@/components/modules/attendance/hooks";
 import { parseDuration } from "@/components/modules/attendance/lib";
 import { ClosedPeriodWarning } from "./ClosedPeriodWarning";
+import { hoursOfMinutes } from "./scheduleHours";
 
 /** The next schedule after a day, if one is set from a later date. */
 export const scheduleAfter = (schedules: WorkSchedule[], day: string): WorkSchedule | null =>
@@ -127,7 +128,7 @@ export const ChangeScheduleDialog: FC<Props> = ({ userId, firstName, current, ed
     const body = { effectiveFrom: from } as WorkScheduleWriteRequest;
     for (const field of WEEKDAY_FIELDS) {
       const text = perDay ? each[field.key] : same;
-      body[field.key] = days.has(field.key) ? Math.round(((parseDuration(text ?? "") ?? 0) / 60) * 100) / 100 : 0;
+      body[field.key] = days.has(field.key) ? hoursOfMinutes(parseDuration(text ?? "") ?? 0) : 0;
     }
     setError(null);
     // Turning hours off with the schedule as it was writes only the switch: a copy of the schedule would be noise.

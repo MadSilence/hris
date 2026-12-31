@@ -1,5 +1,5 @@
 import type { TimeOffBusyDayDTO } from "@/api/modules/timeOff/timeOffBusyTimes/dto";
-import { dateToISO, isoToDate } from "@/lib/date";
+import { nextDay } from "@/lib/date";
 
 /** What one busy time says about the picked days. */
 export type BusySpell = {
@@ -11,11 +11,6 @@ export type BusySpell = {
   /** How many are away on every one of its days, at the least. */
   away: number;
   spans: { start: string; end: string }[];
-};
-
-const nextDay = (iso: string) => {
-  const d = isoToDate(iso);
-  return dateToISO(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1));
 };
 
 /** The held days by busy time, each with its days joined into stretches; the ones that stop the request first. */

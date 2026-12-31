@@ -50,6 +50,18 @@ export const daysOfSpan = (from: string, to?: string | null): string[] => {
 export const startOfWeekISO = (iso: string, weekStartsOn: number): string =>
   addDays(iso, -((isoToDate(iso).getDay() - weekStartsOn + 7) % 7));
 
+/** The month's weeks (the month as in `Date`, zero-based): each a row of seven, a day of another month `null`. */
+export const weeksOfMonth = (year: number, month: number, weekStartsOn: number): (Date | null)[][] => {
+  const lead = (new Date(year, month, 1).getDay() - weekStartsOn + 7) % 7;
+  const count = new Date(year, month + 1, 0).getDate();
+  const cells: (Date | null)[] = [
+    ...Array.from({ length: lead }, () => null),
+    ...Array.from({ length: count }, (_, i) => new Date(year, month, i + 1)),
+  ];
+  while (cells.length % 7 !== 0) cells.push(null);
+  return Array.from({ length: cells.length / 7 }, (_, w) => cells.slice(w * 7, w * 7 + 7));
+};
+
 /** Whole days from one `yyyy-MM-dd` to another. */
 export const daysBetween = (from: string, to: string): number => Math.round((utcDay(to) - utcDay(from)) / DAY_MS);
 

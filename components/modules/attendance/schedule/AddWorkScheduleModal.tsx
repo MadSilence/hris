@@ -24,11 +24,12 @@ import { parseDuration } from "@/components/modules/attendance/lib";
 import { FieldError } from "@/components/desact/field-error";
 import type { CompanyWeek } from "./ChangeScheduleDialog";
 import { ClosedPeriodWarning } from "./ClosedPeriodWarning";
+import { hoursOfMinutes } from "./scheduleHours";
 
 /** The schedule is stored in hours; a day may be typed as `7:30` or `7.5`. */
 const hoursOf = (value: string): number | null => {
   const minutes = parseDuration(value);
-  return minutes === null ? null : Math.round((minutes / 60) * 100) / 100;
+  return minutes === null ? null : hoursOfMinutes(minutes);
 };
 
 type FormValues = { effectiveFrom: string } & Record<WeekdayHoursKey, string>;
