@@ -10,6 +10,7 @@ import {
   type MeasureArg,
   type PopulationArgs,
 } from "./reportDefinition";
+import { healthRefusal, withoutHealthFields } from "./reportHealth";
 
 type Args = PopulationArgs & { measure: MeasureArg; from: string; to: string };
 
@@ -25,6 +26,7 @@ export const explainChange: Operation<Args> = {
     "Word these numbers; never compute others from them.",
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "switched",
   inputSchema: {
     type: "object",
     properties: {
@@ -37,6 +39,8 @@ export const explainChange: Operation<Args> = {
     additionalProperties: false,
   },
   handler: async (args) => {
+    const refusal = healthRefusal(args);
+    if (refusal) return refusal;
     const population = toPopulation(args);
     if ("unreadable" in population) return unreadableFilter(population.unreadable);
     const measure = toMeasure(args.measure);
@@ -55,7 +59,7 @@ export const explainChange: Operation<Args> = {
       before: change.before,
       after: change.after,
       delta: change.delta,
-      drivers: change.drivers.map((d) => ({
+      drivers: withoutHealthFields(change.drivers).map((d) => ({
         field: d.field,
         label: d.label,
         top: d.top.map((c) => ({ value: c.value, label: c.label, before: c.before, after: c.after, delta: c.delta })),

@@ -10,6 +10,7 @@ export const readHelpArticle: Operation<Args> = {
     "Returns one help article in full, as Markdown, by its slug from the help index or search_help. Link the article in the answer.",
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "none",
   inputSchema: {
     type: "object",
     properties: {

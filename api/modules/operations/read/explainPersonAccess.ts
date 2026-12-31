@@ -39,6 +39,7 @@ export const explainPersonAccess: Operation<Args> = {
     "Explains why a person may or may not see or do one thing — an area (area) or a people field (field). Leave personId out for the person asking, who gets a short answer about themselves. About somebody else only a System owner or an Admin is answered: which of their roles grant it and over whom, or that none does and which roles would. Over whom is a relation (their own record, their reports, their department): to say whether it reaches one colleague, read both people with get_person." + LEVEL_WORDS,
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "none",
   inputSchema: {
     type: "object",
     properties: { personId: { type: "string", format: "uuid" }, ...subjectSchema },

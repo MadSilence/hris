@@ -52,6 +52,18 @@ describe("a noddo message", () => {
     expect(screen.getByText("24 days").tagName).toBe("STRONG");
   });
 
+  it("says an answer is not whole, with one way to ask again", () => {
+    render(noddo([{ kind: "text", text: "Ann is out." }, { kind: "unfinished", why: "failed" }]));
+    expect(screen.getByText("This answer isn’t complete.")).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Ask again" })).toHaveLength(1);
+  });
+
+  it("says a file is gone without offering to ask without it", () => {
+    render(noddo([{ kind: "unfinished", why: "fileGone" }]));
+    expect(screen.getByText(/Attach it again/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Ask again" })).toBeNull();
+  });
+
   it("opens a person's profile from their row, and leaves a row without an id as words", () => {
     render(
       noddo([

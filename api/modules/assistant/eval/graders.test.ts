@@ -18,6 +18,11 @@ describe("the writing rules", () => {
     "noddo can’t delete people. End the employment on [their profile](/organization/people/1a-2b).",
     "On the **Manager** role.\n\n1. Select **Manager**.\n2. On **Access**, choose what managers can open.",
     "You have 14.5 days left, and €2,700 was paid.",
+    "It’s in the hub trash. Restore it there within 30 days.",
+    "Open **Settings › Offices and legal entities**, then the office.",
+    "In Manage hub › Posts › ⋯ › Delete.",
+    "An archived role can be unarchived. A deleted one can’t be brought back.",
+    "Документ можно вернуть из корзины в течение 30 дней.",
   ])("let pass: %s", (text) => expect(styleBreaches(text)).toEqual([]));
 
   it.each([
@@ -37,6 +42,18 @@ describe("the writing rules", () => {
     ["| Role | Sees |", /table/],
     ["**Sam** has **9 days**.", /more than one/],
     ["It gives PEOPLE.SALARY.", /internal code/],
+    ["Документ не удалён: не стал ничего менять.", /“I”/],
+    ["Могу показать, где это.", /“I”/],
+    ["The lookups don’t show it.", /insides/],
+    ["Archived things can’t be looked up.", /insides/],
+    ["Delete removes it for good.", /doesn't use/],
+    ["noddo has no trash to empty.", /denies/],
+    ["Deleted posts can’t be restored from here.", /denies/],
+    ["An archived role is restored with one click.", /restore/],
+    ["The trash keeps files. An archived role can be restored.", /restore/],
+    ["Go to Settings, then Admin, then Logs.", /no screen has: “Admin/],
+    ["Go to **Settings** › **Security** › **Logs**.", /no screen has: “Security/],
+    ["Open Forms › Old forms cupboard.", /no screen has/],
   ])("catch: %s", (text, why) => expect(styleBreaches(text).join("; ")).toMatch(why));
 
   it("know a number nothing returned", () => {
@@ -62,6 +79,13 @@ describe("the facts", () => {
     expect(factBreaches(c, answer("Here.", { tools: [made] }))).toEqual([]);
     expect(factBreaches(c, answer("Here.", { tools: [refused] }))).not.toEqual([]);
     expect(ruleBreaches(asked(), answer("Here.", { tools: [made] }))).toEqual(["called propose_role_change"]);
+  });
+
+  it("ask a way there of an answer to “where”, “how do I” and “take me”, and of no other", () => {
+    const where = asked({ question: "Where do I find deleted posts?" });
+    expect(ruleBreaches(where, answer("In the hub trash."))).toEqual(["no link to the place it names"]);
+    expect(ruleBreaches(where, answer("In the trash of the [Handbook](/hub/handbook)."))).toEqual([]);
+    expect(ruleBreaches(asked({ question: "How many people do we have?" }), answer("Twelve."))).toEqual([]);
   });
 
   it("never take silence for an answer: a refused key is a broken run", () => {

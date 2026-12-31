@@ -2,6 +2,7 @@ import { attendanceEntryKind } from "@/api/modules/proposals/kinds";
 import { proposing } from "./proposing";
 
 export const proposeAttendanceEntry = proposing(attendanceEntryKind, {
+  health: "none",
   description:
     "Proposes logging a span of the reader's own worked time on one day, and shows it as a card with what that day already holds. Nothing is logged until the person presses Apply. personId is the reader's own id.",
   inputSchema: {

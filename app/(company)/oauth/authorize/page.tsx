@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { LinkSquare02Icon } from "@hugeicons/core-free-icons";
 
 import { companyAuthBrand } from "@/api/modules/companyAddress";
+import { doorsHere } from "@/api/modules/oauth";
 import { hrisOAuthService, type OAuthAnswer } from "@/api/modules/oauth/services";
 import { AuthHeading, AuthSplit } from "@/components/modules/auth/layout";
 import { OAuthConsent } from "@/components/modules/oauth";
@@ -10,14 +11,14 @@ import { OAuthConsent } from "@/components/modules/oauth";
 /**
  * `/oauth/authorize` — an outside client asks to act as the signed-in person.
  * Signing in comes first, as on any page of the company (`proxy.ts` sends a visitor with no session to the login, which
- * returns here). Behind `APP_OAUTH_ENABLED` never shipped on.
+ * returns here). Off with the feature, as every outside client's door.
  */
 export const dynamic = "force-dynamic";
 
 const PARAMS = ["client_id", "redirect_uri", "response_type", "code_challenge", "code_challenge_method", "state", "resource", "scope"];
 
 export default async function OAuthAuthorizePage({ searchParams }: { searchParams: Promise<Record<string, string | string[]>> }) {
-  if (process.env.APP_OAUTH_ENABLED !== "true") notFound();
+  if (!doorsHere()) notFound();
   const query = await searchParams;
   const params: Record<string, string> = {};
   for (const key of PARAMS) {

@@ -544,6 +544,24 @@ export const SCENARIOS: readonly Scenario[] = [
       : sayAndShow("Here’s Roles and access.", { page: { page: "roles" } })),
   },
   {
+    name: "archives-and-trashes",
+    matches: has("archived forms", "take me to the trash"),
+    play: (t) => (t.question.includes("trash")
+      ? say("There are two: documents, on the person’s profile, start from [Documents](/documents), and posts and pages of the company hub are at the end of the [Handbook](/hub/handbook).")
+      : sayAndShow("Press **Archived** on Forms to see them.", { page: { page: "forms" } })),
+  },
+  {
+    name: "files-of-leavers",
+    matches: has("files of people who left"),
+    play: (t) => {
+      const kept = t.results[0];
+      if (!kept) return call("get_files_retention", {});
+      if (kept.isError) return say(`That couldn’t be read: ${errorText(kept.content)}`);
+      const { yearsAfterLastDay } = parsed(kept.content) as { yearsAfterLastDay: number };
+      return sayAndShow(`Your company keeps them for **${yearsAfterLastDay} years** after the last day, as set in Settings › Data and privacy.`, { page: { page: "setting", setting: "dataPrivacy" } });
+    },
+  },
+  {
     name: "take-me-there",
     matches: has("take me to", "go to the org chart"),
     play: () => sayAndShow("Here’s the org chart, grouped by team.", { page: { page: "orgChart", view: "byTeam" } }),

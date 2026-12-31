@@ -22,8 +22,8 @@ const answer = (definition: Record<string, unknown>) => ({
 
 const clientAnswering = (...replies: unknown[]) => {
   const create = jest.fn();
-  for (const r of replies) create.mockResolvedValueOnce(r);
-  return { client: { messages: { create } } as unknown as Anthropic, create };
+  for (const r of replies) create.mockReturnValueOnce({ finalMessage: async () => r });
+  return { client: { messages: { stream: create } } as unknown as Anthropic, create };
 };
 
 const call = (client: Anthropic) => ({ client, turnId: "t1", model: "m", maxTokens: 100, today: "2026-12-12 (Europe/Berlin)" });

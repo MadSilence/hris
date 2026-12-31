@@ -10,6 +10,7 @@ export const searchHelp: Operation<Args> = {
     "Searches noddo's help articles for how the product works and returns the best matches with their links. Use it for a \"how do I\" question the help index does not answer; it says nothing about the company's own data.",
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "none",
   inputSchema: {
     type: "object",
     properties: {

@@ -27,7 +27,7 @@ const stored = (origin: string): Partial<ProposalDTO> => ({
   expiresAt: "2026-12-11T12:30:00Z",
 });
 
-const op = proposing(kind, { description: "d", inputSchema: { type: "object", properties: {}, additionalProperties: false } });
+const op = proposing(kind, { health: "none", description: "d", inputSchema: { type: "object", properties: {}, additionalProperties: false } });
 
 describe("a propose tool", () => {
   it("is on both doors", () => {
@@ -51,7 +51,7 @@ describe("a propose tool", () => {
     propose.mockResolvedValue(stored("assistant"));
     const report = proposing(
       { ...kind, edit: async () => ({ kind: "report", name: "Headcount", definition: { measures: [] } }) } as unknown as ProposalKind<{ day: string }>,
-      { description: "d", inputSchema: { type: "object", properties: {}, additionalProperties: false } },
+      { health: "none", description: "d", inputSchema: { type: "object", properties: {}, additionalProperties: false } },
     );
     const result = (await report.handler({ day: "2026-07-13" })) as { note: string };
     expect(result.note).toBe(SHOWN_FOR_THE_EDITOR);

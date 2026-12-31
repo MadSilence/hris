@@ -19,6 +19,7 @@ export const readHubPage: Operation<Args> = {
     "Returns one handbook page or news post of the company in full, by its id and kind from search_hub. Answer from its text and link the page. For a page that asks to be read and agreed to, it also says whether the person still has to, and by when.",
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "unread",
   inputSchema: {
     type: "object",
     properties: { id: { type: "string", format: "uuid" }, kind: { type: "string", enum: ["PAGE", "POST"] } },

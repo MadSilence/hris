@@ -27,6 +27,7 @@ export const listOrgUnits: Operation<{ kind: Kind; query?: string }> = {
   description: "Looks up departments, teams, offices, legal entities, jobs, job families or job levels (lowest first) by name, with their ids. The number of people in a department or team counts only those the asker may see: say so when you give it.",
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "none",
   inputSchema: {
     type: "object",
     properties: {

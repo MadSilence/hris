@@ -42,6 +42,7 @@ export const getMyPay: Operation<Args> = {
     "Your own pay, the latest finished pay periods first: the salary, what was taken off, what was added, what is to be paid, and the lines each number is made of (days not logged, unpaid leave, overtime, bonuses, corrections). Compare two periods to say why one is less. Only ever the reader's; nobody else's pay can be read here.",
   kind: "read",
   doors: ["panel"],
+  health: "none",
   inputSchema: {
     type: "object",
     properties: {

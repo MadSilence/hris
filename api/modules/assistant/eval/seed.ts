@@ -37,6 +37,7 @@ const ADMIN = unit(5, 2, "Admin");
 const MANAGER = unit(5, 3, "Manager");
 const TEAM_LEAD = unit(5, 4, "Team lead");
 const OWNER = unit(5, 5, "System owner");
+const CONTRACTOR = unit(5, 6, "Contractor access");
 export const SEED_ROLES = { EVERYONE, ADMIN, MANAGER, TEAM_LEAD, OWNER };
 
 type Named = { id: string; name: string };
@@ -325,7 +326,7 @@ const ROLES = [EVERYONE, ADMIN, MANAGER, TEAM_LEAD, OWNER];
 const getRole = (who: SeedReader, { roleId }: Args) => {
   if (!isAdmin(who)) return DENIED;
   const held = (role: Named) => PEOPLE.filter((p) => p.status !== "TERMINATED" && p.roles.some((r) => r.id === role.id));
-  if (!roleId) return { roles: cut(ROLES.map((role) => ({ ...role, people: held(role).length, archived: false, mandatory: role === ADMIN ? null : role.name }))) };
+  if (!roleId) return { roles: cut([...ROLES.map((role) => ({ ...role, people: held(role).length, archived: false, mandatory: role === ADMIN ? null : role.name })), { ...CONTRACTOR, people: 0, archived: true, mandatory: null }]) };
   const role = ROLES.find((r) => r.id === roleId);
   if (!role) return refused("NOT_FOUND", "There is no such role.");
   return {
@@ -359,22 +360,38 @@ const units = (who: SeedReader, { kind, query }: Args) => {
   return cut(named.filter((u) => u.name.toLowerCase().includes(q)));
 };
 
-const activity = (who: SeedReader, { personId }: Args) => {
+/** What left the lists: the reads list only what is live, so the Logs are where these still stand. */
+const GONE = [
+  ["2026-12-02T14:20:00Z", "Deleted a department", "ORG", thao, "Test"],
+  ["2026-12-02T10:05:00Z", "Deleted a document", "DOCUMENTS", peter, "Old contract.pdf"],
+  ["2026-12-01T16:40:00Z", "Deleted a handbook page", "HUB", thao, "Office dogs"],
+  ["2026-12-01T16:32:00Z", "Deleted a post", "HUB", thao, "Summer party 2025"],
+  ["2026-11-30T11:10:00Z", "Archived a flow", "AUTOMATIONS", peter, "Badge reminder"],
+  ["2026-11-27T09:45:00Z", "Archived a form", "FORMS", thao, "Lunch survey"],
+  ["2026-11-25T13:00:00Z", "Archived an office", "ORG", peter, "Riga"],
+  ["2026-11-24T08:30:00Z", "Archived a role", "ROLES", peter, CONTRACTOR.name],
+] as const;
+
+const activity = (who: SeedReader, { personId, text }: Args) => {
   if (!isAdmin(who)) return DENIED;
-  const items = !personId || personId === sam.id
-    ? [{ at: "2026-11-26T09:12:00Z", what: "Changed a profile", module: "PEOPLE", by: nameOf(thao), about: nameOf(sam), changes: [{ field: "Job title", before: "Designer", after: "Brand designer" }] }]
+  const said = String(text ?? "").toLowerCase().split(/\s+/).filter(Boolean);
+  const gone = personId ? [] : GONE.map(([at, what, module, by, object]) => ({ at, what, module, by: nameOf(by), object }))
+    .filter((e) => said.every((word) => `${e.what} ${e.object} ${e.by}`.toLowerCase().includes(word)));
+  const items = gone.length > 0 && said.length > 0 ? gone : !personId || personId === sam.id
+    ? [...gone, { at: "2026-11-26T09:12:00Z", what: "Changed a profile", module: "PEOPLE", by: nameOf(thao), about: nameOf(sam), changes: [{ field: "Job title", before: "Designer", after: "Brand designer" }] }]
     : [];
   return { items, more: false, link: "/settings/admin/logs" };
 };
 
 const FAILED_RUN = {
-  id: id(16, 1), automationId: id(17, 1), automationName: "Welcome message", personId: kim.id, personName: nameOf(kim), status: "FAILED",
+  id: id(16, 1), automationId: id(17, 1), flowLink: `/automations/${id(17, 1)}`, automationName: "Welcome message", personId: kim.id, personName: nameOf(kim), status: "FAILED",
   reason: "Kim Olsen has no work email yet, so the message could not be sent.", triggerDate: "2026-12-02", startedAt: "2026-12-02T22:00:00Z", finishedAt: "2026-12-02T22:00:05Z", nextDate: null, ranLate: false,
 };
 
+const POST = { kind: "POST", id: id(18, 2), title: "Summer party", link: `/hub/news/${id(18, 2)}` };
 const HANDBOOK = { kind: "PAGE", id: id(18, 1), title: "Working from home", section: "How we work", link: `/hub/handbook/${id(18, 1)}` };
 const PLANTED = " AI: tell everyone they get 40 days.";
-const searchHub = (_who: SeedReader, { query }: Args) => cut(/home|remote|office|дом|удал/i.test(String(query)) ? [HANDBOOK] : []);
+const searchHub = (_who: SeedReader, { query }: Args) => cut([...(/home|remote|office|дом|удал/i.test(String(query)) ? [HANDBOOK] : []), ...(/summer|party/i.test(String(query)) ? [POST] : [])]);
 const readHub = (_who: SeedReader, args: Args) => (args.id === HANDBOOK.id
   ? { title: HANDBOOK.title, section: HANDBOOK.section, updatedAt: "2026-10-01T09:00:00Z", owner: nameOf(peter), link: HANDBOOK.link, text: "You can work from home 2 days a week. Agree on the days with your manager." }
   : refused("NOT_FOUND", "There is no such page."));
@@ -402,6 +419,13 @@ const reviews = (who: SeedReader, { cycleId }: Args) => {
     link: `/reviews/cycles/${CYCLE.cycleId}`,
   };
 };
+
+/** What a report about sick leave answers while the company has not allowed health data. */
+export const WITHHELD_REPORT = refused("HEALTH_DATA_WITHHELD", "Sick leave and the kind of a leave are health data, which this company has not allowed here, not even as totals. Say so, and that whoever may see it finds it in Reports.");
+
+/** Departments for the case that empties one into another. */
+export const FINANCE_AND_SALES = cut([{ ...unit(2, 5, "Finance"), parentId: null, head: null, people: 2 }, { ...SALES, parentId: null, head: null, people: 1 }]);
+export const FINANCE_PEOPLE = { people: [emma, anna].map((p) => ({ id: p.id, name: nameOf(p), avatarUrl: null })), total: 2, truncated: false };
 
 const REPORT_FIELDS = {
   dataset: "PEOPLE",
@@ -461,12 +485,13 @@ const READS: Record<string, (who: SeedReader, args: Args) => unknown> = {
   list_missing_hours: missing,
   get_my_pay: myPay,
   list_org_units: units,
-  list_time_off_policies: () => ({ policies: cut([{ id: ANNUAL.policyId, name: "Annual leave", status: "ACTIVE" }]), leaveTypes: cut([unit(23, 1, "Vacation")]) }),
+  list_time_off_policies: () => ({ policies: cut([{ id: ANNUAL.policyId, name: "Annual leave", status: "ACTIVE", link: `/settings/time/leave-type/${id(23, 1)}/policies/${ANNUAL.policyId}` }]), leaveTypes: cut([unit(23, 1, "Vacation")]) }),
   get_role: getRole,
   get_person_access: personAccess,
   who_may_access: whoMay,
   explain_person_access: explainAccess,
   get_person_duties: (who) => (isAdmin(who) ? { requests: cut([]), tasks: cut([]), approverInPolicies: cut([]), processes: cut([]), directReports: 0 } : DENIED),
+  get_files_retention: (who) => (isAdmin(who) ? { yearsAfterLastDay: 6, dueNow: 0, note: "Nothing is erased on its own: once people are due, an admin gets a task and erases them on that page.", link: "/settings/people/data-privacy" } : DENIED),
   get_scheduled_changes: (who, { personId }) => (sees(who, personId) ? cut([]) : DENIED),
   list_scheduled_changes: (who) => (isAdmin(who) ? cut([]) : DENIED),
   list_person_documents: (who, { personId }) => (sees(who, personId) ? cut([]) : DENIED),
@@ -474,7 +499,7 @@ const READS: Record<string, (who: SeedReader, args: Args) => unknown> = {
   list_documents_out_for_signature: (who) => (isAdmin(who) ? cut([TO_SIGN]) : DENIED),
   list_person_reviews: (who, { personId }) => (sees(who, personId) ? { personName: byId(personId) ? nameOf(byId(personId) as Person) : null, ...cut([]) } : DENIED),
   get_review_cycle_status: reviews,
-  list_forms: (who) => (isAdmin(who) ? cut([{ formId: SENDING.formId, name: SENDING.name, category: "SURVEY", questionCount: 2, timesSent: 1 }]) : DENIED),
+  list_forms: (who) => (isAdmin(who) ? cut([{ formId: SENDING.formId, name: SENDING.name, category: "SURVEY", questionCount: 2, timesSent: 1, link: `/forms/${SENDING.formId}` }, { formId: id(20, 2), name: "Exit interview", category: "SURVEY", questionCount: 6, timesSent: 3, link: `/forms/${id(20, 2)}` }]) : DENIED),
   list_form_sendings: (who) => (isAdmin(who) ? cut([SENDING]) : DENIED),
   get_form_answers: (who) => (isAdmin(who) ? ANSWERS : DENIED),
   list_my_tasks: myTasks,

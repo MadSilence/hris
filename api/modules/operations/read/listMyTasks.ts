@@ -11,6 +11,7 @@ export const listMyTasks: Operation = {
   description: "Lists your open tasks: what each asks, whom it is about, and when it is due.",
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "switched",
   inputSchema: { type: "object", properties: {}, additionalProperties: false },
   handler: async () => {
     const page = await hrisApiLifecycleService.tasksPage({ view: "MINE" });

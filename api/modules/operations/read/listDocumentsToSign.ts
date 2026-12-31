@@ -20,6 +20,7 @@ export const listDocumentsToSign: Operation<{ personId?: string }> = {
     "Lists documents out for signature, the closest due date first — across everyone whose documents you may see, or about one person. Each has the document, its status (SENT is waiting for signatures; DECLINED and EXPIRED ended without them and nobody has sent the document again), whom it is about, when it was sent and is due, and its signers in order: SIGNED, PENDING (their turn now) or WAITING (somebody signs before them). Documents the person asking has to sign themselves are in list_waiting_on_me.",
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "unread",
   inputSchema: {
     type: "object",
     properties: { personId: { type: "string", format: "uuid", description: "Only documents about this person." } },

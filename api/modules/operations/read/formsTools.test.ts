@@ -43,7 +43,7 @@ describe("forms read tools", () => {
   it("lists forms without their look", async () => {
     list.mockResolvedValue([{ id: FORM, name: "Pulse", category: "FEEDBACK", look: {}, questionCount: 4, timesSent: 2, updatedAt: "x" }]);
     const out = (await runOperation("panel", "list_forms", {})) as { items: Record<string, unknown>[] };
-    expect(out.items).toEqual([{ formId: FORM, name: "Pulse", category: "FEEDBACK", questionCount: 4, timesSent: 2 }]);
+    expect(out.items).toEqual([{ formId: FORM, name: "Pulse", category: "FEEDBACK", questionCount: 4, timesSent: 2, link: `/forms/${FORM}` }]);
   });
 
   it("narrows sendings to the open ones of one form", async () => {

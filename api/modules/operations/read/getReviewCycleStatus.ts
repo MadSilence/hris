@@ -52,6 +52,7 @@ export const getReviewCycleStatus: Operation<Args> = {
     "Says how a performance review cycle is going: how many reviews are in out of all, by kind (SELF, MANAGER, PEER, UPWARD), how many people are at each stage, and who is late with which review. Without cycleId, lists the cycles with their counts. It never holds an answer, a rating or a comment.",
   kind: "read",
   doors: ["panel"],
+  health: "none",
   inputSchema: {
     type: "object",
     properties: { cycleId: { type: "string", format: "uuid" } },

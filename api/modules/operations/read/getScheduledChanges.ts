@@ -7,6 +7,7 @@ export const getScheduledChanges: Operation<{ personId: string }> = {
   description: "Lists the changes already scheduled for a person, each with the day it takes effect.",
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "unread",
   inputSchema: {
     type: "object",
     properties: { personId: { type: "string", format: "uuid" } },

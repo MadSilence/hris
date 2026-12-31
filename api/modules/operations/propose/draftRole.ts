@@ -44,6 +44,7 @@ export const draftRole: Operation<DraftRoleArgs> = {
     GIVES_WORDS,
   kind: "propose",
   doors: ["panel"],
+  health: "none",
   inputSchema: {
     type: "object",
     properties: {
