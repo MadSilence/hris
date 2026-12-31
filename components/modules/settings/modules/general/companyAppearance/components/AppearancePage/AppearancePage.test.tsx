@@ -47,7 +47,7 @@ describe("Appearance", () => {
     renderPage();
 
     expect(ring("Wine")).toHaveAttribute("aria-checked", "true");
-    expect(screen.getByText("All changes are saved")).toBeInTheDocument();
+    expect(screen.getByText("All changes are saved.")).toBeInTheDocument();
     expect(screen.queryByText("Not saved yet")).not.toBeInTheDocument();
     expect(screen.getByText("Drop your logo here")).toBeInTheDocument();
     expect(screen.getByText(/Square PNG, JPEG or WebP/)).toBeInTheDocument();
@@ -134,7 +134,7 @@ describe("Appearance", () => {
         fireEvent.click(save());
       });
       expect(props.onSave).toHaveBeenCalledTimes(1);
-      expect(screen.getByText("All changes are saved")).toBeInTheDocument();
+      expect(screen.getByText("All changes are saved.")).toBeInTheDocument();
     } finally {
       jest.useRealTimers();
     }
@@ -149,7 +149,7 @@ describe("Appearance", () => {
     });
 
     expect(onSave).not.toHaveBeenCalled();
-    expect(screen.getByText("All changes are saved")).toBeInTheDocument();
+    expect(screen.getByText("All changes are saved.")).toBeInTheDocument();
   });
 
   it("sends the background only once somebody picked it", async () => {

@@ -419,6 +419,8 @@
     "pages": {
       "line": "{sections, plural, one {# section} other {# sections}} · {pages, plural, one {# page} other {# pages}} · drag to reorder or move into another section",
       "search": "Search pages",
+      "onlyMustRead": "Only must read",
+      "noMustRead": "No page is must-read yet",
       "columns": {
         "page": "Page",
         "owner": "Owner",

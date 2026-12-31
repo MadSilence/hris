@@ -67,7 +67,7 @@ export const ErrorState: React.FC<{
 
       {/* A record that is gone, a refusal of rights or a commercial one answers the same however often it is asked. */}
       {!answered && !notEntitled && (
-        <Button type="button" variant="secondary" size="sm" onClick={retry}>
+        <Button type="button" variant={compact ? "secondary" : "primary"} size="sm" onClick={retry}>
           <Icon icon={Refresh01Icon} size="sm" />
           {t("actions.retry")}
         </Button>

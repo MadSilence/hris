@@ -151,6 +151,7 @@ export const settingsGroups: SettingsMenuGroup[] = [
     items: [
       { labelKey: "settingsMenu.items.documentTemplates", href: "/settings/people/document-templates", grants: [{ resource: "PEOPLE.DOCUMENT_TEMPLATES", action: "MANAGE" }] },
       { labelKey: "settingsMenu.items.documents", href: "/settings/people/documents", grants: [{ resource: "PEOPLE.DOCUMENT_CATEGORIES", action: "MANAGE" }] },
+      { labelKey: "settingsMenu.items.documentFolders", grants: [{ resource: "PEOPLE.DOCUMENT_CATEGORIES", action: "MANAGE" }] },
     ],
   },
   {
@@ -160,7 +161,7 @@ export const settingsGroups: SettingsMenuGroup[] = [
     feature: true,
     items: [
       { labelKey: "settingsMenu.items.hubPosting", href: "/hub/manage/settings", grants: [{ resource: "HUB.NEWS", action: "MANAGE" }, { resource: "HUB.HANDBOOK", action: "MANAGE" }] },
-      { labelKey: "settingsMenu.items.hubMustRead", href: "/hub/manage/pages", grants: [{ resource: "HUB.HANDBOOK", action: "EDIT" }] },
+      { labelKey: "settingsMenu.items.hubMustRead", href: "/hub/manage/pages?mustRead=1", grants: [{ resource: "HUB.HANDBOOK", action: "EDIT" }] },
     ],
   },
   {

@@ -287,8 +287,9 @@
       "overtime": "Overtime",
       "salary": "Pay periods",
       "documents": "Categories",
+      "documentFolders": "Folders",
       "documentTemplates": "Document templates",
-      "hubPosting": "Reminders and celebrations",
+      "hubPosting": "Who can post",
       "hubMustRead": "Must-read pages",
       "processTemplates": "Process templates",
       "support": "Support"

@@ -19,6 +19,13 @@ describe("ErrorState", () => {
   });
 
   // A refusal of rights answers the same however often it is asked.
+  it("makes Try again the main button of a page, and a quiet one inside a panel", () => {
+    const { rerender } = render(<ErrorState error={new Error("x")} />);
+    expect(screen.getByRole("button", { name: "Try again" })).toHaveAttribute("data-variant", "primary");
+    rerender(<ErrorState error={new Error("x")} compact />);
+    expect(screen.getByRole("button", { name: "Try again" })).toHaveAttribute("data-variant", "secondary");
+  });
+
   it("offers no retry for a refusal of rights", () => {
     render(<ErrorState error={new ForbiddenError("nope", { status: 403, code: "E00403" })} onRetry={jest.fn()} />);
     expect(screen.getByText("This is private")).toBeInTheDocument();

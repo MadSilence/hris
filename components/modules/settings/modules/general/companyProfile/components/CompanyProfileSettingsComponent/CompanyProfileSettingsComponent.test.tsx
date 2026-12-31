@@ -64,7 +64,7 @@ const pickPoland = () => fireEvent.click(screen.getByLabelText("Holiday calendar
 describe("Settings › Company", () => {
   it("always offers Save, and says whether anything waits for it", async () => {
     renderPage();
-    expect(screen.getByRole("status")).toHaveTextContent("All changes are saved");
+    expect(screen.getByRole("status")).toHaveTextContent("All changes are saved.");
 
     fireEvent.change(nameInput(), { target: { value: "Seven Software" } });
     expect(screen.getByRole("status")).toHaveTextContent("You have unsaved changes");
@@ -101,7 +101,7 @@ describe("Settings › Company", () => {
     renderPage();
     pickPoland();
     await save();
-    expect(screen.getByRole("status")).toHaveTextContent("All changes are saved");
+    expect(screen.getByRole("status")).toHaveTextContent("All changes are saved.");
   });
 
   it("follows a calendar the save has added once the read answers, with nothing left to save", async () => {
@@ -110,7 +110,7 @@ describe("Settings › Company", () => {
     await save();
     rerender(<CompanyProfileSettingsComponent {...props} calendars={[calendar("lt", "Lithuania"), calendar("pl", "Poland", true)]} />);
     expect(screen.getByLabelText("Holiday calendar")).toHaveTextContent('{"kind":"CALENDAR","calendarId":"pl"}');
-    expect(screen.getByRole("status")).toHaveTextContent("All changes are saved");
+    expect(screen.getByRole("status")).toHaveTextContent("All changes are saved.");
   });
 
   it("holds the version once edited, so a colleague's save in between is refused", async () => {

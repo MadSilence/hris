@@ -1,6 +1,6 @@
 import { EVERYONE_AUDIENCE, type TreePage, type TreeSection } from "@/models/hub";
 import { partialMock } from "@/test/types";
-import { filterTree, movePage, moveSection, nextFreeColor, parseDragId } from "./treeOps";
+import { filterTree, movePage, moveSection, nextFreeColor, onlyMustRead, parseDragId } from "./treeOps";
 
 const page = (id: string): TreePage => partialMock<TreePage>({ id, title: id });
 const section = (id: string, pages: string[]): TreeSection =>
@@ -53,5 +53,11 @@ describe("the page tree's moves", () => {
   it("keeps a section whose name or a page title matches", () => {
     expect(filterTree(tree(), "vil").map((s) => s.id)).toEqual(["offices"]);
     expect(filterTree(tree(), "tools").map((s) => s.id)).toEqual(["tools"]);
+  });
+
+  it("keeps the must-read pages and the sections that hold one", () => {
+    const [policies, ...rest] = tree();
+    const marked = [{ ...policies, pages: policies.pages.map((p) => ({ ...p, mustRead: p.id === "travel" })) }, ...rest];
+    expect(onlyMustRead(marked).map((s) => [s.id, s.pages.map((p) => p.id)])).toEqual([["policies", ["travel"]]]);
   });
 });

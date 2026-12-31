@@ -84,7 +84,7 @@ describe("Settings › an office", () => {
     expect(sent).toMatchObject({ id: "vno", headquarters: true, clearManager: true, phone: "+370 5", country: "LT", version: 3 });
     expect(sent).not.toHaveProperty("holidayCalendar");
     expect(sent).not.toHaveProperty("managerUserId");
-    expect(screen.getByText("All changes are saved")).toBeInTheDocument();
+    expect(screen.getByText("All changes are saved.")).toBeInTheDocument();
   });
 
   it("sends a new calendar with the rest", async () => {

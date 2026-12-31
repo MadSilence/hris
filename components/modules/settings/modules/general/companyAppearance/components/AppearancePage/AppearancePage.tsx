@@ -30,7 +30,7 @@ import { AppearanceStage } from "@/components/modules/settings/modules/general/c
 
 /** "Saving…" stays at least this long: a save faster than the eye reads as a click that did nothing. */
 const MIN_SAVING_MS = 500;
-/** How long "Saved. Everyone … sees it now." stays before the line settles to "All changes are saved" */
+/** How long "Saved. Everyone … sees it now." stays before the line settles to "All changes are saved." */
 const SAVED_NOTE_MS = 4000;
 
 type Props = {

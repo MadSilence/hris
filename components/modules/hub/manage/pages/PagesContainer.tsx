@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
+import { Checkbox } from "@/components/desact/checkbox";
 import {
   Dialog,
   DialogCancel,
@@ -45,7 +46,7 @@ import { ManageFrame } from "../ManageFrame";
 import { DeleteSectionDialog } from "./DeleteSectionDialog";
 import { PageTree, type PageTreeHandlers } from "./PageTree";
 import { SectionAppearanceDialog } from "./SectionMenu";
-import { filterTree, nextFreeColor, type PageMove } from "./treeOps";
+import { filterTree, nextFreeColor, onlyMustRead, type PageMove } from "./treeOps";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 type Pending =
@@ -108,6 +109,8 @@ export const PagesContainer: React.FC = () => {
   const newPage = useNewPage(() => void newSection());
   const [sections, setSections] = React.useState<TreeSection[]>([]);
   const [query, setQuery] = React.useState("");
+  const pathname = usePathname();
+  const mustRead = useSearchParams().get("mustRead") === "1";
   const [renamingId, setRenamingId] = React.useState<string | null>(null);
   const [pending, setPending] = React.useState<Pending | null>(null);
   const [busy, setBusy] = React.useState(false);
@@ -244,7 +247,7 @@ export const PagesContainer: React.FC = () => {
     }
   };
 
-  const shown = filterTree(sections, query);
+  const shown = filterTree(mustRead ? onlyMustRead(sections) : sections, query);
   const data = tree.data;
 
   return (
@@ -300,9 +303,16 @@ export const PagesContainer: React.FC = () => {
             <p className="text-hint text-tertiary">
               {t("manage.pages.line", { sections: data.sectionCount, pages: data.pageCount })}
             </p>
+            <label className="ml-auto flex cursor-pointer items-center gap-2 text-body text-primary">
+              <Checkbox
+                checked={mustRead}
+                onCheckedChange={(on) => router.replace(on === true ? `${pathname}?mustRead=1` : pathname, { scroll: false })}
+              />
+              {t("manage.pages.onlyMustRead")}
+            </label>
             <SearchBox
               searchIn="pages"
-              className="ml-auto w-60"
+              className="w-60"
               value={query}
               onChange={setQuery}
               aria-label={t("manage.pages.search")}
@@ -313,7 +323,7 @@ export const PagesContainer: React.FC = () => {
               scene="no-results-s"
               size="s"
               className="max-w-[1000px] py-12"
-              title={t("manage.nothingMatches", { text: query.trim() })}
+              title={query.trim() ? t("manage.nothingMatches", { text: query.trim() }) : t("manage.pages.noMustRead")}
             />
           ) : (
             <PageTree
@@ -321,7 +331,7 @@ export const PagesContainer: React.FC = () => {
               handlers={handlers}
               renamingId={renamingId}
               setRenamingId={setRenamingId}
-              expandAll={Boolean(query.trim())}
+              expandAll={mustRead || Boolean(query.trim())}
             />
           )}
           <Button

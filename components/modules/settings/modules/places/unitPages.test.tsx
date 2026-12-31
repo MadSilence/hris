@@ -86,7 +86,7 @@ describe.each(Object.entries(pages))("the page of one %s", (_kind, { page, blank
     await save();
     expect(mockSend).toHaveBeenCalledTimes(1);
     expect(mockSend.mock.calls[0][0]).toMatchObject({ name: "South" });
-    expect(await screen.findByText("All changes are saved")).toBeInTheDocument();
+    expect(await screen.findByText("All changes are saved.")).toBeInTheDocument();
   });
 
   it("sends nothing without a name", async () => {

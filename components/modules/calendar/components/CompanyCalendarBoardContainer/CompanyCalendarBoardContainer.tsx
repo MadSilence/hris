@@ -308,7 +308,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
       title={t("states.errorTitle")}
       description={t("states.errorHint")}
       action={
-        <Button type="button" variant="secondary" onClick={lost.again}>
+        <Button type="button" onClick={lost.again}>
           {t("states.tryAgain")}
         </Button>
       }

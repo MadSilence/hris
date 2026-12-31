@@ -92,6 +92,10 @@ export const nextFreeColor = (used: (string | null)[], palette: readonly string[
   palette.find((c) => !used.includes(c)) ?? palette[0];
 
 /** The tree filtered by a page title; a section stays when its name or any of its pages matches. */
+/** The must-read pages alone, and the sections that hold one. */
+export const onlyMustRead = (sections: TreeSection[]): TreeSection[] =>
+  sections.map((s) => ({ ...s, pages: s.pages.filter((p) => p.mustRead) })).filter((s) => s.pages.length > 0);
+
 export const filterTree = (sections: TreeSection[], query: string): TreeSection[] => {
   const q = query.trim().toLocaleLowerCase();
   if (!q) return sections;

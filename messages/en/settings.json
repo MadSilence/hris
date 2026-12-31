@@ -467,7 +467,7 @@
   },
   "savedElsewhere": "Somebody else saved this page. Your changes are kept below.",
   "saveRow": {
-    "saved": "All changes are saved",
+    "saved": "All changes are saved.",
     "unsaved": "You have unsaved changes"
   },
   "maybeDeleted": "It may have been deleted",
@@ -678,7 +678,7 @@
     },
     "save": "Save",
     "status": {
-      "saved": "All changes are saved",
+      "saved": "All changes are saved.",
       "dirty": "You have unsaved changes",
       "saving": "Saving…",
       "justSaved": "Saved. Everyone at {company} sees it now.",

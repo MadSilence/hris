@@ -110,7 +110,7 @@ describe("Profile fields", () => {
     expect(bank.getByText("IBAN")).toBeInTheDocument();
     expect(bank.queryByRole("button", { name: "Add a field" })).not.toBeInTheDocument();
     fireEvent.click(bank.getByRole("button", { name: "Hidden" }));
-    expect(screen.getByText("All changes are saved")).toBeInTheDocument();
+    expect(screen.getByText("All changes are saved.")).toBeInTheDocument();
     fireEvent.click(bank.getByRole("button", { name: "Edit Bank details" }));
     fireEvent.click(bank.getByRole("button", { name: "Hide section" }));
     save();
@@ -246,7 +246,7 @@ describe("Profile fields", () => {
     fireEvent.click(screen.getByRole("switch", { name: "Required" }));
     expect(screen.getByText("1 change")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("switch", { name: "Required" }));
-    expect(screen.getByText("All changes are saved")).toBeInTheDocument();
+    expect(screen.getByText("All changes are saved.")).toBeInTheDocument();
   });
 
   it("finds fields in their sections, and says when there are none", () => {
@@ -276,7 +276,7 @@ describe("Profile fields", () => {
     fireEvent.click(screen.getByRole("button", { name: "Open Laptop" }));
     fireEvent.click(screen.getByRole("switch", { name: "Required" }));
     act(() => screen.getByRole("button", { name: "Cancel" }).click());
-    expect(screen.getByText("All changes are saved")).toBeInTheDocument();
+    expect(screen.getByText("All changes are saved.")).toBeInTheDocument();
   });
 
   it("saves a name typed into Add a field without Enter", async () => {

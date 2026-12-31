@@ -76,7 +76,8 @@ export const ManageFrame: React.FC<{
 
   return (
     <HubPage>
-      <BackLink parent={{ href: "/hub", label: t("home.title") }} />
+      {/* The tabs are one screen to the trail, so the way in from Settings holds on every one of them. */}
+      <BackLink parent={{ href: "/hub", label: t("home.title") }} followTrail={(previous) => previous.url.split("?")[0] === "/settings"} />
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <HubTitle>{t("manage.title")}</HubTitle>
         <span className="ml-auto flex items-center gap-2">{actions}</span>

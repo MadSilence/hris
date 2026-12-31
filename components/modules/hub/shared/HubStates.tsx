@@ -64,7 +64,7 @@ export const HubLoadError: React.FC<{ error: unknown; title: string; line?: stri
       line={line}
       className={cn("py-12", className)}
       action={
-        <Button type="button" variant="secondary" onClick={onRetry}>
+        <Button type="button" onClick={onRetry}>
           {t("actions.retry")}
         </Button>
       }

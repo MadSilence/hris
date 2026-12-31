@@ -110,9 +110,13 @@ const LandingLine: React.FC<{ at: Landing }> = ({ at }) =>
     />
   ) : null;
 
+/** False while the tree shows a part of itself: a drop there would order the section without its hidden pages. */
+const WholeTree = React.createContext(true);
+
 /** The drag handle, on hover only. */
-const DragHandle: React.FC<{ sortable?: SortableBits; label: string }> = ({ sortable, label }) =>
-  sortable ? (
+const DragHandle: React.FC<{ sortable?: SortableBits; label: string }> = ({ sortable, label }) => {
+  const whole = React.useContext(WholeTree);
+  return sortable && whole ? (
     <button
       type="button"
       aria-label={label}
@@ -123,6 +127,7 @@ const DragHandle: React.FC<{ sortable?: SortableBits; label: string }> = ({ sort
       <Icon icon={DragDropVerticalIcon} size="sm" className="size-3.5" />
     </button>
   ) : null;
+};
 
 /** A page row that drags (`useSortable`); the overlay draws the same row without it. Rows never shift while dragging. */
 const SortablePageRow: React.FC<{
@@ -466,7 +471,7 @@ export const PageTree: React.FC<{
   handlers: PageTreeHandlers;
   renamingId: string | null;
   setRenamingId: (id: string | null) => void;
-  /** Every section open — while searching. */
+  /** Every section open and nothing dragged — while the tree is narrowed to some of its pages. */
   expandAll?: boolean;
 }> = ({ sections, handlers, renamingId, setRenamingId, expandAll = false }) => {
   const t = useTranslations("hub");
@@ -574,6 +579,7 @@ export const PageTree: React.FC<{
         <span className={UPDATED}>{t("manage.pages.columns.updated")}</span>
         <span className="w-[72px] shrink-0" />
       </div>
+      <WholeTree.Provider value={!expandAll}>
       <DndContext
         sensors={sensors}
         collisionDetection={treeCollision}
@@ -610,6 +616,7 @@ export const PageTree: React.FC<{
         </SortableContext>
         {mounted ? createPortal(overlay, document.body) : overlay}
       </DndContext>
+      </WholeTree.Provider>
     </MovingBlock>
   );
 };

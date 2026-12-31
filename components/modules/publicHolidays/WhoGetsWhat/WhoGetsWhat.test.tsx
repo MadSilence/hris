@@ -97,7 +97,7 @@ describe("WhoGetsWhat", () => {
     pick("All people", "Estonia");
     expect(screen.getByText("You have unsaved changes")).toBeInTheDocument();
     pick("All people", "Lithuania");
-    expect(screen.getByText("All changes are saved")).toBeInTheDocument();
+    expect(screen.getByText("All changes are saved.")).toBeInTheDocument();
     await press("Save");
     expect(save).not.toHaveBeenCalled();
   });

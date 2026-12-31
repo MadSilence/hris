@@ -147,7 +147,7 @@ export const HomeContainer: React.FC = () => {
                 <Illustration scene="something-broke" size="s" keepSmall className="h-20 w-32" />
                 <p className="text-section-title text-primary">{t("loadFailed")}</p>
                 <p className="text-body text-secondary">{tCommon("errorState.line")}</p>
-                <Button type="button" variant="secondary" onClick={retry}>
+                <Button type="button" onClick={retry}>
                   {t("card.tryAgain")}
                 </Button>
               </div>

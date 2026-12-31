@@ -47,7 +47,7 @@ describe("Hub settings", () => {
     open();
     flip(/^Birthdays/);
     flip(/^Birthdays/);
-    expect(screen.getByText(/^All changes are saved/)).toBeInTheDocument();
+    expect(screen.getByText(/^All changes are saved./)).toBeInTheDocument();
     save();
     expect(update).not.toHaveBeenCalled();
   });
