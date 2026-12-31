@@ -38,7 +38,7 @@ export const ReportSentence: React.FC<{ settings: EditorSettings; base: ReportDe
         then: settings.split && settings.thenBy && settings.when.kind === "DAY" ? words.inlineSplit(settings.thenBy) : "none",
         people,
         when: words.whenInSentence(settings, today),
-        compare: words.compareInSentence(settings) ?? "none",
+        compare: words.compareInSentence(settings, today) ?? "none",
         m: Mark,
       })
     : isList(base)

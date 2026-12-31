@@ -1,4 +1,5 @@
 import type { ReportDateRef, ReportDefinition, ReportResult } from "@/api/modules/reports/dto";
+import { periodOfRange, resolveDateRef } from "../period";
 
 /** The period a report covers, as words choose it: a rolling period says its length, a fixed one its dates. */
 export type ReportPeriod =
@@ -12,7 +13,10 @@ export type ReportPeriod =
 
 const DAY = 86_400_000;
 
-const endsToday = (to: ReportDateRef | null | undefined) => !to || to.relative === "TODAY";
+const endsToday = (to: ReportDateRef | null | undefined) => !to || (to.relative === "TODAY" && !to.offset);
+
+/** A period that runs on past today: its numbers are of now, not of a day. */
+const endsAhead = (to: ReportDateRef | null | undefined) => to?.relative === "TODAY" && Boolean(to.offset) && !to.offset?.startsWith("-");
 
 const near = (days: number, target: number, slack: number) => Math.abs(days - target) <= slack;
 
@@ -36,13 +40,18 @@ export const periodOf = (
   const range = time?.range;
   const from = range?.from;
   const to = range?.to;
+  switch (periodOfRange(range)) {
+    case "LAST_30_DAYS":
+      return { kind: "LAST_DAYS", days: 30 };
+    case "LAST_3_MONTHS":
+      return { kind: "LAST_MONTHS", months: 3 };
+    case "LAST_12_MONTHS":
+      return { kind: "LAST_MONTHS", months: 12 };
+    case "THIS_YEAR":
+      return { kind: "THIS_YEAR" };
+  }
   if (endsToday(to)) {
-    if (from?.relative === "SAME_DATE_LAST_YEAR") return { kind: "LAST_MONTHS", months: 12 };
-    if (from?.relative === "START_OF_THIS_YEAR") return { kind: "THIS_YEAR" };
-    if (from?.relative === "SAME_DATE_LAST_MONTH") return { kind: "LAST_DAYS", days: 30 };
-    // Today itself is one of the days: "-P29D" up to today is thirty.
-    if (from?.relative === "TODAY" && from.offset === "-P29D") return { kind: "LAST_DAYS", days: 30 };
-    const start = from?.date ?? result?.from ?? null;
+    const start = result?.from ?? (from ? resolveDateRef(from, today) : null);
     if (start) {
       const days = Math.round((Date.parse(today) - Date.parse(start)) / DAY);
       if (near(days, 30, 1)) return { kind: "LAST_DAYS", days: 30 };
@@ -53,15 +62,17 @@ export const periodOf = (
     }
     return { kind: "TODAY" };
   }
-  const start = result?.from ?? from?.date ?? today;
-  const end = result?.to ?? to?.date ?? today;
-  return { kind: "RANGE", from: start, to: end };
+  return {
+    kind: "RANGE",
+    from: result?.from ?? resolveDateRef(from, today),
+    to: result?.to ?? resolveDateRef(to, today),
+  };
 };
 
 /** The day a report's numbers are of, for its date tag; null for live numbers, counted again on every opening. */
 export const asOfDate = (definition: ReportDefinition | null | undefined, result: ReportResult | null | undefined): string | null => {
   const time = definition?.time;
   if (time?.mode === "AS_OF" && time.asOf?.relative !== "TODAY") return result?.asOf ?? time.asOf?.date ?? null;
-  if (time?.mode === "RANGE" && !endsToday(time.range?.to)) return result?.to ?? time.range?.to?.date ?? null;
+  if (time?.mode === "RANGE" && !endsToday(time.range?.to) && !endsAhead(time.range?.to)) return result?.to ?? time.range?.to?.date ?? null;
   return null;
 };

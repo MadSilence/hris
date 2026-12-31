@@ -20,6 +20,7 @@ import type { CelebrationKind } from "@/models/home";
 import type { NotificationOutcome } from "@/models/notifications/Notification";
 import { HOLIDAY_CALENDAR_ICONS, type HolidayGivenBy, type HolidayWay } from "@/models/publicHolidays/holidayCalendars";
 import notifications from "@/messages/en/notifications.json";
+import { REPORT_RELATIVE_DATES } from "@/api/modules/reports/dto";
 import { SEARCH_KINDS } from "@/models/search";
 
 const BACKEND = path.resolve(__dirname, "../../hris-api/src/main/java/com/example");
@@ -77,6 +78,11 @@ const LISTS: [enumFile: string, web: readonly string[]][] = [
 withBackend("the web's lists are the backend's (needs hris-api beside hris)", () => {
   it.each(LISTS)("%s", (enumFile, web) => {
     expect([...web].sort()).toEqual(constantsOf(path.join(BACKEND, `${enumFile}.java`)).sort());
+  });
+
+  it("the dates a report keeps meaning", () => {
+    const [, body] = source(path.join(BACKEND, "features/reports/model/ReportDefinition.java")).split(/\benum Relative \{/);
+    expect([...REPORT_RELATIVE_DATES].sort()).toEqual((body.split("}")[0].match(/[A-Z_]+/g) ?? []).sort());
   });
 
   it("the reasons a balance's history can put into words", () => {

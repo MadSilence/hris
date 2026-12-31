@@ -19,20 +19,22 @@ export type ReportTimeMode = "LIVE" | "AS_OF" | "RANGE";
 export type ReportStep = "WEEK" | "MONTH" | "QUARTER" | "YEAR";
 
 /** A date a saved report keeps meaning: "the end of last month" is a different day each month. */
-export type ReportRelativeDate =
-  | "TODAY"
-  | "END_OF_LAST_MONTH"
-  | "END_OF_LAST_QUARTER"
-  | "END_OF_LAST_YEAR"
-  | "START_OF_THIS_YEAR"
-  | "SAME_DATE_LAST_YEAR"
-  | "SAME_DATE_LAST_MONTH"
-  | "SAME_DATE_LAST_QUARTER"
-  | "START_OF_THIS_MONTH"
-  | "START_OF_THIS_QUARTER"
-  | "START_OF_LAST_MONTH"
-  | "START_OF_LAST_QUARTER"
-  | "START_OF_LAST_YEAR";
+export const REPORT_RELATIVE_DATES = [
+  "TODAY",
+  "START_OF_THIS_MONTH",
+  "START_OF_THIS_QUARTER",
+  "START_OF_THIS_YEAR",
+  "START_OF_LAST_MONTH",
+  "START_OF_LAST_QUARTER",
+  "START_OF_LAST_YEAR",
+  "END_OF_LAST_MONTH",
+  "END_OF_LAST_QUARTER",
+  "END_OF_LAST_YEAR",
+  "SAME_DATE_LAST_MONTH",
+  "SAME_DATE_LAST_QUARTER",
+  "SAME_DATE_LAST_YEAR",
+] as const;
+export type ReportRelativeDate = (typeof REPORT_RELATIVE_DATES)[number];
 
 /** Who the report is about: the People table's filters. */
 export type ReportPopulation = {

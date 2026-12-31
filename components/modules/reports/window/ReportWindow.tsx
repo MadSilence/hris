@@ -138,8 +138,8 @@ export const ReportWindow: React.FC<{ reportId: string; onClose: () => void; onE
   const today = isoToday();
 
   const definition = opened?.definition ?? null;
-  const effective = definition ? applyView(definition, view, today) : null;
-  const plan = definition && opened?.saved ? runPlan(definition, view, today) : null;
+  const effective = definition ? applyView(definition, view) : null;
+  const plan = definition && opened?.saved ? runPlan(definition, view) : null;
   const savedRequest = plan?.kind === "SAVED" && plan.time ? { time: plan.time } : {};
   const savedRun = useSavedReportRun(opened?.saved && plan?.kind === "SAVED" ? reportId : null, savedRequest);
   const unsavedRun = useReportRun(
