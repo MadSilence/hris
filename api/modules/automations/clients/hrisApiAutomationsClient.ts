@@ -120,8 +120,9 @@ export class HrisApiAutomationsClient {
   runWeek() {
     return hrisApiClient.get<AutomationsWeek>("/automations/runs/week");
   }
-  personRuns(personId: string, page = 0, size = 20) {
-    return hrisApiClient.get<AutomationRun[]>(`/automations/people/${personId}/runs${query({ page, size })}`);
+  /** Newest first; of one automation when `automationId` is given. */
+  personRuns(personId: string, page = 0, size = 20, automationId?: string) {
+    return hrisApiClient.get<AutomationRun[]>(`/automations/people/${personId}/runs${query({ page, size, automationId })}`);
   }
   retryRun(runId: string) {
     return hrisApiClient.post<AutomationRun>(`/automations/runs/${runId}/retry`);

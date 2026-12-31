@@ -1,5 +1,5 @@
 import { hrisApiHubService } from "@/api/modules/hub/services";
-import { cut, type Operation } from "../operation";
+import { cutPage, type Operation } from "../operation";
 
 export const hubLink = (kind: "PAGE" | "POST", id: string) => (kind === "PAGE" ? `/hub/handbook/${id}` : `/hub/news/${id}`);
 
@@ -18,10 +18,10 @@ export const searchHub: Operation<{ query: string }> = {
     additionalProperties: false,
   },
   handler: async ({ query }) => {
-    const { pages, posts } = await hrisApiHubService.search(query, false);
-    return cut([
+    const { pages, posts, more } = await hrisApiHubService.search(query, false);
+    return cutPage([
       ...pages.map((p) => ({ kind: "PAGE", id: p.id, title: p.title, section: p.context, link: hubLink("PAGE", p.id) })),
       ...posts.map((p) => ({ kind: "POST", id: p.id, title: p.title, link: hubLink("POST", p.id) })),
-    ]);
+    ], more);
   },
 };

@@ -14,7 +14,6 @@ import { LIST_LIMIT } from "../operation";
 import { runOperation } from "../registry";
 
 const FLOW = "11111111-1111-4111-8111-111111111111";
-const OTHER_FLOW = "33333333-3333-4333-8333-333333333333";
 const PERSON = "22222222-2222-4222-8222-222222222222";
 
 const run = (id: string, ruleId = FLOW) => ({
@@ -52,13 +51,23 @@ describe("list_automation_runs", () => {
   });
 
   it("reads a person's runs from their own list, narrowed to one flow when asked", async () => {
-    personRuns.mockResolvedValue([run("r1"), run("r2", OTHER_FLOW)]);
+    personRuns.mockResolvedValue([run("r1")]);
 
     const out = (await runOperation("mcp", "list_automation_runs", { personId: PERSON, automationId: FLOW })) as Result;
 
-    expect(personRuns).toHaveBeenCalledWith(PERSON, 0, LIST_LIMIT + 1);
+    expect(personRuns).toHaveBeenCalledWith(PERSON, 0, LIST_LIMIT + 1, FLOW);
     expect(runs).not.toHaveBeenCalled();
     expect(out.items.map((i) => i.id)).toEqual(["r1"]);
+  });
+
+  it("says there are more of a person's runs, not how many", async () => {
+    personRuns.mockResolvedValue(Array.from({ length: LIST_LIMIT + 1 }, (_, i) => run(`r${i}`)));
+
+    const out = (await runOperation("mcp", "list_automation_runs", { personId: PERSON })) as Result;
+
+    expect(out.items).toHaveLength(LIST_LIMIT);
+    expect(out).toMatchObject({ truncated: true });
+    expect(out).not.toHaveProperty("total");
   });
 
   it("refuses a status the list does not have", async () => {
