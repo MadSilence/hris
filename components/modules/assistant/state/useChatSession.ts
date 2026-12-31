@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import type { AttachedFile, ChatContext, ChatOrigin } from "../model/types";
 import { askNoddo, limitLiftsAt, previewEnabled, type LimitReached, type LiveWords, type PreviewWords } from "../seam/noddoAssistant";
 import { offerTemplateEdit } from "./templateEdits";
+import { filesOf, keepFiles } from "./questionFiles";
 import { useAssistant, useChatState } from "./AssistantProvider";
 
 /** The preview's sample answers, from the catalogue; null outside development. */
@@ -148,10 +149,9 @@ export const useChatSession = (
           }
         }
       } catch (error) {
-        // Stop keeps what was written; any other failure is the calm error line, the question kept.
-        if (!(error instanceof DOMException && error.name === "AbortError")) {
-          store.append(id, { role: "noddo", blocks: [{ kind: "error" }], question: text });
-        }
+        // Stopped before anything came, or failed: either way the question is kept, with a way to ask it again.
+        const stopped = controller.signal.aborted || (error instanceof DOMException && error.name === "AbortError");
+        store.append(id, { role: "noddo", blocks: [stopped ? { kind: "unfinished", why: "stopped" } : { kind: "error" }], question: text });
       } finally {
         if (abort.current === controller) abort.current = null;
         setBusy(false);
@@ -172,6 +172,7 @@ export const useChatSession = (
       // A file's text rides with the question only: the chat kept in the browser holds its name, not its content.
       const kept = files.map(({ text: _text, ...file }) => file);
       const asked = store.append(id, { role: "me", text: text.trim(), files: kept.length > 0 ? kept : undefined });
+      keepFiles(asked.id, files);
       void run(id, text.trim(), files, context, asked.id);
     },
     [store, busy, chatId, origin, onCreated, run],
@@ -185,8 +186,16 @@ export const useChatSession = (
       if (!store || !chat || busy) return;
       const message = chat.messages.find((m) => m.id === messageId);
       if (!message || message.role !== "noddo") return;
+      const asked = chat.messages.slice(0, chat.messages.indexOf(message)).findLast((m) => m.role === "me");
+      const files = asked?.role === "me" ? filesOf(asked.id, asked.files) : [];
+      if (!files) {
+        const last = chat.messages.at(-1);
+        const told = last?.role === "noddo" && last.blocks.some((b) => b.kind === "unfinished" && b.why === "fileGone");
+        if (!told) store.append(chat.id, { role: "noddo", blocks: [{ kind: "unfinished", why: "fileGone" }], question: message.question });
+        return;
+      }
       store.removeMessage(chat.id, messageId);
-      void run(chat.id, message.question, [], context);
+      void run(chat.id, message.question, files, context);
     },
     [store, chat, busy, run],
   );

@@ -29,7 +29,6 @@
     "Yesterday": "Yesterday, {time}"
   },
   "card": {
-    "lastRunFailed": "Last run failed on {date}",
     "seeWhy": "See why",
     "noOwner": "No owner",
     "actions": "Actions for {name}",
@@ -37,7 +36,6 @@
     "ownerLabel": "Owner: {name}",
     "lastMessage": "Last message",
     "lastRunLabel": "Last run",
-    "newMark": "New",
     "when": "· {when}",
     "failedOn": "· failed on {date}",
     "pausedSince": "· since {date}",
@@ -206,7 +204,6 @@
       "title": "We couldn’t load the activity",
       "description": "Agents and flows keep running. Try again in a moment."
     },
-    "closeRun": "Close the run",
     "kinds": {
       "AGENT": "Agents",
       "FLOW": "Flows"

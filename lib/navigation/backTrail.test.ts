@@ -42,7 +42,7 @@ describe("backTrail", () => {
     window.sessionStorage.setItem("hris_back_trail", JSON.stringify([{ url: "/hub/manage", label: "Manage hub", scroll: 0 }]));
     loadedBy("navigate");
     const trail = load();
-    trail.recordNavigation("/settings/automation/integrations");
+    trail.recordNavigation("/settings/admin/logs");
     expect(trail.previousScreen()).toBeNull();
   });
 

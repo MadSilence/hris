@@ -21,6 +21,7 @@ import { useShortDates } from "@/lib/date";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { formatBytes } from "@/lib/formatBytes";
 import { parseDocumentValue } from "@/models/attribute/attributeValue";
+import { compareNames } from "@/lib/compareNames";
 
 type Props = {
   /** The file as the server read it, or the bare id once another one is picked. */
@@ -114,7 +115,7 @@ export const DocumentPicker: React.FC<Props> = ({ rawValue, onChange, owner, lab
   const folders = [...folderNames.entries()]
     .map(([id, name]) => ({ id, name, count: documents.filter((d) => d.folderId === id).length }))
     .filter((folder) => folder.count > 0)
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) => compareNames(a.name, b.name));
   const shown = word
     ? documents.filter((d) => d.name.toLowerCase().includes(word))
     : documents.filter((d) => (folderId ? d.folderId === folderId : !d.folderId || !folderNames.has(d.folderId)));

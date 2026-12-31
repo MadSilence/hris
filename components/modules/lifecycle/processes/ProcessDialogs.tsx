@@ -18,6 +18,7 @@ import { assigneeKindText } from "@/components/modules/lifecycle/i18n";
 import { firstNameOf } from "@/components/modules/tasks/components/TaskPieces";
 import type { ProcessDeleteImpact, ProcessType, Ref } from "@/models/lifecycle";
 import { givenName } from "@/models/user/personName";
+import { inSentence } from "@/lib/inSentence";
 
 const pickedOf = (ref: Ref | null): PickedUser | null => {
   if (!ref) return null;
@@ -74,7 +75,7 @@ export function ChangePersonDialog({
   }, [open, current?.id]);
 
   const picked = formik.values.person;
-  const roleWord = assigneeKindText(t, role, type).toLocaleLowerCase();
+  const roleWord = inSentence(assigneeKindText(t, role, type));
   const from = current ? firstNameOf(current) : null;
   const hint =
     picked && from && picked.id !== current?.id

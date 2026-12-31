@@ -462,7 +462,7 @@ const TestRunResult: React.FC<{
                       onClick={() => {
                         if (sending === null) onSend(step.stepId);
                       }}
-                      className="h-6 gap-1 text-hint font-medium"
+                      className="gap-1 text-hint font-medium"
                     >
                       {sending !== step.stepId && <Icon icon={MailSend01Icon} size="sm" className="size-3.5" />}
                       {step.actionType === "SIGN_DOCUMENT" ? t("test.sendDocumentToMe") : t("test.sendToMe")}

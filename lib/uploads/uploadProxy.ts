@@ -1,3 +1,5 @@
+import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
+
 /**
  * Uploaded files on the company's own address (`/uploads/<key>`, relative, image policy `'self'`). A route handler,
  * not a `next.config.ts` rewrite: a rewrite's destination is fixed at build time, `BACKEND_URL` is read at run time.
@@ -26,20 +28,14 @@ interface HeaderSource {
   get(name: string): string | null;
 }
 
-/** Where the backend is asked, and with which headers — null when there is nothing to ask for. */
-export const upstreamRequest = (
-  browserHeaders: HeaderSource,
-  segments: string[],
-  backendUrl: string | undefined,
-): { url: string; headers: Record<string, string> } | null => {
-  if (!backendUrl || segments.length === 0) return null;
+/** The browser's own headers that go on with the request. */
+export const passedRequestHeaders = (browserHeaders: HeaderSource): Record<string, string> => {
   const headers: Record<string, string> = {};
   for (const name of PASSED_REQUEST_HEADERS) {
     const value = browserHeaders.get(name);
     if (value) headers[name] = value;
   }
-  const base = backendUrl.endsWith("/") ? backendUrl.slice(0, -1) : backendUrl;
-  return { url: `${base}${uploadPath(segments)}`, headers };
+  return headers;
 };
 
 /** The backend's headers the browser gets — the file's type, size and caching; never a cookie. */
@@ -53,12 +49,14 @@ export const passedResponseHeaders = (backendHeaders: HeaderSource): Record<stri
 };
 
 export const proxyUpload = async (request: Request, segments: string[]): Promise<Response> => {
-  const upstream = upstreamRequest(request.headers, segments, process.env.BACKEND_URL);
-  if (!upstream) return new Response(null, { status: 404 });
+  if (segments.length === 0) return new Response(null, { status: 404 });
 
   let answer: Response;
   try {
-    answer = await fetch(upstream.url, { headers: upstream.headers, cache: "no-store" });
+    answer = await hrisApiClient.raw(uploadPath(segments), {
+      method: "GET",
+      headers: { Accept: "*/*", ...passedRequestHeaders(request.headers) },
+    });
   } catch {
     return new Response(null, { status: 502 });
   }

@@ -20,7 +20,7 @@ describe("the Import & export entry", () => {
     ["whoever adds people", { "PEOPLE.PROFILE": { MANAGE: ["COMPANY"] } }],
     ["a department editor", { "ORG.DEPARTMENT": { EDIT: ["COMPANY"] } }],
     ["a team editor", { "ORG.TEAM": { EDIT: ["COMPANY"] } }],
-    ["a time-off policy editor", { "PEOPLE.TIME_OFF_POLICIES": { EDIT: ["COMPANY"] } }],
+    ["whoever sets everybody's balances", { "PEOPLE.TIME_OFF": { MANAGE: ["COMPANY"] } }],
   ])("is offered to %s", (_who, permissions) => {
     expect(canSeeSettingsItem(reader(permissions), importItem)).toBe(true);
   });
@@ -28,6 +28,8 @@ describe("the Import & export entry", () => {
   it.each<[string, Grants]>([
     ["whoever only changes profiles", { "PEOPLE.PROFILE": { EDIT: ["COMPANY"] } }],
     ["whoever manages their department only", { "PEOPLE.PROFILE": { MANAGE: ["MY_DEPARTMENT"] } }],
+    ["a time-off policy editor", { "PEOPLE.TIME_OFF_POLICIES": { EDIT: ["COMPANY"] } }],
+    ["whoever manages their department's time off", { "PEOPLE.TIME_OFF": { MANAGE: ["MY_DEPARTMENT"] } }],
     ["a reader of every profile", { "PEOPLE.PROFILE": { VIEW: ["COMPANY"] } }],
     ["a general-settings admin with no import right", { "SETTINGS.GENERAL": { VIEW: ["COMPANY"], EDIT: ["COMPANY"] } }],
   ])("is not offered to %s", (_who, permissions) => {
@@ -35,8 +37,8 @@ describe("the Import & export entry", () => {
   });
 
   it("is found by quick search exactly when the hub offers it", () => {
-    const labels = { label: (key: string) => key, section: (groupTitle: string) => groupTitle };
-    const pages = buildSearchPages([], reader({ "PEOPLE.TIME_OFF_POLICIES": { EDIT: ["COMPANY"] } }), labels);
+    const labels = { label: (key: string) => key, section: (groupTitle: string) => groupTitle, words: () => "" };
+    const pages = buildSearchPages([], reader({ "PEOPLE.TIME_OFF": { MANAGE: ["COMPANY"] } }), labels);
     expect(pages.map((page) => page.href)).toContain("/settings/general/import");
   });
 });

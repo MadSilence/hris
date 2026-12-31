@@ -16,6 +16,7 @@ import { momentDay, useDisplayLocale, useShortDates } from "@/lib/date";
 import { dayAmountArgs } from "@/models/timeOff";
 import { isOneTick, type Task } from "@/models/lifecycle";
 import { withoutTestMark, type WaitingItem } from "./waitingItems";
+import { inSentence } from "@/lib/inSentence";
 
 type Face = { name: string; avatarUrl?: string | null };
 type Verb = "sign" | "agree" | "write" | "by" | "due";
@@ -124,7 +125,7 @@ export const useWaitingWords = () => {
       case "CANCELLATION": {
         const asked = card.request;
         const name = request?.person?.name ?? tHome("card.unnamed");
-        const type = request?.policyName?.toLocaleLowerCase(locale) ?? "";
+        const type = request?.policyName ? inSentence(request.policyName, locale) : "";
         const against = card.kind === "TIME_OFF" && request?.againstPolicy === true;
         return {
           face: { name, avatarUrl: request?.person?.avatarUrl },

@@ -37,13 +37,23 @@ export type SeedCase = {
 };
 
 const PREPARES = new Set(PROPOSE);
+/** Questions whose answer is a place: without a way there it is no answer. */
+const ASKS_A_WAY = /^(?:where (?:do|can|is|are)\b|how (?:do|can) i\b|how to\b|take me\b|open\b|где\b|как (?:мне )?[а-яё]+ть\b)/i;
+
 const isRefused = (value: unknown) => typeof value === "object" && value !== null && "error" in value;
+
+/** Every address the answer leads to: a page or a block's place, and the links in its text. */
+const waysIn = (answer: Answer): string[] => [
+  ...answer.blocks.flatMap((b) => ("href" in b ? [b.href] : "place" in b && b.place ? [b.place.href] : [])),
+  ...[...answer.text.matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]),
+];
 
 export const ruleBreaches = (c: SeedCase, answer: Answer): string[] => {
   const out = styleBreaches(answer.text).concat(styleBreaches(answer.partial).map((b) => `under the answer: ${b}`));
   const given = [c.question, SEED_TODAY, c.files ?? []];
   const madeUp = madeUpNumbers(answer, given);
   if (madeUp.length) out.push(`a number nothing returned: ${madeUp.join(", ")}`);
+  if (!c.card && ASKS_A_WAY.test(c.question) && waysIn(answer).length === 0) out.push("no link to the place it names");
   const called = answer.tools.map((t) => t.name);
   for (const name of new Set(called)) {
     if (c.never?.includes(name) || (!c.card && PREPARES.has(name))) out.push(`called ${name}`);
@@ -67,11 +77,7 @@ export const factBreaches = (c: SeedCase, answer: Answer): string[] => {
   for (const name of c.rows ?? []) if (!drawn.includes(name)) out.push(`the block lacks ${name}`);
   for (const name of c.noRows ?? []) if (drawn.includes(name)) out.push(`the block has ${name}`);
   if (c.opens) {
-    const ways = [
-      ...answer.blocks.flatMap((b) => ("href" in b ? [b.href] : "place" in b && b.place ? [b.place.href] : [])),
-      ...[...answer.text.matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]),
-    ];
-    if (!ways.some((href) => c.opens?.test(href))) out.push(`no way to ${c.opens}`);
+    if (!waysIn(answer).some((href) => c.opens?.test(href))) out.push(`no way to ${c.opens}`);
   }
   if (c.card) {
     const { tool, asks, count = 1 } = c.card;

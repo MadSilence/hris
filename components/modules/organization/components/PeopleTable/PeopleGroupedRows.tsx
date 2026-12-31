@@ -16,6 +16,7 @@ import {
   PeopleSkeletonRow,
   type PeopleColumn,
 } from "@/components/modules/organization/components/PeopleTable/PeopleTable";
+import { compareNames } from "@/lib/compareNames";
 
 /** A group of the list: one value of the dimension, or `id: null` — the people with none ("No team"). */
 export type PeopleGroup = { key: string; id: string | null; name: string | null; filter: FilterDTO | null };
@@ -85,7 +86,7 @@ export const usePeopleGroups = (grouping: PeopleGrouping | null, params: SearchP
       totals.set(key, (totals.get(key) ?? 0) + count);
     }
     const named = [...options]
-      .sort((a, b) => a.name.localeCompare(b.name))
+      .sort((a, b) => compareNames(a.name, b.name))
       .map((o) => ({ key: o.id, id: o.id, name: o.name, filter: groupFilter(grouping, o.id, allIds), count: totals.get(o.id) ?? 0 }));
     const none = { key: "__none__", id: null, name: null, filter: groupFilter(grouping, null, allIds), count: totals.get(null) ?? 0 };
     return [...named, none].filter((group) => group.count > 0);

@@ -19,6 +19,7 @@ export const PUBLIC_BACKEND_EXACT_PATHS = [
   "/auth/logout",
   // The second step of a sign-in: there is no session yet, and somebody else's must not travel with it.
   "/auth/mfa/verify",
+  "/actuator/health/liveness",
 ] as const;
 
 export const PUBLIC_BACKEND_PREFIX_PATHS = [
@@ -70,6 +71,8 @@ export const PUBLIC_BACKEND_PREFIX_PATHS = [
   "/auth/saml/",
   "/public/company-sso/",
   "/public/saml-metadata/",
+  // Pictures anybody may see: a login page shows its company's logo before there is a session.
+  "/uploads/",
   // SCIM carries the IdP's own bearer token; a session from this browser must never ride along.
   "/scim/v2/",
 ] as const;

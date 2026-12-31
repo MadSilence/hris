@@ -5,6 +5,7 @@ import type { EnvelopeDTO } from "@/api/modules/signing/dto";
 import type { UndeliveredDocument, WaitingHours } from "@/models/notifications/WaitingOnMe";
 import type { AskedDetail, ProfileChangeCard } from "@/models/profileChanges";
 import { momentDay } from "@/lib/date";
+import { compareNames } from "@/lib/compareNames";
 
 /**
  * One card of *Waiting on you*: leave, its cancellations and an automation's approval to **decide**; tasks and review
@@ -84,7 +85,7 @@ const byDueDate = (a: Task, b: Task) => {
   if (a.dueDate && b.dueDate) return a.dueDate.localeCompare(b.dueDate);
   if (a.dueDate) return -1;
   if (b.dueDate) return 1;
-  return a.title.localeCompare(b.title);
+  return compareNames(a.title, b.title);
 };
 
 /** A Do card's date: a task's due date, a page's agree-by, a signing's last day. None sorts last. */

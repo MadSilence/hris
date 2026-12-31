@@ -3,7 +3,8 @@ import { decodeJwt } from "jose";
 import { withBearer } from "@/api/clients/hrisApiClient/bearerScope";
 import { UnauthorizedError } from "@/components/clients/exceptions";
 import { isOperationError, operationsFor, runOperation } from "@/api/modules/operations";
-import { CLIENT_CORS, MCP_PATH } from "./outsideClientDoor";
+import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersService";
+import { CLIENT_CORS, MCP_PATH, readLimited } from "./outsideClientDoor";
 
 /**
  * The MCP door (2025-06-18, Streamable HTTP, stateless): JSON-RPC over POST answered as JSON, no session, no stream.
@@ -34,7 +35,7 @@ export const unauthorized = (origin: string, description: string): Response =>
   });
 
 /** A body that is not JSON (JSON-RPC's -32700). */
-export const unparsable = (): Response => json(400, { jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } });
+const unparsable = (): Response => json(400, { jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } });
 
 /**
  * A token for this resource and no other (RFC 8707): an app token, or one issued for another company's door, is refused
@@ -62,7 +63,7 @@ const rpcError = (id: JsonRpcRequest["id"], code: number, message: string): Json
 
 const handle = async (message: JsonRpcRequest): Promise<JsonRpcResponse | null> => {
   const isNotification = message.id === undefined;
-  if (message?.jsonrpc !== "2.0" || typeof message.method !== "string") return rpcError(null, -32600, "Invalid request");
+  if (message.jsonrpc !== "2.0" || typeof message.method !== "string") return rpcError(null, -32600, "Invalid request");
   switch (message.method) {
     case "initialize": {
       const asked = String(message.params?.protocolVersion ?? "");
@@ -118,23 +119,49 @@ const handle = async (message: JsonRpcRequest): Promise<JsonRpcResponse | null> 
   }
 };
 
-/** One POST: a message or a batch. Notifications alone are answered 202 with no body. */
+/**
+ * One POST, one message. A batch is refused, as the protocol has it since 2025-06-18: one request would otherwise buy any
+ * number of calls. A notification is answered 202 with no body.
+ */
 export const answerMcp = async (body: unknown, token: string, origin: string): Promise<Response> => {
-  const messages = Array.isArray(body) ? body : [body];
-  if (messages.length === 0) return json(400, rpcError(null, -32600, "Empty batch"));
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    return json(400, rpcError(null, -32600, Array.isArray(body) ? "Batches are not supported" : "Invalid request"));
+  }
+  return underToken(token, origin, async () => {
+    const answer = await handle(body as JsonRpcRequest);
+    return answer ? json(200, answer) : json(202, null);
+  });
+};
+
+const underToken = async (token: string, origin: string, run: () => Promise<Response>): Promise<Response> => {
   try {
-    const answers = await withBearer(token, async () => {
-      const out: JsonRpcResponse[] = [];
-      for (const m of messages) {
-        const a = await handle(m as JsonRpcRequest);
-        if (a) out.push(a);
-      }
-      return out;
-    });
-    if (answers.length === 0) return json(202, null);
-    return json(200, Array.isArray(body) ? answers : answers[0]);
+    return await withBearer(token, run);
   } catch (error) {
     if (error instanceof UnauthorizedError) return unauthorized(origin, "The session has ended");
     throw error;
   }
+};
+
+/** A tool call is a name and a few arguments. */
+export const MAX_MESSAGE_BYTES = 64 * 1024;
+
+/**
+ * The whole door behind the company's address. Decoding a token proves nothing, so Java is asked about it before
+ * anything is said: the list of tools, or that a message is malformed, is for a live session too.
+ */
+export const openMcpDoor = async (request: Pick<Request, "headers" | "body">, origin: string): Promise<Response> => {
+  const bearer = bearerFor(request.headers.get("authorization"), origin);
+  if ("problem" in bearer) return unauthorized(origin, bearer.problem);
+  return underToken(bearer.token, origin, async () => {
+    await hrisApiUsersService.getOwnAccess();
+    const text = await readLimited(request, MAX_MESSAGE_BYTES);
+    if (text === null) return json(413, rpcError(null, -32600, "The message is too large"));
+    let body: unknown;
+    try {
+      body = JSON.parse(text);
+    } catch {
+      return unparsable();
+    }
+    return answerMcp(body, bearer.token, origin);
+  });
 };

@@ -262,7 +262,7 @@ export function ViewsRow<V extends SavedViewItem>({
                   ) : null}
                   <button
                     type="button"
-                    className="min-w-0 flex-1 truncate text-left outline-none"
+                    className="min-w-0 flex-1 truncate rounded-control text-left outline-none focus-visible:shadow-focus"
                     onClick={() => {
                       setPromoted(p.id);
                       setMoreOpen(false);
@@ -351,7 +351,7 @@ const ViewMenu: FC<{ name: string; className?: string; onRename: () => void; onD
           type="button"
           aria-label={t("savedViews.actions", { name })}
           disabled={busy}
-          className={cn("flex size-5 items-center justify-center rounded-control text-tertiary outline-none hover:bg-divider", className)}
+          className={cn("flex size-5 items-center justify-center rounded-control text-tertiary outline-none hover:bg-divider focus-visible:shadow-focus", className)}
           onClick={(e) => e.stopPropagation()}
         >
           <Icon icon={MoreHorizontalIcon} size="sm" className="size-3.5" />

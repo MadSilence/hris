@@ -3,6 +3,7 @@ import { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOf
 import { addDays, toISO } from "@/components/modules/calendar/lib/dateRange";
 import { daysBetween } from "@/components/modules/calendar/lib/boardGeometry";
 import { backAfter, hoursOf, type LeaveSpan } from "@/components/modules/timeOff/lib/dayParts";
+import { compareNames } from "@/lib/compareNames";
 
 /**
  * What a leave pill and the leave card say about one absence. The server decides what the reader may know; nothing
@@ -99,7 +100,7 @@ export const alsoAway = (
   const named = [...overlaps.entries()]
     .map(([userId, span]) => ({ name: nameOf(userId), ...span }))
     .filter((o): o is LeaveSpan & { name: string } => Boolean(o.name))
-    .sort((a, b) => a.start.localeCompare(b.start) || a.name.localeCompare(b.name));
+    .sort((a, b) => a.start.localeCompare(b.start) || compareNames(a.name, b.name));
   if (named.length === 0) return null;
   const { name, ...span } = named[0];
   return { first: name, others: named.length - 1, ...span };

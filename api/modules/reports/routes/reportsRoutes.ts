@@ -3,7 +3,6 @@ import { formatOf, streamBinary } from "@/api/utils/exportResponse";
 import type {
   ReportDataset,
   ReportDrilldownRequest,
-  ReportDriversRequest,
   ReportExportRequest,
   ReportRunRequest,
   ReportRunUnsavedRequest,
@@ -59,11 +58,6 @@ export class ReportsRoutes {
   public async drilldown(request: Request) {
     const body = await bodyOf<ReportDrilldownRequest>(request);
     return Response.json(await hrisApiReportsService.drilldown(body));
-  }
-
-  public async drivers(request: Request) {
-    const body = await bodyOf<ReportDriversRequest>(request);
-    return Response.json(await hrisApiReportsService.drivers(body));
   }
 
   public async shares(id: string) {

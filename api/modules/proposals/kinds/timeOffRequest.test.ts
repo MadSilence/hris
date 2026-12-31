@@ -102,6 +102,11 @@ describe("propose_time_off_request", () => {
     expect(preview.blocked).toBeUndefined();
   });
 
+  it("shows the reason, which the approver reads as the person's own words", async () => {
+    const preview = await shownPreview({ ...args, reason: "My mother is ill" });
+    expect(preview.changes.at(-1)).toEqual({ name: "Reason", from: "", to: "My mother is ill" });
+  });
+
   it("warns when the balance would go below zero", async () => {
     listByUserId.mockResolvedValue([{ ...balance(3), lowestAllowed: -1 }]);
     previewDuration.mockResolvedValue({

@@ -1,5 +1,5 @@
 import { hrisApiProposalsService, summaryInEnglish, type ProposalKind, type ProposalPreview } from "@/api/modules/proposals";
-import type { InputSchema, Operation } from "../operation";
+import type { HealthCarry, InputSchema, Operation, OperationError } from "../operation";
 
 /** What the model reads back: the card is up, and nothing happened. */
 export const SHOWN =
@@ -30,14 +30,23 @@ export const cardOf = (preview: ProposalPreview) => ({
  */
 export const proposing = <A extends Record<string, unknown>>(
   kind: ProposalKind<A>,
-  meta: { description: string; inputSchema: InputSchema },
+  meta: {
+    description: string;
+    inputSchema: InputSchema;
+    health: HealthCarry;
+    /** Why these arguments are not drafted at all; asked when the model proposes, never when the person applies. */
+    refuse?: (args: A) => OperationError | null;
+  },
 ): Operation<A> => ({
   name: kind.operation,
   description: meta.description,
   kind: "propose",
   doors: ["panel", "mcp"],
+  health: meta.health,
   inputSchema: meta.inputSchema,
   handler: async (args) => {
+    const refusal = meta.refuse?.(args);
+    if (refusal) return refusal;
     const preview = await kind.preview(args);
     if (preview.blocked) {
       return { error: { code: "CANNOT_APPLY", message: preview.blocked } };

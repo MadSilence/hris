@@ -6,6 +6,7 @@ import { useOptionalCompanyData } from "@/components/providers/CompanyDataProvid
 import type { AutomationRun, AutomationRunStatus } from "@/models/automations";
 import type { Messages } from "@/i18n/messages";
 import { useBrokenWords } from "../brokenWords";
+import { inSentence } from "@/lib/inSentence";
 
 type ReasonCode = keyof Messages["automations"]["reason"];
 
@@ -126,11 +127,11 @@ export const useRunWords = () => {
     return tr("row.dateAt", { date: dates.date(dayIn(date, zone)), time: at });
   };
 
-  /** "Today, 14:20" for today and yesterday, the bare day before that: "28 Oct". */
+  /** Inside a sentence: "today, 14:20" for today and yesterday, the bare day before that: "28 Oct", "Oct 28". */
   const recent = (value: string | null | undefined): string => {
     const date = toInstant(value);
     if (!date) return "";
-    return relative(date) ? moment(value) : dates.date(dayIn(date, zone));
+    return relative(date) ? inSentence(moment(value)) : dates.date(dayIn(date, zone));
   };
 
   const status = (s: AutomationRunStatus): string => t(`runStatus.${s}`);

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { closestCenter, DndContext } from "@dnd-kit/core";
-import { Cancel01Icon, LayoutTemplateIcon, Search01Icon } from "@hugeicons/core-free-icons";
+import { LayoutTemplateIcon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
 import { useAccess } from "@/components/auth/useAccess";
 import { Button } from "@/components/desact/button";
@@ -10,7 +10,7 @@ import { Icon } from "@/components/desact/icon";
 import { NoResults } from "@/components/feedback/EmptyState";
 import { useSavedElsewhere } from "@/components/hooks/useSavedElsewhere";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
-import { SavedElsewhere, SettingsLoadError, SettingsPage, SettingsSaveRow, SettingsSheet } from "@/components/ui/SettingsSheet";
+import { SavedElsewhere, SettingsLoadError, SettingsPage, SettingsSaveRow, SettingsSearchRow, SettingsSheet } from "@/components/ui/SettingsSheet";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { FloatingSaveBar } from "@/components/ui/FloatingSaveBar";
 import { saveRefusal } from "@/lib/errors/savedElsewhere";
@@ -65,9 +65,6 @@ const ProfileFieldsPage: React.FC<{ page: ProfileFields }> = ({ page }) => {
   const [openField, setOpenField] = React.useState<string | null>(null);
   const [editing, setEditing] = React.useState<string | null>(null);
   const [find, setFind] = React.useState("");
-  const clearOnEscape = (event: React.KeyboardEvent) => {
-    if (event.key === "Escape") setFind("");
-  };
   const [tried, setTried] = React.useState(false);
   const [fresh, setFresh] = React.useState<ReadonlySet<string>>(new Set());
   const [templates, setTemplates] = React.useState(false);
@@ -224,23 +221,7 @@ const ProfileFieldsPage: React.FC<{ page: ProfileFields }> = ({ page }) => {
       >
         {dirty && elsewhere.shown && <SavedElsewhere className={SHEET} />}
         <SettingsSheet inert={save.isPending} className={`${SHEET} pb-3 ${dirty ? BAR_ROOM : ""}`}>
-          <div className="flex h-16 items-center gap-3.5 px-[34px]">
-            <Icon icon={Search01Icon} size="md" className="shrink-0 text-tertiary" />
-            <input
-              value={find}
-              inputMode="search"
-              placeholder={t("find")}
-              aria-label={t("find")}
-              onChange={(event) => setFind(event.target.value)}
-              onKeyDown={clearOnEscape}
-              className="h-full min-w-0 flex-1 bg-transparent text-record text-primary outline-none placeholder:text-tertiary focus-visible:outline-none"
-            />
-            {find && (
-              <Button type="button" variant="ghost" size="icon-sm" aria-label={tCommon("actions.clear")} onClick={() => setFind("")}>
-                <Icon icon={Cancel01Icon} size="sm" />
-              </Button>
-            )}
-          </div>
+          <SettingsSearchRow find={t("find")} query={find} onQuery={setFind} />
           <DndContext
             accessibility={dragWords}
             sensors={sensors}

@@ -29,13 +29,14 @@ export const LifecyclePage: React.FC = () => {
   const pathname = usePathname();
   const params = useSearchParams();
   const canStart = useCanAccess("PEOPLE.LIFECYCLE_PROCESSES", "EDIT");
+  const canSeeProcesses = useCanAccess("PEOPLE.LIFECYCLE_PROCESSES", "VIEW");
   const canSeeTemplates = useCanAccess("PEOPLE.LIFECYCLE_TEMPLATES", "VIEW");
   const canAddTemplate = useCanAccess("PEOPLE.LIFECYCLE_TEMPLATES", "EDIT");
   const managerView = !canStart && !canSeeTemplates;
 
-  const tab: Tab = canSeeTemplates && params.get("tab") === "templates" ? "templates" : "ongoing";
-  const ongoing = useLifecycleProcesses(false);
-  const finished = useLifecycleProcesses(true);
+  const tab: Tab = canSeeTemplates && (!canSeeProcesses || params.get("tab") === "templates") ? "templates" : "ongoing";
+  const ongoing = useLifecycleProcesses(false, null, canSeeProcesses);
+  const finished = useLifecycleProcesses(true, null, canSeeProcesses);
   const templates = useLifecycleTemplates(null, canSeeTemplates);
   const [starting, setStarting] = React.useState(false);
   const [adding, setAdding] = React.useState(false);
@@ -65,7 +66,7 @@ export const LifecyclePage: React.FC = () => {
         ) : null}
       </header>
 
-      {canSeeTemplates ? (
+      {canSeeTemplates && canSeeProcesses ? (
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList aria-label={t("lifecyclePage.tabsLabel")} className="gap-0.5">
             <TabsTrigger value="ongoing" className={TRACK_TAB}>

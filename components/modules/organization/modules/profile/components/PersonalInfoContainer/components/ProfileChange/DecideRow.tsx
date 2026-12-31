@@ -3,8 +3,9 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
-import { DeclineChangeDialog, useAnswerProfileChanges, useFieldNames } from "@/components/modules/profileChanges";
+import { DeclineChangeDialog, useAnswerProfileChanges } from "@/components/modules/profileChanges";
 import type { ProfileChange } from "@/models/profileChanges";
+import { inSentence } from "@/lib/inSentence";
 
 /** A colleague's change, decided right at the field: the new value, the old one under it, and the two answers. */
 export const DecideRow: React.FC<{
@@ -18,7 +19,6 @@ export const DecideRow: React.FC<{
   old?: React.ReactNode;
 }> = ({ userId, firstName, label, change, value, old }) => {
   const t = useTranslations("profileChanges");
-  const { midSentence } = useFieldNames();
   const { busy, approve } = useAnswerProfileChanges();
   const [declining, setDeclining] = React.useState(false);
   const says = change.empties ? "asks.clear" : old ? "asks.change" : "asks.add";
@@ -37,13 +37,13 @@ export const DecideRow: React.FC<{
       </div>
       <span className="flex gap-2">
         <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={() => setDeclining(true)}>{t("asks.decline")}</Button>
-        <Button type="button" variant="approve" size="sm" loading={busy} onClick={() => void approve({ userId, firstName, what: midSentence(label), ids: [change.id] })}>{t("asks.approve")}</Button>
+        <Button type="button" variant="approve" size="sm" loading={busy} onClick={() => void approve({ userId, firstName, what: inSentence(label), ids: [change.id] })}>{t("asks.approve")}</Button>
       </span>
       {declining && (
         <DeclineChangeDialog
           userId={userId}
           firstName={firstName}
-          what={midSentence(label)}
+          what={inSentence(label)}
           value={value}
           ids={[change.id]}
           onClose={() => setDeclining(false)}

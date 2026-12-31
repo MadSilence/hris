@@ -24,6 +24,7 @@ import {
 } from "@/components/modules/home/components/WidgetCard";
 import type { HomeWidgetProps } from "./catalogue";
 import { useLeaveRequestHref } from "@/components/modules/timeOff/lib/useLeaveRequestHref";
+import { inSentence } from "@/lib/inSentence";
 
 /** A type's name reads in the countdown only while it is short: "days to your parental leave", not a sentence. */
 const MAX_TYPE_NAME = 24;
@@ -127,7 +128,7 @@ export const NextTimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) 
 
   const until = daysBetween(today, next.start);
   // Small says "days to vacation", Medium "days to your vacation"; a name too long reads "your time off".
-  const type = next.name ? next.name.toLocaleLowerCase(locale) : "";
+  const type = next.name ? inSentence(next.name, locale) : "";
   const what =
     next.kind === "HOLIDAY"
       ? next.name ?? t("nextTimeOff.yourTimeOff")

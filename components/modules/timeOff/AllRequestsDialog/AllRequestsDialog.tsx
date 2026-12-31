@@ -19,6 +19,7 @@ import { useCancelOwnRequest } from "@/components/modules/timeOff/lib/useCancelO
 import { lengthOf, requestUnitOf, takenWords } from "@/components/modules/timeOff/lib/leaveWords";
 import { ScrollFade } from "@/components/ui/ScrollFade";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
+import { compareNames } from "@/lib/compareNames";
 
 const LIVE = new Set<string>([TimeOffRequestStatus.Pending, TimeOffRequestStatus.Approved, TimeOffRequestStatus.CancellationPending]);
 
@@ -54,7 +55,7 @@ export const AllRequestsDialog: FC<{
   const policies = useMemo(() => {
     const ids = [...new Set(requests.map((r) => r.policyId))];
     return ids.map((id) => ({ id, name: policyMap.get(id)?.name ?? tCalendar("balances.fallbackName") }))
-      .sort((a, b) => a.name.localeCompare(b.name));
+      .sort((a, b) => compareNames(a.name, b.name));
   }, [requests, policyMap, tCalendar]);
 
   const filtered = requests.filter((r) =>

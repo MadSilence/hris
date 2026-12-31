@@ -1,5 +1,7 @@
+import { callerId } from "@/api/clients/hrisApiClient/callerId";
 import { hrisApiAttendanceService } from "@/api/modules/attendance/services";
 import { formatMinutes } from "@/models/attendance";
+import { displayName } from "@/models/user/personName";
 import { phrase } from "@/models/proposals/proposalWords";
 import type { ProposalKind } from "./proposalKind";
 
@@ -19,8 +21,11 @@ const minuteOf = (time: string): number | null => {
 /** One span of worked time on one day, logged through Attendance's own create. */
 export const attendanceEntryKind: ProposalKind<AttendanceEntryArgs> = {
   operation: "propose_attendance_entry",
-  preview: async ({ personId, date, startTime, endTime }) => {
-    const log = await hrisApiAttendanceService.log(personId, { from: date, to: date });
+  preview: async ({ personId, date, startTime, endTime, description }) => {
+    const [reader, log] = await Promise.all([
+      callerId(),
+      hrisApiAttendanceService.log(personId, { from: date, to: date }),
+    ]);
     const day = log.days.find((d) => d.date === date);
     const entries = day?.entries ?? [];
     const start = minuteOf(startTime);
@@ -44,12 +49,15 @@ export const attendanceEntryKind: ProposalKind<AttendanceEntryArgs> = {
     return {
       title: phrase("title.attendanceEntry", { duration: formatMinutes(Math.max(0, minutes)), date: { date } }),
       changes: [
+        // Whoever may log for others sees whose time this is; a reader noddo cannot name is told too.
+        ...(reader === personId ? [] : [{ name: phrase("row.person"), from: "", to: displayName(log.person) }]),
         { name: phrase("row.time"), from: "", to: `${startTime}–${endTime}` },
         {
           name: phrase("row.loggedOn", { date: { date } }),
           from: formatMinutes(logged),
           to: formatMinutes(logged + Math.max(0, minutes)),
         },
+        ...(description ? [{ name: phrase("row.note"), from: "", to: description }] : []),
       ],
       warnings: entries.map((e) =>
         phrase("warning.alreadyLogged", {

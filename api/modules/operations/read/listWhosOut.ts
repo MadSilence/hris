@@ -50,6 +50,7 @@ export const listWhosOut: Operation<Args> = {
     `person's name, the policy and the days it covers inside the window. The window is at most ${MAX_DAYS} days.`,
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "switched",
   inputSchema: {
     type: "object",
     properties: {

@@ -8,6 +8,7 @@ import { Icon } from "@/components/desact/icon";
 import { NodRing } from "@/components/desact/nod";
 import { cn } from "@/lib/cn";
 import { findAnchors, type PdfMark } from "./pdfMarks";
+import { formatPercent } from "@/lib/formatPercent";
 
 type PdfDocument = {
   numPages: number;
@@ -121,7 +122,7 @@ export const PdfViewer: React.FC<{
           <Button type="button" variant="ghost" size="icon-sm" aria-label={t("pdf.zoomOut")} className={cn(zoom === ZOOMS[0] && "invisible")} onClick={() => step(-1)}>
             <Icon icon={MinusSignIcon} size="sm" />
           </Button>
-          <span className="w-10 text-center text-hint tabular-nums text-secondary">{Math.round(zoom * 100)}%</span>
+          <span className="w-10 text-center text-hint tabular-nums text-secondary">{formatPercent(zoom * 100)}</span>
           <Button type="button" variant="ghost" size="icon-sm" aria-label={t("pdf.zoomIn")} className={cn(zoom === ZOOMS[ZOOMS.length - 1] && "invisible")} onClick={() => step(1)}>
             <Icon icon={PlusSignIcon} size="sm" />
           </Button>

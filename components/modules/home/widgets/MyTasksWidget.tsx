@@ -25,6 +25,7 @@ import {
 import type { HomeWidgetProps } from "./catalogue";
 import { homePlaceOf } from "@/components/modules/waiting/lib/deck";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
+import { compareNames } from "@/lib/compareNames";
 
 /** Overdue: past the due date and still open. `dueReached` alone is also true on the due day itself. */
 export const isOverdueTask = (task: Pick<Task, "dueReached" | "dueDate">, today: string): boolean =>
@@ -36,7 +37,7 @@ const byDue = (a: Task, b: Task) => {
   if (a.dueDate && b.dueDate) return a.dueDate.localeCompare(b.dueDate);
   if (a.dueDate) return -1;
   if (b.dueDate) return 1;
-  return a.title.localeCompare(b.title);
+  return compareNames(a.title, b.title);
 };
 
 /** The round checkbox of a task. A task that cannot be closed in one tick opens its page instead. */

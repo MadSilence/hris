@@ -106,7 +106,6 @@
       "label": "Zoom",
       "in": "Zoom in",
       "out": "Zoom out",
-      "fit": "Fit to view",
       "value": "{value}%"
     },
     "addQuestion": "Add a question",
@@ -159,8 +158,6 @@
   "whoSeesWhat": {
     "title": "Who sees what",
     "example": "Example · nothing is sent",
-    "collapse": "Hide the example",
-    "expand": "Show the example",
     "inbox": "In {name}’s inbox",
     "email": "In {name}’s email",
     "tasks": "In {name}’s tasks",
@@ -212,7 +209,6 @@
   },
   "turnOnDialog": {
     "title": "Turn on {name}?",
-    "runsForEveryone": "It runs for everyone.",
     "runsFor": "{count, plural, one {It runs for <b># person</b>.} other {It runs for <b># people</b>.}}",
     "runsForIn": "{count, plural, one {It runs for <b># person</b> in {places}.} other {It runs for <b># people</b> in {places}.}}",
     "startsWithRequests": "It starts with new requests. Requests sent before today aren’t affected.",
@@ -288,7 +284,6 @@
     "changed": "{count, plural, one {Changed # step} other {Changed # steps}}",
     "undo": "Undo",
     "error": "We couldn’t make this change. Your flow is safe and nothing changed.",
-    "draftError": "We couldn’t draft it. Your text is still here.",
     "tryAgain": "Try again",
     "composerLabel": "Ask noddo AI for a change",
     "composerPlaceholder": "Ask for a change",

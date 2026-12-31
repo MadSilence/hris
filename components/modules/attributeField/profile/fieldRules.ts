@@ -3,6 +3,7 @@ import type { Attribute } from "@/models/attribute/Attribute";
 import { AttributeType } from "@/models/attribute/AttributeType";
 import { isEmptyValue, parseDocumentValue, parsePersonValue } from "@/models/attribute/attributeValue";
 import { getObjectSchema, isObjectLike, type ObjectRecord } from "@/models/attribute/objectFields";
+import { inSentence } from "@/lib/inSentence";
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const URL_RE = /^https?:\/\/\S+$/i;
@@ -62,9 +63,7 @@ export function writtenValueError(t: OrgTranslator, attribute: Attribute, raw: u
 /** What a required field asks for once it is emptied: "Add a work email", "Add first name". */
 export const clearedFieldError = (t: OrgTranslator, label: string, isWorkEmail = false): string => {
   if (isWorkEmail) return t("profile.validation.addWorkEmail");
-  // "IBAN" and "2FA phone" keep their capitals; a label is otherwise written as a word inside a sentence.
-  const inSentence = /^\p{Lu}\p{Ll}/u.test(label) ? label.charAt(0).toLocaleLowerCase() + label.slice(1) : label;
-  return t("profile.validation.addField", { field: inSentence });
+  return t("profile.validation.addField", { field: inSentence(label) });
 };
 
 /**

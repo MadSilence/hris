@@ -1,4 +1,5 @@
 import type { AutomationCatalog, AutomationEventOption, RecipientKind, RecipientSpec } from "@/models/automations";
+import { compareNames } from "@/lib/compareNames";
 
 /** One recipient's identity: two picks of "Their manager" are one, two company roles are two. */
 export const recipientKey = (r: RecipientSpec): string => `${r.kind}:${r.roleId ?? r.userId ?? ""}`;
@@ -20,7 +21,7 @@ export const roleChoices = (
   const approver: RecipientSpec[] = event?.recipientKinds?.includes("APPROVER") ? [{ kind: "APPROVER" }] : [];
   const roles: RecipientSpec[] = offered.has("ROLE")
     ? [...(catalog.roles ?? [])]
-        .sort((a, b) => a.name.localeCompare(b.name))
+        .sort((a, b) => compareNames(a.name, b.name))
         .map((r) => ({ kind: "ROLE" as const, roleId: r.id }))
     : [];
   return [...relative, ...approver, ...roles];

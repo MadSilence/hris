@@ -2,6 +2,7 @@
  * The time zones a person is offered: a short sample, one or two per offset, and every other zone once they type. The
  * value is a real zone, never a bare offset — a fixed offset ignores daylight saving.
  */
+import { compareNames } from "@/lib/compareNames";
 
 /** One representative zone per offset, roughly west to east, chosen for population. */
 const OFFERED_ZONES = [
@@ -156,5 +157,5 @@ export const timeZoneChoices = (keep?: string | null): TimeZoneChoice[] => {
 
   return [...new Set([...listed, ...everyZone()])]
     .map((zone) => toChoice(zone, !listed.has(zone)))
-    .sort((a, b) => a.offsetMinutes - b.offsetMinutes || a.label.localeCompare(b.label));
+    .sort((a, b) => a.offsetMinutes - b.offsetMinutes || compareNames(a.label, b.label));
 };

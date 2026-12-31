@@ -120,7 +120,7 @@ export const StepCard: React.FC<StepCardProps> = ({
           {runState && runState !== "notStarted" && (
             <StatusBadge status={RUN_TONE[runState]} size="sm" label={t(`canvas.runState.${runState}`)} />
           )}
-          {number && <span className="text-hint font-medium text-disabled tabular-nums">{number}</span>}
+          {number && <span className="text-hint font-medium text-tertiary tabular-nums">{number}</span>}
         </span>
       </div>
       <p className={cn("mt-2 line-clamp-2 text-card-title break-words", skipped || titleMuted ? "text-tertiary" : "text-primary")}>{titleNode ?? title}</p>

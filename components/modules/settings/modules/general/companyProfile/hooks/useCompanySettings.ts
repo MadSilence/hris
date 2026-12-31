@@ -9,6 +9,7 @@ import {
 } from "@/components/modules/settings/modules/general/companyProfile/actions/companyActions";
 import type { UpdateCompanyGeneralRequest, UpdateCompanySettingsRequest } from "@/api/modules/company/dto/CompanyDTO";
 import { ActionError } from "@/lib/errors/ActionError";
+import { isSavedElsewhere } from "@/lib/errors/savedElsewhere";
 
 const COMPANY_SETTINGS_KEY = ["company", "settings"] as const;
 
@@ -29,6 +30,9 @@ export const useUpdateCompanySettings = () => {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: COMPANY_SETTINGS_KEY });
     },
+    // The form keeps what was typed; without the colleague's version every further Save would be refused too.
+    onError: (refusal) =>
+      isSavedElsewhere(refusal) ? queryClient.invalidateQueries({ queryKey: COMPANY_SETTINGS_KEY }) : undefined,
   });
 };
 

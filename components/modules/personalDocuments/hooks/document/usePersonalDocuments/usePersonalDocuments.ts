@@ -26,6 +26,7 @@ import {
   filterDocumentsFiles,
   filterDocumentsFolders
 } from "@/components/modules/personalDocuments/utils";
+import { compareNames } from "@/lib/compareNames";
 
 type UsePersonalDocumentsParams = {
   userId: string;
@@ -51,7 +52,7 @@ const compareDocuments = (a: DocumentDTO, b: DocumentDTO, sort: DocumentSort) =>
 
   switch (sort.field) {
     case "name":
-      return a.name.localeCompare(b.name) * factor;
+      return compareNames(a.name, b.name) * factor;
     case "category":
       return emptyLast(a.categoryName, b.categoryName, factor);
     case "visibility":

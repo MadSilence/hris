@@ -46,7 +46,7 @@ export const ConditionCard: React.FC<{
   layout?: ConditionLayout;
 }> = ({ first, second, onRemove, removeLabel, layout = "stacked" }) => {
   const remove = onRemove && (
-    <Button type="button" variant="ghost" onClick={onRemove} aria-label={removeLabel} className="size-7 shrink-0 p-0 text-tertiary">
+    <Button type="button" variant="ghost" size="icon-sm" onClick={onRemove} aria-label={removeLabel} className="shrink-0 text-tertiary">
       <Icon icon={Cancel01Icon} size="sm" className="size-3.5" />
     </Button>
   );

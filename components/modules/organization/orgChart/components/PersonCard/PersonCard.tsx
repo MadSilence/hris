@@ -201,7 +201,7 @@ function PickedPersonCard({
                   variant="secondary"
                   size="sm"
                   data-canvas-control
-                  className="h-7 flex-none px-2.5"
+                  className="flex-none px-2.5"
                   onClick={picked.onStartChange}
                 >
                   {t("orgChart.card.change")}

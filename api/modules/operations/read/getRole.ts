@@ -16,6 +16,7 @@ export const getRole: Operation<Args> = {
     "Without roleId, lists the company's roles with how many people have each. With roleId, reads that role: what it gives on each thing and over whom, which profile fields it shows or changes, and who has it." + LEVEL_WORDS,
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "none",
   inputSchema: {
     type: "object",
     properties: { roleId: { type: "string", format: "uuid" } },

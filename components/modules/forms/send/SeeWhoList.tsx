@@ -9,6 +9,7 @@ import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import type { AudiencePreview } from "@/models/forms";
+import { compareNames } from "@/lib/compareNames";
 
 /**
  * Who a team, a filter or Everyone reaches right now, in the Send window's place. Back returns to the window with
@@ -27,7 +28,7 @@ export const SeeWhoList: React.FC<{
   const people = React.useMemo(
     () =>
       [...preview.people]
-        .sort((a, b) => a.name.localeCompare(b.name))
+        .sort((a, b) => compareNames(a.name, b.name))
         .filter((p) => !q || [p.name, p.team ?? ""].some((s) => s.toLocaleLowerCase().includes(q))),
     [preview.people, q],
   );

@@ -91,6 +91,8 @@ const RULES: Rule[] = [
   {
     name: "a Tailwind shadow instead of a level (shadow-card, -raised, -popover, -dialog, -drag)",
     pattern: new RegExp(`${CLASS}shadow(?:-(?:2xs|xs|sm|md|lg|xl|2xl|inner|\\[[^\\]]+\\]))?(?![\\w:-])`, "g"),
+    // Reads the names after `shadow` from the stylesheet.
+    allow: [/^lib\/cn\.test\.ts$/],
   },
   {
     name: "a spinner, a pulse or the old animation plugin (loaders are one nodding ring; skeletons shimmer)",
@@ -145,8 +147,51 @@ const RULES: Rule[] = [
     allow: [/^components\/desact\/field-error\.tsx$/, /^components\/modules\/auth\/password\/PasswordRuleTicks\.tsx$/],
   },
   {
-    name: "a button's height set by a class (the size prop is the height: sm 32, md 36, lg 44)",
-    pattern: /<Button\b[^>]*className="[^"]*\bh-(?:8|9|10|11|12)\b/g,
+    name: "a colour written as numbers (components read role tokens)",
+    pattern: /\brgba?\(/g,
+    // A picture is drawn on a canvas, which reads no classes; the numbers stand in for a missing token.
+    allow: [/^components\/modules\/reports\/window\/pictureExport\.ts$/, /\.css$/, /\.test\.tsx?$/, /^test\//],
+  },
+  {
+    name: "a type size in a style (a size is a role: text-body, text-label…)",
+    pattern: /\bfontSize:/g,
+    allow: [
+      // The month view's cells are smaller than the smallest role.
+      /^components\/modules\/calendar\/components\/CompanyCalendarBoard\/CompanyCalendarBoard\.tsx$/,
+      // Text drawn in a chart is measured in its picture's own units.
+      /^components\/modules\/salary\/lib\/chartAxis\.ts$/,
+      // A mark on a page grows with the page.
+      /^components\/ui\/PdfViewer\/PdfViewer\.tsx$/,
+    ],
+  },
+  {
+    name: "a line height written as a number (a type role carries its own)",
+    pattern: new RegExp(`${CLASS}leading-\\[[^\\]]+\\]`, "g"),
+    // Rows drawn to a fixed height before the rule. The list only gets shorter.
+    allow: [
+      "automations/editor/canvas/ConnectorEdge", "automations/settings/tokens/TokenTextField", "documentSendings/components/SendingTableRow",
+      "documents/components/DocumentsSection/SigningView", "documents/components/DocumentsSection/sectionPieces", "home/components/WidgetCard",
+      "home/edit/EditHome", "home/widgets/ThisWeekWidget", "home/widgets/TimeOffWidget", "home/widgets/report/ReportCatalogRow",
+      "home/widgets/report/ReportWidget", "notes/view/NoteBodyView", "settings/components/SettingsContainer/SettingsContainer",
+      "waiting/components/DecisionCard",
+    ].map((file) => new RegExp(`^components/modules/${file}\\.tsx$`)),
+  },
+  {
+    name: "a layer of its own (a number between the layers puts a thing over a dialog, or under one)",
+    pattern: new RegExp(`${CLASS}z-\\[[^\\]]+\\]`, "g"),
+    allow: [
+      // Over the shell and the dialogs, by design.
+      /^app\/\(app\)\/AppShell\.tsx$/, /^components\/desact\/beside-dialogs\.tsx$/, /^components\/modules\/hints\/host\/HintHost\.tsx$/,
+      // Inside one board: its bars, its sticky names, its canvas.
+      /^components\/modules\/automations\/editor\/canvas\/AutomationCanvas\.tsx$/,
+      /^components\/modules\/calendar\/components\/CompanyCalendar(?:Board|GroupedRows)\/\w+\.tsx$/,
+      /^components\/modules\/lifecycle\/shared\/phaseGrid\/PhaseGrid\.tsx$/,
+    ],
+  },
+  {
+    name: "a placeholder in the disabled colour (it is read, so it is tertiary)",
+    pattern: /placeholder:text-disabled/g,
+    allow: [/^components\/modules\/assistant\//],
   },
   {
     name: "three dots in a string (an ellipsis is one character, and waiting is a nodding ring)",
@@ -169,6 +214,56 @@ describe("the noddo design system", () => {
     if (found.length > 0) {
       throw new Error(`${found.length} found:\n${found.slice(0, 400).join("\n")}${found.length > 400 ? "\n…" : ""}`);
     }
+  });
+});
+
+/** The classes of each `<Button …>`, whatever its attributes hold: `>` in an arrow function does not end the tag. */
+const buttonClasses = (text: string): { index: number; classes: string }[] => {
+  const out: { index: number; classes: string }[] = [];
+  for (const { index } of text.matchAll(/<Button(?=[\s>])/g)) {
+    let depth = 0;
+    let quote = "";
+    let classes = "";
+    let from = -1;
+    for (let at = index + "<Button".length; at < text.length; at += 1) {
+      const char = text[at];
+      if (from < 0 && depth === 0 && !quote && text.startsWith("className=", at)) from = at;
+      if (quote) {
+        if (char === quote) quote = "";
+      } else if (char === '"' || char === "'" || char === "`") quote = char;
+      else if (char === "{") depth += 1;
+      else if (char === "}") depth -= 1;
+      else if (depth === 0 && char === ">") break;
+      else continue;
+      if (from >= 0 && depth === 0 && !quote) {
+        classes = text.slice(from, at + 1);
+        from = -1;
+      }
+    }
+    out.push({ index, classes });
+  }
+  return out;
+};
+
+const ownHeight = (classes: string) => /(?<=["'`\s])!?(?:h|size)-(?:\d+(?:\.5)?|\[[^\]]+\])(?=["'`\s])/.exec(classes)?.[0];
+
+describe("a button's height is its size prop (sm 32, md 36, lg 44)", () => {
+  it("reads the tag past an arrow function and an icon inside it", () => {
+    const [button] = buttonClasses(`<Button onClick={() => a > b} className={cn("h-7 px-2", on && "x")}><Icon className="size-4" /></Button>`);
+    expect(ownHeight(button.classes)).toBe("h-7");
+    expect(ownHeight(buttonClasses(`<Button type="button"><Icon className="size-4" /></Button>`)[0].classes)).toBeUndefined();
+  });
+
+  it("no class sets one", () => {
+    // Drawn with its own small circle.
+    const allowed = ["components/modules/reviews/forms/editor/QuestionCard.tsx"];
+    const found = sources().filter(({ file }) => file.endsWith(".tsx") && !allowed.includes(file)).flatMap(({ file, text }) =>
+      buttonClasses(text).flatMap(({ index, classes }) => {
+        const own = ownHeight(classes);
+        return own ? [`${file}:${text.slice(0, index).split("\n").length}  ${own}`] : [];
+      }),
+    );
+    expect(found).toEqual([]);
   });
 });
 

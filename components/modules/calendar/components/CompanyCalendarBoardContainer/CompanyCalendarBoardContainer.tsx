@@ -252,7 +252,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
             type="button"
             variant="ghost"
             size="icon-sm"
-            className="-mr-1.5 size-7 text-tertiary"
+            className="-mr-1.5 text-tertiary"
             aria-label={t("card.openFull")}
             // The request in full over the board: `?leaveRequest=` on this page, which the app shell opens.
             onClick={() => router.push(leaveHref(a.requestId!), { scroll: false })}

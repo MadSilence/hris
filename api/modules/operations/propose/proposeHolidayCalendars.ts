@@ -16,6 +16,7 @@ const choice = (kinds: readonly string[], description: string): PropertySchema =
 });
 
 export const proposeHolidayCalendars = proposing(holidayWayKind, {
+  health: "none",
   description:
     "Proposes how the company gives out public holiday calendars, or another calendar for some people, and shows it as a card with everyone whose calendar changes. Nothing changes until the person presses Apply. The way: EVERYONE gives all the company's calendar, BY_OFFICE each office's, BY_COUNTRY that of the country in a person's home address, MIX goes line by line, the upper line first. Leave the way out to keep it. personIds from search_people; what is given to them stays until someone changes it.",
   inputSchema: {

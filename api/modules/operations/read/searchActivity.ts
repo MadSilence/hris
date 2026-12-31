@@ -68,6 +68,7 @@ export const searchActivity: Operation<Args> = {
     "Searches the company's Logs: who changed what and when, newest first, with the values before and after. Use it for \"who changed Anna's manager?\" or \"what happened to this policy last week?\". Needs the right to read the Logs. module and action are the Logs page's own; a wrong one is answered with those there are. text matches names and actions, never values.",
   kind: "read",
   doors: ["panel"],
+  health: "switched",
   inputSchema: {
     type: "object",
     properties: {

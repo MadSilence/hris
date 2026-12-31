@@ -1,4 +1,8 @@
-import { passedResponseHeaders, upstreamRequest, uploadPath } from "./uploadProxy";
+/** @jest-environment node */
+import { passedResponseHeaders, proxyUpload, uploadPath } from "./uploadProxy";
+
+jest.mock("next/headers", () => ({ cookies: async () => ({ get: () => ({ value: "tok" }) }), headers: async () => new Map() }));
+jest.mock("@/config/publicConfig", () => ({ __esModule: true, default: { auth: { issuerUri: "http://api.test/issuer" } } }));
 
 const headers = (values: Record<string, string>) => ({
   get: (name: string): string | null => values[name.toLowerCase()] ?? null,
@@ -11,18 +15,29 @@ describe("uploadPath", () => {
 });
 
 // Every company host serves /uploads, passed to the backend.
-describe("upstreamRequest", () => {
-  it("asks the backend for the same path, and carries the browser's revalidation", () => {
-    const upstream = upstreamRequest(headers({ "if-none-match": "\"v1\"", cookie: "s=1" }), ["c", "logo.png"],
-      "http://backend:8081/");
-
-    expect(upstream?.url).toBe("http://backend:8081/uploads/c/logo.png");
-    expect(upstream?.headers).toEqual({ "if-none-match": "\"v1\"" });
+describe("proxyUpload", () => {
+  const fetchMock = jest.fn();
+  beforeEach(() => {
+    fetchMock.mockReset();
+    global.fetch = fetchMock;
   });
 
-  it("asks nothing without a backend or a path", () => {
-    expect(upstreamRequest(headers({}), ["x.png"], undefined)).toBeNull();
-    expect(upstreamRequest(headers({}), [], "http://backend:8081")).toBeNull();
+  it("asks the backend for the same path with the browser's revalidation, and never with a session", async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 304, headers: { ETag: "\"v1\"" } }));
+    const answer = await proxyUpload(
+      new Request("http://acme.test/uploads/c/logo.png", { headers: { "if-none-match": "\"v1\"" } }), ["c", "logo.png"]);
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("http://api.test/uploads/c/logo.png");
+    expect(init.headers.get("If-None-Match")).toBe("\"v1\"");
+    expect(init.headers.get("Authorization")).toBeNull();
+    expect(answer.status).toBe(304);
+    expect(answer.headers.get("ETag")).toBe("\"v1\"");
+  });
+
+  it("asks nothing without a path", async () => {
+    expect((await proxyUpload(new Request("http://acme.test/uploads"), [])).status).toBe(404);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
 

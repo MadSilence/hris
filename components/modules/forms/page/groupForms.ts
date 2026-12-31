@@ -1,4 +1,5 @@
 import { FORM_CATEGORIES, type FormCategory, type FormSummary } from "@/models/forms";
+import { compareNames } from "@/lib/compareNames";
 
 /** Two rows of four: a group shows this many until its own chip is picked. "No category" has no chip, so it shows all. */
 export const GROUP_LIMIT = 8;
@@ -6,7 +7,7 @@ export const GROUP_LIMIT = 8;
 /** `category` null is the last group, "No category": forms nobody has filed yet. */
 export type FormGroup = { category: FormCategory | null; total: number; forms: FormSummary[]; more: boolean };
 
-const byName = (a: FormSummary, b: FormSummary) => a.name.localeCompare(b.name);
+const byName = (a: FormSummary, b: FormSummary) => compareNames(a.name, b.name);
 
 const matching = (forms: FormSummary[], query: string, only: FormCategory | null) => {
   const q = query.trim().toLocaleLowerCase();

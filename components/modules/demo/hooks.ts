@@ -24,7 +24,7 @@ export const useCompanyState = () => {
 /** True only once the state says so: an unknown state shows no demo limits. */
 export const useIsDemo = (): boolean => useCompanyState().data?.isDemo === true;
 
-/** Where going live stands; polls while the job runs, as the setup wizard's progress screen does. */
+/** Where going live stands: read often while the job runs, and now and then while it waits, which may take days. */
 export const useGoLiveStatus = () => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<GoLiveStatus | null>({
@@ -32,7 +32,8 @@ export const useGoLiveStatus = () => {
     queryFn: async () => (await internalApiClient.get<GoLiveStatus | null>("/go-live")) ?? null,
     refetchInterval: (query) => {
       const status = query.state.data?.status;
-      return status === "ACTIVATED" || status === "RUNNING" || status === "REQUESTED" ? 3_000 : false;
+      if (status === "ACTIVATED" || status === "RUNNING") return 3_000;
+      return status === "REQUESTED" ? 60_000 : false;
     },
   });
 };

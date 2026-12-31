@@ -4,7 +4,6 @@ import React from "react";
 import AppDataProvider from "@/components/providers/AppDataProvider/AppDataProvider";
 import type { PublicEnvironmentConfig } from "@/config/env.types";
 import QueryClientProviderWrapper from "@/components/providers/QueryClientProviderWrapper/QueryClientProviderWrapper";
-import GlobalErrorProvider from "@/components/error/GlobalErrorProvider/GlobalErrorProvider";
 import { TooltipProvider } from "@/components/desact/tooltip";
 
 type AppProvidersProps = {
@@ -16,12 +15,10 @@ const AppProviders: React.FC<AppProvidersProps> = ({ env, children }) => {
   return (
     <AppDataProvider env={env}>
       <QueryClientProviderWrapper>
-        <GlobalErrorProvider>
-          {/* One provider for every tooltip, so moving from one to the next shows it without a second delay. */}
-          <TooltipProvider>
-            {children}
-          </TooltipProvider>
-        </GlobalErrorProvider>
+        {/* One provider for every tooltip, so moving from one to the next shows it without a second delay. */}
+        <TooltipProvider>
+          {children}
+        </TooltipProvider>
       </QueryClientProviderWrapper>
     </AppDataProvider>
   );

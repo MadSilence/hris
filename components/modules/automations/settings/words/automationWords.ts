@@ -19,6 +19,7 @@ import type { ConditionTree, Joiner } from "../conditions/conditionTree";
 import { tokensAsWords } from "../tokens/tokens";
 import { fixedRunDate } from "../triggers/fixedRunDate";
 import type { SettingsTranslator } from "../parts/problems";
+import { inSentence } from "@/lib/inSentence";
 
 export type AutomationsTranslator = ReturnType<typeof useTranslations<"automations">>;
 
@@ -83,7 +84,6 @@ const RELATIVE = [
 ] as const;
 type Relative = (typeof RELATIVE)[number];
 
-const lowerFirst = (s: string) => (s ? s[0].toLocaleLowerCase() + s.slice(1) : s);
 const upperFirst = (s: string) => (s ? s[0].toLocaleUpperCase() + s.slice(1) : s);
 
 /** The words of an automation — pure over its translators and name book, so they are tested without React. */
@@ -168,7 +168,7 @@ export const automationWords = (d: WordsDeps) => {
 
   const anyField = (field: string | null | undefined) => {
     const label = names.changeableField(field) ?? t("words.aField");
-    return field?.startsWith("attr:") ? label : label.toLocaleLowerCase();
+    return field?.startsWith("attr:") ? label : inSentence(label);
   };
   const changeValue = (
     field: string | null | undefined,
@@ -349,7 +349,7 @@ export const automationWords = (d: WordsDeps) => {
       case "FIELD_CHANGED":
         return t("words.sentence.fieldChanges", { field: anyField(trigger.field) });
       case "SCHEDULE":
-        return lowerFirst(scheduleTitle(trigger));
+        return inSentence(scheduleTitle(trigger));
       case "PUBLIC_HOLIDAY":
         if (trigger.direction === "ON") return t("words.sentence.holidayOn");
         return trigger.direction === "AFTER"
@@ -602,7 +602,7 @@ export const automationWords = (d: WordsDeps) => {
       case "SET_INACTIVE":
         return t("words.phrase.setInactive");
       default:
-        return lowerFirst(stepKind(step));
+        return inSentence(stepKind(step));
     }
   };
 

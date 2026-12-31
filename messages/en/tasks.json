@@ -91,8 +91,6 @@
     "retry": "Try again"
   },
   "window": {
-    "due": "Due {date}",
-    "dueLate": "Due {date} · {count, plural, one {# day late} other {# days late}}",
     "saveAndMarkDone": "Save and mark done",
     "markDone": "Mark done",
     "doesThis": "<b>{name}</b> does this",

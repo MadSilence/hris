@@ -84,6 +84,7 @@ export const QuickSearchDialog: React.FC<Props> = ({ open, onOpenChange, appPage
       buildSearchPages(appPages, access, {
         label: (key) => tSettings(key),
         section: (group) => t("pages.settingsSection", { group }),
+        words: (key) => t(`pages.words.${key}`),
       }),
     [appPages, access, t, tSettings],
   );

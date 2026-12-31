@@ -163,7 +163,7 @@ export const AddHolidaysDialog: FC<{
                 {t("another")}
               </Button>
             </div>
-            <p className="text-hint text-tertiary">{t("severalHint")} {t("halfHint")}</p>
+            <p className="text-hint text-tertiary">{t("linesHint")}</p>
           </div>
           <FormError message={add.error ? messageForError(add.error) : null} className="mt-4" />
           <DialogFooter className="mt-7">

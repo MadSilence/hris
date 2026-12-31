@@ -6,11 +6,9 @@ import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 
 /** The company logo, uploaded and removed on Appearance. The backend takes its colours on upload. */
 export async function uploadCompanyLogoAction(formData: FormData): Promise<ActionResult<void>> {
-  const file = formData.get("file");
-  if (!(file instanceof File)) {
-    return { status: ActionStatus.ERROR, errorMessage: "Please choose an image file." };
-  }
   try {
+    const file = formData.get("file");
+    if (!(file instanceof File)) throw new Error("No file was attached.");
     await hrisCompanyLogoService.uploadLogo(file);
     return { status: ActionStatus.SUCCESS };
   } catch (error) {

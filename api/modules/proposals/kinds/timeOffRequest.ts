@@ -46,7 +46,7 @@ const HOLDING = [TimeOffRequestStatus.Pending, TimeOffRequestStatus.Approved, Ti
 /** A new leave request, created as the reader through the ordinary create endpoint. */
 export const timeOffRequestKind: ProposalKind<TimeOffRequestArgs> = {
   operation: "propose_time_off_request",
-  preview: async ({ personId, assignmentId, startDate, endDate, startPart, endPart, fromHour, toHour }) => {
+  preview: async ({ personId, assignmentId, startDate, endDate, startPart, endPart, fromHour, toHour, reason }) => {
     const [reader, person, duration, overlaps, booked, balances, policyName] = await Promise.all([
       callerId(),
       hrisApiUsersService.getUser(personId),
@@ -109,6 +109,8 @@ export const timeOffRequestKind: ProposalKind<TimeOffRequestArgs> = {
     if (approver) {
       changes.push({ name: phrase("row.approver"), from: "", to: approver.name, face: { avatarUrl: approver.avatarUrl } });
     }
+    // The approver reads it as the person's own words, so the person reads it first.
+    if (reason) changes.push({ name: phrase("row.reason"), from: "", to: reason });
     // Going below zero already has its own sentence.
     const otherRules = (duration.brokenRules ?? []).some((one) => one.rule !== "BALANCE");
     if (duration.asksAnyway && (otherRules || warnings.length === 0)) warnings.push(phrase("warning.approveAgainstPolicy"));

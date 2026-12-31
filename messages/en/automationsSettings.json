@@ -130,7 +130,7 @@
     "pickZone": "Time zone",
     "noZones": "No time zones match",
     "day": "Day",
-    "quarterHintList": "Runs on {head} and {last}.",
+    "quarterHintList": "Runs on {dates}.",
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
     "zoneLine": {
@@ -179,7 +179,6 @@
     "deleted": "something deleted",
     "none": "No conditions",
     "range": "{from} to {to}",
-    "orList": "{head} or {last}",
     "sentence": "{op} <b>{value}</b>",
     "line": "{field} {op} {value}",
     "mixedNote": "These conditions nest deeper than one group. A change here keeps the conditions as shown."
@@ -260,7 +259,6 @@
   "approval": {
     "who": "Who approves",
     "noAnswer": "If there’s no answer in",
-    "then": "then",
     "thenLabel": "What happens then",
     "ifNoAnswer": {
       "ASK_THEIR_MANAGER": "Ask their manager",
@@ -547,7 +545,6 @@
       "to": "To {who}",
       "for": "For {who}",
       "by": "By {who}",
-      "signedBy": "Signed by {who}",
       "dueIn": "due in {days, plural, one {# day} other {# days}}",
       "approves": "{who} approves",
       "noAnswer": "No answer in {days, plural, one {# day} other {# days}}: {then}",

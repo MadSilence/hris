@@ -12,6 +12,7 @@ export const getPersonDuties: Operation<Args> = {
     "Finds what depends on one person: time off requests waiting for their decision, their open tasks, the time off policies naming them as approver, the onboardings and offboardings they run, and how many people report to them. Use it before somebody leaves, changes job or is deleted. To give it to somebody else, use propose_hand_over; direct reports get a new manager with propose_profile_update.",
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "unread",
   inputSchema: {
     type: "object",
     properties: { personId: { type: "string", format: "uuid" } },

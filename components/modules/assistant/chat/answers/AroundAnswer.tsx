@@ -47,6 +47,8 @@ const PAGE_ICONS: Record<PageKey, Parameters<typeof Icon>[0]["icon"]> = {
   documents: File01Icon,
   agents: AiMagicIcon,
   hub: Building03Icon,
+  handbook: Building03Icon,
+  hubPosts: Building03Icon,
   attendance: Clock01Icon,
   salary: Money03Icon,
   processes: WorkflowSquare03Icon,

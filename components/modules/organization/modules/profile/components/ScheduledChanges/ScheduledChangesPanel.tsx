@@ -82,7 +82,7 @@ export const ScheduledChangesPanel: React.FC<Props> = ({ userId, changes, onChan
       <Button type="button"
         variant="ghost"
         size="sm"
-        className="h-7 gap-1.5 px-2 text-tertiary hover:text-primary"
+        className="gap-1.5 px-2 text-tertiary hover:text-primary"
         onClick={() => setOpen(true)}
       >
         <Icon icon={CalendarLock01Icon} size="sm" />

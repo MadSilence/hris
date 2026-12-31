@@ -12,7 +12,7 @@
     "to": "To",
     "addPeople": "Add people",
     "everyone": "Everyone",
-    "removeEveryone": "Remove Everyone",
+    "removeEveryone": "Remove everyone",
     "filter": "Filter",
     "clearAll": "Clear all",
     "count": "{count, plural, one {<b># person</b> gets the form} other {<b># people</b> get the form}}",

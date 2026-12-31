@@ -9,6 +9,7 @@ export const listPersonDocuments: Operation<{ personId: string }> = {
     "whether the person can see it, and its expiry date and state (VALID, EXPIRING or EXPIRED) when it has one.",
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "unread",
   inputSchema: {
     type: "object",
     properties: { personId: { type: "string", format: "uuid" } },

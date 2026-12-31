@@ -15,7 +15,20 @@
   "pages": {
     "goTo": "Go to",
     "heading": "Pages",
-    "settingsSection": "Settings · {group}"
+    "settingsSection": "Settings · {group}",
+    "words": {
+      "home": "home, dashboard",
+      "people": "people, directory, employees, staff",
+      "calendar": "calendar, who is out, absences",
+      "publicHolidays": "holidays, bank holidays",
+      "leave": "leave, vacation, time off, policies, absence",
+      "roles": "roles, permissions, access",
+      "fields": "fields, attributes, custom fields",
+      "offices": "offices, legal entities, companies",
+      "jobCatalog": "jobs, positions, titles, levels",
+      "logs": "audit, activity, journal",
+      "processes": "onboarding, offboarding, checklists, templates"
+    }
   },
   "dialog": {
     "title": "Search",

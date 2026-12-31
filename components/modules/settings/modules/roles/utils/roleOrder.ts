@@ -1,5 +1,6 @@
 import type { Role } from "@/models/role/Role";
 import { mandatoryKind, type MandatoryKind } from "@/models/role/roleTraits";
+import { compareNames } from "@/lib/compareNames";
 
 const FIRST: readonly MandatoryKind[] = ["systemOwner", "admin", "manager", "teamLead", "default"];
 
@@ -13,5 +14,5 @@ export const rolesInOrder = (roles: readonly Role[], ofPerson = false): Role[] =
     const kind = mandatoryKind(role);
     return kind ? first.indexOf(kind) : first.length;
   };
-  return [...roles].sort((a, b) => place(a) - place(b) || a.name.localeCompare(b.name));
+  return [...roles].sort((a, b) => place(a) - place(b) || compareNames(a.name, b.name));
 };

@@ -204,7 +204,7 @@ export function FormHeadCard({
                 aria-invalid={nameError ? true : undefined}
                 onKeyDown={oneLine}
                 onChange={(e) => onChange({ name: e.currentTarget.value.replace(/\n/g, " ") })}
-                className="field-sizing-content w-full min-w-0 resize-none bg-transparent text-form-title text-primary outline-none placeholder:text-disabled"
+                className="field-sizing-content w-full min-w-0 resize-none bg-transparent text-form-title text-primary outline-none placeholder:text-tertiary"
               />
               {nameError && <FieldError>{nameError}</FieldError>}
             </>
@@ -225,7 +225,7 @@ export function FormHeadCard({
                   setDescribing(false);
                   if (!e.currentTarget.value.trim()) onChange({ description: null });
                 }}
-                className="field-sizing-content w-full min-w-0 resize-none bg-transparent text-body text-secondary outline-none placeholder:text-disabled"
+                className="field-sizing-content w-full min-w-0 resize-none bg-transparent text-body text-secondary outline-none placeholder:text-tertiary"
               />
             )
           ) : (

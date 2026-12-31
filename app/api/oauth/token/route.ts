@@ -1,5 +1,8 @@
-import { CLIENT_CORS, doorCompany, notFound, passThrough } from "@/api/modules/oauth";
+import { CLIENT_CORS, doorCompany, notFound, passThrough, readLimited } from "@/api/modules/oauth";
 import { hrisOAuthService } from "@/api/modules/oauth/services";
+
+/** A code, a verifier and an address. */
+const MAX_FORM_BYTES = 16 * 1024;
 
 /**
  * The token endpoint (RFC 6749 § 3.2): the form passes to Java as it came, with the
@@ -16,7 +19,8 @@ export async function POST(request: Request): Promise<Response> {
       headers: { ...CLIENT_CORS, "Content-Type": "application/json", "Cache-Control": "no-store" },
     });
   }
-  const form = await request.text();
+  const form = await readLimited(request, MAX_FORM_BYTES);
+  if (form === null) return new Response(null, { status: 413, headers: CLIENT_CORS });
   return passThrough(await hrisOAuthService.token(company.subdomain, form), { "Cache-Control": "no-store", Pragma: "no-cache" });
 }
 

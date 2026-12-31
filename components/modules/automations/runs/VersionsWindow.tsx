@@ -13,8 +13,6 @@ import { ToolWindow, WindowEmpty } from "./ToolWindow";
 import { versionChanges, type VersionChange } from "./versionSummary";
 import { showThumbWhileScrolling } from "./scrollThumb";
 
-const lowerFirst = (s: string) => (s ? s.charAt(0).toLocaleLowerCase() + s.slice(1) : s);
-
 /** The words of one version's changes, each its own phrase: "Changed what starts it", "Added 1 step". */
 export const useVersionWords = () => {
   const t = useTranslations("automationsRuns");
@@ -116,7 +114,7 @@ const VersionRow: React.FC<{ version: AutomationVersion; onView: () => void }> =
           {t("versions.byWhen", {
             who: version.createdBy?.name ?? t("versions.someone"),
             // "today, 14:20" — lower case after the "·"; a date ("28 Oct") is unchanged by it.
-            when: lowerFirst(words.recent(version.createdAt)),
+            when: words.recent(version.createdAt),
           })}
         </p>
         {version.runsOnIt > 0 && (

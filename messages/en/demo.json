@@ -32,7 +32,7 @@
     },
     "list": {
       "title": "What to keep",
-      "body": "We suggest keeping what you changed or what your own people use. Everything you do not keep is deleted with the samples.",
+      "body": "We suggest keeping what you changed or what your own people use. Everything you do not keep is deleted with the samples, except what your own people still use on that day.",
       "keep": "Keep",
       "delete": "Delete",
       "reason": {
@@ -66,6 +66,11 @@
       "attendanceEntries": "{count, plural, one {# attendance entry} other {# attendance entries}}",
       "automationRuns": "{count, plural, one {# flow run} other {# flow runs}}",
       "reviewCycles": "{count, plural, one {# review cycle} other {# review cycles}}",
+      "tasks": "{count, plural, one {# task} other {# tasks}}",
+      "posts": "{count, plural, one {# company post} other {# company posts}}",
+      "notes": "{count, plural, one {# note} other {# notes}}, your own included",
+      "formAnswers": "{count, plural, one {# form answer} other {# form answers}}",
+      "assistantChats": "{count, plural, one {# chat} other {# chats}} with the assistant, your own included",
       "plannedChanges": "{count, plural, one {# planned change} other {# planned changes}}, a role given or taken on a date included. Set yours again once you are live",
       "journalLines": "The whole activity log ({count, plural, one {# line} other {# lines}})"
     },

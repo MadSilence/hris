@@ -15,6 +15,7 @@ import { CompactPick } from "../conditions/chrome";
 import { Field, FieldStack, Hint, WindowSection } from "../parts/parts";
 import { errorFor, type SettingsTranslator } from "../parts/problems";
 import type { TriggerPartProps } from "./triggerPartProps";
+import { inSentence } from "@/lib/inSentence";
 
 type FieldWord = keyof Messages["automations"]["changeableField"];
 
@@ -45,7 +46,7 @@ export const changeableFieldLabel = (
 
 /** "Any office": the system's names lower-cased inside the sentence, the company's own left as written. */
 const anyOf = (t: SettingsTranslator, field: string, label: string) =>
-  t("fieldChange.any", { field: field.startsWith("attr:") ? label : label.toLocaleLowerCase() });
+  t("fieldChange.any", { field: field.startsWith("attr:") ? label : inSentence(label) });
 
 /**
  * A field changes: which field, from what and to what (any, or a value — an organisation field's values from the

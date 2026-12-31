@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext } from "react";
 import useSWR from "swr";
+import { internalApiClient } from "@/components/clients/apiClient";
 import type { User } from "@/models/user/User";
 
 export type CurrentUserIdentity = {
@@ -9,16 +10,6 @@ export type CurrentUserIdentity = {
   impersonating?: boolean;
   actorId?: string;
   subjectId?: string;
-};
-
-const fetcher = async <T, >(url: string): Promise<T> => {
-  const res = await fetch(url, { credentials: "include" });
-
-  if (!res.ok) {
-    throw new Error(`Failed to fetch: ${res.status}`);
-  }
-
-  return res.json();
 };
 
 type CurrentUserContextValue = {
@@ -48,7 +39,7 @@ const CurrentUserProvider = ({ children }: { children: React.ReactNode }) => {
     isLoading: isIdentityLoading,
     isValidating: isIdentityValidating,
     mutate: mutateIdentity,
-  } = useSWR<CurrentUserIdentity>("/api/users/me", fetcher, {
+  } = useSWR<CurrentUserIdentity>("/api/users/me", () => internalApiClient.get<CurrentUserIdentity>("/users/me"), {
     // Not 0: with 0 every mount after hydration refetched. A refresh after logging in is `mutate()`, which dedup never holds back.
     dedupingInterval: 2_000,
     revalidateOnFocus: false,
@@ -62,7 +53,7 @@ const CurrentUserProvider = ({ children }: { children: React.ReactNode }) => {
     isLoading: isUserLoading,
     isValidating: isUserValidating,
     mutate: mutateUser,
-  } = useSWR<User>(userId ? `/api/users/${userId}` : null, fetcher, {
+  } = useSWR<User>(userId ? `/api/users/${userId}` : null, () => internalApiClient.get<User>(`/users/${userId}`), {
     dedupingInterval: 2_000,
     revalidateOnFocus: false,
   });

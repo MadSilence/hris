@@ -18,6 +18,7 @@ const COUNT_OF: Record<RunChip, keyof RunCounts> = {
 const item = (r: AutomationRun) => ({
   id: r.id,
   automationId: r.ruleId,
+  flowLink: `/automations/${r.ruleId}`,
   automationName: r.ruleName,
   personId: r.person?.id ?? null,
   personName: r.person?.name ?? null,
@@ -40,6 +41,7 @@ export const listAutomationRuns: Operation<Args> = {
     "dates. Without personId the answer also counts runs by status, and how many runs are about people you may not see.",
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "unread",
   inputSchema: {
     type: "object",
     properties: {

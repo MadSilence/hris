@@ -25,6 +25,7 @@ export const listTimeOffRequests: Operation<{ personId: string; year?: number; s
   description: "Lists a person's time-off requests, optionally for one year and one status.",
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "switched",
   inputSchema: {
     type: "object",
     properties: {

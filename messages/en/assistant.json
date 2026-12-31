@@ -102,6 +102,11 @@
   "answer": {
     "error": "We couldn’t get an answer. Your question is kept.",
     "tryAgain": "Try again",
+    "unfinished": {
+      "failed": "This answer isn’t complete.",
+      "stopped": "Stopped.",
+      "fileGone": "The file from this question is no longer here. Attach it again and ask once more."
+    },
     "notConnected": "noddo can’t answer yet — it isn’t connected. Your question is kept."
   },
   "draft": {
@@ -326,7 +331,7 @@
       "repeated": "noddo got stuck going round in circles and stopped. Try asking differently.",
       "rounds": "This needed too many steps, so noddo stopped with what it had.",
       "turnSpent": "This answer reached its limit. Ask a narrower question.",
-      "signedOut": "Your session ended. Sign in again and ask once more.",
+      "signedOut": "Your session ended. Log in again and ask once more.",
       "unavailable": "The assistant is busy right now. Try again in a minute."
     },
     "done": {
@@ -563,6 +568,8 @@
         "documents": "Documents",
         "agents": "Agents & flows",
         "hub": "Company hub",
+        "handbook": "Handbook",
+        "hubPosts": "Posts",
         "attendance": "Attendance",
         "salary": "Salary",
         "processes": "Lifecycle",
@@ -585,6 +592,8 @@
         "documents": "Documents",
         "agents": "Agents & flows",
         "hub": "Company",
+        "handbook": "Company hub",
+        "hubPosts": "Manage hub",
         "attendance": "Attendance",
         "salary": "Salary",
         "processes": "Lifecycle",
@@ -603,7 +612,8 @@
         "leftThisYear": "Left in {year}",
         "compare": "Compare",
         "profileFields": "Profile fields",
-        "people": "People"
+        "people": "People",
+        "documents": "Documents"
       },
       "open": "{page, select, role {Open the {name} role} person {Open {name}’s profile} myTimeOff {Open my time off} settings {Open Settings} other {Open {name}}}"
     },
@@ -678,6 +688,9 @@
       "duration": "Duration",
       "days": "{unit, select, hours {Hours} other {Days}}",
       "approver": "Approver",
+      "reason": "Reason",
+      "person": "Person",
+      "note": "Note",
       "status": "Status",
       "balance": "{hasPolicy, select, yes {{policy} balance} other {Balance}}",
       "balanceFrom": "{hasPolicy, select, yes {{policy} balance} other {Balance}} from {date}",

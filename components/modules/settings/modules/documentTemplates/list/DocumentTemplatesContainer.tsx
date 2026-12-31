@@ -26,12 +26,13 @@ import { useDocumentTemplates, useInvalidateTemplates, useTemplateImports, useWh
 import { freeTemplateName, importedName, keepWriting, takeFailedDescription, templateHref, templateMark } from "../shared";
 import { AddTemplateWindow } from "./AddTemplateWindow";
 import { ImportWindow } from "./ImportWindow";
+import { compareNames } from "@/lib/compareNames";
 
 const matches = (query: string) => {
   const q = query.trim().toLocaleLowerCase();
   return (template: DocumentTemplate) => !q || template.name.toLocaleLowerCase().includes(q);
 };
-const byName = (a: DocumentTemplate, b: DocumentTemplate) => a.name.localeCompare(b.name);
+const byName = (a: DocumentTemplate, b: DocumentTemplate) => compareNames(a.name, b.name);
 
 /** The one chip beside a template's name: what is wrong with it first, then that it is not what documents are made from. */
 export const TemplateMark: React.FC<{ template: DocumentTemplate }> = ({ template }) => {
@@ -234,7 +235,7 @@ export const DocumentTemplatesContainer: React.FC = () => {
   const rows: ({ name: string } & ({ template: DocumentTemplate } | { read: TemplateImport }))[] = [
     ...shown.map((template) => ({ name: template.name, template })),
     ...reading.map((read) => ({ name: importedName(read.fileName), read })),
-  ].sort((a, b) => a.name.localeCompare(b.name));
+  ].sort((a, b) => compareNames(a.name, b.name));
   const nothing = query.trim() !== "" && rows.length === 0;
   const columns = showingArchived
     ? [

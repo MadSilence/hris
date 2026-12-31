@@ -34,7 +34,7 @@ default:
 
 .node:
   extends: .check
-  image: node:24
+  image: node:24@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f
   cache:
     key:
       files: [package-lock.json]
@@ -61,7 +61,7 @@ checks:
 
 audit:
   extends: .check
-  image: node:24
+  image: node:24@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f
   timeout: 10m
   # Runtime packages only, high and critical only: a dev tool's advisory does not reach a user,
   # and a moderate one is read in Renovate's dashboard rather than failing every push.
@@ -71,17 +71,21 @@ audit:
 secrets:
   extends: .check
   image:
-    name: zricethezav/gitleaks:v8.30.1
+    name: zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
     entrypoint: [""]
   timeout: 10m
   variables:
     GIT_DEPTH: 0
+    # The last commit before the pipeline was paused. A run started by hand is told no commit before it, so it scans
+    # everything since this one.
+    SCANNED_UP_TO: 2aa0d7d9a17562b776e2abc8599bc10b19ab1ecf
   # The commits of this push or merge request only — see the same job in hris-api for why not the history.
   script:
     - git config --global --add safe.directory "$CI_PROJECT_DIR"
     - |
       if [ -n "$CI_MERGE_REQUEST_DIFF_BASE_SHA" ]; then range="$CI_MERGE_REQUEST_DIFF_BASE_SHA..$CI_COMMIT_SHA"
       elif [ -n "$CI_COMMIT_BEFORE_SHA" ] && [ "$CI_COMMIT_BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then range="$CI_COMMIT_BEFORE_SHA..$CI_COMMIT_SHA"
+      elif [ "$CI_PIPELINE_SOURCE" = "web" ]; then range="$SCANNED_UP_TO..$CI_COMMIT_SHA"
       else range="$CI_COMMIT_SHA^!"; fi
       echo "scanning $range"
       gitleaks git --log-opts="$range" --redact --verbose .
@@ -90,8 +94,8 @@ secrets:
 # Free plan's 400 compute minutes on every merge request. Staging and production run the same image.
 docker-image:
   extends: .check
-  image: docker:29
-  services: [docker:29-dind]
+  image: docker:29@sha256:2e5afaf0dca61bfd7da2939d4d446772b9fdcd2f9da0d18a4613d4a454dfb30c
+  services: ["docker:29-dind@sha256:2e5afaf0dca61bfd7da2939d4d446772b9fdcd2f9da0d18a4613d4a454dfb30c"]
   timeout: 30m
   rules:
     - if: $CI_PIPELINE_SOURCE == "schedule"
@@ -117,7 +121,7 @@ docker-image:
 # needs before it appears, and why `resource_group` is shared between the two projects.
 deploy-staging:
   stage: deploy
-  image: alpine:3.22
+  image: alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
   timeout: 15m
   interruptible: false
   resource_group: staging
@@ -142,7 +146,7 @@ deploy-staging:
 # CI/CD variable on the group: a token with the api and write_repository scopes. The rules it
 # applies are renovate.json.
 renovate:
-  image: renovate/renovate:45
+  image: renovate/renovate:45@sha256:a075d180705c51b22fdb49b938c7b5fb2736b7464a6a59a8df3f7ca5c6fc9187
   timeout: 30m
   rules:
     - if: $CI_PIPELINE_SOURCE == "schedule" && $RENOVATE_TOKEN

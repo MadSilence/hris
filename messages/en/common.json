@@ -73,7 +73,6 @@
     "none": "None",
     "empty": "—",
     "notAdded": "Not added",
-    "all": "All",
     "today": "Today",
     "todayLower": "today",
     "unknown": "Unknown",
@@ -260,8 +259,7 @@
       "olive": "Olive"
     },
     "inUse": "In use",
-    "usedBy": "Used by {names}",
-    "policyColor": "Color on the calendar"
+    "usedBy": "Used by {names}"
   },
   "weekdays": {
     "short": {

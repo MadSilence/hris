@@ -7,6 +7,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/desact/dropdown-menu";
 import { FilterChip } from "@/components/ui/FilterChip";
+import { useDisplayLocale } from "@/lib/date";
 
 /**
  * A filter chip with its menu: ticks and counts, only what has documents, no search row of its own.
@@ -25,6 +26,7 @@ export function FacetChip({
   options: { id: string; name: string; count: number }[];
   onChange: (ids: string[]) => void;
 }) {
+  const locale = useDisplayLocale();
   const text = selected.length === 0
     ? label
     : `${label}: ${nameOf(selected[0])}${selected.length > 1 ? ` +${selected.length - 1}` : ""}`;
@@ -44,7 +46,7 @@ export function FacetChip({
             onCheckedChange={(on) => onChange(on ? [...selected, o.id] : selected.filter((id) => id !== o.id))}
           >
             <span className="min-w-0 flex-1 truncate">{o.name}</span>
-            <span className="ml-3 text-hint tabular-nums text-tertiary">{o.count.toLocaleString()}</span>
+            <span className="ml-3 text-hint tabular-nums text-tertiary">{o.count.toLocaleString(locale)}</span>
           </DropdownMenuCheckboxItem>
         ))}
       </DropdownMenuContent>

@@ -32,6 +32,7 @@ import { CARD_H, CARD_W, personCardSize } from "@/components/modules/organizatio
 import { branchSizes } from "@/components/modules/organization/orgChart/utils/chartFit";
 import { CHART_TEAM_PARAM, chartTeamHref } from "@/components/modules/organization/orgChart/utils/chartView";
 import { useHint } from "@/components/modules/hints";
+import { compareNames } from "@/lib/compareNames";
 
 const toTree = (n: OrgTreeNode): LayoutTree => ({ id: n.id, children: n.children.map(toTree) });
 
@@ -87,7 +88,7 @@ export function usePeopleChart({
     () =>
       (teamUnits.data ?? [])
         .filter((one) => one.people.length > 0)
-        .sort((a, b) => a.name.localeCompare(b.name)),
+        .sort((a, b) => compareNames(a.name, b.name)),
     [teamUnits.data],
   );
   const teamId = searchParams.get(CHART_TEAM_PARAM);
@@ -98,7 +99,7 @@ export function usePeopleChart({
       [...(lit?.cards ?? [])]
         .map((id) => forest.byId.get(id))
         .filter((u): u is OrgChartUser => Boolean(u))
-        .sort((a, b) => personName(a).localeCompare(personName(b))),
+        .sort((a, b) => compareNames(personName(a), personName(b))),
     [lit, forest],
   );
 
@@ -151,7 +152,7 @@ export function usePeopleChart({
     const below = descendantsOf(forest, picked.id);
     return [...forest.byId.values()]
       .filter((u) => u.id !== picked.id && !below.has(u.id))
-      .sort((a, b) => personName(a).localeCompare(personName(b)));
+      .sort((a, b) => compareNames(personName(a), personName(b)));
   }, [forest, picked]);
 
   const findHint = useHint("find-me", isShown && Boolean(me));

@@ -2,7 +2,7 @@
 
 import { useState, type FC } from "react";
 import { useTranslations } from "next-intl";
-import { Cancel01Icon, PencilEdit02Icon, Search01Icon } from "@hugeicons/core-free-icons";
+import { Cancel01Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Checkbox } from "@/components/desact/checkbox";
 import { Icon } from "@/components/desact/icon";
@@ -10,7 +10,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/too
 import { EmptyState, NoResults } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import UserChip from "@/components/ui/UserChip/UserChip";
-import { SettingsSheet } from "@/components/ui/SettingsSheet";
+import { SettingsSearchRow, SettingsSheet } from "@/components/ui/SettingsSheet";
 import { useCalendarHolders } from "@/components/modules/publicHolidays/data";
 import { cn } from "@/lib/cn";
 import { useDateFormatter } from "@/lib/date";
@@ -75,18 +75,12 @@ export const PeopleTab: FC<{ calendar: HolidayCalendar }> = ({ calendar }) => {
             </span>
           </div>
         ) : (
-          <div className="flex h-16 items-center gap-4 px-[34px]">
-            <Icon icon={Search01Icon} size="md" className="shrink-0 text-tertiary" />
-            <input
-              type="text"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={t("find")}
-              aria-label={t("find")}
-              className="min-w-0 flex-1 bg-transparent text-record text-primary outline-none placeholder:text-tertiary"
-            />
-            <Button type="button" variant="secondary" glyph="add" onClick={() => setOpened({ kind: "add" })}>{t("add")}</Button>
-          </div>
+          <SettingsSearchRow
+            find={t("find")}
+            query={query}
+            onQuery={setQuery}
+            tools={<Button type="button" variant="secondary" glyph="add" onClick={() => setOpened({ kind: "add" })}>{t("add")}</Button>}
+          />
         )}
 
         {holders.isError ? (

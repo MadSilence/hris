@@ -35,6 +35,8 @@ const nextConfig: NextConfig = {
           // Not `no-referrer`: it turns the Origin of a form POST into `null`, which Server Actions refuse.
           // `same-origin` still keeps the token in /invite and /login/reset URLs off other sites.
           { key: "Referrer-Policy", value: "same-origin" },
+          // The assistant listens to a spoken question; nothing here asks for any other device.
+          { key: "Permissions-Policy", value: "microphone=(self), camera=(), geolocation=(), payment=(), usb=()" },
         ],
       },
     ];

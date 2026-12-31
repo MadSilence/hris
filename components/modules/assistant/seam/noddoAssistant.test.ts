@@ -58,7 +58,7 @@ describe("a drafted agent in the live answer", () => {
     const { internalApiClient } = jest.requireMock("@/components/clients/apiClient") as { internalApiClient: { fetch: jest.Mock } };
     const agent = { name: "Contract end alerts", watches: "Contract ends", tellsWhen: "Two weeks before", tellsIn: ["inbox"] };
     internalApiClient.fetch.mockResolvedValue({
-      body: stream([{ type: "text", text: "Sure, I drafted it." }, { type: "agent", agent }, { type: "done" }]),
+      body: stream([{ type: "text", text: "Sure, I drafted it." }, { type: "draft", kind: "agent", draft: agent }, { type: "done" }]),
     });
     const words = {
       working: () => "",
@@ -135,7 +135,7 @@ describe("a drafted agent in the live answer", () => {
       questions: [{ id: "q1", type: "SHORT_TEXT", label: "What name do you go by?", required: true }],
     };
     internalApiClient.fetch.mockResolvedValue({
-      body: stream([{ type: "text", text: "I made it." }, { type: "formDraft", form }, { type: "done" }]),
+      body: stream([{ type: "text", text: "I made it." }, { type: "draft", kind: "formDraft", draft: form }, { type: "done" }]),
     });
     const words = {
       working: () => "",
@@ -173,7 +173,7 @@ describe("a drafted agent in the live answer", () => {
       tasks: [{ title: "Order a laptop", day: -5, who: "OTHER", team: "IT", kind: "TODO", description: null }],
     };
     internalApiClient.fetch.mockResolvedValue({
-      body: stream([{ type: "text", text: "I made it." }, { type: "templateDraft", template }, { type: "done" }]),
+      body: stream([{ type: "text", text: "I made it." }, { type: "draft", kind: "templateDraft", draft: template }, { type: "done" }]),
     });
     const words = {
       working: () => "",
@@ -203,8 +203,8 @@ describe("a drafted agent in the live answer", () => {
   });
 
   it.each([
-    ["hubDraft", { type: "hubDraft", hub: { kind: "POST", title: "Party", blocks: [] } }, "hubIntro"],
-    ["policyDraft", { type: "policyDraft", policy: { policy: { name: "Annual leave" }, categoryId: "c", law: [] } }, "policyIntro"],
+    ["hubDraft", { type: "draft", kind: "hubDraft", draft: { kind: "POST", title: "Party", blocks: [] } }, "hubIntro"],
+    ["policyDraft", { type: "draft", kind: "policyDraft", draft: { policy: { name: "Annual leave" }, categoryId: "c", law: [] } }, "policyIntro"],
   ] as const)("a %s is introduced in the product's own sentence, whatever the model wrote", async (kind, event, intro) => {
     const { internalApiClient } = jest.requireMock("@/components/clients/apiClient") as { internalApiClient: { fetch: jest.Mock } };
     internalApiClient.fetch.mockResolvedValue({ body: stream([{ type: "text", text: "It is published." }, event, { type: "done" }]) });
@@ -221,5 +221,53 @@ describe("a drafted agent in the live answer", () => {
     expect(events.find((e) => e.type === "answer")).toMatchObject({
       blocks: [{ kind: "text", text: words[intro] }, { kind, state: "draft" }],
     });
+  });
+
+  const NONE = () => "";
+  const WORDS = {
+    working: NONE, done: NONE, stopped: NONE, unreadable: NONE, aboutFiles: NONE, templateChanged: NONE,
+    agentIntro: "", flowIntro: "", formIntro: "", templateIntro: "", documentIntro: "", hubIntro: "", policyIntro: "", roleIntro: "",
+  };
+  const ask = async (body: unknown, signal = new AbortController().signal) => {
+    const { internalApiClient } = jest.requireMock("@/components/clients/apiClient") as { internalApiClient: { fetch: jest.Mock } };
+    internalApiClient.fetch.mockResolvedValue({ body });
+    const input = { text: "who is out", files: [], context: null, history: [], signal, conversationId: null };
+    let blocks: unknown;
+    for await (const event of askLive(input, WORDS)) if (event.type === "answer") blocks = event.blocks;
+    return blocks;
+  };
+  /** Lines, then what the connection does instead of ending. */
+  const breaking = (events: object[], error: Error) => {
+    const whole = stream(events).getReader();
+    return {
+      getReader: () => ({
+        read: async () => {
+          const next = await whole.read();
+          if (next.done) throw error;
+          return next;
+        },
+      }),
+    };
+  };
+  const part = { type: "text", text: "Ann is out." };
+
+  it.each([
+    ["the server says it failed", () => stream([part, { type: "failed" }])],
+    ["the connection breaks", () => breaking([part], new TypeError("network error"))],
+    ["the connection ends without the last line", () => stream([part])],
+  ])("half an answer is said to be half when %s", async (_, body) => {
+    jest.spyOn(console, "error").mockImplementation(() => undefined);
+    expect(await ask(body())).toEqual([{ kind: "text", text: "Ann is out." }, { kind: "unfinished", why: "failed" }]);
+  });
+
+  it("is an error, not half an answer, when nothing had come", async () => {
+    expect(await ask(stream([{ type: "failed" }]))).toEqual([{ kind: "error" }]);
+  });
+
+  it("keeps what had come when the person stops it, and says it was stopped", async () => {
+    const controller = new AbortController();
+    controller.abort();
+    const body = breaking([part], new DOMException("Stopped", "AbortError"));
+    expect(await ask(body, controller.signal)).toEqual([{ kind: "text", text: "Ann is out." }, { kind: "unfinished", why: "stopped" }]);
   });
 });

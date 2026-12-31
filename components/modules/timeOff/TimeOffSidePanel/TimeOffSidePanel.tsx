@@ -18,6 +18,7 @@ import { longLeaveOf } from "@/models/timeOff/longLeave";
 import { currentPeriods, leftOf } from "@/components/modules/timeOff/lib/balances";
 import { lengthOf, unitOf } from "@/components/modules/timeOff/lib/leaveWords";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
+import { compareNames } from "@/lib/compareNames";
 
 const UPCOMING = 3;
 
@@ -68,8 +69,8 @@ export const standingsOf = (
 export const panelOrder = (standings: PolicyStanding[]): PolicyStanding[] =>
   [...standings].sort((a, b) => {
     if (a.vacation !== b.vacation) return a.vacation ? -1 : 1;
-    if (a.vacation && b.vacation) return b.left - a.left || a.name.localeCompare(b.name);
-    return b.used - a.used || a.name.localeCompare(b.name);
+    if (a.vacation && b.vacation) return b.left - a.left || compareNames(a.name, b.name);
+    return b.used - a.used || compareNames(a.name, b.name);
   });
 
 /** A name cut with … shows its whole text in the light tooltip — only when it is cut. */

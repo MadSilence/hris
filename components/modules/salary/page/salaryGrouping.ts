@@ -1,5 +1,6 @@
 import type { PeopleGrouping } from "@/components/ui/Grouping";
 import type { SalaryPersonDTO } from "@/models/salary";
+import { compareNames } from "@/lib/compareNames";
 
 /** The Salary page's Group menu: None · Currency · Department · Team · Office. Off by default. */
 export type SalaryGrouping = "CURRENCY" | PeopleGrouping;
@@ -48,7 +49,7 @@ export const groupSalaryRows = <R extends { person: SalaryPersonDTO; currency: s
   }
   const list = Array.from(groups.values());
   if (grouping === "CURRENCY") {
-    return list.sort((a, b) => b.rows.length - a.rows.length || (a.name ?? "").localeCompare(b.name ?? ""));
+    return list.sort((a, b) => b.rows.length - a.rows.length || compareNames(a.name ?? "", b.name ?? ""));
   }
-  return list.sort((a, b) => (a.id === null ? 1 : b.id === null ? -1 : (a.name ?? "").localeCompare(b.name ?? "")));
+  return list.sort((a, b) => (a.id === null ? 1 : b.id === null ? -1 : compareNames(a.name ?? "", b.name ?? "")));
 };

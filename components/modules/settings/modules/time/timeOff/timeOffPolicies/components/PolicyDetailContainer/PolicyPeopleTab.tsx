@@ -27,6 +27,7 @@ import { SwitchPolicyDialog } from "../SwitchPolicyDialog";
 import { AdjustBalancesDialog } from "./AdjustBalancesDialog";
 import { PolicyAssignmentWarning } from "./PolicyAssignmentWarning";
 import { RemovePeopleDialog } from "./RemovePeopleDialog";
+import { compareNames } from "@/lib/compareNames";
 
 type SwitchQuestion = {
   same: TimeOffAssignmentSameTypeDTO;
@@ -61,7 +62,7 @@ export const PolicyPeopleTab: FC<{ policy: TimeOffPolicy; isArchived: boolean }>
   const term = query.trim().toLowerCase();
   const shown = (showEnded ? [...active, ...ended] : active)
     .filter((one) => nameOf(one).toLowerCase().includes(term))
-    .sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+    .sort((a, b) => compareNames(nameOf(a), nameOf(b)));
   const selected = active.filter((one) => ticked.has(one.id));
   const selectable = canAssign || canAdjust;
   const clear = () => setTicked(new Set());

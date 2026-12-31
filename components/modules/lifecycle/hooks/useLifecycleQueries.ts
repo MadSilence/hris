@@ -48,7 +48,7 @@ export const useLifecycleCatalogue = (enabled: boolean) => {
 };
 
 /** `finished`: the completed and canceled ones instead of those still running. */
-export const useLifecycleProcesses = (finished: boolean, userId?: string | null) => {
+export const useLifecycleProcesses = (finished: boolean, userId?: string | null, enabled = true) => {
   const { internalApiClient } = useAppDataContext();
   const q = new URLSearchParams();
   // Sent both ways: with no value the server answers every process, finished ones included.
@@ -58,6 +58,7 @@ export const useLifecycleProcesses = (finished: boolean, userId?: string | null)
   return useQuery<ProcessSummary[]>({
     queryKey: lifecycleQueryKeys.processes(finished, userId),
     queryFn: () => internalApiClient.get<ProcessSummary[]>(`/lifecycle/processes${qs ? `?${qs}` : ""}`),
+    enabled,
   });
 };
 

@@ -3,6 +3,7 @@ import type { ResourceCode } from "@/models/access";
 import { AttributeType } from "@/models/attribute/AttributeType";
 import { isManagedCatalogType } from "@/models/attribute/managedCatalogs";
 import type { AccessTranslator } from "@/components/audience/accessTranslator";
+import { compareNames } from "@/lib/compareNames";
 
 export type AudienceOperator = FilterDTO["op"];
 
@@ -79,7 +80,7 @@ export const MOST_USED_FIELDS: readonly string[] = ["sys:department", "sys:team"
 /** A field list split as the field menu shows it: the usual fields first in their own order, then the rest A–Z. */
 export const fieldsByUse = <T extends { key: string; label: string }>(fields: T[]): { mostUsed: T[]; rest: T[] } => {
   const mostUsed = MOST_USED_FIELDS.flatMap((key) => fields.filter((f) => f.key === key));
-  const rest = fields.filter((f) => !MOST_USED_FIELDS.includes(f.key)).sort((a, b) => a.label.localeCompare(b.label));
+  const rest = fields.filter((f) => !MOST_USED_FIELDS.includes(f.key)).sort((a, b) => compareNames(a.label, b.label));
   return { mostUsed, rest };
 };
 

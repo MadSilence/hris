@@ -56,6 +56,13 @@ beforeEach(() => {
 });
 
 describe("the Lifecycle page", () => {
+  it("opens the templates for whoever may read only those, with no tab to processes", () => {
+    granted = ["PEOPLE.LIFECYCLE_TEMPLATES:VIEW"];
+    render(<LifecyclePage />);
+    expect(screen.getByText("templates tab")).toBeInTheDocument();
+    expect(screen.queryByRole("tab")).not.toBeInTheDocument();
+  });
+
   it("counts the running processes and the templates in use on the tabs, and starts a process from Ongoing", () => {
     render(<LifecyclePage />);
 

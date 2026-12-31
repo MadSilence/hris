@@ -31,12 +31,3 @@ export const fillInProblemsOf = (asked: FillIn[], values: FillInValues): FillInP
     const problem = problemOf(one, (values[one.id] ?? "").trim());
     return problem ? [{ id: one.id, problem }] : [];
   });
-
-/** "Bank account" inside a sentence is "bank account"; an abbreviation stays: "IBAN". */
-export const thingInSentence = (name: string, locale: string | undefined): string => {
-  const trimmed = name.trim();
-  const [first = "", second = ""] = trimmed;
-  return second && second === second.toLocaleUpperCase(locale) && second !== second.toLocaleLowerCase(locale)
-    ? trimmed
-    : first.toLocaleLowerCase(locale) + trimmed.slice(1);
-};

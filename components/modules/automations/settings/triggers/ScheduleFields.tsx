@@ -17,6 +17,7 @@ import { Field, FieldStack, Hint, Indented, TimeInput } from "../parts/parts";
 import { errorFor } from "../parts/problems";
 import type { TriggerPartProps } from "./triggerPartProps";
 import { givenName } from "@/models/user/personName";
+import { listInSentence } from "@/lib/listInSentence";
 
 const FREQUENCIES: ScheduleFrequency[] = ["DAILY", "WEEKLY", "MONTHLY", "QUARTERLY", "YEARLY"];
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
@@ -245,15 +246,13 @@ const useQuarterHint = (monthOfPeriod: number, day: number) => {
   const short = useShortDates();
   const locale = useDisplayLocale();
   const months = [0, 3, 6, 9].map((o) => monthOfPeriod - 1 + o);
-  const list = new Intl.ListFormat(locale, { type: "conjunction" });
   const shortMonths = useMonthNames("short");
-  if (day === 0) return t("schedule.quarterLastHint", { months: list.format(months.map((m) => shortMonths[m])) });
-  // "Runs on 1 Jan, 1 Apr, 1 Jul and 1 Oct." — no comma before "and", whatever the language's list says.
+  if (day === 0) return t("schedule.quarterLastHint", { months: listInSentence(months.map((m) => shortMonths[m]), "conjunction", locale) });
   const year = new Date().getFullYear();
   // The month's length in this year, not in a leap one: 31 in a quarter's second month is 28 February in 2026, not
   // "1 Mar".
   const dates = months.map((m) => short.date(partsToISO(year, m, Math.min(day, new Date(year, m + 1, 0).getDate()))));
-  return t("schedule.quarterHintList", { head: dates.slice(0, -1).join(", "), last: dates[dates.length - 1] });
+  return t("schedule.quarterHintList", { dates: listInSentence(dates, "conjunction", locale) });
 };
 
 /**

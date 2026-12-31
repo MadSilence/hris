@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { forwardEnvelope, monitoringConfigFromEnv } from "@/lib/monitoring";
+import { forwardEnvelope, MAX_ENVELOPE_BYTES, monitoringConfigFromEnv } from "@/lib/monitoring";
+import { readUpTo } from "@/lib/readUpTo";
 
 /**
  * The browser's Sentry events, passed on to Sentry (`lib/monitoring/tunnel.ts` says what is
@@ -7,6 +8,8 @@ import { forwardEnvelope, monitoringConfigFromEnv } from "@/lib/monitoring";
  * the app — and no `apiRequestWrapper`, which would shape a refusal for a person, not for an SDK.
  */
 export async function POST(request: Request) {
-  const result = await forwardEnvelope(await request.text(), monitoringConfigFromEnv().dsn);
+  const envelope = await readUpTo(request, MAX_ENVELOPE_BYTES);
+  if (envelope === null) return new NextResponse(null, { status: 413 });
+  const result = await forwardEnvelope(envelope, monitoringConfigFromEnv().dsn);
   return new NextResponse(null, { status: result });
 }

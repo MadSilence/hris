@@ -11,6 +11,7 @@ export const listRequestsAwaitingMe: Operation = {
   description: "Lists the time-off requests waiting for your decision.",
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "switched",
   inputSchema: { type: "object", properties: {}, additionalProperties: false },
   handler: async () => {
     const [requests, name] = await Promise.all([hrisTimeOffRequestsService.listAwaitingMe(), policyNames()]);
