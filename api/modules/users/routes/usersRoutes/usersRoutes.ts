@@ -9,6 +9,7 @@ const groupingOf = (req: Request): PeopleGroupingParam | null => {
   return by === "DEPARTMENT" || by === "TEAM" || by === "OFFICE" ? by : null;
 };
 const BAD_GROUPING = () =>
+  // i18n-exempt: technical, never shown
   Response.json({ code: "BAD_REQUEST", message: "by must be DEPARTMENT, TEAM or OFFICE" }, { status: 400 });
 
 // Mutations go through server actions; reads go through these methods only where a route handler exists.
@@ -74,6 +75,7 @@ export class UsersRoutes {
   async orgChartUnits(req: Request) {
     const type = new URL(req.url).searchParams.get("type");
     if (type !== "DEPARTMENT" && type !== "TEAM") {
+      // i18n-exempt: technical, never shown
       return Response.json({ code: "BAD_REQUEST", message: "type must be DEPARTMENT or TEAM" }, { status: 400 });
     }
     return Response.json(await hrisApiUsersService.orgChartUnits(type));

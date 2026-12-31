@@ -31,6 +31,7 @@ import { halfOf, hoursOf } from "@/components/modules/timeOff/lib/dayParts";
 import { clockOfHour, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import { calendarPersonHref } from "@/components/modules/calendar/lib/calendarUrlState";
 import { givenName, initialsOf } from "@/models/user/personName";
+import { inSentence } from "@/lib/inSentence";
 
 const PENDING = new Set(["PENDING", "CANCELLATION_PENDING"]);
 const AUDIENCE_KEY = "home.whosOut.audience";
@@ -331,7 +332,7 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
                               : (givenName(p) || name)
                             : t("whosOut.lane", {
                                 name: givenName(p) || name,
-                                type: typeOf(p, away).toLocaleLowerCase(locale),
+                                type: inSentence(typeOf(p, away), locale),
                                 runsOff: runsOff ? "yes" : "no",
                                 back: back(p),
                               })}
@@ -369,7 +370,7 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
                       >
                         <NamedFace name={name} avatarUrl={p.avatarUrl} size={24} />
                         <span className="shrink-0 font-medium text-primary">{givenName(p) || name}</span>
-                        <span className="min-w-0 truncate text-tertiary">{typeOf(p, away).toLocaleLowerCase()}</span>
+                        <span className="min-w-0 truncate text-tertiary">{inSentence(typeOf(p, away), locale)}</span>
                         <span className="ml-auto shrink-0 text-secondary">{spanText(rowSpan(p), { weekday: true, hideYear: true })}</span>
                       </Link>
                     </li>

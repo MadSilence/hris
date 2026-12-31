@@ -10,6 +10,7 @@ import { DropdownMenu, DropdownMenuTrigger } from "@/components/desact/dropdown-
 import { cn } from "@/lib/cn";
 import type { TaskPersonFacet } from "@/models/lifecycle";
 import { firstNameOf } from "./TaskPieces";
+import { compareNames } from "@/lib/compareNames";
 
 /** More people than this, and the menu gets a search field on top. */
 export const SEARCH_PAST = 8;
@@ -30,7 +31,7 @@ export const PeopleFilter: React.FC<{
   const t = useTranslations("tasks");
   const [q, setQ] = React.useState("");
   const you = viewerId ? people.find((p) => p.id === viewerId) : undefined;
-  const others = people.filter((p) => p.id !== you?.id).sort((a, b) => a.name.localeCompare(b.name));
+  const others = people.filter((p) => p.id !== you?.id).sort((a, b) => compareNames(a.name, b.name));
   const total = people.reduce((n, p) => n + p.count, 0);
   const many = people.length > SEARCH_PAST;
   const term = q.trim().toLocaleLowerCase();

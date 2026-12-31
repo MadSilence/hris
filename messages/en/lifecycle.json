@@ -23,23 +23,6 @@
     "APPROVE_AUTOMATION": "Approve",
     "SIGN": "Sign"
   },
-  "taskKindDescription": {
-    "TODO": "Something to do and tick off. Can ask for a file to be attached.",
-    "FILL_FIELDS": "Fields of the profile to fill in. Closes when every one holds a value.",
-    "DOCUMENT": "A file to upload into the person's documents. Closes when it arrives.",
-    "ACKNOWLEDGE": "A file or a link to read and confirm. Only the person it is for can confirm.",
-    "QUESTIONNAIRE": "Questions to answer. The answers are kept on the person's Forms tab.",
-    "REVIEW": "A performance review to write. Closes when it is submitted.",
-    "NOMINATE_PEERS": "Colleagues to nominate for a performance review. Closes when the nomination is sent.",
-    "APPROVE_PEERS": "Peers somebody nominated, to approve. Closes when they are approved.",
-    "APPROVE_REVIEW": "A manager review to approve before it is shared. Closes when approved or sent back.",
-    "APPROVE_AUTOMATION": "A flow waits for this approval. Closes when approved or declined.",
-    "SIGN": "The person signs a document made from a template; it closes when everyone has signed."
-  },
-  "accessProblem": {
-    "CANNOT_EDIT_FIELDS": "Cannot edit these fields",
-    "CANNOT_UPLOAD": "Cannot upload this person's documents"
-  },
   "assigneeProblem": {
     "MISSING": "Nobody is assigned",
     "LEFT": "Has left the company",
@@ -164,12 +147,9 @@
     "hasProblems": "Names somebody who cannot take a task"
   },
   "addTask": {
-    "titlePlaceholder": "Order a laptop",
     "signTitle": "Sign: {document}"
   },
   "canvas": {
-    "week": "Week {number}",
-    "month": "Month {number}",
     "namedPerson": "Named person",
     "nobodyChosen": "Nobody chosen",
     "laneLeft": "Has left",
@@ -222,25 +202,17 @@
     "assigneeProblem": "{problem}. Choose somebody else."
   },
   "editor": {
-    "moved": "{title} moved to {day}, {lane}.",
-    "templateName": "Template name",
-    "view": "View",
     "list": "List",
     "leaveTitle": "Leave before it is saved?",
     "leaveFailed": "The last changes could not be saved: {error}",
     "leaveSaving": "The last changes are still being saved.",
     "leave": "Leave",
     "saved": "Saved",
-    "notSaved": "Not saved",
-    "where": "{lane} · {day}"
+    "notSaved": "Not saved"
   },
   "preview": {
     "title": "Preview · {name}",
     "description": "The person's Tasks, as they will see them in the app. Dates count from an example {type, select, OFFBOARDING {last working day} other {start day}}, {date}. Fields and questions can be tried; nothing is sent."
-  },
-  "listView": {
-    "emptyTitle": "No tasks yet",
-    "emptyDescription": "A process started from this template would have nothing to do. Add the first task."
   },
   "phases": {
     "BEFORE_START": "Before start",

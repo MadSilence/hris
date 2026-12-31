@@ -12,6 +12,7 @@ import { CompactPick, type PickOption } from "../conditions/chrome";
 import { Field, FieldStack, MistNote } from "../parts/parts";
 import { errorFor, type SettingsTranslator } from "../parts/problems";
 import type { StepPartProps } from "./stepPartProps";
+import { compareNames } from "@/lib/compareNames";
 
 /** Where the things of each kind are read from — the reference catalogues every picker of the app uses. */
 export const ASSIGNABLE_SOURCE: Record<Exclude<AssignableType, "TIME_OFF_POLICY">, ReferenceValueSource> = {
@@ -34,7 +35,7 @@ export const AssignFields: React.FC<StepPartProps> = ({ step, catalog, problems,
   const reference = useReferenceOptions(source, Boolean(source));
 
   const options: PickOption[] = [...withHeld(reference.options, reference.known, [step.assignableId])]
-    .sort((a, b) => a.label.localeCompare(b.label))
+    .sort((a, b) => compareNames(a.label, b.label))
     .map((o) => ({ value: o.id, label: o.label }));
   const value = step.assignableId ?? null;
   const unread = reference.isLoading || reference.isError;
@@ -111,7 +112,7 @@ export const PolicyFields: React.FC<StepPartProps> = ({ step, catalog, problems,
   const policies = useTimeOffPolicies();
   const forEveryone = new Set(catalog.policiesForEveryone ?? []);
   // A draft cannot be given to anyone yet, so a flow cannot grant it either.
-  const list = [...(policies.data ?? [])].filter((p) => p.status === TimeOffPolicyStatus.Active).sort((a, b) => a.name.localeCompare(b.name));
+  const list = [...(policies.data ?? [])].filter((p) => p.status === TimeOffPolicyStatus.Active).sort((a, b) => compareNames(a.name, b.name));
   const gone = Boolean(step.policyId) && !policies.isLoading && !list.some((p) => p.id === step.policyId);
   return (
     <FieldStack>

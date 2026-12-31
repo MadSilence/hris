@@ -1,5 +1,6 @@
 import type { OrgChartUser } from "@/models/orgChart/OrgChartUser";
 import { displayName } from "@/models/user/personName";
+import { compareNames } from "@/lib/compareNames";
 
 export interface OrgTreeNode {
   id: string;
@@ -18,7 +19,7 @@ export interface OrgForest {
 
 const nameOf = (u: OrgChartUser) => displayName(u) || u.email || "";
 
-const byName = (a: OrgChartUser, b: OrgChartUser) => nameOf(a).localeCompare(nameOf(b));
+const byName = (a: OrgChartUser, b: OrgChartUser) => compareNames(nameOf(a), nameOf(b));
 
 const size = (node: OrgTreeNode): number => node.children.reduce((n, c) => n + size(c), 1);
 

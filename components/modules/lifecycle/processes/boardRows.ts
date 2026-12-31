@@ -1,5 +1,6 @@
 import type { Process, Ref, Task } from "@/models/lifecycle";
 import { phaseOfDate, type Phase } from "@/components/modules/lifecycle/shared/phaseGrid";
+import { compareNames } from "@/lib/compareNames";
 
 /** Who a row of the board is: the person, the process's manager, its mentor, or somebody named. */
 export type BoardRole = "TARGET" | "ONBOARDING_MANAGER" | "MENTOR" | "OTHER";
@@ -50,7 +51,7 @@ export const boardRows = (process: Pick<Process, "type" | "anchorDate" | "tasks"
     for (const tasks of Object.values(row.cells)) tasks?.sort((a, b) => (a.dueDate ?? "").localeCompare(b.dueDate ?? ""));
   }
   return [...rows.values()].sort(
-    (a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role) || (a.person?.name ?? "").localeCompare(b.person?.name ?? ""),
+    (a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role) || compareNames(a.person?.name ?? "", b.person?.name ?? ""),
   );
 };
 

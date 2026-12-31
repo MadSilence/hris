@@ -10,6 +10,7 @@ import { cn } from "@/lib/cn";
 import { SCALE_POINTS, type AnswerCount, type QuestionSummary } from "@/models/forms";
 import { cardKind, isFileAnswer, isYesNo, percent } from "./answersMath";
 import { FileLink, Quote, useAnswerText } from "./AnswerValue";
+import { formatPercent } from "@/lib/formatPercent";
 
 /** The Reports chart card: no frame, the soft shadow, the large radius. */
 const CARD = "flex flex-col gap-5 rounded-report bg-card px-6 pt-[22px] pb-5 shadow-report";
@@ -155,7 +156,7 @@ const YesNoDonut: React.FC<{ counts: AnswerCount[]; whole: number }> = ({ counts
             <span aria-hidden className={cn("size-2.5 shrink-0 rounded-glyph", c.answer === "YES" ? "bg-accent" : "bg-divider")} />
             <span className="min-w-0 flex-1 truncate text-primary">{name(c.answer)}</span>
             <span className="font-semibold text-primary tabular-nums">{c.count}</span>
-            <span className="w-12 text-right text-label font-normal text-tertiary tabular-nums">{percent(c.count, whole)}%</span>
+            <span className="w-12 text-right text-label font-normal text-tertiary tabular-nums">{formatPercent(percent(c.count, whole))}</span>
           </li>
         ))}
       </ul>
@@ -179,7 +180,7 @@ const Bars: React.FC<{ counts: AnswerCount[]; whole: number }> = ({ counts, whol
               {c.count > 0 && <rect width={`${share}%`} height="16" rx="6" className={c.count === top ? "fill-accent" : "fill-divider"} />}
             </svg>
             <span className="w-7 shrink-0 text-right font-semibold text-primary tabular-nums">{c.count}</span>
-            <span className="w-10 shrink-0 text-right text-label font-normal text-tertiary tabular-nums">{share}%</span>
+            <span className="w-10 shrink-0 text-right text-label font-normal text-tertiary tabular-nums">{formatPercent(share)}</span>
           </li>
         );
       })}

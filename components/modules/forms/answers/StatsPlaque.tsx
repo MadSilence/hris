@@ -1,5 +1,6 @@
 import * as React from "react";
 import { Skeleton } from "@/components/desact/skeleton";
+import { formatPercent } from "@/lib/formatPercent";
 
 const CELL = "flex min-w-0 flex-1 flex-col gap-0.5";
 const KEY = "truncate text-hint text-tertiary";
@@ -22,7 +23,7 @@ export const StatsPlaque: React.FC<{
       <div className="flex items-baseline gap-2">
         <b className="text-report-plaque text-primary">{done.count}</b>
         <span className="text-hint text-tertiary">{done.of}</span>
-        <em className="text-hint font-semibold text-accent not-italic tabular-nums">{done.share}%</em>
+        <em className="text-hint font-semibold text-accent not-italic tabular-nums">{formatPercent(done.share)}</em>
       </div>
       <div
         role="progressbar"

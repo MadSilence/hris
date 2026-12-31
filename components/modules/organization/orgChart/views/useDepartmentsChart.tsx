@@ -30,6 +30,7 @@ import {
 import { pathTo, type LayoutTree } from "@/components/modules/organization/orgChart/layout/orgLayout";
 import { CARD_H, UNIT_W } from "@/components/modules/organization/orgChart/utils/cardSize";
 import { unitPeopleHref } from "@/components/modules/organization/orgChart/utils/chartView";
+import { compareNames } from "@/lib/compareNames";
 
 const COMPANY_ID = "company";
 const NOBODY: string[] = [];
@@ -105,7 +106,7 @@ export function useDepartmentsChart({
       people: (unit?.people ?? [])
         .map((pid) => people.get(pid))
         .filter((u): u is OrgChartUser => Boolean(u))
-        .sort((a, b) => personName(a).localeCompare(personName(b)))
+        .sort((a, b) => compareNames(personName(a), personName(b)))
         .slice(0, UNIT_PEOPLE_SHOWN)
         .map((u) => ({ id: u.id, name: personName(u), avatarUrl: u.avatarUrl })),
       peopleHref: unit ? unitPeopleHref("sys:department", id) : null,

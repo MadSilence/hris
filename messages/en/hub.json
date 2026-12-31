@@ -164,7 +164,6 @@
     "people": "{count, plural, one {# person} other {# people}}",
     "everyoneCount": "Everyone at {company} · {count, plural, one {# person} other {# people}}",
     "joinLater": " · new people who match join automatically",
-    "joinLaterHint": "New people who match see it too.",
     "titlePage": "Who sees this page",
     "titlePost": "Who sees this post",
     "titleSection": "Who sees this section",

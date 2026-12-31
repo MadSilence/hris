@@ -29,6 +29,7 @@ import {
   type NotificationsTranslator,
 } from "@/components/modules/notifications/components/notificationPresenter";
 import { withoutTestMark } from "./waitingItems";
+import { inSentence } from "@/lib/inSentence";
 
 export type UpdateWords = { icon: IconSvgElement; title: React.ReactNode; detail: string; href: string | null };
 
@@ -81,7 +82,7 @@ const sentence = (n: Notification, t: NotificationsTranslator, language: string 
       if (!str(p.requesterName)) return null;
       const amount = dayArgs(p, str(p.amount), language);
       return {
-        title: t.rich("updates.wantedTimeOff", { name: str(p.requesterName), b, hasType: has(p.policyName), type: str(p.policyName).toLocaleLowerCase(language), ...amount }),
+        title: t.rich("updates.wantedTimeOff", { name: str(p.requesterName), b, hasType: has(p.policyName), type: inSentence(str(p.policyName), language), ...amount }),
         detail: span(),
       };
     }

@@ -12,7 +12,8 @@ import { Label } from "@/components/desact/label";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { cn } from "@/lib/cn";
 import { useDisplayLocale } from "@/lib/date";
-import { FILL_IN_MAX, isKnown, thingInSentence } from "./fillIns";
+import { FILL_IN_MAX, isKnown } from "./fillIns";
+import { inSentence } from "@/lib/inSentence";
 
 export const fillInFieldId = (id: string) => `fill-in-${id}`;
 
@@ -58,7 +59,7 @@ export function DetailsFields({
   const wordsFor = (one: FillIn) =>
     one.kind === "PHONE" && one.name.trim().toLowerCase() === "phone"
       ? t("needPhone")
-      : t("need", { thing: thingInSentence(one.name, locale) });
+      : t("need", { thing: inSentence(one.name, locale) });
   return (
     <div className="flex flex-col gap-5.5 max-md:gap-3.5">
       {fillIns.map((one) => {

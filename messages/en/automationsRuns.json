@@ -6,13 +6,6 @@
   },
   "history": {
     "title": "Run history",
-    "chip": {
-      "ALL": "All {count, number}",
-      "FAILED": "Failed {count, number}",
-      "WAITING": "Waiting {count, number}",
-      "SCHEDULED": "Scheduled {count, number}",
-      "DONE": "Done {count, number}"
-    },
     "outsideScope": "{count, plural, one {Plus # run you can’t see.} other {Plus # runs you can’t see.}}",
     "loadingMore": "Loading more runs",
     "emptyTitle": "No runs yet",
@@ -116,7 +109,6 @@
     "hintRequest": "A real request from the last 30 days.",
     "hintProcess": "A process completed in the last 30 days.",
     "hintPerson": "Someone it would run for.",
-    "hintExample": "No requests in the last 30 days. Try it on a made-up one.",
     "casesError": "We couldn’t load the cases to try it on.",
     "caseLabel": "{label} · {dates}",
     "question": "What does their manager do?",

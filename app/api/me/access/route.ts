@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import { withErrorMiddleware } from "@/api/middleware/errorMiddleware";
+import { AuthErrorMessage, UnauthorizedError } from "@/api/modules/auth/services/jwtService";
 import { ACCESS_COOKIE } from "@/config/security/sessionCookieNames";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +15,7 @@ const PASSED = ["ETag", "X-Request-Id"];
  */
 export const GET = withErrorMiddleware<unknown>(async (req: NextRequest) => {
   if (!(await cookies()).get(ACCESS_COOKIE)?.value) {
-    return Response.json({ error: "Not authenticated" }, { status: 401 });
+    throw new UnauthorizedError(AuthErrorMessage.INVALID);
   }
   const ifNoneMatch = req.headers.get("if-none-match");
   const answer = await hrisApiClient.raw("/me/access", {

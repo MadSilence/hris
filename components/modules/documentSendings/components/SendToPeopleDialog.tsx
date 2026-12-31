@@ -24,6 +24,7 @@ import { createSendingAction } from "../actions";
 import { useSendingAudience } from "../hooks";
 import { canBeSigned, guestsOf } from "@/models/documentTemplates";
 import { CopyPreview } from "./CopyPreview";
+import { compareNames } from "@/lib/compareNames";
 
 type To = Pick<SendDraft, "everyone" | "userIds" | "filters">;
 type Guest = { name: string; email: string };
@@ -47,7 +48,7 @@ export const SendToPeopleDialog: React.FC<{
   const whoSigns = useWhoSigns();
   const templates = useDocumentTemplates();
   const usable = React.useMemo(
-    () => (templates.data ?? []).filter(canBeSigned).sort((a, b) => a.name.localeCompare(b.name)),
+    () => (templates.data ?? []).filter(canBeSigned).sort((a, b) => compareNames(a.name, b.name)),
     [templates.data],
   );
 

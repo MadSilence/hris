@@ -15,6 +15,7 @@ import { useDateFormatter } from "@/lib/date";
 import { CompactMultiPick, CompactPick } from "./chrome";
 import { isMultiOp, isRangeOp, type ConditionRow } from "@/components/audience/conditionRow";
 import { displayName } from "@/models/user/personName";
+import { listInSentence } from "@/lib/listInSentence";
 
 /** A system yes/no field (On probation) has no option list; its two answers are ours. */
 const useBooleanOptions = () => {
@@ -166,13 +167,7 @@ export const useFilterValueText = (field: AudienceField | null, dto: FieldDTO | 
     }
     return known.find((o) => o.id === v)?.label ?? v;
   };
-  if (isMultiOp(filter.op)) return joinOr(t, (filter.values ?? []).map(label));
+  if (isMultiOp(filter.op)) return listInSentence((filter.values ?? []).map(label), "disjunction");
   if (isRangeOp(filter.op)) return t("conditions.range", { from: label(filter.value ?? ""), to: label(filter.valueTo ?? "") });
   return label(filter.value ?? "");
-};
-
-/** "A", "A or B", "A, B or C". */
-export const joinOr = (t: ReturnType<typeof useTranslations<"automationsSettings">>, items: string[]): string => {
-  if (items.length <= 1) return items[0] ?? "";
-  return t("conditions.orList", { head: items.slice(0, -1).join(", "), last: items[items.length - 1] });
 };

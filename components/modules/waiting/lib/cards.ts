@@ -4,6 +4,7 @@ import { taskWindowHref } from "@/components/modules/tasks/lib/taskLink";
 import type { Task } from "@/models/lifecycle";
 import { fillInDetailsHref, type AskedDetail } from "@/models/profileChanges";
 import { taskCardKind, type DeckCard } from "./deck";
+import { inSentence } from "@/lib/inSentence";
 
 export const KIND_ICON: Record<DeckCard["kind"], IconSvgElement> = {
   TIME_OFF: Calendar03Icon,
@@ -68,8 +69,8 @@ export const hrefOf = (card: DeckCard, leaveHref: (requestId: string) => string)
   }
 };
 
-/** A leave type's name inside a sentence: "vacation", "parental leave" — company data, lower-cased only. */
-export const typeWord = (name: string | null | undefined, locale: string | undefined) => (name ? name.toLocaleLowerCase(locale) : "");
+/** A leave type's name inside a sentence: "vacation", "parental leave", "PTO". */
+export const typeWord = (name: string | null | undefined, locale: string | undefined) => (name ? inSentence(name, locale) : "");
 
 /** The emergency contacts are one detail to give here, whatever the profile's section holds. */
 export const finishFields = (fields: AskedDetail[], emergencyContact: string): AskedDetail[] =>

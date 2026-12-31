@@ -7,6 +7,7 @@ import {
   type SettingsMenuGroupKey,
   type SettingsMenuItemKey,
 } from "@/components/modules/settings/config/settings.config";
+import { compareNames } from "@/lib/compareNames";
 
 /**
  * How the settings pages are named in the reader's language: the menu's own words (`settings` catalogue) and
@@ -15,6 +16,8 @@ import {
 export type SearchPageLabels = {
   label: (key: SettingsMenuItemKey | SettingsMenuGroupKey) => string;
   section: (groupTitle: string) => string;
+  /** The page's other words, separated by commas. */
+  words: (key: PageWordsKey) => string;
 };
 
 /** A destination in the app, offered by name. */
@@ -25,28 +28,29 @@ export type SearchPage = {
   section?: string;
   /** The icon the page has in the sidebar, so a row is found by its shape before its name is read. */
   icon?: IconSvgElement;
+  /** Other words it is found by. */
+  words?: string[];
 };
 
 /** The sidebar's Settings item: every settings page is reached through it. */
 const SETTINGS_ICON = Settings01Icon;
 
-/**
- * Other words a reader types for the same page ("holidays" → Public Holidays). Keyed by href so a
- * label can be renamed without losing them.
- */
-const SYNONYMS: Record<string, string[]> = {
-  "/dashboard": ["home", "dashboard"],
-  "/organization/people": ["people", "directory", "employees", "staff"],
-  "/calendar": ["calendar", "who is out", "absences"],
-  "/settings/time/public-holidays": ["holidays", "bank holidays"],
-  "/settings/time/leave-type": ["leave", "vacation", "time off", "policies", "absence"],
-  "/settings/people/roles": ["roles", "permissions", "access"],
-  "/settings/people/attributes": ["fields", "attributes", "custom fields"],
-  "/settings/general/offices": ["offices", "legal entities", "companies"],
-  "/settings/general/job-catalog": ["jobs", "positions", "titles", "levels"],
-  "/settings/admin/logs": ["audit", "activity", "journal"],
-  "/processes": ["onboarding", "offboarding", "checklists", "templates"],
-};
+/** Pages a reader also finds by other words ("holidays" finds Public holidays): each names its words in the catalogue. */
+export const PAGE_WORDS = {
+  "/dashboard": "home",
+  "/organization/people": "people",
+  "/calendar": "calendar",
+  "/settings/time/public-holidays": "publicHolidays",
+  "/settings/time/leave-type": "leave",
+  "/settings/people/roles": "roles",
+  "/settings/people/attributes": "fields",
+  "/settings/general/offices": "offices",
+  "/settings/general/job-catalog": "jobCatalog",
+  "/settings/admin/logs": "logs",
+  "/processes": "processes",
+} as const;
+
+export type PageWordsKey = (typeof PAGE_WORDS)[keyof typeof PAGE_WORDS];
 
 /**
  * The pages index: the app's own destinations, as the sidebar already offers them to this reader,
@@ -73,16 +77,19 @@ export const buildSearchPages = (
           : [],
       ),
   );
-  return [...appPages, ...settingsPages];
+  return [...appPages, ...settingsPages].map((page) => {
+    const key = PAGE_WORDS[page.href as keyof typeof PAGE_WORDS];
+    return key ? { ...page, words: labels.words(key).split(",").map((word) => word.trim()).filter(Boolean) } : page;
+  });
 };
 
-/** The pages a term finds — by name or by a synonym, a match at the start first. */
+/** The pages a term finds — by name or by one of its other words, a match at the start first. */
 export const matchSearchPages = (pages: SearchPage[], term: string): SearchPage[] => {
   const needle = term.trim().toLowerCase();
   if (!needle) return pages;
 
   const rank = (page: SearchPage): number => {
-    const names = [page.label, ...(SYNONYMS[page.href] ?? [])].map((name) => name.toLowerCase());
+    const names = [page.label, ...(page.words ?? [])].map((name) => name.toLowerCase());
     if (names.some((name) => name.startsWith(needle))) return 0;
     if (names.some((name) => name.split(/\s+/).some((word) => word.startsWith(needle)))) return 1;
     if (names.some((name) => name.includes(needle))) return 2;
@@ -92,6 +99,6 @@ export const matchSearchPages = (pages: SearchPage[], term: string): SearchPage[
   return pages
     .map((page) => ({ page, rank: rank(page) }))
     .filter(({ rank }) => rank >= 0)
-    .sort((a, b) => a.rank - b.rank || a.page.label.localeCompare(b.page.label))
+    .sort((a, b) => a.rank - b.rank || compareNames(a.page.label, b.page.label))
     .map(({ page }) => page);
 };

@@ -89,14 +89,9 @@
     "noPolicy": "{name} has no time-off policy assigned, so there is nothing to request against."
   },
   "userCalendar": {
-    "previousMonth": "Previous month",
-    "nextMonth": "Next month",
     "day": "{weekday}, {date}",
     "dayWithEvents": "{day}: {events}",
     "legend": {
-      "holiday": "Public holiday",
-      "approved": "Time off — approved",
-      "pending": "Time off — pending",
       "counts": "{holidays, plural, one {# holiday} other {# holidays}} · {entries, plural, one {# time-off entry} other {# time-off entries}}"
     }
   },

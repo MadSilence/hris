@@ -37,7 +37,7 @@ describe("the Import & export entry", () => {
   });
 
   it("is found by quick search exactly when the hub offers it", () => {
-    const labels = { label: (key: string) => key, section: (groupTitle: string) => groupTitle };
+    const labels = { label: (key: string) => key, section: (groupTitle: string) => groupTitle, words: () => "" };
     const pages = buildSearchPages([], reader({ "PEOPLE.TIME_OFF": { MANAGE: ["COMPANY"] } }), labels);
     expect(pages.map((page) => page.href)).toContain("/settings/general/import");
   });

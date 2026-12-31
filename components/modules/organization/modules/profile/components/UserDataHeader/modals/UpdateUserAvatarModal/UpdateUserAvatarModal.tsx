@@ -33,6 +33,7 @@ import { Icon } from "@/components/desact/icon";
 import { MiddleTruncate } from "@/components/ui/MiddleTruncate";
 import { Loader } from "@/components/ui/Loader";
 import { initialsOf } from "@/models/user/personName";
+import { formatBytes } from "@/lib/formatBytes";
 
 export type UpdateUserAvatarSubmission =
   | {
@@ -405,14 +406,5 @@ const DeleteUserAvatarModal: FC<DeleteUserAvatarModalProps> = ({
 };
 
 
-/**
- * The size of the chosen avatar. Deliberately NOT `lib/formatBytes`: that one would show "347 B", while
- * here the floor is "1 KB", so the caption under the preview does not jump between units.
- */
-function formatFileSize(size: number) {
-  if (size < 1024 * 1024) {
-    return `${Math.max(1, Math.round(size / 1024))} KB`;
-  }
-
-  return `${(size / 1024 / 1024).toFixed(1)} MB`;
-}
+/** The size of the chosen avatar: never under "1 KB", so the caption under the preview does not jump between units. */
+const formatFileSize = (size: number) => formatBytes(Math.max(1024, size));

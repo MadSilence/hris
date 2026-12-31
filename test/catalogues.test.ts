@@ -94,6 +94,19 @@ describe("the message catalogues", () => {
     }
   });
 
+  /** One product in two repositories: a page in German beside an English email is half a translation. */
+  it("the server offers the same languages and is translated into the same ones", () => {
+    const server = path.resolve(__dirname, "../../hris-api/src/main");
+    const java = fs.readFileSync(path.join(server, "java/com/example/entities/AppLanguage.java"), "utf8");
+    expect([...java.matchAll(/^\s+[A-Z]{2}\("([a-z]{2})"\)/gm)].map(([, code]) => code).sort()).toEqual([...LOCALES].sort());
+
+    const files = fs.readdirSync(path.join(server, "resources/i18n"));
+    const bundles = files.filter((file) => /^[a-z]+\.properties$/.test(file)).map((file) => file.replace(".properties", ""));
+    expect(bundles.length).toBeGreaterThan(0);
+    const wanted = bundles.flatMap((bundle) => translated.map((code) => `${bundle}_${code}.properties`));
+    expect(files.filter((file) => /_[a-z]{2}\.properties$/.test(file)).sort()).toEqual(wanted.sort());
+  });
+
   eachTranslation("%s has no key English lacks", (locale) => {
     expect([...catalogues[locale].keys()].filter((key) => !english.has(key))).toEqual([]);
   });

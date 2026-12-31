@@ -20,6 +20,7 @@ import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/t
 import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { cn } from "@/lib/cn";
 import { displayName } from "@/models/user/personName";
+import { compareNames } from "@/lib/compareNames";
 
 /**
  * **All requests** of the people whose leave the reader may see: by person, policy and status, the latest leave first.
@@ -71,7 +72,7 @@ export const CompanyRequestsDialog: FC<{
             onChange={setPolicyId}
             options={[
               { value: ANY, label: t("all.anyPolicy") },
-              ...[...policyMap.values()].map((p) => ({ value: p.id, label: p.name })).sort((a, b) => a.label.localeCompare(b.label)),
+              ...[...policyMap.values()].map((p) => ({ value: p.id, label: p.name })).sort((a, b) => compareNames(a.label, b.label)),
             ]}
           />
           <RequestFilterMenu

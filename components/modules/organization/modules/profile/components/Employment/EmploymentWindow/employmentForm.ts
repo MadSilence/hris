@@ -6,6 +6,7 @@ import type {
   PlannedEmployment,
   RehirePayload,
 } from "@/models/user/Employment";
+import { compareNames } from "@/lib/compareNames";
 
 /** New employment, a planned one opened again, or Re-hire: one window, three doors. */
 export type EmploymentWindowMode = "new" | "planned" | "rehire";
@@ -108,7 +109,7 @@ export const toRehirePayload = (values: EmploymentFormValues, earlierMonths: num
 export const jobOptionsOf = (jobs: JobOption[], heldJobId: string | null) =>
   jobs
     .filter((job) => !job.archived || job.id === heldJobId)
-    .sort((a, b) => a.name.localeCompare(b.name))
+    .sort((a, b) => compareNames(a.name, b.name))
     .map((job) => ({
       value: job.id,
       label: job.name,

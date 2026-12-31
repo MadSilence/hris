@@ -9,13 +9,16 @@ const path = require("path");
 const ts = require("typescript");
 
 const ROOT = path.resolve(__dirname, "..", "..");
-const SCANNED = ["app", "components", "lib", "models"];
+const SCANNED = ["app", "components", "lib", "models", "api", "config", "server"];
+/** Words for the assistant's model, not for a reader: they stay English. */
+const FOR_THE_MODEL = /^api\/modules\/(assistant|operations|proposals|oauth)\//;
 
 const TEXT_ATTRIBUTES = new Set([
   "label", "placeholder", "title", "description", "aria-label", "alt", "tooltip", "emptyText", "emptyMessage",
   "helperText", "hint", "subtitle", "heading", "confirmLabel", "cancelLabel", "text", "message", "caption",
   "header", "legend", "ariaLabel", "emptyState", "emptyTitle", "emptyDescription", "submitLabel", "actionLabel",
-  "buttonLabel", "line", "body", "headline", "subheadline", "lead", "summary", "placeholderText", "noun",
+  "buttonLabel", "aria-description", "aria-roledescription", "aria-valuetext", "errorMessage", "error", "question", "note", "line",
+  "body", "headline", "subheadline", "lead", "summary", "placeholderText", "noun",
 ]);
 
 const looksLikeText = (raw) => {
@@ -35,6 +38,24 @@ const exempt = (sourceFile, node) => {
   const { line } = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile));
   const lines = sourceFile.text.split("\n");
   return [lines[line], lines[line - 1]].some((l) => l !== undefined && l.includes("i18n-exempt"));
+};
+
+/** Calls whose first argument is a sentence for the reader. */
+const SAYING_CALL = /^(toast(\.(success|error|info|warning|message))?|setError|setErrorMessage|window\.confirm|confirm|alert)$/;
+
+/** A sentence, not a word: a returned `"Admin"` may be a value, `"Pick a file first"` is not. */
+const looksLikeSentence = (raw) => looksLikeText(raw) && /^[A-Z][a-z']*( [a-z0-9'’]|$)/.test(raw.trim()) && /\s/.test(raw.trim());
+
+/** Chosen for a `return`, straight or through `? :` and `??`. */
+const isReturned = (node) => {
+  for (let p = node.parent, child = node; p; child = p, p = p.parent) {
+    if (ts.isReturnStatement(p)) return true;
+    if (ts.isArrowFunction(p)) return p.body === child;
+    const passes = ts.isParenthesizedExpression(p) || (ts.isConditionalExpression(p) && p.condition !== child)
+      || (ts.isBinaryExpression(p) && [ts.SyntaxKind.QuestionQuestionToken, ts.SyntaxKind.BarBarToken].includes(p.operatorToken.kind));
+    if (!passes) return false;
+  }
+  return false;
 };
 
 const inJsxExpression = (node) => {
@@ -76,6 +97,12 @@ const scanFile = (absolute) => {
     } else if (ts.isTemplateExpression(node) && inJsxExpression(node)) {
       const literal = [node.head.text, ...node.templateSpans.map((s) => s.literal.text)].join(" ");
       add(node, literal);
+    } else if (ts.isCallExpression(node) && SAYING_CALL.test(node.expression.getText(sf)) && node.arguments.length > 0) {
+      const [said] = node.arguments;
+      if (isString(said)) add(said, said.text);
+      else if (ts.isTemplateExpression(said)) add(said, [said.head.text, ...said.templateSpans.map((s) => s.literal.text)].join(" "));
+    } else if (isString(node) && isReturned(node) && looksLikeSentence(node.text)) {
+      add(node, node.text);
     }
     ts.forEachChild(node, visit);
   };
@@ -96,7 +123,7 @@ const sourceFiles = () => {
     }
   };
   for (const dir of SCANNED) if (fs.existsSync(path.join(ROOT, dir))) walk(path.join(ROOT, dir));
-  return out;
+  return out.filter((file) => !FOR_THE_MODEL.test(path.relative(ROOT, file).split(path.sep).join("/")));
 };
 
 /** `{ "components/…/X.tsx": count }` for every file that still has literal text, sorted by path. */

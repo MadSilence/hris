@@ -1,3 +1,4 @@
+import { compareNames } from "@/lib/compareNames";
 import { displayLocale } from "@/lib/date";
 import { AttributeType } from "@/models/attribute/AttributeType";
 
@@ -85,7 +86,7 @@ function dedupeSort(options: CatalogOption[]): CatalogOption[] {
     seen.add(o.value);
     out.push(o);
   }
-  return out.sort((a, b) => a.label.localeCompare(b.label));
+  return out.sort((a, b) => compareNames(a.label, b.label));
 }
 
 const labelLocale = (language?: string): string => displayLocale(language) ?? "en";
@@ -132,7 +133,7 @@ function buildOptions(type: AttributeType, language?: string): CatalogOption[] {
 /** Countries kept by code (an address), named in the reader's language. */
 export function countryOptions(language?: string): CatalogOption[] {
   return COUNTRY_CODES.map((code) => ({ value: code, label: countryName(code, language) }))
-    .sort((a, b) => a.label.localeCompare(b.label));
+    .sort((a, b) => compareNames(a.label, b.label));
 }
 
 export const countryName = (code: string, language?: string): string =>

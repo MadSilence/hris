@@ -51,6 +51,7 @@ import { useShortDates } from "@/lib/date";
 import { Button } from "@/components/desact/button";
 import { DataTable, stickyColumn } from "@/components/ui/DataTable";
 import { useFittedTable, type ColumnFit, type TableColumn } from "@/components/ui/FittedColumns";
+import { compareNames } from "@/lib/compareNames";
 
 type PersonalDocumentsFilesTableProps = {
   documents: DocumentDTO[];
@@ -119,7 +120,7 @@ const grouped = (
   // A stable sort keeps the table's own order inside each folder.
   const ordered = [...documents].sort((a, b) => {
     if (!a.folderId !== !b.folderId) return a.folderId ? 1 : -1;
-    return nameOf(a).localeCompare(nameOf(b));
+    return compareNames(nameOf(a), nameOf(b));
   });
   return ordered.map((document, i) => {
     const key = document.folderId ?? "";

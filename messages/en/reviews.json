@@ -217,7 +217,7 @@
       "peerMin": "Fewest peers",
       "peerMax": "Most peers",
       "reviewerCap": "Peer reviews per reviewer",
-      "anonymous": "Anonymous — nobody sees who wrote a peer review, HR included",
+      "anonymous": "Anonymous — nobody sees who wrote a peer review, whoever runs the cycle included",
       "peerHint": "Until this many peer reviews of a person are in, nobody reads them — the manager sees only how many are waiting. Fixed once the cycle is launched.",
       "peerHintBelow": "Until this many peer reviews of a person are in, nobody reads them — the manager sees only how many are waiting. Fixed once the cycle is launched. The most peers per person is below it, so their reviews would never be shown."
     }
@@ -698,7 +698,7 @@
       "description": "{name}'s final rating. Their manager gave {hasRating, select, yes {{rating}} other {no rating}}; what the manager wrote stays as it is. The change and its reason are recorded.",
       "selectRating": "Select a rating",
       "reasonPlaceholder": "Why the rating changes",
-      "reasonHint": "Read by the manager, the approver and HR. Never shown to {name}.",
+      "reasonHint": "Read by the manager, the approver and whoever runs the cycle. Never shown to {name}.",
       "sameRating": "Pick a rating other than the current one."
     },
     "sessions": {

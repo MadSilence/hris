@@ -326,7 +326,7 @@
       "repeated": "noddo got stuck going round in circles and stopped. Try asking differently.",
       "rounds": "This needed too many steps, so noddo stopped with what it had.",
       "turnSpent": "This answer reached its limit. Ask a narrower question.",
-      "signedOut": "Your session ended. Sign in again and ask once more.",
+      "signedOut": "Your session ended. Log in again and ask once more.",
       "unavailable": "The assistant is busy right now. Try again in a minute."
     },
     "done": {
