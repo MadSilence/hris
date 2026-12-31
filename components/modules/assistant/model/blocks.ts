@@ -76,9 +76,9 @@ export type ChangeRow = {
 export type HelpRow = { slug: string; title: string; summary: string };
 
 /** A page "take me there" opens, with the view it is set to. */
-export type PageKey = "people" | "orgChart" | "calendar" | "myTimeOff" | "tasks" | "inbox" | "reports" | "documents" | "agents" | "hub"
+export type PageKey = "people" | "orgChart" | "calendar" | "myTimeOff" | "tasks" | "inbox" | "reports" | "documents" | "agents" | "hub" | "handbook" | "hubPosts"
   | "attendance" | "salary" | "processes" | "reviews" | "forms" | "person" | "roles" | "role" | "settings" | "setting";
-export type PageView = "byTeam" | "byDepartment" | "joinedThisYear" | "leftThisYear" | "compare" | "profileFields" | "people";
+export type PageView = "byTeam" | "byDepartment" | "joinedThisYear" | "leftThisYear" | "compare" | "profileFields" | "people" | "documents";
 /** A page of Settings, by its key in the settings menu. */
 export type SettingKey = keyof Messages["navigation"]["settingsMenu"]["items"];
 

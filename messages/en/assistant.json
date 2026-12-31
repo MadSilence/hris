@@ -568,6 +568,8 @@
         "documents": "Documents",
         "agents": "Agents & flows",
         "hub": "Company hub",
+        "handbook": "Handbook",
+        "hubPosts": "Posts",
         "attendance": "Attendance",
         "salary": "Salary",
         "processes": "Lifecycle",
@@ -590,6 +592,8 @@
         "documents": "Documents",
         "agents": "Agents & flows",
         "hub": "Company",
+        "handbook": "Company hub",
+        "hubPosts": "Manage hub",
         "attendance": "Attendance",
         "salary": "Salary",
         "processes": "Lifecycle",
@@ -608,7 +612,8 @@
         "leftThisYear": "Left in {year}",
         "compare": "Compare",
         "profileFields": "Profile fields",
-        "people": "People"
+        "people": "People",
+        "documents": "Documents"
       },
       "open": "{page, select, role {Open the {name} role} person {Open {name}’s profile} myTimeOff {Open my time off} settings {Open Settings} other {Open {name}}}"
     },

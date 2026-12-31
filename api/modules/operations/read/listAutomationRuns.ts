@@ -18,6 +18,7 @@ const COUNT_OF: Record<RunChip, keyof RunCounts> = {
 const item = (r: AutomationRun) => ({
   id: r.id,
   automationId: r.ruleId,
+  flowLink: `/automations/${r.ruleId}`,
   automationName: r.ruleName,
   personId: r.person?.id ?? null,
   personName: r.person?.name ?? null,

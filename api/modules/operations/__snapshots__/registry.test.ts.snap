@@ -443,7 +443,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "list_org_units",
   },
   {
-    "description": "Lists the company's time-off policies and leave types.",
+    "description": "Lists the company's time-off policies, each with its status and link, and the leave types.",
     "doors": [
       "panel",
       "mcp",
@@ -690,6 +690,21 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "get_person_duties",
   },
   {
+    "description": "Reads how many years after the last day the company keeps the files of people who left, and how many people are past that now. Use it for "when do we have to delete the files of people who left?". The company set the number itself in Data and privacy: it is the company's rule, never what a law asks.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "health": "none",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "get_files_retention",
+  },
+  {
     "description": "Lists the changes already scheduled for a person, each with the day it takes effect.",
     "doors": [
       "panel",
@@ -850,7 +865,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "get_review_cycle_status",
   },
   {
-    "description": "Lists the company's forms (questionnaires and surveys HR sends to people): each with its name, category, how many questions it asks and how many times it was sent. Use list_form_sendings for who was asked and how many answered.",
+    "description": "Lists the company's forms (questionnaires and surveys HR sends to people): each with its name, category, how many questions it asks, how many times it was sent and its link. Archived forms are not in it. Use list_form_sendings for who was asked and how many answered.",
     "doors": [
       "panel",
       "mcp",
