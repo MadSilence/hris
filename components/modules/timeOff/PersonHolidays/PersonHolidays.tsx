@@ -105,7 +105,7 @@ const HolidaysWindow: FC<{ userId: string; calendar: CalendarRef | null; title: 
         <div className="@container/page min-h-0 overflow-y-auto">
           {holidays.error ? (
             <div className="grid min-h-80 place-items-center">
-              <ErrorState error={holidays.error} onRetry={() => void holidays.refetch()} />
+              <ErrorState compact error={holidays.error} onRetry={() => void holidays.refetch()} />
             </div>
           ) : holidays.data ? (
             <HolidayYear year={year} days={days} daysOffWeek={daysOffWeek} />

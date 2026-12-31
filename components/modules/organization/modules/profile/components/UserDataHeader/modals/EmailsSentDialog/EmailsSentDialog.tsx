@@ -49,7 +49,7 @@ export const EmailsSentDialog: FC<Props> = ({ open, onCloseAction, userId, fullN
         <DialogDescription className="text-body text-secondary">{query.data?.address ?? email ?? ""}</DialogDescription>
 
         {query.isError ? (
-          <div className="pt-6"><ErrorState error={query.error} onRetry={() => void query.refetch()} /></div>
+          <div className="pt-6"><ErrorState compact error={query.error} onRetry={() => void query.refetch()} /></div>
         ) : !query.data ? (
           <Loading />
         ) : (

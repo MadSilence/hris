@@ -205,7 +205,7 @@ export const MakeDocumentWindow: React.FC<{
               )}
               <div role="region" aria-label={t("document")} className="min-h-0 flex-1 overflow-auto rounded-card bg-canvas py-6">
                 {readiness.isError ? (
-                  <ErrorState error={readiness.error} title={t("error")} onRetry={() => void readiness.refetch()} />
+                  <ErrorState compact error={readiness.error} title={t("error")} onRetry={() => void readiness.refetch()} />
                 ) : ready && picked ? (
                   <div className="mx-auto w-[700px]">
                     <DocumentPage

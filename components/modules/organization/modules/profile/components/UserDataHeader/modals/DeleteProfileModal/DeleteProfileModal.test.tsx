@@ -75,7 +75,7 @@ describe("DeleteProfileModal", () => {
     mockImpact = Promise.resolve(nothing);
     open();
     await waitFor(() => expect(screen.getByRole("button", { name: "Delete profile" })).toBeEnabled());
-    expect(screen.getByText("This can’t be undone.")).toBeInTheDocument();
+    expect(screen.getByText("This can’t be undone")).toBeInTheDocument();
     expect(screen.queryByRole("listitem")).toBeNull();
   });
 

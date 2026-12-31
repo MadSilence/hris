@@ -174,6 +174,7 @@ export function ManageAccountDialog({ open, onCloseAction, user, fullName, onCha
           {loadFailed ? (
             <div className="px-6 pt-6 pb-8">
               <ErrorState
+                compact
                 error={account.error ?? sessions.error}
                 title={t("profile.manageAccount.error.title")}
                 message={t("profile.manageAccount.error.message")}

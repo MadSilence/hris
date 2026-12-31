@@ -19,7 +19,7 @@ export function OrganizationUnavailable() {
         title={t("states.errorTitle")}
         description={t("states.errorHint")}
         action={
-          <Button type="button" variant="secondary" onClick={() => window.location.reload()}>
+          <Button type="button" onClick={() => window.location.reload()}>
             {t("states.tryAgain")}
           </Button>
         }

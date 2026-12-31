@@ -169,7 +169,7 @@ export function FillInWindow({ user, asked, title, lead, loadError, attributes, 
             void save();
           }}
         >
-          {loadError && !user && <ErrorState error={loadError} />}
+          {loadError && !user && <ErrorState compact error={loadError} />}
           {!user && !loadError && fields.map((f) => (
             <div key={f.field} className="flex items-center gap-4" aria-busy="true">
               <Skeleton className="h-4 w-[210px] shrink-0" />

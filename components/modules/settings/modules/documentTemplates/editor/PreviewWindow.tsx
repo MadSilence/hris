@@ -80,7 +80,7 @@ export const PreviewWindow: React.FC<{
         </div>
         <div className="flex min-h-0 flex-1 flex-col bg-canvas">
           {pdf.error ? (
-            <ErrorState error={pdf.error} title={t("error")} onRetry={() => void pdf.refetch()} />
+            <ErrorState compact error={pdf.error} title={t("error")} onRetry={() => void pdf.refetch()} />
           ) : url ? (
             <PdfViewer src={url} title={t("title")} layout="stage" className="flex-1" />
           ) : (

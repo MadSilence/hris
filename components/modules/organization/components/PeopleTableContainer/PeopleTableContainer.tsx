@@ -590,7 +590,7 @@ const PeopleTableContainer: React.FC = () => {
       title={t("states.errorTitle")}
       description={t("states.errorHint")}
       action={
-        <Button type="button" variant="secondary" onClick={retry}>
+        <Button type="button" onClick={retry}>
           {t("states.tryAgain")}
         </Button>
       }
