@@ -1,0 +1,93 @@
+Organization
+Share
+Add person
+People
+Org chart
+Everyone
+245
+My team
+8
+Design in Vilnius
+3
+Sales
+31
+Save as a view
+All 245 selected
+Ask noddo
+Edit
+Name
+Job title
+Department
+Team
+Manager
+Status
+AC
+Adam Clark
+Backend engineer
+Engineering
+Platform
+John Smith
+JS
+Active
+AM
+Alice Morgan
+Head of people
+—
+AP
+Anna Peters
+Product designer
+Product
+Design
+Mary Johnson
+MJ
+BT
+Ben Taylor
+Account executive
+Commercial
+Tom Harris
+TH
+Joining
+CE
+Chloe Evans
+QA engineer
+DH
+Daniel Hughes
+Data analyst
+Data
+EB
+Emma Brown
+Office manager
+Operations
+GW
+George Wilson
+Finance lead
+Finance
+Inactive
+GH
+Grace Hall
+Content designer
+JT
+Jack Turner
+Frontend engineer
+Web
+Invited
+Engineering manager
+KW
+Kate Wilson
+LW
+Lily Walker
+Support specialist
+Support
+Design lead
+OK
+Oliver King
+DevOps engineer
+Blocked
+PG
+Peter Green
+Mobile engineer
+Mobile
+SB
+Sophie Baker
+People partner
+Sales lead

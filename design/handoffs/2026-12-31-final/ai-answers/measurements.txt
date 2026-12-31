@@ -1,0 +1,10 @@
+.me-msg: 364×44 font 16px/24px 400 color rgb(11, 11, 12) margin 0px border 0px none rgb(11, 11, 12) radius 16px 16px 4px shadow none padding 10px 14px
+.ai-msg .bd>p: 722×26 font 16px/26px 400 color rgb(11, 11, 12) margin 2px 0px 10px border 0px none rgb(11, 11, 12) radius 0px shadow none padding 0px
+.ai-msg .bd ol.st: 722×86 font 16px/26px 400 color rgb(11, 11, 12) margin 0px 0px 12px border 0px none rgb(11, 11, 12) radius 0px shadow none padding 0px 0px 0px 22px
+.ai-msg .bd ol.st li: 700×26 font 16px/26px 400 color rgb(11, 11, 12) margin 4px 0px border 0px none rgb(11, 11, 12) radius 0px shadow none padding 0px
+.lnkrow: 722×40 font 14px/20px 400 color rgb(11, 11, 12) margin 4px 0px 16px border 0px none rgb(11, 11, 12) radius 0px shadow none padding 0px
+button.lnk: 186×32 font 13px/normal 500 color rgb(110, 22, 48) margin 8px 0px 0px border 1px solid rgb(218, 218, 223) radius 8px shadow none padding 0px 10px
+.srcl: 722×20 font 12px/20px 400 color rgb(107, 107, 112) margin 2px 0px 6px border 0px none rgb(107, 107, 112) radius 0px shadow none padding 0px
+.blk.dc.d2: 440×72 font 14px/20px 400 color rgb(11, 11, 12) margin 0px 0px 10px border 1px solid rgb(234, 234, 236) radius 16px shadow rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.06) 0px 2px 6px 0px padding 12px 16px
+.hart b: 361×20 font 14px/20px 500 color rgb(11, 11, 12) margin 0px border 0px none rgb(11, 11, 12) radius 0px shadow none padding 0px
+.hart span.x: 361×18 font 13px/18px 400 color rgb(107, 107, 112) margin 0px border 0px none rgb(107, 107, 112) radius 0px shadow none padding 0px

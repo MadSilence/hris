@@ -1,0 +1,18 @@
+Settings
+Offices and legal entities
+Add legal entity
+Offices
+3
+Legal entities
+Find a legal entity
+Archived
+1
+Name
+Country
+Archived by
+Acme Baltics OÜ
+Estonia
+Kate Taylor
+KT
+31 Aug 2026
+Unarchive

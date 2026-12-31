@@ -1,0 +1,81 @@
+New role
+Describe what this role does
+Looks after pay and payroll fields for everyone and sees everyone’s time off
+noddo AI drafts the access. You check it before saving
+Draft with AI
+Or start from a role or template
+All
+Your roles
+Managers
+Finance
+IT
+People
+Your role
+4 people
+Admin
+Changes people and settings
+Sees everyone
+6 people
+Manager
+Sees their direct reports
+Approves their time off
+60 people
+All employees
+Sees their own profile and documents
+Requests time off
+Department head
+Sees everyone in the department
+Approves after the manager
+Accountant
+Changes pay and payroll fields
+Sees everyone’s time off
+Payroll viewer
+Sees pay for everyone
+Sees hours and overtime
+IT admin
+Changes Login and SSO
+Sees work emails
+Recruiter
+Changes profiles of new joiners
+Sees documents to sign
+Office manager
+Changes offices
+Onboarding buddy
+Sees the new joiner’s tasks
+Ticks off their own tasks
+Auditor
+Sees everything
+Changes nothing
+Start from scratch
+Settings
+Roles and access
+Add role
+Roles
+4
+Compare
+72
+Find a role
+Role
+Who has it
+System owner
+System
+Everything, including billing and who owns the account
+UT
+PW
+2
+Required
+Runs the company in noddo: people, settings, processes
+AN
+EB
+LN
++1
+Sees and approves for their direct reports
+EN
+FB
+HC
++3
+6
+Default
+What everyone gets: their own profile, time off, documents
++57
+60

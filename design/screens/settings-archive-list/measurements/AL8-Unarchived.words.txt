@@ -1,0 +1,21 @@
+Settings
+Offices and legal entities
+Add office
+Offices
+4
+Legal entities
+3
+Find an office
+Archived
+1
+Name
+Country
+Archived by
+Riga office
+Latvia
+John Smith
+JS
+3 Mar 2026
+Unarchive
+Berlin office unarchived
+Undo

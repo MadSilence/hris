@@ -1,0 +1,23 @@
+Settings
+Offices and legal entities
+Add office
+Offices
+3
+Legal entities
+Find an office
+Archived
+2
+Name
+Country
+Archived by
+Berlin office
+Germany
+Emma Brown
+EB
+12 Oct 2026
+Unarchive
+Riga office
+Latvia
+John Smith
+JS
+3 Mar 2026

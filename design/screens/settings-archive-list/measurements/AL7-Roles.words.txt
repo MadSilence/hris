@@ -1,0 +1,22 @@
+Settings
+Roles and access
+Add role
+Roles
+4
+Compare
+People
+72
+Find a role
+Archived
+2
+Role
+Archived by
+Office lead
+Sees everyone in their office
+Emma Brown
+EB
+22 Nov 2026
+Unarchive
+Payroll partner
+Sees salaries and bank details
+30 Jun 2026

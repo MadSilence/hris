@@ -1,0 +1,11 @@
+# Words (sample answers on TY-2 / TY-7 — show the length and form the prompt must produce)
+- Where do I change what managers can see?
+- On the **Manager** role in Roles and access.
+- Select **Manager**.
+- On **Access**, choose what managers can open for their people.
+- On **Profile fields**, choose which fields they see.
+- Open the Manager role
+- From the handbook
+- Roles and access · How roles decide what each person can open and change.
+- Can managers see the documents of their reports?
+- **Yes**, for everyone below them in the reporting line. They can view the documents but not change them.

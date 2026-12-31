@@ -1,0 +1,26 @@
+Settings
+Roles and access
+Team lead
+Duplicate
+Access
+Profile fields
+People
+10
+Find something
+What Team lead can do
+Everything
+Own
+Direct reports
+Teams they lead
+Same department
+Whole company
+Other
+Time off
+Everyone requests their own
+Sees
+Attendance
+Timesheets
+Logs time
+What everyone has
+8
+2 of 37 things, plus what everyone has. Everything else: no access.

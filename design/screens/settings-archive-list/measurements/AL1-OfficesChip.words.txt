@@ -1,0 +1,26 @@
+Settings
+Offices and legal entities
+Add office
+Offices
+3
+Legal entities
+Find an office
+Archived
+2
+Name
+Country
+Address
+People
+Vilnius office
+Headquarters
+Lithuania
+Gedimino pr. 20, 01103 Vilnius
+31
+Tallinn office
+Estonia
+Narva mnt 5, 10117 Tallinn
+15
+Warsaw office
+Poland
+ul. Prosta 51, 00-838 Warsaw
+12
