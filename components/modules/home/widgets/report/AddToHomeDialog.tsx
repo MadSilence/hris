@@ -10,7 +10,7 @@ import { cn } from "@/lib/cn";
 import type { HomeWidgetSize } from "@/models/home";
 import type { ReportDefinition, ReportResult } from "@/api/modules/reports/dto";
 import { useAccess } from "@/components/auth/useAccess";
-import { hasNoData } from "@/components/modules/reports/charts";
+import { noDataReason, reportHasNothing, useNoDataBody } from "@/components/modules/reports/card";
 import type { ReportCardActions } from "@/components/modules/reports/card";
 import { seesReports, useHomeReports } from "./homeReports";
 import { reportSizesOf, ReportWidgetView, type ReportWidgetBody } from "./ReportWidget";
@@ -122,10 +122,12 @@ export const useReportOnHome = (
   const allowed = seesReports(access) && home.ready;
   const onHome = home.isOnHome(reportId);
   const sizes = reportSizesOf(report.definition, report.result) ?? (["S", "M", "L"] as HomeWidgetSize[]);
+  const noDataBody = useNoDataBody();
+  const empty = report.definition ? noDataBody(noDataReason(report.definition), "PEOPLE") : null;
   const body: ReportWidgetBody =
     report.definition && report.result
-      ? hasNoData(report.result)
-        ? { state: "noData" }
+      ? reportHasNothing(report.definition, report.result)
+        ? { state: "noData", title: empty?.title, line: empty?.reason }
         : { state: "chart", definition: report.definition, result: report.result }
       : { state: "loading" };
 

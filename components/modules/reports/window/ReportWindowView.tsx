@@ -14,7 +14,7 @@ import { Illustration, type Scene } from "@/components/illustrations";
 import { cn } from "@/lib/cn";
 import { useDateFormatter } from "@/lib/date";
 import { ReportChart, type BuiltChart } from "../charts";
-import { DateTag, LiveMark, ReportCardMenu, type ReportCardActions } from "../card";
+import { DateTag, LiveMark, ReportCardMenu, type NoDataBody, type ReportCardActions } from "../card";
 import { MeasureDefinition, type DefinedMeasure } from "./MeasureDefinition";
 import { ReportTableColumns, ReportWindowTable, ReportWindowTotal, type DrillTarget } from "./ReportWindowTable";
 import type { EngineNote } from "./reportView";
@@ -25,7 +25,7 @@ export type WindowBody =
   | { state: "error"; error: unknown; onRetry: () => void }
   | { state: "tooBig"; onEdit?: () => void }
   | { state: "goneField"; onEdit?: () => void }
-  | { state: "noData"; reason: string; title?: string; scene: Scene; action?: { label: string; href: string } }
+  | NoDataBody
   | { state: "nobody"; onReset: () => void }
   | { state: "chart"; chart: BuiltChart; result: ReportResult };
 

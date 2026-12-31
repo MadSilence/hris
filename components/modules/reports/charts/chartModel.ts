@@ -1,3 +1,5 @@
+import type { FigureUnit } from "@/lib/figureFormat";
+
 /** The ten ways a report is drawn. noddo picks one from the data; the definition's hint may ask for another that fits. */
 export type ChartKind =
   | "NUMBER"
@@ -53,7 +55,7 @@ export const CHART_SIZES: Record<ChartSize, ChartSizeSpec> = {
   widget: { height: 160, rows: 4, stackRows: 4, lines: 3, tableRows: 4, heatRows: 4, donutParts: 4 },
 };
 
-export type ChartUnit = "number" | "percent" | "money";
+export type ChartUnit = FigureUnit;
 
 /** A figure as drawn: the number that sizes its mark, or a figure hidden for a small group. */
 export type ChartValue = {

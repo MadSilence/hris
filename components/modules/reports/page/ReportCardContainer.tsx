@@ -3,25 +3,19 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { ReportDefinition, ReportResult } from "@/api/modules/reports/dto";
-import { useAccess } from "@/components/auth";
-import { canAccess } from "@/models/access";
 import { isoToday } from "@/lib/date";
 import { showUndoToast } from "@/lib/feedback/undoToast";
-import { buildChart, mainCurrency, hasNoData, measureColumns } from "../charts";
+import { buildChart, mainCurrency, measureColumns } from "../charts";
 import {
   asOfDate,
-  CATEGORY_SCENES,
-  NO_DATA_PLACES,
   noDataOfReady,
   noDataReason,
-  zeroIsEmpty,
+  reportHasNothing,
+  useNoDataBody,
   periodOf,
   ReportCard,
-  noDataTitleKey,
   usePeriodWords,
   type CardSharing,
-  type NoDataPlace,
-  type NoDataReason,
   type ReportCardActions,
   type ReportCardBody,
 } from "../card";
@@ -61,36 +55,23 @@ export const ReportCardContainer: React.FC<{
   noData?: { fillAt: string | null };
 }> = ({ pinId, title, definition, category, query, finding, sharing, onSaveCopy, download, onShare, onDelete, onOpen, cardRef, noData }) => {
   const t = useTranslations("reports");
-  const { access } = useAccess();
+  const noDataBody = useNoDataBody();
   const words = usePeriodWords();
   const { isPinned, pin, unpin } = usePinnedReports();
   const pinned = isPinned(pinId);
   const result = query.data;
 
   const body: ReportCardBody = React.useMemo(() => {
-    const noDataBody = (reason: NoDataReason, place: NoDataPlace | undefined): ReportCardBody => {
-      const where = place ? NO_DATA_PLACES[place] : null;
-      const mayOpen = where ? canAccess({ access, resource: where.resource, action: where.action }) : false;
-      return {
-        state: "noData",
-        reason: t(`card.noData.reasons.${reason}`),
-        title: noDataTitleKey(reason) === "title" ? undefined : t(`card.noData.${noDataTitleKey(reason)}`),
-        scene: CATEGORY_SCENES[category],
-        action: where && place && mayOpen ? { label: t(`card.noData.open.${place}`), href: where.href } : undefined,
-      };
-    };
     if (noData) {
-      const { reason, place } = noDataOfReady(definition, noData.fillAt);
-      return noDataBody(reason, place);
+      return noDataBody(noDataOfReady(definition, noData.fillAt), category);
     }
     if (query.error && !result) return { state: "failed", onRetry: () => void query.refetch() };
     if (!result) return { state: "loading" };
-    if (hasNoData(result, { zeroIsEmpty: zeroIsEmpty(definition) })) {
-      const { reason, place } = noDataReason(definition);
-      return noDataBody(reason, place);
+    if (reportHasNothing(definition, result)) {
+      return noDataBody(noDataReason(definition), category);
     }
     return { state: "chart", chart: buildChart(definition, result, "card") };
-  }, [query, result, definition, category, access, t, noData]);
+  }, [query, result, definition, category, noDataBody, noData]);
 
   const currency = result ? mainCurrency(result, measureColumns(result)[0]?.key ?? "") : null;
   const line = words(periodOf(definition, result, isoToday()), { finding, currency });

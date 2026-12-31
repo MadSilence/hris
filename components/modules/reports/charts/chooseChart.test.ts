@@ -118,16 +118,16 @@ describe("chart data", () => {
   });
 
   it("says a run with no rows has nothing to show", () => {
-    expect(hasNoData(emptyResult())).toBe(true);
-    expect(hasNoData(headcountByDepartment())).toBe(false);
+    expect(hasNoData(emptyResult(), false)).toBe(true);
+    expect(hasNoData(headcountByDepartment(), false)).toBe(false);
   });
 
   it("takes a run of zeros as empty only where a zero means nothing is wrong", () => {
     const zeros = headcountByDepartment();
     // The fixture's last department is hidden under the small-group rule, and a hidden figure is never empty.
     zeros.rows = zeros.rows.slice(0, -1).map((row) => ({ ...row, values: Object.fromEntries(Object.keys(row.values ?? {}).map((k) => [k, 0])) }));
-    expect(hasNoData(zeros)).toBe(false);
-    expect(hasNoData(zeros, { zeroIsEmpty: true })).toBe(true);
+    expect(hasNoData(zeros, false)).toBe(false);
+    expect(hasNoData(zeros, true)).toBe(true);
   });
 
   it("compares a number with its value a year ago", () => {
