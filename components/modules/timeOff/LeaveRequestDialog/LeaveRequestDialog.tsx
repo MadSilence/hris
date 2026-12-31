@@ -26,17 +26,16 @@ import { leftAfterRequest } from "@/components/modules/timeOff/lib/balances";
 import { busySpells } from "@/components/modules/timeOff/lib/busyDays";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import { cn } from "@/lib/cn";
-import { useShortDates, useTimeFormatter } from "@/lib/date";
-import { nonWorkingDayTest, expandSpanToDays } from "@/components/modules/calendar/lib/dateRange";
+import { useShortDates, useTimeFormatter, daysOfSpan, nonWorkingDayTest } from "@/lib/date";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { fallbackErrorMessage, messageForError } from "@/lib/errors/errorMessages";
 import { useDayAmount } from "@/models/timeOff/formatDayAmount";
 import type { TimeOffDecisionContext, TimeOffPolicy } from "@/models/timeOff";
 import { TimeOffRequestStatus, type TimeOffApprovalStepDTO } from "@/api/modules/timeOff/timeOffRequests/dto";
-import { useUserPublicHolidays } from "@/components/modules/calendar/hooks/useUserPublicHolidays";
+import { useUserPublicHolidays } from "@/components/modules/publicHolidays/data";
 import { RequestTimeOffModal } from "@/components/modules/timeOff/RequestTimeOffModal";
-import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
+import { useTimeOffPolicies } from "@/components/modules/timeOff/data/useTimeOffPolicies";
 import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser";
 import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import { useInvalidateLeave } from "@/components/modules/timeOff/lib/useInvalidateLeave";
@@ -170,7 +169,7 @@ const LeaveRequestBody: React.FC<{
   const { data: holidayRows, error: holidaysError } = useUserPublicHolidays({ userId: requesterId });
   const tHolidays = useTranslations("holidays.person");
   const holidays = React.useMemo(
-    () => new Set((holidayRows ?? []).flatMap((h) => expandSpanToDays(h.holidayDate, h.endDate))),
+    () => new Set((holidayRows ?? []).flatMap((h) => daysOfSpan(h.holidayDate, h.endDate))),
     [holidayRows],
   );
 

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getTimeOffPolicyLastChangeQueryKey } from "@/components/modules/timeOff/utils";
-import { timeOffPoliciesService } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/services/timeOffPoliciesService";
+import { timeOffPoliciesService } from "@/components/modules/timeOff/data/services/timeOffPoliciesService";
 
 export const useTimeOffPolicyLastChange = (policyId: string) =>
   useQuery({

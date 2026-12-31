@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { useReferenceOptions, withHeld } from "@/components/hooks/useReferenceOptions";
-import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
+import { useTimeOffPolicies } from "@/components/modules/timeOff/data/useTimeOffPolicies";
 import { TimeOffPolicyStatus } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import type { AssignableType } from "@/models/automations";
 import type { ReferenceValueSource } from "@/models/user/fields";

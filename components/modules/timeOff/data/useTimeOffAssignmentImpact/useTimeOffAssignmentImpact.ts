@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getTimeOffAssignmentImpactQueryKey } from "@/components/modules/timeOff/utils";
-import { timeOffPolicyAssignmentsService } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/services/timeOffPolicyAssignmentsService";
+import { timeOffPolicyAssignmentsService } from "@/components/modules/timeOff/data/services/timeOffPolicyAssignmentsService";
 
 type Params = {
   policyId: string | null;

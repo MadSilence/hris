@@ -23,7 +23,7 @@ import {
   type TimeOffRequest,
 } from "@/models/timeOff";
 import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser";
-import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
+import { useTimeOffPolicies } from "@/components/modules/timeOff/data/useTimeOffPolicies";
 import { useTimeOffRequestsByUser } from "@/components/modules/timeOff/requests/hooks/useTimeOffRequestsByUser";
 import { useRequestTimeOff } from "@/components/modules/home/components/HomeRequestTimeOff";
 import {

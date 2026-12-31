@@ -4,9 +4,9 @@ import type { FC } from "react";
 import { useTranslations } from "next-intl";
 import { Delete02Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
-import { datesOf, dayMonthRange, useDescribeDay, type YearDay } from "@/components/modules/publicHolidays/HolidayYear";
+import { dayMonthRange, useDescribeDay, type YearDay } from "@/components/modules/publicHolidays/HolidayYear";
 import { cn } from "@/lib/cn";
-import { formatLongDate, isoToDate, useDateStyle, useDisplayLanguage, useDisplayLocale } from "@/lib/date";
+import { formatLongDate, isoToDate, useDateStyle, useDisplayLanguage, useDisplayLocale, daysOfSpan } from "@/lib/date";
 import { isDayOff } from "./yearOfHolidays";
 
 const ROW = "grid min-w-[680px] grid-cols-[170px_minmax(0,1fr)_170px_110px_72px] items-center gap-x-4 border-t border-divider px-[34px]";
@@ -34,7 +34,7 @@ export const HolidayList: FC<{
         ))}
       </div>
       {[...days].sort((a, b) => a.from.localeCompare(b.from)).map((day) => {
-        const dates = datesOf(day.from, day.to);
+        const dates = daysOfSpan(day.from, day.to);
         const several = dates.length > 1;
         const { moved } = describe(day);
         return (

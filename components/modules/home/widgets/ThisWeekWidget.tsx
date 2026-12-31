@@ -8,7 +8,7 @@ import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { cn } from "@/lib/cn";
-import { useShortDates, useWeekStartDay } from "@/lib/date";
+import { useShortDates, useWeekStartDay, addDays, startOfWeekISO, weekStartsOnOf } from "@/lib/date";
 import type { Celebration } from "@/models/home";
 import { useCelebrations } from "@/components/modules/home/hooks";
 import {
@@ -60,19 +60,12 @@ const Confetti: React.FC = () => (
 export const showsFacesToday = (size: "S" | "M" | "L", todayCount: number): boolean =>
   todayCount >= (size === "L" ? 4 : 3);
 
-const WEEKDAYS = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
-
 /**
  * The last day of the reader's week that holds `today` (both ISO dates), from their first day of the week
  * (`weekStartDay`, Monday unless they or the company say otherwise) — "Later this week" never reaches into the next one.
  */
-export const lastDayOfWeek = (today: string, weekStartDay: string | null | undefined): string => {
-  const start = Math.max(0, WEEKDAYS.indexOf((weekStartDay ?? "MONDAY").toUpperCase()));
-  const date = new Date(`${today}T00:00:00Z`);
-  const toEnd = (start + 6 - date.getUTCDay() + 7) % 7;
-  date.setUTCDate(date.getUTCDate() + toEnd);
-  return date.toISOString().slice(0, 10);
-};
+export const lastDayOfWeek = (today: string, weekStartDay: string | null | undefined): string =>
+  addDays(startOfWeekISO(today, weekStartsOnOf(weekStartDay)), 6);
 
 /** The rest of the reader's week. */
 export const restOfWeek = (items: Celebration[], today: string, weekEnd: string): Celebration[] =>
@@ -80,9 +73,7 @@ export const restOfWeek = (items: Celebration[], today: string, weekEnd: string)
 
 /** Who joined earlier in the reader's week. A birthday or an anniversary that has passed is not news any more. */
 export const joinedEarlier = (items: Celebration[], today: string, weekEnd: string): Celebration[] => {
-  const start = new Date(`${weekEnd}T00:00:00Z`);
-  start.setUTCDate(start.getUTCDate() - 6);
-  const weekStart = start.toISOString().slice(0, 10);
+  const weekStart = addDays(weekEnd, -6);
   return items.filter((item) => item.kind === "NEW_JOINER" && item.date < today && item.date >= weekStart);
 };
 

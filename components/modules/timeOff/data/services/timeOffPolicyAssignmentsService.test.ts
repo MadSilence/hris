@@ -1,5 +1,5 @@
 import { internalApiClient } from "@/components/clients/apiClient";
-import { timeOffPolicyAssignmentsService } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/services/timeOffPolicyAssignmentsService";
+import { timeOffPolicyAssignmentsService } from "@/components/modules/timeOff/data/services/timeOffPolicyAssignmentsService";
 
 jest.mock("@/components/clients/apiClient", () => ({
   internalApiClient: { get: jest.fn() },

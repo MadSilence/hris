@@ -3,11 +3,11 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { TIME_OFF_QUERY_KEY } from "@/components/modules/timeOff/utils";
-import { useCreateTimeOffPolicyAssignment } from "./useCreateTimeOffPolicyAssignment";
+import { useCreateTimeOffPolicyAssignment } from "@/components/modules/timeOff/data/useCreateTimeOffPolicyAssignment";
 import { useEndTimeOffPolicyAssignment } from "./useEndTimeOffPolicyAssignment";
 
 const done = () => Promise.resolve({ status: ActionStatus.SUCCESS });
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/actions/createTimeOffPolicyAssignmentAction", () => ({
+jest.mock("@/components/modules/timeOff/data/createTimeOffPolicyAssignmentAction", () => ({
   createTimeOffPolicyAssignmentAction: () => done(),
 }));
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/actions/endTimeOffPolicyAssignmentAction", () => ({

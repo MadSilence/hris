@@ -16,7 +16,7 @@ import { lengthOf, requestUnitOf } from "@/components/modules/timeOff/lib/leaveW
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { useCompanyTimeOffRequests } from "@/components/modules/timeOff/requests/hooks/useCompanyTimeOffRequests";
-import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
+import { useTimeOffPolicies } from "@/components/modules/timeOff/data/useTimeOffPolicies";
 import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { cn } from "@/lib/cn";
 import { displayName } from "@/models/user/personName";

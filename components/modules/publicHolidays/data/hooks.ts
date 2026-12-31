@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { USER_PUBLIC_HOLIDAYS_QUERY_KEY } from "@/components/modules/calendar/hooks/useUserPublicHolidays/useUserPublicHolidays";
+import { USER_PUBLIC_HOLIDAYS_QUERY_KEY } from "./useUserPublicHolidays";
 import { holidayKeys, PUBLIC_HOLIDAYS_QUERY_KEY } from "./keys";
 import { holidayCalendarsService as service } from "./holidayCalendarsService";
 import * as actions from "./actions";

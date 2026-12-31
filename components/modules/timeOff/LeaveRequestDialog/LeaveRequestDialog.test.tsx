@@ -24,7 +24,7 @@ jest.mock("@tanstack/react-query", () => ({
   ...jest.requireActual("@tanstack/react-query"),
   useQueryClient: () => ({ invalidateQueries: jest.fn(), fetchQuery: jest.fn().mockResolvedValue(null) }),
 }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies", () => ({
+jest.mock("@/components/modules/timeOff/data/useTimeOffPolicies", () => ({
   useTimeOffPolicies: () => ({ data: [{ id: "p1", name: "Annual leave", color: "blue", unlimitedQuota: false }] }),
 }));
 jest.mock("@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser", () => ({
@@ -38,7 +38,7 @@ jest.mock("@/components/hooks/useUser/useUser", () => ({ useUser: (id: string) =
 jest.mock("@/components/providers/CompanyDataProvider/CompanyDataProvider", () => ({
   useCompanyData: () => ({ company: undefined }),
 }));
-jest.mock("@/components/modules/calendar/hooks/useUserPublicHolidays", () => ({ useUserPublicHolidays: () => ({ data: [] }) }));
+jest.mock("@/components/modules/publicHolidays/data", () => ({ useUserPublicHolidays: () => ({ data: [] }) }));
 jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: (args: unknown) => mockHold(args) }));
 jest.mock("@/components/modules/timeOff/lib/useInvalidateLeave", () => ({ useInvalidateLeave: () => jest.fn() }));
 jest.mock("@/components/modules/timeOff/requests/hooks/useCancelTimeOffRequest", () => ({

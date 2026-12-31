@@ -9,7 +9,7 @@ import { Dialog, DialogCancel, DialogClose, DialogContent, DialogTitle } from "@
 import { Icon } from "@/components/desact/icon";
 import { FormError } from "@/components/feedback/FormError";
 import { useCompanySettings } from "@/components/modules/settings/modules/general/companyProfile/hooks/useCompanySettings";
-import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
+import { useTimeOffPolicies } from "@/components/modules/timeOff/data/useTimeOffPolicies";
 import { nextPolicyColor, toPolicyColor, type TagColor } from "@/lib/theme/tags";
 import { CheckStep } from "./CheckStep";
 import { StepBar } from "./parts";

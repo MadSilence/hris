@@ -3,7 +3,7 @@ import {
   getLeaveTypesQueryKey,
   TIME_OFF_QUERY_KEY,
 } from "@/components/modules/timeOff/utils";
-import { leaveTypesService } from "@/components/modules/settings/modules/time/timeOff/leaveTypes/services/leaveTypesService";
+import { leaveTypesService } from "@/components/modules/timeOff/data/services/leaveTypesService";
 
 export const useLeaveTypes = () => {
   return useQuery({

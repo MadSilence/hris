@@ -10,7 +10,7 @@ import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { useLeaveGuard } from "@/components/hooks/useLeaveGuard";
 import { useSavedElsewhere } from "@/components/hooks/useSavedElsewhere";
-import { useInvalidateTimeOffPoliciesQuery } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
+import { useInvalidateTimeOffPoliciesQuery } from "@/components/modules/timeOff/data/useTimeOffPolicies";
 import { useInvalidateTimeOffPolicyApprovalSettingsQuery, useTimeOffPolicyApprovalSettings } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyApprovalSettings/hooks/useTimeOffPolicyApprovalSettings";
 import { useUpdateTimeOffPolicyApprovalSettings } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyApprovalSettings/hooks/useUpdateTimeOffPolicyApprovalSettings";
 import { SavedElsewhere, SettingsSaveRow, SettingsSheet, SettingsSheetSkeleton } from "@/components/ui/SettingsSheet";
@@ -18,7 +18,7 @@ import { TimeOffPolicyApproverType } from "@/api/modules/timeOff/timeOffPolicyAp
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { isSavedElsewhere, saveRefusal } from "@/lib/errors/savedElsewhere";
 import { useSaveTimeOffPolicy } from "../../../hooks/useSaveTimeOffPolicy";
-import { timeOffPoliciesService } from "../../../services/timeOffPoliciesService";
+import { timeOffPoliciesService } from "@/components/modules/timeOff/data/services/timeOffPoliciesService";
 import { ApprovalRuleDialog } from "./ApprovalRuleDialog";
 import { changeCount, draftOf, moveOnto, problemOf, requestOf, type ApprovalDraft, type HowDraft, type RuleDraft } from "./approvalDraft";
 import { FinishWaitingDialog } from "./FinishWaitingDialog";

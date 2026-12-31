@@ -8,7 +8,7 @@ import { DatePicker } from "@/components/ui/DatePicker";
 import { DecimalInput } from "@/components/ui/DecimalInput";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { useLeaveTypes } from "@/components/modules/settings/modules/time/timeOff/leaveTypes/hooks/useLeaveTypes";
+import { useLeaveTypes } from "@/components/modules/timeOff/data/useLeaveTypes";
 import { useDateFormatter, useDisplayLocale } from "@/lib/date";
 import { LeaveTypeStatus } from "@/models/timeOff";
 import {

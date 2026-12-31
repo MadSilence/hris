@@ -21,7 +21,7 @@ import { ShareFilterChips, ShareViewButton, ShareViewPill, ViewsRow, shareChipCl
 import { showError, showSuccess } from "@/lib/errors/errorToast";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
-import { useShortDates, dateToISO } from "@/lib/date";
+import { useShortDates, daysOfSpan } from "@/lib/date";
 import { profileTab } from "@/models/user/profileTab";
 import { useUserFields } from "@/components/hooks/useUserFields";
 import {
@@ -40,17 +40,6 @@ import { type AttendanceGroup, useAttendanceView } from "./useAttendanceView";
 
 const SEARCH_DEBOUNCE_MS = 300;
 const EVERYONE = "everyone";
-
-const daysBetween = (from: string, to: string): string[] => {
-  const out: string[] = [];
-  const [y, m, d] = from.split("-").map(Number);
-  for (let date = new Date(y, m - 1, d); ; date.setDate(date.getDate() + 1)) {
-    const iso = dateToISO(date);
-    if (iso > to) break;
-    out.push(iso);
-  }
-  return out;
-};
 
 /**
  * The Attendance page: people × the days of the company's pay period, the hours each logged, who has days with no hours
@@ -87,7 +76,7 @@ export const AttendanceOverviewContainer: React.FC = () => {
       expectedUntil: today >= period.data.from && today <= period.data.to ? today : null,
     }
     : null, [period.data, today]);
-  const dates = useMemo(() => (payWindow ? daysBetween(payWindow.from, payWindow.to) : []), [payWindow]);
+  const dates = useMemo(() => (payWindow ? daysOfSpan(payWindow.from, payWindow.to) : []), [payWindow]);
 
   const question = { ...(payWindow ?? { from: "", to: "", expectedUntil: null }), q: view.query, filters: view.filters };
   const groupBy = view.group === "none" ? null : view.group === "team" ? "TEAM" : "DEPARTMENT";

@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { userPublicHolidaysService } from "@/components/modules/calendar/services/userPublicHolidaysService";
+import { userPublicHolidaysService } from "./userPublicHolidaysService";
 
 type UseUserPublicHolidaysArgs = {
   userId: string;
