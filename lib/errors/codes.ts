@@ -125,6 +125,8 @@ export const errorCodes = {
     UNKNOWN_MEASURE: "RP00005",
     TOO_LARGE: "RP00010",
     TIMED_OUT: "RP00011",
+    NO_MEASURES: "RP00030",
+    TOO_MANY_MEASURES: "RP00031",
   },
   salary: {
     CURRENCY_CHANGE_WITH_EXTRAS: "SAL00021",

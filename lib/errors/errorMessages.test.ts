@@ -72,6 +72,19 @@ describe("counts in an error", () => {
   });
 });
 
+describe("a choice in an error", () => {
+  it("words the kind of review the backend names by its constant", () => {
+    expect(messageForCode("RV00051", undefined, ["PEER"], "en")).toBe("Give the peer review a due date.");
+  });
+
+  it("words what a report has too many of", () => {
+    expect(messageForCode("RP00010", undefined, ["50000", "PEOPLE"], "en")).toBe(
+      "The report is too large: more than 50000 people. Narrow the people or the dates.",
+    );
+    expect(messageForCode("RP00010", undefined, ["900", "GROUPS"], "en")).toContain("too large: 900 groups.");
+  });
+});
+
 describe("dates and decimals in an error", () => {
   it("say the short period and the shortfall in one plain line", () => {
     expect(messageForCode("TORQ00047", undefined, ["year", "2027", "15"], "en")).toBe(
