@@ -73,6 +73,20 @@ describe("ShareGranteeField", () => {
     expect(await screen.findByText("No one by that name")).toBeInTheDocument();
   });
 
+  it("says the search failed, not that nobody has that name", async () => {
+    const search = jest.fn<Promise<ShareCandidate[]>, [string]>().mockRejectedValueOnce(new Error("down")).mockResolvedValue(candidates);
+    withQueries(<ShareGranteeField searchKey="failed" search={search} taken={() => false} onPick={jest.fn()} />);
+    const field = screen.getByRole("combobox");
+    fireEvent.focus(field);
+    fireEvent.change(field, { target: { value: "jo" } });
+    const again = await screen.findByRole("button", { name: "Try again" });
+    expect(screen.queryByText("No one by that name")).not.toBeInTheDocument();
+    // The press keeps the field focused, so the list is still open for the click.
+    expect(fireEvent.mouseDown(again)).toBe(false);
+    fireEvent.click(again);
+    expect(await screen.findByRole("option", { name: /John Smith/ })).toBeInTheDocument();
+  });
+
   it("does not search on one letter", () => {
     const search = jest.fn(async () => candidates);
     withQueries(<ShareGranteeField searchKey="short" search={search} taken={() => false} onPick={jest.fn()} />);

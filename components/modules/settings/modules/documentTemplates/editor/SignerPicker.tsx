@@ -7,6 +7,7 @@ import { useSegmentResolve } from "@/components/audience/hooks/useSegmentResolve
 import { Icon } from "@/components/desact/icon";
 import { NodRing } from "@/components/desact/nod";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
+import { ListError } from "@/components/ui/PeoplePicker";
 import { cn } from "@/lib/cn";
 import { emptySegment } from "@/models/segment/Segment";
 import { displayName } from "@/models/user/personName";
@@ -42,7 +43,8 @@ export const SignerPicker: React.FC<{
     .map((u) => ({ kind: "USER", userId: u.id, name: displayName(u) || u.email || "", job: (u.extras?.job as { name?: string } | undefined)?.name }));
   const guest = [role("GUEST")].filter(matches);
   const all = [...shownRoles, ...shownPeople, ...guest];
-  const nobody = all.length === 0 && !people.isFetching && query === debounced;
+  const failed = people.isError && people.items.length === 0;
+  const nobody = all.length === 0 && !failed && !people.isFetching && query === debounced;
 
   const row = (choice: SignerChoice & { job?: string }) => {
     const index = all.indexOf(choice);
@@ -109,6 +111,7 @@ export const SignerPicker: React.FC<{
             <NodRing size="sm" />
           </div>
         )}
+        {failed && <ListError onRetry={() => void people.refetch()} />}
         {people.hasNextPage && (
           <button type="button" onClick={() => void people.fetchNextPage()} className="h-8 w-full rounded-control px-2.5 text-left text-label text-accent-text hover:bg-subtle">
             {t("more")}

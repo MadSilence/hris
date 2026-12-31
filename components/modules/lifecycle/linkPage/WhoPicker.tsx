@@ -7,6 +7,7 @@ import { Icon } from "@/components/desact/icon";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/desact/popover";
 import { useSegmentResolve } from "@/components/audience/hooks/useSegmentResolve";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
+import { ListError } from "@/components/ui/PeoplePicker";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { emptySegment } from "@/models/segment/Segment";
 import { displayName } from "@/models/user/personName";
@@ -48,6 +49,7 @@ export const WhoPicker: React.FC<{
     .map((u) => ({ key: u.id, who: { role: "PERSON", userId: u.id }, name: displayName(u) || u.email || "", avatarUrl: u.avatarUrl ?? null }));
   const company = companyName ? t("everyoneAt", { company: companyName }) : null;
   const companyOptions: Option[] = company && matches(company) ? [{ key: "COMPANY", who: { role: "COMPANY" }, name: company }] : [];
+  const failed = people.isError && people.items.length === 0;
   const options = [...roleOptions, ...peopleOptions, ...companyOptions];
   const at = Math.min(active, Math.max(options.length - 1, 0));
 
@@ -135,7 +137,8 @@ export const WhoPicker: React.FC<{
           {companyOptions.length > 0 && (
             <div className={cn(options.length > 1 && "mt-1.5 border-t border-divider pt-1.5")}>{companyOptions.map(row)}</div>
           )}
-          {options.length === 0 && <p className="px-2 py-1.5 text-body text-tertiary">{t(people.isFetching ? "searching" : "noOne")}</p>}
+          {failed && <ListError onRetry={() => void people.refetch()} />}
+          {options.length === 0 && !failed && <p className="px-2 py-1.5 text-body text-tertiary">{t(people.isFetching ? "searching" : "noOne")}</p>}
         </div>
       </PopoverContent>
     </Popover>

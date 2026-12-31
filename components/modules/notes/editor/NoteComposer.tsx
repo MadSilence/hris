@@ -17,6 +17,7 @@ import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { Switch } from "@/components/desact/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { HighlightedLabel } from "@/components/ui/Combobox";
+import { ListError } from "@/components/ui/PeoplePicker";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { showError } from "@/lib/errors/errorToast";
@@ -317,7 +318,12 @@ export const NoteComposer: React.FC<{
             className="fixed z-50 flex w-72 flex-col overflow-y-auto rounded-popover border border-divider bg-overlay p-1 shadow-popover"
             style={{ top: mention.rect.bottom + 6, left: mention.rect.left, maxHeight: MENTION_ROWS * 46 + 8 }}
           >
-            {candidates.length === 0 && !people.isFetching ? (
+            {people.isError && !people.data ? (
+              // Kept from the press, or the editor loses its place and the list closes before Retry is clicked.
+              <div onMouseDown={(e) => e.preventDefault()}>
+                <ListError onRetry={() => void people.refetch()} />
+              </div>
+            ) : candidates.length === 0 && !people.isFetching ? (
               <p className="px-2 py-2 text-body text-tertiary">{t("composer.noOneCalled", { query: mention.query })}</p>
             ) : (
               candidates.map((person, index) => (

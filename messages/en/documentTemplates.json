@@ -262,7 +262,8 @@
     "hint": "It leaves lists and pickers. Documents already made stay as they are. You can bring it back from Archived.",
     "flows": "{count, plural, one {# flow that sends it will be paused} other {# flows that send it will be paused}}{names, select, none {} other {: {names}}}",
     "confirm": "Archive",
-    "moreFlows": "{count} more"
+    "moreFlows": "{count} more",
+    "flowsUnchecked": "We couldn’t check which flows send it. Any that do will be paused."
   },
   "delete": {
     "title": "Delete {name}?",

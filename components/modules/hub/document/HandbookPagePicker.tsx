@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { File01Icon, Search01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { NodRing } from "@/components/desact/nod";
+import { ListError } from "@/components/ui/PeoplePicker";
 import { cn } from "@/lib/cn";
 import { useHandbook } from "../hooks";
 
@@ -62,7 +63,8 @@ export const HandbookPagePicker: React.FC<{ onPick: (page: PickedPage) => void; 
             <NodRing size="sm" />
           </div>
         )}
-        {!handbook.isLoading && rows.length === 0 && <p className="px-2 py-3 text-body text-tertiary">{t("editor.noPages")}</p>}
+        {handbook.isError && !handbook.data && <ListError onRetry={() => void handbook.refetch()} />}
+        {handbook.data && rows.length === 0 && <p className="px-2 py-3 text-body text-tertiary">{t("editor.noPages")}</p>}
         {rows.map(({ page, section }, index) => (
           <button
             key={page.id}

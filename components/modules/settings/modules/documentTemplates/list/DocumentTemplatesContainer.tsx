@@ -201,7 +201,7 @@ export const DocumentTemplatesContainer: React.FC = () => {
   const inUse = [...(live.data ?? []), ...(archived.data ?? []).filter((one) => unarchive.back.has(one.id) && !live.data?.some((other) => other.id === one.id))];
   const archivedCount = gone.length;
   const open = imports.data ?? [];
-  if (live.data && inUse.length === 0 && archivedCount === 0 && !archived.isLoading && open.length === 0) {
+  if (live.data && inUse.length === 0 && archivedCount === 0 && archived.data && open.length === 0) {
     return (
       <SettingsPage title={t("title")}>
         <SettingsSheet className="max-w-[1100px] px-[34px] pt-8 pb-[34px]">
@@ -262,7 +262,13 @@ export const DocumentTemplatesContainer: React.FC = () => {
                 <EmptyState scene="documents" title={t("list.allArchivedTitle")} description={tCommon("emptyState.allArchived")} />
               </div>
             )
-          : undefined}
+          : !showingArchived && archived.isError && !archived.data && live.data && inUse.length === 0 && open.length === 0
+            ? (
+                <div className="border-t border-divider py-12">
+                  <EmptyState scene="documents" title={t("list.allArchivedTitle")} description="" />
+                </div>
+              )
+            : undefined}
         nothingTitle={t("list.notFound")}
         nothingHint={t("list.notFoundHint")}
       >

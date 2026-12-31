@@ -15,6 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/desact/dropdown-menu";
+import { ListError } from "@/components/ui/PeoplePicker";
 import { ScrollFade } from "@/components/ui/ScrollFade";
 import { cn } from "@/lib/cn";
 import { initialsOf } from "@/models/user/personName";
@@ -139,7 +140,12 @@ export const ShareGranteeField: React.FC<{
           role="listbox"
           className="absolute top-full right-0 left-0 z-10 mt-1 max-h-72 overflow-y-auto rounded-popover border border-divider bg-overlay p-1 shadow-popover"
         >
-          {candidates.length === 0 ? (
+          {found.isError && !found.data ? (
+            // Kept from the press, or the field's blur closes the list before Retry is clicked.
+            <li onMouseDown={(e) => e.preventDefault()}>
+              <ListError onRetry={() => void found.refetch()} />
+            </li>
+          ) : candidates.length === 0 ? (
             <li className="px-2.5 py-1.5 text-body text-tertiary">{t("noOne")}</li>
           ) : (
             candidates.map((candidate, i) => (

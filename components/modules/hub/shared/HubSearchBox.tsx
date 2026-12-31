@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { File01Icon, Megaphone01Icon, Search01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
+import { ListError } from "@/components/ui/PeoplePicker";
 import { cn } from "@/lib/cn";
 import { useHubSearch } from "../hooks";
 import { useHint } from "@/components/modules/hints";
@@ -90,6 +91,7 @@ export const HubSearchBox: React.FC<{
     { id: "news", label: t("search.groups.news") },
   ];
   const found = rows.length > 0;
+  const failed = search.isError && !search.data;
 
   return (
     <div ref={root} className={cn("relative", className)}>
@@ -126,7 +128,12 @@ export const HubSearchBox: React.FC<{
           role="listbox"
           className="absolute top-full right-0 left-0 z-30 mt-2 flex max-h-[360px] flex-col gap-1 overflow-y-auto rounded-popover border border-divider bg-overlay p-2 shadow-popover"
         >
-          {!found && !search.isFetching && <li className="px-2 py-1 text-label text-tertiary">{t("search.noResults", { text: term })}</li>}
+          {failed && (
+            <li>
+              <ListError onRetry={() => void search.refetch()} />
+            </li>
+          )}
+          {!found && !failed && !search.isFetching && <li className="px-2 py-1 text-label text-tertiary">{t("search.noResults", { text: term })}</li>}
           {groups.map((group) => {
             const inGroup = rows.filter((r) => r.group === group.id);
             if (inGroup.length === 0) return null;

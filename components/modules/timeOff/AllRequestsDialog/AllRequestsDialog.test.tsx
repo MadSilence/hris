@@ -38,3 +38,17 @@ it("has no such part for somebody who brought none", async () => {
   expect(await screen.findByText("No time off requests yet")).toBeInTheDocument();
   expect(screen.queryByText("Before noddo")).not.toBeInTheDocument();
 });
+
+it("does not say there is none while past leave is read, nor when it could not be read", async () => {
+  let fail: (error: Error) => void = () => undefined;
+  get.mockImplementation(() => new Promise((_, reject) => { fail = reject; }));
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <AllRequestsDialog userId="u2" requests={[]} policyMap={new Map()} firstName="Mia" open onOpenRequest={jest.fn()} onClose={jest.fn()} />
+    </QueryClientProvider>,
+  );
+  expect(screen.queryByText("No time off requests yet")).not.toBeInTheDocument();
+  fail(new Error("down"));
+  expect(await screen.findByRole("button", { name: "Try again" })).toBeInTheDocument();
+  expect(screen.queryByText("No time off requests yet")).not.toBeInTheDocument();
+});
