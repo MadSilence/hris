@@ -2,7 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { parseHost, requestHost, routeForHost } from "@/lib/companyAddress";
 import { rootSiteOpen } from "@/config/rootSite";
-import { contentSecurityPolicy, createNonce, NONCE_HEADER } from "@/lib/security";
+import { errorCodes } from "@/lib/errors/codes";
+import { contentSecurityPolicy, createNonce, isForeignWrite, NONCE_HEADER } from "@/lib/security";
 
 // The session's own cookies — `sessionCookies.ts`. The marker is not one: a script can remove it.
 import { SESSION_COOKIES } from "@/config/security/sessionCookieNames";
@@ -10,11 +11,14 @@ import { SESSION_COOKIES } from "@/config/security/sessionCookieNames";
 /**
  * Routes a request by host (`lib/companyAddress/hostRouting.ts`) and sends somebody plainly signed out to the login.
  * Routing, not a security check: it looks at whether a session cookie exists, never at what it holds. Also sets each
- * page's CSP with a fresh nonce (`lib/security`).
+ * page's CSP with a fresh nonce, and refuses a write to the API sent by a page of another host (`lib/security`).
  */
 export function proxy(request: NextRequest) {
   const rootDomain = process.env.APP_ROOT_DOMAIN || "localhost:3000";
   const { pathname, search } = request.nextUrl;
+  if (isForeignWrite({ method: request.method, pathname, headers: request.headers })) {
+    return NextResponse.json({ status: 403, code: errorCodes.common.ACCESS_DENIED }, { status: 403 });
+  }
   const hasSession = SESSION_COOKIES.some((name) => Boolean(request.cookies.get(name)?.value));
   const route = routeForHost(
     parseHost(requestHost(request.headers), rootDomain), pathname, search, hasSession, rootSiteOpen(),
