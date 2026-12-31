@@ -175,7 +175,8 @@
     "alsoAdd": "Also add",
     "searchPeopleRoles": "Search people or roles",
     "seeWho": "See who",
-    "noOne": "No one matches these filters"
+    "noOne": "No one matches these filters",
+    "unfinished": "Finish every condition or remove it. To reach everybody, pick Everyone."
   },
   "editor": {
     "bold": "Bold",

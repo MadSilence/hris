@@ -9,7 +9,12 @@ jest.mock("../../hooks", () => ({
   useAudienceResolve: () => resolved,
 }));
 jest.mock("@/components/audience/AudienceBuilder", () => ({
-  AudienceBuilder: () => <div data-testid="builder" />,
+  AudienceBuilder: ({ onUnfinishedChange }: { onUnfinishedChange?: (unfinished: boolean) => void }) => (
+    <div data-testid="builder">
+      <button type="button" onClick={() => onUnfinishedChange?.(true)}>start a condition</button>
+      <button type="button" onClick={() => onUnfinishedChange?.(false)}>finish it</button>
+    </div>
+  ),
 }));
 jest.mock("./HubPeopleField", () => ({
   HubPeopleField: () => <div data-testid="people" />,
@@ -41,6 +46,20 @@ describe("AudienceDialog", () => {
     resolved = { data: { total: 118, people: [], label: "118" }, isFetching: false };
     const onApply = renderDialog();
     expect(screen.getByText("118 people")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(onApply).toHaveBeenCalledWith(filtered, resolved.data);
+  });
+
+  it("holds Apply and says why while a condition is unfinished", () => {
+    resolved = { data: { total: 118, people: [], label: "118" }, isFetching: false };
+    const onApply = renderDialog();
+    const why = "Finish every condition or remove it. To reach everybody, pick Everyone.";
+    fireEvent.click(screen.getByRole("button", { name: "start a condition" }));
+    expect(screen.queryByText(why)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(screen.getByText(why)).toBeInTheDocument();
+    expect(onApply).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "finish it" }));
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
     expect(onApply).toHaveBeenCalledWith(filtered, resolved.data);
   });
