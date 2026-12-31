@@ -8,6 +8,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/desact/tabs";
 import PageTitle from "@/components/layout/PageTitle";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { StartProcessModal } from "@/components/modules/lifecycle/start";
+import { useComingBack } from "@/components/modules/archive";
 import { useLifecycleProcesses, useLifecycleTemplates } from "@/components/modules/lifecycle/hooks";
 import { OngoingTab } from "./OngoingTab";
 import { TemplatesTab } from "./TemplatesTab";
@@ -42,7 +43,8 @@ export const LifecyclePage: React.FC = () => {
   const [adding, setAdding] = React.useState(false);
 
   const ongoingCount = ongoing.data?.length;
-  const templateCount = templates.data?.filter((tpl) => !tpl.archivedAt).length;
+  const back = useComingBack("PROCESS_TEMPLATE_UNARCHIVE");
+  const templateCount = templates.data?.filter((tpl) => !tpl.archivedAt || back.has(tpl.id)).length;
 
   const setTab = (next: string) => {
     const query = new URLSearchParams(params.toString());

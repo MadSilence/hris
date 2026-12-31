@@ -7,6 +7,7 @@ import { showError } from "@/lib/errors/errorToast";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import type { ArchivedParent, RestoreConsequences } from "@/models/archive";
 import type { HeldActionKind } from "@/models/heldActions";
+import { addComingBack, dropComingBack } from "./comingBack";
 
 type UnarchiveKind = Extract<HeldActionKind, `${string}_UNARCHIVE`>;
 
@@ -45,7 +46,10 @@ export const useUnarchiveWithUndo = <
         if (body) return showError(error);
       }
       const parents = impact?.archivedParents?.map((one) => one.name).join(", ");
-      const letGo = () => setBack((before) => new Map([...before].filter(([id]) => id !== target.id)));
+      const letGo = () => {
+        dropComingBack(kind, target.id);
+        setBack((before) => new Map([...before].filter(([id]) => id !== target.id)));
+      };
       const sent = body && impact ? body(impact) : undefined;
       const held = await holdWithUndo({
         kind,
@@ -61,7 +65,10 @@ export const useUnarchiveWithUndo = <
         onUndone: letGo,
         onSettled: letGo,
       });
-      if (held) setBack((before) => new Map(before).set(target.id, sent));
+      if (held) {
+        addComingBack(kind, target.id);
+        setBack((before) => new Map(before).set(target.id, sent));
+      }
     } finally {
       setBusy(false);
     }

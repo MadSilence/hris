@@ -4,3 +4,4 @@ export * from "./useArchiveImpact";
 export * from "./useRestoreAsking";
 export * from "./useArchiveWithUndo";
 export * from "./useUnarchiveWithUndo";
+export { useComingBack } from "./comingBack";

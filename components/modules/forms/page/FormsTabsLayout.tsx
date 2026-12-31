@@ -10,6 +10,7 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Tabs, TabsList, TabsTrigger } from "@/components/desact/tabs";
 import PageTitle from "@/components/layout/PageTitle";
+import { useComingBack } from "@/components/modules/archive";
 import { useForms, useSendings } from "../hooks";
 import { SendFormDialog } from "../send";
 import { newFormHref, useCategoryChip } from "./FormsPageContainer";
@@ -34,7 +35,9 @@ function FormsTabs({ active, children }: { active: (typeof TABS)[number]["id"]; 
   const t = useTranslations("forms");
   const forms = useForms();
   const sendings = useSendings();
-  const counts = { forms: forms.data?.length, sent: sendings.data?.length };
+  const back = useComingBack("FORM_UNARCHIVE");
+  const arriving = [...back].filter((id) => !forms.data?.some((f) => f.id === id)).length;
+  const counts = { forms: forms.data && forms.data.length + arriving, sent: sendings.data?.length };
   const [sending, setSending] = useState(false);
   const [category] = useCategoryChip();
 
