@@ -10,7 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { cn } from "@/lib/cn";
-import { addDays, useDisplayLocale, useShortDates, useTimeFormatter, useWeekStartsOn } from "@/lib/date";
+import { addDays, useDisplayLocale, useShortDates, useTimeFormatter } from "@/lib/date";
 import { leaveClasses } from "@/lib/theme/leave";
 import { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
 import type { WhosOutAudience, WhosOutPerson } from "@/models/home";
@@ -61,14 +61,15 @@ const useAudience = (): [WhosOutAudience, (next: WhosOutAudience) => void] => {
   return [audience, choose];
 };
 
-/**
- * The five days the lanes draw: the first five of the company's week that holds `iso`, from its first day
- * (0 = Sunday … 6 = Saturday; Monday unless the company says otherwise).
- */
-const workWeek = (iso: string, weekStartsOn: number) => {
-  const d = new Date(`${iso}T12:00:00Z`);
-  const first = addDays(iso, -((d.getUTCDay() - weekStartsOn + 7) % 7));
-  return [0, 1, 2, 3, 4].map((i) => addDays(first, i));
+/** One column per working day; a company may work any number of them. */
+const COLUMNS: Record<number, string> = {
+  1: "grid-cols-1",
+  2: "grid-cols-2",
+  3: "grid-cols-3",
+  4: "grid-cols-4",
+  5: "grid-cols-5",
+  6: "grid-cols-6",
+  7: "grid-cols-7",
 };
 
 /**
@@ -107,8 +108,8 @@ const rowSpan = (person: WhosOutPerson) => ({
 });
 
 /** Whether the leave goes on after the week, from its own last working day: the server cuts `endDate` to the window. */
-export const runsPastWeek = (person: Pick<WhosOutPerson, "endDate" | "lastDay">, friday: string): boolean =>
-  (person.lastDay ?? person.endDate) > friday;
+export const runsPastWeek = (person: Pick<WhosOutPerson, "endDate" | "lastDay">, lastDrawn: string): boolean =>
+  (person.lastDay ?? person.endDate) > lastDrawn;
 
 /**
  * Lanes for the week: people whose days do not overlap share a row — each person goes into the first row whose
@@ -145,7 +146,6 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const spanText = useLeaveSpanText();
   const locale = useDisplayLocale();
   const [chosenAudience, setAudience] = useAudience();
-  const weekStartsOn = useWeekStartsOn();
   const range = size === "L" ? "WEEK" : "TODAY";
   const chosen = useWhosOut(range, chosenAudience);
   // Somebody in no team, no department and with nobody reporting to them has no "my team": everyone, and no switch.
@@ -272,25 +272,29 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
     );
   }
 
-  const week = workWeek(today, weekStartsOn);
-  const friday = week[4];
+  const { week } = data;
+  const lastDrawn = week.at(-1) ?? data.to;
+  const columns = COLUMNS[week.length];
   const weekday = (iso: string) => new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
   const lanes = packLanes(
     people
-      .filter((p) => p.endDate >= week[0] && p.startDate <= friday)
       .map((p) => {
-        const first = Math.max(0, week.findIndex((d) => d >= p.startDate));
-        const runsOff = runsPastWeek(p, friday);
-        const last = runsOff ? 4 : Math.max(first, week.filter((d) => d <= p.endDate).length - 1);
-        return { p, first, last, runsOff };
-      }),
+        const runsOff = runsPastWeek(p, lastDrawn);
+        return {
+          p,
+          first: week.filter((d) => d < p.startDate).length,
+          last: (runsOff ? week.length : week.filter((d) => d <= p.endDate).length) - 1,
+          runsOff,
+        };
+      })
+      .filter(({ first, last }) => first <= last),
   );
   // Upcoming fills the free space only when few people are out this week.
   const upcoming = lanes.length <= 2 ? data.upcoming ?? [] : [];
 
   return (
     <WidgetCard title={title} size={size} aside={<span className="flex items-center gap-3">{scope}{calendarLink}</span>}>
-      <div className="grid grid-cols-5 gap-1 text-center">
+      <div className={cn("grid gap-1 text-center", columns)}>
         {week.map((day) => (
           <span key={day} className={cn("flex flex-col gap-1 text-hint", day === today ? "font-semibold text-accent-text" : "text-tertiary")}>
             <span>{weekday(day)}</span>
@@ -304,7 +308,7 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
         <WidgetScroll>
           <ul className="flex flex-col gap-2">
             {lanes.map((row) => (
-              <li key={row.map(({ p }) => leaveKey(p)).join("|")} className="grid grid-cols-5 gap-1">
+              <li key={row.map(({ p }) => leaveKey(p)).join("|")} className={cn("grid gap-1", columns)}>
                 {row.map(({ p, first, last: lastIndex, runsOff }) => {
               const name = fullName(p) || t("card.unnamed");
               const color = leaveClasses(p.policyColor);
