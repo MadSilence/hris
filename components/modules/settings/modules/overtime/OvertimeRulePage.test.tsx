@@ -23,7 +23,7 @@ jest.mock("@/components/modules/timeOff/data/useLeaveTypes", () => ({
 beforeEach(() => {
   mockUpdate.mockClear();
   mockCanEdit = true;
-  mockRule = { terms: paid, earliestFrom: null, planned: null };
+  mockRule = { terms: paid, earliestFrom: null, planned: null, version: "v1" };
 });
 
 const save = () => userEvent.click(screen.getByRole("button", { name: "Save" }));
@@ -34,7 +34,7 @@ it("shows nothing else once overtime is off, and saves it as not paid", async ()
   expect(screen.queryByText("Given back as")).not.toBeInTheDocument();
   await save();
   await waitFor(() => expect(mockUpdate).toHaveBeenCalledWith({
-    terms: expect.objectContaining({ eligible: false, paidAs: "NOT_PAID", payValue: null }), from: null,
+    terms: expect.objectContaining({ eligible: false, paidAs: "NOT_PAID", payValue: null }), from: null, version: "v1",
   }));
 });
 
@@ -55,7 +55,7 @@ it("reads a percentage as the multiple it is", () => {
 });
 
 it("edits a change already planned, on the day it starts", async () => {
-  mockRule = { terms: paid, earliestFrom: "2027-01-01", planned: { from: "2027-03-01", terms: { ...paid, payValue: 2 }, ofCompany: true } };
+  mockRule = { terms: paid, earliestFrom: "2027-01-01", planned: { from: "2027-03-01", terms: { ...paid, payValue: 2 }, ofCompany: true }, version: "v1" };
   render(<OvertimeRulePage />);
   const value = screen.getByLabelText("An hour of overtime pays");
   expect(value).toHaveValue("2");
@@ -63,6 +63,23 @@ it("edits a change already planned, on the day it starts", async () => {
   await userEvent.type(value, "3");
   await save();
   await waitFor(() => expect(mockUpdate).toHaveBeenCalledWith(expect.objectContaining({ from: "2027-03-01" })));
+});
+
+it("keeps what was typed when a colleague saved first, and says so", async () => {
+  mockUpdate.mockRejectedValueOnce(Object.assign(new Error("Somebody else changed this"), { code: "E00409" }));
+  const { rerender } = render(<OvertimeRulePage />);
+  const value = screen.getByLabelText("An hour of overtime pays");
+  await userEvent.clear(value);
+  await userEvent.type(value, "3");
+  mockRule = { ...mockRule, terms: { ...paid, payValue: 2 }, version: "v2" };
+  rerender(<OvertimeRulePage />);
+  await save();
+  expect(mockUpdate).toHaveBeenLastCalledWith(expect.objectContaining({ version: "v1" }));
+
+  expect(await screen.findByText(/Somebody else|saved this|changed this/i)).toBeInTheDocument();
+  expect(screen.getByLabelText("An hour of overtime pays")).toHaveValue("3");
+  await save();
+  await waitFor(() => expect(mockUpdate).toHaveBeenLastCalledWith(expect.objectContaining({ version: "v2" })));
 });
 
 it("reads as text without the right to change it", () => {

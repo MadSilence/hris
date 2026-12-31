@@ -29,6 +29,8 @@ export type PersonOvertime = {
   earliestFrom: string | null;
   /** The next change not in force yet; null without one. */
   planned: OvertimePlan | null;
+  /** What a save sends back; null for a reader who may not change it. */
+  version: string | null;
 };
 
 /** Terms that start on a later day: the person's own, or the company's rule while they follow it. */
@@ -39,13 +41,15 @@ export type CompanyOvertime = {
   terms: OvertimeTerms;
   earliestFrom: string | null;
   planned: OvertimePlan | null;
+  /** What a save sends back; null for a reader who may not change it. */
+  version: string | null;
 };
 
-/** The company's change; without a day it starts today. */
-export type CompanyOvertimeChange = { terms: OvertimeTerms; from: string | null };
+/** The company's change; without a day it starts today. `version`: what was read when the change began. */
+export type CompanyOvertimeChange = { terms: OvertimeTerms; from: string | null; version: string | null };
 
 /** A write: the terms, and the day they start from. Whatever was planned for that day or later is replaced. */
-export type OvertimeChange = { terms: OvertimeTerms; from: string };
+export type OvertimeChange = { terms: OvertimeTerms; from: string; version: string | null };
 
 /** The terms as the Payroll card's Edit holds them: numbers as typed. */
 export type OvertimeDraft = {

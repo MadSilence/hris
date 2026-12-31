@@ -16,6 +16,7 @@ import { DecimalInput } from "@/components/ui/DecimalInput";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import {
+  SavedElsewhere,
   SettingsField,
   SettingsLoadError,
   SettingsPage,
@@ -75,7 +76,7 @@ const OvertimeRuleForm: FC<{ rule: CompanyOvertime }> = ({ rule }) => {
   const update = useUpdateCompanyOvertime();
   const switchId = useId();
   const terms = shownTerms(rule);
-  const draft = usePlaceDraft<OvertimeDraft>(overtimeDraftOf(terms), 1);
+  const draft = usePlaceDraft<OvertimeDraft, string>(overtimeDraftOf(terms), rule.version ?? undefined);
   const [tried, setTried] = useState(false);
   const guard = useUnsavedChangesGuard(draft.dirty);
   const { eligible, paidAs, payKind, payValue, timeOffRatio, leaveTypeId } = draft.values;
@@ -89,17 +90,19 @@ const OvertimeRuleForm: FC<{ rule: CompanyOvertime }> = ({ rule }) => {
     if (overtimeProblem(draft.values)) return false;
     if (!draft.dirty) return true;
     try {
-      await update.mutateAsync({ terms: overtimeTermsOf(draft.values), from });
+      await update.mutateAsync({ terms: overtimeTermsOf(draft.values), from, version: draft.version ?? null });
       draft.clear();
       setTried(false);
       return true;
-    } catch {
+    } catch (refusal) {
+      draft.refused(refusal);
       return false;
     }
   };
 
   return (
     <SettingsPage title={t("title")}>
+      {draft.savedElsewhere && <SavedElsewhere />}
       <SettingsSheet>
         <SettingsSection icon={Clock04Icon} title={t("title")}>
           {canEdit ? (

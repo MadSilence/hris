@@ -31,13 +31,13 @@ const query = <Q extends SalaryPageQuery>(q: Q): Q => ({
 export class HrisApiSalaryService {
   overview = (userId: string) => hrisApiSalaryClient.overview(userId);
   companyOvertime = () => hrisApiSalaryClient.companyOvertime();
-  updateCompanyOvertime = ({ terms, from }: CompanyOvertimeChange) =>
-    hrisApiSalaryClient.updateCompanyOvertime({ terms: { ...terms, leaveTypeName: null }, from });
+  updateCompanyOvertime = ({ terms, from, version }: CompanyOvertimeChange) =>
+    hrisApiSalaryClient.updateCompanyOvertime({ terms: { ...terms, leaveTypeName: null }, from, version });
   overtime = (userId: string) => hrisApiSalaryClient.overtime(userId);
   /** The person's terms from a day on; the company's own terms end the exception, and they follow the company again. */
-  updateOvertime = (userId: string, { terms, from }: OvertimeChange) => {
+  updateOvertime = (userId: string, { terms, from, version }: OvertimeChange) => {
     const { leaveTypeName: _name, ...write } = terms;
-    return hrisApiSalaryClient.updateOvertime(userId, { terms: { ...write, leaveTypeName: null }, from });
+    return hrisApiSalaryClient.updateOvertime(userId, { terms: { ...write, leaveTypeName: null }, from, version });
   };
   cancelPlannedOvertime = (userId: string) => hrisApiSalaryClient.cancelPlannedOvertime(userId);
   changes = (userId: string, year?: number | null) => hrisApiSalaryClient.changes(userId, year);

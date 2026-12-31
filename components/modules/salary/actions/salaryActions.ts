@@ -60,7 +60,7 @@ export async function deleteSalaryExtraAction(input: { userId: string; extraId: 
 /** The company's overtime rule from a day on; whatever was planned for that day or later is replaced. */
 export async function updateCompanyOvertimeAction(input: CompanyOvertimeChange): Promise<ActionResult<CompanyOvertime>> {
   return runAction("updateCompanyOvertimeAction", () =>
-    hrisApiSalaryService.updateCompanyOvertime({ terms: input.terms, from: input.from }));
+    hrisApiSalaryService.updateCompanyOvertime({ terms: input.terms, from: input.from, version: input.version }));
 }
 
 /** A person's overtime terms from a day on; the company's own terms take the exception away. */
@@ -68,7 +68,7 @@ export async function updatePersonOvertimeAction(
   input: { userId: string } & OvertimeChange,
 ): Promise<ActionResult<PersonOvertime>> {
   return runAction("updatePersonOvertimeAction", () =>
-    hrisApiSalaryService.updateOvertime(input.userId, { terms: input.terms, from: input.from }));
+    hrisApiSalaryService.updateOvertime(input.userId, { terms: input.terms, from: input.from, version: input.version }));
 }
 
 /** Takes back the overtime terms planned for the person. */

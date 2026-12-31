@@ -725,7 +725,7 @@ describe("PersonalInfoContainer — Payroll and the values noddo works out", () 
   };
   const followingCompany: PersonOvertime = {
     paySchedule: "MONTHLY", currency: "EUR", company: companyRule, own: null, effective: companyRule, followsCompany: true,
-    earliestFrom: null, planned: null,
+    earliestFrom: null, planned: null, version: "v1",
   };
   const payReader = (rights: ("VIEW" | "EDIT")[]) =>
     user({ fieldAccess: {}, capabilities: { "PEOPLE.SALARY": rights }, lastSalaryReview: "2026-06-01" });
@@ -770,6 +770,7 @@ describe("PersonalInfoContainer — Payroll and the values noddo works out", () 
       terms: { eligible: true, paidAs: "MONEY", payKind: "RATE", payValue: 2, timeOffRatio: null, leaveTypeId: null },
       // The company's today, not this browser's.
       from: "2026-12-25",
+      version: "v1",
     }));
     expect(updateUserAction).not.toHaveBeenCalled();
     await waitFor(() => expect(showSuccess).toHaveBeenCalledWith("Changes saved"));
@@ -817,6 +818,26 @@ describe("PersonalInfoContainer — Payroll and the values noddo works out", () 
 
     expect(await screen.findByText("At most 10 times the rate")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
+  });
+
+  it("sends the terms it opened on, and after a colleague's save the next one goes over theirs", async () => {
+    mockOvertime = followingCompany;
+    (updatePersonOvertimeAction as jest.Mock).mockReset()
+      .mockResolvedValueOnce({ status: ActionStatus.ERROR, errorMessage: "Somebody else changed this", code: "E00409" })
+      .mockResolvedValue({ status: ActionStatus.SUCCESS });
+    const { rerender } = render(<PersonalInfoContainer user={payReader(["VIEW", "EDIT"])}/>);
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    fireEvent.change(screen.getByLabelText("Overtime pay"), { target: { value: "2" } });
+    mockOvertime = { ...followingCompany, effective: { ...companyRule, payValue: 3 }, version: "v2" };
+    rerender(<PersonalInfoContainer user={payReader(["VIEW", "EDIT"])}/>);
+
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByText("Somebody else changed this")).toBeInTheDocument();
+    expect(updatePersonOvertimeAction).toHaveBeenLastCalledWith(expect.objectContaining({ version: "v1" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(updatePersonOvertimeAction).toHaveBeenLastCalledWith(
+      expect.objectContaining({ version: "v2", terms: expect.objectContaining({ payValue: 2 }) })));
   });
 
   it("names the lead of each team, linked to their profile, and draws no row without one", () => {
@@ -953,7 +974,7 @@ describe("PersonalInfoContainer — four writes behind one Save", () => {
       usual: { id: "lt", name: "Lithuania", icon: null, countryCode: "LT", regionCode: null }, usualGivenBy: "OFFICE", usualPlace: "Vilnius",
     };
     mockOvertime = {
-      paySchedule: "MONTHLY", currency: "EUR", company: rule, own: null, effective: rule, followsCompany: true, earliestFrom: null, planned: null,
+      paySchedule: "MONTHLY", currency: "EUR", company: rule, own: null, effective: rule, followsCompany: true, earliestFrom: null, planned: null, version: "v1",
     };
     (useUserFields as jest.Mock).mockReturnValue({
       data: [partialMock<FieldDTO>({ id: "sys:team", label: "Teams", isSystem: true, type: AttributeType.TEXT, level: "EDIT" })], isLoading: false,

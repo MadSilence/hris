@@ -2,11 +2,13 @@
 
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
+import { useSavedElsewhere } from "@/components/hooks/useSavedElsewhere";
 import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { cancelPlannedOvertimeAction, updatePersonOvertimeAction } from "@/components/modules/salary/actions/salaryActions";
 import { useInvalidateSalary, usePersonOvertime } from "@/components/modules/salary/hooks";
 import { showActionError, showSuccess } from "@/lib/errors/errorToast";
+import { isSavedElsewhere } from "@/lib/errors/savedElsewhere";
 import {
   overtimeChanged,
   overtimeDraftOf,
@@ -36,7 +38,11 @@ export const useOvertimeDraft = ({ user, isSelf, isEditing }: { user: User | und
 
   const [draft, setDraft] = useState<OvertimeDraft | null>(null);
   const [from, setFrom] = useState(today);
+  const [version, setVersion] = useState<string | null>(null);
   const [refusals, setRefusals] = useState<Partial<Record<OvertimeField, string>>>({});
+
+  // Told of a colleague's save, the person's next one goes over it.
+  const elsewhere = useSavedElsewhere(version ?? undefined, terms?.version ?? undefined, () => setVersion(terms?.version ?? null));
 
   const isChanged = overtimeChanged(draft, terms);
 
@@ -49,13 +55,19 @@ export const useOvertimeDraft = ({ user, isSelf, isEditing }: { user: User | und
 
   const save = async (): Promise<SaveOutcome> => {
     if (!user || !draft) return "saved";
-    const res = await updatePersonOvertimeAction({ userId: user.id, terms: overtimeTermsOf(draft), from });
+    const res = await updatePersonOvertimeAction({ userId: user.id, terms: overtimeTermsOf(draft), from, version });
     if (res.status !== ActionStatus.SUCCESS) {
+      if (isSavedElsewhere(res)) {
+        elsewhere.refused(res);
+        await invalidateSalary();
+      }
       const onField = OVERTIME_FIELDS.filter((field) => res.fieldErrors?.[field]);
       if (onField.length === 0) return { refused: res.errorMessage };
       setRefusals(Object.fromEntries(onField.map((field) => [field, res.fieldErrors![field]])));
       return "onField";
     }
+    // Another part of the page may still be refused, and Edit stays open on what was just saved.
+    setVersion(res.data?.version ?? null);
     await invalidateSalary();
     return "saved";
   };
@@ -90,6 +102,8 @@ export const useOvertimeDraft = ({ user, isSelf, isEditing }: { user: User | und
     open: () => {
       setDraft(mayEdit && terms ? overtimeDraftOf(terms.effective) : null);
       setFrom(today);
+      setVersion(terms?.version ?? null);
+      elsewhere.clear();
       setRefusals({});
     },
     close: () => {
