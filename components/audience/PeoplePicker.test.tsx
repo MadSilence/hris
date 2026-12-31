@@ -1,14 +1,15 @@
-import { render } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 
 import { PeoplePicker } from "./PeoplePicker";
 import type { Segment } from "@/models/segment/Segment";
 
 const resolved: Segment[] = [];
+let found: { id: string; firstName: string; lastName: string; email: null }[] = [];
 
 jest.mock("@/components/audience/hooks/useSegmentResolve", () => ({
   useSegmentResolve: (segment: Segment) => {
     resolved.push(segment);
-    return { items: [], total: 0, hasNextPage: false, isFetchingNextPage: false, fetchNextPage: jest.fn() };
+    return { items: found, total: found.length, hasNextPage: false, isFetchingNextPage: false, fetchNextPage: jest.fn() };
   },
 }));
 
@@ -30,6 +31,7 @@ beforeAll(() => {
 
 beforeEach(() => {
   resolved.length = 0;
+  found = [];
 });
 
 const props = {
@@ -56,5 +58,28 @@ describe("PeoplePicker", () => {
     // "Not an employee today" covers both the leaver and the draft.
     expect(lastSegment().drafts).toBe("INCLUDE");
     expect(lastSegment().includeInactive).toBe(true);
+  });
+
+  it("offers everyone who matches the filters only while nothing is searched: a rule cannot hold a search", () => {
+    found = [{ id: "u1", firstName: "Anna", lastName: "Nowak", email: null }];
+    const onMetaChange = jest.fn();
+    render(<PeoplePicker {...props} onToggleAllMatching={jest.fn()} onMetaChange={onMetaChange} />);
+    expect(screen.getByRole("checkbox", { name: "Select everyone who matches" })).toBeInTheDocument();
+    expect(onMetaChange).toHaveBeenCalledTimes(1);
+
+    found = [];
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "Bob" } });
+    expect(screen.queryByRole("checkbox", { name: "Select everyone who matches" })).not.toBeInTheDocument();
+    expect(onMetaChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("clearing the filters in the window waits for Apply, like every other list", () => {
+    const onFiltersChange = jest.fn();
+    render(<PeoplePicker {...props} filters={[{ field: "sys:office", op: "eq", value: "o1" }]} onFiltersChange={onFiltersChange} />);
+    fireEvent.click(screen.getByRole("button", { name: /^Filter/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+    expect(onFiltersChange).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(onFiltersChange).toHaveBeenCalledWith([]);
   });
 });

@@ -13,7 +13,7 @@ import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import { PeopleListFilterContext } from "@/components/audience/peopleListFilter";
 
 type Props = {
-  fields: FieldDTO[];
+  fields: FieldDTO[] | undefined;
   isLoadingFields?: boolean;
   value: FilterDTO[];
   onChange: (next: FilterDTO[]) => void;
@@ -23,14 +23,17 @@ type Props = {
   showChips?: boolean;
   /** How many chips before "+N more" — three unless a crowded toolbar asks for fewer (the calendar's). */
   chipsShown?: number;
+  /** The "also search non-active people" checkbox in the foot; it acts at once. Drawn only with its handler. */
+  includeInactive?: boolean;
+  onIncludeInactiveChange?: (next: boolean) => void;
 };
 
 /**
  * The Filter button of a list of people, with the applied chips beside it. Applied on Apply. Shared by the People
- * table, the calendar board and Attendance. Department, Team and Office read their values as the list's Group does
+ * table, the calendar board, Attendance and the people picker. Department, Team and Office read their values as the list's Group does
  * (`peopleListFilter`).
  */
-export const FilterPopover: React.FC<Props> = ({ fields, isLoadingFields, value, onChange, size = "md", showChips = true, chipsShown }) => {
+export const FilterPopover: React.FC<Props> = ({ fields, isLoadingFields, value, onChange, size = "md", showChips = true, chipsShown, includeInactive, onIncludeInactiveChange }) => {
   const t = useTranslations("access");
   const tCommon = useTranslations("common");
   const [open, setOpen] = useState(false);
@@ -80,6 +83,8 @@ export const FilterPopover: React.FC<Props> = ({ fields, isLoadingFields, value,
             isLoadingFields={isLoadingFields}
             value={draft}
             onChange={setDraft}
+            includeInactive={includeInactive}
+            onIncludeInactiveChange={onIncludeInactiveChange}
             actions={
               <>
                 <Button type="button" variant="ghost" size="sm" onClick={reset}>{tCommon("actions.reset")}</Button>

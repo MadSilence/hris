@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Delete02Icon, FilterHorizontalIcon } from "@hugeicons/core-free-icons";
+import { Delete02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import {
   TableBody,
@@ -15,12 +15,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar"
 import { Badge } from "@/components/desact/badge";
 import { Button } from "@/components/desact/button";
 import { Checkbox } from "@/components/desact/checkbox";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/desact/popover";
-import { AudienceBuilder } from "@/components/audience/AudienceBuilder";
+import { FilterPopover } from "@/components/audience/FilterPopover";
 import { useSegmentResolve } from "@/components/audience/hooks/useSegmentResolve";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
@@ -163,32 +158,6 @@ export const PeoplePicker: React.FC<PeoplePickerProps> = ({
   );
   const colCount = 2 + columns.length;
 
-  const [open, setOpen] = React.useState(false);
-  const [draft, setDraft] = React.useState<FilterDTO[]>(filters);
-  const [seed, setSeed] = React.useState(0); // remounts the builder to reseed from draft
-
-  const openChange = (o: boolean) => {
-    if (o) {
-      setDraft(filters);
-      setSeed((s) => s + 1);
-    }
-    setOpen(o);
-  };
-
-  const applyFilters = () => {
-    onFiltersChange(draft);
-    setOpen(false);
-  };
-  const resetFilters = () => {
-    setDraft([]);
-    onFiltersChange([]);
-    setSeed((s) => s + 1);
-  };
-  const clearAll = () => {
-    setDraft([]);
-    onFiltersChange([]);
-  };
-
   // The switch widens the search both ways: people who have left and people who have not arrived yet
   // (a picker is where an account is set up before the first day).
   const segment: Segment = React.useMemo(
@@ -203,10 +172,13 @@ export const PeoplePicker: React.FC<PeoplePickerProps> = ({
   const resolve = useSegmentResolve(segment, true, q, include);
   const matched = resolve.items;
   const total = resolve.total;
+  // "Everyone who matches" means the filters: a rule cannot hold a search, so with one typed the box is not offered
+  // and the count of matching people stays the filters'.
+  const searching = query.trim() !== "" || q !== "";
 
   React.useEffect(() => {
-    onMetaChange?.({ total });
-  }, [total, onMetaChange]);
+    if (!searching) onMetaChange?.({ total });
+  }, [searching, total, onMetaChange]);
 
   const filterCount = filters.length;
 
@@ -214,50 +186,22 @@ export const PeoplePicker: React.FC<PeoplePickerProps> = ({
     <div className="flex flex-col gap-3 p-1">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-1.5">
-          <Popover open={open} onOpenChange={openChange}>
-            <PopoverTrigger asChild>
-              <Button type="button" variant="secondary" className="gap-1.5 rounded-pill">
-                <Icon icon={FilterHorizontalIcon} size="sm" />
-                {t("audience.filter.button")}
-                {filterCount > 0 && (
-                  <Badge variant="neutral" className="ml-1 h-5 min-w-5 justify-center px-1 font-normal">
-                    {filterCount}
-                  </Badge>
-                )}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent
-              align="start"
-              className="flex max-h-[min(760px,var(--radix-popover-content-available-height))] w-[620px] max-w-[92vw] flex-col p-0"
-            >
-              <AudienceBuilder
-                key={seed}
-                fields={fields}
-                isLoadingFields={isLoadingFields}
-                value={draft}
-                onChange={setDraft}
-                includeInactive={includeInactive}
-                onIncludeInactiveChange={onIncludeInactiveChange}
-                actions={
-                  <>
-                    <Button type="button" variant="ghost" size="sm" onClick={resetFilters}>
-                      {tCommon("actions.reset")}
-                    </Button>
-                    <Button type="button" size="sm" className="ml-auto" onClick={applyFilters}>
-                      {tCommon("actions.apply")}
-                    </Button>
-                  </>
-                }
-              />
-            </PopoverContent>
-          </Popover>
+          <FilterPopover
+            fields={fields}
+            isLoadingFields={isLoadingFields}
+            value={filters}
+            onChange={onFiltersChange}
+            showChips={false}
+            includeInactive={includeInactive}
+            onIncludeInactiveChange={onIncludeInactiveChange}
+          />
 
           {filterCount > 0 && (
             <Button type="button"
               variant="ghost"
               size="icon" className="text-danger-text hover:text-status-declined-text"
               aria-label={t("audience.peoplePicker.clearFilters")}
-              onClick={clearAll}
+              onClick={() => onFiltersChange([])}
             >
               <Icon icon={Delete02Icon} size="sm" />
             </Button>
@@ -274,13 +218,15 @@ export const PeoplePicker: React.FC<PeoplePickerProps> = ({
             <TableHeader className="sticky top-0 z-10 bg-card [&_tr]:border-divider">
               <TableRow>
                 <TableHead className="w-10">
-                  <Checkbox
-                    checked={Boolean(allMatchingSelected)}
-                    onCheckedChange={(v) => onToggleAllMatching?.(Boolean(v))}
-                    aria-label={t("audience.peoplePicker.selectAllMatching")}
-                    title={t("audience.peoplePicker.selectAllMatching")}
-                    disabled={!onToggleAllMatching || total === 0}
-                  />
+                  {!searching && (
+                    <Checkbox
+                      checked={Boolean(allMatchingSelected)}
+                      onCheckedChange={(v) => onToggleAllMatching?.(Boolean(v))}
+                      aria-label={t("audience.peoplePicker.selectAllMatching")}
+                      title={t("audience.peoplePicker.selectAllMatching")}
+                      disabled={!onToggleAllMatching || total === 0}
+                    />
+                  )}
                 </TableHead>
                 <TableHead>{t("audience.peoplePicker.user")}</TableHead>
                 {columns.map((c) => (
