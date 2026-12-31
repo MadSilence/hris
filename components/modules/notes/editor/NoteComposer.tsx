@@ -77,8 +77,14 @@ export const NoteComposer: React.FC<{
   const [pending, setPending] = React.useState<Pending[]>(() =>
     (editing?.files ?? []).map((f) => ({ key: f.id, name: f.name, size: f.size, id: f.id, progress: 100, error: null, upload: null })),
   );
+  // Written at once, not on the next render: a note is sent right after its last upload ends.
   const pendingRef = React.useRef(pending);
-  pendingRef.current = pending;
+  const changeFiles = (change: (files: Pending[]) => Pending[]) => {
+    pendingRef.current = change(pendingRef.current);
+    setPending(pendingRef.current);
+  };
+  const visibleRef = React.useRef(visible);
+  visibleRef.current = visible;
 
   // ── "@" ──
   const [mention, setMention] = React.useState<{ query: string; rect: DOMRect | null; command: (item: MentionItem) => void } | null>(null);
@@ -145,31 +151,37 @@ export const NoteComposer: React.FC<{
     },
   });
 
-  const reset = () => {
+  const reset = (sent: Pending[]) => {
     editor?.commands.clearContent(true);
-    setPending([]);
+    changeFiles((files) => files.filter((f) => !sent.some((s) => s.key === f.key)));
     setVisible(false);
   };
+  const uploading = () => pendingRef.current.flatMap((p) => p.upload ?? []);
 
   const submit = async (): Promise<boolean> => {
     if (!editor || busy) return false;
-    const doc = editor.getJSON() as NoteNode;
     setBusy(true);
     try {
-      // An upload still running is waited for: Add note is never disabled (the package's rule), so it finishes first.
-      await Promise.all(pendingRef.current.map((p) => p.upload).filter(Boolean));
-      const fileIds = pendingRef.current.filter((p) => p.id && !p.error).map((p) => p.id as string);
+      // An upload still running is waited for, one added meanwhile included; what is typed until then goes with the note.
+      for (let running = uploading(); running.length > 0; running = uploading()) await Promise.all(running);
+      const doc = editor.getJSON() as NoteNode;
+      const sent = pendingRef.current;
+      const fileIds = sent.filter((p) => p.id && !p.error).map((p) => p.id as string);
       if (isEmptyNote(doc) && fileIds.length === 0) {
         editor.commands.focus();
         return false;
       }
-      const ok = await onSubmit({ body: JSON.stringify(doc), visibleToSubject: visible, fileIds });
+      // Read-only for the save itself: the field is cleared after it.
+      editor.setEditable(false, false);
+      const ok = await onSubmit({ body: JSON.stringify(doc), visibleToSubject: visibleRef.current, fileIds });
+      editor.setEditable(true, false);
       if (ok && !editing) {
-        reset();
+        reset(sent);
         editor.commands.focus();
       }
       return ok;
     } finally {
+      editor.setEditable(true, false);
       setBusy(false);
     }
   };
@@ -195,12 +207,12 @@ export const NoteComposer: React.FC<{
     for (const file of Array.from(list)) {
       const key = `${file.name}-${file.size}-${Math.random().toString(36).slice(2)}`;
       if (file.size > NOTE_FILE_MAX_BYTES) {
-        setPending((p) => [...p, { key, name: file.name, size: file.size, id: null, progress: 0, error: t("composer.tooLarge"), upload: null }]);
+        changeFiles((p) => [...p, { key, name: file.name, size: file.size, id: null, progress: 0, error: t("composer.tooLarge"), upload: null }]);
         continue;
       }
       const form = new FormData();
       form.append("file", file);
-      const update = (patch: Partial<Pending>) => setPending((p) => p.map((x) => (x.key === key ? { ...x, ...patch } : x)));
+      const update = (patch: Partial<Pending>) => changeFiles((p) => p.map((x) => (x.key === key ? { ...x, ...patch } : x)));
       const upload = internalApiClient
         .upload<NoteFile>(`/users/${userId}/notes/files`, form, (progress) => update({ progress }))
         .then((stored) => update({ id: stored.id, progress: 100, upload: null }))
@@ -209,7 +221,7 @@ export const NoteComposer: React.FC<{
           update({ error: code === errorCodes.personNote.NOTE_FILE_TOO_LARGE ? t("composer.tooLarge") : t("composer.notAdded"), upload: null });
           if (code !== errorCodes.personNote.NOTE_FILE_TOO_LARGE) showError(error);
         });
-      setPending((p) => [...p, { key, name: file.name, size: file.size, id: null, progress: 0, error: null, upload }]);
+      changeFiles((p) => [...p, { key, name: file.name, size: file.size, id: null, progress: 0, error: null, upload }]);
     }
   };
 
@@ -258,7 +270,7 @@ export const NoteComposer: React.FC<{
                 name={p.name}
                 error={Boolean(p.error)}
                 meta={p.error ?? (p.id ? formatBytes(p.size) : t("composer.uploading", { percent: p.progress }))}
-                onRemove={() => setPending((list) => list.filter((x) => x.key !== p.key))}
+                onRemove={() => changeFiles((list) => list.filter((x) => x.key !== p.key))}
                 removeLabel={t("composer.removeFile", { name: p.name })}
               />
             ))}
