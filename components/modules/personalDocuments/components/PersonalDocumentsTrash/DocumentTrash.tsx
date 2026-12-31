@@ -33,7 +33,8 @@ import { showSuccess } from "@/lib/errors/errorToast";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
 import { FolderGlyph } from "../PersonalDocumentsFolderCard/PersonalDocumentsFolderCard";
 
-const WIDTHS = { person: 276, wasIn: 216, moved: 156, days: 136, actions: 112 };
+/** Tighter than drawn, so that the actions of a 1440 screen stay in sight. */
+const WIDTHS = { person: 236, wasIn: 184, moved: 144, days: 112, actions: 112 };
 /** The most files the server takes at once. */
 const BATCH = 200;
 /** Shown on hover, and always to the keyboard and on touch. */
