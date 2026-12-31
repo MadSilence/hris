@@ -31,6 +31,7 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { useDisplayLocale } from "@/lib/date";
 import { cn } from "@/lib/cn";
+import { newId } from "@/lib/newId";
 import type { EnvelopeDTO, SignerInput } from "@/api/modules/signing/dto";
 import { sendForSignatureAction } from "../actions";
 
@@ -42,8 +43,6 @@ type Draft =
 /** Who signs, in which box: what the dirty check compares, not the ids the drafts are given. */
 const stepsShape = (steps: Draft[][]) =>
   JSON.stringify(steps.map((step) => step.map((d) => (d.kind === "user" ? d.userId : `${d.guestName}<${d.guestEmail}>`))));
-
-const newId = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Math.random()));
 
 /** The steps of a signing sent before, for Send again: the same people in the same boxes. */
 export const stepsFrom = (envelope: EnvelopeDTO): Draft[][] => {

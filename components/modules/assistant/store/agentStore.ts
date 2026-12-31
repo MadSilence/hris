@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import type { AgentChannel, AgentDraft } from "../model/types";
+import { newId } from "@/lib/newId";
 import { useAssistant } from "../state/AssistantProvider";
 
 /**
@@ -24,9 +25,6 @@ type AgentState = { agents: LocalAgent[] };
 
 const EMPTY: AgentState = { agents: [] };
 const KEY_PREFIX = "noddo.agents.";
-
-const newId = () =>
-  typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
 const read = (key: string): AgentState => {
   if (typeof window === "undefined") return EMPTY;

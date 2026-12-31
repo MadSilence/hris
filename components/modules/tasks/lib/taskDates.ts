@@ -2,8 +2,7 @@
 
 import { useMemo } from "react";
 import { useDisplayLocale, useShortDates } from "@/lib/date";
-
-const utc = (iso: string): Date => new Date(`${iso.slice(0, 10)}T00:00:00Z`);
+import { utc } from "./buckets";
 
 const capitalise = (text: string) => (text ? text[0].toLocaleUpperCase() + text.slice(1) : text);
 

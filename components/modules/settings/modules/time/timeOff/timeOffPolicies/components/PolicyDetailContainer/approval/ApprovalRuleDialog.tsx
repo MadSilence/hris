@@ -22,6 +22,7 @@ import { SettingsField } from "@/components/ui/SettingsSheet";
 import type { FilterDTO } from "@/models/user/fields";
 import { emptySegment, hasConditions, type Segment } from "@/models/segment/Segment";
 import { displayName } from "@/models/user/personName";
+import { newId } from "@/lib/newId";
 import { Choice, StepBar } from "../../wizard/parts";
 import { newHow, problemOf, withFilters, type RuleDraft } from "./approvalDraft";
 import { HowFields } from "./HowFields";
@@ -31,7 +32,7 @@ type Step = "who" | "how";
 const STEPS: readonly Step[] = ["who", "how"];
 
 const fresh = (): RuleDraft => ({
-  key: crypto.randomUUID(), id: null, name: "", who: "MATCH", people: [], conditions: emptySegment(), how: newHow(),
+  key: newId(), id: null, name: "", who: "MATCH", people: [], conditions: emptySegment(), how: newHow(),
 });
 
 /** One rule for some people: who it is for, then how they approve. It goes to the tab; Save there keeps it. */

@@ -1,4 +1,5 @@
 import { isChoiceQuestion, type ReviewForm, type ReviewsT, type ReviewFormWrite, type ReviewQuestion, type ReviewQuestionType } from "@/models/reviews";
+import { newId } from "@/lib/newId";
 
 /** What the editor holds between saves. */
 export type Draft = {
@@ -6,9 +7,6 @@ export type Draft = {
   description: string;
   questions: ReviewQuestion[];
 };
-
-/** A question's id is a UUID the backend keeps: an answer will name its question by it. */
-const newId = () => crypto.randomUUID();
 
 export const draftOf = (form: ReviewForm): Draft => ({
   name: form.name,

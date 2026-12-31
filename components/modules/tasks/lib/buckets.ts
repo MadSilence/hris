@@ -20,7 +20,8 @@ export type TaskBuckets = {
   comingUp: ComingUpGroup[];
 };
 
-const utc = (iso: string): Date => new Date(`${iso.slice(0, 10)}T00:00:00Z`);
+/** The day as a moment to format or count from, in UTC. */
+export const utc = (iso: string): Date => new Date(`${iso.slice(0, 10)}T00:00:00Z`);
 
 /** The last day of `iso`'s week in a company whose week starts on `weekStartsOn` (0 = Sunday) — the day itself when it is. */
 export const weekEndOf = (iso: string, weekStartsOn: WeekDayIndex = 1): string => {

@@ -463,27 +463,3 @@ export function CancelSigningDialog({
     </Dialog>
   );
 }
-
-/** The document's signing history, oldest first, in a dialog — for the ⋯ on a signed file. */
-export function SigningHistoryDialog({
-  open,
-  documentId,
-  onCloseAction,
-}: {
-  open: boolean;
-  documentId: string | null;
-  onCloseAction: () => void;
-}) {
-  const t = useTranslations("signing");
-  const history = useSigningHistory(open ? documentId : null);
-  return (
-    <Dialog open={open} onOpenChange={(next) => !next && onCloseAction()}>
-      <DialogContent size="sm">
-        <DialogHeader>
-          <DialogTitle>{t("history.title")}</DialogTitle>
-        </DialogHeader>
-        <SigningTimeline events={history.data ?? null} />
-      </DialogContent>
-    </Dialog>
-  );
-}

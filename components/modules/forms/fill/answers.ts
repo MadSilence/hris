@@ -1,5 +1,6 @@
-import type { Answer, Answers, FileAnswer, FormQuestion } from "@/models/forms";
+import type { Answer, Answers, FormQuestion } from "@/models/forms";
 import { answerShape, isBlank, isRequired, visibleQuestions } from "@/models/forms/questions";
+import { isFileAnswer } from "../answers/answersMath";
 
 /** Why a question stops Submit. A file's own trouble (too big, refused) carries its sentence. */
 export type Problem = { kind: "REQUIRED" } | { kind: "NOT_A_NUMBER" } | { kind: "FILE"; message: string };
@@ -9,9 +10,6 @@ const NUMBER = /^-?\d+(\.\d+)?$/;
 /** A number as the field hands it up: the stored form "1200.5", which the number field writes whatever the language. */
 export const isNumberText = (value: Answer | undefined): boolean =>
   typeof value === "number" ? Number.isFinite(value) : typeof value === "string" && NUMBER.test(value.trim());
-
-export const isFileAnswer = (value: Answer | undefined): value is FileAnswer =>
-  typeof value === "object" && value !== null && !Array.isArray(value) && typeof (value as FileAnswer).fileId === "string";
 
 /**
  * Answers as the controls hold them, from the wire: a number becomes the text its field edits, a scale a number.
