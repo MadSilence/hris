@@ -16,7 +16,9 @@ jest.mock("next/navigation", () => ({
 }));
 const PAGE = "https://acme.noddo.so/welcome?step=2";
 let mockReferer = PAGE;
+const mockSetCookie = jest.fn();
 jest.mock("next/headers", () => ({
+  cookies: async () => ({ set: mockSetCookie }),
   headers: async () => new Headers({ referer: mockReferer }),
 }));
 
@@ -174,6 +176,21 @@ describe("toActionError and an ended session", () => {
     ).rejects.toThrow("NEXT_REDIRECT");
 
     expect(redirect).toHaveBeenCalledWith("/login?next=%2Fwelcome%3Fstep%3D2&reason=ended");
+  });
+
+  it("takes the dead session's cookies away, and only then", async () => {
+    await expect(
+      toActionError(new UnauthorizedError("Session ended", { code: "SESSION_ENDED", status: 401 })),
+    ).rejects.toThrow("NEXT_REDIRECT");
+    expect(mockSetCookie.mock.calls.map(([c]) => [c.name, c.value, c.maxAge])).toEqual([
+      ["__Host-access_token", "", 0],
+      ["__Host-refresh_token", "", 0],
+      ["__Host-has_session", "", 0],
+    ]);
+
+    mockSetCookie.mockClear();
+    await toActionError(new UnauthorizedError("Raced", { code: "REFRESH_RACE", status: 401 }));
+    expect(mockSetCookie).not.toHaveBeenCalled();
   });
 
   it("keeps the page to return to when a late save is refused on the login itself", async () => {
