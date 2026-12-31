@@ -13,15 +13,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/desact/alert-dialog";
-import { Alert02Icon, Delete02Icon } from "@hugeicons/core-free-icons";
-import { Icon } from "@/components/desact/icon";
 
 export interface PurgeDocumentModalProps {
   isOpen: boolean;
   isLoading?: boolean;
   documentName?: string;
-  /** Several files at once, named by their count. */
-  many?: boolean;
+  /** How many files, when a selection is deleted. */
+  many?: number;
   errorMessage?: string | null;
   onRequestCloseAction: () => void;
   onConfirmAction: () => void;
@@ -32,7 +30,7 @@ export const PurgeDocumentModal: FC<PurgeDocumentModalProps> = ({
   isOpen,
   isLoading = false,
   documentName,
-  many = false,
+  many,
   errorMessage,
   onRequestCloseAction,
   onConfirmAction,
@@ -49,27 +47,16 @@ export const PurgeDocumentModal: FC<PurgeDocumentModalProps> = ({
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle className="flex items-center gap-2">
-            <Icon icon={Delete02Icon} />
-            {t("documents.purge.title", { name: documentName ?? t("documents.deleteDocument.untitled") })}
+          <AlertDialogTitle>
+            {many === undefined
+              ? t("documents.purge.title", { name: documentName ?? t("documents.deleteDocument.untitled") })
+              : t("documents.purge.titleMany", { count: many })}
           </AlertDialogTitle>
 
           <AlertDialogDescription>
-            {t("documents.purge.description", { many: String(many) })}
+            {t("documents.purge.description", { many: String(many !== undefined) })}
           </AlertDialogDescription>
         </AlertDialogHeader>
-
-        <div className="rounded-card border border-divider bg-mist p-4">
-          <div className="flex items-start gap-3">
-            <Icon icon={Alert02Icon} className="mt-0.5 text-secondary" />
-            <div>
-              <h4 className="mb-1 font-medium text-primary">{t("documents.purge.noTrashTitle")}</h4>
-              <p className="text-body text-secondary">
-                {t("documents.purge.noTrashBody")}
-              </p>
-            </div>
-          </div>
-        </div>
 
         <FormError message={errorMessage} />
 
@@ -85,7 +72,7 @@ export const PurgeDocumentModal: FC<PurgeDocumentModalProps> = ({
             }}
             destructive
           >
-            {t("documents.purge.title", { name: documentName ?? t("documents.deleteDocument.untitled") })}
+            {tCommon("actions.delete")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

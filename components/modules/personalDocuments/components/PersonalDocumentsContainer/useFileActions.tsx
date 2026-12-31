@@ -46,7 +46,7 @@ export const useFileActions = ({ userId, documents, ownerFirstName, deleteDocume
         </span>
       ),
       onUndo: async () => {
-        const result = await restoreDocumentAction({ userId, documentId: document.id });
+        const result = await restoreDocumentAction({ documentId: document.id });
         unwrapAction(result);
         refresh.filesAndTasks(userId);
       },

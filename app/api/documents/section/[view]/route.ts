@@ -7,7 +7,7 @@ type RouteContext = { params: Promise<{ view: string }> };
 const SORTS: SectionSort[] = ["NAME", "PERSON", "CATEGORY", "EXPIRES", "UPLOADED"];
 
 /**
- * The Documents item's lists: `documents`, `signings`, `requests`, `expiring` and the view
+ * The Documents item's lists: `documents`, `signings`, `requests`, `expiring`, `trash` and the view
  * switch's `counts`. Java decides who may read each, and refuses a reader whose scope does not reach past themselves.
  */
 export const GET = apiRequestWrapper(async (req: Request, context: RouteContext) => {
@@ -38,6 +38,8 @@ export const GET = apiRequestWrapper(async (req: Request, context: RouteContext)
       return Response.json(await hrisApiSigningService.sectionRequests({ q, personIds, categoryIds }));
     case "expiring":
       return Response.json(await hrisApiSigningService.sectionExpiring({ q, personIds, categoryIds }));
+    case "trash":
+      return Response.json(await hrisApiSigningService.sectionTrash({ q }));
     case "facets":
       return Response.json(await hrisApiSigningService.sectionFacets({ personIds, categoryIds }));
     case "counts":

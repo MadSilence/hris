@@ -149,3 +149,23 @@ export type MoveDocumentRequest = {
   folderId: string | null;
 };
 
+
+/** Deleted files that can still be brought back, the newest first. */
+export type DocumentTrashDTO = {
+  rows: DocumentTrashRowDTO[];
+  /** Every file in this trash, whatever was searched for. */
+  total: number;
+  retentionDays: number;
+};
+
+export type DocumentTrashRowDTO = {
+  document: DocumentDTO;
+  /** Null when the profile is deleted: then the file cannot be restored. */
+  personId: string | null;
+  personName: string | null;
+  personAvatarUrl: string | null;
+  /** The folder it was in; null at the top level. */
+  folderName: string | null;
+  folderIcon: string | null;
+  daysLeft: number;
+};

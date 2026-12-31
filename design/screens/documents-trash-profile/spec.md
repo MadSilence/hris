@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: documents-trash-profile
 owner: Ulia (design) · drawn with Claude
 updated: 2026-12-31
@@ -62,3 +62,10 @@ Drawn at 1710 × 1112. Every element is measured. Measurements win over the pict
 
 - `TR1-DaysColumn`: picture `images/TR1-DaysColumn.png` (2×: `../../renders-2x/documents-trash-profile/TR1-DaysColumn@2x.png`), page `export/TR1-DaysColumn.html`, values `../../measurements/documents-trash-profile/TR1-DaysColumn.md`.
 - `TR3-Empty`: picture `images/TR3-Empty.png` (2×: `../../renders-2x/documents-trash-profile/TR3-Empty@2x.png`), page `export/TR3-Empty.html`, values `../../measurements/documents-trash-profile/TR3-Empty.md`.
+
+## Built
+A profile › Documents › Trash.
+
+- Days left, the one-line hint, the windows and the toasts are shared with the company's trash.
+- The selection bar has Download as well, for the files the reader may delete.
+- Ask noddo stays in the bar, as on the rest of the tab.

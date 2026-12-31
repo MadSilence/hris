@@ -237,7 +237,7 @@
   },
   "section": {
     "title": "Documents",
-    "subtitle": "Everything you can see, from every profile.",
+    "subtitle": "Everything you can see, from every profile",
     "views": {
       "all": "All documents",
       "expiring": "Expiring",

@@ -1,4 +1,5 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
+import type { DocumentTrashDTO } from "@/api/modules/documents/dto";
 import type { TextFieldCoverage } from "@/models/textFields";
 import type {
   DocumentRequestPayload,
@@ -173,6 +174,10 @@ export class HrisApiSigningClient {
   /** What is expiring, filtered like the other views, with "Asked on". */
   sectionExpiring(q: SectionFilterQuery = {}) {
     return hrisApiClient.get<SectionExpiringRow[]>(`${SECTION}/expiring${query(q as Record<string, QueryValue>)}`);
+  }
+  /** The deleted files of everyone whose documents the reader manages. */
+  sectionTrash(q: { q?: string } = {}) {
+    return hrisApiClient.get<DocumentTrashDTO>(`${SECTION}/trash${query(q)}`);
   }
   /** The Person and Category menus with their counts. */
   sectionFacets(q: Pick<SectionFilterQuery, "personIds" | "categoryIds"> = {}) {

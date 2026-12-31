@@ -4,6 +4,7 @@ export type DocumentBatchOperation = "delete" | "restore" | "purge" | "star" | "
 import {
   CreateDocumentFolderRequest,
   DocumentDTO,
+  DocumentTrashDTO,
   DocumentVisibility,
   DocumentFolderDeleteImpactDTO,
   DocumentFolderDeleteStrategy,
@@ -121,8 +122,8 @@ export class HrisApiDocumentsClient {
     await hrisApiClient.post<void>(`${this.BASE_PATH}/${documentId}/visibility`, { visibility });
   }
 
-  public async listTrash(userId: string): Promise<DocumentDTO[]> {
-    return hrisApiClient.get<DocumentDTO[]>(`${this.BASE_PATH}/users/${userId}/trash`);
+  public async listTrash(userId: string): Promise<DocumentTrashDTO> {
+    return hrisApiClient.get<DocumentTrashDTO>(`${this.BASE_PATH}/users/${userId}/trash`);
   }
 
   public async restoreDocument(documentId: string): Promise<void> {

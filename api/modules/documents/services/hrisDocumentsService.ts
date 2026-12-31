@@ -2,6 +2,7 @@ import { hrisApiDocumentsClient, type DocumentBatchOperation } from "@/api/modul
 import {
   CreateDocumentFolderRequest,
   DocumentDTO,
+  DocumentTrashDTO,
   DocumentVisibility,
   DocumentFolderDeleteImpactDTO,
   DocumentFolderDeleteStrategy,
@@ -95,7 +96,7 @@ export class HrisDocumentsService {
     return hrisApiDocumentsClient.changeVisibility(documentId, visibility);
   }
 
-  public async listTrash(userId: string): Promise<DocumentDTO[]> {
+  public async listTrash(userId: string): Promise<DocumentTrashDTO> {
     return hrisApiDocumentsClient.listTrash(userId);
   }
 
