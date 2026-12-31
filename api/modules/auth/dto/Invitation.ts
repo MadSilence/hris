@@ -10,8 +10,3 @@ export type InvitePeekResponse = {
   email: string | null;
   companyName: string | null;
 };
-
-export type AcceptInviteRequest = {
-  token: string;
-  password: string;
-};

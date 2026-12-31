@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { useUserSettings } from "@/components/modules/firstRun/hooks";
+import { useUserSettings } from "@/components/modules/userSettings/hooks";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import { PersonalFormatContext, type PersonalFormat } from "@/components/providers/UserSettingsProvider/personalFormatContext";
 import { dateStyleOf, readerDateStyle, setDisplayPreferences } from "@/lib/date";

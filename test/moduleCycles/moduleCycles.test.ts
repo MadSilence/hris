@@ -54,3 +54,19 @@ describe("modules that import each other", () => {
     expect(mutualPairs(readEdges())).toEqual(knownPairs);
   });
 });
+
+/** The person's own settings are what every page reads; any other module is a screen's. */
+const SHARED_MODULES = ["userSettings"];
+
+describe("the shared hooks and providers", () => {
+  it("import no screen's module", () => {
+    const root = path.resolve(__dirname, "../..");
+    const found = ["components/hooks", "components/providers"].flatMap((dir) =>
+      sources(path.join(root, dir)).flatMap((file) =>
+        [...fs.readFileSync(file, "utf8").matchAll(IMPORT)]
+          .map(([, imported]) => moduleOf(file, imported))
+          .filter((to): to is string => to !== null && !SHARED_MODULES.includes(to))
+          .map((to) => `${path.relative(root, file).split(path.sep).join("/")} -> ${to}`)));
+    expect(found).toEqual([]);
+  });
+});

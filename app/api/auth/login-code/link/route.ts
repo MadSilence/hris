@@ -2,7 +2,7 @@ import { errorCodes } from "@/lib/errors/codes";
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { hrisAuthSessionService } from "@/api/modules/auth/services/hrisAuthSessionService";
-import { endSignIn } from "@/api/modules/sso";
+import { endSignIn } from "@/api/modules/auth/services/endSignIn";
 import { ApiError } from "@/components/clients/exceptions";
 import publicConfig from "@/config/publicConfig";
 import { EMAIL_CODE_COOKIE, LOGIN_NEXT_COOKIE, TRUSTED_DEVICE_COOKIE } from "@/config/security/sessionCookieNames";

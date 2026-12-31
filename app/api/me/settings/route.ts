@@ -1,4 +1,4 @@
 import { apiRequestWrapper } from "@/api/utils/apiRequestWrapper";
-import { firstRunRoutes } from "@/api/modules/firstRun/routes";
+import { userSettingsRoutes } from "@/api/modules/userSettings/routes";
 
-export const GET = apiRequestWrapper(async () => firstRunRoutes.getUserSettings());
+export const GET = apiRequestWrapper(async () => userSettingsRoutes.getUserSettings());

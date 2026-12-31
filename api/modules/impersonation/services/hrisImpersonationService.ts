@@ -1,4 +1,4 @@
-import { refreshTokenFrom } from "@/api/modules/auth/services/hrisAuthSessionService";
+import { refreshTokenFrom } from "@/api/modules/auth/services/sessionTokens";
 import { hrisApiImpersonationClient } from "@/api/modules/impersonation/clients/hrisApiImpersonationClient";
 import { ImpersonateResponse, ImpersonateStartRequest, } from "@/api/modules/impersonation/dto";
 

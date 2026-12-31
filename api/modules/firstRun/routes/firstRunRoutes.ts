@@ -12,10 +12,6 @@ export class FirstRunRoutes {
   public async getWelcome() {
     return Response.json(await hrisFirstRunService.getWelcome());
   }
-
-  public async getUserSettings() {
-    return Response.json(await hrisFirstRunService.getUserSettings());
-  }
 }
 
 export const firstRunRoutes = new FirstRunRoutes();

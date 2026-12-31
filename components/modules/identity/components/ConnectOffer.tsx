@@ -12,9 +12,8 @@ import { APP_HOME } from "@/lib/companyAddress";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { showActionError } from "@/lib/errors/errorToast";
 import { declineConnectOfferAction } from "../actions/personalSignInActions";
+import { SHARED_PROVIDER_NAME, type SharedProvider } from "@/models/identity";
 
-type Provider = "GOOGLE" | "MICROSOFT";
-const LABEL: Record<Provider, string> = { GOOGLE: "Google", MICROSOFT: "Microsoft" };
 
 /**
  * The offer after a forgotten password: connect the account the company uses, or keep the password. Either answer
@@ -26,15 +25,15 @@ export function ConnectOffer({
   failure = null,
 }: {
   brand: AuthBrand;
-  providers: Provider[];
-  failure?: { provider: Provider; inUse: boolean } | null;
+  providers: SharedProvider[];
+  failure?: { provider: SharedProvider; inUse: boolean } | null;
 }) {
   const t = useTranslations("auth.connectOffer");
   const { internalApiClient } = useAppDataContext();
-  const [busy, setBusy] = React.useState<Provider | "keep" | null>(null);
+  const [busy, setBusy] = React.useState<SharedProvider | "keep" | null>(null);
   const [error, setError] = React.useState<string | null>(null);
 
-  const connect = async (provider: Provider) => {
+  const connect = async (provider: SharedProvider) => {
     setBusy(provider);
     setError(null);
     try {
@@ -66,9 +65,9 @@ export function ConnectOffer({
 
   return (
     <AuthSplit brand={brand} still>
-      <AuthHeading title={t("title")} lead={only ? t("leadOne", { provider: LABEL[only] }) : t("lead")} />
+      <AuthHeading title={t("title")} lead={only ? t("leadOne", { provider: SHARED_PROVIDER_NAME[only] }) : t("lead")} />
       {failure && !error && (
-        <AuthAlert>{t(failure.inUse ? "inUse" : "failed", { provider: LABEL[failure.provider] })}</AuthAlert>
+        <AuthAlert>{t(failure.inUse ? "inUse" : "failed", { provider: SHARED_PROVIDER_NAME[failure.provider] })}</AuthAlert>
       )}
       <div className="flex flex-col gap-3">
         {providers.map((provider) => (
@@ -81,7 +80,7 @@ export function ConnectOffer({
             className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-control border border-field bg-card px-4.5 text-card-title font-medium text-primary hover:border-strong hover:bg-subtle active:bg-mist"
           >
             <ProviderMark provider={provider} />
-            {t("connect", { provider: LABEL[provider] })}
+            {t("connect", { provider: SHARED_PROVIDER_NAME[provider] })}
           </button>
         ))}
       </div>

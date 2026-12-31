@@ -3,19 +3,19 @@ import { renderToString } from "react-dom/server";
 import { HomeContainer } from "./HomeContainer";
 import { useAccess, useCanAccess } from "@/components/auth/useAccess";
 import { BackendUnavailableError } from "@/components/clients/exceptions";
-import { useUserSettings } from "@/components/modules/firstRun/hooks";
+import { useUserSettings } from "@/components/modules/userSettings/hooks";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import type { EffectiveAccess, ResourceAccess, ResourceCode } from "@/models/access";
 import type { HomeWidgetPlacement } from "@/models/home";
-import type { UserSettingsDTO } from "@/api/modules/firstRun/dto";
+import type { UserSettingsDTO } from "@/api/modules/userSettings/dto";
 import { partialMock } from "@/test/types";
 
 // Saving a pin is a server action; these views never save one.
 jest.mock("@/components/hooks/useSaveUserSettings", () => ({ useSaveUserSettings: () => ({ mutate: jest.fn(), isPending: false }) }));
-jest.mock("@/components/modules/firstRun/actions", () => ({ updateUserSettingsAction: jest.fn() }));
+jest.mock("@/components/modules/userSettings/actions", () => ({ updateUserSettingsAction: jest.fn() }));
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }) }));
 jest.mock("@/components/auth/useAccess", () => ({ useAccess: jest.fn(), useCanAccess: jest.fn() }));
-jest.mock("@/components/modules/firstRun/hooks", () => ({ useUserSettings: jest.fn() }));
+jest.mock("@/components/modules/userSettings/hooks", () => ({ useUserSettings: jest.fn() }));
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: jest.fn() }));
 jest.mock("@/components/modules/auth/hooks/useSignOut", () => ({ useSignOut: () => jest.fn() }));
 jest.mock("@/components/modules/search/hooks", () => ({ useGlobalSearch: () => ({ groups: [], isLoading: false }) }));

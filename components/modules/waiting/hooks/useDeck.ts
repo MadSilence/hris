@@ -5,7 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { skipFinishProfileAction } from "@/components/modules/firstRun/actions";
 import { useSaveUserSettings } from "@/components/hooks/useSaveUserSettings";
-import { useUserSettings } from "@/components/modules/firstRun/hooks";
+import { useUserSettings } from "@/components/modules/userSettings/hooks";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { showActionError } from "@/lib/errors/errorToast";
 import { getWaitingOnMeQueryKey } from "@/lib/notificationsQueryKeys";

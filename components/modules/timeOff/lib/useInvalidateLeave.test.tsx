@@ -11,7 +11,7 @@ const mockCreate = jest.fn();
 jest.mock("@/components/modules/timeOff/requests/actions/createTimeOffRequestAction", () => ({
   createTimeOffRequestAction: () => mockCreate(),
 }));
-jest.mock("@/components/modules/firstRun/actions", () => ({ updateUserSettingsAction: jest.fn() }));
+jest.mock("@/components/modules/userSettings/actions", () => ({ updateUserSettingsAction: jest.fn() }));
 
 it("a request filed is seen everywhere leave is shown", async () => {
   mockCreate.mockResolvedValue({ status: ActionStatus.SUCCESS });

@@ -2,9 +2,9 @@
 
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import type { UserSettingsDTO } from "@/api/modules/firstRun/dto/UserSettingsDTO";
-import { USER_SETTINGS_QK, useUserSettings } from "@/components/modules/firstRun/hooks";
-import { updateUserSettingsAction } from "@/components/modules/firstRun/actions";
+import type { UserSettingsDTO } from "@/api/modules/userSettings/dto";
+import { USER_SETTINGS_QK, useUserSettings } from "@/components/modules/userSettings/hooks";
+import { updateUserSettingsAction } from "@/components/modules/userSettings/actions";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { showActionError } from "@/lib/errors/errorToast";
 

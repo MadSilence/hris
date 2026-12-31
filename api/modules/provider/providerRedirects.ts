@@ -1,10 +1,7 @@
 import { NextResponse } from "next/server";
 import publicConfig from "@/config/publicConfig";
 import { PROVIDER_BACK_COOKIE, PROVIDER_ORIGIN_COOKIE, SSO_STATE_COOKIE } from "@/config/security/sessionCookieNames";
-import { rootOrigin } from "@/lib/companyAddress";
-
-/** The page shown when a round trip cannot be sent back anywhere. */
-export const PROVIDER_PROBLEM_PATH = "/login/problem";
+import { PROVIDER_PROBLEM, rootOrigin } from "@/lib/companyAddress";
 
 const ROUND_TRIP_COOKIE = { httpOnly: true, secure: true, sameSite: "lax" as const, path: "/" };
 
@@ -27,7 +24,7 @@ export const dropCookie = (res: NextResponse, name: RoundTripCookie): void => {
  * from, so the only way on is the root's login.
  */
 export const providerProblem = (): NextResponse => {
-  const res = NextResponse.redirect(`${rootOrigin(publicConfig.web)}${PROVIDER_PROBLEM_PATH}`, 303);
+  const res = NextResponse.redirect(`${rootOrigin(publicConfig.web)}${PROVIDER_PROBLEM}`, 303);
   dropCookie(res, SSO_STATE_COOKIE);
   return res;
 };

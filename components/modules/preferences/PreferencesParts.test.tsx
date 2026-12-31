@@ -4,18 +4,18 @@ import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { USER_SETTINGS_QK } from "@/components/modules/firstRun/hooks";
-import { updateUserSettingsAction } from "@/components/modules/firstRun/actions";
+import { USER_SETTINGS_QK } from "@/components/modules/userSettings/hooks";
+import { updateUserSettingsAction } from "@/components/modules/userSettings/actions";
 import { setNotificationPreferenceAction } from "@/components/modules/notifications/actions/notificationActions";
 import { getNotificationPreferencesQueryKey } from "@/lib/notificationsQueryKeys";
-import type { UserSettingsDTO } from "@/api/modules/firstRun/dto";
+import type { UserSettingsDTO } from "@/api/modules/userSettings/dto";
 import type { NotificationPreference } from "@/models/notifications";
 import { partialMock } from "@/test/types";
 import { BirthdayPart } from "./BirthdayPart";
 import { NotificationsPart } from "./NotificationsPart";
 import { SavedProvider, useSavedMark } from "./sheet";
 
-jest.mock("@/components/modules/firstRun/actions", () => ({ updateUserSettingsAction: jest.fn() }));
+jest.mock("@/components/modules/userSettings/actions", () => ({ updateUserSettingsAction: jest.fn() }));
 jest.mock("@/components/modules/notifications/actions/notificationActions", () => ({ setNotificationPreferenceAction: jest.fn() }));
 jest.mock("@/components/modules/notifications/services/notificationsService", () => ({
   notificationsService: { listPreferences: () => new Promise(() => undefined) },

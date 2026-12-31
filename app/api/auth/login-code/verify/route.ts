@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { withErrorMiddleware } from "@/api/middleware/errorMiddleware";
 import { hrisAuthSessionService } from "@/api/modules/auth/services/hrisAuthSessionService";
-import { endSignIn } from "@/api/modules/sso";
+import { endSignIn } from "@/api/modules/auth/services/endSignIn";
 import { EMAIL_CODE_COOKIE, TRUSTED_DEVICE_COOKIE } from "@/config/security/sessionCookieNames";
 import { companyOfRequest } from "@/lib/companyAddress";
 

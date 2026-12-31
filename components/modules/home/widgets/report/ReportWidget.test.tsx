@@ -7,10 +7,11 @@ import { ReportWidgetView } from "./ReportWidget";
 
 // Saving a pin is a server action; these views never save one.
 jest.mock("@/components/hooks/useSaveUserSettings", () => ({ useSaveUserSettings: jest.fn() }));
-jest.mock("@/components/modules/firstRun/actions", () => ({ updateUserSettingsAction: jest.fn() }));
+jest.mock("@/components/modules/firstRun/actions", () => ({ skipFinishProfileAction: jest.fn() }));
+jest.mock("@/components/modules/userSettings/actions", () => ({ updateUserSettingsAction: jest.fn() }));
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }) }));
 // Saving Home is a server action; these views never save.
-jest.mock("@/components/modules/firstRun/hooks", () => ({ useUserSettings: jest.fn() }));
+jest.mock("@/components/modules/userSettings/hooks", () => ({ useUserSettings: jest.fn() }));
 
 const BY_DEPARTMENT: ReportDefinition = {
   dataset: "PEOPLE",

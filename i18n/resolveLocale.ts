@@ -1,7 +1,6 @@
-import * as React from "react";
 import { cookies, headers } from "next/headers";
 
-import { hrisFirstRunService } from "@/api/modules/firstRun/services";
+import { hrisUserSettingsService } from "@/api/modules/userSettings/services";
 import { currentCompanySubdomain, publicAppearanceFor } from "@/api/modules/companyAddress";
 import { ACCESS_COOKIE } from "@/config/security/sessionCookieNames";
 
@@ -15,10 +14,7 @@ import {
   toLanguage,
   wordsLanguage,
 } from "./locales";
-
-/** React's per-request memoisation where the App Router has it; plain calls under jest (see `currentCompanyAddress`). */
-const cache: <F extends (...args: never[]) => unknown>(fn: F) => F =
-  (React as { cache?: <F>(fn: F) => F }).cache ?? ((fn) => fn);
+import { perRequestCache } from "@/lib/perRequestCache";
 
 /**
  * Which language this response is written in: the person's choice, the company's language, and — only when nobody
@@ -26,7 +22,7 @@ const cache: <F extends (...args: never[]) => unknown>(fn: F) => F =
  * be half in one language. A language with no catalogue is answered in English. Fails to English, silently: a
  * language is never worth an error screen.
  */
-export const resolveLocale = cache(async (): Promise<AppLocale> => {
+export const resolveLocale = perRequestCache(async (): Promise<AppLocale> => {
   const cookieStore = await cookies();
 
   if (process.env.NODE_ENV !== "production" && cookieStore.get(PSEUDO_LOCALE_COOKIE)?.value === "1") {
@@ -40,7 +36,7 @@ export const resolveLocale = cache(async (): Promise<AppLocale> => {
 const chosenLanguage = async (cookieStore: Awaited<ReturnType<typeof cookies>>): Promise<Language> => {
   if (cookieStore.get(ACCESS_COOKIE)?.value) {
     try {
-      const settings = await hrisFirstRunService.getUserSettings();
+      const settings = await hrisUserSettingsService.getUserSettings();
       return toLanguage(settings.language) ?? toLanguage(settings.companyLanguage) ?? DEFAULT_LOCALE;
     } catch {
       // A session the backend refused: answer as if nobody were signed in.

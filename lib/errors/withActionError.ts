@@ -2,9 +2,10 @@ import { errorCodes } from "@/lib/errors/codes";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { ApiError, BackendUnavailableError, UnauthorizedError } from "@/components/clients/exceptions";
 import { getLocale } from "next-intl/server";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { clearSessionCookies } from "@/api/modules/auth/services/sessionCookies";
 import { type AppLocale, DEFAULT_LOCALE } from "@/i18n/locales";
 import { fallbackErrorMessage, hasMessageForCode, messageForCode, messageForFieldRule } from "@/lib/errors/errorMessages";
 import { reportError } from "@/lib/monitoring/reportError";
@@ -60,14 +61,16 @@ const requestLocale = async (): Promise<AppLocale> => {
 
 /**
  * The backend's words for "this session is over" — a wrong password or code is a 401 too, and stays an error. The
- * expired token was already renewed once by the client, so `TOKEN_INVALID` here means it could not be.
+ * expired token was already renewed once by the client, so `TOKEN_INVALID` here means it could not be. A renewal lost to
+ * another one (`REFRESH_RACE`) is not among them: that session lives, and the person tries again.
  */
 const SESSION_GONE = new Set(["SESSION_ENDED", "TOKEN_INVALID", "USER_NOT_FOUND"]);
 
 /**
  * A server action whose session ended goes to the login, as a browser read does: a toast would leave the person
  * pressing buttons on a page that can no longer save anything. The page comes from the referer so signing in again
- * returns to it; only its path, never another host.
+ * returns to it; only its path, never another host. The dead session's cookies go: a way in that carries the session
+ * when there is one would be refused for it.
  */
 const sessionEndedRedirect = async (): Promise<never> => {
   let next = "/";
@@ -81,6 +84,11 @@ const sessionEndedRedirect = async (): Promise<never> => {
     }
   } catch {
     // no request to read: the login's own default
+  }
+  try {
+    clearSessionCookies({ cookies: await cookies() });
+  } catch {
+    // nowhere to write them: the login still opens
   }
   // A save still on its way when the page became the login: the page to return to is already in its address.
   if (atLogin) redirect(atLogin);

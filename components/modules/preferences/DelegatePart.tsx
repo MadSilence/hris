@@ -14,7 +14,7 @@ import { DELEGATIONS_QK, useDelegations, useOnLeaveNote } from "@/components/mod
 import { UserPickerField, type PickedUser } from "@/components/ui/UserPickerField/UserPickerField";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { DelegationPersonRef, DelegationsDTO } from "@/api/modules/delegations/dto";
-import type { UserSettingsDTO } from "@/api/modules/firstRun/dto";
+import type { UserSettingsDTO } from "@/api/modules/userSettings/dto";
 import { useShortDates } from "@/lib/date";
 import { PreferenceRow, PreferencesPart, useSaveFailed, useSaveSetting, useSavedMark } from "./sheet";
 import { initialsOf } from "@/models/user/personName";

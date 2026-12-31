@@ -1,4 +1,4 @@
-import { endSignIn } from "@/api/modules/sso";
+import { endSignIn } from "@/api/modules/auth/services/endSignIn";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { withErrorMiddleware } from "@/api/middleware/errorMiddleware";

@@ -2,7 +2,7 @@ import { errorCodes } from "@/lib/errors/codes";
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { backPage, dropCookie, failedPage, providerService } from "@/api/modules/provider";
-import { endSignIn } from "@/api/modules/sso";
+import { endSignIn } from "@/api/modules/auth/services/endSignIn";
 import { ApiError } from "@/components/clients/exceptions";
 import publicConfig from "@/config/publicConfig";
 import { PROVIDER_BACK_COOKIE, PROVIDER_ORIGIN_COOKIE, SIGNUP_PROVIDER_COOKIE, TRUSTED_DEVICE_COOKIE } from "@/config/security/sessionCookieNames";

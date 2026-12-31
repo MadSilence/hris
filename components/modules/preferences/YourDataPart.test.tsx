@@ -6,7 +6,7 @@ import { showError, showSuccess } from "@/lib/errors/errorToast";
 import { YourDataPart } from "./YourDataPart";
 
 jest.mock("@/components/modules/organization/modules/profile/actions/exportPersonalData", () => ({ exportPersonalData: jest.fn() }));
-jest.mock("@/components/modules/firstRun/actions", () => ({ updateUserSettingsAction: jest.fn() }));
+jest.mock("@/components/modules/userSettings/actions", () => ({ updateUserSettingsAction: jest.fn() }));
 jest.mock("@/lib/errors/errorToast", () => ({ showError: jest.fn(), showSuccess: jest.fn() }));
 
 const download = jest.mocked(exportPersonalData);

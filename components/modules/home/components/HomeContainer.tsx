@@ -9,7 +9,7 @@ import { useRetryWhatFailed } from "@/components/feedback/useRetryWhatFailed";
 import { Button } from "@/components/desact/button";
 import { Illustration } from "@/components/illustrations";
 import { useAccess } from "@/components/auth/useAccess";
-import { useUserSettings } from "@/components/modules/firstRun/hooks";
+import { useUserSettings } from "@/components/modules/userSettings/hooks";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser";
 import { cn } from "@/lib/cn";

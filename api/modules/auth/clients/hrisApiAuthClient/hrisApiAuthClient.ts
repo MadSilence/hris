@@ -3,8 +3,6 @@ import {
   CompanyAddressReminderRequest,
   ForgotPasswordRequest,
   InvitePeekResponse,
-  LoginRequest,
-  LoginResponse,
   PasswordResetPeekResponse,
   EmailChangePeekResponse,
   EmailChangeConfirmResponse,
@@ -14,10 +12,6 @@ import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 
 class HrisApiAuthClient {
   private readonly API_AUTH_PATH: string = '/auth';
-
-  public async login(payload: LoginRequest): Promise<LoginResponse> {
-    return hrisApiClient.post<LoginResponse>(this.API_AUTH_PATH + "/login", payload);
-  }
 
   /** A POST so the token stays out of access logs. Does not use the link. */
   public async peekInvite(token: string): Promise<InvitePeekResponse> {

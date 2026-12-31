@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
-import { hrisAuthSessionService, REFRESH_COOKIE } from "@/api/modules/auth/services/hrisAuthSessionService";
+import { hrisAuthSessionService } from "@/api/modules/auth/services/hrisAuthSessionService";
 import { clearSessionCookies } from "@/api/modules/auth/services/sessionCookies";
+import { REFRESH_COOKIE } from "@/config/security/sessionCookieNames";
 
 /**
  * Ends the session on the server first, then on this browser. An unreachable backend does not keep the person signed

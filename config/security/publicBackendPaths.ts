@@ -61,7 +61,7 @@ export const PUBLIC_BACKEND_PREFIX_PATHS = [
   "/auth/register/",
   "/auth/login-code/",
   // Google and Microsoft before there is a session. `/auth/provider/person/` and `/finish` are not here:
-  // a Connect or a re-authentication needs the session that started it.
+  // a Connect needs the session that started it.
   "/auth/provider/start",
   "/auth/provider/begin",
   "/auth/provider/callback",

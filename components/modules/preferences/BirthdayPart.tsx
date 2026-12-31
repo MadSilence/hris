@@ -7,7 +7,7 @@ import { BirthdayCakeIcon } from "@hugeicons/core-free-icons";
 
 import { Switch } from "@/components/desact/switch";
 import { homeQueryKeys } from "@/components/modules/home/hooks";
-import type { UserSettingsDTO } from "@/api/modules/firstRun/dto";
+import type { UserSettingsDTO } from "@/api/modules/userSettings/dto";
 import { PreferenceRow, PreferencesPart, useSaveSetting } from "./sheet";
 
 /**

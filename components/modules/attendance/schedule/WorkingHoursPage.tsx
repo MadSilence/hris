@@ -8,7 +8,7 @@ import { Input } from "@/components/desact/input";
 import { Switch } from "@/components/desact/switch";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
-import { USER_SETTINGS_QK } from "@/components/modules/firstRun/hooks";
+import { USER_SETTINGS_QK } from "@/components/modules/userSettings/hooks";
 import {
   attendanceQueryKeys,
   useAttendanceNotLogging,

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useAccess } from "@/components/auth";
 import { canAccess, isSystemOwner } from "@/models/access";
-import { useUserSettings } from "@/components/modules/firstRun/hooks";
+import { useUserSettings } from "@/components/modules/userSettings/hooks";
 import { useReportTemplates } from "../hooks";
 import { readyReportsFrom, REPORT_CATEGORIES } from "./readyReports";
 

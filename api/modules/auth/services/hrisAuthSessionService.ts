@@ -1,23 +1,8 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import type { LoginRequest, LoginResponse } from "@/api/modules/auth/dto";
+import { cookieFrom, sessionTokensOf, signInResultOf, type SessionTokens, type SignInResult } from "@/api/modules/auth/services/sessionTokens";
 import { REFRESH_COOKIE, TRUSTED_DEVICE_COOKIE } from "@/config/security/sessionCookieNames";
-
-/** The name the backend uses for its refresh cookie, on both the way in and the way out. */
-export { REFRESH_COOKIE };
-
-export type SessionTokens = {
-  accessToken: string;
-  /** Absent when the backend chose not to rotate the refresh token on this call. */
-  refreshToken?: string;
-};
-
-/**
- * What a password comes to: a session, or a second step first. A challenge carries
- * no token that opens anything; its value goes into the `__Host-mfa` cookie, never to the page.
- */
-export type SignInResult =
-  | { kind: "session"; tokens: SessionTokens }
-  | { kind: "mfa"; mfa: "CHALLENGE" | "ENROL"; challengeToken: string };
+import type { SharedProvider } from "@/models/identity";
 
 /** A challenge answered: the session, a remembered device if one was asked for, what the screen should say. */
 export type MfaVerified = {
@@ -27,28 +12,11 @@ export type MfaVerified = {
   backupCodes?: string[];
 };
 
-/** One cookie's value out of the backend's `Set-Cookie` header(s). */
-export const cookieFrom = (response: Response, name: string): string | undefined => {
-  const header = response.headers.get("set-cookie");
-  if (!header) return undefined;
-
-  const match = new RegExp(`(?:^|,\\s*)${name.replace(/[-]/g, "\\-")}=([^;]*)`).exec(header);
-  const value = match?.[1];
-  // A logout answers with the same cookie emptied; an empty value is not a token.
-  return value ? value : undefined;
-};
-
-/**
- * Reads the refresh token out of the backend's `Set-Cookie`, which is addressed to this server, not the browser — so the
- * route can set it as a cookie of our own.
- */
-export const refreshTokenFrom = (response: Response): string | undefined => cookieFrom(response, REFRESH_COOKIE);
-
 /** A registration's details form, after the code: where the company lives and the token that opens its session there. */
 export type Registered = { subdomain: string; handoffToken: string };
 
 /** What a provider said about the person registering. */
-export type ProviderDraft = { provider: "GOOGLE" | "MICROSOFT"; email: string; firstName: string | null; lastName: string | null };
+export type ProviderDraft = { provider: SharedProvider; email: string; firstName: string | null; lastName: string | null };
 
 class HrisAuthSessionService {
   /** A six-digit code to the address. `browserToken` is the `__Host-code` cookie. */
@@ -100,10 +68,7 @@ class HrisAuthSessionService {
       { ...body },
       trustedDeviceToken ? { Cookie: `${TRUSTED_DEVICE_COOKIE}=${trustedDeviceToken}` } : undefined,
     );
-    if ((data.mfa === "CHALLENGE" || data.mfa === "ENROL") && data.challengeToken) {
-      return { kind: "mfa", mfa: data.mfa, challengeToken: data.challengeToken };
-    }
-    return { kind: "session", tokens: { accessToken: data.accessToken ?? "", refreshToken: refreshTokenFrom(response) } };
+    return signInResultOf(data, response);
   }
 
   /** Accepts an invitation with a password: a session, or the second step when the company requires one. */
@@ -113,10 +78,7 @@ class HrisAuthSessionService {
       { token, password },
       trustedDeviceToken ? { Cookie: `${TRUSTED_DEVICE_COOKIE}=${trustedDeviceToken}` } : undefined,
     );
-    if ((data.mfa === "CHALLENGE" || data.mfa === "ENROL") && data.challengeToken) {
-      return { kind: "mfa", mfa: data.mfa, challengeToken: data.challengeToken };
-    }
-    return { kind: "session", tokens: { accessToken: data.accessToken ?? "", refreshToken: refreshTokenFrom(response) } };
+    return signInResultOf(data, response);
   }
 
   /** Redeems a handoff on the company's own address: a session, or the second step. */
@@ -126,10 +88,7 @@ class HrisAuthSessionService {
       { token, subdomain },
       trustedDeviceToken ? { Cookie: `${TRUSTED_DEVICE_COOKIE}=${trustedDeviceToken}` } : undefined,
     );
-    if ((data.mfa === "CHALLENGE" || data.mfa === "ENROL") && data.challengeToken) {
-      return { kind: "mfa", mfa: data.mfa, challengeToken: data.challengeToken };
-    }
-    return { kind: "session", tokens: { accessToken: data.accessToken ?? "", refreshToken: refreshTokenFrom(response) } };
+    return signInResultOf(data, response);
   }
 
   /**
@@ -144,10 +103,7 @@ class HrisAuthSessionService {
       { email: payload.email, password: payload.password, subdomain: payload.subdomain },
       trustedDeviceToken ? { Cookie: `${TRUSTED_DEVICE_COOKIE}=${trustedDeviceToken}` } : undefined,
     );
-    if ((data.mfa === "CHALLENGE" || data.mfa === "ENROL") && data.challengeToken) {
-      return { kind: "mfa", mfa: data.mfa, challengeToken: data.challengeToken };
-    }
-    return { kind: "session", tokens: { accessToken: data.accessToken ?? "", refreshToken: refreshTokenFrom(response) } };
+    return signInResultOf(data, response);
   }
 
   /** Answers a sign-in challenge with a code or a backup code. */
@@ -160,7 +116,7 @@ class HrisAuthSessionService {
   }): Promise<MfaVerified> {
     const { data, response } = await hrisApiClient.postWithResponse<LoginResponse>("/auth/mfa/verify", { ...body });
     return {
-      tokens: { accessToken: data.accessToken ?? "", refreshToken: refreshTokenFrom(response) },
+      tokens: sessionTokensOf(data, response),
       trustedDeviceToken: cookieFrom(response, TRUSTED_DEVICE_COOKIE),
       backupCodesLeft: data.backupCodesLeft ?? undefined,
     };
@@ -194,19 +150,14 @@ class HrisAuthSessionService {
       { challengeToken, code, subdomain },
     );
     return {
-      tokens: { accessToken: data.accessToken ?? "", refreshToken: refreshTokenFrom(response) },
+      tokens: sessionTokensOf(data, response),
       backupCodes: data.backupCodes ?? [],
     };
   }
 
-  /** Exchanges a refresh token for a new pair. The backend reads it from a cookie, so it is sent as one. */
+  /** Exchanges a refresh token for a new pair, sharing the renewal a server action may have under way. */
   public async refresh(refreshToken: string): Promise<SessionTokens> {
-    const { data, response } = await hrisApiClient.postWithResponse<LoginResponse>(
-      "/auth/refresh",
-      undefined,
-      { Cookie: `${REFRESH_COOKIE}=${refreshToken}` }
-    );
-    return { accessToken: data.accessToken ?? "", refreshToken: refreshTokenFrom(response) };
+    return hrisApiClient.renewTokens(refreshToken);
   }
 
   /** Ends the session on the server, so a copied refresh token stops working too. */
