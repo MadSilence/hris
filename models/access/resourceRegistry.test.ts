@@ -11,8 +11,17 @@ const REGISTRY_JAVA = join(
   "../../../hris-api/src/main/java/com/example/security/access/ResourceRegistry.java",
 );
 
+/** The registry's source with a code kept in a constant put back as text. */
+function registrySource(): string {
+  let source = readFileSync(REGISTRY_JAVA, "utf8");
+  for (const [, name, code] of source.matchAll(/static final String (\w+)\s*=\s*"([A-Z._]+)";/g)) {
+    source = source.replaceAll(`new ResourceDefinition(${name},`, `new ResourceDefinition("${code}",`);
+  }
+  return source;
+}
+
 function backendResourceCodes(): string[] {
-  const source = readFileSync(REGISTRY_JAVA, "utf8");
+  const source = registrySource();
   return [...source.matchAll(/new ResourceDefinition\("([A-Z._]+)"/g)]
     .map((match) => match[1])
     .sort();
@@ -22,7 +31,7 @@ type BackendResource = { actions: string[]; scopes: string[]; ownerOnly: boolean
 
 /** Each resource's actions, scopes and owner-only flag, read from the Java constants they are built from. */
 function backendResources(): Record<string, BackendResource> {
-  const source = readFileSync(REGISTRY_JAVA, "utf8");
+  const source = registrySource();
   const sets: Record<string, string[]> = {};
   for (const match of source.matchAll(/static final Set<(?:Action|Scope)>\s+(\w+)\s*=\s*Set\.of\(([^;]*?)\);/g)) {
     sets[match[1]] = [...match[2].matchAll(/(?:Action|Scope)\.(\w+)/g)].map((m) => m[1]).sort();

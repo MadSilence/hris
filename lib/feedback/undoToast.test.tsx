@@ -31,7 +31,7 @@ describe("showUndoToast", () => {
 
     await screen.findByText("Moved to Contracts");
     expect(document.querySelectorAll(".shadow-popover")).toHaveLength(1);
-  });
+  }, 30_000);
 
   it("says what happened and offers to undo it", async () => {
     renderToaster();

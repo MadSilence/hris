@@ -364,6 +364,7 @@
         "OrphanedFileScheduler": "the file clean-up",
         "PayPeriodCloseScheduler": "the pay period close",
         "PeopleImportPurgeScheduler": "the import clean-up",
+        "PermissionRefreshSweeper": "the permission refresh",
         "PersonHistoryScheduler": "the history snapshot",
         "PersonNotesTrash": "the notes trash",
         "CountryHolidaysScheduler": "the holiday calendar update",
