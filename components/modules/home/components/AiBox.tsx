@@ -111,7 +111,7 @@ export const AiBox: React.FC<{ onEditHome?: () => void; onOpenChange?: (open: bo
     [requestTimeOff, router, t, userId, onEditHome],
   );
 
-  const rows: Row[] = useMemo(() => {
+  const rowsNow = (): Row[] => {
     if (term.length < 2) return [];
     const needle = term.toLocaleLowerCase();
     const people = (search.groups.find((g) => g.kind === "PEOPLE")?.items ?? []).slice(0, 4).map(
@@ -129,9 +129,8 @@ export const AiBox: React.FC<{ onEditHome?: () => void; onOpenChange?: (open: bo
       .map((a): Row => ({ key: `do-${a.key}`, group: "do", label: a.label, run: a.run }));
     const askRow: Row[] = asking ? [{ key: "ask", group: "ask", label: t("ai.askRow", { text: term }), run: ask }] : [];
     return [...people, ...doing, ...askRow];
-    // `ask` is stable in what it does; leaving it out keeps the list from rebuilding on every render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [term, search.groups, actions, router, t, asking]);
+  };
+  const rows = rowsNow();
 
   const close = () => {
     setOpen(false);

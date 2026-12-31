@@ -29,6 +29,7 @@ import { isActiveStatus } from "@/models/user/status";
 import { displayName, givenName } from "@/models/user/personName";
 
 import {
+  CardButton,
   CloseButton,
   DetailRow,
   FoldPill,
@@ -82,20 +83,7 @@ function PersonCardFace({ user, isYou, look, grip, fold, onPick }: Omit<Props, "
   const corner = isYou || showStatus;
 
   return (
-    <div
-      role="button"
-      tabIndex={look === "ghost" ? -1 : 0}
-      aria-label={name}
-      onClick={onPick}
-      onKeyDown={(e) => {
-        // A key pressed on the fold pill inside belongs to the pill.
-        if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ") && onPick) {
-          e.preventDefault();
-          onPick();
-        }
-      }}
-      className={cn(cardFrame(look, Boolean(onPick)), "cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent-ring")}
-    >
+    <CardButton look={look} name={name} onPick={onPick}>
       {look === "ghost" ? null : (
         <>
           <span className="flex min-w-0 items-center gap-2.5 pr-11">
@@ -140,7 +128,7 @@ function PersonCardFace({ user, isYou, look, grip, fold, onPick }: Omit<Props, "
           {fold && look !== "dragging" ? <FoldPill {...fold} /> : null}
         </>
       )}
-    </div>
+    </CardButton>
   );
 }
 

@@ -17,6 +17,7 @@ import { Icon } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
 
 import {
+  CardButton,
   CloseButton,
   DetailRow,
   FoldPill,
@@ -164,20 +165,7 @@ export function UnitCard({
     );
 
   return (
-    <div
-      role="button"
-      tabIndex={0}
-      aria-label={unit.name}
-      onClick={onPick}
-      onKeyDown={(e) => {
-        // A key pressed on the fold pill inside belongs to the pill.
-        if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ") && onPick) {
-          e.preventDefault();
-          onPick();
-        }
-      }}
-      className={cn(cardFrame(look, Boolean(onPick)), "cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent-ring")}
-    >
+    <CardButton look={look} name={unit.name} onPick={onPick}>
       <span className="flex min-w-0 items-center gap-2.5 pr-11">
         {unit.kind === "company" ? (
           <CompanyTile name={unit.name} logoUrl={unit.logoUrl ?? null} />
@@ -212,7 +200,7 @@ export function UnitCard({
         </span>
       ) : null}
       {fold ? <FoldPill {...fold} units /> : null}
-    </div>
+    </CardButton>
   );
 }
 

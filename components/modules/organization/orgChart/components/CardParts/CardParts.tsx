@@ -27,6 +27,28 @@ export function cardFrame(look: CardLook, interactive: boolean) {
   );
 }
 
+/** A card that is picked by a click or a key; a ghost card keeps its place and takes no focus. */
+export function CardButton({ look, name, onPick, children }: { look: CardLook; name: string; onPick?: () => void; children: React.ReactNode }) {
+  return (
+    <div
+      role="button"
+      tabIndex={look === "ghost" ? -1 : 0}
+      aria-label={name}
+      onClick={onPick}
+      onKeyDown={(e) => {
+        // A key pressed on the fold pill inside belongs to the pill.
+        if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ") && onPick) {
+          e.preventDefault();
+          onPick();
+        }
+      }}
+      className={cn(cardFrame(look, Boolean(onPick)), "cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent-ring")}
+    >
+      {children}
+    </div>
+  );
+}
+
 export function PersonFace({
   name,
   avatarUrl,
