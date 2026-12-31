@@ -1,40 +1,23 @@
 "use server";
 
-import { ActionStatus } from "@/components/models/ActionStatus";
-import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
+import { runAction, type ActionResult } from "@/lib/errors/withActionError";
 import { hrisLeaverRetentionService } from "@/api/modules/leaverRetention/services";
 import type { EraseLeaversResult, RetentionSettings } from "@/models/leaverRetention";
 
 export async function setRetentionYearsAction(years: number, version: string | null): Promise<ActionResult<RetentionSettings>> {
-  try {
-    return { status: ActionStatus.SUCCESS, data: await hrisLeaverRetentionService.setYears(years, version) };
-  } catch (error) {
-    return toActionError(error, "setRetentionYearsAction");
-  }
+  return runAction("setRetentionYearsAction", () => hrisLeaverRetentionService.setYears(years, version));
 }
 
 export async function keepOneMoreYearAction(userId: string): Promise<ActionResult<void>> {
-  try {
-    return { status: ActionStatus.SUCCESS, data: await hrisLeaverRetentionService.keepOneMoreYear(userId) };
-  } catch (error) {
-    return toActionError(error, "keepOneMoreYearAction");
-  }
+  return runAction("keepOneMoreYearAction", () => hrisLeaverRetentionService.keepOneMoreYear(userId));
 }
 
 /** Takes "Keep one more year" back: they are due again now. */
 export async function undoKeepAction(userId: string): Promise<ActionResult<void>> {
-  try {
-    return { status: ActionStatus.SUCCESS, data: await hrisLeaverRetentionService.undoKeep(userId) };
-  } catch (error) {
-    return toActionError(error, "undoKeepAction");
-  }
+  return runAction("undoKeepAction", () => hrisLeaverRetentionService.undoKeep(userId));
 }
 
 /** Erases each ticked person on their own: one refused leaves the others erased. */
 export async function eraseLeaversAction(userIds: string[]): Promise<ActionResult<EraseLeaversResult>> {
-  try {
-    return { status: ActionStatus.SUCCESS, data: await hrisLeaverRetentionService.erase(userIds) };
-  } catch (error) {
-    return toActionError(error, "eraseLeaversAction");
-  }
+  return runAction("eraseLeaversAction", () => hrisLeaverRetentionService.erase(userIds));
 }

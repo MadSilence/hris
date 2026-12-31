@@ -1,27 +1,14 @@
 "use server";
 
-import { ActionStatus } from "@/components/models/ActionStatus";
 import { NewEntity } from "@/models/misc";
 import { legalEntityService } from "@/api/modules/legalEntity/services/legalEntityService";
 import type { CreateLegalEntityRequest } from "@/api/modules/legalEntity/dto";
-import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
+import { runAction, type ActionResult } from "@/lib/errors/withActionError";
 
-export const createLegalEntityAction = async (
+export async function createLegalEntityAction(
   submission: CreateLegalEntityActionInput
-): Promise<CreateLegalEntityActionOutput> => {
-  try {
-    const created = await legalEntityService.createLegalEntity(submission);
-
-    return {
-      status: ActionStatus.SUCCESS,
-      data: created,
-    };
-  } catch (error) {
-    return toActionError(error, "createLegalEntityAction");
-  }
-};
+): Promise<ActionResult<NewEntity>> {
+  return runAction("createLegalEntityAction", () => legalEntityService.createLegalEntity(submission));
+}
 
 export type CreateLegalEntityActionInput = CreateLegalEntityRequest;
-
-/** The full envelope, so callers also see the `fieldErrors` that `toActionError` returns. */
-export type CreateLegalEntityActionOutput = ActionResult<NewEntity>;

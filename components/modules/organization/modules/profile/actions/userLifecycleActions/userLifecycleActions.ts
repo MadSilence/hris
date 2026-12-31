@@ -1,9 +1,8 @@
 "use server";
 
-import { ActionStatus } from "@/components/models/ActionStatus";
 import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersService";
 import type { InviteStateDTO, InviteUserPayload, TerminatePayload } from "@/api/modules/users/clients/hrisApiUsersClient";
-import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
+import { runAction, type ActionResult } from "@/lib/errors/withActionError";
 import { hrisEmploymentsService } from "@/api/modules/users/modules/employments/services";
 import type { RehirePayload } from "@/models/user/Employment";
 
@@ -11,43 +10,27 @@ import type { RehirePayload } from "@/models/user/Employment";
 export async function inviteUserAction(
   submission: { userId: string } & InviteUserPayload,
 ): Promise<ActionResult<InviteStateDTO>> {
-  try {
-    const { userId, ...payload } = submission;
-    return { status: ActionStatus.SUCCESS, data: await hrisApiUsersService.invite(userId, payload) };
-  } catch (error) {
-    return toActionError(error, "inviteUserAction");
-  }
+  const { userId, ...payload } = submission;
+  return runAction("inviteUserAction", () => hrisApiUsersService.invite(userId, payload));
 }
 
 /** Withdraw a scheduled invitation. */
 export async function cancelInviteAction(submission: { userId: string }): Promise<ActionResult<InviteStateDTO>> {
-  try {
-    return { status: ActionStatus.SUCCESS, data: await hrisApiUsersService.cancelInvite(submission.userId) };
-  } catch (error) {
-    return toActionError(error, "cancelInviteAction");
-  }
+  return runAction("cancelInviteAction", () => hrisApiUsersService.cancelInvite(submission.userId));
 }
 
 /** End the person's ability to sign in. Behind `PEOPLE.PROFILE` BLOCK; the reason is optional. */
 export async function blockUserAction(
   submission: { userId: string; reason?: string | null },
 ): Promise<ActionResult<void>> {
-  try {
-    return { status: ActionStatus.SUCCESS, data: await hrisApiUsersService.block(submission.userId, submission.reason) };
-  } catch (error) {
-    return toActionError(error, "blockUserAction");
-  }
+  return runAction("blockUserAction", () => hrisApiUsersService.block(submission.userId, submission.reason));
 }
 
 /** Give sign-in back. The same right as blocking: whoever may take access away may return it. */
 export async function unblockUserAction(
   submission: { userId: string; reason?: string | null },
 ): Promise<ActionResult<void>> {
-  try {
-    return { status: ActionStatus.SUCCESS, data: await hrisApiUsersService.unblock(submission.userId, submission.reason) };
-  } catch (error) {
-    return toActionError(error, "unblockUserAction");
-  }
+  return runAction("unblockUserAction", () => hrisApiUsersService.unblock(submission.userId, submission.reason));
 }
 
 /**
@@ -55,63 +38,34 @@ export async function unblockUserAction(
  * Refusals: U00025 not registered, U00026 blocked, U00027 no email, U00020 mail failed.
  */
 export async function sendPasswordResetAction(submission: { userId: string }): Promise<ActionResult<void>> {
-  try {
-    return { status: ActionStatus.SUCCESS, data: await hrisApiUsersService.sendPasswordReset(submission.userId) };
-  } catch (error) {
-    return toActionError(error, "sendPasswordResetAction");
-  }
+  return runAction("sendPasswordResetAction", () => hrisApiUsersService.sendPasswordReset(submission.userId));
 }
 
 /** Lifts a sign-in lock or a temporary restriction without touching the password. */
 export async function unlockUserAction(submission: { userId: string }): Promise<ActionResult<void>> {
-  try {
-    return { status: ActionStatus.SUCCESS, data: await hrisApiUsersService.unlock(submission.userId) };
-  } catch (error) {
-    return toActionError(error, "unlockUserAction");
-  }
+  return runAction("unlockUserAction", () => hrisApiUsersService.unlock(submission.userId));
 }
 
 /** *Set to inactive*: the person can no longer sign in, and leaves the active lists. */
 export async function setInactiveAction(submission: { userId: string }): Promise<ActionResult<void>> {
-  try {
-    return { status: ActionStatus.SUCCESS, data: await hrisApiUsersService.setInactive(submission.userId) };
-  } catch (error) {
-    return toActionError(error, "setInactiveAction");
-  }
+  return runAction("setInactiveAction", () => hrisApiUsersService.setInactive(submission.userId));
 }
 
 /** *Set to active*: an inactive person back. */
 export async function setActiveAction(submission: { userId: string }): Promise<ActionResult<void>> {
-  try {
-    return { status: ActionStatus.SUCCESS, data: await hrisApiUsersService.setActive(submission.userId) };
-  } catch (error) {
-    return toActionError(error, "setActiveAction");
-  }
+  return runAction("setActiveAction", () => hrisApiUsersService.setActive(submission.userId));
 }
 
 /** *Re-hire*: the ended employment goes to the history and a new one starts. `fieldErrors.startDate` without a date. */
 export async function rehireAction(submission: { userId: string } & RehirePayload): Promise<ActionResult<void>> {
-  try {
-    const { userId, ...payload } = submission;
-    return { status: ActionStatus.SUCCESS, data: await hrisEmploymentsService.rehire(userId, payload) };
-  } catch (error) {
-    return toActionError(error, "rehireAction");
-  }
+  const { userId, ...payload } = submission;
+  return runAction("rehireAction", () => hrisEmploymentsService.rehire(userId, payload));
 }
 
 /** Until the re-hire's first day: the person is again the leaver they were. */
 export async function cancelRehireAction(submission: { userId: string }): Promise<ActionResult<void>> {
-  try {
-    return { status: ActionStatus.SUCCESS, data: await hrisEmploymentsService.cancelRehire(submission.userId) };
-  } catch (error) {
-    return toActionError(error, "cancelRehireAction");
-  }
+  return runAction("cancelRehireAction", () => hrisEmploymentsService.cancelRehire(submission.userId));
 }
-
-export type LifecycleActionOutput = {
-  status: ActionStatus;
-  errorMessage?: string;
-};
 
 /**
  * End employment: the last day and how the leaving is typed. Sent again with a last day still ahead, it changes the
@@ -120,21 +74,12 @@ export type LifecycleActionOutput = {
 export async function terminateUserAction(
   submission: { userId: string } & TerminatePayload,
 ): Promise<ActionResult<void>> {
-  try {
-    const { userId, ...payload } = submission;
-    return { status: ActionStatus.SUCCESS, data: await hrisApiUsersService.terminate(userId, payload) };
-  } catch (error) {
-    return toActionError(error, "terminateUserAction");
-  }
+  const { userId, ...payload } = submission;
+  return runAction("terminateUserAction", () => hrisApiUsersService.terminate(userId, payload));
 }
 
-export const deleteUserAction = async (
+export async function deleteUserAction(
   submission: { userId: string; approverStepsTo: string | null }
-): Promise<LifecycleActionOutput> => {
-  try {
-    await hrisApiUsersService.deleteUser(submission.userId, submission.approverStepsTo);
-    return { status: ActionStatus.SUCCESS };
-  } catch (error) {
-    return toActionError(error, "userLifecycleActions");
-  }
-};
+): Promise<ActionResult<void>> {
+  return runAction("userLifecycleActions", () => hrisApiUsersService.deleteUser(submission.userId, submission.approverStepsTo));
+}

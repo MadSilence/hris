@@ -1,26 +1,14 @@
 "use server";
 
-import { ActionStatus } from "@/components/models/ActionStatus";
 import { UpdatedEntity } from "@/models/misc";
 import { legalEntityService } from "@/api/modules/legalEntity/services/legalEntityService";
 import type { UpdateLegalEntityRequest } from "@/api/modules/legalEntity/dto";
-import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
+import { runAction, type ActionResult } from "@/lib/errors/withActionError";
 
-export const updateLegalEntityAction = async (
+export async function updateLegalEntityAction(
   submission: UpdateLegalEntityActionInput
-): Promise<UpdateLegalEntityActionOutput> => {
-  try {
-    const updated = await legalEntityService.updateLegalEntity(submission);
-
-    return {
-      status: ActionStatus.SUCCESS,
-      data: updated,
-    };
-  } catch (error) {
-    return toActionError(error, "updateLegalEntityAction");
-  }
-};
+): Promise<ActionResult<UpdatedEntity>> {
+  return runAction("updateLegalEntityAction", () => legalEntityService.updateLegalEntity(submission));
+}
 
 export type UpdateLegalEntityActionInput = UpdateLegalEntityRequest;
-
-export type UpdateLegalEntityActionOutput = ActionResult<UpdatedEntity>;
