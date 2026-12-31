@@ -42,7 +42,7 @@ const askedBy = (file: string): string[] => {
 };
 
 const offeredFor = (item: SettingsMenuEntry): string[] =>
-  (item.grants?.map((grant) => `${grant.resource}:${grant.action}`) ?? item.resources?.map((resource) => `${resource}:VIEW`) ?? []).sort();
+  (item.grants?.flat().map((grant) => `${grant.resource}:${grant.action}`) ?? item.resources?.map((resource) => `${resource}:VIEW`) ?? []).sort();
 
 /** Pages that ask in another way, each with how. */
 const ASKS_OTHERWISE: Record<string, string> = {

@@ -1,5 +1,5 @@
 import type { Messages } from "@/i18n/messages";
-import { canAccess, type AccessAction, type AccessScope, type EffectiveAccess, type ResourceCode } from "@/models/access";
+import { canAccess, type EffectiveAccess, type ResourceCode } from "@/models/access";
 import {
   ArrowDataTransferHorizontalIcon,
   Building03Icon,
@@ -13,10 +13,8 @@ import {
   WorkflowSquare03Icon,
 } from "@hugeicons/core-free-icons";
 import type { IconSvgElement } from "@/components/desact/icon";
-import { EXPORT_GRANTS, IMPORT_GRANTS } from "@/components/modules/settings/modules/importExport/rights";
+import { EXPORT_GRANTS, holdsAny, IMPORT_GRANTS, type Grant } from "@/components/modules/settings/modules/importExport/rights";
 
-/** A right that shows a settings item — for the items a VIEW does not describe. */
-export type SettingsGrant = { resource: ResourceCode; action: AccessAction; scope?: AccessScope };
 
 /** A key of the settings menu in the `navigation` catalogue (`settingsMenu.items.*`, `settingsMenu.groups.*`). */
 export type SettingsMenuItemKey = `settingsMenu.items.${keyof Messages["navigation"]["settingsMenu"]["items"] & string}`;
@@ -36,15 +34,15 @@ export type SettingsMenuEntry = {
   /** The item shows to a reader who may VIEW any of these. */
   resources?: ResourceCode[];
   /** Instead of `resources`: the item shows to a reader holding any of these rights. */
-  grants?: SettingsGrant[];
+  grants?: Grant[];
 };
 
 /**
  * Whether the menu offers an item to this reader — UX only; every page asks the backend again. The one
  * check the settings hub, the sidebar's Settings entry and quick search share, so the three cannot disagree.
  */
-export const canSeeSettingsItem = (access: EffectiveAccess | null | undefined, item: SettingsMenuEntry): boolean => {
-  if (item.grants?.length) return item.grants.some((grant) => canAccess({ access, ...grant }));
+export const canSeeSettingsItem = (access: EffectiveAccess | null | undefined, item: SettingsMenuEntry, attendanceOn = true): boolean => {
+  if (item.grants?.length) return holdsAny(access, item.grants, attendanceOn);
   if (!item.resources?.length) return true;
   return item.resources.some((resource) => canAccess({ access, resource, action: "VIEW" }));
 };

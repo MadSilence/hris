@@ -62,10 +62,11 @@ export const buildSearchPages = (
   appPages: SearchPage[],
   access: EffectiveAccess | null | undefined,
   labels: SearchPageLabels,
+  attendanceOn = true,
 ): SearchPage[] => {
   const settingsPages = settingsGroups.flatMap((group) =>
     group.items
-      .filter((item) => Boolean(item.resources?.length || item.grants?.length) && canSeeSettingsItem(access, item))
+      .filter((item) => Boolean(item.resources?.length || item.grants?.length) && canSeeSettingsItem(access, item, attendanceOn))
       .flatMap((item) =>
         item.href
           ? [{

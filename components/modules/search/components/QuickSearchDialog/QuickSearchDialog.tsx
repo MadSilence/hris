@@ -25,6 +25,7 @@ import { AccountStatusBadge, UserStatusBadge } from "@/components/ui/StatusBadge
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { NoResults } from "@/components/feedback/EmptyState";
 import { useAccess } from "@/components/auth";
+import { useUserSettings } from "@/components/modules/firstRun/hooks";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { MIN_SEARCH_LENGTH, QUICK_SEARCH_LIMIT, useGlobalSearch } from "@/components/modules/search/hooks";
 import {
@@ -79,14 +80,15 @@ export const QuickSearchDialog: React.FC<Props> = ({ open, onOpenChange, appPage
   // A skill opens People filtered by the Skills field, so the field is looked up as soon as the window opens.
   const skillsFieldId = useSkillsFieldId(open);
 
+  const attendanceOn = useUserSettings().data?.attendanceOn !== false;
   const allPages = useMemo(
     () =>
       buildSearchPages(appPages, access, {
         label: (key) => tSettings(key),
         section: (group) => t("pages.settingsSection", { group }),
         words: (key) => t(`pages.words.${key}`),
-      }),
-    [appPages, access, t, tSettings],
+      }, attendanceOn),
+    [appPages, access, t, tSettings, attendanceOn],
   );
   const pages = useMemo(() => matchSearchPages(allPages, term), [allPages, term]);
 

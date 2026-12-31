@@ -117,7 +117,8 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
     return () => window.removeEventListener("hris:forbidden", handleForbidden);
   }, []);
 
-  const seesSettings = settingsGroups.some((group) => group.items.some((item) => canSeeSettingsItem(access, item)));
+  const attendanceOff = userSettings.data?.attendanceOn === false;
+  const seesSettings = settingsGroups.some((group) => group.items.some((item) => canSeeSettingsItem(access, item, !attendanceOff)));
 
   // Home and Chat on top, then *Personal* and *Company*. Each item keeps its own gate; a group whose items are all
   // hidden loses its label too.
@@ -175,7 +176,6 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
   };
 
   // A company with Attendance off has no Attendance page to offer.
-  const attendanceOff = userSettings.data?.attendanceOn === false;
   const top = allTopItems.filter((item) => filterItem(item) && !(attendanceOff && item.href === "/attendance"));
   const bottom = allBottomItems.filter(filterItem);
   // The window's "Go to" list starts from what the sidebar already offers this reader.

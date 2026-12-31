@@ -5,6 +5,7 @@ import SettingsContainer from "./SettingsContainer";
 
 const useAccess = jest.fn();
 jest.mock("@/components/auth/useAccess", () => ({ useAccess: () => useAccess() }));
+jest.mock("@/components/modules/firstRun/hooks", () => ({ useUserSettings: () => ({ data: { attendanceOn: true } }) }));
 const useAttributeGroups = jest.fn();
 jest.mock("@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups", () => ({
   useAttributeGroups: (options: unknown) => useAttributeGroups(options),

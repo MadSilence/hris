@@ -9,6 +9,7 @@ import { Icon } from "@/components/desact/icon";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { NotFoundPage } from "@/components/feedback/NotFoundPage";
 import { Illustration } from "@/components/illustrations";
+import { useUserSettings } from "@/components/modules/firstRun/hooks";
 import { canSeeSettingsItem, settingsGroups } from "@/components/modules/settings/config/settings.config";
 import { useAttributeGroups } from "@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups";
 import { findSettings, matchAt, type SettingsFind } from "@/components/modules/settings/utils/findSettings";
@@ -63,13 +64,14 @@ const SettingsContainer: React.FC = () => {
   // Asked for once somebody types: the home itself does not show the fields.
   const fields = useAttributeGroups({ enabled: seesFields && typed !== "" });
 
+  const attendanceOn = useUserSettings().data?.attendanceOn !== false;
   const groups = React.useMemo(
     () =>
       settingsGroups
-        .map((group) => ({ ...group, items: group.items.filter((item) => canSeeSettingsItem(access, item)) }))
+        .map((group) => ({ ...group, items: group.items.filter((item) => canSeeSettingsItem(access, item, attendanceOn)) }))
         // A group of nothing but "Soon" has nothing to open.
         .filter((group) => group.items.some((item) => item.href)),
-    [access],
+    [access, attendanceOn],
   );
   const shared = groups.filter((group) => !group.feature);
   const features = groups.filter((group) => group.feature);

@@ -24,6 +24,7 @@ describe("the Import & export entry", () => {
     ["whoever changes everybody's profiles", { "PEOPLE.PROFILE": { EDIT: ["COMPANY"] } }],
     ["a time-off policy editor", { "PEOPLE.TIME_OFF_POLICIES": { EDIT: ["COMPANY"] } }],
     ["a role editor", { "ROLES.ROLE": { EDIT: ["COMPANY"] } }],
+    ["whoever edits offices and legal entities", { "ORG.OFFICE": { EDIT: ["COMPANY"] }, "ORG.LEGAL_ENTITY": { EDIT: ["COMPANY"] } }],
   ])("is offered to %s", (_who, permissions) => {
     expect(canSeeSettingsItem(reader(permissions), importItem)).toBe(true);
   });
@@ -32,10 +33,18 @@ describe("the Import & export entry", () => {
     ["whoever changes their department's profiles", { "PEOPLE.PROFILE": { EDIT: ["MY_DEPARTMENT"] } }],
     ["whoever manages their department only", { "PEOPLE.PROFILE": { MANAGE: ["MY_DEPARTMENT"] } }],
     ["whoever manages their department's time off", { "PEOPLE.TIME_OFF": { MANAGE: ["MY_DEPARTMENT"] } }],
+    ["whoever edits legal entities alone", { "ORG.LEGAL_ENTITY": { EDIT: ["COMPANY"] } }],
+    ["whoever edits offices alone", { "ORG.OFFICE": { EDIT: ["COMPANY"] } }],
     ["a reader of every profile", { "PEOPLE.PROFILE": { VIEW: ["COMPANY"] } }],
     ["a general-settings admin with neither right", { "SETTINGS.GENERAL": { VIEW: ["COMPANY"], EDIT: ["COMPANY"] } }],
   ])("is not offered to %s", (_who, permissions) => {
     expect(canSeeSettingsItem(reader(permissions), importItem)).toBe(false);
+  });
+
+  it("is offered for attendance only where the company has it on", () => {
+    const timekeeper = reader({ "PEOPLE.ATTENDANCE": { MANAGE: ["COMPANY"] } });
+    expect(canSeeSettingsItem(timekeeper, importItem, true)).toBe(true);
+    expect(canSeeSettingsItem(timekeeper, importItem, false)).toBe(false);
   });
 
   it("is found by quick search exactly when the hub offers it", () => {
