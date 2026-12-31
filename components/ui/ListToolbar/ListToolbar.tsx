@@ -13,6 +13,8 @@ export const ListToolbar: React.FC<{
   /** Omit entirely for a list whose records cannot be archived. */
   archived?: {
     count: number | undefined;
+    /** The count could not be read. */
+    countFailed?: boolean;
     showing: boolean;
     onChange: (showArchived: boolean) => void;
     label?: string;
@@ -38,6 +40,7 @@ export const ListToolbar: React.FC<{
       {archived && (
         <ArchivedToggle
           count={archived.count}
+          countFailed={archived.countFailed}
           showingArchived={archived.showing}
           onChange={archived.onChange}
           label={archived.label}
