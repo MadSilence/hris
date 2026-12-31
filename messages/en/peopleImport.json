@@ -148,7 +148,7 @@
     "balancesSet": "<b>{count, plural, one {# balance} other {# balances}}</b> will be set, all at once.",
     "balancesUnchanged": "{count, plural, one {# is} other {# are}} already at the target and will not change.",
     "balancesAsOf": "Each balance is set as of its date. Leave already booked for later dates is subtracted on its own.",
-    "balancesTold": "Everybody whose balance changes is notified."
+    "balancesTold": "People whose balance changes are notified, except draft profiles."
   },
   "progress": {
     "importing": "Importing {fileName}…",

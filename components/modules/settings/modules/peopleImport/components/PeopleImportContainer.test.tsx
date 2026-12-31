@@ -168,7 +168,7 @@ describe("PeopleImportContainer", () => {
 
   it("says that people are told of a balance that changes", () => {
     show(anImport({ kind: "LEAVE_BALANCES", status: "CHECKED", summary: { toSet: 2, unchanged: 0 } }));
-    expect(screen.getByText("Everybody whose balance changes is notified.")).toBeInTheDocument();
+    expect(screen.getByText("People whose balance changes are notified, except draft profiles.")).toBeInTheDocument();
   });
 
   it("offers an unfinished import beside the upload, behind a report too", () => {
