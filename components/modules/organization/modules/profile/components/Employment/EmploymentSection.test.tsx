@@ -89,10 +89,10 @@ describe("an employment that has ended", () => {
     draw(["VIEW", "MANAGE"]);
     await userEvent.click(screen.getByRole("button", { name: "Set to inactive" }));
     expect(mockSetInactive).not.toHaveBeenCalled();
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await screen.findByRole("alertdialog");
     const buttons = within(dialog).getAllByRole("button");
     await userEvent.click(buttons.find((b) => /inactive/i.test(b.textContent ?? ""))!);
     expect(mockSetInactive).toHaveBeenCalledTimes(1);
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
   });
 });

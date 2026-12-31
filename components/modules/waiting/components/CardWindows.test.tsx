@@ -12,7 +12,7 @@ jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }), us
 jest.mock("@/components/hooks/useCompanyToday", () => ({ useCompanyToday: () => "2026-12-31" }));
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ userId: "me" }) }));
 jest.mock("@/components/ui/NamedFace", () => ({
-  NamedFace: ({ name, avatarUrl }: { name: string; avatarUrl?: string | null }) => <span data-testid="face">{`${name} ${avatarUrl}`}</span>,
+  NamedFace: ({ name, avatarUrl }: { name: string; avatarUrl?: string | null }) => <span data-test="face">{`${name} ${avatarUrl}`}</span>,
 }));
 jest.mock("@/components/modules/hints", () => ({ useHint: () => ({}) }));
 jest.mock("@/components/modules/waiting/hooks/useDecisionContext", () => ({

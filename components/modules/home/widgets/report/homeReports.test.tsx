@@ -13,6 +13,7 @@ jest.mock("@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalance
 }));
 jest.mock("@/components/hooks/useSaveUserSettings", () => ({ useSaveUserSettings: () => ({ mutate: mockMutate, isPending: false }) }));
 jest.mock("./ReportWidget", () => ({ ReportWidget: () => null }));
+jest.mock("jose", () => ({ decodeJwt: () => ({}) }));
 
 const savedIds = () => {
   const { result } = renderHook(() => useHomeReports());

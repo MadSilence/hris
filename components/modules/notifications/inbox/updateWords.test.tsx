@@ -130,7 +130,8 @@ describe("an update as one line", () => {
   it.each(REGISTERED_TYPES)("%s has words of its own, not its code", (type) => {
     const { title } = line(type, {});
     expect(title?.trim()).toBeTruthy();
-    expect(title?.toLowerCase()).not.toBe(type.replaceAll("_", " ").toLowerCase());
+    // An unknown type is its code with every word capitalised.
+    expect(title).not.toBe(type.replaceAll("_", " ").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()));
   });
 
   it("names the year of a date in another year, without its weekday", () => {
