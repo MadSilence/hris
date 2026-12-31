@@ -74,9 +74,7 @@ function KindFields({ idPrefix, kind, onLinkPage, attributeIds, lockedAttributeI
   const t = useTranslations("lifecycle");
   // The attribute list is read through its sections: there is no flat `/attributes` list.
   const { data: groups } = useAttributeGroups();
-  const { data: allCategories } = useDocumentCategories();
-  // A category deleted with "keep" is picked by nobody again — but one already chosen stays readable.
-  const categories = allCategories?.filter((c) => c.isActive || c.id === categoryId);
+  const { data: categories } = useDocumentCategories();
   const attributes = (groups ?? []).flatMap((g) => g.attributes ?? []);
 
   if (kind === "FILL_FIELDS") {

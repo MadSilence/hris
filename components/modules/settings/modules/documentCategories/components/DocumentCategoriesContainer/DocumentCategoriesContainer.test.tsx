@@ -8,8 +8,6 @@ import type { DocumentCategoryDTO } from "@/api/modules/documents/dto";
 const category = (over: Partial<DocumentCategoryDTO>): DocumentCategoryDTO => ({
   id: "c1",
   name: "Certificates",
-  isActive: true,
-  isSystem: false,
   requiresExpiry: false,
   expiryRule: "OPTIONAL",
   remindDaysBefore: 30,
@@ -21,7 +19,6 @@ const usual = [
   category({}),
   category({ id: "c2", name: "Identity" }),
   category({ id: "c3", name: "Payslips", remindDaysBefore: null }),
-  category({ id: "c4", name: "Retired", isActive: false }),
 ];
 
 let categories = usual;
@@ -60,11 +57,10 @@ beforeEach(() => {
 });
 
 describe("DocumentCategoriesContainer", () => {
-  it("lists the categories in use with their rules, a retired one gone", () => {
+  it("lists the categories with their rules", () => {
     show();
     const row = screen.getByRole("button", { name: "Certificates" }).closest("[role=row]");
     expect(row).toHaveTextContent("CertificatesOptional30 days beforeVisible to the person");
-    expect(screen.queryByText("Retired")).not.toBeInTheDocument();
   });
 
   it("finds a category by name", async () => {

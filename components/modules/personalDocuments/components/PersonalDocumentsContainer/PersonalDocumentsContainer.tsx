@@ -480,7 +480,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
         initialFiles={droppedFiles}
         statuses={uploads.statuses}
         folders={folderOptions.filter((f) => f.id !== uploads.newFolder?.id)}
-        categories={categories?.filter((c) => c.isActive)}
+        categories={categories}
         personFirstName={isOwnSpace ? null : ownerFirstName}
         personName={isOwnSpace ? null : ownerName}
         defaultFolderId={(uploadFolderId === undefined ? currentFolderId : uploadFolderId) ?? undefined}

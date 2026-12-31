@@ -59,12 +59,6 @@ export type DocumentCategoryStarterDTO = {
 export type DocumentCategoryDTO = {
   id: string;
   name: string;
-  /**
-   * False for a category deleted with "keep": its documents keep the tag, nobody picks it for a new file, and
-   * the settings list no longer shows it.
-   */
-  isActive: boolean;
-  isSystem: boolean;
   /** Sent back by the edit dialog; the backend refuses a save over a newer row (E00409). */
   version?: number;
   /** A document of this category cannot be filed without an expiry date. */

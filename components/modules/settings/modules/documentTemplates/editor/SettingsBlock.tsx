@@ -94,7 +94,7 @@ export const SettingsBlock: React.FC<{
   const { signers, names } = draft;
   const steps = stepsOf(signers);
   const full = signers.length >= MAX_SIGNERS;
-  const active = (categories.data ?? []).filter((c) => c.isActive || c.id === draft.categoryId);
+  const active = categories.data ?? [];
 
   const drop = (step: number) => ({
     onDragOver: (event: React.DragEvent) => {

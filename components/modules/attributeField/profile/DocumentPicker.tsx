@@ -304,7 +304,7 @@ export const DocumentPicker: React.FC<Props> = ({ rawValue, onChange, owner, lab
           isLoading={uploads.uploading}
           statuses={uploads.statuses}
           folders={(content.data?.folders ?? []).filter((f) => f.id !== uploads.newFolder?.id).map((f) => ({ id: f.id, name: f.name }))}
-          categories={categories?.filter((c) => c.isActive)}
+          categories={categories}
           personFirstName={isOwn ? null : owner?.name}
           personName={isOwn ? null : owner?.name}
           defaultFolderId={folderId ?? undefined}
