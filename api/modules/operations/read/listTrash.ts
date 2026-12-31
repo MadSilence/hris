@@ -53,7 +53,7 @@ export const listTrash: Operation<{ query?: string }> = {
       ifAllowed(async () => {
         const { trash } = await hrisApiHubService.removed();
         return {
-          link: "/hub/handbook",
+          link: "/hub/handbook?view=trash",
           ...cut(trash.filter((i) => contains(i.title, q.toLowerCase())).map((i) => ({
             name: i.title,
             kind: i.type,

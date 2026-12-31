@@ -8,6 +8,7 @@ import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { useUnarchiveWithUndo } from "@/components/modules/archive";
+import { useArchivedView } from "@/components/utils/useViewInAddress";
 import { ArchivedRow, useArchivedColumns } from "@/components/modules/settings/shared/ArchivedItems";
 import { ArchivedToggle } from "@/components/ui/ArchivedToggle";
 import { ExportDataModal, triggerExportDownload } from "@/components/ui/ExportDataModal";
@@ -48,7 +49,7 @@ export default function JobCatalogContainer() {
   const ladder = useJobLevelLadder(seesLevels);
   const openLevel = useOpenJobRoleLevel();
   const [query, setQuery] = React.useState("");
-  const [showingArchived, setShowingArchived] = React.useState(false);
+  const [showingArchived, setShowingArchived] = useArchivedView();
   const archivedColumns = useArchivedColumns();
   const refresh = useRefreshCatalog();
   const unarchiveRole = useUnarchiveWithUndo({ kind: "JOB_ROLE_UNARCHIVE", resource: "job-roles", invalidate: refresh });

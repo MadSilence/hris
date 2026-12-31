@@ -15,8 +15,8 @@ import { useDisplayLocale } from "@/lib/date";
  * A list that is itself empty still shows it, or what was archived there could not be reached.
  */
 export const ArchivedToggle: React.FC<{
-  /** How many archived records exist. Zero renders nothing at all. */
-  count: number;
+  /** How many archived records exist. Zero renders nothing at all; undefined is a list that has not come yet. */
+  count: number | undefined;
   showingArchived: boolean;
   onChange: (showArchived: boolean) => void;
   /** A list whose closed records are not archived but done names them itself: "Finished". */
@@ -31,7 +31,7 @@ export const ArchivedToggle: React.FC<{
     if (count === 0 && showingArchived) onChange(false);
   }, [count, showingArchived, onChange]);
 
-  if (count === 0) return null;
+  if (!count) return null;
   const number = new Intl.NumberFormat(locale).format(count);
 
   if (showingArchived) {

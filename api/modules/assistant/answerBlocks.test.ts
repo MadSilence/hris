@@ -145,6 +145,17 @@ describe("an answer's blocks", () => {
     ]);
     expect(blocksFor({ page: { page: "roles", view: "compare" } }, [], ctx)).toMatchObject([{ href: "/settings/people/roles?tab=compare" }]);
     expect(blocksFor({ page: { page: "handbook" } }, [], ctx)).toMatchObject([{ href: "/hub/handbook" }]);
+    expect(blocksFor({ page: { page: "handbook", view: "trash" } }, [], ctx)).toMatchObject([{ view: "trash", href: "/hub/handbook?view=trash" }]);
+    expect(blocksFor({ page: { page: "forms", view: "archived" } }, [], ctx)).toMatchObject([{ view: "archived", href: "/forms?view=archived" }]);
+    expect(blocksFor({ page: { page: "reviews", view: "archived" } }, [], ctx)).toMatchObject([{ href: "/reviews/forms?view=archived" }]);
+    // Forms have no trash: the page opens as it is.
+    expect(blocksFor({ page: { page: "forms", view: "trash" } }, [], ctx)).toMatchObject([{ view: null, href: "/forms" }]);
+    const archivedIn = (setting: "teams" | "processTemplates" | "rolesAccess" | "logs") =>
+      blocksFor({ page: { page: "setting", setting, view: "archived" } }, [], ctx);
+    expect(archivedIn("teams")).toMatchObject([{ view: "archived", href: "/settings/general/teams?view=archived" }]);
+    expect(archivedIn("processTemplates")).toMatchObject([{ href: "/processes?tab=templates&view=archived" }]);
+    expect(archivedIn("rolesAccess")).toMatchObject([{ page: "roles", href: "/settings/people/roles?view=archived" }]);
+    expect(archivedIn("logs")).toMatchObject([{ view: null, href: "/settings/admin/logs" }]);
     expect(blocksFor({ page: { page: "documents", view: "trash" } }, [], ctx)).toMatchObject([{ view: "trash", href: "/documents?view=trash" }]);
     expect(blocksFor({ page: { page: "hubPosts" } }, [], ctx)).toMatchObject([{ href: "/hub/manage/posts" }]);
     expect(blocksFor({ page: { page: "setting", setting: "dataPrivacy" } }, [], ctx)).toMatchObject([{ href: "/settings/people/data-privacy" }]);

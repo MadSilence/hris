@@ -9,6 +9,7 @@ import { Icon } from "@/components/desact/icon";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
 import { useUnarchiveWithUndo } from "@/components/modules/archive";
+import { useArchivedView } from "@/components/utils/useViewInAddress";
 import { useLegalEntity } from "@/components/modules/settings/modules/legalEntity/hooks/useLegalEntity";
 import { useOffice } from "@/components/modules/settings/modules/office/hooks/useOffice";
 import { ARCHIVED_END_WIDTH, ArchivedRow, useArchivedColumns } from "@/components/modules/settings/shared/ArchivedItems";
@@ -62,7 +63,7 @@ export function PlacesList<T extends Place>({
   const [exporting, setExporting] = React.useState(false);
   const language = useDisplayLanguage();
   const archivedColumns = useArchivedColumns();
-  const [showingArchived, setShowingArchived] = React.useState(false);
+  const [showingArchived, setShowingArchived] = useArchivedView();
   const refresh = useRefreshUnits(place.api);
   const unarchive = useUnarchiveWithUndo({ kind: place.unarchive, resource: place.api, invalidate: () => refresh() });
 
@@ -116,7 +117,7 @@ export function PlacesList<T extends Place>({
           query={query}
           onQuery={setQuery}
           tools={
-            <ArchivedToggle count={gone.length} showingArchived={showingArchived} onChange={setShowingArchived} />
+            <ArchivedToggle count={rows && gone.length} showingArchived={showingArchived} onChange={setShowingArchived} />
           }
           columns={showingArchived ? archivedColumns(tCommon("fields.name"), t("places.country")) : columns}
           endWidth={showingArchived ? ARCHIVED_END_WIDTH : undefined}

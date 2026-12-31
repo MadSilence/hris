@@ -20,6 +20,7 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { freeCopyName } from "@/lib/copyName";
 import { FORM_CATEGORIES, type FormCategory, type FormSummary } from "@/models/forms";
 import { useArchiveWithUndo, useUnarchiveWithUndo } from "@/components/modules/archive";
+import { useArchivedView } from "@/components/utils/useViewInAddress";
 import { deleteFormAction, duplicateFormAction } from "../actions";
 import { useArchivedForms, useForms, useInvalidateForms } from "../hooks";
 import { useFormTitle, useQuestionsFirst } from "../shared";
@@ -40,7 +41,13 @@ export const useCategoryChip = (): [FormCategory | null, (next: FormCategory | n
   const pathname = usePathname();
   const raw = params.get("category");
   const category = FORM_CATEGORIES.includes(raw as FormCategory) ? (raw as FormCategory) : null;
-  const set = (next: FormCategory | null) => router.replace(next ? `${pathname}?category=${next}` : pathname, { scroll: false });
+  const set = (next: FormCategory | null) => {
+    const search = new URLSearchParams(params.toString());
+    if (next) search.set("category", next);
+    else search.delete("category");
+    const text = search.toString();
+    router.replace(text ? `${pathname}?${text}` : pathname, { scroll: false });
+  };
   return [category, set];
 };
 
@@ -55,7 +62,7 @@ export function FormsPageContainer() {
   const router = useRouter();
   const [category, onCategory] = useCategoryChip();
   const [query, setQuery] = useState("");
-  const [showArchived, setShowArchived] = useState(false);
+  const [showArchived, setShowArchived] = useArchivedView();
   const [inUse, setInUse] = useState<{ kind: "archive" | "delete"; form: FormSummary } | null>(null);
   const [confirm, setConfirm] = useState<{ kind: ConfirmKind; form: FormSummary } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -123,7 +130,7 @@ export function FormsPageContainer() {
           </FilterChip>
         ))}
       </div>
-      <ArchivedToggle count={gone.length} showingArchived={showArchived} onChange={setShowArchived} />
+      <ArchivedToggle count={archive.data && gone.length} showingArchived={showArchived} onChange={setShowArchived} />
     </div>
   );
 

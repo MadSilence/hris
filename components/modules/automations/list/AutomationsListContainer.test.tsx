@@ -14,7 +14,7 @@ jest.mock("@/components/providers/CurrentUserProvider", () => ({
 }));
 
 const push = jest.fn();
-jest.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: jest.fn() }) }));
+jest.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: jest.fn() }), useSearchParams: () => new URLSearchParams(window.location.search) }));
 
 const ask = jest.fn();
 jest.mock("@/components/modules/assistant", () => ({

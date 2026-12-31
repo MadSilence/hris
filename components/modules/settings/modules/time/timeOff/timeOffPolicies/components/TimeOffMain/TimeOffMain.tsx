@@ -11,6 +11,7 @@ import { Icon } from "@/components/desact/icon";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { ArchivedToggle } from "@/components/ui/ArchivedToggle";
+import { useArchivedView } from "@/components/utils/useViewInAddress";
 import { SettingsPage, SettingsSheet } from "@/components/ui/SettingsSheet";
 import { ExportDataModal } from "@/components/ui/ExportDataModal";
 import { triggerExportDownload } from "@/components/ui/ExportDataModal/triggerExportDownload";
@@ -36,7 +37,8 @@ export const TimeOffMain: FC<{ category?: string; draft?: string }> = ({ categor
   const policies = useTimeOffPolicies();
   const canManage = useCanAccess("PEOPLE.TIME_OFF_POLICIES", "MANAGE");
   const canExport = useCanAccess("PEOPLE.TIME_OFF_POLICIES", "EDIT");
-  const [archivedOf, setArchivedOf] = useState<string | null>(null);
+  // A category's own link leaves it, so the archive shown is always the current category's.
+  const [archivedAsked, setArchivedAsked] = useArchivedView();
   const [managing, setManaging] = useState(false);
   const [adding, setAdding] = useState<StartFrom | "ask" | null>(null);
   const [closedDraft, setClosedDraft] = useState<string | null>(null);
@@ -69,7 +71,7 @@ export const TimeOffMain: FC<{ category?: string; draft?: string }> = ({ categor
   const loading = !types.data || !policies.data;
   const mine = (policies.data ?? []).filter((one) => one.leaveTypeId === current?.id);
   const archived = mine.filter((one) => one.status === TimeOffPolicyStatus.Archived);
-  const showingArchived = archivedOf !== null && archivedOf === current?.id && archived.length > 0;
+  const showingArchived = archivedAsked && archived.length > 0;
   const shown = showingArchived ? archived : mine.filter((one) => one.status !== TimeOffPolicyStatus.Archived);
   const countOf = (id: string) =>
     (policies.data ?? []).filter((one) => one.leaveTypeId === id && one.status !== TimeOffPolicyStatus.Archived).length;
@@ -117,7 +119,7 @@ export const TimeOffMain: FC<{ category?: string; draft?: string }> = ({ categor
         ) : null}
         {showingArchived ? (
           <span className="ml-auto">
-            <ArchivedToggle count={archived.length} showingArchived onChange={() => setArchivedOf(null)} />
+            <ArchivedToggle count={archived.length} showingArchived onChange={setArchivedAsked} />
           </span>
         ) : null}
       </div>
@@ -149,7 +151,7 @@ export const TimeOffMain: FC<{ category?: string; draft?: string }> = ({ categor
       {!loading && !showingArchived && archived.length > 0 && current ? (
         <button
           type="button"
-          onClick={() => setArchivedOf(current.id)}
+          onClick={() => setArchivedAsked(true)}
           className="mx-auto mt-4 inline-flex h-7 items-center gap-1.5 rounded-control px-2 text-label text-secondary outline-none hover:text-primary focus-visible:shadow-focus"
         >
           <Icon icon={Archive02Icon} size="sm" />

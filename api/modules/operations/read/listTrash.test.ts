@@ -21,7 +21,7 @@ it("finds a deleted page by its name, with its days left and where its trash is"
   sectionTrash.mockResolvedValue({ rows: [], total: 1, retentionDays: 30 });
   expect(await runOperation("panel", "list_trash", { query: "working FROM" })).toMatchObject({
     documents: { items: [], link: "/documents?view=trash" },
-    hub: { items: [{ name: "Working from home", daysLeft: 19 }], total: 1, link: "/hub/handbook" },
+    hub: { items: [{ name: "Working from home", daysLeft: 19 }], total: 1, link: "/hub/handbook?view=trash" },
   });
   expect(sectionTrash).toHaveBeenCalledWith({ q: "working FROM" });
 });

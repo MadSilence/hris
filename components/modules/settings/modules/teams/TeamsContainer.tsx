@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/SettingsSheet";
 import { useRefreshUnits } from "@/components/modules/settings/shared/unitLifecycle";
 import { useUnarchiveWithUndo } from "@/components/modules/archive";
+import { useArchivedView } from "@/components/utils/useViewInAddress";
 import { canAccess } from "@/models/access";
 import { displayName } from "@/models/user/personName";
 import { AddTeamDialog } from "./AddTeamDialog";
@@ -37,7 +38,7 @@ export default function TeamsContainer() {
   const teams = useTeams();
   const people = useTeamPeople(seesPeople);
   const [query, setQuery] = React.useState("");
-  const [showingArchived, setShowingArchived] = React.useState(false);
+  const [showingArchived, setShowingArchived] = useArchivedView();
   const archivedColumns = useArchivedColumns();
   const refresh = useRefreshUnits("teams");
   const unarchive = useUnarchiveWithUndo({ kind: "TEAM_UNARCHIVE", resource: "teams", invalidate: () => refresh() });
@@ -75,7 +76,7 @@ export default function TeamsContainer() {
         query={query}
         onQuery={setQuery}
         tools={
-          <ArchivedToggle count={gone.length} showingArchived={showingArchived} onChange={setShowingArchived} />
+          <ArchivedToggle count={teams.data && gone.length} showingArchived={showingArchived} onChange={setShowingArchived} />
         }
         endWidth={showingArchived ? ARCHIVED_END_WIDTH : undefined}
         columns={showingArchived ? archivedColumns(t("list.team")) : [

@@ -12,7 +12,7 @@ export const ListToolbar: React.FC<{
   filter?: React.ReactNode;
   /** Omit entirely for a list whose records cannot be archived. */
   archived?: {
-    count: number;
+    count: number | undefined;
     showing: boolean;
     onChange: (showArchived: boolean) => void;
     label?: string;

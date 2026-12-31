@@ -10,7 +10,7 @@ import { templateSpan } from "./templateWords";
 
 jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: jest.fn().mockResolvedValue(true) }));
 const push = jest.fn();
-jest.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: jest.fn() }) }));
+jest.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: jest.fn() }), useSearchParams: () => new URLSearchParams(window.location.search) }));
 jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: () => true }));
 jest.mock("@/components/modules/lifecycle/hooks", () => ({ useInvalidateLifecycle: () => jest.fn() }));
 
@@ -44,6 +44,7 @@ const openMenuOf = (name: string) => {
 };
 
 beforeEach(() => {
+  window.history.replaceState(null, "", "/processes?tab=templates");
   push.mockReset();
   duplicate.mockReset();
   showSuccess.mockReset();
@@ -109,6 +110,25 @@ describe("the template menu", () => {
     expect(screen.queryByText("Onboarding essentials")).not.toBeInTheDocument();
     expect(screen.getByText("Used in 9 finished")).toBeInTheDocument();
     expect(within(openMenuOf("Onboarding 2025")).getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Unarchive", "Duplicate"]);
+    expect(window.location.search).toBe("?tab=templates&view=archived");
+  });
+
+  it("opens on the archived ones from a link, also when the list arrives after the page", () => {
+    window.history.replaceState(null, "", "/processes?tab=templates&view=archived");
+    const loading = { data: undefined, isLoading: true, error: null, refetch: jest.fn() };
+    const { rerender } = render(<TemplatesTab templates={loading} />);
+    rerender(<TemplatesTab templates={query([used, aTemplateSummary({ id: "old", name: "Onboarding 2025", archivedAt: "2026-11-02T10:00:00Z" })])} />);
+
+    expect(screen.getByText("Onboarding 2025")).toBeInTheDocument();
+    expect(screen.queryByText("Onboarding essentials")).not.toBeInTheDocument();
+  });
+
+  it("leaves an archive with nothing in it", () => {
+    window.history.replaceState(null, "", "/processes?tab=templates&view=archived");
+    render(<TemplatesTab templates={query([used])} />);
+
+    expect(screen.getByText("Onboarding essentials")).toBeInTheDocument();
+    expect(window.location.search).toBe("?tab=templates");
   });
 });
 
