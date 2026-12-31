@@ -6,7 +6,7 @@ import { policyNames } from "./names";
 import { requestView } from "./listTimeOffRequests";
 
 /** The reader's own approval queue. */
-export const listRequestsAwaitingMe: Operation = {
+export const listRequestsAwaitingMe = {
   name: "list_requests_awaiting_me",
   description: "Lists the time-off requests waiting for your decision.",
   kind: "read",
@@ -24,4 +24,4 @@ export const listRequestsAwaitingMe: Operation = {
     );
     return cut(requests.map((r) => ({ ...requestView(r, name), personName: people.get(r.userId) ?? NOT_VISIBLE })));
   },
-};
+} satisfies Operation;

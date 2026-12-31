@@ -5,7 +5,7 @@ import { UnauthorizedError } from "@/components/clients/exceptions";
 import { cut, type Operation } from "../operation";
 
 /** A person's review packets, newest cycle first, as their profile's Reviews tab lists them. */
-export const listPersonReviews: Operation<{ personId: string }> = {
+export const listPersonReviews = {
   name: "list_person_reviews",
   description:
     "Lists a person's performance reviews, with their name, the most recent cycle first: each with the cycle's name, its status, when it " +
@@ -41,4 +41,4 @@ export const listPersonReviews: Operation<{ personId: string }> = {
     );
     return { personName: user ? displayName(user) : null, ...list };
   },
-};
+} satisfies Operation<{ personId: string }>;

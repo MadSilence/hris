@@ -2,7 +2,7 @@ import { hrisDocumentsService } from "@/api/modules/documents/services/hrisDocum
 import { cut, type Operation } from "../operation";
 
 /** Every document of one person, in any folder, as their Documents tab lists them. */
-export const listPersonDocuments: Operation<{ personId: string }> = {
+export const listPersonDocuments = {
   name: "list_person_documents",
   description:
     "Lists a person's documents in any folder, newest first: each with its name, category, folder, when it was uploaded, " +
@@ -35,4 +35,4 @@ export const listPersonDocuments: Operation<{ personId: string }> = {
       })),
     );
   },
-};
+} satisfies Operation<{ personId: string }>;

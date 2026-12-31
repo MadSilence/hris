@@ -5,7 +5,7 @@ import { personField, POLICY } from "./personFields";
 import { displayName } from "@/models/user/personName";
 
 /** One person's profile as the reader sees it: a withheld field is said, not left out. */
-export const getPerson: Operation<{ personId: string }> = {
+export const getPerson = {
   name: "get_person",
   description: "Reads one person's profile as you may see it. Fields you may not see come back as notVisibleToYou.",
   kind: "read",
@@ -33,4 +33,4 @@ export const getPerson: Operation<{ personId: string }> = {
       fields,
     };
   },
-};
+} satisfies Operation<{ personId: string }>;

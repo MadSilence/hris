@@ -22,7 +22,7 @@ const load: Record<Kind, () => Promise<{ id: string; name: string }[]>> = {
 };
 
 /** Id ↔ name of the organisation's units, so nothing that proposes a change carries an invented id. */
-export const listOrgUnits: Operation<{ kind: Kind; query?: string }> = {
+export const listOrgUnits = {
   name: "list_org_units",
   description: "Looks up departments, teams, offices, legal entities, jobs, job families or job levels (lowest first) by name, with their ids. The number of people in a department or team counts only those the asker may see: say so when you give it.",
   kind: "read",
@@ -43,15 +43,16 @@ export const listOrgUnits: Operation<{ kind: Kind; query?: string }> = {
     const found = q ? all.filter((u) => u.name.toLowerCase().includes(q)) : all;
     return cut(await withShape(kind, found));
   },
-};
+} satisfies Operation<{ kind: Kind; query?: string }>;
 
 type Unit = { id: string; name: string };
+type ShapedUnit = Unit & { parentId?: string | null; head?: string | null; people?: number };
 
 /**
  * Departments and teams as the org chart draws them — the unit above, the head, how many people — when the reader may
  * read the chart; the bare names otherwise, since the lookup is still the answer.
  */
-const withShape = async (kind: Kind, units: Unit[]) => {
+const withShape = async (kind: Kind, units: Unit[]): Promise<ShapedUnit[]> => {
   if (kind !== "department" && kind !== "team") return units;
   const chart = await hrisApiUsersService.orgChartUnits(kind === "department" ? "DEPARTMENT" : "TEAM").catch(() => null);
   if (!chart) return units;

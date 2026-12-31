@@ -4,7 +4,7 @@ import type { Operation, OperationError } from "../operation";
 type Args = { slug: string };
 
 /** One article in full, so an answer can follow it and link to it rather than paraphrase from memory. */
-export const readHelpArticle: Operation<Args> = {
+export const readHelpArticle = {
   name: "read_help_article",
   description:
     "Returns one help article in full, as Markdown, by its slug from the help index or search_help. Link the article in the answer.",
@@ -30,4 +30,4 @@ export const readHelpArticle: Operation<Args> = {
     const { title, summary, body } = article;
     return { slug, title, summary, link: `/help/${slug}`, body };
   },
-};
+} satisfies Operation<Args>;

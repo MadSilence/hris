@@ -2,7 +2,7 @@ import { hrisUserScheduledChangesService } from "@/api/modules/users/modules/sch
 import { cut, type Operation } from "../operation";
 
 /** What is already planned for a person. */
-export const getScheduledChanges: Operation<{ personId: string }> = {
+export const getScheduledChanges = {
   name: "get_scheduled_changes",
   description: "Lists the changes already scheduled for a person, each with the day it takes effect.",
   kind: "read",
@@ -29,4 +29,4 @@ export const getScheduledChanges: Operation<{ personId: string }> = {
       })),
     );
   },
-};
+} satisfies Operation<{ personId: string }>;

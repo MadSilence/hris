@@ -20,7 +20,7 @@ export const requestView = (r: TimeOffRequest, name: PolicyNames) => ({
 });
 
 /** A person's requests, by year and status. */
-export const listTimeOffRequests: Operation<{ personId: string; year?: number; status?: string }> = {
+export const listTimeOffRequests = {
   name: "list_time_off_requests",
   description: "Lists a person's time-off requests, optionally for one year and one status.",
   kind: "read",
@@ -43,4 +43,4 @@ export const listTimeOffRequests: Operation<{ personId: string; year?: number; s
     ]);
     return cut(requests.map((r) => requestView(r, name)));
   },
-};
+} satisfies Operation<{ personId: string; year?: number; status?: string }>;

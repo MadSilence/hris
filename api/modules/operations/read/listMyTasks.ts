@@ -6,7 +6,7 @@ import { taskTitle } from "./names";
 const named = (ref: Ref | null) => ref && { id: ref.id, name: ref.name ?? NOT_VISIBLE };
 
 /** The caller's own open tasks, as the Tasks page lists them. */
-export const listMyTasks: Operation = {
+export const listMyTasks = {
   name: "list_my_tasks",
   description: "Lists your open tasks: what each asks, whom it is about, and when it is due.",
   kind: "read",
@@ -29,4 +29,4 @@ export const listMyTasks: Operation = {
       })),
     );
   },
-};
+} satisfies Operation;

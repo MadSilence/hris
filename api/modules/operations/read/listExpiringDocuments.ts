@@ -5,7 +5,7 @@ import { cut, type Operation } from "../operation";
  * The Documents section's Expiring view: the window is each category's reminder period, so "soon" is Java's to
  * decide, not a number the model picks.
  */
-export const listExpiringDocuments: Operation<{ personId?: string }> = {
+export const listExpiringDocuments = {
   name: "list_expiring_documents",
   description:
     "Lists documents that are expiring soon or have already expired, soonest first — across everyone whose documents " +
@@ -35,4 +35,4 @@ export const listExpiringDocuments: Operation<{ personId?: string }> = {
       })),
     );
   },
-};
+} satisfies Operation<{ personId?: string }>;

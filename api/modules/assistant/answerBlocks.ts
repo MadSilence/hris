@@ -1,6 +1,7 @@
 import type { Tool } from "@anthropic-ai/sdk/resources/messages";
 import { parseFilter } from "@/api/modules/operations/read/searchPeople";
 import { NOT_VISIBLE } from "@/api/modules/operations/operation";
+import type { OperationAnswers } from "@/api/modules/operations/answers";
 import { WITHHELD } from "@/api/modules/operations/healthScope";
 import { settingsGroups } from "@/components/modules/settings/config/settings.config";
 import type {
@@ -45,7 +46,7 @@ const SOURCES = [
   "list_automation_runs",
   "list_person_reviews",
   "get_role",
-] as const;
+] as const satisfies readonly (keyof OperationAnswers)[];
 type Source = (typeof SOURCES)[number];
 
 const PARTIAL_MAX = 200;
@@ -130,8 +131,13 @@ export type ToolRun = { name: string; input: unknown; value: unknown };
 export type BlockContext = { personId: string | null; today: string | null };
 
 type Obj = Record<string, unknown>;
-const obj = (v: unknown): Obj => (typeof v === "object" && v !== null ? (v as Obj) : {});
-const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+type KeysOf<T> = T extends unknown ? keyof T : never;
+type FieldOf<T, K extends PropertyKey> = T extends unknown ? (K extends keyof T ? T[K] : undefined) : never;
+/** Any field some variant of the value has, and no other: a field no variant has does not compile. */
+type Fields<T> = unknown extends T ? Obj : { [K in KeysOf<Extract<T, object>>]?: FieldOf<Extract<T, object>, K> };
+type ItemOf<T> = unknown extends T ? unknown : Extract<T, readonly unknown[]> extends readonly (infer E)[] ? E : never;
+const obj = <T>(v: T): Fields<T> => (typeof v === "object" && v !== null ? v : {}) as Fields<T>;
+const arr = <T>(v: T): ItemOf<T>[] => (Array.isArray(v) ? v : []) as ItemOf<T>[];
 const str = (v: unknown): string | null => (typeof v === "string" && v !== NOT_VISIBLE && v !== WITHHELD ? v : null);
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 const refName = (v: unknown): string | null => str(v) ?? str(obj(v).name);
@@ -149,7 +155,8 @@ const peopleHref = (filters: unknown, applied?: unknown): string => {
 };
 
 /** Every result of one tool in this turn, the latest last; a refusal draws nothing. */
-const resultsOf = (runs: ToolRun[], name: string) => runs.filter((r) => r.name === name && !failed(r.value));
+const resultsOf = <N extends keyof OperationAnswers>(runs: ToolRun[], name: N) =>
+  runs.filter((r) => r.name === name && !failed(r.value)) as { name: N; input: unknown; value: OperationAnswers[N] }[];
 
 const picked = <T>(rows: T[], idOf: (row: T) => (string | null | undefined)[], ids?: string[]) => {
   if (!ids || ids.length === 0) return rows;
@@ -461,7 +468,8 @@ const personDocumentsBlock = (runs: ToolRun[], ids?: string[]): DataBlock | null
 const staffingBlock = (runs: ToolRun[], ids?: string[]): DataBlock | null => {
   const last = resultsOf(runs, "get_team_staffing").at(-1);
   if (!last) return null;
-  const rows: PeopleRow[] = picked(arr(obj(last.value).items).map(obj), (a) => [str(a.personId)], ids)
+  const absences = obj(obj(last.value).absences);
+  const rows: PeopleRow[] = picked(arr(absences.items).map(obj), (a) => [str(a.personId)], ids)
     .filter((a) => str(a.personName))
     .map((a) => ({
       id: str(a.personId),
@@ -470,7 +478,7 @@ const staffingBlock = (runs: ToolRun[], ids?: string[]): DataBlock | null => {
       value: str(a.startDate) ? { kind: "dates", start: a.startDate as string, end: str(a.endDate) } : null,
     }));
   if (rows.length === 0) return null;
-  return { kind: "people", rows, total: rows.length, hidden: 0, place: { kind: "calendar", href: "/calendar" } };
+  return { kind: "people", rows, ...counted(rows.length, num(absences.total), ids), hidden: 0, place: { kind: "calendar", href: "/calendar" } };
 };
 
 /** Flow runs: the flow, whom it ran for, the day. */
@@ -636,7 +644,7 @@ const knownRoles = (runs: ToolRun[]): Map<string, string> => {
     if (str(role.id) && str(role.name)) known.set(String(role.id), String(role.name));
   };
   for (const r of resultsOf(runs, "get_role")) [obj(r.value), ...arr(obj(obj(r.value).roles).items).map(obj)].forEach(add);
-  for (const name of ["who_may_access", "get_person_access"]) {
+  for (const name of ["who_may_access", "get_person_access"] as const) {
     for (const r of resultsOf(runs, name)) arr(obj(r.value).roles).map(obj).forEach(add);
   }
   return known;

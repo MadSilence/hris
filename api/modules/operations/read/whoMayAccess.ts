@@ -3,7 +3,7 @@ import type { Operation } from "../operation";
 import { LEVEL_WORDS, ownToo, rolesGranting, spoken, subjectName, subjectProblem, subjectSchema, type AccessSubject } from "./roleGrants";
 
 /** The reverse of get_person_access: which roles grant one thing, and to how many people. */
-export const whoMayAccess: Operation<AccessSubject> = {
+export const whoMayAccess = {
   name: "who_may_access",
   description:
     "Answers who may see or do one thing: an area of the product (area) or one people field (field). Lists every role that grants it, what it grants and over whom, and how many people have the role; the System owner may always do everything. For whoever may read roles; get_role lists the people who have a role." + LEVEL_WORDS,
@@ -29,4 +29,4 @@ export const whoMayAccess: Operation<AccessSubject> = {
       })),
     };
   },
-};
+} satisfies Operation<AccessSubject>;

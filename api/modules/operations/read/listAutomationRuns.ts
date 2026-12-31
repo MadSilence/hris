@@ -32,7 +32,7 @@ const item = (r: AutomationRun) => ({
 });
 
 /** The Activity list of flows: Java leaves out the runs about people outside the reader's scope and counts them. */
-export const listAutomationRuns: Operation<Args> = {
+export const listAutomationRuns = {
   name: "list_automation_runs",
   description:
     "Lists runs of flows (automations), newest first — all of them, one flow's, or the runs about one person — " +
@@ -71,4 +71,4 @@ export const listAutomationRuns: Operation<Args> = {
       notVisibleToYou: slice.outsideScope,
     };
   },
-};
+} satisfies Operation<Args>;
