@@ -1,4 +1,4 @@
-export { cardOf, proposing, SHOWN, WAITING_IN_NODDO } from "./proposing";
+export { cardOf, proposing, shown, waitingInNoddo } from "./proposing";
 export { draftAgent, type AgentCard } from "./draftAgent";
 export { draftAutomation } from "./draftAutomation";
 export { documentDraftOf, draftDocumentTemplate, editDocumentTemplate, templateEditOf, type DocumentDraftCard, type TemplateEditEvent } from "./draftDocumentTemplate";

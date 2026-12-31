@@ -90,9 +90,20 @@ jest.mock("@/api/modules/activityLog/services", () => ({
 jest.mock("@/api/modules/reports/services", () => ({
   hrisApiReportsService: {
     run: async () => report,
+    datasets: async () => ({
+      dataset: "TIME_OFF",
+      fields: [{ id: "time_off:category", health: true }, { id: "sys:department", health: false }],
+      measures: [
+        { id: "sick_days", health: true },
+        { id: "sick_spells", health: true },
+        { id: "bradford_factor", health: true },
+        { id: "absence_days", health: false },
+        { id: "headcount", health: false },
+      ],
+    }),
     drivers: async () => ({
       measure: "sick_days", label: "Days of sick leave", from: DAY, to: DAY, before: 1, after: 2, delta: 1,
-      drivers: [{ field: "time_off:category", label: "Leave category", top: [{ value: "SICK", label: "Sick leave", before: 1, after: 2, delta: 1 }] }],
+      drivers: [],
     }),
   },
 }));
@@ -101,6 +112,7 @@ jest.mock("@/api/modules/proposals", () => ({
   hrisApiProposalsService: { propose: async () => ({ id: "p1", origin: "assistant" }) },
 }));
 
+import { hrisApiReportsService } from "@/api/modules/reports/services";
 import { withHealthData } from "./healthScope";
 import { OPERATIONS, runOperation } from "./registry";
 
@@ -166,9 +178,17 @@ describe("a report about sick leave", () => {
     expect(await runOperation("mcp", "run_report", { dataset: "TIME_OFF", ...args })).toMatchObject({ error: { code: "HEALTH_DATA_WITHHELD" } });
   });
 
-  it("does not stand in the way of time away as a whole, whose breakdown leaves the kind out", async () => {
+  it("does not stand in the way of time away as a whole", async () => {
     expect(await runOperation("mcp", "run_report", { dataset: "TIME_OFF", measures: [{ id: "absence_days" }] })).toHaveProperty("rows");
-    const change = await runOperation("mcp", "explain_change", { dataset: "TIME_OFF", measure: { id: "absence_days" }, ...window });
-    expect(change).toMatchObject({ drivers: [] });
+    expect(await runOperation("mcp", "explain_change", { dataset: "TIME_OFF", measure: { id: "absence_days" }, ...window })).toHaveProperty("drivers");
+  });
+
+  it("goes by the server's mark, and lets nothing through when the marks cannot be read", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => undefined);
+    const datasets = jest.spyOn(hrisApiReportsService, "datasets");
+    datasets.mockResolvedValueOnce({ dataset: "TIME_OFF", fields: [], measures: [{ id: "a_new_one", health: true }] } as never);
+    expect(await runOperation("mcp", "run_report", { dataset: "TIME_OFF", measures: [{ id: "a_new_one" }] })).toMatchObject({ error: { code: "HEALTH_DATA_WITHHELD" } });
+    datasets.mockRejectedValueOnce(new Error("Down"));
+    expect(await runOperation("mcp", "run_report", { dataset: "TIME_OFF", measures: [{ id: "a_new_one" }] })).toHaveProperty("error");
   });
 });

@@ -2,6 +2,7 @@ import { searchHelp as searchHelpArticles } from "@/content/help";
 import { helpArticle } from "@/content/help";
 import { normaliseFormDraft } from "@/api/modules/operations/propose/draftForm";
 import { normalisePolicyDraft } from "@/api/modules/operations/propose/draftPolicy";
+import { shown } from "@/api/modules/operations/propose/proposing";
 import { normaliseTemplateDraft } from "@/api/modules/operations/propose/draftTemplate";
 import { parseFilter } from "@/api/modules/operations/read/searchPeople";
 import { personField } from "@/api/modules/operations/read/personFields";
@@ -449,7 +450,7 @@ const report = (who: SeedReader, args: Args) => {
 };
 const change = (who: SeedReader) => (isAdmin(who)
   ? {
-      measure: "headcount", label: "People", from: "2026-11-01", to: "2026-11-30", previousFrom: "2026-10-01", before: 11, after: 12, delta: 1,
+      measure: "headcount", label: "People", from: "2026-11-01", to: "2026-11-30", previousFrom: null, before: 11, after: 12, delta: 1,
       drivers: [{ field: "sys:department", label: "Department", top: [{ value: ENGINEERING.id, label: "Engineering", before: 0, after: 2, delta: 2 }, { value: SALES.id, label: "Sales", before: 2, after: 1, delta: -1 }] }],
     }
   : DENIED);
@@ -525,7 +526,7 @@ export const SEEDED_READS: readonly string[] = Object.keys(READS);
 /** What somebody who is not an admin may prepare: their own leave, hours, tasks and profile; a manager also decides. */
 const ANYONE = new Set(["propose_time_off_request", "propose_task", "propose_task_change", "propose_attendance_entry", "propose_profile_update"]);
 
-const SHOWN = "Shown to the person as a card. Nothing has changed: it happens only if they press Apply, within 30 minutes.";
+const SHOWN = shown({ createdAt: "2026-12-14T09:00:00Z", expiresAt: "2026-12-14T09:30:00Z" });
 const card = (title: string, note = SHOWN) => ({ proposal: { id: id(30, 1), summary: { title, changes: [] } }, note });
 const FOLLOWS = "follows the structure and is never given or taken by hand: Manager is whoever has people reporting to them, Team lead is whoever leads a team.";
 

@@ -1291,7 +1291,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "run_report",
   },
   {
-    "description": "Explains how a measure changed between two dates: its value before and after, and the groups that moved it most along every field you may use. For a flow measure, before is the range of the same length just ahead of from. Word these numbers; never compute others from them.",
+    "description": "Explains how a measure changed between two dates: its value before and after, and the groups that moved it most along every field you may use. A measure that counts what happens over a period (previousFrom is given) is compared with the range of the same length just ahead of from; any other as of the two dates. Money is given per currency, never added across them. Word these numbers; never compute others from them.",
     "doors": [
       "panel",
       "mcp",

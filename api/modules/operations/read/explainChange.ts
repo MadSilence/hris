@@ -10,7 +10,7 @@ import {
   type MeasureArg,
   type PopulationArgs,
 } from "./reportDefinition";
-import { healthRefusal, withoutHealthFields } from "./reportHealth";
+import { healthRefusal } from "./reportHealth";
 
 type Args = PopulationArgs & { measure: MeasureArg; from: string; to: string };
 
@@ -22,7 +22,8 @@ export const explainChange: Operation<Args> = {
   name: "explain_change",
   description:
     "Explains how a measure changed between two dates: its value before and after, and the groups that moved it most " +
-    "along every field you may use. For a flow measure, before is the range of the same length just ahead of from. " +
+    "along every field you may use. A measure that counts what happens over a period (previousFrom is given) is compared with the range of the same length " +
+    "just ahead of from; any other as of the two dates. Money is given per currency, never added across them. " +
     "Word these numbers; never compute others from them.",
   kind: "read",
   doors: ["panel", "mcp"],
@@ -39,7 +40,7 @@ export const explainChange: Operation<Args> = {
     additionalProperties: false,
   },
   handler: async (args) => {
-    const refusal = healthRefusal(args);
+    const refusal = await healthRefusal(args);
     if (refusal) return refusal;
     const population = toPopulation(args);
     if ("unreadable" in population) return unreadableFilter(population.unreadable);
@@ -59,10 +60,18 @@ export const explainChange: Operation<Args> = {
       before: change.before,
       after: change.after,
       delta: change.delta,
-      drivers: withoutHealthFields(change.drivers).map((d) => ({
+      ...(change.byCurrency ? { byCurrency: change.byCurrency } : {}),
+      drivers: change.drivers.map((d) => ({
         field: d.field,
         label: d.label,
-        top: d.top.map((c) => ({ value: c.value, label: c.label, before: c.before, after: c.after, delta: c.delta })),
+        top: d.top.map((c) => ({
+          value: c.value,
+          label: c.label,
+          ...(c.currency ? { currency: c.currency } : {}),
+          before: c.before,
+          after: c.after,
+          delta: c.delta,
+        })),
       })),
     };
   },

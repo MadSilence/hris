@@ -141,7 +141,7 @@ export const reportDefinitionOf = (args: ReportArgs): { definition: ReportDefini
 };
 
 /** A report composed as a definition — never a query — and run with the asker's rights. */
-export const runReport: Operation<ReportArgs> = {
+export const runReport = {
   name: "run_report",
   description:
     "Runs a report: measures (from list_report_fields) over a dataset, grouped by up to two fields, live, on a past date (asOf) " +
@@ -158,7 +158,7 @@ export const runReport: Operation<ReportArgs> = {
     additionalProperties: false,
   },
   handler: async (args) => {
-    const refusal = healthRefusal(args);
+    const refusal = await healthRefusal(args);
     if (refusal) return refusal;
     const built = reportDefinitionOf(args);
     if ("problem" in built) return invalid(built.problem);
@@ -172,7 +172,7 @@ export const runReport: Operation<ReportArgs> = {
       return { error: { code: refusal.code, message: `${message} ${await measuresSentence(built.definition.dataset ?? "PEOPLE")}` } };
     }
   },
-};
+} satisfies Operation<ReportArgs>;
 
 /** Refusals of a measure — unknown to the dataset, or of the wrong kind for the shape. */
 const MEASURE_REFUSALS = new Set<string>([errorCodes.report.INVALID_DEFINITION, errorCodes.report.UNKNOWN_MEASURE]);

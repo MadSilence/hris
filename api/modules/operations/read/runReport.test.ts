@@ -47,7 +47,10 @@ const result = (rows: ReportRow[], extra: Partial<ReportResult> = {}): ReportRes
 });
 
 describe("run_report", () => {
-  beforeEach(() => run.mockReset());
+  beforeEach(() => {
+    run.mockReset();
+    datasets.mockResolvedValue({ dataset: "PEOPLE", fields: [], measures: [] });
+  });
 
   it("sends a definition, never a query, built from the arguments", async () => {
     run.mockResolvedValue(result([]));
