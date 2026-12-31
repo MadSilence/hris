@@ -54,6 +54,10 @@ describe("a run row's words", () => {
   const run = (about: Record<string, unknown>, extra: Partial<AutomationRun> = {}) =>
     partialMock<AutomationRun>({ about, triggerType: "EVENT", ranLate: false, daysLate: 0, person: null, ...extra });
 
+  it("says nothing of an event run whose object is gone, rather than naming the wrong event", () => {
+    expect(words().about(run({}))).toBe("");
+  });
+
   it("words a leave by its type and dates, or its days", () => {
     const w = words();
     expect(w.about(run({ kind: "TIME_OFF", leaveType: "Vacation", start: `${year}-12-09`, end: `${year}-12-27` }))).toBe(

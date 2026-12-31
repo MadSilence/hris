@@ -262,7 +262,7 @@ const RunSteps: React.FC<RunStepsProps> = ({
 
   const triggerTitle = definition?.trigger
     ? automationWords.triggerTitle(definition.trigger)
-    : words.about(run);
+    : words.about(run) || t("run.startedByEvent");
 
   return (
     <ol className="m-0 flex list-none flex-col gap-3 p-0">

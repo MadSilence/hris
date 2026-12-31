@@ -185,11 +185,6 @@
     },
     "seeWhy": "See why",
     "hidden": "Plus {count, plural, one {# run} other {# runs}} you can’t see.",
-    "about": {
-      "leave": "{type}, {range}",
-      "leaveDays": "{type}, {days, plural, one {# day} other {# days}}",
-      "dated": "{trigger}, {date}"
-    },
     "empty": {
       "title": "Nothing has run yet",
       "description": "When an agent or a flow runs, you’ll see it here."

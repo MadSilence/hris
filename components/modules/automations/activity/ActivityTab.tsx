@@ -15,11 +15,10 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { FilterChip } from "@/components/ui/FilterChip";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { useAutomation, useAutomationRuns } from "@/components/modules/automations/hooks";
-import { RunStatusBadge, RunWindow, useFieldChangeLine } from "./seams";
+import { RunStatusBadge, RunWindow, runDay, useRunWords } from "./seams";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import type { AutomationRun, RunChip, RunCounts } from "@/models/automations";
-import { formatShortDate, formatShortRange, useDisplayLanguage } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import { automationsHref } from "../list/listModel";
 import { useCount, useWhen } from "../list/format";
@@ -39,12 +38,6 @@ export const isActivityChip = (value: string | null | undefined): value is Activ
   ACTIVITY_CHIPS.some((entry) => entry.chip === value);
 
 const PAGE_SIZE = 30;
-
-/** The moment a row is about: what is coming for a run still ahead, what happened for the rest. */
-export const runMoment = (run: AutomationRun): string | null =>
-  run.status === "SCHEDULED" || run.status === "WAITING"
-    ? run.nextDate ?? run.triggerDate ?? run.createdAt
-    : run.finishedAt ?? run.createdAt;
 
 /** Agents · Flows at the toolbar's right end: none picked shows both. */
 type Kind = "AGENT" | "FLOW";
@@ -245,7 +238,7 @@ const RunsTable: React.FC<{
   const t = useTranslations("automationsList");
   const router = useRouter();
   const when = useWhen();
-  const about = useAboutLine();
+  const { about } = useRunWords();
   const sentinel = React.useRef<HTMLTableRowElement>(null);
 
   React.useEffect(() => {
@@ -338,7 +331,7 @@ const RunsTable: React.FC<{
                           </span>
                         </TableCell>
                       )}
-                      <TableCell className={cn(CELL, "text-body text-primary tabular-nums")}>{when(runMoment(run), true)}</TableCell>
+                      <TableCell className={cn(CELL, "text-body text-primary tabular-nums")}>{when(runDay(run), true)}</TableCell>
                       <TableCell className={CELL}>
                         <div className="flex items-center justify-between gap-3">
                           <RunStatusBadge status={run.status} />
@@ -375,31 +368,4 @@ const RunsTable: React.FC<{
       ) : null}
     </div>
   );
-};
-
-/** The row's second line: what the run was about — a leave and its dates, a process, the date it counted from. */
-const useAboutLine = () => {
-  const t = useTranslations("automationsList");
-  const tShared = useTranslations("automations");
-  const language = useDisplayLanguage();
-  const fieldChange = useFieldChangeLine();
-  return (run: AutomationRun): string => {
-    const about = run.about ?? {};
-    const text = (key: string) => (typeof about[key] === "string" ? (about[key] as string) : "");
-    if (about.kind === "TIME_OFF") {
-      const type = text("leaveType");
-      const start = text("start");
-      const end = text("end");
-      if (start) return t("activity.about.leave", { type, range: formatShortRange(start, end || start, { language }) });
-      const days = Number(about.days);
-      return Number.isFinite(days) && days > 0 ? t("activity.about.leaveDays", { type, days }) : type;
-    }
-    if (about.kind === "PROCESS") return text("name");
-    // "Last name: Novak" for a field change.
-    const changed = fieldChange(run);
-    if (changed) return changed;
-    const date = text("anchorDate") || text("date");
-    const trigger = tShared(`trigger.${run.triggerType === "EVENT" ? "PROCESS_COMPLETED" : run.triggerType}`);
-    return date ? t("activity.about.dated", { trigger, date: formatShortDate(date, { language }) }) : trigger;
-  };
 };

@@ -46,6 +46,7 @@
   "run": {
     "header": "Run · started {when} · version {version, number}",
     "steps": "Steps",
+    "startedByEvent": "Started by an event",
     "since": "since {date}",
     "afterThat": "after that",
     "waitingFor": "Waiting for {name}.",

@@ -99,20 +99,6 @@ export type InFlightChoice = "KEEP" | "MOVE";
 /** NONE: only new cases (the default). ALL: also those already there or waiting. */
 export type BackfillChoice = "NONE" | "ALL";
 
-/** The placeholders a text may use, as `{name}`. The catalogue sends the same list. */
-export const AUTOMATION_PLACEHOLDERS = [
-  "firstName",
-  "lastName",
-  "fullName",
-  "startDate",
-  "lastWorkingDay",
-  "managerName",
-  "companyName",
-  "jobTitle",
-  "office",
-  "department",
-] as const;
-
 // ── the definition ────────────────────────────────────────────────────────────────────────────
 
 export type TriggerSpec = {
@@ -448,7 +434,6 @@ export type RunQuery = {
   automationId?: string | null;
   chip?: RunChip;
   q?: string | null;
-  segment?: Segment | null;
   cursor?: string | null;
   size?: number;
   /** Activity: the chips count what the search and the Filters show, also for one automation. */

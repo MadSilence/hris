@@ -29,8 +29,8 @@ jest.mock("@/components/modules/automations/hooks", () => ({
 jest.mock("./seams", () => ({
   RunStatusBadge: ({ status }: { status: string }) => <span>{status}</span>,
   RunWindow: ({ runId }: { runId: string }) => <div>run window {runId}</div>,
-  useFieldChangeLine: () => (r: { about?: Record<string, unknown> | null }) =>
-    r.about?.field ? `${String(r.about.field)}: ${String(r.about.value)}` : null,
+  useRunWords: jest.requireActual("@/components/modules/automations/runs/runWords").useRunWords,
+  runDay: jest.requireActual("@/components/modules/automations/runs/runWords").runDay,
 }));
 
 const run = (id: string, over: Partial<AutomationRun> = {}): AutomationRun =>
@@ -78,6 +78,13 @@ describe("Activity", () => {
     expect(screen.getAllByText("Vacation, 12 days")).toHaveLength(2);
     expect(screen.getByText("Plus 12 runs you can’t see.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Open in editor" })).not.toBeInTheDocument();
+  });
+
+  it("names the holiday a run was about, as the run window does", () => {
+    const year = new Date().getFullYear();
+    slice = { ...slice, content: [run("r1", { triggerType: "PUBLIC_HOLIDAY", about: { holiday: "Christmas Day", anchorDate: `${year}-12-25` } })] };
+    renderTab();
+    expect(screen.getByText(/^Christmas Day · /)).toBeInTheDocument();
   });
 
   it("asks for the picked chip", () => {
