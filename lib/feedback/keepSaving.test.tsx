@@ -51,6 +51,12 @@ describe("keepSaving", () => {
     expect(toast.dismiss).toHaveBeenCalled();
   });
 
+  it("does not take a mistake in our own code for a lost connection", async () => {
+    const mistake = new TypeError("Cannot read properties of undefined (reading 'id')");
+    await expect(keepSaving("a", () => Promise.reject(mistake), words)).rejects.toBe(mistake);
+    expect(toast).not.toHaveBeenCalled();
+  });
+
   it("leaves any other failure to its caller", async () => {
     await expect(keepSaving("a", () => Promise.reject(new Error("broken")), words)).rejects.toThrow("broken");
     expect(toast).not.toHaveBeenCalled();

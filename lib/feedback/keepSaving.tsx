@@ -17,9 +17,15 @@ const waiting = new Map<string, Kept>();
 let timer: ReturnType<typeof setTimeout> | null = null;
 let trying = false;
 
-/** A server action that never got there rejects; one that got there and was refused answers with an envelope. */
+/** What Chrome, Firefox and Safari say when a request never got there. */
+const NEVER_ARRIVED = /failed to fetch|networkerror|network error|load failed|connection was lost|fetch failed/i;
+
+/**
+ * A server action that never got there rejects; one that got there and was refused answers with an envelope. A mistake
+ * in our own code is a `TypeError` too, and only the words tell them apart.
+ */
 const notConnected = (error: unknown): boolean =>
-  (typeof navigator !== "undefined" && navigator.onLine === false) || error instanceof TypeError;
+  (typeof navigator !== "undefined" && navigator.onLine === false) || (error instanceof TypeError && NEVER_ARRIVED.test(error.message));
 
 const refused = (answer: unknown): boolean =>
   typeof answer === "object" && answer !== null && (answer as { status?: unknown }).status === ActionStatus.ERROR;
