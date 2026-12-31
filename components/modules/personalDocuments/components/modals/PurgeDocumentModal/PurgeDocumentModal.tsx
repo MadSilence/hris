@@ -54,7 +54,7 @@ export const PurgeDocumentModal: FC<PurgeDocumentModalProps> = ({
           </AlertDialogTitle>
 
           <AlertDialogDescription>
-            {t("documents.purge.description", { many: String(many !== undefined) })}
+            {t("documents.purge.description", { many: String(many !== undefined && many !== 1) })}
           </AlertDialogDescription>
         </AlertDialogHeader>
 

@@ -82,7 +82,7 @@ describe("a person's trash", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Delete" }));
     const question = screen.getByRole("alertdialog", { name: "Delete 1 file?" });
-    expect(question).toHaveTextContent("They’re deleted and can’t be undone");
+    expect(question).toHaveTextContent("It’s deleted and can’t be undone");
     fireEvent.click(within(question).getByRole("button", { name: "Delete" }));
 
     await waitFor(() => expect(batchDocumentsAction).toHaveBeenCalledWith({ operation: "purge", ids: ["d2"] }));
