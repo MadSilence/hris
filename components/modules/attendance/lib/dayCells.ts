@@ -1,5 +1,5 @@
 import { isoToDate, nextDay } from "@/lib/date";
-import type { AttendanceLogDay } from "@/models/attendance";
+import type { AttendanceLogDay, AttendanceTotals } from "@/models/attendance";
 
 /**
  * How a day of a period is drawn — the page's grid, the tab's strip and nothing else decide it. A square carries no
@@ -149,18 +149,37 @@ export const workingDaysIn = (days: AttendanceLogDay[], from: string, to: string
     .map((d) => d.date);
 };
 
+type LoggedPeriod = { days: AttendanceLogDay[]; totals?: AttendanceTotals };
+
 /**
- * The days with some entries taken out: a delete held for Undo is already gone for the reader, though the server
+ * A period with some entries taken out: a delete held for Undo is already gone for the reader, though the server
  * keeps it until its moment.
  */
-export const withoutEntries = (days: AttendanceLogDay[], ids: ReadonlySet<string>): AttendanceLogDay[] => {
-  if (ids.size === 0) return days;
-  return days.map((day) => {
+export const withoutEntries = ({ days, totals }: LoggedPeriod, ids: ReadonlySet<string>): LoggedPeriod => {
+  if (ids.size === 0) return { days, totals };
+  let logged = 0;
+  let loggedDays = 0;
+  let overtime = 0;
+  const shown = days.map((day) => {
     const kept = day.entries.filter((e) => !ids.has(e.id));
     if (kept.length === day.entries.length) return day;
     const loggedMinutes = kept.reduce((n, e) => n + e.minutes, 0);
-    return { ...day, entries: kept, loggedMinutes, overtimeMinutes: Math.max(0, loggedMinutes - day.normMinutes) };
+    // A day the server counts no overtime on stays without it, however long it is.
+    const overtimeMinutes = Math.min(day.overtimeMinutes, Math.max(0, loggedMinutes - day.normMinutes));
+    logged += day.loggedMinutes - loggedMinutes;
+    if (day.loggedMinutes > 0 && loggedMinutes === 0) loggedDays += 1;
+    overtime += day.overtimeMinutes - overtimeMinutes;
+    return { ...day, entries: kept, loggedMinutes, overtimeMinutes };
   });
+  return {
+    days: shown,
+    totals: totals && {
+      ...totals,
+      loggedDays: totals.loggedDays - loggedDays,
+      loggedMinutes: totals.loggedMinutes - logged,
+      overtimeMinutes: totals.overtimeMinutes - overtime,
+    },
+  };
 };
 
 /** Fewer days than this are narrower than the words "Joined 23 Nov". */
