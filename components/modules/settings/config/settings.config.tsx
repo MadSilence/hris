@@ -127,7 +127,7 @@ export const settingsGroups: SettingsMenuGroup[] = [
     feature: true,
     items: [
       { labelKey: "settingsMenu.items.attendance", href: "/settings/time/attendance", resources: ["SETTINGS.GENERAL"] },
-      { labelKey: "settingsMenu.items.overtime", resources: ["SETTINGS.GENERAL"] },
+      { labelKey: "settingsMenu.items.overtime", href: "/settings/time/overtime", resources: ["SETTINGS.GENERAL"] },
     ],
   },
   {

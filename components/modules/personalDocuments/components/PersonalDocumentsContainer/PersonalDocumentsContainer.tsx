@@ -142,7 +142,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
   const trash = useDocumentTrash(userId, canEdit);
   const isBlank =
     atRoot && !isFiltered && !isLoading && !error && folders.length === 0 && viewCounts.ALL === 0 &&
-    !(trash.data && trash.data.length > 0);
+    !(trash.data && trash.data.total > 0);
   const viewIsEmpty = atRoot && !isFiltered && documents.length === 0;
   const { hidden: hiddenColumns, setHidden: setHiddenColumns } = useHiddenColumns("documents", DOCUMENT_COLUMNS_HIDDEN_BY_DEFAULT);
   // The folder open now, for its tile in the trail.
@@ -284,7 +284,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
                 search={search}
                 canRestore={canChange}
                 canPurge={canChange}
-                folderNames={new Map([...folderOptions.map((f) => [f.id, f.name] as const), ...folderNames])}
+                onBackAction={() => setShowTrash(false)}
                 trail={
                   <PersonalDocumentsBreadcrumbs
                     items={[breadcrumbs[0], { id: null, name: t("documents.container.trash") }]}

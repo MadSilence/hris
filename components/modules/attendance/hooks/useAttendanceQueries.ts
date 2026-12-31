@@ -7,6 +7,7 @@ import type {
   AttendanceExportPreview,
   AttendanceExportRequest,
   AttendanceNotLogging,
+  PersonWorkSchedules,
   AttendanceLog,
   AttendanceMyWeek,
   AttendancePayPeriod,
@@ -161,4 +162,14 @@ export const useInvalidateAttendance = () => {
     queryClient.invalidateQueries({ queryKey: attendanceQueryKeys.root }),
     queryClient.invalidateQueries({ queryKey: salaryQueryKeys.root }),
   ]);
+};
+
+/** Everybody who works a schedule of their own, for Settings. */
+export const usePersonalSchedules = (enabled = true) => {
+  const { internalApiClient } = useAppDataContext();
+  return useQuery<PersonWorkSchedules[]>({
+    queryKey: attendanceQueryKeys.personalSchedules,
+    queryFn: () => internalApiClient.get<PersonWorkSchedules[]>("/attendance/personal-schedules"),
+    enabled,
+  });
 };

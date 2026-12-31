@@ -1,7 +1,5 @@
 "use client";
 
-import { firstWordOf } from "@/models/user/personName";
-import { PersonName } from "@/components/ui/PersonName";
 import * as React from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -24,14 +22,12 @@ import {
 } from "@dnd-kit/core";
 import {
   SortableContext,
+  rectSortingStrategy,
   sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import {
-  PlusSignIcon,
-  ArrowDown01Icon,
-  ArrowRight01Icon,
   Copy01Icon,
   Archive02Icon,
   Delete02Icon,
@@ -43,19 +39,19 @@ import {
 } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
-import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { TreePage, TreeSection } from "@/models/hub";
 import { MovingBlock } from "@/components/ui/ListMotion";
 import { cn } from "@/lib/cn";
 import {
   hubIcon,
   IconTile,
-  PersonAvatar,
-  ProgressBar,
+  NewPageRow,
+  NewSectionTile,
+  SECTION_CARD,
+  SECTION_GRID,
+  SectionHead,
   TruncatedTitle,
-  useHubDates,
 } from "../../shared";
 import { SectionMenu, SectionName } from "./SectionMenu";
 import {
@@ -69,11 +65,9 @@ import {
   type SectionMove,
 } from "./treeOps";
 
-const ROW = "group relative flex h-11 items-center gap-2 rounded-popover px-2 hover:bg-subtle";
-const OWNER = "flex w-40 shrink-0 items-center gap-2";
-const MUST_READ = "flex w-[200px] shrink-0 flex-col gap-1 pr-6";
-const UPDATED = "w-20 shrink-0 text-right";
-const ACTIONS = "flex w-[72px] shrink-0 items-center justify-end";
+const ROW = "group relative flex h-8 items-center gap-2 rounded-control pr-0.5 pl-1.5 hover:bg-card";
+/** Pages a card shows before "N more pages". */
+const SHORT = 3;
 
 export type PageTreeHandlers = {
   onSectionMove: (move: SectionMove) => void;
@@ -98,56 +92,67 @@ type SortableBits = Pick<
   "setNodeRef" | "attributes" | "listeners" | "isDragging"
 >;
 
-/** The landing place: a line at the row's top or its bottom. */
-const LandingLine: React.FC<{ at: Landing }> = ({ at }) =>
+/** The landing place: a line at the row's top or its bottom; for a card, at its side. */
+const LandingLine: React.FC<{ at: Landing; side?: boolean }> = ({ at, side = false }) =>
   at ? (
     <span
       aria-hidden
       className={cn(
-        "pointer-events-none absolute right-0 left-0 z-10 h-0.5 rounded-pill bg-accent",
-        at === "before" ? "-top-px" : "-bottom-px",
+        "pointer-events-none absolute z-10 rounded-pill bg-accent",
+        side && "top-0 bottom-0 w-0.5",
+        side && at === "before" && "-left-[9px]",
+        side && at === "after" && "-right-[9px]",
+        !side && "right-0 left-0 h-0.5",
+        !side && at === "before" && "-top-[3px]",
+        !side && at === "after" && "-bottom-[3px]",
       )}
     />
   ) : null;
 
-/** False while the tree shows a part of itself: a drop there would order the section without its hidden pages. */
-const WholeTree = React.createContext(true);
-
 /** The drag handle, on hover only. */
-const DragHandle: React.FC<{ sortable?: SortableBits; label: string }> = ({ sortable, label }) => {
-  const whole = React.useContext(WholeTree);
-  return sortable && whole ? (
+const DragHandle: React.FC<{ sortable?: SortableBits; label: string; className?: string }> = ({ sortable, label, className }) =>
+  sortable ? (
     <button
       type="button"
       aria-label={label}
-      className="absolute top-1/2 left-1 flex h-4 w-3.5 -translate-y-1/2 cursor-grab items-center justify-center text-disabled opacity-0 group-hover:opacity-100 touch:opacity-100 focus-visible:opacity-100"
+      className={cn(
+        "absolute top-1/2 -left-2.5 flex h-4 w-3.5 -translate-y-1/2 cursor-grab items-center justify-center text-disabled opacity-0 group-hover:opacity-100 touch:opacity-100 focus-visible:opacity-100",
+        className,
+      )}
       {...sortable.attributes}
       {...sortable.listeners}
     >
       <Icon icon={DragDropVerticalIcon} size="sm" className="size-3.5" />
     </button>
   ) : null;
-};
 
 /** A page row that drags (`useSortable`); the overlay draws the same row without it. Rows never shift while dragging. */
 const SortablePageRow: React.FC<{
   page: TreePage;
   handlers: PageTreeHandlers;
   landing: Landing;
-}> = ({ page, handlers, landing }) => {
-  const sortable = useSortable({ id: pageDragId(page.id) });
-  return <PageRow page={page} handlers={handlers} sortable={sortable} landing={landing} />;
+  fixed: boolean;
+}> = ({ page, handlers, landing, fixed }) => {
+  const sortable = useSortable({ id: pageDragId(page.id), disabled: fixed });
+  return <PageRow page={page} handlers={handlers} sortable={sortable} landing={landing} fixed={fixed} />;
 };
+
+/** What a page is besides its title: must read, a draft. */
+const PageMark: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <span className="shrink-0 rounded-pill border border-dashed border-strong px-2 text-home-micro leading-4 font-medium text-secondary tabular-nums">
+    {children}
+  </span>
+);
 
 const PageRow: React.FC<{
   page: TreePage;
   handlers: PageTreeHandlers;
   sortable?: SortableBits;
   landing?: Landing;
-}> = ({ page, handlers, sortable, landing = null }) => {
+  fixed?: boolean;
+}> = ({ page, handlers, sortable, landing = null, fixed = false }) => {
   const t = useTranslations("hub");
   const router = useRouter();
-  const dates = useHubDates();
   const overlay = !sortable;
   return (
     <div
@@ -160,56 +165,21 @@ const PageRow: React.FC<{
       )}
     >
       <LandingLine at={landing} />
-      <DragHandle sortable={sortable} label={t("manage.pages.dragToMove")} />
-      <span aria-hidden className="w-4 shrink-0" />
-      <span aria-hidden className="w-[22px] shrink-0" />
-      <span className="flex min-w-0 flex-1 items-center gap-2">
-        <Icon icon={hubIcon(page.icon)} size="sm" className="shrink-0 text-tertiary" />
-        <Link
-          href={page.canChange ? `/hub/manage/pages/${page.id}/edit` : `/hub/handbook/${page.id}?preview=1`}
-          className="flex min-w-0 text-body text-primary no-underline hover:underline"
-        >
-          <TruncatedTitle title={page.title || t("manage.untitled")} />
-        </Link>
-        {page.status === "DRAFT" ? (
-          <StatusBadge status="draft" label={t("manage.pageStatus.DRAFT")} />
-        ) : page.status !== "PUBLISHED" ? (
-          <span className="shrink-0 text-hint text-tertiary">
-            {t(`manage.pageStatus.${page.status}`)}
-          </span>
-        ) : null}
-      </span>
-      <span className={cn(OWNER, "text-body text-secondary")}>
-        {page.owner && (
-          <>
-            <PersonAvatar person={page.owner} />
-            <PersonName
-              id={page.owner.id}
-              name={firstWordOf(page.owner.name)}
-              title={page.owner.name}
-              className="truncate"
-            />
-          </>
-        )}
-      </span>
-      <span className={MUST_READ}>
-        {page.mustRead ? (
-          <>
-            <span className="text-hint text-tertiary tabular-nums">
-              {t("manage.agreedOf", { agreed: page.agreed, needed: page.needed })}
-            </span>
-            <ProgressBar value={page.agreed} max={page.needed} className="w-44" />
-          </>
-        ) : (
-          <span className="text-hint text-tertiary">—</span>
-        )}
-      </span>
-      <span className={cn(UPDATED, "text-hint text-tertiary tabular-nums")}>
-        {dates.short(page.updatedAt)}
-      </span>
-      <span className={cn(ACTIONS, "[&_button>svg]:size-5")}>
+      {!fixed && <DragHandle sortable={sortable} label={t("manage.pages.dragToMove")} />}
+      <Icon icon={hubIcon(page.icon)} size="sm" className="shrink-0 text-disabled" />
+      <Link
+        href={page.canChange ? `/hub/manage/pages/${page.id}/edit` : `/hub/handbook/${page.id}?preview=1`}
+        className="flex min-w-0 flex-1 text-body text-primary no-underline hover:text-accent-text"
+      >
+        <TruncatedTitle title={page.title || t("manage.untitled")} />
+      </Link>
+      {page.mustRead && (
+        <PageMark>{t("manage.pages.mustRead", { agreed: page.agreed, needed: page.needed })}</PageMark>
+      )}
+      {page.status !== "PUBLISHED" && <PageMark>{t(`manage.pageStatus.${page.status}`)}</PageMark>}
+      <span className="flex shrink-0 items-center">
         {!overlay && (
-          <RowActionsMenu label={t("manage.pageMenu", { title: page.title || t("manage.untitled") })}>
+          <RowActionsMenu label={t("manage.pageMenu", { title: page.title })}>
             {page.canChange && (
               <RowAction
                 icon={<Icon icon={PencilEdit02Icon} size="sm" />}
@@ -271,34 +241,28 @@ const PageRow: React.FC<{
   );
 };
 
-/** A section's row as it floats under the cursor while dragged. */
-const SectionOverlayRow: React.FC<{ section: TreeSection }> = ({ section }) => {
+/** A section's head as it floats under the cursor while dragged. */
+const SectionOverlayCard: React.FC<{ section: TreeSection }> = ({ section }) => {
   const t = useTranslations("hub");
   return (
-    <div className={cn(ROW, "rotate-[-1.5deg] bg-card shadow-drag hover:bg-card")}>
-      <Icon icon={ArrowRight01Icon} size="sm" className="shrink-0 text-tertiary" />
-      <IconTile icon={hubIcon(section.icon)} color={section.color} size={24} />
-      <span className="min-w-0 flex-1 truncate text-body font-semibold text-primary">
-        {section.name}
-      </span>
-      <span className={cn(OWNER, "text-hint text-tertiary")}>
-        {t("handbook.pages", { count: section.pages.length })}
-      </span>
-      <span className="w-[200px] shrink-0" />
-      <span className="w-20 shrink-0" />
-      <span className="w-[72px] shrink-0" />
+    <div className="flex rotate-[-1.5deg] items-center gap-3 rounded-panel bg-card p-4 shadow-drag">
+      <IconTile icon={hubIcon(section.icon)} color={section.color} size={36} />
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <span className="truncate text-card-title text-primary">{section.name}</span>
+        <span className="text-hint text-tertiary">{t("handbook.pages", { count: section.pages.length })}</span>
+      </div>
     </div>
   );
 };
 
-const SectionBlock: React.FC<{
+const SectionCard: React.FC<{
   section: TreeSection;
   handlers: PageTreeHandlers;
-  expanded: boolean;
-  onToggle: () => void;
   /** Every page of it, not the first three. */
   all: boolean;
   onAll: () => void;
+  /** Only some of the pages are shown: nothing is dragged, and there is nothing to fold. */
+  filtered: boolean;
   renaming: boolean;
   setRenaming: (id: string | null) => void;
   dragging: "page" | "section" | null;
@@ -306,128 +270,72 @@ const SectionBlock: React.FC<{
   landing: Landing;
   pageLanding: { pageId: string; at: Landing } | null;
   joining: boolean;
-}> = ({
-  section,
-  handlers,
-  expanded,
-  onToggle,
-  all,
-  onAll,
-  renaming,
-  setRenaming,
-  dragging,
-  landing,
-  pageLanding,
-  joining,
-}) => {
+}> = ({ section, handlers, all, onAll, filtered, renaming, setRenaming, dragging, landing, pageLanding, joining }) => {
   const t = useTranslations("hub");
-  const sortable = useSortable({ id: sectionDragId(section.id) });
+  const sortable = useSortable({ id: sectionDragId(section.id), disabled: filtered });
   const drop = useDroppable({ id: dropDragId(section.id) });
-  const pages = all ? section.pages : section.pages.slice(0, 3);
+  const pages = all || filtered ? section.pages : section.pages.slice(0, SHORT);
 
   return (
-    // The hairline under the group: under a closed section's row, or under the last row of an open one.
-    <div
+    <section
       ref={sortable.setNodeRef}
-      className={cn("relative border-b border-divider", sortable.isDragging && "opacity-40")}
+      data-row={section.id}
+      aria-label={section.name}
+      className={cn(SECTION_CARD, "relative", sortable.isDragging && "opacity-40", joining && dragging === "page" && "bg-accent-subtle")}
     >
-      <LandingLine at={dragging === "section" ? landing : null} />
-      <div
-        ref={drop.setNodeRef}
-        data-row={section.id}
-        className={cn(
-          ROW,
-          joining && dragging === "page" && "bg-accent-subtle hover:bg-accent-subtle",
-        )}
-      >
-        <DragHandle sortable={sortable} label={t("manage.pages.dragToMove")} />
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-expanded={expanded}
-          aria-label={section.name}
-          className="flex size-4 shrink-0 items-center justify-center rounded-glyph text-tertiary"
+      <LandingLine side at={dragging === "section" ? landing : null} />
+      <div ref={drop.setNodeRef} className="group relative">
+        {!filtered && <DragHandle sortable={sortable} label={t("manage.pages.dragToMove")} className="-left-3.5" />}
+        <SectionHead
+          icon={hubIcon(section.icon)}
+          color={section.color}
+          menu={
+            section.canChange && (
+              <SectionMenu
+                label={t("manage.pages.sectionOptions")}
+                icon={section.icon}
+                onRename={() => setRenaming(section.id)}
+                onAppearance={() => handlers.onSectionAppearance(section)}
+                onAudience={() => handlers.onSectionAudience(section)}
+                onDelete={() => handlers.onDeleteSection(section)}
+              />
+            )
+          }
         >
-          <Icon icon={expanded ? ArrowDown01Icon : ArrowRight01Icon} size="sm" />
-        </button>
-        <IconTile icon={hubIcon(section.icon)} color={section.color} size={24} />
-        <SectionName
-          name={section.name}
-          renaming={renaming}
-          onRename={(name) => {
-            setRenaming(null);
-            if (name && name !== section.name) handlers.onRenameSection(section, name);
-          }}
-        >
-          <span className="min-w-0 flex-1 truncate text-body font-semibold text-primary">{section.name}</span>
-        </SectionName>
-        <span className={cn(OWNER, "text-hint text-tertiary")}>
-          {t("handbook.pages", { count: section.pages.length })}
-        </span>
-        <span className={cn(MUST_READ, "text-hint text-tertiary")}>
-          {section.mustReadCount > 0
-            ? t("manage.pages.mustReadCount", { count: section.mustReadCount })
-            : ""}
-        </span>
-        <span className={UPDATED} />
-        <span className={ACTIONS}>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                className="text-secondary"
-                aria-label={t("manage.pages.addToSection")}
-                onClick={() => handlers.onAddPage(section.id)}
-              >
-                <Icon icon={PlusSignIcon} size="sm" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>{t("manage.pages.addToSection")}</TooltipContent>
-          </Tooltip>
-          {section.canChange && (
-            <SectionMenu
-              label={t("manage.pages.sectionOptions")}
-              icon={section.icon}
-              onRename={() => setRenaming(section.id)}
-              onAppearance={() => handlers.onSectionAppearance(section)}
-              onAudience={() => handlers.onSectionAudience(section)}
-              onDelete={() => handlers.onDeleteSection(section)}
-            />
-          )}
-        </span>
+          <SectionName
+            name={section.name}
+            renaming={renaming}
+            className="w-full"
+            onRename={(name) => {
+              setRenaming(null);
+              if (name && name !== section.name) handlers.onRenameSection(section, name);
+            }}
+          >
+            <h2 className="line-clamp-2 text-card-title text-primary">{section.name}</h2>
+          </SectionName>
+          <span className="text-hint text-tertiary">{t("handbook.pages", { count: section.pages.length })}</span>
+        </SectionHead>
       </div>
-      {expanded && (
-        <SortableContext
-          items={pages.map((p) => pageDragId(p.id))}
-          strategy={verticalListSortingStrategy}
-        >
+      <div className="mt-1.5 flex flex-col gap-1">
+        <SortableContext items={pages.map((p) => pageDragId(p.id))} strategy={verticalListSortingStrategy}>
           {pages.map((page) => (
             <SortablePageRow
               key={page.id}
               page={page}
               handlers={handlers}
+              fixed={filtered}
               landing={pageLanding && pageLanding.pageId === page.id ? pageLanding.at : null}
             />
           ))}
-          {/* Opened, "Show less" in the same place folds it back. */}
-          {section.pages.length > 3 && (
-            <div className="flex h-11 items-center px-2">
-              <button
-                type="button"
-                className="ml-[102px] text-hub-small font-medium text-accent hover:underline"
-                onClick={onAll}
-              >
-                {all
-                  ? t("handbook.showLess")
-                  : t("manage.pages.morePages", { count: section.pages.length - 3 })}
-              </button>
-            </div>
-          )}
         </SortableContext>
-      )}
-    </div>
+        {!filtered && section.pages.length > SHORT && (
+          <Button type="button" variant="link" className="w-fit px-1.5" onClick={onAll}>
+            {all ? t("handbook.showLess") : t("manage.pages.morePages", { count: section.pages.length - SHORT })}
+          </Button>
+        )}
+        <NewPageRow onClick={() => handlers.onAddPage(section.id)} />
+      </div>
+    </section>
   );
 };
 
@@ -439,7 +347,7 @@ const toggled = (all: Set<string>, id: string) => {
 
 /**
  * The target is read from the pointer, never from the dragged row's rectangle: a dragged page lands next to the
- * page under the cursor, or at the end of the section whose row is under it; a dragged section takes the place of the
+ * page under the cursor, or at the end of the section whose head is under it; a dragged section takes the place of the
  * section under the cursor.
  */
 export const treeCollision: CollisionDetection = (args) => {
@@ -462,8 +370,8 @@ export const treeCollision: CollisionDetection = (args) => {
 };
 
 /**
- * The handbook as a tree: drag and drop within a section, into another (a drop on a section's row adds the page at its
- * end) and among sections. Moves save at once; the caller owns the requests and the Undo. The floating copy is
+ * The handbook as its section cards: drag and drop within a section, into another (a drop on a section's head adds the
+ * page at its end) and among sections. Moves save at once; the caller owns the requests and the Undo. The floating copy is
  * portalled to the body, so no scrolled or transformed parent moves it off the cursor.
  */
 export const PageTree: React.FC<{
@@ -471,16 +379,17 @@ export const PageTree: React.FC<{
   handlers: PageTreeHandlers;
   renamingId: string | null;
   setRenamingId: (id: string | null) => void;
-  /** Every section open and nothing dragged — while the tree is narrowed to some of its pages. */
-  expandAll?: boolean;
-}> = ({ sections, handlers, renamingId, setRenamingId, expandAll = false }) => {
+  /**
+   * A search or a filter is on. Moves send a section's whole order, so nothing is dragged while a part of it is
+   * hidden.
+   */
+  filtered?: boolean;
+  onNewSection: () => void;
+}> = ({ sections, handlers, renamingId, setRenamingId, filtered = false, onNewSection }) => {
   const t = useTranslations("hub");
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  );
-  const [open, setOpen] = React.useState<Set<string>>(
-    () => new Set(sections.filter((s) => s.mustReadCount > 0).map((s) => s.id)),
   );
   const [whole, setWhole] = React.useState<Set<string>>(new Set());
   const [active, setActive] = React.useState<{ kind: "page" | "section"; id: string } | null>(null);
@@ -565,21 +474,13 @@ export const PageTree: React.FC<{
       {activePage ? (
         <PageRow page={activePage} handlers={handlers} />
       ) : activeSection ? (
-        <SectionOverlayRow section={activeSection} />
+        <SectionOverlayCard section={activeSection} />
       ) : null}
     </DragOverlay>
   );
 
   return (
-    <MovingBlock role="tree" aria-label={t("manage.tabs.pages")} view={[expandAll, ...open, "all", ...whole].join()} className="flex max-w-[1000px] flex-col">
-      <div className="flex h-[33px] items-center gap-2 border-b border-divider px-2 text-hint font-medium text-tertiary">
-        <span className="min-w-0 flex-1">{t("manage.pages.columns.page")}</span>
-        <span className="w-40 shrink-0">{t("manage.pages.columns.owner")}</span>
-        <span className="w-[200px] shrink-0">{t("manage.pages.columns.mustRead")}</span>
-        <span className={UPDATED}>{t("manage.pages.columns.updated")}</span>
-        <span className="w-[72px] shrink-0" />
-      </div>
-      <WholeTree.Provider value={!expandAll}>
+    <MovingBlock aria-label={t("manage.tabs.pages")} view={[filtered, ...whole].join()} className={SECTION_GRID}>
       <DndContext
         sensors={sensors}
         collisionDetection={treeCollision}
@@ -590,17 +491,14 @@ export const PageTree: React.FC<{
       >
         <SortableContext
           items={sections.map((s) => sectionDragId(s.id))}
-          strategy={verticalListSortingStrategy}
+          strategy={rectSortingStrategy}
         >
           {sections.map((section) => (
-            <SectionBlock
+            <SectionCard
               key={section.id}
               section={section}
               handlers={handlers}
-              expanded={expandAll || open.has(section.id)}
-              onToggle={() =>
-                setOpen((prev) => toggled(prev, section.id))
-              }
+              filtered={filtered}
               all={whole.has(section.id)}
               onAll={() => setWhole((prev) => toggled(prev, section.id))}
               renaming={renamingId === section.id}
@@ -614,9 +512,9 @@ export const PageTree: React.FC<{
             />
           ))}
         </SortableContext>
+        {!filtered && <NewSectionTile onClick={onNewSection} />}
         {mounted ? createPortal(overlay, document.body) : overlay}
       </DndContext>
-      </WholeTree.Provider>
     </MovingBlock>
   );
 };

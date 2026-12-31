@@ -7,6 +7,7 @@ import type {
   AttendanceExportPreview,
   AttendanceExportRequest,
   AttendanceNotLogging,
+  PersonWorkSchedules,
   AttendanceLog,
   AttendanceMyWeek,
   AttendancePayPeriod,
@@ -52,6 +53,10 @@ export class HrisApiAttendanceClient {
 
   public async exportPreview(body: AttendanceExportRequest): Promise<AttendanceExportPreview> {
     return hrisApiClient.post<AttendanceExportPreview>("/attendance/export/preview", body as unknown as Record<string, unknown>);
+  }
+
+  public async personalSchedules(): Promise<PersonWorkSchedules[]> {
+    return hrisApiClient.get<PersonWorkSchedules[]>("/work-schedules");
   }
 
   public async notLogging(): Promise<AttendanceNotLogging[]> {

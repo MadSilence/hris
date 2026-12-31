@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: settings-overtime
 owner: Ulia
 updated: 2026-12-31
@@ -67,7 +67,11 @@ None.
 ## Note on the sidebar in the pictures
 Build with the product's real sidebar and its current order.
 
----
-
 ## Built
-*Filled by the code side when the screen is built.*
+Settings › Time › Overtime, `/settings/time/overtime`. Not walked in a browser yet.
+
+Differs from the frames:
+- no switch for approval: approval belongs to a leave type;
+- a rate is shown as a multiplier, the way the rule keeps it;
+- when a change is already planned, the page edits that change and says when it starts;
+- leave types have no colour dot.

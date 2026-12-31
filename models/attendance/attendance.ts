@@ -244,6 +244,19 @@ export type AttendanceExportPreview = {
   peopleCount: number;
 };
 
+/** A person with a schedule of their own: the one in force, and the nearest one that has not started. */
+export type PersonWorkSchedules = {
+  id: string;
+  firstName: string | null;
+  lastName: string | null;
+  preferredName: string | null;
+  avatarUrl: string | null;
+  current: WorkSchedule | null;
+  /** Null as well for a reader who may not change the person's schedule. */
+  next: WorkSchedule | null;
+  canEdit: boolean;
+};
+
 /** A person whose hours are not counted — Settings › Attendance. */
 export type AttendanceNotLogging = {
   id: string;

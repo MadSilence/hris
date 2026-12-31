@@ -6,16 +6,19 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
 import { EmptyState, NoResults } from "@/components/feedback/EmptyState";
 import { MovingList } from "@/components/ui/ListMotion";
+import { FilterChip } from "@/components/ui/FilterChip";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import type { ManagePostRow, PostStatusFilter } from "@/models/hub";
 import { useManagePosts } from "../../hooks";
-import { HubLoadError, HubSegmented, LoadingBlock, SkeletonRows } from "../../shared";
-import { ViewLabel } from "@/components/modules/documents/components/DocumentPieces";
+import { HubLoadError, LoadingBlock, SkeletonRows } from "../../shared";
+import { RemovedItems } from "../../reader/RemovedItems";
 import { ManageFrame } from "../ManageFrame";
 import { ManagePostRowView } from "./PostRow";
 import { takePostDraft } from "./postDraftHandoff";
 import { PostEditorDialog } from "./PostEditorDialog";
+
+const CHIPS: PostStatusFilter[] = ["ALL", "PUBLISHED", "SCHEDULED", "DRAFT"];
 
 /** How many posts each status tab holds. */
 export const countByStatus = (posts: ManagePostRow[]): Record<PostStatusFilter, number> => ({
@@ -61,6 +64,8 @@ export const usePostDialog = () => {
 /** Posts: every post by status, searchable, each with its row menu. Writing is only through New post. */
 export const PostsContainer: React.FC = () => {
   const t = useTranslations("hub");
+  const tCommon = useTranslations("common");
+  const tHub = useTranslations("settings.hub");
   const dialog = usePostDialog();
   const params = useSearchParams();
   // The overview's Drafts tile opens this tab on Drafts.
@@ -83,37 +88,38 @@ export const PostsContainer: React.FC = () => {
           {t("manage.newPost")}
         </Button>
       }
+      tools={
+        <>
+          <RemovedItems enabled trashOnly />
+          <SearchBox searchIn="posts" size="md" className="w-70" value={query} onChange={setQuery} />
+        </>
+      }
     >
-      <div className="flex max-w-[960px] flex-1 flex-col gap-6">
-        <div className="flex flex-wrap items-center gap-4">
-          <HubSegmented<PostStatusFilter>
-            aria-label={t("manage.tabs.posts")}
-            value={status}
-            onChange={setStatus}
-            // Each count in its own pill — none until the list is there.
-            options={[
-              { value: "ALL", label: <ViewLabel label={t("manage.posts.allLabel")} count={loaded ? counts.ALL : undefined} /> },
-              { value: "PUBLISHED", label: <ViewLabel label={t("manage.status.published")} count={loaded ? counts.PUBLISHED : undefined} /> },
-              { value: "SCHEDULED", label: <ViewLabel label={t("manage.status.scheduled")} count={loaded ? counts.SCHEDULED : undefined} /> },
-              { value: "DRAFT", label: <ViewLabel label={t("manage.posts.draftsLabel")} count={loaded ? counts.DRAFT : undefined} /> },
-            ]}
-          />
-          <SearchBox searchIn="posts" className="ml-auto w-60" value={query} onChange={setQuery} aria-label={t("manage.posts.search")} />
-        </div>
+      <div className="flex flex-1 flex-col gap-4">
+        {(all.length > 0 || q) && (
+          <div role="group" aria-label={t("manage.tabs.posts")} className="flex flex-wrap gap-2">
+            {CHIPS.map((one) => (
+              // No number until the list is there: a chip never reads 0 for a count that has not come.
+              <FilterChip key={one} selected={status === one} noCheck count={loaded ? counts[one] : undefined} onClick={() => setStatus(one)}>
+                {t(`manage.posts.chips.${one}`)}
+              </FilterChip>
+            ))}
+          </div>
+        )}
         {posts.isLoading ? (
-          <LoadingBlock skeleton={<SkeletonRows count={6} height="h-20" />} />
+          <LoadingBlock skeleton={<SkeletonRows count={6} height="h-[68px]" />} />
         ) : posts.isError ? (
-          <HubLoadError error={posts.error} title={t("manage.posts.error")} onRetry={() => void posts.refetch()} />
+          <HubLoadError error={posts.error} title={t("manage.error")} line={tHub("errorText")} onRetry={() => void posts.refetch()} />
         ) : all.length === 0 && !q ? (
           <EmptyState scene="announcements" title={t("manage.posts.emptyTitle")} description={t("manage.posts.emptyLine")} onCreate={dialog.openNew} createLabel={t("manage.newPost")} />
         ) : shown.length === 0 ? (
           q ? (
-            <NoResults title={t("manage.nothingMatches", { text: q })} hint="" />
+            <NoResults title={tCommon("emptyState.nothingCalled", { query: q })} />
           ) : (
             <EmptyState scene="announcements" title={emptyTab} description={status === "DRAFT" ? t("manage.posts.noDraftsLine") : ""} />
           )
         ) : (
-          <MovingList view={`${q} ${status}`} className="flex flex-col">
+          <MovingList view={`${q} ${status}`} className="flex flex-col rounded-report bg-card px-6 py-2 shadow-report">
             {shown.map((post) => (
               <ManagePostRowView key={post.id} post={post} onEdit={dialog.openEdit} />
             ))}

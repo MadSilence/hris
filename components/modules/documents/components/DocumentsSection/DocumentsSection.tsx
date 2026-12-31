@@ -6,7 +6,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowRight01Icon, FileImportIcon, HourglassIcon, SignatureIcon } from "@hugeicons/core-free-icons";
+import { ArrowRight01Icon, Delete02Icon, FileImportIcon, HourglassIcon, SignatureIcon } from "@hugeicons/core-free-icons";
 
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
@@ -31,6 +31,7 @@ import { ExpiringView } from "./ExpiringView";
 import { FacetChip } from "./FacetChip";
 import { RequestsView } from "./RequestsView";
 import { SigningView } from "./SigningView";
+import { TrashView } from "./TrashView";
 import { NotDeliveredNotice, SendToPeopleDialog, useDocumentSendings, useWhenSent } from "@/components/modules/documentSendings";
 import { ViewLabel } from "../DocumentPieces";
 import PageTitle from "@/components/layout/PageTitle";
@@ -38,6 +39,8 @@ import { useAskAboutSelection } from "@/components/modules/assistant";
 import { useHint } from "@/components/modules/hints";
 
 type View = "all" | "expiring" | "signing" | "requests";
+/** The trash is a place of its own: it has none of the other views' filters. */
+const TRASH = "trash";
 const VIEWS: View[] = ["all", "expiring", "signing", "requests"];
 const NO_FILTERS: SectionFilters = { q: "", personIds: [], categoryIds: [] };
 
@@ -45,15 +48,17 @@ const NO_FILTERS: SectionFilters = { q: "", personIds: [], categoryIds: [] };
  * The **Documents** item: everyone's documents the reader may see, by view. The view lives in the address (`?view=`)
  * so Back and a shared link land on it.
  */
-export function DocumentsSection({ initialView }: { initialView: View }) {
+export function DocumentsSection({ initialView }: { initialView: View | typeof TRASH }) {
   const t = useTranslations("signing");
   const tSendings = useTranslations("documentSendings");
+  const tOrg = useTranslations("organization");
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const fromUrl = searchParams?.get("view");
-  const view: View = VIEWS.includes(fromUrl as View) ? (fromUrl as View) : initialView;
-  const setView = (next: View) => {
+  const inTrash = fromUrl ? fromUrl === TRASH : initialView === TRASH;
+  const view: View = VIEWS.includes(fromUrl as View) ? (fromUrl as View) : initialView === TRASH ? "all" : initialView;
+  const setView = (next: View | typeof TRASH) => {
     const params = new URLSearchParams(searchParams?.toString() ?? "");
     params.set("view", next);
     router.push(`${pathname}?${params.toString()}`, { scroll: false });
@@ -86,6 +91,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
   const filters: SectionFilters = React.useMemo(() => ({ q, personIds, categoryIds }), [q, personIds, categoryIds]);
   const counts = useSectionCounts(filters);
   const mayAsk = counts.data?.mayAsk === true;
+  const trashed = counts.data?.trash ?? 0;
   const facets = useSectionFacets(personIds, categoryIds);
   // Followed on every view: what a sending ends with shows on all of them.
   const sendings = useDocumentSendings(NO_FILTERS, mayAsk);
@@ -119,6 +125,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
         <PageTitle>{t("section.title")}</PageTitle>
         <p className="text-body text-secondary">{t("section.subtitle")}</p>
       </div>
+      {inTrash ? <TrashView onBackAction={() => setView("all")} /> : <>
       <NotDeliveredNotice enabled={mayAsk && view !== "signing"} />
       {/* Every count stays while a list loads or fails. */}
       <SegmentedControl
@@ -159,8 +166,16 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
             {t("section.clearAll")}
           </Button>
         )}
-        {mayAsk && (
+        {(mayAsk || trashed > 0) && (
           <div className="ml-auto flex flex-wrap items-center gap-2">
+            {trashed > 0 && (
+              <Button type="button" variant="ghost" className="mr-1" onClick={() => setView(TRASH)}>
+                <Icon icon={Delete02Icon} size="sm" />
+                {tOrg("documents.container.trash")}
+                <span className="font-normal text-tertiary tabular-nums">{trashed}</span>
+              </Button>
+            )}
+            {mayAsk && <>
             <Button type="button" variant="secondary" onClick={requestFromToolbar}>
               <Icon icon={FileImportIcon} size="sm" />
               {t("section.request")}
@@ -169,6 +184,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
               <Icon icon={SignatureIcon} size="sm" />
               {tSendings("send.action")}
             </Button>
+            </>}
           </div>
         )}
       </div>
@@ -214,6 +230,8 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
       {view === "requests" && (
         <RequestsView filters={filters} narrowing={narrowing} onRequestAction={mayAsk ? requestFromToolbar : undefined} />
       )}
+
+      </>}
 
       <PreviewDocumentModal
         isOpen={!!preview}

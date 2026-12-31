@@ -2,12 +2,14 @@ import { hrisApiDocumentsClient, type DocumentBatchOperation } from "@/api/modul
 import {
   CreateDocumentFolderRequest,
   DocumentDTO,
+  DocumentTrashDTO,
   DocumentVisibility,
   DocumentFolderDeleteImpactDTO,
   DocumentFolderDeleteStrategy,
   DocumentFolderContentDTO,
   DocumentCategoryDTO,
   DocumentCategoryDeleteImpactDTO,
+  DocumentCategoryStarterDTO,
   DeleteDocumentCategoryRequest,
   MoveDocumentRequest,
   RenameDocumentFolderRequest,
@@ -94,7 +96,7 @@ export class HrisDocumentsService {
     return hrisApiDocumentsClient.changeVisibility(documentId, visibility);
   }
 
-  public async listTrash(userId: string): Promise<DocumentDTO[]> {
+  public async listTrash(userId: string): Promise<DocumentTrashDTO> {
     return hrisApiDocumentsClient.listTrash(userId);
   }
 
@@ -108,6 +110,14 @@ export class HrisDocumentsService {
 
   public async getCategories(): Promise<DocumentCategoryDTO[]> {
     return hrisApiDocumentsClient.getCategories();
+  }
+
+  public async getCategoryStarters(): Promise<DocumentCategoryStarterDTO[]> {
+    return hrisApiDocumentsClient.getCategoryStarters();
+  }
+
+  public async addCategoryStarters(keys: string[]): Promise<void> {
+    return hrisApiDocumentsClient.addCategoryStarters(keys);
   }
 
   public async createCategory(body: SaveDocumentCategoryRequest): Promise<CreateResponse> {

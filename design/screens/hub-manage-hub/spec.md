@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: hub-manage-hub
 owner: Ulia
 updated: 2026-12-31
@@ -82,7 +82,12 @@ None.
 ## Note on the sidebar in the pictures
 Build with the product's real sidebar and its current order.
 
----
-
 ## Built
-*Filled by the code side when the screen is built.*
+Company hub › Manage hub, `/hub/manage` and its tabs. Not walked in a browser yet.
+
+Differs from the frames:
+- no "Who can post" in Settings: it waits for an answer;
+- a section card shows three pages and "N more pages", as the handbook does; while searching or with "Only must read" on, all that match;
+- nothing can be dragged while a part of the pages is hidden, and the "New section" card is not shown then;
+- every button that creates starts with the plus;
+- no maximum width: its number is not decided.

@@ -92,13 +92,15 @@ export const IconTile: React.FC<{
   );
 };
 
-/** A post's cover as a thumbnail in its tile, or the megaphone on Mist — posts have no type. */
-export const PostTile: React.FC<{ coverFileId: string | null; size: 48 | 56; alt: string; className?: string }> = ({ coverFileId, size, alt, className }) =>
+const POST_TILES = { 40: "size-10 rounded-tint", 48: "size-12 rounded-tint", 56: "size-14 rounded-card" };
+
+/** A post's cover as a thumbnail in its tile, or the megaphone — posts have no type. */
+export const PostTile: React.FC<{ coverFileId: string | null; size: keyof typeof POST_TILES; alt: string; className?: string }> = ({ coverFileId, size, alt, className }) =>
   coverFileId ? (
     // eslint-disable-next-line @next/next/no-img-element -- a session-bound hub file
-    <img src={hubFileUrl(coverFileId)} alt={alt} className={cn("shrink-0 object-cover", size === 48 ? "size-12 rounded-tint" : "size-14 rounded-card", className)} />
+    <img src={hubFileUrl(coverFileId)} alt={alt} className={cn("shrink-0 object-cover", POST_TILES[size], className)} />
   ) : (
-    <span className={cn("flex shrink-0 items-center justify-center bg-mist text-secondary", size === 48 ? "size-12 rounded-tint" : "size-14 rounded-card", className)}>
+    <span className={cn("flex shrink-0 items-center justify-center", size === 40 ? "bg-accent-subtle text-accent-text" : "bg-mist text-secondary", POST_TILES[size], className)}>
       <Icon icon={Megaphone01Icon} size="md" />
     </span>
   );

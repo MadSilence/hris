@@ -488,6 +488,7 @@
     "intern": "Intern",
     "temporary": "Temporary"
   },
+  "deletedToast": "{name} deleted",
   "archivedToast": "{name} archived",
   "deletedToast": "{name} deleted",
   "userPicker": {

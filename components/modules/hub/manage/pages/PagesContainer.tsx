@@ -1,10 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
 import { Checkbox } from "@/components/desact/checkbox";
+import { Skeleton } from "@/components/desact/skeleton";
 import {
   Dialog,
   DialogCancel,
@@ -23,7 +24,7 @@ import {
 } from "@/components/desact/select";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { SearchBox } from "@/components/ui/SearchBox";
-import { EmptyState } from "@/components/feedback/EmptyState";
+import { EmptyState, NoResults } from "@/components/feedback/EmptyState";
 import { showUndoToast } from "@/lib/feedback/undoToast";
 import { showError } from "@/lib/errors/errorToast";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
@@ -39,7 +40,7 @@ import {
   updateHubSectionAction,
 } from "../../actions";
 import { useInvalidateHub, usePageTree } from "../../hooks";
-import { HUB_COLORS, HubLoadError, HubState, LoadingBlock, SkeletonRows } from "../../shared";
+import { HUB_COLORS, HubLoadError, LoadingBlock, SECTION_GRID } from "../../shared";
 import { useNewPage } from "../../reader/useNewPage";
 import { AudienceDialog } from "../audience";
 import { ManageFrame } from "../ManageFrame";
@@ -99,9 +100,11 @@ const MoveToDialog: React.FC<{
   );
 };
 
-/** Pages: the handbook as a tree, searchable, with drag and drop, section menus and New section. */
+/** Pages: the handbook's section cards, searchable, with drag and drop, section menus and New section. */
 export const PagesContainer: React.FC = () => {
   const t = useTranslations("hub");
+  const tCommon = useTranslations("common");
+  const tHub = useTranslations("settings.hub");
   const router = useRouter();
   const tree = usePageTree();
   const invalidate = useInvalidateHub();
@@ -109,8 +112,8 @@ export const PagesContainer: React.FC = () => {
   const newPage = useNewPage(() => void newSection());
   const [sections, setSections] = React.useState<TreeSection[]>([]);
   const [query, setQuery] = React.useState("");
-  const pathname = usePathname();
-  const mustRead = useSearchParams().get("mustRead") === "1";
+  // The settings menu and the overview's must-read numbers open the tab with the tick on.
+  const [mustRead, setMustRead] = React.useState(useSearchParams().get("mustRead") === "1");
   const [renamingId, setRenamingId] = React.useState<string | null>(null);
   const [pending, setPending] = React.useState<Pending | null>(null);
   const [busy, setBusy] = React.useState(false);
@@ -220,6 +223,9 @@ export const PagesContainer: React.FC = () => {
           audience: null,
         }),
       );
+      // A filter would hide the section that is about to be named.
+      setMustRead(false);
+      setQuery("");
       await tree.refetch();
       setRenamingId(created.id);
     } catch (error) {
@@ -247,6 +253,7 @@ export const PagesContainer: React.FC = () => {
     }
   };
 
+  const filtered = mustRead || Boolean(query.trim());
   const shown = filterTree(mustRead ? onlyMustRead(sections) : sections, query);
   const data = tree.data;
 
@@ -254,96 +261,63 @@ export const PagesContainer: React.FC = () => {
     <ManageFrame
       actions={
         <>
-          <Button
-            glyph="add"
-            type="button"
-            loading={newPage.busy}
-            onClick={() => void newPage.create()}
-          >
+          <Button glyph="add" type="button" variant="secondary" onClick={() => void newSection()}>
+            {t("manage.pages.newSection")}
+          </Button>
+          <Button glyph="add" type="button" loading={newPage.busy} onClick={() => void newPage.create()}>
             {t("manage.newPage")}
           </Button>
         </>
       }
+      tools={
+        sections.length > 0 && (
+          <>
+            <label className="flex items-center gap-2 text-label text-primary">
+              <Checkbox checked={mustRead} onCheckedChange={(on) => setMustRead(on === true)} />
+              {t("manage.pages.onlyMustRead")}
+            </label>
+            <SearchBox searchIn="pages" size="md" className="w-100 max-w-full" value={query} onChange={setQuery} />
+          </>
+        )
+      }
     >
       {tree.isLoading ? (
-        <LoadingBlock skeleton={<SkeletonRows count={8} height="h-11" />} />
-      ) : tree.isError || !data ? (
-        <HubLoadError
-          error={tree.error}
-          title={t("manage.pages.error")}
-          onRetry={() => void tree.refetch()}
+        <LoadingBlock
+          skeleton={
+            <div className={SECTION_GRID}>
+              {Array.from({ length: 6 }, (_, i) => (
+                <Skeleton key={i} className="h-56 rounded-panel" />
+              ))}
+            </div>
+          }
         />
+      ) : tree.isError || !data ? (
+        <HubLoadError error={tree.error} title={t("manage.error")} line={tHub("errorText")} onRetry={() => void tree.refetch()} />
       ) : sections.length === 0 ? (
         <EmptyState
           // The frame already fills the page, so the state grows with it to sit in the middle.
           className="flex-1"
           scene="documents"
-          title={t("manage.pages.emptyTitle")}
-          description={t("manage.pages.emptyLine")}
-          action={
-            <div className="flex gap-3">
-              <Button glyph="add" type="button" onClick={() => void newSection()}>
-                {t("manage.pages.newSection")}
-              </Button>
-              <Button
-                glyph="add"
-                type="button"
-                variant="secondary"
-                loading={newPage.busy}
-                onClick={() => void newPage.create()}
-              >
-                {t("manage.newPage")}
-              </Button>
-            </div>
-          }
+          title={t("manage.pages.startTitle")}
+          description={t("manage.pages.startLine")}
+          onCreate={() => void newSection()}
+          createLabel={t("manage.pages.newSection")}
+        />
+      ) : shown.length === 0 ? (
+        <NoResults
+          title={query.trim() ? tCommon("emptyState.nothingCalled", { query: query.trim() }) : t("manage.pages.noMustRead")}
+          hint={query.trim() ? undefined : ""}
+          scene={query.trim() ? "no-results-s" : "no-match-s"}
         />
       ) : (
-        <div className="flex flex-1 flex-col gap-4">
-          <div className="flex max-w-[1000px] items-center gap-4">
-            <p className="text-hint text-tertiary">
-              {t("manage.pages.line", { sections: data.sectionCount, pages: data.pageCount })}
-            </p>
-            <label className="ml-auto flex cursor-pointer items-center gap-2 text-body text-primary">
-              <Checkbox
-                checked={mustRead}
-                onCheckedChange={(on) => router.replace(on === true ? `${pathname}?mustRead=1` : pathname, { scroll: false })}
-              />
-              {t("manage.pages.onlyMustRead")}
-            </label>
-            <SearchBox
-              searchIn="pages"
-              className="w-60"
-              value={query}
-              onChange={setQuery}
-              aria-label={t("manage.pages.search")}
-            />
-          </div>
-          {shown.length === 0 ? (
-            <HubState
-              scene="no-results-s"
-              size="s"
-              className="max-w-[1000px] py-12"
-              title={query.trim() ? t("manage.nothingMatches", { text: query.trim() }) : t("manage.pages.noMustRead")}
-            />
-          ) : (
-            <PageTree
-              sections={shown}
-              handlers={handlers}
-              renamingId={renamingId}
-              setRenamingId={setRenamingId}
-              expandAll={mustRead || Boolean(query.trim())}
-            />
-          )}
-          <Button
-            glyph="add"
-            type="button"
-            variant="ghost"
-            className="w-fit"
-            onClick={() => void newSection()}
-          >
-            {t("manage.pages.newSection")}
-          </Button>
-        </div>
+        <PageTree
+          sections={shown}
+          handlers={handlers}
+          renamingId={renamingId}
+          setRenamingId={setRenamingId}
+          filtered={filtered}
+          onNewSection={() => void newSection()}
+        />
       )}
 
       {pending?.kind === "appearance" && (
@@ -421,9 +395,9 @@ export const PagesContainer: React.FC = () => {
           destructive={pending.kind === "deletePage" && !pending.page.everAgreed}
           title={
             pending.kind === "duplicate"
-              ? t("manage.confirm.duplicateTitle", { title: pending.page.title || t("manage.untitled") })
+              ? t("manage.confirm.duplicateTitle", { title: pending.page.title })
               : t(pending.page.everAgreed ? "manage.confirm.archiveTitle" : "manage.confirm.deleteTitle", {
-                  title: pending.page.title || t("manage.untitled"),
+                  title: pending.page.title,
                 })
           }
           description={

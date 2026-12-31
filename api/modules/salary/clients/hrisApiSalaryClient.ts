@@ -1,5 +1,7 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import type {
+  CompanyOvertime,
+  CompanyOvertimeChange,
   PayPeriodDTO,
   PayPeriodsDTO,
   CurrencyCountDTO,
@@ -37,6 +39,9 @@ const yearQuery = (year: number | null | undefined) => (year === null || year ==
 /** The salary module's backend URLs (`/users/{id}/salary/**`, `/salary/**`), one method per endpoint. No logic. */
 export class HrisApiSalaryClient {
   overview = (userId: string) => hrisApiClient.get<SalaryOverviewDTO>(`/users/${userId}/salary`);
+  companyOvertime = () => hrisApiClient.get<CompanyOvertime>("/company/overtime-rule");
+  updateCompanyOvertime = (change: CompanyOvertimeChange) =>
+    hrisApiClient.put<CompanyOvertime>("/company/overtime-rule", body(change));
   overtime = (userId: string) => hrisApiClient.get<PersonOvertime>(`/users/${userId}/overtime`);
   updateOvertime = (userId: string, change: OvertimeChange) =>
     hrisApiClient.put<PersonOvertime>(`/users/${userId}/overtime`, body(change));

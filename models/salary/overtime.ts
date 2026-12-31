@@ -34,6 +34,16 @@ export type PersonOvertime = {
 /** Terms that start on a later day: the person's own, or the company's rule while they follow it. */
 export type OvertimePlan = { from: string; terms: OvertimeTerms; ofCompany: boolean };
 
+/** `GET /company/overtime-rule`: the company's rule, the first day a change may start and the change ahead. */
+export type CompanyOvertime = {
+  terms: OvertimeTerms;
+  earliestFrom: string | null;
+  planned: OvertimePlan | null;
+};
+
+/** The company's change; without a day it starts today. */
+export type CompanyOvertimeChange = { terms: OvertimeTerms; from: string | null };
+
 /** A write: the terms, and the day they start from. Whatever was planned for that day or later is replaced. */
 export type OvertimeChange = { terms: OvertimeTerms; from: string };
 

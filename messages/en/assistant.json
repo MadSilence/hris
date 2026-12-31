@@ -613,7 +613,8 @@
         "compare": "Compare",
         "profileFields": "Profile fields",
         "people": "People",
-        "documents": "Documents"
+        "documents": "Documents",
+        "trash": "Trash"
       },
       "open": "{page, select, role {Open the {name} role} person {Open {name}’s profile} myTimeOff {Open my time off} settings {Open Settings} other {Open {name}}}"
     },
