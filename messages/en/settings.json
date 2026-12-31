@@ -325,6 +325,7 @@
         "AutomationEngine": "a flow",
         "BulkEditJobRecovery": "the bulk edit recovery",
         "CarryoverExpiryWarning": "the carryover reminder",
+        "CompanyExportPurgeScheduler": "the export clean-up",
         "CompanyRetentionScheduler": "the company clean-up",
         "CompanySetupRunner": "the company setup",
         "ConnectionExpiryWarnings": "the connection reminder",
