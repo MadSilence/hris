@@ -19,7 +19,7 @@ import {
   type ReportExportTarget,
 } from "../hooks";
 import { categoryOfSaved, usePinnedReports, useReadyReports, type ReadyReport } from "../ready";
-import { audienceOf, type CardSharing, type ReportCardActions } from "../card";
+import { audienceOf, findingOf, useFindingWords, type CardSharing, type ReportCardActions } from "../card";
 import { ReportShareDialog } from "../components/ReportShare";
 import { useReportWindow } from "../window";
 import { ReportCardContainer } from "./ReportCardContainer";
@@ -72,6 +72,7 @@ export const ReadyReportCard: React.FC<{ report: ReadyReport }> = ({ report }) =
   const reportWindow = useReportWindow();
   const copyReady = useCopyReadyReport();
   const share = useReadyShare(report);
+  const findingWords = useFindingWords();
   // The server's copy keeps which ready report it came from; one made from the definition here would not.
   const tools = useCardTools({ definition: report.definition }, () =>
     copyReady.mutate(report.key, { onSuccess: () => showSuccess(t("copySaved")), onError: (error) => showError(error) }),
@@ -83,6 +84,7 @@ export const ReadyReportCard: React.FC<{ report: ReadyReport }> = ({ report }) =
         cardRef={ref}
         pinId={report.key}
         title={report.name}
+        finding={findingWords(findingOf(report.definition, query.data))}
         definition={report.definition}
         category={report.category}
         query={query}
