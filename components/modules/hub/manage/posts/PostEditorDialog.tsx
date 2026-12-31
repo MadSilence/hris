@@ -6,6 +6,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
+import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { PlusSignIcon, Cancel01Icon, Clock01Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
@@ -305,12 +306,18 @@ export const PostForm: React.FC<{
     saved,
   });
   const dirty = isPostDirty(draft, initial);
-  const unsaved = dirty && (!autosaves || !draft.title.trim());
+  const { takenOver } = autosave;
+  const unsaved = dirty && (!autosaves || !draft.title.trim() || takenOver !== null);
+  const [leaving, setLeaving] = React.useState(false);
+  React.useEffect(() => {
+    if (takenOver !== null) setFormError(messageForError(takenOver));
+  }, [takenOver]);
   React.useEffect(() => {
     onUnsavedChange?.(unsaved);
     return () => onUnsavedChange?.(false);
   }, [unsaved, onUnsavedChange]);
   const tryClose = async () => {
+    if (dirty && takenOver !== null) return setLeaving(true);
     if (!dirty || unsaved) return onClose();
     const failure = await autosave.flush();
     if (failure) return setFormError(messageForError(failure));
@@ -360,6 +367,7 @@ export const PostForm: React.FC<{
 
   return (
     <>
+      <ConfirmCancelModal isOpen={leaving} onCancelAction={() => setLeaving(false)} onConfirmAction={onClose} />
       <form
         className="flex min-h-0 flex-1 flex-col"
         onSubmit={(e) => {

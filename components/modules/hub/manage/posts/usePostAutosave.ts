@@ -79,6 +79,7 @@ export const usePostAutosave = ({
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const inflight = React.useRef<Promise<unknown> | null>(null);
   const stopped = React.useRef<unknown>(null);
+  const [takenOver, setTakenOver] = React.useState<unknown>(null);
 
   const cancelTimer = () => {
     if (timer.current) clearTimeout(timer.current);
@@ -100,7 +101,9 @@ export const usePostAutosave = ({
         const loggedOut = isSentToLogin(error);
         if (loggedOut) noteLoggedOut();
         // Somebody else saved it since, or the session ended: saving again and again would not change that.
-        if (loggedOut || (error instanceof ActionError && isSavedElsewhere(error))) stopped.current = error;
+        const elsewhere = error instanceof ActionError && isSavedElsewhere(error);
+        if (elsewhere) setTakenOver(error);
+        if (loggedOut || elsewhere) stopped.current = error;
         else timer.current = setTimeout(() => void flush(), RETRY_MS);
         return error;
       } finally {
@@ -131,6 +134,8 @@ export const usePostAutosave = ({
 
   return {
     flush,
+    /** The refusal of a draft somebody else saved meanwhile: from then on nothing written here is kept. */
+    takenOver,
     /** Before a save of another kind: nothing of the autosave is on its way or about to be. */
     settle: React.useCallback(async () => {
       cancelTimer();

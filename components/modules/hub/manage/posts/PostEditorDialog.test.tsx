@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { emptyPostDraft, publishAtOf, scheduleStart, validatePost, validateSchedule } from "./postDraft";
 import { PostEditorDialog, PostForm } from "./PostEditorDialog";
@@ -170,6 +170,22 @@ describe("a post that saves itself", () => {
     await act(async () => { fireEvent.keyDown(screen.getByLabelText("Title"), { key: "Escape" }); });
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.getByText("Not now.")).toBeInTheDocument();
+  });
+
+  it("somebody else's save is said at once, and closing asks instead of saving again", async () => {
+    save.mockResolvedValue({ status: ActionStatus.ERROR, errorMessage: "Somebody else changed this.", code: "E00409" });
+    const onClose = renderForm();
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Party" } });
+    await flushTimers(1000);
+    expect(screen.getByText("Somebody else changed this.")).toBeInTheDocument();
+
+    fireEvent.keyDown(screen.getByLabelText("Title"), { key: "Escape" });
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    await act(async () => { fireEvent.click(screen.getAllByRole("button", { name: "Close" })[0]); });
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Discard" }));
+    expect(onClose).toHaveBeenCalled();
+    expect(save).toHaveBeenCalledTimes(1);
   });
 
   it("a published post being edited saves only when its author says so", async () => {
