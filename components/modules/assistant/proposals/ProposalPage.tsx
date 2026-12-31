@@ -8,7 +8,7 @@ import { ActionCard } from "../chat/answers";
 import type { AnswerBlock } from "../model/types";
 import { proposalBlock } from "../seam/noddoAssistant";
 
-export type ProposalView = Pick<ProposalDTO, "id" | "origin" | "clientName" | "operation" | "preview" | "status" | "errorCode" | "createdAt"> & {
+export type ProposalView = Pick<ProposalDTO, "id" | "origin" | "clientName" | "operation" | "preview" | "status" | "errorCode" | "expiresAt"> & {
   result?: unknown;
   decision?: "APPROVE" | "REJECT";
 };
@@ -21,6 +21,7 @@ const blockOf = (proposal: ProposalView, edit: ProposalEdit | null, stale: strin
     id: proposal.id,
     tool: proposal.operation,
     summary: proposal.preview,
+    expiresAt: proposal.expiresAt,
     ...(proposal.decision ? { decision: proposal.decision } : {}),
     ...(edit ? { edit } : {}),
   });
@@ -56,11 +57,7 @@ export const ProposalPage: React.FC<{ proposal: ProposalView; edit: ProposalEdit
     <div className="mx-auto flex w-full max-w-140 flex-col gap-4">
       <h1 className="text-page-title text-primary">{t("title")}</h1>
       <p className="text-body text-secondary">{by}</p>
-      <ActionCard
-        block={block}
-        createdAt={proposal.createdAt}
-        onChange={(next) => setBlock(next as ChangeBlock)}
-      />
+      <ActionCard block={block} onChange={(next) => setBlock(next as ChangeBlock)} />
     </div>
   );
 };

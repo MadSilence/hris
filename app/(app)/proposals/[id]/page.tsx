@@ -29,7 +29,7 @@ export default async function ProposalRoute({ params }: { params: Promise<{ id: 
         status: proposal.status,
         errorCode: proposal.errorCode,
         result: proposal.result,
-        createdAt: proposal.createdAt,
+        expiresAt: proposal.expiresAt,
         ...(decision === "APPROVE" || decision === "REJECT" ? { decision } : {}),
       }}
       edit={edit}

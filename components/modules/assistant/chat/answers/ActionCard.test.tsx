@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { AnswerBlock } from "../../model/types";
 import { readReportDraft } from "@/lib/reportDraftHandoff";
@@ -22,6 +22,7 @@ const reportCard = (patch: Partial<ChangeBlock> = {}): ChangeBlock => ({
   kind: "change",
   id: "b1",
   proposalId: "p1",
+  expiresAt: new Date(Date.now() + 600_000).toISOString(),
   changes: [],
   from: "",
   state: "draft",
@@ -38,9 +39,19 @@ describe("ActionCard — a report drafted in the chat", () => {
     sessionStorage.clear();
   });
 
+  it("offers its buttons until the moment the server named, and no longer", () => {
+    jest.useFakeTimers();
+    const block = reportCard({ expiresAt: new Date(Date.now() + 5_000).toISOString() });
+    render(<ActionCard block={block} onChange={jest.fn()} onAskAgain={jest.fn()} />);
+    expect(screen.getByRole("button", { name: "Open in editor" })).toBeInTheDocument();
+    act(() => void jest.advanceTimersByTime(5_001));
+    expect(screen.queryByRole("button", { name: "Open in editor" })).toBeNull();
+    jest.useRealTimers();
+  });
+
   it("opens the report editor unsaved instead of saving it", () => {
     const onChange = jest.fn();
-    render(<ActionCard block={reportCard()} createdAt={new Date().toISOString()} onChange={onChange} />);
+    render(<ActionCard block={reportCard()} onChange={onChange} />);
 
     expect(screen.queryByRole("button", { name: /Save report/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Open in editor/ }));
@@ -53,7 +64,7 @@ describe("ActionCard — a report drafted in the chat", () => {
   });
 
   it("once opened, offers only to open it again", () => {
-    render(<ActionCard block={reportCard({ openedAt: "10:05" })} createdAt={new Date().toISOString()} onChange={jest.fn()} />);
+    render(<ActionCard block={reportCard({ openedAt: "10:05" })} onChange={jest.fn()} />);
 
     expect(screen.getByText("Opened in the report editor")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Open again/ }));
@@ -68,10 +79,10 @@ describe("ActionCard — a change some people were refused", () => {
     apply.mockResolvedValue({ status: "SUCCESS", data: { status: "APPLIED", refused: [{ code: "U00064", names: ["Ann Lee", "Bob Lee"] }] } });
     const onChange = jest.fn();
     const draft = reportCard({ verb: "apply", edit: undefined });
-    const { rerender } = render(<ActionCard block={draft} createdAt={new Date().toISOString()} onChange={onChange} />);
+    const { rerender } = render(<ActionCard block={draft} onChange={onChange} />);
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
     await waitFor(() => expect(onChange).toHaveBeenCalled());
-    rerender(<ActionCard block={onChange.mock.calls[0][0]} createdAt={new Date().toISOString()} onChange={onChange} />);
+    rerender(<ActionCard block={onChange.mock.calls[0][0]} onChange={onChange} />);
     expect(screen.getByText("Applied")).toBeInTheDocument();
     expect(screen.getByText(/^Not changed: Ann Lee, Bob Lee\. You can’t log in as this person/)).toBeInTheDocument();
   });
@@ -84,7 +95,7 @@ describe("ActionCard — people who get another calendar", () => {
     reportCard({ verb: "apply", edit: undefined, changes: people(7), done: { key: "done.holidayWay", values: { to: "BY_COUNTRY" } }, ...patch });
 
   it("shows the first five, then everybody", () => {
-    render(<ActionCard block={block()} createdAt={new Date().toISOString()} onChange={jest.fn()} />);
+    render(<ActionCard block={block()} onChange={jest.fn()} />);
     expect(screen.getAllByRole("listitem")).toHaveLength(5);
     fireEvent.click(screen.getByRole("button", { name: "Show all 7" }));
     expect(screen.getAllByRole("listitem")).toHaveLength(7);
@@ -99,7 +110,7 @@ describe("ActionCard — people who get another calendar", () => {
     const onChange = jest.fn();
     const card = (b: ChangeBlock) => (
       <QueryClientProvider client={queries}>
-        <ActionCard block={b} createdAt={new Date().toISOString()} onChange={onChange} />
+        <ActionCard block={b} onChange={onChange} />
       </QueryClientProvider>
     );
     const { rerender } = render(card(block()));

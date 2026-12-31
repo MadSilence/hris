@@ -1,4 +1,5 @@
 import type { DraftEvent, DraftKind, Drafts } from "@/components/modules/assistant/model/draftKinds";
+import { flowDraftOf } from "@/api/modules/operations/propose/draftAutomation";
 import { documentDraftOf } from "@/api/modules/operations/propose/draftDocumentTemplate";
 import { formDraftOf } from "@/api/modules/operations/propose/draftForm";
 import { hubDraftOf } from "@/api/modules/operations/propose/draftHub";
@@ -19,6 +20,7 @@ const agentOf = (value: unknown): AgentCard | null => {
 /** How each kind of draft is read out of a tool's result. */
 const READERS: { [K in DraftKind]: (value: unknown) => Drafts[K] | null } = {
   agent: agentOf,
+  flowDraft: flowDraftOf,
   formDraft: formDraftOf,
   templateDraft: templateDraftOf,
   hubDraft: hubDraftOf,

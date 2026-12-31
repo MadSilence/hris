@@ -146,6 +146,7 @@ describe("a noddo message", () => {
       kind: "change",
       id: "c1",
       proposalId: "p1",
+      expiresAt: new Date(Date.now() + 600_000).toISOString(),
       state: "draft",
       from: "",
       title: "Annual leave request",
@@ -159,7 +160,7 @@ describe("a noddo message", () => {
     expect(screen.getByText("Anna Lee is off too.")).toBeInTheDocument();
     unmount();
 
-    render(noddo([card], new Date(Date.now() - 31 * 60 * 1000).toISOString()));
+    render(noddo([{ ...card, expiresAt: new Date(Date.now() - 1000).toISOString() }]));
     expect(screen.getByText("This draft expired after 30 minutes. Data may have changed.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Send request" })).toBeNull();
   });
@@ -170,6 +171,7 @@ describe("a noddo message", () => {
       kind: "change",
       id: "c2",
       proposalId: "p2",
+      expiresAt: new Date(Date.now() + 600_000).toISOString(),
       state: "draft",
       from: "",
       title: { key: "title.timeOffRequest", values: { hasPolicy: "yes", policy: "Annual leave", name: "Ann Lee" } },

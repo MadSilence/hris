@@ -580,7 +580,7 @@ const DRAFTS: Record<string, (args: Args) => unknown> = {
     note: "Shown to the person as a card. Nothing is created until they open it in the editor, and only they publish it.",
   }),
   draft_agent: ({ name, watches, tellsWhen, tellsIn }) => ({ agent: { name, watches, tellsWhen, tellsIn: tellsIn ?? ["inbox"] }, note: "Shown to the person as a card. It is off until they turn it on." }),
-  draft_automation: () => ({ ...card("Tell me when a probation ends"), draftMessage: "Tells you a week before a probation ends.", couldNotDoAll: false, note: "Shown to the person as a card. It stays off until they turn it on in the editor." }),
+  draft_automation: () => ({ flow: { name: "Tell me when a probation ends", definition: { trigger: { type: "DATE_OFFSET" }, conditions: { filters: [], excludeUserIds: [] }, steps: [] } }, draftMessage: "Tells you a week before a probation ends.", couldNotDoAll: false, note: "Shown to the person as a card. It stays off until they turn it on in the editor." }),
 };
 
 /** One tool's answer to this reader. Throws for a tool the seed does not know, so a new tool is noticed here. */

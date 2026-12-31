@@ -1,3 +1,4 @@
+import { ForbiddenError } from "@/components/clients/exceptions";
 import { partialMock } from "@/test/types";
 import type { EmployeeTimeOffBalance, TimeOffDecisionContext, TimeOffRequest } from "@/models/timeOff";
 import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
@@ -167,7 +168,7 @@ describe("propose_time_off_decision", () => {
     });
 
     it("names no type when it cannot tell which are sick leaves", async () => {
-      policies.mockRejectedValue(new Error("refused"));
+      policies.mockRejectedValue(new ForbiddenError("refused", { status: 403 }));
       getDecisionContext.mockResolvedValue(sick());
       expect((await shownPreview({ requestId: REQUEST, decision: "APPROVE" })).title).toBe("Approve time off for Ann Lee");
     });
