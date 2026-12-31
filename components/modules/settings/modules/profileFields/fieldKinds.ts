@@ -9,6 +9,7 @@ import type { IconSvgElement } from "@/components/desact/icon";
 import { attributeTypeLabelKey } from "@/components/modules/settings/modules/attributes/utils/attributeTypeUtils";
 import { AttributeType } from "@/models/attribute";
 import { EMPLOYMENT_TYPES } from "@/models/user/employmentType";
+import { SYSTEM_FIELD_KEYS } from "@/models/user/fieldLabels";
 import { GENDERS, GENDER_KEYS } from "@/models/user/gender";
 import { PRONOUNS, PRONOUN_KEYS } from "@/models/user/pronouns";
 import type { TagColor } from "@/lib/theme/tags";
@@ -48,16 +49,11 @@ export const FIELD_TYPES: AttributeType[] = [
   AttributeType.OBJECT,
 ];
 
-type NameKey =
-  | "workEmail" | "startDate" | "employmentType" | "probationEnd" | "contractEnd" | "job" | "level" | "department" | "team"
-  | "manager" | "office" | "legalEntity" | "workSchedule" | "holidayCalendar" | "timeOffPolicies" | "firstName" | "lastName"
-  | "preferredName" | "probationStatus" | "teamLead" | "pronouns" | "gender" | "dateOfBirth" | "status" | "roles" | "twoStep";
 type SourceKey =
   | "jobCatalog" | "job" | "departments" | "teams" | "offices" | "legalEntities" | "attendance" | "calendars" | "timeOff"
   | "roles" | "dateNoYear" | "person" | "probationEnd";
 
 type BuiltIn = {
-  name: NameKey;
   type?: AttributeType;
   /** Where its values come from, when the kind does not say it. */
   source?: SourceKey;
@@ -66,33 +62,40 @@ type BuiltIn = {
   sensitive?: boolean;
 };
 
-const BUILT_IN: Record<string, BuiltIn> = {
-  "sys:email": { name: "workEmail", type: AttributeType.EMAIL },
-  "sys:hire_date": { name: "startDate", type: AttributeType.DATE },
-  "sys:employment_type": { name: "employmentType", choices: "employmentType" },
-  "sys:probation_end": { name: "probationEnd", type: AttributeType.DATE },
-  "sys:contract_end": { name: "contractEnd", type: AttributeType.DATE },
-  "sys:job": { name: "job", source: "jobCatalog", icon: Briefcase01Icon },
-  "sys:level": { name: "level", source: "job", icon: Briefcase01Icon },
-  "sys:department": { name: "department", source: "departments", icon: HierarchySquare02Icon },
-  "sys:team": { name: "team", source: "teams", icon: UserGroupIcon },
-  "sys:manager": { name: "manager", type: AttributeType.PERSON },
-  "sys:office": { name: "office", source: "offices", icon: Building03Icon },
-  "sys:legal_entity": { name: "legalEntity", source: "legalEntities", icon: Building05Icon },
-  "derived:work_schedule": { name: "workSchedule", source: "attendance", icon: Clock01Icon },
-  "sys:calendar": { name: "holidayCalendar", source: "calendars", icon: Calendar03Icon },
-  "sys:policy": { name: "timeOffPolicies", source: "timeOff", icon: Sun03Icon, sensitive: true },
-  "sys:first_name": { name: "firstName", type: AttributeType.TEXT },
-  "sys:last_name": { name: "lastName", type: AttributeType.TEXT },
-  "sys:preferred_name": { name: "preferredName", type: AttributeType.TEXT },
-  "sys:pronouns": { name: "pronouns", choices: "pronouns" },
-  "sys:gender": { name: "gender", choices: "gender", sensitive: true },
-  "sys:date_of_birth": { name: "dateOfBirth", source: "dateNoYear", icon: Calendar03Icon, sensitive: true },
-  "sys:status": { name: "status", choices: "status" },
-  "sys:role": { name: "roles", source: "roles", icon: UserShield01Icon },
-  "sys:two_step": { name: "twoStep", source: "person" },
-  "derived:probation_status": { name: "probationStatus", source: "probationEnd", icon: Clock01Icon },
-  "derived:team_lead": { name: "teamLead", source: "teams", icon: UserGroupIcon },
+/** Names of what a profile works out itself; every other built-in field is named where all the screens name it. */
+const DERIVED_NAMES: Record<string, "workSchedule" | "probationStatus" | "teamLead"> = {
+  "derived:work_schedule": "workSchedule",
+  "derived:probation_status": "probationStatus",
+  "derived:team_lead": "teamLead",
+};
+
+export const BUILT_IN: Record<string, BuiltIn> = {
+  "sys:email": { type: AttributeType.EMAIL },
+  "sys:hire_date": { type: AttributeType.DATE },
+  "sys:employment_type": { choices: "employmentType" },
+  "sys:probation_end": { type: AttributeType.DATE },
+  "sys:contract_end": { type: AttributeType.DATE },
+  "sys:job": { source: "jobCatalog", icon: Briefcase01Icon },
+  "sys:level": { source: "job", icon: Briefcase01Icon },
+  "sys:department": { source: "departments", icon: HierarchySquare02Icon },
+  "sys:team": { source: "teams", icon: UserGroupIcon },
+  "sys:manager": { type: AttributeType.PERSON },
+  "sys:office": { source: "offices", icon: Building03Icon },
+  "sys:legal_entity": { source: "legalEntities", icon: Building05Icon },
+  "derived:work_schedule": { source: "attendance", icon: Clock01Icon },
+  "sys:calendar": { source: "calendars", icon: Calendar03Icon },
+  "sys:policy": { source: "timeOff", icon: Sun03Icon, sensitive: true },
+  "sys:first_name": { type: AttributeType.TEXT },
+  "sys:last_name": { type: AttributeType.TEXT },
+  "sys:preferred_name": { type: AttributeType.TEXT },
+  "sys:pronouns": { choices: "pronouns" },
+  "sys:gender": { choices: "gender", sensitive: true },
+  "sys:date_of_birth": { source: "dateNoYear", icon: Calendar03Icon, sensitive: true },
+  "sys:status": { choices: "status" },
+  "sys:role": { source: "roles", icon: UserShield01Icon },
+  "sys:two_step": { source: "person" },
+  "derived:probation_status": { source: "probationEnd", icon: Clock01Icon },
+  "derived:team_lead": { source: "teams", icon: UserGroupIcon },
 };
 
 /** What a profile shows under a field and works out itself, so it has no place of its own in the layout. */
@@ -118,7 +121,10 @@ export const useFieldLook = () => {
   const t = useTranslations("settings.profileFields");
   const tSettings = useTranslations("settings");
   const tCommon = useTranslations("common");
+  const tAccess = useTranslations("access");
   const typeName = (type: AttributeType) => tSettings(attributeTypeLabelKey(type));
+  const nameOf = (id: string) =>
+    id in DERIVED_NAMES ? t(`builtIn.${DERIVED_NAMES[id]}`) : tAccess(SYSTEM_FIELD_KEYS[id as keyof typeof SYSTEM_FIELD_KEYS]);
   const plain = (label: string): Pill => ({ label, color: null });
 
   const choices = (kind: NonNullable<BuiltIn["choices"]>): Pill[] => {
@@ -134,7 +140,7 @@ export const useFieldLook = () => {
     const known = BUILT_IN[id];
     if (!known) return { name: id, icon: TextFontIcon, text: "", pills: [], many: false, sensitive: false };
     return {
-      name: t(`builtIn.${known.name}`),
+      name: nameOf(id),
       icon: known.choices ? null : (known.icon ?? (known.type ? TYPE_ICONS[known.type] : null)),
       text: known.source ? t(`sources.${known.source}`) : known.type ? typeName(known.type) : "",
       pills: known.choices ? choices(known.choices) : [],

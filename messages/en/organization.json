@@ -864,12 +864,7 @@
     },
     "fields": {
       "status": "Status",
-      "hireDate": "Start date",
-      "probationEnd": "Probation end",
-      "contractEnd": "Contract end",
-      "employmentType": "Employment type",
-      "role": "Role",
-      "timeOffPolicies": "Time off policies"
+      "role": "Role"
     }
   },
   "objectFields": {

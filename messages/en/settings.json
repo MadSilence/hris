@@ -937,32 +937,9 @@
       "notPaid": "Not paid"
     },
     "builtIn": {
-      "workEmail": "Work email",
-      "startDate": "Start date",
-      "employmentType": "Employment type",
-      "probationEnd": "Probation end",
       "probationStatus": "Probation status",
-      "contractEnd": "Contract end",
-      "job": "Job",
-      "level": "Level",
-      "department": "Department",
-      "team": "Team",
-      "manager": "Manager",
       "teamLead": "Team lead",
-      "office": "Office",
-      "legalEntity": "Legal entity",
-      "workSchedule": "Work schedule",
-      "holidayCalendar": "Holiday calendar",
-      "timeOffPolicies": "Time off policies",
-      "firstName": "First name",
-      "lastName": "Last name",
-      "preferredName": "Preferred name",
-      "pronouns": "Pronouns",
-      "gender": "Gender",
-      "dateOfBirth": "Date of birth",
-      "status": "Status",
-      "roles": "Roles",
-      "twoStep": "Two-step verification"
+      "workSchedule": "Work schedule"
     },
     "sources": {
       "jobCatalog": "From Job catalog",
