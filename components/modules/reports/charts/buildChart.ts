@@ -65,7 +65,7 @@ const buildNumber = (definition: ReportDefinition | null | undefined, result: Re
     return { ...base, value: last, change, spark };
   }
 
-  const bars = foldRows(pivot(result, { axis: 0, measureKey: key }), CHART_SIZES[size].rows, key);
+  const bars = foldRows(pivot(result, { axis: 0, measureKey: key }), CHART_SIZES[size].rows, measure?.additive ?? false);
   const value = bars.total ?? valueOf(result.totals, key, currency);
   return { ...base, value, bars: { ...bars, total: undefined } };
 };
@@ -78,16 +78,18 @@ export const buildChart = (
   kind: ChartKind = chooseChart(definition, result, size),
 ): BuiltChart => {
   const limits = CHART_SIZES[size];
-  const measureKey = measureColumns(result)[0]?.key ?? "";
+  const [first] = measureColumns(result);
+  const measureKey = first?.key ?? "";
+  const additive = first?.additive ?? false;
   switch (kind) {
     case "TABLE":
       return { kind, table: tableOf(result) };
     case "NUMBER":
       return buildNumber(definition, result, size);
     case "BARS":
-      return { kind, data: foldRows(pivot(result, { axis: 0 }), limits.rows, measureKey), measureKeys: [measureKey] };
+      return { kind, data: foldRows(pivot(result, { axis: 0 }), limits.rows, additive), measureKeys: [measureKey] };
     case "DONUT":
-      return { kind, data: foldRows(pivot(result, { axis: 0 }), limits.donutParts, measureKey), measureKeys: [measureKey] };
+      return { kind, data: foldRows(pivot(result, { axis: 0 }), limits.donutParts, additive), measureKeys: [measureKey] };
     case "COLUMNS":
     case "LINE":
       return { kind, data: pivot(result, { axis: 0 }), measureKeys: [measureKey] };

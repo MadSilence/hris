@@ -10,43 +10,6 @@ import {
 import type { ChartCategory, ChartData, ChartSeries, ChartTable, ChartUnit, ChartValue } from "./chartModel";
 import { dimensionKinds, measureColumns } from "./chooseChart";
 
-/**
- * Measures whose parts add up to the whole: a group's count, a sum of hours or money. Only these fold into "Other"
- * by adding, and only these write their total above the values — a rate or an average does neither.
- */
-const ADDITIVE = new Set([
-  "headcount",
-  "count",
-  "sum",
-  "hires",
-  "rehires",
-  "leavers",
-  "early_leavers",
-  "transfers",
-  "promotions",
-  "absence_days",
-  "absence_hours",
-  "paid_days",
-  "unpaid_days",
-  "unpaid_hours",
-  "sick_days",
-  "sick_spells",
-  "open_balance",
-  "pending_requests",
-  "hours",
-  "cost",
-  "processes_started",
-  "processes_completed",
-  "overdue_tasks",
-  "monthly_salary",
-  "salary_changes",
-  "reviews_shared",
-]);
-
-const measureId = (key: string) => key.split(":")[0];
-
-export const isAdditive = (measureKey: string): boolean => ADDITIVE.has(measureId(measureKey));
-
 const isMoney = (value: ReportMeasureValue | undefined): value is ReportAmount[] => Array.isArray(value);
 
 /**
@@ -153,7 +116,7 @@ export const pivot = (result: ReportResult, options: PivotOptions): ChartData =>
     }
   }
 
-  const total = result.totals && isAdditive(measureKey) ? valueOf(result.totals, measureKey, currency) : undefined;
+  const total = result.totals && column?.additive ? valueOf(result.totals, measureKey, currency) : undefined;
   return {
     categories,
     series,
@@ -187,7 +150,7 @@ const foldValues = (values: (ChartValue | undefined)[]): ChartValue =>
  * Names sorted from the biggest, the rest folded into "Other · {n}" — added up only for a measure whose parts add
  * up; a rate is cut to the biggest instead.
  */
-export const foldRows = (data: ChartData, limit: number, measureKey: string): ChartData => {
+export const foldRows = (data: ChartData, limit: number, additive: boolean): ChartData => {
   const series = data.series[0];
   if (!series) return data;
   const order = data.categories
@@ -196,7 +159,7 @@ export const foldRows = (data: ChartData, limit: number, measureKey: string): Ch
   if (order.length <= limit) {
     return { ...data, categories: order.map((o) => o.category), series: [{ ...series, values: order.map((o) => o.value) }] };
   }
-  if (!isAdditive(measureKey)) {
+  if (!additive) {
     const kept = order.slice(0, limit);
     return { ...data, categories: kept.map((o) => o.category), series: [{ ...series, values: kept.map((o) => o.value) }] };
   }

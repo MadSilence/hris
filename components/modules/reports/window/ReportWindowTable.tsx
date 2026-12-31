@@ -11,7 +11,6 @@ import { useDateFormatter } from "@/lib/date";
 import { useMeasureLabel } from "../charts/useMeasureLabel";
 import {
   ChartFigure,
-  isAdditive,
   mainCurrency,
   measureColumns,
   tableOf,
@@ -187,7 +186,7 @@ const useWindowTable = (result: ReportResult, chart: BuiltChart, drillable: bool
   const withShare =
     dims.length === 1 &&
     measures.length === 1 &&
-    isAdditive(first.key) &&
+    first.additive &&
     !measures.some((m) => m.percent) &&
     totalValue?.value != null &&
     totalValue.value > 0;
