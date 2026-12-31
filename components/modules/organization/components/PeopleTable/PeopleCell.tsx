@@ -15,10 +15,8 @@ import { AccountStatusBadge, UserStatusBadge } from "@/components/ui/StatusBadge
 import { AttributeValue, CellText as Text, PersonAvatar, PersonValue } from "@/components/modules/attributeField/reading";
 import type { FieldMeta } from "@/components/modules/organization/components/PeopleTopbar";
 import { displayName } from "@/models/user/personName";
+import { NAME_COLUMN } from "./nameColumn";
 import { orderSkillsForCell, type SkillsFilter } from "./skillsColumn";
-
-/** The Name column — both names in one (there is no Last name column). */
-export const NAME_COLUMN = "sys:first_name";
 
 export const profileHref = personHref;
 

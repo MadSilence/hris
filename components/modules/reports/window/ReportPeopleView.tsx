@@ -4,12 +4,12 @@ import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
-import type { FilterDTO } from "@/models/user/fields";
 import type { ReportDefinition, ReportDrilldownDTO, ReportDrilldownRequest, ReportResult } from "@/api/modules/reports/dto";
 import { Avatar, AvatarFallback } from "@/components/desact/avatar";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
+import { peopleTableHref } from "@/components/modules/organization/components/PeopleViews/utils/peopleTableHref";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { TruncatedText } from "@/components/ui/DataTable";
 import { useDateFormatter } from "@/lib/date";
@@ -54,10 +54,6 @@ export const drilledPeople = (results: ReportResult[] | undefined): DrilledPerso
       office: textOf(row, "sys:office"),
       startDate: textOf(row, "sys:hire_date"),
     }));
-
-/** "Open in People" — the People table on the same filters, a live segment. */
-export const peopleTableHref = (filters: FilterDTO[]): string =>
-  `/organization/people?${new URLSearchParams({ f: JSON.stringify(filters) }).toString()}`;
 
 export type PeopleBehindNumberProps = {
   group: string;

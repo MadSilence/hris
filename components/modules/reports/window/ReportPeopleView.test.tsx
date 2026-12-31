@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReportResult } from "@/api/modules/reports/dto";
-import { drilledPeople, PEOPLE_PAGE, PeopleBehindNumber, peopleListDefinition, peopleTableHref, type DrilledPerson } from "./ReportPeopleView";
+import { peopleTableHref } from "@/components/modules/organization/components/PeopleViews/utils/peopleTableHref";
+import { drilledPeople, PEOPLE_PAGE, PeopleBehindNumber, peopleListDefinition, type DrilledPerson } from "./ReportPeopleView";
 
 const people: DrilledPerson[] = [
   { id: "u1", name: "Anna Lee", job: "Product designer", office: "Vilnius", startDate: "2024-03-12" },

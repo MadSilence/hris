@@ -1,3 +1,5 @@
+import { peopleTableHref } from "@/components/modules/organization/components/PeopleViews/utils/peopleTableHref";
+
 export type ChartBy = "people" | "departments";
 
 /** The address keeps the chart's view, so a link and Back open the same one. People is the view with no parameter. */
@@ -37,9 +39,7 @@ export const chartTeamHref = (pathname: string, params: { toString(): string }, 
  * counts headcount, so the list says the same number. Both are ordinary filters the reader can take off.
  */
 export const unitPeopleHref = (field: "sys:department" | "sys:team", id: string): string =>
-  `/organization/people?f=${encodeURIComponent(
-    JSON.stringify([
-      { field, op: field === "sys:department" ? "in_subtree" : "in", values: [id] },
-      { field: "sys:status", op: "eq", value: "ACTIVE" },
-    ]),
-  )}`;
+  peopleTableHref([
+    { field, op: field === "sys:department" ? "in_subtree" : "in", values: [id] },
+    { field: "sys:status", op: "eq", value: "ACTIVE" },
+  ]);

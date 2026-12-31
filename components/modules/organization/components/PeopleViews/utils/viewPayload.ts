@@ -2,10 +2,9 @@ import { isReadCompanyWide } from "@/models/user/fields";
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import type { ColumnItem } from "@/models/userTable";
 import type { ViewPayload, ViewSort } from "@/models/peopleView";
+import { NAME_COLUMN } from "@/components/modules/organization/components/PeopleTable/nameColumn";
 import { isSortKeyAvailable } from "@/components/modules/organization/components/PeopleTable/peopleSort";
 import { parseGrouping, type PeopleGrouping } from "@/components/ui/Grouping";
-
-const PINNED_COLUMN_ID = "sys:first_name";
 
 export function extractPayload(
   visibleColumns: ColumnItem[],
@@ -67,7 +66,7 @@ export function applyPayload(payload: ViewPayload, visibleFields: FieldDTO[], ca
   for (const id of wanted) columns.push(toCol(byId.get(id)!, true));
   for (const f of visibleFields) if (!wantedSet.has(f.id)) columns.push(toCol(f, false));
 
-  const pinned = columns.find((c) => c.id === PINNED_COLUMN_ID);
+  const pinned = columns.find((c) => c.id === NAME_COLUMN);
   if (pinned) pinned.checked = true;
 
   const inCatalogue = new Map(catalogue.map((f) => [f.id, f]));
