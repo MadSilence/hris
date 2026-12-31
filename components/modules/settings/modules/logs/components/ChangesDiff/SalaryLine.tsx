@@ -6,7 +6,7 @@ import { formatMoney, formatPercent } from "@/components/modules/salary/lib/mone
 import { isoToDate, useDisplayLocale, useShortDates } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import type { ActivityLogEntry } from "@/models/activityLog";
-import { DiffBox, DiffRow, OldAndNew } from "./DiffRows";
+import { DiffRow, OldAndNew } from "./DiffRows";
 
 const BASES = ["MONTH", "YEAR", "HOUR"] as const;
 type Pay = { amount: number; currency: string; basis: (typeof BASES)[number] };
@@ -51,7 +51,7 @@ export const SalaryLine: React.FC<{ facts: NonNullable<ReturnType<typeof salaryF
   // The row's label says what the amount is paid for, so only an amount paid for something else says it itself.
   const was = before && (before.basis === pay.basis ? money(before) : tSalary(`perAmount.${before.basis}`, { amount: money(before) }));
   return (
-    <DiffBox>
+    <>
       <DiffRow label={t("pay", { basis: pay.basis })}>
         <OldAndNew before={was} after={money(pay)} />
         {percent === null ? null : (
@@ -62,6 +62,6 @@ export const SalaryLine: React.FC<{ facts: NonNullable<ReturnType<typeof salaryF
       </DiffRow>
       <DiffRow label={t("appliesFrom")}>{shortDates.date(isoToDate(from))}</DiffRow>
       {reason ? <DiffRow label={t("reason")}>{tSalary(`change.reason.${reason}`)}</DiffRow> : null}
-    </DiffBox>
+    </>
   );
 };

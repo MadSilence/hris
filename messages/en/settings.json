@@ -61,10 +61,6 @@
     }
   },
   "pages": {
-    "logs": {
-      "title": "Logs",
-      "description": "Everything that has happened in this company — who did it, when, and what changed. The list is read-only; open a row to see the details behind it."
-    },
     "documents": {
       "title": "Document categories",
       "description": "Labels for the documents on a person's profile. Anyone who can see documents can pick a category when uploading; managing the list itself stays here."
@@ -272,11 +268,18 @@
     }
   },
   "logs": {
+    "title": "Logs",
+    "find": "Search in the log",
+    "logins": {
+      "hidden": "Logins and sessions are hidden.",
+      "show": "Show them",
+      "shown": "Logins and sessions are shown.",
+      "hide": "Hide them"
+    },
     "filters": {
       "findModule": "Find a module",
       "findAction": "Find an action",
       "findKind": "Find a kind",
-      "findDoneBy": "Find a source",
       "from": "From",
       "to": "To",
       "module": "Module",
@@ -293,14 +296,25 @@
       "through": "Through",
       "throughAssistant": "An outside AI assistant",
       "throughAnything": "Any way",
-      "findThrough": "Find a way"
+      "findThrough": "Find a way",
+      "when": "When",
+      "about": "About",
+      "findPerson": "Find a person",
+      "clearAll": "Clear all",
+      "chip": "{filter}: {value}"
     },
     "table": {
-      "when": "When",
+      "label": "What happened in the company",
+      "time": "Time",
+      "about": "About",
+      "rows": "{count, plural, one {# row} other {# rows}}",
+      "nothingFoundFor": "Nothing found for “{query}”",
+      "nothingFound": "Nothing found",
+      "nothingFoundHint": "Try another word or clear the filters.",
+      "errorTitle": "We couldn’t load the log",
+      "errorText": "Something went wrong on our side. Try again in a moment.",
       "who": "Who",
       "what": "What",
-      "onWhat": "On what",
-      "aboutWhom": "About whom",
       "guest": "{name} · Guest",
       "unknownPerson": "Unknown person",
       "integration": "An integration",
@@ -377,13 +391,11 @@
         "DOCUMENT_SENDING": "documents sent to many people",
         "DOCUMENT_TEMPLATE_IMPORT": "a document import",
         "TemplateImportSchedule": "a document import"
-      },
-      "morePeople": "{count, plural, one {and # more person} other {and # more people}}"
+      }
     },
     "detail": {
       "action": "Action",
       "error": "What went wrong",
-      "actorRole": "Actor role",
       "actorType": "Actor type",
       "objectType": "Object type",
       "ipAddress": "IP address",
@@ -462,7 +474,9 @@
         "mentorUserIdFrom": "Mentor (before)",
         "leaverUserId": "Who left",
         "salaryExtraId": "Salary extra"
-      }
+      },
+      "hideTechnical": "Hide details",
+      "browserOn": "{browser} on {device, select, Mac {a Mac} iPhone {an iPhone} iPad {an iPad} Chromebook {a Chromebook} other {{device}}}"
     }
   },
   "savedElsewhere": "Somebody else saved this page. Your changes are kept below.",

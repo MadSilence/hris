@@ -1,39 +1,25 @@
 "use client";
 
-import { parseMoment, useShortDates, useTimeFormatter } from "@/lib/date";
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
-import UserChip from "@/components/ui/UserChip/UserChip";
-import { ChangesDiff } from "@/components/modules/settings/modules/logs/components/ChangesDiff/ChangesDiff";
-import { SALARY_KEYS, salaryFacts, SalaryLine } from "@/components/modules/settings/modules/logs/components/ChangesDiff/SalaryLine";
-import { Button } from "@/components/desact/button";
-import { ListEmptyState } from "@/components/feedback/ListEmptyState";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/desact/table";
-import { Skeleton } from "@/components/desact/skeleton";
-import { Badge } from "@/components/desact/badge";
-import type { ActivityCatalog } from "@/models/activityLog";
-import type { ActivityLogEntry, ActivityLogPerson } from "@/models/activityLog";
-import { ERASED, useKeptValue } from "@/components/modules/settings/modules/logs/utils/erasedValue";
-import { hasMessageForCode, messageForCode } from "@/lib/errors/errorMessages";
 import { NodRing } from "@/components/desact/nod";
+import { deviceOf } from "@/components/modules/sessions/components/deviceOf";
+import { ChangesDiff } from "@/components/modules/settings/modules/logs/components/ChangesDiff/ChangesDiff";
+import { DiffRow } from "@/components/modules/settings/modules/logs/components/ChangesDiff/DiffRows";
+import { SALARY_KEYS, salaryFacts, SalaryLine } from "@/components/modules/settings/modules/logs/components/ChangesDiff/SalaryLine";
+import { ERASED, useKeptValue } from "@/components/modules/settings/modules/logs/utils/erasedValue";
+import { isOrdinaryLogin } from "@/components/modules/settings/modules/logs/utils/ordinaryLogins";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { cn } from "@/lib/cn";
+import { addDays, isoToday, momentDay, useShortDates, useTimeFormatter } from "@/lib/date";
+import { hasMessageForCode, messageForCode } from "@/lib/errors/errorMessages";
+import type { ActivityCatalog, ActivityLogEntry } from "@/models/activityLog";
 
-const COLUMNS = 6;
+const GRID = "grid min-w-[680px] grid-cols-[64px_minmax(0,236fr)_minmax(0,408fr)_minmax(0,210fr)_16px] gap-x-6 px-[34px]";
 
-/**
- * The company's journal, read-only; a row opens in place. People are chips built from the names snapshotted on
- * the row, so a person deleted since keeps a name and has no link.
- */
-export const LogsTable: React.FC<{
+type Props = {
   items: ActivityLogEntry[];
   isLoading: boolean;
   isLoadingMore: boolean;
@@ -41,11 +27,18 @@ export const LogsTable: React.FC<{
   onLoadMore: () => void;
   /** The module and object words in the reader's language; the code, made readable, until it arrives. */
   catalog?: ActivityCatalog;
-  query: string;
-}> = ({ items, isLoading, isLoadingMore, hasMore, onLoadMore, query, catalog }) => {
+  /** Narrowed by a filter or a search: a short list, drawn without lines between its rows. */
+  narrowed?: boolean;
+  /** In place of the rows: nothing found, nothing recorded, the load that failed. */
+  instead?: React.ReactNode;
+};
+
+/**
+ * The company's journal by day, read-only; a line opens in place. People go by the names kept on the line, so a person
+ * deleted since keeps a name.
+ */
+export const LogsTable: React.FC<Props> = ({ items, isLoading, isLoadingMore, hasMore, onLoadMore, catalog, narrowed = false, instead }) => {
   const t = useTranslations("settings.logs.table");
-  const kept = useKeptValue();
-  const shortDates = useShortDates();
   const words = React.useMemo(() => {
     const modules = new Map((catalog?.modules ?? []).map((m) => [m.code, m.label]));
     const entities = new Map((catalog?.entities ?? []).map((e) => [e.code, e.label]));
@@ -54,25 +47,19 @@ export const LogsTable: React.FC<{
       entity: (code: string | null) => (code && entities.get(code)) || humanise(code),
     };
   }, [catalog]);
-  const time = useTimeFormatter();
+  const dayLabel = useDayLabel();
   const [expanded, setExpanded] = React.useState<Set<string>>(new Set());
-  const scroller = React.useRef<HTMLDivElement | null>(null);
   const sentinel = React.useRef<HTMLDivElement | null>(null);
 
-  /*
-   * A sentinel below the last row, observed with the scroll container as `root`. Against the viewport (the
-   * default) it may never fire inside a table with its own scrollbar, and the list would stop at fifty rows.
-   */
+  // The page scrolls inside `main`: against the viewport the margin that loads ahead of the reader would not count.
   React.useEffect(() => {
-    const root = scroller.current;
     const target = sentinel.current;
-    if (!root || !target || !hasMore) return;
-
+    if (!target || !hasMore) return;
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting && !isLoadingMore) onLoadMore();
       },
-      { root, rootMargin: "300px" },
+      { root: target.closest("main"), rootMargin: "300px" },
     );
     observer.observe(target);
     return () => observer.disconnect();
@@ -87,131 +74,116 @@ export const LogsTable: React.FC<{
     });
 
   return (
-    <div ref={scroller} className="min-h-0 flex-1 overflow-auto">
-      <Table stickyHeader className="min-w-[760px] table-fixed">
-        <TableHeader className="sticky top-0 z-10 bg-page">
-          <TableRow>
-            <TableHead className="w-[8.5rem]">{t("when")}</TableHead>
-            <TableHead className="w-[21%]">{t("who")}</TableHead>
-            <TableHead>{t("what")}</TableHead>
-            <TableHead className="w-[17%]">{t("onWhat")}</TableHead>
-            <TableHead className="w-[19%]">{t("aboutWhom")}</TableHead>
-            <TableHead className="w-14"/>
-          </TableRow>
-        </TableHeader>
-
-        <TableBody>
-          {isLoading &&
-            Array.from({ length: 8 }).map((_, index) => (
-              <TableRow key={`skeleton-${index}`} className="hover:bg-transparent">
-                {Array.from({ length: COLUMNS }).map((__, cell) => (
-                  <TableCell key={cell}>
-                    <Skeleton className="h-4 w-full"/>
-                  </TableCell>
-                ))}
-              </TableRow>
+    <>
+      <div role="table" aria-label={t("label")} aria-busy={isLoading || undefined} className="overflow-x-auto">
+        <div role="rowgroup">
+          <div role="row" className={cn(GRID, "h-11 items-center border-y border-divider text-body text-secondary")}>
+            {(["time", "who", "what", "about"] as const).map((column) => (
+              <span role="columnheader" key={column}>{t(column)}</span>
             ))}
+            <span aria-hidden />
+          </div>
+        </div>
+        {isLoading
+          ? <LoadingRows />
+          : byDay(items).map(({ day, rows }) => (
+              <div role="rowgroup" key={day} aria-label={dayLabel(day)}>
+                <div role="row" className={cn("min-w-[680px] px-[34px] pt-[18px] pb-1.5", !narrowed && "border-b border-divider")}>
+                  <span role="rowheader" className="text-label font-semibold text-secondary">{dayLabel(day)}</span>
+                </div>
+                {rows.map((row) => (
+                  <Line
+                    key={row.id}
+                    row={row}
+                    words={words}
+                    lined={!narrowed}
+                    open={expanded.has(row.id)}
+                    onToggle={() => toggle(row.id)}
+                  />
+                ))}
+              </div>
+            ))}
+      </div>
+      {!isLoading && instead}
+      {/* `data-has-more` tells "the observer never fired" apart from "there was nothing left to fetch". */}
+      <div ref={sentinel} data-has-more={hasMore} />
+      {isLoadingMore && <div className="flex justify-center py-3"><NodRing size="sm" /></div>}
+    </>
+  );
+};
 
-          {!isLoading &&
-            items.map((row) => {
-              const open = expanded.has(row.id);
-              return (
-                <React.Fragment key={row.id}>
-                  <TableRow
-                    className="cursor-pointer align-top"
-                    onClick={() => toggle(row.id)}
-                  >
-                    <TableCell className="whitespace-nowrap text-body text-tertiary">
-                      {formatWhen(row.createdAt, shortDates.date, time)}
-                    </TableCell>
+/** Lines by the day of the reader's clock, in the order they come. */
+const byDay = (items: ActivityLogEntry[]): { day: string; rows: ActivityLogEntry[] }[] => {
+  const days: { day: string; rows: ActivityLogEntry[] }[] = [];
+  for (const row of items) {
+    const day = momentDay(row.createdAt);
+    const last = days.at(-1);
+    if (last?.day === day) last.rows.push(row);
+    else days.push({ day, rows: [row] });
+  }
+  return days;
+};
 
-                    <TableCell className="whitespace-normal">
-                      <Actor row={row}/>
-                    </TableCell>
+const useDayLabel = () => {
+  const t = useTranslations("common");
+  const shortDates = useShortDates();
+  return (day: string) => {
+    const today = isoToday();
+    if (day === today) return t("values.today");
+    return day === addDays(today, -1) ? t("relative.yesterday") : shortDates.date(day);
+  };
+};
 
-                    <TableCell className="whitespace-normal">
-                      <span className="text-body text-primary [overflow-wrap:anywhere]">{row.summary ?? row.actionLabel}</span>
-                      {row.module && (
-                        <Badge variant="neutral" className="ml-2 font-normal">
-                          {words.module(row.module)}
-                        </Badge>
-                      )}
-                    </TableCell>
+const LoadingRows: React.FC = () => (
+  <div role="rowgroup">
+    {[0, 1, 2, 3, 4, 5].map((row) => (
+      <div role="row" key={row} className={cn(GRID, "h-[52px] items-center border-b border-divider last:border-b-0")}>
+        {["w-9", "w-32", "w-56", "w-24"].map((width) => (
+          <span role="cell" key={width}><span className={cn("shimmer block h-3.5 max-w-full rounded-control bg-mist", width)} /></span>
+        ))}
+      </div>
+    ))}
+  </div>
+);
 
-                    <TableCell className="text-body whitespace-normal [overflow-wrap:anywhere]">
-                      {row.objectName ? (
-                        <span className={row.objectName === ERASED ? "text-tertiary" : "text-primary"}>{kept(row.objectName)}</span>
-                      ) : (
-                        <span className="text-tertiary">{words.entity(row.objectType)}</span>
-                      )}
-                    </TableCell>
+type Words = { module: (code: string) => string; entity: (code: string | null) => string };
 
-                    <TableCell>
-                      {row.targetUserId || row.targetUserName ? (
-                        <UserChip id={row.targetUserId} name={row.targetUserName ?? t("unknownPerson")} avatarUrl={row.targetAvatarUrl}/>
-                      ) : row.targetPeople && row.targetPeople.length > 0 ? (
-                        <SeveralPeople people={row.targetPeople}/>
-                      ) : (
-                        <span className="text-body text-tertiary">—</span>
-                      )}
-                    </TableCell>
-
-                    <TableCell>
-                      {/* The row opens by mouse anywhere; this is the same for a keyboard and a screen reader. */}
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-expanded={open}
-                        aria-label={t("details", { action: row.actionLabel })}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          toggle(row.id);
-                        }}
-                      >
-                        <Icon
-                          icon={ArrowRight01Icon}
-                          size="sm"
-                          className={`text-tertiary transition-transform duration-(--duration-menu) ${open ? "rotate-90" : ""}`}
-                        />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-
-                  {open && (
-                    <TableRow className="hover:bg-transparent">
-                      <TableCell colSpan={COLUMNS} className="bg-mist/30 whitespace-normal">
-                        <RowDetail row={row} when={formatWhen(row.createdAt, shortDates.date, time)}/>
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </React.Fragment>
-              );
-            })}
-
-          {!isLoading && items.length === 0 && (
-            <TableRow className="hover:bg-transparent">
-              <TableCell colSpan={COLUMNS}>
-                {/* Nothing to create from a journal: it is written by the rest of the product. */}
-                <ListEmptyState
-                  query={query}
-                  scene="history"
-                  title={t("emptyTitle")}
-                  description={t("emptyDescription")}
-                />
-              </TableCell>
-            </TableRow>
-          )}
-        </TableBody>
-      </Table>
-
-      {/* `data-has-more` is not decoration: it is how to tell "the observer never fired"
-          apart from "there was nothing left to fetch". */}
-      <div ref={sentinel} data-has-more={hasMore}/>
-      {isLoadingMore && (
-        <div className="flex justify-center py-3"><NodRing size="sm" /></div>
+const Line: React.FC<{ row: ActivityLogEntry; words: Words; lined: boolean; open: boolean; onToggle: () => void }> = ({ row, words, lined, open, onToggle }) => {
+  const t = useTranslations("settings.logs.table");
+  const time = useTimeFormatter();
+  const about = useAbout(words)(row);
+  const quiet = isOrdinaryLogin(row);
+  return (
+    <>
+      <div
+        role="row"
+        className={cn(GRID, "relative min-h-[52px] items-center py-2 text-body", open ? "bg-mist" : "hover:bg-accent-subtle", (lined || open) && "border-b border-divider")}
+      >
+        <span role="cell" className="text-tertiary">{time(row.createdAt)}</span>
+        <span role="cell" className="min-w-0"><Actor row={row} /></span>
+        <span role="cell" className={cn("min-w-0 [overflow-wrap:anywhere]", quiet ? "text-tertiary" : "text-primary")}>
+          {row.summary ?? row.actionLabel}
+          {row.module && <span className="text-label font-normal text-tertiary">{` · ${words.module(row.module)}`}</span>}
+        </span>
+        <span role="cell" className={cn("min-w-0 [overflow-wrap:anywhere]", about.kept ? "text-secondary" : "text-tertiary")}>{about.text}</span>
+        <span role="cell" className="flex">
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-label={t("details", { action: row.actionLabel })}
+            onClick={onToggle}
+            className="cursor-pointer text-tertiary outline-none after:absolute after:inset-0 focus-visible:after:shadow-focus"
+          >
+            <Icon icon={open ? ArrowDown01Icon : ArrowRight01Icon} size="sm" />
+          </button>
+        </span>
+      </div>
+      {open && (
+        <div role="row" className={cn("min-w-[680px] bg-mist", lined && "border-b border-divider")}>
+          <div role="cell" className="pt-1 pr-[34px] pb-[22px] pl-[132px]"><Opened row={row} words={words} /></div>
+        </div>
       )}
-    </div>
+    </>
   );
 };
 
@@ -258,49 +230,72 @@ const Actor: React.FC<{ row: ActivityLogEntry }> = ({ row }) => {
   const t = useTranslations("settings.logs.table");
   const sourceLabel = useSourceLabel();
   const who = useWho()(row);
-  if (who.process) return <span className="text-body text-tertiary">{who.name}</span>;
+  if (who.process) return <span className="text-tertiary">{who.name}</span>;
 
   return (
-    <div className="min-w-0">
-      {/* Two people in one line: a photo or a link would say it was only one of them. */}
-      {row.impersonatedBy ? (
-        <span className="text-body font-medium text-primary [overflow-wrap:anywhere]">{who.name}</span>
-      ) : (
-        <UserChip id={row.actorUserId} name={who.name} avatarUrl={row.actorAvatarUrl}/>
-      )}
-      {/* Decided by a person, applied by a process — the same shape impersonation uses. */}
-      {row.source && (
-        <div className={cn("text-hint text-tertiary", !row.impersonatedBy && "pl-8")}>{t("appliedBy", { source: sourceLabel(row.source) })}</div>
-      )}
-      {row.via === "mcp" && <div className={cn("text-hint text-tertiary", !row.impersonatedBy && "pl-8")}>{t("viaAssistant")}</div>}
-    </div>
+    <>
+      <span className="flex min-w-0 items-center gap-2 text-primary">
+        {/* The face is of whoever really did it; the photo on the line is of the person they acted as. */}
+        <PersonAvatar name={row.impersonatedBy ? row.impersonatedByName : who.name} avatarUrl={row.impersonatedBy ? null : row.actorAvatarUrl} size={24} />
+        <span className="min-w-0 [overflow-wrap:anywhere]">{who.name}</span>
+      </span>
+      {/* Decided by a person, applied by a process. */}
+      {row.source && <span className="block pl-8 text-hint text-tertiary">{t("appliedBy", { source: sourceLabel(row.source) })}</span>}
+      {row.via === "mcp" && <span className="block pl-8 text-hint text-tertiary">{t("viaAssistant")}</span>}
+    </>
   );
 };
 
-const FIRST_PEOPLE = 3;
-
-/** The first few by name; the rest are named in the open row. */
-const SeveralPeople: React.FC<{ people: ActivityLogPerson[] }> = ({ people }) => {
-  const t = useTranslations("settings.logs.table");
-  const more = people.length - FIRST_PEOPLE;
-  return (
-    <div className="flex min-w-0 flex-col items-start">
-      {people.slice(0, FIRST_PEOPLE).map((person, at) => (
-        <UserChip key={person.id ?? at} id={person.id} name={person.name ?? t("unknownPerson")} avatarUrl={person.avatarUrl}/>
-      ))}
-      {more > 0 && <span className="pl-8 text-hint text-tertiary">{t("morePeople", { count: more })}</span>}
-    </div>
-  );
-};
-
-const RowDetail: React.FC<{ row: ActivityLogEntry; when: string }> = ({ row, when }) => {
+/** "Chrome on a Mac"; null where the line does not say. */
+const useDevice = () => {
   const t = useTranslations("settings.logs.detail");
-  const tTable = useTranslations("settings.logs.table");
-  const who = useWho();
+  return (row: ActivityLogEntry): string | null => {
+    const { browser, device } = deviceOf(row.userAgent);
+    if (browser && device) return t("browserOn", { browser, device });
+    return browser ?? device;
+  };
+};
+
+const peopleOf = (row: ActivityLogEntry) => row.targetPeople ?? [];
+
+/** Whom or what a line is about; `kept` is false for the kind of thing alone and for a value removed with its person. */
+const useAbout = (words: Words) => {
+  const t = useTranslations("settings.logs.table");
   const tCommon = useTranslations("common");
   const locale = useLocale();
-  const metadata = (row.metadata ?? {}) as Record<string, unknown>;
   const kept = useKeptValue();
+  const device = useDevice();
+  return (row: ActivityLogEntry): { text: string; kept: boolean } => {
+    if (row.targetUserId || row.targetUserName) return { text: row.targetUserName ?? t("unknownPerson"), kept: true };
+    const people = peopleOf(row);
+    if (people.length > 3) return { text: tCommon("people.count", { count: people.length }), kept: true };
+    if (people.length > 0) {
+      const names = people.map((person) => person.name ?? t("unknownPerson"));
+      return { text: new Intl.ListFormat(locale, { type: "conjunction" }).format(names), kept: true };
+    }
+    if (row.objectName) return { text: kept(row.objectName) ?? row.objectName, kept: row.objectName !== ERASED };
+    const exported = exportFacts(row.metadata ?? {});
+    if (exported) {
+      return { text: row.objectType === "USER" ? tCommon("people.count", { count: exported.rows }) : t("rows", { count: exported.rows }), kept: true };
+    }
+    const from = isOrdinaryLogin(row) ? device(row) : null;
+    return from ? { text: from, kept: true } : { text: words.entity(row.objectType), kept: false };
+  };
+};
+
+/** What the line changed, then who, when and from where; what only support reads is one more press away. */
+const Opened: React.FC<{ row: ActivityLogEntry; words: Words }> = ({ row, words }) => {
+  const t = useTranslations("settings.logs.detail");
+  const tTable = useTranslations("settings.logs.table");
+  const tCommon = useTranslations("common");
+  const locale = useLocale();
+  const who = useWho();
+  const device = useDevice()(row);
+  const dayLabel = useDayLabel();
+  const time = useTimeFormatter();
+  const kept = useKeptValue();
+  const [details, setDetails] = React.useState(false);
+  const metadata = (row.metadata ?? {}) as Record<string, unknown>;
   const changes = row.changes ?? [];
   const exported = exportFacts(metadata);
   const salary = salaryFacts(row);
@@ -316,74 +311,79 @@ const RowDetail: React.FC<{ row: ActivityLogEntry; when: string }> = ({ row, whe
       key !== "traceId" && !shown.includes(key) && !(row.summary && (typeof value === "number" || key === "name"))),
   );
   const failure = failureSentence(metadata);
+  const people = peopleOf(row);
+  // The line has room for the person alone.
+  const thing = (row.targetUserId || row.targetUserName || people.length > 0) && row.objectName && row.objectName !== row.targetUserName ? row.objectName : null;
 
   return (
-    <div className="space-y-4 py-2">
-      <dl className="grid grid-cols-3 gap-x-8 gap-y-1">
-        <Fact label={tTable("what")} value={row.summary ?? row.actionLabel}/>
-        <Fact label={tTable("who")} value={who(row).name}/>
-        <Fact label={tTable("when")} value={when}/>
-      </dl>
-      {row.targetPeople && row.targetPeople.length > FIRST_PEOPLE && (
-        <dl>
-          <Fact label={tTable("aboutWhom")} value={new Intl.ListFormat(locale, { type: "conjunction" }).format(row.targetPeople.map((person) => person.name ?? tTable("unknownPerson")))}/>
-        </dl>
-      )}
-
-      {salary ? <SalaryLine facts={salary}/> : changes.length > 0 && <ChangesDiff changes={changes}/>}
-
-      {failure && (
-        <div className="text-body">
-          <span className="text-tertiary">{t("error")}: </span>
-          <span className={failure === ERASED ? "text-tertiary" : "text-primary"}>{kept(failure)}</span>
-        </div>
-      )}
-
-      {exported && (
-        <dl className="grid grid-cols-2 gap-x-8 gap-y-1 text-hint text-tertiary md:grid-cols-4">
-          <Fact label={t("export.format")} value={exported.format}/>
-          <Fact label={t("export.rows")} value={String(exported.rows)}/>
-          {exported.sheets.map(([code, count]) => (
-            <Fact key={code} label={t("export.sheetRows", { sheet: sheetLabel(code, t) })} value={String(count)}/>
-          ))}
-        </dl>
-      )}
-
-      {row.mentions && row.mentions.length > 0 && (
-        <dl className="grid grid-cols-1 gap-x-8 gap-y-1 text-hint sm:grid-cols-2">
-          {row.mentions.map((m) => (
-            <div key={m.key} className="min-w-0">
-              <dt className="text-hint text-tertiary">{mentionLabel(m.key, t)}</dt>
-              <dd className="text-primary [overflow-wrap:anywhere]" title={m.id}>
-                {m.name ? kept(m.name) : tCommon("values.unknown")}
-                {m.gone && <span className="text-tertiary"> · {t("deletedSince")}</span>}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
-
-      <details className="text-hint">
-        <summary className="w-fit cursor-pointer rounded-control text-tertiary outline-none focus-visible:shadow-focus">{t("technical")}</summary>
-        <dl className="mt-2 grid grid-cols-2 gap-x-8 gap-y-1 text-hint text-tertiary md:grid-cols-4">
-          <Fact label={t("action")} value={row.action}/>
-          <Fact label={t("actorRole")} value={row.actorRole}/>
-          <Fact label={t("actorType")} value={row.actorType}/>
-          <Fact label={t("objectType")} value={row.objectType}/>
-          <Fact label={t("ipAddress")} value={row.ipAddress}/>
-          <Fact label={t("reference")} value={row.traceId}/>
-          <Fact label={t("objectId")} value={row.objectId}/>
-          <Fact label={t("device")} value={row.userAgent}/>
-        </dl>
-        {Object.keys(rest).length > 0 && (
-          <pre className="mt-2 overflow-auto rounded-tag bg-page p-3 text-hint leading-relaxed">
-            {JSON.stringify(rest, (_key, value: unknown) => (value === ERASED ? kept(ERASED) : value), 2)}
-          </pre>
+    <>
+      <dl className="m-0 text-body">
+        {thing && <DiffRow label={words.entity(row.objectType)}>{kept(thing)}</DiffRow>}
+        {salary ? <SalaryLine facts={salary} /> : <ChangesDiff changes={changes} />}
+        {people.length > 3 && (
+          <DiffRow label={tTable("about")}>
+            {new Intl.ListFormat(locale, { type: "conjunction" }).format(people.map((person) => person.name ?? tTable("unknownPerson")))}
+          </DiffRow>
         )}
-      </details>
-    </div>
+        {failure && <DiffRow label={t("error")}><span className={failure === ERASED ? "text-tertiary" : undefined}>{kept(failure)}</span></DiffRow>}
+        {exported && (
+          <>
+            <DiffRow label={t("export.format")}>{exported.format}</DiffRow>
+            <DiffRow label={t("export.rows")}>{exported.rows}</DiffRow>
+            {exported.sheets.map(([code, count]) => (
+              <DiffRow key={code} label={t("export.sheetRows", { sheet: sheetLabel(code, t) })}>{count}</DiffRow>
+            ))}
+          </>
+        )}
+        {(row.mentions ?? []).map((mention) => (
+          <DiffRow key={mention.key} label={mentionLabel(mention.key, t)}>
+            {mention.name ? kept(mention.name) : tCommon("values.unknown")}
+            {mention.gone && <span className="text-tertiary"> · {t("deletedSince")}</span>}
+          </DiffRow>
+        ))}
+      </dl>
+      <p className="mt-3 mb-0 flex flex-wrap gap-x-4 gap-y-1 text-label font-normal text-tertiary">
+        <span>{[who(row).name, row.actorRole].filter(Boolean).join(" · ")}</span>
+        <span>{`${dayLabel(momentDay(row.createdAt))}, ${time(row.createdAt)}`}</span>
+        {device && <span>{device}</span>}
+        <button
+          type="button"
+          aria-expanded={details}
+          onClick={() => setDetails((now) => !now)}
+          className="cursor-pointer rounded-control font-medium text-accent-text outline-none hover:underline focus-visible:shadow-focus"
+        >
+          {t(details ? "hideTechnical" : "technical")}
+        </button>
+      </p>
+      {details && (
+        <>
+          <dl className="m-0 mt-3 flex flex-col gap-1.5">
+            <Fact label={t("ipAddress")} value={row.ipAddress} />
+            <Fact label={t("reference")} value={row.traceId} />
+            <Fact label={t("device")} value={row.userAgent} />
+            <Fact label={t("action")} value={row.action} />
+            <Fact label={t("actorType")} value={row.actorType} />
+            <Fact label={t("objectType")} value={row.objectType} />
+            <Fact label={t("objectId")} value={row.objectId} />
+          </dl>
+          {Object.keys(rest).length > 0 && (
+            <pre className="mt-3 mb-0 overflow-auto rounded-tag bg-page p-3 font-mono text-hint leading-relaxed text-secondary">
+              {JSON.stringify(rest, (_key, value: unknown) => (value === ERASED ? kept(ERASED) : value), 2)}
+            </pre>
+          )}
+        </>
+      )}
+    </>
   );
 };
+
+const Fact: React.FC<{ label: string; value: string | null }> = ({ label, value }) =>
+  value ? (
+    <div className="flex items-start gap-3">
+      <dt className="w-40 shrink-0 text-label font-normal text-tertiary">{label}</dt>
+      <dd className="m-0 min-w-0 flex-1 font-mono text-hint text-secondary [overflow-wrap:anywhere]">{value}</dd>
+    </div>
+  ) : null;
 
 /** Shown above as the change itself, whichever of these shapes the row was written in. */
 const DIFF_KEYS = ["changes", "values", "previous", "valuesErased", "impersonatedByName"];
@@ -400,16 +400,6 @@ export const failureSentence = (metadata: Record<string, unknown>): string | nul
   if (hasMessageForCode(code)) return messageForCode(code, undefined, params);
   return typeof metadata.error === "string" && metadata.error ? metadata.error : null;
 };
-
-const Fact: React.FC<{ label: string; value: string | null }> = ({ label, value }) =>
-  value ? (
-    <div className="min-w-0">
-      <dt className="text-hint text-tertiary">{label}</dt>
-      <dd className="text-primary [overflow-wrap:anywhere]">
-        {value}
-      </dd>
-    </div>
-  ) : null;
 
 /** What a mention's id key is, for a reader: `managerIdFrom` → "Manager (before)". */
 export const MENTION_LABELS = {
@@ -513,17 +503,4 @@ const humanise = (code: string | null): string => {
   if (!code) return "—";
   const spaced = code.replace(/_/g, " ").toLowerCase();
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
-};
-
-/**
- * "30 Nov, 08:34": the short date in the company's order — the year only for another year — and the company's
- * clock, "Nov 30, 8:34 AM" in the US.
- */
-const formatWhen = (
-  iso: string,
-  date: (value: string) => string,
-  time: (value: string) => string,
-): string => {
-  if (Number.isNaN(parseMoment(iso).getTime())) return iso;
-  return `${date(iso)}, ${time(iso)}`;
 };

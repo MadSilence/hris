@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { ERASED } from "@/components/modules/settings/modules/logs/utils/erasedValue";
 import { isoToDate, useShortDates } from "@/lib/date";
 import type { ActivityLogChange } from "@/models/activityLog";
-import { DiffBox, DiffRow, OldAndNew } from "./DiffRows";
+import { DiffRow, OldAndNew } from "./DiffRows";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const erased = ({ before, after }: ActivityLogChange) => before === ERASED || after === ERASED;
@@ -22,7 +22,7 @@ export const ChangesDiff: React.FC<{ changes: ActivityLogChange[] }> = ({ change
     value === null || value === "" ? null : DAY.test(value) ? shortDates.date(isoToDate(value)) : value;
 
   return (
-    <DiffBox>
+    <>
       {changes.filter((change) => !erased(change)).map((change, index) => (
         <DiffRow key={`${change.field}-${index}`} label={change.field}>
           <OldAndNew
@@ -36,6 +36,6 @@ export const ChangesDiff: React.FC<{ changes: ActivityLogChange[] }> = ({ change
           <span className="text-tertiary">{t("erasedValue")}</span>
         </DiffRow>
       )}
-    </DiffBox>
+    </>
   );
 };

@@ -4,11 +4,10 @@ import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import type { ActivityLogEntry } from "@/models/activityLog";
 import { exportFacts, failureSentence, LogsTable, MENTION_LABELS, useSourceLabel } from "./LogsTable";
 
-const chips: Array<{ name: string; avatarUrl?: string | null }> = [];
-jest.mock("@/components/ui/UserChip/UserChip", () => ({
-  __esModule: true,
-  default: (props: { name: string; avatarUrl?: string | null }) => {
-    chips.push(props);
+const faces: Array<{ name: string; avatarUrl?: string | null }> = [];
+jest.mock("@/components/ui/PersonAvatar", () => ({
+  PersonAvatar: (props: { name: string; avatarUrl?: string | null }) => {
+    faces.push(props);
     return null;
   },
 }));
@@ -20,66 +19,79 @@ const entry = (over: Partial<ActivityLogEntry>): ActivityLogEntry => ({
   ipAddress: null, userAgent: null, traceId: null, metadata: null, ...over,
 });
 
-describe("LogsTable people", () => {
-  it("shows the actor's and the person's photos rather than their initials", () => {
-    chips.length = 0;
-    render(
-      <LogsTable
-        items={[entry({
-          actorUserId: "a", actorName: "Anna Smith", actorAvatarUrl: "/uploads/anna.png",
-          targetUserId: "b", targetUserName: "Boris Ivanov", targetAvatarUrl: "/uploads/boris.png",
-        })]}
-        isLoading={false} isLoadingMore={false} hasMore={false} onLoadMore={() => {}} query=""
-      />,
-    );
-    expect(chips).toEqual(expect.arrayContaining([
-      expect.objectContaining({ name: "Anna Smith", avatarUrl: "/uploads/anna.png" }),
-      expect.objectContaining({ name: "Boris Ivanov", avatarUrl: "/uploads/boris.png" }),
-    ]));
+const table = (items: ActivityLogEntry[], narrowed = false) =>
+  render(<LogsTable items={items} isLoading={false} isLoadingMore={false} hasMore={false} onLoadMore={() => {}} narrowed={narrowed} />);
+
+const open = () => fireEvent.click(screen.getByRole("button", { name: /^Details:/ }));
+
+describe("a line of the log", () => {
+  it("shows who with their photo, what with its module, and about whom", () => {
+    faces.length = 0;
+    show({ module: "PEOPLE", actorUserId: "a", actorName: "Anna Smith", actorAvatarUrl: "/uploads/anna.png", targetUserId: "b", targetUserName: "Boris Ivanov" });
+    expect(faces).toEqual([expect.objectContaining({ name: "Anna Smith", avatarUrl: "/uploads/anna.png" })]);
+    const cells = screen.getAllByRole("cell").map((cell) => cell.textContent);
+    expect(cells.slice(1, 4)).toEqual(["Anna Smith", "Updated a person · People", "Boris Ivanov"]);
+  });
+
+  it("counts the people of a line about more than three, and names them all once it is open", () => {
+    const names = ["Ann Lee", "Bo Kept", "Cy Moss", "Di Fox"];
+    show({ actionLabel: "Assigned to several people", targetPeople: names.map((name) => ({ id: name, name, avatarUrl: null })) });
+    expect(screen.getByText("4 people")).toBeInTheDocument();
+    open();
+    expect(screen.getByText("Ann Lee, Bo Kept, Cy Moss, and Di Fox")).toBeInTheDocument();
+  });
+
+  it("keeps the thing beside the person: the line has room for the person alone", () => {
+    show({ objectType: "TIME_OFF_REQUEST", objectName: "Vacation", targetUserId: "b", targetUserName: "Emma Brown" });
+    expect(screen.queryByText("Vacation")).not.toBeInTheDocument();
+    open();
+    expect(screen.getByText("Vacation")).toBeInTheDocument();
+  });
+
+  it("counts what an export carried", () => {
+    show({ actionLabel: "Exported people", objectType: "USER", metadata: { format: "XLSX", rows: 58 } });
+    expect(screen.getByText("58 people")).toBeInTheDocument();
+  });
+
+  it("says the device of an ordinary login, in grey", () => {
+    const chrome = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36";
+    show({ action: "LOGIN_SUCCEEDED", actionLabel: "Logged in", objectType: "SESSION", userAgent: chrome });
+    expect(screen.getByText("Chrome on a Mac")).toBeInTheDocument();
+    expect(screen.getByText("Logged in")).toHaveClass("text-tertiary");
+  });
+
+  it("names a guest who signed by the name the document was sent to", () => {
+    show({ actionLabel: "Signed a document", metadata: { guest: true, signerName: "John Smith" } });
+    expect(screen.getByText("John Smith · Guest")).toBeInTheDocument();
   });
 });
 
-it("names everybody a line about several people is about, the ones past the first three in the open row", () => {
-  chips.length = 0;
-  const names = ["Ann Lee", "Bo Kept", "Cy Moss", "Di Fox"];
-  show({ actionLabel: "Assigned to several people", targetPeople: names.map((name) => ({ id: name, name, avatarUrl: null })) });
-  expect(chips.map((chip) => chip.name)).toEqual(expect.arrayContaining(names.slice(0, 3)));
-  expect(screen.getByText("and 1 more person")).toBeInTheDocument();
-  if (!screen.queryByText("Ann Lee, Bo Kept, Cy Moss, and Di Fox")) fireEvent.click(screen.getByRole("button", { name: /^Details/ }));
-  expect(screen.getByText("Ann Lee, Bo Kept, Cy Moss, and Di Fox")).toBeInTheDocument();
-});
+describe("the days of the log", () => {
+  const at = (id: string, createdAt: string) => entry({ id, createdAt });
+  const days = () => screen.getAllByRole("rowheader").map((day) => day.textContent);
 
-it("names a guest who signed by the name the document was sent to", () => {
-  chips.length = 0;
-  show({ actionLabel: "Signed a document", metadata: { guest: true, signerName: "John Smith" } });
-  expect(chips).toEqual([expect.objectContaining({ id: null, name: "John Smith · Guest" })]);
-});
+  it("says each day once, above its lines", () => {
+    jest.useFakeTimers({ now: new Date("2026-12-23T15:00:00Z") });
+    try {
+      table([at("1", "2026-12-23T12:24:00Z"), at("2", "2026-12-23T11:00:00Z"), at("3", "2026-12-22T12:00:00Z"), at("4", "2026-12-18T12:00:00Z")]);
+      expect(days()).toEqual(["Today", "Yesterday", "18 Dec"]);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
 
-describe("the time of a line", () => {
   it("reads a time with no zone as UTC, not as the reader's clock", () => {
     const when = (createdAt: string) => {
-      const { container, unmount } = render(
-        <LogsTable
-          items={[entry({ createdAt })]}
-          isLoading={false} isLoadingMore={false} hasMore={false} onLoadMore={() => {}} query=""
-        />,
-      );
-      const text = container.querySelector("tbody td")?.textContent;
+      const { unmount } = table([entry({ createdAt })]);
+      const text = screen.getAllByRole("cell")[0].textContent;
       unmount();
       return text;
     };
-
     expect(when("2026-12-01T09:00:00")).toBe(when("2026-12-01T09:00:00Z"));
   });
 });
 
-const show = (over: Partial<ActivityLogEntry>) =>
-  render(
-    <LogsTable
-      items={[entry(over)]}
-      isLoading={false} isLoadingMore={false} hasMore={false} onLoadMore={() => {}} query=""
-    />,
-  );
+const show = (over: Partial<ActivityLogEntry>) => table([entry(over)]);
 
 describe("an opened line", () => {
   it("opens by its button and says so to a screen reader", () => {
@@ -94,16 +106,16 @@ describe("an opened line", () => {
     expect(screen.getByText("First name").closest("div")).toHaveTextContent("First nameAnnaEmpty");
   });
 
-  it("keeps what only support reads under Details, closed", () => {
-    show({ actorName: "Anna Smith", objectType: "TEAM", ipAddress: "10.0.0.1", traceId: "trace-1", userAgent: "Mozilla/5.0" });
-    fireEvent.click(screen.getByText("Updated a person"));
-
-    const details = screen.getByText("Details").closest("details");
-    expect(details).not.toHaveAttribute("open");
-    for (const machine of ["USER_UPDATED", "TEAM", "10.0.0.1", "trace-1", "Mozilla/5.0"]) {
-      expect(details).toContainElement(screen.getByText(machine));
-    }
-    expect(details).not.toContainElement(screen.getByText("Anna Smith"));
+  it("says who, when and from where, and keeps what only support reads one press further", () => {
+    show({ actorName: "Anna Smith", actorRole: "Admin", objectType: "TEAM", ipAddress: "10.0.0.1", traceId: "trace-1", userAgent: "Mozilla/5.0" });
+    open();
+    expect(screen.getByText("Anna Smith · Admin")).toBeInTheDocument();
+    const machine = ["USER_UPDATED", "TEAM", "10.0.0.1", "trace-1", "Mozilla/5.0"];
+    machine.forEach((value) => expect(screen.queryByText(value)).not.toBeInTheDocument());
+    fireEvent.click(screen.getByRole("button", { name: "Details" }));
+    machine.forEach((value) => expect(screen.getByText(value)).toBeInTheDocument());
+    fireEvent.click(screen.getByRole("button", { name: "Hide details" }));
+    expect(screen.queryByText("10.0.0.1")).not.toBeInTheDocument();
   });
 
   it("says a removed value in words, everywhere the row carries it", () => {
@@ -116,7 +128,8 @@ describe("an opened line", () => {
       ],
       metadata: { valuesErased: true, changes: { homeCity: { old: null, new: "@erased" } }, note: "@erased" },
     });
-    fireEvent.click(screen.getByText("Updated a person"));
+    open();
+    fireEvent.click(screen.getByRole("button", { name: "Details" }));
 
     expect(screen.getByText("Home city, Email").closest("div")).toHaveTextContent("Home city, EmailRemoved with the person's data");
     expect(screen.getAllByText("Removed with the person's data")).toHaveLength(2);
@@ -135,7 +148,7 @@ describe("lines said in a sentence", () => {
         previous: { amount: "6170", currency: "EUR", basis: "MONTH" },
       },
     });
-    fireEvent.click(screen.getByText("Changed a salary"));
+    open();
     expect(screen.getByText("Monthly salary").closest("div")).toHaveTextContent("Monthly salary€6,170€5,600−9.2%");
     expect(screen.getByText("Applies from").closest("div")).toHaveTextContent("26 Dec");
     expect(screen.getByText("Reason").closest("div")).toHaveTextContent("ReasonCorrection");
@@ -145,7 +158,7 @@ describe("lines said in a sentence", () => {
 
   it("says a first salary with nothing before it", () => {
     show({ module: "SALARY", actionLabel: "Changed a salary", metadata: { amount: "20", currency: "EUR", basis: "HOUR", effectiveFrom: "2026-12-26" } });
-    fireEvent.click(screen.getByText("Changed a salary"));
+    open();
     expect(screen.getByText("Hourly pay").closest("div")).toHaveTextContent(/^Hourly pay€20$/);
   });
 
@@ -154,22 +167,23 @@ describe("lines said in a sentence", () => {
       actionLabel: "Deleted a person", summary: "Deleted Former employee 3F2A's profile · 17 fields",
       metadata: { name: "@erased", fieldValuesDeleted: 17, notesDeleted: 0 },
     });
-    const line = screen.getByText("Deleted Former employee 3F2A's profile · 17 fields");
-    fireEvent.click(line);
+    expect(screen.getByText("Deleted Former employee 3F2A's profile · 17 fields")).toBeInTheDocument();
+    open();
+    fireEvent.click(screen.getByRole("button", { name: "Details" }));
     expect(screen.queryByText(/notesDeleted/)).toBeNull();
   });
 });
 
 describe("who did it", () => {
-  const names = () => chips.map((chip) => chip.name);
+  const names = () => faces.map((face) => face.name);
   beforeEach(() => {
-    chips.length = 0;
+    faces.length = 0;
   });
 
   it("names both people when somebody was logged in as another", () => {
     show({ actorUserId: "a", actorName: "Anna Smith", impersonatedBy: "o", impersonatedByName: "Olga Owner" });
     expect(screen.getByText("Olga Owner as Anna Smith")).toBeInTheDocument();
-    expect(names()).toEqual([]);
+    expect(names()).toEqual(["Olga Owner"]);
   });
 
   it("says a line came through an outside assistant", () => {

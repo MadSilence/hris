@@ -81,4 +81,6 @@ export type ActivityLogFilters = {
   targetUserId?: string;
   search?: string;
   via?: string;
+  /** "true" leaves out ordinary logins, logouts and extended sessions; refused logins always show. */
+  withoutLogins?: string;
 };
