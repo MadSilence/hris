@@ -58,6 +58,7 @@ const TOPICS: Record<string, WorkingTopic> = {
   get_person: "people",
   get_person_duties: "people",
   get_files_retention: "people",
+  list_trash: "people",
   list_org_units: "people",
   get_scheduled_changes: "people",
   list_scheduled_changes: "people",

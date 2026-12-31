@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getTimeOffPolicyBelowLimitQueryKey } from "@/components/modules/timeOff/utils";
-import { timeOffPoliciesService } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/services/timeOffPoliciesService";
+import { timeOffPoliciesService } from "@/components/modules/timeOff/data/services/timeOffPoliciesService";
 
 /** Asked each time the page opens: a request may have been decided since. */
 export const useTimeOffPolicyBelowLimit = (policyId: string) =>

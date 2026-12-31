@@ -547,7 +547,7 @@ export const SCENARIOS: readonly Scenario[] = [
     name: "archives-and-trashes",
     matches: has("archived forms", "take me to the trash"),
     play: (t) => (t.question.includes("trash")
-      ? say("There are two: documents, on the person’s profile, start from [Documents](/documents), and posts and pages of the company hub are at the end of the [Handbook](/hub/handbook).")
+      ? say("There are two: deleted documents are in [Documents › Trash](/documents?view=trash), and posts and pages of the company hub are at the end of the [Handbook](/hub/handbook).")
       : sayAndShow("Press **Archived** on Forms to see them.", { page: { page: "forms" } })),
   },
   {

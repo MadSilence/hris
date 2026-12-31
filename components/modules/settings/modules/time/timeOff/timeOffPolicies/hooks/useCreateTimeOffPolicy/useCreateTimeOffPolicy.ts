@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { useInvalidateTimeOffPoliciesQuery } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
+import { useInvalidateTimeOffPoliciesQuery } from "@/components/modules/timeOff/data/useTimeOffPolicies";
 import {
   createTimeOffPolicyAction,
   type CreateTimeOffPolicyActionInput,

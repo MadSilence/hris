@@ -11,6 +11,7 @@ import type { AccessCheck } from "@/models/access";
 import { Tabs, TabsList, TabsTrigger } from "@/components/desact/tabs";
 import { HubPage, HubTitle } from "../shared";
 import BackLink from "@/components/layout/BackLink";
+import { previousScreen, subscribeToTrail } from "@/lib/navigation/backTrail";
 
 /** Which right a Manage hub screen needs: either writing right, one of them, or running the hub. */
 export type HubManageRight = "author" | "news" | "handbook" | "manage";
@@ -44,8 +45,8 @@ const ManageFrameSkeleton: React.FC = () => (
     <div aria-busy="true" className="flex flex-col">
       <Skeleton className="h-5 w-28" />
       <Skeleton className="mt-3 h-10 w-64" />
-      <Skeleton className="mt-7 h-9 w-80 rounded-pill" />
-      <Skeleton className="mt-8 h-64 w-full rounded-panel" />
+      <Skeleton className="mt-6 h-9 w-80 rounded-pill" />
+      <Skeleton className="mt-5 h-64 w-full rounded-panel" />
     </div>
   </HubPage>
 );
@@ -57,13 +58,26 @@ const TABS = [
   { id: "settings", href: "/hub/manage/settings" },
 ] as const;
 
+const SETTINGS = "/settings";
+/** Some of the settings live here, so the settings hub opens these pages too. The way back is then to it. */
+const useOpenedFromSettings = () =>
+  React.useSyncExternalStore(
+    subscribeToTrail,
+    () => previousScreen()?.url.split("?")[0] === SETTINGS,
+    () => false,
+  );
+
 /** The frame of every Manage hub tab: the back link, the title with the tab's buttons, the tabs — each tab only with its right. */
 export const ManageFrame: React.FC<{
   actions?: React.ReactNode;
+  /** On the tabs' line, at the far end: the tab's search. */
+  tools?: React.ReactNode;
   children: React.ReactNode;
-}> = ({ actions, children }) => {
+}> = ({ actions, tools, children }) => {
   const t = useTranslations("hub");
+  const tNav = useTranslations("navigation");
   const pathname = usePathname();
+  const fromSettings = useOpenedFromSettings();
   const managesNews = useCanAccess("HUB.NEWS", "MANAGE");
   const canManage = useCanAccess("HUB.HANDBOOK", "MANAGE") || managesNews;
   const canNews = useCanAccess("HUB.NEWS", "EDIT");
@@ -76,14 +90,13 @@ export const ManageFrame: React.FC<{
 
   return (
     <HubPage>
-      {/* The tabs are one screen to the trail, so the way in from Settings holds on every one of them. */}
-      <BackLink parent={{ href: "/hub", label: t("home.title") }} followTrail={(previous) => previous.url.split("?")[0] === "/settings"} />
-      <div className="mt-3 flex flex-wrap items-center gap-3">
+      <BackLink parent={fromSettings ? { href: SETTINGS, label: tNav("menu.settings") } : { href: "/hub", label: t("home.title") }} />
+      <div className="mt-1.5 flex flex-wrap items-center gap-3">
         <HubTitle>{t("manage.title")}</HubTitle>
         <span className="ml-auto flex items-center gap-2">{actions}</span>
       </div>
       {/* Each tab is the link to its page; the picked one is the page open now. */}
-      <div className="mt-7 flex items-center gap-4">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
       <Tabs value={tabs.find((tab) => pathname === tab.href)?.id ?? ""}>
         <TabsList aria-label={t("manage.title")}>
           {tabs.map((tab) => (
@@ -95,8 +108,9 @@ export const ManageFrame: React.FC<{
           ))}
         </TabsList>
       </Tabs>
+      {tools && <div className="flex items-center gap-3">{tools}</div>}
       </div>
-      <div className="mt-8 flex flex-1 flex-col">{children}</div>
+      <div className="mt-5 flex flex-1 flex-col">{children}</div>
     </HubPage>
   );
 };

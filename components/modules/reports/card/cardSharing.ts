@@ -1,4 +1,5 @@
 import type { ReportShareDTO } from "@/api/modules/reports/dto";
+import { compareNames } from "@/lib/compareNames";
 
 /** Who sees a report, as the card's bottom line says it — always one line, never a list of names. */
 export type CardAudience =
@@ -34,6 +35,6 @@ export const audienceOf = (shares: Pick<ReportShareDTO, "granteeType" | "grantee
 
 /** The names on hover: A–Z, up to ten; the caller says "and {n} more" for the rest. */
 export const hoverNames = (names: (string | null)[], limit = 10): { shown: string[]; more: number } => {
-  const sorted = names.filter((n): n is string => Boolean(n)).sort((a, b) => a.localeCompare(b));
+  const sorted = names.filter((n): n is string => Boolean(n)).sort((a, b) => compareNames(a, b));
   return { shown: sorted.slice(0, limit), more: Math.max(0, sorted.length - limit) };
 };

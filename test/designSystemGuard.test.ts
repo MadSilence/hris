@@ -191,7 +191,6 @@ const RULES: Rule[] = [
   {
     name: "a placeholder in the disabled colour (it is read, so it is tertiary)",
     pattern: /placeholder:text-disabled/g,
-    allow: [/^components\/modules\/assistant\//],
   },
   {
     name: "three dots in a string (an ellipsis is one character, and waiting is a nodding ring)",
@@ -255,9 +254,7 @@ describe("a button's height is its size prop (sm 32, md 36, lg 44)", () => {
   });
 
   it("no class sets one", () => {
-    // Drawn with its own small circle.
-    const allowed = ["components/modules/reviews/forms/editor/QuestionCard.tsx"];
-    const found = sources().filter(({ file }) => file.endsWith(".tsx") && !allowed.includes(file)).flatMap(({ file, text }) =>
+    const found = sources().filter(({ file }) => file.endsWith(".tsx")).flatMap(({ file, text }) =>
       buttonClasses(text).flatMap(({ index, classes }) => {
         const own = ownHeight(classes);
         return own ? [`${file}:${text.slice(0, index).split("\n").length}  ${own}`] : [];

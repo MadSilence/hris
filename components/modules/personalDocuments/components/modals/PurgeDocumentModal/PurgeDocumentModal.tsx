@@ -13,15 +13,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/desact/alert-dialog";
-import { Delete02Icon } from "@hugeicons/core-free-icons";
-import { Icon } from "@/components/desact/icon";
 
 export interface PurgeDocumentModalProps {
   isOpen: boolean;
   isLoading?: boolean;
   documentName?: string;
-  /** Several files at once, named by their count. */
-  many?: boolean;
+  /** How many files, when a selection is deleted. */
+  many?: number;
   errorMessage?: string | null;
   onRequestCloseAction: () => void;
   onConfirmAction: () => void;
@@ -32,7 +30,7 @@ export const PurgeDocumentModal: FC<PurgeDocumentModalProps> = ({
   isOpen,
   isLoading = false,
   documentName,
-  many = false,
+  many,
   errorMessage,
   onRequestCloseAction,
   onConfirmAction,
@@ -49,13 +47,14 @@ export const PurgeDocumentModal: FC<PurgeDocumentModalProps> = ({
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle className="flex items-center gap-2">
-            <Icon icon={Delete02Icon} />
-            {t("documents.purge.title", { name: documentName ?? t("documents.deleteDocument.untitled") })}
+          <AlertDialogTitle>
+            {many === undefined
+              ? t("documents.purge.title", { name: documentName ?? t("documents.deleteDocument.untitled") })
+              : t("documents.purge.titleMany", { count: many })}
           </AlertDialogTitle>
 
           <AlertDialogDescription>
-            {t("documents.purge.description", { many: String(many) })}
+            {t("documents.purge.description", { many: String(many !== undefined && many !== 1) })}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
@@ -73,7 +72,7 @@ export const PurgeDocumentModal: FC<PurgeDocumentModalProps> = ({
             }}
             destructive
           >
-            {t("documents.trash.deleteForever")}
+            {tCommon("actions.delete")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

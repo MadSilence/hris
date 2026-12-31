@@ -4,7 +4,7 @@ import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { useHoldPolicyArchive } from "./useHoldPolicyArchive";
 
 jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: jest.fn() }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies", () => ({
+jest.mock("@/components/modules/timeOff/data/useTimeOffPolicies", () => ({
   useInvalidateTimeOffPoliciesQuery: () => jest.fn(),
 }));
 

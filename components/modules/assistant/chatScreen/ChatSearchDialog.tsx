@@ -125,7 +125,7 @@ export const ChatSearchDialog: React.FC<{ open: boolean; onOpenChange: (open: bo
                 pick(list[active]);
               }
             }}
-            className="min-w-0 flex-1 bg-transparent text-body text-primary outline-none placeholder:text-disabled"
+            className="min-w-0 flex-1 bg-transparent text-body text-primary outline-none placeholder:text-tertiary"
           />
           <kbd className="rounded-tag border border-divider px-1.5 font-sans text-hint text-tertiary">{t("esc")}</kbd>
         </div>

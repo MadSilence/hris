@@ -5,7 +5,7 @@ import { useCompanyTimeOffRequests } from "@/components/modules/timeOff/requests
 jest.mock("@/components/modules/timeOff/requests/hooks/useCompanyTimeOffRequests", () => ({
   useCompanyTimeOffRequests: jest.fn(),
 }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies", () => ({
+jest.mock("@/components/modules/timeOff/data/useTimeOffPolicies", () => ({
   useTimeOffPolicies: () => ({ data: [{ id: "p1", name: "Vacation", color: "ocean", unit: "DAYS", countingMode: "WORKING_DAYS" }] }),
 }));
 jest.mock("@/components/hooks/useDebouncedValue", () => ({

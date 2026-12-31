@@ -678,16 +678,21 @@
       "moveTo": "Move to…"
     },
     "trash": {
-      "unavailable": "Trash unavailable",
       "emptyTitle": "Nothing in the trash",
-      "emptyDescription": "Deleted files wait here.\nYou can restore them any time.",
       "deleteForever": "Delete",
-      "hint": "Restore puts a file back where it was. Delete takes it out of the trash, and that can’t be undone.",
+      "hint": "Deleted files stay here for {count, plural, one {# day} other {# days}}, then they’re gone",
       "wasIn": "Was in",
       "movedToTrash": "Moved to trash",
+      "failed": "We couldn’t load the trash",
+      "back": "Back to Documents",
+      "person": "Person",
+      "deletedProfile": "Deleted profile",
+      "daysLeft": "Days left",
+      "days": "{count, plural, one {# day} other {# days}}",
+      "noResultsHint": "Try a different word",
       "restored": "{name} restored",
-      "manyRestored": "{count, plural, one {# document} other {# documents}} restored",
-      "manyDeleted": "{count, plural, one {# document} other {# documents}} deleted"
+      "manyRestored": "{count, plural, one {# file} other {# files}} restored",
+      "manyDeleted": "{count, plural, one {# file} other {# files}} deleted"
     },
     "folderForm": {
       "label": "Folder name",
@@ -752,7 +757,8 @@
     },
     "purge": {
       "title": "Delete {name}?",
-      "description": "{many, select, true {They’re} other {It’s}} deleted and can’t be undone"
+      "description": "{many, select, true {They’re} other {It’s}} deleted and can’t be undone",
+      "titleMany": "Delete {count, plural, one {# file} other {# files}}?"
     },
     "renameDocument": {
       "title": "Rename document",

@@ -300,7 +300,7 @@ export const CompanyCalendarRow: FC<RowProps> = ({ user: u, marks, absences = NO
             <LeavePillWithCard
               key={seg.key}
               segment={seg}
-              suffix={suffixText(pillSuffix(seg.absence, scale, geometry.isNonWorkingDay))}
+              suffix={suffixText(pillSuffix(seg.absence, scale))}
               left={box.left}
               top={pillTop(height, lanes, seg.lane)}
               width={box.width}
@@ -350,7 +350,7 @@ const LeavePillWithCard: FC<{ segment: LeaveSegment; suffix: string | null; left
   top,
   width,
 }) => {
-  const { geometry, registry, decisions } = useBoard();
+  const { registry, decisions } = useBoard();
   const [open, setOpen] = useState(false);
   const a = segment.absence;
   const decide = decisions.canDecide(a);
@@ -373,7 +373,6 @@ const LeavePillWithCard: FC<{ segment: LeaveSegment; suffix: string | null; left
           <DecidableLeaveCard
             requestId={decide ? a.requestId ?? null : null}
             absence={a}
-            isNonWorkingDay={geometry.isNonWorkingDay}
             alsoAway={a.status === "APPROVED" ? null : alsoAway(a, registry.absences(), (id) => registry.nameOf(id))}
             openFull={decisions.openFull(a)}
             onApprove={

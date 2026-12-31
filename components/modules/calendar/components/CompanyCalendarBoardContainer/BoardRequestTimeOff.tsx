@@ -14,7 +14,7 @@ import {
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { ForbiddenError } from "@/components/clients/exceptions";
 import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser";
-import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
+import { useTimeOffPolicies } from "@/components/modules/timeOff/data/useTimeOffPolicies";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { RequestTimeOffModal } from "@/components/modules/timeOff/RequestTimeOffModal";
 

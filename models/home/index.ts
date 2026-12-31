@@ -45,6 +45,8 @@ export type WhosOut = {
   audience: WhosOutAudience;
   from: string;
   to: string;
+  /** WEEK only: the days the company works in this week, the ones behind included — the lanes' columns. */
+  week: string[];
   /** Whether the reader belongs to a team or a department at all. */
   hasTeam: boolean;
   people: WhosOutPerson[];

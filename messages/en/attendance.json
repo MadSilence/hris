@@ -63,15 +63,9 @@
     "loggedByUnknown": "a former colleague"
   },
   "schedule": {
-    "title": "Work schedule",
-    "description": "Hours per weekday. Days with no hours are not charged as leave. A change is a new schedule from the date it starts. Until that date it can be changed or canceled.",
     "add": "Add work schedule",
     "added": "Work schedule added",
-    "emptyTitle": "Works the company week",
-    "emptyDescription": "No personal schedule. The company's working days apply, each at the company's working-day length.",
     "effectiveFrom": "Effective from",
-    "weeklyHours": "Weekly hours",
-    "inForce": "In force",
     "actions": "Actions for the schedule from {date}",
     "change": "Change",
     "changed": "Work schedule changed",
@@ -87,21 +81,15 @@
       "perWeek": "{hours} a week",
       "hoursRequired": "Enter the hours, or 0 for a day off.",
       "hoursInvalid": "Enter the hours as 7:30 or 7.5, between 0 and 24.",
-      "fromRequired": "Choose the date the schedule starts."
-    },
-    "settings": {
-      "person": "Person",
-      "chooseTitle": "Choose a person",
-      "chooseDescription": "Pick someone to see their weekly hours."
+      "fromRequired": "Choose the date the schedule starts.",
+      "titleFor": "Work schedule for {name}"
     }
   },
   "workday": {
     "title": "Working day",
-    "description": "When a company working day starts, and how long it is. Attendance expects the length of everybody without a personal schedule — anything beyond it is overtime — and Log hours' Full day and Half day start at this time.",
     "length": "Length",
     "invalid": "Enter the length of a working day as 8:00 or 7.5, up to 24:00.",
     "startInvalid": "Enter a start time, for example 9:00.",
-    "saved": "Working day saved",
     "startsAt": "Workday starts at"
   },
   "tab": {
@@ -202,24 +190,6 @@
     "savedOff": "{name} no longer logs hours",
     "logsHours": "{name} logs hours"
   },
-  "switches": {
-    "company": {
-      "title": "Attendance",
-      "description": "People log the hours they work. Off, nobody does and Attendance leaves the app; hours already logged are kept.",
-      "turnedOn": "Attendance turned on",
-      "turnedOff": "Attendance turned off"
-    },
-    "people": {
-      "title": "People who don’t log hours",
-      "description": "Everyone else logs hours.",
-      "add": "Add person",
-      "search": "Search people",
-      "turnOn": "Turn Attendance on",
-      "emptyTitle": "Everyone logs hours",
-      "turnedOn": "{name} logs hours again",
-      "turnedOff": "{name} no longer logs hours"
-    }
-  },
   "tabs": {
     "hours": "Timesheets",
     "missing": "Missing hours"
@@ -256,5 +226,57 @@
     "sentOne": "Reminder sent to {name}",
     "sentMany": "{count, plural, one {Reminder sent to # person} other {Reminders sent to # people}}",
     "everyoneAlready": "Everyone reminded today"
+  },
+  "workingHours": {
+    "attendance": "Attendance",
+    "logs": "People log the hours they work",
+    "logsOff": "People don’t log the hours they work",
+    "hint": "Time logged beyond a day’s hours is overtime",
+    "view": "Starts at {time}, {length} long",
+    "personal": "Personal schedules",
+    "noPersonal": "No personal schedules yet",
+    "add": "Add a schedule",
+    "choose": "Choose a person",
+    "line": "{hours, plural, one {# hour} other {# hours}} a week · from {date}",
+    "then": "{line} · then {hours, plural, one {# hour} other {# hours}} from {date}",
+    "open": "Change {name}’s schedule",
+    "notLogging": "People who don’t log hours",
+    "nobody": "No one yet",
+    "addPeople": "Add people",
+    "find": "Find a person",
+    "takeOff": "Take {name} off the list",
+    "alreadyListed": "already on the list"
+  },
+  "overtimeRule": {
+    "title": "Overtime",
+    "canWork": "People can work overtime",
+    "cannotWork": "People can’t work overtime",
+    "givenBack": "Given back as",
+    "paidAs": {
+      "MONEY": "Paid",
+      "TIME_OFF": "Time off",
+      "NOT_PAID": "Not paid"
+    },
+    "kindLabel": "How overtime is paid",
+    "kind": {
+      "RATE": "Multiplier",
+      "FIXED": "Fixed amount"
+    },
+    "pays": "An hour of overtime pays",
+    "timesRate": "× the hourly rate",
+    "inTotal": "in total, in the currency of the person’s salary",
+    "gives": "An hour of overtime gives",
+    "hoursOff": "hours off",
+    "addTo": "Add it to",
+    "findType": "Find a time off type",
+    "dayHint": "Where time off is counted in days, a day is as long as the person’s own working day",
+    "onePerson": "For one person, change it in their profile, under Payroll",
+    "starts": "The change saved here starts on {date}",
+    "view": {
+      "RATE": "Paid: {value, number} × the hourly rate",
+      "FIXED": "Paid: {value, number} an hour in total, in the currency of the person’s salary",
+      "TIME_OFF": "Time off: {hours, plural, one {# hour} other {# hours}} off for an hour of overtime, added to {type}",
+      "NOT_PAID": "Not paid"
+    }
   }
 }

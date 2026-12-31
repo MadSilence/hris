@@ -1,71 +1,40 @@
 "use server";
 
-import { ActionStatus } from "@/components/models/ActionStatus";
 import { hrisPeopleImportService } from "@/api/modules/peopleImport/services";
 import type {
   PeopleImportDTO,
   PeopleImportRowsEditRequest,
   PeopleImportUpdateRequest,
 } from "@/api/modules/peopleImport/dto";
-import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
+import { runAction, type ActionResult } from "@/lib/errors/withActionError";
 
-// The steps of people import. The upload is not here: its body can exceed the action limit, so it
-// goes through `app/api/people-imports` (see PeopleImportRoutes).
+// The steps of an import. The upload is not here: its body can exceed the action limit.
 
-export async function updatePeopleImportAction(input: {
-  id: string;
-  body: PeopleImportUpdateRequest;
-}): Promise<ActionResult<PeopleImportDTO>> {
-  try {
-    return { status: ActionStatus.SUCCESS, data: await hrisPeopleImportService.update(input.id, input.body) };
-  } catch (error) {
-    return toActionError(error, "updatePeopleImportAction");
-  }
+type Step<T> = { batchId: string; id: string; body: T };
+
+export async function updatePeopleImportAction(input: Step<PeopleImportUpdateRequest>): Promise<ActionResult<PeopleImportDTO[]>> {
+  return runAction("updatePeopleImportAction", () => hrisPeopleImportService.update(input.batchId, input.id, input.body));
 }
 
-export async function checkPeopleImportAction(id: string): Promise<ActionResult<PeopleImportDTO>> {
-  try {
-    return { status: ActionStatus.SUCCESS, data: await hrisPeopleImportService.check(id) };
-  } catch (error) {
-    return toActionError(error, "checkPeopleImportAction");
-  }
+export async function editPeopleImportRowsAction(input: Step<PeopleImportRowsEditRequest>): Promise<ActionResult<PeopleImportDTO[]>> {
+  return runAction("editPeopleImportRowsAction", () => hrisPeopleImportService.editRows(input.batchId, input.id, input.body));
 }
 
-export async function applyPeopleImportAction(input: {
-  id: string;
-  version: number;
-}): Promise<ActionResult<PeopleImportDTO>> {
-  try {
-    return { status: ActionStatus.SUCCESS, data: await hrisPeopleImportService.apply(input.id, input.version) };
-  } catch (error) {
-    return toActionError(error, "applyPeopleImportAction");
-  }
+export async function checkPeopleImportsAction(batchId: string): Promise<ActionResult<PeopleImportDTO[]>> {
+  return runAction("checkPeopleImportsAction", () => hrisPeopleImportService.checkBatch(batchId));
 }
 
-export async function invitePeopleImportAction(id: string): Promise<ActionResult<PeopleImportDTO>> {
-  try {
-    return { status: ActionStatus.SUCCESS, data: await hrisPeopleImportService.invite(id) };
-  } catch (error) {
-    return toActionError(error, "invitePeopleImportAction");
-  }
+export async function applyPeopleImportsAction(input: {
+  batchId: string;
+  versions: Record<string, number>;
+}): Promise<ActionResult<PeopleImportDTO[]>> {
+  return runAction("applyPeopleImportsAction", () => hrisPeopleImportService.applyBatch(input.batchId, input.versions));
 }
 
-export async function discardPeopleImportAction(id: string): Promise<ActionResult<PeopleImportDTO>> {
-  try {
-    return { status: ActionStatus.SUCCESS, data: await hrisPeopleImportService.discard(id) };
-  } catch (error) {
-    return toActionError(error, "discardPeopleImportAction");
-  }
+export async function invitePeopleImportAction(input: { batchId: string; id: string }): Promise<ActionResult<PeopleImportDTO[]>> {
+  return runAction("invitePeopleImportAction", () => hrisPeopleImportService.invite(input.batchId, input.id));
 }
 
-/** The preview editor: cells changed, rows removed, the file checked again. */
-export async function editPeopleImportRowsAction(input: {
-  id: string;
-  body: PeopleImportRowsEditRequest;
-}): Promise<ActionResult<PeopleImportDTO>> {
-  try {
-    return { status: ActionStatus.SUCCESS, data: await hrisPeopleImportService.editRows(input.id, input.body) };
-  } catch (error) {
-    return toActionError(error, "editPeopleImportRowsAction");
-  }
+export async function discardPeopleImportsAction(batchId: string): Promise<ActionResult<void>> {
+  return runAction("discardPeopleImportsAction", () => hrisPeopleImportService.discardBatch(batchId));
 }

@@ -13,6 +13,8 @@ import {
   type ExportDataFormValues,
 } from "@/components/ui/ExportDataModal";
 import { useCycleResults } from "@/components/modules/reviews/hooks";
+import { useDisplayLocale } from "@/lib/date";
+import { formatPercent } from "@/lib/formatPercent";
 import { Illustration } from "@/components/illustrations";
 import {
   REVIEW_KIND_KEYS,
@@ -198,9 +200,10 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
 }
 
 function Bar({ value, of }: { value: number; of: number }) {
+  const locale = useDisplayLocale();
   const percent = of === 0 ? 0 : Math.round((value / of) * 100);
   return (
-    <div className="h-2 w-full rounded-pill bg-mist" role="img" aria-label={`${percent}%`}>
+    <div className="h-2 w-full rounded-pill bg-mist" role="img" aria-label={formatPercent(percent, locale)}>
       <div className="h-full rounded-pill bg-accent" style={{ width: `${percent}%` }} />
     </div>
   );
@@ -208,16 +211,17 @@ function Bar({ value, of }: { value: number; of: number }) {
 
 function DistributionRows({ distribution, scale }: { distribution: RatingDistribution; scale: ScalePoint[] }) {
   const t = useTranslations("reviews");
+  const locale = useDisplayLocale();
   const pct = shares(distribution.counts);
   return (
     <div className="space-y-1">
       {scale.map((point, i) => (
         <div key={point.value} className="grid grid-cols-[10rem_1fr_4rem] items-center gap-3 text-hint">
           <span className="truncate text-primary">{point.value} · {point.label}</span>
-          <div className="h-2 w-full rounded-pill bg-mist" role="img" aria-label={`${pct[i]}%`}>
+          <div className="h-2 w-full rounded-pill bg-mist" role="img" aria-label={formatPercent(pct[i], locale)}>
             <div className="h-full rounded-pill bg-accent" style={{ width: `${pct[i]}%` }} />
           </div>
-          <span className="text-right text-tertiary">{distribution.counts[i] ?? 0} · {pct[i]}%</span>
+          <span className="text-right text-tertiary">{distribution.counts[i] ?? 0} · {formatPercent(pct[i], locale)}</span>
         </div>
       ))}
       <p className="text-hint text-tertiary">

@@ -1,6 +1,7 @@
 import { hrisApiPeopleImportClient } from "@/api/modules/peopleImport/clients";
 import type {
   PeopleImportDTO,
+  PeopleImportFileResultDTO,
   PeopleImportKind,
   PeopleImportRowDTO,
   PeopleImportRowsEditRequest,
@@ -8,56 +9,59 @@ import type {
 } from "@/api/modules/peopleImport/dto";
 
 /**
- * People import — the seam every transport meets at. Nothing to map: the page reads the backend's
- * import as it is, because every step's screen is drawn from it.
+ * The import — the seam every transport meets at. A step on one file answers with its whole batch, checked again: a
+ * department renamed in one file is a department not found in the next.
  */
 export class HrisPeopleImportService {
-  public async getCurrent(): Promise<PeopleImportDTO | null> {
-    return (await hrisApiPeopleImportClient.getCurrent()) ?? null;
+  public async getCurrentBatch(): Promise<PeopleImportDTO[]> {
+    return hrisApiPeopleImportClient.getCurrentBatch();
+  }
+
+  public async getBatch(batchId: string): Promise<PeopleImportDTO[]> {
+    return hrisApiPeopleImportClient.getBatch(batchId);
   }
 
   public async getUnfinished(): Promise<PeopleImportDTO | null> {
     return (await hrisApiPeopleImportClient.getUnfinished()) ?? null;
   }
 
-  public async get(id: string): Promise<PeopleImportDTO> {
-    return hrisApiPeopleImportClient.get(id);
-  }
-
   public async rows(id: string, errorsOnly: boolean): Promise<PeopleImportRowDTO[]> {
     return hrisApiPeopleImportClient.rows(id, errorsOnly);
   }
 
-  public async upload(form: FormData, kind: PeopleImportKind): Promise<PeopleImportDTO> {
-    return hrisApiPeopleImportClient.upload(form, kind);
+  public async uploadToBatch(batchId: string, form: FormData): Promise<PeopleImportFileResultDTO[]> {
+    return hrisApiPeopleImportClient.uploadToBatch(batchId, form);
   }
 
   public async kinds(): Promise<PeopleImportKind[]> {
     return hrisApiPeopleImportClient.kinds();
   }
 
-  public async editRows(id: string, body: PeopleImportRowsEditRequest): Promise<PeopleImportDTO> {
-    return hrisApiPeopleImportClient.editRows(id, body);
+  public async checkBatch(batchId: string): Promise<PeopleImportDTO[]> {
+    return hrisApiPeopleImportClient.checkBatch(batchId);
   }
 
-  public async update(id: string, body: PeopleImportUpdateRequest): Promise<PeopleImportDTO> {
-    return hrisApiPeopleImportClient.update(id, body);
+  public async editRows(batchId: string, id: string, body: PeopleImportRowsEditRequest): Promise<PeopleImportDTO[]> {
+    await hrisApiPeopleImportClient.editRows(id, body);
+    return hrisApiPeopleImportClient.checkBatch(batchId);
   }
 
-  public async check(id: string): Promise<PeopleImportDTO> {
-    return hrisApiPeopleImportClient.check(id);
+  public async update(batchId: string, id: string, body: PeopleImportUpdateRequest): Promise<PeopleImportDTO[]> {
+    await hrisApiPeopleImportClient.update(id, body);
+    return hrisApiPeopleImportClient.checkBatch(batchId);
   }
 
-  public async apply(id: string, version: number): Promise<PeopleImportDTO> {
-    return hrisApiPeopleImportClient.apply(id, version);
+  public async applyBatch(batchId: string, versions: Record<string, number>): Promise<PeopleImportDTO[]> {
+    return hrisApiPeopleImportClient.applyBatch(batchId, versions);
   }
 
-  public async invite(id: string): Promise<PeopleImportDTO> {
-    return hrisApiPeopleImportClient.invite(id);
+  public async invite(batchId: string, id: string): Promise<PeopleImportDTO[]> {
+    await hrisApiPeopleImportClient.invite(id);
+    return hrisApiPeopleImportClient.getBatch(batchId);
   }
 
-  public async discard(id: string): Promise<PeopleImportDTO> {
-    return hrisApiPeopleImportClient.discard(id);
+  public async discardBatch(batchId: string): Promise<void> {
+    return hrisApiPeopleImportClient.discardBatch(batchId);
   }
 
   public async template(format: "csv" | "xlsx", kind: PeopleImportKind): Promise<Response> {

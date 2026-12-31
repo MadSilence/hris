@@ -1,12 +1,9 @@
 import { PublicHolidayDayPart } from "@/api/modules/publicHolidays/holidays/dto";
-import { datesOf, type YearDay } from "@/components/modules/publicHolidays/HolidayYear";
+import { type YearDay } from "@/components/modules/publicHolidays/HolidayYear";
 import { useOptionalCompanyData } from "@/components/providers/CompanyDataProvider/companyDataContext";
-import { DEFAULT_WORKING_DAYS, isoToDate } from "@/lib/date";
+import { DEFAULT_WORKING_DAYS, isoToDate, daysOfSpan, WEEKDAYS } from "@/lib/date";
 import { daysOffOf } from "@/models/publicHolidays/daysOff";
 import type { PublicHoliday } from "@/models/publicHolidays/holiday";
-
-/** Sunday first, as `Date.getDay()` counts. */
-export const WEEKDAYS = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
 
 /** The weekdays the company does not work. */
 export const useDaysOffWeek = (): string[] => {
@@ -40,7 +37,7 @@ export type YearTotals = {
 export const isDayOff = (iso: string, daysOffWeek: string[]) => daysOffWeek.includes(WEEKDAYS[isoToDate(iso).getDay()]);
 
 export const totalsOf = (days: YearDay[], daysOffWeek: string[]): YearTotals => {
-  const dates = days.flatMap((day) => datesOf(day.from, day.to));
+  const dates = days.flatMap((day) => daysOfSpan(day.from, day.to));
   const weekends = dates.filter((date) => isDayOff(date, daysOffWeek)).length;
   return {
     count: dates.length,

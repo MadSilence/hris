@@ -2,6 +2,7 @@
 
 import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { internalApiClient } from "@/components/clients/apiClient";
+import type { DocumentTrashDTO } from "@/api/modules/documents/dto";
 import type {
   DocumentRequestRow,
   SectionCounts,
@@ -36,6 +37,7 @@ export const sectionKeys = {
   requests: (f: SectionFilters) => ["SIGNING", "SECTION", "REQUESTS", f] as const,
   expiring: (f: SectionFilters) => ["SIGNING", "SECTION", "EXPIRING", f] as const,
   counts: (f: SectionFilters) => ["SIGNING", "SECTION", "COUNTS", f] as const,
+  trash: ["SIGNING", "SECTION", "TRASH"] as const,
   facets: (personIds: string[], categoryIds: string[]) => ["SIGNING", "SECTION", "FACETS", personIds, categoryIds] as const,
 };
 
@@ -89,6 +91,13 @@ export const useSectionCounts = (f: SectionFilters) =>
     queryKey: sectionKeys.counts(f),
     queryFn: () => internalApiClient.get<SectionCounts>(`/documents/section/counts${params(f)}`),
     placeholderData: keepPreviousData,
+  });
+
+/** The company's deleted files, whole: the page searches in them itself. */
+export const useSectionTrash = () =>
+  useQuery<DocumentTrashDTO>({
+    queryKey: sectionKeys.trash,
+    queryFn: () => internalApiClient.get<DocumentTrashDTO>("/documents/section/trash"),
   });
 
 /** The Person and Category menus' choices and counts. */

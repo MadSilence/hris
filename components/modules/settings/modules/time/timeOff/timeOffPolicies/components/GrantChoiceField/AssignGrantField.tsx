@@ -3,20 +3,11 @@
 import { FC } from "react";
 import { useTranslations } from "next-intl";
 import { TimeOffPolicyUnit, type TimeOffGrantChoice } from "@/api/modules/timeOff/timeOffPolicies/dto";
-import type { TimeOffAssignmentImpactDTO } from "@/api/modules/timeOff/timeOffPolicyAssignments/dto";
-import { useTimeOffAssignmentImpact } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffAssignmentImpact";
+import { useTimeOffAssignmentImpact } from "@/components/modules/timeOff/data/useTimeOffAssignmentImpact";
+import { grantUnchosen } from "@/components/modules/timeOff/lib/grantUnchosen";
 import { useDateFormatter } from "@/lib/date";
 import { useDayAmount } from "@/models/timeOff/formatDayAmount";
 import { GrantChoiceField } from "./GrantChoiceField";
-
-/**
- * What happens while nobody chooses: whoever already has a policy of the type gets the share for the time left, everybody
- * else what the policy says. Null when that is not one thing for all of them.
- */
-export const grantUnchosen = (impact: TimeOffAssignmentImpactDTO, policyChoice: TimeOffGrantChoice): TimeOffGrantChoice | null => {
-  if (!impact.sameType || policyChoice === "PRORATED") return policyChoice;
-  return impact.sameType.people >= impact.selected ? "PRORATED" : null;
-};
 
 /**
  * At assigning: what people get for a period already running, with the days each choice comes to. Nothing is drawn when

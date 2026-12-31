@@ -17,10 +17,10 @@ let mockTypes: LeaveType[] | undefined;
 let mockPolicies: TimeOffPolicy[] | undefined;
 let mockActions: string[] = [];
 jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: (_: string, action: string) => mockActions.includes(action) }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/leaveTypes/hooks/useLeaveTypes", () => ({
+jest.mock("@/components/modules/timeOff/data/useLeaveTypes", () => ({
   useLeaveTypes: () => ({ data: mockTypes, error: null }),
 }));
-jest.mock("../../hooks/useTimeOffPolicies", () => ({ useTimeOffPolicies: () => ({ data: mockPolicies, error: null }) }));
+jest.mock("@/components/modules/timeOff/data/useTimeOffPolicies", () => ({ useTimeOffPolicies: () => ({ data: mockPolicies, error: null }) }));
 jest.mock("@/components/modules/settings/modules/time/timeOff/leaveTypes/components/CategoriesDialog", () => ({
   CategoriesDialog: () => <p>categories window</p>,
 }));

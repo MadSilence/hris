@@ -1,4 +1,7 @@
-const WEEK = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"] as const;
+import { WEEKDAYS } from "@/lib/date";
+
+/** Monday first. */
+const WEEK = [...WEEKDAYS.slice(1), WEEKDAYS[0]];
 
 /** A Monday: the day names are read off the week that starts on it. */
 const A_MONDAY = new Date(2024, 0, 1);
@@ -6,7 +9,7 @@ const A_MONDAY = new Date(2024, 0, 1);
 /** "Mon", "Tue" … in the reader's language. */
 export const shortDayName = (day: string, locale: string | undefined): string => {
   const date = new Date(A_MONDAY);
-  date.setDate(A_MONDAY.getDate() + Math.max(0, WEEK.indexOf(day as (typeof WEEK)[number])));
+  date.setDate(A_MONDAY.getDate() + Math.max(0, WEEK.indexOf(day)));
   return new Intl.DateTimeFormat(locale, { weekday: "short" }).format(date).replace(/\.$/, "");
 };
 
@@ -15,7 +18,7 @@ export const shortDayName = (day: string, locale: string | undefined): string =>
  * listed ("Mon, Wed, Fri"; "Mon–Thu, Sat").
  */
 export const workingDaysText = (days: string[], name: (day: string) => string): string => {
-  const indexes = [...new Set(days.map((d) => WEEK.indexOf(d as (typeof WEEK)[number])).filter((i) => i >= 0))].sort((a, b) => a - b);
+  const indexes = [...new Set(days.map((d) => WEEK.indexOf(d)).filter((i) => i >= 0))].sort((a, b) => a - b);
   const runs: number[][] = [];
   for (const index of indexes) {
     const run = runs[runs.length - 1];

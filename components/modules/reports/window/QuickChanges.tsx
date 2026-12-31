@@ -10,6 +10,7 @@ import { Icon } from "@/components/desact/icon";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { cn } from "@/lib/cn";
 import { useDateFormatter, useDisplayLocale, isoToday } from "@/lib/date";
+import { inSentence } from "@/lib/inSentence";
 import { DATE_CHOICES, isViewChanged, RANGE_CHOICES, type DateChoice, type RangeChoice, type ReportView } from "./reportView";
 
 type DateKey = (typeof DATE_CHOICES)[number] | "PICK";
@@ -39,9 +40,9 @@ const QuickTrigger = React.forwardRef<
 QuickTrigger.displayName = "QuickTrigger";
 
 /** "Split by department": a system field reads in lower case inside the sentence; a company's own keeps its name. */
-const splitWord = (field: ReportFieldDTO | undefined): string => {
+const splitWord = (field: ReportFieldDTO | undefined, locale: string | undefined): string => {
   if (!field) return "";
-  return field.id.startsWith("sys:") ? field.label.charAt(0).toLocaleLowerCase() + field.label.slice(1) : field.label;
+  return field.id.startsWith("sys:") ? inSentence(field.label, locale) : field.label;
 };
 
 const currencyName = (locale: string | undefined, code: string): string => {
@@ -102,7 +103,7 @@ export const QuickChanges: React.FC<{
             onChange={(field) => onChange({ ...view, split: field === options.savedSplit ? null : field })}
             trigger={
               <QuickTrigger
-                value={t("splitByField", { field: splitWord(options.split.find((f) => f.id === splitValue)) })}
+                value={t("splitByField", { field: splitWord(options.split.find((f) => f.id === splitValue), locale) })}
                 changed={Boolean(view.split)}
               />
             }

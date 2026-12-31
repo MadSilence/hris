@@ -8,6 +8,7 @@ import { useRelativeDateWords } from "@/components/audience/hooks/useRelativeDat
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { useUserFields } from "@/components/hooks/useUserFields";
 import { useDateFormatter, useDisplayLocale } from "@/lib/date";
+import { inSentence } from "@/lib/inSentence";
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import { displayName } from "@/models/user/personName";
 import type { EditorSettings } from "./editorModel";
@@ -27,12 +28,13 @@ const SENTENCE_NAMES = {
 
 const useFieldInSentence = (dto: FieldDTO | null, id: string): string => {
   const t = useTranslations("reportEditor");
+  const locale = useDisplayLocale();
   // A built-in field is never deleted; whether a company's own one was, the reader is not told.
   if (!dto) return t(id.startsWith("attr:") ? "sentence.goneField" : "sentence.unseenField");
   const own = (SENTENCE_NAMES as Record<string, (typeof SENTENCE_NAMES)[keyof typeof SENTENCE_NAMES]>)[dto.id];
   if (own) return t(`sentence.fieldNames.${own}`);
   const label = dto.label ?? dto.key;
-  return dto.isSystem ? label.charAt(0).toLocaleLowerCase() + label.slice(1) : label;
+  return dto.isSystem ? inSentence(label, locale) : label;
 };
 
 /** One value's name. An id never shows: what has no name says why. */

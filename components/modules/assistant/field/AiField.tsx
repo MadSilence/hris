@@ -257,7 +257,7 @@ export const AiField: React.FC<AiFieldProps> = ({
       onKeyDown={onKeyDown}
       readOnly={voice.listening || (busy && Boolean(draft))}
       className={cn(
-        "min-w-0 resize-none bg-transparent text-primary outline-none placeholder:text-disabled",
+        "min-w-0 resize-none bg-transparent text-primary outline-none placeholder:text-tertiary",
         big ? "min-h-14 w-full pr-2 text-status-line" : "self-center py-2.5 text-body placeholder:truncate",
       )}
     />

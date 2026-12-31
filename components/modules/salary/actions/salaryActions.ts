@@ -5,6 +5,8 @@
 import { hrisApiSalaryService } from "@/api/modules/salary/services";
 import { runAction, type ActionResult } from "@/lib/errors/withActionError";
 import type {
+  CompanyOvertime,
+  CompanyOvertimeChange,
   SalaryChangeResult,
   SalaryChangeUpdate,
   SalaryChangeWrite,
@@ -53,6 +55,12 @@ export async function updateSalaryExtraAction(
 /** Remove an extra: deleted if it never paid, ended otherwise — the reply does not differ. */
 export async function deleteSalaryExtraAction(input: { userId: string; extraId: string }): Promise<ActionResult<void>> {
   return runAction("deleteSalaryExtraAction", () => hrisApiSalaryService.deleteExtra(input.userId, input.extraId));
+}
+
+/** The company's overtime rule from a day on; whatever was planned for that day or later is replaced. */
+export async function updateCompanyOvertimeAction(input: CompanyOvertimeChange): Promise<ActionResult<CompanyOvertime>> {
+  return runAction("updateCompanyOvertimeAction", () =>
+    hrisApiSalaryService.updateCompanyOvertime({ terms: input.terms, from: input.from }));
 }
 
 /** A person's overtime terms from a day on; the company's own terms take the exception away. */

@@ -38,7 +38,7 @@ jest.mock("@/components/modules/timeOff/requests/hooks/useTimeOffApproverPreview
 jest.mock("@/components/modules/timeOff/requests/hooks/useTimeOffRequestsByUser", () => ({
   useTimeOffRequestsByUser: () => ({ data: [] }),
 }));
-jest.mock("@/components/modules/calendar/hooks/useUserPublicHolidays", () => ({
+jest.mock("@/components/modules/publicHolidays/data", () => ({
   useUserPublicHolidays: () => ({ data: [] }),
 }));
 jest.mock("@/components/providers/CompanyDataProvider/CompanyDataProvider", () => ({
@@ -47,7 +47,7 @@ jest.mock("@/components/providers/CompanyDataProvider/CompanyDataProvider", () =
 jest.mock("@/components/modules/home/hooks/useCheckFirstTimeOff", () => ({ useCheckFirstTimeOff: () => mockCheckFirst }));
 jest.mock("@/components/modules/timeOff/AlsoOff", () => ({ AlsoOff: () => null }));
 let mockBusyDays: TimeOffBusyDayDTO[] = [];
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffBusyTimes/hooks/useTimeOffBusyTimes", () => ({
+jest.mock("@/components/modules/timeOff/data/useTimeOffBusyTimes", () => ({
   useTimeOffBusyDays: () => ({ data: mockBusyDays }),
 }));
 jest.mock("@/components/modules/timeOff/LeaveMonthGrid", () => ({

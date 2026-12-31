@@ -17,7 +17,7 @@ jest.mock("@/components/hooks/useUser/useUser", () => jest.requireActual("@/test
 jest.mock("@/components/ui/UserPickerField/UserPickerField", () => jest.requireActual("@/test/automationSettingsMocks").userPicker);
 jest.mock("@/components/modules/publicHolidays/data", () =>
   jest.requireActual("@/test/automationSettingsMocks").holidayCalendars);
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies", () =>
+jest.mock("@/components/modules/timeOff/data/useTimeOffPolicies", () =>
   jest.requireActual("@/test/automationSettingsMocks").timeOffPolicies);
 
 jest.mock("@/components/modules/personalDocuments/hooks/useDocumentCategories", () => ({

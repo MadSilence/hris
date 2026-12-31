@@ -24,7 +24,7 @@ jest.mock(
   "@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser",
   () => ({ useEmployeeTimeOffBalancesByUser: jest.fn() }),
 );
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies", () => ({
+jest.mock("@/components/modules/timeOff/data/useTimeOffPolicies", () => ({
   useTimeOffPolicies: () => ({ data: [], isLoading: false }),
 }));
 jest.mock("@/components/modules/timeOff/requests/hooks/useTimeOffRequestsByUser", () => ({
@@ -33,7 +33,7 @@ jest.mock("@/components/modules/timeOff/requests/hooks/useTimeOffRequestsByUser"
 jest.mock("@/components/modules/timeOff/requests/hooks/useTimeOffRequestsAwaitingMe", () => ({
   useTimeOffRequestsAwaitingMe: () => ({ data: [] }),
 }));
-jest.mock("@/components/modules/calendar/hooks/useUserPublicHolidays", () => ({ useUserPublicHolidays: () => ({ data: [], error: null }) }));
+jest.mock("@/components/modules/publicHolidays/data", () => ({ useUserPublicHolidays: () => ({ data: [], error: null }) }));
 jest.mock("@/components/modules/timeOff", () => ({ DeclineLeaveDialog: () => null, LeaveRequestDialog: () => null }));
 jest.mock("@/components/modules/timeOff/RequestTimeOffModal", () => ({ RequestTimeOffModal: () => <div>request window</div> }));
 jest.mock("@/components/modules/timeOff/AssignTimeOffPolicyModal", () => ({ AssignTimeOffPolicyModal: () => null }));

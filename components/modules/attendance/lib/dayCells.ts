@@ -1,3 +1,4 @@
+import { isoToDate, nextDay } from "@/lib/date";
 import type { AttendanceLogDay } from "@/models/attendance";
 
 /**
@@ -57,10 +58,7 @@ export const dayLook = (day: AttendanceLogDay, today: string): DayKind => {
 /** A past working day with nothing logged offers its + whether or not hours are owed: logging is the same click. */
 export const offersPlus = (look: DayKind): boolean => look === "missing" || look === "quiet";
 
-const isMonday = (iso: string): boolean => {
-  const [y, m, d] = iso.split("-").map(Number);
-  return new Date(y, m - 1, d).getDay() === 1;
-};
+const isMonday = (iso: string): boolean => isoToDate(iso).getDay() === 1;
 
 /**
  * The period's days as weeks of cells. A week starts on Monday (the period's first week may be short); a band never
@@ -94,38 +92,26 @@ export const weeksOf = (days: AttendanceLogDay[], today: string): WeekCells[] =>
   return weeks;
 };
 
-const consecutive = (a: string, b: string): boolean => {
-  const [y1, m1, d1] = a.split("-").map(Number);
-  const [y2, m2, d2] = b.split("-").map(Number);
-  return (Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) === 86_400_000;
-};
+const consecutive = (a: string, b: string): boolean => nextDay(a) === b;
 
 /** The days a week's cells cover, in order. */
 export const daysOfWeek = (week: WeekCells): AttendanceLogDay[] =>
   week.cells.flatMap((cell) => (cell.kind === "band" ? cell.days : [cell.day]));
 
-const weekdayOf = (iso: string): number => {
-  const [y, m, d] = iso.split("-").map(Number);
-  return new Date(y, m - 1, d).getDay();
-};
-
-/** Saturday or Sunday. */
-export const isWeekend = (iso: string): boolean => {
-  const weekday = weekdayOf(iso);
-  return weekday === 0 || weekday === 6;
-};
+/** Whether the company does not work on a weekday: `nonWorkingDayTest` of its working days. */
+export type IsNonWorking = (d: Date) => boolean;
 
 /**
- * The columns a week's total sits under: Monday to Friday of it, as far as the period holds them. Null for a week of
- * weekend days only — it has no total to write.
+ * The columns a week's total sits under: from the first day of it the company works to the last, as far as the period
+ * holds them. Null for a week of days off only — it has no total to write.
  */
-export const workweekSpan = (week: WeekCells): { start: number; span: number } | null => {
+export const workweekSpan = (week: WeekCells, isNonWorking: IsNonWorking): { start: number; span: number } | null => {
   const days = daysOfWeek(week);
-  const first = days.findIndex((d) => !isWeekend(d.date));
+  const first = days.findIndex((d) => !isNonWorking(isoToDate(d.date)));
   if (first < 0) return null;
   let last = first;
   days.forEach((d, i) => {
-    if (!isWeekend(d.date)) last = i;
+    if (!isNonWorking(isoToDate(d.date))) last = i;
   });
   return { start: first, span: last - first + 1 };
 };
@@ -182,18 +168,19 @@ const JOINED_MIN_DAYS = 3;
 
 /**
  * Where "Joined {date}" sits in a row of someone whose first day falls inside the period: over the longest run of
- * weekdays before it, or over everything before it when no run is wide enough for the words. Counted in days from the
+ * working days before it, or over everything before it when no run is wide enough for the words. Counted in days from the
  * period's start; null when the person was already employed on its first day.
  */
 export const joinedSpan = (
   days: AttendanceLogDay[],
+  isNonWorking: IsNonWorking,
 ): { joined: string; lead: number; start: number; span: number } | null => {
   const lead = days.findIndex((d) => d.employed);
   if (lead <= 0) return null;
   let best = { start: 0, span: 0 };
   let run = { start: 0, span: 0 };
   for (let i = 0; i < lead; i++) {
-    if (isWeekend(days[i].date)) {
+    if (isNonWorking(isoToDate(days[i].date))) {
       run = { start: i + 1, span: 0 };
       continue;
     }

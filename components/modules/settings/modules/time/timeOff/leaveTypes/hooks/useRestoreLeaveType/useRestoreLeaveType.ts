@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
-import { useInvalidateLeaveTypesQuery } from "@/components/modules/settings/modules/time/timeOff/leaveTypes/hooks/useLeaveTypes";
+import { useInvalidateLeaveTypesQuery } from "@/components/modules/timeOff/data/useLeaveTypes";
 import {
   restoreLeaveTypeAction,
   type RestoreLeaveTypeActionInput,

@@ -13,7 +13,7 @@ jest.mock("@/components/modules/settings/modules/general/companyProfile/hooks/us
   useCompanySettings: () => ({ data: { dailyNormMinutes: 480 } }),
 }));
 // The other policies' colours: what the picker marks "In use" and what a new policy skips.
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies", () => ({
+jest.mock("@/components/modules/timeOff/data/useTimeOffPolicies", () => ({
   useTimeOffPolicies: () => ({
     data: [
       { id: "p1", name: "Annual Leave", color: "berry" },
