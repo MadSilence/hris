@@ -376,6 +376,7 @@
   "selection": {
     "selected": "{count} selected",
     "clear": "Clear selection",
+    "zipLimit": "Download up to {count} files at a time",
     "askNoddo": "Ask noddo"
   },
   "columns": {

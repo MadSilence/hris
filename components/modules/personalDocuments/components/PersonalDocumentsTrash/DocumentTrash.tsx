@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState, type ReactNode } from "react";
+import { ZIP_FILES, zipDownload } from "@/components/modules/documents/zipDownload";
 import { useTranslations } from "next-intl";
 import { useMutation, type UseQueryResult } from "@tanstack/react-query";
 import { ArrowTurnBackwardIcon, Delete02Icon, Download01Icon } from "@hugeicons/core-free-icons";
@@ -184,10 +185,7 @@ export function DocumentTrash({
               : []),
             ...(chosen.every((r) => canPurge(r.document))
               ? [
-                {
-                  key: "download", label: tCommon("actions.download"), icon: Download01Icon,
-                  href: `/api/documents/batch/zip?${new URLSearchParams(chosen.map((r) => ["ids", r.document.id])).toString()}`,
-                },
+                zipDownload(chosen.map((r) => r.document.id), { label: tCommon("actions.download"), tooMany: tCommon("selection.zipLimit", { count: ZIP_FILES }) }),
                 {
                   key: "purge", label: t("documents.trash.deleteForever"), icon: Delete02Icon, danger: true,
                   onClick: () => { setBatchError(null); setDeletingMany(true); },

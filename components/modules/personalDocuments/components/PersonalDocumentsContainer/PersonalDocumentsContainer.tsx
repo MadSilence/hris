@@ -3,6 +3,7 @@
 import { givenName } from "@/models/user/personName";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import * as React from "react";
+import { ZIP_FILES, zipDownload } from "@/components/modules/documents/zipDownload";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { ViewLabel } from "@/components/modules/documents/components/DocumentPieces";
@@ -38,7 +39,7 @@ import {
   useDocumentTrash,
 } from "@/components/modules/personalDocuments/components/PersonalDocumentsTrash";
 import { Button } from "@/components/desact/button";
-import { Delete02Icon, Download01Icon, File02Icon, FolderAddIcon, FolderTransferIcon, HourglassIcon, StarIcon, Upload01Icon, Upload04Icon } from "@hugeicons/core-free-icons";
+import { Delete02Icon, File02Icon, FolderAddIcon, FolderTransferIcon, HourglassIcon, StarIcon, Upload01Icon, Upload04Icon } from "@hugeicons/core-free-icons";
 import { usePublishedTemplates } from "@/components/modules/settings/modules/documentTemplates/hooks";
 import { SelectionBar } from "@/components/ui/SelectionBar";
 import { Icon } from "@/components/desact/icon";
@@ -171,7 +172,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
 
   const {
     selected, setSelected, visibleIds, selectedIds, askAboutSelected, clearSelection, toggleSelected, toggleAllSelected,
-    deleteWithUndo, runBatch, batchDelete, moveByDrag, zipUrl, changeVisibility,
+    deleteWithUndo, runBatch, batchDelete, moveByDrag, changeVisibility,
   } = useFileActions({ userId, documents, ownerFirstName, deleteDocument: docs.deleteDocument });
   const [batchMoveOpen, setBatchMoveOpen] = useState(false);
   const [folderWindow, setFolderWindow] = useState<FolderWindow | null>(null);
@@ -375,7 +376,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
                       </Button>
                     ) : undefined}
                     actions={[
-                      { key: "download", label: tCommon("actions.download"), icon: Download01Icon, href: zipUrl },
+                      zipDownload(selectedIds, { label: tCommon("actions.download"), tooMany: tCommon("selection.zipLimit", { count: ZIP_FILES }) }),
                       ...(documents.filter((d) => selected.has(d.id)).every(canChange) ? [{ key: "move", label: t("documents.table.moveTo"), icon: FolderTransferIcon, onClick: () => setBatchMoveOpen(true) }] : []),
                       { key: "star", label: t("documents.table.star"), icon: StarIcon, onClick: () => void runBatch("star").then((ok) => ok && clearSelection()) },
                       ...(documents.filter((d) => selected.has(d.id)).every(canChange) ? [{ key: "delete", label: t("documents.table.moveToTrash"), icon: Delete02Icon, danger: true, onClick: () => void batchDelete() }] : []),

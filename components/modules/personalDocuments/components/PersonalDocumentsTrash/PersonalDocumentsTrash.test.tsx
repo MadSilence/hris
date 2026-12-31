@@ -147,6 +147,8 @@ describe("the company's trash", () => {
     (batchDocumentsAction as jest.Mock).mockResolvedValue({ status: ActionStatus.SUCCESS });
     company({ data: of(Array.from({ length: 201 }, (_, i) => row(`f${i}`, `F${i}.pdf`, "hr"))) });
     fireEvent.click(screen.getByRole("checkbox", { name: "Select all" }));
+    expect(within(screen.getByRole("region")).queryByRole("link", { name: "Download" })).not.toBeInTheDocument();
+    expect(within(screen.getByRole("region")).getByRole("button", { name: "Download" })).toHaveAttribute("title", "Download up to 100 files at a time");
     fireEvent.click(within(screen.getByRole("region")).getByRole("button", { name: "Restore" }));
     await waitFor(() => expect(showSuccess).toHaveBeenCalledWith("201 files restored"));
     expect((batchDocumentsAction as jest.Mock).mock.calls.map(([c]) => c.ids.length)).toEqual([200, 1]);

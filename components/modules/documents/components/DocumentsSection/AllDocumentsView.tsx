@@ -2,6 +2,7 @@
 
 import { useToggleStar } from "@/components/modules/personalDocuments/hooks/document/useToggleStar";
 import * as React from "react";
+import { ZIP_FILES, zipDownload } from "@/components/modules/documents/zipDownload";
 import { useTranslations } from "next-intl";
 import { Download01Icon, SignatureIcon, StarIcon } from "@hugeicons/core-free-icons";
 
@@ -94,12 +95,7 @@ export function AllDocumentsView({
           count={picked.length}
           onClear={() => setSelected(new Set())}
           onAskNoddo={onAskNoddoAction}
-          actions={[{
-            key: "download",
-            label: tCommon("actions.download"),
-            icon: Download01Icon,
-            href: `/api/documents/batch/zip?${new URLSearchParams(picked.map((id) => ["ids", id])).toString()}`,
-          }]}
+          actions={[zipDownload(picked, { label: tCommon("actions.download"), tooMany: tCommon("selection.zipLimit", { count: ZIP_FILES }) })]}
         />
       )}
       <DataTable checkbox view={JSON.stringify([filters, sort, documents.data?.pages.length])} {...frameOf(fit, 1)}>

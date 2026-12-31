@@ -116,8 +116,6 @@ export const useFileActions = ({ userId, documents, ownerFirstName, deleteDocume
     });
   };
 
-  const zipUrl = `/api/documents/batch/zip?${new URLSearchParams(selectedIds.map((id) => ["ids", id])).toString()}`;
-
   const changeVisibility = async (document: DocumentDTO, visibility: DocumentVisibility) => {
     if (visibility === document.visibility) return;
     const result = await changeDocumentVisibilityAction({ documentId: document.id, visibility });
@@ -136,6 +134,6 @@ export const useFileActions = ({ userId, documents, ownerFirstName, deleteDocume
 
   return {
     selected, setSelected, visibleIds, selectedIds, askAboutSelected, clearSelection, toggleSelected, toggleAllSelected,
-    deleteWithUndo, runBatch, batchDelete, moveByDrag, zipUrl, changeVisibility,
+    deleteWithUndo, runBatch, batchDelete, moveByDrag, changeVisibility,
   };
 };

@@ -23,6 +23,8 @@ export type SelectionAction = {
   key: string;
   label: string;
   icon: IconSvgElement;
+  /** On hover instead of the label: why it cannot be done with this many. */
+  tooltip?: string;
   /** A destructive act: a hairline before it, its icon in `declined`, its label in ink. */
   danger?: boolean;
 } & ({ onClick: () => void; href?: never } | { href: string; onClick?: never });
@@ -100,7 +102,7 @@ export const SelectionBar: React.FC<{
         <a href={action.href} download className="no-underline">{body}</a>
       </Button>
     ) : (
-      <Button key={action.key} type="button" variant="ghost" className={className} title={action.label} onClick={action.onClick}>
+      <Button key={action.key} type="button" variant="ghost" className={className} title={action.tooltip ?? action.label} onClick={action.onClick}>
         {body}
       </Button>
     );
