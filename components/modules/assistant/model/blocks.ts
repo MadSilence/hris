@@ -4,6 +4,7 @@
  * every word around them is the catalogue's, so a block reads in the reader's language whatever the model wrote.
  */
 
+import type { FigureUnit } from "@/lib/figureFormat";
 import type { Messages } from "@/i18n/messages";
 
 /** Where a block's link button goes, and which words it carries. */
@@ -44,6 +45,12 @@ export type PersonStatus = { kind: "left" | "lastDay" | "starts"; date: string }
 export type BalanceRow = { name: string; dot?: string | null; until?: string | null; left: number };
 
 export type ChartPoint = { label: string; value: number };
+
+/** What a report's figures are written in; plain numbers say nothing. */
+export type FigureStyle = { unit?: FigureUnit; currency?: string };
+
+/** A table's cell; money comes as one amount per currency, never added across them. */
+export type TableCell = string | number | null | { currency: string; amount: number }[];
 
 export type HolidayRow = { date: string; endDate?: string | null; name: string; halfDay?: boolean; calendar?: string | null };
 
@@ -99,17 +106,26 @@ export type DataBlock =
       hidden: boolean;
       place?: Place | null;
     }
-  | { kind: "number"; figures: { value: number; label: string }[]; asOf?: string | null; from?: string | null; to?: string | null; place?: Place | null }
+  | { kind: "number"; figures: ({ value: number; label: string } & FigureStyle)[]; asOf?: string | null; from?: string | null; to?: string | null; place?: Place | null }
   | { kind: "balance"; rows: BalanceRow[]; pending?: { days: number; policy: string } | null; hidden: number; place?: Place | null }
   | {
       kind: "table";
-      columns: { label: string; numeric: boolean }[];
-      rows: (string | number | null)[][];
-      totals?: (string | number | null)[] | null;
+      columns: { label: string; numeric: boolean; unit?: FigureUnit }[];
+      rows: TableCell[][];
+      totals?: TableCell[] | null;
       totalRows: number;
       place?: Place | null;
     }
-  | { kind: "chart"; chart: "bar" | "line" | "donut"; title: string; points: ChartPoint[]; other?: number | null; place?: Place | null }
+  /** `groups`: how many the report has, when the chart leaves some out with no "Other" to hold them. */
+  | ({
+      kind: "chart";
+      chart: "bar" | "line" | "donut";
+      title: string;
+      points: ChartPoint[];
+      other?: number | null;
+      groups?: number;
+      place?: Place | null;
+    } & FigureStyle)
   | { kind: "dates"; rows: HolidayRow[]; place?: Place | null }
   | { kind: "help"; rows: HelpRow[] }
   | { kind: "changes"; rows: ChangeRow[]; place?: Place | null }

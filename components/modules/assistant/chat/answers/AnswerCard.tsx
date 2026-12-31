@@ -19,7 +19,7 @@ import { REQUEST_PARAM } from "@/components/modules/timeOff/lib/requestLink";
 import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
 import { cn } from "@/lib/cn";
 import { useDisplayLocale } from "@/lib/date";
-import type { DataBlock, PeopleRow } from "../../model/blocks";
+import type { DataBlock, PeopleRow, TableCell } from "../../model/blocks";
 import { CARD_FRAME } from "../cardFrame";
 import { BarChart, DonutChart, LineChart } from "./AnswerCharts";
 import { PEOPLE_SHOWN, useAnswerWords, type AnswerWords } from "./useAnswerWords";
@@ -196,7 +196,7 @@ const NumberView: React.FC<{ block: Extract<DataBlock, { kind: "number" }>; w: A
       <div className={cn("grid gap-4", block.figures.length === 1 ? "grid-cols-1" : block.figures.length === 2 ? "grid-cols-2" : "grid-cols-3")}>
         {block.figures.map((f, i) => (
           <div key={i} className="flex min-w-0 flex-col">
-            <span className="font-heading text-number font-semibold text-primary tabular-nums">{f.value}</span>
+            <span className="font-heading text-number font-semibold text-primary tabular-nums">{w.figure(f.value, f)}</span>
             <span className="text-body text-secondary">{f.label}</span>
           </div>
         ))}
@@ -247,9 +247,9 @@ const TableView: React.FC<{ block: Extract<DataBlock, { kind: "table" }>; w: Ans
     );
   }
   const rows = block.rows.slice(0, TABLE_ROWS);
-  const cell = (value: string | number | null, numeric: boolean, key: number) => (
-    <td key={key} className={cn("px-0 py-1.75 pr-3 last:pr-0", numeric && "text-right tabular-nums")}>
-      {value ?? ""}
+  const cell = (value: TableCell, column: (typeof block.columns)[number] | undefined, key: number) => (
+    <td key={key} className={cn("px-0 py-1.75 pr-3 last:pr-0", column?.numeric && "text-right tabular-nums")}>
+      {w.cell(value, column?.unit)}
     </td>
   );
   return (
@@ -266,13 +266,13 @@ const TableView: React.FC<{ block: Extract<DataBlock, { kind: "table" }>; w: Ans
         </thead>
         <tbody className="divide-y divide-subtle">
           {rows.map((row, r) => (
-            <tr key={r}>{row.map((value, i) => cell(value, block.columns[i]?.numeric ?? false, i))}</tr>
+            <tr key={r}>{row.map((value, i) => cell(value, block.columns[i], i))}</tr>
           ))}
         </tbody>
         {block.totals && (
           <tfoot className="border-t border-divider font-semibold">
             <tr>
-              {block.totals.map((value, i) => cell(i === 0 ? w.t("table.total") : value, block.columns[i]?.numeric ?? false, i))}
+              {block.totals.map((value, i) => cell(i === 0 ? w.t("table.total") : value, block.columns[i], i))}
             </tr>
           </tfoot>
         )}
@@ -287,15 +287,19 @@ const TableView: React.FC<{ block: Extract<DataBlock, { kind: "table" }>; w: Ans
 const ChartView: React.FC<{ block: Extract<DataBlock, { kind: "chart" }>; w: AnswerWords }> = ({ block, w }) => (
   <AnswerCard label={w.plainOf(block)}>
     <p className="mb-3 truncate text-label font-semibold text-primary">{block.title}</p>
-    {block.chart === "bar" && <BarChart points={block.points} other={block.other} otherLabel={w.t("chart.other")} />}
-    {block.chart === "line" && <LineChart points={block.points} />}
+    {block.chart === "bar" && <BarChart points={block.points} other={block.other} otherLabel={w.t("chart.other")} write={(n) => w.figure(n, block)} />}
+    {block.chart === "line" && <LineChart points={block.points} write={(n) => w.figure(n, block)} />}
     {block.chart === "donut" && (
       <DonutChart
         points={block.points}
         other={block.other}
-        words={{ other: w.t("chart.other"), people: w.t("chart.people"), share: w.t("chart.share") }}
+        words={{ other: w.t("chart.other"), measure: block.title, share: w.t("chart.share") }}
+        write={(n) => w.figure(n, block)}
       />
     )}
+    {block.groups ? (
+      <p className="mt-2 text-hint text-tertiary">{w.t("table.showing", { shown: block.points.length, total: block.groups })}</p>
+    ) : null}
   </AnswerCard>
 );
 

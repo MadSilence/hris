@@ -106,10 +106,61 @@ describe("an answer's blocks", () => {
   it("folds the smaller groups of a bar chart into Other", () => {
     const rows = ["A", "B", "C", "D", "E", "F", "G"].map((label, i) => ({ group: [{ label }], values: { n: 10 - i } }));
     const runs: ToolRun[] = [
-      { name: "run_report", input: {}, value: { columns: [{ key: "g", label: "Dept", kind: "DIMENSION" }, { key: "n", label: "People", kind: "MEASURE" }], rows } },
+      { name: "run_report", input: {}, value: { columns: [{ key: "g", label: "Dept", kind: "DIMENSION" }, { key: "n", label: "People", kind: "MEASURE", additive: true }], rows } },
     ];
     const [chart] = blocksFor({ blocks: [{ source: "run_report", chart: "bar" }] }, runs, ctx);
     expect(chart).toMatchObject({ kind: "chart", chart: "bar", points: [{ label: "A" }, { label: "B" }, { label: "C" }, { label: "D" }, { label: "E" }], other: 9 });
+  });
+
+  const report = (measure: Record<string, unknown>, values: unknown[], more: Record<string, unknown> = {}): ToolRun[] => [
+    {
+      name: "run_report",
+      input: {},
+      value: {
+        shape: "AGGREGATE",
+        columns: [{ key: "g", label: "Office", kind: "DIMENSION" }, { key: "m", kind: "MEASURE", ...measure }],
+        rows: values.map((m, i) => ({ group: [{ label: `G${i + 1}` }], values: { m } })),
+        totalRows: values.length,
+        ...more,
+      },
+    } as unknown as ToolRun,
+  ];
+  const drawn = (runs: ToolRun[], chart?: "bar" | "donut") => blocksFor({ blocks: [{ source: "run_report", chart }] }, runs, ctx)[0];
+
+  it("never adds up averages: eight offices' tenure is the five longest, of eight, and no ring", () => {
+    const tenure = report({ label: "Average tenure, years", additive: false }, [1, 2, 3, 4, 5, 6, 7, 8]);
+    const bars = { kind: "chart", chart: "bar", other: null, groups: 8, points: [{ value: 8 }, { value: 7 }, { value: 6 }, { value: 5 }, { value: 4 }] };
+    expect(drawn(tenure, "bar")).toMatchObject(bars);
+    expect(drawn(tenure, "donut")).toMatchObject(bars);
+  });
+
+  it("counts the groups cut from the answer in Other, and draws no Other when a figure is hidden", () => {
+    const people = { label: "People", additive: true };
+    expect(drawn(report(people, [9, 8, 7, 6], { totalRows: 30, cutSums: { m: 40 } }), "donut")).toMatchObject({ chart: "donut", points: [{ value: 9 }, { value: 8 }], other: 53 });
+    expect(drawn(report(people, [9, 8, 7, 6], { totalRows: 30, cutSums: { m: null } }), "donut")).toMatchObject({ chart: "bar", other: null, groups: 30 });
+    expect(drawn(report(people, [9, 8, 7, "notVisibleToYou"]), "donut")).toMatchObject({ chart: "bar", other: null });
+  });
+
+  it("a rate carries its unit", () => {
+    const rate = { label: "Turnover rate", percent: true, additive: false };
+    expect(drawn(report(rate, [12.3, 4]), "bar")).toMatchObject({ unit: "percent" });
+    expect(drawn(report(rate, [12.3, 4]))).toMatchObject({ kind: "table", columns: [{}, { unit: "percent" }] });
+  });
+
+  it("pay in two currencies is a table with both amounts, and in one a chart in it", () => {
+    const pay = { label: "Monthly salaries", additive: true };
+    const two = [[{ currency: "EUR", amount: 900 }, { currency: "PLN", amount: 4000 }], [{ currency: "EUR", amount: 500 }]];
+    expect(drawn(report(pay, two), "bar")).toMatchObject({ kind: "table", rows: [["G1", two[0]], ["G2", two[1]]] });
+    expect(drawn(report(pay, [[{ currency: "EUR", amount: 900 }], [{ currency: "EUR", amount: 500 }]]), "bar")).toMatchObject({
+      kind: "chart", unit: "money", currency: "EUR", points: [{ value: 900 }, { value: 500 }],
+    });
+  });
+
+  it("a pay figure is one per currency", () => {
+    const runs: ToolRun[] = [
+      { name: "run_report", input: {}, value: { shape: "AGGREGATE", columns: [{ key: "m", label: "Monthly salaries", kind: "MEASURE" }], rows: [], totals: { values: { m: [{ currency: "EUR", amount: 900 }, { currency: "PLN", amount: 4000 }] } } } },
+    ];
+    expect(drawn(runs)).toMatchObject({ kind: "number", figures: [{ value: 900, unit: "money", currency: "EUR" }, { value: 4000, currency: "PLN" }] });
   });
 
   it("keeps a holiday list to the days still ahead", () => {

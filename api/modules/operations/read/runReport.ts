@@ -3,6 +3,7 @@ import { hrisApiReportsService } from "@/api/modules/reports/services";
 import { UnauthorizedError } from "@/components/clients/exceptions";
 import { toActionError } from "@/lib/errors/withActionError";
 import type {
+  ReportAmount,
   ReportBucket,
   ReportDataset,
   ReportDateRef,
@@ -87,6 +88,24 @@ const rowView = (row: ReportRow) => ({
 });
 
 /**
+ * What the groups cut from the answer add up to, for each measure that adds up: null when one of them is hidden or was
+ * already past the report's own limit, since the sum would then be short.
+ */
+const cutSums = (result: ReportResult, cut: ReportRow[]): Record<string, ReportMeasureValue> =>
+  Object.fromEntries(
+    result.columns
+      .filter((c) => c.kind === "MEASURE" && c.additive)
+      .map(({ key }) => {
+        if (result.groupsNotShown || cut.some((row) => row.suppressed?.includes(key))) return [key, null];
+        const amounts = cut.flatMap<ReportAmount>((row) => (Array.isArray(row.values?.[key]) ? row.values[key] : []));
+        if (amounts.length === 0) return [key, cut.reduce((sum, row) => sum + (typeof row.values?.[key] === "number" ? row.values[key] : 0), 0)];
+        const byCurrency = new Map<string, number>();
+        for (const a of amounts) byCurrency.set(a.currency, (byCurrency.get(a.currency) ?? 0) + a.amount);
+        return [key, [...byCurrency].map(([currency, amount]) => ({ currency, amount }))];
+      }),
+  );
+
+/**
  * The result cut to {@link CELL_LIMIT} cells, with everything the report says about itself — who it could not count,
  * where history starts, which fields it left out — kept as fields, so the model says them rather than drops them.
  */
@@ -102,12 +121,13 @@ export const reportView = (result: ReportResult) => {
     from: result.from ?? null,
     to: result.to ?? null,
     compareTo: result.compareTo ?? null,
-    columns: result.columns.map((c) => ({ key: c.key, label: c.label, kind: c.kind, percent: c.percent ?? false })),
+    columns: result.columns.map((c) => ({ key: c.key, label: c.label, kind: c.kind, percent: c.percent ?? false, additive: c.additive ?? false })),
     rows: shown.map(rowView),
     totalRows,
     totalColumns: result.columns.length,
     truncated: shown.length < totalRows,
     groupsNotShown: result.groupsNotShown ?? 0,
+    cutSums: shown.length < totalRows ? cutSums(result, result.rows.slice(shown.length)) : null,
     totals: result.totals ? rowView(result.totals) : null,
     people: result.total ?? null,
     narrowedBy: result.narrowedBy ?? [],

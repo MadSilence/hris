@@ -14,7 +14,7 @@ import { formatPercent } from "@/lib/formatPercent";
 const W = 400;
 
 /** Bars: the biggest one is the one the answer is about, the rest grey; "Other" is always grey. */
-export const BarChart: React.FC<{ points: ChartPoint[]; other?: number | null; otherLabel: string }> = ({ points, other, otherLabel }) => {
+export const BarChart: React.FC<{ points: ChartPoint[]; other?: number | null; otherLabel: string; write: (n: number) => string }> = ({ points, other, otherLabel, write }) => {
   const bars = other ? [...points, { label: otherLabel, value: other }] : points;
   const max = Math.max(1, ...bars.map((b) => b.value));
   const top = Math.max(...points.map((p) => p.value));
@@ -34,7 +34,7 @@ export const BarChart: React.FC<{ points: ChartPoint[]; other?: number | null; o
           <g key={`${b.label}-${i}`}>
             <rect x={x} y={y} width={width} height={bh} rx={4} className={mark ? "fill-chart-1" : "fill-chart-neutral"} />
             <text x={x + width / 2} y={y - 4} textAnchor="middle" className="fill-primary text-hint font-medium">
-              {b.value}
+              {write(b.value)}
             </text>
             <text x={x + width / 2} y={h - 4} textAnchor="middle" className="fill-tertiary text-hint">
               {b.label.length > 10 ? `${b.label.slice(0, 9)}…` : b.label}
@@ -47,7 +47,7 @@ export const BarChart: React.FC<{ points: ChartPoint[]; other?: number | null; o
 };
 
 /** One line; the last point is today's and wears a ring. Hovering a point says its value. */
-export const LineChart: React.FC<{ points: ChartPoint[] }> = ({ points }) => {
+export const LineChart: React.FC<{ points: ChartPoint[]; write: (n: number) => string }> = ({ points, write }) => {
   const [hover, setHover] = React.useState<number | null>(null);
   const h = 140;
   const plot = 108;
@@ -88,7 +88,7 @@ export const LineChart: React.FC<{ points: ChartPoint[] }> = ({ points }) => {
           textAnchor="middle"
           className="fill-primary text-hint font-medium"
         >
-          {points[hover].value}
+          {write(points[hover].value)}
         </text>
       )}
     </svg>
@@ -102,8 +102,9 @@ const DOT_TONES = ["bg-chart-1", "bg-chart-2", "bg-chart-other"] as const;
 export const DonutChart: React.FC<{
   points: ChartPoint[];
   other?: number | null;
-  words: { other: string; people: string; share: string };
-}> = ({ points, other, words }) => {
+  words: { other: string; measure: string; share: string };
+  write: (n: number) => string;
+}> = ({ points, other, words, write }) => {
   const locale = useDisplayLocale();
   const parts = (other ? [...points, { label: words.other, value: other }] : points).slice(0, 3);
   const total = parts.reduce((s, p) => s + p.value, 0) || 1;
@@ -136,7 +137,7 @@ export const DonutChart: React.FC<{
         <thead>
           <tr className="text-hint text-tertiary">
             <th className="pb-1 text-left font-medium" />
-            <th className="pb-1 text-right font-medium">{words.people}</th>
+            <th className="pb-1 text-right font-medium">{words.measure}</th>
             <th className="pb-1 text-right font-medium">{words.share}</th>
           </tr>
         </thead>
@@ -149,7 +150,7 @@ export const DonutChart: React.FC<{
                   <span className="truncate">{p.label}</span>
                 </span>
               </td>
-              <td className="py-1 text-right text-primary tabular-nums">{p.value}</td>
+              <td className="py-1 text-right text-primary tabular-nums">{write(p.value)}</td>
               <td className="py-1 text-right text-secondary tabular-nums">{formatPercent((p.value / total) * 100, locale)}</td>
             </tr>
           ))}
