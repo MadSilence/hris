@@ -17,6 +17,7 @@ import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import { forgetSaving, keepSaving } from "@/lib/feedback/keepSaving";
+import { savingKeys } from "@/lib/editorRead";
 import { useDateFormatter, useDisplayLanguage } from "@/lib/date";
 import { showSuccess } from "@/lib/errors/errorToast";
 import {
@@ -110,7 +111,7 @@ export function WriteReviewContainer({ assignmentId }: { assignmentId: string })
         return answer;
       };
       try {
-        const res = await keepSaving(`review:${w.id}`, send, {
+        const res = await keepSaving(savingKeys.review(w.id), send, {
           offline: t("write.connection.offline"),
           back: t("write.connection.back"),
         });
@@ -157,7 +158,7 @@ export function WriteReviewContainer({ assignmentId }: { assignmentId: string })
       }
       pending.current = null;
       setTouched(false);
-      forgetSaving(`review:${w.id}`);
+      forgetSaving(savingKeys.review(w.id));
       setConfirmSubmit(false);
       setAmending(false);
       await invalidate();

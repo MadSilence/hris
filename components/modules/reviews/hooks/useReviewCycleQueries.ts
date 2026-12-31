@@ -18,6 +18,7 @@ import type {
   ReviewStepKind,
   Writing,
 } from "@/models/reviews";
+import { editorRead, savingKeys } from "@/lib/editorRead";
 import { reviewQueryKeys } from "./reviewQueryKeys";
 
 export const useReviewCycles = (enabled = true) => {
@@ -81,7 +82,7 @@ export const useReviewAssignment = (id: string | null) => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<Writing>({
     queryKey: reviewQueryKeys.assignment(id ?? ""),
-    queryFn: () => internalApiClient.get<Writing>(`/reviews/assignments/${id}`),
+    ...editorRead(() => internalApiClient.get<Writing>(`/reviews/assignments/${id}`), savingKeys.review(id ?? "")),
     enabled: Boolean(id),
   });
 };

@@ -4,7 +4,9 @@ import * as React from "react";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { ActionError } from "@/lib/errors/ActionError";
 import { isSavedElsewhere } from "@/lib/errors/savedElsewhere";
+import { savingKeys } from "@/lib/editorRead";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
+import { saveOnItsWay } from "@/lib/feedback/savesOnTheirWay";
 import { loggedOutWhileWorking, noteLoggedOut } from "@/lib/loggedOut";
 import { saveHubPostAction } from "../../actions";
 import { isPostDirty, toPostWrite, type PostDraft } from "./postDraft";
@@ -86,7 +88,7 @@ export const usePostAutosave = ({
     timer.current = null;
   };
 
-  const flush = React.useCallback(async (): Promise<unknown> => {
+  const flushNow = React.useCallback(async (): Promise<unknown> => {
     cancelTimer();
     while (inflight.current) await inflight.current;
     const now = latest.current;
@@ -104,15 +106,23 @@ export const usePostAutosave = ({
         const elsewhere = error instanceof ActionError && isSavedElsewhere(error);
         if (elsewhere) setTakenOver(error);
         if (loggedOut || elsewhere) stopped.current = error;
-        else timer.current = setTimeout(() => void flush(), RETRY_MS);
+        else timer.current = setTimeout(() => void flushRef.current(), RETRY_MS);
         return error;
       } finally {
         inflight.current = null;
       }
     })();
     inflight.current = save;
+    // A new post gets its id from its first save: what waits behind that one is noted here.
+    if (saved.current.id) void saveOnItsWay(savingKeys.hubPost(saved.current.id), save);
     return save;
   }, [saved]);
+  const flush = React.useCallback((): Promise<unknown> => {
+    const flushing = flushNow();
+    return saved.current.id ? saveOnItsWay(savingKeys.hubPost(saved.current.id), flushing) : flushing;
+  }, [flushNow, saved]);
+  const flushRef = React.useRef(flush);
+  flushRef.current = flush;
 
   React.useEffect(() => {
     if (!enabled || !isPostDirty(draft, written.current)) return;

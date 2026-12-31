@@ -2,6 +2,7 @@ import { act } from "@testing-library/react";
 import { toast } from "sonner";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { forgetSaving, keepSaving } from "./keepSaving";
+import { savesArrived } from "./savesOnTheirWay";
 
 jest.mock("sonner", () => ({ toast: Object.assign(jest.fn(), { success: jest.fn(), error: jest.fn(), dismiss: jest.fn() }) }));
 
@@ -54,6 +55,17 @@ describe("keepSaving", () => {
   it("leaves any other failure to its caller", async () => {
     await expect(keepSaving("a", () => Promise.reject(new Error("broken")), words)).rejects.toThrow("broken");
     expect(toast).not.toHaveBeenCalled();
+  });
+
+  it("holds a read of the same thing until what was kept is in", async () => {
+    const send = jest.fn().mockRejectedValueOnce(new TypeError("Failed to fetch")).mockResolvedValue(saved);
+    await keepSaving("a", send, words);
+    const read = jest.fn();
+    void savesArrived("a").then(read);
+    await act(async () => { await jest.advanceTimersByTimeAsync(4000); });
+    expect(read).not.toHaveBeenCalled();
+    await act(async () => { await jest.advanceTimersByTimeAsync(2000); });
+    expect(read).toHaveBeenCalledTimes(1);
   });
 
   it("stops once the answers went out another way", async () => {

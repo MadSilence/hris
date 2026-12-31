@@ -5,15 +5,19 @@ import { WifiDisconnected01Icon } from "@hugeicons/core-free-icons";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { Icon } from "@/components/desact/icon";
 import { showSuccess } from "@/lib/errors/errorToast";
+import { saveOnItsWay } from "@/lib/feedback/savesOnTheirWay";
 
 type Words = { offline: string; back: string };
 type Kept = { send: () => Promise<unknown>; words: Words };
+type Delivery = { promise: Promise<void>; done: () => void };
 
 const RETRY_MS = 5000;
 const TOAST_ID = "no-internet";
 
 /** What still has to reach the server, by what it saves. Outside any component: leaving the page must not lose it. */
 const waiting = new Map<string, Kept>();
+/** Settles when nothing waits under the key any more: a read of the same thing holds until then. */
+const deliveries = new Map<string, Delivery>();
 let timer: ReturnType<typeof setTimeout> | null = null;
 let trying = false;
 
@@ -23,6 +27,21 @@ const notConnected = (error: unknown): boolean =>
 
 const refused = (answer: unknown): boolean =>
   typeof answer === "object" && answer !== null && (answer as { status?: unknown }).status === ActionStatus.ERROR;
+
+const keep = (key: string, kept: Kept) => {
+  waiting.set(key, kept);
+  if (deliveries.has(key)) return;
+  let done = () => {};
+  const promise = new Promise<void>((resolve) => (done = resolve));
+  deliveries.set(key, { promise, done });
+  void saveOnItsWay(key, promise);
+};
+
+const drop = (key: string): boolean => {
+  deliveries.get(key)?.done();
+  deliveries.delete(key);
+  return waiting.delete(key);
+};
 
 const plan = () => {
   if (timer) clearTimeout(timer);
@@ -43,7 +62,7 @@ const retry = async () => {
       }
       // Something newer may have been kept, or this one forgotten, while it was on its way.
       if (waiting.get(key) === kept) {
-        waiting.delete(key);
+        drop(key);
         if (saved) words = kept.words;
       }
     }
@@ -64,9 +83,12 @@ const onOnline = () => void retry();
  * Saves what is typed as it is typed. With no connection it says so until the connection is back, keeps trying with the
  * latest `send` of that `key`, and says when everything is saved. Any other failure is the caller's, as before.
  */
-export const keepSaving = async <T,>(key: string, send: () => Promise<T>, words: Words): Promise<T | null> => {
+export const keepSaving = <T,>(key: string, send: () => Promise<T>, words: Words): Promise<T | null> =>
+  saveOnItsWay(key, attempt(key, send, words));
+
+const attempt = async <T,>(key: string, send: () => Promise<T>, words: Words): Promise<T | null> => {
   if (waiting.has(key)) {
-    waiting.set(key, { send, words });
+    keep(key, { send, words });
     void retry();
     return null;
   }
@@ -74,7 +96,7 @@ export const keepSaving = async <T,>(key: string, send: () => Promise<T>, words:
     return await send();
   } catch (error) {
     if (!notConnected(error)) throw error;
-    waiting.set(key, { send, words });
+    keep(key, { send, words });
     toast(words.offline, {
       id: TOAST_ID,
       duration: Infinity,
@@ -90,7 +112,7 @@ export const keepSaving = async <T,>(key: string, send: () => Promise<T>, words:
 
 /** What was kept went out another way — submitted — or is not wanted any more. */
 export const forgetSaving = (key: string) => {
-  if (!waiting.delete(key) || waiting.size > 0) return;
+  if (!drop(key) || waiting.size > 0) return;
   plan();
   toast.dismiss(TOAST_ID);
   window.removeEventListener("online", onOnline);
