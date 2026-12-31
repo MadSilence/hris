@@ -132,7 +132,7 @@ describe("the run window", () => {
     fireEvent.click(screen.getByRole("button", { name: "Choose an owner" }));
     // The option reads as every person picker's: the name, then "job · office" under it.
     expect(await screen.findByText("People partner · Vilnius")).toBeInTheDocument();
-    await act(async () => fireEvent.click(await screen.findByRole("button", { name: /Jonas Petrauskas/ })));
+    await act(async () => fireEvent.click(await screen.findByRole("option", { name: /Jonas Petrauskas/ })));
     expect(actions.reassignAutomationStepAction).toHaveBeenCalledWith({ runId: "run-1", stepId: "row-s2", userId: "u-9" });
     expect(showSuccess).toHaveBeenCalledWith("Owner chosen. The step runs again.");
   });
