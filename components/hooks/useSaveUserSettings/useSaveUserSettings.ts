@@ -2,9 +2,9 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
-import { updateUserSettingsAction } from "@/components/modules/firstRun/actions";
-import type { UpdateUserSettingsRequest, UserSettingsDTO } from "@/api/modules/firstRun/dto";
-import { USER_SETTINGS_QK } from "@/components/modules/firstRun/hooks";
+import { updateUserSettingsAction } from "@/components/modules/userSettings/actions";
+import type { UpdateUserSettingsRequest, UserSettingsDTO } from "@/api/modules/userSettings/dto";
+import { USER_SETTINGS_QK } from "@/components/modules/userSettings/hooks";
 
 /**
  * Saves how the reader keeps Home and the inbox: the arrangement, the header, the order of skipped cards, the view.

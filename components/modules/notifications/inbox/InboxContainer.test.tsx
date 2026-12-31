@@ -28,7 +28,7 @@ jest.mock("@/components/modules/notifications/hooks/useNotificationMutations", (
   useClearInboxDay: () => ({ mutateAsync: mockClearDay }),
   useMoveNotificationsBack: () => ({ mutateAsync: mockMoveBack }),
 }));
-jest.mock("@/components/modules/firstRun/hooks", () => ({
+jest.mock("@/components/modules/userSettings/hooks", () => ({
   useUserSettings: () => ({ data: { inboxView: "STACK" } }),
 }));
 jest.mock("@/components/modules/waiting/hooks/useDeck", () => ({ useDeck: () => mockDeck }));

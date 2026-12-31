@@ -13,7 +13,6 @@
   "calendar <-> timeOff",
   "documentSendings <-> documents",
   "documents <-> personalDocuments",
-  "firstRun <-> organization",
   "forms <-> settings",
   "forms <-> tasks",
   "home <-> reports",

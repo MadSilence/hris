@@ -9,7 +9,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/too
 import { Illustration } from "@/components/illustrations";
 import { DecisionDeck } from "@/components/modules/waiting/components/DecisionDeck";
 import type { useDeck } from "@/components/modules/waiting/hooks/useDeck";
-import type { InboxView } from "@/api/modules/firstRun/dto";
+import type { InboxView } from "@/api/modules/userSettings/dto";
 import { MovingList } from "@/components/ui/ListMotion";
 import { cn } from "@/lib/cn";
 import { useRowAnswers } from "./useRowAnswers";

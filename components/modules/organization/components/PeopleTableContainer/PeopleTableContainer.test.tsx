@@ -19,8 +19,8 @@ jest.mock("@/components/auth/PermissionGate", () => ({
   PermissionGate: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 jest.mock("@/lib/feedback/explainToast", () => ({ explain: jest.fn() }));
-jest.mock("@/components/modules/firstRun/actions", () => ({ updateUserSettingsAction: jest.fn() }));
-jest.mock("@/components/modules/firstRun/hooks", () => ({ USER_SETTINGS_QK: ["USER_SETTINGS"], useUserSettings: jest.fn() }));
+jest.mock("@/components/modules/userSettings/actions", () => ({ updateUserSettingsAction: jest.fn() }));
+jest.mock("@/components/modules/userSettings/hooks", () => ({ USER_SETTINGS_QK: ["USER_SETTINGS"], useUserSettings: jest.fn() }));
 let savedShown: string[] | null = null;
 let settled = true;
 const saveShown = jest.fn();

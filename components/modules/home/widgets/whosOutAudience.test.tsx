@@ -9,7 +9,7 @@ jest.mock("@/components/providers/AppDataProvider/AppDataProvider", () => ({
 }));
 
 // Saving a setting is a server action; this widget never saves one.
-jest.mock("@/components/modules/firstRun/actions", () => ({ updateUserSettingsAction: jest.fn() }));
+jest.mock("@/components/modules/userSettings/actions", () => ({ updateUserSettingsAction: jest.fn() }));
 
 const answer = (audience: WhosOutAudience, hasTeam: boolean): WhosOut => ({
   range: "TODAY",

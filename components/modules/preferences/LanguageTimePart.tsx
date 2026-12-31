@@ -9,7 +9,7 @@ import { Icon } from "@/components/desact/icon";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { FOLLOW_COMPANY, TimeZoneSelect } from "@/components/modules/firstRun/components/PersonalPreferencesForm";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
-import type { PersonalDateFormat, PersonalTimeFormat, PersonalWeekStart, UserSettingsDTO } from "@/api/modules/firstRun/dto";
+import type { PersonalDateFormat, PersonalTimeFormat, PersonalWeekStart, UserSettingsDTO } from "@/api/modules/userSettings/dto";
 import type { Messages } from "@/i18n/messages";
 import { LANGUAGE_NAMES, LANGUAGES_BY_NAME, toLanguage, type Language } from "@/i18n/locales";
 import { dateStyleOf, formatDisplayDate, readerDateStyle, setDisplayPreferences, twelveHourClock, useDisplayLanguage } from "@/lib/date";

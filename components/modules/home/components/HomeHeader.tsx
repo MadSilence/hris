@@ -7,7 +7,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/compon
 import { AccountMenuItems } from "@/components/layout/Sidebar/AccountMenuItems";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-import { useUserSettings } from "@/components/modules/firstRun/hooks";
+import { useUserSettings } from "@/components/modules/userSettings/hooks";
 import { useSignOut } from "@/components/modules/auth/hooks/useSignOut";
 import { cn } from "@/lib/cn";
 import { dayIn, useShortDates } from "@/lib/date";

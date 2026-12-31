@@ -20,7 +20,7 @@ import {
   useCompanySettings,
   useUpdateCompanySettings,
 } from "@/components/modules/settings/modules/general/companyProfile/hooks/useCompanySettings";
-import { USER_SETTINGS_QK } from "@/components/modules/firstRun/hooks";
+import { USER_SETTINGS_QK } from "@/components/modules/userSettings/hooks";
 import { useAttendanceNotLogging, useInvalidateAttendance, useSetLogsHours } from "@/components/modules/attendance/hooks";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { messageForError } from "@/lib/errors/errorMessages";

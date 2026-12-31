@@ -10,9 +10,9 @@ import { useIsMobile } from "@/components/desact/use-mobile";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import PageTitle from "@/components/layout/PageTitle";
-import type { InboxView } from "@/api/modules/firstRun/dto";
+import type { InboxView } from "@/api/modules/userSettings/dto";
 import { useSaveUserSettings } from "@/components/hooks/useSaveUserSettings";
-import { useUserSettings } from "@/components/modules/firstRun/hooks";
+import { useUserSettings } from "@/components/modules/userSettings/hooks";
 import { useDeck } from "@/components/modules/waiting/hooks/useDeck";
 import {
   useClearInboxDay,

@@ -27,7 +27,7 @@ jest.mock("@tanstack/react-query", () => ({
 }));
 jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: () => false }));
 jest.mock("@/components/hooks/useCompanyToday", () => ({ useCompanyToday: () => "2026-12-26" }));
-jest.mock("@/components/modules/firstRun/hooks", () => ({
+jest.mock("@/components/modules/userSettings/hooks", () => ({
   useUserSettings: () => ({ data: {} }),
 }));
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ userId: "me" }) }));

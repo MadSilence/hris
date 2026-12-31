@@ -6,14 +6,15 @@ import { useTranslations } from "next-intl";
 import type { IconSvgElement } from "@hugeicons/react";
 import { Clock01Icon, Globe02Icon } from "@hugeicons/core-free-icons";
 
-import type { UserSettingsDTO } from "@/api/modules/firstRun/dto";
+import type { UserSettingsDTO } from "@/api/modules/userSettings/dto";
 import { Button } from "@/components/desact/button";
 import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogTitle } from "@/components/desact/dialog";
 import { FormError } from "@/components/feedback/FormError";
 import { Icon } from "@/components/desact/icon";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/desact/sheet";
-import { updateUserSettingsAction } from "@/components/modules/firstRun/actions";
-import { useClock, USER_SETTINGS_QK } from "@/components/modules/firstRun/hooks";
+import { updateUserSettingsAction } from "@/components/modules/userSettings/actions";
+import { useClock } from "@/components/modules/firstRun/hooks";
+import { USER_SETTINGS_QK } from "@/components/modules/userSettings/hooks";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { setDisplayPreferences, useTimeFormatter } from "@/lib/date";
 import { offsetOf, timeZoneCity } from "@/lib/timeZones";

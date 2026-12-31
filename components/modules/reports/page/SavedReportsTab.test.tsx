@@ -3,7 +3,7 @@ import type { ReportSummaryDTO } from "@/api/modules/reports/dto";
 import { savedReportsOf, SavedReportsTab } from "./SavedReportsTab";
 
 // Saving a pin is a server action; these views never save one.
-jest.mock("@/components/modules/firstRun/actions", () => ({ updateUserSettingsAction: jest.fn() }));
+jest.mock("@/components/modules/userSettings/actions", () => ({ updateUserSettingsAction: jest.fn() }));
 jest.mock("./readyCards", () => ({
   SavedReportCard: ({ id, deletable }: { id: string; deletable?: boolean }) => (
     <div data-test="card" data-deletable={deletable ? "yes" : "no"}>

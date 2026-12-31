@@ -40,7 +40,7 @@ import CompanyDataProvider, { useCompanyData } from "@/components/providers/Comp
 import { useWaitingCount } from "@/components/modules/waiting/hooks/useWaitingCount";
 import { ForbiddenError } from "@/components/clients/exceptions";
 import UserSettingsProvider from "@/components/providers/UserSettingsProvider";
-import { useUserSettings } from "@/components/modules/firstRun/hooks";
+import { useUserSettings } from "@/components/modules/userSettings/hooks";
 import { QuickSearchDialog, useQuickSearchShortcut, type SearchPage } from "@/components/modules/search";
 import { LeaveRequestHost } from "@/components/modules/timeOff/LeaveRequestHost";
 import { FirstTimeOffToast } from "@/components/modules/home";
