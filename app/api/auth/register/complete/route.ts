@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { withErrorMiddleware } from "@/api/middleware/errorMiddleware";
 import { hrisAuthSessionService } from "@/api/modules/auth/services/hrisAuthSessionService";
-import { EMAIL_CODE_COOKIE, SIGNUP_DRAFT_COOKIE } from "@/config/security/sessionCookieNames";
+import { clearEmailCodeCookie } from "@/api/modules/auth/services/sessionCookies";
+import { SIGNUP_DRAFT_COOKIE } from "@/config/security/sessionCookieNames";
 import publicConfig from "@/config/publicConfig";
 import { companyOrigin } from "@/lib/companyAddress";
 
@@ -23,8 +24,7 @@ export const POST = withErrorMiddleware(async (req) => {
   });
   const next = `${companyOrigin(registered.subdomain, publicConfig.web)}/api/auth/handoff?token=${encodeURIComponent(registered.handoffToken)}`;
   const res = NextResponse.json({ ok: true, next }, { status: 200 });
-  for (const name of [SIGNUP_DRAFT_COOKIE, EMAIL_CODE_COOKIE]) {
-    res.cookies.set({ name, value: "", httpOnly: true, secure: true, sameSite: "strict", path: "/", maxAge: 0 });
-  }
+  res.cookies.set({ name: SIGNUP_DRAFT_COOKIE, value: "", httpOnly: true, secure: true, sameSite: "strict", path: "/", maxAge: 0 });
+  clearEmailCodeCookie(res, { sameSite: "strict" });
   return res;
 });
