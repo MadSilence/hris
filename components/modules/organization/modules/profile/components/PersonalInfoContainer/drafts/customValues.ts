@@ -1,4 +1,4 @@
-import { choicesToIds } from "@/models/attribute";
+import { attributeIdOf, attributeKey, choicesToIds } from "@/models/attribute";
 import type { Attribute } from "@/models/attribute/Attribute";
 import { isEmptyValue } from "@/models/attribute/attributeValue";
 
@@ -27,7 +27,8 @@ export const sameValue = (a: unknown, b: unknown): boolean => {
 export const customValuesOf = (custom: Record<string, unknown> | null | undefined, attributes: Attribute[]): Record<string, unknown> => {
   const out: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(custom ?? {})) {
-    if (key.startsWith("attr:")) out[key.slice(5)] = value;
+    const id = attributeIdOf(key);
+    if (id) out[id] = value;
   }
   for (const attribute of attributes) {
     if (attribute.id in out) out[attribute.id] = choicesToIds(attribute.type, out[attribute.id]);
@@ -43,4 +44,4 @@ export const refusedAttributes = (fieldErrors: Record<string, string> | undefine
   }));
 
 /** The row a custom field is drawn under. */
-export const attrRowId = (attributeId: string) => `attr:${attributeId}`;
+export const attrRowId = (attributeId: string) => attributeKey(attributeId);

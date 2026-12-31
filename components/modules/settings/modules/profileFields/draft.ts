@@ -1,5 +1,7 @@
 import {
   AttributeType,
+  attributeIdOf,
+  attributeKey,
   isUniqueType,
   type Attribute,
   type AttributeGroup,
@@ -155,8 +157,8 @@ const subFieldOf = (field: ObjectFieldDef): DraftSubField => ({
 });
 
 const attributeField = (attribute: Attribute): DraftField => ({
-  key: `attr:${attribute.id}`,
-  id: `attr:${attribute.id}`,
+  key: attributeKey(attribute.id),
+  id: attributeKey(attribute.id),
   name: attribute.name,
   type: attribute.type,
   systemKey: attribute.systemKey ?? null,
@@ -299,8 +301,8 @@ export const requestOf = (draft: Draft, stored: Draft): ProfileFieldsRequest => 
     deletedFields: stored.sections
       .filter((section) => !gone.includes(section))
       .flatMap((section) => section.fields)
-      .filter((field) => !fields.has(field.id) && field.id?.startsWith("attr:"))
-      .map((field) => field.id!.slice("attr:".length)),
+      .filter((field) => !fields.has(field.id))
+      .flatMap((field) => attributeIdOf(field.id) ?? []),
     deletedOptions: optionsGone(draft, stored),
   };
 };
