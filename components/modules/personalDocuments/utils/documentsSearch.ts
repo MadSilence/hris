@@ -17,7 +17,5 @@ export const filterDocumentsFiles = (
   const q = search.trim().toLowerCase();
   if (!q) return documents;
 
-  return documents.filter((doc) =>
-    [doc.name, doc.mimeType].some((value) => value.toLowerCase().includes(q))
-  );
+  return documents.filter((doc) => doc.name.toLowerCase().includes(q));
 };

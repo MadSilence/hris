@@ -3,9 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { DocumentFolderDTO } from "@/api/modules/documents/dto";
-import { ActionStatus } from "@/components/models/ActionStatus";
 import { showSuccess } from "@/lib/errors/errorToast";
-import { updateFolderLookAction } from "../../actions/documentsFolder/updateFolderLookAction";
 import type { usePersonalDocuments } from "../../hooks/document/usePersonalDocuments";
 import { useDocumentsFolderDeleteImpact } from "../../hooks/documentsFolder/useDocumentsFolderDeleteImpact";
 import { useRefreshDocuments } from "../../hooks/useRefreshDocuments";
@@ -49,12 +47,7 @@ export const FolderWindows: React.FC<FolderWindowsProps> = ({ userId, docs, isOw
             : t("documents.createFolder.inPerson", { name: ownerName || t("documents.root") })}
           onCreateAction={async (name, look) => {
             try {
-              const made = (await docs.createFolder(name)) as { data?: { id?: string } } | undefined;
-              const id = made?.data?.id;
-              if (id && (look.icon || look.color)) {
-                const r = await updateFolderLookAction({ userId, folderId: id, icon: look.icon, color: look.color });
-                if (r.status !== ActionStatus.SUCCESS) return r.errorMessage ?? null;
-              }
+              await docs.createFolder(name, look);
               docs.resetCreateFolder();
               refresh.folders(userId);
               return null;

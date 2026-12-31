@@ -18,18 +18,20 @@ const row = partialMock<SectionDocumentRow>({
 
 const named = (name: string, over: Partial<SectionDocumentRow>) =>
   partialMock<SectionDocumentRow>({ ...row, ...over, document: { ...row.document, id: name, name } });
-const mockRows = [
+let mockRows = [
   row,
   named("already-out.pdf", { outForSignature: true }),
   named("not-mine-to-send.pdf", { mayAsk: false }),
 ];
 
+const NONE = "No PDFs to send.";
+let mockMore = false;
 jest.mock("../hooks/useDocumentsSection", () => ({
   useSectionDocuments: () => ({
     isLoading: false,
     isError: false,
     data: { pages: [{ rows: mockRows }] },
-    hasNextPage: false,
+    hasNextPage: mockMore,
   }),
 }));
 
@@ -49,4 +51,15 @@ describe("PickDocumentDialog", () => {
     expect(option).toHaveAttribute("aria-checked", "true");
     expect(option.querySelector("[data-state=checked]")).not.toBeNull();
   });
+});
+
+it("does not say there is nothing while there is more to load", () => {
+  mockRows = [];
+  mockMore = true;
+  const { rerender } = render(<PickDocumentDialog onCloseAction={jest.fn()} onNextAction={jest.fn()} />);
+  expect(screen.getByRole("button", { name: "Load more" })).toBeInTheDocument();
+  expect(screen.queryByText(NONE)).not.toBeInTheDocument();
+  mockMore = false;
+  rerender(<PickDocumentDialog onCloseAction={jest.fn()} onNextAction={jest.fn()} />);
+  expect(screen.getByText(NONE)).toBeInTheDocument();
 });

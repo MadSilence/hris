@@ -121,6 +121,8 @@ export type DocumentFolderContentDTO = {
 export type CreateDocumentFolderRequest = {
   name: string;
   parentId: string | null;
+  icon?: string | null;
+  color?: string | null;
 };
 
 export type RenameDocumentFolderRequest = {

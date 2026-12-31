@@ -172,11 +172,12 @@ export function usePersonalDocuments({ userId }: UsePersonalDocumentsParams) {
   );
 
   const createFolder = React.useCallback(
-    (name: string) =>
+    (name: string, look: { icon: string | null; color: string | null }) =>
       createFolderMutation.mutateAsync({
         userId,
         name,
         parentId: currentFolderId,
+        ...look,
       }),
     [createFolderMutation, currentFolderId, userId]
   );

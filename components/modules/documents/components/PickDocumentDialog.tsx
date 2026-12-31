@@ -49,7 +49,7 @@ export function PickDocumentDialog({
   const [picked, setPicked] = React.useState<SectionDocumentRow | null>(null);
   const [missing, setMissing] = React.useState(false);
   const list = useSectionDocuments({ q: query, personIds: [], categoryIds: [] }, "NAME", true, { pdfOnly: true });
-  // A signed copy is final and a file already out is being signed: neither can be sent again from here.
+  // The server leaves out what cannot be sent; a file sent or signed since this page was read is left out here.
   const rows = (list.data?.pages.flatMap((p) => p.rows) ?? []).filter((r) => r.mayAsk && !r.document.signedAt && !r.outForSignature);
 
   const next = () => {
@@ -99,7 +99,7 @@ export function PickDocumentDialog({
               <div className="flex h-24 items-center justify-center"><NodRing size="sm" /></div>
             ) : list.isError ? (
               <ErrorState error={list.error} compact onRetry={() => void list.refetch()} />
-            ) : rows.length === 0 ? (
+            ) : rows.length === 0 && !list.hasNextPage ? (
               <p className="px-3.5 py-4 text-body text-tertiary">{t("pick.none")}</p>
             ) : (
               rows.map((row) => {
