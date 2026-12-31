@@ -5,7 +5,7 @@ summary: Your company's own login address, the ways to log in, two-step login, a
 audience: [employee, manager, admin]
 routes: ["/settings/tech/login-and-sso", "/settings/general/company"]
 keywords: [login, sign in, log in, address, subdomain, password, two-step, 2fa, authenticator, sessions, security]
-updated: 2026-12-10
+updated: 2026-12-31
 ---
 
 ## Your company's address
@@ -37,11 +37,16 @@ At login you can tick **Remember this device**, so that browser is not asked aga
 
 ## For administrators: login security
 
-In Settings, open [Login & SSO](/settings/tech/login-and-sso). Under **Login security** you choose:
+In Settings, open [Login and SSO](/settings/tech/login-and-sso). On the **Login** tab you choose:
 
-- **Two-step login required for**: **Nobody required**, **Administrators** or **Everyone**. Administrators means System Owners and everyone who can manage settings, block people or act as somebody else. **Who it covers** shows each person and whether they have set it up. People who have not are asked to at their next login.
-- **Remember a device for**: how many days a browser may skip the code, or never. System Owners are always asked.
-- **Log out after being unused for**: how long an idle login lasts. However active, a session ends after 30 days.
+- **How people log in**: a switch for the password and, once a provider is connected, one for it. At least one stays on. Turning **Password** off logs out everyone who logged in with one, except the System Owners.
+- **Two-step login**, **Required for**: **Nobody**, **Administrators** or **Everyone**. Administrators means System Owners and everyone who can manage settings, block people or act as somebody else. **See who** shows each person and whether they have set it up. People who have not are asked to at their next login.
+- **On the same device, ask for the code again**: every time, or after 7, 14 or 30 days. System Owners are asked every time.
+- **Log out people who haven't used noddo for**: from 1 day to 30 days. However active, everyone logs in again after 30 days.
+
+Nothing changes until you select **Save**.
+
+On the **Single sign-on** tab a System Owner connects Google Workspace, Microsoft 365 or another provider, so people log in with their work account.
 
 Only System Owners, and people whose role includes **Login and SSO**, see this page and can change these. You will be asked to confirm it is you first.
 

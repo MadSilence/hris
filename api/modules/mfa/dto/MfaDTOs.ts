@@ -32,6 +32,9 @@ export type SecuritySettingsDTO = {
   privilegedCount: number;
   /** Of those the current setting requires, how many have no factor yet. */
   requiredWithoutFactor: number;
+  privilegedWithoutFactor: number;
+  everyoneCount: number;
+  everyoneWithoutFactor: number;
   version: string;
 };
 

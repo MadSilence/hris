@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: settings-login-and-sso
 owner: Ulia
 updated: 2026-12-31
@@ -88,4 +88,17 @@ Build with the product's real sidebar and its current order.
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
+- **Where to see it:** Settings › Login and SSO; the second tab has its own address, `?tab=sso`.
+- **Differs from the design:**
+  - **The switches are the one setting there was** (off, beside the password, instead of it): the last way on stays on and says so. Turning Password off first says who is logged out. Emailed codes and personal Google and Microsoft follow Password. System owners keep theirs.
+  - **90 days is not offered** between codes: it waits for the owners.
+  - **System owners with two-step login are still asked for the code** when it is required for Nobody.
+  - **An old idle time stays in the list**, in hours. 1 week is the start for new companies only.
+  - **No waiting state (SN2):** Google and Microsoft open in the same tab and come back to it. A card is shown only where the installation can connect that provider.
+  - **"Checked today" is left out**: the last test is not kept.
+  - **Google and Microsoft have the folded rows too**, without Connection: how long a login lasts, trust, sync.
+  - **"Who logs in" shows Cancel and Save once changed**, as the rows do: a settings page never saves by itself. It has a third choice, Nobody.
+  - **See who** opens a window with the people and Close. It is shown for the saved rule, not for one being picked.
+  - **Raising the rule** says that it logs out the people who have not set two-step login up.
+  - **View only (SL6) is not built**: the right to this page is to manage it or nothing. The parts only a System owner changes say so when pressed.
+- Not laid over its frames in a browser yet.

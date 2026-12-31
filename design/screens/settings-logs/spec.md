@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: settings-logs
 owner: Ulia
 updated: 2026-12-31
@@ -71,4 +71,12 @@ Build with the product's real sidebar and its current order.
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
+- **Where to see it:** Settings › Logs.
+- **Differs from the design:**
+  - **Hidden until asked for are ordinary logins only.** A refused login, a lockout and everything support did are always shown. Export follows the screen.
+  - **Device** shows the browser's own line, not "Chrome 131 · macOS 15".
+  - **Details** keeps what support needs: the action, who did it and to what, with their ids.
+  - **"Done by"** also has the system and integrations.
+  - **The second line of a name** stays where something acted for the person: the assistant, an integration, support.
+  - Names in the lines are not links.
+- Not laid over its frames in a browser yet.

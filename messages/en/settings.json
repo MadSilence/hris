@@ -526,11 +526,19 @@
     "description": "We’re building it — nothing to set up yet."
   },
   "loginSso": {
-    "description": "How people log in to the company, and how long a login lasts.",
-    "signInSecurity": "Login security"
+    "title": "Login and SSO",
+    "tabs": {
+      "label": "Login and SSO",
+      "login": "Login",
+      "sso": "Single sign-on"
+    },
+    "ways": {
+      "title": "How people log in",
+      "password": "Password",
+      "lastWay": "At least one way to log in stays on"
+    }
   },
   "identity": {
-    "copy": "Copy {label}",
     "connect": {
       "hint": "Log in with {provider, select, OKTA {Okta} ENTRA {Microsoft} GOOGLE {Google} MICROSOFT {Microsoft} other {your identity provider}} as well as your password",
       "connecting": "Connecting…",
@@ -541,48 +549,43 @@
       "retry": "Try again"
     },
     "mode": {
-      "off": "Off",
-      "optional": "Optional — password or single sign-on",
-      "required": "Required — single sign-on only (System owners keep the password)",
-      "badge": {
-        "off": "Off",
-        "optional": "Optional",
-        "required": "Required"
-      }
+      "off": "Nobody",
+      "optional": "Everyone — password too",
+      "required": "Everyone — no password",
+      "hint": "No password: only System owners keep one."
     },
     "sso": {
       "findMode": "Find a setting",
       "findDuration": "Find a duration",
       "saved": "Single sign-on saved",
-      "title": "Single sign-on",
       "ownerOnlyHint": "Only a System owner can change the provider, its address, and whether its two-step login and its email are trusted.",
       "ownerOnly": "Only a System owner can change this",
       "trustIdpMfa": "Trust the provider's two-step login",
       "trustIdpMfaHint": "People who pass the provider's second step skip ours. System owners always answer ours.",
       "providerOther": "another provider",
-      "address": "Identity provider address",
-      "addressHint": "Paste the OpenID Connect issuer, or the address of the SAML metadata. Which provider it is, and the protocol, are read from what it answers.",
+      "address": "Provider address",
+      "addressHint": "Okta, Entra or any OpenID or SAML provider.",
       "read": "Read",
-      "uploadMetadata": "Or upload a SAML metadata file",
-      "recognised": "Recognised: {provider}, {protocol}",
+      "uploadMetadata": "Upload a SAML file",
+      "recognised": "Recognized: {provider} · {protocol}",
       "buttonName": "Login button name",
       "buttonNameHint": "The login page’s button says “Log in with” and this name.",
-      "redirectUri": "Redirect URI — paste into the identity provider",
+      "redirectUri": "Redirect URI · paste into {provider}",
       "clientId": "Client ID",
       "clientSecret": "Client secret",
-      "secretSet": "Set. Type a new one to replace it.",
+      "secretSet": "Saved. Type to replace it.",
       "secretNotSet": "Not set.",
-      "entityId": "Entity ID — paste into the identity provider",
-      "acsUrl": "Assertion consumer service URL",
+      "entityId": "Entity ID · paste into {provider}",
+      "acsUrl": "Assertion consumer service URL · paste into {provider}",
       "requiredWarning": "Saving logs out everyone who logged in with a password, except the System owners. Every System owner needs two-step login first.",
-      "sessionLasts": "A single sign-on session lasts",
+      "sessionLasts": "A login lasts",
       "test": "Test connection",
       "testSecretAccepted": "The client secret works.",
       "testSecretRejected": "The provider refused the client secret. Paste the current one and save.",
       "testSecretNotChecked": "The client secret was not checked: this provider doesn't let it be tried without a login.",
       "secretExpires": "Secret expires on",
-      "expiresHint": "We remind the System owners and Admins 30 and 7 days before.",
-      "certificateExpires": "The certificate expires on {date}. We remind the System owners and Admins 30 and 7 days before.",
+      "expiresHint": "We remind you 30 and 7 days before.",
+      "certificateExpires": "The certificate expires on {date}. We remind you 30 and 7 days before.",
       "trustEmail": "Trust the email this provider sends",
       "trustEmailHint": "For a provider that doesn't mark addresses as verified. The first login links people by this address, so turn it on only if your provider controls it.",
       "remove": "Remove",
@@ -593,11 +596,11 @@
       "changeConfirm": "Change and save",
       "removeTitle": "Remove single sign-on?",
       "removeBody": "{count, plural, =0 {Nobody is linked yet.} one {# person's link goes with it.} other {# people's links go with it.}}{required, select, yes { People without a password get an email to set one.} other {}}",
-      "leavingRequiredWarning": "People who log in only through your provider and have no password will get an email with a link to set one."
+      "leavingRequiredWarning": "People who log in only through your provider and have no password will get an email with a link to set one.",
+      "addressPlaceholder": "https://"
     },
     "scim": {
       "findExpiry": "Find an expiry",
-      "title": "Provisioning (SCIM)",
       "enable": "Let the identity provider link people and push groups",
       "description": "The identity provider links people already here by email and can block or unblock them; it never adds or deletes a person, or changes their name or email.",
       "baseUrl": "SCIM base URL",
@@ -625,7 +628,6 @@
       "issue": "Issue"
     },
     "groups": {
-      "title": "Groups",
       "description": "Groups the identity provider pushed, and the roles their members hold. A role given here is the identity provider's: it goes when the person leaves the group, unless it was also given by hand.",
       "empty": "No groups pushed yet.",
       "members": "{count, plural, one {# member} other {# members}}",
@@ -636,12 +638,41 @@
       "dialogDescription": "Every member is updated at once, and logged out on their next request if their access changes — you too, if you are in this group.",
       "neverGiven": "System owner, Admin and All employees are never given by a group."
     },
-    "domain": {
-      "hint": "On Google Workspace or Microsoft 365? Connect it and your people log in with their work account — nothing to set up there. Log in with an account of your organisation.",
-      "connectGoogle": "Connect Google Workspace",
-      "connectMicrosoft": "Connect Microsoft 365",
-      "connectedGoogle": "Google Workspace · {domain}",
-      "connectedMicrosoft": "Microsoft 365 · tenant {tenant}"
+    "provider": {
+      "unnamed": "Single sign-on",
+      "unnamedShort": "your provider",
+      "people": "{count, plural, =0 {Nobody has logged in with it yet} one {# person logs in with it} other {# people log in with it}}",
+      "peopleAt": "{organisation} · {count, plural, =0 {nobody has logged in with it yet} one {# person logs in with it} other {# people log in with it}}",
+      "tenant": "Tenant {tenant}",
+      "who": "Who logs in with {provider}"
+    },
+    "cards": {
+      "title": "Connect single sign-on",
+      "lead": "People log in to noddo with their work account",
+      "google": "Google Workspace",
+      "googleHint": "Approve once in Google",
+      "microsoft": "Microsoft 365",
+      "microsoftHint": "Approve once in Microsoft",
+      "other": "Another provider",
+      "otherHint": "Okta, Entra or any OpenID or SAML provider",
+      "ownerOnly": "Only a System owner can connect a provider"
+    },
+    "rows": {
+      "connection": "Connection",
+      "secretExpires": "{protocol} · secret expires {date}",
+      "certificateExpires": "{protocol} · certificate expires {date}",
+      "loginPage": "Login page and sessions",
+      "loginPageLine": "Button “Log in with {provider}” · login lasts {hours, plural, one {# hour} other {# hours}}",
+      "trust": "Trust",
+      "trustOn": "Skips our two-step login after {provider}’s",
+      "trustOff": "Asks for our two-step login too",
+      "trustEmail": "trusts its emails",
+      "sync": "Sync people",
+      "syncOff": "Off",
+      "syncOn": "On · {tokens, plural, =0 {no live tokens} one {# live token} other {# live tokens}}",
+      "drift": "{count, plural, one {# email differs} other {# emails differ}}",
+      "groups": "Groups and roles",
+      "groupsLine": "{count, plural, =0 {No groups from {provider} yet} one {# group from {provider}} other {# groups from {provider}}}"
     }
   },
   "appearance": {
