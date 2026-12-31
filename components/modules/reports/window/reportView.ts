@@ -180,11 +180,12 @@ export type EngineNote =
   | { kind: "NARROWED_DATASET"; dataset: string; count: number }
   | { kind: "LEFT_OUT"; field: string }
   | { kind: "LEFT_OUT_UNNAMED"; count: number }
-  | { kind: "NO_HISTORY"; field: string; from: string };
+  | { kind: "NO_HISTORY"; field: string; from: string }
+  | { kind: "GROUPS_NOT_SHOWN"; count: number };
 
 const DATASET_NARROWING = "dataset:";
 
-/** The engine's own words about a run: narrowed to people, a field left out, a field read before its history. */
+/** The engine's own words about a run: narrowed to people, a field left out, a field read before its history, groups past the limit. */
 export const engineNotes = (result: ReportResult | undefined, labelOf: (field: string) => string): EngineNote[] => {
   if (!result) return [];
   const notes: EngineNote[] = [];
@@ -205,5 +206,13 @@ export const engineNotes = (result: ReportResult | undefined, labelOf: (field: s
   for (const c of result.coverage ?? []) {
     if (c.from && on && on < c.from) notes.push({ kind: "NO_HISTORY", field: labelOf(c.field), from: c.from });
   }
+  if (result.groupsNotShown) notes.push({ kind: "GROUPS_NOT_SHOWN", count: result.groupsNotShown });
   return notes;
 };
+
+/**
+ * Whether a group's number opens the people behind it: a point of a series is counted on its own day, and a public
+ * holiday is not a person.
+ */
+export const opensPeople = (definition: ReportDefinition | null, result: ReportResult | undefined): boolean =>
+  result?.shape !== "SERIES" && definition?.dataset !== "PUBLIC_HOLIDAYS";

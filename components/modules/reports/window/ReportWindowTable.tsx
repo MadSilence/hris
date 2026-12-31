@@ -248,7 +248,7 @@ const useWindowTable = (result: ReportResult, chart: BuiltChart, drillable: bool
   const total =
     result.totals && dims.length > 0 && rows.length > 1
       ? {
-          label: t("totalOf", { count: rows.length }),
+          label: t("totalOf", { count: rows.length + (result.groupsNotShown ?? 0) }),
           cells: [
             ...dims.slice(1).map(() => text("")),
             ...measures.map((m): Cell => ({
