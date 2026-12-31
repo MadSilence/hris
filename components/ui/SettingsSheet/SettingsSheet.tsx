@@ -63,10 +63,12 @@ export const SettingsSheet: React.FC<React.ComponentProps<"div">> = ({ className
 export const SettingsSection: React.FC<{
   icon: IconSvgElement;
   title: string;
+  /** Right after the title: the switch that turns the whole part on. */
+  beside?: React.ReactNode;
   /** Rows across the whole column; a form's fields stop at 520. */
   wide?: boolean;
   children: React.ReactNode;
-}> = ({ icon, title, wide, children }) => {
+}> = ({ icon, title, beside, wide, children }) => {
   const id = React.useId();
   return (
     <section
@@ -76,11 +78,12 @@ export const SettingsSection: React.FC<{
         wide ? "@min-[860px]/page:grid-cols-[260px_minmax(0,1fr)]" : "@min-[860px]/page:grid-cols-[260px_minmax(0,520px)]",
       )}
     >
-      <div className="flex h-10 items-center gap-3">
+      <div className="flex min-h-10 items-center gap-3">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-pill bg-accent-subtle text-accent-text">
           <Icon icon={icon} size="md" />
         </span>
         <h2 id={id} className="text-section-title text-primary">{title}</h2>
+        {beside}
       </div>
       <div className="flex min-w-0 flex-col gap-4">{children}</div>
     </section>

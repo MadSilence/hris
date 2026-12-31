@@ -14,6 +14,6 @@ describe("mustReadHint", () => {
   });
 
   it("says there are none only when there are none", () => {
-    expect(mustReadHint(base)).toEqual({ key: "noMustRead" });
+    expect(mustReadHint(base)).toBeNull();
   });
 });

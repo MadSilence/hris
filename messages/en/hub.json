@@ -283,9 +283,7 @@
     "allPosts": "All posts",
     "mustReadColumn": "Must-read pages",
     "allPages": "All pages",
-    "noMustRead": "No must-read pages",
-    "noMustReadLine": "Turn on Must read on a page to see who agreed.",
-    "agreedOf": "{agreed} of {needed} agreed",
+    "noMustRead": "No must-read pages yet",
     "due": "Due {date}",
     "deadlineWas": "Deadline was {date}",
     "remindN": "Remind {count}",
@@ -318,20 +316,16 @@
       "drafts": "Drafts",
       "mustReadOpen": "Must-read pages open",
       "missed": "Missed the deadline",
-      "people": "{count, plural, one {# person} other {# people}}",
       "more": "{count} more than in {month}",
       "fewer": "{count} fewer than in {month}",
       "same": "The same as in {month}",
-      "noPosts": "No posts yet",
-      "noDrafts": "No drafts",
       "nothingScheduled": "Nothing scheduled",
-      "oneScheduled": "1 post scheduled for {date}",
-      "manyScheduled": "{count} posts scheduled, the nearest {date}",
+      "oneScheduled": "1 scheduled for {date}",
+      "manyScheduled": "{count} scheduled, the nearest {date}",
       "agreedOf": "{agreed} of {needed} agreed",
-      "noMustRead": "No must-read pages",
       "pastDeadline": "{count, plural, one {# past the deadline} other {# past the deadline}}",
       "missedPages": "{count, plural, one {# page} other {# pages}}",
-      "onTime": "Everyone is on time"
+      "missedWhere": "{count, plural, one {person} other {people}} · {where}"
     },
     "status": {
       "published": "Published",
@@ -348,7 +342,7 @@
     "meta": {
       "onlyYou": "Only you can see it",
       "goesOut": "{audience} · goes out {date}",
-      "pinned": "{audience} · pinned",
+      "pinned": "Pinned · {audience}",
       "author": "{author} · {audience}",
       "authorPinned": "{author} · {audience} · pinned",
       "authorOnlyYou": "{author} · only you can see it"
@@ -402,43 +396,41 @@
       "published": "Published",
       "scheduleCancelled": "Schedule canceled",
       "movedTo": "Moved to {section}",
-      "reminded": "{count, plural, one {Reminded # person} other {Reminded # people}}"
+      "reminded": "{count, plural, one {Reminded # person} other {Reminded # people}}",
+      "movedToTrash": "{title} moved to trash"
     },
     "posts": {
-      "search": "Search posts",
       "emptyTitle": "No posts yet",
-      "emptyLine": "Write the first one for your team.",
+      "emptyLine": "Share news with the whole company.",
       "noDrafts": "No drafts",
       "noDraftsLine": "Posts you start and don’t publish wait here.",
       "noScheduled": "No scheduled posts",
       "noPublished": "Nothing published yet",
-      "error": "We couldn’t load posts",
-      "allLabel": "All",
-      "draftsLabel": "Drafts"
+      "chips": {
+        "ALL": "All",
+        "PUBLISHED": "Published",
+        "SCHEDULED": "Scheduled",
+        "DRAFT": "Drafts"
+      }
     },
     "pages": {
-      "line": "{sections, plural, one {# section} other {# sections}} · {pages, plural, one {# page} other {# pages}} · drag to reorder or move into another section",
-      "search": "Search pages",
-      "columns": {
-        "page": "Page",
-        "owner": "Owner",
-        "mustRead": "Must read",
-        "updated": "Updated"
-      },
-      "mustReadCount": "{count} must-read",
       "morePages": "{count, plural, one {# more page} other {# more pages}}",
-      "addToSection": "Add a page to this section",
       "sectionOptions": "Section options",
       "dragToMove": "Drag to move",
       "sectionName": "Section name",
       "section": "Section",
       "newSection": "New section",
       "emptyTitle": "No pages yet",
-      "emptyLine": "Start with a section, then add pages.",
-      "error": "We couldn’t load pages"
+      "mustRead": "Must read · {agreed} of {needed}",
+      "onlyMustRead": "Only must read",
+      "noMustRead": "No must-read pages",
+      "startTitle": "Start your handbook",
+      "startLine": "Add a section like Policies or Benefits, then its pages."
     },
-    "overviewError": "We couldn’t load the overview",
-    "overviewErrorLine": "Your posts and pages are safe."
+    "error": "We couldn’t load Manage hub",
+    "postsLine": "Latest first",
+    "mustReadLine": "Who agreed so far",
+    "agreedShort": "{agreed} of {needed}"
   },
   "agreed": {
     "askAgain": "Ask everyone again",
@@ -498,7 +490,8 @@
     "anniversaries": "Work anniversaries",
     "joiners": "New joiners",
     "celebrationsHint": "People can still hide their own birthday in their preferences",
-    "error": "We couldn’t load settings"
+    "error": "We couldn’t load settings",
+    "celebrationsOff": "Off for everyone. Turn it on to show birthdays, work anniversaries and new joiners."
   },
   "errors": {
     "goneTitle": "This page is gone",

@@ -27,12 +27,12 @@ import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 type View = "archived" | "trash";
 
-/** "Archived" and "Trash" beside the handbook's search, each with its window. A list with nothing in it has no link. */
-export const RemovedItems: React.FC<{ enabled: boolean }> = ({ enabled }) => {
+/** "Archived" and "Trash" beside a search, each with its window. A list with nothing in it has no link. */
+export const RemovedItems: React.FC<{ enabled: boolean; trashOnly?: boolean }> = ({ enabled, trashOnly = false }) => {
   const t = useTranslations("hub");
   const removed = useRemovedItems(enabled);
   const [view, setView] = React.useState<View | null>(null);
-  const archived = removed.data?.archived ?? [];
+  const archived = trashOnly ? [] : (removed.data?.archived ?? []);
   const trash = removed.data?.trash ?? [];
   const items = view === "archived" ? archived : trash;
 

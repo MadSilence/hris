@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: hub-posts-trash
 owner: Ulia (design) · drawn with Claude
 updated: 2026-12-31
@@ -44,3 +44,6 @@ None.
 Drawn at 1710 × 1112. Every element is measured. Measurements win over the picture; this spec wins over the export. The sidebar, the AI tab and the page around the change are the approved ones and are not part of it.
 
 - `PT1-PostsTrash`: picture `images/PT1-PostsTrash.png` (2×: `../../renders-2x/hub-posts-trash/PT1-PostsTrash@2x.png`), page `export/PT1-PostsTrash.html`, values `../../measurements/hub-posts-trash/PT1-PostsTrash.md`.
+
+## Built
+Company hub › Manage hub › Posts, left of the search. It opens the trash window the handbook has. Not walked in a browser yet.

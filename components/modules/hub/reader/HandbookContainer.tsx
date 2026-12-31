@@ -7,7 +7,6 @@ import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { Skeleton } from "@/components/desact/skeleton";
-import { PlusSignIcon } from "@hugeicons/core-free-icons";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { showError } from "@/lib/errors/errorToast";
 import { cn } from "@/lib/cn";
@@ -25,8 +24,12 @@ import {
   HubState,
   HubTitle,
   hubIcon,
-  IconTile,
   LoadingBlock,
+  NewPageRow,
+  NewSectionTile,
+  SECTION_CARD,
+  SECTION_GRID,
+  SectionHead,
   TruncatedTitle,
   useCompanyName,
 } from "../shared";
@@ -60,7 +63,7 @@ const SectionCardView: React.FC<{
   return (
     <section
       id={`section-${section.id}`}
-      className="flex scroll-mt-6 flex-col gap-1 rounded-panel bg-subtle p-4"
+      className={cn(SECTION_CARD, "scroll-mt-6")}
     >
       <SectionHead
         icon={hubIcon(section.icon)}
@@ -143,36 +146,6 @@ const SectionCardView: React.FC<{
   );
 };
 
-/** A card's header: the section's tile, then its name and count, over a hairline. */
-const SectionHead: React.FC<{
-  icon: Parameters<typeof IconTile>[0]["icon"];
-  color: string | null;
-  dot?: boolean;
-  menu?: React.ReactNode;
-  children: React.ReactNode;
-}> = ({ icon, color, dot, menu, children }) => (
-  <div className="flex items-center gap-3 border-b border-divider pb-3">
-    <IconTile icon={icon} color={color} size={36} dot={dot} />
-    <div className="flex min-w-0 flex-1 flex-col gap-0.5">{children}</div>
-    {menu}
-  </div>
-);
-
-/** "New page" at the end of a card: a row the size of a page's, in the accent. */
-const NewPageRow: React.FC<{ onClick: () => void }> = ({ onClick }) => {
-  const t = useTranslations("hub");
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex h-8 w-full items-center gap-2 rounded-control px-1.5 text-body font-medium text-accent hover:bg-card"
-    >
-      <Icon icon={PlusSignIcon} size="sm" />
-      {t("manage.newPage")}
-    </button>
-  );
-};
-
 /**
  * "New section": a dashed card; while a section is being made, its card comes first — the name field, Enter saves
  * it, Esc drops it — with the dashed card still beside it. Its New page saves the name and starts the first page.
@@ -217,20 +190,11 @@ const NewSectionCard: React.FC<{
     }
   };
 
-  const dashed = (
-    <button
-      type="button"
-      onClick={onStart}
-      className="flex min-h-30 items-center justify-center gap-2 self-stretch rounded-panel border border-dashed border-field p-4 text-body font-medium text-secondary hover:bg-subtle"
-    >
-      <Icon icon={PlusSignIcon} size="sm" />
-      {t("manage.pages.newSection")}
-    </button>
-  );
+  const dashed = <NewSectionTile onClick={onStart} />;
   if (!making) return dashed;
   return (
     <>
-      <section className="flex flex-col gap-1 rounded-panel bg-subtle p-4">
+      <section className={SECTION_CARD}>
         <SectionHead icon={hubIcon("book")} color={color}>
           <Input
             autoFocus
@@ -388,7 +352,7 @@ export const HandbookContainer: React.FC = () => {
             }
           />
         ) : (
-          <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className={cn(SECTION_GRID, "items-start")}>
             {data.sections.map((section) => (
               <SectionCardView
                 key={section.id}
