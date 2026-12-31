@@ -5,13 +5,11 @@ import { useTranslations } from "next-intl";
 import { Briefcase01Icon, Calendar03Icon, Cancel01Icon, Delete02Icon, Link02Icon } from "@hugeicons/core-free-icons";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { Button } from "@/components/desact/button";
-import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/desact/select";
 import { IconPicker } from "@/components/modules/publicHolidays/IconPicker";
 import { useCalendarRemoval } from "@/components/modules/publicHolidays/data";
 import { SettingsSaveRow, SettingsSection, SettingsSheet } from "@/components/ui/SettingsSheet";
-import { cn } from "@/lib/cn";
 import { useDisplayLanguage, useDisplayLocale, WEEKDAYS } from "@/lib/date";
 import { countryName } from "@/models/attribute/managedCatalogs";
 import {

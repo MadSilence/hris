@@ -12,7 +12,6 @@ import { IconPicker } from "@/components/modules/publicHolidays/IconPicker";
 import { useCalendarChoices, useHolidayMutation } from "@/components/modules/publicHolidays/data";
 import { SettingsField } from "@/components/ui/SettingsSheet";
 import { Combobox, type ComboboxOption } from "@/components/ui/Combobox";
-import { cn } from "@/lib/cn";
 import {
   type CalendarChoice,
   type HolidayCalendarIcon,
