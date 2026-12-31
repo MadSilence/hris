@@ -27,7 +27,9 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/desact/dropdown-menu";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
+import { copyText } from "@/lib/clipboard";
 import { cn } from "@/lib/cn";
+import { showError } from "@/lib/errors/errorToast";
 import { formatTime } from "@/lib/date";
 import type { AnswerBlock, AnswerPerson, AttachedFile, ChatMessage, DraftChannel } from "../model/types";
 import type { DataBlock, Place } from "../model/blocks";
@@ -233,6 +235,11 @@ const DocumentDraftCard = React.lazy(() => import("./DocumentDraftCard").then((m
 /** Copy · Ask again, under an answer. Nothing rates an answer: no rating would be kept anywhere. */
 export const AnswerActions: React.FC<{ text: string; onAskAgain?: () => void }> = ({ text, onAskAgain }) => {
   const t = useTranslations("assistant.message");
+  const tCommon = useTranslations("common");
+  const copy = async () => {
+    if (await copyText(text)) toast(t("copied"));
+    else showError(new Error(tCommon("states.copyFailed")));
+  };
   const action = (label: string, icon: Parameters<typeof Icon>[0]["icon"], onClick: () => void) => (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -250,9 +257,7 @@ export const AnswerActions: React.FC<{ text: string; onAskAgain?: () => void }> 
   );
   return (
     <div className="-ml-2 flex items-center gap-0.5">
-      {action(t("copy"), Copy01Icon, () => {
-        void navigator.clipboard?.writeText(text).then(() => toast(t("copied")));
-      })}
+      {action(t("copy"), Copy01Icon, () => void copy())}
       {onAskAgain && action(t("askAgain"), ArrowReloadHorizontalIcon, onAskAgain)}
     </div>
   );

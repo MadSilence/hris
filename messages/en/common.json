@@ -90,6 +90,7 @@
     "empty": "Nothing here yet",
     "noResults": "No results",
     "copied": "Copied",
+    "copyFailed": "Couldn’t copy. Select the text and copy it by hand.",
     "loadingShort": "Loading",
     "changesSaved": "Changes saved"
   },

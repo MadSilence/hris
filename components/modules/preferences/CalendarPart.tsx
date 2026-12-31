@@ -13,7 +13,8 @@ import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { CalendarFeedKind } from "@/api/modules/calendarFeeds/dto";
 import type { UserSettingsDTO } from "@/api/modules/userSettings/dto";
-import { showSuccess } from "@/lib/errors/errorToast";
+import { copyText } from "@/lib/clipboard";
+import { showError, showSuccess } from "@/lib/errors/errorToast";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { useDateFormatter } from "@/lib/date";
 import { InlineAlert } from "@/components/desact/alert";
@@ -50,8 +51,8 @@ export const CalendarPart: React.FC<{ settings: UserSettingsDTO }> = ({ settings
 
   const copy = async () => {
     if (!link.url) return;
-    await navigator.clipboard?.writeText(link.url);
-    show("copied");
+    if (await copyText(link.url)) show("copied");
+    else showError(new Error(tCommon("states.copyFailed")));
   };
 
   const create = async () => {

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { copyText } from "@/lib/clipboard";
 import { Building03Icon, Calendar03Icon, Clock01Icon } from "@hugeicons/core-free-icons";
 import type { UpdateCompanyGeneralRequest } from "@/api/modules/company/dto/CompanyDTO";
 import { Input } from "@/components/desact/input";
@@ -338,19 +339,12 @@ const LoginAddress: React.FC<{ subdomain: string; readOnly?: boolean }> = ({ sub
   const tCommon = useTranslations("common");
   const web = useAppDataContext().envConfig?.web;
   const address = web ? companyHost(subdomain, web) : subdomain;
-  const [copied, setCopied] = React.useState(false);
+  const [copied, setCopied] = React.useState<boolean | null>(null);
   if (readOnly) return <SettingsValue label={t("signInAddress")} value={address} />;
 
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(web ? `${companyOrigin(subdomain, web)}/login` : address);
-      setCopied(true);
-    } catch {
-      setCopied(false);
-    }
-  };
+  const copy = async () => setCopied(await copyText(web ? `${companyOrigin(subdomain, web)}/login` : address));
   return (
-    <SettingsField label={t("signInAddress")}>
+    <SettingsField label={t("signInAddress")} error={copied === false ? tCommon("states.copyFailed") : null}>
       <div className="flex h-9 min-w-0 items-center justify-between gap-2 rounded-control border border-strong px-3">
         <span data-test="company-sign-in-address" className="truncate text-body text-primary">{address}</span>
         <button

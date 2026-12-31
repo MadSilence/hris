@@ -1,9 +1,9 @@
 "use client";
 
+import { copyText } from "@/lib/clipboard";
 import { saveBlob } from "@/lib/saveBlob";
 import { errorCodes } from "@/lib/errors/codes";
 import * as React from "react";
-import QRCode from "qrcode";
 import { useTranslations } from "next-intl";
 import { Alert02Icon, Copy01Icon, Download01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 
@@ -17,6 +17,7 @@ import { useAuthService } from "@/components/modules/auth/hooks/useAuthService";
 import { ApiError } from "@/components/clients/exceptions";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { useEnrolmentQr } from "@/components/modules/mfa/pieces";
 import { confirmMfaReplacementAction, startMfaReplacementAction } from "@/components/modules/mfa/actions";
 
 /*
@@ -42,17 +43,19 @@ async function confirmReplacement(code: string): Promise<Confirmed> {
   return { errorCode: res.code, message: res.errorMessage ?? null };
 }
 
-function CopyButton({ text, label, done }: { text: string; label: string; done: string }) {
+/** `onCopy` hears whether the text reached the clipboard: the sentence for a refusal is the page's to place. */
+function CopyButton({ text, label, done, onCopy }: { text: string; label: string; done: string; onCopy: (copied: boolean) => void }) {
   const [copied, setCopied] = React.useState(false);
   return (
     <Button
       type="button"
       variant="secondary"
       className="gap-1.5"
-      onClick={() => {
-        void navigator.clipboard?.writeText(text);
-        setCopied(true);
-        window.setTimeout(() => setCopied(false), 2000);
+      onClick={async () => {
+        const reached = await copyText(text);
+        setCopied(reached);
+        onCopy(reached);
+        if (reached) window.setTimeout(() => setCopied(false), 2000);
       }}
     >
       <Icon icon={copied ? Tick02Icon : Copy01Icon} size="sm" />
@@ -63,10 +66,10 @@ function CopyButton({ text, label, done }: { text: string; label: string; done: 
 
 export function SetUpTwoStepContainer({ brand, returnTo, replace = false }: { brand: AuthBrand; returnTo: string; replace?: boolean }) {
   const t = useTranslations("auth");
+  const tCommon = useTranslations("common");
   const auth = useAuthService();
   const [enrolment, setEnrolment] = React.useState<Enrolment | null>(null);
-  const [qr, setQr] = React.useState<string | null>(null);
-  const [showKey, setShowKey] = React.useState(false);
+  const { qr, keyShown, showKey } = useEnrolmentQr(enrolment?.otpauthUri, 168);
   const [code, setCode] = React.useState("");
   const [fieldError, setFieldError] = React.useState<string | null>(null);
   const [failed, setFailed] = React.useState(false);
@@ -74,6 +77,8 @@ export function SetUpTwoStepContainer({ brand, returnTo, replace = false }: { br
   const [codes, setCodes] = React.useState<string[] | null>(null);
   const [saved, setSaved] = React.useState(false);
   const [savedError, setSavedError] = React.useState(false);
+  const [copyFailed, setCopyFailed] = React.useState(false);
+  const onCopy = (copied: boolean) => setCopyFailed(!copied);
 
   // One start per page: every start makes a new secret on the server, so a second one (React's dev double effect, a
   // remount) would leave the page showing a key the server no longer holds.
@@ -86,17 +91,9 @@ export function SetUpTwoStepContainer({ brand, returnTo, replace = false }: { br
       .catch(() => setFailed(true));
   }, [auth, replace]);
 
-  React.useEffect(() => {
-    if (!enrolment) return;
-    let alive = true;
-    QRCode.toDataURL(enrolment.otpauthUri, { width: 168, margin: 1 })
-      .then((url) => alive && setQr(url))
-      .catch(() => alive && setShowKey(true));
-    return () => { alive = false; };
-  }, [enrolment]);
-
   const confirm = async (value: string = code) => {
     if (busy) return;
+    setCopyFailed(false);
     if (value.length < 6) {
       setFieldError(t("fields.codeRequired"));
       return;
@@ -138,12 +135,15 @@ export function SetUpTwoStepContainer({ brand, returnTo, replace = false }: { br
         <ul className="grid grid-cols-2 gap-x-6 gap-y-2 rounded-popover bg-mist px-5 py-4 font-mono text-body font-medium tracking-[0.04em] text-primary">
           {codes.map((c) => <li key={c} className="text-center">{c}</li>)}
         </ul>
-        <div className="flex gap-2">
-          <Button type="button" variant="secondary" className="gap-1.5" onClick={download}>
-            <Icon icon={Download01Icon} size="sm" />
-            {t("setUp.download")}
-          </Button>
-          <CopyButton text={text} label={t("setUp.copy")} done={t("setUp.copied")} />
+        <div>
+          <div className="flex gap-2">
+            <Button type="button" variant="secondary" className="gap-1.5" onClick={download}>
+              <Icon icon={Download01Icon} size="sm" />
+              {t("setUp.download")}
+            </Button>
+            <CopyButton text={text} label={t("setUp.copy")} done={t("setUp.copied")} onCopy={onCopy} />
+          </div>
+          <FieldError>{copyFailed ? tCommon("states.copyFailed") : null}</FieldError>
         </div>
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2">
@@ -175,16 +175,19 @@ export function SetUpTwoStepContainer({ brand, returnTo, replace = false }: { br
             <img src={qr} alt={t("mfa.enrolment.qrAlt")} width={168} height={168} />
           )}
         </div>
-        {showKey && enrolment ? (
+        {keyShown && enrolment ? (
           <div className="flex flex-col gap-2">
             <p className="text-hint text-tertiary">{t("setUp.keyLead")}</p>
             <code className="block break-all rounded-popover bg-mist px-4 py-3 font-mono text-body">
               {enrolment.secret.replace(/(.{4})/g, "$1 ").trim()}
             </code>
-            <div><CopyButton text={enrolment.secret} label={t("setUp.copyKey")} done={t("setUp.copied")} /></div>
+            <div>
+              <CopyButton text={enrolment.secret} label={t("setUp.copyKey")} done={t("setUp.copied")} onCopy={onCopy} />
+              <FieldError>{copyFailed ? tCommon("states.copyFailed") : null}</FieldError>
+            </div>
           </div>
         ) : (
-          <Button type="button" variant="link" className="self-start text-label" onClick={() => setShowKey(true)}>{t("setUp.cantScan")}</Button>
+          <Button type="button" variant="link" className="self-start text-label" onClick={showKey}>{t("setUp.cantScan")}</Button>
         )}
       </div>
       <form noValidate className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); void confirm(); }}>

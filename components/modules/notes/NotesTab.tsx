@@ -19,6 +19,7 @@ import { MovingBlock } from "@/components/ui/ListMotion";
 import { useProfileEditGuard } from "@/components/hooks/ProfileEditGuard";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider";
+import { copyText } from "@/lib/clipboard";
 import { showError, showSuccess } from "@/lib/errors/errorToast";
 import { showUndoToast } from "@/lib/feedback/undoToast";
 import { useShortDates, isoToday, momentDay } from "@/lib/date";
@@ -195,15 +196,9 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
     show: (note, visible) =>
       void run(async () => unwrapAction(await updateNoteAction({ userId, noteId: note.id, write: { visibleToSubject: visible } }))),
     makeTask: (note) => setTaskFor(note),
-    copyLink: (note) => {
-      const url = `${window.location.origin}${noteLinkPath(userId, note.id)}`;
-      // A browser that refuses the clipboard says so in its own words ("Write permission denied"); the reader gets ours.
-      const refused = () => showError(new Error(t("toast.copyFailed")));
-      if (!navigator.clipboard) {
-        refused();
-        return;
-      }
-      void navigator.clipboard.writeText(url).then(() => showSuccess(t("toast.linkCopied")), refused);
+    copyLink: async (note) => {
+      if (await copyText(`${window.location.origin}${noteLinkPath(userId, note.id)}`)) showSuccess(t("toast.linkCopied"));
+      else showError(new Error(t("toast.copyFailed")));
     },
     // Deleted at once, no confirm; the toast's Undo restores it. A reversal, not a hold: putting it back tells
     // nobody.

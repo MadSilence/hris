@@ -1,5 +1,5 @@
 import * as React from "react";
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { SetUpTwoStepContainer } from "./SetUpTwoStepContainer";
 import { useAuthService } from "@/components/modules/auth/hooks/useAuthService";
 import { partialMock } from "@/test/types";
@@ -26,5 +26,17 @@ describe("SetUpTwoStepContainer", () => {
     );
     expect(await screen.findByRole("heading", { name: "Set up two-step login" })).toBeInTheDocument();
     expect(enrolAtSignInStart).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["refuses", { writeText: () => Promise.reject(new Error("Write permission denied")) }],
+    ["is missing", undefined],
+  ])("does not say Copied when the clipboard %s", async (_how, clipboard) => {
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: clipboard });
+    render(<SetUpTwoStepContainer brand={{ kind: "noddo" }} returnTo="/welcome" />);
+    fireEvent.click(await screen.findByRole("button", { name: "Can’t scan? Enter a key instead" }));
+    await act(async () => void fireEvent.click(await screen.findByRole("button", { name: "Copy key" })));
+    expect(screen.queryByText("Copied")).not.toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("Couldn’t copy. Select the text and copy it by hand.");
   });
 });

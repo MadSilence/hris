@@ -22,6 +22,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { showError, showSuccess } from "@/lib/errors/errorToast";
+import { copyText } from "@/lib/clipboard";
 import { cn } from "@/lib/cn";
 import { pronounsBesideName } from "@/models/user/pronouns";
 import { linkHandle, linkSite, normalizeLink, shortenEmailMiddle, type LinkSite } from "../../lib";
@@ -82,9 +83,10 @@ export const BusinessCard: React.FC<BusinessCardProps> = ({
   const jobLine = [jobTitle, teams.join(", ")].filter(Boolean).join(" · ");
   const shortEmail = email ? shortenEmailMiddle(email) : "";
 
-  const copyEmail = () => {
+  const copyEmail = async () => {
     if (!email) return;
-    navigator.clipboard.writeText(email).then(() => showSuccess(t("page.emailCopied")), showError);
+    if (await copyText(email)) showSuccess(t("page.emailCopied"));
+    else showError(new Error(tCommon("states.copyFailed")));
   };
 
   const contactClass = cn(
