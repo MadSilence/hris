@@ -21,8 +21,8 @@ const answer = (report: Record<string, unknown>, outcome = "draft") => ({
 
 const clientAnswering = (...replies: unknown[]) => {
   const create = jest.fn();
-  for (const r of replies) create.mockResolvedValueOnce(r);
-  return { client: { messages: { create } } as unknown as Anthropic, create };
+  for (const r of replies) create.mockReturnValueOnce({ finalMessage: async () => r });
+  return { client: { messages: { stream: create } } as unknown as Anthropic, create };
 };
 
 describe("draftReport", () => {

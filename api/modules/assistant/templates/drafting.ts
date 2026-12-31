@@ -1,8 +1,8 @@
 import type { MessageParam } from "@anthropic-ai/sdk/resources/messages";
 import type { DocNode } from "@/components/modules/hub/document";
 import type { TemplateSigner } from "@/models/documentTemplates";
-import { cachedSystem, todayLine, tokens, usageOf, type DraftCall } from "../drafting";
-import { assistantTurns } from "../turns";
+import { cachedSystem, todayLine, type DraftCall } from "../drafting";
+import { meteredCall, streamed } from "../modelCall";
 import { blockMarkup, MARKUP, plainText, readMarkup } from "./markup";
 
 /** What a draft may put into its text: a field's key, and how a person knows it. */
@@ -70,22 +70,18 @@ export const writeTemplate = async (
   const messages: MessageParam[] = [
     { role: "user", content: `${todayLine(call.today)}${(context.files ?? []).map((f) => `${f}\n\n`).join("")}The request:\n<request>${request}</request>` },
   ];
-  await assistantTurns.reserve(call.turnId, {
-    model: call.model,
-    inputTokens: tokens(system) + tokens(messages),
-    outputTokens: call.maxTokens,
-    append: [],
-  });
   const prefix = random();
   const read = (text: string, whole: boolean) => readDraft(text, context.fields, context.categories, prefix, whole);
-  const stream = call.client.messages.stream({ model: call.model, max_tokens: call.maxTokens, system: cachedSystem(system), messages });
-  if (onText) {
-    stream.on("text", (delta, soFar) => {
-      if (delta.includes("\n")) onText(read(soFar, false));
-    });
-  }
-  const reply = await stream.finalMessage();
-  await assistantTurns.settle(call.turnId, { model: call.model, usage: usageOf(reply.usage), answer: null });
+  const params = { model: call.model, max_tokens: call.maxTokens, system: cachedSystem(system), messages };
+  const reply = await meteredCall(call.turnId, params, (asked) => {
+    const stream = call.client.messages.stream(asked);
+    if (onText) {
+      stream.on("text", (delta, soFar) => {
+        if (delta.includes("\n")) onText(read(soFar, false));
+      });
+    }
+    return stream.finalMessage();
+  });
   // A text cut off in the middle would look finished to whoever publishes it.
   if (reply.stop_reason !== "end_turn") return null;
   const draft = read(reply.content.map((b) => (b.type === "text" ? b.text : "")).join(""), true);
@@ -143,20 +139,13 @@ type EditAnswer = { changes: { id: string; action: "replace" | "after" | "remove
 /** One call that answers in JSON; null when it refused, was cut off or cannot be read. */
 const askJson = async <T>(call: DraftCall, system: string, content: string, schema: Record<string, unknown>): Promise<T | null> => {
   const messages: MessageParam[] = [{ role: "user", content }];
-  await assistantTurns.reserve(call.turnId, {
-    model: call.model,
-    inputTokens: tokens(system) + tokens(messages),
-    outputTokens: call.maxTokens,
-    append: [],
-  });
-  const reply = await call.client.messages.create({
+  const reply = await meteredCall(call.turnId, {
     model: call.model,
     max_tokens: call.maxTokens,
     system: cachedSystem(system),
     messages,
     output_config: { format: { type: "json_schema", schema } },
-  });
-  await assistantTurns.settle(call.turnId, { model: call.model, usage: usageOf(reply.usage), answer: null });
+  }, streamed(call.client));
   if (reply.stop_reason !== "end_turn") return null;
   try {
     return JSON.parse(reply.content.map((b) => (b.type === "text" ? b.text : "")).join("")) as T;

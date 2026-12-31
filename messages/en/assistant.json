@@ -102,6 +102,11 @@
   "answer": {
     "error": "We couldn’t get an answer. Your question is kept.",
     "tryAgain": "Try again",
+    "unfinished": {
+      "failed": "This answer isn’t complete.",
+      "stopped": "Stopped.",
+      "fileGone": "The file from this question is no longer here. Attach it again and ask once more."
+    },
     "notConnected": "noddo can’t answer yet — it isn’t connected. Your question is kept."
   },
   "draft": {
@@ -678,6 +683,9 @@
       "duration": "Duration",
       "days": "{unit, select, hours {Hours} other {Days}}",
       "approver": "Approver",
+      "reason": "Reason",
+      "person": "Person",
+      "note": "Note",
       "status": "Status",
       "balance": "{hasPolicy, select, yes {{policy} balance} other {Balance}}",
       "balanceFrom": "{hasPolicy, select, yes {{policy} balance} other {Balance}} from {date}",
