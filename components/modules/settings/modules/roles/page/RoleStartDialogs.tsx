@@ -9,7 +9,7 @@ import { Label } from "@/components/desact/label";
 import { FormError } from "@/components/feedback/FormError";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { DatePicker } from "@/components/ui/DatePicker";
-import { dateToISO, useDateFormatter, localToday } from "@/lib/date";
+import { isoToday, nextDay, useDateFormatter } from "@/lib/date";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { showSuccess } from "@/lib/errors/errorToast";
 import type { Role } from "@/models/role/Role";
@@ -27,8 +27,6 @@ export const MoveRoleStartDialog: React.FC<Props> = ({ role, start, onClose }) =
   const [from, setFrom] = React.useState(start.from);
   const [tried, setTried] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-  const tomorrow = localToday();
-  tomorrow.setDate(tomorrow.getDate() + 1);
 
   const save = async () => {
     setTried(true);
@@ -53,7 +51,7 @@ export const MoveRoleStartDialog: React.FC<Props> = ({ role, start, onClose }) =
         <form noValidate className="flex flex-col gap-5" onSubmit={(event) => { event.preventDefault(); void save(); }}>
           <div className="flex flex-col gap-2">
             <Label htmlFor="role-start-from">{t("starts.firstDay")}</Label>
-            <DatePicker id="role-start-from" value={from} onChange={setFrom} min={dateToISO(tomorrow)} max={start.until ?? undefined} withWeekday clearable={false} />
+            <DatePicker id="role-start-from" value={from} onChange={setFrom} min={nextDay(isoToday())} max={start.until ?? undefined} withWeekday clearable={false} />
             <FieldError>{tried && !from ? t("starts.firstDayRequired") : null}</FieldError>
           </div>
           <FormError message={error} />

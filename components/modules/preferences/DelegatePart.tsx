@@ -11,19 +11,14 @@ import { Switch } from "@/components/desact/switch";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { chooseDelegateAction } from "@/components/modules/delegations/actions";
 import { DELEGATIONS_QK, useDelegations, useOnLeaveNote } from "@/components/modules/delegations/hooks";
+import { pickedDelegate } from "@/components/modules/delegations/pickedDelegate";
 import { UserPickerField, type PickedUser } from "@/components/ui/UserPickerField/UserPickerField";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import type { DelegationPersonRef, DelegationsDTO } from "@/api/modules/delegations/dto";
+import type { DelegationsDTO } from "@/api/modules/delegations/dto";
 import type { UserSettingsDTO } from "@/api/modules/userSettings/dto";
 import { useShortDates } from "@/lib/date";
 import { PreferenceRow, PreferencesPart, useSaveFailed, useSaveSetting, useSavedMark } from "./sheet";
 import { initialsOf } from "@/models/user/personName";
-
-const toPicked = (ref: DelegationPersonRef | null): PickedUser | null => {
-  if (!ref) return null;
-  const [firstName, ...rest] = (ref.name ?? "").split(" ");
-  return { id: ref.id, firstName: firstName || null, lastName: rest.join(" ") || null };
-};
 
 /**
  * Who decides for this person while they are on leave: one person for every leave, their line manager until they
@@ -84,7 +79,7 @@ export const DelegatePart: React.FC<{ settings: UserSettingsDTO }> = ({ settings
             <div className="w-60">
               <UserPickerField
                 id="pref-delegate-to"
-                value={toPicked(delegate && isManager ? { ...delegate, name: t("delegate.lineManager", { name: delegate.name ?? "" }) } : delegate)}
+                value={pickedDelegate(delegate && isManager ? { ...delegate, name: t("delegate.lineManager", { name: delegate.name ?? "" }) } : delegate)}
                 onChange={(user) => void choose(user)}
                 placeholder={t("delegate.pick")}
                 allowClear={false}

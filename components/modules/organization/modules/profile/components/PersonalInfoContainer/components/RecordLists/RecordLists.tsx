@@ -10,7 +10,7 @@ import { DecimalInput } from "@/components/ui/DecimalInput";
 import { useDateFormatter } from "@/lib/date";
 import type { ObjectFieldDef, ObjectRecord } from "@/models/attribute/objectFields";
 import { GroupFieldEditor } from "@/components/modules/attributeField/profile";
-import { useGroupFieldText } from "@/components/modules/attributeField/reading";
+import { asRecords, useGroupFieldText } from "@/components/modules/attributeField/reading";
 import { RecordRow, SectionGroupLine } from "../SectionCard";
 
 /*
@@ -18,8 +18,6 @@ import { RecordRow, SectionGroupLine } from "../SectionCard";
  * they are, not as the generic boxes of a company's own list. Their parts are known by key, so the words are the
  * screen's.
  */
-
-export const recordsOf = (value: unknown): ObjectRecord[] => (Array.isArray(value) ? (value as ObjectRecord[]) : []);
 
 const text = (record: ObjectRecord, key: string): string => {
   const value = record[key];
@@ -81,7 +79,7 @@ export const EmergencyContactsView: React.FC<ContactFields & { value: unknown; o
   const tCommon = useTranslations("common");
   const labelOf = useContactLabel();
   const textOf = useGroupFieldText();
-  const contacts = recordsOf(value);
+  const contacts = asRecords(value);
   const parts = fields.filter((field) => !HEAD.includes(field.key));
   return (
     <>
@@ -125,7 +123,7 @@ export const EmergencyContactsEditor: React.FC<ContactFields & { value: unknown;
 }) => {
   const t = useTranslations("organization");
   const labelOf = useContactLabel();
-  const contacts = recordsOf(value);
+  const contacts = asRecords(value);
   return (
     <>
       {contacts.map((contact, index) => (
@@ -176,7 +174,7 @@ const Entry: React.FC<{ name: string; details: string }> = ({ name, details }) =
 export const EntryListView: React.FC<{ kind: EntryListKind; value: unknown }> = ({ kind, value }) => {
   const t = useTranslations("organization");
   const formatDate = useDateFormatter();
-  const entries = recordsOf(value);
+  const entries = asRecords(value);
   return (
     <div className="flex flex-col gap-3">
       {entries.map((entry, index) => {
@@ -212,7 +210,7 @@ export const EntryListEditor: React.FC<{
 }> = ({ kind, value, onChange }) => {
   const t = useTranslations("organization");
   const tCommon = useTranslations("common");
-  const entries = recordsOf(value);
+  const entries = asRecords(value);
   const set = (index: number, key: string) => (next: unknown) => onChange(withPart(entries, index, key, next));
   const remove = (index: number) => () => onChange(without(entries, index));
   const nameToRemove = (entry: ObjectRecord, key: string, index: number) =>

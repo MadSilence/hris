@@ -4,7 +4,6 @@ import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 
-import type { DelegationPersonRef } from "@/api/modules/delegations/dto";
 import { InlineAlert } from "@/components/desact/alert";
 import { Button } from "@/components/desact/button";
 import {
@@ -23,6 +22,7 @@ import { FormError } from "@/components/feedback/FormError";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { chooseDelegateForPersonAction } from "@/components/modules/delegations/actions";
 import { personDelegateQK, useOnLeaveNote, usePersonDelegate } from "@/components/modules/delegations/hooks";
+import { pickedDelegate } from "@/components/modules/delegations/pickedDelegate";
 import { UserPickerField, type PickedUser } from "@/components/ui/UserPickerField/UserPickerField";
 import { showSuccess } from "@/lib/errors/errorToast";
 
@@ -31,12 +31,6 @@ type Props = {
   userId: string;
   firstName: string;
   onCloseAction: () => void;
-};
-
-const toPicked = (ref: DelegationPersonRef | null): PickedUser | null => {
-  if (!ref) return null;
-  const [first, ...rest] = (ref.name ?? "").split(" ");
-  return { id: ref.id, firstName: first || null, lastName: rest.join(" ") || null };
 };
 
 /**
@@ -62,7 +56,7 @@ export const PersonDelegateDialog: React.FC<Props> = ({ open, userId, firstName,
   };
 
   const data = current.data;
-  const value = picked === undefined ? toPicked(data?.delegate ?? null) : picked;
+  const value = picked === undefined ? pickedDelegate(data?.delegate ?? null) : picked;
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
