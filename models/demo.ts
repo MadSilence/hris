@@ -70,6 +70,11 @@ export type GoLiveCountKey =
   | "attendanceEntries"
   | "automationRuns"
   | "reviewCycles"
+  | "tasks"
+  | "posts"
+  | "notes"
+  | "formAnswers"
+  | "assistantChats"
   | "plannedChanges"
   | "journalLines";
 

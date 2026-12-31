@@ -1,8 +1,6 @@
 {
   "comingSoon": {
-    "approvals": "Approvals",
-    "integrations": "Integrations",
-    "notifications": "Notifications"
+    "approvals": "Approvals"
   },
   "status": {
     "DRAFT": "Draft",

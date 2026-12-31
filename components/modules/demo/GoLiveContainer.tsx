@@ -37,6 +37,11 @@ const COUNT_KEYS: GoLiveCountKey[] = [
   "attendanceEntries",
   "automationRuns",
   "reviewCycles",
+  "tasks",
+  "posts",
+  "notes",
+  "formAnswers",
+  "assistantChats",
   "plannedChanges",
   "journalLines",
 ];

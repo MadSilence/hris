@@ -22,7 +22,7 @@ const AttendanceSettingsPage = async () => {
   const t = await getTranslations("timeOff");
   const tMenu = await getTranslations("navigation.settingsMenu.items");
   return (
-  <PageGate resource="PEOPLE.PROFILE" action="VIEW">
+  <PageGate resource="SETTINGS.GENERAL" action="VIEW">
     <div className="space-y-6">
       <div className="space-y-4">
         <SettingsPageHeader title={tMenu("attendance")} backHref="/settings"/>

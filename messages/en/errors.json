@@ -101,6 +101,7 @@
   "C00005": "Registration is closed here. Ask your administrator for an invitation.",
   "C00006": "Use letters a–z, numbers and hyphens in the address.",
   "C00007": "This name can’t be used. Use letters or numbers, up to 100 characters.",
+  "C00008": "Write a web address, like example.com.",
   "CL00001": "That logo couldn’t be uploaded. Choose it again.",
   "CL00002": "That logo file is empty. Choose another one.",
   "CL00003": "That logo has no file name. Rename it and choose it again.",

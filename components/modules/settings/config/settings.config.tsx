@@ -78,7 +78,7 @@ export const settingsGroups: SettingsMenuGroup[] = [
     items: [
       { labelKey: "settingsMenu.items.departments", href: "/settings/general/departments", resources: ["ORG.DEPARTMENT"] },
       { labelKey: "settingsMenu.items.teams", href: "/settings/general/teams", resources: ["ORG.TEAM"] },
-      { labelKey: "settingsMenu.items.jobCatalog", href: "/settings/general/job-catalog", finds: ["settingsMenu.finds.levels"], resources: ["JOBS.FAMILY", "JOBS.LEVEL", "JOBS.TITLE"] },
+      { labelKey: "settingsMenu.items.jobCatalog", href: "/settings/general/job-catalog", finds: ["settingsMenu.finds.levels"], resources: ["JOBS.FAMILY"] },
       { labelKey: "settingsMenu.items.employeeInformation", href: "/settings/people/attributes", resources: ["PEOPLE.ATTRIBUTES"] },
     ],
   },
@@ -106,10 +106,10 @@ export const settingsGroups: SettingsMenuGroup[] = [
           { resource: "PEOPLE.PROFILE", action: "MANAGE", scope: "COMPANY" },
           { resource: "ORG.DEPARTMENT", action: "EDIT" },
           { resource: "ORG.TEAM", action: "EDIT" },
-          { resource: "PEOPLE.TIME_OFF_POLICIES", action: "EDIT" },
+          { resource: "PEOPLE.TIME_OFF", action: "MANAGE", scope: "COMPANY" },
         ],
       },
-      { labelKey: "settingsMenu.items.integrations", resources: ["SETTINGS.GENERAL"] },
+      { labelKey: "settingsMenu.items.integrations", grants: [{ resource: "SETTINGS.INTEGRATIONS", action: "MANAGE" }] },
       { labelKey: "settingsMenu.items.api", resources: ["SETTINGS.GENERAL"] },
     ],
   },
@@ -150,7 +150,7 @@ export const settingsGroups: SettingsMenuGroup[] = [
     feature: true,
     items: [
       { labelKey: "settingsMenu.items.documentTemplates", href: "/settings/people/document-templates", grants: [{ resource: "PEOPLE.DOCUMENT_TEMPLATES", action: "MANAGE" }] },
-      { labelKey: "settingsMenu.items.documents", href: "/settings/people/documents", resources: ["PEOPLE.DOCUMENT_CATEGORIES"] },
+      { labelKey: "settingsMenu.items.documents", href: "/settings/people/documents", grants: [{ resource: "PEOPLE.DOCUMENT_CATEGORIES", action: "MANAGE" }] },
     ],
   },
   {
