@@ -148,6 +148,13 @@ describe("a draft task", () => {
     expect(draftReasonOf(sign, new Set(["other"]))).toBe("DOCUMENT_NOT_SIGNABLE");
   });
 
+  it("is one whose form could not be sent, once the forms are known", () => {
+    const asks = item("x", { kind: "QUESTIONNAIRE", formId: "pulse" });
+    expect(draftReasonOf(asks)).toBeNull();
+    expect(draftReasonOf(asks, null, new Set(["other"]))).toBeNull();
+    expect(draftReasonOf(asks, null, new Set(["pulse"]))).toBe("FORM_NOT_READY");
+  });
+
   it("is on the link page when it is the new person's and due before day 1", () => {
     expect(onLinkPage("ONBOARDING", item("x", { offsetDays: -3 }))).toBe(true);
     expect(onLinkPage("ONBOARDING", item("x", { dueKind: "BEFORE_START", offsetDays: null }))).toBe(true);

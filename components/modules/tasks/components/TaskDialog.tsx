@@ -5,8 +5,9 @@ import { daysBetween } from "@/lib/date";
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ArrowDown01Icon, Cancel01Icon, Delete02Icon } from "@hugeicons/core-free-icons";
+import { Alert02Icon, ArrowDown01Icon, Cancel01Icon, Delete02Icon } from "@hugeicons/core-free-icons";
 import { showSuccess } from "@/lib/errors/errorToast";
+import { InlineAlert } from "@/components/desact/alert";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/desact/dialog";
@@ -15,7 +16,8 @@ import { FormError } from "@/components/feedback/FormError";
 import { cn } from "@/lib/cn";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { fillInDetailsHref } from "@/models/profileChanges";
-import { messageForError } from "@/lib/errors/errorMessages";
+import { errorCodes } from "@/lib/errors/codes";
+import { hasMessageForCode, messageForCode, messageForError } from "@/lib/errors/errorMessages";
 import { requiresFile, type Ref, type Task } from "@/models/lifecycle";
 import type { PickedUser } from "@/components/ui/UserPickerField/UserPickerField";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
@@ -439,6 +441,23 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({
               ),
           })}
         </p>
+      )}
+      {task.sendProblem && (
+        <InlineAlert
+          tone="pending"
+          icon={Alert02Icon}
+          className="mt-6"
+          title={task.kind === "SIGN" ? t("window.notSentToSign") : t("window.noForm")}
+        >
+          <p>
+            {hasMessageForCode(task.sendProblem.code)
+              ? messageForCode(task.sendProblem.code, undefined, task.sendProblem.params)
+              : t("window.notSentFault")}
+          </p>
+          {task.kind === "SIGN"
+            ? mayCancel && <p>{t("window.notSentToSignNext")}</p>
+            : task.sendProblem.code !== errorCodes.forms.FORM_NOT_FOUND && <p>{t("window.noFormNext")}</p>}
+        </InlineAlert>
       )}
       {body && <div className="mt-6">{body}</div>}
       <FormError message={error} className="mt-4" />

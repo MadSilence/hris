@@ -35,9 +35,9 @@ export const formsQueryKeys = {
   profileAnswers: (recipientId: string) => ["FORMS", "PROFILE_ANSWERS", recipientId] as const,
 };
 
-export const useForms = () => {
+export const useForms = (enabled = true) => {
   const { internalApiClient } = useAppDataContext();
-  return useQuery<FormSummary[]>({ queryKey: formsQueryKeys.list, queryFn: () => internalApiClient.get<FormSummary[]>("/forms") });
+  return useQuery<FormSummary[]>({ queryKey: formsQueryKeys.list, queryFn: () => internalApiClient.get<FormSummary[]>("/forms"), enabled });
 };
 
 /** The archive: its count lights the "Archived" chip, so the page asks for it always. */

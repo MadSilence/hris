@@ -62,6 +62,8 @@ export type FormSummary = {
   /** Where it is used: `AUTOMATION:<id>` or `TEMPLATE:<id>`. */
   usedByRef?: string | null;
   createdBy?: string | null;
+  /** It could be sent as it is. Optional only for the older fixtures. */
+  ready?: boolean;
 };
 
 export type Form = {

@@ -417,6 +417,7 @@
     "removed": "What this pointed to is gone. Pick another.",
     "conditionGone": "Everything a condition here names was deleted. Change it or take it out.",
     "notSignable": "This template can’t be sent to sign: it isn’t published, nobody signs it, or it is signed on paper. Pick another, or fix it in Settings.",
+    "formNotReady": "This form can’t be sent yet: it has no name, no questions, or a question isn’t complete. Finish it, or pick another.",
     "formGone": "This form is archived or deleted. Pick another, or unarchive it.",
     "policyGone": "This policy is off, a draft, archived or deleted. Pick another, or turn this one on.",
     "unknownField": "This uses a field that doesn’t exist: {fields}.",

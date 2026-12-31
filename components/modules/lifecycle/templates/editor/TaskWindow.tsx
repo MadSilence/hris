@@ -19,6 +19,7 @@ import { displayName } from "@/models/user/personName";
 import { ASSIGNEE_KINDS, type ProcessType, type TemplateAssigneeKind } from "@/models/lifecycle";
 import { wouldCreateCycle, type DraftItem } from "./draft";
 import { useSignableTemplates } from "./useSignableTemplates";
+import { useUnreadyForms } from "./useUnreadyForms";
 import { directionOf, draftReasonOf, dueText, onLinkPage, timingOf, type Direction } from "./editorModel";
 import { TaskKindConfigFields } from "./TaskKindConfigFields";
 import { TokenText } from "@/components/modules/automations/settings/tokens";
@@ -71,7 +72,8 @@ function TaskWindowBody({ item, items, type, readOnly, onChangeAction, onDeleteA
   const { data: documentTemplates } = useDocumentTemplates(false, item.kind === "SIGN");
 
   const signable = useSignableTemplates(item.kind === "SIGN");
-  const reason = draftReasonOf(item, signable);
+  const unreadyForms = useUnreadyForms(item.kind === "QUESTIONNAIRE");
+  const reason = draftReasonOf(item, signable, unreadyForms);
   const untitled = t("templateEditor.untitled");
   const days = Number.parseInt(daysText, 10) || 1;
   const others = items.filter((i) => i.key !== item.key);

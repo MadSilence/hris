@@ -39,6 +39,7 @@ type Props = {
   type: ProcessType;
   items: DraftItem[];
   signable: ReadonlySet<string> | null;
+  unreadyForms: ReadonlySet<string> | null;
   lanes: Lane[];
   readOnly: boolean;
   onOpenAction: (key: string) => void;
@@ -51,7 +52,7 @@ type Props = {
  * The template as rows of people by phases. Keyboard: Tab walks the cards, Enter opens one; a cell's Add task is
  * reached by Tab as well. Moving by drag is a shortcut — the task window's When and Who does it do the same.
  */
-export function TemplateGrid({ type, items, signable, lanes, readOnly, onOpenAction, onAddAction, onMoveAction, onAddPersonAction }: Props) {
+export function TemplateGrid({ type, items, signable, unreadyForms, lanes, readOnly, onOpenAction, onAddAction, onMoveAction, onAddPersonAction }: Props) {
   const t = useTranslations("lifecycle");
   const [dragKey, setDragKey] = React.useState<string | null>(null);
   const [overCell, setOverCell] = React.useState<string | null>(null);
@@ -100,7 +101,7 @@ export function TemplateGrid({ type, items, signable, lanes, readOnly, onOpenAct
   const card = (item: DraftItem, lane: Lane, phase: Phase) => {
     const title = item.title.trim() || t("templateEditor.untitled");
     const due = dueText(t, type, item);
-    const reason = draftReasonOf(item, signable);
+    const reason = draftReasonOf(item, signable, unreadyForms);
     const waitsOn = item.waitsFor.map((k) => byKey.get(k)).filter((x): x is DraftItem => Boolean(x));
     const late = laterPredecessor(items, item);
     const waitsTitle = (late ?? waitsOn[0])?.title.trim() || t("templateEditor.untitled");

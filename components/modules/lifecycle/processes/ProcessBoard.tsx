@@ -2,7 +2,7 @@
 
 import { PersonName } from "@/components/ui/PersonName";
 import { useTranslations } from "next-intl";
-import { Link01Icon, UserEdit01Icon } from "@hugeicons/core-free-icons";
+import { Alert02Icon, Link01Icon, UserEdit01Icon } from "@hugeicons/core-free-icons";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { useTaskDates } from "@/components/modules/tasks/lib/taskDates";
 import { PhaseCard, PhaseCardChip, PhaseGrid, usePhaseColumns, type PhaseCardState } from "@/components/modules/lifecycle/shared/phaseGrid";
@@ -50,10 +50,15 @@ export function ProcessBoard({
         state={state}
         onOpen={() => onOpen(task)}
         chips={
-          onLink || pick ? (
+          onLink || pick || task.sendProblem ? (
             <>
               {onLink && <PhaseCardChip icon={Link01Icon} tone="link">{t("process.card.onLinkPage")}</PhaseCardChip>}
               {pick && <PhaseCardChip icon={UserEdit01Icon} tone="attention">{t("process.card.pickWho")}</PhaseCardChip>}
+              {task.sendProblem && (
+                <PhaseCardChip icon={Alert02Icon} tone="attention">
+                  {task.kind === "SIGN" ? t("process.card.notSent") : t("process.card.noForm")}
+                </PhaseCardChip>
+              )}
             </>
           ) : null
         }

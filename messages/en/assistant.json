@@ -750,6 +750,7 @@
       "alreadyLogged": "Already logged: {span}{hasNote, select, yes { ({note})} other {}}.",
       "narrowed": "Some fields limit this report to the people you may see them on.",
       "taskNotPossible": "{name} can’t do “{title}” as things stand.",
+      "taskFormNotReady": "The form of “{title}” isn’t finished: the task gets it once it is.",
       "messageWaits": "The welcome message waits for {count, plural, one {# profile field} other {# profile fields}} still to be filled in.",
       "roleNotByHand": "{why, select, teamLead {{role} isn’t given or taken by hand: it follows who leads a team.} manager {{role} isn’t given or taken by hand: it follows who has people reporting to them.} default {{role} isn’t given or taken by hand: everyone has it.} other {noddo AI doesn’t give or take {role}. A System owner does it on the role’s page.}}",
       "roleArchived": "{role} is archived and grants nothing: it is not given.",

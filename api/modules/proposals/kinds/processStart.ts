@@ -133,12 +133,14 @@ export const processStartKind: ProposalKind<ProcessStartArgs> = {
       ...doers.map((d) => ({ name: titleOf.get(d.taskId) ?? "", from: "", to: displayName(d.person), face: { avatarUrl: d.person.avatarUrl ?? null } })),
       ...(sendsLink && link ? [row("row.linkTo", link)] : []),
     ];
-    const cannot = preview.tasks.filter((t) => t.accessProblem && !doers.some((d) => d.taskId === t.templateItemId));
+    const cannot = preview.tasks.filter((t) => t.accessProblem && t.accessProblem !== "FORM_NOT_READY" && !doers.some((d) => d.taskId === t.templateItemId));
+    const unfinished = preview.tasks.filter((t) => t.accessProblem === "FORM_NOT_READY");
     return {
       title,
       changes,
       warnings: [
         ...cannot.map((t) => phrase("warning.taskNotPossible", { title: t.title, name: t.assigneeName ?? "" })),
+        ...unfinished.map((t) => phrase("warning.taskFormNotReady", { title: t.title })),
         ...(preview.emptyFields?.length ? [phrase("warning.messageWaits", { count: preview.emptyFields.length })] : []),
       ],
       fingerprint: JSON.stringify({

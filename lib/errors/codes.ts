@@ -41,7 +41,11 @@ export const errorCodes = {
     UNKNOWN_PLACEHOLDER: "AU00005",
     TARGET_GONE: "AU00006",
     TEMPLATE_NOT_SIGNABLE: "AU00029",
+    FORM_NOT_READY: "AU00030",
     UNSUPPORTED_TARGET: "AU00015",
+  },
+  forms: {
+    FORM_NOT_FOUND: "FO00001",
   },
   common: {
     UNSPECIFIED_ERROR: "E00000",

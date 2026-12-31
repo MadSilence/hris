@@ -19,7 +19,7 @@ import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { cn } from "@/lib/cn";
-import { isoToday } from "@/lib/date";
+import { isoToday, useDisplayLocale } from "@/lib/date";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import type { PickedUser } from "@/components/ui/UserPickerField/UserPickerField";
@@ -105,6 +105,7 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
   const [edits, setEdits] = React.useState<Record<string, Edit>>({});
   const [openPhase, setOpenPhase] = React.useState<Phase | null>(null);
   const [tried, setTried] = React.useState(false);
+  const locale = useDisplayLocale();
   const [preview, setPreview] = React.useState<StartPreview | null>(null);
   const [refusal, setRefusal] = React.useState<{ code: string; message: string } | null>(null);
   const [loading, setLoading] = React.useState(false);
@@ -214,6 +215,7 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
   };
   const kept = (preview?.tasks ?? []).filter((task) => !edits[task.templateItemId]?.removed);
   const needs = kept.filter(unresolved);
+  const unfinishedForms = kept.filter((task) => task.accessProblem === "FORM_NOT_READY");
   const byPhase = new Map<Phase, PlannedTask[]>();
   for (const task of kept) {
     const phase = phaseOfOffset(type, task.dueKind, task.offsetDays);
@@ -576,6 +578,15 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
                   )}
                 </div>
               ) : null}
+
+              {unfinishedForms.length > 0 && (
+                <InlineAlert tone="pending" icon={Alert02Icon} title={t("startWindow.formNotReady", { count: unfinishedForms.length })}>
+                  {t("startWindow.formNotReadyBody", {
+                    count: unfinishedForms.length,
+                    titles: new Intl.ListFormat(locale, { type: "conjunction" }).format(unfinishedForms.map((task) => `“${task.title}”`)),
+                  })}
+                </InlineAlert>
+              )}
 
               {needs.length > 0 && (
                 <div className="flex flex-col gap-3 rounded-card border border-divider p-4" data-test="needs-somebody">

@@ -83,6 +83,7 @@ export const problemText = (
   }
   if (problem.code === errorCodes.automation.UNKNOWN_PLACEHOLDER) return t("problems.unknownField", { fields: problem.message });
   if (problem.code === errorCodes.automation.TEMPLATE_NOT_SIGNABLE) return t("problems.notSignable");
+  if (problem.code === errorCodes.automation.FORM_NOT_READY) return t("problems.formNotReady");
   if (problem.code === errorCodes.automation.UNSUPPORTED_TARGET) return t("problems.unsupported");
   const field = problem.field ?? "";
   if (field.startsWith("trigger.")) {

@@ -11,6 +11,10 @@ describe("what a step says when what it pointed to is gone", () => {
     expect(problemText(t, gone("policyId"))).toBe("This policy is off, a draft, archived or deleted. Pick another, or turn this one on.");
   });
 
+  it("says a form is not finished, rather than that one is not picked", () => {
+    expect(problemText(t, { stepId: "s2", field: "formId", code: "AU00030", message: "" })).toMatch(/^This form can’t be sent yet/);
+  });
+
   it("says the rest neutrally, never that a field was removed", () => {
     expect(problemText(t, gone("assignableId"))).toBe("What this pointed to is gone. Pick another.");
   });

@@ -101,8 +101,8 @@ export type TaskConfig = {
   documentId?: string | null;
 };
 
-/** Why an assignee cannot do a task as things stand — a warning, not a refusal. */
-export type AccessProblem = "CANNOT_EDIT_FIELDS" | "CANNOT_UPLOAD";
+/** Why a task cannot be done as things stand — a warning, not a refusal. `FORM_NOT_READY` is the form's, whoever does it. */
+export type AccessProblem = "CANNOT_EDIT_FIELDS" | "CANNOT_UPLOAD" | "FORM_NOT_READY";
 
 export type TemplateSummary = {
   id: string;
@@ -174,6 +174,7 @@ export type DraftReason =
   | "NO_PERSON"
   | "NO_FIELDS"
   | "NO_FORM"
+  | "FORM_NOT_READY"
   | "NO_DOCUMENT_TEMPLATE"
   | "DOCUMENT_NOT_SIGNABLE"
   | "NO_MATERIAL";
@@ -307,6 +308,8 @@ export type Task = {
   commentCount: number;
   /** SIGN: the signing it was sent in — the signing screen opens it. */
   envelopeId?: string | null;
+  /** Open, and its form or its document could not be sent: the refusal's code and the values of its sentence. */
+  sendProblem?: { code: string; params: string[] } | null;
   /** A document request (no process): who asked — the box says "Asked by …". */
   requestedBy?: Ref | null;
   /** A doctor's note: the time off it is for. */
@@ -547,7 +550,7 @@ export type Process = {
   /** The joiner's link page; null once the person has an account. */
   link: ProcessLink | null;
   /** A canceled process: by somebody, or because the termination it was for was taken back. */
-  cancelReason?: "MANUAL" | "TERMINATION_WITHDRAWN" | null;
+  cancelReason?: "MANUAL" | "TERMINATION_WITHDRAWN" | "REHIRE_WITHDRAWN" | null;
   /** The empty fields that keep the welcome message off the joiner's page. */
   messageWaitsFor?: string[];
 };

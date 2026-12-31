@@ -247,6 +247,7 @@
       "finished": "Finished {date}",
       "canceled": "Canceled {date}",
       "canceledTakenBack": "Canceled {date}, when the termination was taken back",
+      "canceledRehireTakenBack": "Canceled {date}, when the re-hire was taken back",
       "manager": "{name}, {type, select, OFFBOARDING {offboarding manager} other {onboarding manager}}",
       "mentor": "{name}, mentor"
     },
@@ -270,7 +271,9 @@
       "canceled": "Canceled",
       "overdue": "Overdue · {date}",
       "onLinkPage": "On the link page",
-      "pickWho": "Pick who does it"
+      "pickWho": "Pick who does it",
+      "noForm": "No form yet",
+      "notSent": "Not sent to sign"
     },
     "row": {
       "roleLeft": "{role} · left {date}",
@@ -343,6 +346,8 @@
     }
   },
   "startWindow": {
+    "formNotReady": "{count, plural, one {A form isn’t finished} other {Some forms aren’t finished}}",
+    "formNotReadyBody": "You can start now. {count, plural, one {{titles} gets its form} other {{titles} get their forms}} once {count, plural, one {it is} other {they are}} finished on the Forms page.",
     "pickOne": "Pick one",
     "messageUses": "The welcome message uses these. You can fill them in later.",
     "title": "Start a process",
@@ -422,6 +427,7 @@
       "NO_PERSON": "Pick who does it to finish it",
       "NO_FIELDS": "Add a field to finish it",
       "NO_FORM": "Pick a form to finish it",
+      "FORM_NOT_READY": "Its form isn’t finished",
       "NO_DOCUMENT_TEMPLATE": "Pick a document to finish it",
       "DOCUMENT_NOT_SIGNABLE": "Its document can’t be signed here",
       "NO_MATERIAL": "Add something to read to finish it"
@@ -433,6 +439,7 @@
       "NO_PERSON": "Pick who does it",
       "NO_FIELDS": "Add a field",
       "NO_FORM": "Pick a form",
+      "FORM_NOT_READY": "This form can’t be sent yet: it has no name, no questions, or a question isn’t complete",
       "NO_DOCUMENT_TEMPLATE": "Pick a document",
       "DOCUMENT_NOT_SIGNABLE": "This document can’t be sent to sign: it isn’t published, nobody signs it, or it is signed on paper",
       "NO_MATERIAL": "Add something to read"

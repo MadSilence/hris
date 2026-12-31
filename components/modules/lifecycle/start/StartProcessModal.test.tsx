@@ -117,6 +117,16 @@ const startButton = () => screen.getByRole("button", { name: "Start onboarding" 
 const sent = () => (startProcessAction as jest.Mock).mock.calls[0][0].body;
 
 describe("StartProcessModal", () => {
+  it("names the tasks whose form is not finished and still starts", async () => {
+    const tasks = healthy().tasks.map((task) => ({ ...task, title: "First week", accessProblem: "FORM_NOT_READY" as const }));
+    (previewStartAction as jest.Mock).mockResolvedValue({ status: ActionStatus.SUCCESS, data: preview({ tasks }) });
+    await openWindow();
+    expect(screen.getByText("A form isn’t finished")).toBeInTheDocument();
+    expect(screen.getByText("You can start now. “First week” gets its form once it is finished on the Forms page.")).toBeInTheDocument();
+    fireEvent.click(startButton());
+    await waitFor(() => expect(startProcessAction).toHaveBeenCalled());
+  });
+
   it("searches joiners who have not started yet, and never offers somebody who left", async () => {
     menus.length = 0;
     render(<StartProcessModal open type="ONBOARDING" onCloseAction={jest.fn()} />);

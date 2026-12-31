@@ -1,5 +1,5 @@
 import * as React from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { TaskDialog } from "./TaskDialog";
 import { updateUserAction } from "@/components/modules/organization/modules/profile/actions/updateUserAction";
 import { showSuccess } from "@/lib/errors/errorToast";
@@ -50,6 +50,32 @@ const open = (task: Task, props: Partial<React.ComponentProps<typeof TaskDialog>
   );
   return handlers;
 };
+
+describe("a task that could not get its form or its document", () => {
+  it("says why its form is missing, and that it will come", () => {
+    open(aTask({ kind: "QUESTIONNAIRE", sendProblem: { code: "FO00003", params: ["How is it going?"] } }));
+    expect(screen.getByText("This task has no form yet")).toBeInTheDocument();
+    expect(screen.getByText("A question in this form is incomplete: How is it going?.")).toBeInTheDocument();
+    expect(screen.getByText("Once the form is fixed, it arrives here within an hour.")).toBeInTheDocument();
+  });
+
+  it("promises nothing when the form is gone", () => {
+    open(aTask({ kind: "QUESTIONNAIRE", sendProblem: { code: "FO00001", params: [] } }));
+    expect(screen.getByText("This form is gone — it may have been deleted.")).toBeInTheDocument();
+    expect(screen.queryByText(/within an hour/)).not.toBeInTheDocument();
+  });
+
+  it("tells whoever may cancel a signature what to do, and nobody else", () => {
+    const sign = aTask({ kind: "SIGN", sendProblem: { code: "SEND_FAILED", params: [] } });
+    open(sign, { can: { moveDue: true, reassign: true, cancel: true } });
+    expect(screen.getByText("This document wasn’t sent to sign")).toBeInTheDocument();
+    expect(screen.getByText("Something went wrong on our side.")).toBeInTheDocument();
+    expect(screen.getByText(/cancel this task and add it again/)).toBeInTheDocument();
+    cleanup();
+    open(sign);
+    expect(screen.queryByText(/cancel this task and add it again/)).not.toBeInTheDocument();
+  });
+});
 
 describe("deleting a task added by hand", () => {
   const byHand = () => aTask({ kind: "TODO", canDelete: true });

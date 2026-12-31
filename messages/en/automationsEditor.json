@@ -136,6 +136,7 @@
     "field": "Choose a field",
     "documents": "Choose a template",
     "notSignable": "Its document can’t be signed here",
+    "formNotReady": "Its form isn’t finished",
     "survey": "Choose a survey",
     "placeholder": "Fix a field in the text",
     "other": "Add the missing details",

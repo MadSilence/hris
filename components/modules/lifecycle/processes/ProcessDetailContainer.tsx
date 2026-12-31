@@ -172,9 +172,9 @@ export function ProcessDetailContainer({ processId }: { processId: string }) {
   const statusDate = (() => {
     if (process.status === "CANCELLED" && process.closedAt) {
       const date = dates.card(momentDay(process.closedAt));
-      return process.cancelReason === "TERMINATION_WITHDRAWN"
-        ? t("process.meta.canceledTakenBack", { date })
-        : t("process.meta.canceled", { date });
+      if (process.cancelReason === "TERMINATION_WITHDRAWN") return t("process.meta.canceledTakenBack", { date });
+      if (process.cancelReason === "REHIRE_WITHDRAWN") return t("process.meta.canceledRehireTakenBack", { date });
+      return t("process.meta.canceled", { date });
     }
     if (process.closedAt) return t("process.meta.finished", { date: dates.card(momentDay(process.closedAt)) });
     if (!onboarding) return t("process.meta.lastDay", { date: dates.card(process.anchorDate) });
