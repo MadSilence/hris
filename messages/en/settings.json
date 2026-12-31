@@ -482,7 +482,8 @@
   "savedElsewhere": "Somebody else saved this page. Your changes are kept below.",
   "saveRow": {
     "saved": "All changes are saved.",
-    "unsaved": "You have unsaved changes"
+    "unsaved": "You have unsaved changes",
+    "fix": "Fix the field marked in red."
   },
   "maybeDeleted": "It may have been deleted",
   "hub": {
@@ -798,44 +799,61 @@
   },
   "dataPrivacy": {
     "title": "Data and privacy",
-    "saved": "Saved",
     "saveFailed": "Could not save. Try again.",
     "yearsInvalid": "Enter a number of years from 1 to 100.",
     "leavers": {
-      "title": "Files of people who left",
-      "description": "After this time, noddo lists them for you to erase. Nothing is erased on its own.",
-      "keepFor": "Keep them for",
+      "title": "People who left",
+      "keepFor": "Keep their files for",
       "yearsAfter": "years after the last day",
-      "hint": "Countries set their own minimum, often 3 to 10 years. Check yours.",
-      "dueNow": "Due for erasure now",
-      "dueCount": "{n, plural, one {# person} other {# people}} · admins get a task when someone is due",
+      "yearsAfterFull": "{n, plural, one {# year} other {# years}} after the last day",
+      "hint": "Many countries ask for 3 to 10 years. Check yours.",
+      "due": "{n, plural, =0 {Nobody is due for erasure} one {<b># person</b> is due for erasure} other {<b># people</b> are due for erasure}}",
+      "dueHint": "Nothing is erased on its own. Admins get a task when someone is due.",
       "seeWho": "See who"
     },
     "due": {
       "title": "Due for erasure",
-      "lead": "They left more than {years, plural, one {# year} other {# years}} ago. Check each one, then erase. This can't be undone.",
+      "lead": "They left more than {years, plural, one {# year} other {# years}} ago. Check each one, then erase.",
       "eraseButton": "Erase {n, plural, one {# person} other {# people}}",
+      "find": "Find a person",
+      "selectAll": "Select everyone",
       "columns": {
         "person": "Person",
-        "lastDay": "Last day",
-        "whatGoes": "What goes"
+        "lastDay": "Last day"
       },
-      "whatGoes": "Name, contacts, documents, pay, leave, notes",
-      "keepOneMoreYear": "Keep one more year",
+      "keepOneMoreYear": "Keep 1 more year",
       "keptUntil": "Kept until {date}",
       "undoKeep": "Undo keeping the files of {name}",
       "undoKeepFailed": "Could not undo. Try again.",
       "keepFailed": "Could not keep the files. Try again.",
       "confirmTitle": "Erase {n, plural, one {# person} other {# people}}?",
-      "confirmButton": "Erase",
-      "confirmDescription": "Everything that names them goes: their profile's details, documents (to the trash for 30 days), pay, leave, hours and notes. What stays is a record without a name — their dates, department and job — so past headcount and turnover do not change. This can't be undone.",
+      "andMore": "+{n} more",
+      "erasedTitle": "Erased",
+      "goes": {
+        "contacts": "Name and contacts",
+        "profile": "Profile details",
+        "documents": "Documents",
+        "pay": "Pay, leave and hours",
+        "notes": "Notes"
+      },
+      "keptTitle": "Kept without a name",
+      "stays": {
+        "dates": "Start and last day",
+        "department": "Department",
+        "job": "Job",
+        "office": "Office",
+        "reason": "Reason for leaving"
+      },
+      "confirmTrash": "Documents stay in the trash for 30 days, then go for good.",
+      "confirmWhy": "So past headcount and turnover stay right. This can’t be undone.",
       "eraseFailed": "Could not erase. Try again.",
       "erased": "{n, plural, one {# person was} other {# people were}} erased",
       "refusedTitle": "{n, plural, one {# person was} other {# people were}} not erased:",
       "refusedLine": "{name}: {reason}",
       "refusedNoReason": "You can no longer erase this person, or they are no longer due.",
       "emptyTitle": "Nobody is due",
-      "emptyDescription": "When someone's files have been kept for the years you set, they appear here."
+      "emptyDescription": "When someone’s files have been kept for {years, plural, one {# year} other {# years}}, they show up here.",
+      "openSettings": "Open Data and privacy"
     }
   },
   "profileFields": {

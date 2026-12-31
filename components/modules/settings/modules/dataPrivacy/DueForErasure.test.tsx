@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { DueForErasure } from "./DueForErasure";
 import { eraseLeaversAction, undoKeepAction } from "./actions/leaverRetentionActions";
@@ -62,7 +62,7 @@ describe("DueForErasure", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: "Ann Lee" }));
     fireEvent.click(screen.getByRole("button", { name: "Erase 1 person" }));
     expect(eraseLeaversAction).not.toHaveBeenCalled();
-    fireEvent.click(await screen.findByRole("button", { name: "Erase" }));
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Erase 1 person" }));
     await waitFor(() => expect(eraseLeaversAction).toHaveBeenCalledWith(["a"]));
   });
 
@@ -77,8 +77,38 @@ describe("DueForErasure", () => {
     rerender(<DueForErasure />);
 
     expect(document.getElementById(title ?? "")?.textContent).toBe(asked);
-    fireEvent.click(screen.getByRole("button", { name: "Erase" }));
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Erase 2 people" }));
     await waitFor(() => expect(eraseLeaversAction).toHaveBeenCalledWith(["a", "b"]));
     mockPeople = [tom, ann];
+  });
+
+  it("ticks and unticks everyone at once", () => {
+    render(<DueForErasure />);
+    const all = screen.getByRole("checkbox", { name: "Select everyone" });
+    fireEvent.click(all);
+    expect(screen.queryByRole("button", { name: /^Erase/ })).not.toBeInTheDocument();
+    fireEvent.click(all);
+    expect(screen.getByRole("button", { name: "Erase 2 people" })).toBeInTheDocument();
+  });
+
+  it("erases nobody the search hides", () => {
+    render(<DueForErasure />);
+    fireEvent.change(screen.getByRole("textbox", { name: "Find a person" }), { target: { value: "ann" } });
+    expect(screen.queryByText("Tom White")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Erase 1 person" }));
+
+    const question = within(screen.getByRole("alertdialog"));
+    expect(question.getByText("Ann Lee")).toBeInTheDocument();
+    expect(question.queryByText("Tom White")).not.toBeInTheDocument();
+  });
+
+  it("says what goes, what stays without a name and that documents wait in the trash", () => {
+    render(<DueForErasure />);
+    fireEvent.click(screen.getByRole("button", { name: "Erase 2 people" }));
+    const question = within(screen.getByRole("alertdialog"));
+    for (const line of ["Pay, leave and hours", "Start and last day", "Office", "Reason for leaving"]) {
+      expect(question.getByText(line)).toBeInTheDocument();
+    }
+    expect(question.getByText(/Documents stay in the trash for 30 days/)).toBeInTheDocument();
   });
 });

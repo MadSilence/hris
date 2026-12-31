@@ -1,133 +1,152 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/desact/button";
-import { Input } from "@/components/desact/input";
-import { Label } from "@/components/desact/label";
-import { Skeleton } from "@/components/desact/skeleton";
-import { ErrorState } from "@/components/feedback/ErrorState";
-import { FormError } from "@/components/feedback/FormError";
+import { ClockIcon, UserRemove01Icon } from "@hugeicons/core-free-icons";
 import { useCanAccess } from "@/components/auth/useAccess";
-import { showSuccess } from "@/lib/errors/errorToast";
+import { Icon } from "@/components/desact/icon";
+import { Input } from "@/components/desact/input";
+import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { usePlaceDraft } from "@/components/modules/settings/modules/places";
+import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
+import {
+  SavedElsewhere,
+  SettingsField,
+  SettingsLoadError,
+  SettingsPage,
+  SettingsSaveRow,
+  SettingsSection,
+  SettingsSheet,
+  SettingsSheetSkeleton,
+  SettingsValue,
+} from "@/components/ui/SettingsSheet";
+import { isSavedElsewhere } from "@/lib/errors/savedElsewhere";
+import type { RetentionSettings } from "@/models/leaverRetention";
 import { setRetentionYearsAction } from "./actions/leaverRetentionActions";
 import { useInvalidateLeaverRetention, useRetentionSettings } from "./hooks/useLeaverRetention";
 
 export const DUE_FOR_ERASURE_HREF = "/settings/people/data-privacy/due";
 
-/** How long a leaver's files are kept, and who is past it. The count only lists: nothing is erased on its own. */
+/** Settings › Data and privacy: how long a leaver's files are kept, and who is past it. */
 export const LeaverRetentionSettings: React.FC = () => {
   const t = useTranslations("settings");
-  const tCommon = useTranslations("common");
   const settings = useRetentionSettings();
+  if (settings.error && !settings.data) return <SettingsLoadError error={settings.error} onRetry={() => void settings.refetch()} />;
+  return (
+    <SettingsPage title={t("dataPrivacy.title")}>
+      {settings.data ? <Retention settings={settings.data} /> : <SettingsSheetSkeleton sections={[2]} />}
+    </SettingsPage>
+  );
+};
+
+const Retention: React.FC<{ settings: RetentionSettings }> = ({ settings }) => {
+  const t = useTranslations("settings");
   const invalidate = useInvalidateLeaverRetention();
   const canEdit = useCanAccess("SETTINGS.GENERAL", "EDIT");
   const canErase = useCanAccess("PEOPLE.PROFILE", "MANAGE");
-  const [draft, setDraft] = useState<string | null>(null);
-  // As it was when the typing started: a refetch behind the field must not make the change somebody else's.
-  const openedVersion = useRef<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
+  const draft = usePlaceDraft({ years: String(settings.years) }, settings.version);
+  const [wrong, setWrong] = React.useState<string | null>(null);
+  const [error, setError] = React.useState<string | null>(null);
+  const [saving, setSaving] = React.useState(false);
+  const guard = useUnsavedChangesGuard(draft.dirty);
 
-  if (settings.error) return <ErrorState error={settings.error} compact onRetry={() => void settings.refetch()} />;
-
-  const stored = settings.data?.years ?? 6;
-  const value = draft ?? String(stored);
-
-  const save = async () => {
-    if (draft === null) return;
-    const years = /^\d{1,3}$/.test(value.trim()) ? Number(value.trim()) : NaN;
+  const save = async (): Promise<boolean> => {
+    const typed = draft.values.years.trim();
+    const years = /^\d{1,3}$/.test(typed) ? Number(typed) : NaN;
     if (!(years >= 1 && years <= 100)) {
-      setError(t("dataPrivacy.yearsInvalid"));
-      return;
+      setWrong(t("dataPrivacy.yearsInvalid"));
+      return false;
     }
-    if (years === stored) {
-      setDraft(null);
-      return;
-    }
+    if (!draft.dirty) return true;
     setError(null);
     setSaving(true);
     try {
-      const result = await setRetentionYearsAction(years, openedVersion.current);
+      const result = await setRetentionYearsAction(years, draft.version ?? null);
       if (result.status !== ActionStatus.SUCCESS) {
-        setError(result.fieldErrors?.years ?? result.errorMessage ?? t("dataPrivacy.saveFailed"));
-        return;
+        draft.refused(result);
+        setWrong(result.fieldErrors?.years ?? null);
+        if (!result.fieldErrors?.years && !isSavedElsewhere(result)) setError(result.errorMessage ?? t("dataPrivacy.saveFailed"));
+        await invalidate();
+        return false;
       }
-      setDraft(null);
       await invalidate();
-      showSuccess(t("dataPrivacy.saved"));
+      draft.clear();
+      return true;
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <section className="space-y-6 rounded-card border border-divider bg-card p-6">
-      <div className="space-y-1">
-        <h2 className="text-section-title text-primary">{t("dataPrivacy.leavers.title")}</h2>
-        <p className="text-body text-secondary">{t("dataPrivacy.leavers.description")}</p>
-      </div>
-
-      {settings.isLoading ? (
-        <Skeleton className="h-10 w-80" />
-      ) : (
-        <form
-          noValidate
-          className="space-y-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void save();
-          }}
-        >
-          <div className="flex flex-wrap items-center gap-3">
-            <Label htmlFor="leaver-retention-years" className="text-body text-primary">
-              {t("dataPrivacy.leavers.keepFor")}
-            </Label>
-            <Input
-              id="leaver-retention-years"
-              inputMode="numeric"
-              className="w-24 tabular-nums"
-              value={value}
-              aria-invalid={error !== null}
-              disabled={!canEdit || saving}
-              onChange={(event) => {
-                if (draft === null) openedVersion.current = settings.data?.version ?? null;
-                setDraft(event.target.value);
-                setError(null);
-              }}
-            />
-            <span className="text-body text-primary">{t("dataPrivacy.leavers.yearsAfter")}</span>
-            {canEdit && draft !== null && (
-              <Button type="submit" loading={saving}>
-                {tCommon("actions.save")}
-              </Button>
-            )}
-          </div>
-          <p className="text-hint text-tertiary">{t("dataPrivacy.leavers.hint")}</p>
-          <FormError message={error} />
-        </form>
-      )}
-
-      {/* Only to somebody who may erase a person: the list is theirs to act on. */}
-      {canErase && (
-        <div className="flex items-center justify-between gap-4 border-t border-divider pt-5">
-          <div className="space-y-1">
-            <div className="text-body font-medium text-primary">{t("dataPrivacy.leavers.dueNow")}</div>
-            {settings.isLoading ? (
-              <Skeleton className="h-4 w-56" />
-            ) : (
-              <div className="text-hint text-tertiary">
-                {t("dataPrivacy.leavers.dueCount", { n: settings.data?.dueCount ?? 0 })}
+    <>
+      {draft.savedElsewhere && <SavedElsewhere />}
+      <SettingsSheet>
+        <SettingsSection icon={UserRemove01Icon} title={t("dataPrivacy.leavers.title")}>
+          {canEdit ? (
+            <SettingsField
+              label={t("dataPrivacy.leavers.keepFor")}
+              htmlFor="leaver-retention-years"
+              hint={t("dataPrivacy.leavers.hint")}
+              error={wrong}
+            >
+              <div className="flex items-center gap-3">
+                <Input
+                  id="leaver-retention-years"
+                  inputMode="numeric"
+                  className="w-24 tabular-nums"
+                  value={draft.values.years}
+                  aria-invalid={wrong !== null || undefined}
+                  disabled={saving}
+                  onChange={(event) => {
+                    draft.change({ years: event.target.value });
+                    setWrong(null);
+                    setError(null);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") void save();
+                  }}
+                />
+                <span className="text-record text-primary">{t("dataPrivacy.leavers.yearsAfter")}</span>
               </div>
-            )}
-          </div>
-          <Button asChild variant="secondary">
-            <Link href={DUE_FOR_ERASURE_HREF}>{t("dataPrivacy.leavers.seeWho")}</Link>
-          </Button>
-        </div>
-      )}
-    </section>
+            </SettingsField>
+          ) : (
+            <SettingsValue
+              label={t("dataPrivacy.leavers.keepFor")}
+              value={t("dataPrivacy.leavers.yearsAfterFull", { n: settings.years })}
+            />
+          )}
+          {/* Only to somebody who may erase a person: the list is theirs to act on. */}
+          {canErase && (
+            <div className="flex flex-col gap-2">
+              <div className="flex min-h-12 items-center gap-2.5 rounded-popover bg-mist px-4 py-3">
+                <Icon icon={ClockIcon} className="size-[18px] text-primary" />
+                <span className="text-body text-primary">
+                  {t.rich("dataPrivacy.leavers.due", { n: settings.dueCount, b: (chunks) => <b className="font-semibold">{chunks}</b> })}
+                </span>
+                <Link
+                  href={DUE_FOR_ERASURE_HREF}
+                  className="ml-1.5 rounded-control text-label text-accent-text no-underline outline-none hover:underline focus-visible:shadow-focus"
+                >
+                  {t("dataPrivacy.leavers.seeWho")}
+                </Link>
+              </div>
+              <p className="text-hint text-tertiary">{t("dataPrivacy.leavers.dueHint")}</p>
+            </div>
+          )}
+        </SettingsSection>
+        {canEdit && (
+          <SettingsSaveRow dirty={draft.dirty} saving={saving} error={error} invalid={wrong !== null} onSave={() => void save()} />
+        )}
+      </SettingsSheet>
+      <ConfirmCancelModal
+        isOpen={guard.pendingHref !== null}
+        onCancelAction={guard.stay}
+        onConfirmAction={guard.leave}
+        onSaveAction={save}
+        changes={draft.changes}
+      />
+    </>
   );
 };

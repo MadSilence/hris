@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: settings-data-and-privacy
 owner: Ulia
 updated: 2026-12-31
@@ -69,4 +69,10 @@ Build with the product's real sidebar and its current order.
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
+- **Where to see it:** Settings › Data and privacy, and *See who* for the people due.
+- **Differs from the design:**
+  - **The window keeps Cancel**, and the line that documents stay in the trash for 30 days.
+  - **It names everything that is kept without a name**: the office and the reason for leaving too.
+  - **The count of people due is shown only to those who may erase.**
+  - **Search narrows what Erase takes**: a person ticked and then filtered out is not erased.
+- Not laid over its frames in a browser yet.

@@ -178,11 +178,13 @@ export const SettingsSaveRow: React.FC<{
   saving: boolean;
   /** What the server refused, in the place of the status line. */
   error?: string | null;
+  /** A field is marked in red: said in the place of the status line. */
+  invalid?: boolean;
   onSave: () => void;
   /** Under cards rather than at the foot of a sheet: a hairline as wide as they are, no side padding. */
   bare?: boolean;
   className?: string;
-}> = ({ dirty, saving, error, onSave, bare, className }) => {
+}> = ({ dirty, saving, error, invalid, onSave, bare, className }) => {
   const t = useTranslations("settings");
   const tCommon = useTranslations("common");
   return (
@@ -197,7 +199,7 @@ export const SettingsSaveRow: React.FC<{
         <FieldError className="mt-0 min-w-0">{error}</FieldError>
       ) : (
         <p role="status" className="min-w-0 text-label font-normal text-tertiary">
-          {saving ? null : dirty ? t("saveRow.unsaved") : t("saveRow.saved")}
+          {saving ? null : invalid ? t("saveRow.fix") : dirty ? t("saveRow.unsaved") : t("saveRow.saved")}
         </p>
       )}
       <Button type="button" onClick={onSave} loading={saving}>

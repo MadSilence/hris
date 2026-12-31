@@ -12,7 +12,13 @@ import { SettingsSearchRow } from "./SettingsSearchRow";
 import { SettingsSheet } from "./SettingsSheet";
 
 /** `width`: a share of the row, as a grid track. */
-export type SettingsColumn = { label: string; width: string; center?: boolean };
+export type SettingsColumn = {
+  label: string;
+  width: string;
+  center?: boolean;
+  /** Drawn in place of the label: a box that ticks every row. */
+  head?: React.ReactNode;
+};
 
 const Tracks = React.createContext("");
 /** A cell of a nested table is a `gridcell`: rows with a level belong in a treegrid. */
@@ -95,7 +101,7 @@ export const SettingsTable: React.FC<{
       <div role="rowgroup" style={{ minWidth }}>
         <SettingsRow header>
           {columns.map((column) => (
-            <span role="columnheader" key={column.label} className={cn("truncate", column.center && "text-center")}>{column.label}</span>
+            <span role="columnheader" key={column.label} className={cn("truncate", column.center && "text-center")}>{column.head ?? column.label}</span>
           ))}
         </SettingsRow>
       </div>
