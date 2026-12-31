@@ -38,6 +38,7 @@ export const listPublicHolidays: Operation<Args> = {
     "Lists the public holidays of a year: of one holiday calendar, of the calendar a person follows, or of every calendar the company has when neither is given. A person's days include the company's own days off, marked companyDay, which belong to no calendar.",
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "none",
   inputSchema: {
     type: "object",
     properties: {

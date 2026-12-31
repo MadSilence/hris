@@ -16,7 +16,7 @@ describe("the operations registry", () => {
 
   it("is pinned: a name, a description or a schema a model reads is a reviewed change", () => {
     expect(
-      OPERATIONS.map((o) => ({ name: o.name, kind: o.kind, doors: o.doors, description: o.description, inputSchema: o.inputSchema })),
+      OPERATIONS.map((o) => ({ name: o.name, kind: o.kind, doors: o.doors, health: o.health, description: o.description, inputSchema: o.inputSchema })),
     ).toMatchSnapshot();
   });
 

@@ -23,6 +23,7 @@ export const listScheduledChanges: Operation<Args> = {
     `get_scheduled_changes. The window is at most ${MAX_SCHEDULED_WINDOW_DAYS} days.`,
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "unread",
   inputSchema: {
     type: "object",
     properties: {

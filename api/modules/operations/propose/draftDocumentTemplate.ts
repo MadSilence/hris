@@ -37,6 +37,7 @@ export const draftDocumentTemplate: Operation<Record<string, never>> = {
     "Drafts a document template — the text of a contract, an agreement, a letter or a policy the company makes documents from, with fields and places to sign (\"make a confidentiality agreement for contractors\"). Shown as a card the person opens in the editor; nothing is created until they open it, and only they publish it. Takes no arguments: the drafting reads the person's latest message. A checklist of tasks for a joiner or a leaver is draft_lifecycle_template; a page for the hub is draft_hub_page.",
   kind: "propose",
   doors: ["panel"],
+  health: "none",
   inputSchema: { type: "object", properties: {}, additionalProperties: false },
   handler: async () => {
     const turn = currentTurn();
@@ -62,6 +63,7 @@ export const editDocumentTemplate: Operation<Record<string, never>> = {
     "Changes the text of the document template the person has open in the editor (\"make the notice two weeks\", \"add a paragraph about equipment\"); the context says when one is open. The changes are marked in the text there and the person keeps or undoes each. Takes no arguments: it reads the person's latest message. Who signs, the time to sign and the category are changed by the person in the editor's Settings.",
   kind: "propose",
   doors: ["panel"],
+  health: "none",
   inputSchema: { type: "object", properties: {}, additionalProperties: false },
   handler: async () => {
     const turn = currentTurn();

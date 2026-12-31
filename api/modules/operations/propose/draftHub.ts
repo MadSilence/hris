@@ -74,6 +74,7 @@ export const draftHubPost: Operation<DraftPostArgs> = {
     "Drafts a news post for the company hub from what the person said or attached. Shown as a card the person opens in the post editor; nothing is saved or published. Write in the person's language, only facts they gave.",
   kind: "propose",
   doors: ["panel"],
+  health: "none",
   inputSchema: { type: "object", properties, required: ["title", "blocks"], additionalProperties: false },
   handler: async (args) => {
     const draft = written(args);
@@ -91,6 +92,7 @@ export const draftHubPage: Operation<DraftPageArgs> = {
     "Drafts a handbook page for the company hub from what the person said or attached. Shown as a card the person opens in the page editor, as an unpublished draft. Leave sectionId out unless they named a section; the answer lists the sections when one must be picked. Write in the person's language, only facts they gave.",
   kind: "propose",
   doors: ["panel"],
+  health: "none",
   inputSchema: {
     type: "object",
     properties: { ...properties, sectionId: { type: "string", format: "uuid" } },

@@ -9,6 +9,7 @@ export const listForms: Operation<Record<string, never>> = {
     "it asks and how many times it was sent. Use list_form_sendings for who was asked and how many answered.",
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "none",
   inputSchema: { type: "object", properties: {}, additionalProperties: false },
   handler: async () => {
     const forms = await hrisApiFormsService.list();

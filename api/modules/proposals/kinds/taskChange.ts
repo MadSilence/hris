@@ -1,6 +1,7 @@
 import { hrisApiLifecycleService } from "@/api/modules/lifecycle/services";
 import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersService";
 import type { Task } from "@/models/lifecycle";
+import { taskTitle } from "@/api/modules/operations/read/names";
 import { displayName } from "@/models/user/personName";
 import { phrase, type Words } from "@/models/proposals/proposalWords";
 import type { ProposalChange } from "../dto";
@@ -60,7 +61,7 @@ export const taskChangeKind: ProposalKind<TaskChangeArgs> = {
       ...(change.dueDate ? [{ name: phrase("row.due"), from: dueOf(task.dueDate), to: dueOf(change.dueDate) }] : []),
     ];
     return {
-      title: phrase("title.taskChange", { title: task.title }),
+      title: phrase("title.taskChange", { title: taskTitle(task) }),
       changes: [{ name: phrase("row.about"), from: "", to: task.subject.name ?? "" }, ...changes],
       ...(blocked ? { blocked } : {}),
       fingerprint: JSON.stringify({ title: task.title, status: task.status, due: task.dueDate, assignee: task.assignee?.id ?? null }),

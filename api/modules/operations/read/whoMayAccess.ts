@@ -9,6 +9,7 @@ export const whoMayAccess: Operation<AccessSubject> = {
     "Answers who may see or do one thing: an area of the product (area) or one people field (field). Lists every role that grants it, what it grants and over whom, and how many people have the role; the System owner may always do everything. For whoever may read roles; get_role lists the people who have a role." + LEVEL_WORDS,
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "none",
   inputSchema: { type: "object", properties: subjectSchema, additionalProperties: false },
   handler: async (subject) => {
     const problem = subjectProblem(subject);

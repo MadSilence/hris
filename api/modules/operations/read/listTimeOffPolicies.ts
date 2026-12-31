@@ -8,6 +8,7 @@ export const listTimeOffPolicies: Operation = {
   description: "Lists the company's time-off policies and leave types.",
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "none",
   inputSchema: { type: "object", properties: {}, additionalProperties: false },
   handler: async () => {
     const [policies, types] = await Promise.all([hrisTimeOffPoliciesService.list(), hrisLeaveTypesService.list(false)]);

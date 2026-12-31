@@ -1,4 +1,8 @@
 import { NOT_VISIBLE } from "../operation";
+import { WITHHELD } from "../healthScope";
+
+/** The leave policies a person has. */
+export const POLICY = "sys:policy";
 
 type Row = Record<string, unknown> & { custom?: Record<string, unknown> };
 type Ref = { id?: string; name?: string } | null | undefined;
@@ -59,9 +63,15 @@ export type Sight = "yes" | "withheld" | "unknown";
 /**
  * One field of a person by its id (`sys:department`, `attr:<uuid>`), as `list_people_fields` names it. An empty value is
  * null; a field the reader may not see is {@link NOT_VISIBLE}. The API leaves out an empty value as it leaves out a
- * withheld one, so a missing value is empty only where the reader is known to see the field.
+ * withheld one, so a missing value is empty only where the reader is known to see the field. A leave policy is named only
+ * where `leaveWithheld` (from `leaveNameWithheld`) says its name tells nothing about health.
  */
-export const personField = (row: Row, fieldId: string, sight: Sight = "unknown"): unknown => {
+export const personField = (
+  row: Row,
+  fieldId: string,
+  sight: Sight = "unknown",
+  leaveWithheld: (name: string) => boolean = () => true,
+): unknown => {
   if (sight === "withheld") return NOT_VISIBLE;
   const missing = sight === "yes" ? null : NOT_VISIBLE;
   let value: unknown;
@@ -70,6 +80,9 @@ export const personField = (row: Row, fieldId: string, sight: Sight = "unknown")
     if (!system) return NOT_VISIBLE;
     if (!(system[0] in row)) return missing;
     value = system[1](row);
+    if (fieldId === POLICY && Array.isArray(value)) {
+      value = value.map((name) => (typeof name === "string" && leaveWithheld(name) ? WITHHELD : name));
+    }
   } else {
     const custom = row.custom ?? {};
     if (!(fieldId in custom)) return missing;

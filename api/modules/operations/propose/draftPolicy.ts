@@ -127,6 +127,7 @@ export const draftTimeOffPolicy: Operation<DraftPolicyArgs> = {
     "Drafts a time off policy from what the person said or attached. Shown as a card the person opens in the policy window, filled in; nothing is stored until they save it there. Fill in only what was said: the rest starts with noddo's usual choices. Ask when the number of days is missing. The numbers are compared with the country's law where noddo holds a checked one.",
   kind: "propose",
   doors: ["panel"],
+  health: "none",
   inputSchema: {
     type: "object",
     properties: {

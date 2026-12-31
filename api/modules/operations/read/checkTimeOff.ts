@@ -40,6 +40,7 @@ export const checkTimeOff: Operation<Args> = {
     "Says how much a request for these dates would charge under a policy assignment, day by day and why — COUNTED, PART (half a day or some hours), DAY_OFF, HOLIDAY, HALF_DAY_HOLIDAY with the holiday's name — and which requests it overlaps. The days add up to the amount. Use it instead of counting days.",
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "none",
   inputSchema: {
     type: "object",
     properties: {

@@ -5,6 +5,7 @@ import { proposing } from "./proposing";
 const NAME = { type: "string", maxLength: 255 } as const;
 
 export const proposeJobs = proposing(jobsKind, {
+  health: "none",
   description:
     "Proposes jobs for the job catalog — new job families, one job or several with the levels each is open at, and the people who get them — and shows it all as one card. Nothing changes until the person presses Apply. Families, jobs and levels are given by name: one that exists is used, one that does not is added, so look first (list_org_units with job, job_family, job_level) and write an existing name exactly. A job that exists only gains the levels it lacks. Levels are the company's one ladder: only names from list_org_units job_level, unless the company has none yet — then the ones given become the ladder, so list them lowest first. personIds from search_people. It renames, archives and deletes nothing.",
   inputSchema: {

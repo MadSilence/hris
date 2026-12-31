@@ -12,6 +12,7 @@ export const getPersonAccess: Operation<Args> = {
     "Reads what a person may see and do: the roles they have and what those roles give together — each thing and level with over whom, and each field they may view or edit. For whoever may manage people's roles." + LEVEL_WORDS,
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "none",
   inputSchema: {
     type: "object",
     properties: { personId: { type: "string", format: "uuid" } },

@@ -87,6 +87,7 @@ export const draftTemplate: Operation<DraftTemplateArgs> = {
     "Drafts a Lifecycle template — the tasks of an onboarding or an offboarding, each with its day and who does it (\"make an onboarding template for engineers\", \"a checklist for when somebody leaves\"). Use it when the person asks for an onboarding or offboarding plan, checklist or template to reuse; one task for one person is propose_task. Shown as a card the person opens in the template editor; nothing is created until they open it. Write every text in the person's language, short and plain: type, name (a few words), and the tasks. Each task: title (starts with a verb), day (a whole number counted from the start day, or from the last working day of an offboarding: -5 is five days before, 0 is the day itself, 30 is thirty days after), who (NEW_PERSON — the joiner or the leaver; MANAGER; BUDDY — onboarding only; OTHER — somebody else, with team saying who in a word or two, such as IT or HR; the person picks them by name in the editor), kind (TODO, or DOCUMENT when a file is to be uploaded), and an optional description of one sentence. Keep to what the person asked for and the few tasks such a plan always needs. Forms to fill in, documents to sign or read and profile fields are added in the editor: say so when the person wants them.",
   kind: "propose",
   doors: ["panel"],
+  health: "none",
   inputSchema: {
     type: "object",
     properties: {

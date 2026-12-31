@@ -15,6 +15,7 @@ export const listMissingHours: Operation<Args> = {
     "Lists the people who have working days with no hours logged in a period, with those days. Covers everyone whose attendance you may see, optionally narrowed by the filters search_people takes. For one person use get_attendance.",
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "none",
   inputSchema: {
     type: "object",
     properties: {
