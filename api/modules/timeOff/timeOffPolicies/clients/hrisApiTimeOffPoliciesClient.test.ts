@@ -43,12 +43,12 @@ describe("HrisApiTimeOffPoliciesClient", () => {
     expect(result).toEqual(response);
   });
 
-  it("gets time off policy by id", async () => {
+  it("reads a policy with all its settings in one call", async () => {
     jest.mocked(hrisApiClient.get).mockResolvedValue(dto);
 
-    const result = await hrisApiTimeOffPoliciesClient.getById("policy-id");
+    const result = await hrisApiTimeOffPoliciesClient.settings("policy-id");
 
-    expect(hrisApiClient.get).toHaveBeenCalledWith("/time-off/policies/policy-id");
+    expect(hrisApiClient.get).toHaveBeenCalledWith("/time-off/policies/policy-id/settings");
     expect(result).toEqual(dto);
   });
 
