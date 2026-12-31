@@ -1,5 +1,6 @@
 "use client";
 
+import { answered } from "@/lib/errors/answered";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Tick02Icon } from "@hugeicons/core-free-icons";
@@ -9,7 +10,6 @@ import { Illustration } from "@/components/illustrations/Illustration";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { joinerCompleteAction, joinerDocumentAction, joinerFieldsAction } from "@/components/modules/lifecycle/actions/joinerActions";
 import { saveBlob } from "@/lib/saveBlob";
-import { messageForError } from "@/lib/errors/errorMessages";
 import { showError } from "@/lib/errors/errorToast";
 import { tooLargeToSend } from "@/lib/errors/tooLargeToSend";
 import { cn } from "@/lib/cn";
@@ -70,8 +70,8 @@ export function JoinerLinkPage({
   };
   const acts: JoinerActs | null = live
     ? {
-      complete: async (taskId) => settle(await joinerCompleteAction({ token: live, taskId })),
-      fields: async (taskId, values) => settle(await joinerFieldsAction({ token: live, taskId, values })),
+      complete: async (taskId) => settle(await answered(joinerCompleteAction({ token: live, taskId }))),
+      fields: async (taskId, values) => settle(await answered(joinerFieldsAction({ token: live, taskId, values }))),
       upload: async (taskId, file) => {
         const tooLarge = tooLargeToSend(file);
         if (tooLarge) return tooLarge;
@@ -79,12 +79,7 @@ export function JoinerLinkPage({
         form.set("token", live);
         form.set("taskId", taskId);
         form.set("file", file);
-        try {
-          return settle(await joinerDocumentAction(form));
-        } catch (e) {
-          // A body the server would not take, or a lost connection, rejects the call itself.
-          return messageForError(e);
-        }
+        return settle(await answered(joinerDocumentAction(form)));
       },
       signHref: (taskId) => joinerHref.sign(live, taskId),
       formHref: (taskId) => joinerHref.form(live, taskId),

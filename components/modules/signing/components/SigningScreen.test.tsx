@@ -217,3 +217,24 @@ describe("CodeBoxes", () => {
 });
 
 void ActionStatus;
+
+describe("a signer whose connection is gone", () => {
+  const lost = () => Promise.reject(new TypeError("Failed to fetch"));
+
+  it("is told so on Decline, and can press it again", async () => {
+    (actions.declineSigningAction as jest.Mock).mockImplementation(lost);
+    screenFor(envelope());
+    fireEvent.click(screen.getByRole("button", { name: "Decline" }));
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "Wrong salary" } });
+    fireEvent.click(screen.getByRole("button", { name: /Decline/ }));
+    expect(await screen.findByText(/We couldn’t reach the server/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Decline/ })).toBeEnabled();
+  });
+
+  it("is told so on the code step when the code was never asked for", async () => {
+    (actions.sendSigningCodeAction as jest.Mock).mockImplementation(lost);
+    screenFor(envelope());
+    fireEvent.click(screen.getByRole("button", { name: /Sign/ }));
+    expect(await screen.findByText(/We couldn’t reach the server/)).toBeInTheDocument();
+  });
+});

@@ -14,6 +14,7 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { showUndoToast } from "@/lib/feedback/undoToast";
 import { showActionError, showSuccess } from "@/lib/errors/errorToast";
+import { answered } from "@/lib/errors/answered";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { useDisplayLocale, useShortDates, isoToday, localToday } from "@/lib/date";
 import type { SendingRow } from "@/models/forms";
@@ -95,7 +96,7 @@ export function SentContainer() {
   const saveDate = async (dueOn: string): Promise<string | null> => {
     if (!dating) return null;
     const { row, reopen: reopening } = dating;
-    const res = await (reopening ? reopenSendingAction(row.id, dueOn) : moveSendingDueAction(row.id, dueOn));
+    const res = await answered(reopening ? reopenSendingAction(row.id, dueOn) : moveSendingDueAction(row.id, dueOn));
     if (res.status !== ActionStatus.SUCCESS) return res.errorMessage ?? messageForError(null);
     setDating(null);
     showSuccess(reopening ? t("sent.reopenedToast", { name: nameOf(row) }) : t("sent.dueMovedToast", { date: formatDate(dueOn, true) }));

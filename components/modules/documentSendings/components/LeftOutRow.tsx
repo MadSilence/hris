@@ -1,5 +1,6 @@
 "use client";
 
+import { answered } from "@/lib/errors/answered";
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -165,7 +166,7 @@ export const LeftOutRow: React.FC<{ sending: Pick<DocumentSendingDTO, "id" | "ma
   const retry = async (values: SendingValues) => {
     setBusy(true);
     setRefusal(null);
-    const result = await retryPersonAction({ id: sending.id, recipientId: row.id, values });
+    const result = await answered(retryPersonAction({ id: sending.id, recipientId: row.id, values }));
     if (result.status === ActionStatus.SUCCESS) showSuccess(t("sentTo", { name: firstNameOf(row.person) ?? name }));
     else setRefusal(result);
     // A refusal may be a new reason, which the person's row then says.

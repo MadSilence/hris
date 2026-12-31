@@ -1,5 +1,7 @@
 "use client";
 
+import { useSaveAgain } from "@/components/hooks/useSaveAgain";
+import { answered, isNotReached } from "@/lib/errors/answered";
 import { isSavedElsewhere } from "@/lib/errors/savedElsewhere";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -113,6 +115,9 @@ export function FormEditorContainer({ formId: initialId }: { formId: string | nu
   const [formId, setFormId] = useState<string | null>(initialId);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
+  /** The last save never got there, so it is tried again without waiting for the next change. */
+  const [notReached, setNotReached] = useState(false);
+  const notReachedRef = useRef(false);
   const [conflict, setConflict] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -166,6 +171,11 @@ export function FormEditorContainer({ formId: initialId }: { formId: string | nu
   });
   const archived = Boolean(form.data?.archivedAt) && !(formId && unarchive.back.has(formId));
 
+  const reached = (yes: boolean) => {
+    notReachedRef.current = !yes;
+    setNotReached(!yes);
+  };
+
   /**
    * Sends what is on screen and not yet on the server; true once the server holds it. One at a time: a save asked for
    * while another runs waits, then sends what is left. `create` saves a new form even untouched.
@@ -180,17 +190,22 @@ export function FormEditorContainer({ formId: initialId }: { formId: string | nu
       setSaving(true);
       try {
         const result = id
-          ? await updateFormAction({ id, write: toWrite(current, versionRef.current) })
-          : await createFormAction(toWrite(current, null));
+          ? await answered(updateFormAction({ id, write: toWrite(current, versionRef.current) }))
+          : await answered(createFormAction(toWrite(current, null)));
         if (result.status !== ActionStatus.SUCCESS || !result.data) {
           // Saving again would only be refused again: the editor keeps what is typed and says so.
           if (isSavedElsewhere(result)) setConflict(true);
           else {
-            showActionError(result);
+            const lost = isNotReached(result);
+            // Trying again says nothing new: the first card is still on the screen.
+            if (!(lost && notReachedRef.current)) showActionError(result);
+            reached(!lost);
             setFailed(true);
           }
           return false;
         }
+        reached(true);
+        setFailed(false);
         const saved = result.data;
         versionRef.current = saved.version;
         if (!id) {
@@ -223,6 +238,7 @@ export function FormEditorContainer({ formId: initialId }: { formId: string | nu
   // A drafted form is not the company's until it is saved: nothing goes to the server on its own before then.
   const held = opened.handed !== null && formId === null;
   useEffect(() => setFailed(false), [draft]);
+  useSaveAgain(notReached && !conflict && !held, () => saveRef.current());
   useEffect(() => {
     if (!canEdit || held || conflict || failed || !dirty) return;
     const timer = window.setTimeout(() => void saveRef.current(), AUTOSAVE_MS);

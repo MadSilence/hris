@@ -1,5 +1,6 @@
 "use client";
 
+import { answered } from "@/lib/errors/answered";
 import { firstWordOf } from "@/models/user/personName";
 import * as React from "react";
 import Link from "next/link";
@@ -116,7 +117,7 @@ export const MakeDocumentWindow: React.FC<{
     if (!picked || firstEmpty()) return;
     setBusy("save");
     setFailed(null);
-    const result = await generateDocumentAction({ id: picked, userId: person.id, values: values() });
+    const result = await answered(generateDocumentAction({ id: picked, userId: person.id, values: values() }));
     setBusy(null);
     if (result.status !== ActionStatus.SUCCESS) return setFailed(result.errorMessage ?? t("noPdf"));
     showSuccess(t("saved"));
@@ -129,7 +130,7 @@ export const MakeDocumentWindow: React.FC<{
     if (guests.length > 0 && !signers) return setAskingGuests(true);
     setBusy("send");
     setFailed(null);
-    const result = await sendForSignatureAction({ templateId: picked, userId: person.id, signers, values: values() });
+    const result = await answered(sendForSignatureAction({ templateId: picked, userId: person.id, signers, values: values() }));
     setBusy(null);
     setAskingGuests(false);
     if (result.status !== ActionStatus.SUCCESS || !result.data) return setFailed(result.errorMessage ?? t("noPdf"));

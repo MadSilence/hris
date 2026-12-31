@@ -1,9 +1,12 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import type { Form, FormQuestion } from "@/models/forms";
 import { partialMock } from "@/test/types";
+import { showActionError } from "@/lib/errors/errorToast";
 import { FormEditorContainer } from "./FormEditorContainer";
+
+jest.mock("@/lib/errors/errorToast", () => ({ showActionError: jest.fn(), showSuccess: jest.fn(), showError: jest.fn() }));
 
 let mockSearch = "";
 let mockForm: Form;
@@ -79,4 +82,25 @@ it("shows the empty questions at once when it was opened for them", async () => 
   open([question("a", "How was it?"), question("b", "")], "showEmpty=1");
   await waitFor(() => expect(scrolledTo).toHaveBeenCalledWith("b"));
   expect(within(card("b")).getByText(NEEDED)).toBeInTheDocument();
+});
+
+it("saves again on its own once the connection is back, and says it is gone only once", async () => {
+  jest.useFakeTimers();
+  try {
+    mockUpdate.mockRejectedValue(new TypeError("Failed to fetch"));
+    open([question("a", "How was it?")]);
+    fireEvent.click(card("a"));
+    fireEvent.change(within(card("a")).getByRole("textbox", { name: "Question" }), { target: { value: "How is it?" } });
+    const pass = (ms: number) => act(async () => { await jest.advanceTimersByTimeAsync(ms); });
+    for (let seconds = 0; seconds < 25; seconds++) await pass(1_000);
+    expect(mockUpdate.mock.calls.length).toBeGreaterThan(1);
+    expect(showActionError).toHaveBeenCalledTimes(1);
+
+    mockUpdate.mockClear();
+    mockUpdate.mockResolvedValue({ status: ActionStatus.SUCCESS, data: { id: "f1", version: 2 } });
+    for (let seconds = 0; seconds < 30; seconds++) await pass(1_000);
+    expect(mockUpdate).toHaveBeenCalledTimes(1);
+  } finally {
+    jest.useRealTimers();
+  }
 });

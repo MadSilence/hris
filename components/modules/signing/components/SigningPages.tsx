@@ -1,5 +1,6 @@
 "use client";
 
+import { answered } from "@/lib/errors/answered";
 import { saveBlob } from "@/lib/saveBlob";
 import { errorCodes } from "@/lib/errors/codes";
 import * as React from "react";
@@ -131,7 +132,7 @@ export function PhoneDraw({
       return;
     }
     setBusy(true);
-    const r = await uploadPhoneDrawingAction(token, png);
+    const r = await answered(uploadPhoneDrawingAction(token, png));
     setBusy(false);
     if (r.status === ActionStatus.SUCCESS) setState("sent");
     else if (r.code === errorCodes.document.SIGNATURE_DRAW_LINK_INVALID) setState("expired");

@@ -1,5 +1,6 @@
 "use client";
 
+import { answered } from "@/lib/errors/answered";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
@@ -26,7 +27,7 @@ export const useNewPage = (askSection?: () => void) => {
 
   const open = async (sectionId: string | null) => {
     setBusy(true);
-    const result = await createHubPageAction(sectionId);
+    const result = await answered(createHubPageAction(sectionId));
     setBusy(false);
     if (result.status === ActionStatus.ERROR || !result.data) {
       showActionError(result);

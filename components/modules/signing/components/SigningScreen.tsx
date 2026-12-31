@@ -1,7 +1,9 @@
 "use client";
 
+import { answered } from "@/lib/errors/answered";
 import { errorCodes } from "@/lib/errors/codes";
 import * as React from "react";
+import { stepsOf } from "@/models/signers";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import {
@@ -181,7 +183,7 @@ export function SigningScreen({
     const wrong = fillInProblemsOf(asked, typed);
     if (wrong.length > 0) return showProblems(wrong);
     setBusy(true);
-    const r = await checkFillInsAction(party, typed);
+    const r = await answered(checkFillInsAction(party, typed));
     setBusy(false);
     if (r.status === ActionStatus.SUCCESS) {
       setProblems([]);
@@ -202,14 +204,14 @@ export function SigningScreen({
     setFormError(null);
     clearCode();
     setStep("code");
-    const r = await sendSigningCodeAction(party, token.current);
+    const r = await answered(sendSigningCodeAction(party, token.current));
     if (r.status !== ActionStatus.SUCCESS) setCodeError(r.errorMessage ?? null);
   };
 
   const resend = async () => {
     clearCode();
     setCodeRound((n) => n + 1);
-    const r = await sendSigningCodeAction(party, token.current);
+    const r = await answered(sendSigningCodeAction(party, token.current));
     if (r.status !== ActionStatus.SUCCESS) setCodeError(r.errorMessage ?? null);
   };
 
@@ -220,7 +222,7 @@ export function SigningScreen({
   const checkCode = async (typed: string) => {
     setChecking(true);
     clearCode();
-    const r = await checkSigningCodeAction(party, typed, token.current);
+    const r = await answered(checkSigningCodeAction(party, typed, token.current));
     setChecking(false);
     if (r.status === ActionStatus.SUCCESS) {
       setCode(typed);
@@ -228,7 +230,8 @@ export function SigningScreen({
       setStep("signature");
       return;
     }
-    setCodeInvalid(true);
+    // Nothing is wrong with the digits when nobody checked them.
+    setCodeInvalid(!r.unexpected);
     setCodeError(codeRefusal(r));
   };
 
@@ -237,7 +240,7 @@ export function SigningScreen({
     if (!value || !code) return;
     setBusy(true);
     setFormError(null);
-    const r = await signAction(party, { code, signedName: value.name, browserToken: token.current, drawing: value.drawing, ...(asked.length > 0 && { values: typed }) });
+    const r = await answered(signAction(party, { code, signedName: value.name, browserToken: token.current, drawing: value.drawing, ...(asked.length > 0 && { values: typed }) }));
     setBusy(false);
     if (r.status === ActionStatus.SUCCESS) {
       setCompleted(Boolean(r.data?.completed));
@@ -261,7 +264,7 @@ export function SigningScreen({
       return;
     }
     setBusy(true);
-    const r = await declineSigningAction(party, comment.trim());
+    const r = await answered(declineSigningAction(party, comment.trim()));
     setBusy(false);
     if (r.status !== ActionStatus.SUCCESS) {
       setFormError(r.errorMessage ?? null);
@@ -422,7 +425,7 @@ export function SigningScreen({
         );
       case "signed": {
         // "Next to sign" by the step rule: the later steps keep their numbers, no frame.
-        const next = signingSteps(envelope.signers)
+        const next = stepsOf(envelope.signers)
           .map((people, i) => ({ people, number: i + 1 }))
           .filter(({ people }) => people.every((s) => s.status === "WAITING" && s.id !== youSignerId));
         return (
@@ -805,15 +808,6 @@ function SignerAvatar({ signer }: { signer: EnvelopeSignerDTO }) {
   );
 }
 
-/** The signers grouped by their step, in order: the people of one step sign at the same time. */
-function signingSteps(signers: EnvelopeSignerDTO[]): EnvelopeSignerDTO[][] {
-  const byOrder = new Map<number, EnvelopeSignerDTO[]>();
-  for (const s of [...signers].sort((a, b) => a.order - b.order)) {
-    byOrder.set(s.order, [...(byOrder.get(s.order) ?? []), s]);
-  }
-  return [...byOrder.values()];
-}
-
 /** One signer as a step's row, "You" for the reader. */
 function signerRow(signer: EnvelopeSignerDTO, youId: string | null, youLabel: string): StepListPerson {
   return {
@@ -828,7 +822,7 @@ function signerRow(signer: EnvelopeSignerDTO, youId: string | null, youLabel: st
  * A guest's page never shows another signer's email: the backend leaves it out.
  */
 function WhoSigns({ signers, youId, youLabel, label }: { signers: EnvelopeSignerDTO[]; youId: string | null; youLabel: string; label: string }) {
-  const steps = React.useMemo(() => signingSteps(signers), [signers]);
+  const steps = React.useMemo(() => stepsOf(signers), [signers]);
   return (
     <StepList
       label={label}

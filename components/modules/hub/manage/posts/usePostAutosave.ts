@@ -4,6 +4,7 @@ import * as React from "react";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { ActionError } from "@/lib/errors/ActionError";
 import { isSavedElsewhere } from "@/lib/errors/savedElsewhere";
+import { isSentToLogin } from "@/lib/errors/sentToLogin";
 import { savingKeys } from "@/lib/editorRead";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
 import { saveOnItsWay } from "@/lib/feedback/savesOnTheirWay";
@@ -53,11 +54,6 @@ export const usePostWrittenBeforeLogOut = (): [Writing | null, () => void] => {
   }, [userId]);
   return [writing, React.useCallback(() => setWriting(null), [])];
 };
-
-/** The server's answer to a session that ended: the action sends the page to the login instead of answering. */
-const isSentToLogin = (error: unknown): boolean =>
-  typeof (error as { digest?: unknown } | null)?.digest === "string" &&
-  (error as { digest: string }).digest.startsWith("NEXT_REDIRECT");
 
 /**
  * A draft that saves itself a moment after the last change, one save at a time, so a new post is made once. Nothing goes

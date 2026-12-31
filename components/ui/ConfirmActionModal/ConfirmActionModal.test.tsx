@@ -22,3 +22,11 @@ describe("ConfirmActionModal", () => {
     expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual(["Cancel"]);
   });
 });
+
+it("says so inside, and frees the button, when the request never got there", async () => {
+  const onRunAction = jest.fn().mockRejectedValue(new TypeError("Failed to fetch"));
+  render(<ConfirmActionModal {...words} onRunAction={onRunAction} onCancelAction={jest.fn()} />);
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Archive" })); });
+  expect(screen.getByRole("alertdialog")).toHaveTextContent("We couldn’t reach the server");
+  expect(screen.getByRole("button", { name: "Archive" })).toBeEnabled();
+});
