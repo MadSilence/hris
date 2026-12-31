@@ -1,5 +1,6 @@
 "use client";
 
+import { reasonOf } from "@/lib/errors/errorMessages";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { FileVerifiedIcon, UploadIcon } from "@hugeicons/core-free-icons";
@@ -189,7 +190,7 @@ const HandbookCard: React.FC<{
     let live = true;
     source.handbookPage(material.pageId).then(
       (p) => live && setPage(p),
-      (e: unknown) => live && setError(e instanceof Error && e.message ? e.message : t("window.fileUnavailable")),
+      (e: unknown) => live && setError(reasonOf(e) ?? t("window.fileUnavailable")),
     );
     return () => { live = false; };
   }, [material.pageId, source, t]);

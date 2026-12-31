@@ -1,5 +1,6 @@
 "use client";
 
+import { messageForError } from "@/lib/errors/errorMessages";
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -247,7 +248,7 @@ export const PagesContainer: React.FC = () => {
       void invalidate();
       setPending(null);
     } catch (error) {
-      setConfirmError(error instanceof Error ? error.message : null);
+      setConfirmError(messageForError(error));
     } finally {
       setBusy(false);
     }

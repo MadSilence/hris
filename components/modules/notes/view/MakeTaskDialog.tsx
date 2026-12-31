@@ -1,5 +1,6 @@
 "use client";
 
+import { messageForError } from "@/lib/errors/errorMessages";
 import { firstWordOf } from "@/models/user/personName";
 import * as React from "react";
 import { useTranslations } from "next-intl";
@@ -69,7 +70,7 @@ export const MakeTaskDialog: React.FC<{
       const id = await onCreate({ title: title.trim(), assigneeUserId: assignee, dueDate: due || null });
       if (id) onClose();
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(messageForError(e));
     } finally {
       setBusy(false);
     }

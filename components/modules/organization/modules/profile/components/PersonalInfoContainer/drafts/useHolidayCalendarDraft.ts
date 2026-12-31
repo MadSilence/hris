@@ -1,5 +1,6 @@
 "use client";
 
+import { reasonOf } from "@/lib/errors/errorMessages";
 import { useState } from "react";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { useHolidayMutation, usePersonHolidayCalendar } from "@/components/modules/publicHolidays/data";
@@ -23,7 +24,7 @@ export const useHolidayCalendarDraft = (user: User | undefined) => {
       await saving.mutateAsync([user.id, draft]);
       return "saved";
     } catch (error) {
-      return { refused: error instanceof Error ? error.message : undefined };
+      return { refused: reasonOf(error) };
     }
   };
 

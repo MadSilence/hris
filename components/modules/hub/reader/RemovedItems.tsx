@@ -1,5 +1,6 @@
 "use client";
 
+import { messageForError } from "@/lib/errors/errorMessages";
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -120,7 +121,7 @@ const RemovedWindow: React.FC<{ view: View; items: RemovedItem[]; onClose: () =>
       sayBack(item);
       await invalidate();
     } catch (e) {
-      setError(e instanceof Error ? e.message : null);
+      setError(messageForError(e));
     } finally {
       setBusyId(null);
     }
@@ -229,7 +230,7 @@ const RestoreDialog: React.FC<{ page: RemovedItem; action: string; onClose: () =
       unwrapAction(await restoreHubPageAction({ id: page.id, sectionId }));
       onDone();
     } catch (e) {
-      setError(e instanceof Error ? e.message : null);
+      setError(messageForError(e));
     } finally {
       setBusy(false);
     }

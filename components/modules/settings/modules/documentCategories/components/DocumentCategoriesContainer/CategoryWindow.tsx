@@ -1,5 +1,6 @@
 "use client";
 
+import { messageForError } from "@/lib/errors/errorMessages";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { UserMultipleIcon, ViewIcon, ViewOffSlashIcon } from "@hugeicons/core-free-icons";
@@ -91,7 +92,7 @@ export const CategoryWindow: React.FC<{
           <DialogDescription className="sr-only">{category?.name ?? t("newTitle")}</DialogDescription>
         </DialogHeader>
         <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-5.5">
-          <FormError message={save.error instanceof Error ? save.error.message : null} />
+          <FormError message={save.error ? messageForError(save.error) : null} />
           <div className="flex flex-col gap-2">
             <RequiredLabel htmlFor={nameId} required>{tCommon("fields.name")}</RequiredLabel>
             <Input id={nameId} autoFocus value={form.name} onChange={(event) => change({ name: event.target.value })} />

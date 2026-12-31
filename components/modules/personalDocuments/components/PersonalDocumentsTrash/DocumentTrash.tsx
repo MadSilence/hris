@@ -1,5 +1,6 @@
 "use client";
 
+import { messageForError } from "@/lib/errors/errorMessages";
 import { useCallback, useState, type ReactNode } from "react";
 import { ZIP_FILES, zipDownload } from "@/components/modules/documents/zipDownload";
 import { useTranslations } from "next-intl";
@@ -40,7 +41,7 @@ const BATCH = 200;
 /** Shown on hover, and always to the keyboard and on touch. */
 const ON_HOVER = "opacity-0 focus-visible:opacity-100 group-hover/row:opacity-100 touch:opacity-100";
 
-const messageOf = (error: unknown): string | null => (error instanceof Error ? error.message : null);
+const messageOf = (error: unknown): string | null => (error ? messageForError(error) : null);
 const anyone = () => true;
 
 /**
